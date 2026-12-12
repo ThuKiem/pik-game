@@ -5,3 +5,4 @@
 - `src/p_dot2.js`: toàn bộ phần đợt 2 (Đánh giải, Thử thách ngày, Tạo phòng chơi). Các tệp tách khác trong `src/` là bản cũ, chỉ để tham khảo.
 - Phòng chơi ngoài claude.ai nối hai máy bằng WebRTC (PeerJS, máy chủ giới thiệu công khai 0.peerjs.com). Mã phòng 4 số, link mời dạng `.../#pik-1234`.
 - three.js và peerjs tải từ cdn.jsdelivr.net.
+- Nhân vật Ian và Kens (12/12): `site/ian.glb`, `site/kens.glb`, `site/cards/ian.jpg`, `site/cards/kens.jpg`. `src/add6.py` thêm 2 nhân vật vào một index.html (CH, TRAIT, cú đặc biệt speedup và rocket); khi ghép lại từ bản live thì chạy thêm `python3 add6.py ../site/index.html` rồi thay IAN_GLB, KENS_GLB bằng ian.glb, kens.glb.
