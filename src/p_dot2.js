@@ -478,6 +478,7 @@ const icoOf=i=>IMG8.has(i.id)?`<img class="ic8" src="items/${i.id}.png" alt="" d
 const SLOTN={vot:1,bong:1,giay:1,ao:1,pk:3},TABT={vot:['vot'],bong:['bong'],pk:['giay','ao','pk']};
 document.head.insertAdjacentHTML('beforeend',`<style>
 .wal{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;font:800 17px "Baloo 2";background:#fff}
+#home .top .grow{display:none}#home .top #hMe,#home .top #hWal{flex:1 1 0;min-width:0;height:52px;min-height:52px;border-radius:16px;justify-content:center;padding:0 10px}#home .top #hMe span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}#home .top #hMe{gap:6px;padding:0 6px}#home .top #hMeImg{width:34px;height:34px}#home .top #hWal small{font:700 14px "Be Vietnam Pro";color:var(--ink)}
 .wal small{font:600 12px "Be Vietnam Pro";color:var(--mut)}.wal .st{color:#f5b800;-webkit-text-stroke:1px var(--ink);font-size:18px}
 #locker{background:linear-gradient(#cfe6f7,#e7f1fa 45%,#dfeaf5)}#locker .col{gap:8px}
 .lk-top{display:flex;align-items:center;gap:8px}.lk-top .rnd{background:#fff}.lk-top .rnd svg{stroke:#f5b800;stroke-width:3.4}
