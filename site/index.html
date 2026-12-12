@@ -2086,6 +2086,8 @@ window.__dbg=()=>({hint:$('hint').hidden?'-':$('hint').textContent.slice(0,30),d
 
 
 
+
+
 // ================= ĐỢT 2 · BƯỚC 6: ĐÁNH GIẢI =================
 // Giải là sơ đồ nhánh 8 tay vợt (khuôn chung cho 4/8/16). Người chơi đánh 3 trận của mình, trận máy với máy tính nhanh.
 // Mọi dữ liệu lưu trên máy: pik_tour (giải đang dở theo từng hạng), pik_cups (số cúp), pik_wallet (ví sao), pik_items (vật phẩm nhận được).
@@ -2600,11 +2602,11 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lk-sheet .p{background:#fff;border:3px solid var(--ink);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + var(--sb,0px));width:min(480px,100%);display:flex;flex-direction:column;gap:10px;text-align:center}
 .lk-sheet svg{width:84px;height:84px;margin:0 auto}.lk-sheet b{font:800 22px "Baloo 2"}
 .lk-foot{display:flex;justify-content:center;align-items:center;gap:8px}
-.lk-tog{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:6px 10px 6px 18px;font:800 17px "Baloo 2";box-shadow:0 3px 0 var(--ink)}
-.lk-tog i{width:52px;height:30px;border-radius:999px;background:#cbd5e1;position:relative;flex:none;border:3px solid var(--ink)}
-.lk-tog i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .15s}
-.lk-tog[aria-checked=true] i{background:var(--y)}.lk-tog[aria-checked=true] i::after{left:22px}
-.lk-info{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;font:800 17px "Baloo 2"}
+.lk-tog{flex:1;max-width:320px;justify-content:space-between;display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:16px;min-height:52px;padding:0 12px 0 16px;font:800 17px "Baloo 2";box-shadow:0 3px 0 var(--ink)}
+.lk-tog i{box-sizing:border-box;width:52px;height:30px;border-radius:999px;background:#cbd5e1;position:relative;flex:none;border:3px solid var(--ink)}
+.lk-tog i::after{content:"";box-sizing:border-box;position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .15s}
+.lk-tog[aria-checked=true] i{background:var(--y)}.lk-tog[aria-checked=true] i::after{left:24px}
+.lk-info{width:52px;height:52px;flex:none;min-height:0;padding:0;border-radius:50%;font:800 17px "Baloo 2"}
 .s8o{text-align:center;font-weight:800;font-size:14px;color:#a16207}
 .toast8{position:fixed;left:50%;top:calc(110px + var(--st,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:6px 16px;z-index:50;pointer-events:none}
 </style>`);
