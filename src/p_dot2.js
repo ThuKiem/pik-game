@@ -473,7 +473,7 @@ const ICO={vot:(c,i)=>padSvg(c,i&&i.pat),
  tran:c=>`<svg viewBox="0 0 48 48"><ellipse cx="24" cy="26" rx="17" ry="8" fill="none" stroke="${NAVY}" stroke-width="9"/><ellipse cx="24" cy="26" rx="17" ry="8" fill="none" stroke="${c}" stroke-width="5.5"/><ellipse cx="24" cy="20" rx="17" ry="8" fill="none" stroke="${NAVY}" stroke-width="2.6" opacity="0"/></svg>`,
  tay:c=>`<svg viewBox="0 0 48 48"><path d="M10 16h28v16H10z" fill="${c}" stroke="${NAVY}" stroke-width="2.6"/><ellipse cx="24" cy="16" rx="14" ry="5" fill="${c}" stroke="${NAVY}" stroke-width="2.6"/><ellipse cx="24" cy="16" rx="9" ry="2.6" fill="#e2e8f0" stroke="${NAVY}" stroke-width="2"/><path d="M12 24h24" stroke="#fff" stroke-width="2" opacity=".6"/></svg>`};
 // hình món đồ vẽ bằng Gemini (site/items/*.png); món chưa có hình dùng SVG
-const IMG8=new Set(['vot-go','vot-carbon','vot-nham','vot-vang','bong-sang','giay-bam','bang-tran','bang-tay','ao-doi']);
+const IMG8=new Set(['vot-go','vot-song','vot-huong','vot-sam','vot-carbon','vot-nham','vot-vang','bong-sang','giay-bam','bang-tran','bang-tay','ao-doi']);
 const icoOf=i=>IMG8.has(i.id)?`<img class="ic8" src="items/${i.id}.png" alt="" draggable="false">`:(ICO[i.ic||i.t]||ICO.vot)(i.col,i);
 const SLOTN={vot:1,bong:1,giay:1,ao:1,pk:3},TABT={vot:['vot'],bong:['bong'],pk:['giay','ao','pk']};
 document.head.insertAdjacentHTML('beforeend',`<style>
