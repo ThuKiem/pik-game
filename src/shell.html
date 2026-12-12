@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PIK! Trận đấu 3D</title>
+<meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Truu, Lyn, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d1f33;--mut:#4b5570;--y:#ffd23f;--giu:#1d4ed8;--tan:#c2410c;--bat:#7e22ce;--line:#dbe3f0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f1830;color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:700 15px "Be Vietnam Pro",sans-serif;color:var(--ink);cursor:pointer;border:3px solid var(--ink);background:#fff;border-radius:16px;min-height:44px;padding:6px 14px}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ff4d6d;outline-offset:2px}
+[hidden]{display:none!important}
+.stage{position:fixed;inset:0;overflow:hidden;background:#9fd4f5;user-select:none;-webkit-user-select:none;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;font:800 22px "Baloo 2";color:var(--ink)}
+/* ---------- match HUD (portrait reference 390x844) ---------- */
+.sb{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(14px + var(--st));height:58px;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:0 10px 0 6px;z-index:4}
+.sb .pz{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+.sb .side{display:flex;align-items:center;gap:6px;font:800 16px "Baloo 2";white-space:nowrap;overflow:hidden}
+.sb .side .nm{overflow:hidden;text-overflow:ellipsis;max-width:92px}
+.sb .sc{font-size:28px;line-height:1}
+.sb .dot{width:11px;height:11px;border-radius:50%;background:#e4f532;border:2px solid var(--ink);flex:none}
+.sb .mid{flex:1;text-align:center;line-height:1.05}
+.sb .mid small{display:block;font:600 10px "Be Vietnam Pro";color:var(--mut)}
+.sb .mid b{font:800 17px "Baloo 2"}
+.hint{position:absolute;left:50%;top:calc(118px + var(--st));transform:translateX(-50%);width:max-content;max-width:min(340px,92%);background:rgba(29,31,51,.86);color:#fff;font:600 14px/1.35 "Be Vietnam Pro";padding:7px 14px;border-radius:14px;z-index:4;pointer-events:none;text-align:center}
+.toast{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:var(--y);border:3px solid var(--ink);border-radius:14px;padding:4px 16px;font:800 22px "Baloo 2";color:var(--ink);z-index:4;pointer-events:none;text-align:center;white-space:nowrap}
+.joyzone{position:absolute;left:0;bottom:0;width:55%;height:62%;z-index:2}
+.joybase{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.8);pointer-events:none}
+.joybase.rest{left:calc(80px + var(--sl));top:auto;bottom:calc(60px + var(--sb));margin:0 0 0 -56px;opacity:.75}
+.joybase.rest::after{content:"Chạy";position:absolute;left:0;right:0;top:116px;text-align:center;color:#fff;font:700 13px "Be Vietnam Pro";text-shadow:0 1px 3px #000}
+.joyknob{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid var(--ink);transform:translate(-50%,-50%)}
+.pads{position:absolute;inset:0;z-index:3;pointer-events:none}
+.it{position:absolute;width:78px;height:78px;min-height:0;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;border:3px solid var(--ink);font:800 12px/1 "Baloo 2";pointer-events:auto;touch-action:none;transition:transform .08s,opacity .1s}
+.it svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.it.giu{background:var(--giu);right:calc(186px + var(--sr));bottom:calc(14px + var(--sb))}
+.it.tan{background:var(--tan);right:calc(97px + var(--sr));bottom:calc(30px + var(--sb))}
+.it.bat{background:var(--bat);right:calc(10px + var(--sr));bottom:calc(50px + var(--sb))}
+.it.rec{opacity:1!important;box-shadow:0 0 0 5px var(--y),0 0 24px 8px rgba(255,210,63,.75)}
+.pk{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;gap:4px;align-items:center;pointer-events:none}
+.pk div{border-radius:12px;white-space:nowrap;font-family:"Baloo 2";font-weight:800}
+.pk .s{background:#fff;color:var(--ink);border:3px solid var(--ink);font-size:22px;line-height:1;padding:6px 14px 4px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.pk .o{background:rgba(29,31,51,.78);color:#fff;font-size:14px;line-height:1;padding:5px 10px;border:2px solid rgba(255,255,255,.7)}
+.recb{position:absolute;transform:translate(-50%,-100%);background:var(--y);border:3px solid var(--ink);border-radius:14px;padding:5px 11px 3px;font:800 16px/1 "Baloo 2";white-space:nowrap;pointer-events:none}
+.recb::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.pads.act .it{opacity:.55}.pads.act .it.on,.pads.act .it.sel{opacity:1}
+.it.on{border:4px solid #fff;transform:scale(1.08)}.it.giu.on{box-shadow:0 0 0 4px var(--giu)}.it.tan.on{box-shadow:0 0 0 4px var(--tan)}.it.bat.on{box-shadow:0 0 0 4px var(--bat)}
+.it.sel{border:4px solid #fff}
+.pads.kids .it{width:104px;height:104px;font-size:16px;bottom:calc(32px + var(--sb))}
+.pads.kids .it svg{width:40px;height:40px}
+.pads.kids .it.giu{right:auto;left:calc(50% - 172px)}.pads.kids .it.tan{right:auto;left:calc(50% - 52px)}.pads.kids .it.bat{right:auto;left:calc(50% + 68px)}
+.fantitle{position:absolute;right:calc(14px + var(--sr));bottom:calc(150px + var(--sb));background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:700 13px "Be Vietnam Pro";z-index:3;pointer-events:none}
+.pads.kids~.fantitle{right:auto;left:50%;transform:translateX(-50%);bottom:calc(196px + var(--sb))}
+.kidnote{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(196px + var(--sb));background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:999px;padding:3px 14px;font:700 13px "Be Vietnam Pro";white-space:nowrap;z-index:3;pointer-events:none}
+.pops{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.pop{position:absolute;transform:translate(-50%,-100%);font:800 16px "Baloo 2";padding:1px 12px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--ink);white-space:nowrap;animation:popup 1s ease-out forwards}
+.pop.shot.giu{background:var(--giu);color:#fff}.pop.shot.tan{background:var(--tan);color:#fff}.pop.shot.bat{background:var(--bat);color:#fff}
+.pop.gr{border-color:var(--ink);font-size:15px}.pop.gr.ok{background:var(--y)}
+.pop.cheer{font-size:32px;color:var(--y);background:none;border:0;-webkit-text-stroke:2px var(--ink);transform:translate(-50%,-50%) rotate(-4deg)}
+@keyframes popup{0%{opacity:0;margin-top:8px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-20px}}
+.meter{position:absolute;left:calc(12px + var(--sl));top:calc(80px + var(--st));display:flex;align-items:center;gap:6px;background:rgba(29,31,51,.72);border-radius:999px;padding:4px 10px 4px 12px;z-index:4;pointer-events:none}
+.meter span{font-size:11px;font-weight:700;color:#fff}
+.meter b{display:flex;gap:3px}
+.meter i{width:16px;height:10px;border-radius:3px;border:2px solid var(--ink);background:rgba(255,255,255,.45)}
+.meter i.on{background:var(--y)}
+.meter.full{background:var(--tan);animation:pulse .8s ease-in-out infinite alternate}
+.meter.full span::after{content:" · đầy!"}
+@keyframes pulse{to{transform:scale(1.06)}}
+.pop.sp{font-size:30px;color:#fff;-webkit-text-stroke:2px var(--tan)}
+.trait{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.trait .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:800 16px "Baloo 2"}
+.trait .th span{font:600 12px "Be Vietnam Pro";color:var(--mut);text-align:right}
+.trait .bars{display:grid;grid-template-columns:74px minmax(0,1fr);gap:5px 8px;align-items:center;font-size:12px;font-weight:600}
+.trait .bar{height:8px;border-radius:4px;background:var(--line)}.trait .bar i{display:block;height:8px;border-radius:4px;background:var(--ink)}
+.trait p{margin:0;font-size:12px;line-height:1.4}
+.dh{position:absolute;left:calc(10px + var(--sl));right:calc(10px + var(--sr));top:calc(10px + var(--st));max-width:440px;margin:0 auto;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:7px 12px 9px;z-index:4}
+.dh .l1{display:flex;align-items:center;gap:10px}
+.dh .pz{width:38px;height:38px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+.dh .dn b{display:block;font:800 21px/1 "Baloo 2"}.dh .dn span{font-size:11px;font-weight:600;color:var(--mut)}
+.dh .cnt{margin-left:auto;text-align:right}.dh .cnt b{display:block;font:800 16px/1 "Baloo 2"}.dh .cnt span{font-size:11px;font-weight:600;color:var(--mut)}
+.dots{display:flex;gap:4px;margin-top:7px}
+.dots i{flex:1;height:9px;border-radius:5px;background:#e3e6ee;border:1.5px solid #c9cdd8}
+.dots i.ok{background:#22c55e;border-color:#15803d}.dots i.no{background:#f87171;border-color:#b91c1c}.dots i.now{background:#fff;border:2.5px solid var(--ink)}
+body.drilling .hint{top:calc(96px + var(--st))}
+.it.off{opacity:.28!important;filter:grayscale(1)}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
+.seg3 button{border:0;border-radius:0;min-height:46px;font:800 17px "Baloo 2"}
+.seg3 button+button{border-left:2px solid var(--ink)}
+.seg3 button[aria-checked=true]{background:var(--y)}
+.lesson{display:flex;align-items:center;gap:12px;background:var(--y);border-radius:18px;padding:10px 12px;text-align:left}
+.lesson .pl{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:17px;flex:none}
+.lesson b{display:block;font:800 19px/1.1 "Baloo 2"}.lesson small{font-size:12px;font-weight:600}
+.lesson i{margin-left:auto;font:800 12px/1 "Baloo 2";font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 7px;white-space:nowrap}
+.drills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.dr{padding:8px 4px 7px;border-radius:16px;display:flex;flex-direction:column;align-items:center;min-height:0}
+.dr .ic{width:62px;height:44px;margin-bottom:3px}
+.dr b{font:800 17px/1.05 "Baloo 2"}.dr small{font-size:11px;font-weight:600;color:var(--mut)}
+.st{font-size:15px;letter-spacing:1px;color:#cfd3dd;line-height:1.2}.st .f{color:#f5b301}
+.ptot{text-align:center;font:800 18px "Baloo 2"}
+.mini{width:100%;height:auto;border-radius:14px;background:#4a9e5c;display:block}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:7px 10px;font-size:14px;line-height:1.35;margin:0}
+.kv dt{font-weight:700;color:var(--mut)}.kv dd{margin:0}
+.goal{display:flex;gap:8px}
+.goal div{flex:1;border:2px solid var(--ink);border-radius:12px;text-align:center;padding:7px 0 6px;font:800 15px/1.1 "Baloo 2"}
+.goal div span{display:block;font-size:13px;color:#f5b301;margin-top:2px}.goal div.got{background:#fff7d6}
+.dsh{font:800 30px/1 "Baloo 2"}.dsh small{display:block;font:600 13px "Be Vietnam Pro";color:var(--mut);margin-top:4px}
+.bigst{text-align:center;font-size:44px;letter-spacing:4px;color:#cfd3dd;line-height:1}.bigst .f{color:#f5b301}
+/* narrow portrait phones (360-430 wide): keep the run stick clear of the shot buttons */
+@media (orientation:portrait) and (max-width:430px){
+ .joybase.rest{left:calc(62px + var(--sl));bottom:calc(70px + var(--sb));transform:scale(.85);transform-origin:50% 50%}
+ .it{width:70px;height:70px}.it svg{width:24px;height:24px}
+ .it.giu{right:calc(160px + var(--sr));bottom:calc(12px + var(--sb))}
+ .it.tan{right:calc(84px + var(--sr));bottom:calc(28px + var(--sb))}
+ .it.bat{right:calc(8px + var(--sr));bottom:calc(48px + var(--sb))}
+}
+/* landscape: reference 844x390 */
+@media (orientation:landscape){
+ .sb{left:50%;right:auto;transform:translateX(-50%);width:360px;top:calc(10px + var(--st));height:48px;border-radius:16px}
+ .sb .pz{width:36px;height:36px}.sb .sc{font-size:24px}.sb .side{font-size:15px}
+ .hint{top:calc(66px + var(--st));max-width:min(420px,60%)}
+ .meter{left:calc(14px + var(--sl));top:calc(14px + var(--st))}
+ .toast{top:30%}
+ .joyzone{width:45%;height:80%}
+ .joybase.rest{left:calc(90px + var(--sl));bottom:calc(44px + var(--sb))}
+ .it{width:74px;height:74px}
+ .it.giu{right:calc(196px + var(--sr));bottom:calc(20px + var(--sb))}
+ .it.tan{right:calc(108px + var(--sr));bottom:calc(40px + var(--sb))}
+ .it.bat{right:calc(22px + var(--sr));bottom:calc(66px + var(--sb))}
+ .fantitle{right:calc(24px + var(--sr));bottom:calc(160px + var(--sb))}
+ .pads.kids .it{width:96px;height:96px;bottom:calc(24px + var(--sb))}
+ .pads.kids .it.giu{left:auto;right:calc(250px + var(--sr))}.pads.kids .it.tan{left:auto;right:calc(140px + var(--sr))}.pads.kids .it.bat{left:auto;right:calc(30px + var(--sr))}
+ .pads.kids~.fantitle,.kidnote{left:auto;transform:none;right:calc(40px + var(--sr));bottom:calc(176px + var(--sb))}
+}
+/* ---------- screens ---------- */
+.scr{position:absolute;inset:0;z-index:6;overflow:auto;background:#eef6fc;padding:calc(18px + var(--st)) calc(18px + var(--sr)) calc(22px + var(--sb)) calc(18px + var(--sl))}
+.scr>.col{max-width:440px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.scr.home{background:#9fd4f5}
+.top{display:flex;align-items:center;gap:10px}
+.rnd{width:48px;height:48px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
+.rnd svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ttl{font:800 24px "Baloo 2"}
+.lbl{font-size:13px;font-weight:700;color:var(--mut)}
+.me{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px 0 4px;border-radius:999px;font-size:15px}
+.av{border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--ink);background:#fff;display:block;flex:none}
+.logo{text-align:center;font:800 76px/.9 "Baloo 2";letter-spacing:-1px;margin-top:4px}
+.logo+div{text-align:center;font-size:14px;font-weight:600;margin-top:-8px}
+.big{align-self:center;width:176px;height:176px;border-radius:50%;border:4px solid var(--ink);overflow:hidden;background:#fff}
+.big img{width:100%;height:100%;object-fit:cover;object-position:50% 0;display:block}
+.hero{text-align:center;font:800 20px "Baloo 2";margin-top:-6px}
+.grow{flex:1}
+.cta{height:62px;border-radius:20px;background:var(--y);font:800 22px/1 "Baloo 2";display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:none}
+.cta small{font:600 11px "Be Vietnam Pro"}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mode{height:58px;line-height:1.15;padding:4px 8px}
+.mode small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.mode:disabled{border-style:dashed;border-color:var(--mut);background:rgba(255,255,255,.55);color:#3b4257}
+.namebox{display:flex;align-items:center;gap:8px;height:52px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:0 14px;margin-top:-6px}
+.namebox input{flex:1;border:0;outline:0;font:700 18px "Be Vietnam Pro";color:var(--ink);background:transparent}
+.namebox span{font-size:12px;color:var(--mut)}
+.card{position:relative;padding:7px;text-align:left;border-radius:18px}
+.card img{width:100%;height:118px;object-fit:contain;border-radius:12px;display:block;background:#fff}
+.card b{display:block;font:800 18px/1.1 "Baloo 2";margin-top:6px}.card span{font-size:12px;font-weight:600}
+.card[aria-pressed=true]{background:var(--y);border-width:4px;box-shadow:0 0 0 3px var(--y)}
+.vs{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px}
+.vs b{font:800 17px "Baloo 2"}.vs .x{flex:1;text-align:center;font:800 15px "Baloo 2";color:var(--mut)}
+.opp{display:flex;gap:8px}
+.opp button{flex:1;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:999px;font-size:14px}
+.opp button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lv{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 14px;text-align:left;font-weight:600;font-size:13px;line-height:1.35}
+.lv b{font:800 20px "Baloo 2";width:52px;flex:none}
+.lv[aria-pressed=true]{background:var(--y);border-width:4px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
+.seg button{border:0;border-radius:0;min-height:56px;line-height:1.2}
+.seg button small{display:block;font-size:11px;font-weight:600}
+.seg button[aria-checked=true]{background:var(--ink);color:#fff}
+.tile{display:flex;flex-direction:column;gap:2px;min-height:64px;padding:8px 12px;text-align:left}
+.tile span{font-size:12px;font-weight:700;color:var(--mut)}.tile b{font:800 17px "Baloo 2"}
+.tile:disabled{border-style:dashed;background:rgba(255,255,255,.6)}
+.link{border:0;background:none;min-height:44px;text-decoration:underline;font-size:14px;color:var(--ink)}
+/* modal cards over the match */
+.ov{position:absolute;inset:0;z-index:7;background:rgba(15,24,48,.62);overflow:auto;padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl));display:flex;align-items:flex-start;justify-content:center}
+.panel{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:max(0px,calc(20vh - 60px))}
+.panel>b.h{font:800 28px/1.05 "Baloo 2";text-align:center}
+.panel .ybtn{height:56px;border-radius:18px;background:var(--y);font:800 21px "Baloo 2"}
+.tg{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:600;border:0;padding:0;background:none;border-radius:0;width:100%}
+.tg i{width:46px;height:26px;border-radius:999px;background:var(--line);border:2px solid var(--ink);position:relative;flex:none}
+.tg i::after{content:"";position:absolute;left:2px;top:1px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--ink);box-sizing:border-box}
+.tg[aria-checked=true] i{background:var(--ink)}.tg[aria-checked=true] i::after{left:auto;right:2px;background:var(--y)}
+.tgs{display:flex;flex-direction:column;gap:2px;border-top:2px solid var(--line);padding-top:8px}
+.exh{display:flex;align-items:center;gap:10px}
+.exh span{width:40px;height:40px;border-radius:50%;background:#dc2626;color:#fff;display:grid;place-items:center;font:800 24px "Baloo 2";flex:none}
+.exh b{font:800 24px/1.1 "Baloo 2"}
+.kdia{position:relative;height:118px;border-radius:14px;background:#2f6fb3;overflow:hidden;color:#fff;font-size:12px;font-weight:700}
+.kdia .net{position:absolute;left:0;right:0;top:0;height:6px;background:#fff}
+.kdia .kz{position:absolute;left:0;right:0;top:6px;height:46px;background:rgba(220,38,38,.55);border-bottom:3px solid #fff}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:#eef6fc;border-radius:14px;padding:8px 4px;font-size:11px;font-weight:600}
+.stats b{display:block;font:800 24px/1 "Baloo 2"}
+.score{display:flex;align-items:center;justify-content:center;gap:14px;font:800 40px "Baloo 2"}
+.muted{font-size:13px;color:var(--mut);text-align:center}
+.help p{margin:0;font-size:14px}
+.credit{font-size:12px;color:var(--mut);line-height:1.45}
+.loading{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(15,24,48,.6);color:#fff;font:800 22px "Baloo 2";text-align:center;padding:20px}
+@media (orientation:landscape) and (max-height:500px){
+ .scr>.col{max-width:620px}
+ .logo{font-size:56px}.big{width:110px;height:110px}
+ #cards{grid-template-columns:repeat(4,1fr)}
+ .card img{height:96px}
+ .panel{margin-top:0}
+}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="stage" id="stage">
+ <div class="load" id="load">Đang tải…</div>
+ <!-- match HUD -->
+ <div class="sb" id="hud" hidden>
+  <button class="pz" id="bPause" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/></svg></button>
+  <div class="side"><span class="nm" id="nP">Bạn</span><i class="dot" id="srvP" aria-label="đang giao"></i><span class="sc" id="sP">0</span></div>
+  <div class="mid"><small id="callL">Gọi điểm</small><b id="call">0 – 0</b></div>
+  <div class="side"><span class="sc" id="sA">0</span><i class="dot" id="srvA" aria-label="đang giao" hidden></i><span class="nm" id="nA">Máy</span></div>
+ </div>
+ <div class="dh" id="dh" hidden><div class="l1"><button class="pz" id="bPause2" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/></svg></button><div class="dn"><b id="dhN"></b><span id="dhV"></span></div><div class="cnt"><b id="dhC"></b><span id="dhS"></span></div></div><div class="dots" id="dhD"></div></div>
+ <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
+ <div class="hint" id="hint" hidden></div>
+ <div class="toast" id="toast" hidden></div>
+ <div class="pops" id="pops"></div>
+ <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
+ <div class="pads" id="pads" hidden>
+  <button class="it giu" data-k="giu" aria-label="Giữ bóng: bỏ nhỏ hoặc thả bóng an toàn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 Q12 1 21 19 M21 19 l-3 -1 M21 19 l0 -3"/></svg>Giữ bóng</button>
+  <button class="it tan" data-k="tan" aria-label="Tấn công: đánh mạnh hoặc đập bóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z"/></svg>Tấn công</button>
+  <button class="it bat" data-k="bat" aria-label="Bất ngờ: đánh bổng hoặc bỏ ngắn sang góc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg>Bất ngờ</button>
+  <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
+ </div>
+ <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
+ <div class="kidnote" id="kidN" hidden>Không chạm thì vẫn tự đánh</div>
+
+ <!-- home -->
+ <section class="scr home" id="home" hidden><div class="col">
+  <div class="top"><button class="me" id="hMe" aria-label="Đổi tên và nhân vật"><img class="av" id="hMeImg" width="36" height="36" alt=""><span id="hMeName">Bạn</span></button><div class="grow"></div>
+   <button class="rnd" id="hSet" aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
+  <div class="logo">PIK!</div><div>Pickleball 3D</div>
+  <div class="big"><img id="hBig" alt=""></div>
+  <div class="hero" id="hHero"></div>
+  <div class="grow"></div>
+  <button class="cta" id="bQuick"><span>Đấu nhanh</span><small id="qSub"></small></button>
+  <div class="grid2">
+   <button class="mode" id="bVsAI">Đấu với máy<small>Chọn nhân vật, mức, luật</small></button>
+   <button class="mode" id="bPrac">Luyện tập<small>9 bài kỹ năng · Học chơi</small></button>
+   <button class="mode" disabled>Đánh giải<small>Đợt 2</small></button>
+   <button class="mode" disabled>Thử thách ngày<small>Đợt 2</small></button>
+   <button class="mode" disabled>Đánh đôi<small>Đợt 3</small></button>
+   <button class="mode" disabled>Online<small>Đợt 3</small></button>
+  </div>
+ </div></section>
+
+ <!-- practice -->
+ <section class="scr" id="prac" hidden><div class="col">
+  <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Luyện tập</div></div>
+  <div class="seg3" role="radiogroup" aria-label="Mức độ" id="pLv"><button role="radio" data-k="easy">Dễ</button><button role="radio" data-k="mid">Vừa</button><button role="radio" data-k="hard">Khó</button></div>
+  <button class="lesson" id="bLearn"><span class="pl" aria-hidden="true">▶</span><span><b>Basics · 60s</b><small>Học chơi 60 giây: chạy, giao, giữ nút, vuốt</small></span><i id="learnOk"></i></button>
+  <div class="drills" id="drills"></div>
+  <div class="ptot" id="pTot"></div>
+  <div class="muted">Mỗi bài 10 bóng. 5, 7, 9 quả trúng được 1, 2, 3 sao. Mức đổi tốc độ máy và khoảng Chuẩn.</div>
+ </div></section>
+
+ <!-- choose name and character -->
+ <section class="scr" id="pick" hidden><div class="col">
+  <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Nhập tên</div></div>
+  <label class="lbl" for="nameIn">Tên hiện trên bảng điểm</label>
+  <div class="namebox"><input id="nameIn" maxlength="14" placeholder="Gõ tên của bạn" autocomplete="off" spellcheck="false"><span id="nameN">0/14</span></div>
+  <div class="lbl">Chọn nhân vật</div>
+  <div class="grid2" id="cards"></div>
+  <div class="trait" id="trait"></div>
+  <div class="grow"></div>
+  <button class="cta" id="bPickNext">Tiếp tục</button>
+ </div></section>
+
+ <!-- match setup -->
+ <section class="scr" id="setup" hidden><div class="col">
+  <div class="top"><button class="rnd" data-back="pick" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Thiết lập trận</div></div>
+  <div class="vs"><img class="av" id="vsMe" width="44" height="44" alt=""><b id="vsMeN"></b><span class="x">đấu với</span><b id="vsAiN"></b><img class="av" id="vsAi" width="44" height="44" alt=""></div>
+  <div class="lbl">Đối thủ</div>
+  <div class="opp" id="opp"></div>
+  <div class="lbl">Mức độ</div>
+  <div style="display:flex;flex-direction:column;gap:8px" id="lvls">
+   <button class="lv" data-k="easy"><b>Dễ</b>Chạm là đánh, không cần canh nhịp. Trẻ em chơi được.</button>
+   <button class="lv" data-k="mid"><b>Vừa</b>Thả nút đúng nhịp. Tự chạy nếu bạn không kéo cần. Máy cân sức.</button>
+   <button class="lv" data-k="hard"><b>Khó</b>Nhịp hẹp, tự chọn hướng. Máy nhanh và ít hỏng.</button>
+  </div>
+  <div class="lbl">Luật tính điểm</div>
+  <div class="seg" role="radiogroup" aria-label="Luật tính điểm" id="rulesSeg">
+   <button role="radio" data-k="std">Chuẩn<small>Chỉ bên giao được điểm</small></button>
+   <button role="radio" data-k="fast">Nhanh<small>Pha nào cũng tính điểm</small></button>
+  </div>
+  <div class="grid2">
+   <button class="tile" disabled><span>Sân đấu</span><b>Công viên</b><span>Thêm sân ở đợt 2</span></button>
+   <button class="tile" disabled><span>Vật phẩm</span><b>Chưa có</b><span>Đợt 2</span></button>
+  </div>
+  <div class="grow"></div>
+  <button class="cta" id="bGo">Vào sân</button>
+  <button class="link" id="bWatch">Xem máy đấu máy</button>
+ </div></section>
+
+ <!-- pause -->
+ <div class="ov" id="pause" hidden><div class="panel">
+  <b class="h">Tạm dừng</b>
+  <button class="ybtn" id="bResume">Tiếp tục</button>
+  <div class="grid2"><button id="bRestart">Chơi lại</button><button id="bHow">Cách chơi</button></div>
+  <div class="tgs" id="tgsP"></div>
+  <button class="link" id="bExit">Thoát về trang chủ</button>
+ </div></div>
+
+ <!-- how to play -->
+ <div class="ov" id="how" hidden><div class="panel help">
+  <b class="h">Cách chơi</b>
+  <p><b>Ba nút ý định.</b> Giữ bóng: Dink, vuốt lên là Drop. Tấn công: Drive, vuốt lên là Smash. Bất ngờ: Angle, vuốt lên là Lob. Mức Dễ không cần vuốt, máy tự chọn cú hợp chỗ đứng.</p>
+  <p><b>Giữ nút để xem trước.</b> Đang giữ, tên cú hiện phía trên nút và sân hiện đường bóng chấm chấm tới chỗ rơi. Trượt ngón sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
+  <p><b>Canh nhịp.</b> Vợt sáng dần khi bóng tới, thả nút lúc vợt sáng nhất để được "Chuẩn!".</p>
+  <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất phát sáng vàng kèm chữ "Nên". Mức Khó không có gợi ý.</p>
+  <p><b>Giao bóng.</b> Nhấn rồi thả một nút. Nhân vật thả bóng từ tay trái và đánh từ dưới lên.</p>
+  <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình.</p>
+  <p><b>Bàn phím.</b> J Giữ bóng, K Tấn công, L Bất ngờ; mũi tên trái hoặc phải lúc thả để chọn hướng; W A S D để chạy; Space giao bóng; Esc tạm dừng.</p>
+  <button class="ybtn" id="bHowOk">Đã hiểu</button>
+ </div></div>
+
+ <!-- settings from home -->
+ <div class="ov" id="settings" hidden><div class="panel">
+  <b class="h">Cài đặt</b>
+  <div class="tgs" id="tgsS"></div>
+  <p class="credit">Bản chơi thử, chưa kiểm tra trên điện thoại thật. Nhân vật dựng bằng Tripo. Chuyển động forehand, vô lê và đập bóng từ bộ dữ liệu tennis của Pulgarin-Giraldo J.D. và cộng sự (2017, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); bước chạy từ thư viện mocap CMU (mocap.cs.cmu.edu). Giao bóng, với tay và khuỵu gối được tính bằng IK trong game.</p>
+  <button class="ybtn" id="bSetOk">Xong</button>
+ </div></div>
+
+ <!-- rule explanation after the first fault of each kind -->
+ <div class="ov" id="explain" hidden><div class="panel">
+  <div class="exh"><span aria-hidden="true">!</span><b id="exT"></b></div>
+  <div id="exD" style="font-size:15px;line-height:1.5"></div>
+  <div class="kdia" id="exK" hidden><div class="net"></div><div class="kz"></div><div style="position:absolute;left:10px;top:18px">Vùng bếp: chỉ đánh bóng đã nảy</div><div style="position:absolute;left:10px;top:66px">Đứng sau vạch: vô lê thoải mái</div></div>
+  <div class="muted" id="exS"></div>
+  <button class="ybtn" id="bExOk">Đã hiểu</button>
+ </div></div>
+
+ <!-- drill card -->
+ <div class="ov" id="dsheet" hidden><div class="panel">
+  <div class="dsh" id="dsT"></div>
+  <div id="dsB" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button class="ybtn" id="dsGo">Bắt đầu · 10 bóng</button>
+  <button class="link" id="dsX">Đóng</button>
+ </div></div>
+
+ <!-- drill result -->
+ <div class="ov" id="dres" hidden><div class="panel">
+  <b class="h" id="drT"></b>
+  <div class="bigst" id="drS"></div>
+  <div class="dots" id="drD"></div>
+  <div class="muted" id="drM"></div>
+  <button class="ybtn" id="drAgain">Tập lại</button>
+  <div class="grid2"><button id="drOther">Bài khác</button><button id="drHome">Trang chủ</button></div>
+ </div></div>
+
+ <!-- end of match -->
+ <div class="ov" id="over" hidden><div class="panel">
+  <b class="h" id="oT"></b>
+  <div class="score"><img class="av" id="oMe" width="56" height="56" alt=""><span id="oS"></span><img class="av" id="oAi" width="56" height="56" alt=""></div>
+  <div class="muted" id="oSub"></div>
+  <div class="stats"><div><b id="oR">0</b>chạm, pha dài nhất</div><div><b id="oOk">0</b>cú Chuẩn</div><div><b id="oK">0</b>lỗi vùng bếp</div></div>
+  <div style="font-size:14px;line-height:1.45" id="oTip"></div>
+  <button class="ybtn" id="bAgain">Đấu lại</button>
+  <button id="bChange">Đổi nhân vật hoặc mức</button>
+ </div></div>
+ <div class="loading" id="loading" hidden></div>
+</div>
