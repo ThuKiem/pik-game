@@ -21,7 +21,7 @@ print('front',{k:front[k] for k in 'x0 x1 y0 y1 neck'.split()},'back neck',back[
 def shirt(p,isfront):
   m=p['m'];W,H=p['W'],p['H'];cx=p['cx']
   if isfront:
-    half=W*44/470;top=p['y0']+H*2/332;apex=p['y0']+H*.27;bw=W*13/470
+    half=W*44/470;top=p['y0']+H*2/332;apex=p['y0']+H*.22;bw=W*13/470
     dx=np.abs(xx-cx);vline=apex-(apex-top)*dx/half;bwv=bw*np.sqrt(1+((apex-top)/half)**2)
     put(m&(dx<=half)&(yy<vline),SKIN,SKINS)
     put(m&(dx<=half+bw)&(yy>=vline)&(yy<vline+bwv)&(yy<apex+bwv),NAVY,NAVYS)
@@ -44,13 +44,21 @@ shirt(front,True);shirt(back,False)
 q=op&(xx<W0*.25)&(yy>H0*.6)&(yy<H0*.68)
 lum=B[...,:3].mean(-1);qq=q&(lum>150)
 f=np.clip(lum/240,.6,1.06)[...,None]
-B[qq,:3]=(NAVY*f[qq]).clip(0,255);S[qq,:3]=(NAVYS*f[qq]).clip(0,255)
+QN=np.array([22,27,50]);QNS=np.array([15,19,40]);B[qq,:3]=(QN*f[qq]).clip(0,255);S[qq,:3]=(QNS*f[qq]).clip(0,255)
 print('shorts px',qq.sum())
-# ---- giày: phần xanh dương -> trắng
-sh=op&(xx>=W0*.25)&(xx<W0*.3125)&(yy>=H0*.0625)&(yy<H0*.125)
-r,g,b=[B[...,i].astype(int) for i in range(3)];blue=sh&(b>r+40)&(b>g+30)
-l2=np.clip((B[...,:3].max(-1)/255.)*1.15,.55,1)[...,None]
-B[blue,:3]=(np.array([240,240,244])*l2[blue]).clip(0,255);S[blue,:3]=(np.array([200,202,215])*l2[blue]).clip(0,255);print('shoe px',blue.sum())
+# ---- giày: thân trắng, dây trắng, viền đế và gót xanh than
+x0,y0=int(W0*.25),int(H0*.0625);t=int(W0*.0625)
+sub=B[y0:y0+t,x0:x0+t];subS=S[y0:y0+t,x0:x0+t];ty,tx=np.mgrid[0:t,0:t];k=t/128
+r,g,b=[sub[...,i].astype(int) for i in range(3)];lum=sub[...,:3].mean(-1)
+bg=(abs(r-sub[2,2,0])<12)&(abs(g-sub[2,2,1])<12)&(abs(b-sub[2,2,2])<12)
+blue=~bg&(b>r+40)&(b>g+30);dark=~bg&(lum<110)
+SN=np.array([30,38,72]);SNS=np.array([20,26,56])
+nav=dark&((ty<12*k)|((tx<30*k)&(ty>8*k)&(ty<46*k)))
+wht=(blue|dark)&~nav
+l2=np.clip(sub[...,:3].max(-1)/255*1.1,.82,1)[...,None]
+sub[wht,:3]=(np.array([244,244,247])*l2[wht]).clip(0,255);subS[wht,:3]=(np.array([205,207,220])*l2[wht]).clip(0,255)
+sub[nav,:3]=SN;subS[nav,:3]=SNS
+print('shoe white',wht.sum(),'navy',nav.sum())
 # ---- dây cổ tay -> xanh than
 wb=op&(yy>H0*.355)&(yy<H0*.375)&(xx>W0*.18)&(xx<W0*.255);put(wb,NAVY,NAVYS);print('band px',wb.sum())
 v.set_images({3:Image.fromarray(B),10:Image.fromarray(S)})
