@@ -4,7 +4,7 @@
 import sys,json
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
-SRC,OUT=sys.argv[1:3]
+SRC,OUT=sys.argv[1:3];ONLY=sys.argv[3].split(',') if len(sys.argv)>3 else None
 OUT_H=1200
 # hộp vùng và điểm lấy màu gốc, theo toạ độ ảnh cao 900 (bản cắt cũ, cùng khung cắt)
 Z={
@@ -25,6 +25,7 @@ def comps(sel,minpx):
     return keep
 def dil(m,n):return np.asarray(Image.fromarray(m.astype(np.uint8)*255).filter(ImageFilter.MaxFilter(2*n+1)))>0
 for k,zs in Z.items():
+    if ONLY and k not in ONLY:continue
     im=Image.open(f'{SRC}/{k}.png').convert('RGB');a=np.asarray(im).astype(float)
     # ---- nền: tô loang từ góc, thêm các khoảng trắng kín
     near=np.abs(a-255).sum(2)<40
