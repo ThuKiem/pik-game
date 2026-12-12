@@ -950,7 +950,7 @@ function postIK(A){
   if(wR>.001){const el=Bn.RightForeArm.getWorldPosition(new V3()),hp=Bn.Hips.getWorldPosition(new V3()),nk=Bn.Neck.getWorldPosition(new V3());
    if(el.distanceTo(_seg(el,hp,nk))<.17*A.H/1.62)ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,wrist,sRw.clone().add(dirW(A,new V3(-1,-.15,-.05))),wR,handQ)} // elbow out, away from the ribs
   const sLw=Bn.LeftArm.getWorldPosition(new V3());
-  ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,ptW(A,S.wl),sLw.clone().add(dirW(A,new V3(.4,-.5,.05))),wL,null);
+  ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,ptW(A,S.H).sub(offB(A)),sLw.clone().add(dirW(A,new V3(.4,-.5,.05))),wL,null);
  }
  if(rc){
   const left=rc.Tc-now,w=left>0?ss(1-left/.3):Math.max(0,1+left/.22);
@@ -974,6 +974,7 @@ function crouch(A,c){const Bn=A.C.B,ft=[],legs=[['LeftUpLeg','LeftLeg','LeftFoot
  const fw=dirW(A,new V3(0,0,1));
  legs.forEach(([u,l,f],i)=>ik2(Bn[u],Bn[l],Bn[f],ft[i][0],ft[i][2].clone().addScaledVector(fw,.5),1,ft[i][1]))}
 function postIK2(A){if(!A.C||state==='menu')return;
+ if(B.held===A)curlFingers(A);
  fetchIK(A);if(A.drib)dribIK(A);
  const t=now-(A.split||-9);if(state==='rally'&&t<.32&&!(A.swing&&!A.swing.done))crouch(A,.07*Math.sin(Math.PI*t/.32));
  // head follows the ball
@@ -981,7 +982,13 @@ function postIK2(A){if(!A.C||state==='menu')return;
  const fw=dirW(A,new V3(0,-.15,1)).normalize(),ang=fw.angleTo(to),k=ang>1.1?1.1/ang:1;
  const q=new Q4().slerp(new Q4().setFromUnitVectors(fw,to),k*.75);A.lookQ=(A.lookQ||new Q4()).slerp(q,.25);
  setWorldQ(hd,A.lookQ.clone().multiply(hd.getWorldQuaternion(new Q4())))}
-function ballInHand(A){const p=A.C.B.LeftHand.getWorldPosition(new V3());p.y-=.06;B.p.copy(p);B.v.set(0,0,0)}
+// the ball sits in the palm of the left hand (fingers close round it in curlFingers), not under the wrist
+function ballInHand(A){const pm=palmOf(A);B.p.copy(pm.c).addScaledVector(pm.n,BR+.006);B.v.set(0,0,0);A._ballOff=B.p.clone().sub(A.C.B.LeftHand.getWorldPosition(new V3()))}
+const offB=A=>A._ballOff?A._ballOff.clone():new V3(0,-.06,0); // ball position relative to the wrist, from the last frame
+const FING=[['LeftHandIndex',[.38,.5,.35]],['LeftHandMiddle',[.38,.5,.35]],['LeftHandRing',[.42,.5,.35]],['LeftHandPinky',[.46,.5,.35]]];
+function curlFingers(A,k=1){const Bn=A.C.B;if(!Bn.LeftHandMiddle1)return;const pm=palmOf(A);
+ for(const[f,ang]of FING)for(let i=0;i<3;i++){const b=Bn[f+(i+1)];if(!b)continue;setWorldQ(b,new Q4().setFromAxisAngle(pm.s,-ang[i]*k).multiply(b.getWorldQuaternion(new Q4())))}
+ for(let i=1;i<=3;i++){const b=Bn['LeftHandThumb'+i];if(b)setWorldQ(b,new Q4().setFromAxisAngle(pm.f,(A.s>0?1:1)*-.35*k).multiply(b.getWorldQuaternion(new Q4())))}}
 
 // ---------- ball physics: gravity, air drag, spin ----------
 const G=9.8,BR=.037,NETH=.89,KD=.035,KM=.0018;
@@ -1873,7 +1880,7 @@ function dribIK(S){const D=S.drib;if(!D||!S.C)return;const Bn=S.C.B,sL=Bn.LeftAr
  else if(D.ph==='push')dy=-.12*ss(D.t/.14);
  else if(D.ph==='air')dy=-.12;
  else if(D.ph==='end')w=Math.max(0,1-D.t/.3);
- ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,tgt.add(new V3(0,dy+.06,0)),pole,w,null)}
+ ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,tgt.add(new V3(0,dy,0)).sub(offB(S)),pole,w,null)}
 let lastNet=false;
 
 // ---- test only (#test...,film): measure how close the serving arm and paddle come to the body, and film the serve ----
@@ -1884,7 +1891,15 @@ function bodyClear(A){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new V3()),k=hs(
  const pts={elbow:w('RightForeArm'),hand,mid:hand.clone().lerp(face,.5),face,tip};
  const fa=w('RightForeArm');for(let i=1;i<4;i++)pts['fore'+i]=fa.clone().lerp(hand,i/4);
  let best={d:9};for(const[a,b,r,cn]of caps){const A1=w(a),B1=w(b);for(const pn in pts){const d=segDist(pts[pn],A1,B1)-r;if(d<best.d)best={d,pn,cn}}}return best}
-window.__film=HASH.includes('film');if(HASH.includes('nooutline'))setTimeout(()=>{for(const A of ATH)if(A.C&&A.C.outlines)A.C.outlines.forEach(o=>o.visible=false)},0);
+window.__film=HASH.includes('film');
+// palm of the left hand: centre between wrist and the finger roots, and the direction the palm faces
+function palmOf(A){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new V3()),h=w('LeftHand'),m=w('LeftHandMiddle1'),f=m.clone().sub(h),sd=w('LeftHandIndex1').sub(w('LeftHandPinky1'));
+ return{c:h.clone().lerp(m,.62),n:new V3().crossVectors(f,sd).normalize(),f:f.normalize(),s:sd.normalize()}}
+window.__palmLog=HASH.includes('palm');
+function palmTest(){if(!window.__palmLog||state!=='serve')return;const S=ATH[server];if(!S||!S.C||B.held!==S)return;
+ const pm=palmOf(S),d=B.p.distanceTo(pm.c),side=B.p.clone().sub(pm.c).dot(pm.n);console.log('PALM',stT.toFixed(2),S.drib?S.drib.ph:'srv',d.toFixed(3),side.toFixed(3));
+ const f=Math.round(stT*4);if(f!==window.__pf){window.__pf=f;const c=pm.c,fw=dirW(S,new V3(0,0,1)),lf=dirW(S,new V3(1,0,0));
+  for(const[nm,o]of[['front',fw.clone().multiplyScalar(.7).addScaledVector(lf,.25)],['side',lf.clone().multiplyScalar(.7).addScaledVector(fw,.2)]]){cam.position.copy(c).add(o);cam.position.y+=.12;cam.lookAt(c);cam.fov=35;cam.updateProjectionMatrix();R.render(scene,cam);console.log('IMG',nm,String(f).padStart(3,'0'),R.domElement.toDataURL('image/jpeg',.85))}}}if(HASH.includes('nooutline'))setTimeout(()=>{for(const A of ATH)if(A.C&&A.C.outlines)A.C.outlines.forEach(o=>o.visible=false)},0);
 {const m=HASH.match(/stopph=(\w+)/);if(m)window.__stopAt=()=>m[1].startsWith('sv')?!!(ATH[server].srv&&ATH[server].srv.started&&ATH[server].srv.t>=+m[1].slice(2)/100):m[1]==='drib'?!!(ATH[server].drib&&ATH[server].drib.ph==='air'&&ATH[server].drib.k.bounced):m[1]==='push'?!!(ATH[server].drib&&ATH[server].drib.ph==='push'&&ATH[server].drib.t>.1):!!(FETCH&&FETCH.ph===m[1]&&FETCH.t>(m[1]==='fly'?.6:.38))}
 // ---------- loop ----------
 function update(dt){
@@ -1897,7 +1912,7 @@ function update(dt){
   const f=Math.round(S.srv.t*100);if(f%10===0&&f!==window.__lastF){window.__lastF=f;const h=S.holder.position,fw=dirW(S,new V3(0,0,1)),rt=dirW(S,new V3(-1,0,0));
    for(const[nm,o]of[['front',fw.clone().multiplyScalar(2.6).addScaledVector(rt,1.2)],['right',rt.clone().multiplyScalar(2.6).addScaledVector(fw,.3)]]){cam.position.copy(h).add(o);cam.position.y=1.2*hs(S);cam.lookAt(h.x,.8*hs(S),h.z);cam.fov=45;cam.updateProjectionMatrix();R.render(scene,cam);console.log('IMG',nm,f,R.domElement.toDataURL('image/jpeg',.8))}}}}
  if(inGame){
-  if(B.held&&B.held.C)ballInHand(B.held);
+  if(B.held&&B.held.C)ballInHand(B.held);palmTest();
   for(const A of ATH)serveEvents(A);
   replanP();for(const A of ATH)moveAth(A,dt);
   if(state==='serve'){
