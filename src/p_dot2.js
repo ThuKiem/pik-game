@@ -145,7 +145,7 @@ function renderTour(){
   else if(res){cls='lost';right='✗ '+res.sa+'–'+res.sb}
   else if(r===t.round&&t.state==='play'){cls='cur';right='▶'}
   const who=known&&!(r>t.round&&t.state==='play')?`${slotName(t,o)} <small>${CH[slotCh(t,o)].name}</small>`:'Chưa rõ';
-  const img=who==='Chưa rõ'?'':`<img src="${IMG(slotCh(t,o))}" alt="">`;
+  const img=who==='Chưa rõ'?'':`<img src="${AV(slotCh(t,o))}" alt="">`;
   p.insertAdjacentHTML('beforeend',`<div class="trow ${cls}">${img||'<img alt="" style="background:#dbe3f0">'}<div class="l"><div class="r">${R.name} · ${R.to} điểm</div><div class="o">${who}</div><div class="c">Sân ${COURTS[TOUR_COURT[r]]}</div></div><div class="s">${right}</div></div>`);
   const others=t.res[r].slice(1).filter(Boolean);
   if(others.length)p.insertAdjacentHTML('beforeend',`<div class="tsub">Nhánh khác: ${others.map(m=>`${slotName(t,m.w)} thắng ${slotName(t,m.w===m.a?m.b:m.a)} ${Math.max(m.sa,m.sb)}–${Math.min(m.sa,m.sb)}`).join(' · ')}</div>`);
@@ -335,7 +335,7 @@ $('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';show('home
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
 {const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.classList.add('new');b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
- d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=IMG(ch);
+ d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=AV(ch);
  d.querySelector('b').textContent=String(pr.name||'Người chơi').slice(0,14)+' · '+CH[ch].name+(me?' (bạn)':'');
  const r=d.querySelector('.r');r.textContent=role==='host'?'Chủ phòng':pr.ready?'✓ Sẵn sàng':'Chưa sẵn sàng';if(role!=='host'&&!pr.ready)r.className='r w';return d}
 function mpNet(){const net=$('mpNet');if(!net)return;const o=mpOther();
@@ -489,6 +489,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .slot small{font:600 9px/1.1 "Be Vietnam Pro";text-transform:none;color:var(--mut);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lk-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:300px}
 .lk-stage img{position:relative;z-index:2;height:270px;width:auto;max-width:100%;object-fit:contain;margin-bottom:-26px}
+#lkImg.art{height:286px;margin-bottom:-18px}.lk-3d{position:absolute;top:4px;right:0;z-index:3;min-height:30px;padding:0 10px;border-radius:999px;font:800 13px 'Baloo 2';border:2px solid var(--ink);background:#fff;box-shadow:0 2px 0 var(--ink)}
 .lk-pod{width:92%;height:54px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8fd16a,#5aa63e 70%);border:3px solid var(--ink);box-shadow:0 7px 0 #6b4f2a,0 7px 0 3px var(--ink);position:relative;z-index:1}
 .lk-pod::before,.lk-pod::after{content:"";position:absolute;top:18%;bottom:18%;width:3px;background:#f1f5f9;border-radius:2px;transform:skewX(-14deg)}.lk-pod::before{left:28%}.lk-pod::after{right:28%;transform:skewX(14deg)}
 .lk-st{position:relative;z-index:3;margin-top:-14px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font:800 13px "Be Vietnam Pro";box-shadow:0 3px 0 var(--ink);text-align:center;max-width:100%}
@@ -522,7 +523,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 function toast8(t){const d=document.createElement('div');d.className='toast8';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 $('tour').insertAdjacentHTML('afterend',`<section class="scr" id="locker" hidden><div class="col">
  <div class="lk-top"><button class="rnd" id="lkBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lk-ttl">TỦ ĐỒ</div><div class="wal" id="lkWal"></div></div>
- <div class="lk-hero"><div class="lk-col" id="lkL"></div><div class="lk-stage"><img id="lkImg" alt=""><div class="lk-pod"></div><div class="lk-st" id="lkSt"></div></div><div class="lk-col" id="lkR"></div></div>
+ <div class="lk-hero"><div class="lk-col" id="lkL"></div><div class="lk-stage"><img id="lkImg" alt=""><button id="lk3d" class="lk-3d" hidden>3D</button><div class="lk-pod"></div><div class="lk-st" id="lkSt"></div></div><div class="lk-col" id="lkR"></div></div>
  <div><div class="lk-tabs" role="radiogroup" aria-label="Loại món" id="lkTabs"></div>
  <div class="lk-panel"><div class="lk-f" id="lkF"></div><div class="lk-grid" id="lkGrid"></div><div class="lk-msg" id="lkMsg"></div></div></div>
  <div class="lk-foot"><button class="lk-tog" role="switch" id="lkFair">Đấu công bằng<i></i></button><button class="lk-info" id="lkInfo" aria-label="Giải thích">i</button></div>
@@ -676,7 +677,12 @@ function tapColor(c,z){S8.msg='';if(colOwned(c)){setLook(z,c.hex);return}
  d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();if(a==='buy'){wallet-=c.price;LS.set('pik_wallet',wallet);ownC.push(c.id);LS.set('pik_colors',ownC);d.remove();setLook(z,c.hex)}};document.body.append(d)}
 // xem trước: dựng nhân vật vào một cảnh nhỏ, chụp ra ảnh
 let pv=null;
-async function lookPreview(){const key=pick.me,img=$('lkImg');if(img.dataset.k!==key){img.src=IMG(key);img.dataset.k=key}
+// ảnh toàn thân vẽ bằng Gemini (site/full/<key>.png): hiện mặc định; nút 3D hoặc tab Màu đồ cho xem nhân vật 3D mặc đúng đồ
+const FULL=new Set(['moon','truu']);
+async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key)&&!S8.v3d&&S8.tab!=='mau';
+ if(tg){tg.hidden=!FULL.has(key)||S8.tab==='mau';tg.textContent=S8.v3d?'Ảnh':'3D';tg.onclick=()=>{S8.v3d=!S8.v3d;lookPreview()}}
+ img.classList.toggle('art',art);if(art){img.src='full/'+key+'.png';img.dataset.k='';return}
+ if(img.dataset.k!==key){img.src=IMG(key);img.dataset.k=key}
  if(!cache[key])cache[key]=await buildChar(key);const c=cache[key];if(!c.wrap.parent||c.wrap.parent.type==='Scene'){}dress(c,eqIds());
  if(!pv){pv={sc:new THREE.Scene(),cam:new THREE.PerspectiveCamera(30,.8,.1,20),rt:new THREE.WebGLRenderTarget(256,320,{samples:4})};pv.sc.add(new THREE.HemisphereLight(0xffffff,0x8899aa,2.2));const dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(1,3,4);pv.sc.add(dl)}
  applyLook8(c,looks[key]||null);const par=c.wrap.parent,pp=c.wrap.position.clone(),pq=c.wrap.quaternion.clone();pv.sc.add(c.wrap);c.wrap.position.set(0,0,0);c.wrap.quaternion.identity();c.wrap.updateMatrixWorld(true);
@@ -684,7 +690,7 @@ async function lookPreview(){const key=pick.me,img=$('lkImg');if(img.dataset.k!=
  const old=R.getRenderTarget();R.setRenderTarget(pv.rt);R.setClearColor(0x000000,0);R.clear();R.render(pv.sc,pv.cam);const buf=new Uint8Array(256*320*4);R.readRenderTargetPixels(pv.rt,0,0,256,320,buf);R.setRenderTarget(old);
  pv.sc.remove(c.wrap);if(par){par.add(c.wrap);c.wrap.position.copy(pp);c.wrap.quaternion.copy(pq)}
  const cv=document.createElement('canvas');cv.width=256;cv.height=320;const x=cv.getContext('2d'),id=x.createImageData(256,320);for(let y=0;y<320;y++)id.data.set(buf.subarray((319-y)*1024,(320-y)*1024),y*1024);x.putImageData(id,0,0);
- if(!$('locker').hidden)img.src=cv.toDataURL()}
+ if(!$('locker').hidden&&!img.classList.contains('art'))img.src=cv.toDataURL()}
 window.__pik.items.looks=()=>looks;window.__pik.items.lookPrep=k=>cache[k]&&lookPrep(cache[k]).base;
 // ---- chọn sân (bước 9) ----
 // Trận thường, Thử thách ngày và bài tập dùng sân đã chọn (prefs.court); trận giải dùng sân của vòng (TOUR_COURT).
@@ -700,3 +706,7 @@ function renderCourtPick(){const L=$('cpL');L.innerHTML='';
   b.onclick=()=>{prefs.court=k;savePrefs();courtUI();$('courtPick').hidden=true};L.append(b)}}
 $('bCourt').onclick=()=>{renderCourtPick();$('courtPick').hidden=false};$('cpX').onclick=()=>{$('courtPick').hidden=true};
 courtUI();
+// biểu tượng nhân vật (Gemini) cạnh tên trên bảng tỉ số
+onHook('start',()=>{for(const[id,k,pre]of[['nP',pick.me,1],['nA',pick.ai,0]]){const n=$(id);if(!n)continue;let im=n.parentNode.querySelector('img.hav');
+ if(!im){im=document.createElement('img');im.className='hav';im.alt='';pre?n.before(im):n.after(im)}im.src=AV(k)}});
+document.head.insertAdjacentHTML('beforeend','<style>.hav{width:22px;height:22px;border-radius:50%;flex:none;align-self:center}</style>');
