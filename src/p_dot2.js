@@ -677,7 +677,7 @@ function tapColor(c,z){S8.msg='';if(colOwned(c)){setLook(z,c.hex);return}
  d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();if(a==='buy'){wallet-=c.price;LS.set('pik_wallet',wallet);ownC.push(c.id);LS.set('pik_colors',ownC);d.remove();setLook(z,c.hex)}};document.body.append(d)}
 // xem trước: dựng nhân vật vào một cảnh nhỏ, chụp ra ảnh
 let pv=null;
-const FULL_OK=['moon','truu','lyn','su','ian'];
+const FULL_OK=['moon','truu','lyn','su','ian','kens'];
 // ảnh toàn thân vẽ bằng Gemini (site/full/<key>.png): hiện mặc định; nút 3D hoặc tab Màu đồ cho xem nhân vật 3D mặc đúng đồ
 const FULL=new Set(FULL_OK);
 async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key)&&!S8.v3d&&S8.tab!=='mau';
