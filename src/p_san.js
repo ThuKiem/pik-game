@@ -134,8 +134,7 @@ VEN.park=()=>{const g=new THREE.Group();
  person(g,W/2+9.2,-5,0xe4572e,false,1);person(g,W/2+9.8,-7.2,0x22b5b0,false,2);person(g,-(W/2+9.6),-12.2,0x2f6fb8,true,3);
  // ghế chờ có túi và giỏ bóng
  courtside(g,W/2+3.9,2.4,-Math.PI/2);{const bag=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.5,3,10),std(0xc9cdd6,.7));bag.rotation.z=Math.PI/2;bag.position.set(W/2+3.9,.72,1.6);g.add(bag)}
- for(const[x,y,z,s]of[[-40,40,-120,2.4],[25,46,-125,2.6],[70,38,-100,2],[-80,34,-70,2]])cloud(g,x,y,z,s);
- return{g,sky:[[0,'#3d8fe0'],[.45,'#9fd2f6'],[.52,'#e8f5ff'],[1,'#e8f5ff']],fog:[0xdff0fb,45,150],hemi:[0xffffff,0x5f8f6a,1.15],sun:[0xfff3e0,2.6,6,14,9],ground:0x7cc05e,surr:0x3f8f5a,court:0x2f6db8,kit:0x5c9fdc,exp:1.05}};
+ return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#3d8fe0'],[.45,'#9fd2f6'],[.52,'#e8f5ff'],[1,'#e8f5ff']],fog:[0xdff0fb,45,150],hemi:[0xffffff,0x5f8f6a,1.15],sun:[0xfff3e0,2.6,6,14,9],ground:0x7cc05e,surr:0x3f8f5a,court:0x2f6db8,kit:0x5c9fdc,exp:1.05}};
 
 // ---- Nhà thi đấu: sàn gỗ, vách chắn thấp, khán đài hai bên và cuối sân, đèn trần ----
 VEN.hall=()=>{const g=new THREE.Group(),HX=19,HZ=22,WH=9,RISE=6;
@@ -275,12 +274,7 @@ VEN.lantern=()=>{const g=new THREE.Group();
   for(const u of[-.6,.6]){const w=new THREE.Mesh(new THREE.TorusGeometry(.25,.05,6,14),rail);w.position.set(u,.25,.42);cg.add(w)}plane(cg,1.2,.36,new THREE.MeshBasicMaterial({map:textTex('Bắp nướng','#c62828','#ffe082')}),0,1.7,.41);person(g,W/2+9.6,2,0x795548,false,2)}
  // dây điện vắt giữa các mái
  {const wl=new THREE.LineBasicMaterial({color:0x111111});for(let k=0;k<3;k++){const pts=[];for(let t=0;t<=20;t++){const x=-30+t*3;pts.push(new THREE.Vector3(x,9+k*.4-Math.sin(t/20*Math.PI)*.8,-(L/2+11.5)))}g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wl))}}
- // sao
- {const n=400,pos=new Float32Array(n*3);for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,e=.15+Math.random()*1.2;pos[k*3]=Math.cos(a)*Math.cos(e)*140;pos[k*3+1]=Math.sin(e)*140;pos[k*3+2]=Math.sin(a)*Math.cos(e)*140}
-  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));g.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:.6,fog:false,transparent:true,opacity:.85})))}
- // trăng
- const moon=new THREE.Mesh(new THREE.CircleGeometry(4,32),new THREE.MeshBasicMaterial({color:0xfff2c4,fog:false}));moon.position.set(-30,48,-110);moon.lookAt(0,0,0);g.add(moon);
- return{g,sky:[[0,'#0a1230'],[.42,'#1d2350'],[.5,'#3b2f5c'],[1,'#3b2f5c']],fog:[0x2a2448,30,120],hemi:[0xb8b0e8,0x6a4430,1.05],sun:[0xffd9a8,2.4,3,15,6],ground:0xffffff,gtex:'brick',surr:0x8a3a32,court:0x1b8577,kit:0x3aa596,exp:1.18}};
+ return{g,skyImg:'san/troi-dem.jpg',sky:[[0,'#0a1230'],[.42,'#1d2350'],[.5,'#3b2f5c'],[1,'#3b2f5c']],fog:[0x2a2448,30,120],hemi:[0xb8b0e8,0x6a4430,1.05],sun:[0xffd9a8,2.4,3,15,6],ground:0xffffff,gtex:'brick',surr:0x8a3a32,court:0x1b8577,kit:0x3aa596,exp:1.18}};
 
 // ---- Cipu (mã ciputra): khu đô thị ngoài trời, hàng cây, biệt thự, nhà cao tầng ở xa ----
 VEN.ciputra=()=>{const g=new THREE.Group();
@@ -322,14 +316,13 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  // xe hơi đỗ bên đường
  {const cc=[0xffffff,0x1d1f33,0xc62828,0x9aa4b4,0x2f6fb8];[-20,-11,9,18,27].forEach((x,k)=>car(g,x,-(L/2+10.6),Math.PI/2,cc[k]))}
  // mây
- for(const[x,y,z,s]of[[-40,40,-120,2.2],[10,48,-125,2.8],[55,36,-110,2],[-75,30,-80,1.8],[80,44,-70,2.2]])cloud(g,x,y,z,s);
  // vỉa hè, cổng, tường rào thấp và cây cảnh cho biệt thự
  {const sw=std(0xd8d2c4,.9);const walk=new THREE.Mesh(new THREE.PlaneGeometry(120,2),sw);walk.rotation.x=-Math.PI/2;walk.position.set(0,.006,-(L/2+13.2));g.add(walk);
   const wl=std(0xf4f1ea,.8),gate=std(0x2b2f36,.5,.5);for(const x of[-30,-15,0,15,30]){box(g,4,1,.2,wl,x-3.2,.5,-(L/2+15));box(g,4,1,.2,wl,x+3.2,.5,-(L/2+15));box(g,2.4,1.5,.08,gate,x,.75,-(L/2+15));
    const pt=new THREE.Mesh(new THREE.CylinderGeometry(.35,.28,.6,12),std(0x8d6e63,.8));pt.position.set(x+1.6,.3,-(L/2+14.3));g.add(pt);const pl=new THREE.Mesh(new THREE.ConeGeometry(.45,1.4,10),std(0x2e7d32,1));pl.position.set(x+1.6,1.2,-(L/2+14.3));g.add(pl)}}
  // đèn đường sáng
  
- return{g,sky:[[0,'#2f86e0'],[.44,'#a8d8f8'],[.52,'#f1f8ff'],[1,'#f1f8ff']],fog:[0xe4f0fa,45,150],hemi:[0xffffff,0x6f9a6a,1.15],sun:[0xfff1d8,2.7,-7,15,8],ground:0xffffff,gtex:'grass',surr:0x3c8655,court:0x5656b4,kit:0x8b8bd8,exp:1.05}};
+ return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#2f86e0'],[.44,'#a8d8f8'],[.52,'#f1f8ff'],[1,'#f1f8ff']],fog:[0xe4f0fa,45,150],hemi:[0xffffff,0x6f9a6a,1.15],sun:[0xfff1d8,2.7,-7,15,8],ground:0xffffff,gtex:'grass',surr:0x3c8655,court:0x5656b4,kit:0x8b8bd8,exp:1.05}};
 }
 
 // gộp các khối đứng yên cùng chất liệu thành một lưới để điện thoại vẽ ít lần hơn (đèn lồng, cờ, mây, người, khán giả vẫn tách riêng để chuyển động)
@@ -344,15 +337,19 @@ function bakeStatic(g){g.updateMatrixWorld(true);const groups=new Map(),dead=[],
  let n=0;for(const{m,cast,recv,geos}of groups.values()){const mg=mergeGeometries(geos,false);if(!mg)continue;const mesh=new THREE.Mesh(mg,m);mesh.castShadow=cast;mesh.receiveShadow=recv;g.add(mesh);n++}
  return n}
 // trời dùng chung, đổi màu theo sân
-const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}),skyMesh=new THREE.Mesh(new THREE.SphereGeometry(150,32,16),skyMat);scene.add(skyMesh);
+const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,toneMapped:false}),skyGeoG=new THREE.SphereGeometry(150,48,24),skyMesh=new THREE.Mesh(skyGeoG,skyMat);skyMesh.rotation.y=Math.PI/2;scene.add(skyMesh);
+// ảnh trời 2:1 (Gemini): ép dải mây xuống gần chân trời để camera trong trận thấy được (dòng 68% ảnh = chân trời, 22% = 50° cao); đường nối hai mép nằm sau camera
+const skyGeoI=(()=>{const g=new THREE.SphereGeometry(150,48,48),P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++){const e=Math.asin(Math.max(-1,Math.min(1,P.getY(i)/150)))*180/Math.PI;const t=e>=50?.22*(90-e)/40:e>=0?.68-.46*e/50:Math.min(1,.68+.32*(-e)/30);U.setY(i,1-t)}return g})();
+const skyImgs={};function skyImgTex(src,v){if(skyImgs[src])return skyImgs[src];const t=new THREE.TextureLoader().load(src,()=>{if(venue&&VEN[venue].built===v)skyMat.needsUpdate=true});t.colorSpace=THREE.SRGBColorSpace;t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=4;return skyImgs[src]=t}
 const hemiL=new THREE.HemisphereLight(0xffffff,0x5f8f6a,1.1);scene.add(hemiL);
 function setVenue(k){if(!VEN[k])k='park';if(k===venue)return;
  for(const key in VEN)if(VEN[key].built)VEN[key].built.g.visible=false;
  const v=VEN[k].built||(VEN[k].built=VEN[k]());if(!v.baked){v.baked=true;bakeStatic(v.g)}if(!v.g.parent)scene.add(v.g);v.g.visible=true;venue=k;
  if(!v.skyT){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);for(const[p,col]of v.sky)gr.addColorStop(p,col);x.fillStyle=gr;x.fillRect(0,0,4,256);v.skyT=new THREE.CanvasTexture(c);v.skyT.colorSpace=THREE.SRGBColorSpace}
- skyMat.map=v.skyT;skyMat.needsUpdate=true;
+ skyMat.map=v.skyImg?skyImgTex(v.skyImg,v):v.skyT;skyMesh.geometry=v.skyImg?skyGeoI:skyGeoG;skyMat.needsUpdate=true;
  scene.fog.color.setHex(v.fog[0]);scene.fog.near=v.fog[1];scene.fog.far=v.fog[2];
  hemiL.color.setHex(v.hemi[0]);hemiL.groundColor.setHex(v.hemi[1]);hemiL.intensity=v.hemi[2];
  sun.color.setHex(v.sun[0]);sun.intensity=v.sun[1];sun.position.set(v.sun[2],v.sun[3],v.sun[4]);
  if(v.gtex&&!v.gmap)v.gmap=groundTex[v.gtex]();ground.material.map=v.gmap||null;ground.material.roughness=v.rough||1;ground.material.needsUpdate=true;ground.material.color.setHex(v.ground);courtM.surr.visible=!v.surrHide;if(v.surr)courtM.surr.material.color.setHex(v.surr);courtM.court.material.color.setHex(v.court);courtM.kit.material.color.setHex(v.kit);
  R.toneMappingExposure=v.exp}
+setVenue('park');
