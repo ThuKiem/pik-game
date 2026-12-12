@@ -1,13 +1,13 @@
-// ---- sân đấu (bước 9): Công viên, Nhà thi đấu, Phố đèn lồng, Ciputra ----
+// ---- sân đấu (bước 9): Công viên, Nhà thi đấu, Phố đèn lồng, Cipu ----
 // Mặt sân (kích thước, vạch, lưới) giữ nguyên ở mọi sân; chỉ đổi màu sân, trời, ánh sáng và cảnh xung quanh.
 // Hàng rào / vách chắn luôn đặt ở x=±(W/2+5), z=-(L/2+4) vì bóng chết dừng ở đó (hàm fence()).
-// "Ciputra" là tên thương hiệu thật: cần hỏi chủ thương hiệu hoặc đổi tên trước khi lên App Store / CH Play.
+// Tên hiển thị "Cipu" (13/12, anh Trung đổi từ Ciputra vì Ciputra là tên thương hiệu thật). Mã nội bộ vẫn là 'ciputra' để giữ lựa chọn đã lưu.
 const VEN={},groundTex={};let venCheer=0;let venue='';
 const COURTS_INFO={
  park:{name:'Công viên',ic:'🌳',sub:'Ngoài trời, nắng nhẹ'},
  hall:{name:'Nhà thi đấu',ic:'🏟️',sub:'Trong nhà, có khán đài'},
  lantern:{name:'Phố đèn lồng',ic:'🏮',sub:'Buổi tối, phố cổ'},
- ciputra:{name:'Ciputra',ic:'🏡',sub:'Khu đô thị, biệt thự'}};
+ ciputra:{name:'Cipu',ic:'🏡',sub:'Khu đô thị, biệt thự'}};
 {
 const box=(g,w,h,d,m,x,y,z,ry=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;g.add(b);return b};
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,230,170,1)');gr.addColorStop(.35,'rgba(255,170,80,.45)');gr.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
@@ -215,7 +215,7 @@ VEN.lantern=()=>{const g=new THREE.Group();
  const moon=new THREE.Mesh(new THREE.CircleGeometry(4,32),new THREE.MeshBasicMaterial({color:0xfff2c4,fog:false}));moon.position.set(-30,48,-110);moon.lookAt(0,0,0);g.add(moon);
  return{g,sky:[[0,'#0a1230'],[.42,'#1d2350'],[.5,'#3b2f5c'],[1,'#3b2f5c']],fog:[0x2a2448,30,120],hemi:[0x8a8ad0,0x3a2a20,.75],sun:[0xffd9a8,2.1,3,15,6],ground:0xffffff,gtex:'brick',surr:0x6e3328,court:0x1d7a72,kit:0x23918a,exp:1.1}};
 
-// ---- Ciputra: khu đô thị ngoài trời, hàng cây, biệt thự, nhà cao tầng ở xa ----
+// ---- Cipu (mã ciputra): khu đô thị ngoài trời, hàng cây, biệt thự, nhà cao tầng ở xa ----
 VEN.ciputra=()=>{const g=new THREE.Group();
  chainFence(g,'#1c2226',0x1c2226,3);
  // đường nội khu và vỉa hè quanh sân
