@@ -289,6 +289,23 @@ body:not(.nosk) .it{padding-bottom:9px}
 body.nosk .it svg.sk{display:none}
 /* Trung 12/12: no "Chọn kiểu giao" label above the buttons */
 .fantitle{display:none!important}
+/* interface colour themes (Cài đặt > Màu giao diện): menus, panels and the score bar only; court and intent buttons keep their colours */
+html.thA .scr,html.thA .panel,html.thA .sb,html.thA .dh{--ink:#eef2ff;--mut:#a9b6d6;--line:#2f4170}
+html.thA .scr,html.thA .scr.home{background:#101a33}
+html.thA .scr,html.thA .panel,html.thA .sb,html.thA .dh{color:#eef2ff}
+html.thA .panel,html.thA .sb,html.thA .dh{background:#1b2a4d}
+html.thA :is(.scr,.panel) button:not(.tg):not(.ybtn):not(.cta){background:#1b2a4d;color:#eef2ff}
+html.thA :is(.scr,.panel,.sb,.dh) :is(.cta,.ybtn,.cta small){color:#101a33}
+html.thA .mode:disabled{background:rgba(27,42,77,.5);color:#a9b6d6}
+html.thA .tg i::after{background:#1b2a4d}
+html.thB .scr.home{background:#d9f04a}html.thB .scr{background:#f7fbe3}
+html.thB .cta{background:#1d1f33;color:#e4f532}html.thB .cta small{color:#e4f532}
+html.thB .mode:disabled{background:rgba(255,255,255,.4)}
+html.thC .scr,html.thC .panel,html.thC .sb,html.thC .dh{--ink:#2a1530;--mut:#6b4a5c;--line:#f3d9c9}
+html.thC .scr.home{background:#ff9466}html.thC .scr{background:#fff1e8}
+html.thC .cta{background:#0f766e;color:#fff}html.thC .cta small{color:#e6fffb}
+html.thC :is(.scr,.panel) button:not(.tg):not(.ybtn):not(.cta){background:#fff8f2}
+html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -416,6 +433,7 @@ body.nosk .it svg.sk{display:none}
   <b class="h">Cài đặt</b>
   <div class="tgs" id="tgsS"></div>
   <button id="bLayS" style="width:100%;margin-top:8px">Xếp nút: Tam giác</button>
+  <button id="bThS" style="width:100%;margin-top:8px">Giao diện: Xanh trời</button>
   <button id="bCamS" style="width:100%;margin-top:8px">Góc camera: Sau lưng</button>
   <p class="credit">Bản chơi thử, chưa kiểm tra trên điện thoại thật. Nhân vật dựng bằng Tripo. Chuyển động forehand, vô lê và đập bóng từ bộ dữ liệu tennis của Pulgarin-Giraldo J.D. và cộng sự (2017, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); bước chạy từ thư viện mocap CMU (mocap.cs.cmu.edu). Giao bóng, với tay và khuỵu gối được tính bằng IK trong game.</p>
   <button class="ybtn" id="bSetOk">Xong</button>
@@ -1273,6 +1291,9 @@ function nextCam(){const list=Object.keys(CAMS).filter(k=>k!=='side'||!isPortrai
 $('bCam').addEventListener('click',e=>{e.stopPropagation();say(nextCam(),.9)});
 $('bCamS').addEventListener('click',()=>{const k=Object.keys(CAMS),i=k.indexOf(CAMS[prefs.cam]?prefs.cam:'back');prefs.cam=k[(i+1)%k.length];savePrefs();camLabel()});
 let camShown=null;
+const THEMES={sky:'Xanh trời',A:'Đêm sân đèn',B:'Bóng chanh',C:'Hoàng hôn'};
+function thUI(){const t=THEMES[prefs.theme]?prefs.theme:'sky',h=document.documentElement;for(const k of['A','B','C'])h.classList.toggle('th'+k,t===k);$('bThS').textContent='Giao diện: '+THEMES[t]}
+$('bThS').addEventListener('click',()=>{const k=Object.keys(THEMES),i=k.indexOf(THEMES[prefs.theme]?prefs.theme:'sky');prefs.theme=k[(i+1)%k.length];savePrefs();thUI()});thUI();
 function layUI(){const a=prefs.lay==='arc';document.body.classList.toggle('arc',a);$('bLayS').textContent='Xếp nút: '+(a?'Vòng cung':'Tam giác')}
 $('bLayS').addEventListener('click',()=>{prefs.lay=prefs.lay==='arc'?'tri':'arc';savePrefs();layUI()});layUI();
 function stepCam(dt){
