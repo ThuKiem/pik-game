@@ -681,8 +681,8 @@ let pv=null;
 const FULL_OK=['moon','truu','lyn','su','ian','kens'];
 // ảnh toàn thân vẽ bằng Gemini (site/full/<key>.png): hiện mặc định; nút 3D hoặc tab Màu đồ cho xem nhân vật 3D mặc đúng đồ
 const FULL=new Set(FULL_OK);
-async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key)&&!S8.v3d&&S8.tab!=='mau';
- if(tg){tg.hidden=!FULL.has(key)||S8.tab==='mau';tg.textContent=S8.v3d?'Ảnh':'3D';tg.onclick=()=>{S8.v3d=!S8.v3d;lookPreview()}}
+async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key); // anh Trung 13/12: chỉ hiện ảnh vẽ, bỏ xem 3D
+ if(tg)tg.hidden=true;
  img.classList.toggle('art',art);if(art){img.src='full/'+key+'.png';img.dataset.k='';return}
  if(img.dataset.k!==key){img.src=IMG(key);img.dataset.k=key}
  if(!cache[key])cache[key]=await buildChar(key);const c=cache[key];if(!c.wrap.parent||c.wrap.parent.type==='Scene'){}dress(c,eqIds());
