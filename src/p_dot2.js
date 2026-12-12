@@ -478,7 +478,7 @@ const icoOf=i=>IMG8.has(i.id)?`<img class="ic8" src="items/${i.id}.png" alt="" d
 const SLOTN={vot:1,bong:1,giay:1,ao:1,pk:3},TABT={vot:['vot'],bong:['bong'],pk:['giay','ao','pk']};
 document.head.insertAdjacentHTML('beforeend',`<style>
 .wal{display:flex;align-items:center;gap:4px;min-height:40px;padding:0 14px;border-radius:999px;font:800 17px "Baloo 2";background:#fff}
-#home .top .grow{display:none}#home .top #hMe,#home .top #hWal{flex:1 1 0;min-width:0;height:52px;min-height:52px;border-radius:16px;justify-content:center;padding:0 10px}#home .top #hMe span{white-space:pre;line-height:1.1;text-align:left;font-size:14px}#home .top #hMe{gap:6px;padding:0 6px}#home .top #hMeImg{width:34px;height:34px}#home .top #hWal small{font:700 14px "Be Vietnam Pro";color:var(--ink)}
+#home .top .grow{display:none}#home .top #hMe,#home .top #hWal{flex:1 1 0;min-width:0;height:52px;min-height:52px;border-radius:16px;justify-content:center;padding:0 10px}#home .top #hMe span{white-space:nowrap;font-size:clamp(13px,3.6vw,15px)}#home .top #hMe{flex:1.6 1 0}#home .top #hWal{flex:1 1 0;padding:0 6px;gap:3px;white-space:nowrap}#home .top #hMe{gap:5px;padding:0 6px}#home .top #hMeImg{width:32px;height:32px}#home .top #hWal small{font:700 14px "Be Vietnam Pro";color:var(--ink)}
 .wal small{font:600 12px "Be Vietnam Pro";color:var(--mut)}.wal .st{color:#f5b800;-webkit-text-stroke:1px var(--ink);font-size:18px}
 #locker{background:linear-gradient(#cfe6f7,#e7f1fa 45%,#dfeaf5)}#locker .col{gap:8px}
 .lk-top{display:flex;align-items:center;gap:8px}.lk-top .rnd{background:#fff}.lk-top .rnd svg{stroke:#f5b800;stroke-width:3.4}
@@ -679,25 +679,23 @@ function tapColor(c,z){S8.msg='';if(colOwned(c)){setLook(z,c.hex);return}
 // xem trước: dựng nhân vật vào một cảnh nhỏ, chụp ra ảnh
 let pv=null;
 const FULL_OK=['moon','truu','lyn','su','ian','kens'];
-// đổi màu áo, quần, giày ngay trên ảnh vẽ: full/<key>-m.png đánh dấu vùng (đỏ áo, xanh lá quần, xanh dương giày),
-// FBASE = độ sáng gốc của từng vùng (lấy lúc tách vùng); mỗi điểm giữ độ đậm nhạt so với màu gốc, đổi sắc và độ bão hoà theo màu chọn.
-const FBASE={"moon":{"shirt":[0.653],"bottom":[0.202],"shoes":[0.916]},"truu":{"shirt":[0.384],"bottom":[0.214],"shoes":[0.786]},"lyn":{"shirt":[0.975],"bottom":[0.965],"shoes":[0.91]},"su":{"shirt":[0.616],"bottom":[0.294],"shoes":[0.937]},"ian":{"shirt":[0.963],"bottom":[0.28],"shoes":[0.824]},"kens":{"shirt":[0.963,0.559,0.769],"bottom":[0.269],"shoes":[0.941]}};
+// đổi màu áo, quần, giày ngay trên ảnh vẽ. full/<key>-m.png (tạo bằng src/tach_vung_ao.py):
+// R = vùng (85 áo, 170 quần/váy, 255 giày), G = độ phủ (mép mịn), B = 128 + độ đậm nhạt so với màu gốc. Giữ nếp vải, đổi sắc theo màu chọn.
 const artImg={},artOut={};
 function loadI(u){return artImg[u]||(artImg[u]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}))}
 function hex2hsl(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,c=mx-mn;
  let hh=0;if(c){hh=mx===r?((g-b)/c+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;hh/=6}const s=c?c/(1-Math.abs(2*l-1)):0;return[hh,s,l]}
+const artSrc=k=>'full/'+k+'.webp';
 async function artLook(key,lk){const ks=lk?['shirt','bottom','shoes'].map(z=>lk[z]||''):['','',''],id=key+ks.join();
- if(!ks.some(Boolean))return 'full/'+key+'.png';if(artOut[id])return artOut[id];
- const [im,mk]=await Promise.all([loadI('full/'+key+'.png'),loadI('full/'+key+'-m.png')]);if(!im||!mk)return 'full/'+key+'.png';
- const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
+ if(!ks.some(Boolean))return artSrc(key);if(artOut[id])return artOut[id];
+ const [im,mk]=await Promise.all([loadI(artSrc(key)),loadI('full/'+key+'-m.png')]);if(!im||!mk)return artSrc(key);
+ const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});
  x.drawImage(mk,0,0);const M=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h);x.drawImage(im,0,0);const D=x.getImageData(0,0,w,h),P=D.data;
- const T=ks.map(c=>c?hex2hsl(c):null),Bz=['shirt','bottom','shoes'].map(z=>FBASE[key][z]);
- const hue=(p,q,t)=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
- for(let i=0;i<P.length;i+=4){const z=M[i]>127?0:M[i+1]>127?1:M[i+2]>127?2:-1;if(z<0||!T[z])continue;
-  const r=P[i]/255,g=P[i+1]/255,b=P[i+2]/255,L=(Math.max(r,g,b)+Math.min(r,g,b))/2,bs=Bz[z];let bl=bs[0];for(const v of bs)if(Math.abs(L-v)<Math.abs(L-bl))bl=v;
-  const[th,ts,tl]=T[z],nl=Math.min(1,Math.max(0,tl+(L-bl)*.55)),q=nl<.5?nl*(1+ts):nl+ts-nl*ts,p=2*nl-q;
-  P[i]=hue(p,q,th+1/3)*255;P[i+1]=hue(p,q,th)*255;P[i+2]=hue(p,q,th-1/3)*255}
- x.putImageData(D,0,0);return artOut[id]=cv.toDataURL()}
+ const T=ks.map(c=>c?hex2hsl(c):null),hue=(p,q,t)=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
+ for(let i=0;i<P.length;i+=4){const z=Math.round(M[i]/85)-1;if(z<0||!T[z]||!M[i+1])continue;
+  const c=M[i+1]/255,dl=(M[i+2]-128)/127,[th,ts,tl]=T[z],nl=Math.min(1,Math.max(0,tl+dl*.55)),q=nl<.5?nl*(1+ts):nl+ts-nl*ts,p=2*nl-q;
+  P[i]=P[i]*(1-c)+hue(p,q,th+1/3)*255*c;P[i+1]=P[i+1]*(1-c)+hue(p,q,th)*255*c;P[i+2]=P[i+2]*(1-c)+hue(p,q,th-1/3)*255*c}
+ x.putImageData(D,0,0);return artOut[id]=cv.toDataURL('image/webp',.92)}
 // ảnh toàn thân vẽ bằng Gemini (site/full/<key>.png): hiện mặc định; nút 3D hoặc tab Màu đồ cho xem nhân vật 3D mặc đúng đồ
 const FULL=new Set(FULL_OK);
 async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key); // anh Trung 13/12: chỉ hiện ảnh vẽ, bỏ xem 3D
