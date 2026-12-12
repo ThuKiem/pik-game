@@ -5,8 +5,8 @@
 const LS={get(k,d){try{const v=store&&store.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{store&&store.setItem(k,JSON.stringify(v))}catch(e){}}};
 const TOUR_ROUNDS=[{name:'Tứ kết',to:7,err:1.15,react:1.12},{name:'Bán kết',to:7,err:1,react:1},{name:'Chung kết',to:11,err:.88,react:.9}];
 const TOUR_LV={easy:{name:'Giải Dễ',cup:'Cúp đồng',ic:'🥉',stars:5},mid:{name:'Giải Vừa',cup:'Cúp bạc',ic:'🥈',stars:10},hard:{name:'Giải Khó',cup:'Cúp vàng',ic:'🥇',stars:15}};
-const COURTS={park:'Công viên'}; // bước 9 thêm: hall 'Nhà thi đấu', lantern 'Phố đèn lồng', ciputra 'Ciputra'
-const TOUR_COURT=['park','park','park']; // bước 9 đổi thành park, lantern, hall
+const COURTS=Object.fromEntries(Object.entries(COURTS_INFO).map(([k,v])=>[k,v.name]));
+const TOUR_COURT=['park','lantern','hall']; // Tứ kết ở Công viên, Bán kết ở Phố đèn lồng, Chung kết ở Nhà thi đấu
 const BOTNAMES=['Khoa','Vy','Bảo','Linh','Nam','Thảo','Quân','Mai','Tú','Hà','Phong','Ngân','Đức','Trâm','Huy','Yến'];
 const RARE={id:'vot-vang',name:'Vợt vàng'};
 const T2={pending:false,playing:false,lvl:LS.get('pik_tour_lvl','mid'),saved:null};
@@ -376,8 +376,7 @@ function renderMp(){if($('mp').hidden)return;
 {const m=(location.hash||'').match(/pik-(\d{4})/);if(m&&!HASH.startsWith('#test')){MP.tab='join';MP.sig='';show('mp');mpJoin(m[1],HASH.includes('mphost')?'host':'guest')}}
 window.__pik.mp=MP;
 
-// ================= ĐỢT 2 · BƯỚC 8: VẬT PHẨM, SAO, TỦ ĐỒ =================
-// Danh mục là bảng dữ liệu: thêm món chỉ cần thêm một dòng. t: vot | bong | pk (phụ kiện). st: chỉ số cộng (0.05 = +5%).
+// ================= ĐỢT 2 · BƯỚC 8: VẬT PHẨM, SAO, TỦ ĐỒ ==========// Danh mục là bảng dữ liệu: thêm món chỉ cần thêm một dòng. t: vot | bong | pk (phụ kiện). st: chỉ số cộng (0.05 = +5%).
 // Món tăng chỉ số chỉ nhận bằng sao hoặc mốc; xu (đợt 3) chỉ mua đồ trang trí.
 const ITEMS=[
  {id:'vot-go',t:'vot',name:'Vợt gỗ tập',st:{},price:0,col:'#c8a165',desc:'Vợt có sẵn'},
@@ -653,3 +652,17 @@ async function lookPreview(){const key=pick.me,img=$('lkImg');img.classList.add(
  const cv=document.createElement('canvas');cv.width=256;cv.height=320;const x=cv.getContext('2d'),id=x.createImageData(256,320);for(let y=0;y<320;y++)id.data.set(buf.subarray((319-y)*1024,(320-y)*1024),y*1024);x.putImageData(id,0,0);
  if(S8.tab==='mau')img.src=cv.toDataURL()}
 window.__pik.items.looks=()=>looks;window.__pik.items.lookPrep=k=>cache[k]&&lookPrep(cache[k]).base;
+// ---- chọn sân (bước 9) ----
+// Trận thường, Thử thách ngày và bài tập dùng sân đã chọn (prefs.court); trận giải dùng sân của vòng (TOUR_COURT).
+{const m=HASH.match(/court=(\w+)/);if(m&&COURTS_INFO[m[1]])prefs.court=m[1]}
+const myCourt=()=>COURTS_INFO[prefs.court]?prefs.court:'park';
+onHook('point',()=>{venCheer=1});window.__cheer=()=>{venCheer=1};
+onHook('start',()=>{let k=myCourt();if(T2.playing){const t=tourOf(T2.lvl);if(t&&TOUR_COURT[t.round])k=TOUR_COURT[t.round]}setVenue(k)});
+{const f=startDrill;startDrill=async id=>{setVenue(myCourt());return f(id)}}
+function courtUI(){$('courtN').textContent=COURTS_INFO[myCourt()].name}
+function renderCourtPick(){const L=$('cpL');L.innerHTML='';
+ for(const[k,v]of Object.entries(COURTS_INFO)){const b=document.createElement('button');b.setAttribute('aria-pressed',k===myCourt());
+  b.innerHTML=`<img alt="" src="courts/${k}.jpg"><span><b>${v.ic} ${v.name}</b><small>${v.sub}</small></span>`;
+  b.onclick=()=>{prefs.court=k;savePrefs();courtUI();$('courtPick').hidden=true};L.append(b)}}
+$('bCourt').onclick=()=>{renderCourtPick();$('courtPick').hidden=false};$('cpX').onclick=()=>{$('courtPick').hidden=true};
+courtUI();
