@@ -6,3 +6,4 @@
 - Phòng chơi ngoài claude.ai nối hai máy bằng WebRTC (PeerJS, máy chủ giới thiệu công khai 0.peerjs.com). Mã phòng 4 số, link mời dạng `.../#pik-1234`.
 - three.js và peerjs tải từ cdn.jsdelivr.net.
 - Nhân vật Ian và Kens (12/12): `site/ian.glb`, `site/kens.glb`, `site/cards/ian.jpg`, `site/cards/kens.jpg`. `src/add6.py` thêm 2 nhân vật vào một index.html (CH, TRAIT, cú đặc biệt speedup và rocket); khi ghép lại từ bản live thì chạy thêm `python3 add6.py ../site/index.html` rồi thay IAN_GLB, KENS_GLB bằng ian.glb, kens.glb.
+- Sân đấu (bước 9, 12/12): `src/p_san.js` (dựng 4 sân, hàm `setVenue`) thay khối "fence & trees" trong index.html; `src/p_san_ui.js` (nút chọn sân, sân theo vòng giải) chèn trước dòng `if(!HASH.startsWith('#test')){(function frame`. Ảnh nhỏ trong `site/courts/`. Thử nhanh: `#test,200,auto,mid,std,moon,truu,court=lantern`. "Ciputra" là tên thương hiệu thật: hỏi hoặc đổi tên trước khi lên cửa hàng.
