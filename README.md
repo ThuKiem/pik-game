@@ -10,3 +10,4 @@
 - Cân bằng nhân vật (12/12): `site/index.html` đã chỉnh hàm ngắm (thử nâng quỹ đạo tối đa 16 lần, không còn bóng đập lưới), Perfect Shot chỉ bật với Drive/Lob, Speed Up đánh vào khoảng trống, chỉ số Lyn, Su, Ian, Kens. Nếu ghép lại từ bản live Artifact cũ thì phải áp lại các thay đổi này (bản `src/add6.py` đã có phần của Ian, Kens). Công cụ đo máy đấu máy: thư mục `kiem-thu-can-bang` trong thư mục dự án.
 
 - Sửa phần đợt 2: sửa `src/p_dot2.js` rồi chạy `cd src && python3 thay_dot2.py ../site/index.html p_dot2.js` (chỉ thay khối đợt 2, giữ các sửa khác trên main).
+- Sân dựng lại theo ảnh concept Gemini của anh Trung (13/12). Hình dán mặt tiền nhà phố: `site/san/pho-mat-tien.jpg` (tải bằng TextureLoader, đường dẫn tương đối).
