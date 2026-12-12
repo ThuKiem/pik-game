@@ -203,8 +203,8 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .card[aria-pressed=true]{background:var(--y);border-width:4px;box-shadow:0 0 0 3px var(--y)}
 .vs{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 12px}
 .vs b{font:800 17px "Baloo 2"}.vs .x{flex:1;text-align:center;font:800 15px "Baloo 2";color:var(--mut)}
-.opp{display:flex;gap:8px}
-.opp button{flex:1;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:999px;font-size:14px}
+.opp{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.opp button{flex:1 0 auto;display:flex;align-items:center;gap:6px;padding:4px 8px 4px 4px;border-radius:999px;font-size:14px}
 .opp button[aria-pressed=true]{background:var(--ink);color:#fff}
 .lv{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 14px;text-align:left;font-weight:600;font-size:13px;line-height:1.35}
 .lv b{font:800 20px "Baloo 2";width:52px;flex:none}
@@ -509,7 +509,7 @@ const MAP=[['Hips','Hips'],['Chest','Spine2'],['Neck','Neck'],['Head','Head']];
 for(const s of['Left','Right'])MAP.push([s+'Shoulder',s+'Arm',s+'ForeArm'],[s+'Elbow',s+'ForeArm',s+'Hand'],[s+'Wrist',s+'Hand',s+'HandMiddle1'],[s+'Hip',s+'UpLeg',s+'Leg'],[s+'Knee',s+'Leg',s+'Foot'],[s+'Ankle',s+'Foot',s+'ToeBase']);
 
 // ---------- anime characters (Tripo GLB, Mixamo rig) ----------
-const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Truu',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Lyn',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'}};
+const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Truu',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Lyn',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},ian:{name:'Ian',age:'15 tuổi',h:1.60,file:'ian.glb'},kens:{name:'Kens',age:'17 tuổi',h:1.70,file:'kens.glb'}};
 const loader=new GLTFLoader();
 const grad=(()=>{const t=new THREE.DataTexture(new Uint8Array([105,180,255]),3,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const outlineMat=new THREE.MeshBasicMaterial({color:0x2b2030,side:THREE.BackSide});
@@ -618,7 +618,9 @@ const TRAIT={
  truu:{reach:1.12,speed:1.0,power:1.12,win:1,bar:[90,60,90],sp:'thunder',spName:'Thunder Smash',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp nhanh hơn 30%.',note:'Tay dài, đánh mạnh nhất'},
  moon:{reach:1.0,speed:1.03,power:1.0,win:1.4,bar:[65,72,65],sp:'perfect',spName:'Perfect Shot',spDesc:'Vòng nhịp rộng hơn, dễ Chuẩn. Đầy Hứng khởi thì cú kế tiếp rơi đúng góc xa.',note:'Nhanh, dễ Chuẩn'},
  lyn:{reach:.93,speed:1.15,power:.93,win:1,vreflex:.55,bar:[54,92,45],sp:'flash',spName:'Flash Volley',spDesc:'Phản xạ Volley nhanh ở lưới. Đầy Hứng khởi thì cú đánh kế tiếp ở gần lưới cắm chéo góc rất nhanh.',note:'Chạy rất nhanh, vô lê giỏi'},
- su:{reach:.82,speed:1.08,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi thì cú Giữ bóng kế tiếp là quả Dink sát lưới, nảy rất thấp.',note:'Nhỏ nhất, bỏ nhỏ khéo'}};
+ su:{reach:.82,speed:1.08,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi thì cú Giữ bóng kế tiếp là quả Dink sát lưới, nảy rất thấp.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
+ ian:{reach:.97,speed:1.1,power:.96,win:1.15,bar:[58,84,55],sp:'speedup',spName:'Speed Up',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp ở gần lưới là quả đánh thẳng, nhanh vào người đối thủ, rất khó chặn.',note:'Nhanh, khéo, hay tăng tốc bất ngờ'},
+ kens:{reach:1.05,speed:1.05,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp là quả Drive xoáy lên rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'}};
 const P=makeAthlete(0),AI=makeAthlete(1),ATH=[P,AI];
 
 // ---------- arm IK (two bones) on the character rig ----------
@@ -922,7 +924,7 @@ function hitBall(A,n){
  if(serve){intent=A.srv.k;ax=human&&Math.abs(A.srv.aim)>.2?A.srv.aim:0}
  else if(human){gr=gradeHit();intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:autoAim(A,true);stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
  else{intent=aiIntent(A);ax=autoAim(A,false);
-  if(A.spReady){const sp=A.T.sp,r=Math.random();if(sp==='thunder'&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
+  if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
  const kind=serve?'serve':human&&gr.g!=='auto'?humanKind(A,intent,n,Bc,gr.alt):chooseKind(A,intent,n,Bc);
  let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=.12;
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
@@ -934,6 +936,8 @@ function hitBall(A,n){
   if(sp==='thunder'&&(kind==='drive'||kind==='smash')){special=sp;T*=.7;w=80}
   else if(sp==='perfect'){special=sp;tx=clamp(-Math.sign(O2.holder.position.x||1)*W*.42,-W/2+.3,W/2-.3);if(kind==='drive'||kind==='lob')tz=o*(L/2-.5)}
   else if(sp==='flash'&&(n==='volley'||n==='bvolley'||Math.abs(Bc.z)<K+1.2)){special=sp;tx=(Math.random()<.5?-1:1)*W*.44;tz=o*(K+.6+Math.random()*1.2);T=Math.max(.32,T*.7);w=40}
+  else if(sp==='speedup'&&(kind==='drive'||kind==='smash')&&Math.abs(Bc.z)<K+1.5){special=sp;const op=O2.holder.position;tx=clamp(op.x+(Math.random()-.5)*.3,-W/2+.3,W/2-.3);tz=clamp(op.z,o>0?K+.3:-L/2+.4,o>0?L/2-.4:-K-.3);T=Math.max(.3,T*.72);w=30}
+  else if(sp==='rocket'&&kind==='drive'){special=sp;tz=o*(L/2-.45);T*=.74;w=110}
   else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}}
  if(special||(drill&&A===AI)){}
  else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93}
@@ -1254,7 +1258,7 @@ window.__pik={showOver,showExplain,score:v=>{score=v;hud()},stats:()=>stats};
 // ---------- special shot effects and the Hứng khởi meter ----------
 let shakeT=0;
 function spFx(A,sp,at){pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
-const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6};
+const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
  el.classList.toggle('full',!!P.spReady);el.querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<P.meter));el.title=P.T.spName}
