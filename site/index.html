@@ -493,6 +493,7 @@ html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -524,7 +525,7 @@ const LW=.05;for(const[w,h,x,z]of[[W,LW,0,L/2],[W,LW,0,-L/2],[LW,L,-W/2,0],[LW,L
 // Mặt sân (kích thước, vạch, lưới) giữ nguyên ở mọi sân; chỉ đổi màu sân, trời, ánh sáng và cảnh xung quanh.
 // Hàng rào / vách chắn luôn đặt ở x=±(W/2+5), z=-(L/2+4) vì bóng chết dừng ở đó (hàm fence()).
 // "Ciputra" là tên thương hiệu thật: cần hỏi chủ thương hiệu hoặc đổi tên trước khi lên App Store / CH Play.
-const VEN={},groundTex={};let venue='';
+const VEN={},groundTex={};let venCheer=0;let venue='';
 const COURTS_INFO={
  park:{name:'Công viên',ic:'🌳',sub:'Ngoài trời, nắng nhẹ'},
  hall:{name:'Nhà thi đấu',ic:'🏟️',sub:'Trong nhà, có khán đài'},
@@ -559,11 +560,19 @@ function courtside(g,x,z,ry){const s=new THREE.Group();s.position.set(x,0,z);s.r
  const jug=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.42,14),std(0xe4572e,.5));jug.position.set(-1.6,.21,.1);s.add(jug);return s}
 // người đứng/ngồi đơn giản (khán giả, người đi dạo)
 const skinCols=[0xe0b48c,0xc68e62,0x8d5a3b,0xf1cfa8];
-function person(g,x,z,col,sit=false,i=0,y0=0){const p=new THREE.Group();p.position.set(x,y0,z);g.add(p);const h=sit?.55:1;
- const b=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.45,3,8),std(col,.8));b.position.y=h*.3+.55;p.add(b);
- const hd=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),std(skinCols[i%4],.8));hd.position.y=h*.3+1.02;p.add(hd);
- const hair=new THREE.Mesh(new THREE.SphereGeometry(.155,10,6,0,Math.PI*2,0,Math.PI/2),std(0x1d1a18,.9));hair.position.y=h*.3+1.04;p.add(hair);
- if(!sit)for(const s of[-1,1]){const l=new THREE.Mesh(new THREE.CapsuleGeometry(.08,.45,3,6),std(0x2a3346,.8));l.position.set(s*.1,.3,0);p.add(l)}return p}
+// người: thân, đầu, tóc, chân gộp một lưới tô màu theo đỉnh; hai tay tách riêng để giơ lên khi cổ vũ (3 lần vẽ mỗi người)
+const PERSON_M=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8});
+const colGeo=(geo,hex,x=0,y=0,z=0,rx=0,sy=1)=>{const gg=(geo.index?geo.toNonIndexed():geo.clone());gg.scale(1,sy,1);if(rx)gg.rotateX(rx);gg.translate(x,y,z);const c=new THREE.Color(hex),n=gg.attributes.position.count,a=new Float32Array(n*3);for(let k=0;k<n;k++){a[k*3]=c.r;a[k*3+1]=c.g;a[k*3+2]=c.b}gg.setAttribute('color',new THREE.BufferAttribute(a,3));return gg};
+function person(g,x,z,col,sit=false,i=0,y0=0){const p=new THREE.Group();p.position.set(x,y0,z);g.add(p);const yb=(sit?.55:1)*.3;
+ p.rotation.y=Math.atan2(-x,-z);
+ const legC=sit?0x2a3346:[0x2a3346,0x6b5b45,0x1d1f33][i%3],legG=new THREE.CapsuleGeometry(.075,.42,2,5),parts=[
+  colGeo(new THREE.CapsuleGeometry(.19,.38,2,7),col,0,yb+.6,0),colGeo(new THREE.SphereGeometry(.14,8,6),skinCols[i%4],0,yb+1.04,0),
+  colGeo(new THREE.SphereGeometry(.15,8,4,0,Math.PI*2,0,Math.PI/2),[0x1d1a18,0x3b2a1e,0x111111][i%3],0,yb+1.07,0)];
+ for(const s of[-1,1]){if(sit){parts.push(colGeo(legG,legC,s*.1,yb+.3,.22,Math.PI/2),colGeo(legG,legC,s*.1,yb*.5,.45,0,.8))}else parts.push(colGeo(legG,legC,s*.1,.3,0))}
+ p.add(new THREE.Mesh(mergeGeometries(parts,false),PERSON_M));
+ const armG=colGeo(new THREE.CapsuleGeometry(.055,.3,2,5),col,0,-.17,0),arms=[];
+ for(const s of[-1,1]){const a=new THREE.Mesh(armG,PERSON_M);a.position.set(s*.24,yb+.78,0);a.rotation.z=s*.12;p.add(a);arms.push([a,s])}
+ p.userData.pp={y0,arms,ph:i*1.9,fan:i%3!==0};return p}
 // xe máy dựng bên đường
 function moto(g,x,z,ry,col){const m=new THREE.Group();m.position.set(x,0,z);m.rotation.y=ry;g.add(m);const tr=std(0x1a1a1a,.8),c=std(col,.4,.3);
  for(const u of[-.62,.62]){const w=new THREE.Mesh(new THREE.TorusGeometry(.27,.08,8,16),tr);w.position.set(0,.3,u);w.rotation.y=Math.PI/2;m.add(w)}
@@ -574,13 +583,36 @@ function car(g,x,z,ry,col){const m=new THREE.Group();m.position.set(x,0,z);m.rot
  for(const[a,b]of[[-.85,1.3],[.85,1.3],[-.85,-1.3],[.85,-1.3]]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.33,.33,.22,14),tr);w.rotation.z=Math.PI/2;w.position.set(a,.33,b);m.add(w)}
  box(m,.3,.12,.04,new THREE.MeshBasicMaterial({color:0xfff6d0}),-.6,.7,2.06);box(m,.3,.12,.04,new THREE.MeshBasicMaterial({color:0xfff6d0}),.6,.7,2.06);return m}
 // mây (không bị sương làm mờ)
-function cloud(g,x,y,z,s){const m=new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.92}),c=new THREE.Group();c.position.set(x,y,z);c.scale.setScalar(s);c.lookAt(0,y,0);g.add(c);
+function cloud(g,x,y,z,s){const m=new THREE.MeshBasicMaterial({color:0xffffff,fog:false,transparent:true,opacity:.92}),c=new THREE.Group();c.position.set(x,y,z);c.scale.setScalar(s);c.lookAt(0,y,0);c.userData.drift=.6+s*.2;g.add(c);
  for(const[a,b,r]of[[0,0,3],[2.8,-.6,2.2],[-2.9,-.7,2.3],[1.2,1.4,2.2],[-1.3,1.1,2]]){const p=new THREE.Mesh(new THREE.CircleGeometry(r,20),m);p.position.set(a,b,0);c.add(p)}return c}
 // vân mặt đất
 Object.assign(groundTex,{
  wood:()=>cTex(256,256,(x,w,h)=>{for(let i=0;i<16;i++){const v=200+((i*37)%30);x.fillStyle=`rgb(${v},${v*.72|0},${v*.45|0})`;x.fillRect(0,i*16,w,16);x.fillStyle='rgba(90,55,25,.35)';x.fillRect(0,i*16,w,1.5);const o=(i*97)%w;x.fillRect(o,i*16,1.5,16);x.fillRect((o+128)%w,i*16,1.5,16)}},[60,60]),
  brick:()=>cTex(128,128,(x,w,h)=>{x.fillStyle='#3a3036';x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=0;c<4;c++){const v=72+((r*5+c*11)%5)*7;x.fillStyle=`rgb(${v+10},${v-4},${v})`;x.fillRect(c*32+(r%2)*16+1,r*16+1,30,14)}},[90,90]),
  grass:()=>cTex(64,64,(x,w,h)=>{x.fillStyle='#8fd27a';x.fillRect(0,0,w,h);x.fillStyle='#7cc46a';x.fillRect(0,0,w/2,h)},[50,1])});
+
+// ---- chuyển động nhẹ của cảnh: khán giả nhún và giơ tay khi có điểm, đèn lồng và cờ đung đưa, mây trôi ----
+function crowdInst(g,fans){const n=fans.length,o=new THREE.Object3D(),c=new THREE.Color(),q=new THREE.Quaternion(),e=new THREE.Euler();
+ const mk=(geo,col)=>{const m=new THREE.InstancedMesh(geo,std(col,.8),n);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);g.add(m);return m};
+ const armG=new THREE.CapsuleGeometry(.055,.3,2,5);armG.translate(0,-.17,0);
+ const hairG=new THREE.SphereGeometry(.155,8,4,0,Math.PI*2,0,Math.PI/2);
+ const P={torso:mk(new THREE.CapsuleGeometry(.19,.3,2,7),0xffffff),head:mk(new THREE.SphereGeometry(.14,8,6),0xffffff),hair:mk(hairG,0xffffff),aL:mk(armG,0xffffff),aR:mk(armG,0xffffff)};
+ const hairCols=[0x1d1a18,0x3b2a1e,0x5a3c22,0x111111,0x8a6a3a];
+ fans.forEach((f,i)=>{f.ry=Math.atan2(-f[0],-f[2]);f.ph=i*1.37;f.fan=(i*7)%5!==0;c.setHex(f[3]);P.torso.setColorAt(i,c);P.aL.setColorAt(i,c);P.aR.setColorAt(i,c);c.setHex(skinCols[i%4]);P.head.setColorAt(i,c);c.setHex(hairCols[(i*3)%5]);P.hair.setColorAt(i,c)});
+ const put=(m,i,x,y,z,ry,rz=0)=>{o.position.set(x,y,z);o.rotation.set(0,ry,rz);o.updateMatrix();m.setMatrixAt(i,o.matrix)};
+ const upd=t=>{for(let i=0;i<n;i++){const f=fans[i],ch=f.fan?venCheer:0,bob=Math.sin(t*1.6+f.ph)*.012+ch*Math.abs(Math.sin(t*8+f.ph))*.16,x=f[0],y=f[1]+bob,z=f[2],ry=f.ry,cx=Math.cos(ry),sx=-Math.sin(ry);
+   put(P.torso,i,x,y,z,ry);put(P.head,i,x,y+.42,z,ry);put(P.hair,i,x,y+.45,z,ry);
+   const up=.12+ch*(2.5+Math.sin(t*10+f.ph)*.3);put(P.aL,i,x-cx*.24,y+.2,z-sx*.24,ry,-up);put(P.aR,i,x+cx*.24,y+.2,z+sx*.24,ry,up)}
+  for(const k in P)P[k].instanceMatrix.needsUpdate=true};
+ upd(0);for(const k in P)P[k].instanceColor.needsUpdate=true;g.userData.crowd=upd}
+function venAnim(v,t,dt){const g=v.g;if(g.userData.crowd&&(venCheer>0||((t*30)|0)%2===0))g.userData.crowd(t);
+ if(!g.userData.list){const L=[];g.traverse(o=>{if(o.userData.sway||o.userData.drift||o.userData.pp)L.push(o)});g.userData.list=L}
+ for(const o of g.userData.list){const u=o.userData;
+  if(u.sway)o.rotation[u.sway.ax||'z']=Math.sin(t*(u.sway.sp||1.3)+u.sway.ph)*u.sway.amp;
+  if(u.drift){o.position.x+=dt*u.drift;if(o.position.x>110)o.position.x=-110}
+  if(u.pp){const ch=u.pp.fan?venCheer:0;o.position.y=u.pp.y0+ch*Math.abs(Math.sin(t*8+u.pp.ph))*.12;for(const[a,s]of u.pp.arms)a.rotation.z=s*(.12+ch*2.4)}}}
+{let last=performance.now()/1000;(function vt(){const now=performance.now()/1000,dt=Math.min(.05,now-last);last=now;venCheer=Math.max(0,venCheer-dt*.45);
+ const v=venue&&VEN[venue]&&VEN[venue].built;if(v)venAnim(v,now,dt);requestAnimationFrame(vt)})()}
 
 // ---- Công viên (sân cũ) ----
 VEN.park=()=>{const g=new THREE.Group();
@@ -608,20 +640,22 @@ VEN.hall=()=>{const g=new THREE.Group(),HX=19,HZ=27,HH=13;
  const brd=std(0x1d3f78,.6),brdT=std(0xffffff,.6);
  for(const[w,x,z,ry]of fenceSides){box(g,w,.9,.08,brd,x,.45,z,ry);box(g,w,.08,.1,brdT,x,.92,z,ry)}
  // khán đài: bậc + khán giả (InstancedMesh)
- const step=std(0x9aa4b4,.8),seatCols=[0xe4572e,0x2f6fb8,0xf5b301,0x22a06b,0xffffff,0x8b5cf6,0x1d1f33],fans=[];
+ const step=std(0x9aa4b4,.8),seatCols=[0xe4572e,0x2f6fb8,0xf5b301,0x22a06b,0xffffff,0x8b5cf6,0x1d1f33],fans=[],seats=[];
  const stand=(cx,cz,len,ry,rows)=>{for(let r=0;r<rows;r++){const d=1.1,h=.55,off=r*d;const lx=cx+Math.sin(ry)*off,lz=cz+Math.cos(ry)*off;box(g,len,h*(r+1),d,step,lx,h*(r+1)/2,lz,ry);
-   for(let s=0;s<len/.75-1;s++){if(((s*7+r*13)%10)<3)continue;const u=-len/2+.6+s*.75;fans.push([lx+Math.cos(ry)*u,h*(r+1)+.42,lz-Math.sin(ry)*u,(s*5+r*3)%seatCols.length])}}};
+   for(let s=0;s<len/.75-1;s++){const u=-len/2+.6+s*.75,sx=lx+Math.cos(ry)*u,sz=lz-Math.sin(ry)*u;seats.push([sx,h*(r+1),sz,ry]);if(((s*7+r*13)%10)<3)continue;fans.push([sx,h*(r+1)+.42,sz,seatCols[(s*5+r*3)%seatCols.length]])}}};
  stand(-(W/2+8.5),0,L+6,-Math.PI/2,6);stand(W/2+8.5,0,L+6,Math.PI/2,6);stand(0,-(L/2+8),W+14,Math.PI,5);
- {const geo=new THREE.CapsuleGeometry(.2,.35,3,8),cnt=fans.length,im=new THREE.InstancedMesh(geo,std(0xffffff,.8),cnt),hd=new THREE.InstancedMesh(new THREE.SphereGeometry(.15,10,8),std(0xe0b48c,.8),cnt),o=new THREE.Object3D(),c=new THREE.Color();
-  fans.forEach(([x,y,z,k],i)=>{o.position.set(x,y,z);o.updateMatrix();im.setMatrixAt(i,o.matrix);c.setHex(seatCols[k]);im.setColorAt(i,c);o.position.y+=.42;o.updateMatrix();hd.setMatrixAt(i,o.matrix);c.setHex([0xe0b48c,0xc68e62,0x8d5a3b,0xf1cfa8][i%4]);hd.setColorAt(i,c)});
-  g.add(im,hd);g.userData.fans=[im,hd,fans]}
+ // ghế có lưng tựa (cả ghế trống) và khán giả
+ {const sg=new THREE.BoxGeometry(.5,.1,.42);sg.translate(0,.05,.04);const bg=new THREE.BoxGeometry(.5,.45,.06);bg.translate(0,.3,.24);
+  const si=new THREE.InstancedMesh(sg,std(0x1f4ea0,.6),seats.length),bi=new THREE.InstancedMesh(bg,std(0x1f4ea0,.6),seats.length),o=new THREE.Object3D();
+  seats.forEach(([x,y,z,ry],i)=>{o.position.set(x,y,z);o.rotation.set(0,ry+Math.PI,0);o.updateMatrix();si.setMatrixAt(i,o.matrix);bi.setMatrixAt(i,o.matrix)});g.add(si,bi)}
+ crowdInst(g,fans);
  // bảng quảng cáo trên vách chắn (mặt quay vào sân)
  {const t=cTex(512,64,(x,w,h)=>{x.fillStyle='#1d3f78';x.fillRect(0,0,w,h);x.font='800 40px "Baloo 2",sans-serif';x.textBaseline='middle';const it=[['PIK!','#e4f532'],['PICKLEBALL','#ffffff']];let u=40;for(const[s,c]of it){x.fillStyle=c;x.fillText(s,u,h/2+3);u+=x.measureText(s).width+34}},[1,1]);
   for(const[w,x,z,ry]of fenceSides){const tt=t.clone();tt.wrapS=THREE.RepeatWrapping;tt.repeat.set(Math.round(w/5),1);tt.needsUpdate=true;const face=ry===0?0:x<0?Math.PI/2:-Math.PI/2,nx=Math.sin(face)*.05,nz=Math.cos(face)*.05;plane(g,w,.72,new THREE.MeshBasicMaterial({map:tt}),x+nx,.45,z+nz,face)}}
  // ô cửa kính cao trên tường hai bên và cuối sân
  {const wm=new THREE.MeshBasicMaterial({color:0xbfe3ff}),l=[];for(let z=-HZ+4;z<HZ-2;z+=4){l.push([-HX+.17,10.2,z,Math.PI/2]);l.push([HX-.17,10.2,z,-Math.PI/2])}for(let x=-HX+3;x<HX-2;x+=4)if(Math.abs(x)>5)l.push([x,10.6,-HZ+.17,0]);windows(g,l,wm,2.6,1.6)}
  // cờ treo dọc tường
- {const cols=[0xe4572e,0xf5b301,0x22a06b,0x2f6fb8,0x8b5cf6];let i=0;for(let z=-18;z<=18;z+=6)for(const s of[-1,1]){plane(g,1.4,3.2,new THREE.MeshStandardMaterial({color:cols[i++%5],side:THREE.DoubleSide,roughness:.9}),s*(HX-.25),6.4,z,s<0?Math.PI/2:-Math.PI/2)}}
+ {const cols=[0xe4572e,0xf5b301,0x22a06b,0x2f6fb8,0x8b5cf6];let i=0;for(let z=-18;z<=18;z+=6)for(const s of[-1,1]){const fl=plane(g,1.4,3.2,new THREE.MeshStandardMaterial({color:cols[i++%5],side:THREE.DoubleSide,roughness:.9}),s*(HX-.25),6.4,z,s<0?Math.PI/2:-Math.PI/2);fl.rotation.order='YXZ';fl.userData.sway={ph:i,amp:.05,sp:.7,ax:'x'}}}
  // lan can trước khán đài
  {const rl=std(0xd0d6de,.4,.6);for(const s of[-1,1])box(g,.05,.05,L+6,rl,s*(W/2+8),1.6,0);box(g,W+14,.05,.05,rl,0,1.6,-(L/2+7.5))}
  // ghế trọng tài sát lưới (ngoài đường chạy) và hai băng ghế chờ
@@ -633,7 +667,7 @@ VEN.hall=()=>{const g=new THREE.Group(),HX=19,HZ=27,HH=13;
  {const ck=new THREE.Mesh(new THREE.CircleGeometry(.8,24),new THREE.MeshBasicMaterial({map:cTex(128,128,(x)=>{x.fillStyle='#fff';x.beginPath();x.arc(64,64,62,0,7);x.fill();x.lineWidth=6;x.strokeStyle='#1d1f33';x.stroke();x.lineWidth=5;x.beginPath();x.moveTo(64,64);x.lineTo(64,22);x.moveTo(64,64);x.lineTo(92,74);x.stroke()})}));ck.position.set(-9,8.2,-HZ+.2);g.add(ck)}
  // quầng sáng dưới đèn trần
  {const gm=new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xbfd8ff,opacity:.5});for(let z=-12;z<=12;z+=6)for(const x of[-5,0,5]){const s=new THREE.Sprite(gm);s.scale.set(4,2,1);s.position.set(x,HH-1,z);g.add(s)}}
- return{g,sky:[[0,'#cfd6e0'],[1,'#cfd6e0']],fog:[0xd6dce6,35,90],hemi:[0xffffff,0x9a7a5a,1.25],sun:[0xffffff,2.2,2,16,5],ground:0xffffff,gtex:'wood',surr:0xb9844c,court:0x2b63a8,kit:0x3473bd,exp:1.0}};
+ return{g,sky:[[0,'#cfd6e0'],[1,'#cfd6e0']],fog:[0xd6dce6,35,90],hemi:[0xffffff,0x9a7a5a,1.25],sun:[0xffffff,2.2,2,16,5],ground:0xffffff,gtex:'wood',rough:.42,surr:0xb9844c,court:0x2b63a8,kit:0x3473bd,exp:1.0}};
 
 // ---- Phố đèn lồng: buổi tối, dãy nhà phố cổ, dây đèn lồng, mặt đường lát gạch ----
 VEN.lantern=()=>{const g=new THREE.Group();
@@ -646,6 +680,7 @@ VEN.lantern=()=>{const g=new THREE.Group();
  const deco=(x,z,w,h,ry,nx,nz,tx,tz,i)=>{const fx=x+nx*.04,fz=z+nz*.04;
   if(i%3!==2){plane(g,w*.62,2.2,shopM,fx,1.2,fz,ry);const sc=signCols[i%signCols.length];plane(g,w*.8,.7,new THREE.MeshBasicMaterial({map:textTex(SHOPS[i%SHOPS.length],sc[0],sc[1])}),x+nx*.08,2.85,z+nz*.08,ry)}
   else plane(g,1.1,2.2,doorM,fx,1.1,fz,ry);
+  box(g,w-.1,.16,.22,std(0xf6ead2,.8),x+nx*.08,3.35,z+nz*.08,ry);box(g,w+.1,.22,.35,std(0xf6ead2,.8),x+nx*.1,h-.1,z+nz*.1,ry);box(g,w-.1,.5,.06,std(0x5a4236,.9),x+nx*.03,.25,z+nz*.03,ry);
   const aw=box(g,w*.85,.06,1.1,std(awnCols[i%4],.8),x+nx*.55,2.45,z+nz*.55,ry);aw.rotation.x=0;aw.rotateX(.28);
   if(h>7){box(g,w*.7,.1,.7,rail,x+nx*.35,4.15,z+nz*.35,ry);box(g,w*.7,.5,.04,rail,x+nx*.7,4.45,z+nz*.7,ry);
    for(let k=0;k<5;k++){const p=new THREE.Mesh(new THREE.SphereGeometry(.18,8,6),std(0x3f9a4a,1));p.position.set(x+nx*.5+tx*(k-2)*w*.15,4.35,z+nz*.5+tz*(k-2)*w*.15);g.add(p)}}};
@@ -654,18 +689,34 @@ VEN.lantern=()=>{const g=new THREE.Group();
   while(u<len/2){const w=3.4+(i%3)*.8,h=6+((i*5)%4)*1.6,cu=u+w/2,x=cx+tx*cu,z=cz+tz*cu;
    box(g,w-.1,h,d,std(walls[i%walls.length],.9),x-nx*d/2,h/2,z-nz*d/2,ry);deco(x,z,w,h,ry,nx,nz,tx,tz,i);
    const rf=new THREE.Mesh(new THREE.CylinderGeometry(.01,d*.62,1.6,4,1),roof);rf.scale.set(w/d*1.35,1,1);rf.rotation.y=ry+Math.PI/4;rf.position.set(x-nx*d/2,h+.8,z-nz*d/2);g.add(rf);
-   for(let fy=1.8;fy<h-1;fy+=2.4)for(const fu of[-w/4,w/4])if(((i*3+fy*2+(fu>0?1:0))|0)%5!==0)wins.push([x+tx*fu+nx*.03,fy,z+tz*fu+nz*.03,ry]);
+   for(let fy=4.4;fy<h-.9;fy+=2.4)for(const fu of[-w/4,w/4])wins.push([x+tx*fu+nx*.03,fy,z+tz*fu+nz*.03,ry]);
    u+=w;i++}};
  row(0,-(L/2+12),52,0,0);row(-(W/2+16),-4,40,Math.PI/2,2);row(W/2+16,-4,40,-Math.PI/2,4);
- windows(g,wins,winM,.8,1.1);
+ windows(g,wins.filter((_,k)=>k%5!==2),winM,.8,1.1);windows(g,wins.filter((_,k)=>k%5===2),std(0x3a2a20,.9),.8,1.1);
+ // khung cửa sổ và cánh cửa chớp hai bên (InstancedMesh)
+ {const frM=std(0x3a2414,.8),shM=[std(0x2e7d6b,.8),std(0x2f5f9e,.8)],o=new THREE.Object3D(),
+   fr=new THREE.InstancedMesh(new THREE.PlaneGeometry(.98,1.28),frM,wins.length),sh=[0,1].map(k=>new THREE.InstancedMesh(new THREE.BoxGeometry(.4,1.2,.04),shM[k],wins.length*2));
+  const cnt=[0,0];wins.forEach(([x,y,z,ry],k)=>{const nx=Math.sin(ry),nz=Math.cos(ry),tx=Math.cos(ry),tz=-Math.sin(ry);o.rotation.set(0,ry,0);o.position.set(x-nx*.01,y,z-nz*.01);o.updateMatrix();fr.setMatrixAt(k,o.matrix);
+   const m=sh[k%2];for(const s of[-1,1]){o.position.set(x+tx*s*.7+nx*.02,y,z+tz*s*.7+nz*.02);o.rotation.set(0,ry+s*.25,0);o.updateMatrix();m.setMatrixAt(cnt[k%2]++,o.matrix)}});
+  sh.forEach((m,k)=>m.count=cnt[k]);g.add(fr,...sh)}
  // cột đèn và dây đèn lồng nối giữa các cột (quanh sân, không vắt ngang trên sân)
- const pole=std(0x2a1c14,.6,.3),lan=[new THREE.MeshBasicMaterial({color:0xff4a3a}),new THREE.MeshBasicMaterial({color:0xffb52e})],geo=new THREE.SphereGeometry(.28,12,10);
+ const pole=std(0x2a1c14,.6,.3),lan=[new THREE.MeshBasicMaterial({color:0xff4a3a}),new THREE.MeshBasicMaterial({color:0xffb52e}),new THREE.MeshBasicMaterial({color:0xff7a2e})];
+ // đèn lồng phình giữa, có chóp gỗ trên dưới và tua
+ const lanG=new THREE.LatheGeometry(Array.from({length:11},(_,j)=>{const y=-.35+j*.07;return new THREE.Vector2(.07+.24*Math.sin(Math.PI*j/10),y)}),16),capG=new THREE.CylinderGeometry(.09,.11,.06,12),capM=std(0x3a2414,.7);
+ const poolM=new THREE.MeshBasicMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.55}),poolG=new THREE.PlaneGeometry(5,5);poolG.rotateX(-Math.PI/2);
  const pts=[[-W/2-8,0],[-W/2-8,-L/2-8],[W/2+8,-L/2-8],[W/2+8,0]],PH=6.5;
  for(const[x,z]of pts){const p=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,PH,8),pole);p.position.set(x,PH/2,z);g.add(p)}
  const glow=new THREE.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
- const wire=(a,b)=>{const n=14,line=[];for(let k=0;k<=n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t,y=PH-.2-Math.sin(t*Math.PI)*1.4;line.push(new THREE.Vector3(x,y,z));
-   if(k>0&&k<n){const l=new THREE.Mesh(geo,lan[k%2]);l.scale.y=1.25;l.position.set(x,y-.4,z);g.add(l);const s=new THREE.Sprite(glow);s.scale.set(1.6,1.6,1);s.position.copy(l.position);g.add(s)}}
-  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line),new THREE.LineBasicMaterial({color:0x1a120c})))};
+ // mỗi dây đèn là một nhóm đung đưa quanh trục của dây; đèn trên dây được gộp lại, quầng sáng vẽ bằng một Points
+ const glowM=new THREE.PointsMaterial({map:glowTex,size:1.8,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+ const wire=(a,b)=>{const n=14,line=[],gp=[],wg=new THREE.Group(),mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2,top=PH-.2;wg.position.set(mx,top,mz);g.add(wg);
+  wg.userData.sway={ph:mx*.7+mz*.3,amp:.05,sp:.9,ax:Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?'x':'z'};
+  for(let k=0;k<=n;k++){const t=k/n,x=a[0]+(b[0]-a[0])*t-mx,z=a[1]+(b[1]-a[1])*t-mz,y=-Math.sin(t*Math.PI)*1.4;line.push(new THREE.Vector3(x,y,z));
+   if(k>0&&k<n){box(wg,.012,.22,.012,capM,x,y-.11,z);const l=new THREE.Mesh(lanG,lan[k%3]);l.position.set(x,y-.55,z);wg.add(l);
+    for(const cy of[-.2,-.9]){const c=new THREE.Mesh(capG,capM);c.position.set(x,y+cy,z);wg.add(c)}box(wg,.03,.25,.03,lan[k%3],x,y-1.06,z);gp.push(new THREE.Vector3(x,y-.55,z));
+    if(k%3===1){const pool=new THREE.Mesh(poolG,poolM);pool.position.set(x+mx,.03,z+mz);g.add(pool)}}}
+  wg.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line),new THREE.LineBasicMaterial({color:0x1a120c})));
+  wg.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(gp),glowM));bakeStatic(wg)};
  for(let k=0;k<pts.length-1;k++)wire(pts[k],pts[k+1]);
  // dây đèn ngang phố phía xa, cao hơn hẳn đường bóng
  wire([-W/2-14,-L/2-11],[W/2+14,-L/2-11]);wire([-W/2-14,-L/2-11],[-W/2-14,8]);wire([W/2+14,-L/2-11],[W/2+14,8]);
@@ -700,8 +751,15 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  const villa=(x,z,ry)=>{const v=new THREE.Group();v.position.set(x,0,z);v.rotation.y=ry;g.add(v);
   box(v,9,3.2,7,vw,0,1.6,0);box(v,7,3,6,vw,-.6,4.7,-.4);box(v,9.6,.3,7.6,vr,0,3.3,0);
   const r=new THREE.Mesh(new THREE.CylinderGeometry(.01,5.2,2.2,4,1),vr);r.scale.set(1.25,1,1);r.rotation.y=Math.PI/4;r.position.set(-.6,7.3,-.4);v.add(r);
-  for(const wx of[-3,0,3])box(v,1.6,1.8,.06,glass,wx,1.7,3.52);for(const wx of[-2.8,-.6,1.6])box(v,1.4,1.6,.06,glass,wx,4.8,2.62);
-  box(v,9,.12,1.2,vw,0,3.1,4.1);};
+  for(const wx of[-3,3])box(v,1.6,1.8,.06,glass,wx,1.7,3.52);for(const wx of[-2.8,-.6,1.6])box(v,1.4,1.6,.06,glass,wx,4.8,2.62);
+  box(v,9,.12,1.2,vw,0,3.1,4.1);
+  // khung cửa, cột hiên, lan can ban công, cửa chính, ống khói, bậc thềm
+  const tr=std(0x3b3f46,.6,.3);for(const wx of[-3,3]){box(v,1.75,.08,.1,tr,wx,2.64,3.54);box(v,1.75,.08,.1,tr,wx,.78,3.54);box(v,.06,1.8,.08,tr,wx,1.7,3.56)}
+  for(const wx of[-2.8,-.6,1.6]){box(v,1.55,.08,.1,tr,wx,5.64,2.64);box(v,.06,1.6,.08,tr,wx,4.8,2.66)}
+  for(const cx of[-4.2,4.2]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.14,.16,3,12),vw);c.position.set(cx,1.5,4.55);v.add(c)}
+  for(let k=0;k<=24;k++)box(v,.04,.5,.04,tr,-4.4+k*.367,3.45,4.65);box(v,9,.05,.06,tr,0,3.72,4.65);
+  box(v,1.2,2.3,.08,std(0x6b4a2a,.7),-4.1+8.2*.5,1.15,3.53);box(v,2.4,.15,.8,std(0xd8d2c4,.9),.0,.07,4.9);
+  box(v,.7,1.4,.7,std(0xb0a89a,.9),2.4,8,-1.5);};
  for(const x of[-24,-12,0,12,24])villa(x,-(L/2+20),0);
  villa(-(W/2+18),-2,Math.PI/2);villa(-(W/2+18),12,Math.PI/2);villa(W/2+18,-2,-Math.PI/2);villa(W/2+18,12,-Math.PI/2);
  // nhà cao tầng ở xa (sương làm mờ)
@@ -733,18 +791,29 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  return{g,sky:[[0,'#2f86e0'],[.44,'#a8d8f8'],[.52,'#f1f8ff'],[1,'#f1f8ff']],fog:[0xe4f0fa,45,150],hemi:[0xffffff,0x6f9a6a,1.15],sun:[0xfff1d8,2.7,-7,15,8],ground:0xffffff,gtex:'grass',surr:0x2f7d4f,court:0x4659b8,kit:0x5469c8,exp:1.05}};
 }
 
+// gộp các khối đứng yên cùng chất liệu thành một lưới để điện thoại vẽ ít lần hơn (đèn lồng, cờ, mây, người, khán giả vẫn tách riêng để chuyển động)
+function bakeStatic(g){g.updateMatrixWorld(true);const groups=new Map(),dead=[],inv=g.matrixWorld.clone().invert(),mw=new THREE.Matrix4();
+ const moving=o=>{for(let p=o;p&&p!==g;p=p.parent)if(p.userData.sway||p.userData.pp||p.userData.drift)return true;return false};
+ g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSprite||moving(o)||Array.isArray(o.material))return;const m=o.material;
+  const key=[m.type,m.color&&m.color.getHex(),m.roughness,m.metalness,m.map&&m.map.uuid,m.transparent,m.opacity,m.side,m.alphaTest,m.wireframe,m.fog,m.blending,o.castShadow,o.receiveShadow].join('|');
+  if(!groups.has(key))groups.set(key,{m,cast:o.castShadow,recv:o.receiveShadow,geos:[]});
+  let geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const a of Object.keys(geo.attributes))if(!['position','normal','uv'].includes(a))geo.deleteAttribute(a);
+  if(!geo.attributes.uv)return;geo.applyMatrix4(mw.multiplyMatrices(inv,o.matrixWorld));groups.get(key).geos.push(geo);dead.push(o)});
+ for(const o of dead)o.parent.remove(o);
+ let n=0;for(const{m,cast,recv,geos}of groups.values()){const mg=mergeGeometries(geos,false);if(!mg)continue;const mesh=new THREE.Mesh(mg,m);mesh.castShadow=cast;mesh.receiveShadow=recv;g.add(mesh);n++}
+ return n}
 // trời dùng chung, đổi màu theo sân
 const skyMat=new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false}),skyMesh=new THREE.Mesh(new THREE.SphereGeometry(150,32,16),skyMat);scene.add(skyMesh);
 const hemiL=new THREE.HemisphereLight(0xffffff,0x5f8f6a,1.1);scene.add(hemiL);
 function setVenue(k){if(!VEN[k])k='park';if(k===venue)return;
  for(const key in VEN)if(VEN[key].built)VEN[key].built.g.visible=false;
- const v=VEN[k].built||(VEN[k].built=VEN[k]());if(!v.g.parent)scene.add(v.g);v.g.visible=true;venue=k;
+ const v=VEN[k].built||(VEN[k].built=VEN[k]());if(!v.baked){v.baked=true;bakeStatic(v.g)}if(!v.g.parent)scene.add(v.g);v.g.visible=true;venue=k;
  if(!v.skyT){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),gr=x.createLinearGradient(0,0,0,256);for(const[p,col]of v.sky)gr.addColorStop(p,col);x.fillStyle=gr;x.fillRect(0,0,4,256);v.skyT=new THREE.CanvasTexture(c);v.skyT.colorSpace=THREE.SRGBColorSpace}
  skyMat.map=v.skyT;skyMat.needsUpdate=true;
  scene.fog.color.setHex(v.fog[0]);scene.fog.near=v.fog[1];scene.fog.far=v.fog[2];
  hemiL.color.setHex(v.hemi[0]);hemiL.groundColor.setHex(v.hemi[1]);hemiL.intensity=v.hemi[2];
  sun.color.setHex(v.sun[0]);sun.intensity=v.sun[1];sun.position.set(v.sun[2],v.sun[3],v.sun[4]);
- if(v.gtex&&!v.gmap)v.gmap=groundTex[v.gtex]();ground.material.map=v.gmap||null;ground.material.needsUpdate=true;ground.material.color.setHex(v.ground);courtM.surr.material.color.setHex(v.surr);courtM.court.material.color.setHex(v.court);courtM.kit.material.color.setHex(v.kit);
+ if(v.gtex&&!v.gmap)v.gmap=groundTex[v.gtex]();ground.material.map=v.gmap||null;ground.material.roughness=v.rough||1;ground.material.needsUpdate=true;ground.material.color.setHex(v.ground);courtM.surr.material.color.setHex(v.surr);courtM.court.material.color.setHex(v.court);courtM.kit.material.color.setHex(v.kit);
  R.toneMappingExposure=v.exp}
 setVenue('park');
 
@@ -2319,6 +2388,7 @@ window.__pik.mp=MP;
 // Trận thường, Thử thách ngày và bài tập dùng sân đã chọn (prefs.court); trận giải dùng sân của vòng (TOUR_COURT).
 {const m=HASH.match(/court=(\w+)/);if(m&&COURTS_INFO[m[1]])prefs.court=m[1]}
 const myCourt=()=>COURTS_INFO[prefs.court]?prefs.court:'park';
+onHook('point',()=>{venCheer=1});window.__cheer=()=>{venCheer=1};
 onHook('start',()=>{let k=myCourt();if(T2.playing){const t=tourOf(T2.lvl);if(t&&TOUR_COURT[t.round])k=TOUR_COURT[t.round]}setVenue(k)});
 {const f=startDrill;startDrill=async id=>{setVenue(myCourt());return f(id)}}
 function courtUI(){$('courtN').textContent=COURTS_INFO[myCourt()].name}
@@ -2330,7 +2400,7 @@ $('bCourt').onclick=()=>{renderCourtPick();$('courtPick').hidden=false};$('cpX')
 courtUI();
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();
- const N=+steps||600;for(let i=0;i<N;i++){update(1/60);stepCam(1/60);if(window.__stopAt&&window.__stopAt())break}for(let i=0;i<60;i++)stepCam(1/60);if(HASH.includes('camside')){const A=FETCH&&FETCH.C&&FETCH.ph==='pick'?FETCH.C:FETCH&&(FETCH.ph==='toss'||FETCH.ph==='fly')?serveSpots().R:ATH[server],h=A.holder.position;cam.position.set(h.x+(HASH.includes('camR')?-3.4:3.4),1.2,h.z-A.s*.6);cam.lookAt(h.x,.7,h.z);cam.fov=50;cam.updateProjectionMatrix()}(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log('DBG',JSON.stringify(window.__dbg()),P.holder.position.toArray().map(v=>v.toFixed(2)).join(' '))}
+ const N=+steps||600;for(let i=0;i<N;i++){update(1/60);stepCam(1/60);if(window.__stopAt&&window.__stopAt())break}for(let i=0;i<60;i++)stepCam(1/60);setTimeout(()=>console.log('CALLS',R.info.render.calls,R.info.render.triangles),1500);if(HASH.includes('camside')){const A=FETCH&&FETCH.C&&FETCH.ph==='pick'?FETCH.C:FETCH&&(FETCH.ph==='toss'||FETCH.ph==='fly')?serveSpots().R:ATH[server],h=A.holder.position;cam.position.set(h.x+(HASH.includes('camR')?-3.4:3.4),1.2,h.z-A.s*.6);cam.lookAt(h.x,.7,h.z);cam.fov=50;cam.updateProjectionMatrix()}(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log('DBG',JSON.stringify(window.__dbg()),P.holder.position.toArray().map(v=>v.toFixed(2)).join(' '))}
 }
 
 </script>
