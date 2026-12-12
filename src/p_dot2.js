@@ -109,7 +109,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .seg3t small{display:block;font-size:11px;font-weight:600}.seg3t button[aria-checked=true]{background:var(--y)}
 .tcup{font-size:72px;text-align:center;line-height:1.1}.trw{text-align:center;font-size:15px;line-height:1.5}
 .hcups{display:flex;gap:4px;font-size:20px}.hcups span{position:relative}.hcups i{position:absolute;right:-4px;bottom:-4px;font:800 10px "Be Vietnam Pro";background:var(--ink);color:#fff;border-radius:8px;padding:0 4px;font-style:normal}
-.ttag{position:absolute;right:calc(12px + var(--sr));top:calc(64px + var(--st));z-index:4;background:rgba(29,31,51,.78);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;pointer-events:none}
+.ttag{position:absolute;right:calc(62px + var(--sr));top:calc(64px + var(--st));z-index:4;background:rgba(29,31,51,.78);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;pointer-events:none}
 .mode.new{position:relative}.mode.new::after{content:"MỚI";position:absolute;top:-8px;right:-4px;background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;border:2px solid var(--ink)}
 </style>`);
 $('home').insertAdjacentHTML('afterend',`<section class="scr" id="tour" hidden><div class="col">
@@ -214,7 +214,7 @@ onHook('drill',(id,st)=>{document.querySelectorAll('#dres .dDone').forEach(x=>x.
 // ---- giao diện: nút ở trang chủ, bảng thử thách, dòng tiến độ trong trận ----
 document.head.insertAdjacentHTML('beforeend',`<style>
 .dDone{background:#7e22ce;color:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:center}
-.dtag{position:absolute;right:calc(12px + var(--sr));top:calc(92px + var(--st));z-index:4;background:#7e22ce;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;border:2px solid #fff;pointer-events:none}
+.dtag{position:absolute;right:calc(62px + var(--sr));top:calc(92px + var(--st));z-index:4;background:#7e22ce;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;border:2px solid #fff;pointer-events:none}
 .dhd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#7e22ce}
 .dtt{font:800 24px/1.1 "Baloo 2";text-align:center}
 .dbar{height:16px;border:2px solid var(--ink);border-radius:9px;background:#e2e8f0;overflow:hidden}.dbar i{display:block;height:100%;background:#22c55e}
