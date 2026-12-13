@@ -48,12 +48,11 @@ jobs:
           name: PIK-apk
           path: PIK-thu-*.apk
           retention-days: 30
-      - name: Đăng bản phát hành "Bản thử Android" (chỉ nhánh main)
-        if: github.ref == 'refs/heads/main'
+      - name: Đăng bản phát hành "Bản thử Android"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete apk-thu --yes --cleanup-tag || true
           gh release create apk-thu PIK-thu-${SHA}.apk --prerelease --target "$GITHUB_SHA" \
             --title "Bản thử Android ($SHA)" \
-            --notes "APK debug tự dựng từ main. Cài: tải file .apk về điện thoại, mở, cho phép cài từ nguồn không rõ."
+            --notes "APK debug tự dựng từ nhánh ${GITHUB_REF_NAME}. Cài: tải file .apk về điện thoại, mở, cho phép cài từ nguồn không rõ."
