@@ -2119,14 +2119,23 @@ window.__dbg=()=>({hint:$('hint').hidden?'-':$('hint').textContent.slice(0,30),d
 
 
 
+
+
+
+
+
 // ================= ĐỢT 2 · BƯỚC 6: ĐÁNH GIẢI =================
-// Giải là sơ đồ nhánh 8 tay vợt (khuôn chung cho 4/8/16). Người chơi đánh 3 trận của mình, trận máy với máy tính nhanh.
-// Mọi dữ liệu lưu trên máy: pik_tour (giải đang dở theo từng hạng), pik_cups (số cúp), pik_wallet (ví sao), pik_items (vật phẩm nhận được).
 const LS={get(k,d){try{const v=store&&store.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{store&&store.setItem(k,JSON.stringify(v))}catch(e){}}};
-const TOUR_ROUNDS=[{name:'Tứ kết',to:7,err:1.15,react:1.12},{name:'Bán kết',to:7,err:1,react:1},{name:'Chung kết',to:11,err:.88,react:.9}];
+// Giải 16 tay vợt: vòng bảng (4 bảng × 4 người, đánh vòng tròn, sân Cipu), mọi trận chạm 11, nhất và nhì bảng vào Tứ kết.
+// Chặng t.round: 0–2 là 3 lượt vòng bảng, 3–5 là Tứ kết, Bán kết, Chung kết. Đánh lại 1 lần chỉ dùng ở vòng loại trực tiếp.
+const TOUR_ROUNDS=[{name:'Vòng bảng · Lượt 1',sh:'Lượt 1',to:11,err:1.25,react:1.18,g:true},{name:'Vòng bảng · Lượt 2',sh:'Lượt 2',to:11,err:1.2,react:1.15,g:true},{name:'Vòng bảng · Lượt 3',sh:'Lượt 3',to:11,err:1.15,react:1.12,g:true},
+ {name:'Tứ kết',to:11,err:1.1,react:1.06},{name:'Bán kết',to:11,err:1,react:1},{name:'Chung kết',to:11,err:.88,react:.9}];
+const NG=3; // số lượt vòng bảng
 const TOUR_LV={easy:{name:'Giải Dễ',cup:'Cúp đồng',ic:'🥉',stars:5},mid:{name:'Giải Vừa',cup:'Cúp bạc',ic:'🥈',stars:10},hard:{name:'Giải Khó',cup:'Cúp vàng',ic:'🥇',stars:15}};
 const COURTS=Object.fromEntries(Object.entries(COURTS_INFO).map(([k,v])=>[k,v.name]));
-const TOUR_COURT=['park','lantern','hall']; // Tứ kết ở Công viên, Bán kết ở Phố đèn lồng, Chung kết ở Nhà thi đấu
+const TOUR_COURT=['ciputra','ciputra','ciputra','park','lantern','hall']; // Vòng bảng ở Cipu, Tứ kết Công viên, Bán kết Phố đèn lồng, Chung kết Nhà thi đấu
+const GN=['A','B','C','D'];
+const GDAY=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]]; // lịch vòng tròn trong bảng (vị trí 0 là hạt giống đầu bảng)
 const BOTNAMES=['Khoa','Vy','Bảo','Linh','Nam','Thảo','Quân','Mai','Tú','Hà','Phong','Ngân','Đức','Trâm','Huy','Yến'];
 const RARE={id:'vot-vang',name:'Vợt vàng'};
 const T2={pending:false,playing:false,lvl:LS.get('pik_tour_lvl','mid'),saved:null};
@@ -2135,26 +2144,44 @@ const saveTours=()=>LS.set('pik_tour',tours);
 const rnd=n=>Math.floor(Math.random()*n),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const DIFF0=JSON.parse(JSON.stringify(DIFF));
 
-// ---- khuôn giải: slots theo thứ tự sơ đồ, res[vòng][trận] = {a,b,sa,sb,w} ----
+// ---- khuôn giải: slots 0–15 (bảng A là 0–3, người chơi ô 0), pw = sức mạnh ẩn để mô phỏng trận máy với máy ----
+// gres: các trận vòng bảng {a,b,sa,sb,w,d}; ko[r] = danh sách ô còn lại theo thứ tự sơ đồ ở vòng loại r; res[r] = các trận vòng loại r.
 function newTour(lvl){
- const all=Object.keys(CH),others=shuffle(all.filter(k=>k!==pick.me)).slice(0,3).sort((a,b)=>CH[a].h-CH[b].h);
- while(others.length<3)others.push(all[rnd(all.length)]);
- const names=shuffle(BOTNAMES.slice()),any=()=>all[rnd(all.length)];
- // người chơi ở ô 0; đường đi: ô 1 (yếu) -> thắng cặp 2-3 (ô 2) -> thắng nửa dưới (ô 4). Đối thủ mạnh dần.
- const chs=[null,others[0],others[1],any(),others[2],any(),any(),any()];
- const slots=chs.map((c,i)=>i===0?{me:true}:{name:names[i],ch:c});
- return{lvl,size:8,slots,round:0,retry:1,res:[[],[],[]],state:'play',made:Date.now()};
+ const all=Object.keys(CH),names=shuffle(BOTNAMES.slice());
+ // bảng của người chơi: 3 nhân vật khác nhau, đối thủ mạnh dần qua 3 lượt
+ const mine=shuffle(all.filter(k=>k!==pick.me)).slice(0,3).sort((a,b)=>CH[a].h-CH[b].h);
+ while(mine.length<3)mine.push(all[rnd(all.length)]);
+ const slots=[{me:true,pw:.5}];
+ for(let i=1;i<16;i++){
+  let ch;if(i<4)ch=mine[i-1];else{const g=Math.floor(i/4)*4,used=slots.slice(g,i).map(s=>s.ch),free=all.filter(k=>!used.includes(k));ch=free.length?free[rnd(free.length)]:all[rnd(all.length)]}
+  slots.push({name:names[i-1],ch,pw:i<4?.3+.12*i+Math.random()*.1:.3+Math.random()*.5});
+ }
+ return{lvl,size:16,groups:true,slots,round:0,retry:1,gres:[],ko:[],res:[[],[],[]],state:'play',made:Date.now()};
 }
-function tourOf(lvl){if(!tours[lvl]||!tours[lvl].slots)tours[lvl]=newTour(lvl),saveTours();return tours[lvl]}
+function tourOf(lvl){if(!tours[lvl]||!tours[lvl].groups)tours[lvl]=newTour(lvl),saveTours();return tours[lvl]}
 const slotName=(t,i)=>t.slots[i].me?myName():t.slots[i].name;
 const slotCh=(t,i)=>t.slots[i].me?pick.me:t.slots[i].ch;
-// ô của đối thủ ở vòng r: vòng 0 là ô 1; vòng 1 là người thắng cặp 2-3; vòng 2 là người thắng nửa 4-7
-function oppSlot(t,r){if(r===0)return 1;if(r===1)return t.res[0][1]?t.res[0][1].w:2;return t.res[1][1]?t.res[1][1].w:4}
+const grpOf=i=>Math.floor(i/4);
+// ô của đối thủ ở chặng r
+function oppSlot(t,r){if(r<NG)return GDAY[r][0][1];const k=t.ko[r-NG];if(!k)return null;const i=k.indexOf(0);return i<0?null:k[i^1]}
 function simScore(to){const l=rnd(to-1);return[to,l]}
-// sau khi người chơi thắng vòng r, tính các trận máy với máy của vòng đó (kết quả theo đường đã định: ô 2 và ô 4 đi tiếp)
-function simRound(t,r){const to=TOUR_ROUNDS[r].to,m=(a,b,w)=>{const[x,y]=simScore(to);return{a,b,w,sa:w===a?x:y,sb:w===a?y:x}};
- if(r===0){t.res[0][1]=m(2,3,2);t.res[0][2]=m(4,5,4);t.res[0][3]=m(6,7,Math.random()<.5?6:7)}
- if(r===1){t.res[1][1]=m(4,t.res[0][3].w,4)}}
+function simMatch(t,a,b,to){const pa=t.slots[a].pw,pb=t.slots[b].pw,w=Math.random()<.5+(pa-pb)*.6?a:b,[x,y]=simScore(to);return{a,b,w,sa:w===a?x:y,sb:w===a?y:x}}
+// bảng xếp hạng: thắng nhiều hơn → nếu 2 người bằng nhau thì xét đối đầu → hiệu số điểm → điểm ghi được
+function standings(t,g){
+ const S=[0,1,2,3].map(j=>({s:g*4+j,w:0,l:0,pf:0,pa:0,n:0}));const by=s=>S[s-g*4];
+ for(const m of t.gres)if(grpOf(m.a)===g){const A=by(m.a),B=by(m.b);A.n++;B.n++;A.pf+=m.sa;A.pa+=m.sb;B.pf+=m.sb;B.pa+=m.sa;if(m.w===m.a){A.w++;B.l++}else{B.w++;A.l++}}
+ const h2h=(x,y)=>{const m=t.gres.find(m=>(m.a===x&&m.b===y)||(m.a===y&&m.b===x));return m?(m.w===x?-1:1):0};
+ const tie=s=>S.filter(o=>o.w===s.w).length;
+ return S.sort((x,y)=>y.w-x.w||(tie(x)===2?h2h(x.s,y.s):0)||(y.pf-y.pa)-(x.pf-x.pa)||y.pf-x.pf||x.s-y.s);
+}
+// sau trận của người chơi ở lượt d: mô phỏng các trận còn lại của lượt đó ở cả 4 bảng
+function simGroupDay(t,d){for(let g=0;g<4;g++)for(const[x,y]of GDAY[d]){const a=g*4+x,b=g*4+y;if(a===0)continue;const m=simMatch(t,a,b,TOUR_ROUNDS[d].to);m.d=d;t.gres.push(m)}}
+// hết vòng bảng: Tứ kết nhất A–nhì B, nhất C–nhì D (nửa trên), nhất B–nhì A, nhất D–nhì C (nửa dưới); hai người cùng bảng chỉ gặp lại ở Chung kết
+function makeKO(t){const st=[0,1,2,3].map(g=>standings(t,g).map(o=>o.s));t.ko=[[st[0][0],st[1][1],st[2][0],st[3][1],st[1][0],st[0][1],st[3][0],st[2][1]]]}
+// sau khi người chơi thắng vòng loại r (0..2): tính các trận máy với máy cùng vòng, lập danh sách vòng sau
+function simRound(t,r){const k=t.ko[r],to=TOUR_ROUNDS[NG+r].to,nx=[];
+ for(let i=0;i<k.length;i+=2){if(k[i]===0||k[i+1]===0){nx.push(0);continue}const m=simMatch(t,k[i],k[i+1],to);t.res[r].push(m);nx.push(m.w)}
+ if(nx.length>1)t.ko[r+1]=nx}
 
 // ---- vào trận của giải ----
 function tourPlay(){const t=tourOf(T2.lvl);if(t.state!=='play')return;
@@ -2175,15 +2202,38 @@ onHook('start',()=>{
  $('nA').textContent=slotName(t,o);
  $('tourTag').textContent=R.name+' · chạm '+R.to;
 });
+const tblMini=(t,g)=>standings(t,g).map((o,i)=>`<div class="${i<2?'up':''}${t.slots[o.s].me?' you':''}">${i+1}. ${slotName(t,o.s)} ${o.w}–${o.l}</div>`).join('');
 onHook('over',w=>{
  const box=$('tourOver'),def=[$('bAgain'),$('bChange')];
  if(!T2.playing){box.hidden=true;def.forEach(b=>b.hidden=false);return}
  def.forEach(b=>b.hidden=true);box.hidden=false;box.innerHTML='';
  const t=tourOf(T2.lvl),r=t.round,R=TOUR_ROUNDS[r],o=oppSlot(t,r),L=TOUR_LV[t.lvl],won=w===0;
- t.res[r][0]={a:0,b:o,w:won?0:o,sa:score[0],sb:score[1]};
- $('oSub').textContent=R.name+' · '+L.name+' · '+slotName(t,o)+' ('+CH[slotCh(t,o)].name+')';
+ $('oSub').textContent=R.name+' · '+L.name+' · '+slotName(t,o)+' · '+CH[slotCh(t,o)].name;
  const btn=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;box.append(b);return b};
- if(won&&r===2){
+ const vsTxt=(s,to)=>`Gặp <b>${slotName(t,s)}</b> · ${CH[slotCh(t,s)].name} · chạm ${to} điểm`;
+ if(R.g){ // vòng bảng: thắng hay thua đều sang lượt sau, không đánh lại
+  t.gres.push({a:0,b:o,w:won?0:o,sa:score[0],sb:score[1],d:r});simGroupDay(t,r);t.round++;
+  if(t.round<NG){
+   $('oT').textContent=(won?'Thắng ':'Thua ')+R.sh;
+   box.insertAdjacentHTML('beforeend',`<div class="tmini">${tblMini(t,0)}</div><div class="trw">${won?'':'Vòng bảng không đánh lại, vẫn còn cơ hội vào Tứ kết. '}${vsTxt(oppSlot(t,t.round),TOUR_ROUNDS[t.round].to)}</div>`);
+   btn('Vòng bảng · '+TOUR_ROUNDS[t.round].sh,'ybtn',()=>tourPlay());btn('Về sơ đồ giải','',()=>toTour());
+  }else{
+   makeKO(t);const st=standings(t,0),pos=st.findIndex(x=>x.s===0);
+   if(pos<2){const N=TOUR_ROUNDS[NG];
+    $('oT').textContent=(pos===0?'Nhất':'Nhì')+' bảng A!';
+    box.insertAdjacentHTML('beforeend',`<div class="tmini">${tblMini(t,0)}</div><div class="trw">Vào Tứ kết. ${vsTxt(oppSlot(t,NG),N.to)}</div>`);
+    btn('Vào Tứ kết','ybtn',()=>tourPlay());btn('Về sơ đồ giải','',()=>toTour());
+   }else{
+    t.state='out';$('oT').textContent='Dừng ở vòng bảng';
+    box.insertAdjacentHTML('beforeend',`<div class="tmini">${tblMini(t,0)}</div><div class="trw">Xếp thứ ${pos+1} bảng A, chỉ nhất và nhì bảng vào Tứ kết.</div>`);
+    btn('Giải mới','ybtn',()=>{tours[t.lvl]=newTour(t.lvl);saveTours();toTour()});btn('Về sơ đồ giải','',()=>toTour());
+   }
+  }
+  saveTours();return;
+ }
+ const k=r-NG;
+ t.res[k]=t.res[k].filter(m=>m.a!==0);t.res[k].unshift({a:0,b:o,w:won?0:o,sa:score[0],sb:score[1]});
+ if(won&&k===2){
   t.state='champ';cups[t.lvl]=(cups[t.lvl]||0)+1;wallet+=L.stars;LS.set('pik_cups',cups);LS.set('pik_wallet',wallet);
   let extra='';if(t.lvl==='hard'&&!items.includes(RARE.id)){items.push(RARE.id);LS.set('pik_items',items);extra='<br>Vật phẩm hiếm: <b>'+RARE.name+'</b> (dùng ở Tủ đồ, bước 8)'}
   $('oT').textContent='Vô địch!';
@@ -2191,12 +2241,12 @@ onHook('over',w=>{
   if(t.lvl!=='hard')btn('Thử '+TOUR_LV[t.lvl==='easy'?'mid':'hard'].name,'ybtn',()=>{T2.lvl=t.lvl==='easy'?'mid':'hard';LS.set('pik_tour_lvl',T2.lvl);toTour()});
   btn('Về sơ đồ giải','',()=>toTour());
  }else if(won){
-  simRound(t,r);t.round++;const N=TOUR_ROUNDS[t.round];
+  simRound(t,k);t.round++;const N=TOUR_ROUNDS[t.round];
   $('oT').textContent='Vào '+N.name+'!';
-  box.insertAdjacentHTML('beforeend',`<div class="trw">Gặp <b>${slotName(t,oppSlot(t,t.round))}</b> (${CH[slotCh(t,oppSlot(t,t.round))].name}) · chạm ${N.to} điểm</div>`);
+  box.insertAdjacentHTML('beforeend',`<div class="trw">${vsTxt(oppSlot(t,t.round),N.to)}</div>`);
   btn('Vòng tiếp: '+N.name,'ybtn',()=>tourPlay());btn('Về sơ đồ giải','',()=>toTour());
  }else if(t.retry>0){
-  t.retry--;t.res[r][0]=null;
+  t.retry--;t.res[k].shift();
   $('oT').textContent='Thua '+R.name;
   box.insertAdjacentHTML('beforeend',`<div class="trw">Còn <b>1 lần đánh lại</b> vòng này. Thua lần nữa thì dừng giải.</div>`);
   btn('Đánh lại '+R.name,'ybtn',()=>tourPlay());btn('Về sơ đồ giải','',()=>toTour());
@@ -2219,7 +2269,18 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .trow+.trow{margin-top:18px}.trow+.trow::before{content:"";position:absolute;left:38px;top:-21px;width:4px;height:18px;background:var(--ink)}
 .trow img{width:54px;height:54px;border-radius:12px;object-fit:cover;object-position:50% 8%;border:2px solid var(--ink);background:#fff;flex:none}
 .trow .l{flex:1}.trow .r{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
-.trow .o{font:800 19px/1.1 "Baloo 2"}.trow .o small{font:600 12px "Be Vietnam Pro";color:var(--mut)}.trow .c{font-size:12px;color:var(--mut);font-weight:600}
+.trow .o{font:800 18px/1.15 "Baloo 2";display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}.trow .o b{font-weight:800}.trow .o .ch{color:#3b5b8c}.trow .o span{color:var(--mut)}
+.tsec{font:800 13px "Be Vietnam Pro";text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin:6px 0 8px}
+.gtab{background:#fff;border:3px solid var(--ink);border-radius:16px;overflow:hidden;margin-bottom:14px}
+.gtab .gh,.gtab .gr{display:grid;grid-template-columns:18px 30px 1fr 44px 40px;align-items:center;gap:6px;padding:4px 10px}
+.gtab .gh{grid-template-columns:1fr 44px 40px;background:var(--ink);color:#fff;font:800 13px "Be Vietnam Pro";padding:5px 10px}
+.gtab .gh span+span,.gtab .gr span{text-align:center}.gtab .gr+.gr{border-top:1px solid #e3e8f1}
+.gtab .gr i{font-style:normal;font-weight:700;color:var(--mut);font-size:13px}.gtab .gr span{font-weight:700;font-size:14px}
+.gtab .gr img{width:28px;height:28px;border-radius:8px;object-fit:cover;object-position:50% 8%;border:1.5px solid var(--ink);display:block}
+.gtab .gr b{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gtab .gr b small{font-weight:600;color:var(--mut);font-size:12px;margin-left:6px}
+.gtab .gr.up{background:#ecfdf3}.gtab .gr.you b{color:#1d4ed8}
+.gmore{margin:14px 0 4px}.gmore summary{font-weight:700;cursor:pointer;margin-bottom:10px}
+.tmini{text-align:center;font-size:14px;font-weight:600;line-height:1.5}.tmini .up{color:#15803d}.tmini .you{font-weight:800}.trow .c{font-size:12px;color:var(--mut);font-weight:600}
 .trow .s{font:800 18px "Baloo 2";white-space:nowrap}
 .trow.done{background:#dcfce7}.trow.lost{background:#fee2e2}.trow.cur{background:#fff7d6;box-shadow:0 0 0 4px var(--y)}.trow.lock{opacity:.55}
 .tsub{font-size:12px;color:var(--mut);font-weight:600;margin:4px 0 0 66px}
@@ -2250,30 +2311,34 @@ $('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
 {const f=show;show=function(id){f(id);if(id==='tour'&&!$('tour').hidden)renderTour();if(id==='tour')for(const x of SCR)if(x!=='tour')$(x).hidden=true;if(id==='home')renderTourHome()}}
 function renderTourHome(){
  $('hCups').innerHTML=['easy','mid','hard'].filter(k=>cups[k]).map(k=>`<span title="${TOUR_LV[k].cup}">${TOUR_LV[k].ic}${cups[k]>1?'<i>'+cups[k]+'</i>':''}</span>`).join('');
- const t=tours[T2.lvl];$('bTour').innerHTML='Đánh giải<small>'+(t&&t.state==='play'&&(t.round>0||t.retry<1)?'Vòng '+TOUR_ROUNDS[t.round].name+' · '+TOUR_LV[t.lvl].name:'3 vòng · giành cúp')+'</small>'}
+ const t=tours[T2.lvl];$('bTour').innerHTML='Đánh giải<small>'+(t&&t.groups&&t.state==='play'&&(t.round>0||t.retry<1)?TOUR_ROUNDS[t.round].name+' · '+TOUR_LV[t.lvl].name:'Vòng bảng + 3 vòng · giành cúp')+'</small>'}
+// thẻ một trận của người chơi: tên đối thủ và nhân vật cùng cỡ chữ, cách nhau dấu chấm
+function tRow(t,r,res,cls,right){
+ const R=TOUR_ROUNDS[r],o=res?res.b:oppSlot(t,r),known=o!=null&&(r<=t.round||t.state!=='play');
+ const who=known?`<b>${slotName(t,o)}</b><span>·</span><b class="ch">${CH[slotCh(t,o)].name}</b>`:'<b class="ch">Chưa rõ</b>';
+ const img=known?`<img src="${AV(slotCh(t,o))}" alt="">`:'<img alt="" style="background:#dbe3f0">';
+ return `<div class="trow ${cls}">${img}<div class="l"><div class="r">${R.name} · ${R.to} điểm</div><div class="o">${who}</div><div class="c">Sân ${COURTS[TOUR_COURT[r]]}</div></div><div class="s">${right}</div></div>`}
+function rowState(t,r,res){if(res&&res.w===0)return['done','✓ '+res.sa+'–'+res.sb];if(res)return['lost','✗ '+res.sa+'–'+res.sb];if(r===t.round&&t.state==='play')return['cur','▶'];return['lock','🔒']}
+function gTable(t,g){
+ const st=standings(t,g),played=t.gres.some(m=>grpOf(m.a)===g);
+ return `<div class="gtab"><div class="gh"><span>Bảng ${GN[g]}</span><span>T–B</span><span>HS</span></div>${st.map((o,i)=>{const d=o.pf-o.pa;return `<div class="gr${i<2&&played?' up':''}${t.slots[o.s].me?' you':''}"><i>${played?i+1:''}</i><img src="${AV(slotCh(t,o.s))}" alt=""><b>${slotName(t,o.s)}<small>${CH[slotCh(t,o.s)].name}</small></b><span>${o.w}–${o.l}</span><span>${d>0?'+':''}${d}</span></div>`}).join('')}</div>`}
 function renderTour(){
  const t=tourOf(T2.lvl),L=TOUR_LV[t.lvl];
  $('tLv').innerHTML='';
  for(const k of['easy','mid','hard']){const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',k===T2.lvl);
   b.innerHTML=`${DIFF[k].name}<small>${TOUR_LV[k].cup}${cups[k]?' ✓':''}</small>`;b.onclick=()=>{T2.lvl=k;LS.set('pik_tour_lvl',k);renderTour()};$('tLv').append(b)}
- $('tHead').innerHTML=`<div class="ic">${L.ic}</div><b>${L.name}</b><span>Luật chuẩn · 8 tay vợt · thua được đánh lại 1 lần</span>`;
- const p=$('tPath');p.innerHTML='';
- TOUR_ROUNDS.forEach((R,r)=>{
-  const res=t.res[r][0],known=r<=t.round||t.state!=='play',o=oppSlot(t,r);
-  let cls='lock',right='🔒';
-  if(res&&res.w===0){cls='done';right='✓ '+res.sa+'–'+res.sb}
-  else if(res){cls='lost';right='✗ '+res.sa+'–'+res.sb}
-  else if(r===t.round&&t.state==='play'){cls='cur';right='▶'}
-  const who=known&&!(r>t.round&&t.state==='play')?`${slotName(t,o)} <small>${CH[slotCh(t,o)].name}</small>`:'Chưa rõ';
-  const img=who==='Chưa rõ'?'':`<img src="${AV(slotCh(t,o))}" alt="">`;
-  p.insertAdjacentHTML('beforeend',`<div class="trow ${cls}">${img||'<img alt="" style="background:#dbe3f0">'}<div class="l"><div class="r">${R.name} · ${R.to} điểm</div><div class="o">${who}</div><div class="c">Sân ${COURTS[TOUR_COURT[r]]}</div></div><div class="s">${right}</div></div>`);
-  const others=t.res[r].slice(1).filter(Boolean);
-  if(others.length)p.insertAdjacentHTML('beforeend',`<div class="tsub">Nhánh khác: ${others.map(m=>`${slotName(t,m.w)} thắng ${slotName(t,m.w===m.a?m.b:m.a)} ${Math.max(m.sa,m.sb)}–${Math.min(m.sa,m.sb)}`).join(' · ')}</div>`);
- });
+ $('tHead').innerHTML=`<div class="ic">${L.ic}</div><b>${L.name}</b><span>Luật chuẩn · 16 tay vợt · 4 bảng · nhất, nhì bảng vào Tứ kết</span>`;
+ const p=$('tPath');p.innerHTML='<div class="tsec">Vòng bảng · sân '+COURTS[TOUR_COURT[0]]+'</div>'+gTable(t,0);
+ for(let r=0;r<NG;r++){const res=t.gres.find(m=>m.a===0&&m.d===r),[cls,right]=rowState(t,r,res);p.insertAdjacentHTML('beforeend',tRow(t,r,res,cls,right))}
+ p.insertAdjacentHTML('beforeend',`<details class="gmore"><summary>Xem bảng B, C, D</summary>${[1,2,3].map(g=>gTable(t,g)).join('')}</details><div class="tsec">Loại trực tiếp</div>`);
+ for(let k=0;k<3;k++){const r=NG+k,res=t.res[k].find(m=>m.a===0),[cls,right]=rowState(t,r,res);
+  p.insertAdjacentHTML('beforeend',tRow(t,r,res,cls,right));
+  const others=t.res[k].filter(m=>m.a!==0);
+  if(others.length)p.insertAdjacentHTML('beforeend',`<div class="tsub">Nhánh khác: ${others.map(m=>`${slotName(t,m.w)} thắng ${slotName(t,m.w===m.a?m.b:m.a)} ${Math.max(m.sa,m.sb)}–${Math.min(m.sa,m.sb)}`).join(' · ')}</div>`)}
  const go=$('tGo');
- if(t.state==='play'){const R=TOUR_ROUNDS[t.round],o=oppSlot(t,t.round);go.innerHTML=`<span>Vào trận ${R.name}</span><small>${CH[pick.me].name} đấu ${slotName(t,o)} (${CH[slotCh(t,o)].name})</small>`;go.onclick=tourPlay;
-  $('tNote').textContent=t.retry>0?'Còn 1 lần đánh lại':'Hết lượt đánh lại: thua vòng này là dừng giải'}
- else{go.innerHTML=`<span>Giải mới</span><small>${t.state==='champ'?'Bạn đã vô địch '+L.name:'Bốc lại đối thủ'}</small>`;go.onclick=()=>{tours[t.lvl]=newTour(t.lvl);saveTours();renderTour()};
+ if(t.state==='play'){const R=TOUR_ROUNDS[t.round],o=oppSlot(t,t.round);go.innerHTML=`<span>Vào trận: ${R.name}</span><small>${myName()} đấu ${slotName(t,o)} · ${CH[slotCh(t,o)].name}</small>`;go.onclick=tourPlay;
+  $('tNote').textContent=t.round<NG?'Vòng bảng không đánh lại · Vòng loại trực tiếp được đánh lại 1 lần':t.retry>0?'Còn 1 lần đánh lại':'Hết lượt đánh lại: thua vòng này là dừng giải'}
+ else{go.innerHTML=`<span>Giải mới</span><small>${t.state==='champ'?'Bạn đã vô địch '+L.name:'Bốc lại bảng đấu'}</small>`;go.onclick=()=>{tours[t.lvl]=newTour(t.lvl);saveTours();renderTour()};
   $('tNote').textContent=t.state==='champ'?L.cup+' đã vào tủ cúp ở trang chủ':'Giải đã dừng'}
 }
 if(!HASH.startsWith('#test'))renderTourHome();
