@@ -364,7 +364,7 @@ function hitBall(A,n){
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
   if(O===P&&B.hits===2)ruleHint('b2','Bóng trả giao cũng phải nảy rồi mới được đánh.');
-  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút khi bóng bay tới để đánh. Không chạm thì nhân vật không vung vợt.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
+  else if(O===P&&B.hits>=3&&kitchenWarn===0&&diff!=='easy'&&(hintN.tim||0)<3)ruleHint('tim','Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
   else if((A===P&&B.hits<=2)||(A===P&&kitchenWarn===0))hint('')}
  if(A===P&&!autoP&&prefs.vib&&navigator.vibrate)try{navigator.vibrate(kind==='smash'?30:15)}catch(e){}
  flash(Bc);sfx(kind==='smash'?1.6:kind==='drive'?1.25:1);
@@ -611,7 +611,7 @@ $('bRestart').onclick=()=>{resume();drill?startDrill(drill.id):startMatch()};
 $('bHow').onclick=()=>{$('how').hidden=false};$('bHowOk').onclick=()=>{$('how').hidden=true};
 $('bExit').onclick=()=>toHome();
 function toHome(){state='menu';hint('');endDrillUI();for(const o of['dres','dsheet'])$(o).hidden=true;kGlow.visible=false;srvBox.visible=false;mark.visible=false;
- for(const id of['over','pause','explain','how','hud','pads','joyzone','fanT','kidN'])$(id).hidden=true;resetIN();paused=false;show('home')}
+ for(const id of['over','pause','explain','how','hud','pads','joyzone','fanT'])$(id).hidden=true;resetIN();paused=false;show('home')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inMatch()&&!paused&&!autoP)pauseGame()});
 // first fault of each kind: a short card that pauses the match
 function showExplain(key,text){paused=true;resetIN();$('exT').textContent=EXTITLE[key]||'Luật';$('exD').textContent=text;$('exK').hidden=key!=='Vô lê trong vùng bếp';
@@ -650,7 +650,6 @@ function stepHudExtras(){
  const hs=!autoP&&state==='serve'&&server===0&&!!P.srv&&!P.srv.started;
  if($('fanT').hidden===hs)$('fanT').hidden=!hs;
  srvBox.visible=hs;if(hs){srvBox.position.set(-Math.sign(P.serveX)*W/4,.016,-(K+(L/2-K)/2));srvBox.material.opacity=.2+.1*Math.sin(now*5)}
- const kn=diff==='easy'&&!autoP&&state==='rally'&&B.last===1&&stats.rallies.length<4;if($('kidN').hidden===kn)$('kidN').hidden=!kn;
 }
 if(!HASH.startsWith('#test'))show('home');
 window.__pik={showOver,showExplain,score:v=>{score=v;hud()},stats:()=>stats};
