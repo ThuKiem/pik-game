@@ -910,6 +910,49 @@ function makePaddle(){const padG=new THREE.Group();const inner=new THREE.Group()
  const fg=new THREE.Group();fg.add(f);fg.position.y=-22;fg.rotation.y=Math.PI/2;f.castShadow=true;
  const edge=new THREE.Mesh(new THREE.TorusGeometry(9.5,.9,8,32),M.grip);edge.scale.set(1,1.3,1);fg.add(edge);
  inner.add(fg);padG.userData.face=fg;return padG}
+// grip: where the paddle sits in the right hand and how the fingers close round the handle (all in the rest pose, then kept as local transforms)
+const GRIP={ang:1.15,dev:.7,fing:.14,dm:.1,past:.08,maxTurn:1.9,thumbOut:.22,thumbMax:1.1,square:.85};
+function gripHand(B,padG,sW){const V=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,w=n=>B[n].getWorldPosition(new V());
+ const W=w('RightHand'),M1=B.RightHandMiddle1?w('RightHandMiddle1'):null;
+ if(!M1||!B.RightHandIndex1||!B.RightHandPinky1){padG.quaternion.identity();return} // no finger bones: keep the old hold
+ const Lh=M1.distanceTo(W),f=M1.clone().sub(W).normalize(),s0=w('RightHandIndex1').sub(w('RightHandPinky1')),wh=s0.length(),s=s0.addScaledVector(f,-s0.dot(f)).normalize(),n=new V().crossVectors(s,f).normalize();
+ const a=f.clone().multiplyScalar(Math.cos(GRIP.ang)).addScaledVector(s,Math.sin(GRIP.ang)).normalize(); // handle axis, butt -> paddle head
+ const curl=(b,ax,ang)=>{const q=new Q().setFromAxisAngle(ax,ang).multiply(b.getWorldQuaternion(new Q())),pq=b.parent.getWorldQuaternion(new Q());b.quaternion.copy(pq.invert().multiply(q));b.updateMatrixWorld(true)};
+ // the handle line: a radius R (handle + half a finger) above the palm at the middle knuckle, running diagonally across the palm
+ const R=sW*1.5+GRIP.fing*wh,e3=new V().crossVectors(f,n).normalize(),changed=[];
+ const chain=F=>{const bs=[1,2,3].map(i=>B['RightHand'+F+i]);if(!bs.every(Boolean))return null;const J=bs.map(b=>b.getWorldPosition(new V()));
+  J.push(B['RightHand'+F+'4']?w('RightHand'+F+'4'):J[2].clone().addScaledVector(J[2].clone().sub(J[1]),.75));return{bs,J}};
+ const mid=chain('Middle'),Pm=mid.J[0].clone().addScaledVector(n,R).addScaledVector(f,GRIP.dm*mid.J[0].distanceTo(mid.J[1]));
+ // each finger wraps the handle: in its own plane the joints step round a circle of radius R about the point where the handle crosses that plane
+ const tAt={};
+ for(const F of['Index','Middle','Ring','Pinky']){const c=chain(F);if(!c)continue;const{bs,J}=c,L=[0,1,2].map(i=>J[i].distanceTo(J[i+1]));
+  const t=J[0].clone().sub(Pm).dot(e3)/a.dot(e3);tAt[F]=t;const C=Pm.clone().addScaledVector(a,t); // where the handle axis crosses this finger
+  const tipOf=()=>B['RightHand'+F+'4']?w('RightHand'+F+'4'):bs[2].localToWorld(bs[2].position.clone().multiplyScalar(.75));
+  const pos=k=>k<3?bs[k].getWorldPosition(new V()):tipOf(),dC=p=>{const d=p.clone().sub(C);return d.addScaledVector(e3,-d.dot(e3)).length()};
+  for(let k=0;k<3;k++){const Jk=pos(k),v=pos(k+1).sub(Jk);let best=null;
+   // turn joint k about e3 (toward the palm) until the next joint sits on the circle of radius R round the handle; first crossing wins
+   for(let q=0;q<=64;q++){const th=-.2+q*(GRIP.maxTurn+.2)/64,d=dC(Jk.clone().add(v.clone().applyAxisAngle(e3,th)))-R;if(!best||Math.abs(d)<Math.abs(best.d))best={th,d};if(q&&best.d<=0&&d<=0)break}
+   const th=clamp(best.th,0,GRIP.maxTurn);changed.push(bs[k]);curl(bs[k],e3,th)}}
+ // butt just past the little finger
+ const butt=Pm.clone().addScaledVector(a,(tAt.Pinky??tAt.Ring??0)-GRIP.past*wh);
+ // paddle frame of makePaddle: -y runs from the butt (y=-4.5) to the face (y=-28), x is the face normal (parallel to the palm)
+ const y=a.clone().negate(),x=n.clone().addScaledVector(y,-n.dot(y)).normalize(),z=new V().crossVectors(x,y);
+ const G=new M4().makeBasis(x,y,z).scale(new V(sW,sW,sW));G.setPosition(butt.clone().sub(y.clone().multiplyScalar(-4.5*sW)));
+ const Fc=new V(0,-28,0).applyMatrix4(G);
+ // padG sits at the wrist with -y pointing at the face centre (the serve and reach code aim the paddle along that line)
+ const py=W.clone().sub(Fc).normalize(),px=x.clone().addScaledVector(py,-x.dot(py)).normalize(),pz=new V().crossVectors(px,py);
+ const Pw=new M4().makeBasis(px,py,pz).scale(new V(sW,sW,sW));Pw.setPosition(W);
+ const Hw=B.RightHand.matrixWorld;padG.matrix.copy(new M4().copy(Hw).invert().multiply(Pw));padG.matrix.decompose(padG.position,padG.quaternion,padG.scale);
+ const inner=padG.children[0];new M4().copy(Pw).invert().multiply(G).multiply(new M4().makeTranslation(0,-6,0)).decompose(inner.position,inner.quaternion,inner.scale);
+ // 3. thumb closes over the handle from the other side: its tip comes to rest on the middle joint of the index finger (CCD passes, each joint turns at most thumbMax)
+ const th=[1,2,3].map(i=>B['RightHandThumb'+i]);
+ if(th.every(Boolean)&&B.RightHandIndex2){const I2=w('RightHandIndex2'),rd=I2.clone().sub(Pm);rd.addScaledVector(a,-rd.dot(a)).normalize();const T=I2.addScaledVector(rd,GRIP.thumbOut*wh),t3=th[2],tipL=B.RightHandThumb4?B.RightHandThumb4.position.clone():t3.position.clone().multiplyScalar(.85);
+  const tip=()=>t3.localToWorld(tipL.clone()),turn=th.map(()=>0);changed.push(...th);
+  for(let it=0;it<6;it++)for(let j=2;j>=0;j--){const b=th[j],p=b.getWorldPosition(new V()),v1=tip().sub(p),v2=T.clone().sub(p);if(v1.lengthSq()<1e-10||v2.lengthSq()<1e-10)continue;
+   let ang=v1.angleTo(v2);const lim=GRIP.thumbMax-turn[j];if(ang>lim)ang=Math.max(0,lim);turn[j]+=ang;if(ang<1e-4)continue;curl(b,new V().crossVectors(v1,v2).normalize(),ang)}}
+ for(const b of changed){b.userData.gripQ=b.quaternion.clone();b.quaternion.copy(b.userData.restQ);b.updateMatrixWorld(true)}
+ return new THREE.Quaternion().setFromAxisAngle(n.clone().transformDirection(new M4().copy(B.RightHand.matrixWorld).invert()),GRIP.dev)} // wrist bent toward the little finger: keeps the paddle near the forearm line
+
 let toon=true;
 function applyLook(c){c.meshes.forEach(o=>{o.material=toon?o.userData.toon:o.userData.pbr});c.outlines.forEach(o=>o.visible=toon)}
 const cache={};let C=null;
@@ -941,9 +984,11 @@ async function buildChar(key){
   o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
   const ol=new THREE.SkinnedMesh(o.geometry,outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}
- // paddle in right hand: world rotation follows the source wrist exactly
- const padG=makePaddle();B.RightHand.add(padG);padG.quaternion.copy(corr.RightHand.CR).invert();
+ // paddle in the right hand, held like a handshake (eastern grip): the handle crosses the palm diagonally from the heel of the hand
+ // to the base of the index finger, the fingers wrap round it, and the paddle face is parallel to the palm
+ const padG=makePaddle();B.RightHand.add(padG);
  const hs=B.RightHand.getWorldScale(new THREE.Vector3()).x;padG.scale.setScalar(.01*Math.max(.8,Math.min(1,k))/hs);
+ const dev=gripHand(B,padG,.01*Math.max(.8,Math.min(1,k)));if(dev)corr.RightHand.CR.multiply(dev);
  const helper=new THREE.SkeletonHelper(model);helper.visible=false;scene.add(helper);
  return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,vrm};
 }
@@ -986,7 +1031,7 @@ function sync(A){
  if(C.B.Spine1)D.Spine1=Qs.Hips.clone().slerp(Qs.Chest,2/3).multiply(C.B.Spine1.userData.restW);
  Wq.clear();
  for(const b of C.order){const pw=b===C.B.Hips?C.hipsParentW:Wq.get(b.parent);let d=D[C.nm.get(b)];
-  if(!d)d=pw.clone().multiply(b.userData.restQ);Wq.set(b,d);b.quaternion.copy(pw).invert().multiply(d)}
+  if(!d)d=pw.clone().multiply(b.userData.gripQ||b.userData.restQ);Wq.set(b,d);b.quaternion.copy(pw).invert().multiply(d)}
  A.bones.Hips.getWorldPosition(_v);A.holder.worldToLocal(_v);
  C.B.Hips.position.set(C.hipsRest.x,_v.y*C.k,C.hipsRest.z).applyMatrix4(C.hipsParentInv);
 }
@@ -1067,9 +1112,19 @@ function clearBody(A,wrist,d,Lp){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new 
    for(const[a,b,r]of caps){const c=_seg(p,a,b),v=p.clone().sub(c),dd=v.length(),pen=r-dd;if(pen>worst){worst=pen;push=(dd>1e-4?v.multiplyScalar(1/dd):dirW(A,new V3(-1,0,0))).multiplyScalar(pen)}}}
   if(worst<=0)break;wrist.add(push)}
  return wrist}
+// ready position (pickleball, not tennis): paddle up in front of the chest, head tilted up and in, face toward the net, elbow relaxed
+// (blended in by the weight of the ready / side-shuffle clips, so swings and runs keep their mocap)
+const READY={wrist:[-.15,.5,.28],dir:[.3,.7,.55],pole:[-.6,-1,-.1]};
+function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.getEffectiveWeight():0},w=Math.min(1,wt('ready')+wt('shuffle'))*(A.readyW??1);if(w<.01)return;
+ const Bn=A.C.B,k=A.H/1.62,sRw=Bn.RightArm.getWorldPosition(new V3());
+ const wrist=ptW(A,new V3(READY.wrist[0]*k,READY.wrist[1]*A.H,READY.wrist[2]*k));
+ const d=dirW(A,new V3(...READY.dir).normalize()),nf=dirW(A,new V3(0,0,1));nf.addScaledVector(d,-nf.dot(d)).normalize();
+ const y=d.clone().negate(),z=new V3().crossVectors(nf,y),padQ=new Q4().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nf,y,z));
+ ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,wrist,sRw.clone().add(dirW(A,new V3(...READY.pole))),w,padQ.multiply(_padInv.copy(A.C.padG.quaternion).invert()))}
 function postIK(A){
  const S=A.srv,rc=A.reach;if(!A.C)return;
  const Bn=A.C.B;
+ if(!(S&&S.planned))readyIK(A);
  if(S&&S.planned){
   const t=S.t,ramp=Math.min(1,S.w0/.3);
   // after contact the mocap follow-through (which turns with the torso) takes over within .3 s
@@ -1108,6 +1163,11 @@ function postIK(A){
    const aR=Sh.distanceTo(E)+E.distanceTo(Wr),toB=Fd.clone().sub(Sh).normalize();let uj=u,wj=Fd.clone().addScaledVector(u,-Lp);
    for(let j=1;j<=8&&wj.distanceTo(Sh)>aR*.98;j++){uj=u.clone().lerp(toB,j/8).normalize();wj=Fd.clone().addScaledVector(uj,-Lp)}
    const hq2=new Q4().setFromUnitVectors(u,uj).multiply(hq);
+   // square the paddle face to the shot: turn the forearm about the paddle's own axis so the face looks over the net,
+   // open for a dink, almost flat for drives and volleys, a little closed for a smash (either face of the paddle may hit)
+   if(A.swing){const op=FACE_OPEN[A.swing.n]??.2,nd=dirW(A,new V3(0,Math.sin(op),Math.cos(op)));nd.addScaledVector(uj,-nd.dot(uj));
+    if(nd.lengthSq()>1e-4){nd.normalize();const nc=new V3(1,0,0).applyQuaternion(A.C.padG.getWorldQuaternion(new Q4())).applyQuaternion(new Q4().setFromUnitVectors(u,uj));nc.addScaledVector(uj,-nc.dot(uj)).normalize();
+     if(nc.dot(nd)<0)nd.negate();const tw=new Q4().setFromUnitVectors(nc,nd);hq2.premultiply(new Q4().slerp(tw,w*GRIP.square))}}
    ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,wj,E,1,hq2);
   }
  }
@@ -1238,6 +1298,7 @@ function setupServe(){
 }
 function ruleHint(key,t){const lim=diff==='hard'?1:99;hintN[key]=(hintN[key]||0)+1;if(hintN[key]<=lim)hint(t);else hint('')}
 function hint(t){const el=$('hint');el.textContent=t;el.hidden=!t}
+const FACE_OPEN={dink:.65,forehand:.18,backhand:.18,volley:.22,bvolley:.22,smash:-.12}; // face tilt above level at contact, radians
 const LEAD={forehand:.55,volley:.42,smash:.6,backhand:.55,bvolley:.42,dink:.42};
 function startSwing(A,n){A.swing={n,done:false};A.yawT=A.face;A.vel.multiplyScalar(.5);const a=play(A,n,.1);
  const left=A.plan?Math.max(.05,A.plan.T-now):LEAD[n];a.time=Math.max(0,data.clips[n].hit-left);
