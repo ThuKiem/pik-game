@@ -377,6 +377,8 @@ async function peerRoom(name,role,say){
    reconnect();await new Promise(r=>setTimeout(r,why==='nohost'?2500:1000))}}
   catch(e){clearInterval(keep);document.removeEventListener('visibilitychange',onVis);peer.destroy();throw e}}
  return{name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}for(const c of conns.values()){try{c.send({p:pres})}catch(e){}}setTimeout(fire);return Promise.resolve()},
+  // còn nối thẳng với máy kia không (đường truyền mở và chưa hỏng)
+  alive:()=>!peer.destroyed&&[...conns.values()].some(c=>c.open&&!(c.peerConnection&&/failed|closed/.test(c.peerConnection.iceConnectionState))),
   onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){clearInterval(keep);document.removeEventListener('visibilitychange',onVis);peer.destroy();return Promise.resolve()},connected:()=>!peer.destroyed,
   send(m){for(const c of conns.values()){try{c.send({m})}catch(e){}}},onMsg(f){mf.push(f);return()=>{const i=mf.indexOf(f);if(i>=0)mf.splice(i,1)}}}}
 async function mpApi(){if(MP.api!==null)return MP.api;

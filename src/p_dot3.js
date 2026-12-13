@@ -124,12 +124,21 @@ function mpHostTick(){const t=performance.now();
 function mpLostTick(t){if(!MPX.lostT){MPX.lostT=t;if(MPX.host){paused=true;resetIN()}}
  const left=Math.max(0,60-Math.floor((t-MPX.lostT)/1000));$('mpLost').hidden=false;
  $('mpLostT').textContent='Mất kết nối với '+(MPX.names[1]||'bạn')+'. Đang chờ nối lại… '+left+' giây';
- if(!MPX.host&&MP.api&&t-MPX.rejoin>5000){MPX.rejoin=t;mpRejoin()}
+ // Chỉ nối lại khi đường truyền đã đứt thật, hoặc im quá 12 giây. Trước đây im 4 giây là bỏ đường đang chạy để nối mới,
+ // nên một lần mạng khựng ngắn (hay gặp trên điện thoại) thành mất kết nối hẳn. Không chạy hai lần nối lại cùng lúc.
+ const dead=MP.room&&MP.room.alive?!MP.room.alive():false;
+ if(!MPX.host&&MP.api&&!MPX.rejoining&&t-MPX.rejoin>5000&&(dead||t-MPX.lastRx>12000)){MPX.rejoin=t;mpRejoin()}
  if(MPX.host&&t-MPX.lastGo>2000){MPX.lastGo=t;mpSend({t:'go',cfg:MPX.cfg})} // người kia tải lại trang thì vào lại đúng trận
  if(left<=0)mpEnd('Trận kết thúc vì mất kết nối quá 60 giây. Không tính thắng thua.')}
-async function mpRejoin(){if(!MP.code)return;try{const code=MP.code;await mpLeave();MP.code=code;MP.room=await MP.api.join('pik-'+code,'guest');
+async function mpRejoin(){if(!MP.code||MPX.rejoining)return;MPX.rejoining=true;try{const code=MP.code;await mpLeave();MP.code=code;MP.room=await MP.api.join('pik-'+code,'guest');
  MP.unsub.push(MP.room.onPeers(ch=>{MP.peers=ch.peers.filter(p=>p.presence&&p.presence.app==='pik');mpOnPeers()}));
- clearInterval(MP.tick);MP.tick=setInterval(()=>{if(MP.room){MP.ping=Date.now();mpPresence()}},1000);mpPresence();mpBind()}catch(e){}}
+ clearInterval(MP.tick);MP.tick=setInterval(()=>{if(MP.room){MP.ping=Date.now();mpPresence()}},1000);mpPresence();mpBind()}catch(e){}finally{MPX.rejoining=false}}
+// Giữ màn hình sáng khi đang ở phòng hoặc đang đánh 2 máy: điện thoại tự khóa màn hình thì trình duyệt ngắt kết nối.
+{let wl=null,busy=false;const want=()=>!!MP.room&&document.visibilityState==='visible';
+ const sync=async()=>{if(busy||!('wakeLock' in navigator))return;busy=true;try{
+  if(want()&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}
+  else if(!want()&&wl){const w=wl;wl=null;await w.release()}}catch(e){}busy=false};
+ setInterval(sync,2000);document.addEventListener('visibilitychange',sync)}
 
 // ---------- máy được mời ----------
 function mpRx(s){
