@@ -659,6 +659,9 @@ function curLook(){return looks[pick.me]||{}}
 function setLook(z,hex){const l=Object.assign({},curLook());if(hex)l[z]=hex;else delete l[z];if(Object.keys(l).length)looks[pick.me]=l;else delete looks[pick.me];LS.set('pik_looks',looks);renderLocker()}
 function renderMau(){const g=$('lkGrid');g.innerHTML='';const w=document.createElement('div');w.className='lk-mau';g.append(w);const lk=curLook();
  w.insertAdjacentHTML('beforeend','<h4>Bộ phối màu</h4>');const pg=document.createElement('div');pg.className='pals';
+ {const on=!Object.keys(lk).length,b=document.createElement('button');b.className='pal'+(on?' on':'');
+  b.innerHTML=`<img src="${FULL.has(pick.me)?artSrc(pick.me):IMG(pick.me)}" alt="" draggable="false"><b style="--pc:#cbd5e1">Mặc định</b>${on?'<em class="dd">Đang dùng</em>':''}`;
+  b.onclick=()=>{delete looks[pick.me];LS.set('pik_looks',looks);renderLocker()};pg.append(b)}
  for(const p of PALS){const open=palOpen(p),b=document.createElement('button');b.className='pal'+(open?'':' lock');
   const on=lk.shirt===p.c[0]&&lk.bottom===p.c[1]&&lk.shoes===p.c[2];if(on)b.classList.add('on');
   b.innerHTML=`<img src="items/pal-${p.id}.png" alt="" draggable="false"><b style="--pc:${p.c[0]==='#ffffff'?p.c[1]:p.c[0]}">${p.name}</b>${open?'':'<small>🔒 '+p.mt+'</small>'}${on?'<em class="dd">Đang dùng</em>':''}`;
