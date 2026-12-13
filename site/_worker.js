@@ -6,10 +6,12 @@ const json=(o,st=200)=>new Response(JSON.stringify(o),{status:st,headers:{'conte
 export default{async fetch(req,env){
  const u=new URL(req.url);
  if(u.pathname==='/api/ice'){
-  if(!env.TURN_KEY_ID||!env.TURN_KEY_API_TOKEN)return json({iceServers:STUN,turn:false,why:'chua-cai-turn'});
-  try{const r=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+env.TURN_KEY_ID+'/credentials/generate-ice-servers',
-    {method:'POST',headers:{authorization:'Bearer '+env.TURN_KEY_API_TOKEN,'content-type':'application/json'},body:JSON.stringify({ttl:21600})});
-   if(!r.ok)return json({iceServers:STUN,turn:false,why:'turn-'+r.status});
+  // bỏ khoảng trắng, xuống dòng, dấu ` lỡ dán theo mã
+  const id=String(env.TURN_KEY_ID||'').replace(/[\s`'"]/g,''),tok=String(env.TURN_KEY_API_TOKEN||'').replace(/[\s`'"]/g,'');
+  if(!id||!tok)return json({iceServers:STUN,turn:false,why:'chua-cai-turn'});
+  try{const r=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+id+'/credentials/generate-ice-servers',
+    {method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify({ttl:21600})});
+   if(!r.ok)return json({iceServers:STUN,turn:false,why:'turn-'+r.status,idLen:id.length,tokLen:tok.length});
    const j=await r.json();const list=[].concat(j.iceServers||[]);
    return json({iceServers:list.length?list:STUN,turn:list.some(s=>[].concat(s.urls).some(x=>/^turns?:/.test(x)))})}
   catch(e){return json({iceServers:STUN,turn:false,why:'loi'})}}
