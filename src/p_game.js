@@ -833,17 +833,7 @@ function drillUI(){const d=drill.cur(),L2=drill.learn;
  const use=d.use||['giu','tan','bat'];document.querySelectorAll('#pads .it').forEach(b=>b.classList.toggle('off',!use.includes(b.dataset.k)))}
 function endDrillUI(){drill=null;document.body.classList.remove('drilling');zoneM.visible=zoneE.visible=false;$('dh').hidden=true;document.querySelectorAll('#pads .it').forEach(b=>b.classList.remove('off'))}
 // practice menu
-const DICON={
- serve:'<path d="M14 40 Q31 2 50 30" stroke="#ffd23f" stroke-width="3.5" fill="none" stroke-dasharray="4 4"/><circle cx="14" cy="40" r="5" fill="#e8f542" stroke="#1d1f33" stroke-width="1.5"/>',
- ret:'<path d="M50 6 Q30 8 14 38" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="4 4"/><path d="M14 38 Q30 12 52 34" stroke="#ffd23f" stroke-width="3.5" fill="none"/>',
- dink:'<path d="M18 38 Q30 14 42 30" stroke="#ffd23f" stroke-width="3.5" fill="none"/>',
- drop:'<path d="M8 40 Q30 -8 44 30" stroke="#ffd23f" stroke-width="3.5" fill="none"/>',
- drive:'<path d="M8 36 Q30 18 56 14" stroke="#ffd23f" stroke-width="4" fill="none"/>',
- lob:'<path d="M10 40 Q32 -22 56 14" stroke="#ffd23f" stroke-width="3.5" fill="none"/>',
- volley:'<path d="M54 10 L22 30" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><path d="M22 30 L50 24" stroke="#ffd23f" stroke-width="3.5"/>',
- smash:'<path d="M18 4 L46 36" stroke="#ffd23f" stroke-width="4.5"/><path d="M40 36 L46 36 L46 30" stroke="#ffd23f" stroke-width="3" fill="none"/>',
- timing:'<circle cx="31" cy="24" r="15" fill="none" stroke="#ffd23f" stroke-width="3.5"/><circle cx="31" cy="24" r="6" fill="#22c55e"/>'};
-const dIcon=k=>`<svg class="ic" viewBox="0 0 62 44" aria-hidden="true"><rect x="1" y="1" width="60" height="42" rx="8" fill="#2f78bf"/><line x1="31" y1="1" x2="31" y2="43" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><rect x="25" y="1" width="12" height="42" fill="#fff" fill-opacity=".12"/>${DICON[k]}</svg>`;
+const dIcon=k=>`<img class="ic" src="drills/${k}.webp" width="160" height="160" alt="" draggable="false">`; // ảnh Gemini 9 bài kỹ năng (site/drills)
 const starRow=n=>`<span class="st">${[0,1,2].map(i=>`<span class="${i<n?'f':''}">★</span>`).join('')}</span>`;
 function renderPrac(){const got=prefs.drills||{};
  $('pLv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===diff));
