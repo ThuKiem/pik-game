@@ -1225,7 +1225,9 @@ const dirW=(A,v)=>v.clone().applyQuaternion(A.holder.quaternion);
 const ptW=(A,v)=>A.holder.localToWorld(v.clone());
 
 // ---------- underhand drop serve: the ball is held in the left hand, dropped, and hit below the waist ----------
-const SAXIS=new V3(-1,0,0); // holder-local swing axis: forward is +z, so rotating about -x swings the arm down then forward
+// holder-local swing axis: forward is +z, left is +x. Turned about the vertical by SRV_YAW, so the swing plane runs on a diagonal:
+// the paddle goes back and out beside the right hip, meets the ball below the waist, and carries forward, up and across to the left shoulder
+const SRV_YAW=32/57.3,SAXIS=new V3(-Math.cos(SRV_YAW),0,Math.sin(SRV_YAW));
 function planServe(S){
  S.holder.updateMatrixWorld(true);
  const Bn=S.C.B,wp=n=>Bn[n].getWorldPosition(new V3()),loc=p=>S.holder.worldToLocal(p);
@@ -1234,7 +1236,7 @@ function planServe(S){
  const aL=wp('LeftArm').distanceTo(wp('LeftForeArm'))+wp('LeftForeArm').distanceTo(wp('LeftHand'));
  const Lp=S.C.padG.userData.face.getWorldPosition(new V3()).distanceTo(wp('RightHand'));
  const Hh=S.H;
- let wl=new V3(-.03*Hh,.62*Hh+.06,.2*Hh);const vL=wl.clone().sub(sL);if(vL.length()>aL*.95)wl=sL.clone().add(vL.setLength(aL*.95));
+ let wl=new V3(-.1*Hh,.62*Hh+.06,.2*Hh); // the ball is dropped in front of the right hip, so the paddle meets it beside the bodyconst vL=wl.clone().sub(sL);if(vL.length()>aL*.95)wl=sL.clone().add(vL.setLength(aL*.95));
  const H=wl.clone().add(new V3(0,-.06,0));
  const fwd=new V3(0,0,1);let h=.27*Hh/1.62,Pc,dc,wc;
  for(let k=0;k<12;k++){Pc=H.clone().add(new V3(0,-h,0));const straight=Pc.clone().sub(sR).normalize();let ok=false;
@@ -1245,7 +1247,9 @@ function planServe(S){
 }
 // serve swing angle about the shoulder: ready with the paddle in front at the waist, a short pendulum back beside the right leg,
 // then forward and up through the ball (contact at 0) to a high finish over the left shoulder
-const SRV={ready:.7,back:-.75,fin:2.05,bs:.35};
+const SRV={ready:.7,back:-.75,fin:2.05,bs:.35,
+ // finish (photo step 7): the hand ends up by the left shoulder, a little above it, elbow bent, the paddle standing up beside the head
+ finP:[.34,.14,.1],finD:[-.12,1,-.2]};
 SRV.u=(()=>{const g=-SRV.back/(SRV.fin-SRV.back);let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;if(ss(m)<g)a=m;else b=m}return(a+b)/2})();
 SRV.dur=SRV.bs/SRV.u;
 function serveTheta(t,tc){const t0=tc-SRV.bs,t1=t0+SRV.dur;if(t<t0)return SRV.ready+(SRV.back-SRV.ready)*ss(t/t0);if(t<t1)return SRV.back+(SRV.fin-SRV.back)*ss((t-t0)/(t1-t0));return SRV.fin}
@@ -1298,9 +1302,14 @@ function postIK(A){
   const t=S.t,ramp=Math.min(1,S.w0/.3);
   // after contact the mocap follow-through (which turns with the torso) takes over within .3 s
   // follow-through: the paddle rises to chest height toward the target, then the arm hands back to the mocap
-  const wR=(S.started?(t<S.tc+.6?1:1-ss((t-S.tc-.6)/.35)):1)*ramp;
+  const wR=(S.started?(t<S.tc+.75?1:1-ss((t-S.tc-.75)/.35)):1)*ramp;
   const wL=!S.released?ramp:Math.max(0,1-(t-S.trel-.12)/.3);
   const th=S.started?serveTheta(t,S.tc):SRV.ready,rq=new Q4().setFromAxisAngle(SAXIS,th);
+  // knees bend into the contact (photo step 5): the mocap stands taller at its hit frame than the ready pose the serve was planned in,
+  // so lower the hips just enough that the arm reaches the ball, plus a little bend for the look
+  if(S.started){const cw=ss((t-(S.tc-.45))/.3)*(1-ss((t-S.tc-.15)/.4));
+   if(cw>.01){const k=A.H/1.62,sh=Bn.RightArm.getWorldPosition(new V3()),v=ptW(A,S.sR.clone().add(S.rel)).sub(sh),aR=sh.distanceTo(Bn.RightForeArm.getWorldPosition(new V3()))+Bn.RightForeArm.getWorldPosition(new V3()).distanceTo(Bn.RightHand.getWorldPosition(new V3())),R=aR*.95,hz=v.x*v.x+v.z*v.z;
+    const c=hz<R*R?-Math.sqrt(R*R-hz)-v.y:.18*k;crouch(A,clamp(Math.max(c,.04*k),0,.18*k)*cw)}}
   const sRw=Bn.RightArm.getWorldPosition(new V3());
   // swing arc is anchored where the shoulder was when the serve was planned, so the paddle still meets the ball while the torso turns
   // (early in the backswing it follows the real shoulder, so the arm can always reach its target)
@@ -1312,7 +1321,12 @@ function postIK(A){
   let wrist=anc.add(dirW(A,S.rel.clone().applyQuaternion(rq).add(new V3(across-side,0,0))));
   // away from contact the paddle hangs straight in the swing plane instead of pointing across the body
   const cu=S.started?ss((t-(S.tc-.5))/.35):0,dl=new V3(0,S.dc.y,S.dc.z).normalize().lerp(S.dc,cu).normalize(),nl=new V3(0,0,1).addScaledVector(dl,-dl.z).normalize();
-  const d=dirW(A,dl.applyQuaternion(rq)),n=dirW(A,nl.applyQuaternion(rq)),y=d.clone().negate(),z=new V3().crossVectors(n,y);
+  const d=dirW(A,dl.applyQuaternion(rq)),n=dirW(A,nl.applyQuaternion(rq));
+  // after the push toward the target the swing wraps up: hand to the left shoulder, paddle up beside the head
+  const fb=S.started?ss((t-S.tc-.22)/.4):0;
+  if(fb>0){const k=A.H/1.62;wrist.lerp(sRw.clone().add(dirW(A,new V3(SRV.finP[0]*k,SRV.finP[1]*k,SRV.finP[2]*k))),fb);
+   d.lerp(dirW(A,new V3(...SRV.finD).normalize()),fb).normalize();n.addScaledVector(d,-n.dot(d)).normalize()}
+  const y=d.clone().negate(),z=new V3().crossVectors(n,y);
   const padQ=new Q4().setFromRotationMatrix(new THREE.Matrix4().makeBasis(n,y,z));
   const handQ=padQ.multiply(_padInv.copy(A.C.padG.quaternion).invert());
   if(wR>.001)wrist=clearBody(A,wrist,d,S.Lp);
