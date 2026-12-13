@@ -9,6 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1f33;--mut:#4b5570;--y:#ffd23f;--giu:#1d4ed8;--tan:#c2410c;--bat:#7e22ce;--line:#dbe3f0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+/* Trung 13/12: mở trong trình duyệt thì thanh địa chỉ đã nằm trên, nên không chừa khoảng thanh trạng thái ở mép trên (Chrome Android báo khoảng này dù trang nằm dưới thanh địa chỉ). Cài lên màn hình chính thì vẫn chừa. */
+@media (display-mode:browser){:root{--st:0px}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f1830;color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:700 15px "Be Vietnam Pro",sans-serif;color:var(--ink);cursor:pointer;border:3px solid var(--ink);background:#fff;border-radius:16px;min-height:44px;padding:6px 14px}
@@ -130,7 +132,9 @@ body.drilling .notes{top:calc(96px + var(--st))}
 .lesson{display:flex;align-items:center;gap:12px;background:var(--y);border-radius:18px;padding:10px 12px;text-align:left}
 .lesson .pl{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:17px;flex:none}
 .lesson b{display:block;font:800 19px/1.1 "Baloo 2"}.lesson small{font-size:12px;font-weight:600}
-.lesson i{margin-left:auto;font:800 12px/1 "Baloo 2";font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 7px;white-space:nowrap}
+.lesson>span:not(.pl){flex:1;min-width:0}
+/* Trung 13/12: nhãn "Học trước" luôn nằm gọn trong khung, một dòng */
+.lesson i{flex:none;margin-left:auto;font:800 12px/1 "Baloo 2";font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 7px;white-space:nowrap}
 .drills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .dr{padding:8px 4px 7px;border-radius:16px;display:flex;flex-direction:column;align-items:center;min-height:0}
 .dr .ic{width:54px;height:54px;margin-bottom:3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
