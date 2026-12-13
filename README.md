@@ -11,3 +11,4 @@
 
 - Sửa phần đợt 2: sửa `src/p_dot2.js` rồi chạy `cd src && python3 thay_dot2.py ../site/index.html p_dot2.js` (chỉ thay khối đợt 2, giữ các sửa khác trên main).
 - Sân dựng lại theo ảnh concept Gemini của anh Trung (13/12). Hình dán vẽ bằng Gemini trong `site/san/`: `pho-mat-tien.jpg` (nhà phố), `biet-thu-mat-tien.jpg` (biệt thự Cipu), `thap-mat-tien.jpg` (tòa nhà cao tầng, lặp được). Tải bằng TextureLoader, đường dẫn tương đối. Trời: `troi-ngay.jpg` (Công viên, Cipu) và `troi-dem.jpg` (Phố đèn lồng), ảnh toàn cảnh 2:1 dán lên quả cầu trời (`skyImg` trong VEN, UV ép dải mây xuống gần chân trời, đường nối hai mép nằm sau camera).
+- Thông báo trong trận (13/12): mọi thông báo (kết quả điểm, gợi ý luật, tiến độ thử thách ngày) gom vào một dải nhỏ ngay dưới bảng điểm (`#notes`), xếp chồng nên không đè nhau. Mức hiện chọn ở Cài đặt và menu Tạm dừng: Đầy đủ / Ít (mặc định) / Tắt, lưu ở `prefs.notif`, đọc bằng `NL()` (2/1/0). Bài luyện tập giữ nguyên thông báo của bài.

@@ -246,10 +246,10 @@ function dailyAdd(v,abs){const s=dailyState(),T=dailyTask();if(s.done||autoP)ret
   const y=dayNum(s.day)-dayNum(s.last||'2000-01-01');s.streak=y===1?(s.streak||0)+1:1;s.last=s.day;
   wallet+=DREWARD;LS.set('pik_wallet',wallet);let extra='';
   if(s.streak%7===0){const it=STREAK_ITEMS.find(x=>!items.includes(x.id));if(it){items.push(it.id);LS.set('pik_items',items);extra=' · '+it.name}else{wallet+=10;LS.set('pik_wallet',wallet);extra=' · thêm ★10'}}
-  D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5)}
+  D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5,1)}
  else if(T.u)dailyTag(T.u+' '+s.prog+'/'+T.n,2.2);
  LS.set('pik_daily',s)}
-function dailyTag(t,sec){const el=$('dailyTag');if(!el||$('hud').hidden)return;el.textContent=t;el.hidden=false;clearTimeout(D7.tagT);D7.tagT=setTimeout(()=>el.hidden=true,sec*1000)}
+function dailyTag(t,sec,done){const el=$('dailyTag');if(!el||$('hud').hidden||NL()<(done?1:2))return;el.textContent=t;el.hidden=false;clearTimeout(D7.tagT);D7.tagT=setTimeout(()=>el.hidden=true,sec*1000)}
 // chuỗi "liên tiếp" chỉ tính trong một trận; tiến độ cao nhất của ngày được giữ
 onHook('start',()=>{document.querySelectorAll('#over .dDone').forEach(x=>x.remove());D7.run=0;D7.pendServe=false;D7.justDone=false;$('dailyTag').hidden=true});
 onHook('hit',(A,kind,n,gr,special)=>{if(autoP||drill)return;const T=dailyTask().id;
@@ -274,14 +274,14 @@ onHook('drill',(id,st)=>{document.querySelectorAll('#dres .dDone').forEach(x=>x.
 // ---- giao diện: nút ở trang chủ, bảng thử thách, dòng tiến độ trong trận ----
 document.head.insertAdjacentHTML('beforeend',`<style>
 .dDone{background:#7e22ce;color:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:center}
-.dtag{position:absolute;right:calc(62px + var(--sr));top:calc(92px + var(--st));z-index:4;background:#7e22ce;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;border:2px solid #fff;pointer-events:none}
+.dtag{max-width:100%;background:#7e22ce;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dhd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#7e22ce}
 .dtt{font:800 24px/1.1 "Baloo 2";text-align:center}
 .dbar{height:16px;border:2px solid var(--ink);border-radius:9px;background:#e2e8f0;overflow:hidden}.dbar i{display:block;height:100%;background:#22c55e}
 .dft{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
 .mode.daily{border-color:#7e22ce;box-shadow:inset 0 0 0 2px #7e22ce}.mode.daily.ok{background:#f3e8ff}
 </style>`);
-$('hud').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
+$('notes').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
 $('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div class="panel">
  <div class="dhd"><span id="dshD"></span><span id="dshS"></span></div>
  <div class="dtt" id="dshT"></div><div class="muted" id="dshN" style="text-align:center"></div>

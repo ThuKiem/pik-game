@@ -28,8 +28,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ff4d
 .sb .mid{flex:1;text-align:center;line-height:1.05}
 .sb .mid small{display:block;font:600 10px "Be Vietnam Pro";color:var(--mut)}
 .sb .mid b{font:800 17px "Baloo 2"}
-.hint{position:absolute;left:50%;top:calc(118px + var(--st));transform:translateX(-50%);width:max-content;max-width:min(340px,92%);background:rgba(29,31,51,.86);color:#fff;font:600 14px/1.35 "Be Vietnam Pro";padding:7px 14px;border-radius:14px;z-index:4;pointer-events:none;text-align:center}
-.toast{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:var(--y);border:3px solid var(--ink);border-radius:14px;padding:4px 16px;font:800 22px "Baloo 2";color:var(--ink);z-index:4;pointer-events:none;text-align:center;white-space:nowrap}
+/* in-match notices: one lane under the score bar, stacked so they never overlap each other or the play */
+.notes{position:absolute;left:50%;top:calc(124px + var(--st));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:min(340px,calc(100% - 24px));z-index:4;pointer-events:none}
+.notes>[hidden]{display:none!important}
+.hint{max-width:100%;background:rgba(29,31,51,.78);color:#fff;font:600 13px/1.35 "Be Vietnam Pro";padding:5px 12px;border-radius:12px;text-align:center}
+.toast{max-width:100%;background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:1px 12px;font:800 15px/1.3 "Baloo 2";color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.lo{background:rgba(255,255,255,.92)}
+body.drilling .toast{font-size:20px;padding:2px 16px;border-width:3px}
+.sb .sc.up{animation:scup .6s ease-out}
+@keyframes scup{0%{transform:scale(1.6);color:var(--tan)}100%{transform:none}}
 .joyzone{position:absolute;left:0;bottom:0;width:55%;height:62%;z-index:2}
 .joybase{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.8);pointer-events:none}
 .joybase.rest{left:calc(80px + var(--sl));top:auto;bottom:calc(60px + var(--sb));margin:0 0 0 -56px;opacity:.75}
@@ -89,7 +96,7 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .dots{display:flex;gap:4px;margin-top:7px}
 .dots i{flex:1;height:9px;border-radius:5px;background:#e3e6ee;border:1.5px solid #c9cdd8}
 .dots i.ok{background:#22c55e;border-color:#15803d}.dots i.no{background:#f87171;border-color:#b91c1c}.dots i.now{background:#fff;border:2.5px solid var(--ink)}
-body.drilling .hint{top:calc(96px + var(--st))}
+body.drilling .notes{top:calc(96px + var(--st))}
 .it.off{opacity:.28!important;filter:grayscale(1)}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
 .seg3 button{border:0;border-radius:0;min-height:46px;font:800 17px "Baloo 2"}
@@ -155,9 +162,8 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 @media (orientation:landscape){
  .sb{left:50%;right:auto;transform:translateX(-50%);width:360px;top:calc(10px + var(--st));height:48px;border-radius:16px}
  .sb .pz{width:36px;height:36px}.sb .sc{font-size:24px}.sb .side{font-size:15px}
- .hint{top:calc(66px + var(--st));max-width:min(420px,60%)}
+ .notes{top:calc(66px + var(--st));max-width:min(420px,60%)}
  .meter{left:calc(14px + var(--sl));top:calc(14px + var(--st))}
- .toast{top:30%}
  .joyzone{width:45%;height:80%}
  .joybase.rest{left:calc(90px + var(--sl));bottom:calc(44px + var(--sb))}
  .it{width:74px;height:74px}
@@ -264,7 +270,7 @@ body.arc .pads:not(.kids) .it.bat{right:calc(14px + var(--sr));bottom:calc(130px
 body.arc .fantitle{bottom:calc(216px + var(--sb))}
 .camb{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;top:calc(78px + var(--st));right:calc(12px + var(--sr));left:auto;bottom:auto}
 .camb span{display:none}.camb svg{width:20px;height:20px}
-@media (orientation:portrait){body.drilling .camb{top:calc(106px + var(--st));right:calc(12px + var(--sr));left:auto;bottom:auto}body.drilling .hint{max-width:min(340px,calc(100% - 120px))}}
+@media (orientation:portrait){body.drilling .camb{top:calc(106px + var(--st));right:calc(12px + var(--sr));left:auto;bottom:auto}body.drilling .notes{max-width:min(340px,calc(100% - 120px))}}
 @media (orientation:portrait) and (max-width:430px){
  .it.giu{right:calc(96px + var(--sr));bottom:calc(14px + var(--sb))}
  .it.tan{right:calc(54px + var(--sr));bottom:calc(87px + var(--sb))}
@@ -330,8 +336,7 @@ html.thC .mode:disabled{background:rgba(255,248,242,.45)}
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
  <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
- <div class="hint" id="hint" hidden></div>
- <div class="toast" id="toast" hidden></div>
+ <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div></div>
  <div class="pops" id="pops"></div>
  <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
  <div class="pads" id="pads" hidden>
@@ -417,6 +422,7 @@ html.thC .mode:disabled{background:rgba(255,248,242,.45)}
   <button class="ybtn" id="bResume">Tiếp tục</button>
   <div class="grid2"><button id="bRestart">Chơi lại</button><button id="bHow">Cách chơi</button></div>
   <div class="tgs" id="tgsP"></div>
+  <button class="bNt" id="bNtP" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button class="link" id="bExit">Thoát về trang chủ</button>
  </div></div>
 
@@ -440,6 +446,7 @@ html.thC .mode:disabled{background:rgba(255,248,242,.45)}
   <button id="bLayS" style="width:100%;margin-top:8px">Xếp nút: Tam giác</button>
   <button id="bThS" style="width:100%;margin-top:8px">Giao diện: Xanh trời</button>
   <button id="bCamS" style="width:100%;margin-top:8px">Góc camera: Sau lưng</button>
+  <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <p class="credit">Bản chơi thử, chưa kiểm tra trên điện thoại thật. Nhân vật dựng bằng Tripo. Chuyển động forehand, vô lê và đập bóng từ bộ dữ liệu tennis của Pulgarin-Giraldo J.D. và cộng sự (2017, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); bước chạy từ thư viện mocap CMU (mocap.cs.cmu.edu). Giao bóng, với tay và khuỵu gối được tính bằng IK trong game.</p>
   <button class="ybtn" id="bSetOk">Xong</button>
  </div></div>
@@ -1230,13 +1237,13 @@ function setupServe(){
  for(const A of ATH){A.swing=null;A.plan=null;A.reach=null;A.srv=null;A.drib=null;A.faceTo=null;A.walkTo=null;play(A,'ready',.2)}
  S.serveX=xs;S.srv={planned:false,started:false,released:false,hit:false,t:0,w0:0};B.held=S;dribStart(S,caught);
  resetIN();hud();
- say(server===0?(autoP?'Máy (bạn) giao bóng':'Bạn giao bóng'):'Máy giao bóng',1.2);
+ if(NL()===2)say(server===0?(autoP?'Máy (bạn) giao bóng':'Bạn giao bóng'):'Máy giao bóng',1.2);
  if(!autoP){
   if(server===0){if((hintN.srvhow||0)<2)ruleHint('srvhow',diff==='easy'?'Giao bóng: chạm một nút bất kỳ, hoặc chờ 2 giây máy tự giao.':'Giao bóng: nhấn rồi thả một nút. Giữ bóng giao an toàn, Tấn công giao sâu, Bất ngờ giao góc.');
    else ruleHint('side','Bạn giao từ ô bên '+(even?'PHẢI (điểm của bạn chẵn)':'TRÁI (điểm của bạn lẻ)')+', chéo sang ô đối diện.')}
   else ruleHint('b1','Bóng giao phải nảy rồi mới được đánh.')}
 }
-function ruleHint(key,t){const lim=diff==='hard'?1:99;hintN[key]=(hintN[key]||0)+1;if(hintN[key]<=lim)hint(t);else hint('')}
+function ruleHint(key,t){const n=NL(),lim=n===0?0:n===1||diff==='hard'?1:99;hintN[key]=(hintN[key]||0)+1;if(hintN[key]<=lim)hint(t);else hint('')}
 function hint(t){const el=$('hint');el.textContent=t;el.hidden=!t}
 const LEAD={forehand:.55,volley:.42,smash:.6,backhand:.55,bvolley:.42,dink:.42};
 function startSwing(A,n){A.swing={n,done:false};A.yawT=A.face;A.vel.multiplyScalar(.5);const a=play(A,n,.1);
@@ -1350,7 +1357,7 @@ function hitBall(A,n){
  stats.kinds[kind]=(stats.kinds[kind]||0)+1;if(serve)stats.serves++;
  // fill the meter: a Chuẩn for the player; for the computer, a chance by level
  if(special){A.spReady=false;A.meter=0;stats.specials[A.idx]++;spFx(A,special,Bc)}
- else if(!drill&&!serve&&!A.spReady&&((human&&gr&&gr.g==='ok')||(!human&&Math.random()<{easy:.3,mid:.45,hard:.6}[diff]))){A.meter++;if(A.meter>=5){A.meter=5;A.spReady=true;if(A===P&&!autoP)hint('Hứng khởi đầy! '+A.T.spName+': '+A.T.spDesc)}}
+ else if(!drill&&!serve&&!A.spReady&&((human&&gr&&gr.g==='ok')||(!human&&Math.random()<{easy:.3,mid:.45,hard:.6}[diff]))){A.meter++;if(A.meter>=5){A.meter=5;A.spReady=true;if(A===P&&!autoP&&NL()===2)hint('Hứng khởi đầy! '+A.T.spName+': '+A.T.spDesc)}}
  B.special=special;B.tHit=now;meterUI();fire('hit',A,kind,n,gr,special);
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
@@ -1361,8 +1368,8 @@ function hitBall(A,n){
  flash(Bc);snd('hit',B.v.length()/16,Bc);
  // show what happened: the shot's name over the hitter, and the timing grade at the paddle
  const ic=serve?intent:SHOTINT[kind];
- pop(SHOTNAME[kind],A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot '+ic);
- if(human&&gr&&gr.g!=='auto')pop(GRADE[gr.g],Bc.clone().add(new V3(0,.25,0)),'gr '+gr.g);
+ if(NL()===2)pop(SHOTNAME[kind],A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot '+ic);
+ if(human&&gr&&gr.g!=='auto'&&NL())pop(GRADE[gr.g],Bc.clone().add(new V3(0,.25,0)),'gr '+gr.g);
  if(A.reach)A.reach.frozen=true;
  if(A===P)resetIN();else if(O===P&&!IN.held)IN.k=null;
  padsUI();
@@ -1408,12 +1415,14 @@ function point(w,why){
  fire('point',w,why);dlog('PT',w,why,'hits',B.hits,'t',now.toFixed(2),why==='Chạm lưới'?JSON.stringify(B.shot):'');
  state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;stats.rallies.push(B.hits);
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
- let ex='',exKey=why;if(!autoP&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
- if(rules==='std'&&w!==server){server=w;stats.sideouts++;say('Đổi giao · '+why,1.6);
-  if(!autoP&&!seenRule.has('sideout')&&!ex){seenRule.add('sideout');ex=EXPLAIN.sideout;exKey='sideout'}}
- else{score[w]++;server=w;say((w===0?'Bạn ghi điểm':'Máy ghi điểm')+' · '+why,1.6)}
+ let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
+ const nl=NL(),lo=w!==0&&!autoP?'lo':'';
+ if(rules==='std'&&w!==server){server=w;stats.sideouts++;if(nl===2)say('Đổi giao · '+why,1.6,lo);else if(nl)say(why,1.2,lo);
+  if(!autoP&&nl===2&&!seenRule.has('sideout')&&!ex){seenRule.add('sideout');ex=EXPLAIN.sideout;exKey='sideout'}}
+ else{score[w]++;server=w;if(nl===2)say((w===0?'Bạn ghi điểm':'Máy ghi điểm')+' · '+why,1.6,lo);else if(nl)say(why,1.2,lo);
+  {const e=$(w===0?'sP':'sA');e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
  hint('');pointWait=1.7;hud();resetIN();{const q=serveSpots();q.S.walkTo=q.sp;q.R.walkTo=q.rp}
- if(!autoP&&w===0&&diff==='easy')pop(['Giỏi lắm!','Hay quá!','Tuyệt!'][score[0]%3],P.holder.position.clone().add(new V3(0,P.H+.9,0)),'cheer');
+ if(!autoP&&w===0&&diff==='easy'&&nl===2)pop(['Giỏi lắm!','Hay quá!','Tuyệt!'][score[0]%3],P.holder.position.clone().add(new V3(0,P.H+.9,0)),'cheer');
  if(score[w]>=TARGET&&score[w]-score[1-w]>=2){state='over';FETCH=null;setTimeout(()=>showOver(w),1200)}
  else if(ex&&!HASH.startsWith('#test'))setTimeout(()=>{if(state==='point')showExplain(exKey,ex)},700)
 }
@@ -1506,7 +1515,9 @@ function sfx(pitch=1,vol=.12){if(!AC||AC.state!=='running'||!prefs.sound)return;
 // ---------- HUD ----------
 function hud(){$('sP').textContent=score[0];$('sA').textContent=score[1];$('srvP').hidden=server!==0;$('srvA').hidden=server!==1;
  $('callL').textContent=rules==='std'?'Gọi điểm':'Luật nhanh';$('call').textContent=rules==='std'?score[server]+' – '+score[1-server]:'Đến 11'}
-let toastT=0;function say(t,d){const el=$('toast');el.textContent=t;el.hidden=false;toastT=d}
+let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
+// how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Ít (default), 0 Tắt. Drills are lessons and keep theirs.
+const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
 function pop(text,wp,cls){const v=wp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const el=document.createElement('div');el.className='pop '+(cls||'');el.textContent=text;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';$('pops').append(el);setTimeout(()=>el.remove(),1000)}
 const kGlow=new THREE.Mesh(new THREE.PlaneGeometry(W,K),new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:0,depthWrite:false}));kGlow.rotation.x=-Math.PI/2;kGlow.position.set(0,.02,K/2);kGlow.visible=false;scene.add(kGlow);let kitchenWarn=0;
 function stepKitchen(){const on=(!!drill&&!!drill.cur().kitchen&&state==='rally')||!autoP&&state==='rally'&&B.live&&B.last===1&&B.bounces===0&&B.hits>=2&&Math.abs(P.holder.position.z)<K;kGlow.visible=on;if(on){kGlow.material.opacity=.28+.18*Math.sin(now*12);if(!kitchenWarn){kitchenWarn=1;ruleHint('kit','Đang trong vùng bếp: lùi ra sau vạch, hoặc chờ bóng nảy rồi mới đánh.')}}else if(kitchenWarn&&state==='rally'&&B.bounces>0){kitchenWarn=0;hint(drill?drill.cur().say:'')}}
@@ -1654,7 +1665,7 @@ function stepHudExtras(){
  const hs=!autoP&&state==='serve'&&server===0&&!!P.srv&&!P.srv.started;
  if($('fanT').hidden===hs)$('fanT').hidden=!hs;if(document.body.classList.contains('srv')!==hs)document.body.classList.toggle('srv',hs);
  srvBox.visible=hs;if(hs){srvBox.position.set(-Math.sign(P.serveX)*W/4,.016,-(K+(L/2-K)/2));srvBox.material.opacity=.2+.1*Math.sin(now*5)}
- const kn=diff==='easy'&&!autoP&&state==='rally'&&B.last===1&&stats.rallies.length<4;if($('kidN').hidden===kn)$('kidN').hidden=!kn;
+ const kn=diff==='easy'&&!autoP&&NL()>0&&state==='rally'&&B.last===1&&stats.rallies.length<4;if($('kidN').hidden===kn)$('kidN').hidden=!kn;
 }
 if(!HASH.startsWith('#test'))show('home');
 window.__pik={showOver,showExplain,score:v=>{score=v;hud()},stats:()=>stats};
@@ -1662,7 +1673,7 @@ window.__pik={showOver,showExplain,score:v=>{score=v;hud()},stats:()=>stats};
 
 // ---------- special shot effects and the Hứng khởi meter ----------
 let shakeT=0;
-function spFx(A,sp,at){pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
+function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
 const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
@@ -1681,6 +1692,9 @@ let camShown=null;
 const THEMES={sky:'Xanh trời',A:'Đêm sân đèn',B:'Bóng chanh',C:'Hoàng hôn'};
 function thUI(){const t=THEMES[prefs.theme]?prefs.theme:'sky',h=document.documentElement;for(const k of['A','B','C'])h.classList.toggle('th'+k,t===k);$('bThS').textContent='Giao diện: '+THEMES[t]}
 $('bThS').addEventListener('click',()=>{const k=Object.keys(THEMES),i=k.indexOf(THEMES[prefs.theme]?prefs.theme:'sky');prefs.theme=k[(i+1)%k.length];savePrefs();thUI()});thUI();
+const NOTIF={full:'Đầy đủ',less:'Ít',off:'Tắt'};
+function ntUI(){const k=NOTIF[prefs.notif]?prefs.notif:'less';document.querySelectorAll('.bNt').forEach(b=>b.textContent='Thông báo trong trận: '+NOTIF[k])}
+document.querySelectorAll('.bNt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(NOTIF),i=k.indexOf(NOTIF[prefs.notif]?prefs.notif:'less');prefs.notif=k[(i+1)%k.length];savePrefs();ntUI();if(!NL()&&!drill){hint('');$('toast').hidden=true}}));ntUI();
 function layUI(){const a=prefs.lay==='arc';document.body.classList.toggle('arc',a);$('bLayS').textContent='Xếp nút: '+(a?'Vòng cung':'Tam giác')}
 $('bLayS').addEventListener('click',()=>{prefs.lay=prefs.lay==='arc'?'tri':'arc';savePrefs();layUI()});layUI();
 function stepCam(dt){
@@ -2124,6 +2138,7 @@ window.__dbg=()=>({hint:$('hint').hidden?'-':$('hint').textContent.slice(0,30),d
 
 
 
+
 // ================= ĐỢT 2 · BƯỚC 6: ĐÁNH GIẢI =================
 const LS={get(k,d){try{const v=store&&store.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{store&&store.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Giải 16 tay vợt: vòng bảng (4 bảng × 4 người, đánh vòng tròn, sân Cipu), mọi trận chạm 11, nhất và nhì bảng vào Tứ kết.
@@ -2371,10 +2386,10 @@ function dailyAdd(v,abs){const s=dailyState(),T=dailyTask();if(s.done||autoP)ret
   const y=dayNum(s.day)-dayNum(s.last||'2000-01-01');s.streak=y===1?(s.streak||0)+1:1;s.last=s.day;
   wallet+=DREWARD;LS.set('pik_wallet',wallet);let extra='';
   if(s.streak%7===0){const it=STREAK_ITEMS.find(x=>!items.includes(x.id));if(it){items.push(it.id);LS.set('pik_items',items);extra=' · '+it.name}else{wallet+=10;LS.set('pik_wallet',wallet);extra=' · thêm ★10'}}
-  D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5)}
+  D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5,1)}
  else if(T.u)dailyTag(T.u+' '+s.prog+'/'+T.n,2.2);
  LS.set('pik_daily',s)}
-function dailyTag(t,sec){const el=$('dailyTag');if(!el||$('hud').hidden)return;el.textContent=t;el.hidden=false;clearTimeout(D7.tagT);D7.tagT=setTimeout(()=>el.hidden=true,sec*1000)}
+function dailyTag(t,sec,done){const el=$('dailyTag');if(!el||$('hud').hidden||NL()<(done?1:2))return;el.textContent=t;el.hidden=false;clearTimeout(D7.tagT);D7.tagT=setTimeout(()=>el.hidden=true,sec*1000)}
 // chuỗi "liên tiếp" chỉ tính trong một trận; tiến độ cao nhất của ngày được giữ
 onHook('start',()=>{document.querySelectorAll('#over .dDone').forEach(x=>x.remove());D7.run=0;D7.pendServe=false;D7.justDone=false;$('dailyTag').hidden=true});
 onHook('hit',(A,kind,n,gr,special)=>{if(autoP||drill)return;const T=dailyTask().id;
@@ -2399,14 +2414,14 @@ onHook('drill',(id,st)=>{document.querySelectorAll('#dres .dDone').forEach(x=>x.
 // ---- giao diện: nút ở trang chủ, bảng thử thách, dòng tiến độ trong trận ----
 document.head.insertAdjacentHTML('beforeend',`<style>
 .dDone{background:#7e22ce;color:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:center}
-.dtag{position:absolute;right:calc(62px + var(--sr));top:calc(92px + var(--st));z-index:4;background:#7e22ce;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;border:2px solid #fff;pointer-events:none}
+.dtag{max-width:100%;background:#7e22ce;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dhd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#7e22ce}
 .dtt{font:800 24px/1.1 "Baloo 2";text-align:center}
 .dbar{height:16px;border:2px solid var(--ink);border-radius:9px;background:#e2e8f0;overflow:hidden}.dbar i{display:block;height:100%;background:#22c55e}
 .dft{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
 .mode.daily{border-color:#7e22ce;box-shadow:inset 0 0 0 2px #7e22ce}.mode.daily.ok{background:#f3e8ff}
 </style>`);
-$('hud').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
+$('notes').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
 $('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div class="panel">
  <div class="dhd"><span id="dshD"></span><span id="dshS"></span></div>
  <div class="dtt" id="dshT"></div><div class="muted" id="dshN" style="text-align:center"></div>
