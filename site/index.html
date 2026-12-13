@@ -363,6 +363,51 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .s5b.rec{opacity:1!important;box-shadow:0 0 0 4px var(--y),0 0 22px 8px rgba(255,210,63,.7)!important}
 @media (orientation:landscape){body.s5 .s5b{width:62px;height:62px}body.s5 .s5b.drive{width:80px;height:80px;font-size:22px}
  .s5b[data-s=drop]{--x:22px;--y:109px}.s5b[data-s=dink]{--x:90px;--y:86px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=lob]{--x:114px;--y:17px}body.s5 .s5b.slice{width:84px;height:30px;--x:183px;--y:13px}}
+/* Trung 13/12: compact score bar (Gemini option A) so the court stays clear: one slim pill at the top edge, Hứng khởi small under its left end, notices below */
+.sb{left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:calc(100% - 20px - var(--sl) - var(--sr));top:calc(6px + var(--st));height:42px;gap:6px;padding:0 8px 0 5px;border-width:3px;border-radius:14px}
+.sb .pz{width:30px;height:30px}.sb .pz svg{width:12px;height:12px}
+.sb .side{gap:4px;font-size:14px}
+.sb .side .nm{max-width:78px}
+.sb .hav{width:26px;height:26px}
+.sb .sc{font-size:22px}
+.sb .dot{width:8px;height:8px;border-width:1.5px}
+.sb .mid{flex:none;margin:0 2px;padding:1px 7px;border-radius:8px;background:rgba(29,31,51,.08)}
+.sb .mid small{display:none}.sb .mid b{font:800 12px/1.2 "Baloo 2";color:var(--mut);white-space:nowrap}
+/* Hứng khởi sits inside the score bar box, in one row right under its left edge (Trung 13/12) */
+.sb .meter{left:-3px;top:calc(100% + 9px);right:auto;flex-direction:row;align-items:center;gap:5px;padding:2px 8px 2px 9px;border-radius:9px;zoom:1}
+.sb .meter b{gap:2px}.sb .meter i{width:12px;height:7px;border-width:1.5px;border-radius:2px}
+.sb .meter span{font-size:10px;line-height:1.2}.sb .meter.full span::after{content:" · đầy!"}
+.camb{top:calc(88px + var(--st))}
+.sb .ttag{top:calc(100% + 9px);right:-3px;left:auto;transform:none;white-space:nowrap;font-size:11px;padding:2px 10px;border-radius:9px}
+.notes{top:calc(94px + var(--st));gap:4px}
+.toast{font-size:13px;padding:0 10px}.hint{font-size:12px;padding:3px 10px}
+@media (orientation:portrait){body.drilling .camb{top:calc(106px + var(--st))}.notes{max-width:calc(100% - 112px - var(--sl) - var(--sr))}}
+@media (orientation:landscape){
+ .sb{left:50%;right:auto;width:auto;top:calc(6px + var(--st));height:42px;border-radius:14px}
+ .sb .pz{width:30px;height:30px}.sb .sc{font-size:22px}.sb .side{font-size:14px}
+ .sb .side .nm{max-width:110px}
+ .camb,body.drilling .camb{top:calc(8px + var(--st))}
+ .notes{top:calc(94px + var(--st))}
+}
+/* Trung 13/12: bigger screens (tablets, laptops, desktops) scale the match HUD and buttons up so they are not tiny; phones keep 1 */
+@media (min-width:700px) and (min-height:600px){:root{--hz:1.2}}
+@media (min-width:1000px) and (min-height:740px){:root{--hz:1.35}}
+@media (min-width:1500px) and (min-height:900px){:root{--hz:1.6}}
+@media (min-width:2200px) and (min-height:1300px){:root{--hz:2}}
+.sb,.camb,.notes,.dh,.it,.s5b,.kidnote{zoom:var(--hz,1)}
+/* very narrow phones (320–359px): tighter score bar so both names still show */
+@media (orientation:portrait) and (max-width:359px){.sb{gap:4px;padding:0 5px 0 3px}.sb .side .nm{max-width:58px;font-size:13px}.sb .hav{width:22px;height:22px}.sb .sc{font-size:20px}.sb .mid{padding:1px 5px}}
+/* Trung 13/12: no pill-shaped frames; every label/chip/notice uses the same medium rounded corners as the score bar (round icon buttons and on/off switches stay round) */
+.toast,.fantitle,.kidnote,.pop,.ttag,.dtag,.lk-3d,.lk-f button,.toast8,.pal b,#mpNetT,.opp button,body.s5 .s5b.slice{border-radius:9px!important}
+.me,.wal,.mpwave,.lk-st,.meter{border-radius:12px!important}.sb .meter{border-radius:9px!important}
+/* in-match Settings gear next to the camera button, same size (Trung 13/12) */
+.camb.setb svg{width:21px;height:21px}
+@media (orientation:portrait){.camb:not(.setb){top:calc(136px + var(--st))}body.drilling .camb:not(.setb){top:calc(154px + var(--st))}}
+@media (orientation:landscape){.camb:not(.setb),body.drilling .camb:not(.setb){right:calc(62px + var(--sr))}}
+/* on/off switches: knob centred vertically, same gap to both ends (Trung 13/12) */
+.tg i{width:46px;height:26px}
+.tg i::after{left:3px;right:auto;top:50%;width:16px;height:16px;transform:translateY(-50%);transition:left .15s}
+.tg[aria-checked=true] i::after{left:23px;right:auto;border-color:var(--y)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
@@ -375,13 +420,14 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="side"><span class="nm" id="nP">Bạn</span><i class="dot" id="srvP" aria-label="đang giao"></i><span class="sc" id="sP">0</span></div>
   <div class="mid"><small id="callL">Gọi điểm</small><b id="call">0 – 0</b></div>
   <div class="side"><span class="sc" id="sA">0</span><i class="dot" id="srvA" aria-label="đang giao" hidden></i><span class="nm" id="nA">Máy</span></div>
+  <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
  </div>
  <div class="dh" id="dh" hidden><div class="l1"><button class="pz" id="bPause2" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/></svg></button><div class="dn"><b id="dhN"></b><span id="dhV"></span></div><div class="cnt"><b id="dhC"></b><span id="dhS"></span></div></div><div class="dots" id="dhD"></div></div>
  <div class="hand" id="hand" hidden><svg viewBox="0 0 54 66" aria-hidden="true"><path d="M20 4c3 0 5 2 5 5v20l3-1c3-1 5 0 6 2l1 2 3-1c3-1 5 1 5 3l3 0c3 0 5 2 5 5v9c0 9-7 16-16 16h-6c-6 0-10-3-13-8L6 40c-2-3-1-6 2-7s5 0 7 2l0-26c0-3 2-5 5-5z" fill="#fff" stroke="#1d1f33" stroke-width="3" stroke-linejoin="round"/></svg></div>
  <div class="relc" id="relc" hidden>Thả!</div>
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
+ <button class="camb setb" id="bSetM" hidden aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
- <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
  <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
  <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div></div>
  <div class="pops" id="pops"></div>
@@ -471,7 +517,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="grid2"><button id="bRestart">Chơi lại</button><button id="bHow">Cách chơi</button></div>
   <div class="tgs" id="tgsP"></div>
   <button class="bNt" id="bNtP" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
-  <button id="bCtlP" style="width:100%;margin-top:8px">Kiểu nút: 3 ý định</button>
+  <button id="bCtlP" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
   <button class="link" id="bExit">Thoát về trang chủ</button>
  </div></div>
 
@@ -493,13 +539,13 @@ body.s5 .s5b.sel{border:4px solid #fff}
  <div class="ov" id="settings" hidden><div class="panel">
   <b class="h">Cài đặt</b>
   <div class="tgs" id="tgsS"></div>
-  <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 ý định</button>
+  <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
   <button id="bLayS" style="width:100%;margin-top:8px">Xếp nút: Tam giác</button>
   <button id="bThS" style="width:100%;margin-top:8px">Giao diện: Xanh trời</button>
   <button id="bCamS" style="width:100%;margin-top:8px">Góc camera: Sau lưng</button>
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
-  <p class="credit">Bản chơi thử, chưa kiểm tra trên điện thoại thật. Nhân vật dựng bằng Tripo. Chuyển động forehand, vô lê và đập bóng từ bộ dữ liệu tennis của Pulgarin-Giraldo J.D. và cộng sự (2017, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); bước chạy từ thư viện mocap CMU (mocap.cs.cmu.edu). Giao bóng, với tay và khuỵu gối được tính bằng IK trong game.</p>
   <button class="ybtn" id="bSetOk">Xong</button>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><b style="letter-spacing:.3px">BẢN CHƠI THỬ. TẠO BỞI TRUNGDT</b><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1645,7 +1691,7 @@ function release(){if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;
  padsUI()}
 function padsUI(){$('pads').classList.toggle('act',!!IN.k);document.querySelectorAll('#pads .it').forEach(b=>{b.classList.toggle('on',IN.held&&IN.k===b.dataset.k);b.classList.toggle('sel',!IN.held&&IN.k===b.dataset.k)});
  document.querySelectorAll('#pads .s5b').forEach(b=>{b.classList.toggle('on',IN.held&&IN.shot===b.dataset.s);b.classList.toggle('sel',!IN.held&&!!IN.k&&IN.shot===b.dataset.s)})}
-function s5UI(){document.body.classList.toggle('s5',s5());const b=$('bCtlS'),t='Kiểu nút: '+(prefs.ctl==='shot'?'5 cú đánh':'3 ý định');if(b)b.textContent=t;if($('bCtlP'))$('bCtlP').textContent=t}
+function s5UI(){document.body.classList.toggle('s5',s5());const b=$('bCtlS'),t='Kiểu nút: '+(prefs.ctl==='shot'?'5 Nút':'3 Nút');if(b)b.textContent=t;if($('bCtlP'))$('bCtlP').textContent=t}
 const joy={on:false,x:0,y:0,id:null,ox:0,oy:0};
 const keys=new Set(),KEYI={j:'giu',k:'tan',l:'bat'},KEY5={j:'dink',i:'drop',k:'drive',o:'slice',l:'lob'};
 addEventListener('keydown',e=>{const kk=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(kk)&&state!=='menu')e.preventDefault();keys.add(kk);
@@ -1796,7 +1842,8 @@ function syncToggles(){document.querySelectorAll('.tg').forEach(b=>b.setAttribut
 for(const el of[$('tgsP'),$('tgsS')])for(const[k,t]of TOG){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
  b.onclick=()=>{prefs[k]=!prefs[k];if(k==='assist')assist=prefs.assist;if(k==='sound'&&prefs.sound)audioOn();savePrefs();syncToggles();skUI()};el.append(b)}
 syncToggles();
-$('hSet').onclick=()=>{$('settings').hidden=false};$('bSetOk').onclick=()=>{$('settings').hidden=true};
+let setFromMatch=false;$('hSet').onclick=()=>{$('settings').hidden=false};$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
+$('bSetM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu'||state==='over'||paused)return;paused=true;resetIN();setFromMatch=true;$('settings').hidden=false});
 // pause
 const inMatch=()=>state!=='menu'&&!$('hud').hidden;
 function pauseGame(){if(!inMatch()||state==='over')return;paused=true;resetIN();$('pause').hidden=false}
@@ -1880,7 +1927,7 @@ $('bLayS').addEventListener('click',()=>{prefs.lay=prefs.lay==='arc'?'tri':'arc'
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*3.2),portrait=stage.clientHeight>stage.clientWidth;
- const vis=state!=='menu'&&!autoP;if($('bCam').hidden===vis)$('bCam').hidden=!vis;const cm=camMode();if(camShown!==cm+portrait){camShown=cm+portrait;camLabel()}
+ const vis=state!=='menu'&&!autoP;if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';const cm=camMode();if(camShown!==cm+portrait){camShown=cm+portrait;camLabel()}
  const tgtFov=portrait?64:44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
  let p,l;
  if(state==='menu'){const a=now*.12;p=new V3(Math.sin(a)*11,5.5,Math.cos(a)*11);l=new V3(0,.6,0)}
