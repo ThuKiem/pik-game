@@ -246,10 +246,10 @@ function dailyAdd(v,abs){const s=dailyState(),T=dailyTask();if(s.done||autoP)ret
   const y=dayNum(s.day)-dayNum(s.last||'2000-01-01');s.streak=y===1?(s.streak||0)+1:1;s.last=s.day;
   wallet+=DREWARD;LS.set('pik_wallet',wallet);let extra='';
   if(s.streak%7===0){const it=STREAK_ITEMS.find(x=>!items.includes(x.id));if(it){items.push(it.id);LS.set('pik_items',items);extra=' · '+it.name}else{wallet+=10;LS.set('pik_wallet',wallet);extra=' · thêm ★10'}}
-  D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5)}
+  D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5,1)}
  else if(T.u)dailyTag(T.u+' '+s.prog+'/'+T.n,2.2);
  LS.set('pik_daily',s)}
-function dailyTag(t,sec){const el=$('dailyTag');if(!el||$('hud').hidden)return;el.textContent=t;el.hidden=false;clearTimeout(D7.tagT);D7.tagT=setTimeout(()=>el.hidden=true,sec*1000)}
+function dailyTag(t,sec,done){const el=$('dailyTag');if(!el||$('hud').hidden||NL()<(done?1:2))return;el.textContent=t;el.hidden=false;clearTimeout(D7.tagT);D7.tagT=setTimeout(()=>el.hidden=true,sec*1000)}
 // chuỗi "liên tiếp" chỉ tính trong một trận; tiến độ cao nhất của ngày được giữ
 onHook('start',()=>{document.querySelectorAll('#over .dDone').forEach(x=>x.remove());D7.run=0;D7.pendServe=false;D7.justDone=false;$('dailyTag').hidden=true});
 onHook('hit',(A,kind,n,gr,special)=>{if(autoP||drill)return;const T=dailyTask().id;
@@ -274,14 +274,14 @@ onHook('drill',(id,st)=>{document.querySelectorAll('#dres .dDone').forEach(x=>x.
 // ---- giao diện: nút ở trang chủ, bảng thử thách, dòng tiến độ trong trận ----
 document.head.insertAdjacentHTML('beforeend',`<style>
 .dDone{background:#7e22ce;color:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:center}
-.dtag{position:absolute;right:calc(62px + var(--sr));top:calc(92px + var(--st));z-index:4;background:#7e22ce;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;border:2px solid #fff;pointer-events:none}
+.dtag{max-width:100%;background:#7e22ce;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;border:2px solid #fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dhd{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#7e22ce}
 .dtt{font:800 24px/1.1 "Baloo 2";text-align:center}
 .dbar{height:16px;border:2px solid var(--ink);border-radius:9px;background:#e2e8f0;overflow:hidden}.dbar i{display:block;height:100%;background:#22c55e}
 .dft{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
 .mode.daily{border-color:#7e22ce;box-shadow:inset 0 0 0 2px #7e22ce}.mode.daily.ok{background:#f3e8ff}
 </style>`);
-$('hud').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
+$('notes').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
 $('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div class="panel">
  <div class="dhd"><span id="dshD"></span><span id="dshS"></span></div>
  <div class="dtt" id="dshT"></div><div class="muted" id="dshN" style="text-align:center"></div>
@@ -313,10 +313,11 @@ const MP={room:null,api:null,code:'',role:'',ready:false,peers:[],rtt:null,ping:
 function bcRoom(name){ // giả lập room cho kiểm thử cục bộ
  const bc=new BroadcastChannel('pikmp-'+name),me='p'+Math.random().toString(36).slice(2,8);let pres={},others={},fns=[];
  const fire=()=>{const list=[{peer:me,isMe:true,presence:pres},...Object.entries(others).map(([peer,p])=>({peer,isMe:false,presence:p}))];fns.forEach(f=>f({peers:list}))};
- bc.onmessage=e=>{const d=e.data;if(d.bye)delete others[d.peer];else others[d.peer]=d.p;if(d.hello)bc.postMessage({peer:me,p:pres});fire()};
+ const mf=[];bc.onmessage=e=>{const d=e.data;if(d.m){mf.forEach(f=>f(d.m,d.peer));return}if(d.bye)delete others[d.peer];else others[d.peer]=d.p;if(d.hello)bc.postMessage({peer:me,p:pres});fire()};
  bc.postMessage({peer:me,p:pres,hello:1});
  return{name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}bc.postMessage({peer:me,p:pres});setTimeout(fire);return Promise.resolve()},
-  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){bc.postMessage({peer:me,bye:1});bc.close();return Promise.resolve()},connected:()=>true}}
+  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){bc.postMessage({peer:me,bye:1});bc.close();return Promise.resolve()},connected:()=>true,
+  send(m){bc.postMessage({peer:me,m})},onMsg(f){mf.push(f);return()=>{const i=mf.indexOf(f);if(i>=0)mf.splice(i,1)}}}}
 // Ngoài claude.ai (trang web riêng, sau này là app): hai máy nối thẳng bằng WebRTC qua PeerJS, không cần tài khoản.
 // Chủ phòng giữ mã "pikgame-pik-<mã>" trên máy chủ giới thiệu của PeerJS; người vào nối thẳng tới mã đó.
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
@@ -328,15 +329,16 @@ async function peerRoom(name,role){
  const opts=HASH.includes('pjlocal')?{host:location.hostname,port:9000,path:'/'}:{},id='pikgame-'+name;
  const peer=role==='host'?new window.Peer(id,opts):new window.Peer(undefined,opts);
  await new Promise((res,rej)=>{peer.on('open',res);peer.on('error',e=>rej({code:e.type==='unavailable-id'?'taken':e.type||'error'}));setTimeout(()=>rej({code:'timeout'}),12000)});
- let pres={};const conns=new Map(),others={},fns=[],me=peer.id;
+ let pres={};const conns=new Map(),others={},fns=[],mf=[],me=peer.id;
  const fire=()=>{const list=[{peer:me,isMe:true,presence:pres},...Object.entries(others).map(([p,v])=>({peer:p,isMe:false,presence:v}))];fns.forEach(f=>f({peers:list}))};
- const attach=c=>{c.on('open',()=>{conns.set(c.peer,c);c.send({p:pres});fire()});c.on('data',d=>{if(d&&typeof d==='object'&&d.p&&typeof d.p==='object'){others[c.peer]=d.p;fire()}});
+ const attach=c=>{c.on('open',()=>{conns.set(c.peer,c);c.send({p:pres});fire()});c.on('data',d=>{if(d&&typeof d==='object'&&d.m){mf.forEach(f=>f(d.m,c.peer));return}if(d&&typeof d==='object'&&d.p&&typeof d.p==='object'){others[c.peer]=d.p;fire()}});
   c.on('close',()=>{conns.delete(c.peer);delete others[c.peer];fire()});c.on('error',()=>{})};
  if(role==='host')peer.on('connection',attach);
  else{const c=peer.connect(id,{serialization:'json'});attach(c);
   await new Promise((res,rej)=>{c.on('open',res);peer.on('error',e=>rej({code:e.type==='peer-unavailable'?'nohost':e.type||'error'}));setTimeout(()=>rej({code:'nohost'}),12000)}).catch(e=>{peer.destroy();throw e})}
  return{name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}for(const c of conns.values()){try{c.send({p:pres})}catch(e){}}setTimeout(fire);return Promise.resolve()},
-  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){peer.destroy();return Promise.resolve()},connected:()=>!peer.destroyed}}
+  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){peer.destroy();return Promise.resolve()},connected:()=>!peer.destroyed,
+  send(m){for(const c of conns.values()){try{c.send({m})}catch(e){}}},onMsg(f){mf.push(f);return()=>{const i=mf.indexOf(f);if(i>=0)mf.splice(i,1)}}}}
 async function mpApi(){if(MP.api!==null)return MP.api;
  if(HASH.includes('mplocal'))return MP.api={join:async n=>bcRoom(n)};
  if(!IN_CLAUDE)return MP.api={join:(n,role)=>peerRoom(n,role)};
@@ -430,7 +432,8 @@ function renderMp(){if($('mp').hidden)return;
  if(o){const w=add('<button>👋 Vẫy tay</button>');w.onclick=()=>{MP.wave=Date.now();mpPresence();w.textContent='👋 Đã vẫy'}}
  if(MP.role==='guest'){const r=add('<button class="cta"></button>');r.innerHTML=MP.ready?'<span>✓ Đã sẵn sàng</span><small>Bấm để bỏ</small>':'<span>Sẵn sàng</span><small>'+CH[pick.me].name+' · đổi nhân vật ở trang chủ</small>';r.onclick=()=>{MP.ready=!MP.ready;mpPresence();renderMp()}}
  else{const ok=o&&o.presence.ready;const s=add('<button class="cta"></button>');s.disabled=!ok;s.innerHTML='<span>Bắt đầu trận</span><small>'+(ok?'Bạn đã sẵn sàng':'Chờ bạn bấm Sẵn sàng')+'</small>';
-  s.onclick=()=>{MP.status='Đã kết nối được! Phần trận đấu giữa hai máy có ở bản sau. Bản này để thử vào phòng và đo kết nối.';renderMp()}}
+  s.onclick=()=>mpGo()}
+ mpRoomInfo(add)
 }
 // mở link có #pik-1234 thì vào thẳng phòng
 {const m=(location.hash||'').match(/pik-(\d{4})/);if(m&&!HASH.startsWith('#test')){MP.tab='join';MP.sig='';show('mp');mpJoin(m[1],HASH.includes('mphost')?'host':'guest')}}
