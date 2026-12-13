@@ -911,7 +911,7 @@ function makePaddle(){const padG=new THREE.Group();const inner=new THREE.Group()
  const edge=new THREE.Mesh(new THREE.TorusGeometry(9.5,.9,8,32),M.grip);edge.scale.set(1,1.3,1);fg.add(edge);
  inner.add(fg);padG.userData.face=fg;return padG}
 // grip: where the paddle sits in the right hand and how the fingers close round the handle (all in the rest pose, then kept as local transforms)
-const GRIP={ang:1.15,dev:.7,fing:.14,dm:.1,past:.08,maxTurn:1.9,thumbOut:.22,thumbMax:1.1,square:.85};
+const GRIP={ang:1.15,dev:0,fing:.14,dm:.1,past:.08,maxTurn:1.9,thumbOut:.22,thumbMax:1.1,square:.85};
 function gripHand(B,padG,sW){const V=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,w=n=>B[n].getWorldPosition(new V());
  const W=w('RightHand'),M1=B.RightHandMiddle1?w('RightHandMiddle1'):null;
  if(!M1||!B.RightHandIndex1||!B.RightHandPinky1){padG.quaternion.identity();return} // no finger bones: keep the old hold
@@ -1112,15 +1112,37 @@ function clearBody(A,wrist,d,Lp){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new 
    for(const[a,b,r]of caps){const c=_seg(p,a,b),v=p.clone().sub(c),dd=v.length(),pen=r-dd;if(pen>worst){worst=pen;push=(dd>1e-4?v.multiplyScalar(1/dd):dirW(A,new V3(-1,0,0))).multiplyScalar(pen)}}}
   if(worst<=0)break;wrist.add(push)}
  return wrist}
-// ready position (pickleball, not tennis): paddle up in front of the chest, head tilted up and in, face toward the net, elbow relaxed
+// ready position, as in coaching photos (Selkirk "ready position"): both arms out in front, elbows slightly bent, the fist at lower-chest
+// height with the thumb on top, the wrist straight and firm, so the paddle stands nearly upright, tip leaning a little to the backhand side
 // (blended in by the weight of the ready / side-shuffle clips, so swings and runs keep their mocap)
-const READY={wrist:[-.15,.5,.28],dir:[.3,.7,.55],pole:[-.6,-1,-.1]};
+const READY={wrist:[-.05,.62,.4],left:[.16,-.03,-.02],pole:[-.7,-1,-.2],cock:12,pron:-12};
 function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.getEffectiveWeight():0},w=Math.min(1,wt('ready')+wt('shuffle'))*(A.readyW??1);if(w<.01)return;
- const Bn=A.C.B,k=A.H/1.62,sRw=Bn.RightArm.getWorldPosition(new V3());
- const wrist=ptW(A,new V3(READY.wrist[0]*k,READY.wrist[1]*A.H,READY.wrist[2]*k));
- const d=dirW(A,new V3(...READY.dir).normalize()),nf=dirW(A,new V3(0,0,1));nf.addScaledVector(d,-nf.dot(d)).normalize();
- const y=d.clone().negate(),z=new V3().crossVectors(nf,y),padQ=new Q4().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nf,y,z));
- ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,wrist,sRw.clone().add(dirW(A,new V3(...READY.pole))),w,padQ.multiply(_padInv.copy(A.C.padG.quaternion).invert()))}
+ const Bn=A.C.B,k=A.H/1.62,sRw=Bn.RightArm.getWorldPosition(new V3());if(!Bn.RightHandMiddle1)return;
+ const q0=Bn.RightHand.getWorldQuaternion(new Q4());
+ ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,ptW(A,new V3(READY.wrist[0]*k,READY.wrist[1]*A.H,READY.wrist[2]*k)),sRw.clone().add(dirW(A,new V3(...READY.pole))),w,null);
+ setWorldQ(Bn.RightHand,q0); // keep the clip's hand for a moment; it is replaced below
+ // the hand: fingers along the forearm, cocked up a little toward the thumb, thumb on top, palm turned slightly down
+ const a=wristAngles(A),fa=a.fa,up=dirW(A,new V3(0,1,0));let sT=up.clone().addScaledVector(fa,-up.dot(fa)).normalize();
+ sT.applyAxisAngle(fa,READY.pron/57.3);let fT=fa.clone().applyAxisAngle(new V3().crossVectors(fa,sT).normalize(),READY.cock/57.3);
+ // the rotation that takes the hand's current frame onto the wanted one
+ const nT=new V3().crossVectors(sT,fT).normalize();sT=new V3().crossVectors(fT,nT).normalize();
+ const M=new THREE.Matrix4().makeBasis(fT,nT,sT).multiply(new THREE.Matrix4().makeBasis(a.f,a.n,a.s).transpose());
+ const want=new Q4().setFromRotationMatrix(M).multiply(Bn.RightHand.getWorldQuaternion(new Q4()));
+ // blend the arm and hand back toward the clip by (1-w)
+ if(w<.999){const cur=Bn.RightHand.getWorldQuaternion(new Q4());setWorldQ(Bn.RightHand,cur.slerp(want,w))}else setWorldQ(Bn.RightHand,want)
+ // off hand out in front too, beside the paddle hand (not while it holds the ball)
+ if(B.held!==A&&!A.drib){const k2=A.H/1.62,lw=ptW(A,new V3((READY.wrist[0]+READY.left[0])*k2,READY.wrist[1]*A.H+READY.left[1]*k2,READY.wrist[2]*k2+READY.left[2]*k2));
+  ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,lw,Bn.LeftArm.getWorldPosition(new V3()).add(dirW(A,new V3(.7,-1,-.2))),w*.85,null)}}
+// keep the wrist inside a human range: bent toward the palm or back at most ~70°, toward the little finger ~35°, toward the thumb ~20°;
+// anything beyond that is taken out of the hand (the paddle turns with it), so the wrist never looks broken
+const WLIM={cone:65,flex:[-65,65],dev:[-35,20]};
+function wristAngles(A){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new V3()),W=w('RightHand'),fa=W.clone().sub(w('RightForeArm')).normalize(),f=w('RightHandMiddle1').sub(W).normalize(),s0=w('RightHandIndex1').sub(w('RightHandPinky1')),s=s0.addScaledVector(f,-s0.dot(f)).normalize(),n=new V3().crossVectors(s,f);
+ return{fa,f,s,n,flex:Math.atan2(fa.dot(n),fa.dot(f))*57.3,dev:Math.atan2(fa.dot(s),fa.dot(f))*57.3}}
+function wristLimit(A){const Bn=A.C.B;if(!Bn.RightHandMiddle1||!Bn.RightHandIndex1||!Bn.RightHandPinky1)return;
+ {const a=wristAngles(A),th=a.f.angleTo(a.fa)*57.3; // first a cone: the hand never folds more than ~65° off the forearm line
+  if(th>WLIM.cone){const ax=new V3().crossVectors(a.f,a.fa);if(ax.lengthSq()<1e-8)ax.copy(a.s);ax.normalize();setWorldQ(Bn.RightHand,new Q4().setFromAxisAngle(ax,(th-WLIM.cone)/57.3).multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
+ for(let it=0;it<3;it++){const a=wristAngles(A),ef=a.flex-clamp(a.flex,WLIM.flex[0],WLIM.flex[1]),ed=a.dev-clamp(a.dev,WLIM.dev[0],WLIM.dev[1]);if(Math.abs(ef)<.5&&Math.abs(ed)<.5)break;
+  const q=new Q4().setFromAxisAngle(a.s,-ef/57.3).multiply(new Q4().setFromAxisAngle(a.n,-ed/57.3));setWorldQ(Bn.RightHand,q.multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
 function postIK(A){
  const S=A.srv,rc=A.reach;if(!A.C)return;
  const Bn=A.C.B;
@@ -1171,6 +1193,12 @@ function postIK(A){
    ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,wj,E,1,hq2);
   }
  }
+ // keep the wrist natural, then move the arm so the paddle face is still where the stroke put it
+ const Fw=(S&&S.planned)||A.reach?A.C.padG.userData.face.getWorldPosition(new V3()):null;
+ wristLimit(A);
+ if(Fw)for(let it=0;it<2;it++){const F=A.C.padG.userData.face.getWorldPosition(new V3()),dF=Fw.clone().sub(F);if(dF.lengthSq()<1e-6)break;
+  const Wr=Bn.RightHand.getWorldPosition(new V3()).add(dF),hq=Bn.RightHand.getWorldQuaternion(new Q4());
+  ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,Wr,Bn.RightForeArm.getWorldPosition(new V3()),1,hq);wristLimit(A)}
 }
 // bend the knees: lower the hips and keep both feet planted
 function crouch(A,c){const Bn=A.C.B,ft=[],legs=[['LeftUpLeg','LeftLeg','LeftFoot'],['RightUpLeg','RightLeg','RightFoot']];
