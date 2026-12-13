@@ -416,6 +416,19 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .s5b[data-s=drop]{--x:16px;--y:104px}.s5b[data-s=dink]{--x:86px;--y:84px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=lob]{--x:104px;--y:16px}
 body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
 @media (orientation:landscape){.s5b[data-s=drop]{--x:22px;--y:115px}.s5b[data-s=dink]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=lob]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
+/* Quay lại (13/12): thanh tiêu đề dính trên khi cuộn, dấu ✕ (không vòng tròn) ở góc bảng bật lên, chữ báo khi bấm Back ở trang chủ */
+.scr:not(#locker):not(.home)>.col{background:inherit}
+.scr:not(.home)>.col>.top,.scr>.col>.lk-top{position:sticky;top:calc(-18px - var(--st));z-index:5;margin:calc(-18px - var(--st)) -18px 0;padding:calc(14px + var(--st)) 18px 10px;background:inherit;transition:box-shadow .15s}
+#locker>.col>.lk-top{background:#cfe6f7}
+.scr.sc:not(.home)>.col>.top,.scr.sc>.col>.lk-top{box-shadow:0 1px 0 var(--line),0 6px 10px -8px rgba(29,31,51,.35)}
+.panel.hx{position:relative}
+.px{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;border-radius:12px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;z-index:1}
+.px svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.px:active{background:rgba(29,31,51,.08)}
+.panel.hx>.px+*{min-height:32px;padding-right:44px}
+.panel.hx>.px+b.h{padding-left:44px}
+.panel.hx>.px+.dhd{align-items:center}
+.navT{position:fixed;left:50%;z-index:60;transform:translate(-50%,-50%);max-width:calc(100% - 40px);background:var(--ink);color:#fff;font:700 14px/1.3 "Be Vietnam Pro",system-ui;padding:9px 16px;border-radius:12px;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.navT.on{opacity:1}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
@@ -530,7 +543,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  </div></div>
 
  <!-- how to play -->
- <div class="ov" id="how" hidden><div class="panel help">
+ <div class="ov" id="how" hidden><div class="panel help hx"><button class="px" data-c="bHowOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Cách chơi</b>
   <p><b>Ba nút ý định.</b> Giữ bóng: Dink, vuốt lên là Drop. Tấn công: Drive, vuốt lên là Smash. Bất ngờ: Angle, vuốt lên là Lob. Mức Dễ không cần vuốt, máy tự chọn cú hợp chỗ đứng.</p>
   <p><b>Giữ nút để xem trước.</b> Đang giữ, tên cú hiện phía trên nút và sân hiện đường bóng chấm chấm tới chỗ rơi. Trượt ngón sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
@@ -544,7 +557,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  </div></div>
 
  <!-- settings from home -->
- <div class="ov" id="settings" hidden><div class="panel">
+ <div class="ov" id="settings" hidden><div class="panel hx"><button class="px" data-c="bSetOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Cài đặt</b>
   <div class="tgs" id="tgsS"></div>
   <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
@@ -568,13 +581,13 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
 
  <!-- drill card -->
  <!-- chọn sân -->
- <div class="ov" id="courtPick" hidden><div class="panel">
+ <div class="ov" id="courtPick" hidden><div class="panel hx"><button class="px" data-c="cpX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="dsh">Chọn sân đấu</div>
   <div id="cpL" class="cpl"></div>
   <button class="link" id="cpX">Đóng</button>
  </div></div>
 
- <div class="ov" id="dsheet" hidden><div class="panel">
+ <div class="ov" id="dsheet" hidden><div class="panel hx"><button class="px" data-c="dsX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="dsh" id="dsT"></div>
   <div id="dsB" style="display:flex;flex-direction:column;gap:10px"></div>
   <button class="ybtn" id="dsGo">Bắt đầu · 10 bóng</button>
@@ -1831,7 +1844,11 @@ let paused=false;
 const IMG=k=>'cards/'+k+'.jpg',AV=k=>'av/'+k+'.png',SCR=['home','pick','setup','prac'];
 const myName=()=>(prefs.name||'').trim()||CH[pick.me].name;
 const srvBox=new THREE.Mesh(new THREE.PlaneGeometry(W/2,L/2-K),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.28,depthWrite:false}));srvBox.rotation.x=-Math.PI/2;srvBox.visible=false;scene.add(srvBox);
-function show(id){for(const x of SCR)$(x).hidden=x!==id;if(id==='home')renderHome();if(id==='pick')renderPick();if(id==='setup')renderSetup();if(id==='prac')renderPrac()}
+// Nhớ đường đi giữa các màn để nút ‹ và nút Back luôn về đúng màn vừa rời. Về trang chủ thì xóa đường đi.
+const NAV={st:[],cur:'home',back:false};
+function goBack(fb){const p=NAV.st.pop()||fb||'home';NAV.back=true;show(p)}
+function show(id){if(id!==NAV.cur){if(id==='home')NAV.st=[];else if(!NAV.back){const i=NAV.st.indexOf(id);if(i>=0)NAV.st.length=i;else NAV.st.push(NAV.cur)}NAV.cur=id}NAV.back=false;
+ for(const x of SCR)$(x).hidden=x!==id;if(id==='home')renderHome();if(id==='pick')renderPick();if(id==='setup')renderSetup();if(id==='prac')renderPrac()}
 function renderHome(){$('bNew').hidden=!!prefs.learned;const c=CH[pick.me];$('hMeImg').src=AV(pick.me);$('hMeName').textContent='Chọn nhân vật';$('hBig').src=IMG(pick.me);$('hBig').alt=c.name;$('hHero').textContent=myName()+' · '+c.age;
  $('qSub').textContent=c.name+' đấu '+CH[pick.ai].name+' · '+DIFF[diff].name+' · Luật '+RULES[rules].name.toLowerCase()}
 function renderPick(){const g=$('cards');
@@ -1849,7 +1866,7 @@ function renderSetup(){$('vsMe').src=AV(pick.me);$('vsMeN').textContent=myName()
 $('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{diff=b.dataset.k;rules=diff==='easy'?'fast':'std';renderSetup()});
 $('rulesSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{rules=b.dataset.k;renderSetup()});
 function savePick(){Object.assign(prefs,{me:pick.me,ai:pick.ai,diff,rules});savePrefs()}
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{savePick();show(b.dataset.back)});
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{savePick();goBack(b.dataset.back)});
 $('hMe').onclick=()=>show('pick');$('bVsAI').onclick=()=>show('pick');$('bPickNext').onclick=()=>{savePick();show('setup')};
 $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
@@ -1873,6 +1890,34 @@ $('bHow').onclick=()=>{$('how').hidden=false};$('bHowOk').onclick=()=>{$('how').
 $('bExit').onclick=()=>toHome();
 function toHome(){state='menu';hint('');endDrillUI();for(const o of['dres','dsheet'])$(o).hidden=true;kGlow.visible=false;srvBox.visible=false;mark.visible=false;
  for(const id of['over','pause','explain','how','hud','pads','joyzone','fanT','kidN'])$(id).hidden=true;resetIN();paused=false;show('home')}
+// ===== Nút Back của Android, nút lùi và vuốt lùi của trình duyệt =====
+// Giữ một mục lịch sử chặn ở trên. Mỗi lần Back: đóng bảng bật lên trên cùng, rồi trong trận thì tạm dừng,
+// ngoài màn chức năng thì lùi về màn trước, ở trang chủ thì báo "bấm lần nữa để thoát".
+document.addEventListener('click',e=>{const b=e.target.closest('.px[data-c]');if(b){e.stopPropagation();$(b.dataset.c).click()}});
+document.addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('scr'))t.classList.toggle('sc',t.scrollTop>4)},true);
+const navVis=id=>{const e=$(id);return !!e&&!e.hidden};
+function navStep(){
+ const sh=[...document.querySelectorAll('.lk-sheet')].pop();if(sh){sh.remove();return true}
+ for(const[o,b]of[['how','bHowOk'],['settings','bSetOk'],['explain','bExOk'],['courtPick','cpX'],['dsheet','dsX'],['dsh','dshX'],['dres','drOther'],['pause','bResume']])
+  if(navVis(o)&&navVis(b)){$(b).click();return true}
+ if(navVis('over')){if(typeof MPX!=='undefined'&&MPX.on)return true;
+  const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}return true}
+ const cur=SCR.find(navVis);
+ if(state!=='menu'&&!cur){if(!paused){if(inMatch())pauseGame();else{paused=true;resetIN();$('pause').hidden=false}}return true}
+ if(cur&&cur!=='home'){const b=$(cur).querySelector('.top .rnd,.lk-top .rnd');if(b)b.click();else goBack('home');return true}
+ return false}
+let navArmed=false,navExitT=0;
+function navArm(){if(navArmed||HASH.startsWith('#test'))return;navArmed=true;try{history.pushState({pik:1},'')}catch(_){}}
+addEventListener('pointerdown',navArm,true);addEventListener('keydown',navArm,true);
+addEventListener('popstate',()=>{navArmed=false;
+ if(navStep()){navArm();return}
+ if(Date.now()-navExitT<2200){history.back();return}
+ navExitT=Date.now();navToast('Bấm Quay lại lần nữa để thoát game');navArm()});
+// Chữ báo đặt vào khoảng trống giữa tên nhân vật và các nút ở trang chủ; máy nhỏ không đủ chỗ thì nằm thay dòng tên nhân vật. Không đè lên nút nào.
+function navToast(t){let el=$('navT');if(!el){el=document.createElement('div');el.id='navT';el.className='navT';el.setAttribute('role','status');document.body.append(el)}
+ el.textContent=t;$('home').scrollTop=0;const a=$('hHero').getBoundingClientRect(),nx=[$('bNew'),$('bQuick')].find(x=>!x.hidden).getBoundingClientRect();
+ el.style.top=(nx.top-a.bottom>=56?(a.bottom+nx.top)/2:(a.top+a.bottom)/2)+'px';
+ el.classList.add('on');clearTimeout(navToast.t);navToast.t=setTimeout(()=>el.classList.remove('on'),2000)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inMatch()&&!paused&&!autoP)pauseGame()});
 // first fault of each kind: a short card that pauses the match
 function showExplain(key,text){paused=true;resetIN();$('exT').textContent=EXTITLE[key]||'Luật';$('exD').textContent=text;$('exK').hidden=key!=='Vô lê trong vùng bếp';
@@ -2588,7 +2633,7 @@ $('home').insertAdjacentHTML('afterend',`<section class="scr" id="tour" hidden><
 </div></section>`);
 $('over').querySelector('.panel').insertAdjacentHTML('beforeend','<div id="tourOver" hidden style="display:flex;flex-direction:column;gap:10px"></div>');
 $('hud').insertAdjacentHTML('beforeend','<div class="ttag" id="tourTag" hidden></div>');
-$('tBack').onclick=()=>show('home');
+$('tBack').onclick=()=>goBack('home');
 SCR.push('tour');
 {const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.classList.add('new');b.onclick=()=>show('tour')}
 $('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
@@ -2691,7 +2736,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mode.daily{border-color:#7e22ce;box-shadow:inset 0 0 0 2px #7e22ce}.mode.daily.ok{background:#f3e8ff}
 </style>`);
 $('notes').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
-$('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div class="panel">
+$('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div class="panel hx"><button class="px" data-c="dshX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="dhd"><span id="dshD"></span><span id="dshS"></span></div>
  <div class="dtt" id="dshT"></div><div class="muted" id="dshN" style="text-align:center"></div>
  <div class="dbar"><i id="dshB"></i></div>
@@ -2802,7 +2847,7 @@ $('home').insertAdjacentHTML('afterend',`<section class="scr" id="mp" hidden><di
 </div></section>`);
 document.body.insertAdjacentHTML('beforeend','<div class="mpwave" id="mpWaveFx" hidden></div>');
 SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trên claude.ai: mỗi người cần đăng nhập Claude và được chia sẻ link. Mỗi lần có bản mới, phòng đang mở sẽ bị xóa.':'Hai máy nối thẳng với nhau qua mạng, không cần tài khoản. Một số mạng 4G hoặc wifi công ty có thể chặn, khi đó thử đổi mạng.';
-$('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';show('home')};
+$('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';goBack('home')};
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
 {const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.classList.add('new');b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
@@ -2954,7 +2999,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #home .top .grow{display:none}#home .top #hMe,#home .top #hWal{flex:1 1 0;min-width:0;height:52px;min-height:52px;border-radius:16px;justify-content:center;padding:0 10px}#home .top #hMe span{white-space:nowrap;font-size:clamp(13px,3.6vw,15px)}#home .top #hMe{flex:1.6 1 0}#home .top #hWal{flex:1 1 0;padding:0 6px;gap:3px;white-space:nowrap}#home .top #hMe{gap:5px;padding:0 6px}#home .top #hMeImg{width:32px;height:32px}#home .top #hWal small{font:700 14px "Be Vietnam Pro";color:var(--ink)}
 .wal small{font:600 12px "Be Vietnam Pro";color:var(--mut)}.wal .st{color:#f5b800;-webkit-text-stroke:1px var(--ink);font-size:18px}
 #locker{background:linear-gradient(#cfe6f7,#e7f1fa 45%,#dfeaf5)}#locker .col{gap:8px}
-.lk-top{display:flex;align-items:center;gap:8px}.lk-top .rnd{background:#fff}.lk-top .rnd svg{stroke:#f5b800;stroke-width:3.4}
+.lk-top{display:flex;align-items:center;gap:8px}.lk-top .rnd{background:#fff}.lk-top .rnd svg{stroke:var(--ink)}
 .lk-ttl{flex:1;text-align:center;font:800 30px/1 "Baloo 2";color:#fff;-webkit-text-stroke:2.2px var(--ink);paint-order:stroke fill;letter-spacing:1px;text-shadow:0 3px 0 var(--ink)}
 .lk-hero{display:grid;grid-template-columns:74px 1fr 74px;gap:6px;align-items:center;min-height:300px}
 .lk-col{display:flex;flex-direction:column;gap:9px;justify-content:center}
@@ -3003,7 +3048,7 @@ $('tour').insertAdjacentHTML('afterend',`<section class="scr" id="locker" hidden
  <div class="lk-foot"><button class="lk-tog" role="switch" id="lkFair">Đấu công bằng<i></i></button><button class="lk-info" id="lkInfo" aria-label="Giải thích">i</button></div>
 </div></section>`);
 SCR.push('locker');
-let lkBack='home';$('lkBack').onclick=()=>show(lkBack);
+let lkBack='home';$('lkBack').onclick=()=>goBack(lkBack);
 $('lkInfo').onclick=()=>{const d=document.createElement('div');d.className='lk-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Mỗi chỉ số cộng tối đa +10%.<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: luyện tập, Thử thách ngày, thắng máy (★1 đến ★3), vô địch giải.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)};
 $('hCups').insertAdjacentHTML('afterend','<button class="wal" id="hWal" aria-label="Tủ đồ"></button>');
 $('hWal').onclick=()=>{lkBack='home';show('locker')};
