@@ -1996,9 +1996,11 @@ const look=new V3(0,1,0);cam.position.set(0,4,L/2+6);
 // camera modes: back (default), close (low behind the shoulder), top (whole court), side (landscape only)
 const CAMS={back:'Sau lưng',close:'Sát người',top:'Toàn sân',side:'Ngang sân'};
 const isPortrait=()=>stage.clientHeight>stage.clientWidth;
-function camMode(){const m=CAMS[prefs.cam]?prefs.cam:'back';return m==='side'&&isPortrait()?'back':m}
+/* Trung 13/12: chế độ xem máy đấu có nút camera, và có góc Ngang sân cả khi cầm dọc */
+function sideOk(){return autoP||!isPortrait()}
+function camMode(){const m=CAMS[prefs.cam]?prefs.cam:'back';return m==='side'&&!sideOk()?'back':m}
 function camLabel(){const m=camMode();$('camN').textContent=CAMS[m];$('bCamS').textContent='Góc camera: '+(CAMS[prefs.cam]||'Sau lưng')}
-function nextCam(){const list=Object.keys(CAMS).filter(k=>k!=='side'||!isPortrait());const i=list.indexOf(camMode());prefs.cam=list[(i+1)%list.length];savePrefs();camLabel();return CAMS[prefs.cam]}
+function nextCam(){const list=Object.keys(CAMS).filter(k=>k!=='side'||sideOk());const i=list.indexOf(camMode());prefs.cam=list[(i+1)%list.length];savePrefs();camLabel();return CAMS[prefs.cam]}
 $('bCam').addEventListener('click',e=>{e.stopPropagation();say(nextCam(),.9)});
 $('bCamS').addEventListener('click',()=>{const k=Object.keys(CAMS),i=k.indexOf(CAMS[prefs.cam]?prefs.cam:'back');prefs.cam=k[(i+1)%k.length];savePrefs();camLabel()});
 let camShown=null;
@@ -2022,8 +2024,8 @@ addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*3.2),portrait=stage.clientHeight>stage.clientWidth;
- const vis=state!=='menu'&&!autoP;if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait){camShown=cm+portrait;camLabel()}
- const tgtFov=portrait?64:44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
+ const vis=state!=='menu';if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
+ const tgtFov=portrait?(state!=='menu'&&camMode()==='side'?78:64):44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
  let p,l;
  if(state==='menu'){const a=now*.12;p=new V3(Math.sin(a)*11,5.5,Math.cos(a)*11);l=new V3(0,.6,0)}
  else if(portrait){const z=Math.max(h.z,L/2-1.6);p=new V3(h.x*.85,5.6,z+5.2);l=new V3(h.x*.85,0,z-3.4)}
@@ -2031,7 +2033,7 @@ function stepCam(dt){
  if(state!=='menu'){const z=Math.max(h.z,L/2-1.6);
   if(cm==='close'){p=new V3(h.x*.9,portrait?2.6:1.9,z+(portrait?3.6:3.2));l=new V3(h.x*.6,portrait?.2:.9,z-7)}
   else if(cm==='top'){p=new V3(0,portrait?17:12,L/2+(portrait?6:7));l=new V3(0,0,portrait?-.5:-1.2)}
-  else if(cm==='side'){p=new V3(14,6,h.z*.2);l=new V3(0,0,h.z*.2)}}
+  else if(cm==='side'){p=portrait?new V3(11,20,0):new V3(14,6,h.z*.2);l=portrait?new V3(0,0,0):new V3(0,0,h.z*.2)}}
  if(HASH.includes('side')&&state!=='menu'){p=new V3(h.x-3.4,1.25,h.z-1.2);l=new V3(h.x,.85,h.z-.2);cam.position.copy(p);look.copy(l)}
  cam.position.lerp(p,k);look.lerp(l,k);cam.lookAt(look);
  if(shakeT>0){shakeT-=dt;cam.position.x+=(Math.random()-.5)*shakeT*.5;cam.position.y+=(Math.random()-.5)*shakeT*.5}
@@ -3533,6 +3535,11 @@ body:has(#tourTag:not([hidden])):has(#meter:not([hidden])) .notes{top:calc(118px
 @media (orientation:portrait){.camb.exb{top:calc(184px + var(--st))}body.drilling .camb.exb{top:calc(202px + var(--st))}}
 @media (orientation:landscape){.camb.exb,body.drilling .camb.exb{right:calc(112px + var(--sr))}}
 @media (orientation:landscape) and (max-width:600px){.camb.exb,body.drilling .camb.exb{right:calc(62px + var(--sr));top:calc(56px + var(--st))}}
+/* Trung 13/12: màn dọc, khung trắng trên cùng (bảng tỷ số, khung Học chơi) rộng hết ngang màn hình, lề trái phải bằng lề trên; Hứng khởi nằm trong khung nên tự căn trái theo; 3 nút tròn lên cao hơn */
+@media (orientation:portrait){.sb{left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(6px + var(--st));width:auto;max-width:none;transform:none}.sb .side{flex:1 1 0;min-width:0}.sb .side .nm{max-width:none;min-width:0}.sb .side:not(.mid ~ .side) .sc{margin-left:auto}.sb .mid ~ .side .nm{margin-left:auto}
+ .dh{left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(6px + var(--st));max-width:none;margin:0}
+ .camb.setb{top:calc(76px + var(--st))}.camb:not(.setb){top:calc(124px + var(--st))}.camb.exb{top:calc(172px + var(--st))}
+ body.drilling .camb.setb{top:calc(94px + var(--st))}body.drilling .camb:not(.setb){top:calc(142px + var(--st))}body.drilling .camb.exb{top:calc(190px + var(--st))}}
 </style>`);
 window.__pik.mpdbg=()=>({IN:{k:IN.k,held:IN.held,c:IN.consumed},pl:P.plan?+(P.plan.T-now).toFixed(2):null,state,last:B.last,live:B.live,hits:B.hits});
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
