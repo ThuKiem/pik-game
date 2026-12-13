@@ -1,0 +1,39 @@
+# Giữ dự án Supabase gói miễn phí không bị tạm dừng (Supabase dừng dự án sau 7 ngày không hoạt động).
+# Cứ 3 ngày đọc 1 dòng trong bảng public.keepalive bằng khóa publishable (khóa công khai, vốn đã nằm trong code web).
+name: Giữ Supabase hoạt động
+
+on:
+  schedule:
+    - cron: '17 3 */3 * *'   # 3 ngày/lần, 10:17 giờ Việt Nam
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/giu-supabase.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: https://hcelgesrwficvxidhgsa.supabase.co
+      SUPABASE_KEY: sb_publishable_kgkRpiU6rvYhqJYAOro7yQ_JLcBXWZ7
+    steps:
+      - name: Đọc bảng keepalive
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -sS -m 30 -o body.txt -w '%{http_code}' \
+              "$SUPABASE_URL/rest/v1/keepalive?select=id&limit=1" \
+              -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY" || echo 000)
+            echo "Lần $i: HTTP $code"; cat body.txt; echo
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 20
+          done
+          if grep -q 'PGRST205\|does not exist' body.txt; then
+            echo "::error::Chưa có bảng public.keepalive. Chạy câu SQL ở mô tả PR thêm workflow này trong SQL Editor trên trang Supabase."
+          elif grep -qi 'paused\|not found' body.txt || [ "$code" = "540" ]; then
+            echo "::error::Dự án Supabase có vẻ đang bị tạm dừng. Vào trang Supabase bấm Restore project."
+          fi
+          exit 1
