@@ -448,7 +448,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
  </div>
  <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
- <div class="kidnote" id="kidN" hidden>Chạm một nút khi bóng tới để đánh</div>
+ <div class="kidnote" id="kidN" hidden>Chạm màn hình khi bóng tới để đánh</div>
 
  <!-- home -->
  <section class="scr home" id="home" hidden><div class="col">
@@ -500,7 +500,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="opp" id="opp"></div>
   <div class="lbl">Mức độ</div>
   <div style="display:flex;flex-direction:column;gap:8px" id="lvls">
-   <button class="lv" data-k="easy"><b>Dễ</b>Chạm là đánh, không cần canh nhịp. Trẻ em chơi được.</button>
+   <button class="lv" data-k="easy"><b>Dễ</b>Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp. Trẻ em chơi được.</button>
    <button class="lv" data-k="mid"><b>Vừa</b>Thả nút đúng nhịp. Tự chạy nếu bạn không kéo cần. Máy cân sức.</button>
    <button class="lv" data-k="hard"><b>Khó</b>Nhịp hẹp, tự chọn hướng. Máy nhanh và ít hỏng.</button>
   </div>
@@ -1437,7 +1437,7 @@ function setupServe(){
  resetIN();hud();
  if(NL()===2)say(server===0?(autoP?'Máy (bạn) giao bóng':'Bạn giao bóng'):'Máy giao bóng',1.2);
  if(!autoP){
-  if(server===0){if((hintN.srvhow||0)<2)ruleHint('srvhow',diff==='easy'?'Giao bóng: chạm một nút bất kỳ, hoặc chờ 2 giây máy tự giao.':s5()?'Giao bóng: nhấn rồi thả một nút. Dink hoặc Drop giao an toàn, Drive giao mạnh, Slice hoặc Lob giao góc.':'Giao bóng: nhấn rồi thả một nút. Giữ bóng giao an toàn, Tấn công giao sâu, Bất ngờ giao góc.');
+  if(server===0){if((hintN.srvhow||0)<2)ruleHint('srvhow',diff==='easy'?'Giao bóng: chạm màn hình hoặc một nút bất kỳ, hoặc chờ 2 giây máy tự giao.':s5()?'Giao bóng: nhấn rồi thả một nút. Dink hoặc Drop giao an toàn, Drive giao mạnh, Slice hoặc Lob giao góc.':'Giao bóng: nhấn rồi thả một nút. Giữ bóng giao an toàn, Tấn công giao sâu, Bất ngờ giao góc.');
    else ruleHint('side','Bạn giao từ ô bên '+(even?'PHẢI (điểm của bạn chẵn)':'TRÁI (điểm của bạn lẻ)')+', chéo sang ô đối diện.')}
   else ruleHint('b1','Bóng giao phải nảy rồi mới được đánh.')}
 }
@@ -1564,7 +1564,7 @@ function hitBall(A,n){
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
   if(O===P&&B.hits===2)ruleHint('b2','Bóng trả giao cũng phải nảy rồi mới được đánh.');
-  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút khi bóng bay tới để đánh. Không chạm thì nhân vật không vung vợt.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
+  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm màn hình hoặc một nút khi bóng bay tới để đánh. Không chạm thì nhân vật không vung vợt.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
   else if((A===P&&B.hits<=2)||(A===P&&kitchenWarn===0))hint('')}
  if(A===P&&!autoP&&prefs.vib&&navigator.vibrate)try{navigator.vibrate(kind==='smash'?30:15)}catch(e){}
  flash(Bc);snd('hit',B.v.length()/16,Bc);
@@ -1719,6 +1719,16 @@ document.querySelectorAll('#pads .it,#pads .s5b').forEach(b=>{
  b.addEventListener('pointermove',e=>{if(e.pointerId===IN.pid)aimMove(e.clientX,e.clientY)});
  const up=e=>{if(e.pointerId!==IN.pid)return;IN.pid=null;release()};
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);});
+// Mức Dễ: chạm hoặc vuốt ở bất kỳ đâu trên sân (ngoài các nút) cũng là đánh; game tự chọn cú hợp lý
+R.domElement.addEventListener('pointerdown',e=>{
+ if(diff!=='easy'||autoP||drill||paused||(typeof MPX!=='undefined'&&MPX.on)||IN.pid!==null)return;
+ if(state!=='rally'&&!(state==='serve'&&server===0&&P.srv&&!P.srv.started))return;
+ const r=state==='serve'?null:recShot(P),k=r?r.k:state==='serve'?'giu':aiIntent(P,'mid');
+ IN.pid=e.pointerId;try{R.domElement.setPointerCapture(e.pointerId)}catch(_){}
+ press(k,e.clientX,e.clientY)});
+R.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==IN.pid||!IN.held)return;IN.aim=clamp((e.clientX-IN.x0)/70,-1,1)}); // vuốt ngang: đánh về hướng đó
+{const up=e=>{if(e.pointerId!==IN.pid)return;IN.pid=null;release()};
+ R.domElement.addEventListener('pointerup',up);R.domElement.addEventListener('pointercancel',up)}
 // ---------- sound ----------
 let AC=null;function audioOn(){if(!AC){try{AC=new AudioContext()}catch(e){}}else if(AC.state==='suspended')AC.resume()}
 function sfx(pitch=1,vol=.12){if(!AC||AC.state!=='running'||!prefs.sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=520*pitch;g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.1)}
