@@ -12,7 +12,7 @@ Z={
 'truu':{'shirt':([(150,140,405,445)],[(280,300)]),'bottom':([(170,420,370,580)],[(270,500)]),'shoes':([(130,790,420,900)],[(200,820)])},
 'lyn':{'shirt':([(185,185,348,413)],[(260,330)]),'bottom':([(175,413,395,538)],[(290,480)]),'shoes':([(160,792,440,900)],[(225,830)])},
 'su':{'shirt':([(180,255,430,512)],[(300,420)]),'bottom':([(195,505,395,635)],[(300,560)]),'shoes':([(150,785,435,900)],[(190,835)])},
-'ian':{'shirt':([(30,140,290,250),(66,250,222,386)],[(157,280)]),'bottom':([(20,380,290,480)],[(157,428)]),'shoes':([(60,800,280,900)],[(110,875)])},
+'ian':{'shirt':([(174,166,382,282),(183,282,343,416)],[(265,334)]),'bottom':([(153,403,371,542)],[(265,481)]),'shoes':([(157,805,412,896)],[(213,844)])},
 'kens':{'shirt':([(150,150,400,425),(150,425,330,472)],[(250,270),(250,420),(250,355)]),'bottom':([(178,450,362,510),(155,510,362,600)],[(250,520)]),'shoes':([(120,795,400,900)],[(180,840)])}}
 def comps(sel,minpx):
     mm=Image.fromarray(sel.astype(np.uint8)*255).copy();keep=np.zeros_like(sel)
@@ -33,7 +33,7 @@ for k,zs in Z.items():
     ImageDraw.floodfill(m,(0,0),128);bg=(np.asarray(m)==128)[1:-1,1:-1]
     H0=a.shape[0];tw=(a.min(2)>=252)&~bg
     # khoảng nền trắng tinh bị kẹp kín (giữa tay và người, giữa tóc và cổ, trong tay cầm vợt); quần áo trắng trong ảnh không trắng tinh
-    pass
+    bg|=comps(tw,600)
     bb=Image.fromarray(np.where(bg,0,255).astype(np.uint8)).getbbox()
     # khung cắt giống bản 900 cũ: (bao + 8px) rồi thu nhỏ; bản cũ cắt từ ảnh đã làm mòn 1px nên lệch không đáng kể
     cx0,cy0,cx1,cy1=max(0,bb[0]-8),max(0,bb[1]-8),min(im.width,bb[2]+8),min(im.height,bb[3]+8)
