@@ -1970,7 +1970,7 @@ function synth(sr,kind,seed){let s=seed*9301+49297;const rnd=()=>{s=(s*9301+4929
   v+=click;if(spec.noise)v+=nz*spec.noise[0]*Math.exp(-t/spec.noise[1]);
   const atk=Math.min(1,t/.0004);out[i]=v*atk*.5}
  return out}
-function sndInit(){if(!AC||sndLoaded)return;sndLoaded=true;
+function sndInit(){if(!AC||sndLoaded)return;sndLoaded=true;crowdInit();
  for(const k of['hit','bounce','catch','net']){SND[k]=[0,1,2,3].map(v=>{const d=synth(AC.sampleRate,k,v+1),b=AC.createBuffer(1,d.length,AC.sampleRate);b.copyToChannel(d,0);return b});
   fetch('sfx/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)SND[k]=[b]}).catch(()=>{})}}
 // kind: hit/bounce/catch/net; pow 0..1.5 (how hard); at: where it happens (louder near you, panned left/right)
@@ -1982,31 +1982,17 @@ function snd(kind,pow=1,at=null){if(HASH.includes('aud'))console.log('AUD',kind,
  let out=g;if(at){vol/=1+Math.max(0,at.distanceTo(cam.position)-4)*.07;
   if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(at.x/(W/2)*.45*(cam.position.z<0?-1:1),-.6,.6);g.connect(pn);out=pn}}
  g.gain.value=vol;src.connect(g);out.connect(AC.destination);src.start()}
-// ---- crowd: a cheer when you win a point, polite applause when the computer does, a longer roar when you win the match ----
-// Modelled like the ball sounds (noise through vowel-like bands + many short claps); sfx/crowd-cheer.mp3 and sfx/crowd-clap.mp3 replace them if added.
+// ---- crowd: a cheer when you win a point, polite applause when the computer does, a longer cheer when you win the match ----
+// Real recordings only: site/sfx/crowd-cheer.mp3 and site/sfx/crowd-clap.mp3. Without them the crowd stays silent (a modelled crowd sounded fake).
 let CROWD=null;
-function crowdInit(){if(CROWD)return;const sr=AC.sampleRate;CROWD={};
- const n=Math.floor(sr*3),nb=AC.createBuffer(2,n,sr);
- for(let c=0;c<2;c++){const d=nb.getChannelData(c);let b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;d[i]=b0+b1+b2+w*.02}}
- CROWD.noise=nb;
- const m=Math.floor(sr*2.4),cb=AC.createBuffer(2,m,sr);
- for(let c=0;c<2;c++){const d=cb.getChannelData(c);for(let k=0;k<240;k++){const t=Math.pow(Math.random(),1.5)*2.2,s0=Math.floor(t*sr),len=Math.floor(sr*(.006+Math.random()*.01)),a=(.35+Math.random()*.65)*Math.max(.12,1-t/2.3),tone=.25+Math.random()*.5;let lp=0;
-  for(let i=0;i<len&&s0+i<m;i++){const w=Math.random()*2-1;lp+=(w-lp)*tone;d[s0+i]+=(w-lp*.5)*a*Math.exp(-i/(len*.3))}}}
- CROWD.clap=cb;
- for(const k of['cheer','clap'])fetch('sfx/crowd-'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)CROWD['f_'+k]=b}).catch(()=>{})}
+function crowdInit(){if(CROWD||!AC)return;CROWD={};
+ for(const k of['cheer','clap'])fetch('sfx/crowd-'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)CROWD[k]=b}).catch(()=>{})}
 function crowd(kind){if(HASH.includes('aud'))console.log('AUD crowd',kind);
- if(!AC||AC.state!=='running'||!prefs.sound)return;crowdInit();const t0=AC.currentTime+.02,big=kind!=='clap',len=kind==='roar'?2.6:1.5,out=AC.createGain();out.gain.value=.9;out.connect(AC.destination);
- const file=CROWD['f_'+(big?'cheer':'clap')];
- if(file){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=file;g.gain.setValueAtTime(.6,t0);g.gain.setTargetAtTime(0,t0+len*.7,.3);s.connect(g).connect(out);s.start(t0);s.stop(t0+len+1.5);return}
- if(big){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=CROWD.noise;s.playbackRate.value=.92+Math.random()*.16;
-  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(kind==='roar'?.5:.36,t0+.14);g.gain.setTargetAtTime(0,t0+len*.4,len*.28);
-  for(const[f,q,a]of[[480,1.6,1],[1000,2.2,.6],[2300,2.6,.25]]){const bp=AC.createBiquadFilter(),ga=AC.createGain();bp.type='bandpass';bp.Q.value=q;
-   bp.frequency.setValueAtTime(f*(.94+Math.random()*.12),t0);bp.frequency.linearRampToValueAtTime(f*1.12,t0+.4);bp.frequency.linearRampToValueAtTime(f,t0+len);
-   ga.gain.value=a*.9;s.connect(bp).connect(ga).connect(g)}
-  g.connect(out);s.start(t0,Math.random()*.4);s.stop(t0+len+1.5)}
- const c=AC.createBufferSource(),cg=AC.createGain();c.buffer=CROWD.clap;c.playbackRate.value=.95+Math.random()*.1;
- const cv=big?.4:.26;cg.gain.setValueAtTime(0,t0);cg.gain.linearRampToValueAtTime(cv,t0+(big?.12:.05));cg.gain.setTargetAtTime(0,t0+(big?len*.6:.8),.3);
- c.connect(cg).connect(out);c.start(t0);c.stop(t0+2.4)}
+ if(!AC||AC.state!=='running'||!prefs.sound)return;crowdInit();const big=kind!=='clap',buf=CROWD[big?'cheer':'clap']||(big?null:CROWD.cheer);if(!buf)return;
+ const t0=AC.currentTime+.02,len=kind==='roar'?2.8:big?1.6:1.1,s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;
+ const st=Math.max(0,Math.min(buf.duration-len-.5,Math.random()*.6)),v=kind==='roar'?.7:big?.55:big===false&&!CROWD.clap?.25:.45;
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.06);g.gain.setTargetAtTime(0,t0+len*.65,len*.2);
+ s.connect(g).connect(AC.destination);s.start(t0,st);s.stop(t0+len+1.2)}
 const sndBounce=p=>snd('bounce',Math.min(1,Math.abs(B.v.y)/5),p);
 
 // ---- between points: the ball dies, the player on that side picks it up, the receiver passes it to the server ----
