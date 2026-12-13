@@ -402,8 +402,8 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .me,.wal,.mpwave,.lk-st,.meter{border-radius:12px!important}.sb .meter{border-radius:9px!important}
 /* in-match Settings gear next to the camera button, same size (Trung 13/12) */
 .camb.setb svg{width:21px;height:21px}
-@media (orientation:portrait){.camb.setb{top:calc(136px + var(--st))}body.drilling .camb.setb{top:calc(154px + var(--st))}}
-@media (orientation:landscape){.camb.setb{right:calc(62px + var(--sr))}}
+@media (orientation:portrait){.camb:not(.setb){top:calc(136px + var(--st))}body.drilling .camb:not(.setb){top:calc(154px + var(--st))}}
+@media (orientation:landscape){.camb:not(.setb),body.drilling .camb:not(.setb){right:calc(62px + var(--sr))}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
@@ -513,7 +513,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="grid2"><button id="bRestart">Chơi lại</button><button id="bHow">Cách chơi</button></div>
   <div class="tgs" id="tgsP"></div>
   <button class="bNt" id="bNtP" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
-  <button id="bCtlP" style="width:100%;margin-top:8px">Kiểu nút: 3 ý định</button>
+  <button id="bCtlP" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
   <button class="link" id="bExit">Thoát về trang chủ</button>
  </div></div>
 
@@ -535,12 +535,12 @@ body.s5 .s5b.sel{border:4px solid #fff}
  <div class="ov" id="settings" hidden><div class="panel">
   <b class="h">Cài đặt</b>
   <div class="tgs" id="tgsS"></div>
-  <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 ý định</button>
+  <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
   <button id="bLayS" style="width:100%;margin-top:8px">Xếp nút: Tam giác</button>
   <button id="bThS" style="width:100%;margin-top:8px">Giao diện: Xanh trời</button>
   <button id="bCamS" style="width:100%;margin-top:8px">Góc camera: Sau lưng</button>
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
-  <p class="credit">Bản chơi thử, chưa kiểm tra trên điện thoại thật. Nhân vật dựng bằng Tripo. Chuyển động forehand, vô lê và đập bóng từ bộ dữ liệu tennis của Pulgarin-Giraldo J.D. và cộng sự (2017, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>); bước chạy từ thư viện mocap CMU (mocap.cs.cmu.edu). Giao bóng, với tay và khuỵu gối được tính bằng IK trong game.</p>
+  <p class="credit" style="text-align:center;font-weight:700;letter-spacing:.3px">BẢN CHƠI THỬ. TẠO BỞI TRUNGDT</p>
   <button class="ybtn" id="bSetOk">Xong</button>
  </div></div>
 
@@ -1687,7 +1687,7 @@ function release(){if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;
  padsUI()}
 function padsUI(){$('pads').classList.toggle('act',!!IN.k);document.querySelectorAll('#pads .it').forEach(b=>{b.classList.toggle('on',IN.held&&IN.k===b.dataset.k);b.classList.toggle('sel',!IN.held&&IN.k===b.dataset.k)});
  document.querySelectorAll('#pads .s5b').forEach(b=>{b.classList.toggle('on',IN.held&&IN.shot===b.dataset.s);b.classList.toggle('sel',!IN.held&&!!IN.k&&IN.shot===b.dataset.s)})}
-function s5UI(){document.body.classList.toggle('s5',s5());const b=$('bCtlS'),t='Kiểu nút: '+(prefs.ctl==='shot'?'5 cú đánh':'3 ý định');if(b)b.textContent=t;if($('bCtlP'))$('bCtlP').textContent=t}
+function s5UI(){document.body.classList.toggle('s5',s5());const b=$('bCtlS'),t='Kiểu nút: '+(prefs.ctl==='shot'?'5 Nút':'3 Nút');if(b)b.textContent=t;if($('bCtlP'))$('bCtlP').textContent=t}
 const joy={on:false,x:0,y:0,id:null,ox:0,oy:0};
 const keys=new Set(),KEYI={j:'giu',k:'tan',l:'bat'},KEY5={j:'dink',i:'drop',k:'drive',o:'slice',l:'lob'};
 addEventListener('keydown',e=>{const kk=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(kk)&&state!=='menu')e.preventDefault();keys.add(kk);
