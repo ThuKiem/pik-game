@@ -397,6 +397,9 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .sb,.camb,.notes,.dh,.it,.s5b,.kidnote{zoom:var(--hz,1)}
 /* very narrow phones (320–359px): tighter score bar so both names still show */
 @media (orientation:portrait) and (max-width:359px){.sb{gap:4px;padding:0 5px 0 3px}.sb .side .nm{max-width:58px;font-size:13px}.sb .hav{width:22px;height:22px}.sb .sc{font-size:20px}.sb .mid{padding:1px 5px}}
+/* Trung 13/12: no pill-shaped frames; every label/chip/notice uses the same medium rounded corners as the score bar (round icon buttons and on/off switches stay round) */
+.toast,.fantitle,.kidnote,.pop,.ttag,.dtag,.lk-3d,.lk-f button,.toast8,.pal b,#mpNetT,.opp button,body.s5 .s5b.slice{border-radius:9px!important}
+.me,.wal,.mpwave,.lk-st,.meter{border-radius:12px!important}.sb .meter{border-radius:9px!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
