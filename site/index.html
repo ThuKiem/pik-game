@@ -1608,12 +1608,13 @@ $('bExOk').onclick=resume;
 async function startMatch(){
  audioOn();endDrillUI();for(const x of SCR)$(x).hidden=true;for(const id of['over','pause','explain','how','settings','dres','dsheet'])$(id).hidden=true;paused=false;
  $('loading').hidden=false;$('loading').textContent='Đang tải '+CH[pick.me].name+' và '+CH[pick.ai].name+'…';
+ for(const A of ATH)A.holder.visible=false; // ẩn khi đang tải, tránh hiện ở giữa lưới
  await Promise.all([setAthChar(P,pick.me),setAthChar(AI,pick.ai)]);
  $('loading').hidden=true;$('nP').textContent=autoP?CH[pick.me].name+' (máy)':myName();$('nA').textContent=CH[pick.ai].name;
  score=[0,0];server=0;rallyMax=0;stats=newStats();hint('');
  $('hud').hidden=false;$('pads').hidden=autoP;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=autoP||diff==='easy';
  TARGET=11;fire('start');
- setupServe();meterUI();
+ setupServe();meterUI();for(const A of ATH)A.holder.visible=true;
 }
 function showOver(w){
  $('over').hidden=false;$('oT').textContent=autoP?CH[w===0?pick.me:pick.ai].name+' thắng':w===0?'Bạn thắng!':'Máy thắng';
@@ -1811,11 +1812,12 @@ async function startDrill(id){
  audioOn();for(const x of SCR)$(x).hidden=true;for(const o of['over','pause','explain','how','settings','dsheet','dres'])$(o).hidden=true;paused=false;autoP=false;
  const learn=id==='learn';if(learn)diff='mid';
  $('loading').hidden=false;$('loading').textContent='Đang tải '+CH[pick.me].name+'…';
+ for(const A of ATH)A.holder.visible=false; // ẩn khi đang tải, tránh hiện ở giữa lưới
  await Promise.all([setAthChar(P,pick.me),setAthChar(AI,pick.ai)]);$('loading').hidden=true;
  stats=newStats();rallyMax=0;rules='fast';
  drill={id,n:0,ok:0,res:[],total:learn?LEARN.length:10,learn,cur(){return learn?LEARN[Math.min(this.n,LEARN.length-1)]:DBY[id]},wait:0};
  document.body.classList.add('drilling');$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';
- meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall()}
+ meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall();for(const A of ATH)A.holder.visible=true}
 function drillBall(){const d=drill.cur();
  state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.drop=false;B.w=0;B.special=null;mark.visible=false;kitchenWarn=0;
  FETCH=null;B.kin=null;for(const A of ATH){A.swing=null;A.plan=null;A.reach=null;A.srv=null;A.drib=null;A.faceTo=null;A.walkTo=null;play(A,'ready',.2)}
