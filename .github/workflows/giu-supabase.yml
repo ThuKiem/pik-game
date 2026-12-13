@@ -32,7 +32,7 @@ jobs:
             sleep 20
           done
           if grep -q 'PGRST205\|does not exist' body.txt; then
-            echo "::error::Chưa có bảng public.keepalive. Chạy câu SQL trong README của workflow (SQL Editor trên trang Supabase)."
+            echo "::error::Chưa có bảng public.keepalive. Chạy câu SQL ở mô tả PR thêm workflow này trong SQL Editor trên trang Supabase."
           elif grep -qi 'paused\|not found' body.txt || [ "$code" = "540" ]; then
             echo "::error::Dự án Supabase có vẻ đang bị tạm dừng. Vào trang Supabase bấm Restore project."
           fi
