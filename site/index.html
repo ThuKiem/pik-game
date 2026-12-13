@@ -254,6 +254,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .lv{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 14px;text-align:left;font-weight:600;font-size:13px;line-height:1.35}
 .lv b{font:800 20px "Baloo 2";width:52px;flex:none}
 .lv[aria-pressed=true]{background:var(--y);border-width:4px}
+.lv.lock{opacity:.45;cursor:not-allowed;background:#f1f5f9}.lv.lock span{flex:1}.lv.lock small{display:block;font-weight:800;font-size:12px}.lv.lock svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
 .seg button{border:0;border-radius:0;min-height:56px;line-height:1.2}
 .seg button small{display:block;font-size:11px;font-weight:600}
@@ -531,7 +532,8 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div style="display:flex;flex-direction:column;gap:8px" id="lvls">
    <button class="lv" data-k="easy"><b>Dễ</b>Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp. Trẻ em chơi được.</button>
    <button class="lv" data-k="mid"><b>Vừa</b>Thả nút đúng nhịp. Tự chạy nếu bạn không kéo cần. Máy cân sức.</button>
-   <button class="lv" data-k="hard"><b>Khó</b>Nhịp hẹp, tự chọn hướng. Máy nhanh và ít hỏng.</button>
+   <button class="lv" data-k="hard"><b>Khó</b>Nhịp hẹp, tự chọn hướng. Máy đọc bóng, chạy đỡ giỏi, ít hỏng.</button>
+   <button class="lv lock" data-k="pro" disabled aria-disabled="true"><b>Pro</b><span>Máy đánh như tay vợt chuyên nghiệp.<small>Sắp mở</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </div>
   <div class="lbl">Luật tính điểm</div>
   <div class="seg" role="radiogroup" aria-label="Luật tính điểm" id="rulesSeg">
@@ -1401,13 +1403,15 @@ function aimShot(from,tx,tz,T,w=0,clr=.12){let v;
 
 const VZONE=2.6,VARM=.4; // volleys: from the kitchen line back to the transition zone; VARM = the arm and a lunge cover the last bit of a quick block
 // ---------- prediction: where & when the receiver should meet the ball ----------
-function predict(A,noV){
+function predict(A,noV,X){ // X: đoán trước một cú chưa đánh {st:trạng thái bóng lúc chạm vợt, t0:thời gian còn tới lúc chạm, hits}
  const spM=A===AI?DIFF[diff].sp:1,rx=(A===AI||autoP)?DIFF[diff].react:0;
- const reach=(n,pt,t)=>Math.max(0,standFor(A,n,pt).distanceTo(A.holder.position)-(n==='volley'?VARM*A.T.reach:0))/(A.maxSp*spM)+rx*(n==='volley'?.5*(A.T.vreflex||1):1)+({volley:.12*(A.T.vreflex||1),smash:.3,forehand:.45}[n])<t;
- if(!B.live||B.last===A.idx)return null;
- const s={p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted};let bc=0,t=0,prevY=s.p.y,prevZ=s.p.z,res=null,outFlag=false;
- let vSkip=false;if(B.hits>=3&&!noV){const bp=bouncePoint();vSkip=!!bp&&bp.z*A.s>0&&!inCourt(bp,.3)} // clearly going out: let it go
- const allowV=B.hits>=3&&!noV,hf=A.contact.forehand.p.y,hs=A.contact.smash.p.y,hT=hf-.35*A.H/1.62;let c1=null,c2=null;
+ const need=(n,pt)=>Math.max(0,standFor(A,n,pt).distanceTo(A.holder.position)-(n==='volley'?VARM*A.T.reach:0))/(A.maxSp*spM)+rx*(n==='volley'?.5*(A.T.vreflex||1):1)+({volley:.12*(A.T.vreflex||1),smash:.3,forehand:.45}[n]);
+ const t0=X?X.t0:0,reach=(n,pt,t)=>need(n,pt)<t+t0;
+ const iq=botIQ(A),cs=[],vc=[]; // máy khôn (Khó trở lên): xét mọi điểm sau khi nảy, kể cả lúc bóng đang bật lên, để đón sớm cú Drive sâu
+ if(!X&&(!B.live||B.last===A.idx))return null;
+ const hits=X?X.hits:B.hits,s=X?X.st:{p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted};let bc=0,t=0,prevY=s.p.y,prevZ=s.p.z,res=null,outFlag=false;
+ let vSkip=false;if(hits>=3&&!noV){const bp=bouncePoint(X&&X.st);vSkip=!!bp&&bp.z*A.s>0&&!inCourt(bp,.3)} // clearly going out: let it go
+ const allowV=hits>=3&&!noV,hf=A.contact.forehand.p.y,hs=A.contact.smash.p.y,hT=hf-.35*A.H/1.62;let c1=null,c2=null;
  for(let i=0;i<360&&!res;i++){
   const dt=1/120;let bounced=false;
   phys(s,dt,p=>{if(p.z*A.s>0){bc++;bounced=true;if(bc===1&&!inCourt(p,.02))outFlag=true}else{res={none:true}}return false});
@@ -1418,28 +1422,35 @@ function predict(A,noV){
    if(desc&&prevY>=hs&&s.p.y<hs&&Math.abs(s.p.z)>2.2&&reach('smash',s.p,t))res={n:'smash',P:s.p.clone(),t};
    else if(!vSkip&&s.p.y>.35&&s.p.y<hs+.25){ // volley: meet the ball anywhere along its path that can be reached in time, standing behind the kitchen line
     const sz=Math.abs(standFor(A,'volley',s.p).z);
-    if(sz>=K+.02&&sz<=K+VZONE&&reach('volley',s.p,t))res={n:s.p.y>hs-.15?'smash':'volley',P:s.p.clone(),t}}
+    if(sz>=K+.02&&sz<=K+VZONE&&reach('volley',s.p,t))res={n:s.p.y>hs-.15?'smash':'volley',P:s.p.clone(),t};
+    else if(iq>=.8&&sz>=K+.02&&sz<=K+VZONE&&i%2===0)vc.push({n:s.p.y>hs-.15?'smash':'volley',P:s.p.clone(),t})}
   }
   if(onSide&&bc===1&&!bounced){ // groundstroke: first chance at about waist height, or later (lower) if that one cannot be reached
    if(desc&&!c1&&((prevY>=hT&&s.p.y<hT)||(prevY<hT&&s.p.y>=.25)))c1={n:'forehand',P:s.p.clone(),t};
    if(desc&&c1&&s.p.y>=.3)c2={n:'forehand',P:s.p.clone(),t};
+   if(iq>=.8&&s.p.y>=.3&&s.p.y<=hf+.2&&i%2===0)cs.push({n:'forehand',P:s.p.clone(),t});
   }
-  if(c1&&(bc>=2||(desc&&s.p.y<.3)||i===359)){res=reach('forehand',c1.P,c1.t)||!c2?c1:c2;break}
+  if(c1&&(bc>=2||(desc&&s.p.y<.3)||i===359)){res=reach('forehand',c1.P,c1.t)||!c2?c1:c2;
+   if(cs.length&&!reach('forehand',res.P,res.t)){res=cs.find(c=>reach('forehand',c.P,c.t))||cs.concat(vc).reduce((a,c)=>need(c.n,c.P)-c.t<need(a.n,a.P)-a.t?c:a)} // không kịp chỗ nào: chạy tới chỗ thiếu ít thời gian nhất, có thể là chặn vô lê
+   break}
   if(bc>=2)return null;
   prevY=s.p.y;prevZ=s.p.z;
  }
  if(!res||res.none)return null;
- res.n=pickStroke(A,res.n,res.P);res.D=standFor(A,res.n,res.P);res.T=now+res.t;
+ res.n=pickStroke(A,res.n,res.P);res.D=standFor(A,res.n,res.P);res.T=now+t0+res.t;
  return res;
 }
+// trí khôn của máy theo mức (0 = như cũ): đón bóng sớm, đứng chỗ hợp lý, đuổi bóng không bỏ cuộc
+function botIQ(A){return (A===AI&&!mpRemote(A))||(autoP&&!(drill&&A===P))?DIFF[diff].iq||0:0}
 function pickStroke(A,n,Pt){const h=A.holder.position,d=c=>standFor(A,c,Pt).distanceTo(h);
  if(n==='forehand'){if(Pt.y<.72*A.H/1.62&&Math.abs(Pt.z)<K+1.3&&d('dink')<d('forehand')+.6)return'dink';return d('backhand')<d('forehand')-.25?'backhand':'forehand'}
  if(n==='volley')return d('bvolley')<d('volley')-.25?'bvolley':'volley';return n}
 function standFor(A,n,Pt){const off=A.contact[n].p.clone().applyAxisAngle(UP,A.face);const D=Pt.clone().sub(off);D.y=0;return D}
-function bouncePoint(){const s={p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted};let bp=null;for(let i=0;i<300&&!bp;i++)phys(s,1/120,p=>{bp=p;return true});return bp}
+function bouncePoint(st){const s=st?{p:st.p.clone(),v:st.v.clone(),w:st.w,netted:st.netted}:{p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted};let bp=null;for(let i=0;i<300&&!bp;i++)phys(s,1/120,p=>{bp=p;return true});return bp}
 
 // ---------- game state ----------
-const DIFF={easy:{name:'Dễ',sp:.78,err:.26,react:.42,deep:.55},mid:{name:'Vừa',sp:.93,err:.13,react:.24,deep:.75},hard:{name:'Khó',sp:1.06,err:.05,react:.1,deep:.9}};
+const DIFF={easy:{name:'Dễ',sp:.78,err:.26,react:.42,deep:.55,iq:.25,read:.1},mid:{name:'Vừa',sp:.93,err:.13,react:.24,deep:.75,iq:.55,read:.35},hard:{name:'Khó',sp:1.06,err:.05,react:.1,deep:.9,iq:1,read:.8},
+ pro:{name:'Pro',sp:1.12,err:.03,react:.06,deep:.95,iq:1.15,read:.95}}; // Pro: đang khóa ở màn Thiết lập trận, mở sau
 let diff='mid',assist=true,autoP=false,rules='std';
 const RULES={std:{name:'Chuẩn',d:'Chỉ bên giao được điểm, thua pha thì đổi giao'},fast:{name:'Nhanh',d:'Pha nào cũng tính điểm'}};
 const newStats=()=>({specials:[0,0],pFaults:{},sideouts:0,faults:{},res:[],miss:0,far:0,grades:{},kinds:{},rallies:[],serves:0,serveRes:[]});
@@ -1458,7 +1469,7 @@ const SHOT5={dink:{k:'giu',alt:false},drop:{k:'giu',alt:true},drive:{k:'tan',alt
 const s5=()=>{if(prefs.ctl!=='shot')return false;try{return!drill}catch(e){return true}};
 const kind5=(A,s,F)=>s==='drive'&&canSmash(A,F)?'smash':s;
 const SPM={drive:2,dink:1,drop:1.3,lob:1.6,smash:1.5,short:1,slice:1.5,serve:1.4};
-const WIN={easy:.6,mid:.14,hard:.09};
+const WIN={easy:.6,mid:.14,hard:.09,pro:.08};
 const GRADE={ok:'Chuẩn!',early:'Sớm',late:'Muộn',weak:'Đỡ vụng',wild:'Lệch hướng'};
 function pos(A,x,z){A.holder.position.set(x,0,z);A.vel.set(0,0,0);A.holder.rotation.y=A.face;A.yawT=A.face}
 function serveSpots(){const S=ATH[server],R=ATH[1-server],even=score[server]%2===0,xs=(even?1:-1)*(server===0?1:-1)*1.0;
@@ -1481,7 +1492,13 @@ function ruleHint(key,t){const n=NL(),lim=n===0?0:n===1||diff==='hard'?1:99;hint
 function hint(t){const el=$('hint');el.textContent=t;el.hidden=!t}
 const FACE_OPEN={dink:.65,forehand:.18,backhand:.18,volley:.22,bvolley:.22,smash:-.12}; // face tilt above level at contact, radians
 const LEAD={forehand:.55,volley:.42,smash:.6,backhand:.55,bvolley:.42,dink:.42};
-function startSwing(A,n){A.swing={n,done:false};A.yawT=A.face;A.vel.multiplyScalar(.5);const a=play(A,n,.1);
+// máy đọc người chơi: lúc người vung vợt, máy nhìn nút đang giữ và hướng vuốt để đoán cú sắp tới rồi chạy trước (tỷ lệ đọc trúng theo mức)
+function botRead(R,O){const pl=O.plan;R.read=null;if(drill||!botIQ(R)||!pl||pl.out||O!==P||autoP||!IN.k||Math.random()>(DIFF[diff].read||0))return;
+ try{const kind=IN.shot?kind5(O,IN.shot,pl.P):humanKind(O,IN.k,pl.n,pl.P,IN.alt),ax=Math.abs(IN.aim)>.2?IN.aim:0,g=shotTarget(O,kind,IN.k,ax,pl.P,false);
+  let T=g.T;if(kind==='drive'||kind==='smash')T/=O.T.power;
+  const r=predict(R,false,{st:{p:pl.P.clone(),v:aimShot(pl.P,g.tx,g.tz,T,g.w),w:g.w,netted:false},t0:Math.max(0,pl.T-now),hits:B.hits+1});
+  if(r&&!r.out){R.read=r.D.clone();dlog('READ',R.idx,kind,r.n,r.D.x.toFixed(1),r.D.z.toFixed(1))}}catch(e){dlog('READERR',e.message)}}
+function startSwing(A,n){A.swing={n,done:false};if(A===P&&!autoP)botRead(AI,A);A.yawT=A.face;A.vel.multiplyScalar(.5);const a=play(A,n,.1);
  const left=A.plan?Math.max(.05,A.plan.T-now):LEAD[n];a.time=Math.max(0,data.clips[n].hit-left);
  A.reach={d:new V3(),Tc:A.plan?A.plan.T:now+left,frozen:false}}
 function doServe(k='giu',aim=0){const S=ATH[server];if(state!=='serve'||!S.srv||S.srv.started)return;
@@ -1544,14 +1561,17 @@ function gradeHit0(){
  if(dt>=-w&&dt<=.02)return{g:'ok',k:IN.k,alt,sp:.05,aim:IN.aimRel};
  return{g:'early',k:IN.k,alt,sp:Math.min(.55,.22+(-dt-w)*.6),aim:IN.aimRel}
 }
-const TRANS={easy:2.4,mid:1.8,hard:1.4};
+const TRANS={easy:2.4,mid:1.8,hard:1.4,pro:1.2};
 function setHome(A,kind,F){let z;
  if(kind==='serve')z=L/2-.25;
  else if(B.hits===2)z=K+.45;
  else if(kind==='dink'||kind==='drop'||kind==='short')z=K+.45;
  else if(Math.abs(F.z)<4.5)z=kind==='lob'?K+.9:K+.6;
  else z=K+TRANS[A===AI||autoP?diff:'mid']; // hit from the back: follow the shot in to the transition zone, then close to the kitchen line next shot
- A.home.set(clamp(F.x*.4,-1.2,1.2),0,A.s*z)}
+ let x=clamp(F.x*.4,-1.2,1.2);
+ // máy khôn: đứng lệch về phía người kia sắp chạm bóng (giữa hai góc họ có thể đánh), không đứng giữa sân một cách máy móc
+ const iq=botIQ(A),Q=ATH[1-A.idx].plan;if(iq&&Q&&!Q.out&&kind!=='serve')x+=(clamp(Q.P.x*.45,-1.4,1.4)-x)*Math.min(1,iq);
+ A.home.set(x,0,A.s*z)}
 function hitBall(A,n){
  const F=new V3();A.C.padG.userData.face.getWorldPosition(F);
  const serve=n==='serve',O=ATH[1-A.idx],d=DIFF[diff],human=A===P&&!autoP||mpRemote(A); // mpRemote: người ở máy kia (trận 2 máy)
@@ -1565,7 +1585,7 @@ function hitBall(A,n){
   if(res>lim){stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}
   if(B.bounces===0&&Math.abs(A.holder.position.z)<K){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true}
  }else stats.serveRes.push(+F.distanceTo(Bc).toFixed(2));
- B.held=null;B.drop=false;
+ B.held=null;B.drop=false;A.read=null;
  let intent,gr=null,ax;
  if(serve){intent=A.srv.k;ax=human&&Math.abs(A.srv.aim)>.2?A.srv.aim:0}
  else if(human){gr=A===P?gradeHit():mpGrade(A);intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:autoAim(A,true);if(A===P)stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
@@ -1652,7 +1672,7 @@ const EXTITLE={'Vô lê trong vùng bếp':'Lỗi vùng bếp','Giao hỏng':'Gi
 function point(w,why){
  if(drill){drillEnd(false,why);return}
  fire('point',w,why);dlog('PT',w,why,'hits',B.hits,'t',now.toFixed(2),why==='Chạm lưới'?JSON.stringify(B.shot):'');
- state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;stats.rallies.push(B.hits);
+ state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;AI.read=P.read=null;stats.rallies.push(B.hits);
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
  let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
  const nl=NL(),lo=w!==0&&!autoP?'lo':'';
@@ -1675,6 +1695,7 @@ function moveAth(A,dt){
   if(state==='rally'){
    const human=A===P&&!autoP;
    if(A.plan&&!A.plan.out&&now>=A.react){target=A.plan.D}
+   else if(A.read&&B.live)target=A.read; // máy đã đọc trước hướng bóng: chạy luôn, không đứng chờ
    else if(!A.plan||A.plan.out){target=A.home}
    if(human){
     if(joy.on||keyVec()){const kv=keyVec()||{x:joy.x,y:joy.y};if(camMode()==='side')want.set(kv.y,0,-kv.x);else want.set(kv.x,0,kv.y).multiplyScalar(A.maxSp);if(want.length()>A.maxSp)want.setLength(A.maxSp);target=null}
@@ -1713,7 +1734,7 @@ function moveAth(A,dt){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
   if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):mpRemote(A)?(MPX.RIN.as?1.5:1.1):1.45)*A.T.reach;const dd=A.plan.D.distanceTo(h);
    if(A===P&&!autoP&&!drill&&!IN.k&&!MPX.on){} // mọi mức, mọi kiểu nút: không bấm thì không vung vợt
-   else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]?predict(A,true):null}}
+   else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;A.farN=A.farT===totalHits?(A.farN||0)+1:1;A.farT=totalHits;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]||(botIQ(A)>=.5&&A.farN<=3)?predict(A,true):null}}
  }
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
 }
@@ -2085,8 +2106,13 @@ function testBot(){
  if(state==='serve'&&server===0&&P.srv&&!P.srv.started&&stT>1){press(pickI(),0);IN.aim=(Math.random()-.5)*2;release()}
  if(state==='rally'&&P.plan&&!P.plan.out&&B.live&&B.last===1){
   if(s5()&&!IN.held&&!IN.k&&now>P.plan.T-.5){const ks=Object.keys(SHOT5);press5(ks[Math.floor(Math.random()*ks.length)],0);testBot.j=(Math.random()-.5)*.3;if(prefs.autosw){IN.aim=0;release()}}
+  if(!IN.held&&!IN.k&&now>P.plan.T-.5&&HASH.includes('drv')){press('tan',0);IN.alt=false;testBot.j=(Math.random()-.5)*.3;testBot.a=(Math.random()<.5?-1:1)*(.55+Math.random()*.45);IN.aim=testBot.a}
   if(!IN.held&&!IN.k&&now>P.plan.T-.5){press(pickI(),0);IN.alt=diff!=='easy'&&(drill&&!drill.learn?['drop','lob','smash'].includes(drill.id):Math.random()<.35);testBot.j=(Math.random()-.5)*.3}
-  if(IN.held&&!IN.consumed&&now>=P.plan.T-.05+testBot.j){IN.aim=(Math.random()-.5)*2;release()}}
+  if(IN.held&&!IN.consumed&&now>=P.plan.T-.05+testBot.j){IN.aim=HASH.includes('drv')?testBot.a:(Math.random()-.5)*2;release()}}
+}
+// test only (#test...,drv): người (máy giả) chỉ đánh Drive sâu, lệch góc; ghi máy đỡ được bao nhiêu
+if(HASH.includes('drv')){let pend=null;onHook('hit',(A,kind)=>{if(A===P&&kind==='drive'&&B.hits>=3){const bp=bouncePoint();pend=bp&&inCourt(bp,.02)?{x:+bp.x.toFixed(1),z:+bp.z.toFixed(1),h:B.hits,ax:+AI.holder.position.x.toFixed(1),az:+AI.holder.position.z.toFixed(1),rd:AI.read?1:0}:null}else if(A===AI&&pend){console.log('DRV ret '+pend.x+' '+pend.z);pend=null}});
+ onHook('point',(w,why)=>{if(pend){console.log('DRV miss '+pend.x+' '+pend.z+' '+why+' |'+JSON.stringify(pend));pend=null}})
 }
 // ---------- practice: 9 skill drills fed by the computer, and the 60-second basics lesson ----------
 let drill=null;
@@ -2502,8 +2528,9 @@ window.__dbg=()=>({hint:$('hint').hidden?'-':$('hint').textContent.slice(0,30),d
 const LS={get(k,d){try{const v=store&&store.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{store&&store.setItem(k,JSON.stringify(v))}catch(e){}}};
 // Giải 16 tay vợt: vòng bảng (4 bảng × 4 người, đánh vòng tròn, sân Cipu), mọi trận chạm 11, nhất và nhì bảng vào Tứ kết.
 // Chặng t.round: 0–2 là 3 lượt vòng bảng, 3–5 là Tứ kết, Bán kết, Chung kết. Đánh lại 1 lần chỉ dùng ở vòng loại trực tiếp.
-const TOUR_ROUNDS=[{name:'Vòng bảng · Lượt 1',sh:'Lượt 1',to:11,err:1.25,react:1.18,g:true},{name:'Vòng bảng · Lượt 2',sh:'Lượt 2',to:11,err:1.2,react:1.15,g:true},{name:'Vòng bảng · Lượt 3',sh:'Lượt 3',to:11,err:1.15,react:1.12,g:true},
- {name:'Tứ kết',to:11,err:1.1,react:1.06},{name:'Bán kết',to:11,err:1,react:1},{name:'Chung kết',to:11,err:.88,react:.9}];
+// máy mạnh dần từ vòng bảng tới chung kết (Trung 13/12): hỏng ít dần, phản xạ nhanh dần, chạy nhanh dần, đọc bóng và chọn chỗ đứng khôn dần (lv nhân với read/iq của mức)
+const TOUR_ROUNDS=[{name:'Vòng bảng · Lượt 1',sh:'Lượt 1',to:11,err:1.5,react:1.35,sp:.94,lv:.6,g:true},{name:'Vòng bảng · Lượt 2',sh:'Lượt 2',to:11,err:1.35,react:1.25,sp:.96,lv:.7,g:true},{name:'Vòng bảng · Lượt 3',sh:'Lượt 3',to:11,err:1.2,react:1.15,sp:.98,lv:.8,g:true},
+ {name:'Tứ kết',to:11,err:1.05,react:1.05,sp:1,lv:.9},{name:'Bán kết',to:11,err:.95,react:.95,sp:1.02,lv:1},{name:'Chung kết',to:11,err:.8,react:.85,sp:1.04,lv:1.1}];
 const NG=3; // số lượt vòng bảng
 const TOUR_LV={easy:{name:'Giải Dễ',cup:'Cúp đồng',ic:'🥉',stars:5},mid:{name:'Giải Vừa',cup:'Cúp bạc',ic:'🥈',stars:10},hard:{name:'Giải Khó',cup:'Cúp vàng',ic:'🥇',stars:15}};
 const COURTS=Object.fromEntries(Object.entries(COURTS_INFO).map(([k,v])=>[k,v.name]));
@@ -2572,7 +2599,7 @@ onHook('start',()=>{
  $('tourTag').hidden=!T2.playing;
  if(!T2.playing)return;
  const t=tourOf(T2.lvl),R=TOUR_ROUNDS[t.round],o=oppSlot(t,t.round);
- TARGET=R.to;DIFF[diff].err=DIFF0[diff].err*R.err;DIFF[diff].react=DIFF0[diff].react*R.react;
+ TARGET=R.to;const D0=DIFF0[diff];Object.assign(DIFF[diff],{err:D0.err*R.err,react:D0.react*R.react,sp:D0.sp*R.sp,iq:D0.iq*R.lv,read:Math.min(.97,D0.read*R.lv)});
  $('nA').textContent=slotName(t,o);
  $('tourTag').textContent=R.name+' · chạm '+R.to;
 });
