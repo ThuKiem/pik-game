@@ -312,7 +312,7 @@ html.thC .cta{background:#0f766e;color:#fff}html.thC .cta small{color:#e6fffb}
 html.thC :is(.scr,.panel) button:not(.tg):not(.ybtn):not(.cta){background:#fff8f2}
 html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -493,6 +493,7 @@ html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 <script type="module">
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 {
 const $=id=>document.getElementById(id);
@@ -885,8 +886,20 @@ const MAP=[['Hips','Hips'],['Chest','Spine2'],['Neck','Neck'],['Head','Head']];
 for(const s of['Left','Right'])MAP.push([s+'Shoulder',s+'Arm',s+'ForeArm'],[s+'Elbow',s+'ForeArm',s+'Hand'],[s+'Wrist',s+'Hand',s+'HandMiddle1'],[s+'Hip',s+'UpLeg',s+'Leg'],[s+'Knee',s+'Leg',s+'Foot'],[s+'Ankle',s+'Foot',s+'ToeBase']);
 
 // ---------- anime characters (Tripo GLB, Mixamo rig) ----------
-const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Truu',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Lyn',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},ian:{name:'Ian',age:'15 tuổi',h:1.60,file:'ian.glb'},kens:{name:'Kens',age:'17 tuổi',h:1.70,file:'kens.glb'}};
+const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Truu',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Lyn',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},ian:{name:'Ian',age:'15 tuổi',h:1.60,file:'ian.vrm'},kens:{name:'Kens',age:'17 tuổi',h:1.70,file:'kens.glb'}};
 const loader=new GLTFLoader();
+// nhân vật VRoid (.vrm): xương người theo chuẩn VRM -> tên kiểu Mixamo dùng trong game
+loader.register(p=>new VRMLoaderPlugin(p,{autoUpdateHumanBones:false}));
+const VRMB={hips:'Hips',spine:'Spine',chest:'Spine1',upperChest:'Spine2',neck:'Neck',head:'Head'};
+for(const s of['left','right']){const S=s[0].toUpperCase()+s.slice(1);
+ Object.assign(VRMB,{[s+'Shoulder']:S+'Shoulder',[s+'UpperArm']:S+'Arm',[s+'LowerArm']:S+'ForeArm',[s+'Hand']:S+'Hand',[s+'UpperLeg']:S+'UpLeg',[s+'LowerLeg']:S+'Leg',[s+'Foot']:S+'Foot',[s+'Toes']:S+'ToeBase',
+  [s+'ThumbMetacarpal']:S+'HandThumb1',[s+'ThumbProximal']:S+'HandThumb2',[s+'ThumbDistal']:S+'HandThumb3'});
+ for(const[f,F]of[['Index','Index'],['Middle','Middle'],['Ring','Ring'],['Little','Pinky']])Object.assign(VRMB,{[s+f+'Proximal']:S+'Hand'+F+'1',[s+f+'Intermediate']:S+'Hand'+F+'2',[s+f+'Distal']:S+'Hand'+F+'3'})}
+// tóc, váy (xương lò xo) và chớp mắt; nhảy chỗ xa (đổi điểm) thì đặt lại lò xo cho khỏi văng
+function vrmTick(A,dt){const C=A.C,v=C.vrm,h=A.holder.position;
+ if((!C.lastP||C.lastP.distanceToSquared(h)>.36)&&v.springBoneManager){A.holder.updateMatrixWorld(true);v.springBoneManager.reset()}(C.lastP=C.lastP||new THREE.Vector3()).copy(h);
+ const e=v.expressionManager;if(e){C.blink=(C.blink??2+Math.random()*3)-dt;const t=-C.blink;e.setValue('blink',t>0?Math.max(0,1-Math.abs(t-.07)/.07):0);if(t>.14)C.blink=2+Math.random()*4}
+ v.update(dt)}
 const grad=(()=>{const t=new THREE.DataTexture(new Uint8Array([105,180,255]),3,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const outlineMat=new THREE.MeshBasicMaterial({color:0x2b2030,side:THREE.BackSide});
 outlineMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*.0035;')};
@@ -902,7 +915,9 @@ function applyLook(c){c.meshes.forEach(o=>{o.material=toon?o.userData.toon:o.use
 const cache={};let C=null;
 async function buildChar(key){
  const g=await loader.loadAsync(CH[key].file),model=g.scene,wrap=new THREE.Group();wrap.add(model);
- const B={},nm=new Map();model.traverse(o=>{if(o.isBone){const n=o.name.replace(/^mixamorig[:_]?/,'');B[n]=o;nm.set(o,n)}});
+ const vrm=g.userData.vrm,B={},nm=new Map();
+ if(vrm){for(const k in VRMB){const o=vrm.humanoid.getRawBoneNode(k);if(o){B[VRMB[k]]=o;nm.set(o,VRMB[k])}}}
+ else model.traverse(o=>{if(o.isBone){const n=o.name.replace(/^mixamorig[:_]?/,'');B[n]=o;nm.set(o,n)}});
  const wp=n=>B[n].getWorldPosition(new THREE.Vector3());
  model.updateMatrixWorld(true);
  const left=wp('LeftUpLeg').sub(wp('RightUpLeg')).normalize(),up=wp('Head').sub(wp('Hips')).normalize();
@@ -911,7 +926,7 @@ async function buildChar(key){
  model.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(model,true),sz=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
  model.position.set(-ctr.x,-box.min.y,-ctr.z);const s=CH[key].h/sz.y;wrap.scale.setScalar(s);wrap.updateMatrixWorld(true);
- const order=[];B.Hips.traverse(o=>{if(o.isBone){order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
+ const order=[];B.Hips.traverse(o=>{if(o.isBone||nm.has(o)){if(!vrm||nm.has(o))order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
  const hp=B.Hips.parent;hp.updateMatrixWorld(true);
  const hipsParentW=hp.getWorldQuaternion(new THREE.Quaternion()),hipsParentInv=hp.matrixWorld.clone().invert(),hipsRest=wp('Hips');
  const k=hipsRest.y/SRC_HIP;
@@ -921,7 +936,8 @@ async function buildChar(key){
   corr[t]={src:sj,CR:q.multiply(b.userData.restW)}}
  const meshes=[],outlines=[];
  model.traverse(o=>{if(o.isSkinnedMesh){meshes.push(o)}});
- for(const o of meshes){o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
+ if(vrm){model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});for(const o of meshes){o.userData.pbr=o.userData.toon=o.material;for(const m of[].concat(o.material))if(!m.isOutline)m.side=THREE.DoubleSide}meshes.length&&vrm.springBoneManager&&vrm.springBoneManager.setInitState()}
+ else for(const o of meshes){o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
   o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
   const ol=new THREE.SkinnedMesh(o.geometry,outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}
@@ -929,7 +945,7 @@ async function buildChar(key){
  const padG=makePaddle();B.RightHand.add(padG);padG.quaternion.copy(corr.RightHand.CR).invert();
  const hs=B.RightHand.getWorldScale(new THREE.Vector3()).x;padG.scale.setScalar(.01*Math.max(.8,Math.min(1,k))/hs);
  const helper=new THREE.SkeletonHelper(model);helper.visible=false;scene.add(helper);
- return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper};
+ return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,vrm};
 }
 
 // ================= MATCH =================
@@ -2043,7 +2059,7 @@ function update(dt){
  now+=dt;stT+=dt;
  const inGame=state!=='menu'&&P.C&&AI.C;
  if(inGame){if(TESTBOT&&!autoP)testBot();for(const A of ATH){stepServe(A,dt);if(A.drib)dribStep(A,dt)}}
- for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);postIK(A);postIK2(A)}
+ for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.vrm)vrmTick(A,dt)}
  if(window.__film){const S=ATH[server];if(S&&S.C&&S.srv&&S.srv.started&&S.srv.t<1.5){const c=bodyClear(S);console.log('CLR',S.srv.t.toFixed(2),c.d.toFixed(3),c.pn,c.cn,String(window.__dbgS),S.C.B.RightHand.getWorldPosition(new V3()).distanceTo(S.C.B.RightArm.getWorldPosition(new V3())).toFixed(2));
   const f=Math.round(S.srv.t*100);if(f%10===0&&f!==window.__lastF){window.__lastF=f;const h=S.holder.position,fw=dirW(S,new V3(0,0,1)),rt=dirW(S,new V3(-1,0,0));
    for(const[nm,o]of[['front',fw.clone().multiplyScalar(2.6).addScaledVector(rt,1.2)],['right',rt.clone().multiplyScalar(2.6).addScaledVector(fw,.3)]]){cam.position.copy(h).add(o);cam.position.y=1.2*hs(S);cam.lookAt(h.x,.8*hs(S),h.z);cam.fov=45;cam.updateProjectionMatrix();R.render(scene,cam);console.log('IMG',nm,f,R.domElement.toDataURL('image/jpeg',.8))}}}}
@@ -2556,6 +2572,7 @@ function dress(c,ids){
  const v=IT(ids.find(id=>IT(id)&&IT(id).t==='vot')||'vot-go');const face=c.padG.userData.face.children[0]||c.padG.userData.face;
  if(!c.dress8.pm){c.dress8.pm=new THREE.MeshStandardMaterial({roughness:.45});c.padG.userData.face.traverse(o=>{if(o.isMesh&&o.material===M.pad)o.material=c.dress8.pm})}
  c.dress8.pm.color.set(v.col);c.dress8.pm.metalness=v.rare?.55:0;c.dress8.pm.roughness=v.rare?.3:.45;c.dress8.pm.emissive.set(v.rare?0x3a2a00:0);
+ if(c.vrm)return;
  // băng trán quanh đầu
  if(!c.dress8.tran)c.dress8.tran=headBand(c);
  c.dress8.tran.visible=ids.includes('bang-tran');
@@ -2737,7 +2754,7 @@ function lookPrep(c){if(c.look8)return c.look8;const sk=c.meshes[0],mp=sk.materi
  return c.look8={W,H,cv,cx,src,zone,base,tex:null}}
 const chr=(s,l)=>(1-Math.abs(2*l-1))*s;
 function inBase(b,h,s,l){const C=chr(s,l);if(b.neutral)return C<.14&&Math.abs(l-b.l)<(b.l>.6?.5:.3);if(C<.08)return false;let d=Math.abs(h-b.h);d=Math.min(d,1-d);return d<.07}
-function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W,L.H),o=out.data,s=L.src.data;o.set(s);
+function applyLook8(c,lk){if(c.vrm)return;const L=lookPrep(c);const out=L.cx.createImageData(L.W,L.H),o=out.data,s=L.src.data;o.set(s);
  const tgt={};for(const[z]of ZN)if(lk&&lk[z])tgt[z]=rgb2hsl(...[1,3,5].map(i=>parseInt(lk[z].substr(i,2),16)/255));
  if(Object.keys(tgt).length){const ZK=['','shirt','bottom','shoes'];
   for(let i=0;i<L.zone.length;i++){const zi=L.zone[i];if(!zi)continue;let z=ZK[zi];const p=i*4,hs=rgb2hsl(s[p]/255,s[p+1]/255,s[p+2]/255);
