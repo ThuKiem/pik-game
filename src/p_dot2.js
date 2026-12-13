@@ -75,7 +75,7 @@ onHook('start',()=>{
  const t=tourOf(T2.lvl),R=TOUR_ROUNDS[t.round],o=oppSlot(t,t.round);
  TARGET=R.to;DIFF[diff].err=DIFF0[diff].err*R.err;DIFF[diff].react=DIFF0[diff].react*R.react;
  $('nA').textContent=slotName(t,o);
- $('tourTag').textContent=R.name+' · chạm '+R.to;
+ $('tourTag').innerHTML=(R.sh?'<span class="tl">'+R.name.slice(0,-R.sh.length)+'</span>'+R.sh:R.name)+' · chạm '+R.to; // màn ngang chỉ hiện "Lượt 2 · chạm 11" cho vừa bảng tỷ số
 });
 const tblMini=(t,g)=>standings(t,g).map((o,i)=>`<div class="${i<2?'up':''}${t.slots[o.s].me?' you':''}">${i+1}. ${slotName(t,o.s)} ${o.w}–${o.l}</div>`).join('');
 onHook('over',w=>{
