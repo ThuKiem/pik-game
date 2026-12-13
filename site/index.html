@@ -408,6 +408,14 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .tg i{width:46px;height:26px}
 .tg i::after{left:3px;right:auto;top:50%;width:16px;height:16px;transform:translateY(-50%);transition:left .15s}
 .tg[aria-checked=true] i::after{left:23px;right:auto;border-color:var(--y)}
+/* match buttons scale with the phone (--bz from btnZoom) and the Cỡ nút setting; bigger screens also keep --hz */
+.it,.kidnote{zoom:calc(var(--hz,1) * var(--bz,1))}.s5b{zoom:calc(var(--hz,1) * var(--bz5,1))}
+/* Trung 13/12: 5 shot buttons a bit further apart (about 12px between circles) and five different colours
+   (Dink cyan, Drop blue, Drive orange, Lob purple, Slice green) */
+.s5b.dink{--c:#0e7490}
+.s5b[data-s=drop]{--x:16px;--y:104px}.s5b[data-s=dink]{--x:86px;--y:84px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=lob]{--x:104px;--y:16px}
+body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
+@media (orientation:landscape){.s5b[data-s=drop]{--x:22px;--y:115px}.s5b[data-s=dink]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=lob]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
@@ -541,6 +549,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="tgs" id="tgsS"></div>
   <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
   <button id="bLayS" style="width:100%;margin-top:8px">Xếp nút: Tam giác</button>
+  <button id="bSzS" style="width:100%;margin-top:8px">Cỡ nút: Vừa</button>
   <button id="bThS" style="width:100%;margin-top:8px">Giao diện: Xanh trời</button>
   <button id="bCamS" style="width:100%;margin-top:8px">Góc camera: Sau lưng</button>
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
@@ -1934,6 +1943,15 @@ function ntUI(){const k=NOTIF[prefs.notif]?prefs.notif:'less';document.querySele
 document.querySelectorAll('.bNt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(NOTIF),i=k.indexOf(NOTIF[prefs.notif]?prefs.notif:'less');prefs.notif=k[(i+1)%k.length];savePrefs();ntUI();if(!NL()&&!drill){hint('');$('toast').hidden=true}}));ntUI();
 function layUI(){const a=prefs.lay==='arc';document.body.classList.toggle('arc',a);$('bLayS').textContent='Xếp nút: '+(a?'Vòng cung':'Tam giác')}
 $('bLayS').addEventListener('click',()=>{prefs.lay=prefs.lay==='arc'?'tri':'arc';savePrefs();layUI()});layUI();
+// control size (Trung 13/12): on phones the match buttons grow with the screen so they take the same share of it on every phone
+// (S25 360px wide = 1; iPhone 16 Pro 402px and Pro Max 440px grow to match), times the Cỡ nút choice in Settings
+const BSZ={s:['Nhỏ',.88],m:['Vừa',1],l:['Lớn',1.14],xl:['Rất lớn',1.28]};
+function btnZoom(){const k=BSZ[prefs.bsz]?prefs.bsz:'m',m=Math.min(innerWidth,innerHeight),u=BSZ[k][1],R=document.documentElement.style;let z=1,base=1;
+ // the 3 intent buttons are already 78px instead of 70px on portrait phones wider than 430px; the 5 shot buttons are not
+ if(m<600){z=Math.max(1,Math.min(1.25,m/360));base=innerWidth<innerHeight&&innerWidth>430?78/70:1}
+ R.setProperty('--bz',(z/base*u).toFixed(3));R.setProperty('--bz5',(z*u).toFixed(3));$('bSzS').textContent='Cỡ nút: '+BSZ[k][0]}
+$('bSzS').addEventListener('click',()=>{const k=Object.keys(BSZ),i=k.indexOf(BSZ[prefs.bsz]?prefs.bsz:'m');prefs.bsz=k[(i+1)%k.length];savePrefs();btnZoom()});
+addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*3.2),portrait=stage.clientHeight>stage.clientWidth;
