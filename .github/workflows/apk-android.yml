@@ -1,0 +1,60 @@
+name: APK Android (bản thử)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'site/**'
+      - 'app/**'
+      - '.github/workflows/apk-android.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - name: Chuẩn bị game cho app
+        working-directory: app
+        run: |
+          npm ci
+          bash chuan-bi-www.sh
+          npx cap sync android
+      - name: Dựng APK debug
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          SHA=$(git rev-parse --short HEAD)
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PIK-thu-${SHA}.apk"
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PIK-apk
+          path: PIK-thu-*.apk
+          retention-days: 30
+      - name: Đăng bản phát hành "Bản thử Android" (chỉ nhánh main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-thu --yes --cleanup-tag || true
+          gh release create apk-thu PIK-thu-${SHA}.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Bản thử Android ($SHA)" \
+            --notes "APK debug tự dựng từ main. Cài: tải file .apk về điện thoại, mở, cho phép cài từ nguồn không rõ."

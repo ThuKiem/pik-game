@@ -1,0 +1,19 @@
+{
+  "name": "pik-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PIK! đóng gói app bằng Capacitor (lấy game từ ../site)",
+  "scripts": {
+    "www": "bash chuan-bi-www.sh",
+    "sync": "bash chuan-bi-www.sh && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "peerjs": "1.5.4",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

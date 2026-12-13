@@ -1,0 +1,8 @@
+{
+  "appId": "dev.pikgame.app",
+  "appName": "PIK!",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1d1f33"
+  }
+}
