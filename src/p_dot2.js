@@ -379,7 +379,7 @@ window.__pik.mp=MP;
 // ================= ĐỢT 2 · BƯỚC 8: VẬT PHẨM, SAO, TỦ ĐỒ ==========// Danh mục là bảng dữ liệu: thêm món chỉ cần thêm một dòng. t: vot | bong | pk (phụ kiện). st: chỉ số cộng (0.05 = +5%).
 // Món tăng chỉ số chỉ nhận bằng sao hoặc mốc; xu (đợt 3) chỉ mua đồ trang trí.
 const ITEMS=[
- {id:'vot-go',t:'vot',name:'Vợt đen Classic',st:{},price:0,col:'#18191d',grip:'#f3f3ef',pat:'weave',desc:'Vợt có sẵn: mặt đen, cán quấn trắng'},
+ {id:'vot-go',t:'vot',name:'Vợt gỗ Classic',st:{},price:0,col:'#d8b27a',pat:'wood',desc:'Vợt có sẵn'},
  {id:'vot-song',t:'vot',name:'Vợt Sóng Biển',st:{power:.03},price:15,col:'#38bdf8',pat:'wave'},
  {id:'vot-carbon',t:'vot',name:'Vợt carbon',st:{power:.05},price:20,col:'#334155',pat:'weave'},
  {id:'vot-huong',t:'vot',name:'Vợt Hướng Dương',st:{reach:.03},price:25,col:'#86efac',pat:'sun'},
@@ -448,8 +448,7 @@ function dress(c,ids){
  // vợt: đổi màu mặt vợt
  const v=IT(ids.find(id=>IT(id)&&IT(id).t==='vot')||'vot-go');const face=c.padG.userData.face.children[0]||c.padG.userData.face;
  if(!c.dress8.pm){c.dress8.pm=new THREE.MeshStandardMaterial({roughness:.45});c.padG.userData.face.traverse(o=>{if(o.isMesh&&o.material===M.pad)o.material=c.dress8.pm})}
- c.dress8.pm.color.set(v.col);
- if(!c.dress8.gm){c.dress8.gm=new THREE.MeshStandardMaterial({roughness:.7});const hd=c.padG.children[0]&&c.padG.children[0].children[0];if(hd&&hd.isMesh)hd.material=c.dress8.gm}c.dress8.gm.color.set(v.grip||'#1d1f33');c.dress8.pm.metalness=v.rare?.55:0;c.dress8.pm.roughness=v.rare?.3:.45;c.dress8.pm.emissive.set(v.rare?0x3a2a00:0);
+ c.dress8.pm.color.set(v.col);c.dress8.pm.metalness=v.rare?.55:0;c.dress8.pm.roughness=v.rare?.3:.45;c.dress8.pm.emissive.set(v.rare?0x3a2a00:0);
  // băng trán quanh đầu
  if(!c.dress8.tran)c.dress8.tran=headBand(c);
  c.dress8.tran.visible=ids.includes('bang-tran');
