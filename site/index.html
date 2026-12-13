@@ -394,7 +394,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
  </div>
  <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
- <div class="kidnote" id="kidN" hidden>Không chạm thì vẫn tự đánh</div>
+ <div class="kidnote" id="kidN" hidden>Chạm một nút khi bóng tới để đánh</div>
 
  <!-- home -->
  <section class="scr home" id="home" hidden><div class="col">
@@ -484,7 +484,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất phát sáng vàng kèm chữ "Nên". Mức Khó không có gợi ý.</p>
   <p><b>Giao bóng.</b> Nhấn rồi thả một nút. Nhân vật thả bóng từ tay trái và đánh từ dưới lên.</p>
   <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình.</p>
-  <p><b>Kiểu 5 nút</b> (Cài đặt &gt; Kiểu nút). Mỗi nút là một cú: Dink, Drop, Drive, Slice, Lob. Nhấn đúng lúc vợt sáng, hoặc giữ rồi thả lúc vợt sáng; Drive gặp bóng cao tự thành Smash. Bật Tự vung vợt thì chỉ cần chọn cú, nhân vật tự vung đúng lúc; không chạm gì thì máy tự chọn cú. Bàn phím: J Dink, I Drop, K Drive, O Slice, L Lob. Bài học và Luyện tập vẫn dùng 3 nút ý định.</p>
+  <p><b>Kiểu 5 nút</b> (Cài đặt &gt; Kiểu nút). Mỗi nút là một cú: Dink, Drop, Drive, Slice, Lob. Nhấn đúng lúc vợt sáng, hoặc giữ rồi thả lúc vợt sáng; Drive gặp bóng cao tự thành Smash. Bật Tự canh nhịp thì chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc; không chạm gì thì không vung vợt. Bàn phím: J Dink, I Drop, K Drive, O Slice, L Lob. Bài học và Luyện tập vẫn dùng 3 nút ý định.</p>
   <p><b>Bàn phím.</b> J Giữ bóng, K Tấn công, L Bất ngờ; mũi tên trái hoặc phải lúc thả để chọn hướng; W A S D để chạy; Space giao bóng; Esc tạm dừng.</p>
   <button class="ybtn" id="bHowOk">Đã hiểu</button>
  </div></div>
@@ -1509,7 +1509,7 @@ function hitBall(A,n){
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
   if(O===P&&B.hits===2)ruleHint('b2','Bóng trả giao cũng phải nảy rồi mới được đánh.');
-  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút để chọn kiểu đánh, hoặc cứ để nhân vật tự đánh.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
+  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút khi bóng bay tới để đánh. Không chạm thì nhân vật không vung vợt.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
   else if((A===P&&B.hits<=2)||(A===P&&kitchenWarn===0))hint('')}
  if(A===P&&!autoP&&prefs.vib&&navigator.vibrate)try{navigator.vibrate(kind==='smash'?30:15)}catch(e){}
  flash(Bc);snd('hit',B.v.length()/16,Bc);
@@ -1621,7 +1621,7 @@ function moveAth(A,dt){
  if(state==='rally'&&!swinging&&A.plan&&!A.plan.out&&B.live&&B.last!==A.idx){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
   if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):mpRemote(A)?(MPX.RIN.as?1.5:1.1):1.45)*A.T.reach;const dd=A.plan.D.distanceTo(h);
-   if(A===P&&!autoP&&!drill&&diff==='hard'&&!IN.k&&!MPX.on&&!(s5()&&prefs.autosw)){} // Khó: không bấm thì không vung vợt
+   if(A===P&&!autoP&&!drill&&!IN.k&&!MPX.on){} // mọi mức, mọi kiểu nút: không bấm thì không vung vợt
    else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]?predict(A,true):null}}
  }
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
@@ -1790,7 +1790,7 @@ $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
 $('bWatch').onclick=()=>{savePick();autoP=true;startMatch()};
 // switches (same values in pause and settings)
-const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự vung vợt (kiểu 5 nút)']];
+const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)']];
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false)}skUI();
 function syncToggles(){document.querySelectorAll('.tg').forEach(b=>b.setAttribute('aria-checked',!!prefs[b.dataset.k]))}
 for(const el of[$('tgsP'),$('tgsS')])for(const[k,t]of TOG){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
