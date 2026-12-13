@@ -100,6 +100,10 @@ function mpHostTick(){const t=performance.now();
  MPX.evOut=[];mpSend(s)}
 // chụp các việc chỉ xảy ra một lần (chữ báo, chữ nổi, tiếng, chớp sáng) để máy kia phát lại đúng lúc
 {const f=say;say=(t,d)=>{if(MPX.on&&MPX.host){const g=t.replace(/^Bạn/,MPX.names[0]).replace(/^Máy/,'Bạn');t=t.replace(/^Máy/,MPX.names[1]);mpEv(['say',g,d])}f(t,d)}}
+// thông báo ghi điểm và tiếng khán giả: chủ phòng gửi sang máy được mời theo góc nhìn của người đó; tên người thật thay cho "Máy"
+{const f=ptCall;ptCall=(k,big,sub,gp,tt)=>{if(MPX.on){if(MPX.host)mpEv(['pt',{me:'op',op:'me',win:'lose',lose:'win'}[k]||k,big.split(' – ').reverse().join(' – '),sub,gp?1:0]);
+  if(k==='op')tt=MPX.names[1]+' ghi điểm';else if(k==='lose')tt=MPX.names[1]+' thắng trận'}f(k,big,sub,gp,tt)}}
+{const f=crowd;crowd=(k,w,fin)=>{if(MPX.on&&MPX.host&&w!=null)mpEv(['crowd',1-w,fin?1:0]);f(k)}}
 {const f=pop;pop=(t,wp,c)=>{if(MPX.on&&MPX.host&&!String(c||'').startsWith('gr')&&c!=='cheer')mpEv(['pop',t,r3(wp.x),r3(wp.y),r3(wp.z),c||'']);f(t,wp,c)}}
 {const f=snd;snd=(k,pw=1,at=null)=>{if(MPX.on&&MPX.host)mpEv(['snd',k,r3(pw),at?r3(at.x):0,at?r3(at.y):0,at?r3(at.z):0,at?1:0]);f(k,pw,at)}}
 {const f=sfx;sfx=(p,v)=>{if(MPX.on&&MPX.host)mpEv(['sfx',p,v]);f(p,v)}}
@@ -153,6 +157,8 @@ function mpEvent(e){const k=e[1];
  else if(k==='sfx')sfx(e[2],e[3]);
  else if(k==='fl')flash(MV(e[2],e[3],e[4]));
  else if(k==='shake')shakeT=.45;
+ else if(k==='pt'){if(NL())ptCall(e[2],e[3],e[4],!!e[5])}
+ else if(k==='crowd')crowd(e[3]&&e[2]===0?'roar':e[2]===0?'cheer':'clap');
  else if(k==='over'){state='over';showOver(1-e[2])}}
 function mpGuestUpdate(dt){
  if(paused){stepCues();return}
