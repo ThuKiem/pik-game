@@ -364,7 +364,7 @@ function hitBall(A,n){
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
   if(O===P&&B.hits===2)ruleHint('b2','Bóng trả giao cũng phải nảy rồi mới được đánh.');
-  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút để chọn kiểu đánh, hoặc cứ để nhân vật tự đánh.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
+  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút khi bóng bay tới để đánh. Không chạm thì nhân vật không vung vợt.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
   else if((A===P&&B.hits<=2)||(A===P&&kitchenWarn===0))hint('')}
  if(A===P&&!autoP&&prefs.vib&&navigator.vibrate)try{navigator.vibrate(kind==='smash'?30:15)}catch(e){}
  flash(Bc);sfx(kind==='smash'?1.6:kind==='drive'?1.25:1);
@@ -459,7 +459,7 @@ function moveAth(A,dt){
  if(state==='rally'&&!swinging&&A.plan&&!A.plan.out&&B.live&&B.last!==A.idx){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
   if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):1.45)*A.T.reach;const dd=A.plan.D.distanceTo(h);
-   if(A===P&&!autoP&&!drill&&diff==='hard'&&!IN.k){} // Khó: không bấm thì không vung vợt
+   if(A===P&&!autoP&&!drill&&!IN.k){} // mọi mức: không bấm thì không vung vợt
    else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]?predict(A,true):null}}
  }
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
