@@ -2574,7 +2574,7 @@ onHook('start',()=>{
  const t=tourOf(T2.lvl),R=TOUR_ROUNDS[t.round],o=oppSlot(t,t.round);
  TARGET=R.to;DIFF[diff].err=DIFF0[diff].err*R.err;DIFF[diff].react=DIFF0[diff].react*R.react;
  $('nA').textContent=slotName(t,o);
- $('tourTag').textContent=R.name+' · chạm '+R.to;
+ $('tourTag').innerHTML=(R.sh?'<span class="tl">'+R.name.slice(0,-R.sh.length)+'</span>'+R.sh:R.name)+' · chạm '+R.to; // màn ngang chỉ hiện "Lượt 2 · chạm 11" cho vừa bảng tỷ số
 });
 const tblMini=(t,g)=>standings(t,g).map((o,i)=>`<div class="${i<2?'up':''}${t.slots[o.s].me?' you':''}">${i+1}. ${slotName(t,o.s)} ${o.w}–${o.l}</div>`).join('');
 onHook('over',w=>{
@@ -3586,9 +3586,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 document.head.insertAdjacentHTML('beforeend',`<style>
 /* chữ cong (Dink · Drop…) phủ cả nút ở mọi kiểu nút; hàng nút to của mức Dễ từng thu nó thành ô 40px ở góc trên bên trái */
 .pads .it svg.sk,.pads.kids .it svg.sk{position:absolute;inset:0;width:100%;height:100%}
-/* đang đánh giải: Hứng khởi một dòng, tên vòng đấu dòng dưới, thông báo lùi xuống theo */
-.sb:has(#tourTag:not([hidden])):has(#meter:not([hidden])) .ttag{top:calc(100% + 31px)}
-body:has(#tourTag:not([hidden])):has(#meter:not([hidden])) .notes{top:calc(118px + var(--st))}
+/* Trung 13/12: tên vòng đấu cùng hàng với Hứng khởi, đối xứng qua hai mép bảng tỷ số: Hứng khởi sát mép trái, tên vòng sát mép phải,
+   cùng độ cao, cùng cỡ chữ, cùng nền. Màn ngang bảng hẹp nên bỏ chữ "Vòng bảng ·" (còn "Lượt 2 · chạm 11") cho khỏi chạm Hứng khởi. */
+.sb .ttag{top:calc(100% + 9px);right:-3px;font-size:10px;line-height:1.2;padding:2px 9px;background:rgba(29,31,51,.72)}
+@media (orientation:landscape){.sb .ttag .tl{display:none}}
 /* nút thoát trận: dưới nút camera khi màn dọc, bên trái nút camera khi màn ngang */
 .camb.exb svg{width:20px;height:20px}
 .camb.exb::after{content:"Chạm lần nữa để thoát";position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;background:#dc2626;color:#fff;font:700 12px "Be Vietnam Pro";padding:4px 9px;border-radius:9px;display:none;pointer-events:none}
