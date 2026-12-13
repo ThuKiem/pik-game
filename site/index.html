@@ -1634,10 +1634,10 @@ function point(w,why){
  fire('point',w,why);dlog('PT',w,why,'hits',B.hits,'t',now.toFixed(2),why==='Chạm lưới'?JSON.stringify(B.shot):'');
  state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;stats.rallies.push(B.hits);
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
- let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
+ let ex='',exKey=why;if(!autoP&&NL()>=1&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
  const nl=NL(),lo=w!==0&&!autoP?'lo':'';
  if(rules==='std'&&w!==server){server=w;stats.sideouts++;if(nl)ptCall('so',score[0]+' – '+score[1],why);
-  if(!autoP&&nl===2&&!seenRule.has('sideout')&&!ex){seenRule.add('sideout');ex=EXPLAIN.sideout;exKey='sideout'}}
+  if(!autoP&&nl>=1&&!seenRule.has('sideout')&&!ex){seenRule.add('sideout');ex=EXPLAIN.sideout;exKey='sideout'}}
  else{score[w]++;server=w;if(nl){const f=score[w]>=TARGET&&score[w]-score[1-w]>=2;const gp=!f&&[0,1].some(k=>score[k]>=TARGET-1&&score[k]>score[1-k]);ptCall(f?(w===0||autoP?'win':'lose'):w===0||autoP?'me':'op',score[0]+' – '+score[1],why,gp)}
   {const e=$(w===0?'sP':'sA');e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
  const fin=score[w]>=TARGET&&score[w]-score[1-w]>=2;crowd(fin&&(w===0||autoP)?'roar':w===0||autoP?'cheer':'clap',w,fin);
