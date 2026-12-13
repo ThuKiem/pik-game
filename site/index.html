@@ -1988,10 +1988,11 @@ let CROWD=null;
 function crowdInit(){if(CROWD||!AC)return;CROWD={};
  for(const k of['cheer','clap'])fetch('sfx/crowd-'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)CROWD[k]=b}).catch(()=>{})}
 function crowd(kind){if(HASH.includes('aud'))console.log('AUD crowd',kind);
- if(!AC||AC.state!=='running'||!prefs.sound)return;crowdInit();const big=kind!=='clap',buf=CROWD[big?'cheer':'clap']||(big?null:CROWD.cheer);if(!buf)return;
- const t0=AC.currentTime+.02,len=kind==='roar'?2.8:big?1.6:1.1,s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;
- const st=Math.max(0,Math.min(buf.duration-len-.5,Math.random()*.6)),v=kind==='roar'?.7:big?.55:big===false&&!CROWD.clap?.25:.45;
- g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.06);g.gain.setTargetAtTime(0,t0+len*.65,len*.2);
+ if(!AC||AC.state!=='running'||!prefs.sound)return;crowdInit();const big=kind!=='clap',buf=CROWD[big?'cheer':'clap']||CROWD.clap||CROWD.cheer;if(!buf)return;
+ const t0=AC.currentTime+.02,len=kind==='roar'?3.2:big?1.8:1.1,s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;
+ // one recording serves all three: you scored = full applause, computer scored = shorter and softer, match won = longest and loudest
+ const st=Math.max(0,Math.min(buf.duration-len-.3,.2+Math.random()*.35)),v=kind==='roar'?.6:big?.45:.2;
+ g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.08);g.gain.setTargetAtTime(0,t0+len*.6,len*.22);
  s.connect(g).connect(AC.destination);s.start(t0,st);s.stop(t0+len+1.2)}
 const sndBounce=p=>snd('bounce',Math.min(1,Math.abs(B.v.y)/5),p);
 
