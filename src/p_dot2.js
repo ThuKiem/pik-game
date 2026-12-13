@@ -313,10 +313,11 @@ const MP={room:null,api:null,code:'',role:'',ready:false,peers:[],rtt:null,ping:
 function bcRoom(name){ // giả lập room cho kiểm thử cục bộ
  const bc=new BroadcastChannel('pikmp-'+name),me='p'+Math.random().toString(36).slice(2,8);let pres={},others={},fns=[];
  const fire=()=>{const list=[{peer:me,isMe:true,presence:pres},...Object.entries(others).map(([peer,p])=>({peer,isMe:false,presence:p}))];fns.forEach(f=>f({peers:list}))};
- bc.onmessage=e=>{const d=e.data;if(d.bye)delete others[d.peer];else others[d.peer]=d.p;if(d.hello)bc.postMessage({peer:me,p:pres});fire()};
+ const mf=[];bc.onmessage=e=>{const d=e.data;if(d.m){mf.forEach(f=>f(d.m,d.peer));return}if(d.bye)delete others[d.peer];else others[d.peer]=d.p;if(d.hello)bc.postMessage({peer:me,p:pres});fire()};
  bc.postMessage({peer:me,p:pres,hello:1});
  return{name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}bc.postMessage({peer:me,p:pres});setTimeout(fire);return Promise.resolve()},
-  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){bc.postMessage({peer:me,bye:1});bc.close();return Promise.resolve()},connected:()=>true}}
+  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){bc.postMessage({peer:me,bye:1});bc.close();return Promise.resolve()},connected:()=>true,
+  send(m){bc.postMessage({peer:me,m})},onMsg(f){mf.push(f);return()=>{const i=mf.indexOf(f);if(i>=0)mf.splice(i,1)}}}}
 // Ngoài claude.ai (trang web riêng, sau này là app): hai máy nối thẳng bằng WebRTC qua PeerJS, không cần tài khoản.
 // Chủ phòng giữ mã "pikgame-pik-<mã>" trên máy chủ giới thiệu của PeerJS; người vào nối thẳng tới mã đó.
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
@@ -328,15 +329,16 @@ async function peerRoom(name,role){
  const opts=HASH.includes('pjlocal')?{host:location.hostname,port:9000,path:'/'}:{},id='pikgame-'+name;
  const peer=role==='host'?new window.Peer(id,opts):new window.Peer(undefined,opts);
  await new Promise((res,rej)=>{peer.on('open',res);peer.on('error',e=>rej({code:e.type==='unavailable-id'?'taken':e.type||'error'}));setTimeout(()=>rej({code:'timeout'}),12000)});
- let pres={};const conns=new Map(),others={},fns=[],me=peer.id;
+ let pres={};const conns=new Map(),others={},fns=[],mf=[],me=peer.id;
  const fire=()=>{const list=[{peer:me,isMe:true,presence:pres},...Object.entries(others).map(([p,v])=>({peer:p,isMe:false,presence:v}))];fns.forEach(f=>f({peers:list}))};
- const attach=c=>{c.on('open',()=>{conns.set(c.peer,c);c.send({p:pres});fire()});c.on('data',d=>{if(d&&typeof d==='object'&&d.p&&typeof d.p==='object'){others[c.peer]=d.p;fire()}});
+ const attach=c=>{c.on('open',()=>{conns.set(c.peer,c);c.send({p:pres});fire()});c.on('data',d=>{if(d&&typeof d==='object'&&d.m){mf.forEach(f=>f(d.m,c.peer));return}if(d&&typeof d==='object'&&d.p&&typeof d.p==='object'){others[c.peer]=d.p;fire()}});
   c.on('close',()=>{conns.delete(c.peer);delete others[c.peer];fire()});c.on('error',()=>{})};
  if(role==='host')peer.on('connection',attach);
  else{const c=peer.connect(id,{serialization:'json'});attach(c);
   await new Promise((res,rej)=>{c.on('open',res);peer.on('error',e=>rej({code:e.type==='peer-unavailable'?'nohost':e.type||'error'}));setTimeout(()=>rej({code:'nohost'}),12000)}).catch(e=>{peer.destroy();throw e})}
  return{name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}for(const c of conns.values()){try{c.send({p:pres})}catch(e){}}setTimeout(fire);return Promise.resolve()},
-  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){peer.destroy();return Promise.resolve()},connected:()=>!peer.destroyed}}
+  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){peer.destroy();return Promise.resolve()},connected:()=>!peer.destroyed,
+  send(m){for(const c of conns.values()){try{c.send({m})}catch(e){}}},onMsg(f){mf.push(f);return()=>{const i=mf.indexOf(f);if(i>=0)mf.splice(i,1)}}}}
 async function mpApi(){if(MP.api!==null)return MP.api;
  if(HASH.includes('mplocal'))return MP.api={join:async n=>bcRoom(n)};
  if(!IN_CLAUDE)return MP.api={join:(n,role)=>peerRoom(n,role)};
@@ -430,7 +432,8 @@ function renderMp(){if($('mp').hidden)return;
  if(o){const w=add('<button>👋 Vẫy tay</button>');w.onclick=()=>{MP.wave=Date.now();mpPresence();w.textContent='👋 Đã vẫy'}}
  if(MP.role==='guest'){const r=add('<button class="cta"></button>');r.innerHTML=MP.ready?'<span>✓ Đã sẵn sàng</span><small>Bấm để bỏ</small>':'<span>Sẵn sàng</span><small>'+CH[pick.me].name+' · đổi nhân vật ở trang chủ</small>';r.onclick=()=>{MP.ready=!MP.ready;mpPresence();renderMp()}}
  else{const ok=o&&o.presence.ready;const s=add('<button class="cta"></button>');s.disabled=!ok;s.innerHTML='<span>Bắt đầu trận</span><small>'+(ok?'Bạn đã sẵn sàng':'Chờ bạn bấm Sẵn sàng')+'</small>';
-  s.onclick=()=>{MP.status='Đã kết nối được! Phần trận đấu giữa hai máy có ở bản sau. Bản này để thử vào phòng và đo kết nối.';renderMp()}}
+  s.onclick=()=>mpGo()}
+ mpRoomInfo(add)
 }
 // mở link có #pik-1234 thì vào thẳng phòng
 {const m=(location.hash||'').match(/pik-(\d{4})/);if(m&&!HASH.startsWith('#test')){MP.tab='join';MP.sig='';show('mp');mpJoin(m[1],HASH.includes('mphost')?'host':'guest')}}
