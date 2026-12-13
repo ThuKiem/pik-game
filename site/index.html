@@ -1173,7 +1173,7 @@ function clearBody(A,wrist,d,Lp){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new 
 // ready position, as in coaching photos (Selkirk "ready position"): both arms out in front, elbows slightly bent, the fist at lower-chest
 // height with the thumb on top, the wrist straight and firm, so the paddle stands nearly upright, tip leaning a little to the backhand side
 // (blended in by the weight of the ready / side-shuffle clips, so swings and runs keep their mocap)
-const READY={wrist:[-.05,.62,.4],left:[.16,-.03,-.02],pole:[-.7,-1,-.2],cock:12,pron:-12};
+const READY={wrist:[-.02,.67,.4],left:[.16,-.03,-.02],pole:[-.7,-1,-.2],cock:12,pron:-12};
 function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.getEffectiveWeight():0},w=Math.min(1,wt('ready')+wt('shuffle'))*(A.readyW??1);if(w<.01)return;
  const Bn=A.C.B,k=A.H/1.62,sRw=Bn.RightArm.getWorldPosition(new V3());if(!Bn.RightHandMiddle1)return;
  const q0=Bn.RightHand.getWorldQuaternion(new Q4());
@@ -1193,13 +1193,13 @@ function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.
   ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,lw,Bn.LeftArm.getWorldPosition(new V3()).add(dirW(A,new V3(.7,-1,-.2))),w*.85,null)}}
 // keep the wrist inside a human range: bent toward the palm or back at most ~70°, toward the little finger ~35°, toward the thumb ~20°;
 // anything beyond that is taken out of the hand (the paddle turns with it), so the wrist never looks broken
-const WLIM={cone:65,flex:[-65,65],dev:[-35,20]};
+const WLIM={cone:65,flex:[-65,65],dev:[-35,20]},WLIM_SRV={cone:65,flex:[-65,65],dev:[-35,40]};
 function wristAngles(A){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new V3()),W=w('RightHand'),fa=W.clone().sub(w('RightForeArm')).normalize(),f=w('RightHandMiddle1').sub(W).normalize(),s0=w('RightHandIndex1').sub(w('RightHandPinky1')),s=s0.addScaledVector(f,-s0.dot(f)).normalize(),n=new V3().crossVectors(s,f);
  return{fa,f,s,n,flex:Math.atan2(fa.dot(n),fa.dot(f))*57.3,dev:Math.atan2(fa.dot(s),fa.dot(f))*57.3}}
-function wristLimit(A){const Bn=A.C.B;if(!Bn.RightHandMiddle1||!Bn.RightHandIndex1||!Bn.RightHandPinky1)return;
+function wristLimit(A,L=WLIM){const Bn=A.C.B;if(!Bn.RightHandMiddle1||!Bn.RightHandIndex1||!Bn.RightHandPinky1)return;
  {const a=wristAngles(A),th=a.f.angleTo(a.fa)*57.3; // first a cone: the hand never folds more than ~65° off the forearm line
-  if(th>WLIM.cone){const ax=new V3().crossVectors(a.f,a.fa);if(ax.lengthSq()<1e-8)ax.copy(a.s);ax.normalize();setWorldQ(Bn.RightHand,new Q4().setFromAxisAngle(ax,(th-WLIM.cone)/57.3).multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
- for(let it=0;it<3;it++){const a=wristAngles(A),ef=a.flex-clamp(a.flex,WLIM.flex[0],WLIM.flex[1]),ed=a.dev-clamp(a.dev,WLIM.dev[0],WLIM.dev[1]);if(Math.abs(ef)<.5&&Math.abs(ed)<.5)break;
+  if(th>L.cone){const ax=new V3().crossVectors(a.f,a.fa);if(ax.lengthSq()<1e-8)ax.copy(a.s);ax.normalize();setWorldQ(Bn.RightHand,new Q4().setFromAxisAngle(ax,(th-L.cone)/57.3).multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
+ for(let it=0;it<3;it++){const a=wristAngles(A),ef=a.flex-clamp(a.flex,L.flex[0],L.flex[1]),ed=a.dev-clamp(a.dev,L.dev[0],L.dev[1]);if(Math.abs(ef)<.5&&Math.abs(ed)<.5)break;
   const q=new Q4().setFromAxisAngle(a.s,-ef/57.3).multiply(new Q4().setFromAxisAngle(a.n,-ed/57.3));setWorldQ(Bn.RightHand,q.multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
 function postIK(A){
  const S=A.srv,rc=A.reach;if(!A.C)return;
@@ -1253,10 +1253,10 @@ function postIK(A){
  }
  // keep the wrist natural, then move the arm so the paddle face is still where the stroke put it
  const Fw=(S&&S.planned)||A.reach?A.C.padG.userData.face.getWorldPosition(new V3()):null;
- wristLimit(A);
+ const WL=S&&S.planned?WLIM_SRV:WLIM;wristLimit(A,WL);
  if(Fw)for(let it=0;it<2;it++){const F=A.C.padG.userData.face.getWorldPosition(new V3()),dF=Fw.clone().sub(F);if(dF.lengthSq()<1e-6)break;
   const Wr=Bn.RightHand.getWorldPosition(new V3()).add(dF),hq=Bn.RightHand.getWorldQuaternion(new Q4());
-  ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,Wr,Bn.RightForeArm.getWorldPosition(new V3()),1,hq);wristLimit(A)}
+  ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,Wr,Bn.RightForeArm.getWorldPosition(new V3()),1,hq);wristLimit(A,WL)}
 }
 // bend the knees: lower the hips and keep both feet planted
 function crouch(A,c){const Bn=A.C.B,ft=[],legs=[['LeftUpLeg','LeftLeg','LeftFoot'],['RightUpLeg','RightLeg','RightFoot']];
