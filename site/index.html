@@ -404,6 +404,10 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .camb.setb svg{width:21px;height:21px}
 @media (orientation:portrait){.camb:not(.setb){top:calc(136px + var(--st))}body.drilling .camb:not(.setb){top:calc(154px + var(--st))}}
 @media (orientation:landscape){.camb:not(.setb),body.drilling .camb:not(.setb){right:calc(62px + var(--sr))}}
+/* on/off switches: knob centred vertically, same gap to both ends (Trung 13/12) */
+.tg i{width:46px;height:26px}
+.tg i::after{left:3px;right:auto;top:50%;width:16px;height:16px;transform:translateY(-50%);transition:left .15s}
+.tg[aria-checked=true] i::after{left:23px;right:auto;border-color:var(--y)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
