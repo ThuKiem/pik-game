@@ -449,6 +449,7 @@ function dress(c,ids){
  const v=IT(ids.find(id=>IT(id)&&IT(id).t==='vot')||'vot-go');const face=c.padG.userData.face.children[0]||c.padG.userData.face;
  if(!c.dress8.pm){c.dress8.pm=new THREE.MeshStandardMaterial({roughness:.45});c.padG.userData.face.traverse(o=>{if(o.isMesh&&o.material===M.pad)o.material=c.dress8.pm})}
  c.dress8.pm.color.set(v.col);c.dress8.pm.metalness=v.rare?.55:0;c.dress8.pm.roughness=v.rare?.3:.45;c.dress8.pm.emissive.set(v.rare?0x3a2a00:0);
+ if(c.vrm)return;
  // băng trán quanh đầu
  if(!c.dress8.tran)c.dress8.tran=headBand(c);
  c.dress8.tran.visible=ids.includes('bang-tran');
@@ -600,6 +601,8 @@ const colOwned=c=>c.how==='free'||ownC.includes(c.id);
 function palOpen(p){if(p.how==='free')return true;const d=LS.get('pik_daily',{}),ds=Object.values(prefs.drills||{}).reduce((a,b)=>a+b,0);
  return {win10:wins>=10,cup:(cups.easy+cups.mid+cups.hard)>0,drill10:ds>=10,streak7:(d.streak||0)>=7}[p.m]}
 const ZREF={hand:['LeftHand','RightHand'],head:['Head','Neck']};
+// ranh giới vùng theo chiều cao từng nhân vật (đo trên mô hình đứng thẳng): eo, gấu quần/váy, cổ giày
+const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.50,hem:.41,sh:.085},kens:{w:.49,hem:.32,sh:.085}};
 const ZB={shoes:['LeftFoot','RightFoot','LeftToeBase','RightToeBase','LeftToe_End','RightToe_End'],bottom:['Hips','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'],shirt:['Spine','Spine1','Spine2','LeftShoulder','RightShoulder','LeftArm','RightArm']};
 const rgb2hsl=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]};
 const hue2=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
@@ -611,7 +614,12 @@ function lookPrep(c){if(c.look8)return c.look8;const sk=c.meshes[0],mp=sk.materi
  const S=512,zc=document.createElement('canvas');zc.width=zc.height=S;const zx=zc.getContext('2d');zx.fillStyle='#000';zx.fillRect(0,0,S,S);
  const g=sk.geometry,uv=g.attributes.uv,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,ix=g.index,bones=sk.skeleton.bones;
  const zOf={};for(const z in ZB)for(const n of ZB[z])if(c.B[n])zOf[bones.indexOf(c.B[n])]=z;bones.forEach((b,i)=>{const n=c.nm.get(b)||'';if(/Hand/.test(n))zOf[i]='hand';else if(/^(Head|Neck)/.test(n))zOf[i]='head'});const ZCOL={shirt:'#f00',bottom:'#0f0',shoes:'#00f',hand:'#ff0',head:'#0ff'};
- const vz=i=>{let best=-1,bw=0;for(let k=0;k<4;k++){const w=SW.getComponent(i,k);if(w>bw){bw=w;best=SI.getComponent(i,k)}}return zOf[best]};
+ const vb=i=>{let best=-1,bw=0;for(let k=0;k<4;k++){const w=SW.getComponent(i,k);if(w>bw){bw=w;best=SI.getComponent(i,k)}}return best};
+ // vùng theo chiều cao lúc dựng (0 chân, 1 đỉnh đầu): giày < sh, quần/váy từ hem tới eo w, áo trên eo; tay trên theo áo, cẳng tay và bàn tay bỏ qua
+ const ps=g.attributes.position;let ax=1,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<ps.count;i++)for(let a=0;a<3;a++){const v=ps.getComponent(i,a);if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
+ {let e=0;for(let a=0;a<3;a++)if(mx[a]-mn[a]>e){e=mx[a]-mn[a];ax=a}}const hOf=i=>(ps.getComponent(i,ax)-mn[ax])/(mx[ax]-mn[ax]),HZ=HZ8[c.key]||{w:.53,hem:.38,sh:.09};
+ const armI=new Set(),foreI=new Set();bones.forEach((b,i)=>{const n=c.nm.get(b)||'';if(/^(Left|Right)(Arm|Shoulder)$/.test(n))armI.add(i);else if(/ForeArm/.test(n))foreI.add(i)});
+ const vz=i=>{const bi=vb(i),z0=zOf[bi];if(z0==='hand'||z0==='head')return z0;if(foreI.has(bi))return null;if(armI.has(bi))return'shirt';const h=hOf(i);return h<HZ.sh?'shoes':h<HZ.hem?null:h<HZ.w?'bottom':'shirt'};
  const n=ix?ix.count:uv.count;
  for(let t=0;t<n;t+=3){const a=ix?ix.getX(t):t,b=ix?ix.getX(t+1):t+1,d=ix?ix.getX(t+2):t+2;const za=vz(a),zb=vz(b),zd=vz(d);const z=za===zb||za===zd?za:zb===zd?zb:za;if(!z)continue;
   zx.fillStyle=ZCOL[z];zx.beginPath();zx.moveTo(uv.getX(a)*S,uv.getY(a)*S);zx.lineTo(uv.getX(b)*S,uv.getY(b)*S);zx.lineTo(uv.getX(d)*S,uv.getY(d)*S);zx.closePath();zx.fill();zx.strokeStyle=ZCOL[z];zx.lineWidth=1.5;zx.stroke()}
@@ -622,21 +630,23 @@ function lookPrep(c){if(c.look8)return c.look8;const sk=c.meshes[0],mp=sk.materi
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const z=zAt(x,y);if(z==='hand'||z==='head'){const k=fk(...px(x,y));ref[z].set(k,(ref[z].get(k)||0)+1)}}
  const top=(m,n,skip)=>[...m].filter(([k])=>!(skip&&skip.has(k))).sort((a,b)=>b[1]-a[1]).slice(0,n).map(a=>a[0]);
  const skinK=new Set(top(new Map([...ref.hand].filter(([k])=>k[0]==='c')),9)),hairK=new Set(top(ref.head,2,skinK)),bad=new Set([...skinK,...hairK]);
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const zi=zAt(x,y);if(typeof zi!=='number'||!zi)continue;const hs=px(x,y),k=fk(...hs);if(skinK.has(k)||(zi===1&&hairK.has(k)))continue;zone[y*W+x]=zi;if(((x+y)&7)===0)hist[ZK[zi]].push(hs)}
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const zi=zAt(x,y);if(typeof zi!=='number'||!zi)continue;const hs=px(x,y),k=fk(...hs);if((skinK.has(k)&&chr(hs[1],hs[2])<.42)||(zi===1&&hairK.has(k)))continue;zone[y*W+x]=zi;if(((x+y)&7)===0)hist[ZK[zi]].push(hs)}
  const base={};for(const z in hist){const cnt=new Map();for(const[h,s,l]of hist[z]){const k=chr(s,l)<.1?'n'+Math.round(l*5):'c'+Math.round(h*18)%18;cnt.set(k,(cnt.get(k)||0)+1)}
-  let bk=null,bn=0;for(const[k,v]of cnt)if(v>bn){bn=v;bk=k}const mem=hist[z].filter(([h,s,l])=>(chr(s,l)<.1?'n'+Math.round(l*5):'c'+Math.round(h*18)%18)===bk);
-  const ls=mem.map(m=>m[2]).sort((a,b)=>a-b);const hs=mem.map(m=>m[0]).sort((a,b)=>a-b);base[z]={neutral:!!bk&&bk[0]==='n',h:hs[hs.length>>1]||0,l:ls[ls.length>>1]||.5,key:bk,n:mem.length}}
+  const srt=[...cnt].sort((a,b)=>b[1]-a[1]),mk=k=>{const mem=hist[z].filter(([h,s,l])=>(chr(s,l)<.1?'n'+Math.round(l*5):'c'+Math.round(h*18)%18)===k);
+   const ls=mem.map(m=>m[2]).sort((a,b)=>a-b),hs=mem.map(m=>m[0]).sort((a,b)=>a-b);return{neutral:!!k&&k[0]==='n',h:hs[hs.length>>1]||0,l:ls[ls.length>>1]||.5,key:k,n:mem.length}};
+  base[z]=mk(srt[0]&&srt[0][0]);
+  // vải hai màu chính (áo Kens trắng chuyển xanh): giữ cả màu thứ hai nếu đủ nhiều và khác hẳn
+  if(srt[1]&&srt[1][1]>srt[0][1]*.3&&srt[1][0][0]!==srt[0][0][0])base[z].alt=mk(srt[1][0])}
  base.skin=[...skinK];base.hair=[...hairK];
  return c.look8={W,H,cv,cx,src,zone,base,tex:null}}
 const chr=(s,l)=>(1-Math.abs(2*l-1))*s;
-function inBase(b,h,s,l){const C=chr(s,l);if(b.neutral)return C<.14&&Math.abs(l-b.l)<(b.l>.6?.5:.3);if(C<.08)return false;let d=Math.abs(h-b.h);d=Math.min(d,1-d);return d<.07}
-function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W,L.H),o=out.data,s=L.src.data;o.set(s);
+function inBase(b,h,s,l){const C=chr(s,l);if(b.neutral)return C<.14&&Math.abs(l-b.l)<(b.l>.6?.5:.3);if(C<.08)return false;let d=Math.abs(h-b.h);d=Math.min(d,1-d);return d<.095}
+function applyLook8(c,lk){if(c.vrm)return;const L=lookPrep(c);const out=L.cx.createImageData(L.W,L.H),o=out.data,s=L.src.data;o.set(s);
  const tgt={};for(const[z]of ZN)if(lk&&lk[z])tgt[z]=rgb2hsl(...[1,3,5].map(i=>parseInt(lk[z].substr(i,2),16)/255));
  if(Object.keys(tgt).length){const ZK=['','shirt','bottom','shoes'];
   for(let i=0;i<L.zone.length;i++){const zi=L.zone[i];if(!zi)continue;let z=ZK[zi];const p=i*4,hs=rgb2hsl(s[p]/255,s[p+1]/255,s[p+2]/255);
-   // phần áo dài xuống hông (hoặc quần lên thân) vẫn theo màu của áo/quần
-   if(!inBase(L.base[z],...hs)){const o2=z==='bottom'?'shirt':z==='shirt'?'bottom':null;if(o2&&inBase(L.base[o2],...hs))z=o2;else continue}
-   const t=tgt[z],b=L.base[z];if(!t)continue;const nl=Math.min(.97,Math.max(.03,t[2]+(hs[2]-b.l)*.55));const r=hsl2rgb(t[0],t[1],nl);o[p]=r[0]*255;o[p+1]=r[1]*255;o[p+2]=r[2]*255}}
+   let b=L.base[z];if(!inBase(b,...hs)){if(b.alt&&inBase(b.alt,...hs))b=b.alt;else continue}
+   const t=tgt[z];if(!t)continue;const nl=Math.min(.97,Math.max(.03,t[2]+(hs[2]-b.l)*.55));const r=hsl2rgb(t[0],t[1],nl);o[p]=r[0]*255;o[p+1]=r[1]*255;o[p+2]=r[2]*255}}
  L.cx.putImageData(out,0,0);
  if(!L.tex){L.tex=new THREE.CanvasTexture(L.cv);const m0=c.meshes[0].userData.pbr.map;L.tex.flipY=m0.flipY;L.tex.colorSpace=m0.colorSpace;L.tex.wrapS=m0.wrapS;L.tex.wrapT=m0.wrapT;L.tex.anisotropy=4;
   for(const o2 of c.meshes){o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
@@ -701,7 +711,7 @@ async function artLook(key,lk){const ks=lk?['shirt','bottom','shoes'].map(z=>lk[
  x.putImageData(D,0,0);return artOut[id]=cv.toDataURL('image/webp',.92)}
 // ảnh toàn thân vẽ bằng Gemini (site/full/<key>.png): hiện mặc định; nút 3D hoặc tab Màu đồ cho xem nhân vật 3D mặc đúng đồ
 const FULL=new Set(FULL_OK);
-async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key); // anh Trung 13/12: chỉ hiện ảnh vẽ, bỏ xem 3D
+async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key)&&!/v3d/.test(HASH); // anh Trung 13/12: chỉ hiện ảnh vẽ, bỏ xem 3D (#v3d: xem 3D để kiểm tra màu trong trận)
  if(tg)tg.hidden=true;
  img.classList.toggle('art',art);if(art){img.dataset.k='';const u=await artLook(key,looks[key]);if(pick.me===key)img.src=u;return}
  if(img.dataset.k!==key){img.src=IMG(key);img.dataset.k=key}
