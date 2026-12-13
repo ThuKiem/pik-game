@@ -19,6 +19,8 @@
 :root{color-scheme:light;--ink:#1d1f33;--mut:#4b5570;--y:#ffd23f;--giu:#1d4ed8;--tan:#c2410c;--bat:#7e22ce;--line:#dbe3f0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 /* Trung 13/12: mở trong trình duyệt thì thanh địa chỉ đã nằm trên, nên không chừa khoảng thanh trạng thái ở mép trên (Chrome Android báo khoảng này dù trang nằm dưới thanh địa chỉ). Cài lên màn hình chính thì vẫn chừa. */
 @media (display-mode:browser){:root{--st:0px}}
+/* Quay ngang: tai thỏ nằm ở cạnh trái/phải, không có thanh trạng thái, nên bỏ khoảng trừ phía trên (Trung 13/12: bảng tỷ số và hàng nút chưa sát lề trên) */
+@media (orientation:landscape){:root{--st:0px}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f1830;color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:700 15px "Be Vietnam Pro",sans-serif;color:var(--ink);cursor:pointer;border:3px solid var(--ink);background:#fff;border-radius:16px;min-height:44px;padding:6px 14px}
@@ -429,8 +431,11 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
 @media (orientation:landscape){.s5b[data-s=drop]{--x:22px;--y:115px}.s5b[data-s=dink]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=lob]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
 /* Quay lại (13/12): thanh tiêu đề dính trên khi cuộn, dấu ✕ (không vòng tròn) ở góc bảng bật lên, chữ báo khi bấm Back ở trang chủ */
 .scr:not(#locker):not(.home)>.col{background:inherit}
-.scr:not(.home)>.col>.top,.scr>.col>.lk-top{position:sticky;top:calc(-18px - var(--st));z-index:5;margin:calc(-18px - var(--st)) -18px 0;padding:calc(14px + var(--st)) 18px 10px;background:inherit;transition:box-shadow .15s}
+.scr:not(.home)>.col>.top,.scr>.col>.lk-top{position:sticky;top:calc(-18px - var(--st));z-index:5;margin:calc(-18px - var(--st)) -18px 0;padding:calc(8px + var(--st)) 18px 6px;background:inherit;transition:box-shadow .15s}
 #locker>.col>.lk-top{background:#cfe6f7}
+/* Thanh ghim mỏng (Trung 13/12: ghim nút back làm mất diện tích): nút 40px, tiêu đề 22px, tổng khoảng 54px */
+.scr:not(.home)>.col>.top .rnd,.scr>.col>.lk-top .rnd{width:40px;height:40px}.scr:not(.home)>.col>.top .ttl{font-size:22px;line-height:1}
+.lk-top .lk-ttl{font-size:26px}
 .scr.sc:not(.home)>.col>.top,.scr.sc>.col>.lk-top{box-shadow:0 1px 0 var(--line),0 6px 10px -8px rgba(29,31,51,.35)}
 .panel.hx{position:relative}
 .px{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;border-radius:12px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;z-index:1}
