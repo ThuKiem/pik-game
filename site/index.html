@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PIK! Hứng khởi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff7a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PIK!">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
 <meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Truu, Lyn, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1040,7 +1048,7 @@ function makePaddle(){const padG=new THREE.Group();const inner=new THREE.Group()
  const edge=new THREE.Mesh(new THREE.TorusGeometry(9.5,.9,8,32),M.grip);edge.scale.set(1,1.3,1);fg.add(edge);
  inner.add(fg);padG.userData.face=fg;return padG}
 // grip: where the paddle sits in the right hand and how the fingers close round the handle (all in the rest pose, then kept as local transforms)
-const GRIP={ang:1.15,dev:0,fing:.14,dm:.1,past:.08,maxTurn:1.9,thumbOut:.22,thumbMax:1.1,square:.85};
+const GRIP={ang:1.15,dev:0,fing:.14,dm:.1,past:.3,maxTurn:1.9,thumbOut:.22,thumbMax:1.1,square:.85};
 function gripHand(B,padG,sW){const V=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,w=n=>B[n].getWorldPosition(new V());
  const W=w('RightHand'),M1=B.RightHandMiddle1?w('RightHandMiddle1'):null;
  if(!M1||!B.RightHandIndex1||!B.RightHandPinky1){padG.quaternion.identity();return} // no finger bones: keep the old hold
@@ -1230,7 +1238,12 @@ function planServe(S){
  const nc=fwd.clone().addScaledVector(dc,-fwd.dot(dc)).normalize();
  return{planned:true,started:false,released:false,hit:false,t:0,w0:0,k:'giu',aim:0,wl,H,Pc,dc,nc,rel:wc.clone().sub(sR),sR:sR.clone(),Lp,h,drop:Math.sqrt(2*h/G),tc:.8,trel:0};
 }
-function serveTheta(t,tc){const t0=tc-.35,t1=t0+.709;if(t<t0)return -.35-1.1*ss(t/t0);if(t<t1)return -1.45+2.95*ss((t-t0)/(t1-t0));return 1.5}
+// serve swing angle about the shoulder: ready with the paddle in front at the waist, a short pendulum back beside the right leg,
+// then forward and up through the ball (contact at 0) to a high finish over the left shoulder
+const SRV={ready:.7,back:-.75,fin:2.05,bs:.35};
+SRV.u=(()=>{const g=-SRV.back/(SRV.fin-SRV.back);let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;if(ss(m)<g)a=m;else b=m}return(a+b)/2})();
+SRV.dur=SRV.bs/SRV.u;
+function serveTheta(t,tc){const t0=tc-SRV.bs,t1=t0+SRV.dur;if(t<t0)return SRV.ready+(SRV.back-SRV.ready)*ss(t/t0);if(t<t1)return SRV.back+(SRV.fin-SRV.back)*ss((t-t0)/(t1-t0));return SRV.fin}
 const _padInv=new Q4();
 // keep the serving hand and paddle outside the body: push the wrist target out of the torso and right-thigh capsules
 function _seg(p,a,b){const ab=b.clone().sub(a),t=clamp(p.clone().sub(a).dot(ab)/ab.lengthSq(),0,1);return a.clone().addScaledVector(ab,t)}
@@ -1280,16 +1293,18 @@ function postIK(A){
   const t=S.t,ramp=Math.min(1,S.w0/.3);
   // after contact the mocap follow-through (which turns with the torso) takes over within .3 s
   // follow-through: the paddle rises to chest height toward the target, then the arm hands back to the mocap
-  const wR=(S.started?(t<S.tc+.3?1:1-ss((t-S.tc-.3)/.35)):1)*ramp;
+  const wR=(S.started?(t<S.tc+.6?1:1-ss((t-S.tc-.6)/.35)):1)*ramp;
   const wL=!S.released?ramp:Math.max(0,1-(t-S.trel-.12)/.3);
-  const th=S.started?Math.min(1.1,serveTheta(t,S.tc)):-.35,rq=new Q4().setFromAxisAngle(SAXIS,th);
+  const th=S.started?serveTheta(t,S.tc):SRV.ready,rq=new Q4().setFromAxisAngle(SAXIS,th);
   const sRw=Bn.RightArm.getWorldPosition(new V3());
   // swing arc is anchored where the shoulder was when the serve was planned, so the paddle still meets the ball while the torso turns
   // (early in the backswing it follows the real shoulder, so the arm can always reach its target)
   const anc=sRw.clone().lerp(ptW(A,S.sR),S.started?ss((t-(S.tc-.55))/.45)*(1-ss((t-S.tc)/.2)):0);
   // the backswing passes beside the right hip, not through it; the offset is gone by the contact
-  const side=.11*A.H/1.62*(S.started?1-ss((t-(S.tc-.5))/.35):1);
-  let wrist=anc.add(dirW(A,S.rel.clone().applyQuaternion(rq).add(new V3(-side,0,0))));
+  const side=.2*A.H/1.62*(S.started?1-ss((t-(S.tc-.5))/.35):1);
+  // after contact the arm carries across the body, so the paddle finishes up by the left shoulder
+  const across=.45*A.H/1.62*(S.started?ss((t-S.tc)/.45):0);
+  let wrist=anc.add(dirW(A,S.rel.clone().applyQuaternion(rq).add(new V3(across-side,0,0))));
   // away from contact the paddle hangs straight in the swing plane instead of pointing across the body
   const cu=S.started?ss((t-(S.tc-.5))/.35):0,dl=new V3(0,S.dc.y,S.dc.z).normalize().lerp(S.dc,cu).normalize(),nl=new V3(0,0,1).addScaledVector(dl,-dl.z).normalize();
   const d=dirW(A,dl.applyQuaternion(rq)),n=dirW(A,nl.applyQuaternion(rq)),y=d.clone().negate(),z=new V3().crossVectors(n,y);
@@ -2025,15 +2040,16 @@ for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=p
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*3.2),portrait=stage.clientHeight>stage.clientWidth;
  const vis=state!=='menu';if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
- const tgtFov=portrait?(state!=='menu'&&camMode()==='side'?78:64):44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
+ const tgtFov=portrait?(state!=='menu'&&camMode()==='side'?80:64):44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
  let p,l;
  if(state==='menu'){const a=now*.12;p=new V3(Math.sin(a)*11,5.5,Math.cos(a)*11);l=new V3(0,.6,0)}
  else if(portrait){const z=Math.max(h.z,L/2-1.6);p=new V3(h.x*.85,5.6,z+5.2);l=new V3(h.x*.85,0,z-3.4)}
  else{const z=Math.max(h.z,L/2-1.2);p=new V3(h.x*.45,3.6,z+5.2);l=new V3(h.x*.3,.5,z-8.5)}
  if(state!=='menu'){const z=Math.max(h.z,L/2-1.6);
   if(cm==='close'){p=new V3(h.x*.9,portrait?2.6:1.9,z+(portrait?3.6:3.2));l=new V3(h.x*.6,portrait?.2:.9,z-7)}
-  else if(cm==='top'){p=new V3(0,portrait?17:12,L/2+(portrait?6:7));l=new V3(0,0,portrait?-.5:-1.2)}
-  else if(cm==='side'){p=portrait?new V3(11,20,0):new V3(14,6,h.z*.2);l=portrait?new V3(0,0,0):new V3(0,0,h.z*.2)}}
+  else if(cm==='top'){p=new V3(0,portrait?18:12,L/2+(portrait?7.5:7));l=new V3(0,0,portrait?1.6:-1.2)}
+  else if(cm==='side'){if(portrait){const zc=clamp(B.p.z*.7,-4,4);p=new V3(10.5,6.8,zc*.5);l=new V3(-2.6,0,zc)}else{p=new V3(14,6,h.z*.2);l=new V3(0,0,h.z*.2)}}}
+ if(HASH.includes('rear')&&state!=='menu'){const S=ATH[server],o=S.holder.position;p=o.clone().add(dirW(S,new V3(-1.2,0,-2.6)));p.y=1.45;l=o.clone().add(dirW(S,new V3(0,0,.6)));l.y=.85;cam.position.copy(p);look.copy(l)}
  if(HASH.includes('side')&&state!=='menu'){p=new V3(h.x-3.4,1.25,h.z-1.2);l=new V3(h.x,.85,h.z-.2);cam.position.copy(p);look.copy(l)}
  cam.position.lerp(p,k);look.lerp(l,k);cam.lookAt(look);
  if(shakeT>0){shakeT-=dt;cam.position.x+=(Math.random()-.5)*shakeT*.5;cam.position.y+=(Math.random()-.5)*shakeT*.5}
@@ -2048,7 +2064,7 @@ function stepServe(A,dt){const S=A.srv;if(!S)return;S.w0+=dt;
 function serveEvents(A){const S=A.srv;if(!S||!S.started)return;
  if(!S.released&&S.t>=S.tc-S.drop){S.released=true;S.trel=S.t;B.held=null;B.drop=true;B.v.set(0,0,0);B.w=0}
  if(!S.hit&&S.t>=S.tc){S.hit=true;hitBall(A,'serve')}
- if(S.t>S.tc+.8)A.srv=null}
+ if(S.t>S.tc+1)A.srv=null}
 {const m=HASH.match(/stop=(\w+)/);if(m){const k=m[1];window.__stopAt=()=>{if(now<4)return false;
  if(k==='walk')return state==='point'&&stT>1.5;
  if(k==='split')return state==='rally'&&P.split&&now-P.split>.14&&now-P.split<.2&&!P.swing;
