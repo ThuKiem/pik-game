@@ -313,7 +313,7 @@ html.thC :is(.scr,.panel) button:not(.tg):not(.ybtn):not(.cta){background:#fff8f
 html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 
 /* Kiểu nút 5 cú đánh (Cài đặt > Kiểu nút): mỗi nút là một cú cố định. Theo ảnh Gemini anh Trung gửi 13/12:
-   nút tròn cùng màu và viền đậm như 3 nút ý định; Drive cam trên phải, Dink xanh giữa, Lob tím dưới trái, Drop xanh to dưới phải; Slice là nhãn tím nhỏ gắn góc trên Drop */
+   nút tròn cùng màu và viền đậm như 3 nút ý định; Drop xanh trên phải, Dink xanh giữa, Lob tím dưới trái, Drive cam to dưới phải (anh đổi Drive với Drop); Slice là nhãn tím nhỏ gắn góc trên Drive */
 body.s5 #pads .it{display:none}
 .s5b{display:none}
 body.s5 .s5b{position:absolute;display:flex;width:62px;height:62px;min-height:0;border-radius:50%;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;font:800 17px/1 "Baloo 2";pointer-events:auto;touch-action:none;transition:transform .08s,opacity .1s;right:calc(var(--x) + var(--sr));bottom:calc(var(--y) + var(--sb));
@@ -322,17 +322,17 @@ body.s5 .s5b{position:absolute;display:flex;width:62px;height:62px;min-height:0;
 .s5b svg{display:none}
 .s5b small{display:none;font:700 9px/1.1 "Be Vietnam Pro";margin-top:2px;white-space:nowrap;opacity:.9}
 body.srv:not(.nosk) .s5b small.s{display:block}
-body.s5 .s5b.drive{width:66px;height:66px}
-body.s5 .s5b.drop{width:80px;height:80px;font-size:20px}
-.s5b[data-s=drive]{--x:34px;--y:114px}.s5b[data-s=dink]{--x:109px;--y:86px}.s5b[data-s=lob]{--x:132px;--y:15px}.s5b[data-s=drop]{--x:37px;--y:14px}
+body.s5 .s5b.drop{width:66px;height:66px}
+body.s5 .s5b.drive{width:80px;height:80px;font-size:20px}
+.s5b[data-s=drop]{--x:34px;--y:114px}.s5b[data-s=dink]{--x:109px;--y:86px}.s5b[data-s=lob]{--x:132px;--y:15px}.s5b[data-s=drive]{--x:37px;--y:14px}
 body.s5 .s5b.slice{width:80px;height:28px;border-radius:999px;font-size:14px;z-index:1;--x:13px;--y:82px}
 body.s5 .s5b.slice small{display:none!important}
 .pads.act .s5b{opacity:.55}.pads.act .s5b.on,.pads.act .s5b.sel{opacity:1}
 body.s5 .s5b.on{transform:scale(1.1);border:4px solid #fff;box-shadow:0 0 0 4px var(--c)}
 body.s5 .s5b.sel{border:4px solid #fff}
 .s5b.rec{opacity:1!important;box-shadow:0 0 0 4px var(--y),0 0 22px 8px rgba(255,210,63,.7)!important}
-@media (orientation:landscape){.s5b[data-s=drive]{--x:38px;--y:116px}.s5b[data-s=dink]{--x:113px;--y:88px}.s5b[data-s=lob]{--x:136px;--y:17px}.s5b[data-s=drop]{--x:41px;--y:16px}body.s5 .s5b.slice{--x:17px;--y:84px}}
-@media (orientation:portrait) and (max-width:360px){body.s5 .s5b{width:58px;height:58px}body.s5 .s5b.drive{width:62px;height:62px}body.s5 .s5b.drop{width:74px;height:74px}.s5b[data-s=dink]{--x:100px;--y:80px}.s5b[data-s=lob]{--x:122px}}
+@media (orientation:landscape){.s5b[data-s=drop]{--x:38px;--y:116px}.s5b[data-s=dink]{--x:113px;--y:88px}.s5b[data-s=lob]{--x:136px;--y:17px}.s5b[data-s=drive]{--x:41px;--y:16px}body.s5 .s5b.slice{--x:17px;--y:84px}}
+@media (orientation:portrait) and (max-width:360px){body.s5 .s5b{width:58px;height:58px}body.s5 .s5b.drop{width:62px;height:62px}body.s5 .s5b.drive{width:74px;height:74px}.s5b[data-s=dink]{--x:100px;--y:80px}.s5b[data-s=lob]{--x:122px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
