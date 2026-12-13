@@ -36,6 +36,15 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ff4d
 .toast.lo{background:rgba(255,255,255,.92)}
 body.drilling .toast{font-size:20px;padding:2px 16px;border-width:3px}
 .sb .sc.up{animation:scup .6s ease-out}
+/* score call in the middle of the screen: pops in, holds a moment, fades. Never takes taps, gone before the next serve. */
+.ptc{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;text-align:center;white-space:nowrap;opacity:0}
+.ptc b{display:block;font:800 56px/1 "Baloo 2";color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 rgba(29,31,51,.25)}
+.ptc b.w{font-size:40px}
+.ptc small{display:inline-block;margin-top:2px;font:800 15px/1.35 "Baloo 2";background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:0 12px;color:var(--ink)}
+.ptc.lo small{background:rgba(255,255,255,.92)}
+.ptc.on{animation:ptc 1s ease-out forwards}
+@keyframes ptc{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{opacity:1;transform:translate(-50%,-50%) scale(1)}72%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(.96)}}
+@media (orientation:landscape){.ptc{top:36%}.ptc b{font-size:50px}}
 @keyframes scup{0%{transform:scale(1.6);color:var(--tan)}100%{transform:none}}
 .joyzone{position:absolute;left:0;bottom:0;width:55%;height:62%;z-index:2}
 .joybase{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;background:rgba(255,255,255,.22);border:3px solid rgba(255,255,255,.8);pointer-events:none}
@@ -336,6 +345,7 @@ html.thC .mode:disabled{background:rgba(255,248,242,.45)}
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
  <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
+ <div class="ptc" id="ptc" aria-live="polite"><b id="ptcB"></b><small id="ptcS"></small></div>
  <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div></div>
  <div class="pops" id="pops"></div>
  <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
@@ -1417,10 +1427,12 @@ function point(w,why){
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
  let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
  const nl=NL(),lo=w!==0&&!autoP?'lo':'';
- if(rules==='std'&&w!==server){server=w;stats.sideouts++;if(nl===2)say('Đổi giao · '+why,1.6,lo);else if(nl)say(why,1.2,lo);
+ const who=w===0?(autoP?'Máy (bạn)':'Bạn'):'Máy';
+ if(rules==='std'&&w!==server){server=w;stats.sideouts++;if(nl)ptCall('Đổi giao',(nl===2?who+' giành giao · ':'')+why,lo,true);
   if(!autoP&&nl===2&&!seenRule.has('sideout')&&!ex){seenRule.add('sideout');ex=EXPLAIN.sideout;exKey='sideout'}}
- else{score[w]++;server=w;if(nl===2)say((w===0?'Bạn ghi điểm':'Máy ghi điểm')+' · '+why,1.6,lo);else if(nl)say(why,1.2,lo);
+ else{score[w]++;server=w;if(nl)ptCall(score[0]+' – '+score[1],(nl===2?who+' ghi điểm · ':'')+why,lo);
   {const e=$(w===0?'sP':'sA');e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
+ const fin=score[w]>=TARGET&&score[w]-score[1-w]>=2;crowd(fin&&(w===0||autoP)?'roar':w===0||autoP?'cheer':'clap');
  hint('');pointWait=1.7;hud();resetIN();{const q=serveSpots();q.S.walkTo=q.sp;q.R.walkTo=q.rp}
  if(!autoP&&w===0&&diff==='easy'&&nl===2)pop(['Giỏi lắm!','Hay quá!','Tuyệt!'][score[0]%3],P.holder.position.clone().add(new V3(0,P.H+.9,0)),'cheer');
  if(score[w]>=TARGET&&score[w]-score[1-w]>=2){state='over';FETCH=null;setTimeout(()=>showOver(w),1200)}
@@ -1515,6 +1527,9 @@ function sfx(pitch=1,vol=.12){if(!AC||AC.state!=='running'||!prefs.sound)return;
 // ---------- HUD ----------
 function hud(){$('sP').textContent=score[0];$('sA').textContent=score[1];$('srvP').hidden=server!==0;$('srvA').hidden=server!==1;
  $('callL').textContent=rules==='std'?'Gọi điểm':'Luật nhanh';$('call').textContent=rules==='std'?score[server]+' – '+score[1-server]:'Đến 11'}
+// big score call in the middle of the screen (about 1 s, no taps, gone before the next serve)
+function ptCall(big,sub,lo,word){const el=$('ptc');$('ptcB').textContent=big;$('ptcB').className=word?'w':'';$('ptcS').textContent=sub;$('ptcS').hidden=!sub;
+ el.className='ptc'+(lo?' lo':'');void el.offsetWidth;el.classList.add('on')}
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
 // how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Ít (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
@@ -1967,6 +1982,31 @@ function snd(kind,pow=1,at=null){if(HASH.includes('aud'))console.log('AUD',kind,
  let out=g;if(at){vol/=1+Math.max(0,at.distanceTo(cam.position)-4)*.07;
   if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(at.x/(W/2)*.45*(cam.position.z<0?-1:1),-.6,.6);g.connect(pn);out=pn}}
  g.gain.value=vol;src.connect(g);out.connect(AC.destination);src.start()}
+// ---- crowd: a cheer when you win a point, polite applause when the computer does, a longer roar when you win the match ----
+// Modelled like the ball sounds (noise through vowel-like bands + many short claps); sfx/crowd-cheer.mp3 and sfx/crowd-clap.mp3 replace them if added.
+let CROWD=null;
+function crowdInit(){if(CROWD)return;const sr=AC.sampleRate;CROWD={};
+ const n=Math.floor(sr*3),nb=AC.createBuffer(2,n,sr);
+ for(let c=0;c<2;c++){const d=nb.getChannelData(c);let b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.997*b0+w*.029;b1=.985*b1+w*.032;b2=.95*b2+w*.048;d[i]=b0+b1+b2+w*.02}}
+ CROWD.noise=nb;
+ const m=Math.floor(sr*2.4),cb=AC.createBuffer(2,m,sr);
+ for(let c=0;c<2;c++){const d=cb.getChannelData(c);for(let k=0;k<240;k++){const t=Math.pow(Math.random(),1.5)*2.2,s0=Math.floor(t*sr),len=Math.floor(sr*(.006+Math.random()*.01)),a=(.35+Math.random()*.65)*Math.max(.12,1-t/2.3),tone=.25+Math.random()*.5;let lp=0;
+  for(let i=0;i<len&&s0+i<m;i++){const w=Math.random()*2-1;lp+=(w-lp)*tone;d[s0+i]+=(w-lp*.5)*a*Math.exp(-i/(len*.3))}}}
+ CROWD.clap=cb;
+ for(const k of['cheer','clap'])fetch('sfx/crowd-'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)CROWD['f_'+k]=b}).catch(()=>{})}
+function crowd(kind){if(HASH.includes('aud'))console.log('AUD crowd',kind);
+ if(!AC||AC.state!=='running'||!prefs.sound)return;crowdInit();const t0=AC.currentTime+.02,big=kind!=='clap',len=kind==='roar'?2.6:1.5,out=AC.createGain();out.gain.value=.9;out.connect(AC.destination);
+ const file=CROWD['f_'+(big?'cheer':'clap')];
+ if(file){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=file;g.gain.setValueAtTime(.6,t0);g.gain.setTargetAtTime(0,t0+len*.7,.3);s.connect(g).connect(out);s.start(t0);s.stop(t0+len+1.5);return}
+ if(big){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=CROWD.noise;s.playbackRate.value=.92+Math.random()*.16;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(kind==='roar'?.5:.36,t0+.14);g.gain.setTargetAtTime(0,t0+len*.4,len*.28);
+  for(const[f,q,a]of[[480,1.6,1],[1000,2.2,.6],[2300,2.6,.25]]){const bp=AC.createBiquadFilter(),ga=AC.createGain();bp.type='bandpass';bp.Q.value=q;
+   bp.frequency.setValueAtTime(f*(.94+Math.random()*.12),t0);bp.frequency.linearRampToValueAtTime(f*1.12,t0+.4);bp.frequency.linearRampToValueAtTime(f,t0+len);
+   ga.gain.value=a*.9;s.connect(bp).connect(ga).connect(g)}
+  g.connect(out);s.start(t0,Math.random()*.4);s.stop(t0+len+1.5)}
+ const c=AC.createBufferSource(),cg=AC.createGain();c.buffer=CROWD.clap;c.playbackRate.value=.95+Math.random()*.1;
+ const cv=big?.4:.26;cg.gain.setValueAtTime(0,t0);cg.gain.linearRampToValueAtTime(cv,t0+(big?.12:.05));cg.gain.setTargetAtTime(0,t0+(big?len*.6:.8),.3);
+ c.connect(cg).connect(out);c.start(t0);c.stop(t0+2.4)}
 const sndBounce=p=>snd('bounce',Math.min(1,Math.abs(B.v.y)/5),p);
 
 // ---- between points: the ball dies, the player on that side picks it up, the receiver passes it to the server ----
