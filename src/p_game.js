@@ -234,7 +234,7 @@ const PAIR={giu:['dink','drop'],tan:['drive','smash'],bat:['short','lob']};
 const SHOTINT={dink:'giu',drop:'giu',drive:'tan',smash:'tan',lob:'bat',short:'bat'};
 const SPM={drive:2,dink:1,drop:1.3,lob:1.6,smash:1.5,short:1,serve:1.4};
 const WIN={easy:.6,mid:.14,hard:.09};
-const GRADE={ok:'Chuẩn!',early:'Sớm',late:'Muộn',weak:'Đỡ vụng'};
+const GRADE={ok:'Chuẩn!',early:'Sớm',late:'Muộn',weak:'Đỡ vụng',wild:'Lệch hướng'};
 function pos(A,x,z){A.holder.position.set(x,0,z);A.vel.set(0,0,0);A.holder.rotation.y=A.face;A.yawT=A.face}
 function serveSpots(){const S=ATH[server],R=ATH[1-server],even=score[server]%2===0,xs=(even?1:-1)*(server===0?1:-1)*1.0;
  return{S,R,xs,even,sp:new V3(xs,0,S.s*(L/2+.35)),rp:new V3(-xs,0,R.s*(L/2+.25))}}
@@ -301,7 +301,8 @@ function autoAim(A,human){const O=ATH[1-A.idx],away=clamp(-O.holder.position.x/(
  if(human&&diff==='mid')return away*.6+(Math.random()-.5)*.5;
  return clamp(away+(Math.random()-.5)*(human?.4:.8),-1,1)}
 function gradeHit(){
- if(!IN.k&&diff!=='easy'&&!drill)return{g:'weak',k:'bat',sp:.35,aim:0}; // Vừa/Khó: không bấm thì chỉ đỡ bổng yếu
+ // không bấm: Dễ đỡ vụng (bổng yếu), Vừa đỡ lệch hướng ra ngoài, Khó không vung vợt (xem moveAth)
+ if(!IN.k&&!drill)return diff==='easy'?{g:'weak',k:'bat',sp:.35,aim:0}:{g:'wild',k:'tan',sp:0,aim:0};
  if(!IN.k)return{g:'auto',k:diff==='easy'?aiIntent(P,'mid'):'giu',sp:diff==='easy'?.1:.26,aim:0};
  const alt=IN.held?IN.alt:IN.altRel;
  if(diff==='easy'){const a=IN.held?IN.aim:IN.aimRel;if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt,sp:.08,aim:a}}
@@ -325,7 +326,7 @@ function hitBall(A,n){
   if(!B.live||B.last===A.idx)return false;
   over=A.plan?clamp(now-A.plan.T,0,.05):0;Bc.addScaledVector(B.v,-over);
   const res=F.distanceTo(Bc);stats.res.push(+res.toFixed(2));
-  const lim=(human?(!IN.k&&diff!=='easy'&&!drill?.4:diff==='easy'||assist?.6:.45):.55)*A.T.reach; // không bấm thì với kém hơn
+  const lim=(human?(!IN.k&&diff==='easy'&&!drill?.5:diff==='easy'||assist?.6:.45):.55)*A.T.reach; // không bấm thì với kém hơn
   dlog('HIT',A.idx,n,'y',Bc.y.toFixed(2),'alt',IN.altRel,'res',res.toFixed(2),'D',A.plan?A.plan.D.distanceTo(A.holder.position).toFixed(2):'-','reach',A.reach?A.reach.d.length().toFixed(2):'-','dy',(F.y-Bc.y).toFixed(2),'yaw',(A.holder.rotation.y-A.face).toFixed(2),'over',over.toFixed(3));
   if(res>lim){stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}
   if(B.bounces===0&&Math.abs(A.holder.position.z)<K){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true}
@@ -336,10 +337,11 @@ function hitBall(A,n){
  else if(human){gr=gradeHit();intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:autoAim(A,true);stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
  else{intent=B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
   if(A.spReady){const sp=A.T.sp,r=Math.random();if(sp==='thunder'&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
- const kind=serve?'serve':human&&gr.g==='weak'?'lob':human&&gr.g!=='auto'?humanKind(A,intent,n,Bc,gr.alt):chooseKind(A,intent,n,Bc);
+ const kind=serve?'serve':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?humanKind(A,intent,n,Bc,gr.alt):chooseKind(A,intent,n,Bc);
  let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=.12;
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
  if(gr&&gr.g==='weak'){tx=ax*W*.25;tz=o*(K+.5+Math.random()*1.8);T=1.6+Math.random()*.25;w=0} // đỡ vụng: bóng bổng cao, rơi giữa sân
+ if(gr&&gr.g==='wild'){const sg=Math.random()<.5?-1:1;tx=sg*(W/2+.9+Math.random()*1.2);tz=o*(L/2-2.5+Math.random()*2);T=.95+Math.random()*.2;w=20} // lệch hướng: bóng bay ra ngoài biên dọc
  if(kind==='drive'||kind==='smash'||(serve&&intent==='tan'))T/=A.T.power;
  if(kind==='dink'&&A.T.sp==='lowdink'){T*=.94;w=-28}
  // Hứng khởi: a full meter turns the next fitting shot into the character's special
@@ -457,7 +459,8 @@ function moveAth(A,dt){
  if(state==='rally'&&!swinging&&A.plan&&!A.plan.out&&B.live&&B.last!==A.idx){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
   if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):1.45)*A.T.reach;const dd=A.plan.D.distanceTo(h);
-   if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]?predict(A,true):null}}
+   if(A===P&&!autoP&&!drill&&diff==='hard'&&!IN.k){} // Khó: không bấm thì không vung vợt
+   else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]?predict(A,true):null}}
  }
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
 }
