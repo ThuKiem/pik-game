@@ -1717,6 +1717,7 @@ R.domElement.addEventListener('pointerdown',e=>{
  const r=state==='serve'?null:recShot(P),k=r?r.k:state==='serve'?'giu':aiIntent(P,'mid');
  IN.pid=e.pointerId;try{R.domElement.setPointerCapture(e.pointerId)}catch(_){}
  press(k,e.clientX,e.clientY)});
+R.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==IN.pid||!IN.held)return;IN.aim=clamp((e.clientX-IN.x0)/70,-1,1)}); // vuốt ngang: đánh về hướng đó
 {const up=e=>{if(e.pointerId!==IN.pid)return;IN.pid=null;release()};
  R.domElement.addEventListener('pointerup',up);R.domElement.addEventListener('pointercancel',up)}
 // ---------- sound ----------
