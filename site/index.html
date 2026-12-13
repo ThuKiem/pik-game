@@ -312,26 +312,25 @@ html.thC .cta{background:#0f766e;color:#fff}html.thC .cta small{color:#e6fffb}
 html.thC :is(.scr,.panel) button:not(.tg):not(.ybtn):not(.cta){background:#fff8f2}
 html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 
-/* Kiểu nút 5 cú đánh (Cài đặt > Kiểu nút): mỗi nút là một cú cố định, xếp tổ ong hai hàng quanh ngón cái phải */
+/* Kiểu nút 5 cú đánh (Cài đặt > Kiểu nút): mỗi nút là một cú cố định. Kiểu bong bóng trong suốt theo ảnh Gemini anh Trung duyệt 13/12:
+   Drop trên cùng, Dink giữa, Lob dưới trái, Drive to ở góc dưới phải; Slice là thanh nhỏ phía trên */
 body.s5 #pads .it{display:none}
 .s5b{display:none}
-body.s5 .s5b{position:absolute;display:flex;width:66px;height:66px;min-height:0;border-radius:50%;padding:0 0 2px;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;border:3px solid var(--ink);font:800 14px/1 "Baloo 2";pointer-events:auto;touch-action:none;transition:transform .08s,opacity .1s;right:calc(var(--x) + var(--sr));bottom:calc(var(--y) + var(--sb))}
-.s5b svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.s5b small{font:700 8.5px/1.1 "Be Vietnam Pro";opacity:.92;margin-top:1px;white-space:nowrap}
-.s5b small.s{display:none}body.srv .s5b small.r{display:none}body.srv .s5b small.s{display:block}body.nosk .s5b small{display:none}
-.s5b.giu{background:var(--giu)}.s5b.tan{background:var(--tan)}.s5b.bat{background:var(--bat)}
-.s5b.drive{width:74px;height:74px;font-size:16px}.s5b.drive svg{width:26px;height:26px}
-.s5b[data-s=dink]{--x:150px;--y:14px}.s5b[data-s=drive]{--x:78px;--y:10px}.s5b[data-s=lob]{--x:12px;--y:14px}
-.s5b[data-s=drop]{--x:116px;--y:80px}
-/* Slice: thanh nhỏ phía trên Drive và Lob, không phải nút tròn (anh Trung 13/12) */
-body.s5 .s5b.slice{width:104px;height:34px;border-radius:999px;flex-direction:row;gap:5px;padding:0 10px 0 8px;font-size:14px;--x:14px;--y:96px}
-.s5b.slice svg{width:17px;height:17px}.s5b.slice small{display:none!important}
-.pads.act .s5b{opacity:.55}.pads.act .s5b.on,.pads.act .s5b.sel{opacity:1}
-.s5b.on{border:4px solid #fff;transform:scale(1.1)}.s5b.giu.on{box-shadow:0 0 0 4px var(--giu)}.s5b.tan.on{box-shadow:0 0 0 4px var(--tan)}.s5b.bat.on{box-shadow:0 0 0 4px var(--bat)}
-.s5b.sel{border:4px solid #fff}
-.s5b.rec{opacity:1!important;box-shadow:0 0 0 5px var(--y),0 0 24px 8px rgba(255,210,63,.75)}
-@media (orientation:landscape){.s5b[data-s=dink]{--x:158px;--y:16px}.s5b[data-s=drive]{--x:84px;--y:12px}.s5b[data-s=lob]{--x:16px;--y:16px}.s5b[data-s=drop]{--x:122px;--y:84px}body.s5 .s5b.slice{--x:18px;--y:100px}}
-@media (orientation:portrait) and (max-width:360px){body.s5 .s5b{width:60px;height:60px}.s5b.drive{width:68px;height:68px}.s5b[data-s=dink]{--x:138px}.s5b[data-s=drive]{--x:72px}.s5b[data-s=drop]{--x:106px;--y:74px}body.s5 .s5b.slice{width:96px;--y:88px}}
+body.s5 .s5b{position:absolute;display:flex;width:60px;height:60px;min-height:0;border-radius:50%;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:0;color:var(--ink);font:800 15px/1 "Baloo 2";pointer-events:auto;touch-action:none;transition:transform .08s,opacity .1s,background .1s;right:calc(var(--x) + var(--sr));bottom:calc(var(--y) + var(--sb));
+ background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.55) 22%,rgba(225,236,250,.42) 60%,rgba(190,210,235,.5) 100%);border:2px solid rgba(255,255,255,.95);box-shadow:inset 0 -5px 10px rgba(29,31,51,.18),inset 0 3px 6px rgba(255,255,255,.6),0 3px 10px rgba(0,0,0,.22);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.s5b svg{display:none}
+.s5b small{display:none;font:700 8.5px/1.1 "Be Vietnam Pro";color:var(--mut,#4b5070);margin-top:2px;white-space:nowrap}
+body.srv:not(.nosk) .s5b small.s{display:block}
+body.s5 .s5b.drive{width:78px;height:78px;font-size:19px}
+.s5b[data-s=drop]{--x:14px;--y:125px}.s5b[data-s=dink]{--x:77px;--y:104px}.s5b[data-s=lob]{--x:100px;--y:41px}.s5b[data-s=drive]{--x:15px;--y:40px}
+body.s5 .s5b.slice{width:92px;height:30px;border-radius:999px;font-size:14px;--x:40px;--y:192px}
+.pads.act .s5b{opacity:.5}.pads.act .s5b.on,.pads.act .s5b.sel{opacity:1}
+body.s5 .s5b.on{transform:scale(1.1);background:#fff;border-width:3px}
+.s5b.giu.on,.s5b.giu.sel{border-color:var(--giu)}.s5b.tan.on,.s5b.tan.sel{border-color:var(--tan)}.s5b.bat.on,.s5b.bat.sel{border-color:var(--bat)}
+body.s5 .s5b.sel{background:#fff;border-width:3px}
+.s5b.rec{opacity:1!important;box-shadow:0 0 0 4px var(--y),0 0 22px 8px rgba(255,210,63,.7)!important}
+@media (orientation:landscape){.s5b[data-s=drop]{--x:18px;--y:132px}.s5b[data-s=dink]{--x:90px;--y:110px}.s5b[data-s=lob]{--x:106px;--y:42px}.s5b[data-s=drive]{--x:20px;--y:42px}body.s5 .s5b.slice{--x:166px;--y:176px}}
+@media (orientation:portrait) and (max-width:360px){body.s5 .s5b{width:56px;height:56px}body.s5 .s5b.drive{width:72px;height:72px}body.s5 .s5b.slice{width:86px;height:28px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
