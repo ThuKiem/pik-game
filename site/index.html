@@ -254,7 +254,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .lv{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 14px;text-align:left;font-weight:600;font-size:13px;line-height:1.35}
 .lv b{font:800 20px "Baloo 2";width:52px;flex:none}
 .lv[aria-pressed=true]{background:var(--y);border-width:4px}
-.lv.lock{opacity:.45;cursor:not-allowed;background:#f1f5f9}.lv.lock span{flex:1}.lv.lock small{display:block;font-weight:800;font-size:12px}.lv.lock svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lv.lock{opacity:.45;cursor:not-allowed;background:#f1f5f9}.lv[data-k=pro] span{flex:1}.lv[data-k=pro]:not(.lock) svg{display:none}.lv.lock small{display:block;font-weight:800;font-size:12px}.lv.lock svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:#fff}
 .seg button{border:0;border-radius:0;min-height:56px;line-height:1.2}
 .seg button small{display:block;font-size:11px;font-weight:600}
@@ -533,7 +533,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
    <button class="lv" data-k="easy"><b>Dễ</b>Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp. Trẻ em chơi được.</button>
    <button class="lv" data-k="mid"><b>Vừa</b>Thả nút đúng nhịp. Tự chạy nếu bạn không kéo cần. Máy cân sức.</button>
    <button class="lv" data-k="hard"><b>Khó</b>Nhịp hẹp, tự chọn hướng. Máy đọc bóng, chạy đỡ giỏi, ít hỏng.</button>
-   <button class="lv lock" data-k="pro" disabled aria-disabled="true"><b>Pro</b><span>Máy đánh như tay vợt chuyên nghiệp.<small>Sắp mở</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+   <button class="lv lock" data-k="pro" disabled aria-disabled="true"><b>Pro</b><span>Máy đánh như tay vợt chuyên nghiệp.<small>Vô địch Đánh giải Khó để mở</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </div>
   <div class="lbl">Luật tính điểm</div>
   <div class="seg" role="radiogroup" aria-label="Luật tính điểm" id="rulesSeg">
@@ -1464,7 +1464,9 @@ function bouncePoint(st){const s=st?{p:st.p.clone(),v:st.v.clone(),w:st.w,netted
 
 // ---------- game state ----------
 const DIFF={easy:{name:'Dễ',sp:.78,err:.26,react:.42,deep:.55,iq:.25,read:.1},mid:{name:'Vừa',sp:.93,err:.13,react:.24,deep:.75,iq:.55,read:.35},hard:{name:'Khó',sp:1.06,err:.05,react:.1,deep:.9,iq:1,read:.8},
- pro:{name:'Pro',sp:1.12,err:.03,react:.06,deep:.95,iq:1.15,read:.95}}; // Pro: đang khóa ở màn Thiết lập trận, mở sau
+ pro:{name:'Pro',sp:1.12,err:.03,react:.06,deep:.95,iq:1.15,read:.95,arm:1.12,pw:1.08}}; // Pro: mở khi vô địch Đánh giải Khó (proOpen)
+const isHard=()=>diff==='hard'||diff==='pro'; // Pro chơi theo luật mức Khó, chỉ máy mạnh hơn
+function proOpen(){try{return(JSON.parse(localStorage.getItem('pik_cups'))||{}).hard>0}catch(e){return false}}
 let diff='mid',assist=true,autoP=false,rules='std';
 const RULES={std:{name:'Chuẩn',d:'Chỉ bên giao được điểm, thua pha thì đổi giao'},fast:{name:'Nhanh',d:'Pha nào cũng tính điểm'}};
 const newStats=()=>({specials:[0,0],pFaults:{},sideouts:0,faults:{},res:[],miss:0,far:0,grades:{},kinds:{},rallies:[],serves:0,serveRes:[]});
@@ -1502,7 +1504,7 @@ function setupServe(){
    else ruleHint('side','Bạn giao từ ô bên '+(even?'PHẢI (điểm của bạn chẵn)':'TRÁI (điểm của bạn lẻ)')+', chéo sang ô đối diện.')}
   else ruleHint('b1','Bóng giao phải nảy rồi mới được đánh.')}
 }
-function ruleHint(key,t){const n=NL(),lim=n===0?0:n===1||diff==='hard'?1:99;hintN[key]=(hintN[key]||0)+1;if(hintN[key]<=lim)hint(t);else hint('')}
+function ruleHint(key,t){const n=NL(),lim=n===0?0:n===1||isHard()?1:99;hintN[key]=(hintN[key]||0)+1;if(hintN[key]<=lim)hint(t);else hint('')}
 function hint(t){const el=$('hint');el.textContent=t;el.hidden=!t}
 const FACE_OPEN={dink:.65,forehand:.18,backhand:.18,volley:.22,bvolley:.22,smash:-.12}; // face tilt above level at contact, radians
 const LEAD={forehand:.55,volley:.42,smash:.6,backhand:.55,bvolley:.42,dink:.42};
@@ -1557,10 +1559,11 @@ function shotTarget(A,kind,intent,ax,F,rnd=true){
   default:{const sg=Math.abs(ax)>.15?Math.sign(ax):(R()<.5?-1:1);tx=sg*W*.4;tz=o*(K+.3+R()*.6);T=Math.max(.8,fz/8+.5);w=-25}
  }
  return{tx,tz,T,w}}
-function aimBase(A){const away=clamp(-ATH[1-A.idx].holder.position.x/(W/2)*.9,-1,1);return diff==='hard'?0:diff==='mid'?away*.6:away}
+function aimBase(A){const away=clamp(-ATH[1-A.idx].holder.position.x/(W/2)*.9,-1,1);return isHard()?0:diff==='mid'?away*.6:away}
 function autoAim(A,human){const O=ATH[1-A.idx],away=clamp(-O.holder.position.x/(W/2)*.9,-1,1);
- if(human&&diff==='hard')return(Math.random()-.5)*.4;
+ if(human&&isHard())return(Math.random()-.5)*.4;
  if(human&&diff==='mid')return away*.6+(Math.random()-.5)*.5;
+ if(!human&&diff==='pro'&&botIQ(A))return Math.abs(away)>.3?clamp(away+(Math.random()-.5)*.3,-1,1):(Math.random()<.5?-1:1)*(.6+Math.random()*.3); // Pro: luôn đánh về khoảng trống hoặc ép góc
  return clamp(away+(Math.random()-.5)*(human?.4:.8),-1,1)}
 function gradeHit(){const g=gradeHit0();if(s5()&&IN.shot&&!g.shot&&g.k===IN.k&&!['auto','weak','wild'].includes(g.g))g.shot=IN.shot;return g}
 function gradeHit0(){
@@ -1594,7 +1597,7 @@ function hitBall(A,n){
   if(!B.live||B.last===A.idx)return false;
   over=A.plan?clamp(now-A.plan.T,0,.05):0;Bc.addScaledVector(B.v,-over);
   const res=F.distanceTo(Bc);stats.res.push(+res.toFixed(2));
-  const lim=(human?(!(A===P?IN.k:MPX.RIN.k)&&diff==='easy'&&!drill?.5:diff==='easy'||assist?.6:.45):.55)*A.T.reach; // không bấm thì với kém hơn
+  const lim=(human?(!(A===P?IN.k:MPX.RIN.k)&&diff==='easy'&&!drill?.5:diff==='easy'||assist?.6:.45):.55*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach; // không bấm thì với kém hơn
   dlog('HIT',A.idx,n,'y',Bc.y.toFixed(2),'alt',IN.altRel,'res',res.toFixed(2),'D',A.plan?A.plan.D.distanceTo(A.holder.position).toFixed(2):'-','reach',A.reach?A.reach.d.length().toFixed(2):'-','dy',(F.y-Bc.y).toFixed(2),'yaw',(A.holder.rotation.y-A.face).toFixed(2),'over',over.toFixed(3));
   if(res>lim){stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}
   if(B.bounces===0&&Math.abs(A.holder.position.z)<K){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true}
@@ -1610,7 +1613,7 @@ function hitBall(A,n){
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
  if(gr&&gr.g==='weak'){tx=ax*W*.25;tz=o*(K+.5+Math.random()*1.8);T=1.6+Math.random()*.25;w=0} // đỡ vụng: bóng bổng cao, rơi giữa sân
  if(gr&&gr.g==='wild'){const sg=Math.random()<.5?-1:1;tx=sg*(W/2+.9+Math.random()*1.2);tz=o*(L/2-2.5+Math.random()*2);T=.95+Math.random()*.2;w=20} // lệch hướng: bóng bay ra ngoài biên dọc
- if(kind==='drive'||kind==='smash'||(serve&&intent==='tan'))T/=A.T.power;
+ if(kind==='drive'||kind==='smash'||(serve&&intent==='tan'))T/=A.T.power*(!human&&botIQ(A)?DIFF[diff].pw||1:1);
  if(kind==='dink'&&A.T.sp==='lowdink'){T*=.94;w=-28}
  // Hứng khởi: a full meter turns the next fitting shot into the character's special
  let special=null;
@@ -1629,7 +1632,7 @@ function hitBall(A,n){
  stats.kinds[kind]=(stats.kinds[kind]||0)+1;if(serve)stats.serves++;
  // fill the meter: a Chuẩn for the player; for the computer, a chance by level
  if(special){A.spReady=false;A.meter=0;stats.specials[A.idx]++;spFx(A,special,Bc)}
- else if(!drill&&!serve&&!A.spReady&&((human&&gr&&gr.g==='ok')||(!human&&Math.random()<{easy:.3,mid:.45,hard:.6}[diff]))){A.meter++;if(A.meter>=5){A.meter=5;A.spReady=true;if(A===P&&!autoP&&NL()===2)hint('Hứng khởi đầy! '+A.T.spName+': '+A.T.spDesc)}}
+ else if(!drill&&!serve&&!A.spReady&&((human&&gr&&gr.g==='ok')||(!human&&Math.random()<{easy:.3,mid:.45,hard:.6,pro:.7}[diff]))){A.meter++;if(A.meter>=5){A.meter=5;A.spReady=true;if(A===P&&!autoP&&NL()===2)hint('Hứng khởi đầy! '+A.T.spName+': '+A.T.spDesc)}}
  B.special=special;B.tHit=now;meterUI();fire('hit',A,kind,n,gr,special);
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
@@ -1746,7 +1749,7 @@ function moveAth(A,dt){
  // swing trigger
  if(state==='rally'&&!swinging&&A.plan&&!A.plan.out&&B.live&&B.last!==A.idx){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
-  if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):mpRemote(A)?(MPX.RIN.as?1.5:1.1):1.45)*A.T.reach;const dd=A.plan.D.distanceTo(h);
+  if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):mpRemote(A)?(MPX.RIN.as?1.5:1.1):1.45*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach;const dd=A.plan.D.distanceTo(h);
    if(A===P&&!autoP&&!drill&&!IN.k&&!MPX.on){} // mọi mức, mọi kiểu nút: không bấm thì không vung vợt
    else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;A.farN=A.farT===totalHits?(A.farN||0)+1:1;A.farT=totalHits;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]||(botIQ(A)>=.5&&A.farN<=3)?predict(A,true):null}}
  }
@@ -1861,7 +1864,7 @@ function stepCues(){
    const key=kind+k+Math.round(ax*10)+from.x.toFixed(1)+from.z.toFixed(1);
    if(key!==PV.key||now-PV.t>.25){PV.key=key;PV.t=now;previewPath(from,kind,k,ax)}
    pathDots.material.color.set(INTENT[k].col).lerp(new THREE.Color(0xffffff),.55);tRing.material.color.set(INTENT[k].col)}}
- const rec=human&&incoming&&diff!=='hard'&&!IN.held?(drill&&DREC[drill.id]&&!drill.learn?DREC[drill.id]:recShot(P)):null;
+ const rec=human&&incoming&&!isHard()&&!IN.held?(drill&&DREC[drill.id]&&!drill.learn?DREC[drill.id]:recShot(P)):null;
  shotUI(kind,rec);
 }
 // predicted flight of the shot being held: a dotted line to where it lands
@@ -1912,7 +1915,7 @@ const store=(()=>{try{return window.localStorage}catch(e){return null}})();
 const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,vib:false,skl:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){}}
 let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu'};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
-diff=DIFF[prefs.diff]?prefs.diff:'mid';rules=RULES[prefs.rules]?prefs.rules:'std';assist=prefs.assist!==false;
+diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';assist=prefs.assist!==false;
 let paused=false;
 const IMG=k=>'cards/'+k+'.jpg',AV=k=>'av/'+k+'.png',SCR=['home','pick','setup','prac'];
 const myName=()=>(prefs.name||'').trim()||CH[pick.me].name;
@@ -1934,6 +1937,8 @@ $('nameIn').addEventListener('input',e=>{prefs.name=e.target.value.slice(0,14);s
 function renderSetup(){$('vsMe').src=AV(pick.me);$('vsMeN').textContent=myName();$('vsAi').src=AV(pick.ai);$('vsAiN').textContent=CH[pick.ai].name;
  const o=$('opp');o.innerHTML='';
  for(const[k,c]of Object.entries(CH)){if(k===pick.me)continue;const b=document.createElement('button');b.setAttribute('aria-pressed',k===pick.ai);b.innerHTML=`<img class="av" src="${AV(k)}" width="32" height="32" alt="">${c.name}`;b.onclick=()=>{pick.ai=k;renderSetup()};o.append(b)}
+ {const b=$('lvls').querySelector('[data-k=pro]'),on=proOpen();b.disabled=!on;b.setAttribute('aria-disabled',!on);b.classList.toggle('lock',!on);
+  b.querySelector('span').innerHTML=on?'Máy đọc bóng gần như mọi cú, chạy nhanh, rất hiếm khi hỏng.':'Máy đánh như tay vợt chuyên nghiệp.<small>Vô địch Đánh giải Khó để mở</small>'}
  $('lvls').querySelectorAll('.lv').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===diff));
  $('rulesSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===rules))}
 $('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{diff=b.dataset.k;rules=diff==='easy'?'fast':'std';renderSetup()});
@@ -2027,6 +2032,7 @@ function tip(){const f=stats.pFaults,g=stats.grades,k=f['Vô lê trong vùng b�
  if((g.late||0)>(g.ok||0)&&(g.late||0)>=3)return'Bạn hay giữ nút quá lâu. Thả ra ngay lúc vợt sáng nhất.';
  if((f['Ra ngoài']||0)>=3)return'Bóng ra ngoài '+f['Ra ngoài']+' lần. Khi bóng khó, chọn Giữ bóng cho an toàn.';
  if((f['Bóng nảy 2 lần']||0)>=3)return'Bạn để bóng nảy 2 lần '+f['Bóng nảy 2 lần']+' lần. Bật Hỗ trợ chạy, hoặc chọn Bất ngờ để đánh bổng khi máy lên lưới.';
+ if(diff==='pro')return'Mức Pro: máy đọc bóng gần như mọi cú. Đổi hướng đánh liên tục để làm máy đoán sai.';
  if(diff!=='hard')return'Thử mức '+(diff==='easy'?'Vừa':'Khó')+' để có thử thách mới.';
  return'Trận hay! Thử nhân vật khác để cảm nhận tầm với khác.'}
 $('bAgain').onclick=()=>startMatch();$('bChange').onclick=()=>{toHome();show('setup')};
@@ -2134,7 +2140,7 @@ const r1=()=>Math.random(),pm=()=>Math.random()<.5?-1:1;
 // zones on the far side (z<0): [x0,x1,z0,z1]
 const ZFULL=[-W/2,W/2,-L/2,0],ZKIT=[-W/2,W/2,-K,0],ZDEEP=[-W/2,W/2,-L/2,-(L/2-2)];
 const inZ=(p,z)=>p.x>=z[0]-.03&&p.x<=z[1]+.03&&p.z>=z[2]-.03&&p.z<=z[3]+.03;
-const feedT=t=>t*(diff==='easy'?1.15:diff==='hard'?.9:1);
+const feedT=t=>t*(diff==='easy'?1.15:isHard()?.9:1);
 const FEED={
  dink:()=>({tx:(r1()-.5)*2.2,tz:K*(.45+.35*r1()),T:feedT(1.05+.15*r1()),w:-15}),
  deep:()=>({tx:(r1()-.5)*2.4,tz:L/2-1.4-.6*r1(),T:feedT(1.3),w:10}),
@@ -2649,11 +2655,13 @@ onHook('over',w=>{
  const k=r-NG;
  t.res[k]=t.res[k].filter(m=>m.a!==0);t.res[k].unshift({a:0,b:o,w:won?0:o,sa:score[0],sb:score[1]});
  if(won&&k===2){
-  t.state='champ';cups[t.lvl]=(cups[t.lvl]||0)+1;wallet+=L.stars;LS.set('pik_cups',cups);LS.set('pik_wallet',wallet);
+  const proNew=t.lvl==='hard'&&!cups.hard;t.state='champ';cups[t.lvl]=(cups[t.lvl]||0)+1;wallet+=L.stars;LS.set('pik_cups',cups);LS.set('pik_wallet',wallet);
   let extra='';if(t.lvl==='hard'&&!items.includes(RARE.id)){items.push(RARE.id);LS.set('pik_items',items);extra='<br>Vật phẩm hiếm: <b>'+RARE.name+'</b> (dùng ở Tủ đồ, bước 8)'}
+  if(proNew)extra+='<br><b>Đã mở khóa mức Pro!</b> Chọn ở Thiết lập trận.';
   $('oT').textContent='Vô địch!';
   box.insertAdjacentHTML('beforeend',`<div class="tcup">${L.ic}</div><div class="trw">${L.cup} · ${L.name}<br>Thưởng: <b>★ ${L.stars}</b> vào ví sao (đang có ★ ${wallet})${extra}</div>`);
   if(t.lvl!=='hard')btn('Thử '+TOUR_LV[t.lvl==='easy'?'mid':'hard'].name,'ybtn',()=>{T2.lvl=t.lvl==='easy'?'mid':'hard';LS.set('pik_tour_lvl',T2.lvl);toTour()});
+  if(proNew)btn('Đấu thử mức Pro','ybtn',()=>{restoreFromTour();diff='pro';rules='std';savePick();toHome();show('setup')});
   btn('Về sơ đồ giải','',()=>toTour());
  }else if(won){
   simRound(t,k);t.round++;const N=TOUR_ROUNDS[t.round];
@@ -3049,7 +3057,7 @@ const saveEq=()=>LS.set('pik_equip',S8.equip),addStars=n=>{wallet+=n;LS.set('pik
  onHook('drill',(id,st)=>{const prev=paid[id]||0;if(st>prev){addStars(st-prev);paid[id]=st;LS.set('pik_drill_paid',paid);toast8('★ +'+(st-prev)+' vào ví sao')}})}
 // thắng máy: 1, 2, 3 sao theo mức (giải đã có thưởng riêng)
 onHook('start',()=>{S8.kind=T2.playing?'tour':drill?'drill':autoP?'watch':'match';const e=$('s8Over');if(e)e.remove()});
-onHook('over',w=>{if(S8.kind!=='match'||w!==0)return;const n={easy:1,mid:2,hard:3}[diff]||1;addStars(n);
+onHook('over',w=>{if(S8.kind!=='match'||w!==0)return;const n={easy:1,mid:2,hard:3,pro:4}[diff]||1;addStars(n);
  $('over').querySelector('.panel').insertAdjacentHTML('beforeend',`<div id="s8Over" class="s8o">★ +${n} vào ví sao · đang có ★ ${wallet}</div>`)});
 // cú đánh làm đầy Hứng khởi: Áo đội cho thêm cơ hội nạp nhanh
 onHook('hit',A=>{const m0=A._m8||0;if(A.T&&A.T.hype&&A.meter>m0&&A.meter<5&&Math.random()<A.T.hype*3){A.meter++;if(A.meter>=5){A.meter=5;A.spReady=true}meterUI()}A._m8=A.meter});
