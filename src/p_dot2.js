@@ -320,28 +320,68 @@ function bcRoom(name){ // giả lập room cho kiểm thử cục bộ
   send(m){bc.postMessage({peer:me,m})},onMsg(f){mf.push(f);return()=>{const i=mf.indexOf(f);if(i>=0)mf.splice(i,1)}}}}
 // Ngoài claude.ai (trang web riêng, sau này là app): hai máy nối thẳng bằng WebRTC qua PeerJS, không cần tài khoản.
 // Chủ phòng giữ mã "pikgame-pik-<mã>" trên máy chủ giới thiệu của PeerJS; người vào nối thẳng tới mã đó.
+// Hai mạng khác nhau (nhất là 4G) cần máy chủ trung chuyển TURN: lấy từ /api/ice (site/_worker.js, Cloudflare TURN).
+// Máy chủ TURN miễn phí có sẵn của PeerJS đã chết (13/12/2026) nên không dùng cấu hình mặc định của PeerJS nữa.
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
-let PJ=null;
+let PJ=null,ICE=null;
 function loadPeerJs(){if(PJ)return PJ;PJ=new Promise((res,rej)=>{if(window.Peer)return res();const sc=document.createElement('script');
  sc.src=HASH.includes('pjlocal')?'/pj/peerjs.min.js':'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=()=>res();sc.onerror=()=>{PJ=null;rej({code:'nolib'})};document.head.append(sc)});return PJ}
-async function peerRoom(name,role){
- await loadPeerJs();
- const opts=HASH.includes('pjlocal')?{host:location.hostname,port:9000,path:'/'}:{},id='pikgame-'+name;
+const ICE_STUN=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
+function iceServers(){if(ICE)return ICE;
+ ICE=(async()=>{if(HASH.includes('pjlocal')&&!HASH.includes('ice'))return{list:ICE_STUN,turn:false};
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);const r=await fetch('/api/ice',{signal:ac.signal,cache:'no-store'});clearTimeout(t);
+   const j=r.ok?await r.json():null;
+   if(j&&Array.isArray(j.iceServers)&&j.iceServers.length){
+    // bỏ cổng 53: trình duyệt chặn cổng này, để lại chỉ làm chậm việc dò đường
+    const list=j.iceServers.map(s=>Object.assign({},s,{urls:[].concat(s.urls).filter(u=>!/:53(\?|$)/.test(u))})).filter(s=>s.urls.length);
+    if(!j.turn)ICE=null;return{list,turn:!!j.turn}}}catch(e){}
+  ICE=null;return{list:ICE_STUN,turn:false}})();
+ return ICE}
+async function peerRoom(name,role,say){
+ say=say||(()=>{});
+ const[,ice]=await Promise.all([loadPeerJs(),iceServers()]);MP.turn=ice.turn;
+ const opts=Object.assign(HASH.includes('pjlocal')?{host:location.hostname,port:9000,path:'/'}:{},{config:{iceServers:ice.list}}),id='pikgame-'+name;
+ let waiter=null;const wake=(k,e)=>{if(waiter)waiter(k,e)};
  const peer=role==='host'?new window.Peer(id,opts):new window.Peer(undefined,opts);
- await new Promise((res,rej)=>{peer.on('open',res);peer.on('error',e=>rej({code:e.type==='unavailable-id'?'taken':e.type||'error'}));setTimeout(()=>rej({code:'timeout'}),12000)});
+ peer.on('error',e=>{if(HASH.includes('log'))console.log('MP peer error',e.type);wake('err',e)});
+ await new Promise((res,rej)=>{const t=setTimeout(()=>{waiter=null;rej({code:'timeout'})},15000);
+  peer.on('open',()=>{clearTimeout(t);waiter=null;res()});
+  waiter=(k,e)=>{clearTimeout(t);waiter=null;rej({code:e.type==='unavailable-id'?'taken':e.type||'error'})}}).catch(e=>{peer.destroy();throw e});
  let pres={};const conns=new Map(),others={},fns=[],mf=[],me=peer.id;
  const fire=()=>{const list=[{peer:me,isMe:true,presence:pres},...Object.entries(others).map(([p,v])=>({peer:p,isMe:false,presence:v}))];fns.forEach(f=>f({peers:list}))};
  const attach=c=>{c.on('open',()=>{conns.set(c.peer,c);c.send({p:pres});fire()});c.on('data',d=>{if(d&&typeof d==='object'&&d.m){mf.forEach(f=>f(d.m,c.peer));return}if(d&&typeof d==='object'&&d.p&&typeof d.p==='object'){others[c.peer]=d.p;fire()}});
-  c.on('close',()=>{conns.delete(c.peer);delete others[c.peer];fire()});c.on('error',()=>{})};
+  c.on('close',()=>{if(conns.get(c.peer)===c){conns.delete(c.peer);delete others[c.peer];fire()}});c.on('error',()=>{})};
+ // Mất nối với máy chủ giới thiệu (điện thoại chuyển sang Zalo để gửi mã, khóa màn hình, đổi mạng): tự nối lại giữ nguyên mã phòng.
+ // Hai máy đã vào phòng thì vẫn nói chuyện thẳng với nhau, không cần máy chủ này.
+ const reconnect=()=>{if(!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch(e){}}};
+ peer.on('disconnected',()=>setTimeout(reconnect,800));
+ const onVis=()=>{if(document.visibilityState==='visible')reconnect()};document.addEventListener('visibilitychange',onVis);
+ const keep=setInterval(reconnect,5000);
  if(role==='host')peer.on('connection',attach);
- else{const c=peer.connect(id,{serialization:'json'});attach(c);
-  await new Promise((res,rej)=>{c.on('open',res);peer.on('error',e=>rej({code:e.type==='peer-unavailable'?'nohost':e.type||'error'}));setTimeout(()=>rej({code:'nohost'}),12000)}).catch(e=>{peer.destroy();throw e})}
+ else{
+  // Người vào phòng: thử lại nhiều lần trong khoảng 45 giây, vì chủ phòng có thể đang ở Zalo (trình duyệt tạm dừng trang).
+  const end=Date.now()+45000;let lastWhy='nohost',tries=0,iceFails=0;
+  try{for(;;){tries++;
+   const c=peer.connect(id,{serialization:'json',reliable:true});attach(c);
+   const why=await new Promise(res=>{let done=false;const fin=k=>{if(done)return;done=true;clearTimeout(t);clearInterval(iv);waiter=null;res(k)};
+    const t=setTimeout(()=>fin(c.peerConnection&&/checking|new/.test(c.peerConnection.iceConnectionState)?'ice':'slow'),15000);
+    const iv=setInterval(()=>{const pc=c.peerConnection;if(pc){if(pc.iceConnectionState==='failed')fin('ice');else if(pc.iceConnectionState==='checking')say('Đã thấy phòng '+name.slice(4)+', đang nối hai máy với nhau…')}},300);
+    c.on('open',()=>fin('ok'));
+    waiter=(k,e)=>{if(e&&e.type==='peer-unavailable')fin('nohost');else if(e&&(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'))fin('net')}});
+   if(HASH.includes('log'))console.log('MP join try',tries,why);
+   if(why==='ok')break;
+   try{c.close()}catch(e){}
+   lastWhy=why;if(why==='ice')iceFails++;
+   if(Date.now()>end||iceFails>=2)throw{code:lastWhy==='ice'||lastWhy==='slow'?'ice':lastWhy};
+   say(why==='nohost'?'Chưa thấy phòng '+name.slice(4)+'. Đang chờ chủ phòng mở lại game… (lần '+tries+')':why==='net'?'Mạng chập chờn, đang nối lại…':'Hai máy chưa nối được, đang thử lại… (lần '+tries+')');
+   reconnect();await new Promise(r=>setTimeout(r,why==='nohost'?2500:1000))}}
+  catch(e){clearInterval(keep);document.removeEventListener('visibilitychange',onVis);peer.destroy();throw e}}
  return{name,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}for(const c of conns.values()){try{c.send({p:pres})}catch(e){}}setTimeout(fire);return Promise.resolve()},
-  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){peer.destroy();return Promise.resolve()},connected:()=>!peer.destroyed,
+  onPeers(f){fns.push(f);setTimeout(fire);return()=>{}},leave(){clearInterval(keep);document.removeEventListener('visibilitychange',onVis);peer.destroy();return Promise.resolve()},connected:()=>!peer.destroyed,
   send(m){for(const c of conns.values()){try{c.send({m})}catch(e){}}},onMsg(f){mf.push(f);return()=>{const i=mf.indexOf(f);if(i>=0)mf.splice(i,1)}}}}
 async function mpApi(){if(MP.api!==null)return MP.api;
  if(HASH.includes('mplocal'))return MP.api={join:async n=>bcRoom(n)};
- if(!IN_CLAUDE)return MP.api={join:(n,role)=>peerRoom(n,role)};
+ if(!IN_CLAUDE)return MP.api={join:(n,role,say)=>peerRoom(n,role,say)};
  try{MP.api=await Promise.race([window.claude.use('room'),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){MP.api=null}
  return MP.api}
 const mpLink=c=>IN_CLAUDE?MP_LINK+'#pik-'+c:location.origin+location.pathname+'#pik-'+c;
@@ -350,9 +390,9 @@ async function mpJoin(code,role){
  await mpLeave();MP.code=code;MP.role=role;MP.ready=role==='host';MP.status='Đang kết nối…';renderMp();
  const api=await mpApi();
  if(!api){MP.status='Phòng chơi chỉ dùng được khi mở link chơi thử trên claude.ai và đã đăng nhập.';MP.code='';renderMp();return}
- try{MP.room=await api.join('pik-'+code,role)}catch(e){const c=e&&e.code;
+ try{MP.room=await api.join('pik-'+code,role,m=>{if(MP.code===code&&!MP.room){MP.status=m;renderMp()}})}catch(e){const c=e&&e.code;
   if(c==='taken'&&role==='host'&&(MP.retry=(MP.retry||0)+1)<4)return mpJoin(String(1000+Math.floor(Math.random()*9000)),'host');
-  MP.status=c==='nohost'?'Không tìm thấy phòng '+code+'. Kiểm tra lại mã, hoặc chủ phòng chưa mở phòng.':c==='nolib'||c==='network'||c==='server-error'||c==='timeout'?'Không nối được mạng phòng chơi. Kiểm tra mạng rồi thử lại.':'Không vào được phòng ('+(c||'lỗi')+'). Thử lại sau.';
+  MP.status=c==='nohost'?'Không tìm thấy phòng '+code+'. Kiểm tra lại mã. Chủ phòng cần mở game và để yên ở màn hình phòng.':c==='ice'?(MP.turn?'Hai máy không nối được với nhau qua mạng. Thử lại, hoặc đổi sang wifi khác.':'Hai máy không nối thẳng được (hay gặp khi một máy dùng 4G). Thử cho cả hai máy dùng chung một wifi.'):c==='nolib'||c==='network'||c==='server-error'||c==='socket-error'||c==='timeout'||c==='net'?'Không nối được mạng phòng chơi. Kiểm tra mạng rồi thử lại.':'Không vào được phòng ('+(c||'lỗi')+'). Thử lại sau.';
   MP.code='';MP.sig='';renderMp();return}
  MP.retry=0;
  MP.status='';mpPresence();
@@ -392,7 +432,7 @@ $('home').insertAdjacentHTML('afterend',`<section class="scr" id="mp" hidden><di
  <div class="muted" id="mpFoot" style="font-size:12px;text-align:center"></div>
 </div></section>`);
 document.body.insertAdjacentHTML('beforeend','<div class="mpwave" id="mpWaveFx" hidden></div>');
-SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trên claude.ai: mỗi người cần đăng nhập Claude và được chia sẻ link. Mỗi lần có bản mới, phòng đang mở sẽ bị xóa.':'Hai máy nối thẳng với nhau qua mạng, không cần tài khoản. Một số mạng 4G hoặc wifi công ty có thể chặn, khi đó thử đổi mạng.';
+SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trên claude.ai: mỗi người cần đăng nhập Claude và được chia sẻ link. Mỗi lần có bản mới, phòng đang mở sẽ bị xóa.':'Hai máy nối thẳng với nhau qua mạng, không cần tài khoản. Nếu vào không được, thử cho hai máy dùng chung một wifi.';
 $('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';show('home')};
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
 {const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.classList.add('new');b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
