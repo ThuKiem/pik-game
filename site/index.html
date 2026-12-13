@@ -3,12 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>PIK! Trận đấu 3D</title>
+<title>PIK! Hứng khởi</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ff7a2e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PIK!">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
 <meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Truu, Lyn, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1f33;--mut:#4b5570;--y:#ffd23f;--giu:#1d4ed8;--tan:#c2410c;--bat:#7e22ce;--line:#dbe3f0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+/* Trung 13/12: mở trong trình duyệt thì thanh địa chỉ đã nằm trên, nên không chừa khoảng thanh trạng thái ở mép trên (Chrome Android báo khoảng này dù trang nằm dưới thanh địa chỉ). Cài lên màn hình chính thì vẫn chừa. */
+@media (display-mode:browser){:root{--st:0px}}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f1830;color:var(--ink);font:16px/1.45 "Be Vietnam Pro",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button{font:700 15px "Be Vietnam Pro",sans-serif;color:var(--ink);cursor:pointer;border:3px solid var(--ink);background:#fff;border-radius:16px;min-height:44px;padding:6px 14px}
@@ -92,7 +102,6 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .pads.kids .it.giu{right:auto;left:calc(50% - 172px)}.pads.kids .it.tan{right:auto;left:calc(50% - 52px)}.pads.kids .it.bat{right:auto;left:calc(50% + 68px)}
 .fantitle{position:absolute;right:calc(14px + var(--sr));bottom:calc(188px + var(--sb));background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:700 13px "Be Vietnam Pro";z-index:3;pointer-events:none}
 .pads.kids~.fantitle{right:auto;left:50%;transform:translateX(-50%);bottom:calc(196px + var(--sb))}
-.kidnote{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(196px + var(--sb));background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:999px;padding:3px 14px;font:700 13px "Be Vietnam Pro";white-space:nowrap;z-index:3;pointer-events:none}
 .pops{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-100%);font:800 16px "Baloo 2";padding:1px 12px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--ink);white-space:nowrap;animation:popup 1s ease-out forwards}
 .pop.shot.giu{background:var(--giu);color:#fff}.pop.shot.tan{background:var(--tan);color:#fff}.pop.shot.bat{background:var(--bat);color:#fff}
@@ -131,7 +140,9 @@ body.drilling .notes{top:calc(96px + var(--st))}
 .lesson{display:flex;align-items:center;gap:12px;background:var(--y);border-radius:18px;padding:10px 12px;text-align:left}
 .lesson .pl{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:17px;flex:none}
 .lesson b{display:block;font:800 19px/1.1 "Baloo 2"}.lesson small{font-size:12px;font-weight:600}
-.lesson i{margin-left:auto;font:800 12px/1 "Baloo 2";font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 7px;white-space:nowrap}
+.lesson>span:not(.pl){flex:1;min-width:0}
+/* Trung 13/12: nhãn "Học trước" luôn nằm gọn trong khung, một dòng */
+.lesson i{flex:none;margin-left:auto;font:800 12px/1 "Baloo 2";font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 7px;white-space:nowrap}
 .drills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .dr{padding:8px 4px 7px;border-radius:16px;display:flex;flex-direction:column;align-items:center;min-height:0}
 .dr .ic{width:54px;height:54px;margin-bottom:3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
@@ -201,7 +212,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
  body.drilling .camb{top:calc(14px + var(--st))}
  .pads.kids .it{width:96px;height:96px;bottom:calc(24px + var(--sb))}
  .pads.kids .it.giu{left:auto;right:calc(250px + var(--sr))}.pads.kids .it.tan{left:auto;right:calc(140px + var(--sr))}.pads.kids .it.bat{left:auto;right:calc(30px + var(--sr))}
- .pads.kids~.fantitle,.kidnote{left:auto;transform:none;right:calc(40px + var(--sr));bottom:calc(176px + var(--sb))}
+ .pads.kids~.fantitle{left:auto;transform:none;right:calc(40px + var(--sr));bottom:calc(176px + var(--sb))}
 }
 /* ---------- screens ---------- */
 .scr{position:absolute;inset:0;z-index:6;overflow:auto;background:#eef6fc;padding:calc(18px + var(--st)) calc(18px + var(--sr)) calc(22px + var(--sb)) calc(18px + var(--sl))}
@@ -394,11 +405,11 @@ body.s5 .s5b.sel{border:4px solid #fff}
 @media (min-width:1000px) and (min-height:740px){:root{--hz:1.35}}
 @media (min-width:1500px) and (min-height:900px){:root{--hz:1.6}}
 @media (min-width:2200px) and (min-height:1300px){:root{--hz:2}}
-.sb,.camb,.notes,.dh,.it,.s5b,.kidnote{zoom:var(--hz,1)}
+.sb,.camb,.notes,.dh,.it,.s5b{zoom:var(--hz,1)}
 /* very narrow phones (320–359px): tighter score bar so both names still show */
 @media (orientation:portrait) and (max-width:359px){.sb{gap:4px;padding:0 5px 0 3px}.sb .side .nm{max-width:58px;font-size:13px}.sb .hav{width:22px;height:22px}.sb .sc{font-size:20px}.sb .mid{padding:1px 5px}}
 /* Trung 13/12: no pill-shaped frames; every label/chip/notice uses the same medium rounded corners as the score bar (round icon buttons and on/off switches stay round) */
-.toast,.fantitle,.kidnote,.pop,.ttag,.dtag,.lk-3d,.lk-f button,.toast8,.pal b,#mpNetT,.opp button,body.s5 .s5b.slice{border-radius:9px!important}
+.toast,.fantitle,.pop,.ttag,.dtag,.lk-3d,.lk-f button,.toast8,.pal b,#mpNetT,.opp button,body.s5 .s5b.slice{border-radius:9px!important}
 .me,.wal,.mpwave,.lk-st,.meter{border-radius:12px!important}.sb .meter{border-radius:9px!important}
 /* in-match Settings gear next to the camera button, same size (Trung 13/12) */
 .camb.setb svg{width:21px;height:21px}
@@ -408,6 +419,27 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .tg i{width:46px;height:26px}
 .tg i::after{left:3px;right:auto;top:50%;width:16px;height:16px;transform:translateY(-50%);transition:left .15s}
 .tg[aria-checked=true] i::after{left:23px;right:auto;border-color:var(--y)}
+/* match buttons scale with the phone (--bz from btnZoom) and the Cỡ nút setting; bigger screens also keep --hz */
+.it{zoom:calc(var(--hz,1) * var(--bz,1))}.s5b{zoom:calc(var(--hz,1) * var(--bz5,1))}
+/* Trung 13/12: 5 shot buttons a bit further apart (about 12px between circles) and five different colours
+   (Dink cyan, Drop blue, Drive orange, Lob purple, Slice green) */
+.s5b.dink{--c:#0e7490}
+.s5b[data-s=drop]{--x:16px;--y:104px}.s5b[data-s=dink]{--x:86px;--y:84px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=lob]{--x:104px;--y:16px}
+body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
+@media (orientation:landscape){.s5b[data-s=drop]{--x:22px;--y:115px}.s5b[data-s=dink]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=lob]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
+/* Quay lại (13/12): thanh tiêu đề dính trên khi cuộn, dấu ✕ (không vòng tròn) ở góc bảng bật lên, chữ báo khi bấm Back ở trang chủ */
+.scr:not(#locker):not(.home)>.col{background:inherit}
+.scr:not(.home)>.col>.top,.scr>.col>.lk-top{position:sticky;top:calc(-18px - var(--st));z-index:5;margin:calc(-18px - var(--st)) -18px 0;padding:calc(14px + var(--st)) 18px 10px;background:inherit;transition:box-shadow .15s}
+#locker>.col>.lk-top{background:#cfe6f7}
+.scr.sc:not(.home)>.col>.top,.scr.sc>.col>.lk-top{box-shadow:0 1px 0 var(--line),0 6px 10px -8px rgba(29,31,51,.35)}
+.panel.hx{position:relative}
+.px{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;border-radius:12px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;z-index:1}
+.px svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}.px:active{background:rgba(29,31,51,.08)}
+.panel.hx>.px+*{min-height:32px;padding-right:44px}
+.panel.hx>.px+b.h{padding-left:44px}
+.panel.hx>.px+.dhd{align-items:center}
+.navT{position:fixed;left:50%;z-index:60;transform:translate(-50%,-50%);max-width:calc(100% - 40px);background:var(--ink);color:#fff;font:700 14px/1.3 "Be Vietnam Pro",system-ui;padding:9px 16px;border-radius:12px;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.navT.on{opacity:1}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
@@ -428,6 +460,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
  <button class="camb setb" id="bSetM" hidden aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
+ <button class="camb exb" id="bBackM" hidden aria-label="Thoát về màn trước khi vào trận"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L11 3.5 V7.5 C16 7.5 20 11 20 20 C18 15 15 13 11 13 V16.5 Z"/></svg></button>
  <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
  <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div></div>
  <div class="pops" id="pops"></div>
@@ -440,7 +473,6 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
  </div>
  <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
- <div class="kidnote" id="kidN" hidden>Chạm một nút khi bóng tới để đánh</div>
 
  <!-- home -->
  <section class="scr home" id="home" hidden><div class="col">
@@ -492,7 +524,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="opp" id="opp"></div>
   <div class="lbl">Mức độ</div>
   <div style="display:flex;flex-direction:column;gap:8px" id="lvls">
-   <button class="lv" data-k="easy"><b>Dễ</b>Chạm là đánh, không cần canh nhịp. Trẻ em chơi được.</button>
+   <button class="lv" data-k="easy"><b>Dễ</b>Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp. Trẻ em chơi được.</button>
    <button class="lv" data-k="mid"><b>Vừa</b>Thả nút đúng nhịp. Tự chạy nếu bạn không kéo cần. Máy cân sức.</button>
    <button class="lv" data-k="hard"><b>Khó</b>Nhịp hẹp, tự chọn hướng. Máy nhanh và ít hỏng.</button>
   </div>
@@ -522,7 +554,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
  </div></div>
 
  <!-- how to play -->
- <div class="ov" id="how" hidden><div class="panel help">
+ <div class="ov" id="how" hidden><div class="panel help hx"><button class="px" data-c="bHowOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Cách chơi</b>
   <p><b>Ba nút ý định.</b> Giữ bóng: Dink, vuốt lên là Drop. Tấn công: Drive, vuốt lên là Smash. Bất ngờ: Angle, vuốt lên là Lob. Mức Dễ không cần vuốt, máy tự chọn cú hợp chỗ đứng.</p>
   <p><b>Giữ nút để xem trước.</b> Đang giữ, tên cú hiện phía trên nút và sân hiện đường bóng chấm chấm tới chỗ rơi. Trượt ngón sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
@@ -536,11 +568,12 @@ body.s5 .s5b.sel{border:4px solid #fff}
  </div></div>
 
  <!-- settings from home -->
- <div class="ov" id="settings" hidden><div class="panel">
+ <div class="ov" id="settings" hidden><div class="panel hx"><button class="px" data-c="bSetOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Cài đặt</b>
   <div class="tgs" id="tgsS"></div>
   <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
   <button id="bLayS" style="width:100%;margin-top:8px">Xếp nút: Tam giác</button>
+  <button id="bSzS" style="width:100%;margin-top:8px">Cỡ nút: Vừa</button>
   <button id="bThS" style="width:100%;margin-top:8px">Giao diện: Xanh trời</button>
   <button id="bCamS" style="width:100%;margin-top:8px">Góc camera: Sau lưng</button>
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
@@ -559,13 +592,13 @@ body.s5 .s5b.sel{border:4px solid #fff}
 
  <!-- drill card -->
  <!-- chọn sân -->
- <div class="ov" id="courtPick" hidden><div class="panel">
+ <div class="ov" id="courtPick" hidden><div class="panel hx"><button class="px" data-c="cpX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="dsh">Chọn sân đấu</div>
   <div id="cpL" class="cpl"></div>
   <button class="link" id="cpX">Đóng</button>
  </div></div>
 
- <div class="ov" id="dsheet" hidden><div class="panel">
+ <div class="ov" id="dsheet" hidden><div class="panel hx"><button class="px" data-c="dsX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="dsh" id="dsT"></div>
   <div id="dsB" style="display:flex;flex-direction:column;gap:10px"></div>
   <button class="ybtn" id="dsGo">Bắt đầu · 10 bóng</button>
@@ -1015,7 +1048,7 @@ function makePaddle(){const padG=new THREE.Group();const inner=new THREE.Group()
  const edge=new THREE.Mesh(new THREE.TorusGeometry(9.5,.9,8,32),M.grip);edge.scale.set(1,1.3,1);fg.add(edge);
  inner.add(fg);padG.userData.face=fg;return padG}
 // grip: where the paddle sits in the right hand and how the fingers close round the handle (all in the rest pose, then kept as local transforms)
-const GRIP={ang:1.15,dev:0,fing:.14,dm:.1,past:.08,maxTurn:1.9,thumbOut:.22,thumbMax:1.1,square:.85};
+const GRIP={ang:1.15,dev:0,fing:.14,dm:.1,past:.3,maxTurn:1.9,thumbOut:.22,thumbMax:1.1,square:.85};
 function gripHand(B,padG,sW){const V=THREE.Vector3,Q=THREE.Quaternion,M4=THREE.Matrix4,w=n=>B[n].getWorldPosition(new V());
  const W=w('RightHand'),M1=B.RightHandMiddle1?w('RightHandMiddle1'):null;
  if(!M1||!B.RightHandIndex1||!B.RightHandPinky1){padG.quaternion.identity();return} // no finger bones: keep the old hold
@@ -1205,7 +1238,12 @@ function planServe(S){
  const nc=fwd.clone().addScaledVector(dc,-fwd.dot(dc)).normalize();
  return{planned:true,started:false,released:false,hit:false,t:0,w0:0,k:'giu',aim:0,wl,H,Pc,dc,nc,rel:wc.clone().sub(sR),sR:sR.clone(),Lp,h,drop:Math.sqrt(2*h/G),tc:.8,trel:0};
 }
-function serveTheta(t,tc){const t0=tc-.35,t1=t0+.709;if(t<t0)return -.35-1.1*ss(t/t0);if(t<t1)return -1.45+2.95*ss((t-t0)/(t1-t0));return 1.5}
+// serve swing angle about the shoulder: ready with the paddle in front at the waist, a short pendulum back beside the right leg,
+// then forward and up through the ball (contact at 0) to a high finish over the left shoulder
+const SRV={ready:.7,back:-.75,fin:2.05,bs:.35};
+SRV.u=(()=>{const g=-SRV.back/(SRV.fin-SRV.back);let a=0,b=1;for(let i=0;i<30;i++){const m=(a+b)/2;if(ss(m)<g)a=m;else b=m}return(a+b)/2})();
+SRV.dur=SRV.bs/SRV.u;
+function serveTheta(t,tc){const t0=tc-SRV.bs,t1=t0+SRV.dur;if(t<t0)return SRV.ready+(SRV.back-SRV.ready)*ss(t/t0);if(t<t1)return SRV.back+(SRV.fin-SRV.back)*ss((t-t0)/(t1-t0));return SRV.fin}
 const _padInv=new Q4();
 // keep the serving hand and paddle outside the body: push the wrist target out of the torso and right-thigh capsules
 function _seg(p,a,b){const ab=b.clone().sub(a),t=clamp(p.clone().sub(a).dot(ab)/ab.lengthSq(),0,1);return a.clone().addScaledVector(ab,t)}
@@ -1255,16 +1293,18 @@ function postIK(A){
   const t=S.t,ramp=Math.min(1,S.w0/.3);
   // after contact the mocap follow-through (which turns with the torso) takes over within .3 s
   // follow-through: the paddle rises to chest height toward the target, then the arm hands back to the mocap
-  const wR=(S.started?(t<S.tc+.3?1:1-ss((t-S.tc-.3)/.35)):1)*ramp;
+  const wR=(S.started?(t<S.tc+.6?1:1-ss((t-S.tc-.6)/.35)):1)*ramp;
   const wL=!S.released?ramp:Math.max(0,1-(t-S.trel-.12)/.3);
-  const th=S.started?Math.min(1.1,serveTheta(t,S.tc)):-.35,rq=new Q4().setFromAxisAngle(SAXIS,th);
+  const th=S.started?serveTheta(t,S.tc):SRV.ready,rq=new Q4().setFromAxisAngle(SAXIS,th);
   const sRw=Bn.RightArm.getWorldPosition(new V3());
   // swing arc is anchored where the shoulder was when the serve was planned, so the paddle still meets the ball while the torso turns
   // (early in the backswing it follows the real shoulder, so the arm can always reach its target)
   const anc=sRw.clone().lerp(ptW(A,S.sR),S.started?ss((t-(S.tc-.55))/.45)*(1-ss((t-S.tc)/.2)):0);
   // the backswing passes beside the right hip, not through it; the offset is gone by the contact
-  const side=.11*A.H/1.62*(S.started?1-ss((t-(S.tc-.5))/.35):1);
-  let wrist=anc.add(dirW(A,S.rel.clone().applyQuaternion(rq).add(new V3(-side,0,0))));
+  const side=.2*A.H/1.62*(S.started?1-ss((t-(S.tc-.5))/.35):1);
+  // after contact the arm carries across the body, so the paddle finishes up by the left shoulder
+  const across=.45*A.H/1.62*(S.started?ss((t-S.tc)/.45):0);
+  let wrist=anc.add(dirW(A,S.rel.clone().applyQuaternion(rq).add(new V3(across-side,0,0))));
   // away from contact the paddle hangs straight in the swing plane instead of pointing across the body
   const cu=S.started?ss((t-(S.tc-.5))/.35):0,dl=new V3(0,S.dc.y,S.dc.z).normalize().lerp(S.dc,cu).normalize(),nl=new V3(0,0,1).addScaledVector(dl,-dl.z).normalize();
   const d=dirW(A,dl.applyQuaternion(rq)),n=dirW(A,nl.applyQuaternion(rq)),y=d.clone().negate(),z=new V3().crossVectors(n,y);
@@ -1428,7 +1468,7 @@ function setupServe(){
  resetIN();hud();
  if(NL()===2)say(server===0?(autoP?'Máy (bạn) giao bóng':'Bạn giao bóng'):'Máy giao bóng',1.2);
  if(!autoP){
-  if(server===0){if((hintN.srvhow||0)<2)ruleHint('srvhow',diff==='easy'?'Giao bóng: chạm một nút bất kỳ, hoặc chờ 2 giây máy tự giao.':s5()?'Giao bóng: nhấn rồi thả một nút. Dink hoặc Drop giao an toàn, Drive giao mạnh, Slice hoặc Lob giao góc.':'Giao bóng: nhấn rồi thả một nút. Giữ bóng giao an toàn, Tấn công giao sâu, Bất ngờ giao góc.');
+  if(server===0){if((hintN.srvhow||0)<2)ruleHint('srvhow',diff==='easy'?'Giao bóng: chạm màn hình hoặc một nút bất kỳ, hoặc chờ 2 giây máy tự giao.':s5()?'Giao bóng: nhấn rồi thả một nút. Dink hoặc Drop giao an toàn, Drive giao mạnh, Slice hoặc Lob giao góc.':'Giao bóng: nhấn rồi thả một nút. Giữ bóng giao an toàn, Tấn công giao sâu, Bất ngờ giao góc.');
    else ruleHint('side','Bạn giao từ ô bên '+(even?'PHẢI (điểm của bạn chẵn)':'TRÁI (điểm của bạn lẻ)')+', chéo sang ô đối diện.')}
   else ruleHint('b1','Bóng giao phải nảy rồi mới được đánh.')}
 }
@@ -1555,7 +1595,7 @@ function hitBall(A,n){
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
   if(O===P&&B.hits===2)ruleHint('b2','Bóng trả giao cũng phải nảy rồi mới được đánh.');
-  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút khi bóng bay tới để đánh. Không chạm thì nhân vật không vung vợt.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
+  else if(O===P&&B.hits>=3&&kitchenWarn===0&&diff!=='easy'&&(hintN.tim||0)<3)ruleHint('tim','Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
   else if((A===P&&B.hits<=2)||(A===P&&kitchenWarn===0))hint('')}
  if(A===P&&!autoP&&prefs.vib&&navigator.vibrate)try{navigator.vibrate(kind==='smash'?30:15)}catch(e){}
  flash(Bc);snd('hit',B.v.length()/16,Bc);
@@ -1710,6 +1750,16 @@ document.querySelectorAll('#pads .it,#pads .s5b').forEach(b=>{
  b.addEventListener('pointermove',e=>{if(e.pointerId===IN.pid)aimMove(e.clientX,e.clientY)});
  const up=e=>{if(e.pointerId!==IN.pid)return;IN.pid=null;release()};
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);});
+// Mức Dễ: chạm hoặc vuốt ở bất kỳ đâu trên sân (ngoài các nút) cũng là đánh; game tự chọn cú hợp lý
+R.domElement.addEventListener('pointerdown',e=>{
+ if(diff!=='easy'||autoP||drill||paused||(typeof MPX!=='undefined'&&MPX.on)||IN.pid!==null)return;
+ if(state!=='rally'&&!(state==='serve'&&server===0&&P.srv&&!P.srv.started))return;
+ const r=state==='serve'?null:recShot(P),k=r?r.k:state==='serve'?'giu':aiIntent(P,'mid');
+ IN.pid=e.pointerId;try{R.domElement.setPointerCapture(e.pointerId)}catch(_){}
+ press(k,e.clientX,e.clientY)});
+R.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==IN.pid||!IN.held)return;IN.aim=clamp((e.clientX-IN.x0)/70,-1,1)}); // vuốt ngang: đánh về hướng đó
+{const up=e=>{if(e.pointerId!==IN.pid)return;IN.pid=null;release()};
+ R.domElement.addEventListener('pointerup',up);R.domElement.addEventListener('pointercancel',up)}
 // ---------- sound ----------
 let AC=null;function audioOn(){if(!AC){try{AC=new AudioContext()}catch(e){}}else if(AC.state==='suspended')AC.resume()}
 function sfx(pitch=1,vol=.12){if(!AC||AC.state!=='running'||!prefs.sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=520*pitch;g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.1)}
@@ -1734,7 +1784,16 @@ function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurs
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
 // how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Ít (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
-function pop(text,wp,cls){const v=wp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const el=document.createElement('div');el.className='pop '+(cls||'');el.textContent=text;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';$('pops').append(el);setTimeout(()=>el.remove(),1000)}
+function pop(text,wp,cls){const v=wp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const el=document.createElement('div');el.className='pop '+(cls||'');el.textContent=text;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';$('pops').append(el);popFit(el);setTimeout(()=>el.remove(),1000)}
+// Trung 13/12: hai chữ nổi cùng lúc (ví dụ "Chuẩn!" và "Perfect Shot!") không đè nhau, và không đè bảng điểm, thông báo hay nút
+function popFit(el){const box=$('pops').getBoundingClientRect(),others=[...$('pops').children].filter(o=>o!==el).map(o=>o.getBoundingClientRect());
+ for(const id of['hud','meter','tourTag','toast','hint','dailyTag','bSetM','bCam','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
+ document.querySelectorAll('#pads:not([hidden]) .it,#pads:not([hidden]) .s5b').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)others.push(r)});
+ let y=parseFloat(getComputedStyle(el).top)||0;const r0=el.getBoundingClientRect(),h=r0.height,top0=r0.top-y;
+ const free=yy=>{const a={left:r0.left,right:r0.right,top:top0+yy,bottom:top0+yy+h};return a.top>=box.top&&a.bottom<=box.bottom&&!others.some(o=>rOv(a,o))};
+ if(free(y))return;
+ for(let d=6;d<=box.height;d+=6){if(free(y-d)){y-=d;break}if(free(y+d)){y+=d;break}}
+ el.style.top=y+'px'}
 const kGlow=new THREE.Mesh(new THREE.PlaneGeometry(W,K),new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:0,depthWrite:false}));kGlow.rotation.x=-Math.PI/2;kGlow.position.set(0,.02,K/2);kGlow.visible=false;scene.add(kGlow);let kitchenWarn=0;
 function stepKitchen(){const on=(!!drill&&!!drill.cur().kitchen&&state==='rally')||!autoP&&state==='rally'&&B.live&&B.last===1&&B.bounces===0&&B.hits>=2&&Math.abs(P.holder.position.z)<K;kGlow.visible=on;if(on){kGlow.material.opacity=.28+.18*Math.sin(now*12);if(!kitchenWarn){kitchenWarn=1;ruleHint('kit','Đang trong vùng bếp: lùi ra sau vạch, hoặc chờ bóng nảy rồi mới đánh.')}}else if(kitchenWarn&&state==='rally'&&B.bounces>0){kitchenWarn=0;hint(drill?drill.cur().say:'')}}
 const fl=new THREE.Mesh(new THREE.RingGeometry(.05,.12,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,side:THREE.DoubleSide}));fl.visible=false;scene.add(fl);let flT=0;
@@ -1777,6 +1836,12 @@ function previewPath(from,kind,k,ax){const t=shotTarget(P,kind,k,ax,from,false);
  pathDots.geometry.attributes.position.needsUpdate=true;tRing.position.set(end.x,.045,end.z)}
 // the held shot's name above the thumb (with the swipe-up alternative), and the "Nên" suggestion
 const SU={key:''};
+// Trung 13/12: nhãn trên nút không đè nhau. "Nên: …" đứng trên tên cú đang giữ, cả hai đứng trên chữ "Chọn kiểu giao".
+const rOv=(a,b,m=3)=>a.left<b.right+m&&b.left<a.right+m&&a.top<b.bottom+m&&b.top<a.bottom+m;
+function fixLabels(){const pk=$('pk'),rc=$('rec'),ft=$('fanT'),on=e=>e&&!e.hidden;
+ for(const e of[pk,rc]){e.style.marginTop='';e.style.marginLeft='';if(on(e)){const r=e.getBoundingClientRect(),W=innerWidth;if(r.right>W-6)e.style.marginLeft=(W-6-r.right)+'px';else if(r.left<6)e.style.marginLeft=(6-r.left)+'px'}}
+ const lift=(e,o)=>{if(!on(e)||!on(o))return;const a=e.getBoundingClientRect(),b=o.getBoundingClientRect();if(rOv(a,b))e.style.marginTop=((parseFloat(e.style.marginTop)||0)-(a.bottom-b.top+6))+'px'};
+ lift(pk,ft);lift(rc,ft);lift(rc,pk)}
 function shotUI(kind,rec){if(s5())return shotUI5(kind,rec);const pk=$('pk'),rc=$('rec');
  const key=(IN.held?IN.k+kind+IN.alt:'')+'|'+(rec?rec.k+rec.alt:'')+diff;if(key===SU.key)return;SU.key=key;
  const pr=$('pads').getBoundingClientRect(),at=k=>{const r=document.querySelector('#pads .it.'+k).getBoundingClientRect();return{x:clamp(r.left+r.width/2-pr.left,64,pr.width-64),y:Math.min(...[...document.querySelectorAll('#pads .it')].map(b=>b.getBoundingClientRect().top))-pr.top-2}};
@@ -1791,7 +1856,7 @@ function shotUI(kind,rec){if(s5())return shotUI5(kind,rec);const pk=$('pk'),rc=$
  else pk.hidden=true;
  if(rec){const p=at(rec.k),nm=diff==='easy'?SHOTNAME[chooseKind(P,rec.k,P.plan.n,P.plan.P)]:SHOTNAME[PAIR[rec.k][rec.alt?1:0]]+(rec.alt?' ↑':'');
   rc.textContent='Nên: '+nm;rc.style.left=p.x+'px';rc.style.top=(p.y-12)+'px';rc.hidden=false}
- else rc.hidden=true}
+ else rc.hidden=true;fixLabels()}
 const REC5=r=>r.k==='giu'?(r.alt?'drop':'dink'):r.k==='tan'?'drive':r.alt?'lob':'slice';
 function shotUI5(kind,rec){const pk=$('pk'),rc=$('rec'),r5=rec?REC5(rec):'';
  const key='5'+(IN.held?IN.shot+kind:'')+'|'+r5;if(key===SU.key)return;SU.key=key;
@@ -1801,7 +1866,7 @@ function shotUI5(kind,rec){const pk=$('pk'),rc=$('rec'),r5=rec?REC5(rec):'';
  if(IN.held&&kind&&IN.shot){const p=at(IN.shot);pk.innerHTML=`<div class="s">${kind==='serve'?SERVENAME[IN.k]:SHOTNAME[kind]}</div>`;pk.style.left=p.x+'px';pk.style.top=(p.y-10)+'px';pk.hidden=false}
  else pk.hidden=true;
  if(r5){const p=at(r5);rc.textContent='Nên: '+SHOTNAME[r5];rc.style.left=p.x+'px';rc.style.top=(p.y-12)+'px';rc.hidden=false}
- else rc.hidden=true}
+ else rc.hidden=true;fixLabels()}
 // ---------- screens: home, pick, setup, pause, explanation, result ----------
 const store=(()=>{try{return window.localStorage}catch(e){return null}})();
 const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,vib:false,skl:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
@@ -1812,7 +1877,11 @@ let paused=false;
 const IMG=k=>'cards/'+k+'.jpg',AV=k=>'av/'+k+'.png',SCR=['home','pick','setup','prac'];
 const myName=()=>(prefs.name||'').trim()||CH[pick.me].name;
 const srvBox=new THREE.Mesh(new THREE.PlaneGeometry(W/2,L/2-K),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.28,depthWrite:false}));srvBox.rotation.x=-Math.PI/2;srvBox.visible=false;scene.add(srvBox);
-function show(id){for(const x of SCR)$(x).hidden=x!==id;if(id==='home')renderHome();if(id==='pick')renderPick();if(id==='setup')renderSetup();if(id==='prac')renderPrac()}
+// Nhớ đường đi giữa các màn để nút ‹ và nút Back luôn về đúng màn vừa rời. Về trang chủ thì xóa đường đi.
+const NAV={st:[],cur:'home',back:false};
+function goBack(fb){const p=NAV.st.pop()||fb||'home';NAV.back=true;show(p)}
+function show(id){if(id!==NAV.cur){if(id==='home')NAV.st=[];else if(!NAV.back){const i=NAV.st.indexOf(id);if(i>=0)NAV.st.length=i;else NAV.st.push(NAV.cur)}NAV.cur=id}NAV.back=false;
+ for(const x of SCR)$(x).hidden=x!==id;if(id==='home')renderHome();if(id==='pick')renderPick();if(id==='setup')renderSetup();if(id==='prac')renderPrac()}
 function renderHome(){$('bNew').hidden=!!prefs.learned;const c=CH[pick.me];$('hMeImg').src=AV(pick.me);$('hMeName').textContent='Chọn nhân vật';$('hBig').src=IMG(pick.me);$('hBig').alt=c.name;$('hHero').textContent=myName()+' · '+c.age;
  $('qSub').textContent=c.name+' đấu '+CH[pick.ai].name+' · '+DIFF[diff].name+' · Luật '+RULES[rules].name.toLowerCase()}
 function renderPick(){const g=$('cards');
@@ -1830,7 +1899,7 @@ function renderSetup(){$('vsMe').src=AV(pick.me);$('vsMeN').textContent=myName()
 $('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{diff=b.dataset.k;rules=diff==='easy'?'fast':'std';renderSetup()});
 $('rulesSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{rules=b.dataset.k;renderSetup()});
 function savePick(){Object.assign(prefs,{me:pick.me,ai:pick.ai,diff,rules});savePrefs()}
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{savePick();show(b.dataset.back)});
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{savePick();goBack(b.dataset.back)});
 $('hMe').onclick=()=>show('pick');$('bVsAI').onclick=()=>show('pick');$('bPickNext').onclick=()=>{savePick();show('setup')};
 $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
@@ -1852,8 +1921,41 @@ $('bPause').onclick=pauseGame;$('bResume').onclick=resume;
 $('bRestart').onclick=()=>{resume();drill?startDrill(drill.id):startMatch()};
 $('bHow').onclick=()=>{$('how').hidden=false};$('bHowOk').onclick=()=>{$('how').hidden=true};
 $('bExit').onclick=()=>toHome();
+// Trung 13/12: nút thoát trận cạnh nút camera. Chạm lần đầu chỉ hỏi lại (nút đỏ, chữ "Chạm lần nữa để thoát"), chạm lần hai trong 3 giây thì về màn trước khi vào trận.
+function exitPrev(){if(typeof MPX!=='undefined'&&MPX.on){toHome();return}const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}}
+$('bBackM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;const b=$('bBackM');
+ if(!b.classList.contains('arm')){b.classList.add('arm');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('arm'),3000);return}
+ clearTimeout(b._t);b.classList.remove('arm');exitPrev()});
 function toHome(){state='menu';hint('');endDrillUI();for(const o of['dres','dsheet'])$(o).hidden=true;kGlow.visible=false;srvBox.visible=false;mark.visible=false;
- for(const id of['over','pause','explain','how','hud','pads','joyzone','fanT','kidN'])$(id).hidden=true;resetIN();paused=false;show('home')}
+ for(const id of['over','pause','explain','how','hud','pads','joyzone','fanT'])$(id).hidden=true;resetIN();paused=false;show('home')}
+// ===== Nút Back của Android, nút lùi và vuốt lùi của trình duyệt =====
+// Giữ một mục lịch sử chặn ở trên. Mỗi lần Back: đóng bảng bật lên trên cùng, rồi trong trận thì tạm dừng,
+// ngoài màn chức năng thì lùi về màn trước, ở trang chủ thì báo "bấm lần nữa để thoát".
+document.addEventListener('click',e=>{const b=e.target.closest('.px[data-c]');if(b){e.stopPropagation();$(b.dataset.c).click()}});
+document.addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('scr'))t.classList.toggle('sc',t.scrollTop>4)},true);
+const navVis=id=>{const e=$(id);return !!e&&!e.hidden};
+function navStep(){
+ const sh=[...document.querySelectorAll('.lk-sheet')].pop();if(sh){sh.remove();return true}
+ for(const[o,b]of[['how','bHowOk'],['settings','bSetOk'],['explain','bExOk'],['courtPick','cpX'],['dsheet','dsX'],['dsh','dshX'],['dres','drOther'],['pause','bResume']])
+  if(navVis(o)&&navVis(b)){$(b).click();return true}
+ if(navVis('over')){if(typeof MPX!=='undefined'&&MPX.on)return true;
+  const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}return true}
+ const cur=SCR.find(navVis);
+ if(state!=='menu'&&!cur){if(!paused){if(inMatch())pauseGame();else{paused=true;resetIN();$('pause').hidden=false}}return true}
+ if(cur&&cur!=='home'){const b=$(cur).querySelector('.top .rnd,.lk-top .rnd');if(b)b.click();else goBack('home');return true}
+ return false}
+let navArmed=false,navExitT=0;
+function navArm(){if(navArmed||HASH.startsWith('#test'))return;navArmed=true;try{history.pushState({pik:1},'')}catch(_){}}
+addEventListener('pointerdown',navArm,true);addEventListener('keydown',navArm,true);
+addEventListener('popstate',()=>{navArmed=false;
+ if(navStep()){navArm();return}
+ if(Date.now()-navExitT<2200){history.back();return}
+ navExitT=Date.now();navToast('Bấm Quay lại lần nữa để thoát game');navArm()});
+// Chữ báo đặt vào khoảng trống giữa tên nhân vật và các nút ở trang chủ; máy nhỏ không đủ chỗ thì nằm thay dòng tên nhân vật. Không đè lên nút nào.
+function navToast(t){let el=$('navT');if(!el){el=document.createElement('div');el.id='navT';el.className='navT';el.setAttribute('role','status');document.body.append(el)}
+ el.textContent=t;$('home').scrollTop=0;const a=$('hHero').getBoundingClientRect(),nx=[$('bNew'),$('bQuick')].find(x=>!x.hidden).getBoundingClientRect();
+ el.style.top=(nx.top-a.bottom>=56?(a.bottom+nx.top)/2:(a.top+a.bottom)/2)+'px';
+ el.classList.add('on');clearTimeout(navToast.t);navToast.t=setTimeout(()=>el.classList.remove('on'),2000)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inMatch()&&!paused&&!autoP)pauseGame()});
 // first fault of each kind: a short card that pauses the match
 function showExplain(key,text){paused=true;resetIN();$('exT').textContent=EXTITLE[key]||'Luật';$('exD').textContent=text;$('exK').hidden=key!=='Vô lê trong vùng bếp';
@@ -1890,9 +1992,8 @@ function tip(){const f=stats.pFaults,g=stats.grades,k=f['Vô lê trong vùng b�
 $('bAgain').onclick=()=>startMatch();$('bChange').onclick=()=>{toHome();show('setup')};
 function stepHudExtras(){
  const hs=!autoP&&state==='serve'&&server===0&&!!P.srv&&!P.srv.started;
- if($('fanT').hidden===hs)$('fanT').hidden=!hs;if(document.body.classList.contains('srv')!==hs)document.body.classList.toggle('srv',hs);
+ if($('fanT').hidden===hs){$('fanT').hidden=!hs;fixLabels()}if(document.body.classList.contains('srv')!==hs)document.body.classList.toggle('srv',hs);
  srvBox.visible=hs;if(hs){srvBox.position.set(-Math.sign(P.serveX)*W/4,.016,-(K+(L/2-K)/2));srvBox.material.opacity=.2+.1*Math.sin(now*5)}
- const kn=diff==='easy'&&!autoP&&NL()>0&&state==='rally'&&B.last===1&&stats.rallies.length<4;if($('kidN').hidden===kn)$('kidN').hidden=!kn;
 }
 if(!HASH.startsWith('#test'))show('home');
 window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>stats};
@@ -1910,9 +2011,11 @@ const look=new V3(0,1,0);cam.position.set(0,4,L/2+6);
 // camera modes: back (default), close (low behind the shoulder), top (whole court), side (landscape only)
 const CAMS={back:'Sau lưng',close:'Sát người',top:'Toàn sân',side:'Ngang sân'};
 const isPortrait=()=>stage.clientHeight>stage.clientWidth;
-function camMode(){const m=CAMS[prefs.cam]?prefs.cam:'back';return m==='side'&&isPortrait()?'back':m}
+/* Trung 13/12: chế độ xem máy đấu có nút camera, và có góc Ngang sân cả khi cầm dọc */
+function sideOk(){return autoP||!isPortrait()}
+function camMode(){const m=CAMS[prefs.cam]?prefs.cam:'back';return m==='side'&&!sideOk()?'back':m}
 function camLabel(){const m=camMode();$('camN').textContent=CAMS[m];$('bCamS').textContent='Góc camera: '+(CAMS[prefs.cam]||'Sau lưng')}
-function nextCam(){const list=Object.keys(CAMS).filter(k=>k!=='side'||!isPortrait());const i=list.indexOf(camMode());prefs.cam=list[(i+1)%list.length];savePrefs();camLabel();return CAMS[prefs.cam]}
+function nextCam(){const list=Object.keys(CAMS).filter(k=>k!=='side'||sideOk());const i=list.indexOf(camMode());prefs.cam=list[(i+1)%list.length];savePrefs();camLabel();return CAMS[prefs.cam]}
 $('bCam').addEventListener('click',e=>{e.stopPropagation();say(nextCam(),.9)});
 $('bCamS').addEventListener('click',()=>{const k=Object.keys(CAMS),i=k.indexOf(CAMS[prefs.cam]?prefs.cam:'back');prefs.cam=k[(i+1)%k.length];savePrefs();camLabel()});
 let camShown=null;
@@ -1924,19 +2027,29 @@ function ntUI(){const k=NOTIF[prefs.notif]?prefs.notif:'less';document.querySele
 document.querySelectorAll('.bNt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(NOTIF),i=k.indexOf(NOTIF[prefs.notif]?prefs.notif:'less');prefs.notif=k[(i+1)%k.length];savePrefs();ntUI();if(!NL()&&!drill){hint('');$('toast').hidden=true}}));ntUI();
 function layUI(){const a=prefs.lay==='arc';document.body.classList.toggle('arc',a);$('bLayS').textContent='Xếp nút: '+(a?'Vòng cung':'Tam giác')}
 $('bLayS').addEventListener('click',()=>{prefs.lay=prefs.lay==='arc'?'tri':'arc';savePrefs();layUI()});layUI();
+// control size (Trung 13/12): on phones the match buttons grow with the screen so they take the same share of it on every phone
+// (S25 360px wide = 1; iPhone 16 Pro 402px and Pro Max 440px grow to match), times the Cỡ nút choice in Settings
+const BSZ={s:['Nhỏ',.88],m:['Vừa',1],l:['Lớn',1.14],xl:['Rất lớn',1.28]};
+function btnZoom(){const k=BSZ[prefs.bsz]?prefs.bsz:'m',m=Math.min(innerWidth,innerHeight),u=BSZ[k][1],R=document.documentElement.style;let z=1,base=1;
+ // the 3 intent buttons are already 78px instead of 70px on portrait phones wider than 430px; the 5 shot buttons are not
+ if(m<600){z=Math.max(1,Math.min(1.25,m/360));base=innerWidth<innerHeight&&innerWidth>430?78/70:1}
+ R.setProperty('--bz',(z/base*u).toFixed(3));R.setProperty('--bz5',(z*u).toFixed(3));$('bSzS').textContent='Cỡ nút: '+BSZ[k][0]}
+$('bSzS').addEventListener('click',()=>{const k=Object.keys(BSZ),i=k.indexOf(BSZ[prefs.bsz]?prefs.bsz:'m');prefs.bsz=k[(i+1)%k.length];savePrefs();btnZoom()});
+addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*3.2),portrait=stage.clientHeight>stage.clientWidth;
- const vis=state!=='menu'&&!autoP;if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';const cm=camMode();if(camShown!==cm+portrait){camShown=cm+portrait;camLabel()}
- const tgtFov=portrait?64:44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
+ const vis=state!=='menu';if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
+ const tgtFov=portrait?(state!=='menu'&&camMode()==='side'?80:64):44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
  let p,l;
  if(state==='menu'){const a=now*.12;p=new V3(Math.sin(a)*11,5.5,Math.cos(a)*11);l=new V3(0,.6,0)}
  else if(portrait){const z=Math.max(h.z,L/2-1.6);p=new V3(h.x*.85,5.6,z+5.2);l=new V3(h.x*.85,0,z-3.4)}
  else{const z=Math.max(h.z,L/2-1.2);p=new V3(h.x*.45,3.6,z+5.2);l=new V3(h.x*.3,.5,z-8.5)}
  if(state!=='menu'){const z=Math.max(h.z,L/2-1.6);
   if(cm==='close'){p=new V3(h.x*.9,portrait?2.6:1.9,z+(portrait?3.6:3.2));l=new V3(h.x*.6,portrait?.2:.9,z-7)}
-  else if(cm==='top'){p=new V3(0,portrait?17:12,L/2+(portrait?6:7));l=new V3(0,0,portrait?-.5:-1.2)}
-  else if(cm==='side'){p=new V3(14,6,h.z*.2);l=new V3(0,0,h.z*.2)}}
+  else if(cm==='top'){p=new V3(0,portrait?18:12,L/2+(portrait?7.5:7));l=new V3(0,0,portrait?1.6:-1.2)}
+  else if(cm==='side'){if(portrait){const zc=clamp(B.p.z*.7,-4,4);p=new V3(10.5,6.8,zc*.5);l=new V3(-2.6,0,zc)}else{p=new V3(14,6,h.z*.2);l=new V3(0,0,h.z*.2)}}}
+ if(HASH.includes('rear')&&state!=='menu'){const S=ATH[server],o=S.holder.position;p=o.clone().add(dirW(S,new V3(-1.2,0,-2.6)));p.y=1.45;l=o.clone().add(dirW(S,new V3(0,0,.6)));l.y=.85;cam.position.copy(p);look.copy(l)}
  if(HASH.includes('side')&&state!=='menu'){p=new V3(h.x-3.4,1.25,h.z-1.2);l=new V3(h.x,.85,h.z-.2);cam.position.copy(p);look.copy(l)}
  cam.position.lerp(p,k);look.lerp(l,k);cam.lookAt(look);
  if(shakeT>0){shakeT-=dt;cam.position.x+=(Math.random()-.5)*shakeT*.5;cam.position.y+=(Math.random()-.5)*shakeT*.5}
@@ -1951,7 +2064,7 @@ function stepServe(A,dt){const S=A.srv;if(!S)return;S.w0+=dt;
 function serveEvents(A){const S=A.srv;if(!S||!S.started)return;
  if(!S.released&&S.t>=S.tc-S.drop){S.released=true;S.trel=S.t;B.held=null;B.drop=true;B.v.set(0,0,0);B.w=0}
  if(!S.hit&&S.t>=S.tc){S.hit=true;hitBall(A,'serve')}
- if(S.t>S.tc+.8)A.srv=null}
+ if(S.t>S.tc+1)A.srv=null}
 {const m=HASH.match(/stop=(\w+)/);if(m){const k=m[1];window.__stopAt=()=>{if(now<4)return false;
  if(k==='walk')return state==='point'&&stT>1.5;
  if(k==='split')return state==='rally'&&P.split&&now-P.split>.14&&now-P.split<.2&&!P.swing;
@@ -2560,7 +2673,7 @@ $('home').insertAdjacentHTML('afterend',`<section class="scr" id="tour" hidden><
 </div></section>`);
 $('over').querySelector('.panel').insertAdjacentHTML('beforeend','<div id="tourOver" hidden style="display:flex;flex-direction:column;gap:10px"></div>');
 $('hud').insertAdjacentHTML('beforeend','<div class="ttag" id="tourTag" hidden></div>');
-$('tBack').onclick=()=>show('home');
+$('tBack').onclick=()=>goBack('home');
 SCR.push('tour');
 {const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.classList.add('new');b.onclick=()=>show('tour')}
 $('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
@@ -2663,7 +2776,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mode.daily{border-color:#7e22ce;box-shadow:inset 0 0 0 2px #7e22ce}.mode.daily.ok{background:#f3e8ff}
 </style>`);
 $('notes').insertAdjacentHTML('beforeend','<div class="dtag" id="dailyTag" hidden></div>');
-$('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div class="panel">
+$('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div class="panel hx"><button class="px" data-c="dshX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <div class="dhd"><span id="dshD"></span><span id="dshS"></span></div>
  <div class="dtt" id="dshT"></div><div class="muted" id="dshN" style="text-align:center"></div>
  <div class="dbar"><i id="dshB"></i></div>
@@ -2814,7 +2927,7 @@ $('home').insertAdjacentHTML('afterend',`<section class="scr" id="mp" hidden><di
 </div></section>`);
 document.body.insertAdjacentHTML('beforeend','<div class="mpwave" id="mpWaveFx" hidden></div>');
 SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trên claude.ai: mỗi người cần đăng nhập Claude và được chia sẻ link. Mỗi lần có bản mới, phòng đang mở sẽ bị xóa.':'Hai máy nối thẳng với nhau qua mạng, không cần tài khoản. Nếu vào không được, thử cho hai máy dùng chung một wifi.';
-$('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';show('home')};
+$('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';goBack('home')};
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
 {const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.classList.add('new');b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
@@ -2966,7 +3079,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #home .top .grow{display:none}#home .top #hMe,#home .top #hWal{flex:1 1 0;min-width:0;height:52px;min-height:52px;border-radius:16px;justify-content:center;padding:0 10px}#home .top #hMe span{white-space:nowrap;font-size:clamp(13px,3.6vw,15px)}#home .top #hMe{flex:1.6 1 0}#home .top #hWal{flex:1 1 0;padding:0 6px;gap:3px;white-space:nowrap}#home .top #hMe{gap:5px;padding:0 6px}#home .top #hMeImg{width:32px;height:32px}#home .top #hWal small{font:700 14px "Be Vietnam Pro";color:var(--ink)}
 .wal small{font:600 12px "Be Vietnam Pro";color:var(--mut)}.wal .st{color:#f5b800;-webkit-text-stroke:1px var(--ink);font-size:18px}
 #locker{background:linear-gradient(#cfe6f7,#e7f1fa 45%,#dfeaf5)}#locker .col{gap:8px}
-.lk-top{display:flex;align-items:center;gap:8px}.lk-top .rnd{background:#fff}.lk-top .rnd svg{stroke:#f5b800;stroke-width:3.4}
+.lk-top{display:flex;align-items:center;gap:8px}.lk-top .rnd{background:#fff}.lk-top .rnd svg{stroke:var(--ink)}
 .lk-ttl{flex:1;text-align:center;font:800 30px/1 "Baloo 2";color:#fff;-webkit-text-stroke:2.2px var(--ink);paint-order:stroke fill;letter-spacing:1px;text-shadow:0 3px 0 var(--ink)}
 .lk-hero{display:grid;grid-template-columns:74px 1fr 74px;gap:6px;align-items:center;min-height:300px}
 .lk-col{display:flex;flex-direction:column;gap:9px;justify-content:center}
@@ -3015,7 +3128,7 @@ $('tour').insertAdjacentHTML('afterend',`<section class="scr" id="locker" hidden
  <div class="lk-foot"><button class="lk-tog" role="switch" id="lkFair">Đấu công bằng<i></i></button><button class="lk-info" id="lkInfo" aria-label="Giải thích">i</button></div>
 </div></section>`);
 SCR.push('locker');
-let lkBack='home';$('lkBack').onclick=()=>show(lkBack);
+let lkBack='home';$('lkBack').onclick=()=>goBack(lkBack);
 $('lkInfo').onclick=()=>{const d=document.createElement('div');d.className='lk-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Mỗi chỉ số cộng tối đa +10%.<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: luyện tập, Thử thách ngày, thắng máy (★1 đến ★3), vô địch giải.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)};
 $('hCups').insertAdjacentHTML('afterend','<button class="wal" id="hWal" aria-label="Tủ đồ"></button>');
 $('hWal').onclick=()=>{lkBack='home';show('locker')};
@@ -3463,6 +3576,26 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #mpNetT{position:absolute;right:calc(var(--sr,0px) + 10px);bottom:calc(var(--sb) + 8px);z-index:4;font:700 12px "Be Vietnam Pro";color:#fff;background:rgba(15,24,48,.55);border-radius:999px;padding:2px 9px;pointer-events:none}
 #mpNetT::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#94a3b8;margin-right:5px}
 #mpNetT.good::before{background:#22c55e}#mpNetT.mid::before{background:#f59e0b}#mpNetT.bad::before{background:#dc2626}
+</style>`);
+// Trung 13/12: chữ trên nút không lệch, nhãn và thông báo trong trận không đè nhau, nút thoát trận cạnh nút camera
+document.head.insertAdjacentHTML('beforeend',`<style>
+/* chữ cong (Dink · Drop…) phủ cả nút ở mọi kiểu nút; hàng nút to của mức Dễ từng thu nó thành ô 40px ở góc trên bên trái */
+.pads .it svg.sk,.pads.kids .it svg.sk{position:absolute;inset:0;width:100%;height:100%}
+/* đang đánh giải: Hứng khởi một dòng, tên vòng đấu dòng dưới, thông báo lùi xuống theo */
+.sb:has(#tourTag:not([hidden])):has(#meter:not([hidden])) .ttag{top:calc(100% + 31px)}
+body:has(#tourTag:not([hidden])):has(#meter:not([hidden])) .notes{top:calc(118px + var(--st))}
+/* nút thoát trận: dưới nút camera khi màn dọc, bên trái nút camera khi màn ngang */
+.camb.exb svg{width:20px;height:20px}
+.camb.exb::after{content:"Chạm lần nữa để thoát";position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;background:#dc2626;color:#fff;font:700 12px "Be Vietnam Pro";padding:4px 9px;border-radius:9px;display:none;pointer-events:none}
+.camb.exb.arm{background:#dc2626;border-color:#fff}.camb.exb.arm::after{display:block}
+@media (orientation:portrait){.camb.exb{top:calc(184px + var(--st))}body.drilling .camb.exb{top:calc(202px + var(--st))}}
+@media (orientation:landscape){.camb.exb,body.drilling .camb.exb{right:calc(112px + var(--sr))}}
+@media (orientation:landscape) and (max-width:600px){.camb.exb,body.drilling .camb.exb{right:calc(62px + var(--sr));top:calc(56px + var(--st))}}
+/* Trung 13/12: màn dọc, khung trắng trên cùng (bảng tỷ số, khung Học chơi) rộng hết ngang màn hình, lề trái phải bằng lề trên; Hứng khởi nằm trong khung nên tự căn trái theo; 3 nút tròn lên cao hơn */
+@media (orientation:portrait){.sb{left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(6px + var(--st));width:auto;max-width:none;transform:none}.sb .side{flex:1 1 0;min-width:0}.sb .side .nm{max-width:none;min-width:0}.sb .side:not(.mid ~ .side) .sc{margin-left:auto}.sb .mid ~ .side .nm{margin-left:auto}
+ .dh{left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(6px + var(--st));max-width:none;margin:0}
+ .camb.setb{top:calc(76px + var(--st))}.camb:not(.setb){top:calc(124px + var(--st))}.camb.exb{top:calc(172px + var(--st))}
+ body.drilling .camb.setb{top:calc(94px + var(--st))}body.drilling .camb:not(.setb){top:calc(142px + var(--st))}body.drilling .camb.exb{top:calc(190px + var(--st))}}
 </style>`);
 window.__pik.mpdbg=()=>({IN:{k:IN.k,held:IN.held,c:IN.consumed},pl:P.plan?+(P.plan.T-now).toFixed(2):null,state,last:B.last,live:B.live,hits:B.hits});
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
