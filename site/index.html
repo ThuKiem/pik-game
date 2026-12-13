@@ -373,29 +373,28 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .sb .dot{width:8px;height:8px;border-width:1.5px}
 .sb .mid{flex:none;margin:0 2px;padding:1px 7px;border-radius:8px;background:rgba(29,31,51,.08)}
 .sb .mid small{display:none}.sb .mid b{font:800 12px/1.2 "Baloo 2";color:var(--mut);white-space:nowrap}
-.meter{left:calc(12px + var(--sl));top:calc(52px + var(--st));flex-direction:column;align-items:center;gap:1px;padding:3px 7px 2px;border-radius:9px}
-.meter b{gap:2px}.meter i{width:11px;height:7px;border-width:1.5px;border-radius:2px}
-.meter span{order:2;font-size:9px;line-height:1.1}.meter.full span::after{content:" đầy!"}
-.camb{top:calc(52px + var(--st))}
-.sb .ttag{top:44px;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;padding:2px 10px}
-.notes{top:calc(88px + var(--st));gap:4px}
+/* Hứng khởi sits inside the score bar box, in one row right under its left edge (Trung 13/12) */
+.sb .meter{left:-2px;top:calc(100% + 9px);right:auto;flex-direction:row;align-items:center;gap:5px;padding:2px 8px 2px 9px;border-radius:999px;zoom:1}
+.sb .meter b{gap:2px}.sb .meter i{width:12px;height:7px;border-width:1.5px;border-radius:2px}
+.sb .meter span{font-size:10px;line-height:1.2}.sb .meter.full span::after{content:" · đầy!"}
+.camb{top:calc(88px + var(--st))}
+.sb .ttag{top:calc(100% + 9px);right:-2px;left:auto;transform:none;white-space:nowrap;font-size:11px;padding:2px 10px}
+.notes{top:calc(94px + var(--st));gap:4px}
 .toast{font-size:13px;padding:0 10px}.hint{font-size:12px;padding:3px 10px}
-@media (orientation:portrait){body.drilling .camb{top:calc(106px + var(--st))}}
+@media (orientation:portrait){body.drilling .camb{top:calc(106px + var(--st))}.notes{max-width:calc(100% - 112px - var(--sl) - var(--sr))}}
 @media (orientation:landscape){
  .sb{left:50%;right:auto;width:auto;top:calc(6px + var(--st));height:40px;border-radius:999px}
  .sb .pz{width:30px;height:30px}.sb .sc{font-size:22px}.sb .side{font-size:14px}
  .sb .side .nm{max-width:110px}
- .meter{top:calc(8px + var(--st))}
  .camb,body.drilling .camb{top:calc(8px + var(--st))}
- .notes{top:calc(52px + var(--st))}
- .sb:has(.ttag:not([hidden]))~.notes{top:calc(74px + var(--st))}
+ .notes{top:calc(94px + var(--st))}
 }
 /* Trung 13/12: bigger screens (tablets, laptops, desktops) scale the match HUD and buttons up so they are not tiny; phones keep 1 */
 @media (min-width:700px) and (min-height:600px){:root{--hz:1.2}}
 @media (min-width:1000px) and (min-height:740px){:root{--hz:1.35}}
 @media (min-width:1500px) and (min-height:900px){:root{--hz:1.6}}
 @media (min-width:2200px) and (min-height:1300px){:root{--hz:2}}
-.sb,.meter,.camb,.notes,.dh,.it,.s5b,.kidnote{zoom:var(--hz,1)}
+.sb,.camb,.notes,.dh,.it,.s5b,.kidnote{zoom:var(--hz,1)}
 /* very narrow phones (320–359px): tighter score bar so both names still show */
 @media (orientation:portrait) and (max-width:359px){.sb{gap:4px;padding:0 5px 0 3px}.sb .side .nm{max-width:58px;font-size:13px}.sb .hav{width:22px;height:22px}.sb .sc{font-size:20px}.sb .mid{padding:1px 5px}}
 </style>
@@ -410,13 +409,13 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="side"><span class="nm" id="nP">Bạn</span><i class="dot" id="srvP" aria-label="đang giao"></i><span class="sc" id="sP">0</span></div>
   <div class="mid"><small id="callL">Gọi điểm</small><b id="call">0 – 0</b></div>
   <div class="side"><span class="sc" id="sA">0</span><i class="dot" id="srvA" aria-label="đang giao" hidden></i><span class="nm" id="nA">Máy</span></div>
+  <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
  </div>
  <div class="dh" id="dh" hidden><div class="l1"><button class="pz" id="bPause2" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/></svg></button><div class="dn"><b id="dhN"></b><span id="dhV"></span></div><div class="cnt"><b id="dhC"></b><span id="dhS"></span></div></div><div class="dots" id="dhD"></div></div>
  <div class="hand" id="hand" hidden><svg viewBox="0 0 54 66" aria-hidden="true"><path d="M20 4c3 0 5 2 5 5v20l3-1c3-1 5 0 6 2l1 2 3-1c3-1 5 1 5 3l3 0c3 0 5 2 5 5v9c0 9-7 16-16 16h-6c-6 0-10-3-13-8L6 40c-2-3-1-6 2-7s5 0 7 2l0-26c0-3 2-5 5-5z" fill="#fff" stroke="#1d1f33" stroke-width="3" stroke-linejoin="round"/></svg></div>
  <div class="relc" id="relc" hidden>Thả!</div>
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
- <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
  <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
  <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div></div>
  <div class="pops" id="pops"></div>
