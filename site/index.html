@@ -428,7 +428,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
  </div>
  <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
- <div class="kidnote" id="kidN" hidden>Không chạm thì vẫn tự đánh</div>
+ <div class="kidnote" id="kidN" hidden>Chạm một nút khi bóng tới để đánh</div>
 
  <!-- home -->
  <section class="scr home" id="home" hidden><div class="col">
@@ -518,7 +518,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
   <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất phát sáng vàng kèm chữ "Nên". Mức Khó không có gợi ý.</p>
   <p><b>Giao bóng.</b> Nhấn rồi thả một nút. Nhân vật thả bóng từ tay trái và đánh từ dưới lên.</p>
   <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình.</p>
-  <p><b>Kiểu 5 nút</b> (Cài đặt &gt; Kiểu nút). Mỗi nút là một cú: Dink, Drop, Drive, Slice, Lob. Nhấn đúng lúc vợt sáng, hoặc giữ rồi thả lúc vợt sáng; Drive gặp bóng cao tự thành Smash. Bật Tự vung vợt thì chỉ cần chọn cú, nhân vật tự vung đúng lúc; không chạm gì thì máy tự chọn cú. Bàn phím: J Dink, I Drop, K Drive, O Slice, L Lob. Bài học và Luyện tập vẫn dùng 3 nút ý định.</p>
+  <p><b>Kiểu 5 nút</b> (Cài đặt &gt; Kiểu nút). Mỗi nút là một cú: Dink, Drop, Drive, Slice, Lob. Nhấn đúng lúc vợt sáng, hoặc giữ rồi thả lúc vợt sáng; Drive gặp bóng cao tự thành Smash. Bật Tự canh nhịp thì chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc; không chạm gì thì không vung vợt. Bàn phím: J Dink, I Drop, K Drive, O Slice, L Lob. Bài học và Luyện tập vẫn dùng 3 nút ý định.</p>
   <p><b>Bàn phím.</b> J Giữ bóng, K Tấn công, L Bất ngờ; mũi tên trái hoặc phải lúc thả để chọn hướng; W A S D để chạy; Space giao bóng; Esc tạm dừng.</p>
   <button class="ybtn" id="bHowOk">Đã hiểu</button>
  </div></div>
@@ -1207,7 +1207,7 @@ function clearBody(A,wrist,d,Lp){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new 
 // ready position, as in coaching photos (Selkirk "ready position"): both arms out in front, elbows slightly bent, the fist at lower-chest
 // height with the thumb on top, the wrist straight and firm, so the paddle stands nearly upright, tip leaning a little to the backhand side
 // (blended in by the weight of the ready / side-shuffle clips, so swings and runs keep their mocap)
-const READY={wrist:[-.05,.62,.4],left:[.16,-.03,-.02],pole:[-.7,-1,-.2],cock:12,pron:-12};
+const READY={wrist:[-.02,.67,.4],left:[.16,-.03,-.02],pole:[-.7,-1,-.2],cock:12,pron:-12};
 function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.getEffectiveWeight():0},w=Math.min(1,wt('ready')+wt('shuffle'))*(A.readyW??1);if(w<.01)return;
  const Bn=A.C.B,k=A.H/1.62,sRw=Bn.RightArm.getWorldPosition(new V3());if(!Bn.RightHandMiddle1)return;
  const q0=Bn.RightHand.getWorldQuaternion(new Q4());
@@ -1227,13 +1227,13 @@ function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.
   ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,lw,Bn.LeftArm.getWorldPosition(new V3()).add(dirW(A,new V3(.7,-1,-.2))),w*.85,null)}}
 // keep the wrist inside a human range: bent toward the palm or back at most ~70°, toward the little finger ~35°, toward the thumb ~20°;
 // anything beyond that is taken out of the hand (the paddle turns with it), so the wrist never looks broken
-const WLIM={cone:65,flex:[-65,65],dev:[-35,20]};
+const WLIM={cone:65,flex:[-65,65],dev:[-35,20]},WLIM_SRV={cone:65,flex:[-65,65],dev:[-35,40]};
 function wristAngles(A){const Bn=A.C.B,w=n=>Bn[n].getWorldPosition(new V3()),W=w('RightHand'),fa=W.clone().sub(w('RightForeArm')).normalize(),f=w('RightHandMiddle1').sub(W).normalize(),s0=w('RightHandIndex1').sub(w('RightHandPinky1')),s=s0.addScaledVector(f,-s0.dot(f)).normalize(),n=new V3().crossVectors(s,f);
  return{fa,f,s,n,flex:Math.atan2(fa.dot(n),fa.dot(f))*57.3,dev:Math.atan2(fa.dot(s),fa.dot(f))*57.3}}
-function wristLimit(A){const Bn=A.C.B;if(!Bn.RightHandMiddle1||!Bn.RightHandIndex1||!Bn.RightHandPinky1)return;
+function wristLimit(A,L=WLIM){const Bn=A.C.B;if(!Bn.RightHandMiddle1||!Bn.RightHandIndex1||!Bn.RightHandPinky1)return;
  {const a=wristAngles(A),th=a.f.angleTo(a.fa)*57.3; // first a cone: the hand never folds more than ~65° off the forearm line
-  if(th>WLIM.cone){const ax=new V3().crossVectors(a.f,a.fa);if(ax.lengthSq()<1e-8)ax.copy(a.s);ax.normalize();setWorldQ(Bn.RightHand,new Q4().setFromAxisAngle(ax,(th-WLIM.cone)/57.3).multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
- for(let it=0;it<3;it++){const a=wristAngles(A),ef=a.flex-clamp(a.flex,WLIM.flex[0],WLIM.flex[1]),ed=a.dev-clamp(a.dev,WLIM.dev[0],WLIM.dev[1]);if(Math.abs(ef)<.5&&Math.abs(ed)<.5)break;
+  if(th>L.cone){const ax=new V3().crossVectors(a.f,a.fa);if(ax.lengthSq()<1e-8)ax.copy(a.s);ax.normalize();setWorldQ(Bn.RightHand,new Q4().setFromAxisAngle(ax,(th-L.cone)/57.3).multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
+ for(let it=0;it<3;it++){const a=wristAngles(A),ef=a.flex-clamp(a.flex,L.flex[0],L.flex[1]),ed=a.dev-clamp(a.dev,L.dev[0],L.dev[1]);if(Math.abs(ef)<.5&&Math.abs(ed)<.5)break;
   const q=new Q4().setFromAxisAngle(a.s,-ef/57.3).multiply(new Q4().setFromAxisAngle(a.n,-ed/57.3));setWorldQ(Bn.RightHand,q.multiply(Bn.RightHand.getWorldQuaternion(new Q4())))}}
 function postIK(A){
  const S=A.srv,rc=A.reach;if(!A.C)return;
@@ -1287,10 +1287,10 @@ function postIK(A){
  }
  // keep the wrist natural, then move the arm so the paddle face is still where the stroke put it
  const Fw=(S&&S.planned)||A.reach?A.C.padG.userData.face.getWorldPosition(new V3()):null;
- wristLimit(A);
+ const WL=S&&S.planned?WLIM_SRV:WLIM;wristLimit(A,WL);
  if(Fw)for(let it=0;it<2;it++){const F=A.C.padG.userData.face.getWorldPosition(new V3()),dF=Fw.clone().sub(F);if(dF.lengthSq()<1e-6)break;
   const Wr=Bn.RightHand.getWorldPosition(new V3()).add(dF),hq=Bn.RightHand.getWorldQuaternion(new Q4());
-  ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,Wr,Bn.RightForeArm.getWorldPosition(new V3()),1,hq);wristLimit(A)}
+  ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,Wr,Bn.RightForeArm.getWorldPosition(new V3()),1,hq);wristLimit(A,WL)}
 }
 // bend the knees: lower the hips and keep both feet planted
 function crouch(A,c){const Bn=A.C.B,ft=[],legs=[['LeftUpLeg','LeftLeg','LeftFoot'],['RightUpLeg','RightLeg','RightFoot']];
@@ -1543,7 +1543,7 @@ function hitBall(A,n){
  if(state==='serve'){state='rally'}
  if(!autoP&&!drill){
   if(O===P&&B.hits===2)ruleHint('b2','Bóng trả giao cũng phải nảy rồi mới được đánh.');
-  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút để chọn kiểu đánh, hoặc cứ để nhân vật tự đánh.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
+  else if(O===P&&B.hits>=3&&kitchenWarn===0&&(hintN.tim||0)<3)ruleHint('tim',diff==='easy'?'Chạm một nút khi bóng bay tới để đánh. Không chạm thì nhân vật không vung vợt.':'Nhấn giữ một nút khi bóng bay tới, thả ra lúc vợt sáng nhất.');
   else if((A===P&&B.hits<=2)||(A===P&&kitchenWarn===0))hint('')}
  if(A===P&&!autoP&&prefs.vib&&navigator.vibrate)try{navigator.vibrate(kind==='smash'?30:15)}catch(e){}
  flash(Bc);snd('hit',B.v.length()/16,Bc);
@@ -1655,7 +1655,7 @@ function moveAth(A,dt){
  if(state==='rally'&&!swinging&&A.plan&&!A.plan.out&&B.live&&B.last!==A.idx){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
   if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):mpRemote(A)?(MPX.RIN.as?1.5:1.1):1.45)*A.T.reach;const dd=A.plan.D.distanceTo(h);
-   if(A===P&&!autoP&&!drill&&diff==='hard'&&!IN.k&&!MPX.on&&!(s5()&&prefs.autosw)){} // Khó: không bấm thì không vung vợt
+   if(A===P&&!autoP&&!drill&&!IN.k&&!MPX.on){} // mọi mức, mọi kiểu nút: không bấm thì không vung vợt
    else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]?predict(A,true):null}}
  }
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
@@ -1824,7 +1824,7 @@ $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
 $('bWatch').onclick=()=>{savePick();autoP=true;startMatch()};
 // switches (same values in pause and settings)
-const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự vung vợt (kiểu 5 nút)']];
+const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)']];
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false)}skUI();
 function syncToggles(){document.querySelectorAll('.tg').forEach(b=>b.setAttribute('aria-checked',!!prefs[b.dataset.k]))}
 for(const el of[$('tgsP'),$('tgsS')])for(const[k,t]of TOG){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
