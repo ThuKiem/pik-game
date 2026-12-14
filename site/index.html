@@ -65,6 +65,10 @@ body.drilling .toast{font-size:20px;padding:2px 16px;border-width:3px}
 .ptc b{font:800 70px/.95 "Baloo 2";--ts:6px;text-shadow:0 5px 0 #F08C1A}
 .ptc b.w{font-size:44px;line-height:1.1}
 .ptc small{font:800 21px/1.15 "Baloo 2";--ts:4px;max-width:250px;overflow:hidden;text-overflow:ellipsis}
+/* Trung 14/12: lý do bóng của bạn hỏng, nhãn màu dưới tỉ số */
+.ptc small.mt{-webkit-text-stroke:0;color:var(--ink);background:var(--mc);border:3px solid var(--ink);border-radius:999px;padding:1px 12px;margin-top:6px;font-size:17px;max-width:300px}
+.m-late{--mc:#9fd3ff}.m-early{--mc:#FFE98A}.m-wide{--mc:#ffc9a8}.m-ok{--mc:#e4e7ee}.m-nop{--mc:#fff}
+.mrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font:700 13px 'Be Vietnam Pro'}.mrow i{font-style:normal;padding:1px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--mc);white-space:nowrap}
 .ptc.k-op b{text-shadow:0 5px 0 #9aa3b5}.ptc.k-so b{text-shadow:0 5px 0 #2b7fc0}
 .ptc.on{visibility:visible;animation:ptcF var(--d,1.1s) linear forwards}
 .ptc.on svg{animation:ptcB var(--d,1.1s) cubic-bezier(.2,1.4,.4,1) forwards}
@@ -110,7 +114,7 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .pops{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
 .pop{position:absolute;transform:translate(-50%,-100%);font:800 16px "Baloo 2";padding:1px 12px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--ink);white-space:nowrap;animation:popup 1s ease-out forwards}
 .pop.shot.giu{background:var(--giu);color:#fff}.pop.shot.tan{background:var(--tan);color:#fff}.pop.shot.bat{background:var(--bat);color:#fff}
-.pop.gr{border-color:var(--ink);font-size:15px}.pop.gr.ok{background:var(--y)}
+.pop.gr{border-color:var(--ink);font-size:15px}.pop.gr.ok{background:var(--y)}.pop.gr.early{background:#FFE98A}.pop.gr.late{background:#9fd3ff}
 .pop.cheer{font-size:32px;color:var(--y);background:none;border:0;-webkit-text-stroke:2px var(--ink);transform:translate(-50%,-50%) rotate(-4deg)}
 @keyframes popup{0%{opacity:0;margin-top:8px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-20px}}
 .meter{position:absolute;left:calc(12px + var(--sl));top:calc(80px + var(--st));display:flex;align-items:center;gap:6px;background:rgba(29,31,51,.72);border-radius:999px;padding:4px 10px 4px 12px;z-index:4;pointer-events:none}
@@ -675,6 +679,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="bigst" id="drS"></div>
   <div class="dots" id="drD"></div>
   <div class="muted" id="drM"></div>
+  <div class="mrow" id="drMiss" hidden></div>
   <button class="ybtn" id="drAgain">Tập lại</button>
   <div class="grid2"><button id="drOther">Bài khác</button><button id="drHome">Trang chủ</button></div>
  </div></div>
@@ -685,6 +690,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="score"><img class="av" id="oMe" width="56" height="56" alt=""><span id="oS"></span><img class="av" id="oAi" width="56" height="56" alt=""></div>
   <div class="muted" id="oSub"></div>
   <div class="stats"><div><b id="oR">0</b>chạm, pha dài nhất</div><div><b id="oOk">0</b>cú Chuẩn</div><div><b id="oK">0</b>lỗi vùng bếp</div></div>
+  <div class="mrow" id="oMiss" hidden></div>
   <div style="font-size:14px;line-height:1.45" id="oTip"></div>
   <button class="ybtn" id="bAgain">Đấu lại</button>
   <button id="bChange">Đổi nhân vật hoặc mức</button>
@@ -1602,7 +1608,7 @@ function asOn(){if(noAssist)return false;const a=prefs.asst||{};return a[diff]!=
 // Tự canh nhịp: chỉ kiểu 5 nút, dùng được ở Dễ, Vừa, Khó; Pro không dùng
 const autoSw=()=>s5()&&!!prefs.autosw&&diff!=='pro';
 const RULES={std:{name:'Chuẩn',d:'Chỉ bên giao được điểm, thua pha thì đổi giao'},fast:{name:'Nhanh',d:'Pha nào cũng tính điểm'}};
-const newStats=()=>({specials:[0,0],pFaults:{},sideouts:0,faults:{},res:[],miss:0,far:0,grades:{},kinds:{},rallies:[],serves:0,serveRes:[]});
+const newStats=()=>({mc:{},specials:[0,0],pFaults:{},sideouts:0,faults:{},res:[],miss:0,far:0,grades:{},kinds:{},rallies:[],serves:0,serveRes:[]});
 let stats=newStats();let pointWait=1.7;const seenRule=new Set(),hintN={};
 let now=0,state='menu',stT=0,server=0,score=[0,0],rallyMax=0,totalHits=0;
 let TARGET=11;
@@ -1645,7 +1651,7 @@ const FACE_OPEN={dink:.65,forehand:.18,backhand:.18,volley:.22,bvolley:.22,smash
 const LEAD={forehand:.55,volley:.42,smash:.6,backhand:.55,bvolley:.42,dink:.42};
 // máy đọc người chơi: lúc người vung vợt, máy nhìn nút đang giữ và hướng vuốt để đoán cú sắp tới rồi chạy trước (tỷ lệ đọc trúng theo mức)
 function botRead(R,O){const pl=O.plan;R.read=null;if(drill||!botIQ(R)||!pl||pl.out||O!==P||autoP||!IN.k||Math.random()>(DIFF[diff].read||0))return;
- try{const kind=IN.shot?kind5(O,IN.shot,pl.P):humanKind(O,IN.k,pl.n,pl.P,IN.alt),ax=Math.abs(IN.aim)>.2?IN.aim:0,g=shotTarget(O,kind,IN.k,ax,pl.P,false);
+ try{const kind=IN.shot?kind5(O,IN.shot,pl.P):humanKind(O,IN.k,pl.n,pl.P,IN.alt),ax=Math.abs(IN.aim)>.2?IN.aim:diff==='easy'?0:straightAx(pl.P),g=shotTarget(O,kind,IN.k,ax,pl.P,false);
   let T=g.T;if(kind==='drive'||kind==='smash')T/=O.T.power;
   const r=predict(R,false,{st:{p:pl.P.clone(),v:aimShot(pl.P,g.tx,g.tz,T,g.w),w:g.w,netted:false},t0:Math.max(0,pl.T-now),hits:B.hits+1});
   if(r&&!r.out){R.read=r.D.clone();dlog('READ',R.idx,kind,r.n,r.D.x.toFixed(1),r.D.z.toFixed(1))}}catch(e){dlog('READERR',e.message)}}
@@ -1694,6 +1700,36 @@ function shotTarget(A,kind,intent,ax,F,rnd=true){
   default:{const sg=Math.abs(ax)>.15?Math.sign(ax):(R()<.5?-1:1);tx=sg*W*.4;tz=o*(K+.3+R()*.6);T=Math.max(.8,fz/8+.5);w=-25}
  }
  return{tx,tz,T,w}}
+// Trung 14/12: từ mức Vừa, cú đánh của người chơi hỏng thật khi lệch nhịp hay trượt hướng quá tay. Mức Dễ và Học chơi giữ trợ giúp như cũ.
+// Tỉ lệ hỏng theo mức: ok = cú Chuẩn, off = thả sớm hoặc giữ muộn (Trung chốt tỉ lệ trúng: Vừa 97% / 75%, Khó 93% / 60%, Pro 90% / 50%)
+const MISS={mid:{ok:.03,off:.25},hard:{ok:.07,off:.4},pro:{ok:.1,off:.5}};
+const LOWK={dink:1,drop:1,short:1};
+// lý do hỏng: long (thả sớm, bóng cao và dài ra cuối sân), net (giữ muộn, bóng thấp vào lưới), wide (trượt hướng quá tay, ra biên dọc), edge (đúng nhịp nhưng ngắm sát vạch)
+function missWhy(kind,gr,lv=diff){const M=MISS[lv];if(!M||!gr||gr.prov||(drill&&drill.learn)||!['ok','early','late'].includes(gr.g))return null;
+ const a=Math.abs(gr.aim||0),ov=gr.ov||0;
+ if(ov>0&&Math.random()<Math.min(.95,ov*1.6*(lv==='pro'?1.25:1)))return'wide';
+ if(gr.g==='early')return Math.random()<M.off*clamp(.7+(gr.e||0)/.4,.6,1.4)?'long':null;
+ if(gr.g==='late')return Math.random()<M.off?'net':null;
+ return Math.random()<M.ok*(.6+.8*a)?(a>.6?'edge':LOWK[kind]?'net':'long'):null}
+// đổi đích cú đánh cho đúng lý do hỏng; net: trả về netV (vận tốc đánh thẳng vào thân lưới)
+function shotMiss(why,kind,o,F,s,aim){
+ if(why==='long'){s.tx=clamp(s.tx,-(W/2-.3),W/2-.3);s.tz=o*(L/2+.4+Math.random()*1.2);s.T*=1.15}
+ else if(why==='wide'||why==='edge'){const sg=Math.sign(aim||0)||(Math.random()<.5?-1:1);s.tx=sg*(W/2+.3+Math.random()*(why==='wide'?.9:.35));s.tz=o*clamp(Math.abs(s.tz),.8,L/2-.4)}
+ else if(why==='net'){const hs=kind==='drive'||kind==='smash'?13:kind==='slice'?11:7;s.netV=shotVel(F,new V3(clamp(s.tx*.6,-W/2+.4,W/2-.4),.3+Math.random()*.3,o*.05),Math.max(.12,Math.abs(F.z)/hs));s.w=0}
+ return s}
+// cú không hỏng (từ mức Vừa): giữ trong sân, cách vạch 0,2 m
+function shotSafe(s,o){s.tx=clamp(s.tx,-(W/2-.2),W/2-.2);s.tz=o*clamp(Math.abs(s.tz),.6,L/2-.25);return s}
+// không trượt (từ mức Vừa): bóng đi thẳng theo chỗ đánh, không tự né đối thủ
+const straightAx=F=>clamp(F.x/(W*.4),-.7,.7);
+const MCAT={long:'early',net:'late',wide:'wide',edge:'ok'};
+const MLAB={late:'Muộn → lưới',early:'Sớm → dài',wide:'Trượt hướng → biên',ok:'Đúng nhịp, vẫn hỏng',nop:'Chưa bấm'};
+const f2=x=>x.toFixed(2).replace('.',',');
+// dòng báo vì sao hỏng: {t: chữ, c: nhóm màu}
+function missText(m){const c=m.g==='ok'?'ok':MCAT[m.why];
+ if(m.why==='wide')return{t:'Trượt hướng quá → ra biên',c};
+ if(m.why==='edge')return{t:'Sát vạch quá → ra biên',c};
+ if(m.why==='long')return{t:m.g==='early'?'Sớm'+(m.e>.005?' '+f2(m.e)+' s':'')+' → bóng dài':'Đúng nhịp, bóng dài',c};
+ return{t:m.g==='late'?'Muộn'+(m.dt>.005?' '+f2(m.dt)+' s':'')+' → vào lưới':'Đúng nhịp, bóng thấp → vào lưới',c}}
 function aimBase(A){const away=clamp(-ATH[1-A.idx].holder.position.x/(W/2)*.9,-1,1);return isHard()?0:diff==='mid'?away*.6:away}
 function autoAim(A,human){const O=ATH[1-A.idx],away=clamp(-O.holder.position.x/(W/2)*.9,-1,1);
  if(human&&isHard())return(Math.random()-.5)*.4;
@@ -1703,15 +1739,15 @@ function autoAim(A,human){const O=ATH[1-A.idx],away=clamp(-O.holder.position.x/(
 function gradeHit(){const g=gradeHit0();if(s5()&&IN.shot&&!g.shot&&g.k===IN.k&&!['auto','weak','wild'].includes(g.g))g.shot=IN.shot;return g}
 function gradeHit0(){
  // không bấm: Dễ đỡ vụng (bổng yếu), Vừa đỡ lệch hướng ra ngoài, Khó không vung vợt (xem moveAth)
- if(autoSw()){if(!IN.k)return{g:'auto',k:aiIntent(P,'mid'),sp:.1,aim:0};if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt:IN.held?IN.alt:IN.altRel,shot:IN.shot,sp:.05,aim:IN.held?IN.aim:IN.aimRel}}
+ if(autoSw()){if(!IN.k)return{g:'auto',k:aiIntent(P,'mid'),sp:.1,aim:0};if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt:IN.held?IN.alt:IN.altRel,shot:IN.shot,sp:.05,aim:IN.held?IN.aim:IN.aimRel,ov:IN.held?IN.ov:IN.ovRel}}
  if(!IN.k&&!drill)return diff==='easy'?{g:'weak',k:'bat',sp:.35,aim:0}:{g:'wild',k:'tan',sp:0,aim:0};
  if(!IN.k)return{g:'auto',k:diff==='easy'?aiIntent(P,'mid'):'giu',sp:diff==='easy'?.1:.26,aim:0};
  const alt=IN.held?IN.alt:IN.altRel;
  if(diff==='easy'){const a=IN.held?IN.aim:IN.aimRel;if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt,sp:.08,aim:a}}
- if(IN.held){IN.consumed=true;return{g:'late',k:IN.k,alt,sp:.3,aim:IN.aim}}
+ if(IN.held){IN.consumed=true;return{g:'late',k:IN.k,alt,sp:.3,aim:IN.aim,ov:IN.ov}}
  const dt=IN.rel-now,w=WIN[diff]*P.T.win;
- if(dt>=-w&&dt<=.02)return{g:'ok',k:IN.k,alt,sp:.05,aim:IN.aimRel};
- return{g:'early',k:IN.k,alt,sp:Math.min(.55,.22+(-dt-w)*.6),aim:IN.aimRel}
+ if(dt>=-w&&dt<=.02)return{g:'ok',k:IN.k,alt,sp:.05,aim:IN.aimRel,ov:IN.ovRel};
+ return{g:'early',k:IN.k,alt,sp:Math.min(.55,.22+(-dt-w)*.6),aim:IN.aimRel,ov:IN.ovRel,e:-dt-w}
 }
 const TRANS={easy:2.4,mid:1.8,hard:1.4,pro:1.2};
 function setHome(A,kind,F){let z;
@@ -1740,11 +1776,11 @@ function hitBall(A,n){
  B.held=null;B.drop=false;A.read=null;
  let intent,gr=null,ax;
  if(serve){intent=A.srv.k;ax=human&&Math.abs(A.srv.aim)>.2?A.srv.aim:0}
- else if(human){gr=A===P?gradeHit():mpGrade(A);intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:autoAim(A,true);if(A===P)stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
+ else if(human){gr=A===P?gradeHit():mpGrade(A);intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:diff==='easy'||(drill&&drill.learn)?autoAim(A,true):straightAx(Bc);if(A===P)stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
  else{intent=B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
   if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
  const kind=serve?'serve':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
- let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=.12;
+ let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=.12,netV=null,miss=null;
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
  if(gr&&gr.g==='weak'){tx=ax*W*.25;tz=o*(K+.5+Math.random()*1.8);T=1.6+Math.random()*.25;w=0} // đỡ vụng: bóng bổng cao, rơi giữa sân
  if(gr&&gr.g==='wild'){const sg=Math.random()<.5?-1:1;tx=sg*(W/2+.9+Math.random()*1.2);tz=o*(L/2-2.5+Math.random()*2);T=.95+Math.random()*.2;w=20} // lệch hướng: bóng bay ra ngoài biên dọc
@@ -1760,9 +1796,12 @@ function hitBall(A,n){
   else if(sp==='rocket'&&kind==='drive'){special=sp;tz=o*(L/2-.45);T*=.74;w=110}
   else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}}
  if(special||(drill&&A===AI)){}
- else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93}
+ else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93;
+  if(!serve&&MISS[diff]&&!(drill&&drill.learn)){const why=missWhy(kind,gr),q={tx,tz,T,w};
+   if(why){shotMiss(why,kind,o,Bc,q,gr.aim);netV=q.netV;if(A===P)miss={why,g:gr.g,e:gr.e,t:now};dlog('PMISS',why,gr.g,kind)}else shotSafe(q,o);
+   ({tx,tz,T,w}=q)}}
  else{const e=d.err*(kind==='smash'?.5:kind==='serve'?.4:1);if(Math.random()<e){tx+=(Math.random()<.5?-1:1)*(1.2+Math.random()*1.2);tz+=o*(Math.random()*1.6)}else{tx+=(Math.random()-.5)*.6;tz+=o*(Math.random()-.5)*.6}}
- B.v.copy(aimShot(Bc,tx,tz,T,w,clr));B.shot={kind,from:Bc.toArray().map(v=>+v.toFixed(2)),tx:+tx.toFixed(2),tz:+tz.toFixed(2),T:+T.toFixed(2),v:B.v.toArray().map(v=>+v.toFixed(2))};B.w=w;if(gr&&gr.g==='weak')B.shot.weak=1;B.p.copy(Bc);if(over>0)phys(B,over,null);if(drill)drillHit(A,kind,gr,Bc,w);
+ B.v.copy(netV||aimShot(Bc,tx,tz,T,w,clr));B.miss=miss;B.shot={kind,from:Bc.toArray().map(v=>+v.toFixed(2)),tx:+tx.toFixed(2),tz:+tz.toFixed(2),T:+T.toFixed(2),v:B.v.toArray().map(v=>+v.toFixed(2))};B.w=w;if(gr&&gr.g==='weak')B.shot.weak=1;B.p.copy(Bc);if(over>0)phys(B,over,null);if(drill)drillHit(A,kind,gr,Bc,w);
  B.live=true;B.last=A.idx;B.bounces=0;B.netted=false;B.hits++;if(drill&&A===AI&&drill.cur().feed)B.hits=Math.max(B.hits,3);totalHits++;rallyMax=Math.max(rallyMax,B.hits);
  stats.kinds[kind]=(stats.kinds[kind]||0)+1;if(serve)stats.serves++;
  // fill the meter: a Chuẩn for the player; for the computer, a chance by level
@@ -1829,10 +1868,12 @@ function point(w,why){
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
  let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
  const nl=NL(),lo=w!==0&&!autoP?'lo':'';
+ const mt=w===1&&B.last===0&&B.miss&&!autoP?missText(B.miss):null;if(mt)stats.mc[mt.c]=(stats.mc[mt.c]||0)+1;
  if(rules==='std'&&w!==server){server=w;stats.sideouts++;if(nl)ptCall('so',score[0]+' – '+score[1],why);
   if(!autoP&&nl===2&&!seenRule.has('sideout')&&!ex){seenRule.add('sideout');ex=EXPLAIN.sideout;exKey='sideout'}}
  else{score[w]++;server=w;if(nl){const f=score[w]>=TARGET&&score[w]-score[1-w]>=2;const gp=!f&&[0,1].some(k=>score[k]>=TARGET-1&&score[k]>score[1-k]);ptCall(f?(w===0||autoP?'win':'lose'):w===0||autoP?'me':'op',score[0]+' – '+score[1],why,gp)}
   {const e=$(w===0?'sP':'sA');e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
+ if(mt&&nl){const e=$('ptcS');e.textContent=mt.t;e.className='mt m-'+mt.c;e.hidden=false}
  const fin=score[w]>=TARGET&&score[w]-score[1-w]>=2;crowd(fin&&(w===0||autoP)?'roar':w===0||autoP?'cheer':'clap',w,fin);
  hint('');pointWait=1.7;hud();resetIN();{const q=serveSpots();q.S.walkTo=q.sp;q.R.walkTo=q.rp}
  if(!autoP&&w===0&&diff==='easy'&&nl===2)pop(['Giỏi lắm!','Hay quá!','Tuyệt!'][score[0]%3],P.holder.position.clone().add(new V3(0,P.H+.9,0)),'cheer');
@@ -1892,19 +1933,21 @@ function moveAth(A,dt){
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
 }
 // ---------- input: hold an intent, slide to aim, release when the paddle glows ----------
-const IN={shot:null,k:null,held:false,t0:0,x0:0,y0:0,aim:0,rel:-9,aimRel:0,pid:null,consumed:false,alt:false,altRel:false};
-function resetIN(){IN.k=null;IN.shot=null;IN.held=false;IN.aim=0;IN.aimRel=0;IN.rel=-9;IN.consumed=false;IN.alt=IN.altRel=false;padsUI()}
-function press(k,x,y=0){if(state==='menu'||state==='over'||autoP||paused)return;if(drill&&drill.learn&&drill.cur().intro){introTap(k);return}audioOn();if(drill&&state==='rally')drill.pressed=true;IN.shot=null;IN.k=k;IN.held=true;IN.t0=now;IN.x0=x;IN.y0=y;IN.aim=0;IN.alt=false;IN.consumed=false;padsUI()}
+const IN={shot:null,k:null,held:false,t0:0,x0:0,y0:0,aim:0,rel:-9,aimRel:0,pid:null,consumed:false,alt:false,altRel:false,ov:0,ovRel:0}; // ov: trượt quá tay (phần vượt 1,15 lần quãng trượt tối đa)
+function resetIN(){IN.k=null;IN.shot=null;IN.held=false;IN.aim=0;IN.aimRel=0;IN.ov=IN.ovRel=0;IN.rel=-9;IN.consumed=false;IN.alt=IN.altRel=false;padsUI()}
+function press(k,x,y=0){if(state==='menu'||state==='over'||autoP||paused)return;if(drill&&drill.learn&&drill.cur().intro){introTap(k);return}audioOn();if(drill&&state==='rally')drill.pressed=true;IN.shot=null;IN.k=k;IN.held=true;IN.t0=now;IN.x0=x;IN.y0=y;IN.aim=0;IN.ov=0;IN.alt=false;IN.consumed=false;padsUI()}
 // kiểu 5 nút: nhấn (hoặc giữ rồi thả) đúng lúc vợt sáng; cú đã chọn giữ nguyên tới lúc đánh
 function press5(sh,x,y=0){if(!SHOT5[sh])return;if(drill&&drill.learn&&drill.cur().intro5){if(state!=='menu'&&!paused)introTap5(sh);return}press(SHOT5[sh].k,x,y);if(!IN.held)return;IN.shot=sh;IN.alt=SHOT5[sh].alt;padsUI()}
 // slide onto another button to switch intent; swipe up (Medium/Hard) for the button's second shot; sideways to aim
 function aimMove(x,y){if(!IN.held)return;
- if(IN.shot){for(const b of document.querySelectorAll('#pads .s5b')){const sh=b.dataset.s;if(sh===IN.shot)continue;const r=b.getBoundingClientRect();if(Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<r.width*.4){IN.shot=sh;IN.k=SHOT5[sh].k;IN.alt=SHOT5[sh].alt;IN.x0=x;IN.y0=y;IN.aim=0;padsUI();return}}IN.aim=clamp((x-IN.x0)/70,-1,1);return}
+ if(IN.shot){for(const b of document.querySelectorAll('#pads .s5b')){const sh=b.dataset.s;if(sh===IN.shot)continue;const r=b.getBoundingClientRect();if(Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<r.width*.4){IN.shot=sh;IN.k=SHOT5[sh].k;IN.alt=SHOT5[sh].alt;IN.x0=x;IN.y0=y;IN.aim=0;IN.ov=0;padsUI();return}}aimSet(x);return}
  for(const b of document.querySelectorAll('#pads .it')){if(b.dataset.k===IN.k)continue;const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  if(Math.hypot(x-cx,y-cy)<r.width*.42){IN.k=b.dataset.k;IN.x0=x;IN.y0=y;IN.aim=0;IN.alt=false;padsUI();return}}
- IN.aim=clamp((x-IN.x0)/70,-1,1);
+  if(Math.hypot(x-cx,y-cy)<r.width*.42){IN.k=b.dataset.k;IN.x0=x;IN.y0=y;IN.aim=0;IN.ov=0;IN.alt=false;padsUI();return}}
+ aimSet(x);
  if(diff!=='easy'&&state!=='serve'){const dy=y-IN.y0;if(!IN.alt&&dy<-30)IN.alt=true;else if(IN.alt&&dy>-14)IN.alt=false}}
-function release(){if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;IN.altRel=IN.alt;
+function aimSet(x){const r=(x-IN.x0)/70;IN.aim=clamp(r,-1,1);IN.ov=Math.max(0,Math.abs(r)-1.15)}
+function release(){if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;IN.ovRel=IN.ov;IN.altRel=IN.alt;
+ if(B.miss&&B.miss.g==='late'&&B.miss.dt==null&&now-B.miss.t<.6)B.miss.dt=now-B.miss.t; // đo muộn bao lâu: lúc thả nút sau cú đánh
  if(IN.consumed){IN.k=null;IN.consumed=false}
  else if(state==='serve'&&server===0&&P.srv&&!P.srv.started)doServe(IN.k,IN.aimRel);
  padsUI()}
@@ -1954,7 +1997,7 @@ function ptBurst(){let d='';const n=15;for(let i=0;i<n*2;i++){const a=i/(n*2)*Ma
  return `<defs><radialGradient id="ptcG" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="var(--bi)"/><stop offset=".55" stop-color="var(--bf)"/><stop offset="1" stop-color="var(--bf)"/></radialGradient></defs>${sp}<path class="bst" d="${d}Z"/>`+
   star(-128,-78,1.3)+star(124,62,1)+star(-112,70,.8)+ball(150,-40,1.1)+ball(-152,18,.9)}
 const PTC={gp:'ĐIỂM QUYẾT ĐỊNH!',me:'ĐIỂM!',op:'Máy ghi điểm',so:'Đổi giao',win:'THẮNG TRẬN!',lose:'Máy thắng trận'};
-function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurst();$('ptcT').textContent=gp&&(kind==='me'||kind==='op')?PTC.gp:tt||PTC[kind];$('ptcB').textContent=big;$('ptcB').className='';$('ptcS').textContent=sub;$('ptcS').hidden=!sub;
+function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurst();$('ptcT').textContent=gp&&(kind==='me'||kind==='op')?PTC.gp:tt||PTC[kind];$('ptcB').textContent=big;$('ptcB').className='';$('ptcS').textContent=sub;$('ptcS').className='';$('ptcS').hidden=!sub;
  el.querySelectorAll('.cf').forEach(x=>x.remove());
  if(kind==='me'||kind==='win'){const C=['#ff5d8f','#3ec1f3','#ffd23f','#7ee081','#ff8c42','#b98cff'];for(let i=0;i<(kind==='win'?16:8);i++){const c=document.createElement('span'),a=Math.random()*Math.PI*2,r=130+Math.random()*70;c.className='cf';c.style.background=C[i%C.length];
   c.style.setProperty('--dx',(Math.cos(a)*r).toFixed(0)+'px');c.style.setProperty('--dy',(Math.sin(a)*r*.7+40).toFixed(0)+'px');c.style.setProperty('--rt',((Math.random()-.5)*720).toFixed(0)+'deg');el.insertBefore(c,el.querySelector('.tx'))}}
@@ -2165,12 +2208,14 @@ function showOver(w){
  $('oMe').src=AV(pick.me);$('oAi').src=AV(pick.ai);$('oS').textContent=score[0]+' – '+score[1];
  $('oSub').textContent=myName()+' đấu '+CH[pick.ai].name+' · Mức '+DIFF[diff].name+' · Luật '+RULES[rules].name.toLowerCase();
  $('oR').textContent=rallyMax;$('oOk').textContent=stats.grades.ok||0;$('oK').textContent=stats.pFaults['Vô lê trong vùng bếp']||0;
- $('oTip').innerHTML='<b>Gợi ý lần sau:</b> '+tip();
+ missRow($('oMiss'),stats.mc);$('oTip').innerHTML='<b>Gợi ý lần sau:</b> '+tip();
  fire('over',w);
 }
-function tip(){const f=stats.pFaults,g=stats.grades,k=f['Vô lê trong vùng bếp']||0;
+function missRow(el,mc){const ks=Object.keys(MLAB).filter(k=>mc[k]).sort((a,b)=>mc[b]-mc[a]);el.hidden=!ks.length;el.innerHTML=ks.length?'<span>Quả hỏng:</span>'+ks.map(k=>`<i class="m-${k}">${MLAB[k]} ${mc[k]}</i>`).join(''):''}
+function tip(){const f=stats.pFaults,g=stats.grades,k=f['Vô lê trong vùng bếp']||0,mc=stats.mc,mk=['late','early','wide'].sort((a,b)=>(mc[b]||0)-(mc[a]||0))[0];
  if(autoP)return'Đến lượt bạn: bấm Đổi nhân vật hoặc mức rồi Vào sân.';
  if(k>=2)return k+' lần bạn vô lê trong vùng bếp. Đứng sau vạch khi bóng chưa nảy.';
+ if((mc[mk]||0)>=3)return{late:'Bạn hay giữ nút quá lâu nên bóng vào lưới. Thả ra ngay lúc vợt sáng nhất.',early:'Bạn hay thả nút sớm nên bóng bay dài ra ngoài. Chờ vợt sáng nhất rồi mới thả.',wide:'Bạn hay trượt hướng quá tay nên bóng ra biên. Trượt ngắn hơn một chút.'}[mk];
  if((g.early||0)>(g.ok||0)&&(g.early||0)>=3)return'Bạn hay thả nút sớm. Chờ vợt sáng nhất rồi mới thả.';
  if((g.late||0)>(g.ok||0)&&(g.late||0)>=3)return'Bạn hay giữ nút quá lâu. Thả ra ngay lúc vợt sáng nhất.';
  if((f['Ra ngoài']||0)>=3)return'Bóng ra ngoài '+f['Ra ngoài']+' lần. Khi bóng khó, '+(s5()?'chọn Dink hoặc Drop':'chọn Giữ bóng')+' cho an toàn.';
@@ -2419,7 +2464,7 @@ async function startDrill(id){
  for(const A of ATH)A.holder.visible=false; // ẩn khi đang tải, tránh hiện ở giữa lưới
  await Promise.all([setAthChar(P,pick.me),setAthChar(AI,pick.ai)]);$('loading').hidden=true;
  stats=newStats();rallyMax=0;rules='fast';
- drill={id,n:0,ok:0,res:[],total:learn?LL.length:10,learn,cur(){return learn?LL[Math.min(this.n,LL.length-1)]:DBY[id]},wait:0};
+ drill={id,n:0,ok:0,mc:{},res:[],total:learn?LL.length:10,learn,cur(){return learn?LL[Math.min(this.n,LL.length-1)]:DBY[id]},wait:0};
  document.body.classList.add('drilling');$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';s5UI();
  meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall();for(const A of ATH)A.holder.visible=true}
 function drillBall(){const d=drill.cur();
@@ -2452,8 +2497,9 @@ function drillBounce(p){
   if(d.id==='volley'&&!drill.learn){drillEnd(false,drill.pressed?'Bóng đã nảy, phải chặn trước':'Chưa bấm');return true}
   if(B.bounces>=2){drillEnd(false,drill.pressed||drill.learn?'Chưa đánh tới bóng':'Chưa bấm');return true}
   return}
- if(side===0){drillEnd(false,B.netted?'Chạm lưới':'Không qua lưới');return true}
- const why=d.judge?d.judge(p):'';drillEnd(!why,why);return true}
+ const dm=B.last===0&&B.miss?missText(B.miss).t:'';
+ if(side===0){drillEnd(false,dm||(B.netted?'Chạm lưới':'Không qua lưới'));return true}
+ let why=d.judge?d.judge(p):'';if(why&&dm)why=dm;drillEnd(!why,why);return true}
 function drillEnd(ok,why){if(state!=='rally'&&state!=='serve')return;dlog('DRILL',ok,why,drill.kind,B.p.x.toFixed(2),B.p.z.toFixed(2));
  state='point';stT=0;B.live=false;mark.visible=false;hint('');resetIN();for(const A of ATH){A.plan=null}
  if(ok===null){say(why+' · đưa lại',1.2);drill.wait=1.1;return}
@@ -2461,6 +2507,7 @@ function drillEnd(ok,why){if(state!=='rally'&&state!=='serve')return;dlog('DRILL
   if((ok&&drill.got<need)||(!ok&&drill.fails<3)){say(ok?'Tốt lắm! Thêm '+(need-drill.got)+' lần nữa':'Chưa được: '+why.toLowerCase()+'. Thử lại nhé',1.8);drill.wait=1.4;sfx(ok?1.8:.7,.1);const s=spotsFor(c);P.walkTo=s.p;AI.walkTo=s.a;return}
   if(!ok)say('Không sao, sang bước tiếp',1.4);else if(!c.move&&!c.kitchen&&!c.intro&&!c.card)say('Tốt lắm!',1.2);drill.got=drill.fails=0}
  drill.n++;if(ok)drill.ok++;drill.res.push(!!ok);
+ if(ok===false&&!drill.learn){const c=B.last===0&&B.miss?missText(B.miss).c:why==='Chưa bấm'?'nop':null;if(c)drill.mc[c]=(drill.mc[c]||0)+1}
  if(drill.learn)drill.wait=.9
  else{say(ok?'Trúng!':'Trượt · '+why,1.4);zoneM.material.color.set(ok?0x22c55e:0xef4444);zoneEM.color.set(ok?0x22c55e:0xef4444);zoneT=.9;drill.wait=1.4}
  sfx(ok?1.8:.7,.1);drillUI();
@@ -2472,6 +2519,7 @@ function drillFinish(){state='over';zoneM.visible=zoneE.visible=false;hint('');
   $('drT').textContent=d.en+' · '+drill.ok+'/10';$('drS').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'f':''}">★</span>`).join('');
   $('drM').textContent=st===3?'Tuyệt! Đủ 3 sao.':st>0?'Được '+st+' sao. Cần '+(st===1?7:9)+' quả trúng cho sao kế tiếp.':'Cần 5 quả trúng để có 1 sao. Thử lại nhé.';
   $('drD').innerHTML=drill.res.map(x=>`<i class="${x?'ok':'no'}"></i>`).join('')}
+ missRow($('drMiss'),drill.learn?{}:drill.mc);
  $('dres').hidden=false}
 function drillUI(){const d=drill.cur(),L2=drill.learn;
  $('dhN').textContent=L2?'Học chơi':DBY[drill.id].en;$('dhV').textContent=L2?'Từng bước cho người mới':DBY[drill.id].vi;
@@ -3652,7 +3700,7 @@ function mpOnMsg(d){if(!d||typeof d!=='object')return;
  if(d.t==='bye'){mpEnd((MPX.names[1]||'Bạn')+' đã rời trận.');return}
  if(MPX.host){const R=MPX.RIN;
   if(d.t==='i'){if(d.id===MPX.cfg.id)MPX.acked=true;R.k=INTENT[d.k]?d.k:null;R.held=!!d.h;R.alt=!!d.a;R.aim=-clamp(+d.m||0,-1,1);R.j=Array.isArray(d.j)?[clamp(-d.j[0],-1,1),clamp(-d.j[1],-1,1)]:null;R.as=d.as!==false}
-  else if(d.t==='g'&&d.g&&INTENT[d.g.k]){const g={g:GRADE[d.g.g]?d.g.g:'ok',k:d.g.k,alt:!!d.g.alt,sp:clamp(+d.g.sp||0,0,.6),aim:-clamp(+d.g.aim||0,-1,1)};
+  else if(d.t==='g'&&d.g&&INTENT[d.g.k]){const g={g:GRADE[d.g.g]?d.g.g:'ok',k:d.g.k,alt:!!d.g.alt,sp:clamp(+d.g.sp||0,0,.6),aim:-clamp(+d.g.aim||0,-1,1),e:clamp(+d.g.e||0,0,2),ov:clamp(+d.g.ov||0,0,3)};
    if(MPX.pend&&MPX.pend.h===d.h)mpFix(g);else{g.h=d.h;R.g=g}}
   else if(d.t==='sv'&&state==='serve'&&server===1&&INTENT[d.k])doServe(d.k,-clamp(+d.m||0,-1,1))}
  else if(d.t==='s'){mpRx(d)}}
@@ -3667,12 +3715,13 @@ function mpGrade(A){const R=MPX.RIN;
  return diff==='easy'?{g:'weak',k:'bat',sp:.35,aim:0,nop:1,prov:1}:{g:'wild',k:'tan',sp:0,aim:0,nop:1,prov:1}}
 function mpFix(g){const pd=MPX.pend;MPX.pend=null;
  if(!pd||!B.live||B.last!==1||B.bounces>0||state!=='rally'||now-pd.t>.45||B.special)return;
- if(pd.k&&g.g==='ok'&&g.k===pd.k&&g.alt===pd.alt&&Math.abs(g.aim-pd.aim)<.25)return; // đúng như cú đánh tạm: giữ nguyên
- const A=AI,o=-A.s,kind=g.g==='weak'?'lob':g.g==='wild'?'drive':humanKind(A,g.k,pd.n,pd.Bc,g.alt);
- const ax=Math.abs(g.aim)>.2?g.aim:autoAim(A,true);let{tx,tz,T,w}=shotTarget(A,kind,g.k,ax,pd.Bc);
+ const A=AI,o=-A.s,kind=g.g==='weak'?'lob':g.g==='wild'?'drive':humanKind(A,g.k,pd.n,pd.Bc,g.alt),why=missWhy(kind,g); // Trung 14/12: người ở máy kia cũng hỏng theo mức như người chơi ở máy này
+ if(!why&&pd.k&&g.g==='ok'&&g.k===pd.k&&g.alt===pd.alt&&Math.abs(g.aim-pd.aim)<.25)return; // đúng như cú đánh tạm: giữ nguyên
+ const ax=Math.abs(g.aim)>.2?g.aim:diff==='easy'?autoAim(A,true):straightAx(pd.Bc);let{tx,tz,T,w}=shotTarget(A,kind,g.k,ax,pd.Bc);
  if(kind==='drive'||kind==='smash')T/=A.T.power;
- tx+=rn()*g.sp*SPM[kind];tz+=o*rn()*g.sp*SPM[kind];
- MPX.st.fix++;const rem=Math.max(.28,T-(now-pd.t));B.v.copy(aimShot(B.p,tx,tz,rem,w,.12));B.w=w;if(B.shot)B.shot.kind=kind;
+ tx+=rn()*g.sp*SPM[kind];tz+=o*rn()*g.sp*SPM[kind];let netV=null;
+ if(MISS[diff]){const q={tx,tz,T,w};if(why){shotMiss(why,kind,o,B.p,q,g.aim);netV=q.netV}else shotSafe(q,o);({tx,tz,T,w}=q)}
+ MPX.st.fix++;const rem=Math.max(.28,T-(now-pd.t));B.v.copy(netV||aimShot(B.p,tx,tz,rem,w,.12));B.w=w;if(B.shot)B.shot.kind=kind;
  if(B.shot)delete B.shot.weak;
  P.plan=predict(P);if(!autoP)playerMark();setHome(A,kind,pd.Bc)}
 function mpHostTick(){const t=performance.now();
@@ -3800,10 +3849,10 @@ function mpGuestInput(t){
   if(IN.held&&!IN.consumed&&now>pl.T+.02){IN.consumed=true;mpSendGrade(diff==='easy'?{g:'ok',sp:.08}:{g:'late',sp:.3},IN.aim,IN.alt)}
   else if(!IN.held&&IN.k&&MPX.gRel!=null)mpGradeAt(MPX.gRel)}}
 function mpGradeAt(rel){const pl=P.plan;if(!pl)return;const d=rel-pl.T,w=WIN[diff]*P.T.win;
- const g=diff==='easy'?{g:'ok',sp:.08}:d>.02?{g:'late',sp:.3}:d>=-w?{g:'ok',sp:.05}:{g:'early',sp:Math.min(.55,.22+(-d-w)*.6)};
+ const g=diff==='easy'?{g:'ok',sp:.08}:d>.02?{g:'late',sp:.3}:d>=-w?{g:'ok',sp:.05}:{g:'early',sp:Math.min(.55,.22+(-d-w)*.6),e:-d-w};g.ov=IN.ovRel;
  mpSendGrade(g,IN.aimRel,IN.altRel)}
 function mpSendGrade(g,aim,alt,h=B.hits){dlog('MPGRADE',g.g,h,IN.k);if(!IN.k)return;MPX.gSent=h;MPX.gRel=null;
- mpSend({t:'g',h,g:{g:g.g,k:IN.k,alt:!!alt,sp:g.sp,aim:r3(aim)}});
+ mpSend({t:'g',h,g:{g:g.g,k:IN.k,alt:!!alt,sp:g.sp,aim:r3(aim),e:g.e?r3(g.e):0,ov:r3(g.ov||IN.ov||0)}});
  stats.grades[g.g]=(stats.grades[g.g]||0)+1;
  if(P.C&&P.plan)pop(GRADE[g.g],P.plan.P.clone().add(new V3(0,.25,0)),'gr '+g.g)}
 {const f=release;release=()=>{if(!(MPX.on&&!MPX.host))return f();if(!IN.held)return;
