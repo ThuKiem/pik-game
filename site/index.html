@@ -600,7 +600,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
    <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút, mức Dễ, Vừa, Khó; mức Pro không dùng). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
    <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
    <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua. Bài luyện tập cũng vậy (trừ Học chơi).</p>
-   <p><b>Canh nhịp.</b> Bóng bay tới thì có vòng trắng quanh bóng co dần. Vòng chạm mép bóng thì sáng vàng: thả nút lúc này được chữ "Chuẩn!". Thả trước là Sớm, giữ tới khi vòng tắt là Muộn. Tắt vòng ở Cài đặt.</p>
+   <p><b>Canh nhịp.</b> Bóng bay tới thì có vòng trắng quanh bóng co dần. Vòng chạm mép bóng thì sáng vàng: thả nút lúc này được chữ "Chuẩn!". Thả trước là Sớm, giữ tới khi vòng tắt là Muộn. Mức Pro không có vòng, chỉ có vợt sáng. Tắt vòng ở Cài đặt.</p>
    <p><b>Mức Dễ.</b> Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp. Vuốt ngang để đánh về hướng đó.</p>
    <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất có viền vàng. Mức Khó không có gợi ý.</p>
    <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình, trừ mức Dễ (tắt Hỗ trợ chạy trong Cài đặt để chạy hoàn toàn bằng tay). Hỗ trợ chạy bật sẵn ở Dễ, Vừa, Khó; mức Pro tắt sẵn, bật lại được. Bật hay tắt được nhớ riêng cho từng mức.</p>
@@ -2014,9 +2014,9 @@ function stepCues(){
 // Trung 14/12: vòng canh nhịp quanh bóng. Vòng trắng bám theo bóng và co đều trong RC_LEAD giây; chạm mép bóng đúng lúc khoảng Chuẩn
 // bắt đầu (T-w), từ đó vòng sáng vàng nằm khít mép bóng tới lúc chạm bóng (T) rồi tắt. Thả nút trước khi vòng chạm mép là Sớm,
 // lúc vòng đang sáng là Chuẩn, còn giữ nút tới khi vòng tắt là Muộn. Mức Dễ không chấm nhịp nên vòng chỉ báo bóng tới (sáng 0,3 giây).
-// Tắt ở Cài đặt (prefs.ring). Không hiện khi Tự canh nhịp.
+// Tắt ở Cài đặt (prefs.ring). Không hiện khi Tự canh nhịp. Trung 14/12: mức Pro không có vòng.
 const RC_LEAD=.6,RC={T:0,x:0,y:0,rf:0};
-function ringCue(inc){const el=$('tcue'),on=inc&&prefs.ring!==false&&!autoSw();
+function ringCue(inc){const el=$('tcue'),on=inc&&prefs.ring!==false&&!autoSw()&&diff!=='pro';
  if(on)RC.T=P.plan.T;
  else if(!(RC.T&&now>=RC.T-.02&&now<RC.T+.1)){el.hidden=true;if(now>=RC.T+.1)RC.T=0;return}
  const T=RC.T,w=diff==='easy'?.3:WIN[diff]*P.T.win,tEdge=T-w,rg=el.firstChild,box=$('pops'),Wd=box.clientWidth,Ht=box.clientHeight;
