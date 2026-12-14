@@ -181,7 +181,7 @@ $('over').querySelector('.panel').insertAdjacentHTML('beforeend','<div id="tourO
 $('hud').insertAdjacentHTML('beforeend','<div class="ttag" id="tourTag" hidden></div>');
 $('tBack').onclick=()=>goBack('home');
 SCR.push('tour');
-{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.classList.add('new');b.onclick=()=>show('tour')}
+{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.onclick=()=>show('tour')}
 $('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
 {const f=show;show=function(id){f(id);if(id==='tour'&&!$('tour').hidden)renderTour();if(id==='tour')for(const x of SCR)if(x!=='tour')$(x).hidden=true;if(id==='home')renderTourHome()}}
 function renderTourHome(){
@@ -437,7 +437,7 @@ document.body.insertAdjacentHTML('beforeend','<div class="mpwave" id="mpWaveFx" 
 SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trên claude.ai: mỗi người cần đăng nhập Claude và được chia sẻ link. Mỗi lần có bản mới, phòng đang mở sẽ bị xóa.':'Hai máy nối thẳng với nhau qua mạng, không cần tài khoản. Nếu vào không được, thử cho hai máy dùng chung một wifi.';
 $('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';goBack('home')};
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
-{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.classList.add('new');b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
+{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
  d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=AV(ch);
  d.querySelector('b').textContent=String(pr.name||'Người chơi').slice(0,14)+' · '+CH[ch].name+(me?' (bạn)':'');
