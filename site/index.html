@@ -2023,7 +2023,7 @@ function ringCue(inc){const el=$('tcue'),on=inc&&prefs.ring!==false&&!autoSw()&&
  if(on){const v=B.p.clone().project(cam);if(v.z>1){el.hidden=true;return}
   const q=B.p.clone().addScaledVector(new V3().setFromMatrixColumn(cam.matrixWorld,0),BR).project(cam);
   RC.x=(v.x+1)/2*Wd;RC.y=(1-v.y)/2*Ht;RC.rf=Math.max(Math.hypot((q.x-v.x)/2*Wd,(q.y-v.y)/2*Ht)+4,9)}
- const rf=RC.rf,span=Math.max(26,Math.min(Wd,Ht)*.075);let r=rf,a,gold;
+ const rf=RC.rf,span=Math.max(16,Math.min(Wd,Ht)*.045);let r=rf,a,gold;
  if(on){if(tEdge-now>RC_LEAD+.1){el.hidden=true;return}
   r=rf+span*clamp((tEdge-now)/RC_LEAD,0,1);a=clamp((RC_LEAD+.1-(tEdge-now))/.12,0,1);gold=now>=tEdge}
  else{a=1-clamp((now-T)/.1,0,1);gold=true}
