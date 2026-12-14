@@ -530,7 +530,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="seg3" role="radiogroup" aria-label="Mức độ" id="pLv"><button role="radio" data-k="easy">Dễ</button><button role="radio" data-k="mid">Vừa</button><button role="radio" data-k="hard">Khó</button><button role="radio" data-k="pro">Pro</button></div>
   <div class="drills" id="drills"></div>
   <div class="ptot" id="pTot"></div>
-  <div class="muted">Mỗi bài 10 bóng. 5, 7, 9 quả trúng được 1, 2, 3 sao. Mức đổi tốc độ máy và khoảng Chuẩn. Dễ, Vừa, Khó tập 5 nút. Pro tập 3 nút (Giữ bóng, Tấn công, Bất ngờ) ở tốc độ mức Khó.</div>
+  <div class="muted">Mỗi bài 10 bóng. 5, 7, 9 quả trúng được 1, 2, 3 sao. Mức đổi tốc độ máy và khoảng Chuẩn. Dễ, Vừa, Khó tập 5 nút. Khó và Pro nạp bóng nhanh và rộng như máy cùng mức trong trận. Pro tập 3 nút (Giữ bóng, Tấn công, Bất ngờ).</div>
  </div></section>
 
  <!-- choose name and character -->
@@ -612,7 +612,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="hpg" data-t="mode" hidden>
    <p><b>Đấu nhanh.</b> Vào trận ngay với nhân vật và mức đã chọn.</p>
    <p><b>Đấu với máy.</b> Chọn nhân vật, đối thủ, mức, luật và sân: Công viên, Nhà thi đấu, Phố đèn lồng, Cipu. Có nút Xem máy đấu máy.</p>
-   <p><b>Luyện tập.</b> Học chơi từng bước cho người mới, và 9 bài kỹ năng. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút ở tốc độ mức Khó. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao.</p>
+   <p><b>Luyện tập.</b> Học chơi từng bước cho người mới, và 9 bài kỹ năng. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao.</p>
    <p><b>Đánh giải.</b> 16 tay vợt, 4 bảng đánh vòng tròn. Nhất và nhì bảng vào Tứ kết, rồi Bán kết, Chung kết. Mọi trận chạm 11, máy mạnh dần theo vòng. Vô địch được cúp và sao.</p>
    <p><b>Thử thách ngày.</b> Mỗi ngày một nhiệm vụ mới, làm xong được sao.</p>
    <p><b>Tạo phòng chơi.</b> Đánh với bạn trên hai máy. Một người bấm Tạo phòng rồi gửi link hoặc mã. Người kia mở link, hoặc chọn Vào phòng và gõ mã. Không cần tài khoản. Vào không được thì cho hai máy dùng chung một wifi.</p>
@@ -2277,13 +2277,23 @@ const r1=()=>Math.random(),pm=()=>Math.random()<.5?-1:1;
 const ZFULL=[-W/2,W/2,-L/2,0],ZKIT=[-W/2,W/2,-K,0],ZDEEP=[-W/2,W/2,-L/2,-(L/2-2)];
 const inZ=(p,z)=>p.x>=z[0]-.03&&p.x<=z[1]+.03&&p.z>=z[2]-.03&&p.z<=z[3]+.03;
 const feedT=t=>t*(diff==='easy'?1.15:isHard()?.9:1);
-const FEED={
+// Trung 14/12: Khó và Pro nạp bóng giống bot cùng mức trong trận (nhanh như cú Drive/Dink/Lob của máy, trải rộng sang hai biên, xoáy nhiều)
+const FH=()=>diff==='pro'?{t:.92,x:1.15}:{t:1,x:1};
+const FEED_HARD={
+ dink:()=>({tx:(r1()-.5)*2*W*.32*FH().x,tz:K*(.45+.4*r1()),T:(.9+.12*r1())*FH().t,w:-15}),
+ deep:()=>({tx:(r1()-.5)*2*W*.36*FH().x,tz:L/2-1.9-1.2*r1(),T:(.86+.06*r1())*FH().t,w:35}),
+ mid:()=>({tx:(r1()-.5)*2*W*.36*FH().x,tz:L/2-2.6-1.2*r1(),T:(.8+.06*r1())*FH().t,w:35}),
+ body:()=>({tx:P.holder.position.x+(r1()-.5)*1.3*FH().x,tz:K+2.4,T:.66*FH().t,w:50}),
+ high:()=>({tx:(r1()-.5)*2*W*.3*FH().x,tz:K+3.2+r1()*1.2,T:(1.6+.2*r1())*FH().t,w:25}),
+};
+const FEED_BASE={
  dink:()=>({tx:(r1()-.5)*2.2,tz:K*(.45+.35*r1()),T:feedT(1.05+.15*r1()),w:-15}),
  deep:()=>({tx:(r1()-.5)*2.4,tz:L/2-1.4-.6*r1(),T:feedT(1.3),w:10}),
  mid:()=>({tx:(r1()-.5)*2.4,tz:L/2-2.4-.6*r1(),T:feedT(1.25),w:10}),
  body:()=>({tx:P.holder.position.x+(r1()-.5)*.8,tz:K+2.6,T:feedT(.82),w:20}),
  high:()=>({tx:(r1()-.5)*1.2,tz:K+3.6+r1()*.6,T:feedT(2.1),w:0}),
 };
+const FEED=new Proxy({},{get:(_,k)=>(isHard()&&!(drill&&drill.learn)?FEED_HARD:FEED_BASE)[k]});
 const KITCHEN=[[.3,K+.3],[-.2,-(K+.3)]],BASE=[[0,L/2-.5],[0,-(K+.4)]];
 const DRILLS=[
  {id:'serve',en:'Serve',vi:'Giao bóng',use:['giu','tan','bat'],serve:0,zone:()=>[P.serveX>0?-W/2:0,P.serveX>0?0:W/2,-L/2,-K],use5:null,you5:'Giao 10 quả, thử nhiều nút giao.',say5:'Nhấn rồi thả một nút để giao chéo sang ô vàng. Dink, Drop giao an toàn; Drive giao mạnh; Slice, Lob giao góc.',
@@ -2394,7 +2404,7 @@ function spotsFor(d){if(d.move||d.kitchen||d.intro||d.intro5||d.card)return{p:ne
  return{p:new V3(d.at[0][0],0,d.at[0][1]),a:new V3(d.at[1][0],0,d.at[1][1])}}
 async function startDrill(id){
  audioOn();for(const x of SCR)$(x).hidden=true;for(const o of['over','pause','explain','how','settings','dsheet','dres'])$(o).hidden=true;paused=false;autoP=false;
- const learn=id==='learn';if(learn)diff='mid';else if(prefs.pLv==='pro')diff='hard';const LL=prefs.pLv==='pro'?LEARN:LEARN5;
+ const learn=id==='learn';if(learn)diff='mid';else if(prefs.pLv==='pro')diff='pro';const LL=prefs.pLv==='pro'?LEARN:LEARN5;
  $('loading').hidden=false;$('loading').textContent='Đang tải '+CH[pick.me].name+'…';
  for(const A of ATH)A.holder.visible=false; // ẩn khi đang tải, tránh hiện ở giữa lưới
  await Promise.all([setAthChar(P,pick.me),setAthChar(AI,pick.ai)]);$('loading').hidden=true;
@@ -2460,7 +2470,7 @@ function drillUI(){const d=drill.cur(),L2=drill.learn;
  $('dhD').innerHTML=Array.from({length:drill.total},(_,i)=>`<i class="${i<drill.res.length?(drill.res[i]?'ok':'no'):i===drill.n?'now':''}"></i>`).join('');
  const use=d.use||['giu','tan','bat'];document.querySelectorAll('#pads .it').forEach(b=>b.classList.toggle('off',!use.includes(b.dataset.k)));
  document.querySelectorAll('#pads .s5b').forEach(b=>b.classList.toggle('off',!!d.use5&&!d.use5.includes(b.dataset.s)))}
-function endDrillUI(){learnOff();drill=null;document.body.classList.remove('drilling');zoneM.visible=zoneE.visible=false;$('dh').hidden=true;document.querySelectorAll('#pads .it,#pads .s5b').forEach(b=>b.classList.remove('off'))}
+function endDrillUI(){learnOff();if(drill&&(drill.learn||prefs.pLv==='pro'))diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:'mid';drill=null;document.body.classList.remove('drilling');zoneM.visible=zoneE.visible=false;$('dh').hidden=true;document.querySelectorAll('#pads .it,#pads .s5b').forEach(b=>b.classList.remove('off'))}
 // practice menu
 const dIcon=k=>`<img class="ic" src="drills/${k}.webp" width="160" height="160" alt="" draggable="false">`; // ảnh Gemini 9 bài kỹ năng (site/drills)
 const starRow=n=>`<span class="st">${[0,1,2].map(i=>`<span class="${i<n?'f':''}">★</span>`).join('')}</span>`;
