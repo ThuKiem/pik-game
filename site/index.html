@@ -309,8 +309,8 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .muted{font-size:13px;color:var(--mut);text-align:center}
 .help p{margin:0;font-size:14px}
 /* Hướng dẫn: 4 thẻ, mỗi thẻ một trang ngắn */
-.htabs{display:grid;grid-template-columns:1.15fr .75fr 1fr 1.4fr;gap:4px;background:#eef3fb;border-radius:12px;padding:4px}
-.htabs button{min-height:38px;border-radius:9px;font:700 13px/1.1 inherit;padding:4px 2px;color:var(--ink);background:transparent;border:0}
+.htabs{display:grid;grid-template-columns:1.15fr .75fr 1fr .6fr 1.35fr;gap:4px;background:#eef3fb;border-radius:12px;padding:4px}
+.htabs button{min-height:38px;border-radius:9px;font:700 12.5px/1.1 inherit;padding:4px 2px;color:var(--ink);background:transparent;border:0}
 .htabs button[aria-selected=true]{background:var(--ink);color:#fff}
 .hpg{display:flex;flex-direction:column;gap:9px}
 .hpg p{line-height:1.45}
@@ -604,7 +604,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  <!-- how to play -->
  <div class="ov" id="how" hidden><div class="panel help hx"><button class="px" data-c="bHowOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Hướng dẫn</b>
-  <div class="htabs" role="tablist" id="howTabs"><button role="tab" data-t="ctl" aria-selected="true">Nút bấm</button><button role="tab" data-t="rule">Luật</button><button role="tab" data-t="mode">Chế độ</button><button role="tab" data-t="me">Đồ, tài khoản</button></div>
+  <div class="htabs" role="tablist" id="howTabs"><button role="tab" data-t="ctl" aria-selected="true">Nút bấm</button><button role="tab" data-t="rule">Luật</button><button role="tab" data-t="mode">Chế độ</button><button role="tab" data-t="dbl">Đôi</button><button role="tab" data-t="me">Đồ, tài khoản</button></div>
   <div class="hpg" data-t="ctl">
    <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Kiểu nút.</p>
    <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b>Dink</b> bỏ nhỏ, <b>Drop</b> thả bóng, <b>Drive</b> đánh mạnh, <b>Slice</b> cắt xoáy, <b>Lob</b> bổng sâu. Nhấn, hoặc giữ rồi thả, lúc vòng quanh bóng sáng vàng (mức Pro: lúc vợt sáng nhất). Drive gặp bóng cao tự thành Smash.</p>
@@ -639,6 +639,18 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
    <p><b>Thử thách ngày.</b> Mỗi ngày một nhiệm vụ mới, làm xong được sao.</p>
    <p><b>Tạo phòng chơi.</b> Đánh với bạn trên hai máy. Một người bấm Tạo phòng rồi gửi link hoặc mã. Người kia mở link, hoặc chọn Vào phòng và gõ mã. Không cần tài khoản. Vào không được thì cho hai máy dùng chung một wifi.</p>
    <p><b>Giải nhóm.</b> Ở màn Đánh giải, chọn Giải nhóm để tự tạo giải cho nhóm bạn: vòng tròn, loại trực tiếp, hoặc bảng rồi loại. Gửi mã giải 6 ký tự cho bạn. Trận giữa hai người đánh qua phòng chơi, kết quả tự ghi vào giải.</p>
+  </div>
+  <div class="hpg" data-t="dbl" hidden>
+   <p class="hnote">Mọi chế độ đều có lựa chọn <b>Đơn | Đôi</b>: Đấu với máy, Đấu nhanh, Đánh giải, Thử thách ngày, Luyện tập, Giải nhóm và Tạo phòng chơi.</p>
+   <p><b>Bạn điều khiển 1 người.</b> Đồng đội là máy, mạnh theo mức máy đã chọn. Vòng xanh dưới chân là người của bạn. Nút bấm, canh nhịp, vòng quanh bóng và Hỗ trợ chạy chỉ áp cho người của bạn.</p>
+   <p><b>Ai đánh quả này?</b> Mỗi người giữ một nửa sân. Bóng ở giữa thì người gần hơn đánh: đồng đội gọi <b>"Của anh!"</b> (bạn đánh) hoặc <b>"Để em!"</b> (để đồng đội). Đang tự chạy mà bạn tới gần bóng hơn hẳn thì bạn đánh.</p>
+   <p><b>Lệnh cho đồng đội.</b> Nút phía trên cần chạy: <b>Tự động</b>, <b>Lên lưới</b> (đứng sát vạch bếp), <b>Giữ cuối sân</b>.</p>
+   <p><b>Giao bóng.</b> Người giao đứng ô của mình, giao chéo. Chỉ người đứng chéo được đỡ giao; đồng đội của người nhận đỡ là mất pha (lỗi Đỡ giao sai người). Bên giao chờ quả trả giao nảy rồi mới lên lưới.</p>
+   <p><b>Tính điểm luật Chuẩn.</b> Chỉ đội giao được điểm. Điểm gọi có 3 số: điểm đội giao, điểm đội nhận, người giao thứ mấy (1 hoặc 2). Đội giao ghi điểm thì người giao đổi ô với đồng đội rồi giao tiếp. Thua pha thì đồng đội giao (người giao 2), thua tiếp mới đổi giao sang đội kia. Đầu trận đội giao trước chỉ có 1 lượt, nên gọi <b>0 – 0 – 2</b>.</p>
+   <p><b>Luật Nhanh.</b> Pha nào cũng tính điểm, mỗi đội 1 lượt giao, điểm gọi 2 số. Thắng khi chạm 11 và hơn 2 điểm.</p>
+   <p><b>Cuối trận</b> có số cú và số điểm ghi được của bạn và của đồng đội.</p>
+   <p><b>Luyện tập Đôi.</b> 3 bài: <b>Cross Dink</b> dink chéo cùng đồng đội, <b>Middle</b> đánh vào khe giữa hai đối thủ, <b>Call It</b> nghe gọi bóng, bóng của mình thì đánh, bóng của đồng đội thì để yên.</p>
+   <p><b>Đánh giải đôi</b> là giải riêng, 16 cặp, giữ song song với giải đơn. <b>Giải nhóm</b> chọn Đôi lúc tạo giải: mỗi người cặp với 1 đồng đội máy. <b>Tạo phòng chơi</b>: chủ phòng chọn Đơn hoặc Đôi, mỗi người có 1 đồng đội máy.</p>
   </div>
   <div class="hpg" data-t="me" hidden>
    <p><b>Sao.</b> Kiếm từ Luyện tập, Thử thách ngày, thắng máy (1 đến 3 sao) và vô địch giải. Số sao hiện ở nút Tủ đồ.</p>
@@ -4340,7 +4352,7 @@ function gnViewList(){
  go.onclick=()=>{if(ok())gnGo('tour',inp.value)};
  const c=gnBtn('Tạo giải mới<small>Bạn là chủ giải, mời cả nhóm</small>',()=>gnGo('new'),'cta')}
 function gnViewNew(){
- const F=GRP.form=GRP.form||{name:'Giải của '+myName(),fmt:'rr',max:6,to:11,court:'ciputra',diff:DIFF[diff]?diff:'mid',bots:true};
+ const F=GRP.form=GRP.form||{name:'Giải của '+myName(),fmt:'rr',max:6,to:11,court:'ciputra',diff:DIFF[diff]?diff:'mid',bots:true,dbl:false};
  if(F.court!=='random'&&!COURTS_INFO[F.court])F.court=GN_COURTS[0];
  gnAdd('<div class="lbl">Tên giải</div>');const n=gnAdd('<input class="gn-in" maxlength="40">');n.value=F.name;n.oninput=()=>F.name=n.value;
  gnAdd('<div class="lbl">Thể thức</div>');const s=gnAdd('<div class="seg3t" role="radiogroup"></div>');
@@ -4350,6 +4362,7 @@ function gnViewNew(){
   for(const[v,t]of list){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{set(v);renderGn()};w.append(b)}};
  const f=GN_FMT[F.fmt];
  chips('Số người tối đa',f.sizes.map(v=>[v,String(v)]),F.max,v=>F.max=v);
+ chips('Kiểu đánh',[[false,'Đơn'],[true,'Đôi: mỗi người 1 đồng đội máy']],!!F.dbl,v=>F.dbl=v);
  chips('Mỗi trận chạm',[[11,'11 điểm'],[15,'15 điểm'],[21,'21 điểm']],F.to,v=>F.to=v);
  chips('Sân đấu',[...GN_COURTS.map(k=>[k,COURTS_INFO[k].name]),['random','Ngẫu nhiên']],F.court,v=>F.court=v);
  chips('Mức máy hỗ trợ (và máy đánh thay)',['easy','mid','hard','pro'].filter(k=>DIFF[k]).map(k=>[k,DIFF[k].name]),F.diff,v=>F.diff=v);
@@ -4358,13 +4371,13 @@ function gnViewNew(){
  gnAdd('<div class="grow"></div>');
  const go=gnBtn('Tạo giải<small>Nhận mã giải để gửi nhóm</small>',async()=>{if(GRP.busy)return;const nm=(F.name||'').trim();if(!nm){GRP.err='Đặt tên giải trước đã.';renderGn();return}
   GRP.busy=true;go.disabled=true;
-  try{const r=await gnRpc('gt_create',{p_name:nm,p_cfg:{fmt:F.fmt,max:F.max,to:F.to,court:F.court,diff:F.diff,bots:F.bots},p_pname:myName(),p_ch:pick.me});
+  try{const r=await gnRpc('gt_create',{p_name:nm,p_cfg:{fmt:F.fmt,max:F.max,to:F.to,court:F.court,diff:F.diff,bots:F.bots,dbl:!!F.dbl},p_pname:myName(),p_ch:pick.me});
    GRP.mine[r.code]={key:r.key,owner:r.owner,slot:r.slot,name:nm,t:Date.now()};gnSave();GRP.busy=false;GRP.form=null;gnGo('tour',r.code)}catch(e){gnErr(e)}},'cta')}
 function gnPlayerRow(T,p,me){const own=p.slot===0;
  return `<div class="gn-slot"><img src="${AV(CH[p.ch]?p.ch:'moon')}" alt=""><b>${gnEsc(p.name)} · ${CH[p.ch]?CH[p.ch].name:''}${p.slot===me?' (bạn)':''}</b><span class="${own?'own':''}">${own?'Chủ giải':p.bot?'Máy':'✓'}</span>${gnIsOwner(T)&&!own&&T.state==='lobby'?`<button class="x" data-kick="${p.slot}" aria-label="Mời ra">✕</button>`:''}</div>`}
 function gnViewTour(){const T=GRP.T;
  if(!T||T.code!==GRP.code){gnAdd('<div class="muted">Đang tải giải '+gnEsc(GRP.code)+'…</div>');return}
- const me=gnMe(T),f=GN_FMT[T.cfg.fmt]||GN_FMT.rr,info=`${f.name} · chạm ${T.cfg.to} · sân ${gnCourtName(T)}${T.cfg.court==='random'?' (mỗi trận một sân)':''} · mức ${DIFF[T.cfg.diff]?DIFF[T.cfg.diff].name:'Vừa'}`;
+ const me=gnMe(T),f=GN_FMT[T.cfg.fmt]||GN_FMT.rr,info=`${f.name}${T.cfg.dbl?' · Đôi (mỗi người 1 đồng đội máy)':''} · chạm ${T.cfg.to} · sân ${gnCourtName(T)}${T.cfg.court==='random'?' (mỗi trận một sân)':''} · mức ${DIFF[T.cfg.diff]?DIFF[T.cfg.diff].name:'Vừa'}`;
  if(GRP.mine[T.code])GRP.mine[T.code].name=T.name;
  if(T.state==='cancel'){gnAdd('<div class="gn-champ"><div class="c">❌</div><b>Chủ giải đã hủy giải này</b></div>');gnForget(T);return}
  if(T.state==='lobby')return gnViewLobby(T,me,info);
@@ -4431,13 +4444,16 @@ async function gnStart(T){if(GRP.busy)return;GRP.busy=true;
  try{GRP.T=await gnRpc('gt_start',{p_code:T.code,p_owner:GRP.mine[T.code].owner,p_bots:bots,p_draw:shuffle(slots)});GRP.busy=false;renderGn();await gnAutoSim();renderGn()}catch(e){gnErr(e)}}
 
 // ---------- đánh trận ----------
-function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,diff,rules,court:prefs.court};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules='std'}
-function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;diff=s.diff;rules=s.rules}
+function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,ai2:pick.ai2,diff,rules,court:prefs.court};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules='std'}
+function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;pick.ai2=s.ai2;diff=s.diff;rules=s.rules}
 function gnPlayBot(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
- GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,bot:true};
- GRP.pending=true;pick.ai=CH[o.ch]?o.ch:Object.keys(CH).find(k=>k!==pick.me);autoP=false;startMatch()}
+ GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,bot:true,dbl:!!T.cfg.dbl};
+ GRP.pending=true;pick.ai=CH[o.ch]?o.ch:Object.keys(CH).find(k=>k!==pick.me);
+ if(T.cfg.dbl){const f=Object.keys(CH).filter(k=>k!==pick.ai&&k!==pick.me&&k!==pick.mate);pick.ai2=f[gnHash(T.code+'|doi|'+m.k)%f.length]}
+ autoP=false;startMatch()}
+DBLQ.push(()=>GRP.pending&&GRP.play?!!GRP.play.dbl:undefined);
 function gnEnterRoom(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
- GRP.cur={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,host:m.a===me};
+ GRP.cur={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,host:m.a===me,dbl:!!T.cfg.dbl};
  MP.tab=GRP.cur.host?'host':'join';MP.sig='';show('mp');
  gnJoinRoom()}
 // mã phòng cố định theo trận; chủ trận không đổi sang mã ngẫu nhiên khi mã đang bận (MP.retry đặt cao)
@@ -4461,7 +4477,7 @@ function gnLeaveRoom(){const c=GRP.cur;clearInterval(GRP.hereT);if(c&&GRP.mine[c
 onHook('start',()=>{const p=GRP.pending?GRP.play:(typeof MPX!=='undefined'&&MPX.on&&GRP.cur)?GRP.cur:null;GRP.pending=false;
  if(!p){if(!(typeof MPX!=='undefined'&&MPX.on))GRP.play=null;return}
  if(p===GRP.cur)GRP.play=Object.assign({},GRP.cur,{mp:true});
- TARGET=p.to||11;setVenue(p.court);if(p.bot)$('nA').textContent=p.oname;
+ TARGET=p.to||11;setVenue(p.court);if(p.bot)$('nA').textContent=p.oname+(dbl?' & '+CH[pick.ai2].name:'');
  const tg=$('tourTag');tg.hidden=false;tg.innerHTML='<span class="tl">'+gnEsc(p.name)+' · </span>'+gnEsc(p.stage)+' · chạm '+TARGET});
 // hết trận: ghi kết quả. Trận 2 máy: máy chủ trận (ghế a) ghi; máy kia tải lại giải.
 {const f=showOver;showOver=w=>{f(w);const p=GRP.play,box=$('gnOver');box.hidden=true;box.innerHTML='';if(!p)return;
