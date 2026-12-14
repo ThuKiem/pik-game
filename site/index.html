@@ -496,7 +496,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  <div class="dh" id="dh" hidden><div class="l1"><button class="pz" id="bPause2" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/></svg></button><div class="dn"><b id="dhN"></b><span id="dhV"></span></div><div class="cnt"><b id="dhC"></b><span id="dhS"></span></div></div><div class="dots" id="dhD"></div></div>
  <div class="hand" id="hand" hidden><svg viewBox="0 0 54 66" aria-hidden="true"><path d="M20 4c3 0 5 2 5 5v20l3-1c3-1 5 0 6 2l1 2 3-1c3-1 5 1 5 3l3 0c3 0 5 2 5 5v9c0 9-7 16-16 16h-6c-6 0-10-3-13-8L6 40c-2-3-1-6 2-7s5 0 7 2l0-26c0-3 2-5 5-5z" fill="#fff" stroke="#1d1f33" stroke-width="3" stroke-linejoin="round"/></svg></div>
  <div class="relc" id="relc" hidden>Thả!</div>
- <button class="mcmd" id="bMcmd" hidden>Đồng đội: Tự động</button>
+ <button class="mcmd" id="bMcmd" aria-live="polite" hidden>Đồng đội: Tự động</button>
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
  <button class="camb setb" id="bSetM" hidden aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
@@ -528,7 +528,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="cta" id="bQuick"><span>Đấu nhanh</span><small id="qSub"></small></button>
   <div class="grid2">
    <button class="mode" id="bVsAI">Đấu với máy<small>Chọn nhân vật, mức, luật</small></button>
-   <button class="mode" id="bPrac">Luyện tập<small>9 bài kỹ năng · Học chơi</small></button>
+   <button class="mode" id="bPrac">Luyện tập<small>12 bài tập · Đơn & Đôi</small></button>
    <button class="mode" disabled>Đánh giải<small>Đợt 2</small></button>
    <button class="mode" disabled>Thử thách ngày<small>Đợt 2</small></button>
    <button class="mode" id="bOnl" disabled>Online<small>Đợt 3</small></button>
@@ -634,7 +634,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="hpg" data-t="mode" hidden>
    <p><b>Đấu nhanh.</b> Vào trận ngay với nhân vật và mức đã chọn.</p>
    <p><b>Đấu với máy.</b> Chọn nhân vật, đối thủ, mức, luật và sân: Công viên, Nhà thi đấu, Phố đèn lồng, Cipu. Có nút Xem máy đấu máy.</p>
-   <p><b>Luyện tập.</b> Học chơi từng bước cho người mới, và 9 bài kỹ năng. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
+   <p><b>Luyện tập.</b> Học chơi từng bước cho người mới. Chọn Đơn để tập 9 bài kỹ năng hoặc Đôi để tập 3 bài cùng đồng đội. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
    <p><b>Đánh giải.</b> 16 tay vợt, 4 bảng đánh vòng tròn. Nhất và nhì bảng vào Tứ kết, rồi Bán kết, Chung kết. Mọi trận chạm 11, máy mạnh dần theo vòng. Vô địch được cúp và sao.</p>
    <p><b>Thử thách ngày.</b> Mỗi ngày một nhiệm vụ mới, làm xong được sao.</p>
    <p><b>Tạo phòng chơi.</b> Đánh với bạn trên hai máy. Một người bấm Tạo phòng rồi gửi link hoặc mã. Người kia mở link, hoặc chọn Vào phòng và gõ mã. Không cần tài khoản. Vào không được thì cho hai máy dùng chung một wifi.</p>
@@ -675,7 +675,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.62</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.63</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -720,7 +720,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="muted" id="oSub"></div>
   <div class="stats"><div><b id="oR">0</b>chạm, pha dài nhất</div><div><b id="oOk">0</b>cú Chuẩn</div><div><b id="oK">0</b>lỗi vùng bếp</div></div>
   <div class="mrow" id="oMiss" hidden></div>
-  <div class="dblst" id="oDbl" hidden></div>
+  <div class="dblst" id="oDbl" aria-label="Thống kê từng người trong đội" hidden></div>
   <div style="font-size:14px;line-height:1.45" id="oTip"></div>
   <button class="ybtn" id="bAgain">Đấu lại</button>
   <button id="bChange">Đổi nhân vật hoặc mức</button>
@@ -2386,16 +2386,18 @@ function fixDblPick(){const all=Object.keys(CH),used=new Set([pick.me]);
 // bảng điểm trận đôi: tên người đang giao sáng lên; vòng sáng dưới chân người của bạn
 const meRing=new THREE.Mesh(new THREE.RingGeometry(.34,.44,40),new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));meRing.rotation.x=-Math.PI/2;meRing.visible=false;meRing.renderOrder=2;scene.add(meRing);
 const MCMD={auto:'Tự động',net:'Lên lưới',back:'Giữ cuối sân'};
-function mcmdUI(){const on=dbl&&!autoP&&state!=='menu'&&!drill&&!$('hud').hidden,b=$('bMcmd');if(b.hidden===on)b.hidden=!on;const t='Đồng đội: '+MCMD[DB.cmd];if(on&&b.textContent!==t)b.textContent=t}
+function mcmdUI(){const on=dbl&&!autoP&&state!=='menu'&&!drill&&!$('hud').hidden,b=$('bMcmd');if(b.hidden===on)b.hidden=!on;const t='Đồng đội: '+MCMD[DB.cmd];if(on&&b.textContent!==t){b.textContent=t;b.dataset.command=DB.cmd}}
 $('bMcmd').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bMcmd').addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(MCMD);DB.cmd=k[(k.indexOf(DB.cmd)+1)%k.length];prefs.mcmd=DB.cmd;savePrefs();mcmdUI();
  if(NL()&&P2.C)pop(MCMD[DB.cmd]+'!',P2.holder.position.clone().add(new V3(0,P2.H+.45,0)),'call')});
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mcmd{position:absolute;left:calc(16px + var(--sl));bottom:calc(196px + var(--sb));z-index:3;min-height:34px;padding:3px 12px;border-radius:999px;font:700 13px "Be Vietnam Pro";background:rgba(255,255,255,.92);border:2px solid var(--ink)}
+.mcmd[data-command="net"]{background:#dcfce7;color:#14532d}
+.mcmd[data-command="back"]{background:#dbeafe;color:#1e3a8a}
 @media (orientation:landscape){.mcmd{bottom:calc(186px + var(--sb))}}
 .pop.call{background:#0ea5e9;color:#fff;font-weight:800}
 .dblst{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600}
-.dblst b{display:block;font:800 15px "Baloo 2"}.dblst div:nth-child(2){text-align:right}
+.dblst div{min-width:0;line-height:1.35}.dblst b{display:block;font:800 15px "Baloo 2"}.dblst div:nth-child(2){text-align:right}
 .dblst i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#0ea5e9 var(--p),#cbd5e1 var(--p))}
 </style>`);
 function stepMeRing(){mcmdUI();const on=dbl&&state!=='menu'&&!autoP&&!!P.C;if(meRing.visible!==on)meRing.visible=on;if(on){const h=P.holder.position;meRing.position.set(h.x,.022,h.z);meRing.material.opacity=.55+.2*Math.sin(now*4)}}
