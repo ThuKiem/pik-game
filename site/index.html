@@ -2165,8 +2165,8 @@ function tip(){const f=stats.pFaults,g=stats.grades,k=f['Vô lê trong vùng b�
  if(k>=2)return k+' lần bạn vô lê trong vùng bếp. Đứng sau vạch khi bóng chưa nảy.';
  if((g.early||0)>(g.ok||0)&&(g.early||0)>=3)return'Bạn hay thả nút sớm. Chờ vợt sáng nhất rồi mới thả.';
  if((g.late||0)>(g.ok||0)&&(g.late||0)>=3)return'Bạn hay giữ nút quá lâu. Thả ra ngay lúc vợt sáng nhất.';
- if((f['Ra ngoài']||0)>=3)return'Bóng ra ngoài '+f['Ra ngoài']+' lần. Khi bóng khó, chọn Giữ bóng cho an toàn.';
- if((f['Bóng nảy 2 lần']||0)>=3)return'Bạn để bóng nảy 2 lần '+f['Bóng nảy 2 lần']+' lần. Bật Hỗ trợ chạy, hoặc chọn Bất ngờ để đánh bổng khi máy lên lưới.';
+ if((f['Ra ngoài']||0)>=3)return'Bóng ra ngoài '+f['Ra ngoài']+' lần. Khi bóng khó, '+(s5()?'chọn Dink hoặc Drop':'chọn Giữ bóng')+' cho an toàn.';
+ if((f['Bóng nảy 2 lần']||0)>=3)return'Bạn để bóng nảy 2 lần '+f['Bóng nảy 2 lần']+' lần. Bật Hỗ trợ chạy, hoặc '+(s5()?'chọn Lob':'chọn Bất ngờ rồi vuốt lên (Lob)')+' để đánh bổng khi máy lên lưới.';
  if(diff==='pro')return'Mức Pro: máy đọc bóng gần như mọi cú. Đổi hướng đánh liên tục để làm máy đoán sai.';
  if(diff!=='hard')return'Thử mức '+(diff==='easy'?'Vừa':'Khó')+' để có thử thách mới.';
  return'Trận hay! Thử nhân vật khác để cảm nhận tầm với khác.'}
