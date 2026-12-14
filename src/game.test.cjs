@@ -1,0 +1,73 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const html = fs.readFileSync('site/index.html', 'utf8');
+
+// Chạy đúng các hàm của bản phát hành với dữ liệu máy và máy chủ giả lập.
+function section(start, end) {
+  const from = html.indexOf(start);
+  const to = html.indexOf(end, from);
+  assert.ok(from >= 0 && to > from, start);
+  return html.slice(from, to);
+}
+
+test('Giải cũ thiếu đồng đội vẫn giữ vòng và kết quả', () => {
+  const saved = {dbl:true, groups:[], round:2};
+  const ctx = {
+    tours:{dmid:saved}, T2:{dbl:true}, CH:{moon:{}, lyn:{}},
+    pick:{me:'moon'}, saveTours(){}, tKey:()=>'dmid'
+  };
+  vm.runInNewContext(section('function tourOf(', 'const slotName'), ctx);
+  assert.equal(ctx.tourOf('mid').mate, 'lyn');
+  ctx.pick.me = 'lyn';
+  assert.equal(ctx.tourOf('mid').mate, 'moon');
+  assert.equal(saved.round, 2);
+});
+
+test('Hai bản cùng số sao nhưng khác vòng phải hỏi người chơi', async () => {
+  const snapshot = round => ({pik_wallet:5, pik_tour:{mid:{round}}});
+  const ctx = {
+    prefs:{name:'Test'}, ACC:{s:{uid:'test'}}, accHomeBtn(){}, renderAcc(){},
+    accPull:async()=>({data:snapshot(0)}), accSnap:()=>snapshot(2),
+    clearTimeout, accTimer:0, $:()=>({hidden:false})
+  };
+  vm.runInNewContext(section('function accSum(d)', 'function accApply') +
+    section('async function accAfterLogin', '// ---------- giao diện'), ctx);
+  await ctx.accAfterLogin();
+  assert.equal(ctx.ACC.view, 'pick');
+});
+
+test('Gửi lại đồng thời, lỗi 503 rồi thành công', async () => {
+  let calls = 0;
+  const ctx = {
+    GRP:{pend:[{p_code:'A'}]}, gnSavePend(){},
+    async gnRpc(){ if (++calls === 1) throw Error('503'); return {code:'A'}; }
+  };
+  vm.runInNewContext(section('let gnSending=', '// trận máy gặp máy'), ctx);
+  await Promise.all([ctx.gnFlush(), ctx.gnFlush()]);
+  assert.equal(calls, 1);
+  assert.equal(ctx.GRP.pend.length, 1);
+  await ctx.gnFlush();
+  assert.equal(ctx.GRP.pend.length, 0);
+});
+
+test('Pha thắng khi nhận giao chỉ thành điểm ở Luật Nhanh', () => {
+  const stats = {won:[0,0], winners:[0,0]};
+  const ctx = {stats, B:{hits:2,last:0,lastA:2}, P2:2, server:1, rules:'std'};
+  vm.runInNewContext(section('function recordWinner', 'function point('), ctx);
+  ctx.recordWinner(0);
+  assert.deepEqual(stats.won,[0,0]);
+  ctx.server = 0;
+  ctx.recordWinner(0);
+  ctx.rules = 'fast';
+  ctx.server = 1;
+  ctx.recordWinner(0);
+  assert.deepEqual(stats.won,[0,2]);
+  assert.deepEqual(stats.winners,[0,3]);
+});
+
+test('Ngưỡng sao của mọi bài tập', () => {
+  const stars = vm.runInNewContext(section('const starsOf=', 'function drillFinish')+'starsOf');
+  assert.deepEqual([0,4,5,6,7,8,9,10].map(stars),[0,0,1,1,2,2,3,3]);
+});
