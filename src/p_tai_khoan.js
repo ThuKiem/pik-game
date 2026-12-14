@@ -1,4 +1,4 @@
-// ================= ĐỢT 3 · BƯỚC 2: TÀI KHOẢN =================
+ ACC.cloud=null;ACC.s=null;accSaveS();ACC.sync=null;accSaveSync();ACC.view='in';ACC.msg='Đã đăng xuất. Tiến độ vẫn còn trên máy này.';accHomeBtn()}
 // Không đăng nhập vẫn chơi bình thường (mọi thứ nằm trong localStorage như trước).
 // Đăng nhập (email + mật khẩu, hoặc Google khi đã bật trên Supabase) thì tiến độ được lưu lên bảng pik_profile,
 // đổi máy đăng nhập lại là có sao, cúp, đồ, trang phục, bài tập, vé giải nhóm. SQL: supabase/tai-khoan.sql.
@@ -84,8 +84,17 @@ function accSnap(){const d={};for(const k of ACC_KEYS){const v=LS.get(k,undefine
  if(d.pik3d){d.pik3d=Object.assign({},d.pik3d);for(const k of ACC_LOCAL3D)delete d.pik3d[k]}return d}
 function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||{};
  return{stars:+d.pik_wallet||0,cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0}}
-const accHas=d=>{const s=accSum(d);return s.stars+s.cups+s.items+s.drills>0||!!(d&&d.pik3d&&d.pik3d.learned)||Object.keys((d&&d.pik_gn)||{}).length>0};
-const accSumTxt=d=>{const s=accSum(d);return`⭐ ${s.stars} sao · 🏆 ${s.cups} cúp · 🎒 ${s.items} món · 🎯 ${s.drills} sao bài tập`};
+function accHas(d){
+ const s=accSum(d);
+ return s.stars+s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||
+  ['pik_tour','pik_gn','pik_colors','pik_daily','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0);
+}
+function accSumTxt(d){
+ const s=accSum(d);
+ const rounds=Object.values(d.pik_tour||{}).filter(t=>t?.groups).map(t=>
+  (t.dbl?'Đôi':'Đơn')+' · '+(DIFF[t.lvl]?.name||'')+' · '+(t.state==='champ'?'Vô địch':TOUR_ROUNDS[t.round]?.name||'Vòng bảng'));
+ return ['⭐ '+s.stars+' sao','🏆 '+s.cups+' cúp','🎒 '+s.items+' món','🎯 '+s.drills+' sao bài tập',...rounds].join(' · ');
+}
 function accApply(d){ACC.applying=true;try{
   const keep={};const p=LS.get('pik3d',{});for(const k of ACC_LOCAL3D)if(p[k]!==undefined)keep[k]=p[k];
   for(const k of ACC_KEYS){if(d[k]===undefined){store&&store.removeItem(k);continue}
@@ -95,7 +104,7 @@ function accReload(){ACC.st='Đang mở tiến độ của tài khoản…';rend
 
 // ---------- đồng bộ ----------
 async function accPull(){const L=await accFetch('/rest/v1/pik_profile?select=data,updated_at,name&user_id=eq.'+ACC.s.uid,{auth:true});return L&&L[0]||null}
-async function accPush(keep){if(!ACC.s)return;ACC.sync=ACC.sync||{uid:ACC.s.uid,at:null,dirty:true};
+async function accPush(keep){if(!ACC.s||ACC.cloud)return;ACC.sync=ACC.sync||{uid:ACC.s.uid,at:null,dirty:true};
  const d=accSnap();ACC.st='Đang lưu…';renderAcc();
  try{const L=await accFetch('/rest/v1/pik_profile?on_conflict=user_id',{method:'POST',auth:true,keep,headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:{user_id:ACC.s.uid,name:(prefs.name||'').trim().slice(0,40),data:d}});
   const r=L&&L[0];ACC.sync={uid:ACC.s.uid,at:r?r.updated_at:new Date().toISOString(),dirty:false};accSaveSync();ACC.st='';renderAcc();accHomeBtn()}
@@ -108,7 +117,7 @@ function accDirty(){if(!ACC.s||ACC.applying)return;ACC.sync=ACC.sync||{uid:ACC.s
  Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===store&&ACC_KEYS.includes(k))accDirty()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ACC.s&&ACC.sync&&ACC.sync.dirty){clearTimeout(accTimer);accPush(true).catch(()=>{})}});
 // Sau đăng nhập (và mỗi lần mở game khi đã đăng nhập): so tiến độ máy này với tài khoản.
-async function accAfterLogin(atStart){if(!ACC.s)return;
+async function accAfterLogin(atStart){if(!ACC.s)return;ACC.cloud=null;
  if(!prefs.name&&ACC.s.meta&&(ACC.s.meta.name||ACC.s.meta.full_name)){prefs.name=String(ACC.s.meta.name||ACC.s.meta.full_name).slice(0,14);savePrefs()}
  ACC.view='me';accHomeBtn();
  let row;try{row=await accPull()}catch(e){ACC.st='Chưa tải được tiến độ: '+e.message;renderAcc();return}
@@ -117,10 +126,10 @@ async function accAfterLogin(atStart){if(!ACC.s)return;
  if(JSON.stringify(local)===JSON.stringify(row.data)){ACC.sync={uid:ACC.s.uid,at:row.updated_at,dirty:false};accSaveSync();renderAcc();return} // giống hệt nhau
  if(same&&row.updated_at===S.at){if(S.dirty)await accPush().catch(()=>{});return} // không ai đổi trên máy khác
  if(same&&!S.dirty){accApply(row.data);ACC.sync={uid:ACC.s.uid,at:row.updated_at,dirty:false};accSaveSync();accReload();return} // máy khác mới hơn
- if(!accHas(local)||JSON.stringify(accSum(local))===JSON.stringify(accSum(row.data))&&!same){accApply(row.data);ACC.sync={uid:ACC.s.uid,at:row.updated_at,dirty:false};accSaveSync();accReload();return}
+ if(!accHas(local)){accApply(row.data);ACC.sync={uid:ACC.s.uid,at:row.updated_at,dirty:false};accSaveSync();accReload();return}
  if(!accHas(row.data)){await accPush().catch(()=>{});return}
  // cả hai bên đều có tiến độ khác nhau: để người chơi chọn
- ACC.cloud=row;ACC.view='pick';if($('acc').hidden)show('acc');renderAcc()}
+ clearTimeout(accTimer);ACC.cloud=row;ACC.view='pick';if($('acc').hidden)show('acc');renderAcc()}
 
 // ---------- giao diện ----------
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -233,7 +242,7 @@ function accViewMe(){const s=ACC.s,nm=myName();
  if(del)accAdd('<div class="muted">Xóa tài khoản trên máy chủ, không lấy lại được. Tiến độ trên máy này vẫn giữ.</div>')}
 function accViewPick(){const c=ACC.cloud;if(!c){ACC.view='me';return renderAcc()}
  accAdd(`<div class="muted" style="text-align:left">Máy này và tài khoản đang có tiến độ khác nhau. Chọn một bên để dùng tiếp, bên kia sẽ bị thay.</div>`);
- const a=accAdd(`<button class="acc-pick"><b>Dùng tiến độ trên tài khoản</b><small>${accSumTxt(c.data)}</small></button>`);
+ const a=accAdd(`<button class="acc-pick"><b>Dùng tiến độ trên tài khoản</b><small>${accSumTxt(c.data)} · ${new Date(c.updated_at).toLocaleString("vi-VN")}</small></button>`);
  a.onclick=()=>{accApply(c.data);ACC.sync={uid:ACC.s.uid,at:c.updated_at,dirty:false};accSaveSync();ACC.cloud=null;ACC.view='me';accReload()};
  const b=accAdd(`<button class="acc-pick"><b>Dùng tiến độ trên máy này</b><small>${accSumTxt(accSnap())}</small></button>`);
  b.onclick=accRun(async()=>{ACC.cloud=null;ACC.view='me';await accPush();ACC.msg='Đã lưu tiến độ máy này lên tài khoản.'})}
