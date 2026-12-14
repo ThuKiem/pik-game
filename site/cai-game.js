@@ -28,9 +28,10 @@ var INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Zalo|Line\/|TikTok|musical
 var IOS_OTHER=IOS&&/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(UA); // Chrome/Firefox/Edge trên iPhone
 var SAFV=+((UA.match(/Version\/(\d+)/)||[])[1]||0);   // Safari 26 = iOS 26: nút Chia sẻ nằm trong menu ⋯
 function installed(){return(W.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches))||N.standalone===true}
-var bip=null,done=false;
+var bip=null,done=false,has=false; // has: Chrome báo game đã cài trên máy này (chỉ xóa lối tắt thì vẫn tính là đã cài)
 W.addEventListener('beforeinstallprompt',function(e){e.preventDefault();bip=e;refresh()});
 W.addEventListener('appinstalled',function(){done=true;bip=null;try{localStorage.setItem('pik_cai','1')}catch(_){}refresh();if(sheet&&!sheet.hidden)render()});
+if(N.getInstalledRelatedApps)N.getInstalledRelatedApps().then(function(a){has=(a||[]).some(function(x){return x.platform==='webapp'});if(has&&sheet&&!sheet.hidden&&!bip)render()}).catch(function(){});
 W.PIK_INSTALL={open:function(){open()},can:function(){return!installed()}};
 if(installed()||TEST)return;
 
@@ -123,14 +124,18 @@ function render(){
    '<li><span>Để bật <b>Mở dưới dạng ứng dụng web</b> rồi bấm <b>Thêm</b> ở góc trên<div class="row">Mở dưới dạng ứng dụng web<span class="tg"></span></div></span></li></ol>'+
    '<p class="note">iPhone không cho trang web tự cài, nên cần 3 bước tay này (Apple chặn). Cài xong bấm biểu tượng PIK! để chơi toàn màn hình. Biểu tượng PIK! giữ tiến độ riêng, không chung với lúc chơi trong Safari.</p>';
   a=IOS_OTHER?'upr':(SAFV>=26?'dnr':'dn');
+ }else if(has&&!bip){
+  h+='<p class="ok">PIK! đã được cài trên máy này.</p>'+(AND?
+   '<p>Nếu bạn chỉ xóa biểu tượng ngoài màn hình chính thì game vẫn còn. Để có lại biểu tượng: vào <b>Cài đặt</b> của máy, chọn <b>Ứng dụng</b>, tìm <b>PIK!</b>, bấm <b>Gỡ cài đặt</b>. Sau đó mở lại link này, nút "Cài game" sẽ hiện ra.</p>':
+   '<p>Bấm <b>Mở trong ứng dụng</b> ở cuối thanh địa chỉ để chơi.</p><p>Nếu bạn chỉ xóa biểu tượng ngoài màn hình nền thì game vẫn còn trong Chrome. Muốn có lại biểu tượng: gõ <b>chrome://apps</b> vào thanh địa chỉ, nhấp phải vào PIK!, chọn <b>Tạo lối tắt</b>. Hoặc chọn <b>Xóa khỏi Chrome</b> rồi mở lại link này để cài lại từ đầu.</p>');
  }else if(bip){
   h+='<p>Bấm nút dưới, rồi bấm <b>Cài đặt</b> trong hộp hiện ra. Biểu tượng PIK! sẽ có ngay trên màn hình chính, chơi toàn màn hình như ứng dụng.</p><button class="cg-go" data-a="install">'+DLI.replace('<svg','<svg style="width:22px;height:22px;vertical-align:-4px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"')+' Cài game</button>';
  }else if(AND){
   h+='<p>Làm 2 bước:</p><ol><li><span>Bấm '+DOTS+' ở góc trên bên phải trình duyệt</span></li><li><span>Chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>, rồi bấm <b>Cài đặt</b></span></li></ol>'+
-   '<p class="note">Trên Chrome, nút "Cài game" 1 chạm sẽ hiện sau vài giây. Nếu đã cài rồi thì tìm biểu tượng PIK! ở màn hình chính.</p>';
+   '<p class="note">Trên Chrome, nút "Cài game" 1 chạm sẽ hiện sau vài giây. Nếu menu chỉ có <b>Mở PIK!</b> thì game đã cài rồi: muốn cài lại biểu tượng thì vào Cài đặt của máy > Ứng dụng > PIK! > Gỡ cài đặt, rồi mở lại link này.</p>';
   a='upr';
  }else{
-  h+='<p>Mở link này trên điện thoại để cài game ra màn hình chính. Trên máy tính dùng Chrome hoặc Edge: bấm biểu tượng cài ở cuối thanh địa chỉ.</p>';
+  h+='<p>Mở link này trên điện thoại để cài game ra màn hình chính. Trên máy tính dùng Chrome hoặc Edge: bấm biểu tượng cài ở cuối thanh địa chỉ.</p><p class="note">Nếu thanh địa chỉ có nút <b>Mở trong ứng dụng</b> thì game đã cài rồi, bấm nút đó để chơi. Muốn có lại biểu tượng ngoài màn hình nền: gõ <b>chrome://apps</b>, nhấp phải vào PIK!, chọn <b>Tạo lối tắt</b>.</p>';
  }
  if(!done)h+='<button class="cg-2" data-a="send">Gửi link cài game cho bạn bè</button><button class="cg-lt" data-a="later">Để sau, chơi luôn</button>';
  box.innerHTML=h;
