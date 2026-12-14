@@ -2756,13 +2756,13 @@ function drillUI(){const d=drill.cur(),L2=drill.learn;
  document.querySelectorAll('#pads .s5b').forEach(b=>b.classList.toggle('off',!!d.use5&&!d.use5.includes(b.dataset.s)))}
 function endDrillUI(){learnOff();if(drill&&drill.d0&&diff!==drill.d0)diff=drill.d0;drill=null;document.body.classList.remove('drilling');zoneM.visible=zoneE.visible=false;$('dh').hidden=true;document.querySelectorAll('#pads .it,#pads .s5b').forEach(b=>b.classList.remove('off'))}
 // practice menu
-const dIcon=k=>`<img class="ic" src="drills/${k}.webp" width="160" height="160" alt="" draggable="false">`; // ảnh Gemini 9 bài kỹ năng (site/drills)
+const dIcon=k=>`<img class="ic" src="drills/${k}.webp" width="160" height="160" alt="" draggable="false">`; // ảnh Gemini 9 bài đơn + 3 bài đôi (site/drills)
 const starRow=n=>`<span class="st">${[0,1,2].map(i=>`<span class="${i<n?'f':''}">★</span>`).join('')}</span>`;
 function renderPrac(){const got=prefs.drills||{};
  const pl=prefs.pLv==='pro'?'pro':diff==='pro'?'hard':diff;$('pLv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===pl));
  $('learnOk').textContent=prefs.learned?'Xong ✓':'';$('learnOk').hidden=!prefs.learned;
  const DL=prefs.pDbl?DDRILLS:DRILLS;$('pDbl').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.k===(prefs.pDbl?'1':'0'));b.onclick=()=>{prefs.pDbl=b.dataset.k==='1';savePrefs();renderPrac()}});
- $('drills').innerHTML=DL.map(d=>`<button class="dr" data-id="${d.id}">${d.dbl?`<span class="ic dic" aria-hidden="true">${d.ic}</span>`:dIcon(d.id)}<b>${d.en}</b><small>${d.vi}</small>${starRow(got[d.id]||0)}</button>`).join('');
+ $('drills').innerHTML=DL.map(d=>`<button class="dr" data-id="${d.id}">${dIcon(d.id)}<b>${d.en}</b><small>${d.vi}</small>${starRow(got[d.id]||0)}</button>`).join('');
  $('drills').querySelectorAll('.dr').forEach(b=>b.onclick=()=>openSheet(b.dataset.id));
  $('pTot').textContent='★ '+DL.reduce((s,d)=>s+(got[d.id]||0),0)+' / '+DL.length*3}
 // court sketch for the sheet: you on the left, the machine on the right
@@ -2792,7 +2792,7 @@ $('bPrac').onclick=()=>show('prac');
 $('pLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;prefs.pLv=k;if(k!=='pro'){diff=k;prefs.diff=k}savePrefs();renderPrac()});
 $('bLearn').onclick=()=>startDrill('learn');$('bNew').onclick=()=>startDrill('learn');
 $('dsGo').onclick=()=>{$('dsheet').hidden=true;startDrill(sheetId)};$('dsX').onclick=()=>{$('dsheet').hidden=true};
-document.head.insertAdjacentHTML('beforeend','<style>.dr .dic{display:grid;place-items:center;font-size:34px;background:#e0f2fe;border:3px solid var(--ink);border-radius:16px;box-sizing:border-box}#pDbl{margin-bottom:2px}</style>');
+document.head.insertAdjacentHTML('beforeend','<style>#pDbl{margin-bottom:2px}</style>');
 $('drAgain').onclick=()=>{$('dres').hidden=true;startDrill(drill?drill.id:'dink')};
 $('drOther').onclick=()=>{$('dres').hidden=true;toHome();show('prac')};
 $('bPause2').onclick=pauseGame;
