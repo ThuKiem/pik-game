@@ -1,0 +1,27 @@
+# Số phiên bản = số PR (Trung 14/12). Mỗi PR phải sửa dòng "PIK! v.xx" trong site/index.html
+# thành đúng số của PR đó, nếu không bước kiểm này báo đỏ để khỏi quên.
+name: Kiểm số phiên bản
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  kiem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: So số phiên bản với số PR
+        env:
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          V=$(grep -o 'id="appVer">PIK! v\.[0-9]*' site/index.html | grep -o '[0-9]*$')
+          echo "Trang chủ ghi v.$V, PR này là số $PR"
+          if [ "$V" != "$PR" ]; then
+            echo "::error file=site/index.html::Sửa 'PIK! v.$V' thành 'PIK! v.$PR' (số phiên bản = số PR)."
+            exit 1
+          fi
