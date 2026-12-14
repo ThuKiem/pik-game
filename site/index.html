@@ -677,7 +677,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.67</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.68</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1950,9 +1950,13 @@ function assignRecv(A){const fs=foesOf(A),d=DIFF[diff];let O,plans=new Map();
   const[a,b]=sc;let w;
   if(a.slack>.25&&b.slack>.25)w=a.dist<=b.dist?a:b;else w=a.slack>=b.slack?a:b;
   if(!w.p)w=a.p?a:b.p?b:w;if(drill&&!drill.cur().mate&&plans.get(P))w=sc.find(x=>x.X===P); // bài đôi: bóng nạp cho bạn thì bạn đánh
+  if(drill?.calls&&fs.includes(P)){
+   const assigned=sc.find(x=>x.X===drill.calls[drill.n]);
+   if(assigned?.p)w=assigned;
+  }
   O=w.X;
   // người chơi ở bên nhận và hai người đều kịp: đồng đội gọi bóng
-  if(drill)drill.who=O;
+  if(drill&&fs.includes(P))drill.who=O;
   if(!autoP&&fs.includes(P)&&w.p&&!w.p.out&&drill&&drill.cur().mate)pop(O===P?'Của anh!':'Để em!',P2.holder.position.clone().add(new V3(0,P2.H+.45,0)),'call');
   else if(!autoP&&fs.includes(P)&&NL()&&a.slack>0&&b.slack>0&&Math.abs(a.dist-b.dist)<1.2&&w.p&&!w.p.out){const M=P2;pop(O===P?'Của anh!':'Để em!',M.holder.position.clone().add(new V3(0,M.H+.45,0)),'call')}}
  O.plan=drill&&O===AI?null:plans.get(O)||null;O.react=now+(isBotA(O)&&!mpRemote(O)||autoP?d.react:0);
@@ -2578,7 +2582,7 @@ const FEED_BASE={
 const FEED_D={
  d_dink:()=>({tx:P.holder.position.x+(r1()-.5)*.9,tz:K*(.45+.35*r1()),T:feedT(1.05+.15*r1())*(isHard()?.9:1),w:-15}),
  d_mid:()=>({tx:P.holder.position.x+(r1()-.5)*.8,tz:K+2+r1()*.6,T:feedT(1.05)*(isHard()?.88:1),w:15}),
- d_call:()=>{const X=r1()<.55?P:P2;return{tx:X.holder.position.x+(r1()-.5)*.6,tz:K+1.6+r1()*.6,T:feedT(1)*(isHard()?.88:1),w:15}}};
+ d_call:()=>{const X=drill.calls[drill.n];return{tx:X.holder.position.x+(r1()-.5)*.6,tz:K+1.6+r1()*.6,T:feedT(1)*(isHard()?.88:1),w:15}}};
 const FEED=new Proxy({},{get:(_,k)=>FEED_D[k]||(isHard()&&!(drill&&drill.learn)?FEED_HARD:FEED_BASE)[k]});
 const KITCHEN=[[.3,K+.3],[-.2,-(K+.3)]],BASE=[[0,L/2-.5],[0,-(K+.4)]];
 const DRILLS=[
@@ -2623,7 +2627,7 @@ const DDRILLS=[
   judge:p=>!inCourt(p,.02)?'Ra ngoài':Math.abs(p.x)>.9?'Chưa vào khe giữa':''},
  {id:'dcall',dbl:1,mate:1,ic:'🗣',en:'Call It',vi:'Ai đánh?',use:['giu','tan','bat'],use5:null,feed:'d_call',at4:[[1.3,K+.4],[0,-(L/2-1.5)],[-1.3,K+.4],[1.5,-(K+.3)]],zone:()=>ZFULL,
   ai:'Bắn bóng lúc vào nửa sân bạn, lúc vào nửa sân đồng đội.',you:'Bóng bên bạn ("Của anh!") thì đánh. Bóng bên đồng đội ("Để em!") thì đừng bấm.',
-  win:'Đánh trúng bóng của mình, để yên bóng của đồng đội. Đánh đôi mất điểm nhiều nhất vì hai người cùng đánh hoặc cùng bỏ.',say:'Nghe đồng đội gọi: "Của anh!" thì đánh, "Để em!" thì để yên.',
+  win:'5 bóng của bạn, 5 bóng của đồng đội. Muốn có sao, cần đúng ít nhất 5 lần, gồm cả đánh và nhường.',say:'Nghe đồng đội gọi: "Của anh!" thì đánh, "Để em!" thì để yên.',
   judge:p=>!inCourt(p,.02)?'Ra ngoài':''}];
 const DREC={dink:{k:'giu',alt:false},drop:{k:'giu',alt:true},drive:{k:'tan',alt:false},lob:{k:'bat',alt:true},smash:{k:'tan',alt:true}};
 const DBY=Object.fromEntries(DRILLS.concat(DDRILLS).map(d=>[d.id,d]));
@@ -2719,6 +2723,11 @@ async function startDrill(id){
  if(dbl)Object.assign(DB,{sv:AI,num:1,right:[P,AI2],cmd:'auto'});
  stats=newStats();rallyMax=0;rules='fast';
  drill={id,d0,n:0,ok:0,mc:{},res:[],total:learn?LL.length:10,learn,cur(){return learn?LL[Math.min(this.n,LL.length-1)]:DBY[id]},wait:0};
+ if(id==='dcall'){
+  drill.calls=shuf([P,P,P,P,P,P2,P2,P2,P2,P2]);
+  drill.returns=0;
+  drill.leaves=0;
+ }
  document.body.classList.add('drilling');$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';s5UI();
  meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall();for(const A of ATH)A.holder.visible=true}
 function drillBall(){const d=drill.cur();
@@ -2754,6 +2763,7 @@ function drillBounce(p){
   if(B.bounces>=2){drillEnd(false,drill.pressed||drill.learn?'Chưa đánh tới bóng':'Chưa bấm');return true}
   return}
  if(dbl&&B.lastA===P2){if(d.mate)drillEnd(!drill.pressed,drill.pressed?'Bóng của đồng đội, đừng bấm':'');else drillEnd(null,'Đồng đội đánh');return true}
+ if(d.mate&&drill.who===P2){drillEnd(false,'Bóng của đồng đội, đừng bấm');return true}
  const dm=B.last===0&&B.miss?missText(B.miss).t:'';
  if(side===0){drillEnd(false,dm||(B.netted?'Chạm lưới':'Không qua lưới'));return true}
  let why=d.judge?d.judge(p):'';if(why&&dm)why=dm;drillEnd(!why,why);return true}
@@ -2763,6 +2773,10 @@ function drillEnd(ok,why){if(state!=='rally'&&state!=='serve')return;dlog('DRILL
  if(drill.learn){learnOff();const c=drill.cur(),need=c.need||1;if(ok)drill.got=(drill.got||0)+1;else drill.fails=(drill.fails||0)+1;
   if((ok&&drill.got<need)||(!ok&&drill.fails<3)){say(ok?'Tốt lắm! Thêm '+(need-drill.got)+' lần nữa':'Chưa được: '+why.toLowerCase()+'. Thử lại nhé',1.8);drill.wait=1.4;sfx(ok?1.8:.7,.1);const s=spotsFor(c);P.walkTo=s.p;AI.walkTo=s.a;return}
   if(!ok)say('Không sao, sang bước tiếp',1.4);else if(!c.move&&!c.kitchen&&!c.intro&&!c.card)say('Tốt lắm!',1.2);drill.got=drill.fails=0}
+ if(drill.calls&&ok){
+  if(B.lastA===P2)drill.leaves++;
+  else drill.returns++;
+ }
  drill.n++;if(ok)drill.ok++;drill.res.push(!!ok);
  if(ok===false&&!drill.learn){const c=B.last===0&&B.miss?missText(B.miss).c:why==='Chưa bấm'?'nop':null;if(c)drill.mc[c]=(drill.mc[c]||0)+1}
  if(drill.learn)drill.wait=.9
@@ -2770,6 +2784,10 @@ function drillEnd(ok,why){if(state!=='rally'&&state!=='serve')return;dlog('DRILL
  sfx(ok?1.8:.7,.1);drillUI();
  if(drill.n<drill.total){const s=spotsFor(drill.cur());P.walkTo=s.p;AI.walkTo=s.a;if(dbl&&s.p2){P2.walkTo=s.p2;AI2.walkTo=s.a2}}}
 const starsOf=n=>n>=9?3:n>=7?2:n>=5?1:0;
+function drillStars(round){
+ if(round.id==='dcall'&&(!round.returns||!round.leaves))return 0;
+ return starsOf(round.ok);
+}
 function practiceProgress(id,level,hits){
  const history=prefs.practiceHistory??={};
  const key=id+'-'+level;
@@ -2788,9 +2806,13 @@ function drillFinish(){
  }
 state='over';zoneM.visible=zoneE.visible=false;hint('');
  if(drill.learn){learnOff();prefs.learned=true;savePrefs();$('drT').textContent='Xong bài học!';$('drS').innerHTML='';$('drM').textContent='Giờ thử từng bài kỹ năng, hoặc vào đấu với máy.';$('drD').innerHTML=''}
- else{const st=starsOf(drill.ok),d=DBY[drill.id];prefs.drills=prefs.drills||{};const best=prefs.drills[drill.id]||0;if(st>best){prefs.drills[drill.id]=st;savePrefs()}fire('drill',drill.id,st);
+ else{const st=drillStars(drill),d=DBY[drill.id];prefs.drills=prefs.drills||{};const best=prefs.drills[drill.id]||0;if(st>best){prefs.drills[drill.id]=st;savePrefs()}fire('drill',drill.id,st);
   $('drT').textContent=d.en+' · '+drill.ok+'/10';$('drS').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'f':''}">★</span>`).join('');
   $('drM').textContent=st===3?'Tuyệt! Đủ 3 sao.':st>0?'Được '+st+' sao. Cần '+(st===1?7:9)+' quả trúng cho sao kế tiếp.':'Cần 5 quả trúng để có 1 sao. Thử lại nhé.';
+  if(drill.calls){
+   $('drProgress').textContent='Đánh đúng '+drill.returns+' · Nhường đúng '+drill.leaves+' · '+$('drProgress').textContent;
+   if(!drill.returns||!drill.leaves)$('drM').textContent='Cần đúng ít nhất 5 lần, gồm cả đánh và nhường, để có sao.';
+  }
   $('drD').innerHTML=drill.res.map(x=>`<i class="${x?'ok':'no'}"></i>`).join('')}
  missRow($('drMiss'),drill.learn?{}:drill.mc);
  if(!drill.learn){const mk=Object.keys(drill.mc).sort((a,b)=>drill.mc[b]-drill.mc[a])[0];if(mk&&drill.mc[mk]>=2)$('drM').textContent+=' '+missTip(mk)}
@@ -2799,6 +2821,7 @@ function drillUI(){const d=drill.cur(),L2=drill.learn;
  $('dhN').textContent=L2?'Học chơi':DBY[drill.id].en;$('dhV').textContent=L2?'Từng bước cho người mới':DBY[drill.id].vi;
  $('dhC').textContent=(L2?'Bước ':'Bóng ')+Math.min(drill.n+1,drill.total)+'/'+drill.total;
  $('dhS').textContent=L2?'':'Trúng '+drill.ok+(drill.ok<9?' · cần '+(drill.ok<5?5:drill.ok<7?7:9)+' để có '+'★'.repeat(drill.ok<5?1:drill.ok<7?2:3):' · ★★★');
+ if(drill.calls)$('dhS').textContent='Đánh '+drill.returns+' · Nhường '+drill.leaves;
  $('dhD').innerHTML=Array.from({length:drill.total},(_,i)=>`<i class="${i<drill.res.length?(drill.res[i]?'ok':'no'):i===drill.n?'now':''}"></i>`).join('');
  const use=d.use||['giu','tan','bat'];document.querySelectorAll('#pads .it').forEach(b=>b.classList.toggle('off',!use.includes(b.dataset.k)));
  document.querySelectorAll('#pads .s5b').forEach(b=>b.classList.toggle('off',!!d.use5&&!d.use5.includes(b.dataset.s)))}

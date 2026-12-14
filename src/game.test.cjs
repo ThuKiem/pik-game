@@ -4,6 +4,18 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('site/index.html', 'utf8');
 
+test('Call It cần cả đánh và nhường, các bài khác giữ ngưỡng cũ', () => {
+  const ctx={};
+  vm.runInNewContext(section('const starsOf=', 'function practiceProgress('),ctx);
+  const grade=(returns,leaves)=>ctx.drillStars({id:'dcall',returns,leaves,ok:returns+leaves});
+  assert.equal(grade(0,5),0);
+  assert.equal(grade(5,0),0);
+  assert.equal(grade(3,2),1);
+  assert.equal(grade(4,3),2);
+  assert.equal(grade(5,4),3);
+  assert.equal(ctx.drillStars({id:'dmid',ok:5}),1);
+});
+
 test('Tải nhân vật một lần khi có hai yêu cầu và thử lại sau lỗi', async () => {
   let calls=0;
   const ctx={cache:{},async buildChar(key){
