@@ -4176,9 +4176,10 @@ html.thA .dh{background:rgba(27,42,77,.9)}
  body.drilling .notes{top:calc(56px + var(--st))}
  body.drilling .camb.setb{top:calc(58px + var(--st))}body.drilling .camb:not(.setb){top:calc(106px + var(--st))}body.drilling .camb.exb{top:calc(154px + var(--st))}}
 @media (orientation:portrait) and (max-width:420px){.dh .dn span{display:none}}
+@media (orientation:landscape){.dh{left:50%;right:auto;transform:translateX(-50%);width:min(500px,calc(100% - 340px - var(--sl) - var(--sr)))}}
 /* Thẻ lời dặn Học chơi (#tcard): giữa màn như cũ nhưng nhỏ, mỏng hơn, nằm trên phía sân xa */
 .tcard{width:min(420px,calc(100% - 12px));top:calc(56px + var(--st));padding:6px 12px 8px;border-width:2.5px;border-radius:14px;font:600 13px/1.35 "Be Vietnam Pro";background:rgba(255,255,255,.92)}
-.tcard b{font-size:16px;margin-bottom:2px}.tcard button{margin-top:7px;min-height:38px;padding:6px 10px}
+.tcard{zoom:var(--hz,1)}.tcard b{font-size:16px;margin-bottom:2px}.tcard button{margin-top:7px;min-height:38px;padding:6px 10px}
 @media (orientation:portrait){.tcard{top:calc(96px + var(--st));left:calc(6px + var(--sl));right:calc(60px + var(--sr));width:auto;transform:none}}
 @media (orientation:landscape){body.drilling .notes{top:calc(56px + var(--st))}.tcard{top:calc(90px + var(--st))}}
 </style>`);
