@@ -675,7 +675,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.64</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.65</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2018,7 +2018,12 @@ const _dh=new V3();
 function dHome(A){_dh.copy(A.home);if(B.live)_dh.x+=clamp(B.p.x*.15,-.35,.35);
  const M=mateOf(A),back=B.hits<3&&B.live&&SV()&&SV().idx===A.idx; // bên giao chờ quả trả giao nảy rồi mới lên
  if(A===P2&&!back&&DB.cmd!=='auto')_dh.z=A.s*(DB.cmd==='net'?K+.45:L/2-.4);
- if(M&&Math.abs(_dh.x-M.holder.position.x)<1.1)_dh.x=M.holder.position.x+(A.lane||1)*1.1; // không đứng chồng lên đồng đội
+ if(M&&Math.abs(_dh.x-M.holder.position.x)<1.1){
+  const partnerX=M.holder.position.x;
+  const offset=(A.lane||1)*1.1;
+  // Nếu sát biên, bọc phía trong thay vì ép cả hai người vào cùng góc.
+  _dh.x=partnerX+(Math.abs(partnerX+offset)>W/2-.3?-offset:offset);
+ } // không đứng chồng lên đồng đội
  _dh.x=clamp(_dh.x,-W/2-.3,W/2+.3);return _dh}
 function moveAth(A,dt){
  const h=A.holder.position;let want=new V3();
@@ -2100,7 +2105,12 @@ addEventListener('keydown',e=>{const kk=e.key.toLowerCase();if(['arrowup','arrow
  if(e.repeat)return;if(kk==='escape'&&inMatch()){paused?resume():pauseGame();return}if(paused)return;if(kk===' '&&state==='serve'&&SV()===P){if(serveTimed())press('giu',0);else doServe('giu')}if(s5()){if(KEY5[kk])press5(KEY5[kk],0);return}if(KEYI[kk])press(KEYI[kk],0)});
 addEventListener('keyup',e=>{const kk=e.key.toLowerCase();keys.delete(kk);lateUp();if(kk===' '&&IN.held&&state==='serve'){release();return}if(s5()?KEY5[kk]&&IN.held&&IN.shot===KEY5[kk]:KEYI[kk]&&IN.held&&IN.k===KEYI[kk]){const kv=keyVec();IN.aim=kv?Math.sign(kv.x):0;release()}});
 // Trung 14/12 (Sửa đủ): đẩy cần quá nửa là chạy hết tốc; đẩy nhẹ vẫn đi chậm để chỉnh chỗ đứng
-function stickV(){const m=Math.hypot(joy.x,joy.y);if(m<1e-3)return{x:0,y:0};const f=Math.min(1,.3+.7*(m-.18)/.32)/m;return{x:joy.x*f,y:joy.y*f}}
+function stickV(){
+ const distance=Math.hypot(joy.x,joy.y);
+ if(distance<=.18)return {x:0,y:0};
+ const speed=Math.min(1,(distance-.18)/.32);
+ return {x:joy.x/distance*speed,y:joy.y/distance*speed};
+}
 function keyVec(){let x=0,y=0;if(keys.has('arrowleft')||keys.has('a'))x--;if(keys.has('arrowright')||keys.has('d'))x++;if(keys.has('arrowup')||keys.has('w'))y--;if(keys.has('arrowdown')||keys.has('s'))y++;if(!x&&!y)return null;const l=Math.hypot(x,y);return{x:x/l,y:y/l}}
 const jz=$('joyzone'),jk=$('joyknob'),jb=$('joybase');
 jz.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);const r=jz.getBoundingClientRect();joy.ox=e.clientX;joy.oy=e.clientY;joy.on=true;

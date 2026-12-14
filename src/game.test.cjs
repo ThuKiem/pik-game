@@ -4,6 +4,29 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('site/index.html', 'utf8');
 
+test('Cần tăng liên tục từ vùng chết và đạt hết tốc ở nửa cần', () => {
+  const joy = {x:0,y:0};
+  const ctx = {joy};
+  vm.runInNewContext(section('function stickV()', 'function keyVec()'), ctx);
+  for (const x of [0,.18,.19,.34,.5,1]) {
+    joy.x=x;
+    assert.ok(Math.abs(ctx.stickV().x-Math.max(0,Math.min(1,(x-.18)/.32)))<1e-6);
+  }
+  joy.x=.3;
+  joy.y=.4;
+  assert.equal(ctx.stickV().y,.8);
+});
+
+test('Đồng đội giữ khoảng cách khi bị ép sát biên', () => {
+  const ctx = {
+    _dh:{copy(home){Object.assign(this,home)}}, W:6.1, B:{live:false}, P2:{},
+    mateOf:()=>({holder:{position:{x:2.6}}}), clamp:(x,a,b)=>Math.max(a,Math.min(b,x))
+  };
+  vm.runInNewContext(section('function dHome(', 'function moveAth('), ctx);
+  const target=ctx.dHome({home:{x:2.5},lane:1});
+  assert.ok(Math.abs(target.x-1.5)<.001);
+});
+
 // Chạy đúng các hàm của bản phát hành với dữ liệu máy và máy chủ giả lập.
 function section(start, end) {
   const from = html.indexOf(start);
