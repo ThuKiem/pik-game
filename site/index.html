@@ -47,6 +47,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ff4d
 .notes>[hidden]{display:none!important}
 .hint{max-width:100%;background:rgba(29,31,51,.78);color:#fff;font:600 13px/1.35 "Be Vietnam Pro";padding:5px 12px;border-radius:12px;text-align:center}
 .srvc{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:1px 12px;font:800 15px/1.3 "Baloo 2";color:var(--ink);white-space:nowrap}.srvc.hot{background:#dc2626;color:#fff}
+/* Trung 14/12: chấm nhịp giao bóng (mức Khó, Pro): thả nút khi chấm vào ô vàng */
+.sbar{position:relative;width:170px;height:16px;background:#fff;border:2px solid var(--ink);border-radius:999px;overflow:hidden}.sbar .sz{position:absolute;top:0;bottom:0;background:var(--y);border-left:2px solid var(--ink);border-right:2px solid var(--ink)}.sbar .sd{position:absolute;top:1px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink)}
 .toast{max-width:100%;background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:1px 12px;font:800 15px/1.3 "Baloo 2";color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .toast.lo{background:rgba(255,255,255,.92)}
 body.drilling .toast{font-size:20px;padding:2px 16px;border-width:3px}
@@ -495,7 +497,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  <button class="camb kswb" id="bKsw" hidden aria-label="Đổi kiểu nút 3 Nút / 5 Nút"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>
  <button class="camb exb" id="bBackM" hidden aria-label="Thoát về màn trước khi vào trận"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L11 3.5 V7.5 C16 7.5 20 11 20 20 C18 15 15 13 11 13 V16.5 Z"/></svg></button>
  <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
- <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div><div class="srvc" id="srvc" hidden></div></div>
+ <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div><div class="srvc" id="srvc" hidden></div><div class="sbar" id="sbar" hidden><span class="sz" id="sbz"></span><span class="sd" id="sbd"></span></div></div>
  <div class="pops" id="pops"></div>
  <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
  <div class="pads" id="pads" hidden>
@@ -1641,7 +1643,7 @@ function setupServe(){
  resetIN();hud();
  if(NL()===2)say(server===0?(autoP?'Máy (bạn) giao bóng':'Bạn giao bóng'):'Máy giao bóng',1.2);
  if(!autoP){
-  if(server===0){if((hintN.srvhow||0)<2)ruleHint('srvhow',diff==='easy'&&!MPX.on?'Giao bóng: chạm màn hình hoặc một nút bất kỳ, hoặc chờ 6 giây máy tự giao.':(s5()?'Giao bóng: nhấn rồi thả một nút. Dink hoặc Drop giao an toàn, Drive giao mạnh, Slice hoặc Lob giao góc.':'Giao bóng: nhấn rồi thả một nút. Giữ bóng giao an toàn, Tấn công giao sâu, Bất ngờ giao góc.')+(srv10()?' Quá 10 giây chưa giao là lỗi.':''));
+  if(server===0){if((hintN.srvhow||0)<2)ruleHint('srvhow',diff==='easy'&&!MPX.on?'Giao bóng: chạm màn hình hoặc một nút bất kỳ, hoặc chờ 6 giây máy tự giao.':(serveTimed()?'Giao bóng mức '+DIFF[diff].name+': giữ một nút, thả khi chấm đen vào ô vàng. ':'')+(s5()?'Giao bóng: nhấn rồi thả một nút. Dink hoặc Drop giao an toàn, Drive giao mạnh, Slice hoặc Lob giao góc.':'Giao bóng: nhấn rồi thả một nút. Giữ bóng giao an toàn, Tấn công giao sâu, Bất ngờ giao góc.')+(srv10()?' Quá 10 giây chưa giao là lỗi.':''));
    else ruleHint('side','Bạn giao từ ô bên '+(even?'PHẢI (điểm của bạn chẵn)':'TRÁI (điểm của bạn lẻ)')+', chéo sang ô đối diện.')}
   else ruleHint('b1','Bóng giao phải nảy rồi mới được đánh.')}
 }
@@ -1658,9 +1660,19 @@ function botRead(R,O){const pl=O.plan;R.read=null;if(drill||!botIQ(R)||!pl||pl.o
 function startSwing(A,n){A.swing={n,done:false};if(A===P&&!autoP)botRead(AI,A);A.yawT=A.face;A.vel.multiplyScalar(.5);const a=play(A,n,.1);
  const left=A.plan?Math.max(.05,A.plan.T-now):LEAD[n];a.time=Math.max(0,data.clips[n].hit-left);
  A.reach={d:new V3(),Tc:A.plan?A.plan.T:now+left,frozen:false}}
-function doServe(k='giu',aim=0){const S=ATH[server];if(state!=='serve'||!S.srv||S.srv.started)return;
+// Trung 14/12: giao bóng có chấm nhịp từ mức Khó (cả luyện tập, trừ trận 2 máy). Nhấn giữ: chấm chạy trong 1 giây; thả lúc chấm ở ô vàng là Chuẩn. Vừa và Dễ giao luôn vào.
+const SPER=1,SSW=.65,SZ={hard:.08,pro:.065},SMISS={hard:{ok:.02,off:.3},pro:{ok:.03,off:.4}},SRISK={giu:.6,tan:1,bat:1.3}; // Bất ngờ (giao góc) rủi ro nhất
+const serveTimed=()=>isHard()&&!autoP&&!MPX.on;
+function serveGrade(){if(!serveTimed())return null;const z=SZ[diff]||.08,d=((now-IN.t0)%SPER)-SSW;
+ return Math.abs(d)<=z?{g:'ok',ov:IN.ovRel}:d<0?{g:'early',e:-d-z,ov:IN.ovRel}:{g:'late',dt:d-z,ov:IN.ovRel}}
+function serveMissWhy(g,k){const M=SMISS[diff];if(!M||!g)return null;const r=SRISK[k]||1;
+ if(g.ov>0&&Math.random()<Math.min(.95,g.ov*1.6))return'wide';
+ return Math.random()<(g.g==='ok'?M.ok:M.off)*r?(g.g==='early'?'long':g.g==='late'?'net':Math.random()<.5?'long':'net'):null}
+function sbarUI(){const on=serveTimed()&&state==='serve'&&server===0&&!!P.srv&&!P.srv.started&&IN.held&&!paused,el=$('sbar');if(el.hidden===on)el.hidden=!on;if(!on)return;
+ const z=SZ[diff]||.08;$('sbz').style.left=((SSW-z)/SPER*100)+'%';$('sbz').style.width=(2*z/SPER*100)+'%';$('sbd').style.left=(((now-IN.t0)%SPER)/SPER*100)+'%'}
+function doServe(k='giu',aim=0,sg=null){const S=ATH[server];if(state!=='serve'||!S.srv||S.srv.started)return;
  if(S.drib){if(!S.drib.pend)S.drib.pend=[k,aim];return}
- if(!S.srv.planned)S.srv=planServe(S);Object.assign(S.srv,{started:true,t:0,k,aim});
+ if(!S.srv.planned)S.srv=planServe(S);Object.assign(S.srv,{started:true,t:0,k,aim,g:S===P?sg:null});
  // the whole body serves, not just the arm: legs, hips and torso come from the mocap forehand, timed so its contact frame meets the ball
  {const a=play(S,'forehand',.25);a.time=Math.max(0,data.clips.forehand.hit-S.srv.tc)}if(S===P&&!autoP){hint('');resetIN()}}
 function aiIntent(A,lvl=diff){const O=ATH[1-A.idx],oz=Math.abs(O.holder.position.z),az=Math.abs(A.holder.position.z),r=Math.random();
@@ -1798,6 +1810,7 @@ function hitBall(A,n){
   else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}}
  if(special||(drill&&A===AI)){}
  else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93;
+  if(serve&&A===P&&A.srv.g){const why=serveMissWhy(A.srv.g,intent);if(why){const q={tx,tz,T,w};shotMiss(why,kind,o,Bc,q,A.srv.aim);netV=q.netV;({tx,tz,T,w}=q);miss={why,g:A.srv.g.g,e:A.srv.g.e,dt:A.srv.g.dt,t:now};dlog('SMISS',why,A.srv.g.g)}}
   if(!serve&&MISS[diff]&&!(drill&&drill.learn)&&!['weak','wild','auto'].includes(gr.g)){const why=missWhy(kind,gr),q={tx,tz,T,w};
    if(why){shotMiss(why,kind,o,Bc,q,gr.aim);netV=q.netV;if(A===P)miss={why,g:gr.g,e:gr.e,t:now};dlog('PMISS',why,gr.g,kind)}else shotSafe(q,o);
    ({tx,tz,T,w}=q)}}
@@ -1822,6 +1835,7 @@ function hitBall(A,n){
  const ic=serve?intent:SHOTINT[kind];
  if(NL()===2)pop(SHOTNAME[kind],A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot '+ic);
  if(A===P&&human&&gr&&gr.g!=='auto'){if(NL())pop(GRADE[gr.g],Bc.clone().add(new V3(0,.25,0)),'gr '+gr.g)}
+ else if(serve&&A===P&&A.srv.g&&NL())pop(GRADE[A.srv.g.g],Bc.clone().add(new V3(0,.25,0)),'gr '+A.srv.g.g);
  else if(gr&&gr.nop)mpEv(['pop',GRADE[gr.g],r3(Bc.x),r3(Bc.y+.25),r3(Bc.z),'gr '+gr.g]);
  if(A.reach)A.reach.frozen=true;
  if(A===P)resetIN();else if(O===P&&!IN.held)IN.k=null;
@@ -1953,7 +1967,7 @@ function aimSet(x){const r=(x-IN.x0)/70;IN.aim=clamp(r,-1,1);IN.ov=Math.max(0,Ma
 function lateUp(){if(B.miss&&B.miss.g==='late'&&B.miss.dt==null&&now-B.miss.t<.6)B.miss.dt=now-B.miss.t}
 function release(){lateUp();if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;IN.ovRel=IN.ov;IN.altRel=IN.alt;
  if(IN.consumed){IN.k=null;IN.consumed=false}
- else if(state==='serve'&&server===0&&P.srv&&!P.srv.started)doServe(IN.k,IN.aimRel);
+ else if(state==='serve'&&server===0&&P.srv&&!P.srv.started)doServe(IN.k,IN.aimRel,serveGrade());
  padsUI()}
 function padsUI(){$('pads').classList.toggle('act',!!IN.k);document.querySelectorAll('#pads .it').forEach(b=>{b.classList.toggle('on',IN.held&&IN.k===b.dataset.k);b.classList.toggle('sel',!IN.held&&IN.k===b.dataset.k)});
  document.querySelectorAll('#pads .s5b').forEach(b=>{b.classList.toggle('on',IN.held&&IN.shot===b.dataset.s);b.classList.toggle('sel',!IN.held&&!!IN.k&&IN.shot===b.dataset.s)})}
@@ -1961,8 +1975,8 @@ function s5UI(){document.body.classList.toggle('s5',s5());{let dr=false;try{dr=!
 const joy={on:false,x:0,y:0,id:null,ox:0,oy:0};
 const keys=new Set(),KEYI={j:'giu',k:'tan',l:'bat'},KEY5={j:'dink',i:'drop',k:'drive',o:'slice',l:'lob'};
 addEventListener('keydown',e=>{const kk=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(kk)&&state!=='menu')e.preventDefault();keys.add(kk);
- if(e.repeat)return;if(kk==='escape'&&inMatch()){paused?resume():pauseGame();return}if(paused)return;if(kk===' '&&state==='serve'&&server===0)doServe('giu');if(s5()){if(KEY5[kk])press5(KEY5[kk],0);return}if(KEYI[kk])press(KEYI[kk],0)});
-addEventListener('keyup',e=>{const kk=e.key.toLowerCase();keys.delete(kk);lateUp();if(s5()?KEY5[kk]&&IN.held&&IN.shot===KEY5[kk]:KEYI[kk]&&IN.held&&IN.k===KEYI[kk]){const kv=keyVec();IN.aim=kv?Math.sign(kv.x):0;release()}});
+ if(e.repeat)return;if(kk==='escape'&&inMatch()){paused?resume():pauseGame();return}if(paused)return;if(kk===' '&&state==='serve'&&server===0){if(serveTimed())press('giu',0);else doServe('giu')}if(s5()){if(KEY5[kk])press5(KEY5[kk],0);return}if(KEYI[kk])press(KEYI[kk],0)});
+addEventListener('keyup',e=>{const kk=e.key.toLowerCase();keys.delete(kk);lateUp();if(kk===' '&&IN.held&&state==='serve'){release();return}if(s5()?KEY5[kk]&&IN.held&&IN.shot===KEY5[kk]:KEYI[kk]&&IN.held&&IN.k===KEYI[kk]){const kv=keyVec();IN.aim=kv?Math.sign(kv.x):0;release()}});
 function keyVec(){let x=0,y=0;if(keys.has('arrowleft')||keys.has('a'))x--;if(keys.has('arrowright')||keys.has('d'))x++;if(keys.has('arrowup')||keys.has('w'))y--;if(keys.has('arrowdown')||keys.has('s'))y++;if(!x&&!y)return null;const l=Math.hypot(x,y);return{x:x/l,y:y/l}}
 const jz=$('joyzone'),jk=$('joyknob'),jb=$('joybase');
 jz.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);const r=jz.getBoundingClientRect();joy.ox=e.clientX;joy.oy=e.clientY;joy.on=true;
@@ -2228,7 +2242,7 @@ function tip(){const f=stats.pFaults,g=stats.grades,k=f['Vô lê trong vùng b�
  if(diff!=='hard')return'Thử mức '+(diff==='easy'?'Vừa':'Khó')+' để có thử thách mới.';
  return'Trận hay! Thử nhân vật khác để cảm nhận tầm với khác.'}
 $('bAgain').onclick=()=>startMatch();$('bChange').onclick=()=>{toHome();show('setup')};
-function stepHudExtras(){
+function stepHudExtras(){sbarUI();
  const hs=!autoP&&state==='serve'&&server===0&&!!P.srv&&!P.srv.started;
  if($('fanT').hidden===hs){$('fanT').hidden=!hs;fixLabels()}if(document.body.classList.contains('srv')!==hs)document.body.classList.toggle('srv',hs);
  {const left=hs&&srv10()?SRV10-stT:99,n=Math.ceil(left),el=$('srvc'),on=left<=5&&n>0;if(el.hidden===on)el.hidden=!on;if(on){const t='Còn '+n+' giây để giao';if(el.textContent!==t)el.textContent=t;el.classList.toggle('hot',n<=3)}}
@@ -2317,7 +2331,7 @@ function testBot(){
  if(HASH.includes('manual')){noAssist=true;const g=P.plan&&!P.plan.out&&B.last===1&&B.live,tz=g?P.plan.D.z:B.hits>=2&&!(B.hits===2&&B.last===1)?K+.45:L/2-.5,tx=g?P.plan.D.x:clamp(B.p.x*.5,-2,2),dx=tx-P.holder.position.x,dz=tz-P.holder.position.z,dl=Math.hypot(dx,dz);
   if(state==='rally'&&dl>.25&&!(P.swing&&!P.swing.done)){joy.on=true;joy.x=dx/dl;joy.y=dz/dl}else joy.on=false}
  const pickI=()=>drill&&!drill.learn&&drill.cur().use.length<3?drill.cur().use[0]:['giu','giu','tan','tan','bat'][Math.floor(Math.random()*5)];
- if(state==='serve'&&server===0&&P.srv&&!P.srv.started&&stT>1){press(pickI(),0);IN.aim=(Math.random()-.5)*2;release()}
+ if(state==='serve'&&server===0&&P.srv&&!P.srv.started&&stT>1){if(!serveTimed()){press(pickI(),0);IN.aim=(Math.random()-.5)*2;release()}else if(!IN.held){press(pickI(),0);testBot.sv=SSW+(Math.random()-.5)*.2}else if(now-IN.t0>=testBot.sv){IN.aim=(Math.random()-.5)*2;release()}}
  if(state==='rally'&&P.plan&&!P.plan.out&&B.live&&B.last===1){
   if(s5()&&!IN.held&&!IN.k&&now>P.plan.T-.5){const dc=drill&&drill.cur(),ks=dc&&dc.btn?[dc.btn]:dc&&dc.use5?dc.use5:Object.keys(SHOT5);press5(ks[Math.floor(Math.random()*ks.length)],0);testBot.j=(Math.random()-.5)*.3;if(autoSw()){IN.aim=0;release()}}
   if(!IN.held&&!IN.k&&now>P.plan.T-.5&&HASH.includes('drv')){press('tan',0);IN.alt=false;testBot.j=(Math.random()-.5)*.3;testBot.a=(Math.random()<.5?-1:1)*(.55+Math.random()*.45);IN.aim=testBot.a}
@@ -2481,7 +2495,7 @@ function drillBall(){const d=drill.cur();
  if(d.move||d.kitchen||d.intro||d.intro5||d.card){state='rally';B.held=AI;mark.position.set(d.move?d.move[0]:0,.03,d.move?d.move[1]:K/2);mark.visible=!!d.move;
   if(d.kitchen){kGlow.visible=true;kGlow.material.opacity=.35}}
  else{const S=ATH[server];S.srv={planned:false,started:false,released:false,hit:false,t:0,w0:0};B.held=S}
- resetIN();hint(D5(d,'say'));zoneShow();drillUI()}
+ resetIN();hint(D5(d,'say')+(d.serve===0&&serveTimed()?' Mức '+DIFF[diff].name+': giữ nút, thả khi chấm đen vào ô vàng.':''));zoneShow();drillUI()}
 function drillTick(dt){const d=drill.cur();stepZone(dt);if(drill.learn){learnUI();if(HASH.startsWith('#test')&&(d.intro||d.intro5||d.card)&&state==='rally'&&stT>1.5){$('tcard').hidden=true;drillEnd(true,'')}}
  if(state==='rally'&&d.move){P.home.copy(P.holder.position);const g=new V3(d.move[0],0,d.move[1]);
   if(P.holder.position.distanceTo(g)<.6||(HASH.startsWith('#test')&&stT>2)||stT>12)drillEnd(true,'')}
