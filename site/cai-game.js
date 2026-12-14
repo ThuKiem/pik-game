@@ -17,6 +17,22 @@ if(Q.has('h')||Q.has('cai')){
 var TEST=(location.hash||'').indexOf('#test')===0;
 
 // --- 2. Service worker: mạng trước, bộ nhớ đệm chỉ dùng khi mất mạng, nên không bao giờ kẹt bản cũ
+// --- 2b. Bản đã cài (mở từ biểu tượng) thường chạy ngầm nhiều giờ, mở lại không tải lại trang nên không thấy bản mới.
+// Mỗi lần quay lại app (và 5 phút một lần) hỏi máy chủ dấu phiên bản của trang (ETag); đổi thì tải lại khi đang ở trang chủ.
+(function(){
+ if(TEST)return;
+ var tag=null,pend=false,t0=0;
+ function sig(r){return r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length')}
+ function onHome(){var h=D.getElementById('home');return h&&!h.hidden&&!D.querySelector('.cg-bg:not([hidden])')}
+ function check(){
+  if(D.hidden||Date.now()-t0<20000)return;t0=Date.now();
+  fetch(location.pathname,{method:'HEAD',cache:'no-cache'}).then(function(r){var s=r.ok&&sig(r);if(!s)return;if(tag===null)tag=s;else if(s!==tag)pend=true;if(pend&&onHome())location.reload()}).catch(function(){});
+ }
+ W.addEventListener('load',function(){setTimeout(check,3000)});
+ D.addEventListener('visibilitychange',function(){if(!D.hidden){if(pend&&onHome())location.reload();else check()}});
+ setInterval(function(){if(pend&&onHome())location.reload();else check()},300000);
+})();
+
 if('serviceWorker' in N&&(location.protocol==='https:'||location.hostname==='localhost')&&!TEST)
  W.addEventListener('load',function(){N.serviceWorker.register('sw.js').catch(function(){})});
 
