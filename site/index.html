@@ -4210,7 +4210,8 @@ function accViewForgot(){
  accAdd('<div class="muted" style="text-align:left">Gõ email đã đăng ký. PIK! gửi link đặt lại mật khẩu vào hộp thư của bạn.</div>');
  const f=accAdd(`<form class="acc-box" novalidate><label class="lbl" for="accEm">Email</label><input class="acc-in" id="accEm" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="ban@gmail.com"><button class="cta" type="submit" ${ACC.busy?'disabled':''}>${ACC.busy?'Đang gửi…':'Gửi link đặt lại'}</button></form>`);
  f.onsubmit=e=>{e.preventDefault();const em=accVal('accEm');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ACC.err='Email chưa đúng, kiểm tra lại nhé.';renderAcc();return}
-  accRun(async()=>{await accFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(accBack()),{method:'POST',body:{email:em}});ACC.msg='Nếu email này có tài khoản, thư đặt lại mật khẩu sẽ tới trong ít phút (xem cả mục Spam).'})()}}
+  if(Date.now()-(ACC.rec||0)<60000){ACC.err='Vừa gửi rồi, đợi '+Math.ceil(60-(Date.now()-ACC.rec)/1000)+' giây rồi gửi lại nhé.';renderAcc();return}
+  accRun(async()=>{await accFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(accBack()),{method:'POST',body:{email:em}});ACC.rec=Date.now();ACC.msg='Đã gửi. Mở thư "PIK! · Đặt lại mật khẩu" trong hộp thư '+em+' (xem cả mục Spam), bấm "Đặt mật khẩu mới" rồi gõ mật khẩu mới trong game.'})()}}
 function accViewNewPw(){
  const f=accAdd(`<form class="acc-box" novalidate><label class="lbl" for="accPw">Mật khẩu mới (ít nhất 6 ký tự)</label>${accPwBox('accPw','Mật khẩu mới','new-password')}<button class="cta" type="submit" ${ACC.busy?'disabled':''}>${ACC.busy?'Đang lưu…':'Lưu mật khẩu mới'}</button></form>`);
  f.onsubmit=e=>{e.preventDefault();const pw=$('accPw').value;if(pw.length<6){ACC.err='Mật khẩu cần ít nhất 6 ký tự.';renderAcc();return}
