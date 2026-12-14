@@ -591,13 +591,13 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="hpg" data-t="ctl">
    <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Kiểu nút.</p>
    <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b>Dink</b> bỏ nhỏ, <b>Drop</b> thả bóng, <b>Drive</b> đánh mạnh, <b>Slice</b> cắt xoáy, <b>Lob</b> bổng sâu. Nhấn đúng lúc vợt sáng nhất, hoặc giữ rồi thả lúc vợt sáng. Drive gặp bóng cao tự thành Smash.</p>
-   <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
+   <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút, mức Dễ, Vừa, Khó; mức Pro không dùng). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
    <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
-   <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua.</p>
+   <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua. Bài luyện tập cũng vậy (trừ Học chơi).</p>
    <p><b>Canh nhịp.</b> Vợt sáng dần khi bóng tới. Đánh lúc vợt sáng nhất được chữ "Chuẩn!".</p>
    <p><b>Mức Dễ.</b> Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp. Vuốt ngang để đánh về hướng đó.</p>
    <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất có viền vàng. Mức Khó không có gợi ý.</p>
-   <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình, trừ mức Dễ (tắt Hỗ trợ chạy trong Cài đặt để chạy hoàn toàn bằng tay).</p>
+   <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình, trừ mức Dễ (tắt Hỗ trợ chạy trong Cài đặt để chạy hoàn toàn bằng tay). Hỗ trợ chạy bật sẵn ở Dễ, Vừa, Khó; mức Pro tắt sẵn, bật lại được. Bật hay tắt được nhớ riêng cho từng mức.</p>
    <p><b>Luyện tập và Học chơi.</b> Chọn Dễ, Vừa, Khó để tập 5 nút; chọn <b>Pro</b> để tập 3 nút. Trong bài tập không có nút ⇄.</p>
    <p class="hkb"><b>Bàn phím.</b> 5 nút: J Dink, I Drop, K Drive, O Slice, L Lob. 3 nút: J Giữ bóng, K Tấn công, L Bất ngờ, mũi tên trái phải lúc thả để chọn hướng. W A S D chạy, Space giao bóng, Esc tạm dừng.</p>
   </div>
@@ -1596,7 +1596,11 @@ const DIFF={easy:{name:'Dễ',sp:.78,err:.26,react:.42,deep:.55,iq:.25,read:.1},
  pro:{name:'Pro',sp:1.12,err:.03,react:.06,deep:.95,iq:1.15,read:.95,arm:1.12,pw:1.08}}; // Pro: mở khi vô địch Đánh giải Khó (proOpen)
 const isHard=()=>diff==='hard'||diff==='pro'; // Pro chơi theo luật mức Khó, chỉ máy mạnh hơn
 function proOpen(){try{return(JSON.parse(localStorage.getItem('pik_cups'))||{}).hard>0}catch(e){return false}}
-let diff='mid',assist=true,autoP=false,rules='std';
+let diff='mid',noAssist=false,autoP=false,rules='std';
+// Trung 14/12: Hỗ trợ chạy theo mức: mặc định bật ở Dễ, Vừa, Khó; Pro tắt sẵn nhưng vẫn bật lại được (lưu riêng từng mức ở prefs.asst)
+function asOn(){if(noAssist)return false;const a=prefs.asst||{};return a[diff]!=null?!!a[diff]:diff!=='pro'}
+// Tự canh nhịp: chỉ kiểu 5 nút, dùng được ở Dễ, Vừa, Khó; Pro không dùng
+const autoSw=()=>s5()&&!!prefs.autosw&&diff!=='pro';
 const RULES={std:{name:'Chuẩn',d:'Chỉ bên giao được điểm, thua pha thì đổi giao'},fast:{name:'Nhanh',d:'Pha nào cũng tính điểm'}};
 const newStats=()=>({specials:[0,0],pFaults:{},sideouts:0,faults:{},res:[],miss:0,far:0,grades:{},kinds:{},rallies:[],serves:0,serveRes:[]});
 let stats=newStats();let pointWait=1.7;const seenRule=new Set(),hintN={};
@@ -1699,7 +1703,7 @@ function autoAim(A,human){const O=ATH[1-A.idx],away=clamp(-O.holder.position.x/(
 function gradeHit(){const g=gradeHit0();if(s5()&&IN.shot&&!g.shot&&g.k===IN.k&&!['auto','weak','wild'].includes(g.g))g.shot=IN.shot;return g}
 function gradeHit0(){
  // không bấm: Dễ đỡ vụng (bổng yếu), Vừa đỡ lệch hướng ra ngoài, Khó không vung vợt (xem moveAth)
- if(s5()&&prefs.autosw){if(!IN.k)return{g:'auto',k:aiIntent(P,'mid'),sp:.1,aim:0};if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt:IN.held?IN.alt:IN.altRel,shot:IN.shot,sp:.05,aim:IN.held?IN.aim:IN.aimRel}}
+ if(autoSw()){if(!IN.k)return{g:'auto',k:aiIntent(P,'mid'),sp:.1,aim:0};if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt:IN.held?IN.alt:IN.altRel,shot:IN.shot,sp:.05,aim:IN.held?IN.aim:IN.aimRel}}
  if(!IN.k&&!drill)return diff==='easy'?{g:'weak',k:'bat',sp:.35,aim:0}:{g:'wild',k:'tan',sp:0,aim:0};
  if(!IN.k)return{g:'auto',k:diff==='easy'?aiIntent(P,'mid'):'giu',sp:diff==='easy'?.1:.26,aim:0};
  const alt=IN.held?IN.alt:IN.altRel;
@@ -1728,7 +1732,7 @@ function hitBall(A,n){
   if(!B.live||B.last===A.idx)return false;
   over=A.plan?clamp(now-A.plan.T,0,.05):0;Bc.addScaledVector(B.v,-over);
   const res=F.distanceTo(Bc);stats.res.push(+res.toFixed(2));
-  const lim=(human?(!(A===P?IN.k:MPX.RIN.k)&&diff==='easy'&&!drill?.5:diff==='easy'||assist?.6:.45):.55*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach; // không bấm thì với kém hơn
+  const lim=(human?(!(A===P?IN.k:MPX.RIN.k)&&diff==='easy'&&!drill?.5:diff==='easy'||asOn()?.6:.45):.55*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach; // không bấm thì với kém hơn
   dlog('HIT',A.idx,n,'y',Bc.y.toFixed(2),'alt',IN.altRel,'res',res.toFixed(2),'D',A.plan?A.plan.D.distanceTo(A.holder.position).toFixed(2):'-','reach',A.reach?A.reach.d.length().toFixed(2):'-','dy',(F.y-Bc.y).toFixed(2),'yaw',(A.holder.rotation.y-A.face).toFixed(2),'over',over.toFixed(3));
   if(res>lim){stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}
   if(B.bounces===0&&Math.abs(A.holder.position.z)<K){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true}
@@ -1790,7 +1794,7 @@ function hitBall(A,n){
 function playerMark(){const pl=P.plan;if(pl&&!pl.out&&!GROUND[pl.n]){mark.position.set(pl.P.x,.03,pl.P.z);mark.visible=true;return}
  const bp=bouncePoint();if(bp&&bp.z>0){mark.position.set(bp.x,.03,bp.z);mark.visible=true}else mark.visible=false}
 // moving by hand: keep re-planning while the ball comes, so stepping up turns a groundstroke into a volley (and backing off undoes it)
-function replanP(){if(autoP||assist||drill||state!=='rally'||!B.live||B.last===P.idx||(P.swing&&!P.swing.done))return;
+function replanP(){if(autoP||asOn()||drill||state!=='rally'||!B.live||B.last===P.idx||(P.swing&&!P.swing.done))return;
  if(now-(P.rp||0)<.1)return;P.rp=now;
  if(P.plan&&!P.plan.out&&P.plan.T-now<LEAD[P.plan.n]+.05)return;
  const np=predict(P,P.farHit===B.hits);if(!np)return;
@@ -1848,7 +1852,7 @@ function moveAth(A,dt){
    else if(!A.plan||A.plan.out){target=A.home}
    if(human){
     if(joy.on||keyVec()){const kv=keyVec()||{x:joy.x,y:joy.y};if(camMode()==='side')want.set(kv.y,0,-kv.x);else want.set(kv.x,0,kv.y).multiplyScalar(A.maxSp);if(want.length()>A.maxSp)want.setLength(A.maxSp);target=null}
-    else if(!assist&&!(A.plan&&A.plan.out))target=null;
+    else if(!asOn()&&!(A.plan&&A.plan.out))target=null;
    }
    else if(mpRemote(A)){const j=MPX.RIN.j;if(j){want.set(j[0],0,j[1]).multiplyScalar(A.maxSp);if(want.length()>A.maxSp)want.setLength(A.maxSp);target=null}else if(!MPX.RIN.as&&!(A.plan&&A.plan.out))target=null}
   }
@@ -1881,8 +1885,8 @@ function moveAth(A,dt){
  // swing trigger
  if(state==='rally'&&!swinging&&A.plan&&!A.plan.out&&B.live&&B.last!==A.idx){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
-  if(left<=lead){const lim=((A===P&&!autoP)?(assist?1.5:1.1):mpRemote(A)?(MPX.RIN.as?1.5:1.1):1.45*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach;const dd=A.plan.D.distanceTo(h);
-   if(A===P&&!autoP&&!drill&&!IN.k&&!MPX.on){} // mọi mức, mọi kiểu nút: không bấm thì không vung vợt
+  if(left<=lead){const lim=((A===P&&!autoP)?(asOn()?1.5:1.1):mpRemote(A)?(MPX.RIN.as?1.5:1.1):1.45*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach;const dd=A.plan.D.distanceTo(h);
+   if(A===P&&!autoP&&!(drill&&drill.learn)&&!IN.k&&!MPX.on){} // mọi mức, mọi kiểu nút, cả bài luyện tập (trừ Học chơi): không bấm thì không vung vợt
    else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;A.farN=A.farT===totalHits?(A.farN||0)+1:1;A.farT=totalHits;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]||(botIQ(A)>=.5&&A.farN<=3)?predict(A,true):null}}
  }
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
@@ -1890,7 +1894,7 @@ function moveAth(A,dt){
 // ---------- input: hold an intent, slide to aim, release when the paddle glows ----------
 const IN={shot:null,k:null,held:false,t0:0,x0:0,y0:0,aim:0,rel:-9,aimRel:0,pid:null,consumed:false,alt:false,altRel:false};
 function resetIN(){IN.k=null;IN.shot=null;IN.held=false;IN.aim=0;IN.aimRel=0;IN.rel=-9;IN.consumed=false;IN.alt=IN.altRel=false;padsUI()}
-function press(k,x,y=0){if(state==='menu'||state==='over'||autoP||paused)return;if(drill&&drill.learn&&drill.cur().intro){introTap(k);return}audioOn();IN.shot=null;IN.k=k;IN.held=true;IN.t0=now;IN.x0=x;IN.y0=y;IN.aim=0;IN.alt=false;IN.consumed=false;padsUI()}
+function press(k,x,y=0){if(state==='menu'||state==='over'||autoP||paused)return;if(drill&&drill.learn&&drill.cur().intro){introTap(k);return}audioOn();if(drill&&state==='rally')drill.pressed=true;IN.shot=null;IN.k=k;IN.held=true;IN.t0=now;IN.x0=x;IN.y0=y;IN.aim=0;IN.alt=false;IN.consumed=false;padsUI()}
 // kiểu 5 nút: nhấn (hoặc giữ rồi thả) đúng lúc vợt sáng; cú đã chọn giữ nguyên tới lúc đánh
 function press5(sh,x,y=0){if(!SHOT5[sh])return;if(drill&&drill.learn&&drill.cur().intro5){if(state!=='menu'&&!paused)introTap5(sh);return}press(SHOT5[sh].k,x,y);if(!IN.held)return;IN.shot=sh;IN.alt=SHOT5[sh].alt;padsUI()}
 // slide onto another button to switch intent; swipe up (Medium/Hard) for the button's second shot; sideways to aim
@@ -2047,7 +2051,7 @@ const store=(()=>{try{return window.localStorage}catch(e){return null}})();
 const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,vib:false,skl:true,ctl:'shot'},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){}}
 let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu'};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
-diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';assist=prefs.assist!==false;
+diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';
 let paused=false;
 const IMG=k=>'cards/'+k+'.jpg',AV=k=>'av/'+k+'.png',SCR=['home','pick','setup','prac'];
 const myName=()=>(prefs.name||'').trim()||CH[pick.me].name;
@@ -2084,15 +2088,16 @@ $('bWatch').onclick=()=>{savePick();autoP=true;startMatch()};
 // switches (same values in pause and settings)
 const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)']];
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false)}skUI();
-function syncToggles(){document.querySelectorAll('.tg').forEach(b=>b.setAttribute('aria-checked',!!prefs[b.dataset.k]))}
+function syncToggles(){document.querySelectorAll('.tg').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-checked',k==='assist'?asOn():!!prefs[k]);
+ if(k==='assist')b.firstChild.textContent='Hỗ trợ chạy (mức '+DIFF[diff].name+')';else if(k==='autosw')b.firstChild.textContent=diff==='pro'?'Tự canh nhịp (không dùng ở Pro)':'Tự canh nhịp (kiểu 5 nút)'})}
 for(const el of[$('tgsP'),$('tgsS')])for(const[k,t]of TOG){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
- b.onclick=()=>{prefs[k]=!prefs[k];if(k==='assist')assist=prefs.assist;if(k==='sound'&&prefs.sound)audioOn();savePrefs();syncToggles();skUI()};el.append(b)}
+ b.onclick=()=>{if(k==='assist'){prefs.asst=Object.assign({},prefs.asst,{[diff]:!asOn()})}else prefs[k]=!prefs[k];if(k==='sound'&&prefs.sound)audioOn();savePrefs();syncToggles();skUI()};el.append(b)}
 syncToggles();
-let setFromMatch=false;$('hSet').onclick=()=>{$('settings').hidden=false};$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
-$('bSetM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu'||state==='over'||paused)return;paused=true;resetIN();setFromMatch=true;$('settings').hidden=false});
+let setFromMatch=false;$('hSet').onclick=()=>{syncToggles();$('settings').hidden=false};$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
+$('bSetM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu'||state==='over'||paused)return;paused=true;resetIN();setFromMatch=true;syncToggles();$('settings').hidden=false});
 // pause
 const inMatch=()=>state!=='menu'&&!$('hud').hidden;
-function pauseGame(){if(!inMatch()||state==='over')return;paused=true;resetIN();$('pause').hidden=false}
+function pauseGame(){if(!inMatch()||state==='over')return;paused=true;resetIN();syncToggles();$('pause').hidden=false}
 function resume(){for(const id of['pause','how','explain'])$(id).hidden=true;paused=false;clock.getDelta()}
 $('bPause').onclick=pauseGame;$('bResume').onclick=resume;
 $('bRestart').onclick=()=>{resume();drill?startDrill(drill.id):startMatch()};
@@ -2260,12 +2265,12 @@ function serveEvents(A){const S=A.srv;if(!S||!S.started)return;
 if(HASH.includes('stopdone'))window.__stopAt=()=>state==='over';
 if(HASH.includes('stopaim'))window.__stopAt=()=>IN.held&&state==='rally'&&P.plan&&P.plan.T-now<.1&&now>8;
 function testBot(){
- if(HASH.includes('manual')){assist=false;const g=P.plan&&!P.plan.out&&B.last===1&&B.live,tz=g?P.plan.D.z:B.hits>=2&&!(B.hits===2&&B.last===1)?K+.45:L/2-.5,tx=g?P.plan.D.x:clamp(B.p.x*.5,-2,2),dx=tx-P.holder.position.x,dz=tz-P.holder.position.z,dl=Math.hypot(dx,dz);
+ if(HASH.includes('manual')){noAssist=true;const g=P.plan&&!P.plan.out&&B.last===1&&B.live,tz=g?P.plan.D.z:B.hits>=2&&!(B.hits===2&&B.last===1)?K+.45:L/2-.5,tx=g?P.plan.D.x:clamp(B.p.x*.5,-2,2),dx=tx-P.holder.position.x,dz=tz-P.holder.position.z,dl=Math.hypot(dx,dz);
   if(state==='rally'&&dl>.25&&!(P.swing&&!P.swing.done)){joy.on=true;joy.x=dx/dl;joy.y=dz/dl}else joy.on=false}
  const pickI=()=>drill&&!drill.learn&&drill.cur().use.length<3?drill.cur().use[0]:['giu','giu','tan','tan','bat'][Math.floor(Math.random()*5)];
  if(state==='serve'&&server===0&&P.srv&&!P.srv.started&&stT>1){press(pickI(),0);IN.aim=(Math.random()-.5)*2;release()}
  if(state==='rally'&&P.plan&&!P.plan.out&&B.live&&B.last===1){
-  if(s5()&&!IN.held&&!IN.k&&now>P.plan.T-.5){const dc=drill&&drill.cur(),ks=dc&&dc.btn?[dc.btn]:dc&&dc.use5?dc.use5:Object.keys(SHOT5);press5(ks[Math.floor(Math.random()*ks.length)],0);testBot.j=(Math.random()-.5)*.3;if(prefs.autosw){IN.aim=0;release()}}
+  if(s5()&&!IN.held&&!IN.k&&now>P.plan.T-.5){const dc=drill&&drill.cur(),ks=dc&&dc.btn?[dc.btn]:dc&&dc.use5?dc.use5:Object.keys(SHOT5);press5(ks[Math.floor(Math.random()*ks.length)],0);testBot.j=(Math.random()-.5)*.3;if(autoSw()){IN.aim=0;release()}}
   if(!IN.held&&!IN.k&&now>P.plan.T-.5&&HASH.includes('drv')){press('tan',0);IN.alt=false;testBot.j=(Math.random()-.5)*.3;testBot.a=(Math.random()<.5?-1:1)*(.55+Math.random()*.45);IN.aim=testBot.a}
   if(!IN.held&&!IN.k&&now>P.plan.T-.5){press(pickI(),0);IN.alt=diff!=='easy'&&(drill&&!drill.learn?['drop','lob','smash'].includes(drill.id):Math.random()<.35);testBot.j=(Math.random()-.5)*.3}
   if(IN.held&&!IN.consumed&&now>=P.plan.T-.05+testBot.j){IN.aim=HASH.includes('drv')?testBot.a:(Math.random()-.5)*2;release()}}
@@ -2422,7 +2427,7 @@ function drillBall(){const d=drill.cur();
  FETCH=null;B.kin=null;for(const A of ATH){A.swing=null;A.plan=null;A.reach=null;A.srv=null;A.drib=null;A.faceTo=null;A.walkTo=null;play(A,'ready',.2)}
  const s=spotsFor(d);pos(P,s.p.x,s.p.z);pos(AI,s.a.x,s.a.z);AI.home.copy(s.a);P.home.copy(s.p);
  if(d.serve===undefined){server=1;AI.serveX=-1}else ATH[server].serveX=s.xs;
- drill.netY=null;drill.kind=null;drill.grade=null;
+ drill.netY=null;drill.kind=null;drill.grade=null;drill.pressed=false;
  if(drill.learn){learnOff();drill.ii=0;if(d.intro){tCard('Ba nút, ba ý định','Mỗi nút là một ý định. Game tự chọn cú hợp với chỗ đứng và độ cao của bóng. Chạm nút đang sáng.',false);teachBtn(d.intro[0])}if(d.intro5){tCard('Năm nút, năm cú','Mỗi nút là một cú đánh. Chạm nút đang sáng để xem cú đó dùng khi nào.',false);teachBtn(d.intro5[0])}if(d.card)tCard(d.t,d.d,true)}
  if(d.move||d.kitchen||d.intro||d.intro5||d.card){state='rally';B.held=AI;mark.position.set(d.move?d.move[0]:0,.03,d.move?d.move[1]:K/2);mark.visible=!!d.move;
   if(d.kitchen){kGlow.visible=true;kGlow.material.opacity=.35}}
@@ -2444,8 +2449,8 @@ function drillBounce(p){
   B.bounces++;
   if(B.bounces===1&&B.hits===1&&d.serve===1){const ok=inCourt(p,.02)&&Math.abs(p.z)>K&&Math.sign(p.x)!==Math.sign(AI.serveX);if(!ok){drillEnd(null,'Máy giao hỏng');return true}}
   else if(B.bounces===1&&!inCourt(p,.3)){drillEnd(null,'Máy đưa hỏng');return true}
-  if(d.id==='volley'&&!drill.learn){drillEnd(false,'Bóng đã nảy, phải chặn trước');return true}
-  if(B.bounces>=2){drillEnd(false,'Chưa đánh tới bóng');return true}
+  if(d.id==='volley'&&!drill.learn){drillEnd(false,drill.pressed?'Bóng đã nảy, phải chặn trước':'Chưa bấm');return true}
+  if(B.bounces>=2){drillEnd(false,drill.pressed||drill.learn?'Chưa đánh tới bóng':'Chưa bấm');return true}
   return}
  if(side===0){drillEnd(false,B.netted?'Chạm lưới':'Không qua lưới');return true}
  const why=d.judge?d.judge(p):'';drillEnd(!why,why);return true}
@@ -3788,7 +3793,7 @@ function mpGuestUpdate(dt){
 // gửi cần chạy và nút bấm (đã lật về hướng của chủ phòng); chấm nhịp theo những gì mình thấy
 function mpGuestInput(t){
  let j=null;if(joy.on||keyVec()){const kv=keyVec()||{x:joy.x,y:joy.y};j=camMode()==='side'?[r3(kv.y),r3(-kv.x)]:[r3(kv.x),r3(kv.y)];if(!j[0]&&!j[1])j=null}
- const m={t:'i',id:MPX.cfg.id,k:IN.k,h:IN.held?1:0,a:IN.alt?1:0,m:r3(IN.held?IN.aim:IN.aimRel),j,as:assist};
+ const m={t:'i',id:MPX.cfg.id,k:IN.k,h:IN.held?1:0,a:IN.alt?1:0,m:r3(IN.held?IN.aim:IN.aimRel),j,as:asOn()};
  const key=JSON.stringify(m);if(key!==MPX.lastIn||t-MPX.lastInT>200){MPX.lastIn=key;MPX.lastInT=t;mpSend(m)}
  const pl=P.plan,inc=state==='rally'&&pl&&B.live&&B.last===1;
  if(inc&&MPX.gSent!==B.hits){
