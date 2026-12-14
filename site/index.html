@@ -1576,7 +1576,8 @@ function predict(A,noV,X){ // X: đoán trước một cú chưa đánh {st:tr�
  const iq=botIQ(A),cs=[],vc=[]; // máy khôn (Khó trở lên): xét mọi điểm sau khi nảy, kể cả lúc bóng đang bật lên, để đón sớm cú Drive sâu
  const early=iq>=.8||(A===P&&!autoP)||mpRemote(A); // Trung 14/12 (Sửa đủ): người chơi cũng được đón sớm lúc bóng bật lên, không phải lùi đuổi bóng sâu ra tận sau vạch cuối
  if(!X&&(!B.live||B.last===A.idx))return null;
- const hits=X?X.hits:B.hits,s=X?X.st:{p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted};let bc=0,t=0,prevY=s.p.y,prevZ=s.p.z,res=null,outFlag=false;
+ const hits=X?X.hits:B.hits,s=X?X.st:{p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted};let bc=X?0:B.bounces, // Trung 14/12: đoán lại sau khi bóng đã nảy thì phải tính lần nảy đó, nếu không sẽ hẹn đánh sau lần nảy thứ hai
+ t=0,prevY=s.p.y,prevZ=s.p.z,res=null,outFlag=false;
  let vSkip=false;if(hits>=3&&!noV){const bp=bouncePoint(X&&X.st);vSkip=!!bp&&bp.z*A.s>0&&!inCourt(bp,.3)} // clearly going out: let it go
  const allowV=hits>=3&&!noV,hf=A.contact.forehand.p.y,hs=A.contact.smash.p.y,hT=hf-.35*A.H/1.62;let c1=null,c2=null;
  for(let i=0;i<360&&!res;i++){
