@@ -174,8 +174,8 @@ function gnViewList(){
   for(const c of codes){const T=(GRP.list||[]).find(x=>x&&x.code===c);
    const[ic,l1,l2]=T?gnSum(T):['⏳','Mã '+c,'Đang tải…'];
    const b=gnBtn(`<span class="ic">${ic}</span><span><b>${gnEsc(T?T.name:GRP.mine[c].name||c)}</b><small>${l1}</small>${l2?`<small class="ok">${l2}</small>`:''}</span><span class="go">Vào ▶</span>`,()=>gnGo('tour',c),'gn-card'+(T&&/done|cancel/.test(T.state)?' old':''))}}
- gnAdd('<div class="grow"></div>');
- gnAdd('<div class="lbl" style="text-align:center">Có mã giải của bạn bè?</div>');
+ // Trung 14/12: không đẩy ô nhập mã và nút Tạo giải mới xuống đáy màn, để ngay dưới phần trên
+ gnAdd('<div class="lbl" style="text-align:center;margin-top:10px">Có mã giải của bạn bè?</div>');
  const w=gnAdd('<div style="display:flex;gap:8px"><input class="gn-in" id="gnCodeIn" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Mã giải 6 ký tự" style="letter-spacing:2px;text-align:center"><button style="flex:none">Vào</button></div>');
  const inp=w.querySelector('input'),go=w.querySelector('button');inp.value=GRP.typed||'';
  const ok=()=>/^[A-Z0-9]{6}$/.test(inp.value);go.disabled=!ok();

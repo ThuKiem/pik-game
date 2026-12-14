@@ -2942,7 +2942,7 @@ $('over').querySelector('.panel').insertAdjacentHTML('beforeend','<div id="tourO
 $('hud').insertAdjacentHTML('beforeend','<div class="ttag" id="tourTag" hidden></div>');
 $('tBack').onclick=()=>goBack('home');
 SCR.push('tour');
-{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.classList.add('new');b.onclick=()=>show('tour')}
+{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.onclick=()=>show('tour')}
 $('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
 {const f=show;show=function(id){f(id);if(id==='tour'&&!$('tour').hidden)renderTour();if(id==='tour')for(const x of SCR)if(x!=='tour')$(x).hidden=true;if(id==='home')renderTourHome()}}
 function renderTourHome(){
@@ -3198,7 +3198,7 @@ document.body.insertAdjacentHTML('beforeend','<div class="mpwave" id="mpWaveFx" 
 SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trên claude.ai: mỗi người cần đăng nhập Claude và được chia sẻ link. Mỗi lần có bản mới, phòng đang mở sẽ bị xóa.':'Hai máy nối thẳng với nhau qua mạng, không cần tài khoản. Nếu vào không được, thử cho hai máy dùng chung một wifi.';
 $('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';goBack('home')};
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
-{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.classList.add('new');b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
+{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Online'));b.id='bMp';b.disabled=false;b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
  d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=AV(ch);
  d.querySelector('b').textContent=String(pr.name||'Người chơi').slice(0,14)+' · '+CH[ch].name+(me?' (bạn)':'');
@@ -4062,8 +4062,8 @@ function gnViewList(){
   for(const c of codes){const T=(GRP.list||[]).find(x=>x&&x.code===c);
    const[ic,l1,l2]=T?gnSum(T):['⏳','Mã '+c,'Đang tải…'];
    const b=gnBtn(`<span class="ic">${ic}</span><span><b>${gnEsc(T?T.name:GRP.mine[c].name||c)}</b><small>${l1}</small>${l2?`<small class="ok">${l2}</small>`:''}</span><span class="go">Vào ▶</span>`,()=>gnGo('tour',c),'gn-card'+(T&&/done|cancel/.test(T.state)?' old':''))}}
- gnAdd('<div class="grow"></div>');
- gnAdd('<div class="lbl" style="text-align:center">Có mã giải của bạn bè?</div>');
+ // Trung 14/12: không đẩy ô nhập mã và nút Tạo giải mới xuống đáy màn, để ngay dưới phần trên
+ gnAdd('<div class="lbl" style="text-align:center;margin-top:10px">Có mã giải của bạn bè?</div>');
  const w=gnAdd('<div style="display:flex;gap:8px"><input class="gn-in" id="gnCodeIn" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Mã giải 6 ký tự" style="letter-spacing:2px;text-align:center"><button style="flex:none">Vào</button></div>');
  const inp=w.querySelector('input'),go=w.querySelector('button');inp.value=GRP.typed||'';
  const ok=()=>/^[A-Z0-9]{6}$/.test(inp.value);go.disabled=!ok();
