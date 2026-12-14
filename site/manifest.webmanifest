@@ -3,6 +3,7 @@
   "short_name": "PIK!",
   "description": "Game pickleball 3D PIK!",
   "lang": "vi",
+  "id": "/",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
