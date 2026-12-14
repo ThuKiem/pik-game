@@ -293,7 +293,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .muted{font-size:13px;color:var(--mut);text-align:center}
 .help p{margin:0;font-size:14px}
 /* Hướng dẫn: 4 thẻ, mỗi thẻ một trang ngắn */
-.htabs{display:grid;grid-template-columns:1fr .8fr 1fr 1.45fr;gap:4px;background:#eef3fb;border-radius:12px;padding:4px}
+.htabs{display:grid;grid-template-columns:1.15fr .75fr 1fr 1.4fr;gap:4px;background:#eef3fb;border-radius:12px;padding:4px}
 .htabs button{min-height:38px;border-radius:9px;font:700 13px/1.1 inherit;padding:4px 2px;color:var(--ink);background:transparent;border:0}
 .htabs button[aria-selected=true]{background:var(--ink);color:#fff}
 .hpg{display:flex;flex-direction:column;gap:9px}
@@ -522,7 +522,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  <section class="scr" id="prac" hidden><div class="col">
   <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Luyện tập</div></div>
   <div class="seg3" role="radiogroup" aria-label="Mức độ" id="pLv"><button role="radio" data-k="easy">Dễ</button><button role="radio" data-k="mid">Vừa</button><button role="radio" data-k="hard">Khó</button></div>
-  <button class="lesson" id="bLearn"><span class="pl" aria-hidden="true">▶</span><span><b>Học chơi · 3 phút</b><small>Từng bước: chạy, nút, giao bóng, luật</small></span><i id="learnOk"></i></button>
+  <button class="lesson" id="bLearn"><span class="pl" aria-hidden="true">▶</span><span><b>Học chơi · 3 phút</b><small>Chạy, nút, giao bóng, luật</small></span><i id="learnOk"></i></button>
   <div class="drills" id="drills"></div>
   <div class="ptot" id="pTot"></div>
   <div class="muted">Mỗi bài 10 bóng. 5, 7, 9 quả trúng được 1, 2, 3 sao. Mức đổi tốc độ máy và khoảng Chuẩn.</div>
@@ -583,8 +583,8 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <b class="h">Hướng dẫn</b>
   <div class="htabs" role="tablist" id="howTabs"><button role="tab" data-t="ctl" aria-selected="true">Nút bấm</button><button role="tab" data-t="rule">Luật</button><button role="tab" data-t="mode">Chế độ</button><button role="tab" data-t="me">Đồ, tài khoản</button></div>
   <div class="hpg" data-t="ctl">
-   <p class="hnote">Có hai kiểu nút. Đổi ở Cài đặt &gt; Kiểu nút, hoặc trong bảng Tạm dừng.</p>
-   <p><b>Kiểu 5 nút</b><i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b>Dink</b> bỏ nhỏ, <b>Drop</b> thả bóng, <b>Drive</b> đánh mạnh, <b>Slice</b> cắt xoáy, <b>Lob</b> bổng sâu. Nhấn đúng lúc vợt sáng nhất, hoặc giữ rồi thả lúc vợt sáng. Drive gặp bóng cao tự thành Smash.</p>
+   <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Kiểu nút.</p>
+   <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b>Dink</b> bỏ nhỏ, <b>Drop</b> thả bóng, <b>Drive</b> đánh mạnh, <b>Slice</b> cắt xoáy, <b>Lob</b> bổng sâu. Nhấn đúng lúc vợt sáng nhất, hoặc giữ rồi thả lúc vợt sáng. Drive gặp bóng cao tự thành Smash.</p>
    <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
    <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
    <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua.</p>
@@ -592,7 +592,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
    <p><b>Mức Dễ.</b> Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp. Vuốt ngang để đánh về hướng đó.</p>
    <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất có viền vàng. Mức Khó không có gợi ý.</p>
    <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình, trừ mức Dễ (tắt Hỗ trợ chạy trong Cài đặt để chạy hoàn toàn bằng tay).</p>
-   <p><b>Học chơi và Luyện tập</b> luôn dùng 3 nút.</p>
+   <p><b>Học chơi và Luyện tập</b> luôn dùng 3 nút, không có nút ⇄.</p>
    <p class="hkb"><b>Bàn phím.</b> 5 nút: J Dink, I Drop, K Drive, O Slice, L Lob. 3 nút: J Giữ bóng, K Tấn công, L Bất ngờ, mũi tên trái phải lúc thả để chọn hướng. W A S D chạy, Space giao bóng, Esc tạm dừng.</p>
   </div>
   <div class="hpg" data-t="rule" hidden>
@@ -602,7 +602,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
    <p><b>Tính điểm.</b> Chạm 11 và hơn 2 điểm là thắng. Luật <b>Chuẩn</b> (mặc định): chỉ bên giao được điểm. Luật <b>Nhanh</b>: pha nào cũng tính điểm.</p>
    <p><b>Thanh Hứng khởi.</b> Mỗi cú "Chuẩn!" thêm một ô. Đủ 5 ô thì cú kế tiếp thành chiêu riêng của nhân vật (xem ở màn Chọn nhân vật).</p>
    <p><b>Mức máy.</b> Dễ, Vừa, Khó, và <b>Pro</b>. Pro mở khi bạn vô địch Đánh giải ở mức Khó.</p>
-   <p><b>Trong trận.</b> Nút camera đổi góc nhìn: Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). Nút thoát cạnh đó: chạm hai lần để ra. Nút tạm dừng để Chơi lại, đổi Kiểu nút, Thông báo.</p>
+   <p><b>Nút tròn trong trận.</b> Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Camera: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
   </div>
   <div class="hpg" data-t="mode" hidden>
    <p><b>Đấu nhanh.</b> Vào trận ngay với nhân vật và mức đã chọn.</p>
@@ -2324,7 +2324,7 @@ const LEARN=[
  {kitchen:true,say:'Vùng bếp đỏ sát lưới: đứng trong đó thì không được đánh bóng khi bóng chưa nảy (vô lê).'},
  {card:true,t:'Luật nảy hai lần',d:'Bóng giao phải nảy một lần rồi mới được trả. Bóng trả giao cũng phải nảy một lần. Sau hai lần nảy đó, hai bên mới được vô lê.'},
  {card:true,t:'Thanh Hứng khởi',d:'Mỗi cú thả đúng lúc (Chuẩn) làm đầy một ô Hứng khởi ở góc trên. Đủ 5 ô thì cú kế tiếp thành cú đặc biệt của nhân vật.'},
- {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Trong trận có thể dùng kiểu 5 nút, mỗi nút một cú: Dink, Drop, Drive, Slice, Lob. Đổi ở Cài đặt > Kiểu nút. Mọi chức năng khác có trong Cài đặt > Hướng dẫn. Chúc bạn chơi vui!'},
+ {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Vào trận thật, mặc định là 5 nút, mỗi nút một cú: Dink, Drop, Drive, Slice, Lob. Muốn dùng 3 nút như bài học thì chạm nút tròn ⇄ cạnh nút camera. Mọi chức năng khác có trong Cài đặt > Hướng dẫn. Chúc bạn chơi vui!'},
 ];
 const INTRO={giu:['Giữ bóng','Đánh nhẹ cho bóng rơi sát lưới để giằng co: Dink khi ở gần lưới, Drop khi ở cuối sân.'],tan:['Tấn công','Đánh mạnh và thẳng: Drive khi bóng thấp, Smash khi bóng cao.'],bat:['Bất ngờ','Đánh lệch đối thủ: Angle chéo góc ra biên, Lob bổng qua đầu.']};
 let TS=1;
