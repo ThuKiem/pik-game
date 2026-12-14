@@ -448,15 +448,6 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
 .panel.hx>.px+.dhd{align-items:center}
 .navT{position:fixed;left:50%;z-index:60;transform:translate(-50%,-50%);max-width:calc(100% - 40px);background:var(--ink);color:#fff;font:700 14px/1.3 "Be Vietnam Pro",system-ui;padding:9px 16px;border-radius:12px;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
 .navT.on{opacity:1}
-/* Trung 14/12: mặc định 5 Nút; ô nhỏ "3 Nút | 5 Nút" ngay dưới cụm nút đánh để đổi nhanh trong trận (bài học và luyện tập không có).
-   Cả cụm nút đánh nâng lên 36px chừa chỗ cho ô này, mức Dễ (3 nút to giữa màn) nâng 8px và ô nằm giữa. */
-.ksw{display:none}
-body.kswon .ksw{position:absolute;display:flex;right:calc(60px + var(--sr));bottom:calc(6px + var(--sb));height:28px;padding:2px;gap:2px;border-radius:10px;background:rgba(29,31,51,.62);border:2px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:manipulation;zoom:var(--hz,1);z-index:4}
-.ksw button{min-height:0;height:auto;padding:0 10px;border:0;border-radius:7px;background:none;box-shadow:none;color:#fff;font:800 13px/1 "Baloo 2";opacity:.85}
-.ksw button.on{background:#ffd23f;color:#1d1f33;opacity:1}
-body.kswon .pads:not(.kids) .it,body.kswon .s5b{margin-bottom:36px}
-body.kswon .pads.kids .ksw{right:auto;left:50%;transform:translateX(-50%)}
-body.kswon:not(.s5) .pads.kids .it{margin-bottom:8px}
 </style>
 <!-- ===TÀI KHOẢN ĐẦU TRANG=== -->
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
@@ -481,6 +472,7 @@ body.kswon:not(.s5) .pads.kids .it{margin-bottom:8px}
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
  <button class="camb setb" id="bSetM" hidden aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
+ <button class="camb kswb" id="bKsw" hidden aria-label="Đổi kiểu nút 3 Nút / 5 Nút"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>
  <button class="camb exb" id="bBackM" hidden aria-label="Thoát về màn trước khi vào trận"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L11 3.5 V7.5 C16 7.5 20 11 20 20 C18 15 15 13 11 13 V16.5 Z"/></svg></button>
  <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
  <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div></div>
@@ -490,7 +482,7 @@ body.kswon:not(.s5) .pads.kids .it{margin-bottom:8px}
   <button class="it giu" data-k="giu" aria-label="Giữ bóng: bỏ nhỏ hoặc thả bóng an toàn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 Q12 1 21 19 M21 19 l-3 -1 M21 19 l0 -3"/></svg>Giữ bóng<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpgiu" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Dink · Drop</textPath></text><text class="s"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Deep serve</textPath></text></svg></button>
   <button class="it tan" data-k="tan" aria-label="Tấn công: đánh mạnh hoặc đập bóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z"/></svg>Tấn công<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skptan" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Drive · Smash</textPath></text><text class="s"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Power serve</textPath></text></svg></button>
   <button class="it bat" data-k="bat" aria-label="Bất ngờ: đánh bổng hoặc bỏ ngắn sang góc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg>Bất ngờ<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpbat" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle · Lob</textPath></text><text class="s"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle serve</textPath></text></svg></button>
-  <button class="s5b giu dink" data-s="dink" aria-label="Dink: bỏ nhỏ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 Q8 8 13 15 L15 17"/><circle cx="18" cy="17" r="2.2"/></svg>Dink<small class="r">bỏ nhỏ</small><small class="s">giao sâu</small></button><button class="s5b giu drop" data-s="drop" aria-label="Drop: thả bóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 Q9 2 16 12 L18 19"/><path d="M15 17 l3 2 l1-3.5"/></svg>Drop<small class="r">thả bóng</small><small class="s">giao sâu</small></button><button class="s5b tan drive" data-s="drive" aria-label="Drive: đánh mạnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 H19"/><path d="M14 7 l5 5 -5 5"/><path d="M3 7 h5 M3 17 h5"/></svg>Drive<small class="r">đánh mạnh</small><small class="s">giao mạnh</small></button><button class="s5b bat slice" data-s="slice" aria-label="Slice: cắt xoáy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/><path d="M15 18 h5 v-5"/><path d="M6 13 a3 3 0 1 0 0.1 0"/></svg>Slice<small class="r">cắt xoáy</small><small class="s">giao góc</small></button><button class="s5b bat lob" data-s="lob" aria-label="Lob: bổng sâu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 Q12 -4 21 20"/><path d="M18 17.5 l3 2.5 l.6-3.8"/></svg>Lob<small class="r">bổng sâu</small><small class="s">giao góc</small></button><div class="ksw" id="ksw" role="group" aria-label="Kiểu nút"><button data-c="intent">3 Nút</button><button data-c="shot">5 Nút</button></div>
+  <button class="s5b giu dink" data-s="dink" aria-label="Dink: bỏ nhỏ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 Q8 8 13 15 L15 17"/><circle cx="18" cy="17" r="2.2"/></svg>Dink<small class="r">bỏ nhỏ</small><small class="s">giao sâu</small></button><button class="s5b giu drop" data-s="drop" aria-label="Drop: thả bóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 Q9 2 16 12 L18 19"/><path d="M15 17 l3 2 l1-3.5"/></svg>Drop<small class="r">thả bóng</small><small class="s">giao sâu</small></button><button class="s5b tan drive" data-s="drive" aria-label="Drive: đánh mạnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 H19"/><path d="M14 7 l5 5 -5 5"/><path d="M3 7 h5 M3 17 h5"/></svg>Drive<small class="r">đánh mạnh</small><small class="s">giao mạnh</small></button><button class="s5b bat slice" data-s="slice" aria-label="Slice: cắt xoáy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/><path d="M15 18 h5 v-5"/><path d="M6 13 a3 3 0 1 0 0.1 0"/></svg>Slice<small class="r">cắt xoáy</small><small class="s">giao góc</small></button><button class="s5b bat lob" data-s="lob" aria-label="Lob: bổng sâu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 Q12 -4 21 20"/><path d="M18 17.5 l3 2.5 l.6-3.8"/></svg>Lob<small class="r">bổng sâu</small><small class="s">giao góc</small></button>
   <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
  </div>
  <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
@@ -1861,7 +1853,7 @@ function release(){if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;
  padsUI()}
 function padsUI(){$('pads').classList.toggle('act',!!IN.k);document.querySelectorAll('#pads .it').forEach(b=>{b.classList.toggle('on',IN.held&&IN.k===b.dataset.k);b.classList.toggle('sel',!IN.held&&IN.k===b.dataset.k)});
  document.querySelectorAll('#pads .s5b').forEach(b=>{b.classList.toggle('on',IN.held&&IN.shot===b.dataset.s);b.classList.toggle('sel',!IN.held&&!!IN.k&&IN.shot===b.dataset.s)})}
-function s5UI(){document.body.classList.toggle('s5',s5());{let dr=false;try{dr=!!drill}catch(e){}document.body.classList.toggle('kswon',!dr)}document.querySelectorAll('#ksw button').forEach(b=>b.classList.toggle('on',b.dataset.c===(prefs.ctl==='shot'?'shot':'intent')));const b=$('bCtlS'),t='Kiểu nút: '+(prefs.ctl==='shot'?'5 Nút':'3 Nút');if(b)b.textContent=t;if($('bCtlP'))$('bCtlP').textContent=t}
+function s5UI(){document.body.classList.toggle('s5',s5());{let dr=false;try{dr=!!drill}catch(e){}document.body.classList.toggle('kswon',!dr)}if($('bKsw'))$('bKsw').setAttribute('aria-label',prefs.ctl==='shot'?'Đổi sang 3 Nút':'Đổi sang 5 Nút');const b=$('bCtlS'),t='Kiểu nút: '+(prefs.ctl==='shot'?'5 Nút':'3 Nút');if(b)b.textContent=t;if($('bCtlP'))$('bCtlP').textContent=t}
 const joy={on:false,x:0,y:0,id:null,ox:0,oy:0};
 const keys=new Set(),KEYI={j:'giu',k:'tan',l:'bat'},KEY5={j:'dink',i:'drop',k:'drive',o:'slice',l:'lob'};
 addEventListener('keydown',e=>{const kk=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(kk)&&state!=='menu')e.preventDefault();keys.add(kk);
@@ -1917,7 +1909,7 @@ const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
 function pop(text,wp,cls){const v=wp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const el=document.createElement('div');el.className='pop '+(cls||'');el.textContent=text;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';$('pops').append(el);popFit(el);setTimeout(()=>el.remove(),1000)}
 // Trung 13/12: hai chữ nổi cùng lúc (ví dụ "Chuẩn!" và "Perfect Shot!") không đè nhau, và không đè bảng điểm, thông báo hay nút
 function popFit(el){const box=$('pops').getBoundingClientRect(),others=[...$('pops').children].filter(o=>o!==el).map(o=>o.getBoundingClientRect());
- for(const id of['hud','meter','tourTag','toast','hint','dailyTag','bSetM','bCam','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
+ for(const id of['hud','meter','tourTag','toast','hint','dailyTag','bSetM','bCam','bKsw','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
  document.querySelectorAll('#pads:not([hidden]) .it,#pads:not([hidden]) .s5b').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)others.push(r)});
  let y=parseFloat(getComputedStyle(el).top)||0;const r0=el.getBoundingClientRect(),h=r0.height,top0=r0.top-y;
  const free=yy=>{const a={left:r0.left,right:r0.right,top:top0+yy,bottom:top0+yy+h};return a.top>=box.top&&a.bottom<=box.bottom&&!others.some(o=>rOv(a,o))};
@@ -2170,10 +2162,10 @@ function btnZoom(){const k=BSZ[prefs.bsz]?prefs.bsz:'m',m=Math.min(innerWidth,in
 $('bSzS').addEventListener('click',()=>{const k=Object.keys(BSZ),i=k.indexOf(BSZ[prefs.bsz]?prefs.bsz:'m');prefs.bsz=k[(i+1)%k.length];savePrefs();btnZoom()});
 addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
-document.querySelectorAll('#ksw button').forEach(b=>{b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(prefs.ctl===b.dataset.c)return;prefs.ctl=b.dataset.c;savePrefs();resetIN();SU.key='';s5UI()})});
+$('bKsw').addEventListener('pointerdown',e=>e.stopPropagation());$('bKsw').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI();hint('');say('Đã đổi sang '+(prefs.ctl==='shot'?'5 Nút':'3 Nút'),1.4)});
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*3.2),portrait=stage.clientHeight>stage.clientWidth;
- const vis=state!=='menu';if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
+ const vis=state!=='menu';if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';{const kh=state==='menu'||!document.body.classList.contains('kswon');if($('bKsw').hidden!==kh)$('bKsw').hidden=kh}if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
  const tgtFov=portrait?(state!=='menu'&&camMode()==='side'?80:64):44;if(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
  let p,l;
  if(state==='menu'){const a=now*.12;p=new V3(Math.sin(a)*11,5.5,Math.cos(a)*11);l=new V3(0,.6,0)}
@@ -3750,6 +3742,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
  .dh{left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(6px + var(--st));max-width:none;margin:0}
  .camb.setb{top:calc(76px + var(--st))}.camb:not(.setb){top:calc(124px + var(--st))}.camb.exb{top:calc(172px + var(--st))}
  body.drilling .camb.setb{top:calc(94px + var(--st))}body.drilling .camb:not(.setb){top:calc(142px + var(--st))}body.drilling .camb.exb{top:calc(190px + var(--st))}}
+/* Trung 14/12: mặc định 5 Nút; nút tròn đổi nhanh 3 Nút / 5 Nút cùng kiểu nút Cài đặt, Camera, Back, nằm giữa Camera và Back
+   (màn dọc: Cài đặt, Camera, nút này, Back từ trên xuống; màn ngang: Back, nút này, Camera, Cài đặt từ trái sang). Bài học, Luyện tập không có. */
+.camb.kswb svg{width:21px;height:21px}
+@media (orientation:portrait){.camb.kswb{top:calc(172px + var(--st))}body.kswon .camb.exb{top:calc(220px + var(--st))}}
+@media (orientation:landscape){.camb.kswb{top:calc(8px + var(--st));right:calc(112px + var(--sr))}body.kswon .camb.exb{right:calc(162px + var(--sr))}}
+@media (orientation:landscape) and (max-width:600px){body.kswon .camb.exb{right:calc(62px + var(--sr));top:calc(56px + var(--st))}}
 </style>`);
 window.__pik.mpdbg=()=>({IN:{k:IN.k,held:IN.held,c:IN.consumed},pl:P.plan?+(P.plan.T-now).toFixed(2):null,state,last:B.last,live:B.live,hits:B.hits});
 // ===GIẢI NHÓM BẮT ĐẦU===
