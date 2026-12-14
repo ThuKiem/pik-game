@@ -2614,10 +2614,10 @@ let sheetId=null;
 const pct=x=>Math.round(x*100)+'%';
 function lvNote(d,lv){const M=MISS[lv],ring=ringOn(lv),p5=lv!=='pro';
  if(d.id==='serve'){if(!SMISS[lv])return lv==='easy'?'Giao bằng một chạm, không cần canh nhịp.':'Nhấn rồi thả là giao, không cần canh nhịp.';
-  return'Giữ nút, thả khi chấm đen chạy vào ô vàng trên dải nhịp'+(lv==='pro'?' (ô hẹp hơn mức Khó)':'')+'. Giao lệch nhịp có thể dài hoặc vào lưới, '+(p5?'Slice, Lob':'Bất ngờ')+' giao góc dễ hỏng nhất. Giao Chuẩn thì vào.'}
+  return'Giữ nút, thả khi chấm đen chạy vào ô vàng trên dải nhịp'+(lv==='pro'?' (ô hẹp hơn mức Khó)':'')+'. Giao lệch nhịp có thể dài hoặc vào lưới; giao góc ('+(p5?'Slice, Lob':'Bất ngờ')+') dễ hỏng nhất.'}
  if(lv==='easy')return d.id==='timing'?'Bài này vẫn chấm nhịp: chạm '+(ring?'lúc vòng quanh bóng sáng vàng':'lúc vợt sáng nhất')+'. Các bài khác chạm là đánh, bóng không hỏng vì nhịp.':'Chạm là đánh, không cần canh nhịp, bóng không hỏng vì nhịp.';
  const w=String(WIN[lv]).replace('.',',').replace(/^0?,/,'0,');
- return'Khoảng Chuẩn '+w+' giây'+(ring?', lúc vòng quanh bóng sáng vàng':lv==='pro'?', không có vòng, nhìn vợt sáng':', nhìn vợt sáng')+'. Cú lệch nhịp hỏng khoảng '+pct(M.off)+': sớm thì bóng dài, muộn thì vào lưới. Trượt quá tay thì ra biên, không trượt thì bóng đi thẳng. Cú Chuẩn không tự hỏng trong bài tập.'}
+ return'Khoảng Chuẩn '+w+' giây'+(ring?' (vòng quanh bóng sáng vàng)':lv==='pro'?' (không có vòng, nhìn vợt sáng)':' (nhìn vợt sáng)')+'. Lệch nhịp thì khoảng '+pct(M.off)+' số cú hỏng: sớm thì bóng dài, muộn thì vào lưới. Trượt quá tay thì ra biên. Cú Chuẩn không tự hỏng.'}
 function openSheet(id){const d=DBY[id];sheetId=id;const n=(prefs.drills||{})[id]||0,lv=prefs.pLv==='pro'?'pro':diff==='pro'?'hard':diff;
  $('dsT').innerHTML=`${d.en} <small>${d.vi} · ${P5()?(d.use5?'nút '+d.use5.map(k=>S5N[k]).join(', '):'cả 5 nút'):'nút '+d.use.map(k=>INTENT[k].name).join(', ')}</small>`;
  $('dsB').innerHTML=sheetSvg(d)+`<dl class="kv"><dt>Máy làm gì</dt><dd>${d.ai}</dd><dt>Bạn làm gì</dt><dd>${cue(D5(d,'you'),lv)}</dd><dt>Thành công khi</dt><dd>${d.win}</dd><dt>Mức ${DIFF[lv].name}</dt><dd>${lvNote(d,lv)}</dd></dl>
