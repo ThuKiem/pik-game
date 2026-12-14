@@ -1946,8 +1946,9 @@ function aimMove(x,y){if(!IN.held)return;
  aimSet(x);
  if(diff!=='easy'&&state!=='serve'){const dy=y-IN.y0;if(!IN.alt&&dy<-30)IN.alt=true;else if(IN.alt&&dy>-14)IN.alt=false}}
 function aimSet(x){const r=(x-IN.x0)/70;IN.aim=clamp(r,-1,1);IN.ov=Math.max(0,Math.abs(r)-1.15)}
-function release(){if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;IN.ovRel=IN.ov;IN.altRel=IN.alt;
- if(B.miss&&B.miss.g==='late'&&B.miss.dt==null&&now-B.miss.t<.6)B.miss.dt=now-B.miss.t; // đo muộn bao lâu: lúc thả nút sau cú đánh
+// đo muộn bao lâu: lúc nhấc tay sau cú đánh (sau cú đánh IN đã xóa nên đo ở đây, trước khi kiểm tra IN.held)
+function lateUp(){if(B.miss&&B.miss.g==='late'&&B.miss.dt==null&&now-B.miss.t<.6)B.miss.dt=now-B.miss.t}
+function release(){lateUp();if(!IN.held)return;IN.held=false;IN.rel=now;IN.aimRel=IN.aim;IN.ovRel=IN.ov;IN.altRel=IN.alt;
  if(IN.consumed){IN.k=null;IN.consumed=false}
  else if(state==='serve'&&server===0&&P.srv&&!P.srv.started)doServe(IN.k,IN.aimRel);
  padsUI()}
@@ -1958,7 +1959,7 @@ const joy={on:false,x:0,y:0,id:null,ox:0,oy:0};
 const keys=new Set(),KEYI={j:'giu',k:'tan',l:'bat'},KEY5={j:'dink',i:'drop',k:'drive',o:'slice',l:'lob'};
 addEventListener('keydown',e=>{const kk=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(kk)&&state!=='menu')e.preventDefault();keys.add(kk);
  if(e.repeat)return;if(kk==='escape'&&inMatch()){paused?resume():pauseGame();return}if(paused)return;if(kk===' '&&state==='serve'&&server===0)doServe('giu');if(s5()){if(KEY5[kk])press5(KEY5[kk],0);return}if(KEYI[kk])press(KEYI[kk],0)});
-addEventListener('keyup',e=>{const kk=e.key.toLowerCase();keys.delete(kk);if(s5()?KEY5[kk]&&IN.held&&IN.shot===KEY5[kk]:KEYI[kk]&&IN.held&&IN.k===KEYI[kk]){const kv=keyVec();IN.aim=kv?Math.sign(kv.x):0;release()}});
+addEventListener('keyup',e=>{const kk=e.key.toLowerCase();keys.delete(kk);lateUp();if(s5()?KEY5[kk]&&IN.held&&IN.shot===KEY5[kk]:KEYI[kk]&&IN.held&&IN.k===KEYI[kk]){const kv=keyVec();IN.aim=kv?Math.sign(kv.x):0;release()}});
 function keyVec(){let x=0,y=0;if(keys.has('arrowleft')||keys.has('a'))x--;if(keys.has('arrowright')||keys.has('d'))x++;if(keys.has('arrowup')||keys.has('w'))y--;if(keys.has('arrowdown')||keys.has('s'))y++;if(!x&&!y)return null;const l=Math.hypot(x,y);return{x:x/l,y:y/l}}
 const jz=$('joyzone'),jk=$('joyknob'),jb=$('joybase');
 jz.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;jz.setPointerCapture(e.pointerId);const r=jz.getBoundingClientRect();joy.ox=e.clientX;joy.oy=e.clientY;joy.on=true;
