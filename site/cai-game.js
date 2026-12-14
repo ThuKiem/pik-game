@@ -99,7 +99,7 @@ function copyLink(btn){
  if(N.clipboard&&N.clipboard.writeText)N.clipboard.writeText(t).then(ok,function(){prompt('Chép link này:',t)});else prompt('Chép link này:',t);
 }
 function sendFriends(){
- var d={title:'PIK! Pickleball 3D',text:'Chơi pickleball 3D với mình! Bấm link là cài được game:',url:shareLink()};
+ var d={title:'PIK!',text:'Chơi pickleball 3D với mình! Bấm link là cài được game:',url:shareLink()};
  if(N.share)N.share(d).catch(function(){});else{try{N.clipboard.writeText(d.text+' '+d.url)}catch(_){}alert('Đã chép link cài game, dán vào Zalo/Messenger gửi bạn bè nhé.')}
 }
 function head(){return '<button class="cg-x" aria-label="Đóng">✕</button><h2><img src="icons/icon-192.png" alt="">Cài PIK! ra màn hình chính</h2>'}
