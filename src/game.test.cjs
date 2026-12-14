@@ -4,6 +4,21 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('site/index.html', 'utf8');
 
+test('Tải nhân vật một lần khi có hai yêu cầu và thử lại sau lỗi', async () => {
+  let calls=0;
+  const ctx={cache:{},async buildChar(key){
+    calls++;
+    if(calls===1)throw Error('offline');
+    return {key};
+  }};
+  vm.runInNewContext(section('const pendingChars=', 'async function buildChar('),ctx);
+  await assert.rejects(ctx.loadCharacter('moon'), /offline/);
+  const [a,b]=await Promise.all([ctx.loadCharacter('moon'),ctx.loadCharacter('moon')]);
+  assert.equal(a,b);
+  assert.equal(await ctx.loadCharacter('moon'),a);
+  assert.equal(calls,2);
+});
+
 test('Kỷ lục riêng từng bài và mức, so sánh với lượt gần nhất', () => {
   const ctx={prefs:{},DIFF:{mid:{name:'Vừa'},hard:{name:'Khó'}}};
   vm.runInNewContext(section('function practiceProgress(', 'function drillFinish('),ctx);
