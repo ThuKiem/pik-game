@@ -2466,7 +2466,7 @@ const dIcon=k=>`<img class="ic" src="drills/${k}.webp" width="160" height="160" 
 const starRow=n=>`<span class="st">${[0,1,2].map(i=>`<span class="${i<n?'f':''}">★</span>`).join('')}</span>`;
 function renderPrac(){const got=prefs.drills||{};
  const pl=prefs.pLv==='pro'?'pro':diff==='pro'?'hard':diff;$('pLv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===pl));
- $('learnOk').textContent=prefs.learned?'Xong ✓':'Học trước';
+ $('learnOk').textContent=prefs.learned?'Xong ✓':'';$('learnOk').hidden=!prefs.learned;
  $('drills').innerHTML=DRILLS.map(d=>`<button class="dr" data-id="${d.id}">${dIcon(d.id)}<b>${d.en}</b><small>${d.vi}</small>${starRow(got[d.id]||0)}</button>`).join('');
  $('drills').querySelectorAll('.dr').forEach(b=>b.onclick=()=>openSheet(b.dataset.id));
  $('pTot').textContent='★ '+DRILLS.reduce((s,d)=>s+(got[d.id]||0),0)+' / 27'}
