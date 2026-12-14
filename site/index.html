@@ -145,6 +145,8 @@ body.drilling .notes{top:calc(96px + var(--st))}
 .lesson .pl{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:17px;flex:none}
 .lesson b{display:block;font:800 19px/1.1 "Baloo 2"}.lesson small{font-size:12px;font-weight:600}
 .lesson>span:not(.pl){flex:1;min-width:0}
+/* Trung 14/12: khung Hướng dẫn trên cùng Luyện tập, cùng kiểu khung Học chơi, nền trắng viền đậm để phân biệt */
+.lesson.guide{background:#fff;border:3px solid var(--ink);padding:7px 9px}.lesson.guide .pl{font:800 22px "Baloo 2";color:#fff}
 /* Trung 13/12: nhãn "Học trước" luôn nằm gọn trong khung, một dòng */
 .lesson i{flex:none;margin-left:auto;font:800 12px/1 "Baloo 2";font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 7px;white-space:nowrap}
 .drills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
@@ -521,6 +523,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  <!-- practice -->
  <section class="scr" id="prac" hidden><div class="col">
   <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Luyện tập</div></div>
+  <button class="lesson guide" id="bGuide"><span class="pl" aria-hidden="true">?</span><span><b>Hướng dẫn</b><small>Nút bấm, luật, chế độ, tài khoản</small></span><i>Đọc</i></button>
   <div class="seg3" role="radiogroup" aria-label="Mức độ" id="pLv"><button role="radio" data-k="easy">Dễ</button><button role="radio" data-k="mid">Vừa</button><button role="radio" data-k="hard">Khó</button></div>
   <button class="lesson" id="bLearn"><span class="pl" aria-hidden="true">▶</span><span><b>Học chơi · 3 phút</b><small>Chạy, nút, giao bóng, luật</small></span><i id="learnOk"></i></button>
   <div class="drills" id="drills"></div>
@@ -2092,7 +2095,7 @@ function howTab(t){$('howTabs').querySelectorAll('button').forEach(b=>b.setAttri
 $('howTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>howTab(b.dataset.t));
 function openHow(fromSet){const c=prefs.ctl==='shot'?'shot':'intent';document.querySelectorAll('#how .hon').forEach(e=>e.hidden=e.dataset.c!==c);
  $('how').classList.toggle('c-intent',c==='intent');$('how')._set=!!fromSet;if(fromSet)$('settings').hidden=true;howTab('ctl');$('how').hidden=false}
-$('bHow').onclick=()=>openHow(false);$('bHowS').onclick=()=>openHow(true);
+$('bHow').onclick=()=>openHow(false);$('bGuide').onclick=()=>openHow(false);$('bHowS').onclick=()=>openHow(true);
 $('bHowOk').onclick=()=>{$('how').hidden=true;if($('how')._set){$('how')._set=false;$('settings').hidden=false}};
 $('bExit').onclick=()=>toHome();
 // Trung 13/12: nút thoát trận cạnh nút camera. Chạm lần đầu chỉ hỏi lại (nút đỏ, chữ "Chạm lần nữa để thoát"), chạm lần hai trong 3 giây thì về màn trước khi vào trận.
