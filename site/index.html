@@ -675,7 +675,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.65</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.66</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -708,6 +708,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="bigst" id="drS"></div>
   <div class="dots" id="drD"></div>
   <div class="muted" id="drM"></div>
+  <div class="muted" id="drProgress" hidden></div>
   <div class="mrow" id="drMiss" hidden></div>
   <button class="ybtn" id="drAgain">Tập lại</button>
   <div class="grid2"><button id="drOther">Bài khác</button><button id="drHome">Trang chủ</button></div>
@@ -1813,10 +1814,10 @@ const MLAB={late:'Muộn → lưới',early:'Sớm → dài',wide:'Trượt hư�
 const f2=x=>x.toFixed(2).replace('.',',');
 // dòng báo vì sao hỏng: {t: chữ, c: nhóm màu}
 function missText(m){const c=m.why==='wide'?'wide':m.g==='ok'?'ok':MCAT[m.why];
- if(m.why==='wide')return{t:'Trượt hướng quá → ra biên',c};
- if(m.why==='edge')return{t:'Sát vạch quá → ra biên',c};
- if(m.why==='long')return{t:m.g==='early'?'Sớm'+(m.e>.005?' '+f2(m.e)+' s':'')+' → bóng dài':'Đúng nhịp, bóng dài',c};
- return{t:m.g==='late'?'Muộn'+(m.dt>.005?' '+f2(m.dt)+' s':'')+' → vào lưới':'Đúng nhịp, bóng thấp → vào lưới',c}}
+ if(m.why==='wide')return{t:'Ra biên · trượt ngắn hơn',c};
+ if(m.why==='edge')return{t:'Sát biên · ngắm vào trong',c};
+ if(m.why==='long')return{t:m.g==='early'?'Sớm'+(m.e>.005?' '+f2(m.e)+' s':'')+' → bóng dài':'Đúng nhịp · bóng quá dài',c};
+ return{t:m.g==='late'?'Muộn'+(m.dt>.005?' '+f2(m.dt)+' s':'')+' → vào lưới':'Đúng nhịp · bóng quá thấp',c}}
 function aimBase(A){const away=awayX(A);return isHard()?0:diff==='mid'?away*.6:away}
 function autoAim(A,human){const away=awayX(A);
  if(!human&&dbl&&isHard()&&botIQ(A)&&Math.random()<.4)return clamp(gapAx(A)+(Math.random()-.5)*.15,-1,1); // Trung 14/12: máy Khó, Pro hay đánh vào khe giữa hai người
@@ -1995,7 +1996,7 @@ function point(w,why){
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
  let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
  const nl=NL(),lo=w!==0&&!autoP?'lo':'';
- const mt=w===1&&B.last===0&&B.miss&&!autoP?missText(B.miss):null;if(mt)stats.mc[mt.c]=(stats.mc[mt.c]||0)+1;
+ const mt=w===1&&B.hits>0&&B.lastA===P&&B.miss&&!autoP?missText(B.miss):null;if(mt)stats.mc[mt.c]=(stats.mc[mt.c]||0)+1;
  if(rules==='std'&&w!==server&&dbl&&DB.num===1){DB.num=2;DB.sv=mateOf(DB.sv);if(nl)ptCall('so',score[0]+' – '+score[1],why,false,'Người giao thứ hai'); // trận đôi: đồng đội giao tiếp
   if(!autoP&&nl===2&&!seenRule.has('srv2')&&!ex){seenRule.add('srv2');ex=EXPLAIN.srv2;exKey='srv2'}}
  else if(rules==='std'&&w!==server){server=w;stats.sideouts++;if(dbl){DB.num=1;DB.sv=DB.right[w]}if(nl)ptCall('so',score[0]+' – '+score[1],why);
@@ -2424,7 +2425,7 @@ function showOver(w){
  fire('over',w);
 }
 function missRow(el,mc){const ks=Object.keys(MLAB).filter(k=>mc[k]).sort((a,b)=>mc[b]-mc[a]);el.hidden=!ks.length;el.innerHTML=ks.length?'<span>Quả hỏng:</span>'+ks.map(k=>`<i class="m-${k}">${MLAB[k]} ${mc[k]}</i>`).join(''):''}
-function missTip(k){return cue({late:'Bạn hay giữ nút quá lâu nên bóng vào lưới. Thả ra ngay {lúc}.',early:'Bạn hay thả nút sớm nên bóng bay dài ra ngoài. Chờ tới {lúc} rồi mới thả.',wide:'Bạn hay trượt hướng quá tay nên bóng ra biên. Trượt ngắn hơn, hoặc không trượt để bóng đi thẳng.',nop:'Bóng tới mà chưa bấm thì nhân vật để bóng đi qua. Bấm sớm hơn một chút.',ok:'Cú đúng nhịp mà vẫn hỏng: ngắm xa vạch biên hơn một chút.'}[k])}
+function missTip(k){return cue({late:'Bạn hay giữ nút quá lâu nên bóng vào lưới. Thả ra ngay {lúc}.',early:'Bạn hay thả nút sớm nên bóng bay dài ra ngoài. Chờ tới {lúc} rồi mới thả.',wide:'Bạn hay trượt hướng quá tay nên bóng ra biên. Trượt ngắn hơn, hoặc không trượt để bóng đi thẳng.',nop:'Bóng tới mà chưa bấm thì nhân vật để bóng đi qua. Bấm sớm hơn một chút.',ok:'Bạn đã canh đúng nhịp. Thử nhắm sâu vào trong sân để chừa khoảng an toàn.'}[k])}
 function tip(){const f=stats.pFaults,g=stats.grades,k=f['Vô lê trong vùng bếp']||0,mc=stats.mc,mk=['late','early','wide'].sort((a,b)=>(mc[b]||0)-(mc[a]||0))[0];
  if(autoP)return'Đến lượt bạn: bấm Đổi nhân vật hoặc mức rồi Vào sân.';
  if(k>=2)return k+' lần bạn vô lê trong vùng bếp. Đứng sau vạch khi bóng chưa nảy.';
@@ -2708,7 +2709,7 @@ async function startDrill(id){
  document.body.classList.add('drilling');$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';s5UI();
  meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall();for(const A of ATH)A.holder.visible=true}
 function drillBall(){const d=drill.cur();
- state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.drop=false;B.w=0;B.special=null;mark.visible=false;kitchenWarn=0;
+ state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.miss=null;B.lastA=null;B.drop=false;B.w=0;B.special=null;mark.visible=false;kitchenWarn=0;
  FETCH=null;B.kin=null;for(const A of ATH){A.swing=null;A.plan=null;A.reach=null;A.srv=null;A.drib=null;A.faceTo=null;A.walkTo=null;play(A,'ready',.2)}
  const s=spotsFor(d);pos(P,s.p.x,s.p.z);pos(AI,s.a.x,s.a.z);AI.home.copy(s.a);P.home.copy(s.p);
  if(dbl&&s.p2){pos(P2,s.p2.x,s.p2.z);pos(AI2,s.a2.x,s.a2.z);P2.home.copy(s.p2);AI2.home.copy(s.a2);P.lane=1;P2.lane=-1;DB.sv=AI}drill.who=null;
@@ -2756,7 +2757,23 @@ function drillEnd(ok,why){if(state!=='rally'&&state!=='serve')return;dlog('DRILL
  sfx(ok?1.8:.7,.1);drillUI();
  if(drill.n<drill.total){const s=spotsFor(drill.cur());P.walkTo=s.p;AI.walkTo=s.a;if(dbl&&s.p2){P2.walkTo=s.p2;AI2.walkTo=s.a2}}}
 const starsOf=n=>n>=9?3:n>=7?2:n>=5?1:0;
-function drillFinish(){state='over';zoneM.visible=zoneE.visible=false;hint('');
+function practiceProgress(id,level,hits){
+ const history=prefs.practiceHistory??={};
+ const key=id+'-'+level;
+ const previous=history[key];
+ const best=Math.max(hits,previous?.best??0);
+ history[key]={best,last:hits};
+ const change=hits-(previous?.last??hits);
+ const trend=!previous?'':change===0?' · Bằng lần trước':' · '+(change>0?'+':'')+change+' so với lần trước';
+ return 'Kỷ lục mức '+DIFF[level].name+' · '+best+'/10'+trend;
+}
+function drillFinish(){
+ $('drProgress').hidden=drill.learn;
+ if(!drill.learn){
+  $('drProgress').textContent=practiceProgress(drill.id,diff,drill.ok);
+  savePrefs();
+ }
+state='over';zoneM.visible=zoneE.visible=false;hint('');
  if(drill.learn){learnOff();prefs.learned=true;savePrefs();$('drT').textContent='Xong bài học!';$('drS').innerHTML='';$('drM').textContent='Giờ thử từng bài kỹ năng, hoặc vào đấu với máy.';$('drD').innerHTML=''}
  else{const st=starsOf(drill.ok),d=DBY[drill.id];prefs.drills=prefs.drills||{};const best=prefs.drills[drill.id]||0;if(st>best){prefs.drills[drill.id]=st;savePrefs()}fire('drill',drill.id,st);
   $('drT').textContent=d.en+' · '+drill.ok+'/10';$('drS').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'f':''}">★</span>`).join('');
@@ -4666,7 +4683,7 @@ function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||
  return{stars:+d.pik_wallet||0,cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0}}
 function accHas(d){
  const s=accSum(d);
- return s.stars+s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||
+ return s.stars+s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
   ['pik_tour','pik_gn','pik_colors','pik_daily','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0);
 }
 function accSumTxt(d){
