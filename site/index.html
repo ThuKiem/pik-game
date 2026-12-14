@@ -108,6 +108,12 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .fantitle{position:absolute;right:calc(14px + var(--sr));bottom:calc(188px + var(--sb));background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:700 13px "Be Vietnam Pro";z-index:3;pointer-events:none}
 .pads.kids~.fantitle{right:auto;left:50%;transform:translateX(-50%);bottom:calc(196px + var(--sb))}
 .pops{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+/* vòng canh nhịp quanh bóng (Trung 14/12): vòng co dần, khít bóng lúc chạm; dải vàng = khoảng Chuẩn */
+.tcue{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:3;will-change:transform}
+.tcue i{position:absolute;left:0;top:0;box-sizing:border-box;border-radius:50%;transform:translate(-50%,-50%)}
+.tcue .bd{border:0 solid rgba(255,210,63,.5)}
+.tcue .rg{border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(0,0,0,.5)}
+.tcue .rg.on{border:4px solid #ffd23f}
 .pop{position:absolute;transform:translate(-50%,-100%);font:800 16px "Baloo 2";padding:1px 12px;border-radius:999px;border:2px solid #fff;background:#fff;color:var(--ink);white-space:nowrap;animation:popup 1s ease-out forwards}
 .pop.shot.giu{background:var(--giu);color:#fff}.pop.shot.tan{background:var(--tan);color:#fff}.pop.shot.bat{background:var(--bat);color:#fff}
 .pop.gr{border-color:var(--ink);font-size:15px}.pop.gr.ok{background:var(--y)}
@@ -492,6 +498,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  <button class="camb exb" id="bBackM" hidden aria-label="Thoát về màn trước khi vào trận"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L11 3.5 V7.5 C16 7.5 20 11 20 20 C18 15 15 13 11 13 V16.5 Z"/></svg></button>
  <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
  <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div><div class="srvc" id="srvc" hidden></div></div>
+ <div class="tcue" id="tcue" hidden><i class="bd"></i><i class="rg"></i></div>
  <div class="pops" id="pops"></div>
  <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
  <div class="pads" id="pads" hidden>
@@ -1987,6 +1994,7 @@ function stepCues(){
  if(human&&state==='serve'&&server===0&&IN.held)gi=.55;
  glow.visible=gi>.02;if(glow.visible){P.C.padG.userData.face.getWorldPosition(glow.position);glow.material.opacity=Math.min(1,gi*1.1);glow.scale.setScalar(.3+.45*gi);glow.material.color.set(col)}
  cRing.visible=!!incoming;if(incoming){cRing.position.set(P.plan.P.x,.035,P.plan.P.z);cRing.scale.setScalar(1+.15*Math.sin(now*9))}
+ ringCue(incoming);
  const aiming=human&&IN.held&&(incoming||(state==='serve'&&server===0));
  arrowG.visible=false;tRing.visible=pathDots.visible=!!aiming;
  let kind=null;
@@ -1999,6 +2007,29 @@ function stepCues(){
  const rec=human&&incoming&&!isHard()&&!IN.held?(drill&&DREC[drill.id]&&!drill.learn?DREC[drill.id]:recShot(P)):null;
  shotUI(kind,rec);
 }
+// Trung 14/12: vòng canh nhịp quanh bóng. Vòng bám theo bóng, co đều trong RC_LEAD giây cuối và khít quanh bóng ở giữa khoảng Chuẩn
+// (thả nút lúc vòng khít bóng là Chuẩn). Vòng vàng khi đang trong khoảng Chuẩn. Mức Vừa, Khó có dải vàng mờ đánh dấu khoảng Chuẩn;
+// mức Pro không có dải; mức Dễ không cần canh nhịp nên vòng vàng suốt. Tắt ở Cài đặt (prefs.ring). Không hiện khi Tự canh nhịp.
+const RC_LEAD=.65,RC={T:0,x:0,y:0,rf:0,gold:false};
+function ringCue(inc){const el=$('tcue'),on=inc&&prefs.ring!==false&&!(s5()&&prefs.autosw);
+ if(on){if(RC.T!==P.plan.T){RC.T=P.plan.T;RC.gold=false}}
+ else if(!(RC.T&&now>=RC.T-.02&&now<RC.T+.2)){el.hidden=true;if(!on&&now>=RC.T+.2)RC.T=0;return}
+ const T=RC.T,ez=diff==='easy',w=ez?RC_LEAD:WIN[diff]*P.T.win,tFit=ez?T:T-w/2,
+  bd=el.firstChild,rg=el.lastChild,box=$('pops'),Wd=box.clientWidth,Ht=box.clientHeight;
+ if(on){const v=B.p.clone().project(cam);if(v.z>1){el.hidden=true;return}
+  const q=B.p.clone().addScaledVector(new V3().setFromMatrixColumn(cam.matrixWorld,0),BR).project(cam);
+  RC.x=(v.x+1)/2*Wd;RC.y=(1-v.y)/2*Ht;RC.rf=Math.max(Math.hypot((q.x-v.x)/2*Wd,(q.y-v.y)/2*Ht)+4,9)}
+ const rf=RC.rf,span=Math.max(46,Math.min(Wd,Ht)*.13),left=T-now;let r,a;
+ if(on){if(left>RC_LEAD+.1){el.hidden=true;return}
+  r=rf+span*clamp((tFit-now)/RC_LEAD,0,1);a=clamp((RC_LEAD+.1-left)/.12,0,1);RC.gold=ez||(now>=T-w&&now<=T+.02)}
+ else{const k=clamp((now-T)/.2,0,1);r=rf*(1+k*1.3);a=1-k}
+ el.hidden=false;el.style.transform=`translate(${RC.x.toFixed(1)}px,${RC.y.toFixed(1)}px)`;el.style.opacity=a.toFixed(2);
+ rg.style.width=rg.style.height=(2*r).toFixed(1)+'px';rg.classList.toggle('on',RC.gold);
+ const band=on&&(diff==='mid'||diff==='hard');bd.hidden=!band;
+ if(band){const ro=rf+span*clamp(w/2/RC_LEAD,0,1)+2;bd.style.width=bd.style.height=(2*ro).toFixed(1)+'px';bd.style.borderWidth=(ro-rf+2).toFixed(1)+'px'}}
+// test only (#test...,ringbig / ringgold / ringfade): dừng mô phỏng khi vòng canh nhịp đang lớn, đang vàng hoặc đang mờ dần để chụp màn hình
+{const m=HASH.match(/ring(big|gold|fade)/);if(m)window.__stopAt=()=>{const e=$('tcue');if(e.hidden)return false;const w=parseFloat(e.lastChild.style.width),o=+e.style.opacity;
+ return m[1]==='big'?w>110&&o>.9:m[1]==='gold'?e.lastChild.classList.contains('on')&&o>.9:o<.7&&o>.25}}
 // predicted flight of the shot being held: a dotted line to where it lands
 const pathDots=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(36*3),3)),new THREE.PointsMaterial({map:glowTex,size:.2,transparent:true,opacity:.8,depthWrite:false}));
 pathDots.visible=false;pathDots.renderOrder=4;pathDots.frustumCulled=false;scene.add(pathDots);
@@ -2044,7 +2075,7 @@ function shotUI5(kind,rec){const pk=$('pk'),rc=$('rec'),r5=rec?REC5(rec):'';
  else rc.hidden=true;fixLabels()}
 // ---------- screens: home, pick, setup, pause, explanation, result ----------
 const store=(()=>{try{return window.localStorage}catch(e){return null}})();
-const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,vib:false,skl:true,ctl:'shot'},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
+const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,vib:false,skl:true,ctl:'shot',ring:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){}}
 let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu'};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
 diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';assist=prefs.assist!==false;
@@ -2082,7 +2113,7 @@ $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
 $('bWatch').onclick=()=>{savePick();autoP=true;startMatch()};
 // switches (same values in pause and settings)
-const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)']];
+const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)'],['ring','Vòng canh nhịp quanh bóng']];
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false)}skUI();
 function syncToggles(){document.querySelectorAll('.tg').forEach(b=>b.setAttribute('aria-checked',!!prefs[b.dataset.k]))}
 for(const el of[$('tgsP'),$('tgsS')])for(const[k,t]of TOG){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
