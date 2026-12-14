@@ -3984,6 +3984,21 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (orientation:landscape) and (max-width:600px){body.kswon .camb.exb{right:calc(62px + var(--sr));top:calc(56px + var(--st))}}
 /* Trung 14/12: dải thông báo trong trận lên sát dưới hàng Hứng khởi (cách khoảng 8px) cho đỡ che sân */
 .notes{top:calc(78px + var(--st))}
+/* Trung 14/12: khung trắng bài tập (#dh) thu gọn vào góc trên bên trái, nhỏ và hơi trong, để không che sân (cả màn dọc và Ngang sân; mọi bài dùng chung khung này) */
+.dh{left:calc(8px + var(--sl));right:auto;top:calc(8px + var(--st));width:min(270px,calc(100% - 84px - var(--sl) - var(--sr)));max-width:none;margin:0;padding:4px 9px 6px 5px;border-width:2.5px;border-radius:14px;background:rgba(255,255,255,.88)}
+html.thA .dh{background:rgba(27,42,77,.9)}
+.dh .l1{gap:7px}
+.dh .pz{width:30px;height:30px;border-width:2px}.dh .pz svg{width:12px;height:12px}
+.dh .dn{min-width:0}.dh .dn b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dh .dn span{display:block;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh .cnt{flex:none}.dh .cnt b{font-size:14px}.dh .cnt span{display:block;font-size:10px;line-height:1.2;white-space:nowrap}
+.dh .dots{gap:3px;margin-top:4px}.dh .dots i{height:6px;border-width:1px}.dh .dots i.now{border-width:2px}
+@media (orientation:portrait){.dh{left:calc(6px + var(--sl));top:calc(6px + var(--st));width:min(300px,calc(100% - 70px - var(--sl) - var(--sr)))}
+ body.drilling .notes{top:calc(70px + var(--st))}
+  body.drilling .camb.setb{top:calc(8px + var(--st))}body.drilling .camb:not(.setb){top:calc(56px + var(--st))}body.drilling .camb.exb{top:calc(104px + var(--st))}}
+/* Thẻ lời dặn Học chơi (#tcard): nhỏ hơn, dạt sang trái dưới khung bài để sân còn thấy */
+.tcard{left:calc(6px + var(--sl));transform:none;width:min(300px,calc(100% - 70px - var(--sl) - var(--sr)));top:calc(104px + var(--st));padding:7px 10px 8px;border-width:2.5px;border-radius:14px;font:600 13px/1.35 "Be Vietnam Pro";background:rgba(255,255,255,.92)}
+.tcard b{font-size:16px;margin-bottom:2px}.tcard button{margin-top:7px;min-height:38px;padding:6px 10px}
+@media (orientation:landscape){.tcard{left:calc(8px + var(--sl));top:calc(70px + var(--st));width:min(270px,34%)}}
 </style>`);
 window.__pik.mpdbg=()=>({IN:{k:IN.k,held:IN.held,c:IN.consumed},pl:P.plan?+(P.plan.T-now).toFixed(2):null,state,last:B.last,live:B.live,hits:B.hits});
 // ===GIẢI NHÓM BẮT ĐẦU===
