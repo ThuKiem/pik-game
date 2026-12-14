@@ -4,6 +4,17 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('site/index.html', 'utf8');
 
+test('Kỷ lục riêng từng bài và mức, so sánh với lượt gần nhất', () => {
+  const ctx={prefs:{},DIFF:{mid:{name:'Vừa'},hard:{name:'Khó'}}};
+  vm.runInNewContext(section('function practiceProgress(', 'function drillFinish('),ctx);
+  const track=ctx.practiceProgress;
+  assert.match(track('ddink','mid',8),/8\/10/);
+  assert.match(track('ddink','mid',3),/8\/10 · -5/);
+  assert.match(track('ddink','mid',5),/8\/10 · \+2/);
+  assert.match(track('ddink','hard',1),/1\/10/);
+  assert.match(track('dmid','mid',0),/0\/10/);
+});
+
 test('Cần tăng liên tục từ vùng chết và đạt hết tốc ở nửa cần', () => {
   const joy = {x:0,y:0};
   const ctx = {joy};

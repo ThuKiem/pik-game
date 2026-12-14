@@ -86,7 +86,7 @@ function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||
  return{stars:+d.pik_wallet||0,cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0}}
 function accHas(d){
  const s=accSum(d);
- return s.stars+s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||
+ return s.stars+s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
   ['pik_tour','pik_gn','pik_colors','pik_daily','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0);
 }
 function accSumTxt(d){
