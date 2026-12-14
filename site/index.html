@@ -4136,7 +4136,20 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .acc-pick{text-align:left;font-weight:400;display:flex;flex-direction:column;gap:4px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;width:100%}
 .acc-pick b{font:800 18px "Baloo 2"}.acc-pick small{font-size:13px;color:var(--mut)}
 .acc-red{color:#b91c1c;border-color:#b91c1c}
-#home .accw{position:relative;flex:none;display:grid}#hAcc{position:absolute;top:calc(100% + 10px);right:0;z-index:2}#hAcc svg{width:22px;height:22px}#hAcc.on::after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+/* Trung 14/12: nhân vật, cúp, Tủ đồ, Tài khoản, Cài đặt nằm cùng 1 hàng ở mọi cỡ màn hình.
+   Hai nút đầu co theo chỗ còn lại: chữ "Chọn nhân vật" → "Nhân vật" → chỉ ảnh; "Tủ đồ" ẩn khi hẹp, chỉ còn số sao. */
+#home .top{gap:clamp(5px,1.8vw,10px)}
+#home .top #hAcc,#home .top #hSet{width:clamp(40px,11.5vw,48px);height:clamp(40px,11.5vw,48px);flex:none}
+#home .top #hAcc svg,#home .top #hSet svg{width:clamp(19px,5.4vw,22px);height:clamp(19px,5.4vw,22px)}
+#home .top #hMe,#home .top #hWal{height:clamp(44px,12.5vw,52px);min-height:0;container-type:inline-size}
+#home .top .hcups{flex:none;gap:2px;font-size:clamp(15px,4.6vw,20px)}#home .top .hcups:empty{display:none}
+#home .top #hMe{flex:1.25 1 0}#home .top #hMe span{font-size:clamp(13px,3.6vw,15px)}#home .top #hMe .s{display:none}
+@container (max-width:150px){#home .top #hMe .l{display:none}#home .top #hMe .s{display:inline}}
+@container (max-width:92px){#home .top #hMe span{display:none!important}}
+/* màn hẹp mà có cúp: nút nhân vật chỉ còn ảnh, nhường chỗ cho cúp và Tủ đồ */
+@media (max-width:460px){#home .top:has(.hcups:not(:empty)) #hMe{container-type:normal;flex:none;padding:0;width:clamp(44px,12.5vw,52px)}#home .top:has(.hcups:not(:empty)) #hMe span{display:none!important}}
+@container (max-width:84px){#home .top #hWal small{display:none}}
+#hAcc{position:relative}#hAcc svg{width:22px;height:22px}#hAcc.on::after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
 </style>`);
 $('home').insertAdjacentHTML('afterend',`<section class="scr" id="acc" hidden><div class="col">
  <div class="top"><button class="rnd" id="accBk" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Tài khoản</div></div>
@@ -4144,9 +4157,9 @@ $('home').insertAdjacentHTML('afterend',`<section class="scr" id="acc" hidden><d
 </div></section>`);
 SCR.push('acc');
 const ACC_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
-// nút Tài khoản nằm ngay dưới nút Cài đặt (hàng trên cùng đã chật: nhân vật, cúp, Tủ đồ)
-{const st=$('hSet'),w=document.createElement('div');w.className='accw';st.before(w);w.append(st);
- st.insertAdjacentHTML('afterend',`<button class="rnd" id="hAcc" aria-label="Tài khoản">${ACC_ICON}</button>`)}
+{const f=renderHome;renderHome=function(){f();$('hMeName').innerHTML='<span class="l">Chọn nhân vật</span><span class="s">Nhân vật</span>'}}
+if(!$('home').hidden)renderHome();
+$('hSet').insertAdjacentHTML('beforebegin',`<button class="rnd" id="hAcc" aria-label="Tài khoản">${ACC_ICON}</button>`);
 $('hAcc').onclick=()=>accOpen();
 // Cài đặt: thêm dòng Tài khoản (chỉ khi mở từ trang chủ, không hiện trong trận)
 $('tgsS').insertAdjacentHTML('beforebegin','<button id="bAccS" style="width:100%;margin-bottom:8px">Tài khoản: chưa đăng nhập</button>');
