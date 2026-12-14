@@ -1621,8 +1621,8 @@ const SHOT5={dink:{k:'giu',alt:false},drop:{k:'giu',alt:true},drive:{k:'tan',alt
 const s5=()=>{let dr=null;try{dr=drill}catch(e){}if(dr)return prefs.pLv!=='pro';return prefs.ctl==='shot'};
 const kind5=(A,s,F)=>s==='drive'&&canSmash(A,F)?'smash':s;
 const SPM={drive:2,dink:1,drop:1.3,lob:1.6,smash:1.5,short:1,slice:1.5,serve:1.4};
-// khoảng Chuẩn (giây trước lúc chạm). Trung 14/12: nới dài hơn (cũ: Vừa .14, Khó .09, Pro .08), vòng canh nhịp sáng suốt khoảng này
-const WIN={easy:.6,mid:.22,hard:.15,pro:.12};
+// khoảng Chuẩn (giây trước lúc chạm). Trung 14/12: nới dài hơn hai lần (cũ: Vừa .14, Khó .09, Pro .08), vòng canh nhịp sáng suốt khoảng này
+const WIN={easy:.6,mid:.3,hard:.2,pro:.16};
 const GRADE={ok:'Chuẩn!',early:'Sớm',late:'Muộn',weak:'Đỡ vụng',wild:'Lệch hướng'};
 function pos(A,x,z){A.holder.position.set(x,0,z);A.vel.set(0,0,0);A.holder.rotation.y=A.face;A.yawT=A.face}
 function serveSpots(){const S=ATH[server],R=ATH[1-server],even=score[server]%2===0,xs=(even?1:-1)*(server===0?1:-1)*1.0;
@@ -2019,7 +2019,7 @@ function ringCue(inc){const el=$('tcue'),on=inc&&prefs.ring!==false&&!(s5()&&pre
  if(on){const v=B.p.clone().project(cam);if(v.z>1){el.hidden=true;return}
   const q=B.p.clone().addScaledVector(new V3().setFromMatrixColumn(cam.matrixWorld,0),BR).project(cam);
   RC.x=(v.x+1)/2*Wd;RC.y=(1-v.y)/2*Ht;RC.rf=Math.max(Math.hypot((q.x-v.x)/2*Wd,(q.y-v.y)/2*Ht)+4,9)}
- const rf=RC.rf,span=Math.max(46,Math.min(Wd,Ht)*.13);let r=rf,a,gold;
+ const rf=RC.rf,span=Math.max(26,Math.min(Wd,Ht)*.075);let r=rf,a,gold;
  if(on){if(tEdge-now>RC_LEAD+.1){el.hidden=true;return}
   r=rf+span*clamp((tEdge-now)/RC_LEAD,0,1);a=clamp((RC_LEAD+.1-(tEdge-now))/.12,0,1);gold=now>=tEdge}
  else{a=1-clamp((now-T)/.1,0,1);gold=true}
