@@ -1704,6 +1704,7 @@ function shotTarget(A,kind,intent,ax,F,rnd=true){
 // Tỉ lệ hỏng theo mức: ok = cú Chuẩn, off = thả sớm hoặc giữ muộn (Trung chốt tỉ lệ trúng: Vừa 97% / 75%, Khó 93% / 60%, Pro 90% / 50%)
 const MISS={mid:{ok:.03,off:.25},hard:{ok:.07,off:.4},pro:{ok:.1,off:.5}};
 const LOWK={dink:1,drop:1,short:1};
+const AIMISS={mid:.05,hard:.09,pro:.1}; // máy hỏng thêm mỗi cú (ngoài DIFF.err), để bù cho người chơi
 // lý do hỏng: long (thả sớm, bóng cao và dài ra cuối sân), net (giữ muộn, bóng thấp vào lưới), wide (trượt hướng quá tay, ra biên dọc), edge (đúng nhịp nhưng ngắm sát vạch)
 function missWhy(kind,gr,lv=diff){const M=MISS[lv];if(!M||!gr||gr.prov||(drill&&drill.learn)||!['ok','early','late'].includes(gr.g))return null;
  const a=Math.abs(gr.aim||0),ov=gr.ov||0;
@@ -1800,7 +1801,9 @@ function hitBall(A,n){
   if(!serve&&MISS[diff]&&!(drill&&drill.learn)&&!['weak','wild','auto'].includes(gr.g)){const why=missWhy(kind,gr),q={tx,tz,T,w};
    if(why){shotMiss(why,kind,o,Bc,q,gr.aim);netV=q.netV;if(A===P)miss={why,g:gr.g,e:gr.e,t:now};dlog('PMISS',why,gr.g,kind)}else shotSafe(q,o);
    ({tx,tz,T,w}=q)}}
- else{const e=d.err*(kind==='smash'?.5:kind==='serve'?.4:1);if(Math.random()<e){tx+=(Math.random()<.5?-1:1)*(1.2+Math.random()*1.2);tz+=o*(Math.random()*1.6)}else{tx+=(Math.random()-.5)*.6;tz+=o*(Math.random()-.5)*.6}}
+ else{const e=d.err*(kind==='smash'?.5:kind==='serve'?.4:1);if(Math.random()<e){tx+=(Math.random()<.5?-1:1)*(1.2+Math.random()*1.2);tz+=o*(Math.random()*1.6)}else{tx+=(Math.random()-.5)*.6;tz+=o*(Math.random()-.5)*.6}
+  // Trung 14/12: người chơi giờ hỏng thật khi lệch nhịp, nên máy (từ mức Vừa) cũng hỏng thêm cho trận cân: tỉ lệ trúng của máy còn khoảng Vừa 92%, Khó 90%, Pro 89%
+  if(!serve&&!drill&&Math.random()<(AIMISS[diff]||0)){const q={tx,tz,T,w};shotMiss(['long','net','wide'][Math.floor(Math.random()*3)],kind,o,Bc,q,ax);netV=q.netV;({tx,tz,T,w}=q);dlog('AIMISS',A.idx,kind)}}
  B.v.copy(netV||aimShot(Bc,tx,tz,T,w,clr));B.miss=miss;B.shot={kind,from:Bc.toArray().map(v=>+v.toFixed(2)),tx:+tx.toFixed(2),tz:+tz.toFixed(2),T:+T.toFixed(2),v:B.v.toArray().map(v=>+v.toFixed(2))};B.w=w;if(gr&&gr.g==='weak')B.shot.weak=1;B.p.copy(Bc);if(over>0)phys(B,over,null);if(drill)drillHit(A,kind,gr,Bc,w);
  B.live=true;B.last=A.idx;B.bounces=0;B.netted=false;B.hits++;if(drill&&A===AI&&drill.cur().feed)B.hits=Math.max(B.hits,3);totalHits++;rallyMax=Math.max(rallyMax,B.hits);
  stats.kinds[kind]=(stats.kinds[kind]||0)+1;if(serve)stats.serves++;

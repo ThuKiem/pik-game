@@ -6,8 +6,8 @@ class V3{constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}clone(){return new 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));const rn=()=>(Math.random()+Math.random()+Math.random()-1.5)/.5;
 const W=6.1,L=13.41,K=2.13;let drill=null,diff='mid';
 const SPM={drive:2,dink:1,drop:1.3,lob:1.6,smash:1.5,short:1,slice:1.5,serve:1.4};
-{const s=fs.readFileSync(__dirname+'/../site/index.html','utf8'),i=s.indexOf('const G=9.8,BR=.037'),j=s.indexOf('const VZONE'),a=s.indexOf('function shotTarget('),b=s.indexOf('function aimBase(A){');
- (0,eval)('var __x=1');globalThis.__src=(s.slice(i,j)+'\n'+s.slice(a,b)).split('\n').filter(l=>!l.includes('THREE')).join('\n').replace(/^const /gm,'var ')}
+{const s=fs.readFileSync(__dirname+'/../site/index.html','utf8'),i=s.indexOf('const G=9.8,BR=.037'),j=s.indexOf('const VZONE'),a=s.indexOf('function shotTarget('),b=s.indexOf('function aimBase(A){'),c=s.indexOf('const DIFF='),d=s.indexOf('const isHard=');
+ (0,eval)('var __x=1');globalThis.__src=(s.slice(i,j)+'\n'+s.slice(a,b)+'\n'+s.slice(c,d)).split('\n').filter(l=>!l.includes('THREE')).join('\n').replace(/^const /gm,'var ')}
 eval(__src);
 const A={s:1,serveX:1};
 function land(F,v,w){const st={p:F.clone(),v:v.clone(),w,netted:false};let hit=null;for(let i=0;i<1200&&!hit;i++)phys(st,1/120,p=>{hit=p;return true});return{hit,netted:st.netted}}
@@ -27,3 +27,10 @@ for(const lv of['mid','hard','pro'])for(const g of['ok','early','late']){let n=0
  console.log(lv,g,'trúng',(inn/n*100).toFixed(1)+'%','không khớp',bad)}
 // over-slide
 for(const ov of [0.1,0.3,0.5]){diff='hard';let m=0;for(let i=0;i<4000;i++)if(missWhy('drive',{g:'ok',aim:1,ov})==='wide')m++;console.log('ov',ov,'hard wide',(m/40).toFixed(1)+'%')}
+// máy: DIFF.err (lệch lớn) và AIMISS (hỏng thêm), bắn từ cùng các chỗ
+for(const lv of['easy','mid','hard','pro']){diff=lv;let n=0,inn=0;
+ for(const sp in spots)for(const k of kinds[sp])for(let i=0;i<300;i++){const F=spots[sp],ax=(Math.random()-.5)*1.8,o=-1;let{tx,tz,T,w}=shotTarget(A,k,'giu',ax,F);
+  const e=DIFF[lv].err*(k==='smash'?.5:1);if(Math.random()<e){tx+=(Math.random()<.5?-1:1)*(1.2+Math.random()*1.2);tz+=o*(Math.random()*1.6)}else{tx+=(Math.random()-.5)*.6;tz+=o*(Math.random()-.5)*.6}
+  const q={tx,tz,T,w};if(Math.random()<(AIMISS[lv]||0))shotMiss(['long','net','wide'][Math.floor(Math.random()*3)],k,o,F,q,ax);
+  const r=land(F,q.netV||aimShot(F,q.tx,q.tz,q.T,q.w,.12),q.w);n++;if(r.hit&&!r.netted&&r.hit.z<0&&inCourt(r.hit,0))inn++}
+ console.log('máy',lv,'trúng',(inn/n*100).toFixed(1)+'%')}
