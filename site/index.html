@@ -675,7 +675,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.58</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.59</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -3054,10 +3054,16 @@ function newTour(lvl,dbl2=T2.dbl){if(dbl2)return newTourD(lvl);
  return{lvl,size:16,groups:true,slots,round:0,retry:1,gres:[],ko:[],res:[[],[],[]],state:'play',made:Date.now()};
 }
 function newTourD(lvl){const t=newTour(lvl,false),all=Object.keys(CH),n2=shuffle(BOTNAMES2.slice());if(!pick.mate||!CH[pick.mate]||pick.mate===pick.me)pick.mate=all.find(k=>k!==pick.me);
- t.dbl=true;t.slots.forEach((s,i)=>{if(s.me)return;const free=all.filter(k=>k!==s.ch&&(i>=4||(k!==pick.me&&k!==pick.mate)));s.name2=n2[i-1];s.ch2=free[rnd(free.length)];
+ t.dbl=true;t.mate=pick.mate;t.slots.forEach((s,i)=>{if(s.me)return;const free=all.filter(k=>k!==s.ch&&(i>=4||(k!==pick.me&&k!==pick.mate)));s.name2=n2[i-1];s.ch2=free[rnd(free.length)];
   if(i<4&&(s.ch===pick.me||s.ch===pick.mate)){const f=all.filter(k=>k!==pick.me&&k!==pick.mate&&k!==s.ch2);s.ch=f[rnd(f.length)]}});return t}
-function tourOf(lvl){const k=tKey(lvl,T2.dbl);if(!tours[k]||!tours[k].groups)tours[k]=newTour(lvl),saveTours();return tours[k]}
-const slotName=(t,i)=>t.slots[i].me?myName()+(t.dbl?' & '+CH[pick.mate||'lyn'].name:''):t.slots[i].name+(t.dbl&&t.slots[i].name2?' & '+t.slots[i].name2:'');
+function tourOf(lvl){const k=tKey(lvl,T2.dbl);if(!tours[k]||!tours[k].groups)tours[k]=newTour(lvl),saveTours();const t=tours[k];
+ if(t.dbl&&(!Object.hasOwn(CH,t.mate)||t.mate===pick.me)){
+  const available=Object.keys(CH).filter(k=>k!==pick.me);
+  t.mate=available.includes(pick.mate)?pick.mate:available[0];
+  saveTours();
+ }
+ return t}
+const slotName=(t,i)=>t.slots[i].me?myName()+(t.dbl?' & '+CH[t.mate].name:''):t.slots[i].name+(t.dbl&&t.slots[i].name2?' & '+t.slots[i].name2:'');
 const slotCh=(t,i)=>t.slots[i].me?pick.me:t.slots[i].ch;
 const grpOf=i=>Math.floor(i/4);
 // ô của đối thủ ở chặng r
@@ -3083,12 +3089,17 @@ function simRound(t,r){const k=t.ko[r],to=TOUR_ROUNDS[NG+r].to,nx=[];
 
 // ---- vào trận của giải ----
 function tourPlay(){const t=tourOf(T2.lvl);if(t.state!=='play')return;
- if(!T2.saved)T2.saved={ai:pick.ai,ai2:pick.ai2,diff,rules};
- const o=oppSlot(t,t.round);pick.ai=slotCh(t,o);if(t.dbl)pick.ai2=t.slots[o].ch2;diff=t.lvl;rules='std';
+ if(!T2.saved)T2.saved={mate:pick.mate,ai:pick.ai,ai2:pick.ai2,diff,rules};
+ const o=oppSlot(t,t.round);pick.ai=slotCh(t,o);if(t.dbl){
+  pick.mate=t.mate;
+  pick.ai2=t.slots[o].ch2;
+  if(pick.ai===pick.mate||pick.ai===pick.me)
+   pick.ai=Object.keys(CH).find(k=>![pick.me,pick.mate,pick.ai2].includes(k));
+ }diff=t.lvl;rules='std';
  T2.pending=true;autoP=false;startMatch()}
 function restoreFromTour(){T2.playing=false;T2.pending=false;
  for(const k of Object.keys(DIFF0))Object.assign(DIFF[k],DIFF0[k]);
- if(T2.saved){pick.ai=T2.saved.ai;pick.ai2=T2.saved.ai2;diff=T2.saved.diff;rules=T2.saved.rules;T2.saved=null}}
+ if(T2.saved){pick.mate=T2.saved.mate;pick.ai=T2.saved.ai;pick.ai2=T2.saved.ai2;diff=T2.saved.diff;rules=T2.saved.rules;T2.saved=null}}
 onHook('start',()=>{
  const again=T2.playing&&!T2.pending; // bấm Chơi lại trong lúc tạm dừng: vẫn là trận giải
  T2.playing=T2.pending||again;T2.pending=false;
@@ -3229,7 +3240,7 @@ function renderTour(){
  for(const k of['easy','mid','hard']){const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',k===T2.lvl);
   b.innerHTML=`${DIFF[k].name}<small>${TOUR_LV[k].cup}${cups[k]?' ✓':''}</small>`;b.onclick=()=>{T2.lvl=k;LS.set('pik_tour_lvl',k);renderTour()};$('tLv').append(b)}
  $('tDbl').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.k===(T2.dbl?'1':'0'));b.onclick=()=>{T2.dbl=b.dataset.k==='1';LS.set('pik_tour_dbl',T2.dbl);renderTour()}});
- $('tHead').innerHTML=`<div class="ic">${L.ic}</div><b>${L.name}${t.dbl?' · Đôi':''}</b><span>Luật chuẩn · ${t.dbl?'16 cặp · bạn và '+CH[pick.mate].name:'16 tay vợt'} · 4 bảng · nhất, nhì bảng vào Tứ kết</span>`;
+ $('tHead').innerHTML=`<div class="ic">${L.ic}</div><b>${L.name}${t.dbl?' · Đôi':''}</b><span>Luật chuẩn · ${t.dbl?'16 cặp · bạn và '+CH[t.mate].name:'16 tay vợt'} · 4 bảng · nhất, nhì bảng vào Tứ kết</span>`;
  const p=$('tPath');p.innerHTML='<div class="tsec">Vòng bảng · sân '+COURTS[TOUR_COURT[0]]+'</div>'+gTable(t,0);
  for(let r=0;r<NG;r++){const res=t.gres.find(m=>m.a===0&&m.d===r),[cls,right]=rowState(t,r,res);p.insertAdjacentHTML('beforeend',tRow(t,r,res,cls,right))}
  p.insertAdjacentHTML('beforeend',`<details class="gmore"><summary>Xem bảng B, C, D</summary>${[1,2,3].map(g=>gTable(t,g)).join('')}</details><div class="tsec">Loại trực tiếp</div>`);
