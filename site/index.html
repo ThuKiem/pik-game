@@ -3862,7 +3862,8 @@ window.__pik.mpdbg=()=>({IN:{k:IN.k,held:IN.held,c:IN.consumed},pl:P.plan?+(P.pl
 const GN_SB=HASH.includes('gnlocal')?'http://localhost:8766':'https://hcelgesrwficvxidhgsa.supabase.co';
 const GN_KEY='sb_publishable_kgkRpiU6rvYhqJYAOro7yQ_JLcBXWZ7';
 const GN_FMT={rr:{name:'Vòng tròn',sub:'Ai cũng gặp nhau',min:3,max:8,sizes:[4,5,6,7,8]},ko:{name:'Loại trực tiếp',sub:'Thua là dừng',min:3,max:16,sizes:[4,8,16]},gko:{name:'Bảng + loại',sub:'Như giải lớn',min:8,max:16,sizes:[8,12,16]}};
-const GN_COURTS=['park','ciputra','lantern','hall'].filter(k=>COURTS_INFO[k]);
+// sân của giải: các sân game có (thứ tự hiện trên màn tạo giải, sân thêm sau tự vào cuối). cfg.court='random': mỗi trận một sân ngẫu nhiên
+const GN_COURTS=[...new Set(['park','ciputra','lantern','hall',...Object.keys(COURTS_INFO)])].filter(k=>COURTS_INFO[k]);
 const GRP={view:'list',code:'',T:null,mine:LS.get('pik_gn',{}),busy:false,err:'',poll:0,cur:null,play:null,saved:null,form:null,open:null,pend:LS.get('pik_gn_pend',[])};
 window.__pik.gn=GRP;GRP.api=()=>({over:w=>showOver(w),gnModel,gnReport,gnPlayBot,gnEnterRoom,gnLoad,renderGn,gnGo});
 const gnSave=()=>LS.set('pik_gn',GRP.mine),gnSavePend=()=>LS.set('pik_gn_pend',GRP.pend);
@@ -3882,6 +3883,9 @@ function gnRR(list,pre){ // vòng tròn kiểu xoay vòng: list là ghế theo t
  const a=list.slice();if(a.length%2)a.push(-1);const n=a.length,R=[];
  for(let r=0;r<n-1;r++){const ms=[];for(let i=0;i<n/2;i++){const x=a[i],y=a[n-1-i];if(x>=0&&y>=0)ms.push({k:pre+(r+1)+'-'+i,a:r%2?y:x,b:r%2?x:y})}R.push(ms);a.splice(1,0,a.pop())}
  return R}
+// sân của một trận: cố định theo mã giải + mã trận nên hai máy của trận 2 máy cùng ra một sân
+function gnCourt(T,k){const c=T.cfg.court;if(c==='random')return GN_COURTS[gnHash(T.code+'|san|'+k)%GN_COURTS.length];return COURTS_INFO[c]?c:GN_COURTS[0]}
+const gnCourtName=T=>T.cfg.court==='random'?'Ngẫu nhiên':COURTS_INFO[T.cfg.court]?COURTS_INFO[T.cfg.court].name:'';
 function gnSeedOrder(P){let o=[1];while(o.length<P){const m=o.length*2;o=o.flatMap(s=>[s,m+1-s])}return o}
 function gnStand(T,slots,ms){
  const S=new Map(slots.map(s=>[s,{s,w:0,l:0,pf:0,pa:0,n:0}]));
@@ -4033,8 +4037,8 @@ function gnViewList(){
  go.onclick=()=>{if(ok())gnGo('tour',inp.value)};
  const c=gnBtn('Tạo giải mới<small>Bạn là chủ giải, mời cả nhóm</small>',()=>gnGo('new'),'cta')}
 function gnViewNew(){
- const F=GRP.form=GRP.form||{name:'Giải của '+myName(),fmt:'rr',max:6,to:11,court:'ciputra',diff:diff==='pro'?'hard':(DIFF[diff]?diff:'mid'),bots:true};
- if(!COURTS_INFO[F.court])F.court=GN_COURTS[0];
+ const F=GRP.form=GRP.form||{name:'Giải của '+myName(),fmt:'rr',max:6,to:11,court:'ciputra',diff:DIFF[diff]?diff:'mid',bots:true};
+ if(F.court!=='random'&&!COURTS_INFO[F.court])F.court=GN_COURTS[0];
  gnAdd('<div class="lbl">Tên giải</div>');const n=gnAdd('<input class="gn-in" maxlength="40">');n.value=F.name;n.oninput=()=>F.name=n.value;
  gnAdd('<div class="lbl">Thể thức</div>');const s=gnAdd('<div class="seg3t" role="radiogroup"></div>');
  for(const[k,f]of Object.entries(GN_FMT)){const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',F.fmt===k);b.innerHTML=`${f.name}<small>${f.sub}</small>`;
@@ -4044,8 +4048,8 @@ function gnViewNew(){
  const f=GN_FMT[F.fmt];
  chips('Số người tối đa',f.sizes.map(v=>[v,String(v)]),F.max,v=>F.max=v);
  chips('Mỗi trận chạm',[[11,'11 điểm'],[15,'15 điểm'],[21,'21 điểm']],F.to,v=>F.to=v);
- chips('Sân đấu',GN_COURTS.map(k=>[k,COURTS_INFO[k].name]),F.court,v=>F.court=v);
- chips('Mức máy hỗ trợ (và máy đánh thay)',['easy','mid','hard'].map(k=>[k,DIFF[k].name]),F.diff,v=>F.diff=v);
+ chips('Sân đấu',[...GN_COURTS.map(k=>[k,COURTS_INFO[k].name]),['random','Ngẫu nhiên']],F.court,v=>F.court=v);
+ chips('Mức máy hỗ trợ (và máy đánh thay)',['easy','mid','hard','pro'].filter(k=>DIFF[k]).map(k=>[k,DIFF[k].name]),F.diff,v=>F.diff=v);
  const t=gnBtn(`<span>Thiếu người thì thêm máy<small>Trận gặp máy đánh trên máy mình, như Đấu với máy</small></span><i></i>`,()=>{F.bots=!F.bots;renderGn()},'gn-tog');t.setAttribute('aria-pressed',F.bots);
  gnAdd(`<div class="muted">Luật chuẩn. Bạn vào giải với tên <b>${gnEsc(myName())}</b> và nhân vật <b>${CH[pick.me].name}</b>.</div>`);
  gnAdd('<div class="grow"></div>');
@@ -4057,7 +4061,7 @@ function gnPlayerRow(T,p,me){const own=p.slot===0;
  return `<div class="gn-slot"><img src="${AV(CH[p.ch]?p.ch:'moon')}" alt=""><b>${gnEsc(p.name)} · ${CH[p.ch]?CH[p.ch].name:''}${p.slot===me?' (bạn)':''}</b><span class="${own?'own':''}">${own?'Chủ giải':p.bot?'Máy':'✓'}</span>${gnIsOwner(T)&&!own&&T.state==='lobby'?`<button class="x" data-kick="${p.slot}" aria-label="Mời ra">✕</button>`:''}</div>`}
 function gnViewTour(){const T=GRP.T;
  if(!T||T.code!==GRP.code){gnAdd('<div class="muted">Đang tải giải '+gnEsc(GRP.code)+'…</div>');return}
- const me=gnMe(T),f=GN_FMT[T.cfg.fmt]||GN_FMT.rr,info=`${f.name} · chạm ${T.cfg.to} · sân ${COURTS_INFO[T.cfg.court]?COURTS_INFO[T.cfg.court].name:''} · mức ${DIFF[T.cfg.diff]?DIFF[T.cfg.diff].name:'Vừa'}`;
+ const me=gnMe(T),f=GN_FMT[T.cfg.fmt]||GN_FMT.rr,info=`${f.name} · chạm ${T.cfg.to} · sân ${gnCourtName(T)}${T.cfg.court==='random'?' (mỗi trận một sân)':''} · mức ${DIFF[T.cfg.diff]?DIFF[T.cfg.diff].name:'Vừa'}`;
  if(GRP.mine[T.code])GRP.mine[T.code].name=T.name;
  if(T.state==='cancel'){gnAdd('<div class="gn-champ"><div class="c">❌</div><b>Chủ giải đã hủy giải này</b></div>');gnForget(T);return}
  if(T.state==='lobby')return gnViewLobby(T,me,info);
@@ -4068,7 +4072,7 @@ function gnViewTour(){const T=GRP.T;
  if(mine.length){const sel=mine.find(m=>m.k===GRP.pickM)||mine[0],o=gnP(T,sel.a===me?sel.b:sel.a);
   const here=!o.bot&&o.here===sel.k;
   const box=gnAdd(`<div class="gn-my"><div class="h">Trận của bạn · ${gnEsc(sel.stage)}</div><div class="gvs"><img src="${AV(CH[o.ch]?o.ch:'moon')}" alt=""><div><b>${gnEsc(o.name)} · ${CH[o.ch]?CH[o.ch].name:''}</b><div class="gn-st ${here?'on':''}">${o.bot?'Máy đánh, bạn đánh ngay trên máy mình':here?gnEsc(o.name)+' đang chờ trong phòng đấu':'Hẹn '+gnEsc(o.name)+' rồi cùng bấm Vào phòng đấu'}</div></div></div></div>`);
-  const b=document.createElement('button');b.className='cta';b.innerHTML=o.bot?`Đánh với máy<small>Chạm ${T.cfg.to} · sân ${COURTS_INFO[T.cfg.court]?COURTS_INFO[T.cfg.court].name:''}</small>`:`Vào phòng đấu<small>Không cần gõ mã · chạm ${T.cfg.to}</small>`;
+  const b=document.createElement('button');b.className='cta';b.innerHTML=o.bot?`Đánh với máy<small>Chạm ${T.cfg.to} · sân ${COURTS_INFO[gnCourt(T,sel.k)].name}</small>`:`Vào phòng đấu<small>Không cần gõ mã · chạm ${T.cfg.to} · sân ${COURTS_INFO[gnCourt(T,sel.k)].name}</small>`;
   b.onclick=()=>o.bot?gnPlayBot(T,sel):gnEnterRoom(T,sel);box.append(b);
   if(mine.length>1){const w=document.createElement('div');w.className='gn-more';w.innerHTML='<span class="lbl" style="width:100%">Trận khác của bạn (đánh trận nào trước cũng được)</span>';
    for(const m of mine){if(m===sel)continue;const x=document.createElement('button');x.textContent='Đấu '+gnP(T,m.a===me?m.b:m.a).name;x.onclick=()=>{GRP.pickM=m.k;renderGn()};w.append(x)}box.append(w)}}
@@ -4127,10 +4131,10 @@ async function gnStart(T){if(GRP.busy)return;GRP.busy=true;
 function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,diff,rules,court:prefs.court};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules='std'}
 function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;diff=s.diff;rules=s.rules}
 function gnPlayBot(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
- GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:T.cfg.court,oname:o.name,bot:true};
+ GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,bot:true};
  GRP.pending=true;pick.ai=CH[o.ch]?o.ch:Object.keys(CH).find(k=>k!==pick.me);autoP=false;startMatch()}
 function gnEnterRoom(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
- GRP.cur={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:T.cfg.court,oname:o.name,host:m.a===me};
+ GRP.cur={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,host:m.a===me};
  MP.tab=GRP.cur.host?'host':'join';MP.sig='';show('mp');
  gnJoinRoom()}
 // mã phòng cố định theo trận; chủ trận không đổi sang mã ngẫu nhiên khi mã đang bận (MP.retry đặt cao)
