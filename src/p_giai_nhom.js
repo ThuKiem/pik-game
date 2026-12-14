@@ -16,7 +16,8 @@ const gnSave=()=>LS.set('pik_gn',GRP.mine),gnSavePend=()=>LS.set('pik_gn_pend',G
 async function gnRpc(fn,args){
  const r=await fetch(GN_SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:GN_KEY},body:JSON.stringify(args||{})});
  const j=await r.json().catch(()=>null);
- if(!r.ok)throw new Error((j&&j.message)||('Lỗi máy chủ '+r.status));
+ if(!r.ok)throw Object.assign(new Error(j?.message||'Lỗi máy chủ '+r.status),{status:r.status});
+ if(fn==='gt_report'&&j?.code!==args.p_code)throw new Error('Chưa nhận xác nhận kết quả');
  return j}
 const gnEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gnLink=c=>location.origin+location.pathname+'#giai-'+c;
@@ -84,10 +85,37 @@ async function gnReport(T,m,sa,sb,by){
  // tính trước xem trận này có làm xong giải không
  const T2b=Object.assign({},T,{matches:(T.matches||[]).filter(x=>x.k!==m.k).concat([{k:m.k,a:m.a,b:m.b,sa,sb,by:by||'play'}])}),M2=gnModel(T2b);
  const args={p_code:T.code,p_key:by==='owner'||by==='forfeit'?me.owner:me.key,p_mkey:m.k,p_a:m.a,p_b:m.b,p_sa:sa,p_sb:sb,p_by:by||'play',p_champ:M2.champ!=null?M2.champ:null};
- try{const n=await gnRpc('gt_report',args);if(n&&n.code===GRP.code)GRP.T=n;return n}
- catch(e){if(/Failed to fetch|NetworkError|Load failed/i.test(e.message)){GRP.pend.push(args);gnSavePend()}throw e}}
-async function gnFlush(){if(!GRP.pend.length)return;const L=GRP.pend.slice();GRP.pend=[];gnSavePend();
- for(const a of L){try{await gnRpc('gt_report',a)}catch(e){if(/Failed to fetch|NetworkError|Load failed/i.test(e.message))GRP.pend.push(a)}}gnSavePend()}
+ const same=a=>a.p_code===args.p_code&&a.p_mkey===args.p_mkey;
+ try{
+  const n=await gnRpc('gt_report',args);
+  if(n.code===GRP.code)GRP.T=n;
+  GRP.pend=GRP.pend.filter(a=>!same(a));
+  gnSavePend();
+  return n;
+ }catch(e){
+  if(!e.status||e.status>=500||[408,429].includes(e.status)){
+   GRP.pend=GRP.pend.filter(a=>!same(a));
+   GRP.pend.push(args);
+   gnSavePend();
+  }
+  throw e;
+ }
+}
+let gnSending=null;
+async function gnFlush(){
+ if(gnSending)return gnSending;
+ gnSending=gnRetryPending();
+ try{await gnSending}finally{gnSending=null}
+}
+async function gnRetryPending(){
+ for(const result of GRP.pend.slice()){
+  if(!GRP.pend.includes(result))continue;
+  try{await gnRpc('gt_report',result)}
+  catch{continue}
+  GRP.pend=GRP.pend.filter(a=>a!==result);
+  gnSavePend();
+ }
+}
 // trận máy gặp máy đã đủ người: ghi luôn (máy chủ giữ kết quả đầu tiên)
 async function gnAutoSim(){for(let i=0;i<24;i++){const T=GRP.T;if(!T||T.state!=='play'||!GRP.mine[T.code])return;
  const M=gnModel(T),m=M.all.find(m=>gnPlayable(m)&&gnP(T,m.a).bot&&gnP(T,m.b).bot);if(!m)return;
@@ -321,7 +349,7 @@ onHook('start',()=>{const p=GRP.pending?GRP.play:(typeof MPX!=='undefined'&&MPX.
  if(p.mp&&!p.host){note.textContent='Máy của '+p.oname+' ghi kết quả vào giải.';return}
  note.textContent='Đang ghi kết quả vào giải…';
  (async()=>{try{const t=T||await gnLoad(p.code);await gnReport(t,{k:p.k,a:p.a,b:p.b},sa,sb,'play');note.textContent='✓ Đã ghi vào '+p.name+'.'}
-  catch(e){note.textContent=GRP.pend.length?'Chưa có mạng: kết quả sẽ tự ghi khi mở lại giải.':'Không ghi được: '+e.message}})()}}
+  catch(e){note.textContent=GRP.pend.length?'Đã lưu trên máy. Sẽ gửi lại khi mở giải.':'Không ghi được: '+e.message}})()}}
 function gnMpQuiet(){const s=MPX.saved;if(s){pick.ai=s.ai;diff=s.diff;rules=s.rules}MPX.on=false;$('mpLost').hidden=true;$('mpNetT').hidden=true}
 // rời trận giữa chừng (về trang chủ) thì thôi chế độ giải nhóm
 {const f=toHome;toHome=function(){if(GRP.play&&!GRP.play.mp){GRP.play=null;gnRestore()}f()}}
