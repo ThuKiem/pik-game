@@ -641,7 +641,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><b style="letter-spacing:.3px">BẢN CHƠI THỬ. TẠO BỞI TRUNGDT</b><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.45</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2400,7 +2400,8 @@ function zoneShow(){const d=drill&&drill.cur();if(!d||!d.zone){zoneM.visible=zon
  e[2].scale.set(t,dz,1);e[2].position.set(z[0]+t/2,.03,cz);e[3].scale.set(t,dz,1);e[3].position.set(z[1]-t/2,.03,cz);zoneEM.color.set(0xffd23f)}
 function stepZone(dt){if(!zoneM.visible)return;if(zoneT>0){zoneT-=dt;if(zoneT<=0){zoneM.material.color.set(0xffd23f);zoneEM.color.set(0xffd23f)}}zoneM.material.opacity=zoneT>0?.6:.4+.1*Math.sin(now*4)}
 function spotsFor(d){if(d.move||d.kitchen||d.intro||d.intro5||d.card)return{p:new V3(.3,0,K+.4),a:new V3(-.2,0,-(K+.3))};
- if(d.serve!==undefined){server=d.serve;score=[drill.n,drill.n];const q=serveSpots();return d.serve===0?{p:q.sp,a:q.rp,xs:q.xs}:{p:q.rp,a:q.sp,xs:q.xs}}
+ if(d.serve!==undefined){// bảng xem trước bài (chưa vào bài, drill=null): mượn tạm server/score rồi trả lại
+  const s0=server,c0=score;server=d.serve;score=drill?[drill.n,drill.n]:[0,0];const q=serveSpots();if(!drill){server=s0;score=c0}return d.serve===0?{p:q.sp,a:q.rp,xs:q.xs}:{p:q.rp,a:q.sp,xs:q.xs}}
  return{p:new V3(d.at[0][0],0,d.at[0][1]),a:new V3(d.at[1][0],0,d.at[1][1])}}
 async function startDrill(id){
  audioOn();for(const x of SCR)$(x).hidden=true;for(const o of['over','pause','explain','how','settings','dsheet','dres'])$(o).hidden=true;paused=false;autoP=false;
