@@ -310,7 +310,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .help p{margin:0;font-size:14px}
 /* Chủ đề hướng dẫn và các nhóm có thể mở. */
 .htabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#eef3fb;border-radius:12px;padding:4px}
-.htabs button{min-height:38px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.15;padding:4px 3px;color:var(--ink);background:transparent;border:0}
+.htabs button{min-height:44px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.15;padding:4px 3px;color:var(--ink);background:transparent;border:0}
 .htabs button[aria-selected=true]{background:var(--ink);color:#fff}
 .hpg{display:flex;flex-direction:column;gap:9px}
 .hpg p{line-height:1.45}
@@ -474,7 +474,17 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .pop.shot[data-shot]{background:var(--c);color:white}
 .s5b[data-s=lob]{--x:16px;--y:104px}.s5b[data-s=drop]{--x:86px;--y:84px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=dink]{--x:104px;--y:16px}
 body.s5 .s5b.slice{--x:174px;--y:14px}
+/* Transparent hit areas preserve the visible controls. */
+.pz,.top .rnd,.lk-top .rnd{position:relative}
+.pz::before,.camb::before,.top .rnd::before,.lk-top .rnd::before,.s5b.slice::before{
+ content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ min-width:44px;min-height:44px;width:100%;height:100%
+}
+.s5b.slice::before{min-height:max(44px,calc(44px / var(--bz5,1)))}
 @media (orientation:landscape){.s5b[data-s=lob]{--x:22px;--y:115px}.s5b[data-s=drop]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=dink]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
+@media (orientation:landscape) and (max-height:340px){
+ body.s5 .s5b.slice{--y:4px;height:min(40px,calc(40px / var(--bz5,1)))}
+}
 /* Quay lại (13/12): thanh tiêu đề dính trên khi cuộn, dấu ✕ (không vòng tròn) ở góc bảng bật lên, chữ báo khi bấm Back ở trang chủ */
 .scr:not(#locker):not(.home)>.col{background:inherit}
 .scr:not(.home)>.col>.top,.scr>.col>.lk-top{position:sticky;top:calc(-18px - var(--st));z-index:5;margin:calc(-18px - var(--st)) -18px 0;padding:calc(8px + var(--st)) 18px 6px;background:inherit;transition:box-shadow .15s}
@@ -817,7 +827,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.79</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.81</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2505,11 +2515,11 @@ function openSettings(fromMatch){
 let setFromMatch=false;$('hSet').onclick=()=>openSettings(false);$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
 $('bSetM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu'||state==='over'||paused)return;paused=true;resetIN();setFromMatch=true;openSettings(true)});
 // pause
-const inMatch=()=>state!=='menu'&&!$('hud').hidden;
+const inMatch=()=>state!=='menu'&&(!$('hud').hidden||!!drill&&!$('dh').hidden);
 function pauseGame(){if(!inMatch()||state==='over')return;paused=true;resetIN();syncToggles();$('pause').hidden=false}
 function resume(){for(const id of['pause','how','explain'])$(id).hidden=true;paused=false;clock.getDelta()}
 $('bPause').onclick=pauseGame;$('bResume').onclick=resume;
-$('bRestart').onclick=()=>{resume();drill?startDrill(drill.id):startMatch()};
+$('bRestart').onclick=()=>{const id=drill?.id;resume();if(id){endDrillUI();startDrill(id)}else startMatch()};
 // Hướng dẫn: mở từ bảng Tạm dừng hoặc Cài đặt; nhãn "Đang dùng" theo kiểu nút hiện tại
 const helpTabs=[...$('howTabs').querySelectorAll('button')];
 function howTab(t){
@@ -3207,7 +3217,7 @@ $('drHome').onclick=()=>toHome();
 // ---------- Thật hơn: ball sounds, picking up and passing the ball between points, bouncing before the serve ----------
 // Sounds are modelled (no recordings are bundled yet): a pickleball "pock" is a very short click from the hard
 // paddle face plus the ringing of the hollow plastic ball, strongest around 1–1.5 kHz and gone within ~30 ms.
-// Real recordings dropped into sfx/<name>.mp3 (hit, bounce, catch, net) replace the modelled ones automatically.
+// Generate the four ball sounds locally. Only request recordings shipped with the game.
 const SND={};let sndLoaded=false;
 function synth(sr,kind,seed){let s=seed*9301+49297;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280*2-1};
  const spec={ // [freq Hz, amp, decay s]
@@ -3223,8 +3233,7 @@ function synth(sr,kind,seed){let s=seed*9301+49297;const rnd=()=>{s=(s*9301+4929
   const atk=Math.min(1,t/.0004);out[i]=v*atk*.5}
  return out}
 function sndInit(){if(!AC||sndLoaded)return;sndLoaded=true;crowdInit();
- for(const k of['hit','bounce','catch','net']){SND[k]=[0,1,2,3].map(v=>{const d=synth(AC.sampleRate,k,v+1),b=AC.createBuffer(1,d.length,AC.sampleRate);b.copyToChannel(d,0);return b});
-  fetch('sfx/'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)SND[k]=[b]}).catch(()=>{})}}
+ for(const k of['hit','bounce','catch','net']){SND[k]=[0,1,2,3].map(v=>{const d=synth(AC.sampleRate,k,v+1),b=AC.createBuffer(1,d.length,AC.sampleRate);b.copyToChannel(d,0);return b});}}
 // kind: hit/bounce/catch/net; pow 0..1.5 (how hard); at: where it happens (louder near you, panned left/right)
 function snd(kind,pow=1,at=null){if(HASH.includes('aud'))console.log('AUD',kind,pow.toFixed(2),at?at.z.toFixed(1):'-');
  if(!AC||AC.state!=='running'||!prefs.sound)return;sndInit();const Ls=SND[kind];if(!Ls)return;
@@ -3235,12 +3244,12 @@ function snd(kind,pow=1,at=null){if(HASH.includes('aud'))console.log('AUD',kind,
   if(AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=clamp(at.x/(W/2)*.45*(cam.position.z<0?-1:1),-.6,.6);g.connect(pn);out=pn}}
  g.gain.value=vol;src.connect(g);out.connect(AC.destination);src.start()}
 // ---- crowd: a cheer when you win a point, polite applause when the computer does, a longer cheer when you win the match ----
-// Real recordings only: site/sfx/crowd-cheer.mp3 and site/sfx/crowd-clap.mp3. Without them the crowd stays silent (a modelled crowd sounded fake).
+// Use the bundled applause for all crowd reactions.
 let CROWD=null;
 function crowdInit(){if(CROWD||!AC)return;CROWD={};
- for(const k of['cheer','clap'])fetch('sfx/crowd-'+k+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)CROWD[k]=b}).catch(()=>{})}
+ fetch('sfx/crowd-clap.mp3').then(r=>r.ok?r.arrayBuffer():null).then(a=>a&&AC.decodeAudioData(a)).then(b=>{if(b)CROWD.clap=b}).catch(()=>{})}
 function crowd(kind){if(HASH.includes('aud'))console.log('AUD crowd',kind);
- if(!AC||AC.state!=='running'||!prefs.sound)return;crowdInit();const big=kind!=='clap',buf=CROWD[big?'cheer':'clap']||CROWD.clap||CROWD.cheer;if(!buf)return;
+ if(!AC||AC.state!=='running'||!prefs.sound)return;crowdInit();const big=kind!=='clap',buf=CROWD.clap;if(!buf)return;
  const t0=AC.currentTime+.02,len=kind==='roar'?3.2:big?1.8:1.1,s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;
  // one recording serves all three: you scored = full applause, computer scored = shorter and softer, match won = longest and loudest
  const st=Math.max(0,Math.min(buf.duration-len-.3,.2+Math.random()*.35)),v=kind==='roar'?.6:big?.45:.2;
@@ -4053,7 +4062,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lk-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;align-items:end}
 .lk-tabs button{border:3px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0;min-height:44px;font:800 17px "Baloo 2";background:#f1f5f9;margin-right:-3px;padding:4px 2px}
 .lk-tabs button:last-child{margin-right:0}.lk-tabs button[aria-checked=true]{background:var(--y);min-height:50px;position:relative;z-index:2}
-.lk-f{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.lk-f button{min-height:30px;padding:0 12px;border-radius:999px;font-size:12px;border-width:2px}.lk-f button[aria-pressed=true]{background:var(--ink);color:#fff}
+.lk-f{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.lk-f button{min-height:44px;padding:0 12px;border-radius:999px;font-size:12px;border-width:2px}.lk-f button[aria-pressed=true]{background:var(--ink);color:#fff}
 .lk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow-y:auto;min-height:150px;flex:1;align-content:start;padding:4px 4px 8px}
 .it8{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 22px;border-radius:18px;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);text-align:center;min-height:150px;position:relative;margin-bottom:10px}
 .it8 svg,.it8 .ic8{width:84px;height:84px;flex:none}.it8 b{font:800 17px/1.1 "Baloo 2"}.it8 span{font-size:12px;font-weight:600;color:#334155;line-height:1.2}
