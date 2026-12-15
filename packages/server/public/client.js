@@ -11,7 +11,7 @@ const TOKEN = 'pik-reconnect';
 let room = null, side = 0, kind = 'drive', state = null;
 let traj = null, launch = null, lastServe = null, plan = null, planSeq = -1;
 const me = { x: 0, z: COURT.L / 2 }, keys = new Set();
-let touch = null, lastMove = 0, lastText = '';
+let touch = null, lastMove = 0, lastText = '', pingTimer = null;
 const clock = { offset: null, best: Infinity, scale: 1, now() { return this.offset == null ? 0 : performance.now() / 1000 * this.scale + this.offset; } };
 
 function log(s) { const el = $('log'); el.textContent = s + '\n' + el.textContent.split('\n').slice(0, 3).join('\n'); }
@@ -69,9 +69,23 @@ function bind(r) {
   r.onStateChange((s) => { state = s; });
   r.onDrop(() => log('Mất kết nối, đang vào lại...'));
   r.onReconnect(() => { log('Đã vào lại'); sessionStorage.setItem(TOKEN, r.reconnectionToken); });
-  r.onLeave(() => log('Đã rời phòng'));
+  r.onLeave(() => { if (room === r) backToLobby(); });
   const ping = () => { try { r.send('ping', { c: performance.now() }); } catch {} };
-  ping(); setInterval(ping, 1000);
+  clearInterval(pingTimer);
+  ping(); pingTimer = setInterval(ping, 1000);
+}
+
+// Rời phòng (tự bấm, hoặc máy chủ đóng phòng sau khi hết trận): về lại màn vào trận để vào phòng khác.
+function backToLobby() {
+  clearInterval(pingTimer); pingTimer = null;
+  sessionStorage.removeItem(TOKEN);
+  room = null; state = null; traj = null; launch = null; lastServe = null; plan = null; planSeq = -1;
+  clock.offset = null; clock.best = Infinity;
+  $('lobby').style.display = '';
+  $('me').textContent = '–'; $('op').textContent = '–'; $('phase').textContent = 'Chưa vào phòng';
+  $('info').textContent = ''; $('net').textContent = ''; lastText = '';
+  $('serve').disabled = true; $('hit').disabled = true;
+  log('Đã rời phòng');
 }
 
 function onServe(e) {
@@ -92,7 +106,12 @@ cv.addEventListener('pointermove', (e) => { if (touch) touch = toCourt(e); });
 addEventListener('pointerup', () => { touch = null; });
 $('hit').onclick = hitOrServe;
 $('serve').onclick = hitOrServe;
-$('leave').onclick = () => { sessionStorage.removeItem(TOKEN); room?.leave(true); };
+$('leave').onclick = () => {
+  const r = room;
+  if (!r) return;
+  backToLobby();
+  r.leave(true).catch(() => {});
+};
 $('drop').onclick = () => {
   // đóng kết nối như mất sóng; thư viện tự vào lại sau đó
   try { room.connection.transport.ws.close(4010); } catch { try { room.connection.close(); } catch {} }

@@ -16,7 +16,9 @@ Mốc 1: hai máy chơi hết một trận, cùng nhận lượt giao, tỷ số
 - Một máy rớt mạng: trận tạm dừng, đồng hồ đứng yên, máy kia thấy "mất mạng". Máy rớt được giữ chỗ 30 giây (`PIK_RECONNECT_S`).
 - Thư viện Colyseus tự nối lại. Tải lại trang cũng vào lại được (trang thử lưu mã vào lại trong tab).
 - Vào lại khi đang đánh dở hoặc đang chờ giao: giao lại pha đó với tỷ số cũ. Vào lại lúc đang nghỉ giữa hai điểm: tiếp tục như cũ.
-- Quá 30 giây không vào lại, hoặc bấm Rời trận: đối thủ thắng, kết quả ghi `forfeit: true`, lý do "Đối thủ rời trận".
+- Quá 30 giây không vào lại, hoặc bấm Rời phòng khi trận đã bắt đầu: đối thủ thắng, kết quả ghi `forfeit: true`, lý do "Đối thủ rời trận". Người đang mất mạng lúc đối thủ rời phòng, khi vào lại sẽ nhận lại sự kiện `end` với kết quả đó.
+- Rời phòng (hoặc rớt mạng mà không vào lại kịp) khi còn đang chờ đối thủ: không có kết quả, không ai thắng; chỗ được trả lại để người khác vào. Trận chỉ bắt đầu khi đủ hai người và cả hai đang kết nối, nên người chờ mà rớt mạng thì trận đợi họ vào lại.
+- Trang thử: bấm **Rời phòng**, hoặc máy chủ đóng phòng sau khi hết trận, thì trang về lại màn Vào trận để vào phòng khác.
 
 ## Chạy thử hai máy
 
@@ -38,7 +40,13 @@ Trang thử (`packages/server/public`) là sân vẽ từ trên xuống, chỉ �
 `npm test -w @pik/server` (CI: `.github/workflows/kiem-may-chu.yml`).
 
 - `test/engine.test.mjs`: hai người chơi tự động đánh hết trận với độ trễ 150 ms khứ hồi; hai bên nhận cùng chuỗi sự kiện; chuỗi điểm khớp `scorePoint`; cùng hạt giống thì cùng kết quả; luật 10 giây, luật hai lần nảy, vô lê trong bếp; các kiểu gian lận; cú tới trễ 150 ms vẫn được tính, trễ quá 200 ms thì không; tạm dừng và giao lại; bỏ trận.
-- `test/room.test.mjs`: hai máy khách `@colyseus/sdk` qua WebSocket thật, đồng hồ trận tua nhanh 6 lần: đánh hết trận với trễ 150 ms khứ hồi (theo giờ trận) và nhận cùng lượt giao, tỷ số, kết quả; tin nhắn lạ, ý định sai, gửi dồn; phòng chỉ hai người; rớt mạng giữa pha rồi tự vào lại và chơi tới hết trận; vào lại bằng mã từ máy khách mới (như tải lại trang); không vào lại kịp và rời phòng thì thua do bỏ trận.
+- `test/room.test.mjs`: hai máy khách `@colyseus/sdk` qua WebSocket thật, đồng hồ trận tua nhanh 6 lần: đánh hết trận với trễ 150 ms khứ hồi (theo giờ trận) và nhận cùng lượt giao, tỷ số, kết quả; tin nhắn lạ, ý định sai, gửi dồn; phòng chỉ hai người; rớt mạng giữa pha rồi tự vào lại và chơi tới hết trận; vào lại bằng mã từ máy khách mới (như tải lại trang).
+- `test/roi-phong.test.mjs` (`npm run test:roi-phong -w @pik/server`): không vào lại kịp và rời phòng thì thua do bỏ trận; rời phòng lúc đang chờ thì không có kết quả; người chờ rớt mạng thì trận đợi họ, không vào lại thì người sau vào thay; đối thủ rời phòng lúc mình mất mạng thì vào lại nhận kết quả.
+- `test/do-tre-that.mjs` (`npm run test:do-tre -w @pik/server`, khoảng 3–4 phút, không nằm trong `npm test`): ca trễ 150 ms khứ hồi ở tốc độ đồng hồ thật. Yêu cầu 0 cú bị từ chối vì trễ hoặc lệch giờ.
+
+### Vì sao ca trễ có hai bản
+
+Tua nhanh 6 lần thì mọi độ rung thật của bộ hẹn giờ cũng bị nhân 6 khi quy ra giờ trận: bước 16,7 ms của máy chủ thành 100 ms giờ trận, máy khách giả lập gửi `move` 90 tin mỗi giây thật (vượt giới hạn 60 tin, phần dư bị bỏ). Trên máy có bộ hẹn giờ thô như Windows mặc định (khoảng 15,6 ms), bước của máy chủ có lúc 31 ms thật, tức gần 190 ms giờ trận, nên nhiều cú bị từ chối `stale`, `too-fast`. Đó là do tua nhanh, không phải lỗi đồng bộ: cùng các trận đó chạy ở đồng hồ thật, kể cả khi giả lập bộ hẹn giờ 15,6 ms, không có cú nào bị từ chối và tin `hit` tới máy chủ trễ nhiều nhất khoảng 125 ms (máy chủ nhận tới 200 ms). Bản tua nhanh giữ trong `npm test` để CI chạy nhanh; kết luận về độ trễ lấy theo `test:do-tre`.
 
 ## Chưa làm trong mốc này
 

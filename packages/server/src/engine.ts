@@ -161,6 +161,8 @@ export class MatchEngine {
   /** Sự kiện serve và launch gần nhất, để gửi lại cho người vào lại. */
   lastServe: EngineEvent | null = null;
   lastLaunch: EngineEvent | null = null;
+  /** Sự kiện end, để gửi lại cho người vào lại sau khi trận đã kết thúc. */
+  lastEnd: EngineEvent | null = null;
 
   constructor(o: EngineOptions = {}) {
     this.rules = o.rules === 'std' ? 'std' : 'fast';
@@ -414,7 +416,9 @@ export class MatchEngine {
     this.ball = null;
     this.forfeited = forfeit;
     this.setPhase('ended');
-    this.events.push({ type: 'end', t: this.now, winner, score: [this.score[0], this.score[1]], reason, forfeit });
+    const ev: EngineEvent = { type: 'end', t: this.now, winner, score: [this.score[0], this.score[1]], reason, forfeit };
+    this.lastEnd = ev;
+    this.events.push(ev);
   }
 
   get pausedSides(): Side[] { return [...this.paused]; }

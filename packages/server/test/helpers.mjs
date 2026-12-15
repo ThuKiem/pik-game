@@ -1,6 +1,7 @@
 // Máy khách giả lập cho kiểm thử: nối WebSocket thật bằng @colyseus/sdk, ước lượng đồng hồ máy chủ bằng ping,
 // và để AutoPlayer chơi như người thật (chỉ gửi move, serve, hit).
 import { Client } from '@colyseus/sdk';
+import { matchMaker } from '@colyseus/core';
 import { AutoPlayer, seededRand } from '../src/index.ts';
 
 export const EVENTS = ['countdown', 'serve', 'launch', 'point', 'pause', 'resume', 'end'];
@@ -78,3 +79,16 @@ export async function until(cond, ms = 10_000, step = 10) {
 }
 
 export { sleep };
+
+/** Hai người chơi giả lập vào cùng một phòng. */
+export async function pair(url, seedA = 11, seedB = 12, opts = {}) {
+  const a = await netPlayer({ url, seed: seedA, name: 'A', ...opts });
+  const b = await netPlayer({ url, seed: seedB, name: 'B', roomId: a.room.roomId, ...opts });
+  return [a, b];
+}
+/** Phòng trên máy chủ (cùng tiến trình) của một người chơi giả lập. */
+export const roomOf = (p) => matchMaker.getLocalRoomById(p.room.roomId);
+/** Cắt kết nối như mất sóng (mã 4010: được phép vào lại), giống nút "Thử rớt mạng" của trang thử. */
+export const cut = (p) => p.room.connection.transport.ws.close(4010);
+/** Các lý do từ chối cho thấy cú đánh hay bước chạy tới máy chủ trễ hoặc lệch giờ. */
+export const LATE = ['stale', 'future', 'too-fast', 'out-of-reach'];

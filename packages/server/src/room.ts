@@ -103,7 +103,16 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     p.x = pos.x; p.z = pos.z;
     this.state.players.set(client.sessionId, p);
     client.send('welcome', this.welcome(side));
-    if (this.sides.size === 2) { this.lock(); this.engine.start(); this.flush(); }
+    this.tryStart();
+  }
+
+  /** Bắt đầu khi đủ hai người và cả hai đang kết nối (người rớt mạng lúc chờ thì đợi họ vào lại). */
+  private tryStart() {
+    if (this.engine.phase !== 'waiting' || this.sides.size < 2) return;
+    for (const id of this.sides.keys()) if (!this.state.players.get(id)?.connected) return;
+    this.lock();
+    this.engine.start();
+    this.flush();
   }
 
   /** Thông tin cho người mới vào hoặc vừa vào lại: phía của mình, luật, và sự kiện gần nhất để vẽ lại sân. */
@@ -129,15 +138,26 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     if (p) p.connected = true;
     this.engine.resume(side);
     client.send('welcome', this.welcome(side));
+    // trận đã kết thúc khi mình còn mất mạng (ví dụ đối thủ rời phòng): gửi lại kết quả
+    if (this.engine.phase === 'ended' && this.engine.lastEnd) client.send('end', this.engine.lastEnd);
     this.flush();
+    this.tryStart();
   }
 
   onLeave(client: Client) {
     const side = this.sides.get(client.sessionId);
     const p = this.state.players.get(client.sessionId);
     if (p) p.connected = false;
-    if (side != null && this.engine.phase !== 'ended') {
-      this.engine.forfeit(side, this.engine.phase === 'waiting' ? 'Đối thủ rời phòng' : 'Đối thủ rời trận');
+    this.rate.delete(client.sessionId);
+    if (side == null) return;
+    if (this.engine.phase === 'waiting') {
+      // trận chưa bắt đầu: không ai thắng, không có kết quả; trả chỗ cho người khác vào
+      this.sides.delete(client.sessionId);
+      this.state.players.delete(client.sessionId);
+      return;
+    }
+    if (this.engine.phase !== 'ended') {
+      this.engine.forfeit(side, 'Đối thủ rời trận');
       this.flush();
     }
   }
