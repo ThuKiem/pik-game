@@ -5061,7 +5061,7 @@ async function accFetch(path,o={}){
   // o.uid: yêu cầu thuộc tài khoản này; sau khi làm mới phiên mà đã đổi tài khoản / đăng xuất thì không gửi bằng phiên của người khác
   if(o.uid&&ACC.s.uid!==o.uid)throw Object.assign(new Error('Đã đổi tài khoản.'),{status:401,stale:true});
   h.Authorization='Bearer '+ACC.s.at}
- let r;try{r=await fetch(ACC_SB+path,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,keepalive:!!o.keep})}
+ let r;try{r=await fetch(ACC_SB+path,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,keepalive:!!o.keep,signal:o.signal})}
  catch(e){throw Object.assign(new Error('Không có mạng hoặc máy chủ không trả lời.'),{net:true})}
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
  if(!r.ok)throw Object.assign(new Error(accMsg(j,r.status)),{status:r.status,code:j&&(j.error_code||j.code)});
@@ -5354,8 +5354,9 @@ accHomeBtn();
 const XH_SERVERS={xhlocal:'http://localhost:2567'},XH_PROD=['pik-game.pages.dev','www.pik-game.pages.dev'];
 function xhServer(hash,host){if(XH_PROD.includes(host))return'';for(const k in XH_SERVERS)if(String(hash).includes(k))return XH_SERVERS[k];return''}
 // Vé vào trận của tài khoản đang đăng nhập (hàm SQL pik_match_ticket): sống 60 giây, vào hàng chờ được một lần.
-async function xhTicket(){if(!ACC.s)throw Object.assign(new Error('Đăng nhập để chơi xếp hạng.'),{login:true});
- const j=await accFetch('/rest/v1/rpc/pik_match_ticket',{method:'POST',auth:true,uid:ACC.s.uid,body:{p_mode:'ranked'}});
+// signal: AbortSignal để bỏ yêu cầu khi người chơi rời màn xếp hạng trong lúc đang lấy vé.
+async function xhTicket(signal){if(!ACC.s)throw Object.assign(new Error('Đăng nhập để chơi xếp hạng.'),{login:true});
+ const j=await accFetch('/rest/v1/rpc/pik_match_ticket',{method:'POST',auth:true,uid:ACC.s.uid,body:{p_mode:'ranked'},signal});
  if(!j||typeof j.ticket!=='string')throw new Error('Máy chủ không trả vé vào trận.');return j.ticket}
 // Vào hàng chờ pik_xep_hang bằng vé. on: {queued(m), matched(m), failed(reason), left(code)}. Được ghép thì tự rời hàng chờ.
 async function xhJoin(client,ticket,name,on){const q=await client.joinOrCreate('pik_xep_hang',{ticket,name:String(name||'').slice(0,24)});
@@ -5375,22 +5376,29 @@ function xhMatchUrl(url,reservation){return url+'/#seat='+encodeURIComponent(JSO
 function xhRatingText(r){if(!r)return'';if(r.vsBot)return'Trận gặp máy: MMR giữ nguyên '+r.after+'.';
  return'MMR '+r.before+' → '+r.after+' ('+(r.delta>0?'+':'')+r.delta+') · Bậc '+r.tier}
 // ===XẾP HẠNG THỬ: MÀN===
-const XH={url:xhServer(HASH,location.hostname),st:'idle',msg:'',client:null,q:null,queued:null,m:null,rating:null,t0:0,lib:null,tick:0,closeAt:0};
+const XH={url:xhServer(HASH,location.hostname),st:'idle',msg:'',client:null,q:null,queued:null,m:null,rating:null,t0:0,lib:null,tick:0,closeAt:0,gen:0,ab:null};
 function xhLib(){if(window.Colyseus)return Promise.resolve(window.Colyseus);
  return XH.lib||(XH.lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src=XH.url+'/colyseus.js';
   s.onload=()=>window.Colyseus?ok(window.Colyseus):no(new Error('thư viện Colyseus không đúng'));
   s.onerror=()=>{XH.lib=null;s.remove();no(new Error('không tải được thư viện từ máy chủ trận. Máy chủ đã chạy chưa?'))};document.head.append(s)}))}
+// Mỗi lượt vào hàng có số lượt (XH.gen). Rời màn hay bấm Rời hàng chờ thì xhCancel tăng số lượt: yêu cầu lấy vé đang chờ bị bỏ,
+// mọi kết quả đến muộn của lượt cũ (vé, vào hàng, tin queued/matched) bị bỏ qua, và kết nối hàng chờ mở muộn thì đóng ngay.
 async function xhStart(){if(XH.st==='busy'||XH.st==='queue'||XH.st==='match')return;
+ const g=++XH.gen,ab=XH.ab=typeof AbortController==='function'?new AbortController():null,live=()=>g===XH.gen;
  Object.assign(XH,{st:'busy',msg:'Đang lấy vé vào trận…',rating:null,m:null,queued:null});xhRender();
- try{const C=await xhLib();const ticket=await xhTicket();XH.msg='Đang vào hàng chờ…';xhRender();
+ try{const C=await xhLib();if(!live())return;
+  const ticket=await xhTicket(ab&&ab.signal);if(!live())return;XH.ab=null;XH.msg='Đang vào hàng chờ…';xhRender();
   XH.client=new C.Client(XH.url);
-  XH.q=await xhJoin(XH.client,ticket,myName(),{
-   queued:m=>{XH.st='queue';XH.queued=m;XH.t0=Date.now();XH.msg='';xhTimer();xhRender()},
-   matched:m=>{XH.q=null;XH.m=m;XH.st='match';XH.msg='';xhTimer();xhRender();xhOpenMatch(m)},
-   failed:r=>{XH.q=null;XH.st='idle';XH.msg='Máy chủ không tạo được trận ('+r+'). Vào hàng lại nhé.';xhTimer();xhRender()},
-   left:c=>{XH.q=null;if(XH.st!=='queue'&&XH.st!=='busy')return;XH.st='idle';XH.msg='Mất kết nối hàng chờ'+(c?' (mã '+c+')':'')+'. Vào hàng lại nhé.';xhTimer();xhRender()}})
- }catch(e){XH.q=null;XH.st='idle';XH.msg=xhErr(e);xhTimer();xhRender()}}
-function xhCancel(){const q=XH.q;XH.q=null;if(q)q.leave(true).catch(()=>{});XH.st='idle';XH.msg='';xhTimer();xhRender()}
+  const q=await xhJoin(XH.client,ticket,myName(),{
+   queued:m=>{if(!live())return;XH.st='queue';XH.queued=m;XH.t0=Date.now();XH.msg='';xhTimer();xhRender()},
+   matched:m=>{if(!live())return;XH.q=null;XH.m=m;XH.st='match';XH.msg='';xhTimer();xhRender();xhOpenMatch(m)},
+   failed:r=>{if(!live())return;XH.q=null;XH.st='idle';XH.msg='Máy chủ không tạo được trận ('+r+'). Vào hàng lại nhé.';xhTimer();xhRender()},
+   left:c=>{if(!live())return;XH.q=null;if(XH.st!=='queue'&&XH.st!=='busy')return;XH.st='idle';XH.msg='Mất kết nối hàng chờ'+(c?' (mã '+c+')':'')+'. Vào hàng lại nhé.';xhTimer();xhRender()}});
+  // Vào hàng xong muộn, sau khi người chơi đã rời: đóng kết nối để máy chủ bỏ lượt chờ này.
+  if(!live()){q.leave(true).catch(()=>{});return}
+  if(XH.st==='busy'||XH.st==='queue')XH.q=q
+ }catch(e){if(!live())return;XH.q=null;XH.st='idle';XH.msg=xhErr(e);xhTimer();xhRender()}}
+function xhCancel(){XH.gen++;if(XH.ab){XH.ab.abort();XH.ab=null}const q=XH.q;XH.q=null;if(q)q.leave(true).catch(()=>{});XH.st='idle';XH.msg='';xhTimer();xhRender()}
 function xhTimer(){clearInterval(XH.tick);XH.tick=XH.st==='queue'?setInterval(xhRender,1000):0}
 function xhOpenMatch(m){xhCloseFrame();const w=document.createElement('div');w.id='xhFrame';
  w.innerHTML='<iframe title="Trận xếp hạng"></iframe><button id="xhClose"></button>';
@@ -5435,7 +5443,7 @@ if(XH.url){
  SCR.push('xh');$('xhFoot').textContent='Bản thử, máy chủ trận '+XH.url+'. Trận đánh trên trang trận của máy chủ (sân vẽ từ trên xuống), chưa phải sân 3D.';
  {const b=$('bOnl');b.disabled=false;b.innerHTML='Xếp hạng<small>Bản thử · 1 đấu 1</small>';b.onclick=()=>show('xh')}
  $('xhBack').onclick=()=>{if(XH.st==='queue'||XH.st==='busy')xhCancel();goBack('home')};
- {const f=show;show=function(id){f(id);if(id==='xh')xhRender()}}
+ {const f=show;show=function(id){if(id!=='xh'&&(XH.st==='queue'||XH.st==='busy'))xhCancel();f(id);if(id==='xh')xhRender()}}
  addEventListener('message',xhOnFrame);
  {const f=accHomeBtn;accHomeBtn=function(){f();xhRender()}}
 }

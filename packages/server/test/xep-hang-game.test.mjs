@@ -46,12 +46,17 @@ beforeEach(() => {
 });
 
 /** Một bản game: đoạn tài khoản và đoạn xếp hạng của site/index.html trong vm, nối Supabase giả và máy chủ trận. */
-function game({ name = 'Người chơi' } = {}) {
+function game({ name = 'Người chơi', joinGate = null } = {}) {
+  // joinGate: hàm trả về Promise; có thì lệnh vào hàng chờ vẫn gửi tới máy chủ ngay nhưng game chỉ nhận kết quả khi Promise xong
+  // (giả lập mạng chậm để kiểm lúc người chơi rời màn khi đang vào hàng).
+  class SlowClient extends Client {
+    async joinOrCreate(...args) { const p = super.joinOrCreate(...args); await joinGate(); return p; }
+  }
   // Đuôi # không có xhlocal để bỏ qua phần dựng màn hình (DOM); địa chỉ máy chủ trận đặt thẳng vào XH.url ở dưới.
   const ctx = vm.createContext({
     ACC: { s: null }, ACC_SB: sb.url, ACC_KEY: 'khoa-cong-khai-gia', accFresh: async () => {}, accSaveS() {},
-    HASH: '#acclocal', location: { hostname: 'localhost' }, window: { Colyseus: { Client } }, myName: () => name,
-    fetch, URL, setTimeout, clearTimeout, setInterval, clearInterval, console,
+    HASH: '#acclocal', location: { hostname: 'localhost' }, window: { Colyseus: { Client: joinGate ? SlowClient : Client } }, myName: () => name,
+    fetch, URL, AbortController, setTimeout, clearTimeout, setInterval, clearInterval, console,
   });
   vm.runInContext(ACC_CODE + '\n' + XH_CODE, ctx);
   const g = {
@@ -161,6 +166,68 @@ test('rời hàng chờ từ game rồi vào lại bằng vé mới', async () =
   assert.ok(ranked.queue.has(AN.id));
   a.ctx.xhCancel();
   await until(() => !ranked.queue.has(AN.id));
+});
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('quay lại khi đang lấy vé: bỏ yêu cầu lấy vé, không vào hàng chờ, vào lại được ngay', async () => {
+  const a = game();
+  await a.login(AN.email);
+  let open;
+  sb.ticketGate = new Promise((r) => { open = r; });
+  const t0 = sb.tickets, w0 = sb.ticketsWaiting, ab0 = sb.ticketsAborted;
+  try {
+    const started = a.ctx.xhStart();
+    await until(() => sb.ticketsWaiting === w0 + 1);
+    assert.equal(a.state().st, 'busy');
+    a.ctx.xhCancel();
+    assert.equal(a.state().st, 'idle');
+    // game bỏ yêu cầu ngay, không đợi máy chủ tài khoản trả lời
+    let ended = false;
+    started.finally(() => { ended = true; });
+    await until(() => ended, 3000);
+    await sleep(200);
+    open();
+    await until(() => sb.ticketsAborted === ab0 + 1);
+  } finally { open(); sb.ticketGate = null; }
+  assert.equal(sb.tickets, t0, 'yêu cầu đã bỏ không nhận vé');
+  await sleep(300);
+  assert.equal(a.state().st, 'idle');
+  assert.equal(a.state().msg, '', 'không báo lỗi cho lượt người chơi tự bỏ');
+  assert.ok(!ranked.queue.has(AN.id));
+  await a.ctx.xhStart();
+  await until(() => a.state().st === 'queue');
+  a.ctx.xhCancel();
+  await until(() => !ranked.queue.has(AN.id));
+});
+
+test('quay lại khi đang vào hàng: vào hàng xong muộn thì game đóng kết nối, máy chủ bỏ lượt chờ', async () => {
+  let open, joins = 0;
+  const gate = new Promise((r) => { open = r; });
+  const a = game({ joinGate: () => { joins++; return gate; } });
+  await a.login(AN.email);
+  const started = a.ctx.xhStart();
+  // máy chủ đã nhận người chơi vào hàng, game chưa biết
+  await until(() => joins === 1 && ranked.queue.has(AN.id));
+  assert.equal(a.state().st, 'busy');
+  a.ctx.xhCancel();
+  open();
+  await started;
+  await until(() => !ranked.queue.has(AN.id));
+  await sleep(300);
+  assert.equal(a.state().st, 'idle');
+  assert.equal(a.state().queued, null, 'tin queued của lượt đã bỏ không làm game hiện đang chờ');
+  assert.equal(a.state().msg, '');
+  // người vào sau không bị ghép với lượt đã bỏ
+  const b = game({ name: 'Bình' });
+  await b.login(BINH.email);
+  await b.ctx.xhStart();
+  await until(() => b.state().st === 'queue');
+  await sleep(500);
+  assert.equal(b.state().st, 'queue');
+  assert.equal(b.opened, null);
+  b.ctx.xhCancel();
+  await until(() => !ranked.queue.has(BINH.id));
 });
 
 test('tài khoản chưa xác nhận email: mặc định vẫn vào được; bật requireVerified thì bị từ chối kèm lý do', async () => {

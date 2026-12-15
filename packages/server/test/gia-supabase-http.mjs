@@ -17,13 +17,15 @@ export const ACCOUNTS = [
 
 /**
  * Chạy Supabase giả. opts: { secret (khóa ký vé, cùng PIK_TICKET_SECRET), port (mặc định 0), host }.
- * Trả về { url, port, close, tickets } (tickets: số vé đã cấp, để kiểm).
+ * Trả về { url, port, close, tickets, ticketGate, ticketsAborted } (tickets: số vé đã cấp, để kiểm).
+ * ticketGate: đặt một Promise thì yêu cầu lấy vé chờ nó xong mới trả lời (để kiểm lúc người chơi rời khi đang lấy vé);
+ * ticketsWaiting: số yêu cầu đang chờ ticketGate; ticketsAborted: số yêu cầu lấy vé mà máy khách đã bỏ trước khi được trả lời.
  */
 export async function startFakeSupabase({ secret, port = 0, host } = {}) {
   if (!secret) throw new Error('cần khóa ký vé');
   const sessions = new Map(); // access_token → account
   const refresh = new Map(); // refresh_token → account
-  const out = { url: '', port: 0, tickets: 0, close: null };
+  const out = { url: '', port: 0, tickets: 0, close: null, ticketGate: null, ticketsWaiting: 0, ticketsAborted: 0 };
 
   const issue = (acc) => {
     const at = 'at-' + randomUUID(), rt = 'rt-' + randomUUID();
@@ -85,6 +87,13 @@ export async function startFakeSupabase({ secret, port = 0, host } = {}) {
       if (!me) return send(401, { code: '42501', message: 'permission denied for function pik_match_ticket' });
       const mode = body?.p_mode ?? 'ranked';
       if (mode !== 'ranked') return send(400, { code: '22023', message: 'chế độ không hợp lệ: ' + mode });
+      if (out.ticketGate) {
+        let gone = false;
+        res.on('close', () => { if (!res.writableEnded) gone = true; });
+        out.ticketsWaiting++;
+        await out.ticketGate;
+        if (gone || res.destroyed) { out.ticketsAborted++; return; }
+      }
       const iat = Math.floor(Date.now() / 1000);
       out.tickets++;
       return send(200, { ticket: signTicket({ sub: me.id, verified: me.verified, iat }, secret), exp: iat + TICKET_TTL });
