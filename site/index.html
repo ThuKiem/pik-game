@@ -390,7 +390,7 @@ html.thC :is(.scr,.panel) button:not(.tg):not(.ybtn):not(.cta){background:#fff8f
 html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 
 /* Kiểu nút 5 cú đánh (Cài đặt > Kiểu nút): mỗi nút là một cú cố định. Theo ảnh Gemini anh Trung duyệt 13/12:
-   màu và viền như 3 nút ý định; Drop trên phải, Dink bên trái Drop, Drive to dưới phải, Lob bên trái Drive; Slice là thanh xanh lá nhỏ, tách riêng bên trái Lob */
+   màu và viền như 3 nút ý định; Drop trên phải, Lob bên trái Drop, Drive to dưới phải, Dink bên trái Drive và Slice bên trái Dink */
 body.s5 #pads .it{display:none}
 .s5b{display:none}
 body.s5 .s5b{position:absolute;display:flex;width:58px;height:58px;min-height:0;border-radius:50%;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;font:800 17px/1 "Baloo 2";pointer-events:auto;touch-action:none;transition:transform .08s,opacity .1s;right:calc(var(--x) + var(--sr));bottom:calc(var(--y) + var(--sb));background:var(--c);border:3px solid var(--ink);box-shadow:0 3px 6px rgba(0,0,0,.25)}
@@ -399,15 +399,15 @@ body.s5 .s5b{position:absolute;display:flex;width:58px;height:58px;min-height:0;
 .s5b small{display:none;font:600 8.5px/1.1 "Be Vietnam Pro";margin-top:2px;white-space:nowrap;opacity:.92}
 body.s5:not(.nosk) .s5b small.r{display:block}body.srv .s5b small.r{display:none!important}body.srv:not(.nosk) .s5b small.s{display:block}
 body.s5 .s5b.drive{width:72px;height:72px;font-size:20px}
-.s5b[data-s=drop]{--x:16px;--y:94px}.s5b[data-s=dink]{--x:74px;--y:74px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=lob]{--x:94px;--y:16px}
-body.s5 .s5b.slice{width:76px;height:28px;border-radius:999px;font-size:15px;--x:158px;--y:14px}
+.s5b[data-s=drop]{--x:16px;--y:94px}.s5b[data-s=lob]{--x:74px;--y:74px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=dink]{--x:94px;--y:16px}
+body.s5 .s5b.slice{width:76px;height:44px;border-radius:999px;font-size:17px;--x:158px;--y:14px}
 body.s5 .s5b.slice small{display:none!important}
 .pads.act .s5b{opacity:.5}.pads.act .s5b.on,.pads.act .s5b.sel{opacity:1}
 body.s5 .s5b.on{transform:scale(1.1);border:4px solid #fff;box-shadow:0 0 0 4px var(--c),0 0 18px 6px rgba(255,255,255,.45)}
 body.s5 .s5b.sel{border:4px solid #fff}
 .s5b.rec{opacity:1!important;box-shadow:0 0 0 4px var(--y),0 0 22px 8px rgba(255,210,63,.7)!important}
 @media (orientation:landscape){body.s5 .s5b{width:62px;height:62px}body.s5 .s5b.drive{width:80px;height:80px;font-size:22px}
- .s5b[data-s=drop]{--x:22px;--y:109px}.s5b[data-s=dink]{--x:90px;--y:86px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=lob]{--x:114px;--y:17px}body.s5 .s5b.slice{width:84px;height:30px;--x:183px;--y:13px}}
+ .s5b[data-s=drop]{--x:22px;--y:109px}.s5b[data-s=lob]{--x:90px;--y:86px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=dink]{--x:114px;--y:17px}body.s5 .s5b.slice{width:84px;height:50px;--x:183px;--y:13px}}
 /* Trung 13/12: compact score bar (Gemini option A) so the court stays clear: one slim pill at the top edge, Hứng khởi small under its left end, notices below */
 .sb{left:50%;right:auto;transform:translateX(-50%);width:auto;max-width:calc(100% - 20px - var(--sl) - var(--sr));top:calc(6px + var(--st));height:42px;gap:6px;padding:0 8px 0 5px;border-width:3px;border-radius:14px}
 .sb .pz{width:30px;height:30px}.sb .pz svg{width:12px;height:12px}
@@ -458,9 +458,9 @@ body.s5 .s5b.sel{border:4px solid #fff}
 /* Trung 13/12: 5 shot buttons a bit further apart (about 12px between circles) and five different colours
    (Dink cyan, Drop blue, Drive orange, Lob purple, Slice green) */
 .s5b.dink{--c:#0e7490}
-.s5b[data-s=drop]{--x:16px;--y:104px}.s5b[data-s=dink]{--x:86px;--y:84px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=lob]{--x:104px;--y:16px}
+.s5b[data-s=drop]{--x:16px;--y:104px}.s5b[data-s=lob]{--x:86px;--y:84px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=dink]{--x:104px;--y:16px}
 body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
-@media (orientation:landscape){.s5b[data-s=drop]{--x:22px;--y:115px}.s5b[data-s=dink]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=lob]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
+@media (orientation:landscape){.s5b[data-s=drop]{--x:22px;--y:115px}.s5b[data-s=lob]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=dink]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
 /* Quay lại (13/12): thanh tiêu đề dính trên khi cuộn, dấu ✕ (không vòng tròn) ở góc bảng bật lên, chữ báo khi bấm Back ở trang chủ */
 .scr:not(#locker):not(.home)>.col{background:inherit}
 .scr:not(.home)>.col>.top,.scr>.col>.lk-top{position:sticky;top:calc(-18px - var(--st));z-index:5;margin:calc(-18px - var(--st)) -18px 0;padding:calc(8px + var(--st)) 18px 6px;background:inherit;transition:box-shadow .15s}
@@ -677,7 +677,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.68</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.69</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
