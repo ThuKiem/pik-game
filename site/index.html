@@ -308,13 +308,25 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .score{display:flex;align-items:center;justify-content:center;gap:14px;font:800 40px "Baloo 2"}
 .muted{font-size:13px;color:var(--mut);text-align:center}
 .help p{margin:0;font-size:14px}
-/* Hướng dẫn: 4 thẻ, mỗi thẻ một trang ngắn */
-.htabs{display:grid;grid-template-columns:1.15fr .75fr 1fr .6fr 1.35fr;gap:4px;background:#eef3fb;border-radius:12px;padding:4px}
-.htabs button{min-height:38px;border-radius:9px;font:700 12.5px/1.1 inherit;padding:4px 2px;color:var(--ink);background:transparent;border:0}
+/* Chủ đề hướng dẫn và các nhóm có thể mở. */
+.htabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#eef3fb;border-radius:12px;padding:4px}
+.htabs button{min-height:38px;border-radius:9px;font-size:12px;font-weight:700;line-height:1.15;padding:4px 3px;color:var(--ink);background:transparent;border:0}
 .htabs button[aria-selected=true]{background:var(--ink);color:#fff}
 .hpg{display:flex;flex-direction:column;gap:9px}
 .hpg p{line-height:1.45}
-.hpg .hnote{order:-3;background:#fff7d6;border-radius:10px;padding:7px 10px}
+.hpg .hnote{order:-3;border-inline-start:3px solid var(--y);padding-inline-start:9px}
+.menu-group{border:1px solid var(--line);border-radius:12px}
+.menu-group summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 11px;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
+.menu-group summary::-webkit-details-marker{display:none}
+.menu-group summary::after{content:"";flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline:3px}
+.menu-group[open] summary::after{transform:rotate(225deg)}
+.menu-group summary:focus-visible{outline:2px solid var(--tan);outline-offset:2px;border-radius:10px}
+.group-content{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding:9px 11px}
+.group-content .tgs{border:0;padding:0}
+.group-content > button{width:100%;min-height:42px;overflow-wrap:anywhere}
+#settings .grid2 button{height:auto;min-height:44px;font-size:15px}
+html.thA #how .htabs{background:#23385d}
+html.thA #how .htabs button[aria-selected=true]{background:var(--ink);color:#1b2a4d}
 .hon{font-style:normal;font-size:11px;font-weight:800;background:#22c55e;color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
 .hkb{font-size:12.5px!important;opacity:.8}
 @media (pointer:coarse){.hkb{display:none}}
@@ -613,62 +625,160 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <!-- how to play -->
  <div class="ov" id="how" hidden><div class="panel help hx"><button class="px" data-c="bHowOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Hướng dẫn</b>
-  <div class="htabs" role="tablist" id="howTabs"><button role="tab" data-t="ctl" aria-selected="true">Nút bấm</button><button role="tab" data-t="rule">Luật</button><button role="tab" data-t="mode">Chế độ</button><button role="tab" data-t="dbl">Đôi</button><button role="tab" data-t="me">Đồ, tài khoản</button></div>
-  <div class="hpg" data-t="ctl">
-   <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Kiểu nút.</p>
-   <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b class="shot-mark" data-shot="dink">Dink</b> bỏ nhỏ, <b class="shot-mark" data-shot="drop">Drop</b> thả bóng, <b class="shot-mark" data-shot="drive">Drive</b> đánh mạnh, <b class="shot-mark" data-shot="slice">Slice</b> cắt xoáy, <b class="shot-mark" data-shot="lob">Lob</b> bổng sâu. Nhấn, hoặc giữ rồi thả, lúc vòng quanh bóng sáng vàng (mức Pro: lúc vợt sáng nhất). Drive gặp bóng cao tự thành Smash.</p>
-   <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút, mức Dễ, Vừa, Khó; mức Pro không dùng). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
-   <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
-   <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua. Bài luyện tập cũng vậy (trừ Học chơi).</p>
-   <p><b>Canh nhịp.</b> Bóng bay tới thì có vòng trắng quanh bóng co dần. Vòng chạm mép bóng thì sáng vàng: thả nút lúc này được chữ "Chuẩn!". Thả trước là Sớm, giữ tới khi vòng tắt là Muộn. Khoảng Chuẩn cơ bản là 0,40 giây ở mức Vừa, 0,28 giây ở Khó và 0,18 giây ở Pro. Moon được thêm 40%, Ian được thêm 15%. Mức Pro không có vòng, chỉ có vợt sáng. Tắt vòng ở Cài đặt.</p>
-   <p><b>Lệch nhịp thì bóng hỏng</b> (từ mức Vừa). Thả Sớm thì bóng bay dài ra cuối sân. Giữ Muộn thì bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Không trượt thì bóng đi thẳng theo chỗ bạn đứng. Mức càng cao, cú lệch nhịp càng dễ hỏng. Cú Chuẩn cũng có lúc hỏng, nhất là khi ngắm sát vạch. Mức Dễ không hỏng vì nhịp.</p>
-   <p><b>Vì sao hỏng.</b> Mỗi quả hỏng có nhãn màu dưới tỉ số: <b>vàng</b> Sớm → dài, <b>xanh</b> Muộn → lưới, <b>cam</b> Trượt hướng → biên, <b>xám</b> Đúng nhịp vẫn hỏng. Cuối trận và cuối bài tập có dòng Quả hỏng đếm theo từng lý do.</p>
-   <p><b>Mức Dễ.</b> Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp, bóng không hỏng vì nhịp. Vuốt ngang để đánh về hướng đó.</p>
-   <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất có viền vàng. Mức Khó không có gợi ý.</p>
-   <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình, trừ mức Dễ (tắt Hỗ trợ chạy trong Cài đặt để chạy hoàn toàn bằng tay). Hỗ trợ chạy bật sẵn ở Dễ, Vừa, Khó; mức Pro tắt sẵn, bật lại được. Bật hay tắt được nhớ riêng cho từng mức.</p>
-   <p><b>Luyện tập và Học chơi.</b> Chọn Dễ, Vừa, Khó để tập 5 nút; chọn <b>Pro</b> để tập 3 nút, không có vòng canh nhịp. Trong bài tập không có nút ⇄.</p>
-   <p class="hkb"><b>Bàn phím.</b> 5 nút: J Dink, I Drop, K Drive, O Slice, L Lob. 3 nút: J Giữ bóng, K Tấn công, L Bất ngờ, mũi tên trái phải lúc thả để chọn hướng. W A S D chạy, Space giao bóng, Esc tạm dừng.</p>
+  <div class="htabs" role="tablist" aria-label="Chủ đề hướng dẫn" id="howTabs">
+   <button id="how-tab-ctl" type="button" role="tab" data-t="ctl" aria-controls="how-ctl" aria-selected="true" tabindex="0">Điều khiển</button>
+   <button id="how-tab-timing" type="button" role="tab" data-t="timing" aria-controls="how-timing" aria-selected="false" tabindex="-1">Canh nhịp</button>
+   <button id="how-tab-rule" type="button" role="tab" data-t="rule" aria-controls="how-rule" aria-selected="false" tabindex="-1">Luật chơi</button>
+   <button id="how-tab-dbl" type="button" role="tab" data-t="dbl" aria-controls="how-dbl" aria-selected="false" tabindex="-1">Đánh đôi</button>
+   <button id="how-tab-mode" type="button" role="tab" data-t="mode" aria-controls="how-mode" aria-selected="false" tabindex="-1">Chế độ</button>
+   <button id="how-tab-me" type="button" role="tab" data-t="me" aria-controls="how-me" aria-selected="false" tabindex="-1">Tủ đồ & tài khoản</button>
   </div>
-  <div class="hpg" data-t="rule" hidden>
-   <p><b>Giao bóng.</b> Nhấn rồi thả một nút, nhân vật giao từ dưới lên, chéo sang ô đối diện. Dink, Drop (Giữ bóng) giao an toàn; Drive (Tấn công) giao mạnh; Slice, Lob (Bất ngờ) giao góc. Mức Dễ chỉ cần chạm màn hình, chờ 6 giây thì máy giao hộ.</p>
-   <p><b>Luật 10 giây.</b> Từ mức Vừa và trong trận 2 máy, máy không giao hộ. Bạn có 10 giây để giao, 5 giây cuối có đếm ngược. Quá 10 giây là lỗi giao: luật Chuẩn thì mất quyền giao, luật Nhanh thì bên kia được 1 điểm.</p>
-   <p><b>Giao bóng có nhịp</b> (mức Khó, Pro). Giữ một nút: dải dưới bảng điểm có chấm đen chạy qua lại. Thả khi chấm ở ô vàng là giao Chuẩn. Chấm đi qua ô vàng trong 0,24 giây ở mức Khó và 0,16 giây ở Pro. Thả lệch thì bóng giao có thể dài hoặc vào lưới, trượt quá tay thì ra biên. Giao góc (Slice, Lob, Bất ngờ) dễ hỏng nhất, giao an toàn (Dink, Drop, Giữ bóng) ít hỏng nhất. Trận 2 máy không có dải nhịp.</p>
-   <p><b>Luật nảy hai lần.</b> Bóng giao phải nảy rồi mới trả, bóng trả giao cũng phải nảy. Sau đó hai bên mới được vô lê.</p>
-   <p><b>Vùng bếp</b> (ô sát lưới, sáng đỏ khi cần). Đứng trong đó thì không được vô lê.</p>
-   <p><b>Tính điểm.</b> Chạm 11 và hơn 2 điểm là thắng. Luật <b>Chuẩn</b> (mặc định): chỉ bên giao được điểm. Luật <b>Nhanh</b>: pha nào cũng tính điểm.</p>
-   <p><b>Thanh Hứng khởi.</b> Mỗi cú "Chuẩn!" thêm một ô. Đủ 5 ô thì cú kế tiếp thành chiêu riêng của nhân vật (xem ở màn Chọn nhân vật).</p>
-   <p><b>Mức máy.</b> Dễ, Vừa, Khó, và <b>Pro</b>. Pro mở khi bạn vô địch Đánh giải ở mức Khó.</p>
-   <p><b>Nút tròn trong trận.</b> Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Camera: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
+  <div class="hpg" data-t="ctl" id="how-ctl" role="tabpanel" aria-labelledby="how-tab-ctl">
+   <details class="menu-group" name="help-ctl">
+    <summary>Kiểu nút và thao tác</summary>
+    <div class="group-content">
+     <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Điều khiển &gt; Kiểu nút.</p>
+     <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b class="shot-mark" data-shot="dink">Dink</b> bỏ nhỏ, <b class="shot-mark" data-shot="drop">Drop</b> thả bóng, <b class="shot-mark" data-shot="drive">Drive</b> đánh mạnh, <b class="shot-mark" data-shot="slice">Slice</b> cắt xoáy, <b class="shot-mark" data-shot="lob">Lob</b> bổng sâu. Nhấn, hoặc giữ rồi thả, lúc vòng quanh bóng sáng vàng (mức Pro: lúc vợt sáng nhất). Drive gặp bóng cao tự thành Smash.</p>
+     <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
+     <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua. Bài luyện tập cũng vậy (trừ Học chơi).</p>
+     <p class="hkb"><b>Bàn phím.</b> 5 nút: J Dink, I Drop, K Drive, O Slice, L Lob. 3 nút: J Giữ bóng, K Tấn công, L Bất ngờ, mũi tên trái phải lúc thả để chọn hướng. W A S D chạy, Space giao bóng, Esc tạm dừng.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-ctl">
+    <summary>Di chuyển và hỗ trợ</summary>
+    <div class="group-content">
+     <p><b>Mức Dễ.</b> Chạm nút hoặc chạm bất kỳ đâu trên sân là đánh, không cần canh nhịp, bóng không hỏng vì nhịp. Vuốt ngang để đánh về hướng đó.</p>
+     <p><b>Gợi ý.</b> Ở mức Dễ và Vừa, nút hợp nhất có viền vàng. Mức Khó không có gợi ý.</p>
+     <p><b>Chạy.</b> Nhân vật tự chạy tới bóng. Muốn tự chạy thì kéo ở nửa trái màn hình, trừ mức Dễ (tắt Hỗ trợ chạy trong Cài đặt để chạy hoàn toàn bằng tay). Hỗ trợ chạy bật sẵn ở Dễ, Vừa, Khó; mức Pro tắt sẵn, bật lại được. Bật hay tắt được nhớ riêng cho từng mức.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-ctl">
+    <summary>Camera và nút trong trận</summary>
+    <div class="group-content">
+     <p><b>Camera.</b> Chạm nút máy ảnh để đổi góc. Tách hoặc chụm hai ngón trên sân để phóng to hoặc thu nhỏ. Chạm đúp nút máy ảnh để về 100%. Mỗi góc nhớ mức zoom riêng khi xoay máy.</p>
+     <p><b>Nút tròn trong trận.</b> Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Camera: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
+    </div>
+   </details>
   </div>
-  <div class="hpg" data-t="mode" hidden>
-   <p><b>Đấu nhanh.</b> Vào trận ngay với nhân vật và mức đã chọn.</p>
-   <p><b>Đấu với máy.</b> Chọn nhân vật, đối thủ, mức, luật và sân: Công viên, Nhà thi đấu, Phố đèn lồng, Cipu. Có nút Xem máy đấu máy.</p>
-   <p><b>Luyện tập.</b> Học chơi từng bước cho người mới. Chọn Đơn để tập 9 bài kỹ năng hoặc Đôi để tập 3 bài cùng đồng đội. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
-   <p><b>Đánh giải.</b> 16 tay vợt, 4 bảng đánh vòng tròn. Nhất và nhì bảng vào Tứ kết, rồi Bán kết, Chung kết. Mọi trận chạm 11, máy mạnh dần theo vòng. Vô địch được cúp và sao.</p>
-   <p><b>Thử thách ngày.</b> Mỗi ngày một nhiệm vụ mới, làm xong được sao.</p>
-   <p><b>Tạo phòng chơi.</b> Đánh với bạn trên hai máy. Một người bấm Tạo phòng rồi gửi link hoặc mã. Người kia mở link, hoặc chọn Vào phòng và gõ mã. Không cần tài khoản. Vào không được thì cho hai máy dùng chung một wifi.</p>
-   <p><b>Giải nhóm.</b> Ở màn Đánh giải, chọn Giải nhóm để tự tạo giải cho nhóm bạn: vòng tròn, loại trực tiếp, hoặc bảng rồi loại. Gửi mã giải 6 ký tự cho bạn. Trận giữa hai người đánh qua phòng chơi, kết quả tự ghi vào giải.</p>
+  <div class="hpg" data-t="timing" id="how-timing" role="tabpanel" aria-labelledby="how-tab-timing" hidden>
+   <details class="menu-group" name="help-timing">
+    <summary>Thả nút đúng lúc</summary>
+    <div class="group-content">
+     <p><b>Canh nhịp.</b> Bóng bay tới thì có vòng trắng quanh bóng co dần. Vòng chạm mép bóng thì sáng vàng: thả nút lúc này được chữ "Chuẩn!". Thả trước là Sớm, giữ tới khi vòng tắt là Muộn. Khoảng Chuẩn cơ bản là 0,40 giây ở mức Vừa, 0,28 giây ở Khó và 0,18 giây ở Pro. Moon được thêm 40%, Ian được thêm 15%. Mức Pro không có vòng, chỉ có vợt sáng. Tắt vòng ở Cài đặt.</p>
+     <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút, mức Dễ, Vừa, Khó; mức Pro không dùng). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-timing">
+    <summary>Đọc thông báo bóng hỏng</summary>
+    <div class="group-content">
+     <p><b>Lệch nhịp thì bóng hỏng</b> (từ mức Vừa). Thả Sớm thì bóng bay dài ra cuối sân. Giữ Muộn thì bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Không trượt thì bóng đi thẳng theo chỗ bạn đứng. Mức càng cao, cú lệch nhịp càng dễ hỏng. Cú Chuẩn cũng có lúc hỏng, nhất là khi ngắm sát vạch. Mức Dễ không hỏng vì nhịp.</p>
+     <p><b>Vì sao hỏng.</b> Mỗi quả hỏng có nhãn màu dưới tỉ số: <b>vàng</b> Sớm → dài, <b>xanh</b> Muộn → lưới, <b>cam</b> Trượt hướng → biên, <b>xám</b> Đúng nhịp vẫn hỏng. Cuối trận và cuối bài tập có dòng Quả hỏng đếm theo từng lý do.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-timing">
+    <summary>Tích Hứng khởi</summary>
+    <div class="group-content">
+     <p><b>Thanh Hứng khởi.</b> Mỗi cú "Chuẩn!" thêm một ô. Đủ 5 ô thì cú kế tiếp thành chiêu riêng của nhân vật (xem ở màn Chọn nhân vật).</p>
+    </div>
+   </details>
   </div>
-  <div class="hpg" data-t="dbl" hidden>
-   <p class="hnote">Mọi chế độ đều có lựa chọn <b>Đơn | Đôi</b>: Đấu với máy, Đấu nhanh, Đánh giải, Thử thách ngày, Luyện tập, Giải nhóm và Tạo phòng chơi.</p>
-   <p><b>Bạn điều khiển 1 người.</b> Đồng đội là máy, mạnh theo mức máy đã chọn. Vòng xanh dưới chân là người của bạn. Nút bấm, canh nhịp, vòng quanh bóng và Hỗ trợ chạy chỉ áp cho người của bạn.</p>
-   <p><b>Ai đánh quả này?</b> Mỗi người giữ một nửa sân. Bóng ở giữa thì người gần hơn đánh: đồng đội gọi <b>"Của anh!"</b> (bạn đánh) hoặc <b>"Để em!"</b> (để đồng đội). Đang tự chạy mà bạn tới gần bóng hơn hẳn thì bạn đánh.</p>
-   <p><b>Lệnh cho đồng đội.</b> Nút phía trên cần chạy: <b>Tự động</b>, <b>Lên lưới</b> (đứng sát vạch bếp), <b>Giữ cuối sân</b>.</p>
-   <p><b>Giao bóng.</b> Người giao đứng ô của mình, giao chéo. Chỉ người đứng chéo được đỡ giao; đồng đội của người nhận đỡ là mất pha (lỗi Đỡ giao sai người). Bên giao chờ quả trả giao nảy rồi mới lên lưới.</p>
-   <p><b>Tính điểm luật Chuẩn.</b> Chỉ đội giao được điểm. Điểm gọi có 3 số: điểm đội giao, điểm đội nhận, người giao thứ mấy (1 hoặc 2). Đội giao ghi điểm thì người giao đổi ô với đồng đội rồi giao tiếp. Thua pha thì đồng đội giao (người giao 2), thua tiếp mới đổi giao sang đội kia. Đầu trận đội giao trước chỉ có 1 lượt, nên gọi <b>0 – 0 – 2</b>.</p>
-   <p><b>Luật Nhanh.</b> Pha nào cũng tính điểm, mỗi đội 1 lượt giao, điểm gọi 2 số. Thắng khi chạm 11 và hơn 2 điểm.</p>
-   <p><b>Cuối trận</b> có số cú và số điểm ghi được của bạn và của đồng đội.</p>
-   <p><b>Luyện tập Đôi.</b> 3 bài: <b>Cross Dink</b> dink chéo cùng đồng đội, <b>Middle</b> đánh vào khe giữa hai đối thủ, <b>Call It</b> nghe gọi bóng, bóng của mình thì đánh, bóng của đồng đội thì để yên.</p>
-   <p><b>Đánh giải đôi</b> là giải riêng, 16 cặp, giữ song song với giải đơn. <b>Giải nhóm</b> chọn Đôi lúc tạo giải: mỗi người cặp với 1 đồng đội máy. <b>Tạo phòng chơi</b>: chủ phòng chọn Đơn hoặc Đôi, mỗi người có 1 đồng đội máy.</p>
+  <div class="hpg" data-t="rule" id="how-rule" role="tabpanel" aria-labelledby="how-tab-rule" hidden>
+   <details class="menu-group" name="help-rule">
+    <summary>Giao bóng</summary>
+    <div class="group-content">
+     <p><b>Giao bóng.</b> Nhấn rồi thả một nút, nhân vật giao từ dưới lên, chéo sang ô đối diện. Dink, Drop (Giữ bóng) giao an toàn; Drive (Tấn công) giao mạnh; Slice, Lob (Bất ngờ) giao góc. Mức Dễ chỉ cần chạm màn hình, chờ 6 giây thì máy giao hộ.</p>
+     <p><b>Luật 10 giây.</b> Từ mức Vừa và trong trận 2 máy, máy không giao hộ. Bạn có 10 giây để giao, 5 giây cuối có đếm ngược. Quá 10 giây là lỗi giao: luật Chuẩn thì mất quyền giao, luật Nhanh thì bên kia được 1 điểm.</p>
+     <p><b>Giao bóng có nhịp</b> (mức Khó, Pro). Giữ một nút: dải dưới bảng điểm có chấm đen chạy qua lại. Thả khi chấm ở ô vàng là giao Chuẩn. Chấm đi qua ô vàng trong 0,24 giây ở mức Khó và 0,16 giây ở Pro. Thả lệch thì bóng giao có thể dài hoặc vào lưới, trượt quá tay thì ra biên. Giao góc (Slice, Lob, Bất ngờ) dễ hỏng nhất, giao an toàn (Dink, Drop, Giữ bóng) ít hỏng nhất. Trận 2 máy không có dải nhịp.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-rule">
+    <summary>Bóng nảy và vùng bếp</summary>
+    <div class="group-content">
+     <p><b>Luật nảy hai lần.</b> Bóng giao phải nảy rồi mới trả, bóng trả giao cũng phải nảy. Sau đó hai bên mới được vô lê.</p>
+     <p><b>Vùng bếp</b> (ô sát lưới, sáng đỏ khi cần). Đứng trong đó thì không được vô lê.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-rule">
+    <summary>Tính điểm</summary>
+    <div class="group-content">
+     <p><b>Tính điểm.</b> Chạm 11 và hơn 2 điểm là thắng. Luật <b>Chuẩn</b> (mặc định): chỉ bên giao được điểm. Luật <b>Nhanh</b>: pha nào cũng tính điểm.</p>
+    </div>
+   </details>
   </div>
-  <div class="hpg" data-t="me" hidden>
-   <p><b>Sao.</b> Kiếm từ Luyện tập, Thử thách ngày, thắng máy (1 đến 3 sao) và vô địch giải. Số sao hiện ở nút Tủ đồ.</p>
-   <p><b>Tủ đồ.</b> Dùng sao lấy vợt và vật phẩm. Mỗi chỉ số cộng tối đa 10%. Có món mở khi đạt mốc. Bật <b>Đấu công bằng</b> để tắt chỉ số vật phẩm, chỉ giữ hình.</p>
-   <p><b>Màu đồ.</b> Mỗi nhân vật có màu riêng, đổi cả trên ảnh và trong trận. Màu chỉ đổi hình, không đổi chỉ số.</p>
-   <p><b>Tài khoản</b> (nút hình người ở trang chủ). Không cần tài khoản vẫn chơi được. Đăng ký bằng email để giữ sao, cúp, Tủ đồ và giải nhóm, rồi đăng nhập trên máy khác. Quên mật khẩu: bấm Quên mật khẩu, thư đặt lại có thể nằm trong <b>Spam</b> (Thư rác).</p>
-   <p><b>Cài game.</b> Bấm nút vàng Cài game ở trang chủ. Android cài một chạm. iPhone mở bằng Safari, bấm Chia sẻ &gt; Thêm vào MH chính. Bản đã cài tự cập nhật khi có bản mới.</p>
-   <p><b>Camera.</b> Chạm nút máy ảnh để đổi góc. Tách hoặc chụm hai ngón trên sân để phóng to hoặc thu nhỏ. Chạm đúp nút máy ảnh để về 100%. Mỗi góc nhớ mức zoom riêng khi xoay máy.</p>
-   <p><b>Cài đặt</b> (bánh răng). Kiểu nút, Xếp nút, Cỡ nút, Giao diện 4 màu, Góc camera, Thông báo trong trận, Âm thanh, Rung, Tên kỹ năng trên nút.</p>
+  <div class="hpg" data-t="dbl" id="how-dbl" role="tabpanel" aria-labelledby="how-tab-dbl" hidden>
+   <details class="menu-group" name="help-dbl">
+    <summary>Phối hợp với đồng đội</summary>
+    <div class="group-content">
+     <p><b>Bạn điều khiển 1 người.</b> Đồng đội là máy, mạnh theo mức máy đã chọn. Vòng xanh dưới chân là người của bạn. Nút bấm, canh nhịp, vòng quanh bóng và Hỗ trợ chạy chỉ áp cho người của bạn.</p>
+     <p><b>Ai đánh quả này?</b> Mỗi người giữ một nửa sân. Bóng ở giữa thì người gần hơn đánh: đồng đội gọi <b>"Của anh!"</b> (bạn đánh) hoặc <b>"Để em!"</b> (để đồng đội). Đang tự chạy mà bạn tới gần bóng hơn hẳn thì bạn đánh.</p>
+     <p><b>Lệnh cho đồng đội.</b> Nút phía trên cần chạy: <b>Tự động</b>, <b>Lên lưới</b> (đứng sát vạch bếp), <b>Giữ cuối sân</b>.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-dbl">
+    <summary>Giao bóng và tính điểm</summary>
+    <div class="group-content">
+     <p><b>Giao bóng.</b> Người giao đứng ô của mình, giao chéo. Chỉ người đứng chéo được đỡ giao; đồng đội của người nhận đỡ là mất pha (lỗi Đỡ giao sai người). Bên giao chờ quả trả giao nảy rồi mới lên lưới.</p>
+     <p><b>Tính điểm luật Chuẩn.</b> Chỉ đội giao được điểm. Điểm gọi có 3 số: điểm đội giao, điểm đội nhận, người giao thứ mấy (1 hoặc 2). Đội giao ghi điểm thì người giao đổi ô với đồng đội rồi giao tiếp. Thua pha thì đồng đội giao (người giao 2), thua tiếp mới đổi giao sang đội kia. Đầu trận đội giao trước chỉ có 1 lượt, nên gọi <b>0 – 0 – 2</b>.</p>
+     <p><b>Luật Nhanh.</b> Pha nào cũng tính điểm, mỗi đội 1 lượt giao, điểm gọi 2 số. Thắng khi chạm 11 và hơn 2 điểm.</p>
+     <p><b>Cuối trận</b> có số cú và số điểm ghi được của bạn và của đồng đội.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-dbl">
+    <summary>Chế độ và bài tập đôi</summary>
+    <div class="group-content">
+     <p class="hnote">Mọi chế độ đều có lựa chọn <b>Đơn | Đôi</b>: Đấu với máy, Đấu nhanh, Đánh giải, Thử thách ngày, Luyện tập, Giải nhóm và Tạo phòng chơi.</p>
+     <p><b>Luyện tập Đôi.</b> 3 bài: <b>Cross Dink</b> dink chéo cùng đồng đội, <b>Middle</b> đánh vào khe giữa hai đối thủ, <b>Call It</b> nghe gọi bóng, bóng của mình thì đánh, bóng của đồng đội thì để yên.</p>
+     <p><b>Đánh giải đôi</b> là giải riêng, 16 cặp, giữ song song với giải đơn. <b>Giải nhóm</b> chọn Đôi lúc tạo giải: mỗi người cặp với 1 đồng đội máy. <b>Tạo phòng chơi</b>: chủ phòng chọn Đơn hoặc Đôi, mỗi người có 1 đồng đội máy.</p>
+    </div>
+   </details>
+  </div>
+  <div class="hpg" data-t="mode" id="how-mode" role="tabpanel" aria-labelledby="how-tab-mode" hidden>
+   <details class="menu-group" name="help-mode">
+    <summary>Đấu nhanh và đấu với máy</summary>
+    <div class="group-content">
+     <p><b>Đấu nhanh.</b> Vào trận ngay với nhân vật và mức đã chọn.</p>
+     <p><b>Đấu với máy.</b> Chọn nhân vật, đối thủ, mức, luật và sân: Công viên, Nhà thi đấu, Phố đèn lồng, Cipu. Có nút Xem máy đấu máy.</p>
+     <p><b>Mức máy.</b> Dễ, Vừa, Khó, và <b>Pro</b>. Pro mở khi bạn vô địch Đánh giải ở mức Khó.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-mode">
+    <summary>Luyện tập và Học chơi</summary>
+    <div class="group-content">
+     <p><b>Luyện tập.</b> Học chơi từng bước cho người mới. Chọn Đơn để tập 9 bài kỹ năng hoặc Đôi để tập 3 bài cùng đồng đội. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
+     <p><b>Luyện tập và Học chơi.</b> Chọn Dễ, Vừa, Khó để tập 5 nút; chọn <b>Pro</b> để tập 3 nút, không có vòng canh nhịp. Trong bài tập không có nút ⇄.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-mode">
+    <summary>Đánh giải và Thử thách ngày</summary>
+    <div class="group-content">
+     <p><b>Đánh giải.</b> 16 tay vợt, 4 bảng đánh vòng tròn. Nhất và nhì bảng vào Tứ kết, rồi Bán kết, Chung kết. Mọi trận chạm 11, máy mạnh dần theo vòng. Vô địch được cúp và sao.</p>
+     <p><b>Thử thách ngày.</b> Mỗi ngày một nhiệm vụ mới, làm xong được sao.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-mode">
+    <summary>Chơi cùng bạn</summary>
+    <div class="group-content">
+     <p><b>Tạo phòng chơi.</b> Đánh với bạn trên hai máy. Một người bấm Tạo phòng rồi gửi link hoặc mã. Người kia mở link, hoặc chọn Vào phòng và gõ mã. Không cần tài khoản. Vào không được thì cho hai máy dùng chung một wifi.</p>
+     <p><b>Giải nhóm.</b> Ở màn Đánh giải, chọn Giải nhóm để tự tạo giải cho nhóm bạn: vòng tròn, loại trực tiếp, hoặc bảng rồi loại. Gửi mã giải 6 ký tự cho bạn. Trận giữa hai người đánh qua phòng chơi, kết quả tự ghi vào giải.</p>
+    </div>
+   </details>
+  </div>
+  <div class="hpg" data-t="me" id="how-me" role="tabpanel" aria-labelledby="how-tab-me" hidden>
+   <details class="menu-group" name="help-me">
+    <summary>Sao, vật phẩm và màu đồ</summary>
+    <div class="group-content">
+     <p><b>Sao.</b> Kiếm từ Luyện tập, Thử thách ngày, thắng máy (1 đến 3 sao) và vô địch giải. Số sao hiện ở nút Tủ đồ.</p>
+     <p><b>Tủ đồ.</b> Dùng sao lấy vợt và vật phẩm. Mỗi chỉ số cộng tối đa 10%. Có món mở khi đạt mốc. Bật <b>Đấu công bằng</b> để tắt chỉ số vật phẩm, chỉ giữ hình.</p>
+     <p><b>Màu đồ.</b> Mỗi nhân vật có màu riêng, đổi cả trên ảnh và trong trận. Màu chỉ đổi hình, không đổi chỉ số.</p>
+    </div>
+   </details>
+   <details class="menu-group" name="help-me">
+    <summary>Tài khoản và cài game</summary>
+    <div class="group-content">
+     <p><b>Tài khoản</b> (nút hình người ở trang chủ). Không cần tài khoản vẫn chơi được. Đăng ký bằng email để giữ sao, cúp, Tủ đồ và giải nhóm, rồi đăng nhập trên máy khác. Quên mật khẩu: bấm Quên mật khẩu, thư đặt lại có thể nằm trong <b>Spam</b> (Thư rác).</p>
+     <p><b>Cài game.</b> Bấm nút vàng Cài game ở trang chủ. Android cài một chạm. iPhone mở bằng Safari, bấm Chia sẻ &gt; Thêm vào MH chính. Bản đã cài tự cập nhật khi có bản mới.</p>
+    </div>
+   </details>
   </div>
   <button class="ybtn" id="bHowOk">Đã hiểu</button>
  </div></div>
@@ -676,16 +786,43 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <!-- settings from home -->
  <div class="ov" id="settings" hidden><div class="panel hx"><button class="px" data-c="bSetOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Cài đặt</b>
-  <div class="tgs" id="tgsS"></div>
-  <button id="bCtlS" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
-  <button id="bLayS" style="width:100%;margin-top:8px">Xếp nút: Tam giác</button>
-  <button id="bSzS" style="width:100%;margin-top:8px">Cỡ nút: Vừa</button>
-  <button id="bThS" style="width:100%;margin-top:8px">Giao diện: Xanh trời</button>
-  <button id="bCamS" style="width:100%;margin-top:8px">Góc camera: Sau lưng</button>
-  <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
-  <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
-  <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.73</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+   <details class="menu-group" name="settings">
+    <summary>Điều khiển</summary>
+    <div class="group-content">
+     <button id="bCtlS">Kiểu nút: 3 Nút</button>
+     <button id="bLayS">Xếp nút: Tam giác</button>
+     <button id="bSzS">Cỡ nút: Vừa</button>
+     <div class="tgs" id="tgsS"></div>
+    </div>
+   </details>
+   <details class="menu-group" name="settings">
+    <summary>Camera và hiển thị</summary>
+    <div class="group-content">
+     <button id="bCamS">Góc camera: Sau lưng</button>
+     <button id="bThS">Giao diện: Xanh trời</button>
+     <button class="bNt" id="bNtS">Thông báo trong trận: Ít</button>
+     <div class="tgs" id="displaySwitches"></div>
+    </div>
+   </details>
+   <details class="menu-group" name="settings">
+    <summary>Âm thanh và rung</summary>
+    <div class="group-content">
+     <div class="tgs" id="soundSwitches"></div>
+    </div>
+   </details>
+   <details class="menu-group" name="settings" id="accountSettings">
+    <summary>Tài khoản</summary>
+    <div class="group-content">
+     <button id="bAccS">Tài khoản: chưa đăng nhập</button>
+    </div>
+   </details>
+  <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
+   <details class="menu-group" name="settings">
+    <summary>Thông tin game</summary>
+    <div class="group-content">
+     <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.74</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+    </div>
+   </details>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2348,11 +2485,20 @@ const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false)}skUI();
 function syncToggles(){document.querySelectorAll('.tg').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-checked',k==='assist'?asOn():!!prefs[k]);
  if(k==='assist')b.firstChild.textContent='Hỗ trợ chạy (mức '+DIFF[diff].name+')';else if(k==='autosw')b.firstChild.textContent=diff==='pro'?'Tự canh nhịp (không dùng ở Pro)':'Tự canh nhịp (kiểu 5 nút)'})}
-for(const el of[$('tgsP'),$('tgsS')])for(const[k,t]of TOG){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
+const switchGroup={sound:'soundSwitches',vib:'soundSwitches',skl:'displaySwitches',ring:'displaySwitches'};
+for(const[k,t]of TOG)for(const el of[$('tgsP'),$(switchGroup[k]||'tgsS')]){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
  b.onclick=()=>{if(k==='assist'){prefs.asst=Object.assign({},prefs.asst,{[diff]:!asOn()})}else prefs[k]=!prefs[k];if(k==='sound'&&prefs.sound)audioOn();savePrefs();syncToggles();skUI()};el.append(b)}
 syncToggles();
-let setFromMatch=false;$('hSet').onclick=()=>{syncToggles();$('settings').hidden=false};$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
-$('bSetM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu'||state==='over'||paused)return;paused=true;resetIN();setFromMatch=true;syncToggles();$('settings').hidden=false});
+function openSettings(fromMatch){
+ const panel=$('settings');
+ $('accountSettings').hidden=fromMatch;
+ for(const group of panel.querySelectorAll('details[open]'))group.open=false;
+ syncToggles();
+ panel.hidden=false;
+ panel.scrollTop=0;
+}
+let setFromMatch=false;$('hSet').onclick=()=>openSettings(false);$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
+$('bSetM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu'||state==='over'||paused)return;paused=true;resetIN();setFromMatch=true;openSettings(true)});
 // pause
 const inMatch=()=>state!=='menu'&&!$('hud').hidden;
 function pauseGame(){if(!inMatch()||state==='over')return;paused=true;resetIN();syncToggles();$('pause').hidden=false}
@@ -2360,10 +2506,29 @@ function resume(){for(const id of['pause','how','explain'])$(id).hidden=true;pau
 $('bPause').onclick=pauseGame;$('bResume').onclick=resume;
 $('bRestart').onclick=()=>{resume();drill?startDrill(drill.id):startMatch()};
 // Hướng dẫn: mở từ bảng Tạm dừng hoặc Cài đặt; nhãn "Đang dùng" theo kiểu nút hiện tại
-function howTab(t){$('howTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('#how .hpg').forEach(g=>g.hidden=g.dataset.t!==t);$('how').scrollTop=0}
-$('howTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>howTab(b.dataset.t));
-function openHow(fromSet){const c=prefs.ctl==='shot'?'shot':'intent';document.querySelectorAll('#how .hon').forEach(e=>e.hidden=e.dataset.c!==c);
- $('how').classList.toggle('c-intent',c==='intent');$('how')._set=!!fromSet;if(fromSet)$('settings').hidden=true;howTab('ctl');$('how').hidden=false}
+const helpTabs=[...$('howTabs').querySelectorAll('button')];
+function howTab(t){
+ for(const b of helpTabs){
+  const active=b.dataset.t===t;
+  b.setAttribute('aria-selected',active);
+  b.tabIndex=active?0:-1;
+  $(b.getAttribute('aria-controls')).hidden=!active;
+ }
+ $('how').scrollTop=0;
+}
+for(const b of helpTabs)b.onclick=()=>howTab(b.dataset.t);
+$('howTabs').addEventListener('keydown',e=>{
+ const index=helpTabs.indexOf(e.target);
+ if(index<0)return;
+ const last=helpTabs.length-1;
+ const next={ArrowLeft:(index+last)%(last+1),ArrowRight:(index+1)%(last+1),Home:0,End:last}[e.key];
+ if(next===undefined)return;
+ e.preventDefault();
+ howTab(helpTabs[next].dataset.t);
+ helpTabs[next].focus();
+});
+function openHow(fromSet){const c=s5()?'shot':'intent';document.querySelectorAll('#how .hon').forEach(e=>e.hidden=e.dataset.c!==c);
+ $('how').classList.toggle('c-intent',c==='intent');$('how')._set=!!fromSet;if(fromSet)$('settings').hidden=true;for(const group of $('how').querySelectorAll('details[open]'))group.open=false;howTab('ctl');$('how').hidden=false}
 $('bHow').onclick=()=>openHow(false);$('bGuide').onclick=()=>openHow(false);$('bHowS').onclick=()=>openHow(true);
 $('bHowOk').onclick=()=>{$('how').hidden=true;if($('how')._set){$('how')._set=false;$('settings').hidden=false}};
 $('bExit').onclick=()=>toHome();
@@ -4953,10 +5118,8 @@ if(!$('home').hidden)renderHome();
 $('hSet').insertAdjacentHTML('beforebegin',`<button class="rnd" id="hAcc" aria-label="Tài khoản">${ACC_ICON}</button>`);
 $('hAcc').onclick=()=>accOpen();
 // Cài đặt: thêm dòng Tài khoản (chỉ khi mở từ trang chủ, không hiện trong trận)
-$('tgsS').insertAdjacentHTML('beforebegin','<button id="bAccS" style="width:100%;margin-bottom:8px">Tài khoản: chưa đăng nhập</button>');
 $('bAccS').onclick=()=>{$('bSetOk').click();accOpen()};
-{const b=$('hSet'),f=b.onclick;b.onclick=e=>{accSetBtn();$('bAccS').hidden=false;f&&f(e)}}
-{const b=$('bSetM');if(b){const f=b.onclick;b.onclick=e=>{$('bAccS').hidden=true;f&&f(e)}}}
+{const b=$('hSet'),f=b.onclick;b.onclick=e=>{accSetBtn();f&&f(e)}}
 $('accBk').onclick=()=>{if(ACC.view==='forgot'||ACC.view==='newpw'&&!ACC.s){ACC.view='in';ACC.err=ACC.msg='';renderAcc()}else if(ACC.view==='newpw'){ACC.view='me';renderAcc()}else goBack('home')};
 {const f=show;show=function(id){f(id);$('acc').hidden=id!=='acc';if(id==='acc')renderAcc()}}
 function accOpen(){ACC.err='';if(ACC.view!=='pick'&&ACC.view!=='newpw')ACC.view=ACC.s?'me':(ACC.view==='up'?'up':'in');if(!ACC.s)ACC.msg=ACC.msg||'';show('acc');accGoogleCheck()}
