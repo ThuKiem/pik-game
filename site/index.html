@@ -4585,7 +4585,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (orientation:landscape){.camb.exb,body.drilling .camb.exb{right:calc(112px + var(--sr))}}
 @media (orientation:landscape) and (max-width:600px){.camb.exb,body.drilling .camb.exb{right:calc(62px + var(--sr));top:calc(56px + var(--st))}}
 /* Trung 13/12: màn dọc, khung trắng trên cùng (bảng tỷ số, khung Học chơi) rộng hết ngang màn hình, lề trái phải bằng lề trên; Hứng khởi nằm trong khung nên tự căn trái theo; 3 nút tròn lên cao hơn */
-@media (orientation:portrait){.sb{left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(6px + var(--st));width:auto;max-width:none;transform:none}.sb .side{flex:1 1 0;min-width:0}.sb .side .nm{max-width:none;min-width:0}.sb .side:not(.mid ~ .side) .sc{margin-left:auto}.sb .mid ~ .side .nm{margin-left:auto}
+@media (orientation:portrait){.sb{left:calc(6px + max(var(--sl),var(--sr)));right:calc(6px + max(var(--sl),var(--sr)));top:calc(6px + var(--st));width:auto;max-width:none;transform:none}.sb .side{flex:1 1 0;min-width:0}.sb .side .nm{max-width:none;min-width:0}.sb .side:not(.mid ~ .side) .sc{margin-left:auto}.sb .mid ~ .side .nm{margin-left:auto}
  .dh{left:calc(6px + var(--sl));right:calc(6px + var(--sr));top:calc(6px + var(--st));max-width:none;margin:0}
  .camb.setb{top:calc(76px + var(--st))}.camb:not(.setb){top:calc(124px + var(--st))}.camb.exb{top:calc(172px + var(--st))}
  body.drilling .camb.setb{top:calc(94px + var(--st))}body.drilling .camb:not(.setb){top:calc(142px + var(--st))}body.drilling .camb.exb{top:calc(190px + var(--st))}}
@@ -4596,15 +4596,30 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (orientation:landscape){.camb.kswb{top:calc(8px + var(--st));right:calc(112px + var(--sr))}body.kswon .camb.exb{right:calc(162px + var(--sr))}}
 @media (orientation:landscape) and (max-width:600px){body.kswon .camb.exb{right:calc(62px + var(--sr));top:calc(56px + var(--st))}}
 .sb .sc,.sb .dot{flex:none}
+/* Keep the score centered with equal space on both sides. */
 @media (orientation:landscape){
- .sb{--tools:162px;left:calc(6px + var(--sl));right:calc(var(--tools) + var(--sr));transform:none;margin-inline:auto;width:max-content;max-width:calc(100% - 6px - var(--sl) - var(--sr) - var(--tools))}
+ .sb{
+  --tools:162px;
+  --score-gutter:calc(max(var(--sl),var(--sr)) + var(--tools));
+  left:var(--score-gutter);right:var(--score-gutter);transform:none;
+  margin-inline:auto;width:390px;max-width:calc(100% - 2 * var(--score-gutter))
+ }
  body.kswon .sb{--tools:212px}
- .sb .side{min-width:0;flex:1 1 auto}
- .sb .side .nm{min-width:0}
+ .sb .side{min-width:0;flex:1 1 0}
+ .sb .side .nm{min-width:0;max-width:none}
+ .sb .side:not(.mid ~ .side) .sc,.sb .mid ~ .side .nm{margin-left:auto}
+}
+@media (orientation:landscape) and (max-width:1100px){
+ .sb,body.kswon .sb{--tools:112px}
+ .camb.exb:not(body.drilling *){right:calc(62px + var(--sr));top:calc(56px + var(--st))}
+ body.kswon .camb.kswb:not(body.drilling *){right:calc(12px + var(--sr));top:calc(56px + var(--st))}
 }
 @media (orientation:landscape) and (max-width:600px){
- .sb,body.kswon .sb{--tools:112px}
- body.kswon .camb.kswb{right:calc(12px + var(--sr));top:calc(56px + var(--st))}
+ .sb,body.kswon .sb{--tools:6px}
+ body:not(.drilling) .camb{top:calc(56px + var(--st))}
+ body:not(.drilling) .camb.kswb{right:calc(112px + var(--sr))}
+ body:not(.drilling) .camb.exb{right:calc(112px + var(--sr))}
+ body.kswon:not(.drilling) .camb.exb{right:calc(162px + var(--sr))}
 }
 @media (orientation:landscape) and (max-width:440px),(orientation:portrait) and (max-width:340px){
  .sb .hav{display:none}
