@@ -18,6 +18,7 @@ import { MemoryStore, isBot, type MatchRecord, type RecordOutcome, type ResultSt
 import { botLevelFor, tierOf } from './rating.ts';
 import { AI_LEVELS, type Side } from './shared.js';
 import { seededRand, type MatchResult } from './engine.ts';
+import { TicketError, TicketLedger, verifyTicket } from './ticket.ts';
 
 export const ROOM_QUEUE = 'pik_xep_hang';
 export const ROOM_RANKED = 'pik_hang_1v1';
@@ -34,6 +35,10 @@ export const ranked = {
   seatSeconds: 20,
   /** Số lần thử ghi kết quả khi kho báo lỗi, và thời gian chờ giữa các lần (ms). */
   retries: [1000, 3000, 9000],
+  /** Khóa kiểm chữ ký vé vào trận (PIK_TICKET_SECRET, cùng khóa với pik_ticket_key trên Supabase). Trống thì không ai vào được hàng chờ. */
+  ticketSecret: '',
+  /** Vé đã dùng (mỗi vé vào hàng chờ được một lần). */
+  tickets: new TicketLedger(),
   /** Tạo phòng trận cho một cặp đã ghép (kiểm thử thay được để giả lỗi). */
   createMatchRoom: (matchId: string): Promise<IRoomCache> => matchMaker.createRoom(ROOM_RANKED, { matchId }),
   /** Giữ chỗ cho một người trong phòng trận (kiểm thử thay được để giả lỗi). */
@@ -55,8 +60,6 @@ const pending = new Map<string, { seats: [RankedSeat, RankedSeat]; seed: number 
 
 type RankedSeat = Seat & { token?: string; mmr?: number };
 
-const UID = /^[A-Za-z0-9_-]{1,64}$/;
-
 export class QueueRoom extends Room {
   maxClients = 2000;
   private uidOf = new Map<string, string>();
@@ -66,10 +69,17 @@ export class QueueRoom extends Room {
     this.onMessage('*', (c, type) => c.send('reject', { type: String(type), reason: 'unknown-message' }));
   }
 
-  async onJoin(client: Client, options: { uid?: unknown; name?: unknown } = {}) {
-    // Chưa có vé có chữ ký (get-match-ticket): uid lấy từ máy khách. Xem docs/xep-hang.md, phần Giới hạn.
-    const uid = typeof options.uid === 'string' && UID.test(options.uid) ? options.uid : null;
-    if (!uid) throw new Error('thiếu mã người chơi');
+  async onJoin(client: Client, options: { ticket?: unknown; name?: unknown } = {}) {
+    // uid lấy từ vé vào trận có chữ ký (pik_match_ticket trên Supabase), không lấy từ máy khách.
+    if (!ranked.ticketSecret) throw new Error('máy chủ chưa có khóa vé vào trận');
+    let uid: string;
+    try {
+      const c = verifyTicket(options.ticket, ranked.ticketSecret, 'ranked');
+      if (!ranked.tickets.use(c)) throw new TicketError('reused', 'vé này đã được dùng');
+      uid = c.sub;
+    } catch (e) {
+      throw new Error(e instanceof TicketError ? e.message : 'vé vào trận không hợp lệ');
+    }
     // Giữ chỗ cho uid ngay, trước lần chờ đọc MMR: hai tab vào gần như cùng lúc thì tab sau bị từ chối,
     // thay vì cả hai cùng qua bước kiểm rồi tab sau ghi đè chỗ chờ của tab đầu.
     if (ranked.queue.has(uid) || waiting.has(uid)) throw new Error('tài khoản này đang ở hàng chờ');
@@ -112,11 +122,13 @@ export async function runQueue(): Promise<void> {
   if (busy) return;
   busy = true;
   try {
-    for (const p of ranked.queue.tick(ranked.now())) await startMatch(p).catch((e) => console.error('ghép trận lỗi', e));
+    // Lấy lượt chờ của mọi cặp ngay lúc ghép, trước khi chờ tạo phòng cho cặp đầu tiên.
+    const pairs = ranked.queue.tick(ranked.now()).map((p) => ({ p, a: waiting.get(p.a.uid), b: p.kind === 'pair' ? waiting.get(p.b.uid) : undefined }));
+    for (const x of pairs) await startMatch(x.p, x.a, x.b).catch((e) => console.error('ghép trận lỗi', e));
   } finally { busy = false; }
 }
 
-async function startMatch(p: Pairing) {
+async function startMatch(p: Pairing, wa: Waiting | undefined, wb: Waiting | undefined) {
   const matchId = randomUUID();
   const a: RankedSeat = { uid: p.a.uid, name: p.a.name, mmr: p.a.mmr, token: randomUUID() };
   const b: RankedSeat = p.kind === 'pair'
@@ -125,6 +137,9 @@ async function startMatch(p: Pairing) {
   // phía sân ngẫu nhiên
   const seats: [RankedSeat, RankedSeat] = Math.random() < 0.5 ? [a, b] : [b, a];
   const humans = [0, 1].filter((i) => !isBot(seats[i]));
+  // Lượt chờ đã được ghép (lấy lúc ghép, trước mọi lần chờ). Trong lúc tạo phòng, người chơi có thể hủy
+  // rồi vào hàng lại: lượt chờ mới đó không thuộc trận này, nên mọi việc dưới đây chỉ đụng tới lượt chờ cũ.
+  const entries = new Map(humans.map((side) => [side, side === seats.indexOf(a) ? wa : wb]));
   pending.set(matchId, { seats, seed: (Math.random() * 2 ** 31) | 0 });
   let room: IRoomCache | null = null;
   const reservations: unknown[] = [];
@@ -139,24 +154,28 @@ async function startMatch(p: Pairing) {
     console.error(`tạo trận ${matchId} lỗi`, e);
     pending.delete(matchId);
     if (room) matchMaker.getLocalRoomById(room.roomId)?.disconnect();
-    for (const side of humans) failMatch((seats[side] as { uid: string }).uid);
+    for (const side of humans) failMatch((seats[side] as { uid: string }).uid, entries.get(side));
     return;
   }
   for (const side of humans) {
     const s = seats[side] as RankedSeat & { uid: string };
-    const w = waiting.get(s.uid);
+    const w = entries.get(side);
+    // Đã hủy (có thể đã vào hàng lại): không gửi trận này cho lượt chờ mới; chỗ bỏ trống thì trận tự hủy sau seatSeconds.
+    if (!w || waiting.get(s.uid) !== w) continue;
     waiting.delete(s.uid);
     const foe = seats[1 - side];
-    w?.client.send('matched', { reservation: reservations[side], side, vsBot: isBot(foe), opponent: { name: foe.name, bot: isBot(foe) ? foe.bot : null } });
+    w.client.send('matched', { reservation: reservations[side], side, vsBot: isBot(foe), opponent: { name: foe.name, bot: isBot(foe) ? foe.bot : null } });
   }
 }
 
-/** Báo cho một người là không tạo được trận, rồi trả tài khoản về trạng thái chưa chờ. */
-function failMatch(uid: string) {
-  const w = waiting.get(uid);
+/**
+ * Báo cho một người là không tạo được trận, rồi trả tài khoản về trạng thái chưa chờ.
+ * Chỉ khi lượt chờ hiện tại đúng là lượt đã được ghép: người đã hủy rồi vào hàng lại thì giữ nguyên lượt chờ mới.
+ */
+function failMatch(uid: string, w: Waiting | undefined) {
+  if (!w || waiting.get(uid) !== w) return;
   waiting.delete(uid);
   ranked.queue.leave(uid);
-  if (!w) return;
   w.client.send('match-failed', { reason: 'Máy chủ chưa tạo được trận. Vào hàng lại để thử tiếp.' });
   w.client.leave(CLOSE_MATCH_FAILED);
 }

@@ -1,6 +1,7 @@
 // Xếp hạng 1v1, phần không cần mạng: công thức MMR, bậc hạng, độ khó bot, hàng chờ (đồng hồ giả) và kho trong bộ nhớ.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { signTicket, verifyTicket, TicketLedger, TICKET_TTL } from '../src/ticket.ts';
 import {
   RankedQueue, MemoryStore, rateMatch, eloGain, tierOf, botLevelFor, MMR_START,
 } from '../src/index.ts';
@@ -114,4 +115,29 @@ test('kho: trận có bot không đổi MMR, kể cả khi người chơi thua h
   assert.equal(await s.getMmr('a'), 1300);
   assert.equal(s.rating('a').rankedPlayed, 0);
   assert.equal(s.rating('a').botPlayed, 3);
+});
+
+// ---------- vé vào trận ----------
+
+test('vé vào trận: ký và kiểm, sai chữ ký, hết hạn, lệch đồng hồ, dùng lại', () => {
+  const K = 'k'.repeat(40), now = 2_000_000_000;
+  const t = signTicket({ sub: 'u1' }, K, now);
+  const c = verifyTicket(t, K, 'ranked', now + 1);
+  assert.equal(c.sub, 'u1');
+  assert.equal(c.exp - c.iat, TICKET_TTL);
+  assert.throws(() => verifyTicket(t, 'x'.repeat(40), 'ranked', now), /chữ ký/);
+  assert.throws(() => verifyTicket(t, K, 'casual', now), /chế độ/);
+  assert.throws(() => verifyTicket(t, K, 'ranked', now + TICKET_TTL + 31), /hết hạn/);
+  assert.doesNotThrow(() => verifyTicket(t, K, 'ranked', now + TICKET_TTL + 29), 'cho lệch đồng hồ 30 giây');
+  assert.throws(() => verifyTicket(t, K, 'ranked', now - 31), /tương lai/);
+  assert.throws(() => verifyTicket(signTicket({ sub: 'u1', exp: now + 3600 }, K, now), K, 'ranked', now), /thời hạn/);
+  assert.throws(() => verifyTicket(signTicket({ sub: 'a b' }, K, now), K, 'ranked', now), /mã người chơi/);
+  assert.throws(() => verifyTicket(null, K, 'ranked', now), /thiếu vé/);
+  const L = new TicketLedger();
+  assert.equal(L.use(c, now), true);
+  assert.equal(L.use(c, now), false);
+  assert.equal(L.use(verifyTicket(signTicket({ sub: 'u1' }, K, now), K, 'ranked', now), now), true);
+  // hết hạn thì xóa khỏi sổ
+  L.use(c, now + TICKET_TTL + 60);
+  assert.ok(L.size <= 2);
 });

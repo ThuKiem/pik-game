@@ -7,6 +7,9 @@ do $$ begin
 end $$;
 create schema if not exists auth;
 create table if not exists auth.users(id uuid primary key, email text);
+-- hai cột Supabase có sẵn, dùng cho cờ verified của vé vào trận
+alter table auth.users add column if not exists email_confirmed_at timestamptz;
+alter table auth.users add column if not exists is_anonymous boolean not null default false;
 -- như Supabase: auth.uid() đọc "sub" của JWT mà PostgREST đặt vào request.jwt.claims
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(coalesce(current_setting('request.jwt.claim.sub', true),
