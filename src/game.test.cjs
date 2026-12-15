@@ -132,3 +132,46 @@ test('Ngưỡng sao của mọi bài tập', () => {
   const stars = vm.runInNewContext(section('const starsOf=', 'function drillFinish')+'starsOf');
   assert.deepEqual([0,4,5,6,7,8,9,10].map(stars),[0,0,1,1,2,2,3,3]);
 });
+
+test('Tạm dừng, tiếp tục và tập lại khi chỉ thanh luyện tập đang hiện',()=>{
+  const ui={}, $=id=>ui[id]??={hidden:true}, calls=[];
+  const ctx={$,state:'serve',drill:{id:'serve'},paused:false,clock:{getDelta(){}},
+    resetIN(){},syncToggles(){},endDrillUI(){ctx.drill=null;calls.push('end')},
+    startDrill(id){calls.push(id)},startMatch(){calls.push('match')}};
+  vm.runInNewContext(section('const inMatch=','const helpTabs=')+
+    html.match(/\$\('bPause2'\).onclick=pauseGame;/)[0],ctx);
+  $('dh').hidden=false;
+  $('bPause2').onclick();
+  assert.equal(ctx.paused,true);
+  assert.equal($('pause').hidden,false);
+  $('bResume').onclick();
+  assert.equal(ctx.paused,false);
+  assert.equal($('pause').hidden,true);
+  ctx.state='over';
+  $('bPause2').onclick();
+  assert.equal(ctx.paused,false);
+  ctx.state='rally';
+  $('bPause2').onclick();
+  $('bRestart').onclick();
+  assert.deepEqual(calls,['end','serve']);
+  assert.equal(ctx.paused,false);
+  $('dh').hidden=true;
+  $('bPause').onclick();
+  assert.equal(ctx.paused,false);
+  $('hud').hidden=false;
+  $('bPause').onclick();
+  assert.equal(ctx.paused,true);
+});
+
+test('Tạo âm thanh bóng tại máy và chỉ tải tệp khán giả có sẵn',()=>{
+  const files=[],samples=[];
+  const ctx={AC:{sampleRate:44100,createBuffer(){return {copyToChannel(data){
+    samples.push(data.some(v=>v!==0)&&data.every(Number.isFinite));
+  }}}},fetch(url){files.push(url);return Promise.resolve({ok:false})}};
+  vm.runInNewContext(section('const SND={}', 'function snd(kind')+
+    section('let CROWD=null;', 'function crowd(kind)')+'sndInit();sndInit();',ctx);
+  assert.deepEqual(files,['sfx/crowd-clap.mp3']);
+  assert.ok(fs.existsSync('site/'+files[0]));
+  assert.equal(samples.length,16);
+  assert.ok(samples.every(Boolean));
+});
