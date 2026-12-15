@@ -98,11 +98,52 @@ function stepBall(s, dt, onBounce) {
     }
   }
 }
+const AI_LEVELS = Object.freeze({
+  easy: Object.freeze({ name: "Dễ", sp: 0.78, err: 0.26, react: 0.42, deep: 0.55, iq: 0.25, read: 0.1 }),
+  mid: Object.freeze({ name: "Vừa", sp: 0.93, err: 0.13, react: 0.24, deep: 0.75, iq: 0.55, read: 0.35 }),
+  hard: Object.freeze({ name: "Khó", sp: 1.06, err: 0.05, react: 0.1, deep: 0.9, iq: 1, read: 0.8 }),
+  pro: Object.freeze({ name: "Pro", sp: 1.12, err: 0.03, react: 0.06, deep: 0.95, iq: 1.15, read: 0.95, arm: 1.12, pw: 1.08 })
+});
+function aiLevels() {
+  const out = {};
+  for (const k of Object.keys(AI_LEVELS)) out[k] = { ...AI_LEVELS[k] };
+  return out;
+}
+function pickIntent(lvl, oz, az, rand) {
+  const r = rand();
+  if (lvl === "easy") return r < 0.65 ? "giu" : r < 0.92 ? "tan" : "bat";
+  if (lvl === "mid") {
+    if (az < 4) return r < 0.55 ? "giu" : r < 0.88 ? "tan" : "bat";
+    return r < 0.4 ? "giu" : r < 0.88 ? "tan" : "bat";
+  }
+  if (oz < 3.2 && r < 0.22) return "bat";
+  if (az < 4) return r < 0.62 ? "giu" : "tan";
+  if (oz > 5) return r < 0.5 ? "giu" : r < 0.9 ? "tan" : "bat";
+  return r < 0.35 ? "giu" : "tan";
+}
+function pickServe(lvl, rand) {
+  const r = rand();
+  if (lvl === "easy") return "giu";
+  if (lvl === "mid") return r < 0.75 ? "giu" : "tan";
+  return r < 0.5 ? "giu" : r < 0.85 ? "tan" : "bat";
+}
+function pickKind(intent, n, F, oz, h) {
+  const fz = Math.abs(F.z);
+  if (n === "smash" && intent !== "giu" && F.y > 1.45 * h / 1.62) return "smash";
+  if (intent === "giu") return fz < COURT.K + 1.3 ? "dink" : "drop";
+  if (intent === "tan") return "drive";
+  return oz < 4.5 ? "lob" : "short";
+}
 export {
+  AI_LEVELS,
   COURT,
   PHYS,
+  aiLevels,
   hasWon,
   isGamePoint,
+  pickIntent,
+  pickKind,
+  pickServe,
   scorePoint,
   stepBall
 };

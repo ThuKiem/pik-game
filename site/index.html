@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.81</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.82</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -891,7 +891,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint,COURT,PHYS,stepBall} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh và vật lý bóng, mã nguồn ở packages/shared
+import {scorePoint,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng và quyết định của máy, mã nguồn ở packages/shared
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -1820,8 +1820,7 @@ function standFor(A,n,Pt){const off=A.contact[n].p.clone().applyAxisAngle(UP,A.f
 function bouncePoint(st){const s=st?{p:st.p.clone(),v:st.v.clone(),w:st.w,netted:st.netted}:{p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted};let bp=null;for(let i=0;i<300&&!bp;i++)phys(s,1/120,p=>{bp=p;return true});return bp}
 
 // ---------- game state ----------
-const DIFF={easy:{name:'Dễ',sp:.78,err:.26,react:.42,deep:.55,iq:.25,read:.1},mid:{name:'Vừa',sp:.93,err:.13,react:.24,deep:.75,iq:.55,read:.35},hard:{name:'Khó',sp:1.06,err:.05,react:.1,deep:.9,iq:1,read:.8},
- pro:{name:'Pro',sp:1.12,err:.03,react:.06,deep:.95,iq:1.15,read:.95,arm:1.12,pw:1.08}}; // Pro: mở khi vô địch Đánh giải Khó (proOpen)
+const DIFF=aiLevels(); // bảng độ khó Dễ/Vừa/Khó/Pro ở packages/shared (AI_LEVELS); bản sao sửa được vì Đánh giải đổi theo vòng. Pro: mở khi vô địch Đánh giải Khó (proOpen)
 const isHard=()=>diff==='hard'||diff==='pro'; // Pro chơi theo luật mức Khó, chỉ máy mạnh hơn
 function proOpen(){try{return(JSON.parse(localStorage.getItem('pik_cups'))||{}).hard>0}catch(e){return false}}
 let diff='mid',noAssist=false,autoP=false,rules='std';
@@ -1916,18 +1915,10 @@ function doServe(k='giu',aim=0,sg=null){const S=SV();if(state!=='serve'||!S.srv|
  if(!S.srv.planned)S.srv=planServe(S);Object.assign(S.srv,{started:true,t:0,k,aim,g:S===P?sg:null});
  // the whole body serves, not just the arm: legs, hips and torso come from the mocap forehand, timed so its contact frame meets the ball
  {const a=play(S,'forehand',.25);a.time=Math.max(0,data.clips.forehand.hit-S.srv.tc)}if(S===P&&!autoP){hint('');resetIN()}}
-function aiIntent(A,lvl=diff){const O=foe(A),oz=Math.abs(O.holder.position.z),az=Math.abs(A.holder.position.z),r=Math.random();
- if(lvl==='easy')return r<.65?'giu':r<.92?'tan':'bat';
- if(lvl==='mid'){if(az<4)return r<.55?'giu':r<.88?'tan':'bat';return r<.4?'giu':r<.88?'tan':'bat'}
- if(oz<3.2&&r<.22)return'bat';if(az<4)return r<.62?'giu':'tan';if(oz>5)return r<.5?'giu':r<.9?'tan':'bat';return r<.35?'giu':'tan'}
-function aiServe(){const r=Math.random();if(diff==='easy')return'giu';if(diff==='mid')return r<.75?'giu':'tan';return r<.5?'giu':r<.85?'tan':'bat'}
-function chooseKind(A,intent,n,F){
- const O=foe(A),oz=Math.abs(O.holder.position.z),fz=Math.abs(F.z);
- if(n==='smash'&&intent!=='giu'&&F.y>1.45*A.H/1.62)return'smash';
- if(intent==='giu')return fz<K+1.3?'dink':'drop';
- if(intent==='tan')return'drive';
- return oz<4.5?'lob':'short';
-}
+// quyết định của máy nằm ở packages/shared (pickIntent, pickServe, pickKind); ở đây chỉ đọc vị trí trên sân rồi gọi
+function aiIntent(A,lvl=diff){const O=foe(A);return pickIntent(lvl,Math.abs(O.holder.position.z),Math.abs(A.holder.position.z),Math.random)}
+function aiServe(){return pickServe(diff,Math.random)}
+function chooseKind(A,intent,n,F){return pickKind(intent,n,F,Math.abs(foe(A).holder.position.z),A.H)}
 const canSmash=(A,F)=>F.y>1.15*A.H/1.62;
 function humanKind(A,k,n,F,alt){if(diff==='easy')return chooseKind(A,k,n,F);
  const m=PAIR[k][alt?1:0];return m==='smash'&&!canSmash(A,F)?'drive':m}
