@@ -91,7 +91,8 @@ test('Hai bản cùng số sao nhưng khác vòng phải hỏi người chơi', 
   const ctx = {
     prefs:{name:'Test'}, ACC:{s:{uid:'test'}}, accHomeBtn(){}, renderAcc(){},
     accPull:async()=>({data:snapshot(0)}), accSnap:()=>snapshot(2),
-    clearTimeout, accTimer:0, $:()=>({hidden:false})
+    clearTimeout, accTimer:0, $:()=>({hidden:false}),
+    ACC_KEYS:['pik_tour'], walAttach(){}, walOpen:async()=>({stars:0}), walFlush(){} // v.83: ví Sao máy chủ
   };
   vm.runInNewContext(section('function accSum(d)', 'function accApply') +
     section('async function accAfterLogin', '// ---------- giao diện'), ctx);
