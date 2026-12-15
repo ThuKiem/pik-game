@@ -2515,19 +2515,25 @@ function touchSpan(){
  const [a,b]=courtTouches.values();
  return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
 }
-const courtCanvas=R.domElement;
-courtCanvas.addEventListener('pointerdown',e=>{
+stage.addEventListener('pointerdown',e=>{
+ // Vùng bắt cần chạy phủ cả nửa sân trái, chỉ loại phần tay cầm.
+ if(e.target!==R.domElement&&e.target!==jz)return;
+ if(joy.on&&!courtTouches.has(joy.id)||joy.x||joy.y)return;
+ if(e.target===jz&&!joy.on){
+  const pad=jb.getBoundingClientRect();
+  if(e.clientX>=pad.left&&e.clientX<=pad.right&&e.clientY>=pad.top&&e.clientY<=pad.bottom)return;
+ }
  if(e.pointerType!=='touch'||paused||state==='menu'||state==='over'||courtTouches.size>=2)return;
  courtTouches.set(e.pointerId,e);
- courtCanvas.setPointerCapture(e.pointerId);
  if(courtTouches.size!==2)return;
+ if(courtTouches.has(joy.id))jEnd(courtTouches.get(joy.id));
  e.stopImmediatePropagation();
  // Hủy cú chạm sân ở mức Dễ khi ngón thứ hai bắt đầu zoom.
  if(courtTouches.has(IN.pid)){IN.pid=null;resetIN()}
  const key=cameraKey();
  pinch={key,distance:Math.max(10,touchSpan()),zoom:cameraZoom(key)};
 },true);
-courtCanvas.addEventListener('pointermove',e=>{
+stage.addEventListener('pointermove',e=>{
  if(!courtTouches.has(e.pointerId))return;
  courtTouches.set(e.pointerId,e);
  if(!pinch||paused||state==='menu'||pinch.key!==cameraKey())return;
@@ -2536,7 +2542,7 @@ courtCanvas.addEventListener('pointermove',e=>{
 function endCourtTouch(e){
  if(courtTouches.delete(e.pointerId))finishPinch();
 }
-for(const type of ['pointerup','pointercancel','lostpointercapture'])courtCanvas.addEventListener(type,endCourtTouch);
+for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,endCourtTouch,true);
 window.addEventListener('blur',()=>{finishPinch();courtTouches.clear()});
 $('bCam').addEventListener('click',e=>{
  e.stopPropagation();
@@ -2582,12 +2588,11 @@ const courtViews={
 };
 const courtCenter=new V3(0,.7,0),viewPoint=new V3();
 let fitWidth=0,fitHeight=0,viewZoom=1,wasPlaying=false;
-let leftEdge,rightEdge,lowEdge,highEdge,nearDepth;
+let leftEdge,rightEdge,lowEdge,highEdge;
 // Tọa độ trên mặt phẳng cách camera một đơn vị, trước khi phóng.
 function includeInView(x,y,z,pad){
  viewPoint.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);
  const depth=Math.max(.1,-viewPoint.z);
- nearDepth=Math.min(nearDepth,depth);
  leftEdge=Math.min(leftEdge,(viewPoint.x-pad)/depth);
  rightEdge=Math.max(rightEdge,(viewPoint.x+pad)/depth);
  lowEdge=Math.min(lowEdge,(viewPoint.y-pad)/depth);
@@ -2595,7 +2600,7 @@ function includeInView(x,y,z,pad){
 }
 function fitCourt(cm,portrait,dt,snap){
  cam.updateMatrixWorld();
- leftEdge=lowEdge=nearDepth=Infinity;
+ leftEdge=lowEdge=Infinity;
  rightEdge=highEdge=-Infinity;
  for(const x of [-3.35,3.35])for(const z of [-7.65,7.65]){
   includeInView(x,0,z,0);
@@ -2619,7 +2624,6 @@ function fitCourt(cm,portrait,dt,snap){
  viewZoom=snap?target:viewZoom+(target-viewZoom)*(1-Math.exp(-dt*14));
  const scale=Math.min(horizontal*cam.aspect/fitWidth,(bottom-top)/fitHeight)*viewZoom;
  cam.fov=360/Math.PI*Math.atan(1/scale);
- cam.near=Math.max(.05,nearDepth-1.5);
  cam.updateProjectionMatrix();
  const matrix=cam.projectionMatrix.elements;
  matrix[9]=(lowEdge+highEdge)*scale/2-(1-top-bottom);
