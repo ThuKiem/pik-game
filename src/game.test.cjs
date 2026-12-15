@@ -175,3 +175,58 @@ test('Tạo âm thanh bóng tại máy và chỉ tải tệp khán giả có s�
   assert.equal(samples.length,16);
   assert.ok(samples.every(Boolean));
 });
+
+function legacyProfileHarness(initial = {}) {
+  const values = new Map(Object.entries(initial).map(([key,value]) => [key,JSON.stringify(value)]));
+  const ctx = {
+    LS: {
+      get(key, fallback) { return values.has(key) ? JSON.parse(values.get(key)) : fallback; },
+      set(key, value) { values.set(key, JSON.stringify(value)); }
+    },
+    store: { removeItem(key) { values.delete(key); } },
+    ACC: { applying: false }
+  };
+  const keys = html.match(/^const ACC_KEYS=.*;$/m)[0];
+  const local = html.match(/^const ACC_LOCAL3D=.*;/m)[0];
+  vm.runInNewContext(keys + '\n' + local + '\n' +
+    section('function accSnap(', 'function accReload('), ctx);
+  return { ...ctx, read: key => ctx.LS.get(key) };
+}
+
+const legacyFixture = {
+  pik_wallet: 312,
+  pik_items: ['ao-doi', 'giay-bam'],
+  pik_equip: { vot: 'vot-go', ao: 'ao-doi', giay: 'giay-bam', pk: [] },
+  pik_colors: { owned: ['red'] },
+  pik3d: { bsz: 'l', learned: true, drills: { dmid: 2 } },
+  pik_cups: { hard: 1 },
+  unrelated: 'device'
+};
+
+test('Sao lưu v.82 giữ ví, đồ, trang bị và tiến độ, bỏ cỡ nút riêng của máy', () => {
+  const game = legacyProfileHarness(legacyFixture);
+  const saved = JSON.parse(JSON.stringify(game.accSnap()));
+  assert.deepEqual(saved, {
+    pik_wallet: 312,
+    pik_items: ['ao-doi', 'giay-bam'],
+    pik_equip: { vot: 'vot-go', ao: 'ao-doi', giay: 'giay-bam', pk: [] },
+    pik_colors: { owned: ['red'] },
+    pik3d: { learned: true, drills: { dmid: 2 } },
+    pik_cups: { hard: 1 }
+  });
+  assert.equal(game.read('pik3d').bsz, 'l');
+});
+
+test('Khôi phục hồ sơ v.82 giữ cỡ nút tại máy đích, áp đúng số dư và đồ từ bản sao', () => {
+  const source = legacyProfileHarness(legacyFixture);
+  const target = legacyProfileHarness({
+    pik_wallet: 900, pik_items: ['cu'], pik3d: { bsz: 's' }, pik_wins: 4, unrelated: 'target'
+  });
+  target.accApply(JSON.parse(JSON.stringify(source.accSnap())));
+  assert.equal(target.read('pik_wallet'), 312);
+  assert.deepEqual(target.read('pik_items'), legacyFixture.pik_items);
+  assert.deepEqual(target.read('pik_equip'), legacyFixture.pik_equip);
+  assert.deepEqual(target.read('pik3d'), { bsz: 's', learned: true, drills: { dmid: 2 } });
+  assert.equal(target.read('pik_wins'), undefined);
+  assert.equal(target.read('unrelated'), 'target');
+});
