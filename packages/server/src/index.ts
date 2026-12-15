@@ -6,10 +6,17 @@ import { fileURLToPath } from 'node:url';
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { MatchRoom } from './room.ts';
+import { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, ranked } from './ranked.ts';
+import { storeFromEnv } from './store.ts';
 
 export { MatchRoom, config } from './room.ts';
 export { MatchEngine, seededRand } from './engine.ts';
 export { AutoPlayer } from './autoplayer.ts';
+export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, ranked, resetQueue, runQueue } from './ranked.ts';
+export { RankedQueue, QUEUE_DEFAULTS } from './matchmaker.ts';
+export { MemoryStore, SupabaseStore, storeFromEnv } from './store.ts';
+export { BotPlayer } from './bot.ts';
+export * from './rating.ts';
 
 /** Tên phòng 1v1 mà máy khách gọi joinOrCreate. */
 export const ROOM_1V1 = 'pik_1v1';
@@ -30,12 +37,15 @@ async function sdkPath(): Promise<string> {
   return path.join(path.dirname(req.resolve('@colyseus/sdk/package.json')), 'dist/colyseus.js');
 }
 
-export interface StartOptions { port?: number; host?: string; testPage?: boolean }
+export interface StartOptions { port?: number; host?: string; testPage?: boolean; /** Lấy kho kết quả theo biến môi trường (mặc định khi chạy thật). */ storeFromEnv?: boolean }
 
 export async function startServer(opts: StartOptions = {}) {
   const hs = http.createServer();
   const gs = new Server({ transport: new WebSocketTransport({ server: hs }), greet: false });
   gs.define(ROOM_1V1, MatchRoom);
+  gs.define(ROOM_QUEUE, QueueRoom);
+  gs.define(ROOM_RANKED, RankedMatchRoom);
+  if (opts.storeFromEnv) ranked.store = storeFromEnv();
   const port = opts.port ?? 2567;
   await gs.listen(port, opts.host);
   const files = { ...STATIC };

@@ -51,7 +51,7 @@ Tua nhanh 6 lần thì mọi độ rung thật của bộ hẹn giờ cũng bị
 ## Chưa làm trong mốc này
 
 - Game 3D (`site/index.html`) chưa nối vào phòng này; trận 2 máy qua PeerJS của game giữ nguyên. Nối game vào máy chủ là PR sau.
-- Ghép trận theo MMR, bot lấp chỗ, ghi kết quả và Sao lên Supabase: PR riêng tiếp theo. Phòng đã có chỗ móc `onResult` với đủ tỷ số, từng điểm, số cú và số lần bị từ chối.
+- Ghép trận theo MMR, bot lấp chỗ và ghi kết quả, MMR: xem [xep-hang.md](xep-hang.md). Sao cho trận xếp hạng chưa có.
 - Chưa có vé vào trận ký bằng máy chủ (get-match-ticket); ai biết địa chỉ cũng vào được phòng. Chưa đưa lên máy chủ nào.
 - Đánh đôi chưa có trên máy chủ.
 

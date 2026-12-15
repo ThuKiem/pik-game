@@ -7,6 +7,7 @@ import { Room, type Client } from '@colyseus/core';
 import { MatchEngine, type EngineEvent, type MatchResult, type Result } from './engine.ts';
 import { MatchState, PlayerState } from './schema.ts';
 import type { Side } from './shared.js';
+import type { BotPlayer } from './bot.ts';
 
 /** Số tin nhắn tối đa mỗi giây của một máy khách. Quá thì bỏ. */
 export const RATE_LIMIT = 60;
@@ -42,7 +43,9 @@ export class MatchRoom extends Room<{ state: MatchState }> {
   result: MatchResult | null = null;
   /** Gọi khi hết trận (giai đoạn sau: ghi MMR, Sao). */
   onResult?: (r: MatchResult, room: MatchRoom) => void;
-  private sides = new Map<string, Side>();
+  /** Bot lấp chỗ (chỉ phòng xếp hạng đặt). Bot giữ một phía sân, không có máy khách. */
+  bot: BotPlayer | null = null;
+  protected sides = new Map<string, Side>();
   private rate = new Map<string, { win: number; n: number }>();
 
   onCreate(options: MatchRoomOptions = {}) {
@@ -92,9 +95,15 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     if (type !== 'move') this.flush();
   }
 
-  onJoin(client: Client, options: MatchRoomOptions = {}) {
+  /** Phía sân cho người mới vào (phòng xếp hạng đổi thành phía đã giữ chỗ). */
+  protected sideFor(_client: Client, _options: MatchRoomOptions): Side {
     const used = new Set(this.sides.values());
-    const side: Side = used.has(0) ? 1 : 0;
+    if (this.bot) used.add(this.bot.side);
+    return used.has(0) ? 1 : 0;
+  }
+
+  onJoin(client: Client, options: MatchRoomOptions = {}) {
+    const side = this.sideFor(client, options);
     this.sides.set(client.sessionId, side);
     const p = new PlayerState();
     p.side = side; p.name = String(options.name ?? '').slice(0, 24) || (side === 0 ? 'Người 1' : 'Người 2');
@@ -107,8 +116,8 @@ export class MatchRoom extends Room<{ state: MatchState }> {
   }
 
   /** Bắt đầu khi đủ hai người và cả hai đang kết nối (người rớt mạng lúc chờ thì đợi họ vào lại). */
-  private tryStart() {
-    if (this.engine.phase !== 'waiting' || this.sides.size < 2) return;
+  protected tryStart() {
+    if (this.engine.phase !== 'waiting' || this.sides.size + (this.bot ? 1 : 0) < 2) return;
     for (const id of this.sides.keys()) if (!this.state.players.get(id)?.connected) return;
     this.lock();
     this.engine.start();
@@ -116,7 +125,7 @@ export class MatchRoom extends Room<{ state: MatchState }> {
   }
 
   /** Thông tin cho người mới vào hoặc vừa vào lại: phía của mình, luật, và sự kiện gần nhất để vẽ lại sân. */
-  private welcome(side: Side) {
+  protected welcome(side: Side) {
     const e = this.engine;
     return { side, rules: e.rules, target: e.target, now: e.now, scale: config.timeScale, phase: e.phase, score: [...e.score], server: e.server, lastServe: e.lastServe, lastLaunch: e.lastLaunch, reconnectSeconds: config.reconnectSeconds };
   }
@@ -165,6 +174,10 @@ export class MatchRoom extends Room<{ state: MatchState }> {
   private step(dtMs: number) {
     this.engine.advance((dtMs / 1000) * config.timeScale);
     this.flush();
+    if (this.bot && this.engine.phase !== 'ended') {
+      this.bot.tick(this.engine, this.engine.position((1 - this.bot.side) as Side));
+      this.flush();
+    }
   }
 
   /** Phát sự kiện mới và cập nhật trạng thái đồng bộ. */
@@ -180,15 +193,26 @@ export class MatchRoom extends Room<{ state: MatchState }> {
       const pos = e.position(side);
       p.x = pos.x; p.z = pos.z;
     }
+    const bp = this.bot && st.players.get(BOT_ID);
+    if (bp && this.bot) { const pos = e.position(this.bot.side); bp.x = pos.x; bp.z = pos.z; }
   }
 
   private emit(ev: EngineEvent) {
+    this.bot?.onEvent(ev, this.engine.now);
     this.broadcast(ev.type, ev);
     if (ev.type === 'end' && !this.result) {
       this.result = this.engine.result();
-      if (this.result) this.onResult?.(this.result, this);
+      if (this.result) this.finish(this.result);
       // để máy khách kịp nhận kết quả rồi mới đóng phòng
       this.clock.setTimeout(() => this.disconnect(), 10_000);
     }
   }
+
+  /** Gọi đúng một lần khi hết trận (phòng xếp hạng ghi kết quả và MMR ở đây). */
+  protected finish(r: MatchResult) {
+    this.onResult?.(r, this);
+  }
 }
+
+/** Khóa của bot trong state.players (không trùng sessionId của máy khách). */
+export const BOT_ID = 'bot';

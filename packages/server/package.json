@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 \"test/*.test.mjs\"",
     "test:roi-phong": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/roi-phong.test.mjs",
+    "test:xep-hang": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/xep-hang-don-vi.test.mjs test/xep-hang.test.mjs",
     "test:do-tre": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/do-tre-that.mjs"
   },
   "engines": {
