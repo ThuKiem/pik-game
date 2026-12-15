@@ -125,6 +125,8 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .pop.shot.giu{background:var(--giu);color:#fff}.pop.shot.tan{background:var(--tan);color:#fff}.pop.shot.bat{background:var(--bat);color:#fff}
 .pop.gr{border-color:var(--ink);font-size:15px}.pop.gr.ok{background:var(--y)}.pop.gr.early{background:#FFE98A}.pop.gr.late{background:#9fd3ff}
 .pop.cheer{font-size:32px;color:var(--y);background:none;border:0;-webkit-text-stroke:2px var(--ink);transform:translate(-50%,-50%) rotate(-4deg)}
+.notes .pop.compact{position:static;transform:none;animation:compactFade 1s ease-out forwards}
+@keyframes compactFade{0%,100%{opacity:0}12%,78%{opacity:1}}
 @keyframes popup{0%{opacity:0;margin-top:8px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-20px}}
 .meter{position:absolute;left:calc(12px + var(--sl));top:calc(80px + var(--st));display:flex;z-index:4;pointer-events:none}
 .meter b{display:flex;align-items:flex-end;gap:2px}
@@ -617,7 +619,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <button class="ybtn" id="bResume">Tiếp tục</button>
   <div class="grid2"><button id="bRestart">Chơi lại</button><button id="bHow">Hướng dẫn</button></div>
   <div class="tgs" id="tgsP"></div>
-  <button class="bNt" id="bNtP" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
+  <button class="bNt" id="bNtP" style="width:100%;margin-top:8px">Thông báo trong trận: Tinh gọn</button>
   <button id="bCtlP" style="width:100%;margin-top:8px">Kiểu nút: 3 Nút</button>
   <button class="link" id="bExit">Thoát về trang chủ</button>
  </div></div>
@@ -800,7 +802,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="group-content">
      <button id="bCamS">Góc camera: Sau lưng</button>
      <button id="bThS">Giao diện: Xanh trời</button>
-     <button class="bNt" id="bNtS">Thông báo trong trận: Ít</button>
+     <button class="bNt" id="bNtS">Thông báo trong trận: Tinh gọn</button>
      <div class="tgs" id="displaySwitches"></div>
     </div>
    </details>
@@ -2317,9 +2319,31 @@ function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurs
  el.style.setProperty('--d',kind==='win'||kind==='lose'?'1.9s':'1.6s');el.style.setProperty('--r0',(Math.random()<.5?-1:1)*(8+Math.random()*8)+'deg');
  el.className='ptc k-'+(kind==='lose'?'op':kind);void el.offsetWidth;el.classList.add('on')}
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
-// how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Ít (default), 0 Tắt. Drills are lessons and keep theirs.
+// how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Tinh gọn (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
-function pop(text,wp,cls,shot){const v=wp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const el=document.createElement('div');el.className='pop '+(cls||'');if(SHOT5[shot])el.dataset.shot=shot;el.textContent=text;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';$('pops').append(el);popFit(el);setTimeout(()=>el.remove(),1000)}
+function pop(text,wp,cls,shot){
+ const compact=!drill&&NL()===1;
+ const ms=!drill&&NL()===2?600:1000;
+ const el=document.createElement('div');
+ el.className='pop '+(cls||'');
+ if(SHOT5[shot])el.dataset.shot=shot;
+ el.textContent=text;
+ if(compact){
+  const notes=$('notes');
+  notes.querySelector('.compact')?.remove();
+  el.classList.add('compact');
+  notes.append(el);
+ }else{
+  const v=wp.clone().project(cam);
+  if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;
+  el.style.left=((v.x+1)/2*100)+'%';
+  el.style.top=((1-v.y)/2*100)+'%';
+  $('pops').append(el);
+  popFit(el);
+ }
+ el.style.animationDuration=ms+'ms';
+ setTimeout(()=>el.remove(),ms)
+}
 // Trung 13/12: hai chữ nổi cùng lúc (ví dụ "Chuẩn!" và "Perfect Shot!") không đè nhau, và không đè bảng điểm, thông báo hay nút
 function popFit(el){const box=$('pops').getBoundingClientRect(),others=[...$('pops').children].filter(o=>o!==el).map(o=>o.getBoundingClientRect());
  for(const id of['hud','meter','tourTag','toast','hint','dailyTag','bSetM','bCam','bKsw','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
@@ -2727,7 +2751,7 @@ let camShown=null;
 const THEMES={sky:'Xanh trời',A:'Đêm sân đèn',B:'Bóng chanh',C:'Hoàng hôn'};
 function thUI(){const t=THEMES[prefs.theme]?prefs.theme:'sky',h=document.documentElement;for(const k of['A','B','C'])h.classList.toggle('th'+k,t===k);$('bThS').textContent='Giao diện: '+THEMES[t]}
 $('bThS').addEventListener('click',()=>{const k=Object.keys(THEMES),i=k.indexOf(THEMES[prefs.theme]?prefs.theme:'sky');prefs.theme=k[(i+1)%k.length];savePrefs();thUI()});thUI();
-const NOTIF={full:'Đầy đủ',less:'Ít',off:'Tắt'};
+const NOTIF={full:'Đầy đủ',less:'Tinh gọn',off:'Tắt'};
 function ntUI(){const k=NOTIF[prefs.notif]?prefs.notif:'less';document.querySelectorAll('.bNt').forEach(b=>b.textContent='Thông báo trong trận: '+NOTIF[k])}
 document.querySelectorAll('.bNt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(NOTIF),i=k.indexOf(NOTIF[prefs.notif]?prefs.notif:'less');prefs.notif=k[(i+1)%k.length];savePrefs();ntUI();if(!NL()&&!drill){hint('');$('toast').hidden=true}}));ntUI();
 function layUI(){const a=prefs.lay==='arc';document.body.classList.toggle('arc',a);$('bLayS').textContent='Xếp nút: '+(a?'Vòng cung':'Tam giác')}
