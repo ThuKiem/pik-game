@@ -809,8 +809,8 @@ function rbGeo(w,h,d,r){const k=[w,h,d,r].join();if(rbCache[k])return rbCache[k]
  s.moveTo(x0+rc,y0);s.lineTo(x1-rc,y0);s.quadraticCurveTo(x1,y0,x1,y0+rc);s.lineTo(x1,y1-rc);s.quadraticCurveTo(x1,y1,x1-rc,y1);s.lineTo(x0+rc,y1);s.quadraticCurveTo(x0,y1,x0,y1-rc);s.lineTo(x0,y0+rc);s.quadraticCurveTo(x0,y0,x0+rc,y0);
  const geo=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,d-2*b),bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:3});geo.translate(0,0,-(d-2*b)/2);return rbCache[k]=geo}
 function rbox(g,w,h,d,r,m,x,y,z,ry=0){const b=new THREE.Mesh(rbGeo(w,h,d,r),m);b.position.set(x,y,z);b.rotation.y=ry;g.add(b);return b}
-// ghế trọng tài kiểu ghế cao sân tennis: 4 chân choãi có giằng, thang leo phía sau, bậc để chân, đệm ngồi, tựa lưng, tay vịn; ngoài trời có ô che; trọng tài ngồi trên ghế
-// mặt trước ghế (trục +z) quay vào sân. o: fr màu khung, met độ kim loại, seat màu đệm, umb màu ô (0 = không ô), ump màu áo trọng tài (0 = không có người)
+// ghế trọng tài kiểu ghế cao sân tennis: 4 chân choãi có giằng, thang leo phía sau, bậc để chân, đệm ngồi, tựa lưng, tay vịn; trọng tài ngồi trên ghế
+// mặt trước ghế (trục +z) quay vào sân. o: fr màu khung, met độ kim loại, seat màu đệm, ump màu áo trọng tài (0 = không có người)
 function refChair(g,x,z,ry,o={}){const ch=new THREE.Group();ch.position.set(x,0,z);ch.rotation.y=ry;g.add(ch);
  const H=1.85,fm=std(o.fr??0xd9dee5,.35,o.met??.6),sm=std(o.seat??0x2f6fb8,.6),dk=std(0x23262c,.7,.2),rub=dk;
  const B=.56,T=.34,lx=(y,s)=>s*(B+(T-B)*y/H);
@@ -825,12 +825,6 @@ function refChair(g,x,z,ry,o={}){const ch=new THREE.Group();ch.position.set(x,0,
  rbox(ch,.8,.05,.76,.02,fm,0,H+.02,0);rbox(ch,.66,.1,.58,.045,sm,0,H+.09,.03);
  for(const s of[-1,1])rod(ch,[s*.31,H,-.33],[s*.33,H+.82,-.4],.022,fm);rbox(ch,.7,.42,.09,.04,sm,0,H+.52,-.39).rotation.x=-.12;rod(ch,[-.34,H+.8,-.41],[.34,H+.8,-.41],.02,fm);
  for(const s of[-1,1]){rod(ch,[s*.37,H+.02,.3],[s*.37,H+.3,.3],.018,fm);rod(ch,[s*.37,H+.3,.3],[s*.37,H+.3,-.38],.018,fm);rbox(ch,.07,.045,.5,.02,dk,s*.37,H+.33,-.02)}
- // ô che nắng: cột sau lưng, mái nón tám múi có diềm
- if(o.umb){const um=new THREE.MeshStandardMaterial({color:o.umb,roughness:.8,side:THREE.DoubleSide}),um2=std(o.umb2??0xffffff,.8);
-  rod(ch,[0,H-.2,-.47],[0,H+1.62,-.47],.022,fm);rod(ch,[0,H+.3,-.47],[0,H+.3,-.4],.02,fm);
-  const c=new THREE.Mesh(new THREE.ConeGeometry(1.05,.42,8,1,true),um);c.position.set(0,H+1.48,-.3);ch.add(c);
-  const v=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,.12,8,1,true),new THREE.MeshStandardMaterial({color:o.umb2??0xffffff,roughness:.8,side:THREE.DoubleSide}));v.position.set(0,H+1.21,-.3);ch.add(v);
-  const t=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),um2);t.position.set(0,H+1.72,-.3);ch.add(t)}
  // bảng ghi chép kẹp trên tay vịn
  rbox(ch,.2,.02,.27,.01,std(0x9a6234,.75),.37,H+.37,.12).rotation.z=.1;
  // trọng tài: ngồi giữa ghế, đội mũ lưỡi trai trắng, không cổ vũ
@@ -970,7 +964,7 @@ VEN.park=()=>{const g=new THREE.Group();
  // người chạy bộ trên lối đi
  person(g,W/2+9.2,-5,0xe4572e,false,1);person(g,W/2+9.8,-7.2,0x22b5b0,false,2);person(g,-(W/2+9.6),-12.2,0x2f6fb8,true,3);
  // ghế chờ có túi và giỏ bóng
- refChair(g,-(W/2+1.6),.6,Math.PI/2,{fr:0x2e6b45,met:.2,seat:0xf5b301,umb:0x2e6b45,umb2:0xf5b301});
+ refChair(g,-(W/2+1.6),.6,Math.PI/2,{fr:0x2e6b45,met:.2,seat:0xf5b301});
  courtside(g,W/2+3.9,2.4,-Math.PI/2);{const bag=new THREE.Mesh(new THREE.CapsuleGeometry(.2,.5,3,10),std(0xc9cdd6,.7));bag.rotation.z=Math.PI/2;bag.position.set(W/2+3.9,.72,1.6);g.add(bag)}
  return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#3d8fe0'],[.45,'#9fd2f6'],[.52,'#e8f5ff'],[1,'#e8f5ff']],fog:[0xdff0fb,45,150],hemi:[0xffffff,0x5f8f6a,1.15],sun:[0xfff3e0,2.6,6,14,9],ground:0x7cc05e,surr:0x3f8f5a,court:0x2f6db8,kit:0x5c9fdc,exp:1.05}};
 
@@ -1154,7 +1148,7 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  for(const s of[-1,1])for(const z of[-6,1,7]){const b=new THREE.Group();b.position.set(s*(W/2+7.3),0,z);b.rotation.y=s<0?Math.PI/2:-Math.PI/2;g.add(b);box(b,1.8,.08,.5,std(0xb0a89a,.9),0,.45,0);box(b,1.8,.4,.06,std(0xb0a89a,.9),0,.75,-.24);for(const u of[-.7,.7])box(b,.12,.45,.45,std(0x8a8378,.9),u,.22,0)}
  person(g,-(W/2+7.3),-6.2,0xe4572e,true,0);person(g,-(W/2+7.3),-5.6,0x2f6fb8,true,1);person(g,W/2+7.3,1,0xf5b301,true,2);
  person(g,-8,-(L/2+9.5),0xffffff,false,3);person(g,-7.4,-(L/2+9.3),0xd946ef,false,0);person(g,12,-(L/2+8.8),0x22a06b,false,1);
- courtside(g,W/2+3.9,2.2,-Math.PI/2);refChair(g,-(W/2+1.6),.6,Math.PI/2,{fr:0xf4f4f2,met:.3,seat:0x3a3f8f,umb:0x1f3b63,umb2:0xffffff,cap:0x1f3b63});
+ courtside(g,W/2+3.9,2.2,-Math.PI/2);refChair(g,-(W/2+1.6),.6,Math.PI/2,{fr:0xf4f4f2,met:.3,seat:0x3a3f8f,cap:0x1f3b63});
  // xe hơi đỗ bên đường
  {const cc=[0xffffff,0x1d1f33,0xc62828,0x9aa4b4,0x2f6fb8];[-20,-11,9,18,27].forEach((x,k)=>car(g,x,-(L/2+10.6),Math.PI/2,cc[k]))}
  // mây
