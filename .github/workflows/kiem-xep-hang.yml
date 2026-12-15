@@ -1,0 +1,39 @@
+# Kiểm Xếp hạng 1v1 (ghép trận, bot, MMR): hàm SQL pik_record_match trên Postgres trống
+# (ghi một lần theo mã trận, gọi cùng lúc, trận gặp bot không đổi MMR, quyền của máy khách).
+# Phần máy chủ trận (hàng chờ, bot, ghi một lần qua mạng) chạy trong kiem-may-chu.yml (npm test -w @pik/server).
+# Tách tệp riêng để không đụng các bước kiểm sẵn có.
+name: Kiểm xếp hạng
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'packages/server/**'
+      - '.github/workflows/kiem-xep-hang.yml'
+permissions:
+  contents: read
+jobs:
+  xep-hang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm kết quả trận và MMR trên cơ sở dữ liệu
+        run: node --test supabase/test/xep-hang.test.mjs
