@@ -1,0 +1,3 @@
+# Bản dựng lõi dùng chung luôn ở dạng LF để so từng byte với bản dựng mới trên mọi hệ điều hành
+site/shared/*.js text eol=lf
+packages/shared/** text eol=lf

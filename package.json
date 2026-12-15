@@ -2,11 +2,13 @@
   "name": "pik-game",
   "private": true,
   "description": "PIK! — site/ là bản xuất bản trực tiếp; packages/ là mã nguồn TypeScript dựng vào site/",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "build": "npm run build -w @pik/shared",
     "typecheck": "npm run typecheck -w @pik/shared",
-    "test": "node --test src/game.test.cjs packages/shared/test/*.test.mjs",
+    "test": "node --test src/game.test.cjs \"packages/shared/test/*.test.mjs\"",
     "check:shared": "node scripts/check-shared-build.mjs"
   },
   "devDependencies": {
@@ -14,6 +16,6 @@
     "vite": "7.3.8"
   },
   "engines": {
-    "node": ">=20.19"
+    "node": ">=22.12"
   }
 }

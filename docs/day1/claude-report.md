@@ -45,7 +45,8 @@ Nơi gọi `point`: luật bếp và đỡ giao sai người (`hitBall`), bóng 
 
 ## 3. TypeScript + Vite tối thiểu (đã chạy)
 
-- Gốc repo: `package.json` (workspace `packages/*`), `package-lock.json`, TypeScript 5.9.3, Vite 7.3.8 (cần Node 20.19 trở lên).
+- Gốc repo: `package.json` (workspace `packages/*`), `package-lock.json`, TypeScript 5.9.3, Vite 7.3.8 (cần Node 22.12 trở lên, vì `npm test` dùng mẫu tệp của `node --test`).
+- `.gitattributes` giữ `site/shared/*.js` và `packages/shared/**` ở dạng LF trên mọi máy (Windows có `core.autocrlf=true` cũng vậy).
 - `packages/shared`: `tsconfig.json` (strict), `vite.config.ts` dựng một tệp ES module không rút gọn vào `site/shared/pik-shared.js`.
 - Cloudflare Pages vẫn xuất bản thẳng `site/`, không cần lệnh dựng trên máy chủ. Trang nạp lõi bằng `import {scorePoint} from './shared/pik-shared.js'`. Chỉ có một bản logic: sửa `packages/shared/src`, chạy dựng, commit cả bản dựng.
 
@@ -64,7 +65,9 @@ Bản xem thử của PR #78: https://day1-shared-core.pik-game.pages.dev (Cloud
 
 Kiểm bản xuất: mở trang xem thử, đấu một trận luật Chuẩn và một trận luật Nhanh, xem điểm, đổi giao và người giao trận đôi; hoặc `npx http-server site` rồi mở `http://localhost:8080`. Thử máy đấu máy tới hết trận: thêm `#test,40000,auto,mid,fast,moon,truu,stopdone` (hoặc `std`, thêm `,dbl` cho trận đôi).
 
-Đề xuất cho Codex (CI thuộc luồng Codex nên mình chưa sửa `.github/workflows/kiem-game.yml`): thêm bước `npm ci`, `npm run check:shared`, `npm test`.
+CI (Trung giao 15/12 sau review của Codex): `.github/workflows/kiem-loi-chung.yml` chạy `npm ci`, `npm run typecheck`, `npm run check:shared` và kiểm thử lõi trên Node 22. Tách tệp riêng để không đụng `kiem-game.yml` mà nhánh kiểm thử của Codex đang sửa.
+
+`npm run check:shared` gọi thẳng API của Vite thay vì chạy `npm` qua tiến trình con, nên không còn lỗi `spawnSync npm ENOENT` trên Windows mà Codex báo. Tệp có CR (CRLF) bị báo lỗi riêng để dễ nhận ra.
 
 ## 4. Phụ thuộc còn thiếu (danh sách, chưa sửa)
 

@@ -1,0 +1,26 @@
+# Kiểm lõi dùng chung packages/shared (Trung 15/12, sau review của Codex cho PR #78):
+# kiểu TypeScript, tệp dựng site/shared khớp mã nguồn, và kiểm thử của lõi.
+# Tách tệp riêng để không đụng kiem-game.yml mà nhánh kiểm thử của Codex đang sửa.
+name: Kiểm lõi dùng chung
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  loi-chung:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Kiểm kiểu TypeScript
+        run: npm run typecheck
+      - name: Tệp dựng site/shared khớp mã nguồn
+        run: npm run check:shared
+      - name: Kiểm thử lõi dùng chung
+        run: node --test "packages/shared/test/*.test.mjs"
