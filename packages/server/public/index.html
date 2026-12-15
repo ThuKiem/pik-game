@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PIK! · Thử trận 1v1 qua máy chủ</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; background: #0f1a14; color: #e8f2ea; display: flex; flex-direction: column; align-items: center; touch-action: none; user-select: none; }
+  header { width: 100%; max-width: 520px; padding: 8px 12px; box-sizing: border-box; }
+  #score { font-size: 28px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; }
+  #score small { font-size: 13px; font-weight: 400; opacity: .8; }
+  #info, #net { font-size: 13px; opacity: .85; min-height: 18px; }
+  #log { font-size: 12px; opacity: .7; height: 54px; overflow: hidden; }
+  canvas { background: #1f5b3a; border-radius: 8px; max-width: 100%; touch-action: none; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 6px 0; }
+  button { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 8px; border: 1px solid #4c7d5f; background: #20382a; color: inherit; }
+  button.on { background: #e0b84a; color: #1a1a1a; border-color: #e0b84a; }
+  button:disabled { opacity: .4; }
+  #hit { font-size: 18px; padding: 12px 26px; background: #2f6a4a; }
+  label { font-size: 14px; display: flex; gap: 6px; align-items: center; }
+  input[type=text] { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #4c7d5f; background: #13241a; color: inherit; width: 9em; }
+  #lobby { text-align: center; padding: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <div id="score"><span id="me">–</span><small id="phase">Chưa vào phòng</small><span id="op">–</span></div>
+  <div id="info"></div>
+  <div id="net"></div>
+</header>
+<div id="lobby">
+  <div class="row"><input id="name" type="text" placeholder="Tên của bạn" maxlength="24">
+    <label><input id="fast" type="checkbox" checked> Luật nhanh</label></div>
+  <div class="row"><button id="join">Vào trận</button></div>
+  <div class="row"><input id="code" type="text" placeholder="Mã phòng (tuỳ chọn)"><button id="joinCode">Vào theo mã</button></div>
+  <div style="font-size:13px;opacity:.75">Mở trang này trên hai máy cùng địa chỉ rồi bấm Vào trận. Máy thứ hai sẽ vào cùng phòng.</div>
+</div>
+<canvas id="cv" width="360" height="560"></canvas>
+<div class="row" id="kinds"></div>
+<div class="row"><button id="hit" disabled>Đánh</button><button id="serve" disabled>Giao</button></div>
+<div class="row"><label><input id="assist" type="checkbox" checked> Tự chạy và tự đánh</label>
+  <button id="drop">Thử rớt mạng</button><button id="leave">Rời trận</button></div>
+<div id="log"></div>
+<script src="/colyseus.js"></script>
+<script type="module" src="/client.js"></script>
+</body>
+</html>

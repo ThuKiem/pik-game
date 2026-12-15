@@ -57,7 +57,7 @@ const PHYS = Object.freeze({
   /** Bước con khi tích phân (giây). */
   SUB: 1 / 240
 });
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const clamp$1 = (value, min, max) => Math.max(min, Math.min(max, value));
 function stepBall(s, dt, onBounce) {
   const { G, BR, NETH, KD, KM, SUB } = PHYS;
   const { W } = COURT;
@@ -89,7 +89,7 @@ function stepBall(s, dt, onBounce) {
     if (p.y < BR && v.y < 0) {
       p.y = BR;
       v.y = -v.y * (w < -35 ? 0.4 : 0.63);
-      const f = 0.78 + clamp(w * 12e-4, -0.1, 0.08);
+      const f = 0.78 + clamp$1(w * 12e-4, -0.1, 0.08);
       v.x *= f;
       v.z *= f;
       s.w = w * 0.4;
@@ -134,16 +134,342 @@ function pickKind(intent, n, F, oz, h) {
   if (intent === "tan") return "drive";
   return oz < 4.5 ? "lob" : "short";
 }
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const v3 = (x, y, z) => ({ x, y, z });
+const copy = (p) => ({ x: p.x, y: p.y, z: p.z });
+const SHOT_KINDS = Object.freeze(["dink", "drop", "drive", "lob", "smash", "short", "slice"]);
+const SHOT_SPREAD = Object.freeze({
+  drive: 2,
+  dink: 1,
+  drop: 1.3,
+  lob: 1.6,
+  smash: 1.5,
+  short: 1,
+  slice: 1.5,
+  serve: 1.4
+});
+const TIMING_WINDOW = Object.freeze({ easy: 0.6, mid: 0.4, hard: 0.28, pro: 0.18 });
+const MISS_RATE = Object.freeze({
+  mid: Object.freeze({ ok: 5e-3, off: 0.15 }),
+  hard: Object.freeze({ ok: 0.03, off: 0.28 }),
+  pro: Object.freeze({ ok: 0.07, off: 0.45 })
+});
+const LOWK = { dink: 1, drop: 1, short: 1 };
+const inCourt = (p, m = 0) => Math.abs(p.x) <= COURT.W / 2 + m && Math.abs(p.z) <= COURT.L / 2 + m;
+function shotVel(from, tgt, T) {
+  const v = v3((tgt.x - from.x) / T, 0, (tgt.z - from.z) / T);
+  v.y = (tgt.y - from.y + 0.5 * PHYS.G * T * T) / T;
+  return v;
+}
+function flight(from, v, w) {
+  const s = { p: copy(from), v: copy(v), w, netted: true };
+  let t = 0;
+  let netY = null;
+  let hit = null;
+  for (let i = 0; i < 500 && !hit; i++) {
+    const z0 = s.p.z;
+    stepBall(s, 1 / 120, (p) => {
+      hit = p;
+      return true;
+    });
+    t += 1 / 120;
+    if (netY === null && Math.sign(z0) !== Math.sign(s.p.z)) netY = s.p.y;
+  }
+  return { p: hit || s.p, t, netY };
+}
+function aimShot(from, tx, tz, T, w = 0, clr = 0.12) {
+  const { G, BR, NETH } = PHYS;
+  let v = v3(0, 0, 0);
+  for (let k = 0; k < 16; k++) {
+    v = shotVel(from, v3(tx, BR, tz), T);
+    let r;
+    for (let i = 0; i < 9; i++) {
+      r = flight(from, v, w);
+      const ex = tx - r.p.x, ez = tz - r.p.z;
+      if (Math.hypot(ex, ez) < 0.04 && Math.abs(r.t - T) < 0.03) break;
+      v.x += ex / r.t;
+      v.z += ez / r.t;
+      v.y += G * (T - r.t) / 2;
+    }
+    if (r.netY !== null && r.netY < NETH + clr) {
+      T *= 1.08;
+      continue;
+    }
+    break;
+  }
+  return v;
+}
+function shotTarget(kind, intent, ax, F, s, serveX, rand, rnd = true) {
+  const { W, L, K } = COURT;
+  const R = () => rnd ? rand() : 0.5, o = -s, fz = Math.abs(F.z);
+  let tx, tz, T, w;
+  switch (kind) {
+    case "serve": {
+      const sx = -Math.sign(serveX || 1);
+      if (intent === "tan") {
+        tx = sx * W / 4 + ax * 0.6;
+        tz = o * (L / 2 - 0.75 - R() * 0.5);
+        T = 1.12;
+        w = 40;
+      } else if (intent === "bat") {
+        tx = sx * (W / 2 - 0.5);
+        tz = o * (K + 0.9 + R() * 0.6);
+        T = 1.3;
+        w = 0;
+      } else {
+        tx = sx * W / 4 + ax * 0.6;
+        tz = o * (K + (L / 2 - K) * (0.5 + R() * 0.25));
+        T = 1.45;
+        w = 10;
+      }
+      tx = sx * clamp(tx * sx, 0.35, W / 2 - 0.35);
+      break;
+    }
+    case "drive":
+      tx = ax * W * 0.4;
+      tz = o * (L / 2 - 1 - R() * 1.6);
+      T = (fz + Math.abs(tz)) / 15 + 0.06;
+      w = 60;
+      break;
+    case "dink":
+      tx = ax * W * 0.32;
+      tz = o * (K * 0.45 + R() * K * 0.4);
+      T = Math.max(0.85, fz * 0.11 + 0.55);
+      w = -15;
+      break;
+    case "drop":
+      tx = ax * W * 0.32;
+      tz = o * (K * 0.5 + R() * K * 0.45);
+      T = fz / 7 + 0.6;
+      w = -20;
+      break;
+    case "lob":
+      tx = ax * W * 0.35;
+      tz = o * (L / 2 - 0.9 - R() * 0.9);
+      T = 1.55 + R() * 0.25;
+      w = 25;
+      break;
+    case "slice":
+      tx = ax * W * 0.38;
+      tz = o * (L / 2 - 2 - R() * 1.6);
+      T = (fz + Math.abs(tz)) / 11.5 + 0.12;
+      w = -55;
+      break;
+    case "smash":
+      tx = ax * W * 0.38;
+      tz = o * (3 + R() * 2.5);
+      T = (fz + Math.abs(tz)) / 22 + 0.05;
+      w = 40;
+      break;
+    default: {
+      const sg = Math.abs(ax) > 0.15 ? Math.sign(ax) : R() < 0.5 ? -1 : 1;
+      tx = sg * W * 0.4;
+      tz = o * (K + 0.3 + R() * 0.6);
+      T = Math.max(0.8, fz / 8 + 0.5);
+      w = -25;
+    }
+  }
+  return { tx, tz, T, w };
+}
+function gradeRelease(rel, level, aim = 0) {
+  if (rel == null || !Number.isFinite(rel)) return { g: "late", sp: 0.3, aim };
+  const w = TIMING_WINDOW[level] ?? TIMING_WINDOW.mid;
+  if (rel >= -w && rel <= 0.02) return { g: "ok", sp: 0.05, aim };
+  if (rel > 0.02) return { g: "late", sp: 0.3, aim };
+  return { g: "early", sp: Math.min(0.55, 0.22 + (-rel - w) * 0.6), aim, e: -rel - w };
+}
+function missWhy(kind, gr, lv, rand) {
+  const M = MISS_RATE[lv];
+  if (!M || !gr || !["ok", "early", "late"].includes(gr.g)) return null;
+  const a = Math.abs(gr.aim || 0), ov = gr.ov || 0;
+  if (ov > 0 && rand() < Math.min(0.95, ov * 1.6 * (lv === "pro" ? 1.25 : 1))) return "wide";
+  if (gr.g === "early") return rand() < M.off * clamp(0.7 + (gr.e || 0) / 0.4, 0.6, 1.4) ? "long" : null;
+  if (gr.g === "late") return rand() < M.off ? "net" : null;
+  return rand() < M.ok * (0.7 + 0.8 * a) ? a > 0.6 ? "edge" : LOWK[kind] ? "net" : "long" : null;
+}
+function shotMiss(why, kind, o, F, s, aim, rand) {
+  const { W, L } = COURT;
+  if (why === "long") {
+    s.tx = clamp(s.tx, -(W / 2 - 0.3), W / 2 - 0.3);
+    s.tz = o * (L / 2 + 0.4 + rand() * 1.2);
+    s.T *= 1.15;
+  } else if (why === "wide" || why === "edge") {
+    const sg = Math.sign(aim || 0) || (rand() < 0.5 ? -1 : 1);
+    s.tx = sg * (W / 2 + 0.3 + rand() * (why === "wide" ? 0.9 : 0.35));
+    s.tz = o * clamp(Math.abs(s.tz), 0.8, L / 2 - 0.4);
+  } else if (why === "net") {
+    const hs = kind === "drive" || kind === "smash" ? 13 : kind === "slice" ? 11 : 7;
+    s.netV = shotVel(F, v3(clamp(s.tx * 0.6, -W / 2 + 0.4, W / 2 - 0.4), 0.3 + rand() * 0.3, o * 0.05), Math.max(0.12, Math.abs(F.z) / hs));
+    s.w = 0;
+  }
+  return s;
+}
+function shotSafe(s, o) {
+  const { W, L } = COURT;
+  s.tx = clamp(s.tx, -(W / 2 - 0.2), W / 2 - 0.2);
+  s.tz = o * clamp(Math.abs(s.tz), 0.6, L / 2 - 0.25);
+  return s;
+}
+const straightAx = (F) => clamp(F.x / (COURT.W * 0.4), -0.7, 0.7);
+const randNormal = (rand) => (rand() + rand() + rand() - 1.5) / 0.5;
+const canSmash = (F, h = 1.62) => F.y > 1.15 * h / 1.62;
+const sideSign = (side) => side === 0 ? 1 : -1;
+function serveSpots(server, ownScore) {
+  const { L } = COURT;
+  const even = ownScore % 2 === 0;
+  const xs = (even ? 1 : -1) * (server === 0 ? 1 : -1) * 1;
+  const s = sideSign(server);
+  return { serveX: xs, even, serverPos: v3(xs, 0, s * (L / 2 + 0.35)), receiverPos: v3(-xs, 0, -s * (L / 2 + 0.25)) };
+}
+function serveContact(server, ownScore) {
+  const { serveX, serverPos } = serveSpots(server, ownScore);
+  return v3(serveX, 0.95, serverPos.z - sideSign(server) * 0.15);
+}
+function humanShot(q) {
+  const { F, rand } = q;
+  const s = sideSign(q.side), o = -s;
+  const intent = q.intent;
+  let kind;
+  let ax;
+  if (q.serve) {
+    kind = "serve";
+    ax = Math.abs(q.aim) > 0.2 ? q.aim : 0;
+  } else {
+    kind = SHOT_KINDS.includes(q.kind) ? q.kind : "drive";
+    if (kind === "smash" && !canSmash(F)) kind = "drive";
+    ax = Math.abs(q.aim) > 0.2 ? q.aim : straightAx(F);
+  }
+  const plan = shotTarget(kind, intent, ax, F, s, q.serveX, rand);
+  const gr = q.serve ? null : q.grade || { g: "late", sp: 0.3, aim: q.aim };
+  const sp = q.serve ? { giu: 0.05, tan: 0.12, bat: 0.14 }[intent] ?? 0.05 : gr.sp;
+  const spm = SHOT_SPREAD[kind] ?? 1;
+  plan.tx += randNormal(rand) * sp * spm;
+  plan.tz += o * randNormal(rand) * sp * spm;
+  if (gr && gr.g === "ok" && (kind === "drive" || kind === "smash")) plan.T *= 0.93;
+  let miss = null;
+  if (!q.serve && MISS_RATE[q.level]) {
+    miss = missWhy(kind, gr, q.level, rand);
+    if (miss) shotMiss(miss, kind, o, F, plan, gr.aim, rand);
+    else shotSafe(plan, o);
+  }
+  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, 0.12);
+  return { kind, v: copy(v), w: plan.netV ? 0 : plan.w, miss, plan };
+}
+const RALLY_DT = 1 / 120;
+class Trajectory {
+  constructor(p, v, w) {
+    this.states = [];
+    this.bounces = [];
+    this.cur = { p: copy(p), v: copy(v), w, netted: false };
+    this.states.push(this.snapshot());
+  }
+  snapshot() {
+    const c = this.cur;
+    return { p: copy(c.p), v: copy(c.v), w: c.w, netted: c.netted };
+  }
+  /** Số bước đã tính. */
+  get steps() {
+    return this.states.length - 1;
+  }
+  /** Tính thêm cho tới ít nhất t giây. */
+  extend(t, maxSteps = 2400) {
+    while (this.steps * RALLY_DT < t - 1e-9 && this.steps < maxSteps) {
+      const k = this.steps + 1;
+      stepBall(this.cur, RALLY_DT, (p) => {
+        this.bounces.push({ dt: k * RALLY_DT, p });
+        return false;
+      });
+      this.states.push(this.snapshot());
+    }
+  }
+  /** Trạng thái bóng sau t giây. */
+  at(t) {
+    this.extend(t);
+    const i = Math.max(0, Math.min(this.steps, Math.floor(t / RALLY_DT + 1e-9)));
+    const a = this.states[i], b = this.states[Math.min(this.steps, i + 1)];
+    const f = i >= this.steps ? 0 : clamp(t / RALLY_DT - i, 0, 1);
+    const L = (x, y) => x + (y - x) * f;
+    return { p: v3(L(a.p.x, b.p.x), L(a.p.y, b.p.y), L(a.p.z, b.p.z)), v: v3(L(a.v.x, b.v.x), L(a.v.y, b.v.y), L(a.v.z, b.v.z)), w: a.w, netted: f > 0.5 ? b.netted : a.netted };
+  }
+  /** Các lần nảy trước t giây. */
+  bouncesBefore(t) {
+    this.extend(t);
+    return this.bounces.filter((b) => b.dt <= t + 1e-9);
+  }
+}
+function callBounce(p, by, bounces, hits, netted, serveX) {
+  const side = p.z > 0 ? 0 : 1;
+  const other = 1 - by;
+  if (side === by) return { winner: other, reason: netted ? "Chạm lưới" : "Lỗi" };
+  if (bounces === 0) {
+    let ok = inCourt(p, 0.02);
+    if (ok && hits === 1) ok = Math.abs(p.z) > COURT.K && Math.sign(p.x) !== Math.sign(serveX);
+    if (!ok) return { winner: side, reason: hits === 1 ? "Giao hỏng" : "Ra ngoài" };
+    return null;
+  }
+  return { winner: by, reason: "Bóng nảy 2 lần" };
+}
+const farOut = (p) => Math.abs(p.z) > COURT.L / 2 + 9 || Math.abs(p.x) > COURT.W / 2 + 9;
+function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolley = true) {
+  const s = sideSign(side);
+  tr.extend(4);
+  let firstBounce = null;
+  for (const b of tr.bounces) {
+    if (b.p.z * s > 0) {
+      firstBounce = b;
+      break;
+    }
+    if (b.p.z * s <= 0) return null;
+  }
+  if (firstBounce && !inCourt(firstBounce.p, 0.02)) return null;
+  const reach = (P, dt) => Math.max(0, Math.hypot(P.x - pos.x, P.z - pos.z) - 0.9) / maxSp + react <= dt - from;
+  const cands = [];
+  for (let i = Math.ceil(from / RALLY_DT); i <= tr.steps; i++) {
+    const st = tr.states[i], dt = i * RALLY_DT, P = st.p;
+    if (P.z * s <= 0.3) continue;
+    const bounced = !!firstBounce && dt > firstBounce.dt;
+    if (!bounced && allowVolley && hits >= 3 && Math.abs(P.z) >= COURT.K + 0.25 && Math.abs(P.z) <= COURT.K + 2.6 && P.y > 0.35 && P.y < 1.6)
+      cands.push({ dt, P: copy(P), volley: true });
+    if (bounced && st.v.y < 0 && P.y >= 0.3 && P.y <= 1.1) cands.push({ dt, P: copy(P), volley: false });
+    if (firstBounce && tr.bounces.some((b) => b.dt > firstBounce.dt && b.dt <= dt)) break;
+  }
+  return cands.find((c) => reach(c.P, c.dt)) || cands.find((c) => !c.volley) || null;
+}
 export {
   AI_LEVELS,
   COURT,
+  MISS_RATE,
   PHYS,
+  RALLY_DT,
+  SHOT_KINDS,
+  SHOT_SPREAD,
+  TIMING_WINDOW,
+  Trajectory,
   aiLevels,
+  aimShot,
+  callBounce,
+  canSmash,
+  farOut,
+  flight,
+  gradeRelease,
   hasWon,
+  humanShot,
+  inCourt,
   isGamePoint,
+  missWhy,
   pickIntent,
   pickKind,
   pickServe,
+  planContact,
+  randNormal,
   scorePoint,
-  stepBall
+  serveContact,
+  serveSpots,
+  shotMiss,
+  shotSafe,
+  shotTarget,
+  shotVel,
+  sideSign,
+  stepBall,
+  straightAx
 };

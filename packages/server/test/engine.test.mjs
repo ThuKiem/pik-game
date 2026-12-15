@@ -1,0 +1,246 @@
+// Trọng tài trận 1v1: chơi hết trận, luật, và chặn gian lận. Không qua mạng.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { MatchEngine, AutoPlayer, seededRand } from '../src/index.ts';
+import { REWIND, REACH } from '../src/engine.ts';
+import { COURT, Trajectory, scorePoint, sideSign } from '../src/shared.js';
+import { simMatch, runUntil, toServeLaunch, intercept } from './sim.mjs';
+
+test('hai người chơi giả lập với độ trễ 150 ms khứ hồi đánh hết trận, máy chủ quyết điểm và kết quả', () => {
+  const { engine, result, seen, rejects } = simMatch({ seed: 5, lat: 0.075 });
+  assert.equal(engine.phase, 'ended');
+  assert.ok(result);
+  const [a, b] = result.score;
+  const w = result.winner;
+  assert.ok(result.score[w] >= 11 && result.score[w] - result.score[1 - w] >= 2, `tỷ số ${a}-${b}`);
+  assert.equal(result.forfeit, false);
+  assert.ok(result.points.length >= 11);
+  // hai máy khách nhận cùng một chuỗi sự kiện
+  assert.deepEqual(seen[0], seen[1]);
+  assert.equal(seen[0].at(-1).type, 'end');
+  // chuỗi điểm khớp luật tính điểm chung (packages/shared scorePoint)
+  let st = { rules: 'fast', target: 11, score: [0, 0], server: 0, doubles: null };
+  for (const p of result.points) {
+    const r = scorePoint(st, p.winner, () => null);
+    assert.deepEqual(r.score, p.score);
+    assert.equal(r.server, p.server);
+    st = { ...st, score: r.score, server: r.server };
+  }
+  // ý định hợp lệ tới trễ 75 ms vẫn được nhận (máy chủ lùi thời gian tối đa 200 ms)
+  const bad = rejects.filter((r) => r.reason === 'stale' || r.reason === 'future' || r.reason === 'too-fast');
+  assert.deepEqual(bad, []);
+  assert.ok(result.hits[0] + result.hits[1] > 30);
+});
+
+test('cùng hạt giống và cùng ý định thì cùng kết quả', () => {
+  const a = simMatch({ seed: 9, seeds: [3, 4] }).result;
+  const b = simMatch({ seed: 9, seeds: [3, 4] }).result;
+  assert.deepEqual(a, b);
+});
+
+test('nhiều trận với các hạt giống khác nhau đều kết thúc đúng luật', () => {
+  for (let k = 0; k < 4; k++) {
+    const { result } = simMatch({ seed: 100 + k, seeds: [200 + k, 300 + k], lat: 0.05 + 0.02 * k, rules: k % 2 ? 'std' : 'fast' });
+    assert.ok(result, 'trận ' + k);
+    const w = result.winner;
+    assert.ok(result.score[w] >= 11 && result.score[w] - result.score[1 - w] >= 2);
+  }
+});
+
+test('luật 10 giây: không giao thì bên nhận được điểm', () => {
+  const e = new MatchEngine({ seed: 1 });
+  e.start();
+  runUntil(e, () => e.phase === 'serve');
+  const evs = runUntil(e, (ev) => ev.some((x) => x.type === 'point'), 12);
+  const pt = evs.find((x) => x.type === 'point');
+  assert.equal(pt.reason, 'Quá 10 giây chưa giao');
+  assert.equal(pt.winner, 1);
+});
+
+test('ý định gian lận bị từ chối và không đổi tỷ số', () => {
+  const e = new MatchEngine({ seed: 2 });
+  assert.equal(e.hit(1, { t: 0, kind: 'drive' }).reason, 'not-started');
+  e.start();
+  runUntil(e, () => e.phase === 'serve');
+  assert.equal(e.serve(1, { k: 'giu' }).reason, 'not-server', 'bên nhận không được giao');
+  assert.equal(e.serve(0, { k: 'point' }).reason, 'bad-input');
+  assert.equal(e.hit(1, { t: e.now, kind: 'drive' }).reason, 'not-rally', 'chưa giao không đánh được');
+  const L = toServeLaunch(e);
+  assert.equal(e.serve(0, { k: 'giu' }).reason, 'not-rally', 'không giao hai lần');
+  assert.equal(e.hit(0, { t: e.now, kind: 'drive' }).reason, 'not-your-turn', 'không tự đánh lại quả của mình');
+  for (const bad of [{ t: 'x', kind: 'drive' }, { t: e.now, kind: 'point' }, { t: e.now, kind: 'drive', aim: 'x' }, { t: NaN, kind: 'drive' }, null]) {
+    assert.equal(e.hit(1, bad).reason, 'bad-input');
+  }
+  assert.equal(e.hit(1, { t: e.now + 1, kind: 'drive' }).reason, 'future', 'báo chạm bóng ở tương lai');
+  runUntil(e, () => e.now > L.t + 0.5);
+  assert.equal(e.hit(1, { t: e.now - REWIND - 0.05, kind: 'drive' }).reason, 'stale', 'báo chạm quá xa trong quá khứ');
+  // dịch chuyển tức thời: bị giới hạn theo tốc độ chạy
+  const before = e.position(1);
+  assert.equal(e.move(1, { x: 3, z: -1, t: e.now }).reason, 'too-fast');
+  const after = e.position(1);
+  assert.ok(Math.hypot(after.x - before.x, after.z - before.z) < 3.5);
+  // chạy sang sân bên kia: bị giữ ở sân mình
+  for (let i = 0; i < 60; i++) { e.advance(1 / 60); e.move(1, { x: 0, z: 5, t: e.now }); }
+  assert.ok(e.position(1).z < 0, 'không qua lưới');
+  assert.deepEqual(e.score, [0, 0]);
+});
+
+test('báo chạm khi đứng xa bóng bị từ chối', () => {
+  const e = new MatchEngine({ seed: 3 });
+  const L = toServeLaunch(e);
+  const tr = new Trajectory(L.p, L.v, L.w);
+  const me = e.position(1);
+  // tìm lúc bóng đã nảy bên nhận nhưng còn xa người nhận (đứng yên)
+  const evs = runUntil(e, () => {
+    const st = tr.at(e.now - L.t);
+    const nb = tr.bouncesBefore(e.now - L.t).filter((b) => b.p.z < 0).length;
+    return nb === 1 && Math.hypot(st.p.x - me.x, st.p.z - me.z) > REACH + 0.3 || e.phase !== 'rally';
+  }, 5);
+  assert.equal(e.phase, 'rally', JSON.stringify(evs));
+  assert.equal(e.hit(1, { t: e.now, kind: 'drive' }).reason, 'out-of-reach');
+});
+
+test('báo chạm khi bóng còn ở sân đối thủ bị từ chối', () => {
+  const e = new MatchEngine({ seed: 4 });
+  const L = toServeLaunch(e);
+  runUntil(e, () => e.now >= L.t + 0.1, 1);
+  assert.equal(e.hit(1, { t: e.now, kind: 'drive' }).reason, 'ball-not-your-side');
+});
+
+test('luật hai lần nảy: trả giao khi bóng chưa nảy thì mất điểm', () => {
+  let done = false;
+  for (let seed = 1; seed < 40 && !done; seed++) {
+    const e = new MatchEngine({ seed });
+    const L = toServeLaunch(e, 'giu');
+    const r = intercept(e, 1, L, (st, dt, nb) => (nb === 0 && st.p.z < -0.5 && st.p.y < 1.6 ? { x: st.p.x - 0.5, z: st.p.z } : null));
+    if (!r) continue;
+    assert.ok(r.res.ok);
+    const pt = e.drain().find((x) => x.type === 'point');
+    assert.ok(pt, 'có điểm');
+    assert.equal(pt.reason, 'Đánh bóng chưa nảy');
+    assert.equal(pt.winner, 0);
+    done = true;
+  }
+  assert.ok(done, 'không dựng được tình huống');
+});
+
+/** Chơi tự động tới khi `side` sắp nhận một quả có hits ≥ minHits, rồi trả quyền điều khiển. */
+function playUntilIncoming(seed, side, minHits) {
+  const e = new MatchEngine({ seed });
+  const P = [new AutoPlayer({ side: 0, rand: seededRand(seed * 7), skip: 0 }), new AutoPlayer({ side: 1, rand: seededRand(seed * 13), skip: 0 })];
+  e.start();
+  for (let i = 0; i < 60 * 120; i++) {
+    e.advance(1 / 60);
+    for (const ev of e.drain()) {
+      for (const p of P) p.onEvent(ev, e.now);
+      if (ev.type === 'launch' && ev.by !== side && ev.hits >= minHits) return { e, L: ev };
+    }
+    for (const p of P) for (const a of p.tick(e.now)) {
+      const { type, ...m } = a;
+      if (type === 'move') e.move(p.side, m); else if (type === 'serve') e.serve(p.side, m); else e.hit(p.side, m);
+    }
+  }
+  return null;
+}
+
+test('vô lê khi đứng trong vùng bếp thì mất điểm, vô lê ngoài vùng bếp thì hợp lệ', () => {
+  let kitchen = false, legal = false;
+  for (let seed = 1; seed < 60 && !(kitchen && legal); seed++) {
+    for (const inKitchen of [true, false]) {
+      if (inKitchen ? kitchen : legal) continue;
+      const g = playUntilIncoming(seed, 1, 2);
+      if (!g) continue;
+      const { e, L } = g;
+      const K = COURT.K;
+      const r = intercept(e, 1, L, (st, dt, nb) => {
+        if (nb !== 0 || st.p.z > -0.2 || st.p.y > 2) return null;
+        const z = inKitchen ? -Math.min(-st.p.z, K - 0.3) : -Math.max(-st.p.z, K + 0.3);
+        const stand = { x: st.p.x, z };
+        return Math.hypot(stand.x - st.p.x, stand.z - st.p.z) < REACH - 0.3 ? stand : null;
+      });
+      if (!r || !r.res.ok) continue;
+      const evs = e.drain();
+      if (inKitchen) {
+        const pt = evs.find((x) => x.type === 'point');
+        assert.ok(pt);
+        assert.equal(pt.reason, 'Vô lê trong vùng bếp');
+        assert.equal(pt.winner, 0);
+        kitchen = true;
+      } else {
+        const ln = evs.find((x) => x.type === 'launch');
+        assert.ok(ln, 'vô lê hợp lệ phải thành cú đánh');
+        assert.equal(ln.by, 1);
+        legal = true;
+      }
+    }
+  }
+  assert.ok(kitchen, 'không dựng được vô lê trong bếp');
+  assert.ok(legal, 'không dựng được vô lê ngoài bếp');
+});
+
+test('rớt mạng giữa pha: dừng đồng hồ, vào lại thì giao lại với tỷ số cũ', () => {
+  const e = new MatchEngine({ seed: 6 });
+  const L = toServeLaunch(e);
+  e.advance(0.3);
+  const score = [...e.score], server = e.server, now = e.now;
+  e.pause(1);
+  e.advance(5);
+  assert.equal(e.phase, 'paused');
+  assert.equal(e.now, now, 'đồng hồ đứng yên');
+  assert.equal(e.hit(1, { t: e.now, kind: 'drive' }).reason, 'not-rally');
+  e.resume(1);
+  const evs = e.drain();
+  assert.equal(evs.find((x) => x.type === 'pause').side, 1);
+  assert.equal(evs.find((x) => x.type === 'resume').replay, true);
+  const sv = evs.find((x) => x.type === 'serve');
+  assert.ok(sv.replay);
+  assert.deepEqual(sv.score, score);
+  assert.equal(sv.server, server);
+  assert.equal(e.phase, 'serve');
+  assert.ok(L);
+});
+
+test('bỏ trận: bên kia thắng, kết quả ghi bỏ cuộc', () => {
+  const e = new MatchEngine({ seed: 7 });
+  toServeLaunch(e);
+  e.forfeit(0);
+  const end = e.drain().find((x) => x.type === 'end');
+  assert.equal(end.winner, 1);
+  assert.equal(end.forfeit, true);
+  assert.equal(e.result().forfeit, true);
+  assert.equal(e.hit(1, { t: e.now, kind: 'drive' }).reason, 'ended');
+});
+
+test('cú hợp lệ tới trễ 150 ms, sau lúc bóng nảy lần hai, vẫn được tính vì chạm trước đó', () => {
+  let done = false;
+  for (let seed = 1; seed < 40 && !done; seed++) {
+    const e = new MatchEngine({ seed });
+    const L = toServeLaunch(e, 'giu');
+    const tr = new Trajectory(L.p, L.v, L.w);
+    const s = sideSign(1);
+    const r = intercept(e, 1, L, (st, dt, nb) => {
+      if (nb !== 1 || st.p.y > 1.5) return null;
+      // lần nảy thứ hai bên nhận rơi vào khoảng 150 ms sau lúc chạm
+      const next = tr.bouncesBefore(dt + 0.12).filter((b) => b.p.z * s > 0);
+      return next.length === 2 ? { x: st.p.x - 0.5, z: st.p.z } : null;
+    }, { late: 0.15 });
+    if (!r) continue;
+    assert.ok(e.now > L.t + tr.bounces.filter((b) => b.p.z * s > 0)[1].dt, 'ý định tới sau lần nảy thứ hai');
+    assert.equal(r.evs.filter((x) => x.type === 'point').length, 0, 'chưa chốt điểm trong lúc chờ 200 ms');
+    assert.ok(r.res.ok, r.res.reason);
+    const ln = e.drain().find((x) => x.type === 'launch');
+    assert.equal(ln.hits, 2);
+    assert.ok(Math.abs(ln.t - r.t) < 1e-9, 'cú đánh tính từ lúc chạm, không phải lúc ý định tới');
+    done = true;
+  }
+  assert.ok(done, 'không dựng được tình huống');
+});
+
+test('ý định tới quá 200 ms thì không cứu được điểm', () => {
+  const e = new MatchEngine({ seed: 3 });
+  const L = toServeLaunch(e, 'giu');
+  const r = intercept(e, 1, L, (st, dt, nb) => (nb === 1 && st.p.y < 1.5 ? { x: st.p.x - 0.5, z: st.p.z } : null), { late: REWIND + 0.05 });
+  assert.ok(r);
+  assert.equal(r.res.ok, false);
+  assert.equal(r.res.reason, 'stale');
+});

@@ -1,0 +1,27 @@
+# Kiểm máy chủ trận đấu packages/server (Ngày 3): kiểu TypeScript, trọng tài 1v1,
+# phòng Colyseus qua WebSocket (hai máy khách, gian lận, rớt mạng, vào lại, bỏ trận),
+# và phần cú đánh của lõi chung khớp từng số với site/index.html.
+# Tách tệp riêng để không đụng các bước kiểm sẵn có.
+name: Kiểm máy chủ trận đấu
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  may-chu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Kiểm kiểu TypeScript của máy chủ
+        run: npm run typecheck -w @pik/server
+      - name: Cú đánh của lõi chung khớp site/index.html
+        run: node scripts/compare-shot-v83.mjs
+      - name: Kiểm thử máy chủ trận đấu
+        run: npm test -w @pik/server

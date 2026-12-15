@@ -1,0 +1,25 @@
+{
+  "name": "@pik/server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Máy chủ trận đấu PIK! (Colyseus): trọng tài 1v1 dùng lõi chung packages/shared",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "start": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/main.ts",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/schema": "5.0.53",
+    "@colyseus/ws-transport": "0.18.5"
+  },
+  "devDependencies": {
+    "@colyseus/sdk": "0.18.10",
+    "@types/node": "^26.6.12"
+  }
+}

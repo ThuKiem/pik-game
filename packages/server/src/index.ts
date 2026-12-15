@@ -1,0 +1,58 @@
+// Máy chủ trận đấu PIK!: Colyseus (WebSocket) và trang thử hai máy trên cùng một cổng.
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Server } from '@colyseus/core';
+import { WebSocketTransport } from '@colyseus/ws-transport';
+import { MatchRoom } from './room.ts';
+
+export { MatchRoom, config } from './room.ts';
+export { MatchEngine, seededRand } from './engine.ts';
+export { AutoPlayer } from './autoplayer.ts';
+
+/** Tên phòng 1v1 mà máy khách gọi joinOrCreate. */
+export const ROOM_1V1 = 'pik_1v1';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '../../..');
+const STATIC: Record<string, string> = {
+  '/': path.join(here, '../public/index.html'),
+  '/index.html': path.join(here, '../public/index.html'),
+  '/client.js': path.join(here, '../public/client.js'),
+  '/shared/pik-shared.js': path.join(root, 'site/shared/pik-shared.js'),
+};
+const TYPES: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+
+async function sdkPath(): Promise<string> {
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  return path.join(path.dirname(req.resolve('@colyseus/sdk/package.json')), 'dist/colyseus.js');
+}
+
+export interface StartOptions { port?: number; host?: string; testPage?: boolean }
+
+export async function startServer(opts: StartOptions = {}) {
+  const hs = http.createServer();
+  const gs = new Server({ transport: new WebSocketTransport({ server: hs }), greet: false });
+  gs.define(ROOM_1V1, MatchRoom);
+  const port = opts.port ?? 2567;
+  await gs.listen(port, opts.host);
+  const files = { ...STATIC };
+  if (opts.testPage !== false) files['/colyseus.js'] = await sdkPath().catch(() => '');
+  // Colyseus đã gắn xử lý HTTP của nó; trang thử được phục vụ trước, còn lại chuyển cho Colyseus.
+  const colyseus = hs.listeners('request') as ((req: http.IncomingMessage, res: http.ServerResponse) => void)[];
+  hs.removeAllListeners('request');
+  hs.on('request', (req, res) => {
+    const url = (req.url ?? '/').split('?')[0];
+    const file = opts.testPage !== false && req.method === 'GET' ? files[url] : undefined;
+    if (url === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); res.end('ok'); return; }
+    if (!file) { for (const l of colyseus) l.call(hs, req, res); return; }
+    readFile(file).then((buf) => {
+      res.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' });
+      res.end(buf);
+    }, () => { res.writeHead(404); res.end(); });
+  });
+  const addr = hs.address();
+  return { gs, hs, port: typeof addr === 'object' && addr ? addr.port : port, close: () => gs.gracefullyShutdown(false) };
+}
