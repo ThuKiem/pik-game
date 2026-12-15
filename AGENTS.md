@@ -1,0 +1,22 @@
+# PIK! — Hướng dẫn làm việc chung
+
+Đọc [Master Plan v2.2](docs/master-plan-v2.2.md) và phần giao việc liên quan. Mốc đối chiếu là [v77](https://github.com/ThuKiem/pik-game/tree/3ece43f4c1a5dbf4f663d75ef6e3b1a41bfadecf). Dùng nhánh pik-day1-setup làm điểm xuất phát cho các nhánh ngày 1.
+
+## Ranh giới công việc
+
+- Claude Code phụ trách tính năng, tách lõi và công cụ dựng. Xem [giao việc Claude](docs/day1/claude.md).
+- Codex phụ trách kiểm thử, mô phỏng, CI và rà soát logic. Ngày 1 dùng nhánh day1/tests, tập trung vào src/game.test.cjs, tests/ và .github/workflows/kiem-game.yml. Bắt đầu bằng kiểm thử đặc tính v.77 trước khi phụ thuộc vào module mới.
+- Antigravity phụ trách kiểm tra giao diện tự động, ảnh đối chiếu và báo lỗi. Xem [giao việc Antigravity](docs/day1/antigravity.md).
+- Khi cần sửa tệp thuộc luồng khác, thống nhất trước trong mô tả công việc. Mỗi người dùng thư mục làm việc riêng. Không chuyển nhánh trong thư mục của người khác.
+
+## Quy trình
+
+1. Bắt đầu từ site/index.html đang chạy. Một số tệp src/ là bản tham khảo cũ. Cloudflare đang xuất bản trực tiếp site/. Giữ đường chạy này hoạt động trong quá trình tách.
+2. Chạy `node --test src/game.test.cjs` trước và sau thay đổi. Báo rõ kiểm thử chưa chạy hoặc còn lỗi. Giữ nguyên dữ liệu người chơi, không dùng tài khoản thật hay ghi bí mật vào Git.
+3. Mỗi PR tập trung vào một việc. Gộp phần lõi dùng chung trước phần phụ thuộc. Khi cùng xuất phát từ nhánh chuẩn bị, cập nhật theo main sau PR đầu tiên để tránh lặp tài liệu. CI hiện yêu cầu appVer trong site/index.html trùng số PR. Người phụ trách tích hợp điều phối dòng này.
+4. Mô tả PR bằng tiếng Việt gồm thay đổi, kiểm thử, giới hạn và cách quay lui. Chờ Trung quyết định gộp. Giữ v77 làm mốc cố định.
+5. Trong 7 ngày chỉ kiểm bằng máy. Chạy khoảng 1.000 trận cân bằng cho bản tích hợp theo mục 9.2, dùng nhóm ngắn khi sửa lỗi. Chỉ thử thực địa sau khi hoàn tất phạm vi ra mắt. Cuối ngày 7 báo cáo cả phần chưa đạt.
+
+## Việc cần chốt trước khi bật thưởng
+
+Thống nhất nguồn thưởng P2P và Giải nhóm, mức trần Sao, quyền của khách, chuyển ví cũ, chỉ số trong đấu hạng và nơi xác nhận trận AI. Không tự thay đổi quyền lợi hiện tại khi tách mã.

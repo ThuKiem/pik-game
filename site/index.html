@@ -817,7 +817,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.77</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.78</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -875,6 +875,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {scorePoint} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, mã nguồn ở packages/shared
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -2156,20 +2157,20 @@ function point(w,why){
  let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
  const nl=NL(),lo=w!==0&&!autoP?'lo':'';
  const mt=w===1&&B.hits>0&&B.lastA===P&&B.miss&&!autoP?missText(B.miss):null;if(mt)stats.mc[mt.c]=(stats.mc[mt.c]||0)+1;
- if(rules==='std'&&w!==server&&dbl&&DB.num===1){DB.num=2;DB.sv=mateOf(DB.sv);if(nl)ptCall('so',score[0]+' – '+score[1],why,false,'Người giao thứ hai'); // trận đôi: đồng đội giao tiếp
+ // luật tính điểm nằm ở packages/shared (scorePoint); ở đây chỉ chép kết quả vào trạng thái trận và báo lên màn hình
+ const r=scorePoint({rules,target:TARGET,score,server,doubles:dbl?DB:null},w,mateOf);
+ score[0]=r.score[0];score[1]=r.score[1];server=r.server;if(dbl){DB.num=r.doubles.num;DB.sv=r.doubles.sv;DB.right[0]=r.doubles.right[0];DB.right[1]=r.doubles.right[1]}
+ if(r.kind==='second-server'){if(nl)ptCall('so',score[0]+' – '+score[1],why,false,'Người giao thứ hai'); // trận đôi: đồng đội giao tiếp
   if(!autoP&&nl===2&&!seenRule.has('srv2')&&!ex){seenRule.add('srv2');ex=EXPLAIN.srv2;exKey='srv2'}}
- else if(rules==='std'&&w!==server){server=w;stats.sideouts++;if(dbl){DB.num=1;DB.sv=DB.right[w]}if(nl)ptCall('so',score[0]+' – '+score[1],why);
+ else if(r.kind==='side-out'){stats.sideouts++;if(nl)ptCall('so',score[0]+' – '+score[1],why);
   if(!autoP&&nl===2&&!seenRule.has('sideout')&&!ex){seenRule.add('sideout');ex=EXPLAIN.sideout;exKey='sideout'}}
- else{score[w]++;
-  if(dbl){if(w===server)DB.right[w]=mateOf(DB.right[w]); // bên giao ghi điểm: người giao đổi ô với đồng đội, giao tiếp
-   else{DB.num=1;DB.sv=score[w]%2===0?DB.right[w]:mateOf(DB.right[w])}} // luật Nhanh, bên nhận ghi điểm: người đứng đúng ô theo điểm (chẵn phải, lẻ trái) giao
-  server=w;if(nl){const f=score[w]>=TARGET&&score[w]-score[1-w]>=2;const gp=!f&&[0,1].some(k=>score[k]>=TARGET-1&&score[k]>score[1-k]);ptCall(f?(w===0||autoP?'win':'lose'):w===0||autoP?'me':'op',score[0]+' – '+score[1],why,gp)}
+ else{if(nl)ptCall(r.finished?(w===0||autoP?'win':'lose'):w===0||autoP?'me':'op',score[0]+' – '+score[1],why,r.gamePoint);
   {const e=$(w===0?'sP':'sA');e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
  if(mt&&nl){const e=$('ptcS');e.textContent=mt.t;e.className='mt m-'+mt.c;e.hidden=false}
- const fin=score[w]>=TARGET&&score[w]-score[1-w]>=2;crowd(fin&&(w===0||autoP)?'roar':w===0||autoP?'cheer':'clap',w,fin);
+ const fin=r.finished;crowd(fin&&(w===0||autoP)?'roar':w===0||autoP?'cheer':'clap',w,fin);
  hint('');pointWait=1.7;hud();resetIN();{const q=serveSpots();q.S.walkTo=q.sp;q.R.walkTo=q.rp;for(const[A,p]of q.mates)A.walkTo=p}
  if(!autoP&&w===0&&diff==='easy'&&nl===2)pop(['Giỏi lắm!','Hay quá!','Tuyệt!'][score[0]%3],P.holder.position.clone().add(new V3(0,P.H+.9,0)),'cheer');
- if(score[w]>=TARGET&&score[w]-score[1-w]>=2){state='over';FETCH=null;setTimeout(()=>showOver(w),1800)}
+ if(fin){state='over';FETCH=null;setTimeout(()=>showOver(w),1800)}
  else if(ex&&!HASH.startsWith('#test'))setTimeout(()=>{if(state==='point')showExplain(exKey,ex)},700)
 }
 // ---------- athletes per frame ----------
