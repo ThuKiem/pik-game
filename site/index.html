@@ -516,7 +516,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <div class="dh" id="dh" hidden><div class="l1"><button class="pz" id="bPause2" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/></svg></button><div class="dn"><b id="dhN"></b><span id="dhV"></span></div><div class="cnt"><b id="dhC"></b><span id="dhS"></span></div></div><div class="dots" id="dhD"></div></div>
  <div class="hand" id="hand" hidden><svg viewBox="0 0 54 66" aria-hidden="true"><path d="M20 4c3 0 5 2 5 5v20l3-1c3-1 5 0 6 2l1 2 3-1c3-1 5 1 5 3l3 0c3 0 5 2 5 5v9c0 9-7 16-16 16h-6c-6 0-10-3-13-8L6 40c-2-3-1-6 2-7s5 0 7 2l0-26c0-3 2-5 5-5z" fill="#fff" stroke="#1d1f33" stroke-width="3" stroke-linejoin="round"/></svg></div>
  <div class="relc" id="relc" hidden>Thả!</div>
- <button class="mcmd" id="bMcmd" aria-live="polite" aria-label="Đồng đội: Tự động" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 5"/></svg><span></span></button>
+ <button class="mcmd" id="bMcmd" aria-live="polite" aria-label="Đồng đội: Tự động" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 5"/></svg><svg class="direction" aria-hidden="true" viewBox="0 0 20 22"><path d="M10 1 19 10H14V21H6V10H1Z" fill="currentColor" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg><span></span></button>
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
  <button class="camb setb" id="bSetM" hidden aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="camN">Sau lưng</span></button>
@@ -711,7 +711,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="group-content">
      <p><b>Bạn điều khiển 1 người.</b> Đồng đội là máy, mạnh theo mức máy đã chọn. Vòng xanh dưới chân là người của bạn. Nút bấm, canh nhịp, vòng quanh bóng và Hỗ trợ chạy chỉ áp cho người của bạn.</p>
      <p><b>Ai đánh quả này?</b> Mỗi người giữ một nửa sân. Bóng ở giữa thì người gần hơn đánh: đồng đội gọi <b>"Của anh!"</b> (bạn đánh) hoặc <b>"Để em!"</b> (để đồng đội). Đang tự chạy mà bạn tới gần bóng hơn hẳn thì bạn đánh.</p>
-     <p><b>Lệnh cho đồng đội.</b> Chạm nút hai người phía trên cần chạy để đổi lệnh. Không có mũi tên là <b>Tự động</b>, ↑ là <b>Lên lưới</b>, ↓ là <b>Lót sau</b>. Chọn thông báo Đầy đủ để xem tên lệnh trên nút.</p>
+     <p><b>Lệnh cho đồng đội.</b> Chạm nút hai người phía trên cần chạy để đổi lệnh. Ở chế độ Tinh gọn, chỉ có biểu tượng hai người là <b>Tự động</b>, mũi tên đỏ ↑ là <b>Lên lưới</b>, mũi tên xanh ↓ là <b>Lót sau</b>. Chế độ Đầy đủ hiện tên lệnh bên cạnh nút.</p>
     </div>
    </details>
    <details class="menu-group" name="help-dbl">
@@ -2604,22 +2604,28 @@ function mcmdUI(){
  const on=dbl&&!autoP&&state!=='menu'&&!drill&&!$('hud').hidden,b=$('bMcmd');
  if(b.hidden===on)b.hidden=!on;
  if(!on)return;
- const cmd=DB.cmd,label=NL()===2?MCMD[cmd]:cmd==='net'?'↑':cmd==='back'?'↓':'';
+ const cmd=DB.cmd,label=NL()===2?MCMD[cmd]:'';
  const span=b.querySelector('span');
  if(b.dataset.command===cmd&&span.textContent===label)return;
  b.dataset.command=cmd;
  b.setAttribute('aria-label','Đồng đội: '+MCMD[cmd]);
  span.textContent=label;
- span.classList.toggle('arrow',NL()!==2);
+ b.classList.toggle('full',!!label);
 }
 $('bMcmd').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bMcmd').addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(MCMD);DB.cmd=k[(k.indexOf(DB.cmd)+1)%k.length];prefs.mcmd=DB.cmd;savePrefs();mcmdUI();
  if(NL()&&P2.C)pop(MCMD[DB.cmd]+'!',P2.holder.position.clone().add(new V3(0,P2.H+.45,0)),'call')});
 document.head.insertAdjacentHTML('beforeend',`<style>
-.mcmd{position:absolute;left:calc(16px + var(--sl));bottom:calc(196px + var(--sb));z-index:3;min-height:34px;padding:3px 12px;border-radius:999px;font:700 13px "Be Vietnam Pro";background:rgba(255,255,255,.92);border:2px solid var(--ink)}
-.mcmd svg{vertical-align:middle}.mcmd span:not(:empty){margin-left:6px}.mcmd{min-width:44px;height:44px;padding:0 9px}.mcmd span{vertical-align:middle}.mcmd .arrow{font:900 21px/1 sans-serif}
-.mcmd[data-command="net"]{background:#dcfce7;color:#14532d}
-.mcmd[data-command="back"]{background:#dbeafe;color:#1e3a8a}
+.mcmd{position:absolute;left:calc(16px + var(--sl));bottom:calc(196px + var(--sb));z-index:3;padding:0;border:0;background:transparent;box-shadow:none;color:#fff;font:800 15px/1.3 "Baloo 2",sans-serif;white-space:nowrap}
+.mcmd:not([hidden]){display:flex;align-items:center;gap:8px}
+.mcmd svg:first-child{box-sizing:border-box;width:46px;height:46px;padding:10px;color:#1b1d2b;background:#f7f7f5;border:2.5px solid currentColor;border-radius:50%;stroke-width:2.5;box-shadow:0 3px #11152a66,0 5px 9px #0003}
+.mcmd span{paint-order:stroke fill;-webkit-text-stroke:2px #171927;text-shadow:0 2px 2px #0009}
+.mcmd .direction{width:18px;height:21px;filter:drop-shadow(0 2px 2px #0006)}
+.mcmd.full .direction,.mcmd[data-command="auto"] .direction,.mcmd span:empty{display:none}
+.mcmd[data-command="net"]{color:#ff7377}
+.mcmd[data-command="back"]{color:#71baff}
+.mcmd[data-command="net"] .direction{color:#ef4444}
+.mcmd[data-command="back"] .direction{color:#4388ff;transform:rotate(180deg)}
 @media (orientation:landscape){.mcmd{bottom:calc(186px + var(--sb))}}
 .pop.call{background:#0ea5e9;color:#fff;font-weight:800}
 .dblst{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600}
