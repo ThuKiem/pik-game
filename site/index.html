@@ -711,7 +711,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="group-content">
      <p><b>Bạn điều khiển 1 người.</b> Đồng đội là máy, mạnh theo mức máy đã chọn. Vòng xanh dưới chân là người của bạn. Nút bấm, canh nhịp, vòng quanh bóng và Hỗ trợ chạy chỉ áp cho người của bạn.</p>
      <p><b>Ai đánh quả này?</b> Mỗi người giữ một nửa sân. Bóng ở giữa thì người gần hơn đánh: đồng đội gọi <b>"Của anh!"</b> (bạn đánh) hoặc <b>"Để em!"</b> (để đồng đội). Đang tự chạy mà bạn tới gần bóng hơn hẳn thì bạn đánh.</p>
-     <p><b>Lệnh cho đồng đội.</b> Chạm nút hai người phía trên cần chạy để đổi chế độ. Chỉ có biểu tượng là <b>Tự động</b>. Hai chế độ còn lại là <b>Lên lưới</b> (đứng sát vạch bếp) và <b>Giữ cuối sân</b>.</p>
+     <p><b>Lệnh cho đồng đội.</b> Chạm nút hai người phía trên cần chạy để đổi lệnh. Không có mũi tên là <b>Tự động</b>, ↑ là <b>Lên lưới</b>, ↓ là <b>Lót sau</b>. Chọn thông báo Đầy đủ để xem tên lệnh trên nút.</p>
     </div>
    </details>
    <details class="menu-group" name="help-dbl">
@@ -800,7 +800,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="group-content">
      <button id="bCamS">Góc camera: Sau lưng</button>
      <button id="bThS">Giao diện: Xanh trời</button>
-     <button class="bNt" id="bNtS">Thông báo trong trận: Tinh gọn</button>
+     <button class="bNt" id="bNtS">Thông báo: Tinh gọn</button>
      <div class="tgs" id="displaySwitches"></div>
     </div>
    </details>
@@ -817,7 +817,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.76</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.77</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2173,7 +2173,7 @@ function point(w,why){
  else if(ex&&!HASH.startsWith('#test'))setTimeout(()=>{if(state==='point')showExplain(exKey,ex)},700)
 }
 // ---------- athletes per frame ----------
-// trận đôi: chỗ đứng khi không phải mình đánh: giữ nửa sân, nhích theo bóng. Đồng đội của bạn nghe lệnh: Lên lưới / Giữ cuối sân
+// trận đôi: chỗ đứng khi không phải mình đánh: giữ nửa sân, nhích theo bóng. Đồng đội của bạn nghe lệnh: Lên lưới / Lót sau
 const _dh=new V3();
 function dHome(A){_dh.copy(A.home);if(B.live)_dh.x+=clamp(B.p.x*.15,-.35,.35);
  const M=mateOf(A),back=B.hits<3&&B.live&&SV()&&SV().idx===A.idx; // bên giao chờ quả trả giao nảy rồi mới lên
@@ -2317,7 +2317,7 @@ function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurs
  el.style.setProperty('--d',kind==='win'||kind==='lose'?'1.9s':'1.6s');el.style.setProperty('--r0',(Math.random()<.5?-1:1)*(8+Math.random()*8)+'deg');
  el.className='ptc k-'+(kind==='lose'?'op':kind);void el.offsetWidth;el.classList.add('on')}
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
-// how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Tinh gọn (default), 0 Tắt. Drills are lessons and keep theirs.
+// how many in-match notices to show (Cài đặt > Thông báo): 2 Đầy đủ, 1 Tinh gọn (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
 function pop(text,wp,cls,shot){
  const ms=drill?1000:NL()===1?400:600;
@@ -2599,14 +2599,25 @@ function fixDblPick(){const all=Object.keys(CH),used=new Set([pick.me]);
  for(const k of['ai','mate','ai2']){let v=pick[k];if(!CH[v]||used.has(v)||v==='rnd'){const f=all.filter(x=>!used.has(x));v=f[Math.floor(Math.random()*f.length)]}pick[k]=v;used.add(v)}}
 // bảng điểm trận đôi: tên người đang giao sáng lên; vòng sáng dưới chân người của bạn
 const meRing=new THREE.Mesh(new THREE.RingGeometry(.34,.44,40),new THREE.MeshBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.8,depthWrite:false,side:THREE.DoubleSide}));meRing.rotation.x=-Math.PI/2;meRing.visible=false;meRing.renderOrder=2;scene.add(meRing);
-const MCMD={auto:'Tự động',net:'Lên lưới',back:'Giữ cuối sân'};
-function mcmdUI(){const on=dbl&&!autoP&&state!=='menu'&&!drill&&!$('hud').hidden,b=$('bMcmd');if(b.hidden===on)b.hidden=!on;if(on&&b.dataset.command!==DB.cmd){b.dataset.command=DB.cmd;b.setAttribute('aria-label','Đồng đội: '+MCMD[DB.cmd]);b.querySelector('span').textContent=DB.cmd==='auto'?'':MCMD[DB.cmd]}}
+const MCMD={auto:'Tự động',net:'Lên lưới',back:'Lót sau'};
+function mcmdUI(){
+ const on=dbl&&!autoP&&state!=='menu'&&!drill&&!$('hud').hidden,b=$('bMcmd');
+ if(b.hidden===on)b.hidden=!on;
+ if(!on)return;
+ const cmd=DB.cmd,label=NL()===2?MCMD[cmd]:cmd==='net'?'↑':cmd==='back'?'↓':'';
+ const span=b.querySelector('span');
+ if(b.dataset.command===cmd&&span.textContent===label)return;
+ b.dataset.command=cmd;
+ b.setAttribute('aria-label','Đồng đội: '+MCMD[cmd]);
+ span.textContent=label;
+ span.classList.toggle('arrow',NL()!==2);
+}
 $('bMcmd').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bMcmd').addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(MCMD);DB.cmd=k[(k.indexOf(DB.cmd)+1)%k.length];prefs.mcmd=DB.cmd;savePrefs();mcmdUI();
  if(NL()&&P2.C)pop(MCMD[DB.cmd]+'!',P2.holder.position.clone().add(new V3(0,P2.H+.45,0)),'call')});
 document.head.insertAdjacentHTML('beforeend',`<style>
 .mcmd{position:absolute;left:calc(16px + var(--sl));bottom:calc(196px + var(--sb));z-index:3;min-height:34px;padding:3px 12px;border-radius:999px;font:700 13px "Be Vietnam Pro";background:rgba(255,255,255,.92);border:2px solid var(--ink)}
-.mcmd svg{vertical-align:middle}.mcmd span:not(:empty){margin-left:6px}.mcmd[data-command="auto"]{width:44px;height:44px;padding:0}
+.mcmd svg{vertical-align:middle}.mcmd span:not(:empty){margin-left:6px}.mcmd{min-width:44px;height:44px;padding:0 9px}.mcmd span{vertical-align:middle}.mcmd .arrow{font:900 21px/1 sans-serif}
 .mcmd[data-command="net"]{background:#dcfce7;color:#14532d}
 .mcmd[data-command="back"]{background:#dbeafe;color:#1e3a8a}
 @media (orientation:landscape){.mcmd{bottom:calc(186px + var(--sb))}}
@@ -2742,7 +2753,7 @@ const THEMES={sky:'Xanh trời',A:'Đêm sân đèn',B:'Bóng chanh',C:'Hoàng h
 function thUI(){const t=THEMES[prefs.theme]?prefs.theme:'sky',h=document.documentElement;for(const k of['A','B','C'])h.classList.toggle('th'+k,t===k);$('bThS').textContent='Giao diện: '+THEMES[t]}
 $('bThS').addEventListener('click',()=>{const k=Object.keys(THEMES),i=k.indexOf(THEMES[prefs.theme]?prefs.theme:'sky');prefs.theme=k[(i+1)%k.length];savePrefs();thUI()});thUI();
 const NOTIF={full:'Đầy đủ',less:'Tinh gọn',off:'Tắt'};
-function ntUI(){const k=NOTIF[prefs.notif]?prefs.notif:'less';document.querySelectorAll('.bNt').forEach(b=>b.textContent='Thông báo trong trận: '+NOTIF[k])}
+function ntUI(){const k=NOTIF[prefs.notif]?prefs.notif:'less';document.querySelectorAll('.bNt').forEach(b=>b.textContent=(b.id==='bNtS'?'Thông báo: ':'Thông báo trong trận: ')+NOTIF[k])}
 document.querySelectorAll('.bNt').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const k=Object.keys(NOTIF),i=k.indexOf(NOTIF[prefs.notif]?prefs.notif:'less');prefs.notif=k[(i+1)%k.length];savePrefs();ntUI();if(!NL()&&!drill){hint('');$('toast').hidden=true}}));ntUI();
 function layUI(){const a=prefs.lay==='arc';document.body.classList.toggle('arc',a);$('bLayS').textContent='Xếp nút: '+(a?'Vòng cung':'Tam giác')}
 $('bLayS').addEventListener('click',()=>{prefs.lay=prefs.lay==='arc'?'tri':'arc';savePrefs();layUI()});layUI();
@@ -4567,6 +4578,21 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media (orientation:portrait){.camb.kswb{top:calc(172px + var(--st))}body.kswon .camb.exb{top:calc(220px + var(--st))}}
 @media (orientation:landscape){.camb.kswb{top:calc(8px + var(--st));right:calc(112px + var(--sr))}body.kswon .camb.exb{right:calc(162px + var(--sr))}}
 @media (orientation:landscape) and (max-width:600px){body.kswon .camb.exb{right:calc(62px + var(--sr));top:calc(56px + var(--st))}}
+.sb .sc,.sb .dot{flex:none}
+@media (orientation:landscape){
+ .sb{--tools:162px;left:calc(6px + var(--sl));right:calc(var(--tools) + var(--sr));transform:none;margin-inline:auto;width:max-content;max-width:calc(100% - 6px - var(--sl) - var(--sr) - var(--tools))}
+ body.kswon .sb{--tools:212px}
+ .sb .side{min-width:0;flex:1 1 auto}
+ .sb .side .nm{min-width:0}
+}
+@media (orientation:landscape) and (max-width:600px){
+ .sb,body.kswon .sb{--tools:112px}
+ body.kswon .camb.kswb{right:calc(12px + var(--sr));top:calc(56px + var(--st))}
+}
+@media (orientation:landscape) and (max-width:440px),(orientation:portrait) and (max-width:340px){
+ .sb .hav{display:none}
+ .sb,.sb .side{gap:2px}
+}
 /* Trung 14/12: dải thông báo trong trận lên sát dưới hàng Hứng khởi (cách khoảng 8px) cho đỡ che sân */
 .notes{top:calc(78px + var(--st))}
 /* Trung 14/12: khung trắng bài tập (#dh) vẫn trải hết ngang nhưng mỏng còn một hàng (tạm dừng, tên bài, dãy chấm, đếm bóng), nền hơi trong, để không che sân. Màn ngang chừa chỗ cho 3 nút tròn bên phải. Mọi bài dùng chung khung này */
