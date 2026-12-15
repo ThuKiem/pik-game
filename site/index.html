@@ -4609,7 +4609,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
  .sb .side .nm{min-width:0;max-width:none}
  .sb .side:not(.mid ~ .side) .sc,.sb .mid ~ .side .nm{margin-left:auto}
 }
-@media (orientation:landscape) and (max-width:1100px){
+/* The two-row toolbar applies only where it shares the top row with the score. */
+@media (orientation:landscape) and (600px < width <= 1100px){
  .sb,body.kswon .sb{--tools:112px}
  .camb.exb:not(body.drilling *){right:calc(62px + var(--sr));top:calc(56px + var(--st))}
  body.kswon .camb.kswb:not(body.drilling *){right:calc(12px + var(--sr));top:calc(56px + var(--st))}
