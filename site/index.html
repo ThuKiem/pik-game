@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.82</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.83</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -3444,6 +3444,19 @@ const RARE={id:'vot-vang',name:'Vợt vàng'};
 const T2={pending:false,playing:false,lvl:LS.get('pik_tour_lvl','mid'),dbl:LS.get('pik_tour_dbl',false),saved:null};
 DBLQ.push(()=>T2.pending||T2.playing?!!T2.dbl:undefined);
 let tours=LS.get('pik_tour',{}),cups=LS.get('pik_cups',{easy:0,mid:0,hard:0}),wallet=LS.get('pik_wallet',0),items=LS.get('pik_items',[]);
+// Ví Sao (v.83, Trung 15/12). Chưa đăng nhập: cộng trừ ngay trên máy như v.82 (ví khách, khóa pik_wallet).
+// Đã đăng nhập: phần Tài khoản gắn STAR.remote, Sao nằm trong ví trên máy chủ, máy chỉ hiện số máy chủ trả về.
+// Mọi chỗ cộng trừ Sao gọi STAR.earn / STAR.spend, không sửa thẳng biến wallet.
+const STAR={remote:null,
+ earn(reason,ref,n,key){if(STAR.remote)return STAR.remote.earn(reason,ref,n,key);wallet+=n;LS.set('pik_wallet',wallet)},
+ async spend(kind,id,price){if(STAR.remote)return STAR.remote.spend(kind,id,price);if(wallet<price)return{ok:false,short:true};wallet-=price;LS.set('pik_wallet',wallet);return{ok:true}},
+ pend:0, // đã đăng nhập: Sao vừa nhận mà máy chủ chưa xác nhận, hiện riêng, chưa cộng vào wallet
+ show(n,p=0){wallet=n;STAR.pend=p;if($('hWal'))renderWal();if($('locker')&&!$('locker').hidden)renderLocker()},
+ // thêm món / màu vào tủ (sau khi đổi Sao, hoặc máy chủ báo tài khoản đã trả Sao cho món này); trả false nếu đã có
+ own(kind,id){const col=kind==='color',k=col?'pik_colors':'pik_items';
+  const L=(col?(typeof ownC!=='undefined'?ownC:null):(typeof items!=='undefined'?items:null))||LS.get(k,[]);
+  if(L.includes(id))return false;L.push(id);LS.set(k,L);return true}};
+window.__pik.star=STAR;
 const saveTours=()=>LS.set('pik_tour',tours);
 const rnd=n=>Math.floor(Math.random()*n),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const DIFF0=JSON.parse(JSON.stringify(DIFF));
@@ -3556,7 +3569,7 @@ onHook('over',w=>{
  const k=r-NG;
  t.res[k]=t.res[k].filter(m=>m.a!==0);t.res[k].unshift({a:0,b:o,w:won?0:o,sa:score[0],sb:score[1]});
  if(won&&k===2){
-  const proNew=t.lvl==='hard'&&!cups.hard;t.state='champ';cups[t.lvl]=(cups[t.lvl]||0)+1;wallet+=L.stars;LS.set('pik_cups',cups);LS.set('pik_wallet',wallet);
+  const proNew=t.lvl==='hard'&&!cups.hard;t.state='champ';cups[t.lvl]=(cups[t.lvl]||0)+1;LS.set('pik_cups',cups);STAR.earn('tour_champ',t.lvl,L.stars);
   let extra='';if(t.lvl==='hard'&&!items.includes(RARE.id)){items.push(RARE.id);LS.set('pik_items',items);extra='<br>Vật phẩm hiếm: <b>'+RARE.name+'</b> (dùng ở Tủ đồ, bước 8)'}
   if(proNew)extra+='<br><b>Đã mở khóa mức Pro!</b> Chọn ở Thiết lập trận.';
   $('oT').textContent='Vô địch!';
@@ -3695,8 +3708,8 @@ function dailyAdd(v,abs){const s=dailyState(),T=dailyTask();if(s.done||autoP)ret
  const before=s.prog;s.prog=abs?Math.max(s.prog,v):s.prog+v;if(s.prog===before)return;
  if(s.prog>=T.n){s.prog=T.n;s.done=true;
   const y=dayNum(s.day)-dayNum(s.last||'2000-01-01');s.streak=y===1?(s.streak||0)+1:1;s.last=s.day;
-  wallet+=DREWARD;LS.set('pik_wallet',wallet);let extra='';
-  if(s.streak%7===0){const it=STREAK_ITEMS.find(x=>!items.includes(x.id));if(it){items.push(it.id);LS.set('pik_items',items);extra=' · '+it.name}else{wallet+=10;LS.set('pik_wallet',wallet);extra=' · thêm ★10'}}
+  STAR.earn('daily',null,DREWARD);let extra='';
+  if(s.streak%7===0){const it=STREAK_ITEMS.find(x=>!items.includes(x.id));if(it){items.push(it.id);LS.set('pik_items',items);extra=' · '+it.name}else{STAR.earn('daily_streak',null,10);extra=' · thêm ★10'}}
   D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5,1)}
  else if(T.u)dailyTag(T.u+' '+s.prog+'/'+T.n,2.2);
  LS.set('pik_daily',s)}
@@ -3960,10 +3973,10 @@ const statTxt=s=>Object.keys(s).map(k=>STN[k]+' +'+Math.round(s[k]*100)+'%').joi
 const saveEq=()=>LS.set('pik_equip',S8.equip),addStars=n=>{wallet+=n;LS.set('pik_wallet',wallet)};
 // sao luyện tập: mỗi sao lần đầu đạt được cộng vào ví (sao đã có từ trước được cộng một lần)
 {let paid=LS.get('pik_drill_paid',null);if(!paid){paid=Object.assign({},prefs.drills||{});addStars(Object.values(paid).reduce((a,b)=>a+b,0));LS.set('pik_drill_paid',paid)}
- onHook('drill',(id,st)=>{const prev=paid[id]||0;if(st>prev){addStars(st-prev);paid[id]=st;LS.set('pik_drill_paid',paid);toast8('★ +'+(st-prev)+' vào ví sao')}})}
+ onHook('drill',(id,st)=>{const prev=paid[id]||0;if(st>prev){for(let l=prev+1;l<=st;l++)STAR.earn('drill',id+':'+l,1);paid[id]=st;LS.set('pik_drill_paid',paid);toast8('★ +'+(st-prev)+' vào ví sao')}})}
 // thắng máy: 1, 2, 3 sao theo mức (giải đã có thưởng riêng)
 onHook('start',()=>{S8.kind=T2.playing?'tour':drill?'drill':autoP?'watch':'match';const e=$('s8Over');if(e)e.remove()});
-onHook('over',w=>{if(S8.kind!=='match'||w!==0)return;const n={easy:1,mid:2,hard:3,pro:4}[diff]||1;addStars(n);
+onHook('over',w=>{if(S8.kind!=='match'||w!==0)return;const n={easy:1,mid:2,hard:3,pro:4}[diff]||1;STAR.earn('ai_win',diff,n);
  $('over').querySelector('.panel').insertAdjacentHTML('beforeend',`<div id="s8Over" class="s8o">★ +${n} vào ví sao · đang có ★ ${wallet}</div>`)});
 // cú đánh làm đầy Hứng khởi: Áo đội cho thêm cơ hội nạp nhanh
 onHook('hit',A=>{const m0=A._m8||0;if(A.T&&A.T.hype&&A.meter>m0&&A.meter<5&&Math.random()<A.T.hype*3){A.meter++;if(A.meter>=5){A.meter=5;A.spReady=true}meterUI()}A._m8=A.meter});
@@ -4097,7 +4110,7 @@ $('hWal').onclick=()=>{lkBack='home';show('locker')};
 {const tl=[...document.querySelectorAll('#setup .tile')].find(x=>x.textContent.startsWith('Vật phẩm'));if(tl){tl.id='suItems';tl.disabled=false;tl.onclick=()=>{lkBack='setup';show('locker')}}}
 $('lkFair').onclick=()=>{S8.fair=!S8.fair;LS.set('pik_fair',S8.fair);renderLocker()};
 {const f=show;show=function(id){f(id);if(id==='locker'){for(const x of SCR)$(x).hidden=x!=='locker';renderLocker()}if(id==='home')renderWal();if(id==='setup')renderSuItems()}}
-function renderWal(){$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>Tủ đồ</small>'}
+function renderWal(){$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
 function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().filter(id=>id!=='vot-go'),s=statsOf(eqIds());
  tl.innerHTML=`<span>Vật phẩm</span><b>${ids.length?ids.length+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
 function slotHtml(lbl,id,tab){const i=id&&IT(id);return`<button class="slot${i?'':' empty'}" data-tab="${tab}">${i?icoOf(i):'<div class="e"></div>'}${lbl}${i?'<small>'+i.name+'</small>':''}</button>`}
@@ -4130,7 +4143,9 @@ function tapItem(i){S8.msg='';const e=S8.equip;
  d.innerHTML=`<div class="p">${icoOf(i)}<b>${i.name}</b><div>${statTxt(i.st)||i.desc||''}</div><div class="muted">${can?'Đổi ★ '+i.price+' lấy món này? Còn lại ★ '+(wallet-i.price)+'.':'Cần ★ '+i.price+', anh đang có ★ '+wallet+'. Chơi thêm để kiếm sao.'}</div>
   ${can?'<button class="cta" data-a="buy">Đổi ★ '+i.price+'</button>':''}<button data-a="no">${can?'Thôi':'Đóng'}</button></div>`;
  d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();
-  if(a==='buy'){wallet-=i.price;LS.set('pik_wallet',wallet);items.push(i.id);LS.set('pik_items',items);d.remove();tapItem(i);toast8('Đã có '+i.name)}};
+  if(a==='buy'){const b=ev.target.closest('button');if(b.disabled)return;b.disabled=true;b.textContent='Đang đổi…';
+   STAR.spend('item',i.id,i.price).then(r=>{d.remove();if(!r.ok){toast8(r.msg||'Chưa đủ ★ để đổi món này.');return}
+    STAR.own('item',i.id);tapItem(i);toast8('Đã có '+i.name)})}};
  document.body.append(d)}
 if(!HASH.startsWith('#test'))renderWal();
 window.__pik.items={S8,ITEMS,eqIds,statsOf,wallet:()=>wallet,setWallet:n=>{wallet=n;LS.set('pik_wallet',n)},give:id=>{items.push(id);LS.set('pik_items',items)},P:()=>P.T,AI:()=>AI.T,dressOf:()=>P.C&&P.C.dress8,three:()=>({cam,P,AI,ball})};
@@ -4255,7 +4270,9 @@ function tapColor(c,z){S8.msg='';if(colOwned(c)){setLook(z,c.hex);return}
  const fake={id:'mau-'+c.id,name:'Màu '+c.name,st:{},price:c.price,desc:'Dùng được cho áo, quần và giày của mọi nhân vật',col:c.hex,ic:'ao'};
  const d=document.createElement('div');d.className='lk-sheet';const can=wallet>=c.price;
  d.innerHTML=`<div class="p">${icoOf(fake)}<b>${fake.name}</b><div>${fake.desc}</div><div class="muted">${can?'Đổi ★ '+c.price+'? Còn lại ★ '+(wallet-c.price)+'.':'Cần ★ '+c.price+', anh đang có ★ '+wallet+'.'}</div>${can?'<button class="cta" data-a="buy">Đổi ★ '+c.price+'</button>':''}<button data-a="no">${can?'Thôi':'Đóng'}</button></div>`;
- d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();if(a==='buy'){wallet-=c.price;LS.set('pik_wallet',wallet);ownC.push(c.id);LS.set('pik_colors',ownC);d.remove();setLook(z,c.hex)}};document.body.append(d)}
+ d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();if(a==='buy'){const b=ev.target.closest('button');if(b.disabled)return;b.disabled=true;b.textContent='Đang đổi…';
+  STAR.spend('color',c.id,c.price).then(r=>{d.remove();if(!r.ok){toast8(r.msg||'Chưa đủ ★ để đổi màu này.');return}
+   STAR.own('color',c.id);setLook(z,c.hex)})}};document.body.append(d)}
 // xem trước: dựng nhân vật vào một cảnh nhỏ, chụp ra ảnh
 let pv=null;
 const FULL_OK=['moon','truu','lyn','su','ian','kens'];
@@ -5007,14 +5024,16 @@ for(const id of['bQuick','bGo','bWatch'])(b=>{if(!b)return;const f=b.onclick;b.o
 // ================= ĐỢT 3 · BƯỚC 2: TÀI KHOẢN =================
 // Không đăng nhập vẫn chơi bình thường (mọi thứ nằm trong localStorage như trước).
 // Đăng nhập (email + mật khẩu, hoặc Google khi đã bật trên Supabase) thì tiến độ được lưu lên bảng pik_profile,
-// đổi máy đăng nhập lại là có sao, cúp, đồ, trang phục, bài tập, vé giải nhóm. SQL: supabase/tai-khoan.sql.
+// đổi máy đăng nhập lại là có cúp, đồ, trang phục, bài tập, vé giải nhóm. SQL: supabase/tai-khoan.sql.
+// Từ v.83 Sao không đi theo hồ sơ nữa: tài khoản có ví Sao trên máy chủ (bên dưới, phần VÍ SAO).
 // Gọi thẳng REST của Supabase Auth (/auth/v1) và PostgREST (/rest/v1), không cần thư viện.
 // Link Google / thư xác nhận trả về #access_token=...: đoạn <script> nhỏ đầu trang cất vào sessionStorage 'pik_auth_cb' và xóa khỏi địa chỉ.
 // Thử cục bộ: thêm "acclocal" vào đuôi # để gọi máy chủ giả ở localhost:8767.
 const ACC_SB=HASH.includes('acclocal')?'http://localhost:8767':'https://hcelgesrwficvxidhgsa.supabase.co';
 const ACC_KEY='sb_publishable_kgkRpiU6rvYhqJYAOro7yQ_JLcBXWZ7';
 // các khóa localStorage đi theo tài khoản (không gồm khóa riêng từng máy như cỡ nút, tab đang mở, kết quả chờ gửi)
-const ACC_KEYS=['pik3d','pik_wallet','pik_items','pik_looks','pik_colors','pik_equip','pik_cups','pik_wins','pik_tour','pik_tour_lvl','pik_daily','pik_drill_paid','pik_fair','pik_gn'];
+// v.83: pik_wallet (ví khách) không còn trong danh sách: Sao của tài khoản chỉ nằm trên máy chủ.
+const ACC_KEYS=['pik3d','pik_items','pik_looks','pik_colors','pik_equip','pik_cups','pik_wins','pik_tour','pik_tour_lvl','pik_daily','pik_drill_paid','pik_fair','pik_gn'];
 const ACC_LOCAL3D=['bsz']; // trong pik3d: giữ theo máy
 const ACC={s:LS.get('pik_acc',null),sync:LS.get('pik_acc_sync',null),view:'in',busy:false,err:'',msg:'',google:null,st:'',applying:false,t:0,cloud:null,del:0};
 window.__pik.acc=ACC;
@@ -5038,7 +5057,10 @@ function accMsg(j,st){const c=String(j&&(j.error_code||j.code||j.error)||''),m=S
  return m||('Lỗi máy chủ '+st)}
 async function accFetch(path,o={}){
  const h=Object.assign({apikey:ACC_KEY,'Content-Type':'application/json'},o.headers||{});
- if(o.auth){await accFresh();if(!ACC.s)throw Object.assign(new Error('Phiên đăng nhập đã hết. Đăng nhập lại nhé.'),{status:401});h.Authorization='Bearer '+ACC.s.at}
+ if(o.auth){await accFresh();if(!ACC.s)throw Object.assign(new Error('Phiên đăng nhập đã hết. Đăng nhập lại nhé.'),{status:401});
+  // o.uid: yêu cầu thuộc tài khoản này; sau khi làm mới phiên mà đã đổi tài khoản / đăng xuất thì không gửi bằng phiên của người khác
+  if(o.uid&&ACC.s.uid!==o.uid)throw Object.assign(new Error('Đã đổi tài khoản.'),{status:401,stale:true});
+  h.Authorization='Bearer '+ACC.s.at}
  let r;try{r=await fetch(ACC_SB+path,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,keepalive:!!o.keep})}
  catch(e){throw Object.assign(new Error('Không có mạng hoặc máy chủ không trả lời.'),{net:true})}
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -5070,9 +5092,9 @@ function accGoogle(){try{sessionStorage.setItem('pik_auth_back','')}catch(e){}
  location.href=ACC_SB+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(accBack())}
 async function accSignOut(){const s=ACC.s;if(ACC.sync&&ACC.sync.dirty)await accPush().catch(()=>{});
  if(s)fetch(ACC_SB+'/auth/v1/logout',{method:'POST',headers:{apikey:ACC_KEY,Authorization:'Bearer '+s.at}}).catch(()=>{});
- ACC.cloud=null;ACC.s=null;accSaveS();ACC.sync=null;accSaveSync();ACC.view='in';ACC.msg='Đã đăng xuất. Tiến độ vẫn còn trên máy này.';accHomeBtn()}
+ ACC.cloud=null;ACC.s=null;accSaveS();ACC.sync=null;accSaveSync();walAttach();ACC.view='in';ACC.msg='Đã đăng xuất. Tiến độ vẫn còn trên máy này.';accHomeBtn()}
 async function accDelete(){await accFetch('/rest/v1/rpc/pik_delete_me',{method:'POST',auth:true,body:{}});
- ACC.s=null;accSaveS();ACC.sync=null;accSaveSync();ACC.view='in';ACC.msg='Đã xóa tài khoản và dữ liệu trên máy chủ. Tiến độ trên máy này vẫn giữ.';accHomeBtn()}
+ ACC.s=null;accSaveS();ACC.sync=null;accSaveSync();walAttach();ACC.view='in';ACC.msg='Đã xóa tài khoản và dữ liệu trên máy chủ. Tiến độ trên máy này vẫn giữ.';accHomeBtn()}
 // link trong thư / Google trả về (đã được đoạn script đầu trang cất vào sessionStorage)
 async function accCallback(){let cb=null;try{cb=sessionStorage.getItem('pik_auth_cb');sessionStorage.removeItem('pik_auth_cb')}catch(e){}
  if(!cb)return false;const q=new URLSearchParams(cb);
@@ -5089,24 +5111,89 @@ async function accCallback(){let cb=null;try{cb=sessionStorage.getItem('pik_auth
 function accSnap(){const d={};for(const k of ACC_KEYS){const v=LS.get(k,undefined);if(v!==undefined)d[k]=v}
  if(d.pik3d){d.pik3d=Object.assign({},d.pik3d);for(const k of ACC_LOCAL3D)delete d.pik3d[k]}return d}
 function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||{};
- return{stars:+d.pik_wallet||0,cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0}}
+ return{cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0}}
 function accHas(d){
  const s=accSum(d);
- return s.stars+s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
+ return s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
   ['pik_tour','pik_gn','pik_colors','pik_daily','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0);
 }
 function accSumTxt(d){
  const s=accSum(d);
  const rounds=Object.values(d.pik_tour||{}).filter(t=>t?.groups).map(t=>
   (t.dbl?'Đôi':'Đơn')+' · '+(DIFF[t.lvl]?.name||'')+' · '+(t.state==='champ'?'Vô địch':TOUR_ROUNDS[t.round]?.name||'Vòng bảng'));
- return ['⭐ '+s.stars+' sao','🏆 '+s.cups+' cúp','🎒 '+s.items+' món','🎯 '+s.drills+' sao bài tập',...rounds].join(' · ');
+ return ['🏆 '+s.cups+' cúp','🎒 '+s.items+' món','🎯 '+s.drills+' sao bài tập',...rounds].join(' · ');
 }
+// chỉ giữ các khóa đi theo tài khoản, theo thứ tự ACC_KEYS (bỏ pik_wallet mà máy v.82 còn gửi lên)
+function accClean(d){const o={};for(const k of ACC_KEYS)if(d&&d[k]!==undefined)o[k]=d[k];return o}
 function accApply(d){ACC.applying=true;try{
   const keep={};const p=LS.get('pik3d',{});for(const k of ACC_LOCAL3D)if(p[k]!==undefined)keep[k]=p[k];
   for(const k of ACC_KEYS){if(d[k]===undefined){store&&store.removeItem(k);continue}
    let v=d[k];if(k==='pik3d')v=Object.assign({},v,keep);LS.set(k,v)}}
  finally{ACC.applying=false}}
 function accReload(){ACC.st='Đang mở tiến độ của tài khoản…';renderAcc();setTimeout(()=>location.reload(),350)}
+
+// ===VÍ SAO BẮT ĐẦU===
+// v.83 (Trung 15/12): đã đăng nhập thì Sao nằm trong ví trên máy chủ (supabase/migrations/20261215100000_vi_sao_may_chu.sql).
+// Ví tạo một lần cho mỗi tài khoản, từ ★ 0. Máy không gửi số Sao lên: chỉ báo "vừa nhận Sao vì gì" (pik_star_earn)
+// và "đổi món nào" (pik_star_spend); máy chủ tự tính số Sao, giá, chống nhận trùng và trần trận mỗi ngày.
+// pik_wallet_srv: bản sao số dư máy chủ đã xác nhận (kèm uid và rev), để hiện khi chưa có mạng. Phản hồi có rev cũ hơn thì bỏ. pik_star_q: Sao vừa nhận mà chưa
+// gửi được (kèm uid và khóa), có mạng thì gửi lại đúng khóa đó; máy chủ thấy khóa đã dùng thì không cộng lần nữa.
+// Số chờ gửi hiện riêng (STAR.pend), không cộng vào số dư. Ví khách (pik_wallet) để yên.
+// Mỗi yêu cầu gắn với uid lúc gửi: kết quả về muộn mà đã đổi tài khoản / đăng xuất thì bỏ, không hiện, không lưu, không cấp đồ.
+// Món đã đổi Sao: máy chủ giữ trong sổ cái; mở ví trả về danh sách đó, máy thêm lại món nào còn thiếu (mất phản hồi, máy khác).
+const WAL={q:LS.get('pik_star_q',[]),srv:LS.get('pik_wallet_srv',null),busy:null,busyUid:null,check:false};
+const walKey=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2,14)}};
+const walUid=()=>ACC.s?ACC.s.uid:null;
+const walMine=()=>{const u=walUid();return u?WAL.q.filter(x=>x.uid===u):[]};
+const walPend=()=>walMine().reduce((a,x)=>a+x.n,0);
+function walShow(){const u=walUid();if(!u){STAR.show(LS.get('pik_wallet',0),0);return}
+ STAR.show(WAL.srv&&WAL.srv.uid===u?WAL.srv.stars:0,walPend())}
+// r: phản hồi của máy chủ {stars, rev}. Trả false nếu phản hồi thuộc tài khoản khác (bỏ hẳn).
+// Cùng tài khoản: chỉ nhận khi rev không cũ hơn số đang giữ, để phản hồi gửi trước mà về sau không đè số mới hơn.
+function walSet(uid,r){if(!uid||walUid()!==uid)return false; // kết quả của tài khoản khác: bỏ
+ const rev=r&&Number.isFinite(+r.rev)?+r.rev:null,cur=WAL.srv&&WAL.srv.uid===uid?WAL.srv:null;
+ if(cur&&rev!=null&&cur.rev!=null&&rev<cur.rev)return true; // phản hồi cũ của chính tài khoản này: giữ số mới
+ WAL.srv={uid,stars:Math.max(0,+(r&&r.stars)||0),rev};LS.set('pik_wallet_srv',WAL.srv);return true}
+const walSaveQ=()=>LS.set('pik_star_q',WAL.q);
+const walNote=t=>{if(typeof toast8==='function')toast8(t)};
+function walOwn(uid,own){if(!own||walUid()!==uid)return 0;let n=0;
+ for(const kind of ['item','color'])for(const id of own[kind]||[])if(STAR.own(kind,String(id)))n++;
+ if(n)walNote('Đã thêm lại '+n+' món tài khoản đã đổi Sao.');return n}
+async function walOpen(){const uid=walUid();if(!uid)return null;
+ const r=await accFetch('/rest/v1/rpc/pik_wallet_open',{method:'POST',auth:true,uid,body:{}});
+ if(!walSet(uid,r))return null; // đã đổi tài khoản hoặc đăng xuất trong lúc chờ
+ WAL.check=false;walOwn(uid,r.owned);
+ const g=LS.get('pik_wallet',0);if(r.new&&g>0)ACC.msg='Ví Sao của tài khoản bắt đầu từ ★ 0 trên máy chủ. ★ '+g+' trên máy này vẫn dùng được khi chơi không đăng nhập.';
+ walShow();return r}
+function walFlush(){const uid=walUid();if(!uid)return Promise.resolve();
+ if(WAL.busy)return WAL.busyUid===uid?WAL.busy:WAL.busy.then(()=>walFlush()); // đợt gửi của tài khoản trước xong mới gửi của tài khoản này
+ WAL.busyUid=uid;
+ const p=(async()=>{await 0; // nhường một nhịp để WAL.busy đã gán trước khi finally chạy (hàng chờ rỗng thì không có await nào khác)
+  try{for(let x;walUid()===uid&&(x=WAL.q.find(y=>y.uid===uid));){let r=null; // gửi lần lượt, kể cả mục mới thêm trong lúc gửi
+   try{r=await accFetch('/rest/v1/rpc/pik_star_earn',{method:'POST',auth:true,uid,body:{p_reason:x.reason,p_ref:x.ref,p_key:x.key}})}
+   catch(e){if(e.net||e.status===401||!(e.status<500))break} // mất mạng, hết phiên, đã đổi tài khoản, máy chủ lỗi: giữ lại gửi sau, cùng khóa; lỗi dữ liệu: bỏ mục này
+   WAL.q=WAL.q.filter(y=>y!==x);walSaveQ(); // máy chủ đã nhận (cho đúng tài khoản x.uid)
+   if(r&&walSet(uid,r)&&r.capped)walNote('Hôm nay đã đủ 200 Sao từ trận. Thắng thêm vẫn tính thử thách.')}}
+  finally{if(WAL.busy===p){WAL.busy=null;WAL.busyUid=null}walShow()}})();
+ WAL.busy=p;return p}
+// mở lại ví (số dư, món đã đổi) rồi gửi khoản chờ: khi có mạng lại, khi quay lại tab
+function walSync(){if(!walUid())return Promise.resolve();return walOpen().then(walFlush).catch(()=>{})}
+function walAttach(){STAR.remote=ACC.s?{
+  earn(reason,ref,n,key){const uid=walUid();if(!uid)return;
+   WAL.q.push({uid,reason,ref:ref==null?null:String(ref),key:key||walKey(),n:+n||0});walSaveQ();walShow();walFlush().catch(()=>{})},
+  async spend(kind,id){const uid=walUid();let r;
+   try{r=await accFetch('/rest/v1/rpc/pik_star_spend',{method:'POST',auth:true,uid,body:{p_kind:kind,p_id:id}})}
+   catch(e){if(e.stale||!walUid())return{ok:false,msg:'Đã đổi tài khoản nên chưa đổi món này.'};
+    if(e.net){WAL.check=true;return{ok:false,msg:'Mất mạng khi đang đổi. Có mạng lại, game hỏi máy chủ: nếu Sao đã trừ thì món sẽ vào tủ, không trừ lần nữa.'}}
+    return{ok:false,msg:e.message}}
+   if(!walSet(uid,r))return{ok:false,msg:'Đã đổi tài khoản nên chưa thêm món này. Món đã trả Sao sẽ hiện khi đăng nhập lại tài khoản đó.'};
+   walShow();
+   return r.ok?{ok:true}:{ok:false,short:true,msg:'Ví trên máy chủ còn ★ '+r.stars+', chưa đủ ★ '+r.price+'.'}}}:null;
+ walShow()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&walUid()&&(walMine().length||WAL.check))walSync()});
+window.addEventListener('online',()=>{if(walUid())walSync()});
+window.__pik.wal=WAL;
+// ===VÍ SAO HẾT===
 
 // ---------- đồng bộ ----------
 async function accPull(){const L=await accFetch('/rest/v1/pik_profile?select=data,updated_at,name&user_id=eq.'+ACC.s.uid,{auth:true});return L&&L[0]||null}
@@ -5126,7 +5213,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 async function accAfterLogin(atStart){if(!ACC.s)return;ACC.cloud=null;
  if(!prefs.name&&ACC.s.meta&&(ACC.s.meta.name||ACC.s.meta.full_name)){prefs.name=String(ACC.s.meta.name||ACC.s.meta.full_name).slice(0,14);savePrefs()}
  ACC.view='me';accHomeBtn();
+ walAttach();await walOpen().then(walFlush).catch(()=>{}); // ví mở trước khi đọc/ghi hồ sơ; mất mạng thì dùng số đã lưu
  let row;try{row=await accPull()}catch(e){ACC.st='Chưa tải được tiến độ: '+e.message;renderAcc();return}
+ if(row)row.data=accClean(row.data);
  const S=ACC.sync,same=S&&S.uid===ACC.s.uid,local=accSnap();
  if(!row){await accPush().catch(()=>{});return}                       // tài khoản mới: đưa tiến độ máy này lên
  if(JSON.stringify(local)===JSON.stringify(row.data)){ACC.sync={uid:ACC.s.uid,at:row.updated_at,dirty:false};accSaveSync();renderAcc();return} // giống hệt nhau
@@ -5204,7 +5293,7 @@ function renderAcc(){if(!$('acc')||$('acc').hidden)return;const B=accB();
  else if(ACC.msg)B.insertAdjacentHTML('afterbegin',`<div class="acc-msg" role="status">${accEsc(ACC.msg)}</div>`);
  accEyes()}
 function accViewIn(up){
- accAdd(`<div class="muted" style="text-align:left">Không cần tài khoản vẫn chơi bình thường. Có tài khoản thì sao, cúp, đồ trong Tủ đồ, bài tập và giải nhóm được giữ lại khi đổi điện thoại.</div>`);
+ accAdd(`<div class="muted" style="text-align:left">Không cần tài khoản vẫn chơi bình thường. Có tài khoản thì có ví Sao trên máy chủ (bắt đầu từ ★ 0), còn cúp, đồ trong Tủ đồ, bài tập và giải nhóm được giữ lại khi đổi điện thoại.</div>`);
  const sg=accAdd(`<div class="seg" role="radiogroup"><button role="radio" data-k="in" aria-checked="${!up}">Đăng nhập</button><button role="radio" data-k="up" aria-checked="${up}">Đăng ký</button></div>`);
  sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ACC.view=b.dataset.k;ACC.err=ACC.msg='';renderAcc()});
  if(ACC.google){const g=accAdd(`<button class="acc-g"><svg viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Tiếp tục với Google</button>`);g.onclick=()=>{ACC.busy=true;renderAcc();accGoogle()};
@@ -5235,7 +5324,7 @@ function accViewMe(){const s=ACC.s,nm=myName();
  const S=ACC.sync,t=S&&S.at?new Date(S.at):null;
  const st=ACC.st||(S&&S.dirty?'Có thay đổi chưa lưu, sẽ tự lưu khi có mạng.':t?'Đã lưu tiến độ lên tài khoản lúc '+t.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+t.toLocaleDateString('vi-VN'):'Đang kiểm tra tiến độ…');
  accAdd(`<div class="acc-st ${!ACC.st&&S&&!S.dirty&&t?'ok':''}">${accEsc(st)}</div>`);
- accAdd(`<div class="muted" style="text-align:left">Tự lưu: sao, cúp, đồ và màu trang phục, bài tập, Thử thách ngày, vé giải nhóm, tên và nhân vật. Đăng nhập trên máy khác là có lại.</div>`);
+ accAdd(`<div class="muted" style="text-align:left">Ví Sao của tài khoản nằm trên máy chủ: ★ ${wallet}${walPend()?' (★ '+walPend()+' chờ máy chủ xác nhận)':''}. Tự lưu: cúp, đồ và màu trang phục, bài tập, Thử thách ngày, vé giải nhóm, tên và nhân vật. Đăng nhập trên máy khác là có lại.</div>`);
  const b1=accAdd(`<button ${ACC.busy?'disabled':''}>Lưu ngay</button>`);b1.onclick=accRun(async()=>{await accPush();ACC.msg='Đã lưu.'});
  if(s.prov==='email'){const b=accAdd('<button>Đổi mật khẩu</button>');b.onclick=()=>{ACC.view='newpw';ACC.err=ACC.msg='';renderAcc()}}
  const b2=accAdd('<button>Đăng xuất</button>');b2.onclick=accRun(accSignOut);
@@ -5256,7 +5345,7 @@ accHomeBtn();
 (async()=>{if(HASH.startsWith('#test'))return;
  const had=await accCallback();
  if(had){show('acc');accGoogleCheck();return}
- if(ACC.s){await accFresh();if(ACC.s)accAfterLogin(true)}})();
+ if(ACC.s){walAttach();await accFresh();if(ACC.s)accAfterLogin(true);else walAttach()}})();
 // ===TÀI KHOẢN HẾT===
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();

@@ -1,0 +1,40 @@
+# Kiểm ví Sao trên máy chủ (v.83, Trung 15/12): chạy migration trên Postgres trống
+# (dựng phần Supabase tối thiểu bằng supabase/test/gia-supabase.sql) và kiểm phần máy khách trong site/index.html.
+# Tách tệp riêng để không đụng kiem-game.yml của luồng kiểm thử Codex.
+name: Kiểm ví Sao
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'site/index.html'
+      - '.github/workflows/kiem-vi-sao.yml'
+permissions:
+  contents: read
+jobs:
+  vi-sao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm ví trên cơ sở dữ liệu
+        run: node --test supabase/test/vi-sao.test.mjs
+      - name: Kiểm phần máy khách của ví
+        run: node --test "supabase/test/*.test.cjs"

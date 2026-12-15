@@ -8,8 +8,9 @@
   "scripts": {
     "build": "npm run build -w @pik/shared",
     "typecheck": "npm run typecheck -w @pik/shared",
-    "test": "node --test src/game.test.cjs \"packages/shared/test/*.test.mjs\"",
-    "check:shared": "node scripts/check-shared-build.mjs"
+    "test": "node --test src/game.test.cjs \"packages/shared/test/*.test.mjs\" \"supabase/test/*.test.cjs\"",
+    "check:shared": "node scripts/check-shared-build.mjs",
+    "test:db": "node --test supabase/test/vi-sao.test.mjs"
   },
   "devDependencies": {
     "typescript": "5.9.3",
