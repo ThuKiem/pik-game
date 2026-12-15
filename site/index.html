@@ -2319,13 +2319,8 @@ function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurs
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
 // how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Tinh gọn (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
-function pop(text,wp,cls,shot,actor){
- const compact=!drill&&NL()===1;
- const ms=drill?1000:compact?300:600;
- if(compact){
-  if(cls?.startsWith('gr '))actor=P;
-  if(actor)wp=actor.holder.position.clone().add(new V3(0,actor.H+.45,0));
- }
+function pop(text,wp,cls,shot){
+ const ms=drill?1000:NL()===1?400:600;
  const v=wp.clone().project(cam);
  if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;
  const el=document.createElement('div');
@@ -2659,7 +2654,7 @@ window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>sta
 
 // ---------- special shot effects and the Hứng khởi meter ----------
 let shakeT=0;
-function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp',null,A);sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
+function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
 const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
