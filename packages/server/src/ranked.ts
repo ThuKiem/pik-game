@@ -37,6 +37,11 @@ export const ranked = {
   retries: [1000, 3000, 9000],
   /** Khóa kiểm chữ ký vé vào trận (PIK_TICKET_SECRET, cùng khóa với pik_ticket_key trên Supabase). Trống thì không ai vào được hàng chờ. */
   ticketSecret: '',
+  /**
+   * Chỉ nhận tài khoản đã xác nhận email và không phải tài khoản khách (cờ `verified` trong vé).
+   * Mặc định tắt cho tới khi Trung chốt điều kiện vào xếp hạng; bật bằng PIK_RANKED_VERIFIED=1.
+   */
+  requireVerified: false,
   /** Vé đã dùng (mỗi vé vào hàng chờ được một lần). */
   tickets: new TicketLedger(),
   /** Tạo phòng trận cho một cặp đã ghép (kiểm thử thay được để giả lỗi). */
@@ -75,6 +80,7 @@ export class QueueRoom extends Room {
     let uid: string;
     try {
       const c = verifyTicket(options.ticket, ranked.ticketSecret, 'ranked');
+      if (ranked.requireVerified && c.verified !== true) throw new TicketError('unverified', 'cần xác nhận email trước khi chơi xếp hạng');
       if (!ranked.tickets.use(c)) throw new TicketError('reused', 'vé này đã được dùng');
       uid = c.sub;
     } catch (e) {

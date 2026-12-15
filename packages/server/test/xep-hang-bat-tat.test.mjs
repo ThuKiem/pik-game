@@ -30,7 +30,7 @@ test('rankedFromEnv: mặc định tắt; PIK_RANKED=1 với khóa vé mới b�
 /** Chạy máy chủ với biến môi trường cho trước, trả về địa chỉ và cách tắt. */
 async function server(extra) {
   const env = { ...process.env, PORT: '0', HOST: '127.0.0.1', ...extra };
-  for (const k of ['PIK_RANKED', 'PIK_ENV', 'PIK_TICKET_SECRET', 'PIK_SUPABASE_URL', 'PIK_SUPABASE_SERVICE_KEY']) if (!(k in extra)) delete env[k];
+  for (const k of ['PIK_RANKED', 'PIK_RANKED_VERIFIED', 'PIK_ENV', 'PIK_TICKET_SECRET', 'PIK_SUPABASE_URL', 'PIK_SUPABASE_SERVICE_KEY']) if (!(k in extra)) delete env[k];
   const child = spawn(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', MAIN], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '';
   const port = await new Promise((resolve, reject) => {
@@ -69,3 +69,20 @@ for (const [label, env, open] of [
     } finally { await s.stop(); }
   });
 }
+
+test('máy chủ chạy thật, PIK_RANKED_VERIFIED=1: chỉ nhận vé của tài khoản đã xác nhận email; mặc định nhận mọi tài khoản', { timeout: 40_000 }, async () => {
+  const base = { PIK_RANKED: '1', PIK_TICKET_SECRET: SECRET };
+  const s = await server({ ...base, PIK_RANKED_VERIFIED: '1' });
+  try {
+    assert.match(s.log(), /Xếp hạng: BẬT.*chỉ tài khoản đã xác nhận email/);
+    await assert.rejects(new Client(s.url).joinOrCreate('pik_xep_hang', { ticket: signTicket({ sub: 'thu_chua', verified: false }, SECRET) }), /cần xác nhận email/);
+    const q = await new Client(s.url).joinOrCreate('pik_xep_hang', { ticket: signTicket({ sub: 'thu_roi', verified: true }, SECRET) });
+    await q.leave(true);
+  } finally { await s.stop(); }
+  const d = await server(base);
+  try {
+    assert.match(d.log(), /Xếp hạng: BẬT.*mọi tài khoản đã đăng nhập/);
+    const q = await new Client(d.url).joinOrCreate('pik_xep_hang', { ticket: signTicket({ sub: 'thu_chua', verified: false }, SECRET) });
+    await q.leave(true);
+  } finally { await d.stop(); }
+});
