@@ -38,6 +38,7 @@ const core = [
   cut('function recordWinner(', '// ---------- athletes per frame'),
 ].join('\n');
 
+const shared=html.includes('const r=scorePoint(') ? require('../site/shared/pik-shared.js') : {};
 const factory=vm.compileFunction(core+'\n'+`
 const noop=()=>{},fire=noop,dlog=noop,hint=noop,hud=noop,resetIN=noop,crowd=noop,
  sndBounce=noop,setTimeout=noop,NL=()=>0,mpRemote=()=>false,
@@ -70,10 +71,10 @@ function fault(A){
 return {B,DB,ATH,score,stats,phys,point,onBounce,predict,aiIntent,aiServe,chooseKind,shotTarget,
  aimShot,flight,inCourt,serveSpots,launch,fault,DIFF,K,W,L,BR,RCV,
  get server(){return server},get state(){return state},resume(){state='rally'}};
-`,['V3','Math','diff','dbl','rules','server','score','rotation']);
+`,['V3','Math','diff','dbl','rules','server','score','rotation','scorePoint']);
 function game({seed=1,diff='mid',dbl=false,rules='std',server=0,score=[0,0],rotation=0,random}={}){
   const math=Object.create(Math);
   math.random=random||(()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296});
-  return factory(V3,math,diff,dbl,rules,server,score,rotation);
+  return factory(V3,math,diff,dbl,rules,server,score,rotation,shared.scorePoint);
 }
 module.exports={game,V3};
