@@ -8,11 +8,37 @@ const KINDS = [['dink', 'Bỏ nhỏ'], ['drop', 'Thả'], ['drive', 'Đập th�
 const PHASE = { waiting: 'Chờ đối thủ', countdown: 'Sắp bắt đầu', serve: 'Giao bóng', rally: 'Đang đánh', point: 'Ghi điểm', paused: 'Tạm dừng: chờ người rớt mạng', ended: 'Hết trận' };
 const TOKEN = 'pik-reconnect';
 
-let room = null, side = 0, kind = 'drive', state = null;
+let room = null, side = 0, kind = 'drive', state = null, pingTimer = null;
 let traj = null, launch = null, lastServe = null, plan = null, planSeq = -1;
 const me = { x: 0, z: COURT.L / 2 }, keys = new Set();
 let touch = null, lastMove = 0, lastText = '';
 const clock = { offset: null, best: Infinity, scale: 1, now() { return this.offset == null ? 0 : performance.now() / 1000 * this.scale + this.offset; } };
+
+function resetToLobby(msg) {
+  if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+  room = null; side = 0; state = null;
+  traj = null; launch = null; lastServe = null; plan = null; planSeq = -1;
+  me.x = 0; me.z = COURT.L / 2;
+  touch = null; lastMove = 0; lastText = '';
+  clock.offset = null; clock.best = Infinity; clock.scale = 1;
+  sessionStorage.removeItem(TOKEN);
+  $('lobby').style.display = '';
+  $('me').textContent = '–';
+  $('op').textContent = '–';
+  $('phase').textContent = 'Chưa vào phòng';
+  $('info').textContent = '';
+  $('net').textContent = '';
+  $('serve').disabled = true;
+  $('hit').disabled = true;
+  if (msg) log(msg);
+}
+
+function leaveRoom() {
+  const r = room;
+  if (!r && $('lobby').style.display !== 'none') return;
+  resetToLobby('Đã rời phòng');
+  try { Promise.resolve(r?.leave(true)).catch(() => {}); } catch {}
+}
 
 function log(s) { const el = $('log'); el.textContent = s + '\n' + el.textContent.split('\n').slice(0, 3).join('\n'); }
 for (const [k, label] of KINDS) {
@@ -41,16 +67,22 @@ const saved = sessionStorage.getItem(TOKEN);
 if (saved) client.reconnect(saved).then(bind, () => sessionStorage.removeItem(TOKEN));
 
 function bind(r) {
+  if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
   room = r;
+  state = null; traj = null; launch = null; lastServe = null; plan = null; planSeq = -1;
+  touch = null; lastMove = 0; lastText = '';
+  clock.offset = null; clock.best = Infinity; clock.scale = 1;
   $('lobby').style.display = 'none';
   sessionStorage.setItem(TOKEN, r.reconnectionToken);
   r.onMessage('welcome', (m) => {
+    if (room !== r) return;
     side = m.side; clock.scale = m.scale;
     log(`Phòng ${r.roomId}: bạn ở phía ${side === 0 ? 'dưới' : 'trên'}. Luật ${m.rules === 'fast' ? 'nhanh' : 'chuẩn'}, tới ${m.target}.`);
     if (m.lastServe) onServe(m.lastServe);
     if (m.lastLaunch && m.phase === 'rally') onLaunch(m.lastLaunch);
   });
   r.onMessage('pong', ({ c, t, scale }) => {
+    if (room !== r) return;
     const now = performance.now(), rtt = now - c;
     if (scale) clock.scale = scale;
     $('net').textContent = `Độ trễ ${Math.round(rtt)} ms`;
@@ -58,20 +90,33 @@ function bind(r) {
     clock.best = Math.min(clock.best, rtt);
     clock.offset = t + rtt / 2000 * clock.scale - now / 1000 * clock.scale;
   });
-  r.onMessage('countdown', (e) => log(`Bắt đầu sau ${Math.round(e.until - e.t)} giây`));
-  r.onMessage('serve', onServe);
-  r.onMessage('launch', onLaunch);
-  r.onMessage('point', (e) => { traj = null; plan = null; log(`${e.winner === side ? 'Bạn' : 'Đối thủ'} được điểm: ${e.reason}`); });
-  r.onMessage('pause', () => { traj = null; plan = null; log('Tạm dừng: một máy vừa rớt mạng'); });
-  r.onMessage('resume', (e) => log(e.replay ? 'Tiếp tục: giao lại pha này' : 'Tiếp tục'));
-  r.onMessage('end', (e) => { log(`Hết trận ${e.score[side]}–${e.score[1 - side]}. ${e.winner === side ? 'Bạn thắng' : 'Bạn thua'}${e.forfeit ? ' (' + e.reason + ')' : ''}`); sessionStorage.removeItem(TOKEN); });
-  r.onMessage('reject', (e) => log(`Máy chủ từ chối ${e.type}: ${e.reason}`));
-  r.onStateChange((s) => { state = s; });
-  r.onDrop(() => log('Mất kết nối, đang vào lại...'));
-  r.onReconnect(() => { log('Đã vào lại'); sessionStorage.setItem(TOKEN, r.reconnectionToken); });
-  r.onLeave(() => log('Đã rời phòng'));
-  const ping = () => { try { r.send('ping', { c: performance.now() }); } catch {} };
-  ping(); setInterval(ping, 1000);
+  r.onMessage('countdown', (e) => { if (room === r) log(`Bắt đầu sau ${Math.round(e.until - e.t)} giây`); });
+  r.onMessage('serve', (e) => { if (room === r) onServe(e); });
+  r.onMessage('launch', (e) => { if (room === r) onLaunch(e); });
+  r.onMessage('point', (e) => { if (room !== r) return; traj = null; plan = null; log(`${e.winner === side ? 'Bạn' : 'Đối thủ'} được điểm: ${e.reason}`); });
+  r.onMessage('pause', () => { if (room !== r) return; traj = null; plan = null; log('Tạm dừng: một máy vừa rớt mạng'); });
+  r.onMessage('resume', (e) => { if (room === r) log(e.replay ? 'Tiếp tục: giao lại pha này' : 'Tiếp tục'); });
+  r.onMessage('end', (e) => { if (room !== r) return; log(`Hết trận ${e.score[side]}–${e.score[1 - side]}. ${e.winner === side ? 'Bạn thắng' : 'Bạn thua'}${e.forfeit ? ' (' + e.reason + ')' : ''}`); sessionStorage.removeItem(TOKEN); });
+  r.onMessage('reject', (e) => { if (room === r) log(`Máy chủ từ chối ${e.type}: ${e.reason}`); });
+  r.onStateChange((s) => { if (room === r) state = s; });
+  r.onDrop(() => { if (room === r) log('Mất kết nối, đang vào lại...'); });
+  r.onReconnect(() => { if (room !== r) return; log('Đã vào lại'); sessionStorage.setItem(TOKEN, r.reconnectionToken); });
+  const ping = () => { if (room !== r) return; try { r.send('ping', { c: performance.now() }); } catch {} };
+  const timer = setInterval(ping, 1000);
+  pingTimer = timer;
+  r.onLeave(() => {
+    clearInterval(timer);
+    if (pingTimer === timer) pingTimer = null;
+    if (room !== r) return;
+    if (state?.phase === 'ended') {
+      room = null;
+      sessionStorage.removeItem(TOKEN);
+      log('Đã rời phòng');
+    } else {
+      resetToLobby('Đã rời phòng');
+    }
+  });
+  ping();
 }
 
 function onServe(e) {
@@ -92,8 +137,9 @@ cv.addEventListener('pointermove', (e) => { if (touch) touch = toCourt(e); });
 addEventListener('pointerup', () => { touch = null; });
 $('hit').onclick = hitOrServe;
 $('serve').onclick = hitOrServe;
-$('leave').onclick = () => { sessionStorage.removeItem(TOKEN); room?.leave(true); };
+$('leave').onclick = leaveRoom;
 $('drop').onclick = () => {
+  if (!room) return;
   // đóng kết nối như mất sóng; thư viện tự vào lại sau đó
   try { room.connection.transport.ws.close(4010); } catch { try { room.connection.close(); } catch {} }
 };
