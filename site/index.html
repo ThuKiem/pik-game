@@ -477,6 +477,10 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
 .panel.hx>.px+.dhd{align-items:center}
 .navT{position:fixed;left:50%;z-index:60;transform:translate(-50%,-50%);max-width:calc(100% - 40px);background:var(--ink);color:#fff;font:700 14px/1.3 "Be Vietnam Pro",system-ui;padding:9px 16px;border-radius:12px;text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
 .navT.on{opacity:1}
+@media (orientation:landscape){
+ #hint.serveHelp{display:none}
+ #serveHelp:not([hidden]){display:block!important;position:absolute;bottom:calc(4px + var(--sb));left:50%;transform:translateX(-50%);font-size:12px;padding:3px 8px;pointer-events:none}
+}
 </style>
 <!-- ===TÀI KHOẢN ĐẦU TRANG=== -->
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
@@ -505,6 +509,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
  <button class="camb kswb" id="bKsw" hidden aria-label="Đổi kiểu nút 3 Nút / 5 Nút"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button>
  <button class="camb exb" id="bBackM" hidden aria-label="Thoát về màn trước khi vào trận"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L11 3.5 V7.5 C16 7.5 20 11 20 20 C18 15 15 13 11 13 V16.5 Z"/></svg></button>
  <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
+ <div class="hint" id="serveHelp" style="display:none" hidden></div>
  <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div><div class="srvc" id="srvc" hidden></div><div class="sbar" id="sbar" hidden><span class="sz" id="sbz"></span><span class="sd" id="sbd"></span></div></div>
  <div class="tcue" id="tcue" hidden><i class="rg"></i></div>
  <div class="pops" id="pops"></div>
@@ -660,6 +665,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
    <p><b>Màu đồ.</b> Mỗi nhân vật có màu riêng, đổi cả trên ảnh và trong trận. Màu chỉ đổi hình, không đổi chỉ số.</p>
    <p><b>Tài khoản</b> (nút hình người ở trang chủ). Không cần tài khoản vẫn chơi được. Đăng ký bằng email để giữ sao, cúp, Tủ đồ và giải nhóm, rồi đăng nhập trên máy khác. Quên mật khẩu: bấm Quên mật khẩu, thư đặt lại có thể nằm trong <b>Spam</b> (Thư rác).</p>
    <p><b>Cài game.</b> Bấm nút vàng Cài game ở trang chủ. Android cài một chạm. iPhone mở bằng Safari, bấm Chia sẻ &gt; Thêm vào MH chính. Bản đã cài tự cập nhật khi có bản mới.</p>
+   <p><b>Camera.</b> Chạm nút máy ảnh để đổi góc. Tách hoặc chụm hai ngón trên sân để phóng to hoặc thu nhỏ. Chạm đúp nút máy ảnh để về 100%. Mỗi góc nhớ mức zoom riêng khi xoay máy.</p>
    <p><b>Cài đặt</b> (bánh răng). Kiểu nút, Xếp nút, Cỡ nút, Giao diện 4 màu, Góc camera, Thông báo trong trận, Âm thanh, Rung, Tên kỹ năng trên nút.</p>
   </div>
   <button class="ybtn" id="bHowOk">Đã hiểu</button>
@@ -677,7 +683,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.69</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.70</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1733,7 +1739,11 @@ function setupServe(){
   else if(S.idx===1)ruleHint(dbl&&R!==P?'b1d':'b1',dbl&&R!==P?'Đánh đôi: chỉ người đứng chéo được đỡ giao. Đồng đội nhận giao, bạn đứng sát vạch bếp.':'Bóng giao phải nảy rồi mới được đánh.')}
 }
 function ruleHint(key,t){const n=NL(),lim=n===0?0:n===1||isHard()?1:99;hintN[key]=(hintN[key]||0)+1;if(hintN[key]<=lim)hint(t);else hint('')}
-function hint(t){const el=$('hint');el.textContent=t;el.hidden=!t}
+function hint(t){const el=$('hint');el.textContent=t;el.hidden=!t;
+ const help=$('serveHelp');
+ help.hidden=!el.classList.toggle('serveHelp',!!t&&t.startsWith('Giao bóng:')&&!drill);
+ help.textContent=diff==='easy'&&!MPX.on?'Chạm để giao · Tự giao sau 6 giây':serveTimed()?'Thả ở ô vàng · 10 giây':'Nhấn rồi thả để giao · 10 giây';
+}
 const FACE_OPEN={dink:.65,forehand:.18,backhand:.18,volley:.22,bvolley:.22,smash:-.12}; // face tilt above level at contact, radians
 const REACH_MAN=1.35; // tự chạy, không Hỗ trợ chạy: đứng cách chỗ đánh dưới 1,35 m (nhân tay với của nhân vật) lúc bắt đầu vung (trước là 1,1 m)
 const LEAD={forehand:.55,volley:.42,smash:.6,backhand:.55,bvolley:.42,dink:.42};
@@ -2482,7 +2492,67 @@ function sideOk(){return autoP||!isPortrait()}
 function camMode(){const m=CAMS[prefs.cam]?prefs.cam:'back';return m==='side'&&!sideOk()?'back':m}
 function camLabel(){const m=camMode();$('camN').textContent=CAMS[m];$('bCamS').textContent='Góc camera: '+(CAMS[prefs.cam]||'Sau lưng')}
 function nextCam(){const list=Object.keys(CAMS).filter(k=>k!=='side'||sideOk());const i=list.indexOf(camMode());prefs.cam=list[(i+1)%list.length];savePrefs();camLabel();return CAMS[prefs.cam]}
-$('bCam').addEventListener('click',e=>{e.stopPropagation();say(nextCam(),.9)});
+const courtTouches=new Map();
+let pinch=null, cameraTap=null;
+const cameraKey=()=>camMode()+(isPortrait()?'-portrait':'-landscape');
+const zoomLevels={};
+function cameraZoom(key){
+ if(!(key in zoomLevels)){
+  const saved=Number(LS.get('pik_zoom_'+key,1));
+  zoomLevels[key]=Number.isFinite(saved)?clamp(saved,.7,1.5):1;
+ }
+ return zoomLevels[key];
+}
+function setCameraZoom(key,value){
+ zoomLevels[key]=clamp(value,.7,1.5);
+ say('Zoom '+Math.round(zoomLevels[key]*100)+'%',.8);
+}
+function finishPinch(){
+ if(pinch)LS.set('pik_zoom_'+pinch.key,zoomLevels[pinch.key]);
+ pinch=null;
+}
+function touchSpan(){
+ const [a,b]=courtTouches.values();
+ return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+}
+const courtCanvas=R.domElement;
+courtCanvas.addEventListener('pointerdown',e=>{
+ if(e.pointerType!=='touch'||paused||state==='menu'||state==='over'||courtTouches.size>=2)return;
+ courtTouches.set(e.pointerId,e);
+ courtCanvas.setPointerCapture(e.pointerId);
+ if(courtTouches.size!==2)return;
+ e.stopImmediatePropagation();
+ // Hủy cú chạm sân ở mức Dễ khi ngón thứ hai bắt đầu zoom.
+ if(courtTouches.has(IN.pid)){IN.pid=null;resetIN()}
+ const key=cameraKey();
+ pinch={key,distance:Math.max(10,touchSpan()),zoom:cameraZoom(key)};
+},true);
+courtCanvas.addEventListener('pointermove',e=>{
+ if(!courtTouches.has(e.pointerId))return;
+ courtTouches.set(e.pointerId,e);
+ if(!pinch||paused||state==='menu'||pinch.key!==cameraKey())return;
+ setCameraZoom(pinch.key,pinch.zoom*touchSpan()/pinch.distance);
+});
+function endCourtTouch(e){
+ if(courtTouches.delete(e.pointerId))finishPinch();
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])courtCanvas.addEventListener(type,endCourtTouch);
+window.addEventListener('blur',()=>{finishPinch();courtTouches.clear()});
+$('bCam').addEventListener('click',e=>{
+ e.stopPropagation();
+ if(cameraTap!==null){
+  clearTimeout(cameraTap);
+  cameraTap=null;
+  const key=cameraKey();
+  setCameraZoom(key,1);
+  LS.set('pik_zoom_'+key,1);
+  return;
+ }
+ cameraTap=setTimeout(()=>{
+  cameraTap=null;
+  if(state!=='menu'&&!paused)say(nextCam(),.9);
+ },280);
+});
 $('bCamS').addEventListener('click',()=>{const k=Object.keys(CAMS),i=k.indexOf(CAMS[prefs.cam]?prefs.cam:'back');prefs.cam=k[(i+1)%k.length];savePrefs();camLabel()});
 let camShown=null;
 const THEMES={sky:'Xanh trời',A:'Đêm sân đèn',B:'Bóng chanh',C:'Hoàng hôn'};
@@ -2504,21 +2574,88 @@ $('bSzS').addEventListener('click',()=>{const k=Object.keys(BSZ),i=k.indexOf(BSZ
 addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
 $('bKsw').addEventListener('pointerdown',e=>e.stopPropagation());$('bKsw').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI();hint('');say('Đã đổi sang '+(prefs.ctl==='shot'?'5 Nút':'3 Nút'),1.4)});
+const courtViews={
+ back:[new V3(0,7.3,14),new V3(0,11,20)],
+ close:[new V3(0,4.6,13),new V3(0,6,18)],
+ top:[new V3(0,23,9),new V3(0,23,9)],
+ side:[new V3(12,11,0),new V3(12,11,0)]
+};
+const courtCenter=new V3(0,.7,0),viewPoint=new V3();
+let fitWidth=0,fitHeight=0,viewZoom=1,wasPlaying=false;
+let leftEdge,rightEdge,lowEdge,highEdge,nearDepth;
+// Tọa độ trên mặt phẳng cách camera một đơn vị, trước khi phóng.
+function includeInView(x,y,z,pad){
+ viewPoint.set(x,y,z).applyMatrix4(cam.matrixWorldInverse);
+ const depth=Math.max(.1,-viewPoint.z);
+ nearDepth=Math.min(nearDepth,depth);
+ leftEdge=Math.min(leftEdge,(viewPoint.x-pad)/depth);
+ rightEdge=Math.max(rightEdge,(viewPoint.x+pad)/depth);
+ lowEdge=Math.min(lowEdge,(viewPoint.y-pad)/depth);
+ highEdge=Math.max(highEdge,(viewPoint.y+pad)/depth);
+}
+function fitCourt(cm,portrait,dt,snap){
+ cam.updateMatrixWorld();
+ leftEdge=lowEdge=nearDepth=Infinity;
+ rightEdge=highEdge=-Infinity;
+ for(const x of [-3.35,3.35])for(const z of [-7.65,7.65]){
+  includeInView(x,0,z,0);
+  includeInView(x,2.1,z,0);
+ }
+ for(const player of ATH){
+  const pos=player.holder.position;
+  includeInView(pos.x,0,pos.z,.16);
+  includeInView(pos.x,player.H||1.85,pos.z,.3);
+ }
+ if(B.live)includeInView(B.p.x,B.p.y,B.p.z,.24);
+ const width=Math.max(-leftEdge,rightEdge);
+ const height=(highEdge-lowEdge)/2;
+ // Nới ngay khi bóng hoặc người ra biên, thu lại từ từ.
+ const decay=snap?0:Math.exp(-dt*3);
+ fitWidth=width+Math.max(0,fitWidth-width)*decay;
+ fitHeight=height+Math.max(0,fitHeight-height)*decay;
+ const top=portrait?.18:.155,bottom=portrait?(cm==='top'?.72:.75):.9;
+ const horizontal=portrait?.96:cm==='side'?.63:.85;
+ const target=cameraZoom(cameraKey());
+ viewZoom=snap?target:viewZoom+(target-viewZoom)*(1-Math.exp(-dt*14));
+ const scale=Math.min(horizontal*cam.aspect/fitWidth,(bottom-top)/fitHeight)*viewZoom;
+ cam.fov=360/Math.PI*Math.atan(1/scale);
+ cam.near=Math.max(.05,nearDepth-1.5);
+ cam.updateProjectionMatrix();
+ const matrix=cam.projectionMatrix.elements;
+ matrix[9]=(lowEdge+highEdge)*scale/2-(1-top-bottom);
+ // Khi phóng lớn, giữ nhân vật chính trong vùng trống giữa các nút.
+ if(viewZoom>1&&!autoP){
+  const pos=P.holder.position;
+  viewPoint.copy(pos).project(cam);
+  matrix[8]=viewPoint.x-clamp(viewPoint.x,-horizontal+.08,horizontal-.08);
+  const feet=viewPoint.y;
+  viewPoint.set(pos.x,(P.H||1.85)+.2,pos.z).project(cam);
+  matrix[9]+=clamp(0,viewPoint.y-(1-2*top),feet-(1-2*bottom));
+ }
+ cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+}
 function stepCam(dt){
- const h=P.holder.position,k=1-Math.exp(-dt*3.2),portrait=stage.clientHeight>stage.clientWidth;
+ const h=P.holder.position,k=1-Math.exp(-dt*6),portrait=stage.clientHeight>stage.clientWidth;
  const vis=state!=='menu';if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';{const kh=state==='menu'||!document.body.classList.contains('kswon');if($('bKsw').hidden!==kh)$('bKsw').hidden=kh}if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
- const tgtFov=(portrait?(state!=='menu'&&camMode()==='side'?80:64):44)+(dbl&&state!=='menu'?(portrait?5:6):0); // trận đôi: góc nhìn rộng hơn một chútif(Math.abs(cam.fov-tgtFov)>.1){cam.fov=tgtFov;cam.updateProjectionMatrix()}
+ const snap=vis&&!wasPlaying;
+ if(!vis&&wasPlaying){
+  cam.fov=38;cam.near=.05;cam.updateProjectionMatrix();
+  clearTimeout(cameraTap);cameraTap=null;finishPinch();courtTouches.clear();
+ }
+ wasPlaying=vis;
  let p,l;
- if(state==='menu'){const a=now*.12;p=new V3(Math.sin(a)*11,5.5,Math.cos(a)*11);l=new V3(0,.6,0)}
- else if(portrait){const z=Math.max(h.z,L/2-1.6);p=new V3(h.x*.85,5.6,z+5.2);l=new V3(h.x*.85,0,z-3.4)}
- else{const z=Math.max(h.z,L/2-1.2);p=new V3(h.x*.45,3.6,z+5.2);l=new V3(h.x*.3,.5,z-8.5)}
- if(state!=='menu'){const z=Math.max(h.z,L/2-1.6);
-  if(cm==='close'){p=new V3(h.x*.9,portrait?2.6:1.9,z+(portrait?3.6:3.2));l=new V3(h.x*.6,portrait?.2:.9,z-7)}
-  else if(cm==='top'){p=new V3(0,portrait?18:12,L/2+(portrait?7.5:7));l=new V3(0,0,portrait?1.6:-1.2)}
-  else if(cm==='side'){if(portrait){const zc=clamp(B.p.z*.7,-4,4);p=new V3(10.5,6.8,zc*.5);l=new V3(-2.6,0,zc)}else{p=new V3(14,6,h.z*.2);l=new V3(0,0,h.z*.2)}}}
+ if(!vis){
+  const a=now*.12;
+  p=new V3(Math.sin(a)*11,5.5,Math.cos(a)*11);
+  l=new V3(0,.6,0);
+ }else{
+  p=courtViews[cm][Number(portrait)];
+  l=courtCenter;
+ }
  if(HASH.includes('rear')&&state!=='menu'){const S=SV(),o=S.holder.position;p=o.clone().add(dirW(S,new V3(-1.2,0,-2.6)));p.y=1.45;l=o.clone().add(dirW(S,new V3(0,0,.6)));l.y=.85;cam.position.copy(p);look.copy(l)}
  if(HASH.includes('side')&&state!=='menu'){p=new V3(h.x-3.4,1.25,h.z-1.2);l=new V3(h.x,.85,h.z-.2);cam.position.copy(p);look.copy(l)}
- cam.position.lerp(p,k);look.lerp(l,k);cam.lookAt(look);
+ cam.position.lerp(p,snap?1:k);look.lerp(l,snap?1:k);cam.lookAt(look);
+ if(vis&&!HASH.includes('rear')&&!HASH.includes('side'))fitCourt(cm,portrait,dt,snap);
  if(shakeT>0){shakeT-=dt;cam.position.x+=(Math.random()-.5)*shakeT*.5;cam.position.y+=(Math.random()-.5)*shakeT*.5}
 }
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
