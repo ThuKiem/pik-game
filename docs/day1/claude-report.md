@@ -92,5 +92,5 @@ CI (Trung giao 15/12 sau review của Codex): `.github/workflows/kiem-loi-chung.
 ## 5. Rủi ro và cách hoàn tác
 
 - Nếu `site/shared/pik-shared.js` không tải được (lỗi mạng, sai đường dẫn), cả khối mã game không chạy. Tệp nằm cùng thư mục xuất bản, service worker lưu như mọi tệp cùng nguồn nên vẫn mở được khi mất mạng sau lần tải đầu.
-- Bản dựng có thể lệch mã nguồn nếu ai sửa tay `site/shared`: `npm run check:shared` bắt được, cần đưa vào CI.
+- Bản dựng có thể lệch mã nguồn nếu ai sửa tay `site/shared`: `npm run check:shared` bắt được, đã chạy trong CI (`kiem-loi-chung.yml`).
 - Hoàn tác: revert PR này. Trang trở lại đúng `point()` của v77; `packages/`, `scripts/`, `package.json` không ảnh hưởng trang.

@@ -817,7 +817,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.78</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.79</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -875,7 +875,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, mã nguồn ở packages/shared
+import {scorePoint,COURT,PHYS,stepBall} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh và vật lý bóng, mã nguồn ở packages/shared
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -893,7 +893,7 @@ const sun=new THREE.DirectionalLight(0xfff3e0,2.6);sun.position.set(6,14,9);sun.
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:13,bottom:-13,near:1,far:40});sun.shadow.bias=-.0005;sun.shadow.radius=4;scene.add(sun);scene.add(sun.target);
 const std=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 // ground & court (meters). Net at z=0, player side z>0
-const W=6.1,L=13.41,K=2.13;
+const {W,L,K}=COURT; // kích thước ở packages/shared/src/physics.ts
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),std(0x6fb86a,1));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
 const pl=(w,h,c,y,z=0,x=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),std(c,.9));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m};
 const courtM={surr:pl(W+6,L+8,0x3f8f5a,.005),court:pl(W,L,0x2f6fb8,.01),kit:pl(W,K*2,0x3a7cc6,.012)};
@@ -1728,7 +1728,7 @@ function curlFingers(A,k=1){const Bn=A.C.B;if(!Bn.LeftHandMiddle1)return;const p
  for(let i=1;i<=3;i++){const b=Bn['LeftHandThumb'+i];if(b)setWorldQ(b,new Q4().setFromAxisAngle(pm.f,(A.s>0?1:1)*-.35*k).multiply(b.getWorldQuaternion(new Q4())))}}
 
 // ---------- ball physics: gravity, air drag, spin ----------
-const G=9.8,BR=.037,NETH=.89,KD=.035,KM=.0018;
+const {G,BR,NETH}=PHYS; // hệ số ở packages/shared/src/physics.ts
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.045,20,14),new THREE.MeshStandardMaterial({color:0xe4f532,roughness:.5,emissive:0x3a4400}));ball.castShadow=true;scene.add(ball);
 const blob=new THREE.Mesh(new THREE.CircleGeometry(.06,20),new THREE.MeshBasicMaterial({color:0x10182a,transparent:true,opacity:.45,depthWrite:false}));blob.rotation.x=-Math.PI/2;scene.add(blob);
 // chấm mờ chỉ chỗ cần đứng để đánh khi tự chạy (Trung 14/12: không hiện ở Pro, không hiện khi Hỗ trợ chạy đã tự chạy tới)
@@ -1739,13 +1739,8 @@ function stepStandDot(){const pl=P.plan,on=state==='rally'&&!autoP&&diff!=='pro'
 const mark=new THREE.Mesh(new THREE.RingGeometry(.16,.24,32),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));mark.rotation.x=-Math.PI/2;mark.visible=false;scene.add(mark);
 const trailN=14,trail=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(trailN*3),3)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));trail.frustumCulled=false;scene.add(trail);
 const B={p:new V3(0,1,5),v:new V3(),w:0,live:false,held:null,drop:false,last:0,bounces:0,netted:false,hits:0};
-const SUB=1/240;
-function phys(s,dt,onBounce){ // s:{p,v,w,netted}
- let t=0;while(t<dt-1e-9){const h=Math.min(SUB,dt-t);t+=h;
-  const z0=s.p.z,sp=s.v.length(),vh=Math.hypot(s.v.x,s.v.z),w=s.w||0;
-  s.v.multiplyScalar(1-KD*sp*h);s.v.y-=(G+KM*w*vh)*h;s.p.addScaledVector(s.v,h);
-  if(!s.netted&&Math.sign(z0)!==Math.sign(s.p.z)&&Math.abs(s.p.x)<W/2+.3&&s.p.y<NETH+BR){s.netted=true;s.p.z=z0>0?BR:-BR;s.v.z*=-.15;s.v.x*=.3;s.v.y=Math.min(s.v.y,0)}
-  if(s.p.y<BR&&s.v.y<0){s.p.y=BR;s.v.y=-s.v.y*(w<-35?.4:.63);const f=.78+clamp(w*.0012,-.1,.08);s.v.x*=f;s.v.z*=f;s.w=w*.4;if(s.v.y<.35)s.v.y=0;if(onBounce&&onBounce(s.p.clone()))return}}
+function phys(s,dt,onBounce){ // s:{p,v,w,netted}; tính ở stepBall (packages/shared/src/physics.ts)
+ stepBall(s,dt,onBounce&&(q=>onBounce(new V3(q.x,q.y,q.z))));
 }
 const inCourt=(p,m=0)=>Math.abs(p.x)<=W/2+m&&Math.abs(p.z)<=L/2+m;
 function shotVel(from,tgt,T){const v=new V3((tgt.x-from.x)/T,0,(tgt.z-from.z)/T);v.y=(tgt.y-from.y+.5*G*T*T)/T;return v}
