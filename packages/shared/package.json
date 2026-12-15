@@ -2,7 +2,7 @@
   "name": "@pik/shared",
   "version": "0.1.0",
   "private": true,
-  "description": "Lõi dùng chung của PIK! (luật, sau này là vật lý) cho trình duyệt và Node",
+  "description": "Lõi dùng chung của PIK! (luật tính điểm, vật lý bóng, quyết định của máy) cho trình duyệt và Node",
   "type": "module",
   "main": "../../site/shared/pik-shared.js",
   "types": "./src/index.ts",
