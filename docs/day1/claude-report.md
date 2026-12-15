@@ -60,7 +60,9 @@ npm test                # src/game.test.cjs + packages/shared/test
 node scripts/compare-point-v77.mjs   # so point() với tag v77 (cần tag v77 trong bản clone)
 ```
 
-Kiểm bản xuất: mở trang xem thử của PR, trận đấu tính điểm bình thường; hoặc `npx http-server site` rồi mở `http://localhost:8080`. Thử máy đấu máy tới hết trận: thêm `#test,40000,auto,mid,fast,moon,truu,stopdone` (hoặc `std`, thêm `,dbl` cho trận đôi).
+Bản xem thử của PR #78: https://day1-shared-core.pik-game.pages.dev (Cloudflare Pages dựng từ nhánh, đạt). Đã kiểm `shared/pik-shared.js` được phục vụ đúng trên bản xem thử. Trình duyệt đám mây của mình dừng ở màn "Đang tải…" với cả bản chính thức v77 lẫn bản xem thử (máy đó không chạy được đồ họa 3D), nên **chưa chơi thử được trên trình duyệt thật**; cần thử trên máy hoặc điện thoại thật.
+
+Kiểm bản xuất: mở trang xem thử, đấu một trận luật Chuẩn và một trận luật Nhanh, xem điểm, đổi giao và người giao trận đôi; hoặc `npx http-server site` rồi mở `http://localhost:8080`. Thử máy đấu máy tới hết trận: thêm `#test,40000,auto,mid,fast,moon,truu,stopdone` (hoặc `std`, thêm `,dbl` cho trận đôi).
 
 Đề xuất cho Codex (CI thuộc luồng Codex nên mình chưa sửa `.github/workflows/kiem-game.yml`): thêm bước `npm ci`, `npm run check:shared`, `npm test`.
 
