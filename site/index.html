@@ -5136,7 +5136,7 @@ function accReload(){ACC.st='Đang mở tiến độ của tài khoản…';rend
 // v.83 (Trung 15/12): đã đăng nhập thì Sao nằm trong ví trên máy chủ (supabase/migrations/20261215100000_vi_sao_may_chu.sql).
 // Ví tạo một lần cho mỗi tài khoản, từ ★ 0. Máy không gửi số Sao lên: chỉ báo "vừa nhận Sao vì gì" (pik_star_earn)
 // và "đổi món nào" (pik_star_spend); máy chủ tự tính số Sao, giá, chống nhận trùng và trần trận mỗi ngày.
-// pik_wallet_srv: bản sao số dư máy chủ đã xác nhận (kèm uid), để hiện khi chưa có mạng. pik_star_q: Sao vừa nhận mà chưa
+// pik_wallet_srv: bản sao số dư máy chủ đã xác nhận (kèm uid và rev), để hiện khi chưa có mạng. Phản hồi có rev cũ hơn thì bỏ. pik_star_q: Sao vừa nhận mà chưa
 // gửi được (kèm uid và khóa), có mạng thì gửi lại đúng khóa đó; máy chủ thấy khóa đã dùng thì không cộng lần nữa.
 // Số chờ gửi hiện riêng (STAR.pend), không cộng vào số dư. Ví khách (pik_wallet) để yên.
 // Mỗi yêu cầu gắn với uid lúc gửi: kết quả về muộn mà đã đổi tài khoản / đăng xuất thì bỏ, không hiện, không lưu, không cấp đồ.
@@ -5148,8 +5148,12 @@ const walMine=()=>{const u=walUid();return u?WAL.q.filter(x=>x.uid===u):[]};
 const walPend=()=>walMine().reduce((a,x)=>a+x.n,0);
 function walShow(){const u=walUid();if(!u){STAR.show(LS.get('pik_wallet',0),0);return}
  STAR.show(WAL.srv&&WAL.srv.uid===u?WAL.srv.stars:0,walPend())}
-function walSet(uid,stars){if(!uid||walUid()!==uid)return false; // kết quả của tài khoản khác: bỏ
- WAL.srv={uid,stars:Math.max(0,+stars||0)};LS.set('pik_wallet_srv',WAL.srv);return true}
+// r: phản hồi của máy chủ {stars, rev}. Trả false nếu phản hồi thuộc tài khoản khác (bỏ hẳn).
+// Cùng tài khoản: chỉ nhận khi rev không cũ hơn số đang giữ, để phản hồi gửi trước mà về sau không đè số mới hơn.
+function walSet(uid,r){if(!uid||walUid()!==uid)return false; // kết quả của tài khoản khác: bỏ
+ const rev=r&&Number.isFinite(+r.rev)?+r.rev:null,cur=WAL.srv&&WAL.srv.uid===uid?WAL.srv:null;
+ if(cur&&rev!=null&&cur.rev!=null&&rev<cur.rev)return true; // phản hồi cũ của chính tài khoản này: giữ số mới
+ WAL.srv={uid,stars:Math.max(0,+(r&&r.stars)||0),rev};LS.set('pik_wallet_srv',WAL.srv);return true}
 const walSaveQ=()=>LS.set('pik_star_q',WAL.q);
 const walNote=t=>{if(typeof toast8==='function')toast8(t)};
 function walOwn(uid,own){if(!own||walUid()!==uid)return 0;let n=0;
@@ -5157,7 +5161,7 @@ function walOwn(uid,own){if(!own||walUid()!==uid)return 0;let n=0;
  if(n)walNote('Đã thêm lại '+n+' món tài khoản đã đổi Sao.');return n}
 async function walOpen(){const uid=walUid();if(!uid)return null;
  const r=await accFetch('/rest/v1/rpc/pik_wallet_open',{method:'POST',auth:true,uid,body:{}});
- if(!walSet(uid,r.stars))return null; // đã đổi tài khoản hoặc đăng xuất trong lúc chờ
+ if(!walSet(uid,r))return null; // đã đổi tài khoản hoặc đăng xuất trong lúc chờ
  WAL.check=false;walOwn(uid,r.owned);
  const g=LS.get('pik_wallet',0);if(r.new&&g>0)ACC.msg='Ví Sao của tài khoản bắt đầu từ ★ 0 trên máy chủ. ★ '+g+' trên máy này vẫn dùng được khi chơi không đăng nhập.';
  walShow();return r}
@@ -5169,7 +5173,7 @@ function walFlush(){const uid=walUid();if(!uid)return Promise.resolve();
    try{r=await accFetch('/rest/v1/rpc/pik_star_earn',{method:'POST',auth:true,uid,body:{p_reason:x.reason,p_ref:x.ref,p_key:x.key}})}
    catch(e){if(e.net||e.status===401||!(e.status<500))break} // mất mạng, hết phiên, đã đổi tài khoản, máy chủ lỗi: giữ lại gửi sau, cùng khóa; lỗi dữ liệu: bỏ mục này
    WAL.q=WAL.q.filter(y=>y!==x);walSaveQ(); // máy chủ đã nhận (cho đúng tài khoản x.uid)
-   if(r&&walSet(uid,r.stars)&&r.capped)walNote('Hôm nay đã đủ 200 Sao từ trận. Thắng thêm vẫn tính thử thách.')}}
+   if(r&&walSet(uid,r)&&r.capped)walNote('Hôm nay đã đủ 200 Sao từ trận. Thắng thêm vẫn tính thử thách.')}}
   finally{if(WAL.busy===p){WAL.busy=null;WAL.busyUid=null}walShow()}})();
  WAL.busy=p;return p}
 // mở lại ví (số dư, món đã đổi) rồi gửi khoản chờ: khi có mạng lại, khi quay lại tab
@@ -5182,7 +5186,7 @@ function walAttach(){STAR.remote=ACC.s?{
    catch(e){if(e.stale||!walUid())return{ok:false,msg:'Đã đổi tài khoản nên chưa đổi món này.'};
     if(e.net){WAL.check=true;return{ok:false,msg:'Mất mạng khi đang đổi. Có mạng lại, game hỏi máy chủ: nếu Sao đã trừ thì món sẽ vào tủ, không trừ lần nữa.'}}
     return{ok:false,msg:e.message}}
-   if(!walSet(uid,r.stars))return{ok:false,msg:'Đã đổi tài khoản nên chưa thêm món này. Món đã trả Sao sẽ hiện khi đăng nhập lại tài khoản đó.'};
+   if(!walSet(uid,r))return{ok:false,msg:'Đã đổi tài khoản nên chưa thêm món này. Món đã trả Sao sẽ hiện khi đăng nhập lại tài khoản đó.'};
    walShow();
    return r.ok?{ok:true}:{ok:false,short:true,msg:'Ví trên máy chủ còn ★ '+r.stars+', chưa đủ ★ '+r.price+'.'}}}:null;
  walShow()}

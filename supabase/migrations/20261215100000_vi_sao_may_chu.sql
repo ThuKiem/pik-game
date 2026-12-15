@@ -22,9 +22,11 @@ create table if not exists public.pik_wallet(
   match_day   date not null default (now() at time zone 'Asia/Ho_Chi_Minh')::date,
   match_today int not null default 0 check (match_today >= 0),   -- Sao từ trận trong ngày (giờ Việt Nam), trần 200
   v82_stars   bigint,                                            -- số Sao máy khách v.82 ghi trong hồ sơ lúc mở ví, chỉ để tra, không cộng
+  rev         bigint not null default 0,                         -- tăng 1 mỗi lần số dư đổi; máy khách bỏ phản hồi có rev cũ hơn số đang hiện
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
+alter table public.pik_wallet add column if not exists rev bigint not null default 0;
 
 -- ---------- sổ cái ----------
 create table if not exists public.pik_star_ledger(
@@ -71,7 +73,8 @@ create policy pik_star_shop_sel on public.pik_star_shop for select to anon, auth
 grant select on public.pik_star_shop to anon, authenticated;
 
 -- ---------- hàm duy nhất đổi số dư ----------
--- Trả về {stars, delta}; thêm dup=true khi khóa đã dùng (không đổi gì), short=true khi không đủ Sao (không đổi gì).
+-- Trả về {stars, rev, delta}; thêm dup=true khi khóa đã dùng (không đổi gì), short=true khi không đủ Sao (không đổi gì).
+-- rev là số thứ tự của số dư: phản hồi nào có rev lớn hơn thì mới hơn, dù về máy khách theo thứ tự nào.
 create or replace function public.pik_star_apply(p_user uuid, p_delta int, p_reason text, p_ref text, p_key text)
 returns jsonb language plpgsql volatile security definer set search_path = public as $$
 declare w pik_wallet;
@@ -82,15 +85,15 @@ begin
   select * into w from pik_wallet where user_id = p_user for update;
   if not found then raise exception 'chưa có ví' using errcode = 'P0002'; end if;
   if exists (select 1 from pik_star_ledger where user_id = p_user and idem_key = p_key) then
-    return jsonb_build_object('stars', w.stars, 'delta', 0, 'dup', true);
+    return jsonb_build_object('stars', w.stars, 'rev', w.rev, 'delta', 0, 'dup', true);
   end if;
   if w.stars + p_delta < 0 then
-    return jsonb_build_object('stars', w.stars, 'delta', 0, 'short', true);
+    return jsonb_build_object('stars', w.stars, 'rev', w.rev, 'delta', 0, 'short', true);
   end if;
-  update pik_wallet set stars = stars + p_delta, updated_at = now() where user_id = p_user returning * into w;
+  update pik_wallet set stars = stars + p_delta, rev = rev + 1, updated_at = now() where user_id = p_user returning * into w;
   insert into pik_star_ledger(user_id, delta, reason, ref_id, balance_after, idem_key)
     values (p_user, p_delta, p_reason, left(p_ref, 80), w.stars, p_key);
-  return jsonb_build_object('stars', w.stars, 'delta', p_delta);
+  return jsonb_build_object('stars', w.stars, 'rev', w.rev, 'delta', p_delta);
 end $$;
 
 -- ---------- mở ví: một lần cho mỗi tài khoản, từ 0 Sao ----------
@@ -115,7 +118,7 @@ begin
       'item',  coalesce(jsonb_agg(ref_id order by id) filter (where reason = 'buy_item'),  '[]'::jsonb),
       'color', coalesce(jsonb_agg(ref_id order by id) filter (where reason = 'buy_color'), '[]'::jsonb))
     into own from pik_star_ledger where user_id = uid and reason in ('buy_item','buy_color');
-  return jsonb_build_object('stars', w.stars, 'new', made, 'created', w.created_at, 'owned', own);
+  return jsonb_build_object('stars', w.stars, 'rev', w.rev, 'new', made, 'created', w.created_at, 'owned', own);
 end $$;
 
 -- ---------- nhận Sao khi chơi (số Sao do máy chủ tính) ----------
@@ -164,14 +167,14 @@ begin
 
   select * into w from pik_wallet where user_id = uid for update;
   if exists (select 1 from pik_star_ledger where user_id = uid and idem_key = k) then
-    return jsonb_build_object('stars', w.stars, 'delta', 0, 'dup', true);
+    return jsonb_build_object('stars', w.stars, 'rev', w.rev, 'delta', 0, 'dup', true);
   end if;
   if is_match then
     if w.match_day <> today then
       update pik_wallet set match_day = today, match_today = 0 where user_id = uid returning * into w;
     end if;
     want := n; room := greatest(0, 200 - w.match_today);
-    if room = 0 then return jsonb_build_object('stars', w.stars, 'delta', 0, 'capped', true); end if;
+    if room = 0 then return jsonb_build_object('stars', w.stars, 'rev', w.rev, 'delta', 0, 'capped', true); end if;
     if n > room then n := room; end if;
     update pik_wallet set match_today = match_today + n where user_id = uid;
   end if;
@@ -195,7 +198,7 @@ begin
     insert into pik_star_ledger(user_id, delta, reason, ref_id, balance_after, idem_key) values (uid, 0, 'open', null, 0, 'open');
   end if;
   r := pik_star_apply(uid, -pr, 'buy_' || p_kind, p_id, 'buy:' || p_kind || ':' || p_id);
-  return jsonb_build_object('ok', not coalesce((r->>'short')::boolean, false), 'stars', (r->>'stars')::bigint,
+  return jsonb_build_object('ok', not coalesce((r->>'short')::boolean, false), 'stars', (r->>'stars')::bigint, 'rev', (r->>'rev')::bigint,
     'price', pr, 'owned', coalesce((r->>'dup')::boolean, false), 'short', coalesce((r->>'short')::boolean, false));
 end $$;
 

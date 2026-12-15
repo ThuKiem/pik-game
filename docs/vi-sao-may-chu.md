@@ -26,7 +26,7 @@ Hồ sơ `pik_profile.data` giữ nguyên như v.82 (đồ, trang bị, cúp, b�
 ## Máy khách (`site/index.html`)
 
 - `STAR.earn` / `STAR.spend` (khối Đánh giải): mọi chỗ cộng trừ Sao gọi qua đây. Chưa đăng nhập thì cộng trừ ví khách `pik_wallet` trên máy như v.82.
-- Khối `VÍ SAO` trong phần Tài khoản: đã đăng nhập thì gắn `STAR.remote`. Số dư hiện là số máy chủ đã xác nhận (`pik_wallet_srv`); Sao chờ gửi hiện riêng (`STAR.pend`, ô ví ghi "+N chờ"), không cộng vào số dư. Sao nhận khi mất mạng chờ trong `pik_star_q` kèm uid và khóa; sự kiện `online` (và quay lại tab) mở lại ví rồi gửi lại đúng khóa đó. Đổi đồ khi đã đăng nhập cần có mạng.
+- Khối `VÍ SAO` trong phần Tài khoản: đã đăng nhập thì gắn `STAR.remote`. Số dư hiện là số máy chủ đã xác nhận (`pik_wallet_srv`, kèm `rev`). Mọi phản hồi ví có `rev`, số thứ tự tăng 1 mỗi lần số dư đổi; phản hồi có `rev` nhỏ hơn số đang giữ thì bỏ, nên một lần mở ví đọc ★ 0 về chậm không đè ★ 2 vừa xác nhận; Sao chờ gửi hiện riêng (`STAR.pend`, ô ví ghi "+N chờ"), không cộng vào số dư. Sao nhận khi mất mạng chờ trong `pik_star_q` kèm uid và khóa; sự kiện `online` (và quay lại tab) mở lại ví rồi gửi lại đúng khóa đó. Đổi đồ khi đã đăng nhập cần có mạng.
 - Mỗi yêu cầu ví (`pik_wallet_open`, `pik_star_earn`, `pik_star_spend`) gắn uid lúc gửi. `accFetch(..., {uid})` kiểm lại uid sau khi làm mới phiên và không gửi nếu đã đổi tài khoản. Phản hồi về muộn mà đã đổi tài khoản hoặc đăng xuất thì bỏ: không hiện, không lưu `pik_wallet_srv`, không cấp đồ. Khoản chờ của tài khoản A chỉ gửi khi A đăng nhập.
 - `STAR.own(kind, id)`: chỗ duy nhất thêm món đã đổi Sao vào tủ.
 - `pik_wallet` bỏ khỏi `ACC_KEYS`: hồ sơ không mang Sao lên xuống nữa; ví khách trên máy để yên khi đăng nhập, đăng xuất thì hiện lại.
@@ -34,7 +34,7 @@ Hồ sơ `pik_profile.data` giữ nguyên như v.82 (đồ, trang bị, cúp, b�
 ## Kiểm thử
 
 - `npm test`: thêm `supabase/test/vi-sao-client.test.cjs` (phần máy khách, chạy trong vm).
-- `npm run test:db` với biến psql (`PGHOST`, `PGUSER`, `PGPASSWORD`): `supabase/test/vi-sao.test.mjs` tạo cơ sở dữ liệu riêng, dựng phần Supabase tối thiểu (`supabase/test/gia-supabase.sql`), chạy migration hai lần rồi kiểm 6 nhóm: ví tạo một lần, đăng nhập lại, máy cũ đồng bộ, giữ đồ và tiến độ, máy khách không ghi Sao được, mua món rồi mất phản hồi (máy khác vẫn có món, số dư 0, chỉ trừ một lần). CI: `.github/workflows/kiem-vi-sao.yml`.
+- `npm run test:db` với biến psql (`PGHOST`, `PGUSER`, `PGPASSWORD`): `supabase/test/vi-sao.test.mjs` tạo cơ sở dữ liệu riêng, dựng phần Supabase tối thiểu (`supabase/test/gia-supabase.sql`), chạy migration hai lần rồi kiểm 6 nhóm: ví tạo một lần, đăng nhập lại, máy cũ đồng bộ, giữ đồ và tiến độ, máy khách không ghi Sao được, mua món rồi mất phản hồi (máy khác vẫn có món, số dư 0, chỉ trừ một lần), rồi nhóm 7 kiểm `rev`: tăng đúng một mỗi lần số dư đổi, kể cả khi gửi cùng lúc, nhận trùng và thiếu Sao trả `rev` hiện tại. CI: `.github/workflows/kiem-vi-sao.yml`.
 
 ## Giới hạn
 

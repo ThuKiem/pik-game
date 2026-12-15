@@ -24,26 +24,26 @@ const CODE = [
 // máy chủ giả: cùng luật với migration (khóa chống trùng, số Sao do máy chủ tính, không đủ thì không trừ, sổ món đã mua),
 // mỗi tài khoản một ví. Như accFetch thật: lấy phiên đang đăng nhập sau bước làm mới phiên (S.fresh), từ chối khi
 // yêu cầu thuộc tài khoản khác (o.uid), rồi máy chủ xử lý theo tài khoản của phiên đó.
-// S.gate: giữ phản hồi lại (yêu cầu đã tới máy chủ, phản hồi về muộn). S.drop: máy chủ xử lý xong nhưng phản hồi bị mất.
+// S.gate: giữ phản hồi lại (yêu cầu đã tới máy chủ, phản hồi về muộn); S.gateOn: chỉ giữ phản hồi của một hàm. S.drop: máy chủ xử lý xong nhưng phản hồi bị mất.
 function fakeServer() {
-  const S = { users: {}, calls: [], down: false, drop: 0, gate: null, fresh: null, acc: null };
+  const S = { users: {}, calls: [], down: false, drop: 0, gate: null, gateOn: null, fresh: null, acc: null };
   const AMT = { drill: 1, daily: 3, daily_streak: 10, ai_win: { easy: 1, mid: 2, hard: 3, pro: 4 }, tour_champ: { easy: 5, mid: 10, hard: 15 } };
   const PRICE = { 'item:vot-sam': 30, 'item:bong-sang': 10, 'color:xla': 8 };
-  S.of = uid => S.users[uid] || (S.users[uid] = { stars: 0, open: false, keys: new Set(), own: { item: [], color: [] } });
+  S.of = uid => S.users[uid] || (S.users[uid] = { stars: 0, rev: 0, open: false, keys: new Set(), own: { item: [], color: [] } });
   S.run = (u, p, b) => {
-    if (p.endsWith('pik_wallet_open')) { const n = !u.open; u.open = true; return { stars: u.stars, new: n, owned: JSON.parse(JSON.stringify(u.own)) }; }
+    if (p.endsWith('pik_wallet_open')) { const n = !u.open; u.open = true; return { stars: u.stars, rev: u.rev, new: n, owned: JSON.parse(JSON.stringify(u.own)) }; }
     u.open = true;
     if (p.endsWith('pik_star_earn')) {
       const k = b.p_reason === 'drill' ? 'drill:' + b.p_ref : b.p_reason.startsWith('daily') ? b.p_reason : b.p_reason + ':' + b.p_key;
-      if (u.keys.has(k)) return { stars: u.stars, delta: 0, dup: true };
+      if (u.keys.has(k)) return { stars: u.stars, rev: u.rev, delta: 0, dup: true };
       const a = AMT[b.p_reason]; const n = typeof a === 'number' ? a : a[b.p_ref];
-      u.keys.add(k); u.stars += n; return { stars: u.stars, delta: n };
+      u.keys.add(k); u.stars += n; u.rev++; return { stars: u.stars, rev: u.rev, delta: n };
     }
     if (p.endsWith('pik_star_spend')) {
       const k = b.p_kind + ':' + b.p_id, pr = PRICE[k];
-      if (u.keys.has('buy:' + k)) return { ok: true, owned: true, stars: u.stars, price: pr };
-      if (u.stars < pr) return { ok: false, short: true, stars: u.stars, price: pr };
-      u.keys.add('buy:' + k); u.own[b.p_kind].push(b.p_id); u.stars -= pr; return { ok: true, stars: u.stars, price: pr };
+      if (u.keys.has('buy:' + k)) return { ok: true, owned: true, stars: u.stars, rev: u.rev, price: pr };
+      if (u.stars < pr) return { ok: false, short: true, stars: u.stars, rev: u.rev, price: pr };
+      u.keys.add('buy:' + k); u.own[b.p_kind].push(b.p_id); u.stars -= pr; u.rev++; return { ok: true, stars: u.stars, rev: u.rev, price: pr };
     }
     throw new Error('đường lạ ' + p);
   };
@@ -55,7 +55,7 @@ function fakeServer() {
     S.calls.push({ p, uid: s.uid, sentFor: o.uid, body: o.body });
     if (S.down) throw Object.assign(new Error('Không có mạng'), { net: true });
     const r = S.run(S.of(s.uid), p, o.body || {});
-    if (S.gate) await S.gate;
+    if (S.gate && (!S.gateOn || p.endsWith(S.gateOn))) await S.gate;
     if (S.drop > 0) { S.drop--; throw Object.assign(new Error('Không có mạng'), { net: true }); }
     return r;
   };
@@ -87,6 +87,7 @@ function game({ local = {}, signedIn = 'u1', server = fakeServer() } = {}) {
 const tick = () => new Promise(r => setTimeout(r, 0));
 const settle = async ctx => { for (let i = 0; i < 5; i++) { await tick(); if (ctx.WAL.busy) await ctx.WAL.busy; } };
 const J = v => JSON.stringify(v);
+const srv = ctx => { const v = ctx.LS.get('pik_wallet_srv'); return v && J({ uid: v.uid, stars: v.stars }); };
 
 test('chưa đăng nhập: Sao cộng trừ trên máy như v.82', async () => {
   const { ctx } = game({ local: { pik_wallet: 20 }, signedIn: null });
@@ -119,7 +120,7 @@ test('đăng nhập lần đầu: ví máy chủ từ 0, ví khách trên máy �
   assert.ok(server.calls.every(c => c.sentFor === 'u1'));    // mọi yêu cầu ví đều gắn tài khoản
   assert.equal(ctx.getWallet(), 4);
   assert.equal(ctx.LS.get('pik_wallet'), 57);
-  assert.equal(J(ctx.LS.get('pik_wallet_srv')), '{"uid":"u1","stars":4}');
+  assert.equal(srv(ctx), '{"uid":"u1","stars":4}');
 });
 
 test('đăng nhập lại: hiện đúng số dư máy chủ, kể cả khi mất mạng', async () => {
@@ -259,7 +260,7 @@ test('đổi tài khoản lúc mở ví còn chờ: số của A không hiện, 
   assert.equal(ctx.getWallet(), 7);
   g.open(); assert.equal(await pA, null);                  // phản hồi 42 của A về sau
   assert.equal(ctx.getWallet(), 7);
-  assert.equal(J(ctx.LS.get('pik_wallet_srv')), '{"uid":"B","stars":7}');
+  assert.equal(srv(ctx), '{"uid":"B","stars":7}');
   assert.ok(server.calls.every(c => c.uid === c.sentFor));
 });
 
@@ -277,7 +278,7 @@ test('đổi tài khoản hoặc đăng xuất lúc nhận Sao, mua đồ còn c
   g.open(); await settle(ctx);
   assert.equal(server.of('A').stars, 32); assert.equal(server.of('B').stars, 1);
   assert.equal(ctx.getWallet(), 1);
-  assert.equal(J(ctx.LS.get('pik_wallet_srv')), '{"uid":"B","stars":1}');
+  assert.equal(srv(ctx), '{"uid":"B","stars":1}');
   assert.equal(ctx.WAL.q.length, 0);                       // máy chủ đã nhận cho A, không gửi lại cho B
   // A mua vợt, phản hồi về muộn; trong lúc đó đổi sang B: không cấp vợt cho B
   ctx.login('A'); await ctx.walOpen();
@@ -288,7 +289,7 @@ test('đổi tài khoản hoặc đăng xuất lúc nhận Sao, mua đồ còn c
   assert.equal(r.ok, false); assert.match(r.msg, /đổi tài khoản/);
   assert.equal(J(ctx.LS.get('pik_items')), '[]');
   assert.equal(ctx.getWallet(), 0);                        // B chưa mở ví: không hiện số 2 của A
-  assert.equal(J(ctx.LS.get('pik_wallet_srv')), '{"uid":"A","stars":32}'); // số cũ của A, không ghi dưới B
+  assert.equal(srv(ctx), '{"uid":"A","stars":32}'); // số cũ của A, không ghi dưới B
   // A đăng nhập lại: vợt đã trả hiện lại, số dư của A đúng
   ctx.login('A'); await ctx.walOpen();
   assert.equal(J(ctx.LS.get('pik_items')), '["vot-sam"]'); assert.equal(ctx.getWallet(), 2);
@@ -312,8 +313,44 @@ test('đổi tài khoản hoặc đăng xuất lúc nhận Sao, mua đồ còn c
   ctx.login(null); g = server.gate; server.gate = null; g.open();
   assert.equal(await pA, null);
   assert.equal(ctx.getWallet(), 0); assert.equal(ctx.STAR.pend, 0);
-  assert.equal(J(ctx.LS.get('pik_wallet_srv')), '{"uid":"A","stars":7}');
+  assert.equal(srv(ctx), '{"uid":"A","stars":7}');
   assert.ok(server.calls.every(c => c.uid === c.sentFor));
+});
+
+test('cùng tài khoản: phản hồi mở ví cũ về chậm không đè số dư mới hơn', async () => {
+  const server = fakeServer(); Object.assign(server.of('u1'), { open: true });
+  const { ctx } = game({ server });
+  ctx.walAttach();
+  server.gateOn = 'pik_wallet_open'; server.gate = gate();
+  const pOpen = ctx.walOpen();                              // máy chủ đọc ★ 0, phản hồi về chậm
+  await tick();
+  ctx.STAR.earn('ai_win', 'mid', 2); await settle(ctx);    // trong lúc đó máy chủ xác nhận thưởng trận thắng
+  assert.equal(server.of('u1').stars, 2);
+  assert.equal(ctx.getWallet(), 2); assert.equal(ctx.STAR.pend, 0);
+  server.gate.open(); server.gate = null; server.gateOn = null;
+  await pOpen;                                              // phản hồi cũ (★ 0) về sau
+  assert.equal(ctx.getWallet(), 2);
+  assert.equal(srv(ctx), '{"uid":"u1","stars":2}');
+  // mở lại game không có mạng: số đã lưu vẫn là 2
+  const g2 = game({ server, local: { pik_wallet_srv: ctx.LS.get('pik_wallet_srv') } });
+  g2.ctx.walAttach(); assert.equal(g2.ctx.getWallet(), 2);
+  // ngược lại: thưởng gửi trước nhưng về sau một lần mở ví mới hơn: vẫn giữ số mới nhất
+  server.gateOn = 'pik_star_earn'; server.gate = gate();
+  ctx.STAR.earn('ai_win', 'hard', 3); await tick();         // máy chủ cộng (★ 5), phản hồi về chậm
+  await ctx.walOpen();                                      // mở ví đọc ★ 5
+  assert.equal(ctx.getWallet(), 5);
+  server.gate.open(); server.gate = null; server.gateOn = null; await settle(ctx);
+  assert.equal(ctx.getWallet(), 5); assert.equal(srv(ctx), '{"uid":"u1","stars":5}');
+  // mua đồ cũng vậy: phản hồi mở ví cũ không trả lại số trước khi trừ
+  server.gateOn = 'pik_wallet_open'; server.gate = gate();
+  const pOld = ctx.walOpen(); await tick();                 // đọc ★ 5
+  const r = await ctx.STAR.spend('color', 'xla', 8);
+  assert.equal(r.ok, false);                                // chưa đủ 8: không trừ
+  server.of('u1').stars += 5; server.of('u1').rev++;        // (nạp thử 5 phía máy chủ: ★ 10)
+  assert.equal((await ctx.STAR.spend('color', 'xla', 8)).ok, true);
+  assert.equal(ctx.getWallet(), 2);
+  server.gate.open(); server.gate = null; server.gateOn = null; await pOld;
+  assert.equal(ctx.getWallet(), 2); assert.equal(srv(ctx), '{"uid":"u1","stars":2}');
 });
 
 test('đăng xuất: quay về ví khách trên máy', async () => {

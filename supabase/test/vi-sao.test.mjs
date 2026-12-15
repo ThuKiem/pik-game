@@ -266,4 +266,38 @@ test('ví Sao trên máy chủ', { skip }, async t => {
     assert.equal(JSON.stringify((await open(v)).owned), '{"item":[],"color":[]}');
     assert.equal((await open(u)).owned.item.length, 2);
   });
+
+  await t.test('7. số thứ tự số dư (rev): phản hồi nào mới hơn thì rev lớn hơn', async () => {
+    const u = await user();
+    const o = await open(u);
+    assert.equal(o.rev, 0); assert.equal(o.stars, 0);
+    const e1 = await earn(u, 'ai_win', 'mid', randomUUID());
+    assert.equal(e1.rev, 1); assert.equal(e1.stars, 2);
+    // mở ví sau khi nhận: rev và số dư khớp nhau
+    const o2 = await open(u);
+    assert.equal(o2.rev, 1); assert.equal(o2.stars, 2);
+    // nhận trùng, thiếu Sao: không đổi số dư, trả rev hiện tại
+    const k = randomUUID();
+    await earn(u, 'ai_win', 'easy', k);
+    const d = await earn(u, 'ai_win', 'easy', k);
+    assert.equal(d.dup, true); assert.equal(d.rev, 2); assert.equal(d.stars, 3);
+    const sh = await spend(u, 'item', 'vot-sam');
+    assert.equal(sh.short, true); assert.equal(sh.rev, 2);
+    const n = JSON.parse(await ok('service_role', null, `select pik_star_apply('${u}', 10, 'admin', 'thu', 'nap-rev')::text;`));
+    assert.equal(n.rev, 3); assert.equal(n.stars, 13);
+    const sp = await spend(u, 'color', 'xla');
+    assert.equal(sp.ok, true); assert.equal(sp.rev, 4); assert.equal(sp.stars, 5);
+    // 15 lần nhận cùng lúc: mỗi lần một rev khác nhau, rev lớn nhất ứng với số dư cuối
+    const rs = await Promise.all(Array.from({ length: 15 }, () => earn(u, 'ai_win', 'easy', randomUUID())));
+    const revs = rs.map(r => r.rev).sort((a, b) => a - b);
+    assert.equal(JSON.stringify(revs), JSON.stringify(Array.from({ length: 15 }, (_, i) => 5 + i)));
+    const last = rs.find(r => r.rev === 19);
+    assert.equal(last.stars, await stars(u));
+    for (const r of rs) assert.equal(r.stars, (await stars(u)) - (19 - r.rev));
+    // rev bằng số lần số dư đổi trong sổ cái
+    assert.equal(await ok('owner', null, `select rev from pik_wallet where user_id='${u}'`), '19');
+    assert.equal(await ok('owner', null, `select count(*) from pik_star_ledger where user_id='${u}' and reason<>'open'`), '19');
+    // máy khách không đọc hay ghi rev được
+    await bad('authenticated', u, `update pik_wallet set rev=999 where user_id='${u}';`, /permission denied/);
+  });
 });
