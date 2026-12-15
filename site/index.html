@@ -125,8 +125,6 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .pop.shot.giu{background:var(--giu);color:#fff}.pop.shot.tan{background:var(--tan);color:#fff}.pop.shot.bat{background:var(--bat);color:#fff}
 .pop.gr{border-color:var(--ink);font-size:15px}.pop.gr.ok{background:var(--y)}.pop.gr.early{background:#FFE98A}.pop.gr.late{background:#9fd3ff}
 .pop.cheer{font-size:32px;color:var(--y);background:none;border:0;-webkit-text-stroke:2px var(--ink);transform:translate(-50%,-50%) rotate(-4deg)}
-.notes .pop.compact{position:static;transform:none;animation:compactFade 1s ease-out forwards}
-@keyframes compactFade{0%,100%{opacity:0}12%,78%{opacity:1}}
 @keyframes popup{0%{opacity:0;margin-top:8px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-20px}}
 .meter{position:absolute;left:calc(12px + var(--sl));top:calc(80px + var(--st));display:flex;z-index:4;pointer-events:none}
 .meter b{display:flex;align-items:flex-end;gap:2px}
@@ -2321,27 +2319,24 @@ function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurs
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
 // how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Tinh gọn (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
-function pop(text,wp,cls,shot){
+function pop(text,wp,cls,shot,actor){
  const compact=!drill&&NL()===1;
- const ms=!drill&&NL()===2?600:1000;
+ const ms=drill?1000:compact?300:600;
+ if(compact){
+  if(cls?.startsWith('gr '))actor=P;
+  if(actor)wp=actor.holder.position.clone().add(new V3(0,actor.H+.45,0));
+ }
+ const v=wp.clone().project(cam);
+ if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;
  const el=document.createElement('div');
  el.className='pop '+(cls||'');
  if(SHOT5[shot])el.dataset.shot=shot;
  el.textContent=text;
- if(compact){
-  const notes=$('notes');
-  notes.querySelector('.compact')?.remove();
-  el.classList.add('compact');
-  notes.append(el);
- }else{
-  const v=wp.clone().project(cam);
-  if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;
-  el.style.left=((v.x+1)/2*100)+'%';
-  el.style.top=((1-v.y)/2*100)+'%';
-  $('pops').append(el);
-  popFit(el);
- }
+ el.style.left=((v.x+1)/2*100)+'%';
+ el.style.top=((1-v.y)/2*100)+'%';
  el.style.animationDuration=ms+'ms';
+ $('pops').append(el);
+ popFit(el);
  setTimeout(()=>el.remove(),ms)
 }
 // Trung 13/12: hai chữ nổi cùng lúc (ví dụ "Chuẩn!" và "Perfect Shot!") không đè nhau, và không đè bảng điểm, thông báo hay nút
@@ -2664,7 +2659,7 @@ window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>sta
 
 // ---------- special shot effects and the Hứng khởi meter ----------
 let shakeT=0;
-function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
+function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp',null,A);sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
 const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
@@ -4416,7 +4411,7 @@ function mpHostTick(){const t=performance.now();
 {const f=ptCall;ptCall=(k,big,sub,gp,tt)=>{if(MPX.on){if(MPX.host)mpEv(['pt',{me:'op',op:'me',win:'lose',lose:'win'}[k]||k,big.split(' – ').reverse().join(' – '),sub,gp?1:0]);
   if(k==='op')tt=MPX.names[1]+' ghi điểm';else if(k==='lose')tt=MPX.names[1]+' thắng trận'}f(k,big,sub,gp,tt)}}
 {const f=crowd;crowd=(k,w,fin)=>{if(MPX.on&&MPX.host&&w!=null)mpEv(['crowd',1-w,fin?1:0]);f(k)}}
-{const f=pop;pop=(t,wp,c)=>{if(MPX.on&&MPX.host&&!String(c||'').startsWith('gr')&&c!=='cheer')mpEv(['pop',t,r3(wp.x),r3(wp.y),r3(wp.z),c||'']);f(t,wp,c)}}
+{const f=pop;pop=(t,wp,c,...args)=>{if(MPX.on&&MPX.host&&!String(c||'').startsWith('gr')&&c!=='cheer')mpEv(['pop',t,r3(wp.x),r3(wp.y),r3(wp.z),c||'']);f(t,wp,c,...args)}}
 {const f=snd;snd=(k,pw=1,at=null)=>{if(MPX.on&&MPX.host)mpEv(['snd',k,r3(pw),at?r3(at.x):0,at?r3(at.y):0,at?r3(at.z):0,at?1:0]);f(k,pw,at)}}
 {const f=sfx;sfx=(p,v)=>{if(MPX.on&&MPX.host)mpEv(['sfx',p,v]);f(p,v)}}
 {const f=flash;flash=p=>{if(MPX.on&&MPX.host)mpEv(['fl',r3(p.x),r3(p.y),r3(p.z)]);f(p)}}
