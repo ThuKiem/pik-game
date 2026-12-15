@@ -12,7 +12,7 @@ import { storeFromEnv } from './store.ts';
 export { MatchRoom, config } from './room.ts';
 export { MatchEngine, seededRand } from './engine.ts';
 export { AutoPlayer } from './autoplayer.ts';
-export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, ranked, resetQueue, runQueue } from './ranked.ts';
+export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED, ranked, resetQueue, runQueue } from './ranked.ts';
 export { RankedQueue, QUEUE_DEFAULTS } from './matchmaker.ts';
 export { MemoryStore, SupabaseStore, storeFromEnv } from './store.ts';
 export { BotPlayer } from './bot.ts';
@@ -37,15 +37,36 @@ async function sdkPath(): Promise<string> {
   return path.join(path.dirname(req.resolve('@colyseus/sdk/package.json')), 'dist/colyseus.js');
 }
 
-export interface StartOptions { port?: number; host?: string; testPage?: boolean; /** Lấy kho kết quả theo biến môi trường (mặc định khi chạy thật). */ storeFromEnv?: boolean }
+export interface StartOptions {
+  port?: number; host?: string; testPage?: boolean;
+  /** Lấy kho kết quả theo biến môi trường (mặc định khi chạy thật). */
+  storeFromEnv?: boolean;
+  /** Mở phòng xếp hạng (pik_xep_hang, pik_hang_1v1). Mặc định tắt: khi tắt, máy khách không vào được hàng chờ. */
+  ranked?: boolean;
+}
+
+/**
+ * Xếp hạng chỉ mở ở môi trường thử nghiệm cho tới khi có vé vào trận xác thực người chơi.
+ * Mở khi PIK_RANKED=1; PIK_ENV=production thì luôn tắt, kể cả khi có PIK_RANKED=1.
+ */
+export function rankedFromEnv(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.PIK_RANKED !== '1') return false;
+  if ((env.PIK_ENV ?? '').toLowerCase() === 'production') {
+    console.warn('PIK_ENV=production: bỏ qua PIK_RANKED=1, xếp hạng vẫn tắt cho tới khi có vé vào trận');
+    return false;
+  }
+  return true;
+}
 
 export async function startServer(opts: StartOptions = {}) {
   const hs = http.createServer();
   const gs = new Server({ transport: new WebSocketTransport({ server: hs }), greet: false });
   gs.define(ROOM_1V1, MatchRoom);
-  gs.define(ROOM_QUEUE, QueueRoom);
-  gs.define(ROOM_RANKED, RankedMatchRoom);
-  if (opts.storeFromEnv) ranked.store = storeFromEnv();
+  if (opts.ranked) {
+    gs.define(ROOM_QUEUE, QueueRoom);
+    gs.define(ROOM_RANKED, RankedMatchRoom);
+    if (opts.storeFromEnv) ranked.store = storeFromEnv();
+  }
   const port = opts.port ?? 2567;
   await gs.listen(port, opts.host);
   const files = { ...STATIC };

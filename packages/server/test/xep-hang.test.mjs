@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, config } from './server-under-test.mjs';
 import { netPlayer, until, sleep, roomOf, cut } from './helpers.mjs';
-import { ranked, resetQueue, MemoryStore, ROOM_QUEUE, ROOM_RANKED } from '../src/index.ts';
+import { matchMaker } from '@colyseus/core';
+import { ranked, resetQueue, MemoryStore, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED } from '../src/index.ts';
 
 const SCALE = 6;
 let srv, url, store;
@@ -16,11 +17,14 @@ before(async () => {
   config.seed = 7;
   config.reconnectSeconds = 20;
   ranked.tickMs = 100;
-  srv = await startServer({ port: 0 });
+  srv = await startServer({ port: 0, ranked: true });
   url = `http://localhost:${srv.port}`;
 });
 after(async () => { await srv.close(); });
+const { createMatchRoom, reserveSeat } = ranked;
 beforeEach(() => {
+  ranked.createMatchRoom = createMatchRoom;
+  ranked.reserveSeat = reserveSeat;
   store = new MemoryStore();
   ranked.store = store;
   ranked.seatSeconds = 20;
@@ -275,4 +279,119 @@ test('bỏ trận khi gặp bot: thua nhưng MMR không đổi', { timeout: 30_0
   assert.equal(mmr(id), 1000);
   assert.equal(store.rating(id).botPlayed, 1);
   assert.equal(store.calls, 1);
+});
+
+// ---------- hai lỗi Codex tìm ra trên PR 85 ----------
+
+/** Kho đọc MMR chậm, để hai lần vào hàng của cùng tài khoản chồng lên nhau. */
+function slowMmr(ms) {
+  const get = store.getMmr.bind(store);
+  store.getMmr = async (u) => { await sleep(ms); return get(u); };
+}
+/** Vào hàng chờ, ghi lại các tin nhắn và mã đóng kết nối. */
+async function enter(id) {
+  const q = await new Client(url).joinOrCreate(ROOM_QUEUE, { uid: id, name: id });
+  const t = { q, queued: [], matched: [], failed: [], closed: null };
+  q.onMessage('queued', (m) => t.queued.push(m));
+  q.onMessage('matched', (m) => t.matched.push(m));
+  q.onMessage('match-failed', (m) => t.failed.push(m));
+  q.onLeave((code) => { t.closed = code; });
+  return t;
+}
+const rankedRooms = async () => (await matchMaker.query({ name: ROOM_RANKED })).length;
+
+test('cùng tài khoản vào hàng từ hai tab gần như cùng lúc: chỉ một tab vào được; tab kia rời không xóa chỗ chờ của tab đầu', { timeout: 30_000 }, async () => {
+  slowMmr(300);
+  const id = uid();
+  const tries = await Promise.allSettled([enter(id), enter(id)]);
+  const ok = tries.filter((t) => t.status === 'fulfilled').map((t) => t.value);
+  const bad = tries.filter((t) => t.status === 'rejected');
+  assert.equal(ok.length, 1, 'chỉ một tab vào hàng');
+  assert.equal(bad.length, 1);
+  assert.match(String(bad[0].reason?.message ?? bad[0].reason), /đang ở hàng chờ/);
+  const [first] = ok;
+  await until(() => first.queued.length === 1, 2000);
+  assert.ok(ranked.queue.has(id));
+  // tab thứ hai thử lại rồi rời đi: vẫn bị từ chối, chỗ chờ của tab đầu còn nguyên
+  await assert.rejects(enter(id), /đang ở hàng chờ/);
+  await sleep(200);
+  assert.ok(ranked.queue.has(id), 'chỗ chờ của tab đầu còn');
+  // tab đầu vẫn được ghép bình thường
+  const other = await enter(uid());
+  await until(() => first.matched.length === 1 && other.matched.length === 1, 5000);
+  assert.equal(first.queued.length, 1);
+  await first.q.leave(true); await other.q.leave(true);
+  // rời rồi thì vào lại được
+  const again = await enter(id);
+  await until(() => again.queued.length === 1, 2000);
+  await again.q.leave(true);
+  await sleep(100);
+  assert.equal(ranked.queue.has(id), false);
+});
+
+test('tab đầu rời hàng trong lúc tab sau bị từ chối: tài khoản không còn bị kẹt ở hàng chờ', { timeout: 30_000 }, async () => {
+  slowMmr(300);
+  const id = uid();
+  const t1 = await enter(id);
+  await assert.rejects(enter(id));
+  await t1.q.leave(true);
+  await until(() => !ranked.queue.has(id), 2000);
+  const t3 = await enter(id);
+  await until(() => t3.queued.length === 1, 2000);
+  await t3.q.leave(true);
+});
+
+test('máy chủ lỗi khi tạo phòng trận: hai người được báo, ra khỏi hàng chờ, vào hàng lại thì được ghép ngay', { timeout: 30_000 }, async () => {
+  let fails = 1;
+  ranked.createMatchRoom = async (matchId) => {
+    if (fails-- > 0) throw new Error('giả lỗi tạo phòng');
+    return createMatchRoom(matchId);
+  };
+  const before = await rankedRooms();
+  const a = uid(), b = uid();
+  const ta = await enter(a), tb = await enter(b);
+  await until(() => ta.failed.length === 1 && tb.failed.length === 1, 5000);
+  await until(() => ta.closed != null && tb.closed != null, 5000);
+  assert.equal(ta.closed, CLOSE_MATCH_FAILED);
+  assert.equal(tb.closed, CLOSE_MATCH_FAILED);
+  assert.equal(ta.matched.length + tb.matched.length, 0);
+  assert.equal(ranked.queue.has(a) || ranked.queue.has(b), false);
+  assert.equal(await rankedRooms(), before, 'không để lại phòng trận dở dang');
+  // thử lại: không còn báo "đang chờ", được ghép và vào trận được
+  const qa = await queue(a, { seed: 71 }), qb = await queue(b, { seed: 72 });
+  const [pa, pb] = await Promise.all([qa.play(), qb.play()]);
+  assert.equal(pa.room.roomId, pb.room.roomId);
+  await pa.stop(true); await pb.stop(true);
+});
+
+test('máy chủ lỗi khi giữ chỗ sau khi đã tạo phòng: phòng dở dang bị đóng, hai người được báo và vào hàng lại được', { timeout: 30_000 }, async () => {
+  let fails = 1;
+  ranked.reserveSeat = async (room, seat, name) => {
+    if (fails-- > 0) throw new Error('giả lỗi giữ chỗ');
+    return reserveSeat(room, seat, name);
+  };
+  const before = await rankedRooms();
+  const a = uid(), b = uid();
+  const ta = await enter(a), tb = await enter(b);
+  await until(() => ta.failed.length === 1 && tb.failed.length === 1, 5000);
+  for (let t = 0; (await rankedRooms()) !== before; t++) { assert.ok(t < 100, 'phòng dở dang chưa đóng'); await sleep(50); }
+  assert.equal(ta.matched.length + tb.matched.length, 0);
+  await until(() => ta.closed === CLOSE_MATCH_FAILED && tb.closed === CLOSE_MATCH_FAILED, 5000);
+  const t2 = await enter(a);
+  await until(() => t2.queued.length === 1, 2000);
+  await t2.q.leave(true);
+  assert.equal(store.calls, 0);
+});
+
+test('lỗi tạo phòng khi ghép với bot: người chơi được báo và vào hàng lại được', { timeout: 30_000 }, async () => {
+  resetQueue({ botAfter: 0.2 });
+  ranked.createMatchRoom = async () => { throw new Error('giả lỗi tạo phòng'); };
+  const id = uid();
+  const t = await enter(id);
+  await until(() => t.failed.length === 1 && t.closed === CLOSE_MATCH_FAILED, 5000);
+  assert.equal(ranked.queue.has(id), false);
+  ranked.createMatchRoom = createMatchRoom;
+  const a = await (await queue(id, { seed: 81 })).play();
+  assert.equal(a.m.vsBot, true);
+  await a.stop(true);
 });

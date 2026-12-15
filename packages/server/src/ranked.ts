@@ -9,7 +9,7 @@
 // Máy khách không tạo được phòng pik_hang_1v1, không tự chọn đối thủ, không gửi được MMR hay kết quả.
 
 import { randomUUID } from 'node:crypto';
-import { Room, matchMaker, type Client } from '@colyseus/core';
+import { Room, matchMaker, type Client, type IRoomCache } from '@colyseus/core';
 import { MatchRoom, BOT_ID, type MatchRoomOptions } from './room.ts';
 import { PlayerState } from './schema.ts';
 import { BotPlayer } from './bot.ts';
@@ -34,7 +34,14 @@ export const ranked = {
   seatSeconds: 20,
   /** Số lần thử ghi kết quả khi kho báo lỗi, và thời gian chờ giữa các lần (ms). */
   retries: [1000, 3000, 9000],
+  /** Tạo phòng trận cho một cặp đã ghép (kiểm thử thay được để giả lỗi). */
+  createMatchRoom: (matchId: string): Promise<IRoomCache> => matchMaker.createRoom(ROOM_RANKED, { matchId }),
+  /** Giữ chỗ cho một người trong phòng trận (kiểm thử thay được để giả lỗi). */
+  reserveSeat: (room: IRoomCache, seat: string, name: string | undefined) => matchMaker.reserveSeatFor(room, { seat, name }),
 };
+
+/** Mã đóng kết nối hàng chờ khi máy chủ không tạo được trận: máy khách vào hàng lại được ngay. */
+export const CLOSE_MATCH_FAILED = 4005;
 
 /** Đặt lại hàng chờ (kiểm thử, hoặc đổi cấu hình lúc khởi động). */
 export function resetQueue(o: QueueOptions = {}) { ranked.queue = new RankedQueue(o); waiting.clear(); }
@@ -42,7 +49,7 @@ export function resetQueue(o: QueueOptions = {}) { ranked.queue = new RankedQueu
 // ---------- phòng hàng chờ ----------
 
 /** Ai đang chờ ở phòng hàng chờ nào (để gửi 'matched'). */
-const waiting = new Map<string, { client: Client; room: QueueRoom }>();
+const waiting = new Map<string, Waiting>();
 /** Trận vừa ghép, chờ phòng trận lấy ra trong onCreate. Mã trận ngẫu nhiên nên máy khách không đoán được. */
 const pending = new Map<string, { seats: [RankedSeat, RankedSeat]; seed: number }>();
 
@@ -63,23 +70,41 @@ export class QueueRoom extends Room {
     // Chưa có vé có chữ ký (get-match-ticket): uid lấy từ máy khách. Xem docs/xep-hang.md, phần Giới hạn.
     const uid = typeof options.uid === 'string' && UID.test(options.uid) ? options.uid : null;
     if (!uid) throw new Error('thiếu mã người chơi');
+    // Giữ chỗ cho uid ngay, trước lần chờ đọc MMR: hai tab vào gần như cùng lúc thì tab sau bị từ chối,
+    // thay vì cả hai cùng qua bước kiểm rồi tab sau ghi đè chỗ chờ của tab đầu.
     if (ranked.queue.has(uid) || waiting.has(uid)) throw new Error('tài khoản này đang ở hàng chờ');
-    const mmr = await ranked.store.getMmr(uid);
-    const name = String(options.name ?? '').slice(0, 24) || 'Người chơi';
+    const entry: Waiting = { client, room: this };
+    waiting.set(uid, entry);
     this.uidOf.set(client.sessionId, uid);
-    waiting.set(uid, { client, room: this });
+    let mmr: number;
+    try {
+      mmr = await ranked.store.getMmr(uid);
+    } catch (e) {
+      this.release(client, uid, entry);
+      throw e;
+    }
+    // Rời đi trong lúc chờ đọc MMR: không đưa vào hàng.
+    if (waiting.get(uid) !== entry) throw new Error('đã rời hàng chờ');
+    const name = String(options.name ?? '').slice(0, 24) || 'Người chơi';
     ranked.queue.join({ uid, name, mmr }, ranked.now());
     client.send('queued', { mmr, tier: tierOf(mmr), botAfter: ranked.queue.o.botAfter });
   }
 
   onLeave(client: Client) {
     const uid = this.uidOf.get(client.sessionId);
+    if (uid) this.release(client, uid, waiting.get(uid));
+  }
+
+  /** Bỏ chỗ chờ của uid, chỉ khi chỗ đó đúng là của kết nối này (tab khác của cùng tài khoản không bị ảnh hưởng). */
+  private release(client: Client, uid: string, entry: Waiting | undefined) {
     this.uidOf.delete(client.sessionId);
-    if (!uid || waiting.get(uid)?.client !== client) return;
+    if (!entry || entry.client !== client || waiting.get(uid) !== entry) return;
     waiting.delete(uid);
     ranked.queue.leave(uid);
   }
 }
+
+type Waiting = { client: Client; room: QueueRoom };
 
 let busy = false;
 /** Một vòng ghép: lấy các cặp từ hàng chờ, tạo phòng trận, giữ chỗ và báo cho từng người. */
@@ -99,17 +124,41 @@ async function startMatch(p: Pairing) {
     : { bot: botLevelFor(p.a.mmr), name: `Máy (${AI_LEVELS[botLevelFor(p.a.mmr)].name})` };
   // phía sân ngẫu nhiên
   const seats: [RankedSeat, RankedSeat] = Math.random() < 0.5 ? [a, b] : [b, a];
+  const humans = [0, 1].filter((i) => !isBot(seats[i]));
   pending.set(matchId, { seats, seed: (Math.random() * 2 ** 31) | 0 });
-  const room = await matchMaker.createRoom(ROOM_RANKED, { matchId });
-  for (let side = 0; side < 2; side++) {
-    const s = seats[side];
-    if (isBot(s)) continue;
+  let room: IRoomCache | null = null;
+  const reservations: unknown[] = [];
+  try {
+    room = await ranked.createMatchRoom(matchId);
+    for (const side of humans) {
+      const s = seats[side] as RankedSeat & { uid: string };
+      reservations[side] = await ranked.reserveSeat(room, s.token!, s.name);
+    }
+  } catch (e) {
+    // Không tạo được trận: bỏ phòng dở dang, báo cho từng người và đưa họ ra khỏi hàng chờ để vào lại được ngay.
+    console.error(`tạo trận ${matchId} lỗi`, e);
+    pending.delete(matchId);
+    if (room) matchMaker.getLocalRoomById(room.roomId)?.disconnect();
+    for (const side of humans) failMatch((seats[side] as { uid: string }).uid);
+    return;
+  }
+  for (const side of humans) {
+    const s = seats[side] as RankedSeat & { uid: string };
     const w = waiting.get(s.uid);
     waiting.delete(s.uid);
     const foe = seats[1 - side];
-    const reservation = await matchMaker.reserveSeatFor(room, { seat: s.token, name: s.name });
-    w?.client.send('matched', { reservation, side, vsBot: isBot(foe), opponent: { name: foe.name, bot: isBot(foe) ? foe.bot : null } });
+    w?.client.send('matched', { reservation: reservations[side], side, vsBot: isBot(foe), opponent: { name: foe.name, bot: isBot(foe) ? foe.bot : null } });
   }
+}
+
+/** Báo cho một người là không tạo được trận, rồi trả tài khoản về trạng thái chưa chờ. */
+function failMatch(uid: string) {
+  const w = waiting.get(uid);
+  waiting.delete(uid);
+  ranked.queue.leave(uid);
+  if (!w) return;
+  w.client.send('match-failed', { reason: 'Máy chủ chưa tạo được trận. Vào hàng lại để thử tiếp.' });
+  w.client.leave(CLOSE_MATCH_FAILED);
 }
 
 // ---------- phòng trận xếp hạng ----------
