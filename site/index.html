@@ -126,13 +126,11 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .pop.gr{border-color:var(--ink);font-size:15px}.pop.gr.ok{background:var(--y)}.pop.gr.early{background:#FFE98A}.pop.gr.late{background:#9fd3ff}
 .pop.cheer{font-size:32px;color:var(--y);background:none;border:0;-webkit-text-stroke:2px var(--ink);transform:translate(-50%,-50%) rotate(-4deg)}
 @keyframes popup{0%{opacity:0;margin-top:8px}15%{opacity:1;margin-top:0}75%{opacity:1}100%{opacity:0;margin-top:-20px}}
-.meter{position:absolute;left:calc(12px + var(--sl));top:calc(80px + var(--st));display:flex;align-items:center;gap:6px;background:rgba(29,31,51,.72);border-radius:999px;padding:4px 10px 4px 12px;z-index:4;pointer-events:none}
-.meter span{font-size:11px;font-weight:700;color:#fff}
-.meter b{display:flex;gap:3px}
-.meter i{width:16px;height:10px;border-radius:3px;border:2px solid var(--ink);background:rgba(255,255,255,.45)}
+.meter{position:absolute;left:calc(12px + var(--sl));top:calc(80px + var(--st));display:flex;z-index:4;pointer-events:none}
+.meter b{display:flex;align-items:flex-end;gap:2px}
+.meter i{width:12px;height:7px;border-radius:2px;border:1.5px solid var(--ink);background:rgba(255,255,255,.6)}
 .meter i.on{background:var(--y)}
-.meter.full{background:var(--tan);animation:pulse .8s ease-in-out infinite alternate}
-.meter.full span::after{content:" · đầy!"}
+.meter.full{transform-origin:left bottom;animation:pulse .8s ease-in-out infinite alternate}
 @keyframes pulse{to{transform:scale(1.06)}}
 .pop.sp{font-size:30px;color:#fff;-webkit-text-stroke:2px var(--tan)}
 .trait{background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
@@ -418,9 +416,8 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .sb .mid{flex:none;margin:0 2px;padding:1px 7px;border-radius:8px;background:rgba(29,31,51,.08)}
 .sb .mid small{display:none}.sb .mid b{font:800 12px/1.2 "Baloo 2";color:var(--mut);white-space:nowrap}
 /* Hứng khởi sits inside the score bar box, in one row right under its left edge (Trung 13/12) */
-.sb .meter{left:-3px;top:calc(100% + 9px);right:auto;flex-direction:row;align-items:center;gap:5px;padding:2px 8px 2px 9px;border-radius:9px;zoom:1}
-.sb .meter b{gap:2px}.sb .meter i{width:12px;height:7px;border-width:1.5px;border-radius:2px}
-.sb .meter span{font-size:10px;line-height:1.2}.sb .meter.full span::after{content:" · đầy!"}
+.sb .meter{left:2px;top:calc(100% + 9px);right:auto;zoom:1}
+
 .camb{top:calc(88px + var(--st))}
 .sb .ttag{top:calc(100% + 9px);right:-3px;left:auto;transform:none;white-space:nowrap;font-size:11px;padding:2px 10px;border-radius:9px}
 .notes{top:calc(94px + var(--st));gap:4px}
@@ -443,7 +440,7 @@ body.s5 .s5b.sel{border:4px solid #fff}
 @media (orientation:portrait) and (max-width:359px){.sb{gap:4px;padding:0 5px 0 3px}.sb .side .nm{max-width:58px;font-size:13px}.sb .hav{width:22px;height:22px}.sb .sc{font-size:20px}.sb .mid{padding:1px 5px}}
 /* Trung 13/12: no pill-shaped frames; every label/chip/notice uses the same medium rounded corners as the score bar (round icon buttons and on/off switches stay round) */
 .toast,.fantitle,.pop,.ttag,.dtag,.lk-3d,.lk-f button,.toast8,.pal b,#mpNetT,.opp button,body.s5 .s5b.slice{border-radius:9px!important}
-.me,.wal,.mpwave,.lk-st,.meter{border-radius:12px!important}.sb .meter{border-radius:9px!important}
+.me,.wal,.mpwave,.lk-st{border-radius:12px!important}
 /* in-match Settings gear next to the camera button, same size (Trung 13/12) */
 .camb.setb svg{width:21px;height:21px}
 @media (orientation:portrait){.camb:not(.setb){top:calc(136px + var(--st))}body.drilling .camb:not(.setb){top:calc(154px + var(--st))}}
@@ -502,7 +499,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <div class="side"><span class="nm" id="nP">Bạn</span><i class="dot" id="srvP" aria-label="đang giao"></i><span class="sc" id="sP">0</span></div>
   <div class="mid"><small id="callL">Gọi điểm</small><b id="call">0 – 0</b></div>
   <div class="side"><span class="sc" id="sA">0</span><i class="dot" id="srvA" aria-label="đang giao" hidden></i><span class="nm" id="nA">Máy</span></div>
-  <div class="meter" id="meter" hidden><span>Hứng khởi</span><b><i></i><i></i><i></i><i></i><i></i></b></div>
+  <div class="meter" id="meter" role="meter" aria-label="Hứng khởi" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" hidden><b><i></i><i></i><i></i><i></i><i></i></b></div>
  </div>
  <div class="dh" id="dh" hidden><div class="l1"><button class="pz" id="bPause2" aria-label="Tạm dừng"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="#1d1f33"/></svg></button><div class="dn"><b id="dhN"></b><span id="dhV"></span></div><div class="cnt"><b id="dhC"></b><span id="dhS"></span></div></div><div class="dots" id="dhD"></div></div>
  <div class="hand" id="hand" hidden><svg viewBox="0 0 54 66" aria-hidden="true"><path d="M20 4c3 0 5 2 5 5v20l3-1c3-1 5 0 6 2l1 2 3-1c3-1 5 1 5 3l3 0c3 0 5 2 5 5v9c0 9-7 16-16 16h-6c-6 0-10-3-13-8L6 40c-2-3-1-6 2-7s5 0 7 2l0-26c0-3 2-5 5-5z" fill="#fff" stroke="#1d1f33" stroke-width="3" stroke-linejoin="round"/></svg></div>
@@ -688,7 +685,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <button class="bNt" id="bNtS" style="width:100%;margin-top:8px">Thông báo trong trận: Ít</button>
   <button id="bHowS" style="width:100%;margin-top:8px">Hướng dẫn</button>
   <button class="ybtn" id="bSetOk">Xong</button>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.72</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.73</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2486,7 +2483,7 @@ function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0))
 const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
- el.classList.toggle('full',!!P.spReady);el.querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<P.meter));el.title=P.T.spName}
+ el.classList.toggle('full',!!P.spReady);el.setAttribute('aria-valuenow',P.meter);el.querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<P.meter));el.title=P.T.spName}
 // ---------- camera ----------
 const look=new V3(0,1,0);cam.position.set(0,4,L/2+6);
 // camera modes: back (default), close (low behind the shoulder), top (whole court), side (landscape only)
