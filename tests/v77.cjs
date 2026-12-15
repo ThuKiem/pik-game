@@ -23,11 +23,13 @@ class V3 {
 }
 
 // Compile once. Each match gets its own mutable state and random stream.
+const splitPhysics=html.includes('const {W,L,K}=COURT');
 const core = [
-  line('const W=6.1'),line('const G=9.8'),line('const CH={moon:'),
+  line(splitPhysics?'const {W,L,K}=COURT':'const W=6.1'),
+  line(splitPhysics?'const {G,BR,NETH}=PHYS':'const G=9.8'),line('const CH={moon:'),
   cut('const TRAIT={','const P=makeAthlete'),
   cut('const mateOf=A=>','const nearestOf='),
-  cut('const SUB=1/240','// ---------- game state'),
+  cut(splitPhysics?'function phys(':'const SUB=1/240','// ---------- game state'),
   cut('const DIFF={easy:', 'function proOpen('),
   cut('function serveSpots(', 'function setLanes('),
   cut('function aiIntent(', 'const canSmash='),
@@ -71,10 +73,10 @@ function fault(A){
 return {B,DB,ATH,score,stats,phys,point,onBounce,predict,aiIntent,aiServe,chooseKind,shotTarget,
  aimShot,flight,inCourt,serveSpots,launch,fault,DIFF,K,W,L,BR,RCV,
  get server(){return server},get state(){return state},resume(){state='rally'}};
-`,['V3','Math','diff','dbl','rules','server','score','rotation','scorePoint']);
+`,['V3','Math','diff','dbl','rules','server','score','rotation','scorePoint','COURT','PHYS','stepBall']);
 function game({seed=1,diff='mid',dbl=false,rules='std',server=0,score=[0,0],rotation=0,random}={}){
   const math=Object.create(Math);
   math.random=random||(()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296});
-  return factory(V3,math,diff,dbl,rules,server,score,rotation,shared.scorePoint);
+  return factory(V3,math,diff,dbl,rules,server,score,rotation,shared.scorePoint,shared.COURT,shared.PHYS,shared.stepBall);
 }
 module.exports={game,V3};

@@ -41,3 +41,10 @@ Trong mỗi nhóm thường, chia đều đơn/đôi và luật Chuẩn/Nhanh, l
 - TypeScript và Vite đạt. Tệp dựng mới có cùng Git blob efe609b9b7147074e609f3a3a865d435d79010b9 với tệp trên GitHub.
 - Windows, Node 24.22.3, core.autocrlf=true. npm run check:shared lỗi spawnSync npm ENOENT ở scripts/check-shared-build.mjs dòng 11. Nên gọi process.execPath với process.env.npm_execpath khi chạy trong npm script. Tệp JS ở thư mục làm việc có CRLF, trong khi tệp dựng là LF. Nên đặt site/shared/*.js text eol=lf trong .gitattributes để so byte ổn định. Kiểm lại trên Windows và Linux.
 - CI hiện chỉ gọi src/game.test.cjs. Khi tích hợp, cần chạy thêm kiểm thử module, kiểm kiểu và kiểm tệp dựng. Chưa xác nhận giao diện WebGL trong trận hay trên điện thoại. PR này chỉ tách luật tính điểm.
+
+## Kiểm lại #78 và #79 trên Windows
+
+- #78 e5ee17e. Đã khắc phục lỗi chạy npm run check:shared. TypeScript và kiểm bản dựng đạt. 19 bài của PR cộng 16 bài đối chiếu đạt 35/35. Workflow kiểm lõi mới đã chạy thành công trên GitHub.
+- #79 ff20c9a. TypeScript và kiểm bản dựng đạt. 26 bài của PR cộng 16 bài đối chiếu đạt 42/42. Dùng chính stepBall, COURT và PHYS từ bản dựng. Chạy compare-phys-v77.mjs với 200.000 ca, 20.281.600 lần gọi phys, không phát hiện khác biệt. Kiểm riêng 200 chuỗi tính điểm với 4.469 pha đều khớp.
+- Mô phỏng lại 1.000 trận trên #79. SHA-256 của tệp kết quả trùng v77 và bản #78 đã kiểm trước đó. Giới hạn mô phỏng chuyển động như trên. Chưa kiểm hình ảnh WebGL của #79 hoặc thiết bị thật.
+- #79 dựa trên day1/shared-core tại đúng đầu nhánh #78. Gộp #78 trước khi chuyển đích #79 sang main, xác nhận lại phần thay đổi và CI trước khi gộp #79. 16 bài bổ sung vẫn ở day1/tests.
