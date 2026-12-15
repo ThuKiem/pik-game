@@ -394,7 +394,6 @@ html.thC .mode:disabled{background:rgba(255,248,242,.45)}
 body.s5 #pads .it{display:none}
 .s5b{display:none}
 body.s5 .s5b{position:absolute;display:flex;width:58px;height:58px;min-height:0;border-radius:50%;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff;font:800 17px/1 "Baloo 2";pointer-events:auto;touch-action:none;transition:transform .08s,opacity .1s;right:calc(var(--x) + var(--sr));bottom:calc(var(--y) + var(--sb));background:var(--c);border:3px solid var(--ink);box-shadow:0 3px 6px rgba(0,0,0,.25)}
-.s5b.giu{--c:var(--giu)}.s5b.tan{--c:var(--tan)}.s5b.bat{--c:var(--bat)}body.s5 .s5b.slice{--c:#16a34a}
 .s5b svg{display:none}
 .s5b small{display:none;font:600 8.5px/1.1 "Be Vietnam Pro";margin-top:2px;white-space:nowrap;opacity:.92}
 body.s5:not(.nosk) .s5b small.r{display:block}body.srv .s5b small.r{display:none!important}body.srv:not(.nosk) .s5b small.s{display:block}
@@ -455,11 +454,17 @@ body.s5 .s5b.sel{border:4px solid #fff}
 .tg[aria-checked=true] i::after{left:23px;right:auto;border-color:var(--y)}
 /* match buttons scale with the phone (--bz from btnZoom) and the Cỡ nút setting; bigger screens also keep --hz */
 .it{zoom:calc(var(--hz,1) * var(--bz,1))}.s5b{zoom:calc(var(--hz,1) * var(--bz5,1))}
-/* Trung 13/12: 5 shot buttons a bit further apart (about 12px between circles) and five different colours
-   (Dink blue, Drop purple, Drive orange, Lob cyan, Slice green) */
-.s5b.dink{--c:var(--giu)}.s5b.drop{--c:var(--bat)}.s5b.lob{--c:#0e7490}
+/* Dùng chung màu cho nút, lời hướng dẫn và nhãn trên sân. */
+.s5b.dink,[data-shot="dink"]{--c:var(--bat)}
+.s5b.drop,[data-shot="drop"]{--c:var(--giu)}
+.s5b.lob,[data-shot="lob"]{--c:#0e7490}
+.s5b.drive,[data-shot="drive"]{--c:var(--tan)}
+.s5b.slice,[data-shot="slice"]{--c:#15803d}
+.shot-mark{white-space:nowrap}
+.shot-mark::before{content:"";display:inline-block;width:.72em;height:.72em;margin-right:.3em;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #ffffffa6}
+.pop.shot[data-shot]{background:var(--c);color:white}
 .s5b[data-s=lob]{--x:16px;--y:104px}.s5b[data-s=drop]{--x:86px;--y:84px}.s5b[data-s=drive]{--x:18px;--y:20px}.s5b[data-s=dink]{--x:104px;--y:16px}
-body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
+body.s5 .s5b.slice{--x:174px;--y:14px}
 @media (orientation:landscape){.s5b[data-s=lob]{--x:22px;--y:115px}.s5b[data-s=drop]{--x:94px;--y:90px}.s5b[data-s=drive]{--x:23px;--y:21px}.s5b[data-s=dink]{--x:116px;--y:17px}body.s5 .s5b.slice{--x:190px;--y:13px}}
 /* Quay lại (13/12): thanh tiêu đề dính trên khi cuộn, dấu ✕ (không vòng tròn) ở góc bảng bật lên, chữ báo khi bấm Back ở trang chủ */
 .scr:not(#locker):not(.home)>.col{background:inherit}
@@ -614,7 +619,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px;--c:#15803d}
   <div class="htabs" role="tablist" id="howTabs"><button role="tab" data-t="ctl" aria-selected="true">Nút bấm</button><button role="tab" data-t="rule">Luật</button><button role="tab" data-t="mode">Chế độ</button><button role="tab" data-t="dbl">Đôi</button><button role="tab" data-t="me">Đồ, tài khoản</button></div>
   <div class="hpg" data-t="ctl">
    <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Kiểu nút.</p>
-   <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b>Dink</b> bỏ nhỏ, <b>Drop</b> thả bóng, <b>Drive</b> đánh mạnh, <b>Slice</b> cắt xoáy, <b>Lob</b> bổng sâu. Nhấn, hoặc giữ rồi thả, lúc vòng quanh bóng sáng vàng (mức Pro: lúc vợt sáng nhất). Drive gặp bóng cao tự thành Smash.</p>
+   <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b class="shot-mark" data-shot="dink">Dink</b> bỏ nhỏ, <b class="shot-mark" data-shot="drop">Drop</b> thả bóng, <b class="shot-mark" data-shot="drive">Drive</b> đánh mạnh, <b class="shot-mark" data-shot="slice">Slice</b> cắt xoáy, <b class="shot-mark" data-shot="lob">Lob</b> bổng sâu. Nhấn, hoặc giữ rồi thả, lúc vòng quanh bóng sáng vàng (mức Pro: lúc vợt sáng nhất). Drive gặp bóng cao tự thành Smash.</p>
    <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút, mức Dễ, Vừa, Khó; mức Pro không dùng). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
    <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
    <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua. Bài luyện tập cũng vậy (trừ Học chơi).</p>
@@ -1698,6 +1703,10 @@ const SHOTINT={dink:'giu',drop:'giu',drive:'tan',smash:'tan',lob:'bat',short:'ba
 // kiểu 5 nút: mỗi nút một cú cố định; nút nào cũng thuộc một nhóm màu và một kiểu giao
 const SHOT5={dink:{k:'giu',alt:false},drop:{k:'giu',alt:true},drive:{k:'tan',alt:false},slice:{k:'bat',alt:false},lob:{k:'bat',alt:true}};
 // Trung 14/12: Luyện tập và Học chơi: Dễ, Vừa, Khó dùng 5 nút; ô Pro dùng 3 nút ý định
+const shotColors={};
+for(const button of document.querySelectorAll('#pads .s5b')){
+ shotColors[button.dataset.s]=new THREE.Color(getComputedStyle(button).getPropertyValue('--c').trim());
+}
 const s5=()=>{let dr=null;try{dr=drill}catch(e){}if(dr)return prefs.pLv!=='pro';return prefs.ctl==='shot'};
 const kind5=(A,s,F)=>s==='drive'&&canSmash(A,F)?'smash':s;
 const SPM={drive:2,dink:1,drop:1.3,lob:1.6,smash:1.5,short:1,slice:1.5,serve:1.4};
@@ -1931,7 +1940,7 @@ function hitBall(A,n){
  flash(Bc);snd('hit',B.v.length()/16,Bc);
  // show what happened: the shot's name over the hitter, and the timing grade at the paddle
  const ic=serve?intent:SHOTINT[kind];
- if(NL()===2)pop(SHOTNAME[kind],A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot '+ic);
+ if(NL()===2)pop(SHOTNAME[kind],A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot '+ic,s5()?(serve?(A===P?IN.shot:null):kind):null);
  if(A===P&&human&&gr&&gr.g!=='auto'){if(NL())pop(GRADE[gr.g],Bc.clone().add(new V3(0,.25,0)),'gr '+gr.g)}
  else if(serve&&A===P&&A.srv.g&&NL())pop(GRADE[A.srv.g.g],Bc.clone().add(new V3(0,.25,0)),'gr '+A.srv.g.g);
  else if(gr&&gr.nop)mpEv(['pop',GRADE[gr.g],r3(Bc.x),r3(Bc.y+.25),r3(Bc.z),'gr '+gr.g]);
@@ -2181,7 +2190,7 @@ function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurs
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
 // how many in-match notices to show (Cài đặt > Thông báo trong trận): 2 Đầy đủ, 1 Ít (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
-function pop(text,wp,cls){const v=wp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const el=document.createElement('div');el.className='pop '+(cls||'');el.textContent=text;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';$('pops').append(el);popFit(el);setTimeout(()=>el.remove(),1000)}
+function pop(text,wp,cls,shot){const v=wp.clone().project(cam);if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1)return;const el=document.createElement('div');el.className='pop '+(cls||'');if(SHOT5[shot])el.dataset.shot=shot;el.textContent=text;el.style.left=((v.x+1)/2*100)+'%';el.style.top=((1-v.y)/2*100)+'%';$('pops').append(el);popFit(el);setTimeout(()=>el.remove(),1000)}
 // Trung 13/12: hai chữ nổi cùng lúc (ví dụ "Chuẩn!" và "Perfect Shot!") không đè nhau, và không đè bảng điểm, thông báo hay nút
 function popFit(el){const box=$('pops').getBoundingClientRect(),others=[...$('pops').children].filter(o=>o!==el).map(o=>o.getBoundingClientRect());
  for(const id of['hud','meter','tourTag','toast','hint','dailyTag','bSetM','bCam','bKsw','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
@@ -2218,7 +2227,9 @@ function stepCues(){
   if(aiming){const ax=Math.abs(IN.aim)>.2?IN.aim:state==='serve'?0:aimBase(P);
    const key=kind+k+Math.round(ax*10)+from.x.toFixed(1)+from.z.toFixed(1);
    if(key!==PV.key||now-PV.t>.25){PV.key=key;PV.t=now;previewPath(from,kind,k,ax)}
-   pathDots.material.color.set(INTENT[k].col).lerp(new THREE.Color(0xffffff),.55);tRing.material.color.set(INTENT[k].col)}}
+   const color=s5()&&IN.shot?shotColors[IN.shot]:INTENT[k].col;
+   tRing.material.color.set(color);
+   pathDots.material.color.copy(tRing.material.color).lerp(new THREE.Color(0xffffff),.55)}}
  const rec=human&&incoming&&!isHard()&&!IN.held?(drill&&DREC[drill.id]&&!drill.learn?DREC[drill.id]:recShot(P)):null;
  shotUI(kind,rec);
 }
@@ -2808,10 +2819,15 @@ const LEARN5=[
 ];
 const INTRO5={dink:['Dink · bỏ nhỏ','Đánh nhẹ cho bóng rơi sát lưới, dùng khi đứng gần lưới.'],drop:['Drop · thả bóng','Từ cuối sân thả bóng nhẹ rơi vào vùng bếp bên kia.'],drive:['Drive · đánh mạnh','Đánh mạnh và thẳng. Gặp bóng cao thì tự thành Smash (đập bóng).'],slice:['Slice · cắt xoáy','Cắt bóng xoáy, bay thấp và lệch hướng.'],lob:['Lob · bổng sâu','Đánh bổng qua đầu đối thủ, rơi sâu cuối sân.']};
 function introTap5(sh){const d=drill.cur(),want=d.intro5[drill.ii||0];if(state!=='rally'||sh!==want)return;sfx(1.4,.08);
- drill.ii=(drill.ii||0)+1;tCard(INTRO5[sh][0],INTRO5[sh][1],false);
+ drill.ii=(drill.ii||0)+1;tCard(INTRO5[sh][0],INTRO5[sh][1],false,sh);
  if(drill.ii>=d.intro5.length){teachBtn(null);$('tcB').hidden=false}else teachBtn(d.intro5[drill.ii])}
 let TS=1;
-function tCard(t,d,btn){$('tcT').textContent=t;$('tcD').textContent=d;$('tcB').hidden=!btn;$('tcard').hidden=false}
+function tCard(t,d,btn,shot){
+ const title=$('tcT');
+ title.classList.toggle('shot-mark',!!shot);
+ if(shot)title.dataset.shot=shot;
+ else delete title.dataset.shot;
+ title.textContent=t;$('tcD').textContent=d;$('tcB').hidden=!btn;$('tcard').hidden=false}
 function teachBtn(k){document.querySelectorAll('#pads .it').forEach(b=>b.classList.toggle('teach',b.dataset.k===k));document.querySelectorAll('#pads .s5b').forEach(b=>b.classList.toggle('teach',b.dataset.s===k))}
 function introTap(k){const d=drill.cur(),want=d.intro[drill.ii||0];if(state!=='rally'||k!==want)return;sfx(1.4,.08);
  drill.ii=(drill.ii||0)+1;tCard(INTRO[k][0],INTRO[k][1],false);
@@ -2990,7 +3006,7 @@ function lvNote(d,lv){const M=MISS[lv],ring=ringOn(lv),p5=lv!=='pro';
  const w=String(WIN[lv]).replace('.',',').replace(/^0?,/,'0,');
  return'Khoảng Chuẩn '+w+' giây'+(ring?' (vòng quanh bóng sáng vàng)':lv==='pro'?' (không có vòng, nhìn vợt sáng)':' (nhìn vợt sáng)')+'. Lệch nhịp thì khoảng '+pct(M.off)+' số cú hỏng: sớm thì bóng dài, muộn thì vào lưới. Trượt quá tay thì ra biên. Cú Chuẩn không tự hỏng.'}
 function openSheet(id){const d=DBY[id];sheetId=id;const n=(prefs.drills||{})[id]||0,lv=prefs.pLv==='pro'?'pro':diff==='pro'?'hard':diff;
- $('dsT').innerHTML=`${d.en} <small>${d.vi}${d.dbl?' · Đôi':''} · ${P5()?(d.use5?'nút '+d.use5.map(k=>S5N[k]).join(', '):'cả 5 nút'):'nút '+d.use.map(k=>INTENT[k].name).join(', ')}</small>`;
+ $('dsT').innerHTML=`${d.en} <small>${d.vi}${d.dbl?' · Đôi':''} · ${P5()?(d.use5?'nút '+d.use5.map(k=>'<span class="shot-mark" data-shot="'+k+'">'+S5N[k]+'</span>').join(', '):'cả 5 nút'):'nút '+d.use.map(k=>INTENT[k].name).join(', ')}</small>`;
  $('dsB').innerHTML=sheetSvg(d)+`<dl class="kv"><dt>Máy làm gì</dt><dd>${d.ai}</dd><dt>Bạn làm gì</dt><dd>${cue(D5(d,'you'),lv)}</dd><dt>Thành công khi</dt><dd>${d.win}</dd><dt>Mức ${DIFF[lv].name}</dt><dd>${lvNote(d,lv)}</dd></dl>
  <div class="goal">${[5,7,9].map((g,i)=>`<div class="${n>i?'got':''}">${g} trúng<span>${'★'.repeat(i+1)}</span></div>`).join('')}</div>`;
  $('dsheet').hidden=false}
