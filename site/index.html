@@ -3450,7 +3450,12 @@ let tours=LS.get('pik_tour',{}),cups=LS.get('pik_cups',{easy:0,mid:0,hard:0}),wa
 const STAR={remote:null,
  earn(reason,ref,n,key){if(STAR.remote)return STAR.remote.earn(reason,ref,n,key);wallet+=n;LS.set('pik_wallet',wallet)},
  async spend(kind,id,price){if(STAR.remote)return STAR.remote.spend(kind,id,price);if(wallet<price)return{ok:false,short:true};wallet-=price;LS.set('pik_wallet',wallet);return{ok:true}},
- show(n){wallet=n;if($('hWal'))renderWal();if($('locker')&&!$('locker').hidden)renderLocker()}};
+ pend:0, // đã đăng nhập: Sao vừa nhận mà máy chủ chưa xác nhận, hiện riêng, chưa cộng vào wallet
+ show(n,p=0){wallet=n;STAR.pend=p;if($('hWal'))renderWal();if($('locker')&&!$('locker').hidden)renderLocker()},
+ // thêm món / màu vào tủ (sau khi đổi Sao, hoặc máy chủ báo tài khoản đã trả Sao cho món này); trả false nếu đã có
+ own(kind,id){const col=kind==='color',k=col?'pik_colors':'pik_items';
+  const L=(col?(typeof ownC!=='undefined'?ownC:null):(typeof items!=='undefined'?items:null))||LS.get(k,[]);
+  if(L.includes(id))return false;L.push(id);LS.set(k,L);return true}};
 window.__pik.star=STAR;
 const saveTours=()=>LS.set('pik_tour',tours);
 const rnd=n=>Math.floor(Math.random()*n),shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -4105,7 +4110,7 @@ $('hWal').onclick=()=>{lkBack='home';show('locker')};
 {const tl=[...document.querySelectorAll('#setup .tile')].find(x=>x.textContent.startsWith('Vật phẩm'));if(tl){tl.id='suItems';tl.disabled=false;tl.onclick=()=>{lkBack='setup';show('locker')}}}
 $('lkFair').onclick=()=>{S8.fair=!S8.fair;LS.set('pik_fair',S8.fair);renderLocker()};
 {const f=show;show=function(id){f(id);if(id==='locker'){for(const x of SCR)$(x).hidden=x!=='locker';renderLocker()}if(id==='home')renderWal();if(id==='setup')renderSuItems()}}
-function renderWal(){$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>Tủ đồ</small>'}
+function renderWal(){$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
 function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().filter(id=>id!=='vot-go'),s=statsOf(eqIds());
  tl.innerHTML=`<span>Vật phẩm</span><b>${ids.length?ids.length+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
 function slotHtml(lbl,id,tab){const i=id&&IT(id);return`<button class="slot${i?'':' empty'}" data-tab="${tab}">${i?icoOf(i):'<div class="e"></div>'}${lbl}${i?'<small>'+i.name+'</small>':''}</button>`}
@@ -4140,7 +4145,7 @@ function tapItem(i){S8.msg='';const e=S8.equip;
  d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();
   if(a==='buy'){const b=ev.target.closest('button');if(b.disabled)return;b.disabled=true;b.textContent='Đang đổi…';
    STAR.spend('item',i.id,i.price).then(r=>{d.remove();if(!r.ok){toast8(r.msg||'Chưa đủ ★ để đổi món này.');return}
-    if(!items.includes(i.id)){items.push(i.id);LS.set('pik_items',items)}tapItem(i);toast8('Đã có '+i.name)})}};
+    STAR.own('item',i.id);tapItem(i);toast8('Đã có '+i.name)})}};
  document.body.append(d)}
 if(!HASH.startsWith('#test'))renderWal();
 window.__pik.items={S8,ITEMS,eqIds,statsOf,wallet:()=>wallet,setWallet:n=>{wallet=n;LS.set('pik_wallet',n)},give:id=>{items.push(id);LS.set('pik_items',items)},P:()=>P.T,AI:()=>AI.T,dressOf:()=>P.C&&P.C.dress8,three:()=>({cam,P,AI,ball})};
@@ -4267,7 +4272,7 @@ function tapColor(c,z){S8.msg='';if(colOwned(c)){setLook(z,c.hex);return}
  d.innerHTML=`<div class="p">${icoOf(fake)}<b>${fake.name}</b><div>${fake.desc}</div><div class="muted">${can?'Đổi ★ '+c.price+'? Còn lại ★ '+(wallet-c.price)+'.':'Cần ★ '+c.price+', anh đang có ★ '+wallet+'.'}</div>${can?'<button class="cta" data-a="buy">Đổi ★ '+c.price+'</button>':''}<button data-a="no">${can?'Thôi':'Đóng'}</button></div>`;
  d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();if(a==='buy'){const b=ev.target.closest('button');if(b.disabled)return;b.disabled=true;b.textContent='Đang đổi…';
   STAR.spend('color',c.id,c.price).then(r=>{d.remove();if(!r.ok){toast8(r.msg||'Chưa đủ ★ để đổi màu này.');return}
-   if(!ownC.includes(c.id)){ownC.push(c.id);LS.set('pik_colors',ownC)}setLook(z,c.hex)})}};document.body.append(d)}
+   STAR.own('color',c.id);setLook(z,c.hex)})}};document.body.append(d)}
 // xem trước: dựng nhân vật vào một cảnh nhỏ, chụp ra ảnh
 let pv=null;
 const FULL_OK=['moon','truu','lyn','su','ian','kens'];
@@ -5052,7 +5057,10 @@ function accMsg(j,st){const c=String(j&&(j.error_code||j.code||j.error)||''),m=S
  return m||('Lỗi máy chủ '+st)}
 async function accFetch(path,o={}){
  const h=Object.assign({apikey:ACC_KEY,'Content-Type':'application/json'},o.headers||{});
- if(o.auth){await accFresh();if(!ACC.s)throw Object.assign(new Error('Phiên đăng nhập đã hết. Đăng nhập lại nhé.'),{status:401});h.Authorization='Bearer '+ACC.s.at}
+ if(o.auth){await accFresh();if(!ACC.s)throw Object.assign(new Error('Phiên đăng nhập đã hết. Đăng nhập lại nhé.'),{status:401});
+  // o.uid: yêu cầu thuộc tài khoản này; sau khi làm mới phiên mà đã đổi tài khoản / đăng xuất thì không gửi bằng phiên của người khác
+  if(o.uid&&ACC.s.uid!==o.uid)throw Object.assign(new Error('Đã đổi tài khoản.'),{status:401,stale:true});
+  h.Authorization='Bearer '+ACC.s.at}
  let r;try{r=await fetch(ACC_SB+path,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,keepalive:!!o.keep})}
  catch(e){throw Object.assign(new Error('Không có mạng hoặc máy chủ không trả lời.'),{net:true})}
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
@@ -5128,34 +5136,58 @@ function accReload(){ACC.st='Đang mở tiến độ của tài khoản…';rend
 // v.83 (Trung 15/12): đã đăng nhập thì Sao nằm trong ví trên máy chủ (supabase/migrations/20261215100000_vi_sao_may_chu.sql).
 // Ví tạo một lần cho mỗi tài khoản, từ ★ 0. Máy không gửi số Sao lên: chỉ báo "vừa nhận Sao vì gì" (pik_star_earn)
 // và "đổi món nào" (pik_star_spend); máy chủ tự tính số Sao, giá, chống nhận trùng và trần trận mỗi ngày.
-// pik_wallet_srv: bản sao số dư máy chủ trả về, để hiện khi chưa có mạng. pik_star_q: Sao vừa nhận mà chưa gửi được
-// (kèm khóa), có mạng thì gửi lại; máy chủ thấy khóa đã dùng thì không cộng lần nữa. Ví khách (pik_wallet) để yên.
-const WAL={q:LS.get('pik_star_q',[]),srv:LS.get('pik_wallet_srv',null),busy:null};
+// pik_wallet_srv: bản sao số dư máy chủ đã xác nhận (kèm uid), để hiện khi chưa có mạng. pik_star_q: Sao vừa nhận mà chưa
+// gửi được (kèm uid và khóa), có mạng thì gửi lại đúng khóa đó; máy chủ thấy khóa đã dùng thì không cộng lần nữa.
+// Số chờ gửi hiện riêng (STAR.pend), không cộng vào số dư. Ví khách (pik_wallet) để yên.
+// Mỗi yêu cầu gắn với uid lúc gửi: kết quả về muộn mà đã đổi tài khoản / đăng xuất thì bỏ, không hiện, không lưu, không cấp đồ.
+// Món đã đổi Sao: máy chủ giữ trong sổ cái; mở ví trả về danh sách đó, máy thêm lại món nào còn thiếu (mất phản hồi, máy khác).
+const WAL={q:LS.get('pik_star_q',[]),srv:LS.get('pik_wallet_srv',null),busy:null,busyUid:null,check:false};
 const walKey=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2,14)}};
-const walMine=()=>WAL.q.filter(x=>ACC.s&&x.uid===ACC.s.uid);
-function walShow(){if(!ACC.s){STAR.show(LS.get('pik_wallet',0));return}
- const base=WAL.srv&&WAL.srv.uid===ACC.s.uid?WAL.srv.stars:0;STAR.show(base+walMine().reduce((a,x)=>a+x.n,0))}
-function walSet(stars){WAL.srv={uid:ACC.s.uid,stars:Math.max(0,+stars||0)};LS.set('pik_wallet_srv',WAL.srv)}
+const walUid=()=>ACC.s?ACC.s.uid:null;
+const walMine=()=>{const u=walUid();return u?WAL.q.filter(x=>x.uid===u):[]};
+const walPend=()=>walMine().reduce((a,x)=>a+x.n,0);
+function walShow(){const u=walUid();if(!u){STAR.show(LS.get('pik_wallet',0),0);return}
+ STAR.show(WAL.srv&&WAL.srv.uid===u?WAL.srv.stars:0,walPend())}
+function walSet(uid,stars){if(!uid||walUid()!==uid)return false; // kết quả của tài khoản khác: bỏ
+ WAL.srv={uid,stars:Math.max(0,+stars||0)};LS.set('pik_wallet_srv',WAL.srv);return true}
 const walSaveQ=()=>LS.set('pik_star_q',WAL.q);
 const walNote=t=>{if(typeof toast8==='function')toast8(t)};
-async function walOpen(){const r=await accFetch('/rest/v1/rpc/pik_wallet_open',{method:'POST',auth:true,body:{}});walSet(r.stars);
+function walOwn(uid,own){if(!own||walUid()!==uid)return 0;let n=0;
+ for(const kind of ['item','color'])for(const id of own[kind]||[])if(STAR.own(kind,String(id)))n++;
+ if(n)walNote('Đã thêm lại '+n+' món tài khoản đã đổi Sao.');return n}
+async function walOpen(){const uid=walUid();if(!uid)return null;
+ const r=await accFetch('/rest/v1/rpc/pik_wallet_open',{method:'POST',auth:true,uid,body:{}});
+ if(!walSet(uid,r.stars))return null; // đã đổi tài khoản hoặc đăng xuất trong lúc chờ
+ WAL.check=false;walOwn(uid,r.owned);
  const g=LS.get('pik_wallet',0);if(r.new&&g>0)ACC.msg='Ví Sao của tài khoản bắt đầu từ ★ 0 trên máy chủ. ★ '+g+' trên máy này vẫn dùng được khi chơi không đăng nhập.';
  walShow();return r}
-function walFlush(){if(WAL.busy)return WAL.busy;
- WAL.busy=(async()=>{try{for(let x;(x=walMine()[0]);){let r=null; // gửi lần lượt, kể cả mục mới thêm trong lúc gửi
-   try{r=await accFetch('/rest/v1/rpc/pik_star_earn',{method:'POST',auth:true,body:{p_reason:x.reason,p_ref:x.ref,p_key:x.key}})}
-   catch(e){if(e.net||e.status===401||!(e.status<500))break} // mất mạng, hết phiên, máy chủ lỗi: giữ lại gửi sau; lỗi dữ liệu: bỏ mục này
-   WAL.q=WAL.q.filter(y=>y!==x);walSaveQ();
-   if(r){walSet(r.stars);if(r.capped)walNote('Hôm nay đã đủ 200 Sao từ trận. Thắng thêm vẫn tính thử thách.')}}}
-  finally{WAL.busy=null;walShow()}})();
- return WAL.busy}
+function walFlush(){const uid=walUid();if(!uid)return Promise.resolve();
+ if(WAL.busy)return WAL.busyUid===uid?WAL.busy:WAL.busy.then(()=>walFlush()); // đợt gửi của tài khoản trước xong mới gửi của tài khoản này
+ WAL.busyUid=uid;
+ const p=(async()=>{await 0; // nhường một nhịp để WAL.busy đã gán trước khi finally chạy (hàng chờ rỗng thì không có await nào khác)
+  try{for(let x;walUid()===uid&&(x=WAL.q.find(y=>y.uid===uid));){let r=null; // gửi lần lượt, kể cả mục mới thêm trong lúc gửi
+   try{r=await accFetch('/rest/v1/rpc/pik_star_earn',{method:'POST',auth:true,uid,body:{p_reason:x.reason,p_ref:x.ref,p_key:x.key}})}
+   catch(e){if(e.net||e.status===401||!(e.status<500))break} // mất mạng, hết phiên, đã đổi tài khoản, máy chủ lỗi: giữ lại gửi sau, cùng khóa; lỗi dữ liệu: bỏ mục này
+   WAL.q=WAL.q.filter(y=>y!==x);walSaveQ(); // máy chủ đã nhận (cho đúng tài khoản x.uid)
+   if(r&&walSet(uid,r.stars)&&r.capped)walNote('Hôm nay đã đủ 200 Sao từ trận. Thắng thêm vẫn tính thử thách.')}}
+  finally{if(WAL.busy===p){WAL.busy=null;WAL.busyUid=null}walShow()}})();
+ WAL.busy=p;return p}
+// mở lại ví (số dư, món đã đổi) rồi gửi khoản chờ: khi có mạng lại, khi quay lại tab
+function walSync(){if(!walUid())return Promise.resolve();return walOpen().then(walFlush).catch(()=>{})}
 function walAttach(){STAR.remote=ACC.s?{
-  earn(reason,ref,n,key){WAL.q.push({uid:ACC.s.uid,reason,ref:ref==null?null:String(ref),key:key||walKey(),n:+n||0});walSaveQ();walShow();walFlush().catch(()=>{})},
-  async spend(kind,id){try{const r=await accFetch('/rest/v1/rpc/pik_star_spend',{method:'POST',auth:true,body:{p_kind:kind,p_id:id}});walSet(r.stars);walShow();
-    return r.ok?{ok:true}:{ok:false,short:true,msg:'Ví trên máy chủ còn ★ '+r.stars+', chưa đủ ★ '+r.price+'.'}}
-   catch(e){return{ok:false,msg:e.net?'Cần có mạng để đổi Sao khi đã đăng nhập.':e.message}}}}:null;
+  earn(reason,ref,n,key){const uid=walUid();if(!uid)return;
+   WAL.q.push({uid,reason,ref:ref==null?null:String(ref),key:key||walKey(),n:+n||0});walSaveQ();walShow();walFlush().catch(()=>{})},
+  async spend(kind,id){const uid=walUid();let r;
+   try{r=await accFetch('/rest/v1/rpc/pik_star_spend',{method:'POST',auth:true,uid,body:{p_kind:kind,p_id:id}})}
+   catch(e){if(e.stale||!walUid())return{ok:false,msg:'Đã đổi tài khoản nên chưa đổi món này.'};
+    if(e.net){WAL.check=true;return{ok:false,msg:'Mất mạng khi đang đổi. Có mạng lại, game hỏi máy chủ: nếu Sao đã trừ thì món sẽ vào tủ, không trừ lần nữa.'}}
+    return{ok:false,msg:e.message}}
+   if(!walSet(uid,r.stars))return{ok:false,msg:'Đã đổi tài khoản nên chưa thêm món này. Món đã trả Sao sẽ hiện khi đăng nhập lại tài khoản đó.'};
+   walShow();
+   return r.ok?{ok:true}:{ok:false,short:true,msg:'Ví trên máy chủ còn ★ '+r.stars+', chưa đủ ★ '+r.price+'.'}}}:null;
  walShow()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ACC.s&&walMine().length)walFlush().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&walUid()&&(walMine().length||WAL.check))walSync()});
+window.addEventListener('online',()=>{if(walUid())walSync()});
 window.__pik.wal=WAL;
 // ===VÍ SAO HẾT===
 
@@ -5288,7 +5320,7 @@ function accViewMe(){const s=ACC.s,nm=myName();
  const S=ACC.sync,t=S&&S.at?new Date(S.at):null;
  const st=ACC.st||(S&&S.dirty?'Có thay đổi chưa lưu, sẽ tự lưu khi có mạng.':t?'Đã lưu tiến độ lên tài khoản lúc '+t.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+t.toLocaleDateString('vi-VN'):'Đang kiểm tra tiến độ…');
  accAdd(`<div class="acc-st ${!ACC.st&&S&&!S.dirty&&t?'ok':''}">${accEsc(st)}</div>`);
- accAdd(`<div class="muted" style="text-align:left">Ví Sao của tài khoản nằm trên máy chủ: ★ ${wallet}${walMine().length?' (đang chờ gửi ★ '+walMine().reduce((a,x)=>a+x.n,0)+')':''}. Tự lưu: cúp, đồ và màu trang phục, bài tập, Thử thách ngày, vé giải nhóm, tên và nhân vật. Đăng nhập trên máy khác là có lại.</div>`);
+ accAdd(`<div class="muted" style="text-align:left">Ví Sao của tài khoản nằm trên máy chủ: ★ ${wallet}${walPend()?' (★ '+walPend()+' chờ máy chủ xác nhận)':''}. Tự lưu: cúp, đồ và màu trang phục, bài tập, Thử thách ngày, vé giải nhóm, tên và nhân vật. Đăng nhập trên máy khác là có lại.</div>`);
  const b1=accAdd(`<button ${ACC.busy?'disabled':''}>Lưu ngay</button>`);b1.onclick=accRun(async()=>{await accPush();ACC.msg='Đã lưu.'});
  if(s.prov==='email'){const b=accAdd('<button>Đổi mật khẩu</button>');b.onclick=()=>{ACC.view='newpw';ACC.err=ACC.msg='';renderAcc()}}
  const b2=accAdd('<button>Đăng xuất</button>');b2.onclick=accRun(accSignOut);

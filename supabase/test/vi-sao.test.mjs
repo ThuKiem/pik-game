@@ -232,4 +232,38 @@ test('ví Sao trên máy chủ', { skip }, async t => {
     const n = JSON.parse(await ok('service_role', null, `select pik_star_apply('${u}', -100000, 'admin', null, 'admin-2')::text;`));
     assert.equal(n.short, true); assert.equal(await stars(u), 200);
   });
+
+  await t.test('6. mua món rồi mất phản hồi: máy khác vẫn có món, chỉ trừ một lần', async () => {
+    const u = await user();
+    const o = await open(u);
+    assert.equal(JSON.stringify(o.owned), '{"item":[],"color":[]}');
+    // số dư đúng bằng giá vợt sâm (30) và màu xanh lá (8)
+    await ok('service_role', null, `select pik_star_apply('${u}', 38, 'admin', 'thu', 'nap-38');`);
+    // máy 1 mua; coi như phản hồi không về tới máy (máy không thêm món vào tủ)
+    const b1 = await spend(u, 'item', 'vot-sam'), c1 = await spend(u, 'color', 'xla');
+    assert.equal(b1.ok, true); assert.equal(c1.ok, true); assert.equal(await stars(u), 0);
+    // máy cũ đẩy hồ sơ không có món mới
+    await pushProfile(u, { pik_items: ['vot-carbon'], pik_colors: [] });
+    // máy 2 đăng nhập: mở ví thấy hai món đã trả, số dư vẫn 0
+    const o2 = await open(u);
+    assert.equal(o2.stars, 0); assert.equal(o2.new, false);
+    assert.equal(JSON.stringify(o2.owned), '{"item":["vot-sam"],"color":["xla"]}');
+    // máy 1 thử mua lại (số dư 0, thấp hơn giá): máy chủ báo đã có, không trừ lần nữa
+    const b2 = await spend(u, 'item', 'vot-sam');
+    assert.equal(b2.ok, true); assert.equal(b2.owned, true); assert.equal(b2.short, false); assert.equal(await stars(u), 0);
+    // gửi song song cùng món: vẫn chỉ trừ một lần
+    await ok('service_role', null, `select pik_star_apply('${u}', 20, 'admin', 'thu', 'nap-20');`);
+    const rs = await Promise.all(Array.from({ length: 8 }, () => spend(u, 'item', 'ao-doi')));
+    assert.equal(rs.filter(r => !r.owned).length, 1); assert.equal(await stars(u), 0);
+    assert.equal(await ok('owner', null, `select count(*) from pik_star_ledger where user_id='${u}' and reason like 'buy%'`), '3');
+    // thắng trận, phản hồi mất, gửi lại cùng khóa: cộng một lần
+    const key = randomUUID();
+    await earn(u, 'ai_win', 'mid', key);
+    const again = await earn(u, 'ai_win', 'mid', key);
+    assert.equal(again.dup, true); assert.equal(await stars(u), 2);
+    // người khác không thấy món của u
+    const v = await user();
+    assert.equal(JSON.stringify((await open(v)).owned), '{"item":[],"color":[]}');
+    assert.equal((await open(u)).owned.item.length, 2);
+  });
 });

@@ -95,9 +95,11 @@ end $$;
 
 -- ---------- mở ví: một lần cho mỗi tài khoản, từ 0 Sao ----------
 -- Gọi mỗi lần đăng nhập. Lần đầu tạo ví (new=true); các lần sau chỉ trả số dư, không đổi gì.
+-- owned: các món tài khoản đã trả Sao (theo sổ cái), để máy khách thêm lại món còn thiếu khi phản hồi mua bị mất
+-- hoặc khi đăng nhập trên máy khác, kể cả khi số dư còn lại thấp hơn giá. Mỗi món chỉ trừ một lần (khóa buy:<loại>:<món>).
 create or replace function public.pik_wallet_open() returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
-declare uid uuid := auth.uid(); w pik_wallet; legacy bigint; made boolean := false;
+declare uid uuid := auth.uid(); w pik_wallet; legacy bigint; made boolean := false; own jsonb;
 begin
   if uid is null then raise exception 'Chưa đăng nhập' using errcode = '28000'; end if;
   select case when jsonb_typeof(data->'pik_wallet') = 'number' then floor((data->>'pik_wallet')::numeric)::bigint end
@@ -109,7 +111,11 @@ begin
   else
     select * into w from pik_wallet where user_id = uid;
   end if;
-  return jsonb_build_object('stars', w.stars, 'new', made, 'created', w.created_at);
+  select jsonb_build_object(
+      'item',  coalesce(jsonb_agg(ref_id order by id) filter (where reason = 'buy_item'),  '[]'::jsonb),
+      'color', coalesce(jsonb_agg(ref_id order by id) filter (where reason = 'buy_color'), '[]'::jsonb))
+    into own from pik_star_ledger where user_id = uid and reason in ('buy_item','buy_color');
+  return jsonb_build_object('stars', w.stars, 'new', made, 'created', w.created_at, 'owned', own);
 end $$;
 
 -- ---------- nhận Sao khi chơi (số Sao do máy chủ tính) ----------
