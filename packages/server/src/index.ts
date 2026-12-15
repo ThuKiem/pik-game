@@ -8,6 +8,7 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import { MatchRoom } from './room.ts';
 import { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, ranked } from './ranked.ts';
 import { storeFromEnv } from './store.ts';
+import { TICKET_MIN_SECRET } from './ticket.ts';
 
 export { MatchRoom, config } from './room.ts';
 export { MatchEngine, seededRand } from './engine.ts';
@@ -16,6 +17,7 @@ export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED
 export { RankedQueue, QUEUE_DEFAULTS } from './matchmaker.ts';
 export { MemoryStore, SupabaseStore, storeFromEnv } from './store.ts';
 export { BotPlayer } from './bot.ts';
+export * from './ticket.ts';
 export * from './rating.ts';
 
 /** Tên phòng 1v1 mà máy khách gọi joinOrCreate. */
@@ -43,16 +45,22 @@ export interface StartOptions {
   storeFromEnv?: boolean;
   /** Mở phòng xếp hạng (pik_xep_hang, pik_hang_1v1). Mặc định tắt: khi tắt, máy khách không vào được hàng chờ. */
   ranked?: boolean;
+  /** Khóa kiểm chữ ký vé vào trận (PIK_TICKET_SECRET). Không có khóa thì không ai vào được hàng chờ. */
+  ticketSecret?: string;
 }
 
 /**
- * Xếp hạng chỉ mở ở môi trường thử nghiệm cho tới khi có vé vào trận xác thực người chơi.
- * Mở khi PIK_RANKED=1; PIK_ENV=production thì luôn tắt, kể cả khi có PIK_RANKED=1.
+ * Xếp hạng chỉ mở ở môi trường thử nghiệm cho tới khi Codex kiểm xong vé vào trận.
+ * Mở khi PIK_RANKED=1 và có PIK_TICKET_SECRET (ít nhất 32 ký tự); PIK_ENV=production thì luôn tắt.
  */
 export function rankedFromEnv(env: NodeJS.ProcessEnv = process.env): boolean {
   if (env.PIK_RANKED !== '1') return false;
   if ((env.PIK_ENV ?? '').toLowerCase() === 'production') {
-    console.warn('PIK_ENV=production: bỏ qua PIK_RANKED=1, xếp hạng vẫn tắt cho tới khi có vé vào trận');
+    console.warn('PIK_ENV=production: bỏ qua PIK_RANKED=1, xếp hạng vẫn tắt');
+    return false;
+  }
+  if ((env.PIK_TICKET_SECRET ?? '').length < TICKET_MIN_SECRET) {
+    console.warn(`PIK_RANKED=1 nhưng thiếu PIK_TICKET_SECRET (ít nhất ${TICKET_MIN_SECRET} ký tự): xếp hạng vẫn tắt`);
     return false;
   }
   return true;
@@ -66,6 +74,7 @@ export async function startServer(opts: StartOptions = {}) {
     gs.define(ROOM_QUEUE, QueueRoom);
     gs.define(ROOM_RANKED, RankedMatchRoom);
     if (opts.storeFromEnv) ranked.store = storeFromEnv();
+    if (opts.ticketSecret !== undefined) ranked.ticketSecret = opts.ticketSecret;
   }
   const port = opts.port ?? 2567;
   await gs.listen(port, opts.host);

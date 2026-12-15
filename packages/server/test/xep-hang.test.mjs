@@ -8,7 +8,10 @@ import { Client } from '@colyseus/sdk';
 import { startServer, config } from './server-under-test.mjs';
 import { netPlayer, until, sleep, roomOf, cut } from './helpers.mjs';
 import { matchMaker } from '@colyseus/core';
-import { ranked, resetQueue, MemoryStore, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED } from '../src/index.ts';
+import { ranked, resetQueue, MemoryStore, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED, signTicket } from '../src/index.ts';
+
+const SECRET = 'khoa-thu-ve-vao-tran-chi-de-kiem-thu-0123456789';
+const ticket = (sub, o = {}) => signTicket({ sub, ...o }, SECRET);
 
 const SCALE = 6;
 let srv, url, store;
@@ -17,7 +20,7 @@ before(async () => {
   config.seed = 7;
   config.reconnectSeconds = 20;
   ranked.tickMs = 100;
-  srv = await startServer({ port: 0, ranked: true });
+  srv = await startServer({ port: 0, ranked: true, ticketSecret: SECRET });
   url = `http://localhost:${srv.port}`;
 });
 after(async () => { await srv.close(); });
@@ -39,7 +42,7 @@ const uid = () => `u${process.pid}_${++n}`;
 async function queue(id, { seed = 1, mmr, join = true } = {}) {
   if (mmr != null) store.rating(id).mmr = mmr;
   const client = new Client(url);
-  const q = await client.joinOrCreate(ROOM_QUEUE, { uid: id, name: id });
+  const q = await client.joinOrCreate(ROOM_QUEUE, { ticket: ticket(id), name: id });
   const out = { id, client, q, queued: null };
   q.onMessage('queued', (m) => { out.queued = m; });
   out.matched = new Promise((r) => q.onMessage('matched', r));
@@ -80,7 +83,7 @@ test('hai người vào hàng chờ được ghép vào cùng một phòng trậ
   // cùng tài khoản vào hàng chờ hai lần: lần sau bị từ chối
   const c = uid();
   const q1 = await queue(c);
-  await assert.rejects(new Client(url).joinOrCreate(ROOM_QUEUE, { uid: c }));
+  await assert.rejects(new Client(url).joinOrCreate(ROOM_QUEUE, { ticket: ticket(c) }));
   await q1.q.leave(true);
   await a.stop(); await b.stop();
 });
@@ -290,7 +293,7 @@ function slowMmr(ms) {
 }
 /** Vào hàng chờ, ghi lại các tin nhắn và mã đóng kết nối. */
 async function enter(id) {
-  const q = await new Client(url).joinOrCreate(ROOM_QUEUE, { uid: id, name: id });
+  const q = await new Client(url).joinOrCreate(ROOM_QUEUE, { ticket: ticket(id), name: id });
   const t = { q, queued: [], matched: [], failed: [], closed: null };
   q.onMessage('queued', (m) => t.queued.push(m));
   q.onMessage('matched', (m) => t.matched.push(m));
@@ -394,4 +397,115 @@ test('lỗi tạo phòng khi ghép với bot: người chơi được báo và v
   const a = await (await queue(id, { seed: 81 })).play();
   assert.equal(a.m.vsBot, true);
   await a.stop(true);
+});
+
+// ---------- hủy rồi vào hàng lại trong lúc máy chủ đang tạo phòng ----------
+
+/** Cho createMatchRoom đứng chờ tới khi kiểm thử mở cổng, rồi lỗi hoặc tạo phòng thật. */
+function gate(fail) {
+  let open, entered;
+  const opened = new Promise((r) => { open = r; });
+  const inside = new Promise((r) => { entered = r; });
+  ranked.createMatchRoom = async (matchId) => {
+    entered();
+    await opened;
+    ranked.createMatchRoom = createMatchRoom;
+    if (fail) throw new Error('giả lỗi tạo phòng');
+    return createMatchRoom(matchId);
+  };
+  return { open, inside };
+}
+
+test('hủy rồi vào hàng lại trong lúc tạo phòng, rồi tạo phòng lỗi: lượt chờ mới còn nguyên, chỉ người kia được báo', { timeout: 30_000 }, async () => {
+  const g = gate(true);
+  const a = uid(), b = uid();
+  const ta = await enter(a), tb = await enter(b);
+  await g.inside;
+  await ta.q.leave(true);
+  await until(() => !ranked.queue.has(a), 2000);
+  const ta2 = await enter(a);
+  await until(() => ta2.queued.length === 1 && ranked.queue.has(a), 2000);
+  g.open();
+  await until(() => tb.failed.length === 1 && tb.closed === CLOSE_MATCH_FAILED, 5000);
+  await sleep(300);
+  assert.equal(ta2.failed.length, 0, 'lượt chờ mới không bị báo lỗi');
+  assert.equal(ta2.closed, null, 'lượt chờ mới không bị đóng');
+  assert.ok(ranked.queue.has(a), 'lượt chờ mới vẫn trong hàng chờ');
+  assert.equal(ta.failed.length, 0);
+  // lượt chờ mới vẫn được ghép bình thường
+  const tc = await enter(uid());
+  await until(() => ta2.matched.length === 1 && tc.matched.length === 1, 5000);
+  await ta2.q.leave(true); await tc.q.leave(true);
+});
+
+test('hủy rồi vào hàng lại trong lúc tạo phòng, phòng tạo xong: trận cũ không gửi cho lượt chờ mới; người kia thấy trận bị hủy', { timeout: 30_000 }, async () => {
+  ranked.seatSeconds = 1;
+  const g = gate(false);
+  const a = uid(), b = uid();
+  const ta = await enter(a), tb = await enter(b);
+  await g.inside;
+  await ta.q.leave(true);
+  await until(() => !ranked.queue.has(a), 2000);
+  const ta2 = await enter(a);
+  await until(() => ta2.queued.length === 1, 2000);
+  g.open();
+  await until(() => tb.matched.length === 1, 5000);
+  await sleep(300);
+  assert.equal(ta2.matched.length, 0, 'lượt chờ mới không nhận trận cũ');
+  assert.ok(ranked.queue.has(a), 'lượt chờ mới vẫn trong hàng chờ');
+  // người kia vào phòng trận, đối thủ không tới: trận hủy, không ghi gì
+  await tb.q.leave(true);
+  const room = await new Client(url).consumeSeatReservation(tb.matched[0].reservation);
+  const cancels = [];
+  room.onMessage('cancel', (x) => cancels.push(x));
+  room.onMessage('*', () => {});
+  await until(() => cancels.length === 1, 10_000);
+  assert.equal(store.calls, 0);
+  await ta2.q.leave(true);
+});
+
+// ---------- vé vào trận ----------
+
+const join = (opts) => new Client(url).joinOrCreate(ROOM_QUEUE, opts);
+
+test('vé vào trận: không có vé, vé giả, vé hết hạn, vé dùng lại hay vé sai chế độ đều bị từ chối; mã người chơi lấy từ vé', { timeout: 30_000 }, async () => {
+  const id = uid();
+  // không có vé, chỉ khai mã người chơi như trước
+  await assert.rejects(join({ uid: id }), /thiếu vé/);
+  await assert.rejects(join({ ticket: 'abc' }), /không đúng dạng/);
+  // ký bằng khóa khác
+  await assert.rejects(join({ ticket: signTicket({ sub: id }, 'khoa-khac-khong-phai-cua-may-chu-0123456789') }), /chữ ký/);
+  // sửa phần thân vé (đổi người chơi) mà giữ chữ ký cũ
+  const [h, , sig] = ticket(id).split('.');
+  const forged = Buffer.from(JSON.stringify({ iss: 'pik', aud: 'pik-match', sub: 'nguoi_khac', mode: 'ranked', verified: true, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 60, jti: 'x1' })).toString('base64url');
+  await assert.rejects(join({ ticket: `${h}.${forged}.${sig}` }), /chữ ký/);
+  // vé hết hạn, vé sai chế độ, vé cho nơi khác
+  const old = Date.now() / 1000 - 600;
+  await assert.rejects(join({ ticket: signTicket({ sub: id }, SECRET, old) }), /hết hạn/);
+  await assert.rejects(join({ ticket: ticket(id, { mode: 'casual' }) }), /chế độ/);
+  await assert.rejects(join({ ticket: ticket(id, { aud: 'noi-khac' }) }), /không dành cho máy chủ trận/);
+  // "alg: none"
+  const none = `${Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url')}.${ticket(id).split('.')[1]}.`;
+  await assert.rejects(join({ ticket: none }), /HS256|chữ ký/);
+  assert.equal(ranked.queue.has(id), false);
+  // vé đúng: vào được, mã người chơi là của vé (uid khai thêm bị bỏ qua)
+  const t = ticket(id);
+  const q = await join({ ticket: t, uid: 'nguoi_khac' });
+  const queued = await new Promise((r) => q.onMessage('queued', r));
+  assert.equal(queued.mmr, 1000);
+  assert.ok(ranked.queue.has(id));
+  assert.equal(ranked.queue.has('nguoi_khac'), false);
+  await q.leave(true);
+  await until(() => !ranked.queue.has(id), 2000);
+  // dùng lại đúng vé đó sau khi rời: bị từ chối, vé mới thì vào được
+  await assert.rejects(join({ ticket: t }), /đã được dùng/);
+  const q2 = await join({ ticket: ticket(id) });
+  await q2.leave(true);
+});
+
+test('máy chủ chưa có khóa vé: không ai vào được hàng chờ', { timeout: 10_000 }, async () => {
+  ranked.ticketSecret = '';
+  try {
+    await assert.rejects(join({ ticket: ticket(uid()) }), /chưa có khóa/);
+  } finally { ranked.ticketSecret = SECRET; }
 });
