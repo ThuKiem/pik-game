@@ -20,7 +20,7 @@
 | Hết thời gian tìm người | Bot hiện rõ là bot. Kết quả trận không đổi MMR. |
 | Phòng bạn bè và giải nhóm | Vẫn vào phòng và chơi được. Không cấp Sao cho trận phòng riêng. |
 
-Dùng tài khoản mẫu và ví thử nghiệm. Khi có giao diện luồng trận, kiểm lại chức năng ví v.83 với tài khoản thử nghiệm nếu ca đăng nhập ngày 2 còn chờ.
+Dùng tài khoản mẫu và ví thử nghiệm. Trung đã báo Antigravity xác nhận phần ví v.83 đạt. Khi nối kết quả trận 1v1 với ví, kiểm thử lại số dư và sổ cái để bảo đảm khoản thưởng mới được ghi đúng một lần.
 
 ## Antigravity — kiểm thử giao diện
 
