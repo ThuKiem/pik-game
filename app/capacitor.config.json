@@ -1,0 +1,23 @@
+{
+  "appId": "dev.pages.pikgame",
+  "appName": "PIK!",
+  "webDir": "../site",
+  "backgroundColor": "#1f2a44",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#1f2a44",
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "backgroundColor": "#1f2a44",
+    "contentInset": "never"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK",
+      "hidden": true
+    }
+  }
+}

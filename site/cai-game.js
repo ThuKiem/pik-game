@@ -15,12 +15,15 @@ if(Q.has('h')||Q.has('cai')){
  try{history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+(h?'#'+h.replace(/^#/,''):location.hash))}catch(_){}
 }
 var TEST=(location.hash||'').indexOf('#test')===0;
+// Trong ứng dụng Android/iOS (Capacitor, app/): mã web nằm sẵn trong ứng dụng, không cần service worker, kiểm bản mới hay nút cài.
+var APP=!!(W.Capacitor&&typeof W.Capacitor.isNativePlatform==='function'&&W.Capacitor.isNativePlatform());
+var PUB=APP?'https://pik-game.pages.dev/':location.origin+location.pathname;
 
 // --- 2. Service worker: mạng trước, bộ nhớ đệm chỉ dùng khi mất mạng, nên không bao giờ kẹt bản cũ
 // --- 2b. Bản đã cài (mở từ biểu tượng) thường chạy ngầm nhiều giờ, mở lại không tải lại trang nên không thấy bản mới.
 // Mỗi lần quay lại app (và 5 phút một lần) hỏi máy chủ dấu phiên bản của trang (ETag); đổi thì tải lại khi đang ở trang chủ.
 (function(){
- if(TEST)return;
+ if(TEST||APP)return;
  var tag=null,pend=false,t0=0;
  function sig(r){return r.headers.get('etag')||r.headers.get('last-modified')||r.headers.get('content-length')}
  function onHome(){var h=D.getElementById('home');return h&&!h.hidden&&!D.querySelector('.cg-bg:not([hidden])')}
@@ -33,7 +36,7 @@ var TEST=(location.hash||'').indexOf('#test')===0;
  setInterval(function(){if(pend&&onHome())location.reload();else check()},300000);
 })();
 
-if('serviceWorker' in N&&(location.protocol==='https:'||location.hostname==='localhost')&&!TEST)
+if('serviceWorker' in N&&(location.protocol==='https:'||location.hostname==='localhost')&&!TEST&&!APP)
  W.addEventListener('load',function(){N.serviceWorker.register('sw.js').catch(function(){})});
 
 // --- 3. Nhận diện máy
@@ -43,7 +46,7 @@ var MOBILE=IOS||AND;
 var INAPP=/FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Zalo|Line\/|TikTok|musical_ly|BytedanceWebview|MicroMessenger|Snapchat|Twitter|LinkedInApp|GSA\//i.test(UA)||(AND&&/; wv\)/.test(UA));
 var IOS_OTHER=IOS&&/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(UA); // Chrome/Firefox/Edge trên iPhone
 var SAFV=+((UA.match(/Version\/(\d+)/)||[])[1]||0);   // Safari 26 = iOS 26: nút Chia sẻ nằm trong menu ⋯
-function installed(){return(W.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches))||N.standalone===true}
+function installed(){return APP||(W.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: minimal-ui)').matches))||N.standalone===true}
 var bip=null,done=false,has=false; // has: Chrome báo game đã cài trên máy này (chỉ xóa lối tắt thì vẫn tính là đã cài)
 W.addEventListener('beforeinstallprompt',function(e){e.preventDefault();bip=e;refresh()});
 W.addEventListener('appinstalled',function(){done=true;bip=null;try{localStorage.setItem('pik_cai','1')}catch(_){}refresh();if(sheet&&!sheet.hidden)render()});
@@ -103,8 +106,8 @@ function build(){
  // chạm trong bảng không lọt xuống game (game gắn lại mục lịch sử sau mỗi lần chạm)
  ['pointerdown','touchstart','touchend','pointerup'].forEach(function(t){sheet.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});
 }
-function shareLink(){return location.origin+location.pathname+'?cai=1'}
-function plainLink(){return location.origin+location.pathname+'?cai=1'+(location.hash&&location.hash.length>1?'&h='+encodeURIComponent(location.hash.slice(1)):'')}
+function shareLink(){return PUB+'?cai=1'}
+function plainLink(){return PUB+'?cai=1'+(location.hash&&location.hash.length>1?'&h='+encodeURIComponent(location.hash.slice(1)):'')}
 function openChrome(){ // Android: thoát trình duyệt trong app sang Chrome, giữ mã phòng
  var u=plainLink().replace(/^https?:\/\//,'');
  location.href='intent://'+u+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://'+u)+';end';
