@@ -331,12 +331,14 @@ Vào một mình: `joinOrCreate('pik_doi_cho', {ticket, name, char, style, core}
 
 ## 6. Nhóm và mời bạn `pik_doi_nhom`
 
-Tạo nhóm: `create('pik_doi_nhom', {ticket, name, char, wait3d})`. Mã nhóm là `roomId`: 6 ký tự từ `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (bỏ 0/O, 1/I/L để đọc qua điện thoại), không trùng với nhóm đang mở. Mời: đường dẫn `…/#<cờ của trang>,nhom=<mã>` (máy khách dựng trong `site/doi/party.mjs`), hoặc gõ mã ở màn Nhập mã nhóm. Bạn vào: `joinById(mã, {ticket, …})`. Nhóm sống tối đa 10 phút khi chưa vào trận. Nhóm đủ người thì người sau nhận `[party-full]`; mã sai hoặc nhóm đã hủy thì Colyseus báo không tìm thấy phòng.
+Nhóm chỉ dành cho hai người đi tìm trận Đấu thường hoặc Xếp hạng. Đấu với bạn bè (4 người, có bot, chọn luật) dùng phòng riêng ở mục 6a; vé `doi_ban` vào phòng nhóm bị từ chối `[ticket]`.
+
+Tạo nhóm: `create('pik_doi_nhom', {ticket, name, char, wait3d})`. Mã nhóm là `roomId`: 6 ký tự từ `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (bỏ 0/O, 1/I/L để đọc qua điện thoại), không trùng với nhóm đang mở. Mời: đường dẫn `…/#<cờ của trang>,nhom=<mã>` (máy khách dựng trong `site/doi/party.mjs`), hoặc gõ mã ở màn Nhập mã nhóm. Bạn vào: `joinById(mã, {ticket, …})`. Nhóm sống tối đa 10 phút khi chưa vào trận. Nhóm đủ 2 người (hoặc đang tìm trận) thì Colyseus khóa phòng: người sau nhận lỗi `room "…" is locked`; mã sai hoặc nhóm đã hủy thì Colyseus báo không tìm thấy phòng.
 
 Máy chủ → máy khách:
 
 ```json
-{ "type": "party", "code": "QZ6X2X", "leader": 0, "you": 1, "mode": "doi_hang", "rules": "fast", "queued": false, "max": 2, "gap": false, "rejoinS": 30,
+{ "type": "party", "code": "QZ6X2X", "leader": 0, "you": 1, "mode": "doi_hang", "queued": false, "max": 2, "gap": false, "rejoinS": 30,
   "members": [ { "slot": 0, "name": "Trung", "char": "kens", "team": 0, "ticketOk": true, "ready": true, "conn": "on", "mmr": 1180 },
                { "slot": 1, "name": "Lan", "char": "moon", "team": 0, "ticketOk": true, "ready": false, "conn": "off", "mmr": null } ] }
 ```
@@ -350,11 +352,10 @@ Máy khách → máy chủ:
 
 | Tin | Ai gửi | Dữ liệu |
 |---|---|---|
-| `mode` | chủ nhóm | `{mode: 'doi_hang' \| 'doi_thuong' \| 'doi_ban', rules?: 'std' \| 'fast'}` (`rules` chỉ cho `doi_ban`) |
+| `mode` | chủ nhóm | `{mode: 'doi_hang' \| 'doi_thuong'}` |
 | `ready` | thành viên (không phải chủ nhóm) | `{ready: boolean}` |
 | `lead` | chủ nhóm | `{slot}` giao trưởng nhóm cho người đang có mặt |
-| `team` | ai cũng được, chỉ ở `doi_ban` | `{team: 0 \| 1}` đổi đội |
-| `find` | chủ nhóm | bắt đầu tìm (`doi_hang`, `doi_thuong`: tối đa 2 người, luôn cùng đội) hoặc vào trận ngay (`doi_ban`: 2–4 người, chỗ trống là bot) |
+| `find` | chủ nhóm | bắt đầu tìm (tối đa 2 người, luôn cùng đội) |
 | `cancel` | chủ nhóm | hủy tìm |
 | `kick` | chủ nhóm | `{slot}` (người bị mời ra nhận mã đóng 4007) |
 | `disband` | chủ nhóm | hủy nhóm: mọi người nhận mã đóng 4008, mã hết hiệu lực ngay |
@@ -365,6 +366,47 @@ Máy khách → máy chủ:
 Máy chủ gửi thêm `queued`, `waiting`, `matched`, `match-failed` như mục 5 vào phòng nhóm. Phòng nhóm tự chạy nhịp ghép khi đang tìm, nên nhóm vẫn được ghép (có bot theo lịch) khi không có ai ở hàng chờ lẻ. `mode` của nhóm phải khớp `mode` trong vé của **từng** người; người có vé khác chế độ nhận `party-need-ticket {slot, mode}` và máy khách tự lấy vé mới rồi gửi `ticket {ticket}`.
 
 Rớt mạng trong nhóm: người đó thành `conn:'off'`, đồng đội về chưa sẵn sàng, nhóm đang tìm thì dừng tìm; trưởng nhóm rớt thì quyền chuyển cho người còn lại. Vào lại trong `rejoinS` giây (Colyseus tự nối lại) thì giữ chỗ; quá hạn thì rời nhóm và tài khoản được giải phóng. Hai tab cùng tài khoản: tab sau nhận `[busy]`.
+
+## 6a. Phòng riêng `pik_doi_phong`
+
+Tạo: `create('pik_doi_phong', {ticket, name, char, wait3d})` với vé `doi_ban`. Vào: `joinById(mã, …)`. Mã 6 ký tự cùng bảng chữ với nhóm và không trùng mã nhóm đang mở. Mời: `…/#<cờ của trang>,phong=<mã>` (`site/doi/room.mjs`). Người tạo là chủ phòng. Phòng đóng sau 30 phút không ai thao tác ở sảnh. Một tài khoản chỉ ở một nơi (hàng chờ, nhóm hoặc phòng): nơi thứ hai nhận `[busy]`.
+
+Phòng có 4 ô: ô 0–1 là Đội A, ô 2–3 là Đội B. Mỗi ô trống, có BOT hoặc có người. Người mới vào lấy ô trống đầu tiên, hết ô trống thì thay một BOT, hết cả hai thì nhận `[room-full]`. Phòng đang đấu thì người mới nhận `[room-busy]`. Đủ 4 người hoặc đang tạo trận thì Colyseus khóa phòng (`room "…" is locked`).
+
+Máy chủ → máy khách:
+
+```json
+{ "type": "room", "code": "QZ6X2X", "you": 0, "host": 0, "rules": "fast", "level": "mid", "maxLevel": "mid", "phase": "lobby", "round": 0, "rejoinS": 30, "blocker": "[slots]",
+  "slots": [ { "slot": 0, "team": 0, "kind": "human", "name": "Trung", "char": "kens", "host": true, "ready": true, "conn": "on", "away": false },
+             { "slot": 1, "team": 0, "kind": "bot", "name": "BOT Vừa" },
+             { "slot": 2, "team": 1, "kind": "human", "name": "Lan", "char": "moon", "host": false, "ready": false, "conn": "off", "away": false },
+             { "slot": 3, "team": 1, "kind": "empty" } ] }
+```
+
+- `phase`: `lobby` (sảnh), `starting` (đang tạo trận), `playing` (đang đấu). `round` tăng mỗi trận.
+- `blocker`: lý do chủ phòng chưa bấm Bắt đầu được (`[slots]` còn ô trống, `[offline]` có người mất kết nối, `[not-ready]` có người chưa sẵn sàng), rỗng khi bắt đầu được.
+- `level`: độ khó BOT, không vượt `maxLevel` (giới hạn `doubles.maxBot` của máy chủ).
+- `away`: người đó chưa về phòng sau trận.
+
+Máy khách → máy chủ:
+
+| Tin | Ai gửi | Dữ liệu |
+|---|---|---|
+| `seat` | ai cũng được | `{slot}` sang ô trống (đổi đội hoặc đổi chỗ) |
+| `bot` | chủ phòng | `{slot, on}` thêm BOT vào ô trống hoặc bỏ BOT |
+| `fill` | chủ phòng | thêm BOT vào mọi ô trống |
+| `level` | chủ phòng | `{level}` độ khó BOT |
+| `rules` | chủ phòng | `{rules: 'std' \| 'fast'}`; mọi người khác về chưa sẵn sàng |
+| `ready` | người không phải chủ phòng | `{ready}` |
+| `kick` | chủ phòng | `{slot}` người bị mời ra nhận mã đóng 4007, tài khoản được giải phóng ngay |
+| `lead` | chủ phòng | `{slot}` giao chủ phòng cho người đang có mặt |
+| `start` | chủ phòng | tạo trận; bị từ chối `reject {type:'start', reason}` theo `blocker` |
+| `back` | ai cũng được, sau trận | `{again}` về phòng; `again: true` là sẵn sàng đấu lại ngay |
+| `disband` | chủ phòng | hủy phòng: mọi người nhận mã đóng 4008 |
+
+Bắt đầu: máy chủ dựng 4 ghế theo ô (Đội A ô 0–1 vào ghế A1, A2; Đội B ô 2–3 vào B1, B2), BOT theo `level`, tạo `pik_doi_tran` kiểu `ban` và gửi `matched` như mục 5 kèm `round` và `room`. Trận kiểu `ban` ghi `reason: 'friend'`: không Sao, không MMR, không khóa bỏ trận, không tính nhiệm vụ hay XP Pass (mục 11). Sau trận mọi người ở lại phòng (`away: true`) cho đến khi gửi `back`; phòng trận đóng thì phòng riêng tự về sảnh.
+
+Rớt mạng: ở sảnh giữ chỗ `rejoinS` (30) giây; đang đấu giữ chỗ 15 phút để người đó vào lại trận. Chủ phòng rớt hoặc rời thì quyền chủ chuyển cho người đang có mặt. Không còn ai thì phòng đóng.
 
 ## 7. Rớt mạng và vào lại
 

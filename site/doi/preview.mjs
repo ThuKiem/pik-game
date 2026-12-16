@@ -1,5 +1,6 @@
 import {callChannel} from './calls.mjs';
 import {openParty,inviteLink,cleanCode,CODE_RE,joinError} from './party.mjs';
+import {openRoom,roomLink,roomJoinError,LEVEL_NAMES} from './room.mjs';
 const icon=d=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const back=icon('<path d="M20 12H4m7-7-7 7 7 7"/>');
 const ball=icon('<circle cx="12" cy="12" r="10"/><path stroke-width="3" d="M9 6h0m6 2h0m-9 5h0m6 0h0m6 1h0m-7 4h0"/>');
@@ -29,27 +30,33 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
  const face=char=>{const img=document.createElement('img');img.alt='';img.src='av/'+(/^[a-z]+$/.test(char)?char:'kens')+'.png';return img};
  // nhóm hai người đang mở (party.mjs); null khi chơi một mình
  let group=null;
+ // phòng riêng đang mở (room.mjs); sống qua nhiều trận
+ let priv=null;
  function stop(){disconnect();clearInterval(timer);loading=false;resetCall();pings.hidden=true;history=[];document.body.classList.remove('duoCourt')}
  function header(title){return '<header><button id="duoBack" class="rnd" aria-label="Quay lại">'+back+'</button><h1>'+title+'</h1></header>'}
  const modeNav=on=>'<div class="duoOptions"><nav><button id="duoRank" aria-pressed="'+on+'">Xếp hạng</button><button id="duoNormal" aria-pressed="'+!on+'">Đấu thường</button></nav>';
  function lobby(message=''){
   if(group){partyView(message);return}
+  if(priv){roomView(message);return}
   stop();
   root.innerHTML='<div class="duoWrap">'+header('Đánh đôi 2v2')+modeNav(ranked)+'</div>'+
    '<div class="duoTeam"><div class="duoCard">'+avatar()+'<strong></strong><span>Sẵn sàng</span></div><button id="duoInvite"><span>＋</span>Mời bạn</button></div>'+
-   '<footer><p>Luật nhanh · 11 điểm</p><button id="duoFind">'+ball+'Tìm trận</button><button id="duoCode" class="duoLink">Nhập mã nhóm</button><small id="duoNote" role="status"></small></footer></div>';
+   '<footer><p>Luật nhanh · 11 điểm</p><button id="duoFind">'+ball+'Tìm trận</button><div class="duoRow"><button id="duoCode" class="duoLink">Nhập mã nhóm</button><button id="duoPriv" class="duoLink">Phòng riêng</button></div><small id="duoNote" role="status"></small></footer></div>';
   root.querySelector('.duoCard strong').textContent=profile().name;
   find('Note').textContent=message||(ranked?'Chỉ tính MMR khi đủ 4 người thật.':'Có thưởng Sao · Không tính MMR');
   button('Back',home);button('Rank',()=>{ranked=true;lobby()});button('Normal',()=>{ranked=false;lobby()});
-  button('Find',queue);button('Invite',()=>joinGroup(''));button('Code',codeView);
+  button('Find',queue);button('Invite',()=>joinGroup(''));button('Code',codeView);button('Priv',()=>privEntry());
  }
- function codeView(message=''){
+ function codeView(message='',kind='group'){
   stop();
-  root.innerHTML='<div class="duoWrap">'+header('Vào nhóm')+
-   '<div class="duoOptions"><p>Nhập mã 6 ký tự bạn nhận được</p><input id="duoCodeIn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" aria-label="Mã nhóm" placeholder="ABC234"></div>'+
-   '<footer><button id="duoEnter">Vào nhóm</button><small id="duoNote" role="status"></small></footer></div>';
+  const what=kind==='room'?'phòng':'nhóm';
+  root.innerHTML='<div class="duoWrap">'+header(kind==='room'?'Phòng riêng 2v2':'Vào nhóm')+
+   '<div class="duoOptions">'+(kind==='room'?'<button id="duoMake">Tạo phòng mới</button><p>hoặc nhập mã phòng bạn nhận được</p>':'<p>Nhập mã 6 ký tự bạn nhận được</p>')+
+   '<input id="duoCodeIn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="7" aria-label="Mã '+what+'" placeholder="ABC234"></div>'+
+   '<footer>'+(kind==='room'?'<p>Phòng riêng không cộng Sao, MMR, nhiệm vụ hay XP Pass.</p>':'')+'<button id="duoEnter">Vào '+what+'</button><small id="duoNote" role="status"></small></footer></div>';
   const input=find('CodeIn');find('Note').textContent=message;
-  const go=()=>{const c=cleanCode(input.value);if(!CODE_RE.test(c)){find('Note').textContent='Mã nhóm gồm 6 chữ và số.';return}joinGroup(c)};
+  button('Make',()=>joinRoom(''));
+  const go=()=>{const c=cleanCode(input.value);if(!CODE_RE.test(c)){find('Note').textContent='Mã '+what+' gồm 6 chữ và số.';return}if(kind==='room')joinRoom(c);else joinGroup(c)};
   input.oninput=()=>{const c=cleanCode(input.value);if(c!==input.value)input.value=c};
   input.onkeydown=e=>{if(e.key==='Enter')go()};
   button('Back',()=>lobby());button('Enter',go);
@@ -230,7 +237,145 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   document.body.classList.add('duoCourt');resetCall();pings.hidden=false;room.send('ready3d',{});
  }
  /** Mở từ đường dẫn mời (#…,nhom=ABC234): vào thẳng nhóm. */
- function invite(code){if(CODE_RE.test(code)&&!group)joinGroup(code)}
+ function invite(code){if(CODE_RE.test(code)&&!group&&!priv)joinGroup(code)}
+ /** Mở từ đường dẫn mời phòng riêng (#…,phong=ABC234). */
+ function inviteRoom(code){if(CODE_RE.test(code)&&!group&&!priv)joinRoom(code)}
+ function privEntry(message=''){if(priv)roomView(message);else codeView(message,'room')}
+
+ // ---------- phòng riêng ----------
+ async function joinRoom(code){
+  if(loading||group||priv)return;
+  loading=true;
+  const run=++generation,ab=attempt=new AbortController();
+  root.innerHTML='<div class="duoWrap">'+header(code?'Đang vào phòng':'Đang tạo phòng')+'<footer><small id="duoNote" role="status">Đang lấy vé…</small></footer></div>';
+  button('Back',()=>{ab.abort();loading=false;privEntry()});
+  const r={api:null,data:null,note:'',off:false,playing:false};
+  try{
+   r.net=await net(ab.signal);
+   r.api=await openRoom({net:r.net,code,profile:profile(),signal:ab.signal,on:{
+    room(m){r.data=m;if(priv===r&&!r.playing)roomView()},
+    matched(m){if(priv===r)roomMatched(r,m)},
+    failed(text){if(priv===r&&!r.playing)roomView(text)},
+    reject(text){r.note=text;if(priv===r&&!r.playing)roomView(text)},
+    drop(){r.off=true;if(priv===r&&!r.playing)roomView('Mất kết nối, đang nối lại…')},
+    back(){r.off=false;if(priv===r&&!r.playing)roomView('Đã nối lại')},
+    closed(code,text){if(priv!==r)return;priv=null;if(!r.playing)codeView(text,'room')}
+   }});
+   if(run!==generation||ab.signal.aborted){r.api.close();return}
+   loading=false;attempt=null;priv=r;
+   if(location.hash.includes('phong='))try{window.history.replaceState(null,'',roomLink(r.api.code).replace(/,?phong=[A-Z0-9]{6}/,''))}catch{}
+   roomView();
+  }catch(error){
+   if(run!==generation)return;
+   loading=false;
+   if(error?.name==='AbortError')return;
+   codeView(roomJoinError(error),'room');
+  }
+ }
+ function leaveRoom(){const r=priv;priv=null;r?.api?.close();lobby()}
+ const levelOrder=['easy','mid','hard','pro'];
+ function roomView(message=''){
+  const r=priv;if(!r)return lobby(message);
+  stop();
+  const m=r.data;
+  if(!m){root.innerHTML='<div class="duoWrap">'+header('Phòng riêng')+'<footer><small id="duoNote" role="status">Đang tải phòng…</small></footer></div>';button('Back',leaveRoom);return}
+  const host=m.you===m.host,me=m.slots[m.you],lobbyPhase=m.phase==='lobby';
+  const levels=levelOrder.slice(0,levelOrder.indexOf(m.maxLevel)+1);
+  root.innerHTML='<div class="duoWrap duoParty duoPriv">'+header('Phòng riêng')+
+   '<div class="duoOptions"><nav aria-label="Luật"><button id="duoFast" aria-pressed="'+(m.rules==='fast')+'">Nhanh · 11</button><button id="duoStd" aria-pressed="'+(m.rules==='std')+'">Chuẩn</button></nav>'+
+   '<div class="duoCodeRow"><div><span>Mã phòng</span><b id="duoCodeText"></b></div><button id="duoCopy" class="duoMini">Sao chép</button><button id="duoShare" class="duoMini">Mời</button></div>'+
+   '<div class="duoLevel"><span>BOT</span><nav aria-label="Độ khó BOT" id="duoLevels"></nav></div></div>'+
+   '<div class="duoSlots" id="duoSlots"></div>'+
+   '<footer><p>Không cộng Sao, MMR, nhiệm vụ hay XP Pass</p><button id="duoMain"></button><div class="duoRow">'+(host?'<button id="duoFill" class="duoLink">Thêm BOT vào chỗ trống</button>':'')+'<button id="duoLeave" class="duoLink">Rời phòng</button>'+(host?'<button id="duoDisband" class="duoLink">Hủy phòng</button>':'')+'</div><small id="duoNote" role="status"></small></footer></div>';
+  find('CodeText').textContent=m.code;
+  const lockOpt=!host||!lobbyPhase;
+  for(const id of ['Fast','Std']){const b=find(id);b.disabled=lockOpt}
+  button('Fast',()=>r.api.send('rules',{rules:'fast'}));button('Std',()=>r.api.send('rules',{rules:'std'}));
+  const lv=find('Levels');
+  for(const l of levels){const b=document.createElement('button');b.textContent=LEVEL_NAMES[l]||l;b.setAttribute('aria-pressed',String(m.level===l));b.disabled=lockOpt;b.onclick=()=>r.api.send('level',{level:l});lv.append(b)}
+  const box=find('Slots');
+  for(const team of [0,1]){
+   const col=document.createElement('div');col.className='duoSide';
+   const title=document.createElement('b');title.textContent=team?'Đội B':'Đội A';col.append(title);
+   for(const x of m.slots.filter(s=>s.team===team))col.append(slotCard(r,m,x,host,lobbyPhase));
+   box.append(col);
+   if(!team){const vs=document.createElement('i');vs.className='duoVs';vs.textContent='VS';box.append(vs)}
+  }
+  const main=find('Main');
+  let note=message||r.note;r.note='';
+  if(!lobbyPhase){main.textContent='Đang đấu';main.disabled=true;note=note||'Chờ mọi người về phòng.'}
+  else if(host){
+   main.innerHTML=ball+'Bắt đầu';
+   if(m.blocker){main.disabled=true;note=note||blockerText(m.blocker)}
+   else note=note||'Mọi người đã sẵn sàng.';
+   main.onclick=()=>r.api.send('start');
+  }else{
+   main.textContent=me.ready?'Bỏ sẵn sàng':'Sẵn sàng';main.classList.toggle('duoOn',me.ready);
+   main.onclick=()=>r.api.send('ready',{ready:!me.ready});
+   note=note||(me.ready?'Chờ chủ phòng bấm Bắt đầu.':'Chọn chỗ, rồi bấm Sẵn sàng.');
+  }
+  if(r.off){main.disabled=true;note=message||'Mất kết nối, đang nối lại…'}
+  find('Note').textContent=note;
+  const link=roomLink(m.code);
+  button('Copy',async()=>{try{await navigator.clipboard.writeText(m.code);find('Note').textContent='Đã sao chép mã '+m.code}catch{find('Note').textContent='Mã phòng: '+m.code}});
+  button('Share',async()=>{
+   try{if(navigator.share){await navigator.share({title:'PIK! Phòng riêng 2v2',text:'Vào phòng riêng đánh đôi với mình, mã '+m.code,url:link});return}}catch(e){if(e?.name==='AbortError')return}
+   try{await navigator.clipboard.writeText(link);find('Note').textContent='Đã sao chép đường dẫn mời'}catch{find('Note').textContent=link}
+  });
+  button('Fill',()=>r.api.send('fill'));
+  button('Back',leaveRoom);button('Leave',leaveRoom);button('Disband',()=>r.api.send('disband'));
+ }
+ function blockerText(b){
+  if(b.includes('[slots]'))return 'Còn chỗ trống. Mời thêm bạn hoặc thêm BOT.';
+  if(b.includes('[offline]'))return 'Có người đang mất kết nối.';
+  if(b.includes('[not-ready]'))return 'Chờ mọi người bấm Sẵn sàng.';
+  return b.replace(/^\[[\w-]+\]\s*/,'');
+ }
+ function slotCard(r,m,x,host,lobbyPhase){
+  const card=document.createElement('div');card.className='duoSlot '+x.kind+(x.slot===m.you?' me':'');card.dataset.slot=x.slot;
+  const mini=(label,fn,extra='')=>{const b=document.createElement('button');b.className='duoMini'+extra;b.textContent=label;b.disabled=!lobbyPhase;b.onclick=fn;return b};
+  const text=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e};
+  if(x.kind==='human'){
+   card.append(face(x.char),text('strong','',x.name));
+   const off=x.conn==='off';
+   const chip=text('span','duoState'+(off?' off':x.ready?' on':''),off?'Mất kết nối':x.away?'Còn ở trận':x.host?'Chủ phòng':x.ready?'Sẵn sàng':'Chưa sẵn sàng');
+   card.append(chip);
+   if(host&&x.slot!==m.you){const row=document.createElement('div');row.className='duoRow';
+    const g=mini('Giao chủ',()=>r.api.send('lead',{slot:x.slot}));if(off)g.disabled=true;
+    row.append(g,mini('Mời ra',()=>r.api.send('kick',{slot:x.slot})));card.append(row)}
+  }else if(x.kind==='bot'){
+   const icon=text('div','duoBot','BOT');icon.setAttribute('aria-hidden','true');
+   card.append(icon,text('strong','',LEVEL_NAMES[m.level]||x.name),text('span','duoState','Máy chơi'));
+   if(host)card.append(mini('Bỏ BOT',()=>r.api.send('bot',{slot:x.slot,on:false})));
+  }else{
+   card.append(text('i','duoPlus','＋'),text('strong','','Chỗ trống'));
+   const row=document.createElement('div');row.className='duoRow';
+   row.append(mini('Vào đây',()=>r.api.send('seat',{slot:x.slot})));
+   if(host)row.append(mini('＋ BOT',()=>r.api.send('bot',{slot:x.slot})));
+   card.append(row);
+  }
+  return card;
+ }
+ async function roomMatched(r,m){
+  r.playing=true;
+  const run=++generation;
+  root.innerHTML='<div class="duoWrap queue">'+header('Đang vào sân')+'<div class="duoVersus"><b>Đội bạn</b><div class="duoPair"><div>'+avatar()+'</div><div>?</div></div><i>VS</i><b>Đối thủ</b><div class="duoPair"><div>?</div><div>?</div></div></div><footer><small id="duoNote" role="status">'+(m.bots?'Có '+m.bots+' BOT · ':'')+'Phòng riêng · Luật '+(m.rules==='std'?'chuẩn':'nhanh')+'</small></footer></div>';
+  try{
+   const joined=await r.net.client.consumeSeatReservation(m.reservation);
+   if(run!==generation){void joined.leave(true);return}
+   await enter(run,joined,m.rules||'fast');
+  }catch(error){
+   if(run!==generation)return;
+   r.playing=false;r.api.send('back',{});
+   roomView('Không vào được trận. Hãy thử lại.');
+  }
+ }
+ /** Sau trận phòng riêng: về phòng (again: đấu lại, tức là sẵn sàng ngay). */
+ function backToRoom(again=false){
+  const r=priv;if(!r)return;
+  r.playing=false;r.api.send('back',{again});
+  roomView(again?'Đã sẵn sàng đấu lại.':'');
+ }
  // Share the bot control's actual markup and styling, without its command handler.
  const trigger=document.getElementById('bMcmd').cloneNode(true);
  trigger.id='duoCall';trigger.hidden=false;
@@ -282,5 +427,5 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
  document.addEventListener('pointerdown',e=>{if(!options.hidden&&!pings.contains(e.target))expand(false)},true);
  pings.onkeydown=e=>{if(e.key==='Escape'){expand(false);trigger.focus()}};
  resetCall();
- return {lobby,stop,invite,leaveGroup,inGroup:()=>!!group};
+ return {lobby,stop,invite,inviteRoom,leaveGroup,inGroup:()=>!!group,inRoom:()=>!!priv,back:backToRoom,leaveRoom};
 }

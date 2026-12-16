@@ -290,21 +290,8 @@ test('mời bạn: cặp tự lập luôn cùng đội khi gặp hai người l�
   await l2.room.leave(); await f2.room.leave();
 });
 
-test('phòng bạn bè: chọn luật Chuẩn, ba người chọn đội, bot lấp chỗ, không tính MMR', { timeout: 30_000 }, async () => {
-  const a = await party('fa', 'doi_ban');
-  const b = await party('fb', 'doi_ban', a.room.roomId);
-  const c = await party('fc', 'doi_ban', a.room.roomId);
-  await until(() => last(a, 'party')?.members.length === 3);
-  a.room.send('mode', { mode: 'doi_ban', rules: 'std' });
-  c.room.send('team', { team: 1 });
-  await until(() => last(a, 'party')?.members[2].team === 1 && last(a, 'party').rules === 'std');
-  await allReady(a, b, c);
-  a.room.send('find', {});
-  await until(() => [a, b, c].every((p) => got(p, 'matched')), 5000);
-  const m = got(c, 'matched');
-  assert.deepEqual([m.kind, m.rules, m.bots, m.mmrCounted], ['ban', 'std', 1, false]);
-  assert.equal(m.mySeat[0], 'B');
-  assert.equal(got(a, 'matched').mySeat[0], 'A');
+test('nhóm hai người không nhận vé phòng riêng (doi_ban): phòng riêng ở pik_doi_phong', { timeout: 30_000 }, async () => {
+  await assert.rejects(party('fa', 'doi_ban'), /\[ticket\]/);
 });
 
 // ---------- ba lỗi chặn gộp: hủy hoặc rời lúc máy chủ đang đọc MMR; nhóm 4 người đổi chế độ rồi quay lại ----------
@@ -377,32 +364,6 @@ test('đồng đội rời nhóm lúc máy chủ đang đọc MMR: người đã
   }
 });
 
-test('nhóm 4 người: phòng bạn bè, chuyển sang xếp hạng rồi quay lại: mỗi đội 2 người, cả 4 nhận trận', { timeout: 30_000 }, async () => {
-  const ps = [];
-  try {
-    const a = await party('ga', 'doi_ban'); ps.push(a);
-    for (const u of ['gb', 'gc', 'gd']) ps.push(await party(u, 'doi_ban', a.room.roomId));
-    await until(() => last(a, 'party')?.members.length === 4);
-    assert.deepEqual(last(a, 'party').members.map((m) => m.team), [0, 0, 1, 1]);
-    a.room.send('mode', { mode: 'doi_hang' });
-    await until(() => last(a, 'party')?.mode === 'doi_hang');
-    assert.deepEqual(last(a, 'party').members.map((m) => m.team), [0, 0, 0, 0], 'xếp hạng: một đội');
-    a.room.send('mode', { mode: 'doi_ban' });
-    await until(() => last(a, 'party')?.mode === 'doi_ban');
-    const teams = last(a, 'party').members.map((m) => m.team);
-    assert.deepEqual([teams.filter((t) => t === 0).length, teams.filter((t) => t === 1).length], [2, 2], 'quay lại phòng bạn bè: mỗi đội 2 người');
-    await allReady(a, ...ps.slice(1));
-    a.room.send('find', {});
-    await until(() => ps.every((p) => got(p, 'matched')), 5000);
-    const ms = ps.map((p) => got(p, 'matched'));
-    assert.ok(ms.every((m) => m.reservation), 'cả 4 người đều có chỗ giữ');
-    assert.deepEqual(ms.map((m) => m.mySeat).sort(), ['A1', 'A2', 'B1', 'B2']);
-    assert.equal(ms[0].bots, 0);
-  } finally {
-    for (const p of ps) await p.room.leave().catch(() => {});
-  }
-});
-
 // ---------- nhóm hai người: mã mời, sẵn sàng, trưởng nhóm, rớt mạng (PR nhóm bạn) ----------
 
 test('nhóm: mã 6 ký tự dễ đọc, đủ 2 người thì người thứ ba bị từ chối, mã sai hoặc nhóm đã hủy báo lỗi', { timeout: 30_000 }, async () => {
@@ -414,7 +375,8 @@ test('nhóm: mã 6 ký tự dễ đọc, đủ 2 người thì người thứ ba
     assert.equal(last(a, 'party').code, a.room.roomId);
     assert.equal(last(a, 'party').max, 2);
     const b = await party('nb', 'doi_hang', a.room.roomId); ps.push(b);
-    await assert.rejects(party('nc', 'doi_hang', a.room.roomId), /party-full/);
+    // Đủ maxClients (2) thì Colyseus khóa phòng: người thứ ba nhận "is locked" (giao diện báo nhóm đã đủ người).
+    await assert.rejects(party('nc', 'doi_hang', a.room.roomId), /is locked|party-full/);
     await assert.rejects(party('nd', 'doi_hang', 'ZZZZZZ'), (e) => !!e);
     // hủy nhóm: cả hai bị đóng 4008, mã không vào được nữa
     const codes = [];
@@ -557,4 +519,19 @@ test('nhóm tìm trận khi không có ai ở hàng chờ lẻ: phòng nhóm t�
     resetQueue2(old);
     for (const p of ps) await p.room.leave().catch(() => {});
   }
+});
+
+test('nhóm: mời ra thì người đó rời ngay (mã 4007, không giữ chỗ chờ vào lại) và tài khoản được trả', { timeout: 30_000 }, async () => {
+  const ps = [];
+  try {
+    const a = await party('xa'); ps.push(a);
+    const b = await party('xb', 'doi_hang', a.room.roomId); ps.push(b);
+    let code = null; b.room.onLeave((c) => { code = c; });
+    await until(() => last(a, 'party')?.members.length === 2);
+    a.room.send('kick', { slot: 1 });
+    await until(() => code === 4007);
+    await until(() => last(a, 'party')?.members.length === 1, 2000);
+    const q = await joinQ('xb', 'doi_hang'); ps.push(q);
+    await until(() => got(q, 'queued'));
+  } finally { for (const p of ps) await p.room.leave().catch(() => {}); }
 });

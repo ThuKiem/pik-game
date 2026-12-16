@@ -20,8 +20,9 @@ export function codeFromHash(hash=location.hash){
 export function joinError(error){
  const msg=String(error?.message||error||'');
  if(/party-full/.test(msg))return msg.includes('đang tìm')?'Nhóm đang tìm trận, chờ một chút rồi thử lại.':'Nhóm đã đủ người.';
+ if(/is locked/.test(msg))return 'Nhóm đã đủ người hoặc đang tìm trận.';
  if(/busy/.test(msg))return 'Tài khoản đang ở hàng chờ, nhóm khác hoặc một tab khác.';
- if(/locked/.test(msg))return 'Tài khoản đang tạm khóa ghép trận.';
+ if(/\[locked\]/.test(msg))return 'Tài khoản đang tạm khóa ghép trận.';
  if(/unverified/.test(msg))return 'Cần xác nhận email trước khi chơi xếp hạng.';
  if(/not found|invalid|4212|no rooms/i.test(msg))return 'Mã nhóm không đúng hoặc nhóm đã hết hạn.';
  if(/đăng nhập|login/i.test(msg))return 'Hãy đăng nhập lại.';
