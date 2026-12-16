@@ -43,3 +43,5 @@ jobs:
         run: node --test supabase/test/mua-xep-hang.test.mjs
       - name: Kiểm vé vào trận ký trên cơ sở dữ liệu
         run: node --test supabase/test/ve-vao-tran.test.mjs
+      - name: Kiểm trận đôi 2v2 (MMR đôi, ghi bốn ghế, Sao, bỏ trận, khóa hàng) trên cơ sở dữ liệu mới và nâng cấp
+        run: node --test supabase/test/danh-doi.test.mjs

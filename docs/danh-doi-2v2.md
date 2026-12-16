@@ -306,7 +306,7 @@ Trận có BOT từ đầu (không MMR):
 ```
 
 `kind`: `hang` (bốn người thật lúc bắt đầu), `hang_bot` (có bot từ đầu), `thuong`, `ban`. Bot thay giữa trận giữ `kind` gốc.
-`starsReason` thêm so với 1v1: `abandon` (bỏ trận), `same_opp` (gặp cùng đối thủ từ trận thứ 4 trong ngày: không Sao, không nhiệm vụ, không XP Pass), `friend` (phòng bạn bè). `reduced: true` khi được giảm 50% điểm trừ vì đồng đội ghép ngẫu nhiên bỏ sớm. Kết quả chưa ghi được (kho lỗi) thì không có `result`, chỉ có `end`; máy khách hiện "Đang ghi kết quả" rồi thôi.
+`starsReason`: `win`, `loss`, `abandon` (bỏ trận), `same_opp` (gặp cùng đối thủ từ trận thứ 4 trong ngày, chung 1v1 và 2v2: không Sao, không nhiệm vụ, không XP Pass), `friend` (phòng bạn bè), `cancelled` (hủy trận), `short` (dưới 60 giây, 8 pha hoặc đội trả dưới 6 cú), `idle` (không trả cú nào, hoặc trả dưới 50% số pha bóng tới mình), `absent` (bot giữ ghế quá 50% số pha), `unverified`, `new_account`. `rewards.missions`/`passXp` cho biết trận có tính nhiệm vụ và XP Pass không. `reduced: true` khi được giảm 50% điểm trừ vì đồng đội ghép ngẫu nhiên bỏ sớm. Kết quả chưa ghi được (kho lỗi) thì không có `result`, chỉ có `end`; máy khách hiện "Đang ghi kết quả" rồi thôi.
 
 ## 5. Hàng chờ `pik_doi_cho`
 
@@ -436,3 +436,12 @@ Cách áp dụng quy định khi rớt mạng (PR 2):
 - Hết 60 giây quyền vào lại mà chưa về thì tính **bỏ trận** ngay (không chờ đủ 90 giây cộng dồn), vì người đó không còn cách nào trở lại.
 - Bot thay người lấy mức theo MMR của người đó, tối đa Vừa. Bot lấp chỗ từ đầu ở phòng thử là Vừa.
 - `end` chỉ phát một lần; người vào lại sau khi hết trận nhận lại `end` (và `result` khi PR 4 có kho).
+
+## 11. Ghi kết quả, MMR đôi và Sao (PR 4)
+
+- Hàm SQL `pik_record_match2` (`supabase/migrations/20261218100000_danh_doi.sql`) ghi một trận với bốn ghế, đúng một lần theo mã trận. Máy chủ gọi sau `end` (thử lại 1/3/9 giây), rồi gửi `result` riêng từng người. Phòng thử `pik_doi_thu` không ghi.
+- MMR đôi riêng (`pik_rating2`, từ 1.000), Elo theo đội (MMR đội = trung bình hai người, K = 32), cùng lịch mùa và 6 bậc với 1v1, chốt mùa kéo về 1.000 theo hệ số 0,5. Chỉ trận `hang` (bốn người thật lúc bắt đầu) đổi MMR.
+- Sao: `hang` thắng 20, thua 8; có bot từ đầu thắng 10, thua 3; phòng bạn bè 0. Trần chung 200 Sao trận/ngày.
+- Bỏ trận: 0 Sao, tính thua MMR kể cả khi đội thắng. Khóa hàng đôi 5 phút từ lần bỏ thứ 2, 30 phút từ lần thứ 3 trong 24 giờ (lỗi `[locked]`).
+- Đồng đội ghép ngẫu nhiên bỏ sớm (tổng điểm lúc bỏ < 11), người còn lại vẫn tích cực và thua: điểm trừ giảm 50% (`reduced: true`). Không áp cho cặp tự lập.
+- Mọi ngưỡng nằm trong bảng `pik_doi_config` để chỉnh sau mô phỏng.

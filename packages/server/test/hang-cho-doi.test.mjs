@@ -118,6 +118,18 @@ test('bốn người vào hàng: ghép, mỗi người nhận ghế riêng và v
   assert.ok(rooms.every((r) => r.roomId === rooms[0].roomId));
   assert.deepEqual(ms.map((m, i) => live.seats[m.mySeat].sessionId === rooms[i].sessionId), [true, true, true, true]);
   assert.equal(live.kind, 'hang');
+  // hết trận: ghi kho đúng một lần, mỗi người nhận result của riêng mình
+  const results = rooms.map(() => []);
+  rooms.forEach((r, i) => r.onMessage('result', (m) => results[i].push(m)));
+  for (const r of rooms) for (const t of ['end', 'seat', 'control', 'serve', 'countdown', 'launch', 'assign', 'point', 'pause', 'resume', 'snapshot', 'welcome', 'pong']) r.onMessage(t, () => {});
+  live.engine.forfeit(1);
+  live.flush();
+  await until(() => results.every((x) => x.length === 1), 5000);
+  await live.record();
+  assert.equal(live.recordCalls, 1);
+  assert.deepEqual(results.map((x) => x[0].mySeat), ms.map((m) => m.mySeat));
+  for (const [i, x] of results.entries()) assert.equal(x[0].won, ms[i].mySeat[0] === 'A');
+  assert.ok(results.every((x) => x[0].mmr && x[0].kind === 'hang'));
   for (const r of rooms) await r.leave(true);
   for (const p of ps) await p.room.leave().catch(() => {});
 });

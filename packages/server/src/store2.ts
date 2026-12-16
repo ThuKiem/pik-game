@@ -52,7 +52,6 @@ export class MemoryStore2 implements RecordStore2 {
     const old = this.done.get(p.id);
     if (old) return { ...old, dup: true };
     const R = DOI_RULES;
-    const humans = p.seats.filter((s): s is Record2['seats'][number] & { user_id: string } => 'user_id' in s);
     const mmrOf = (u: string) => memoryStore2.mmr.get(u) ?? MMR_START;
     const team = (t: number) => p.seats.filter((s) => (s.seat[0] === 'A' ? 0 : 1) === t);
     const avg = (t: number) => { const h = team(t).filter((s) => 'user_id' in s) as { user_id: string }[]; return h.length ? h.reduce((a, s) => a + mmrOf(s.user_id), 0) / h.length : MMR_START; };
@@ -84,7 +83,6 @@ export class MemoryStore2 implements RecordStore2 {
       return { seat: s.seat, team: t, user_id: s.user_id, abandoned: s.abandoned, mmr_before: before, mmr_after: after, mmr_delta: after - before, tier: tierOf(after), reduced, stars: want, stars_want: want, stars_reason: reason, counts, wallet: null };
     });
     if (mmrOn) for (const s of seats) if (s.user_id) memoryStore2.mmr.set(s.user_id, s.mmr_after!);
-    for (const s of humans) if (s.abandoned && p.kind !== 'ban') { /* khóa hàng: chỉ bản SQL đếm 24 giờ */ }
     const out: Outcome2 = { dup: false, id: p.id, kind: p.kind, winner: p.winner, cancelled: p.cancelled, season: null, seats };
     this.done.set(p.id, out);
     return out;
@@ -95,7 +93,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Supabase bằng khóa service_role (chỉ trên máy chủ trận). */
 export class SupabaseStore2 implements RecordStore2 {
-  constructor(private url: string, private key: string) {}
+  private url: string;
+  private key: string;
+  constructor(url: string, key: string) { this.url = url; this.key = key; }
   private h() { return { apikey: this.key, authorization: `Bearer ${this.key}`, 'content-type': 'application/json' }; }
   private async rpc<T>(fn: string, body: unknown): Promise<T> {
     const r = await fetch(`${this.url}/rest/v1/rpc/${fn}`, { method: 'POST', headers: this.h(), body: JSON.stringify(body) });
