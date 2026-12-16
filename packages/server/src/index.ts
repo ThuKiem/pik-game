@@ -47,6 +47,8 @@ export interface StartOptions {
   ranked?: boolean;
   /** Khóa kiểm chữ ký vé vào trận (PIK_TICKET_SECRET). Không có khóa thì không ai vào được hàng chờ. */
   ticketSecret?: string;
+  /** Chỉ nhận tài khoản đã xác nhận email (cờ `verified` trong vé). Mặc định tắt. */
+  requireVerified?: boolean;
 }
 
 /**
@@ -75,6 +77,7 @@ export async function startServer(opts: StartOptions = {}) {
     gs.define(ROOM_RANKED, RankedMatchRoom);
     if (opts.storeFromEnv) ranked.store = storeFromEnv();
     if (opts.ticketSecret !== undefined) ranked.ticketSecret = opts.ticketSecret;
+    if (opts.requireVerified !== undefined) ranked.requireVerified = opts.requireVerified;
   }
   const port = opts.port ?? 2567;
   await gs.listen(port, opts.host);

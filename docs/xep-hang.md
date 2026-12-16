@@ -10,6 +10,7 @@ Xếp hạng chỉ mở ở môi trường thử nghiệm cho tới khi Codex ki
 - Thiếu `PIK_TICKET_SECRET` hoặc khóa ngắn hơn 32 ký tự thì xếp hạng vẫn tắt (máy chủ in cảnh báo).
 - `PIK_ENV=production` luôn tắt xếp hạng, kể cả khi có `PIK_RANKED=1` (máy chủ in cảnh báo).
 - Khi nhúng máy chủ trong mã: `startServer({ ranked: true, ticketSecret })`; mặc định là tắt.
+- Chỉ nhận tài khoản đã xác nhận email: thêm `PIK_RANKED_VERIFIED=1` (hoặc `startServer({ requireVerified: true })`). Mặc định **tắt**, mọi tài khoản đã đăng nhập đều vào được, chờ Trung chốt điều kiện vào xếp hạng. Khi bật, vé có `verified: false` bị từ chối với lý do "cần xác nhận email trước khi chơi xếp hạng"; máy chủ in rõ đang ở chế độ nào lúc khởi động.
 
 ## Vé vào trận
 
@@ -19,6 +20,52 @@ Mã người chơi ở hàng chờ lấy từ vé có chữ ký, không lấy t�
 2. Vé là JWT HS256: `{iss: "pik", aud: "pik-match", sub: <mã tài khoản>, mode: "ranked", verified, iat, exp, jti}`, sống 60 giây. `verified` là đã xác nhận email và không phải tài khoản khách.
 3. Máy khách vào `pik_xep_hang` với `{ticket, name}`. Máy chủ (`packages/server/src/ticket.ts`) kiểm thuật toán, chữ ký, `iss`, `aud`, chế độ, hạn (cho lệch đồng hồ 30 giây) và mỗi vé chỉ vào hàng chờ được một lần. Vé sai, hết hạn hay đã dùng thì bị từ chối kèm lý do.
 4. Khóa ký nằm trong bảng `pik_ticket_key` (máy khách không đọc được) và trong biến `PIK_TICKET_SECRET` của máy chủ trận, hai bên cùng một giá trị. Đặt khóa một lần bằng `select public.pik_ticket_set_key('<khóa>')` với service_role hoặc trong SQL Editor. Đổi khóa thì đổi cả hai chỗ; vé cũ hết hiệu lực ngay.
+
+## Thử trong game
+
+Game (`site/index.html`, đoạn `XẾP HẠNG THỬ`) có nút **Xếp hạng** ở trang chủ, thay ô "Online · Sắp mở", chỉ khi:
+
+- đuôi # của link có `xhlocal` (thường đi cùng `acclocal` để đăng nhập ở Supabase giả), và
+- trang không chạy ở `pik-game.pages.dev`. Bản chính thức không có nút này dù link có `xhlocal`.
+
+Địa chỉ máy chủ trận lấy từ danh sách cố định `XH_SERVERS` trong game (hiện chỉ `xhlocal` → `http://localhost:2567`), không lấy từ link, vì game tải thư viện Colyseus từ máy chủ đó. Khi có máy chủ thử trên mạng thì thêm một dòng vào danh sách.
+
+Luồng trong game:
+
+1. Chưa đăng nhập: màn Xếp hạng chỉ có nút Đăng nhập.
+2. Bấm **Vào hàng chờ**: game gọi `pik_match_ticket` bằng phiên đăng nhập (`accFetch`, `auth: true`), tải `/colyseus.js` từ máy chủ trận, vào `pik_xep_hang` với `{ticket, name}`. Màn hiện số giây chờ, MMR, bậc. **Rời hàng chờ** rời ngay; vào lại thì lấy vé mới. Bấm quay lại hay rời màn xếp hạng giữa chừng cũng bỏ lượt này: đang lấy vé thì game hủy yêu cầu lấy vé; đang vào hàng mà lệnh vào hàng xong muộn thì game đóng kết nối ngay để máy chủ bỏ lượt chờ. Tin `queued`/`matched` của lượt đã bỏ bị bỏ qua (mỗi lượt có số lượt `XH.gen`).
+3. Máy chủ từ chối (vé sai, đang ở hàng chờ tab khác, chưa xác nhận email khi bật `PIK_RANKED_VERIFIED`…): game hiện "Không vào được hàng chờ: <lý do của máy chủ>". `match-failed` và mất kết nối hàng chờ cũng hiện lý do, người chơi bấm vào hàng lại được.
+4. Được ghép: game rời hàng chờ và mở trang trận của máy chủ trong khung phủ cả màn (`<máy chủ>/#seat=<chỗ đã giữ>`). Sân 3D chưa nối vào phòng máy chủ nên trận đánh trên trang thử (sân vẽ từ trên xuống, `packages/server/public`). Trang này vào phòng bằng chỗ đã giữ và báo lại game qua `postMessage` khi có `rating`, khi trận bị hủy và khi rời phòng; game chỉ nhận tin từ đúng khung đó và đúng địa chỉ máy chủ.
+5. Hết trận: màn Xếp hạng hiện `MMR 1000 → 1016 (+16) · Bậc Bronze` (trận gặp máy: "MMR giữ nguyên"). Nút dưới khung đổi thành **Về game**. Bấm **Rời trận** giữa trận thì phải bấm lần nữa trong 4 giây, và tính là thua do bỏ trận.
+
+### Chạy trọn luồng trên một máy
+
+```
+npm ci
+npm run thu:xep-hang -w @pik/server
+```
+
+Lệnh này mở (không đụng Supabase hay máy chủ thật):
+
+| Địa chỉ | Là gì |
+| :-- | :-- |
+| http://localhost:8770/#acclocal,xhlocal | Game (thư mục `site/`) |
+| http://localhost:8767 | Supabase giả (`packages/server/test/gia-supabase-http.mjs`): đăng nhập bằng mật khẩu, cấp vé ký như hàm SQL, khóa ký sinh ngẫu nhiên mỗi lần chạy |
+| http://localhost:2567 | Máy chủ trận, xếp hạng BẬT, kho kết quả trong bộ nhớ |
+| http://localhost:8770/__thu/ket-qua | Số lần gọi ghi kết quả, các trận đã ghi, MMR từng tài khoản, số vé đã cấp |
+
+Tài khoản thử, mật khẩu chung `pik-thu-123`: `an@pik.test`, `binh@pik.test` (đã xác nhận email), `chua@pik.test` (chưa xác nhận). Thêm `PIK_RANKED_VERIFIED=1` trước lệnh để thử chế độ chỉ nhận tài khoản đã xác nhận; `XH_BOT_AFTER=5` để gặp máy sau 5 giây.
+
+Các bước cho người kiểm:
+
+1. Mở game ở hai nơi không chung bộ nhớ trình duyệt (một cửa sổ thường và một cửa sổ ẩn danh, hoặc hai trình duyệt). Bấm **Xếp hạng**, thấy nút Đăng nhập.
+2. Đăng nhập `an@pik.test` ở nơi thứ nhất, `binh@pik.test` ở nơi thứ hai, quay lại màn Xếp hạng.
+3. Bấm **Vào hàng chờ** ở cả hai. Mở `/__thu/ket-qua`: `veDaCap` tăng 2.
+4. Hai bên được ghép, trang trận mở trong game, hai tên đúng ở hai phía. Trang trận để sẵn ô "Tự chạy và tự đánh", nên hai bên tự đánh hết trận (luật nhanh, khoảng 2 đến 3 phút); bỏ tích để tự đánh bằng Space và chạy bằng mũi tên hoặc kéo trên sân. Muốn nhanh hơn: một bên bấm **Rời trận** hai lần để thua do bỏ trận.
+5. Bên còn lại (hoặc cả hai nếu đánh hết trận) thấy `MMR 1000 → 1016 (+16)` / `1000 → 984 (-16)`. `/__thu/ket-qua`: `ghiKetQuaDaGoi` = 1, `soTran` = 1, MMR hai tài khoản 1016 và 984. Tải lại trang trận hay chờ thêm không làm số này tăng.
+6. Thử thêm: một bên vào hàng một mình, chờ 25 giây (hoặc `XH_BOT_AFTER`) gặp máy, hết trận MMR giữ nguyên; `chua@pik.test` vào được khi không đặt `PIK_RANKED_VERIFIED`, bị từ chối kèm lý do khi đặt `PIK_RANKED_VERIFIED=1`; tắt máy chủ trận thì game báo không vào được hàng chờ.
+
+Bài kiểm tự động cho cùng luồng: `packages/server/test/xep-hang-game.test.mjs` (chạy chính mã game cắt từ `site/index.html`, xem mục Kiểm thử).
 
 ## Luồng
 
@@ -72,16 +119,17 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres node --test supabase/test/x
 ```
 
 - `test/xep-hang-don-vi.test.mjs`: bảng số Elo, bậc, độ khó bot; hàng chờ với đồng hồ giả (ghép gần MMR, nới khoảng mỗi 10 giây, bot sau 25 giây, rời hàng chờ); kho trong bộ nhớ (một mã trận chỉ ghi một lần, trận gặp bot không đổi MMR).
-- `test/xep-hang-bat-tat.test.mjs`: chạy máy chủ thật trong tiến trình riêng; không đặt biến, thiếu khóa vé, hoặc `PIK_ENV=production`, thì hàng chờ đóng; `PIK_RANKED=1` với khóa vé thì mở và chỉ nhận vé đúng khóa; phòng 1v1 qua link luôn mở.
+- `test/xep-hang-bat-tat.test.mjs`: chạy máy chủ thật trong tiến trình riêng; không đặt biến, thiếu khóa vé, hoặc `PIK_ENV=production`, thì hàng chờ đóng; `PIK_RANKED=1` với khóa vé thì mở và chỉ nhận vé đúng khóa; `PIK_RANKED_VERIFIED=1` thì từ chối vé `verified: false`; phòng 1v1 qua link luôn mở.
 - `test/xep-hang.test.mjs` (WebSocket thật, đồng hồ trận tua nhanh 6 lần): ghép hai người vào cùng phòng; máy khách không tự tạo hay chen vào phòng xếp hạng; đánh hết trận ghi đúng một lần (+16/−16) kể cả khi gọi ghi lặp lại; rớt mạng giữa trận rồi vào lại; đang mất mạng thì đối thủ rời phòng, vào lại nhận kết quả và MMR; rời phòng giữa trận; tin giả báo kết quả; kho lỗi hai lần rồi thử lại; một bên không vào phòng trận; bot lấp chỗ đánh hết trận mà MMR không đổi; bỏ trận khi gặp bot; cùng tài khoản vào hàng từ hai tab gần như cùng lúc (kho đọc MMR chậm 300 ms để hai lần vào chồng lên nhau); máy chủ lỗi khi tạo phòng trận, khi giữ chỗ, và khi ghép với bot; hủy rồi vào hàng lại trong lúc tạo phòng (phòng lỗi hoặc tạo xong); vé vào trận (thiếu vé, vé giả, sửa thân vé, khóa khác, hết hạn, sai chế độ, `alg: none`, dùng lại vé, máy chủ chưa có khóa).
+- `test/xep-hang-game.test.mjs` (WebSocket thật, Supabase giả qua HTTP): chạy chính đoạn tài khoản và đoạn `XẾP HẠNG THỬ` cắt từ `site/index.html` trong vm. Đăng nhập bằng mật khẩu như game, lấy vé, vào hàng chờ, được ghép, mở link `#seat=` như trang trận, đánh hết trận: kho được gọi ghi đúng một lần, mã người chơi lấy từ vé, MMR 1016 và 984, mỗi bên nhận `rating` một lần. Thêm: chưa đăng nhập thì không lấy vé; rời hàng chờ rồi vào lại; quay lại khi đang lấy vé (Supabase giả giữ yêu cầu bằng `ticketGate`: yêu cầu bị bỏ, không cấp vé, không vào hàng, vào lại được ngay); quay lại khi đang vào hàng (máy chủ đã nhận vào hàng, game nhận kết quả muộn: game đóng kết nối, máy chủ bỏ lượt chờ, người vào sau không bị ghép với lượt đã bỏ); tài khoản chưa xác nhận email vào được khi tắt và bị từ chối khi bật `requireVerified`; không nối được máy chủ trận thì báo lỗi; nút chỉ mở với `xhlocal`, không lấy địa chỉ từ link, luôn tắt ở `pik-game.pages.dev`. Phần vẽ màn hình (DOM) và trang trận trong khung chưa có bài kiểm tự động: theo các bước ở mục Thử trong game.
 - `supabase/test/ve-vao-tran.test.mjs` (Postgres thật, CI: `kiem-xep-hang.yml`): vé do SQL ký qua được bước kiểm của máy chủ trận; cờ `verified`; không đăng nhập hay tài khoản đã xóa thì không có vé; máy khách không đọc hay đặt được khóa; đổi khóa thì vé cũ hỏng.
 - `supabase/test/xep-hang.test.mjs` (Postgres thật, CI: `kiem-xep-hang.yml`): bảng số Elo khớp `rating.ts`; gọi lại cùng mã trận (kể cả đổi bên thắng) trả kết quả cũ; 8 lần gọi cùng lúc chỉ một lần đổi MMR; nhiều trận cùng lúc của cùng hai người; trận gặp bot; bỏ trận; dữ liệu sai; máy khách không ghi được, chỉ đọc của mình.
 
 ## Giới hạn
 
-- Vé có cờ `verified` nhưng máy chủ chưa chặn tài khoản chưa xác nhận email hay tài khoản khách, và chưa kiểm điều kiện đủ 10 trận: chờ Trung chốt điều kiện vào xếp hạng. Tên hiển thị ở hàng chờ vẫn do máy khách gửi (tối đa 24 ký tự).
-- Chưa chạy hàm vé trên dự án Supabase thật và chưa đặt khóa ở đó. Game chưa gọi `pik_match_ticket` vì chưa có nút Xếp hạng.
+- Mặc định máy chủ chưa chặn tài khoản chưa xác nhận email hay tài khoản khách (bật bằng `PIK_RANKED_VERIFIED=1`), và chưa kiểm điều kiện đủ 10 trận: chờ Trung chốt điều kiện vào xếp hạng. Tên hiển thị ở hàng chờ vẫn do máy khách gửi (tối đa 24 ký tự).
+- Chưa chạy hàm vé trên dự án Supabase thật và chưa đặt khóa ở đó. Nút Xếp hạng trong game mới chạy với máy chủ trận và Supabase giả trên cùng một máy (`xhlocal`); chưa có máy chủ thử trên mạng.
+- Trận xếp hạng đánh trên trang thử của máy chủ (sân vẽ từ trên xuống) mở trong khung của game, chưa phải sân 3D: nối sân 3D vào phòng máy chủ là việc riêng.
 - Chưa có Sao cho xếp hạng (thắng 20, thua 8), mùa hạng và thưởng lên bậc: cần chốt nguồn thưởng trước (AGENTS.md).
 - Hàng chờ nằm trong bộ nhớ của một tiến trình máy chủ; chạy nhiều tiến trình thì cần chuyển sang Redis.
-- Game 3D và trang thử chưa có nút Xếp hạng; mới có phần máy chủ.
 - Công thức và ngưỡng (K, khoảng ghép, 25 giây, bậc, độ khó bot) là số tạm, chỉnh sau khi có số liệu.

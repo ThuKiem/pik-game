@@ -36,9 +36,24 @@ async function enter(byCode) {
 $('join').onclick = () => enter(false);
 $('joinCode').onclick = () => enter(true);
 
-// Tải lại trang giữa trận: vào lại bằng mã đã lưu.
-const saved = sessionStorage.getItem(TOKEN);
-if (saved) client.reconnect(saved).then(bind, () => sessionStorage.removeItem(TOKEN));
+// Trận xếp hạng mở từ game (môi trường thử): game đưa chỗ đã giữ qua #seat=..., trang này vào phòng trận bằng chỗ đó
+// rồi báo lại game (trang cha) khi có kết quả, khi trận bị hủy và khi rời phòng. Chỉ gửi số liệu trận, không gửi gì bí mật.
+const tell = (o) => { if (parent !== window) parent.postMessage(o, '*'); };
+let ranked = false;
+const seat = location.hash.match(/^#seat=(.+)$/);
+if (seat) {
+  history.replaceState(null, '', location.pathname);
+  ranked = true;
+  $('lobby').style.display = 'none';
+  let res = null;
+  try { res = JSON.parse(decodeURIComponent(seat[1])); } catch {}
+  if (!res) { log('Chỗ vào trận xếp hạng không đọc được.'); tell({ pik: 'left' }); }
+  else client.consumeSeatReservation(res).then(bind, (e) => { log('Không vào được trận xếp hạng: ' + (e.message || e)); tell({ pik: 'left' }); backToLobby(); });
+} else {
+  // Tải lại trang giữa trận: vào lại bằng mã đã lưu.
+  const saved = sessionStorage.getItem(TOKEN);
+  if (saved) client.reconnect(saved).then(bind, () => sessionStorage.removeItem(TOKEN));
+}
 
 function bind(r) {
   room = r;
@@ -66,10 +81,16 @@ function bind(r) {
   r.onMessage('resume', (e) => log(e.replay ? 'Tiếp tục: giao lại pha này' : 'Tiếp tục'));
   r.onMessage('end', (e) => { log(`Hết trận ${e.score[side]}–${e.score[1 - side]}. ${e.winner === side ? 'Bạn thắng' : 'Bạn thua'}${e.forfeit ? ' (' + e.reason + ')' : ''}`); sessionStorage.removeItem(TOKEN); });
   r.onMessage('reject', (e) => log(`Máy chủ từ chối ${e.type}: ${e.reason}`));
+  // Chỉ phòng xếp hạng gửi hai tin này.
+  r.onMessage('rating', (m) => {
+    log(m.vsBot ? `Trận gặp máy: MMR giữ nguyên ${m.after}` : `MMR ${m.before} → ${m.after} (${m.delta > 0 ? '+' : ''}${m.delta}), bậc ${m.tier}`);
+    tell({ pik: 'rating', vsBot: m.vsBot, before: m.before, after: m.after, delta: m.delta, tier: m.tier });
+  });
+  r.onMessage('cancel', (m) => { log(`Trận bị hủy: ${m?.reason ?? ''}`); tell({ pik: 'cancel' }); });
   r.onStateChange((s) => { state = s; });
   r.onDrop(() => log('Mất kết nối, đang vào lại...'));
   r.onReconnect(() => { log('Đã vào lại'); sessionStorage.setItem(TOKEN, r.reconnectionToken); });
-  r.onLeave(() => { if (room === r) backToLobby(); });
+  r.onLeave(() => { if (room === r) { backToLobby(); if (ranked) tell({ pik: 'left' }); } });
   const ping = () => { try { r.send('ping', { c: performance.now() }); } catch {} };
   clearInterval(pingTimer);
   ping(); pingTimer = setInterval(ping, 1000);
@@ -110,6 +131,7 @@ $('leave').onclick = () => {
   const r = room;
   if (!r) return;
   backToLobby();
+  if (ranked) tell({ pik: 'left' });
   r.leave(true).catch(() => {});
 };
 $('drop').onclick = () => {
