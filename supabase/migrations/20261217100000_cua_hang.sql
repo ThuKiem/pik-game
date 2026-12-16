@@ -127,7 +127,8 @@ create table if not exists public.pik_inventory_grant_log(
 alter table public.pik_star_ledger drop constraint if exists pik_star_ledger_reason;
 alter table public.pik_star_ledger add constraint pik_star_ledger_reason
   check (reason in ('open','drill','ai_win','tour_champ','daily','daily_streak','buy_item','buy_color','admin',
-                    'ranked_win','ranked_loss','bot_win','bot_loss','shop_rent','shop_buy'));
+                    'ranked_win','ranked_loss','bot_win','bot_loss','shop_rent','shop_buy',
+                    'quest','first_win','starter','pass'));   -- 4 lý do cuối: 20261217120000_nhiem_vu_pass.sql
 
 -- ---------- hàm phụ ----------
 create or replace function public.pik_ms(p timestamptz) returns bigint
