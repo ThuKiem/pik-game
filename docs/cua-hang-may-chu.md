@@ -1,6 +1,6 @@
 # Cửa hàng Sao trên máy chủ (Ngày 4)
 
-Backend của cửa hàng: thuê, gia hạn, mua đứt, tủ đồ, quà và thưởng vĩnh viễn. Nối tiếp [vi-sao-may-chu.md](vi-sao-may-chu.md) (ví Sao) và [cua-hang.md](cua-hang.md) (danh mục và bản xem trước). Không đổi `site/index.html` hay giao diện cửa hàng, chưa chạy trên Supabase thật. Giao diện do Codex nối theo mục **API cho máy khách**.
+Backend của cửa hàng: thuê, gia hạn, mua đứt, tủ đồ, quà và thưởng vĩnh viễn. Nối tiếp [vi-sao-may-chu.md](vi-sao-may-chu.md) (ví Sao) và [cua-hang.md](cua-hang.md) (danh mục và bản xem trước). Không đổi `site/index.html` hay giao diện cửa hàng, chưa chạy trên Supabase thật. Giao diện do Antigravity nối theo mục **API cho máy khách** (Codex rà soát và mô phỏng kinh tế). Mọi hàm, tham số, phản hồi và mã lỗi đều liệt kê ở đó.
 
 Migration: `supabase/migrations/20261217100000_cua_hang.sql`, chạy sau `20261216100000_mua_xep_hang_sao.sql`, chạy lại được.
 
@@ -29,7 +29,7 @@ Migration: `supabase/migrations/20261217100000_cua_hang.sql`, chạy sau `202612
 - **Nhiều thiết bị:** tủ đồ và số dư chỉ nằm trên máy chủ. `inv_rev` tăng 1 mỗi lần tủ đồ đổi, `rev` tăng 1 mỗi lần số dư đổi. Máy khách bỏ phản hồi có số nhỏ hơn số đang giữ, như `rev` của ví.
 - **Khôi phục hồ sơ:** ghi đè hay xóa trắng `pik_profile.data` (máy cũ đồng bộ lên) không ảnh hưởng tủ đồ hay ví.
 
-## API cho máy khách (Codex)
+## API cho máy khách (Antigravity)
 
 Gọi bằng phiên đăng nhập (`authenticated`): `POST /rest/v1/rpc/<tên hàm>`. Thời điểm là mili giây (như `Date.now()`), `null` khi vĩnh viễn.
 
