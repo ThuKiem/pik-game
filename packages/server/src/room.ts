@@ -9,8 +9,16 @@ import { MatchState, PlayerState } from './schema.ts';
 import type { Side } from './shared.js';
 import type { BotPlayer } from './bot.ts';
 
-/** Số tin nhắn tối đa mỗi giây của một máy khách. Quá thì bỏ. */
+/** Số tin nhắn tối đa mỗi giây (giờ trận) của một máy khách. Quá thì bỏ. */
 export const RATE_LIMIT = 60;
+/**
+ * Số tin tối đa mỗi giây giờ thật. Giới hạn tính theo giờ trận: khi tua đồng hồ trọng tài (chỉ kiểm thử, sản xuất
+ * luôn timeScale 1) máy khách tự động gửi move nhanh theo, nên giới hạn nhân theo hệ số tua; không thì phòng bỏ cả
+ * lệnh đánh (đo ở đồng hồ tua 6 lần: khoảng 15% hit không tới trọng tài). Giống rateLimit2 của phòng đôi.
+ */
+export function rateLimit(scale = config.timeScale): number { return Math.round(RATE_LIMIT * Math.max(1, scale)); }
+/** Lệnh quan trọng: bị bỏ vì vượt giới hạn thì báo riêng (mỗi loại tối đa một lần mỗi giây). */
+export const RATE_TOLD = new Set(['hit', 'serve']);
 /** Số lần bị từ chối vì gian lận rõ (chạy quá nhanh, đánh ngoài tầm…) trước khi bị mời ra. */
 export const CHEAT_LIMIT = 200;
 
@@ -48,7 +56,7 @@ export class MatchRoom extends Room<{ state: MatchState }> {
   bot: BotPlayer | null = null;
   protected sides = new Map<string, Side>();
   private loading = new Set<string>();
-  private rate = new Map<string, { win: number; n: number }>();
+  private rate = new Map<string, { win: number; n: number; told?: Set<string> }>();
 
   onCreate(options: MatchRoomOptions = {}) {
     const rules = options.rules === 'std' ? 'std' : 'fast';
@@ -63,9 +71,9 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     this.onMessage('ready3d', (c) => {
       if (this.loading.delete(c.sessionId)) this.tryStart();
     });
-    this.onMessage('move', (c, m) => this.input(c, (side) => this.engine.move(side, m ?? {}), 'move'));
-    this.onMessage('serve', (c, m) => this.input(c, (side) => this.engine.serve(side, m ?? {}), 'serve'));
-    this.onMessage('hit', (c, m) => this.input(c, (side) => this.engine.hit(side, m ?? {}), 'hit'));
+    this.onMessage('move', (c, m) => this.input(c, (side) => this.engine.move(side, m ?? {}), 'move', m));
+    this.onMessage('serve', (c, m) => this.input(c, (side) => this.engine.serve(side, m ?? {}), 'serve', m));
+    this.onMessage('hit', (c, m) => this.input(c, (side) => this.engine.hit(side, m ?? {}), 'hit', m));
     this.onMessage('ping', (c, m) => {
       if (!this.allow(c)) return;
       c.send('pong', { c: typeof m?.c === 'number' ? m.c : 0, t: this.engine.now, scale: config.timeScale, phase: this.engine.phase });
@@ -75,19 +83,30 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     this.setSimulationInterval((dtMs) => this.step(dtMs), 1000 / 60);
   }
 
-  private allow(c: Client): boolean {
+  /**
+   * Đếm tin của máy khách trong cửa sổ 1 giây. Vượt giới hạn: bỏ tin, gửi một `reject {type:'*'}` cho cả cửa sổ,
+   * và với hit/serve thêm một `reject {type, reason:'rate-limit', t}` cho lệnh đầu tiên bị bỏ của mỗi loại, để máy
+   * khách biết cú đánh không tới trọng tài. Tối đa 3 tin phản hồi mỗi giây dù máy khách gửi dồn bao nhiêu.
+   */
+  private allow(c: Client, type?: string, m?: { t?: unknown }): boolean {
     const now = Date.now();
     const r = this.rate.get(c.sessionId) ?? { win: now, n: 0 };
-    if (now - r.win >= 1000) { r.win = now; r.n = 0; }
+    if (now - r.win >= 1000) { r.win = now; r.n = 0; r.told = undefined; }
     r.n++;
     this.rate.set(c.sessionId, r);
-    if (r.n === RATE_LIMIT + 1) c.send('reject', { type: '*', reason: 'rate-limit' });
-    return r.n <= RATE_LIMIT;
+    const lim = rateLimit();
+    if (r.n <= lim) return true;
+    if (r.n === lim + 1) c.send('reject', { type: '*', reason: 'rate-limit' });
+    if (type && RATE_TOLD.has(type) && !r.told?.has(type)) {
+      (r.told ??= new Set()).add(type);
+      c.send('reject', { type, reason: 'rate-limit', ...(typeof m?.t === 'number' ? { t: m.t } : {}) });
+    }
+    return false;
   }
 
-  private input(c: Client, f: (side: Side) => Result, type: string) {
+  private input(c: Client, f: (side: Side) => Result, type: string, m?: { t?: unknown }) {
     const side = this.sides.get(c.sessionId);
-    if (side == null || !this.allow(c)) return;
+    if (side == null || !this.allow(c, type, m)) return;
     const r = f(side);
     if (!r.ok) {
       if (r.reason !== 'locked') c.send('reject', { type, reason: r.reason });

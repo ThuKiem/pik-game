@@ -39,10 +39,11 @@ export function track(p) {
 export async function stopAll() {
   await Promise.all([...live].map((p) => p.stop()));
 }
-/** Dọn người chơi giả lập rồi tắt máy chủ, có hạn chờ để after() không treo. */
+/** Dọn người chơi giả lập rồi tắt máy chủ, có hạn chờ để after() không treo vô hạn. */
 export async function closeServer(srv) {
   await stopAll();
-  if (srv) await within(srv.close(), 10_000, new Error('tắt máy chủ quá 10 giây'));
+  // tắt bình thường mất dưới 15 giây (xep-hang.test.mjs khoảng 14 giây); quá 60 giây là treo
+  if (srv) await within(srv.close(), 60_000, new Error('tắt máy chủ quá 60 giây'));
 }
 
 /** Đồng hồ máy chủ theo máy khách: lấy mẫu ping có độ trễ thấp nhất. */

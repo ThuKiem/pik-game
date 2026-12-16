@@ -8,6 +8,7 @@ import { Client } from '@colyseus/sdk';
 import { startServer, config } from './server-under-test.mjs';
 import { until, sleep, roomOf, cut, pair as pairAt, closeServer } from './helpers.mjs';
 import { latencyCase } from './latency-case.mjs';
+import { RATE_LIMIT, rateLimit } from '../src/index.ts';
 
 // Timer thô trên Windows: giới hạn hệ số tua, giữ nguyên ngưỡng kiểm độ trễ.
 const SCALE = process.platform === 'win32' ? 2 : 6;
@@ -31,7 +32,10 @@ test('trang thử và đường kiểm tra sống được phục vụ cùng c�
 });
 
 test('hai máy khách qua mạng (trễ 150 ms khứ hồi) chơi hết trận và nhận cùng lượt giao, tỷ số, kết quả', { timeout: 240_000 }, async () => {
-  const { late, hits } = await latencyCase({ srv, url, scale: SCALE });
+  const { late, hits, dropped, sentHits, gotHits } = await latencyCase({ srv, url, scale: SCALE });
+  // giới hạn tin tính theo giờ trận: tua đồng hồ không làm phòng bỏ lệnh nào (trước khi sửa mất khoảng 15% hit)
+  assert.equal(dropped, 0, 'không có reject rate-limit');
+  assert.equal(gotHits, sentHits, 'mọi lệnh hit máy khách gửi đều tới trọng tài');
   // Đồng hồ tua nhanh nên độ rung của bộ hẹn giờ cũng bị nhân lên; cho phép rất ít cú tới trễ.
   // Trên máy có bộ hẹn giờ thô (Windows mặc định khoảng 15,6 ms) mức rung này vượt ngưỡng: khi đó xem do-tre-that.mjs.
   assert.ok(late.length <= Math.max(2, 0.03 * hits), JSON.stringify(late));
@@ -40,25 +44,35 @@ test('hai máy khách qua mạng (trễ 150 ms khứ hồi) chơi hết trận v
 test('máy khách không tự báo được điểm: tin nhắn lạ, ý định sai và gửi dồn đều bị từ chối', { timeout: 60_000 }, async () => {
   const [a, b] = await pair(21, 22);
   try {
-  a.stopped = true; b.stopped = true; // tự điều khiển
-  await until(() => a.room.state.phase === 'serve', 10_000);
-  const server = a.room.state.server === a.side ? a : b;
-  const recv = server === a ? b : a;
-  for (const [type, msg] of [['point', { winner: recv.side }], ['score', { score0: 11 }], ['end', {}], ['setScore', [11, 0]]]) recv.room.send(type, msg);
-  recv.room.send('serve', { k: 'giu' });
-  recv.room.send('hit', { t: 0, kind: 'drive' });
-  server.room.send('hit', { t: 'x', kind: 'smash' });
-  await until(() => recv.rejects.length >= 6 && server.rejects.length >= 1);
-  assert.deepEqual(recv.rejects.slice(0, 4).map((r) => r.reason), Array(4).fill('unknown-message'));
-  assert.ok(recv.rejects.some((r) => r.type === 'serve' && r.reason === 'not-server'));
-  assert.ok(recv.rejects.some((r) => r.type === 'hit' && r.reason === 'not-rally'));
-  assert.ok(server.rejects.some((r) => r.reason === 'bad-input'));
-  // gửi dồn hơn 60 tin một giây: phần dư bị bỏ
-  for (let i = 0; i < 200; i++) recv.room.send('hit', { t: 0, kind: 'drive' });
-  await until(() => recv.rejects.some((r) => r.reason === 'rate-limit'));
-  await sleep(200);
-  assert.ok(recv.rejects.filter((r) => r.type === 'hit').length <= 62);
-  assert.equal(a.room.state.score0 + a.room.state.score1, 0, 'tỷ số không đổi');
+    a.stopped = true; b.stopped = true; // tự điều khiển
+    await until(() => a.room.state.phase === 'serve', 10_000);
+    const server = a.room.state.server === a.side ? a : b;
+    const recv = server === a ? b : a;
+    for (const [type, msg] of [['point', { winner: recv.side }], ['score', { score0: 11 }], ['end', {}], ['setScore', [11, 0]]]) recv.room.send(type, msg);
+    recv.room.send('serve', { k: 'giu' });
+    recv.room.send('hit', { t: 0, kind: 'drive' });
+    server.room.send('hit', { t: 'x', kind: 'smash' });
+    await until(() => recv.rejects.length >= 6 && server.rejects.length >= 1);
+    assert.deepEqual(recv.rejects.slice(0, 4).map((r) => r.reason), Array(4).fill('unknown-message'));
+    assert.ok(recv.rejects.some((r) => r.type === 'serve' && r.reason === 'not-server'));
+    assert.ok(recv.rejects.some((r) => r.type === 'hit' && r.reason === 'not-rally'));
+    assert.ok(server.rejects.some((r) => r.reason === 'bad-input'));
+    // gửi dồn vượt giới hạn tin mỗi giây: phần dư bị bỏ. Giới hạn 60 tin/giây giờ trận, đồng hồ tua SCALE lần
+    // nên giờ thật là rateLimit() = 60 × SCALE. Tắt ping và chờ hết cửa sổ cũ để cả loạt nằm trong một cửa sổ 1 giây.
+    const lim = rateLimit();
+    assert.equal(lim, RATE_LIMIT * SCALE);
+    clearInterval(recv.pingTimer);
+    await sleep(1100);
+    const before = recv.rejects.length;
+    for (let i = 0; i < lim + 140; i++) recv.room.send('hit', { t: 0, kind: 'drive' });
+    await until(() => recv.rejects.some((r) => r.type === 'hit' && r.reason === 'rate-limit'));
+    await sleep(300);
+    const burst = recv.rejects.slice(before);
+    const limited = burst.filter((r) => r.reason === 'rate-limit');
+    // phản hồi có giới hạn: một reject chung '*' và một reject cho cú đánh đầu tiên bị bỏ (kèm t), không phải 140 tin
+    assert.deepEqual(limited, [{ type: '*', reason: 'rate-limit' }, { type: 'hit', reason: 'rate-limit', t: 0 }]);
+    assert.equal(burst.length, lim + 2, 'mỗi tin được nhận có đúng một reject (not-rally), phần bị bỏ chỉ thêm 2 tin');
+    assert.equal(a.room.state.score0 + a.room.state.score1, 0, 'tỷ số không đổi');
   } finally { await a.stop(); await b.stop(); }
 });
 
