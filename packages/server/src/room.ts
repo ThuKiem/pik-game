@@ -15,6 +15,7 @@ export const RATE_LIMIT = 60;
 export const CHEAT_LIMIT = 200;
 
 export interface MatchRoomOptions {
+  wait3d?: boolean;
   rules?: 'std' | 'fast';
   /** Hạt giống của trọng tài (chỉ máy chủ đặt, ví dụ khi kiểm thử). */
   seed?: number;
@@ -46,6 +47,7 @@ export class MatchRoom extends Room<{ state: MatchState }> {
   /** Bot lấp chỗ (chỉ phòng xếp hạng đặt). Bot giữ một phía sân, không có máy khách. */
   bot: BotPlayer | null = null;
   protected sides = new Map<string, Side>();
+  private loading = new Set<string>();
   private rate = new Map<string, { win: number; n: number }>();
 
   onCreate(options: MatchRoomOptions = {}) {
@@ -58,6 +60,9 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     this.setState(st);
     this.setMetadata({ rules });
 
+    this.onMessage('ready3d', (c) => {
+      if (this.loading.delete(c.sessionId)) this.tryStart();
+    });
     this.onMessage('move', (c, m) => this.input(c, (side) => this.engine.move(side, m ?? {}), 'move'));
     this.onMessage('serve', (c, m) => this.input(c, (side) => this.engine.serve(side, m ?? {}), 'serve'));
     this.onMessage('hit', (c, m) => this.input(c, (side) => this.engine.hit(side, m ?? {}), 'hit'));
@@ -111,13 +116,22 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     const pos = this.engine.position(side);
     p.x = pos.x; p.z = pos.z;
     this.state.players.set(client.sessionId, p);
+    if (options.wait3d === true) {
+      const id = client.sessionId;
+      this.loading.add(id);
+      this.clock.setTimeout(() => {
+        if (this.engine.phase !== 'waiting' || !this.loading.has(id)) return;
+        this.broadcast('cancel', { reason: 'Quá thời gian tải sân' });
+        this.disconnect(4004);
+      }, 45_000);
+    }
     client.send('welcome', this.welcome(side));
     this.tryStart();
   }
 
   /** Bắt đầu khi đủ hai người và cả hai đang kết nối (người rớt mạng lúc chờ thì đợi họ vào lại). */
   protected tryStart() {
-    if (this.engine.phase !== 'waiting' || this.sides.size + (this.bot ? 1 : 0) < 2) return;
+    if (this.loading.size || this.engine.phase !== 'waiting' || this.sides.size + (this.bot ? 1 : 0) < 2) return;
     for (const id of this.sides.keys()) if (!this.state.players.get(id)?.connected) return;
     this.lock();
     this.engine.start();
@@ -161,6 +175,7 @@ export class MatchRoom extends Room<{ state: MatchState }> {
     if (side == null) return;
     if (this.engine.phase === 'waiting') {
       // trận chưa bắt đầu: không ai thắng, không có kết quả; trả chỗ cho người khác vào
+      this.loading.delete(client.sessionId);
       this.sides.delete(client.sessionId);
       this.state.players.delete(client.sessionId);
       return;

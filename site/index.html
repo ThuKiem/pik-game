@@ -5359,7 +5359,7 @@ async function xhTicket(signal){if(!ACC.s)throw Object.assign(new Error('Đăng 
  const j=await accFetch('/rest/v1/rpc/pik_match_ticket',{method:'POST',auth:true,uid:ACC.s.uid,body:{p_mode:'ranked'},signal});
  if(!j||typeof j.ticket!=='string')throw new Error('Máy chủ không trả vé vào trận.');return j.ticket}
 // Vào hàng chờ pik_xep_hang bằng vé. on: {queued(m), matched(m), failed(reason), left(code)}. Được ghép thì tự rời hàng chờ.
-async function xhJoin(client,ticket,name,on){const q=await client.joinOrCreate('pik_xep_hang',{ticket,name:String(name||'').slice(0,24)});
+async function xhJoin(client,ticket,name,on){const q=await client.joinOrCreate('pik_xep_hang',{ticket,wait3d:typeof SVX!=='undefined'&&!String(HASH).includes('xh2d'),name:String(name||'').slice(0,24)});
  let done=false;
  q.onMessage('queued',m=>on.queued(m));
  q.onMessage('matched',m=>{done=true;q.leave(true).catch(()=>{});on.matched(m)});
@@ -5419,7 +5419,7 @@ function xhOnFrame(e){if(!XH.url)return;const f=$('xhFrame'),fr=f&&f.querySelect
 function xhRender(){if(!XH.url||$('xh').hidden)return;const B=$('xhBody');B.innerHTML='';
  const add=(h,t)=>{B.insertAdjacentHTML('beforeend',h);const el=B.lastElementChild;if(t!==undefined)el.textContent=t;return el};
  if(XH.msg)add('<div class="mpst"></div>',XH.msg);
- const quick=()=>{if(XH.st!=='idle')return;add('<button><span>Phòng 1v1 thường</span><small>Không cần đăng nhập · không tính MMR</small></button>').onclick=svxQuick};
+ const quick=()=>{if(XH.st!=='idle'&&XH.st!=='done')return;add('<button><span>Phòng 1v1 thường</span><small>Không cần đăng nhập · không tính MMR</small></button>').onclick=svxQuick};
  if(!ACC.s){add('<div class="muted" style="text-align:center"></div>','Đăng nhập để chơi xếp hạng. Máy chủ trận lấy tài khoản từ vé vào trận có chữ ký.');
   add('<button class="cta"><span>Đăng nhập</span></button>').onclick=()=>accOpen();quick();return}
  add('<div class="muted" style="text-align:center"></div>','Tài khoản: '+(ACC.s.email||'đã đăng nhập')+' · Tên: '+myName());
@@ -5433,6 +5433,7 @@ function xhRender(){if(!XH.url||$('xh').hidden)return;const B=$('xhBody');B.inne
   if(XH.rating)add('<div class="mpbox" style="text-align:center;font-weight:800"></div>',xhRatingText(XH.rating));
   else add('<div class="muted" style="text-align:center"></div>',$('xhFrame')?'Trận đang mở trên trang trận của máy chủ. Hết trận, kết quả và MMR hiện ở đây.':'Đang vào trận trên sân 3D… Hết trận, kết quả và MMR hiện ở đây.');
   if(XH.st==='done'||(!$('xhFrame')&&!SVX.on))add('<button class="cta"><span>Vào hàng lại</span></button>').onclick=()=>{xhCloseFrame();XH.st='idle';xhStart()};
+  if(XH.st==='done'&&!SVX.on&&!$('xhFrame'))quick();
   return}
  add('<div class="muted" style="text-align:center"></div>','Ghép với người gần MMR, chờ lâu thì gặp máy. Trận gặp máy không đổi MMR.');
  add('<button class="cta"><span>Vào hàng chờ</span><small>Luật nhanh · 1 đấu 1</small></button>').onclick=xhStart;quick()}
@@ -5523,6 +5524,33 @@ function svxCore(room,opt={}){
 const SVX={on:false,ready:false,c:null,ranked:false,back:'home',saved:null,ended:null,shown:false,rating:null,pred:null,allow:0,
  lastMove:0,lastMoveMs:0,off:new V3(),hintT:'',note:'',quitting:false,btn:null,seqSeen:-1};
 window.__pik.svx=SVX;
+DBLQ.unshift(()=>SVX.on?false:undefined);
+function svxForget(){try{sessionStorage.removeItem('pik_3d_session')}catch{}}
+window.addEventListener('pagehide',()=>{
+ const c=SVX.c;
+ if(!XH.url||!SVX.on||SVX.ended||!c||c.left||!c.room.reconnectionToken)return;
+ try{sessionStorage.setItem('pik_3d_session',JSON.stringify({token:c.room.reconnectionToken,url:XH.url,
+  uid:walUid(),ranked:SVX.ranked,until:Date.now()+30000}))}catch{}
+});
+async function svxRestore(){
+ let x;try{x=JSON.parse(sessionStorage.getItem('pik_3d_session'))}catch{}
+ svxForget();
+ if(!x||!XH.url||x.url!==XH.url||x.uid!==walUid()||!(x.until>Date.now())||!x.token)return;
+ const g=++XH.gen;
+ XH.st='busy';XH.msg='Đang trở lại trận…';show('xh');
+ try{
+  const C=await xhLib();
+  if(g!==XH.gen)return;
+  if(x.uid!==walUid())throw Error();
+  const r=await new C.Client(XH.url).reconnect(x.token);
+  if(g!==XH.gen||x.uid!==walUid()){await r.leave(true);throw Error()}
+  XH.st=x.ranked?'match':'idle';XH.msg='';
+  await svxStart(r,{ranked:x.ranked,back:'xh'});
+ }catch{
+  if(g!==XH.gen)return;
+  XH.st='idle';XH.msg='Không thể vào lại trận trước.';xhRender();
+ }
+}
 const SVX_DELAY=.12; // vẽ đối thủ trễ hơn mẫu vị trí mới nhất (giây), đủ để luôn có hai mẫu mà nội suy
 const svxOpp=()=>SVX.c&&SVX.c.opp.name?(SVX.c.opp.bot?'Máy · ':'')+SVX.c.opp.name:'Đối thủ';
 function svxNote(t){SVX.note=t||'';let el=$('svxNote');
@@ -5532,12 +5560,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>#svxNote{position:absolute;
 background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 14px;font-weight:800;max-width:min(320px,86vw);text-align:center}</style>`);
 // Vào trận với một phòng đã nối (Colyseus Room). ranked: phòng xếp hạng (có MMR). back: 'xh' thì hết trận về màn Xếp hạng.
 async function svxStart(room,o={}){
+ room.reconnection.minUptime=0;
  if(SVX.on)svxQuit('');
  Object.assign(SVX,{on:true,ready:false,ranked:!!o.ranked,back:o.back||'home',ended:null,shown:false,rating:null,pred:null,allow:0,lastMove:0,lastMoveMs:0,hintT:'',quitting:false,seqSeen:-1});
  SVX.off.set(0,0,0);SVX.saved={ai:pick.ai,diff,rules,autoP};
  let welcomed;const got=new Promise(r=>welcomed=r);
  const c=SVX.c=svxCore(room,{on:{
-  welcome:()=>{welcomed(true);if(SVX.ready)svxSync()},
+  welcome:()=>{welcomed(true);if(SVX.ready){svxSync();room.send('ready3d',{})}},
   countdown:()=>{},
   serve:e=>{if(SVX.ready)svxServe(e)},
   launch:e=>{if(SVX.ready)svxLaunch(e)},
@@ -5547,7 +5576,7 @@ async function svxStart(room,o={}){
   end:e=>{if(SVX.ready)svxEnd(e)},
   reject:e=>svxReject(e),
   rating:r=>svxRating(r),
-  cancel:()=>svxQuit('Trận bị hủy vì một bên không vào kịp. Không tính kết quả.'),
+  cancel:e=>svxQuit((e?.reason||'Trận bị hủy vì một bên không vào kịp')+'. Không tính kết quả.'),
   drop:()=>svxNote('Mất kết nối với máy chủ trận. Đang vào lại…'),
   reconnect:()=>svxNote(''),
   leave:()=>{if(SVX.c===c&&SVX.on&&!SVX.ended&&!SVX.quitting)svxQuit('Mất kết nối với máy chủ trận.')}}});
@@ -5556,11 +5585,18 @@ async function svxStart(room,o={}){
  if(!ok){svxQuit('Máy chủ trận không trả lời. Thử lại sau nhé.');return}
  diff='mid';rules=c.rules==='std'?'std':'fast';autoP=HASH.includes('svxauto'); // svxauto: chỉ để thử, nhân vật của mình tự chơi
  if(!CH[pick.ai]||pick.ai===pick.me)pick.ai=Object.keys(CH).find(k=>k!==pick.me);
- await startMatch();
+ try{
+  await Promise.all([loadCharacter(pick.me),loadCharacter(pick.ai)]);
+  if(SVX.c!==c||!SVX.on)return;
+  await startMatch();
+ }catch{
+  if(SVX.c===c&&SVX.on)svxQuit('Không tải được sân. Vui lòng thử lại.');
+  return;
+ }
  if(SVX.c!==c||!SVX.on)return;
  TARGET=c.target;SVX.ready=true;
  $('nP').textContent=c.meName||myName();$('nA').textContent=svxOpp();$('bRestart').hidden=true;
- svxSync()}
+ svxSync();room.send('ready3d',{})}
 // vẽ lại đúng lúc vừa vào (hoặc vào lại): tỷ số, lượt giao, bóng đang bay
 function svxSync(){const c=SVX.c;score[0]=c.score[0];score[1]=c.score[1];server=c.server;hud();SVX.seqSeen=-1;
  if(c.phase==='ended'&&c.ended){svxEnd(c.ended);return}
@@ -5606,7 +5642,7 @@ function svxPoint(e){SVX.pred=null;B.miss=null;
  score[0]=e.score[0];score[1]=e.score[1];server=e.server;hud();
  if(!e.finished&&state==='over')state='point';
  if(state==='point')pointWait=99} // giao tiếp theo khi máy chủ báo
-function svxEnd(e){if(SVX.ended&&SVX.shown)return;SVX.ended=e;SVX.pred=null;
+function svxEnd(e){if(SVX.ended&&SVX.shown)return;SVX.ended=e;svxForget();SVX.pred=null;
  score[0]=e.score[0];score[1]=e.score[1];hud();B.live=false;mark.visible=false;
  if(state!=='over'){state='over';FETCH=null}
  setTimeout(()=>{if(SVX.on&&SVX.ended===e&&!SVX.shown)showOver(e.winner)},e.forfeit?600:1800)}
@@ -5616,7 +5652,7 @@ function svxReject(e){const c=SVX.c;dlog('SVX reject',e.type,e.reason);
 function svxRating(r){SVX.rating=r;if(XH.url&&SVX.ranked){XH.rating=r;XH.st='done'}
  if(SVX.shown&&!$('over').hidden)$('oTip').innerHTML='<b>Kết quả:</b> '+xhRatingText(r).replace(/[<>&]/g,'')}
 // rời chế độ trận qua máy chủ, về màn trước. msg: câu báo ở màn Xếp hạng (hoặc trang chủ)
-function svxQuit(msg){if(!SVX.on||SVX.quitting)return;SVX.quitting=true;
+function svxQuit(msg){if(!SVX.on||SVX.quitting)return;SVX.quitting=true;svxForget();
  const c=SVX.c,mid=!SVX.ended&&!!c&&!c.left&&SVX.ready,s=SVX.saved;
  SVX.on=false;SVX.ready=false;SVX.pred=null;
  if(c)c.leave(true);
@@ -5632,10 +5668,12 @@ function svxQuit(msg){if(!SVX.on||SVX.quitting)return;SVX.quitting=true;
  SVX.quitting=false}
 let svxToHome=()=>{};
 // Phòng 1v1 thường (không tính MMR): vào phòng pik_1v1 còn chỗ, hoặc mở phòng mới chờ người thứ hai.
-async function svxQuick(){if(SVX.on||XH.st==='busy')return;XH.st='busy';XH.msg='Đang vào phòng 1v1…';xhRender();
- try{const C=await xhLib(),cl=new C.Client(XH.url),r=await cl.joinOrCreate('pik_1v1',{name:myName().slice(0,24),rules:'fast'});
+async function svxQuick(){if(SVX.on||!['idle','done'].includes(XH.st))return;const g=++XH.gen;XH.st='busy';XH.msg='Đang vào phòng 1v1…';xhRender();
+ try{const C=await xhLib();if(g!==XH.gen)return;
+  const r=await new C.Client(XH.url).joinOrCreate('pik_1v1',{name:myName().slice(0,24),rules:'fast',wait3d:true});
+  if(g!==XH.gen){await r.leave(true);return}
   XH.st='idle';XH.msg='';await svxStart(r,{ranked:false,back:'xh'})}
- catch(e){XH.st='idle';XH.msg='Không vào được phòng 1v1: '+String(e&&e.message||e);xhRender()}}
+ catch(e){if(g!==XH.gen)return;XH.st='idle';XH.msg='Không vào được phòng 1v1: '+String(e&&e.message||e);xhRender()}}
 // mỗi khung hình, sau update của game: đặt bóng theo máy chủ, báo vị trí của mình, chữ chờ trận
 function svxFrame(dt){const c=SVX.c;if(!c||!c.synced())return;const t=c.now();
  if(state==='rally'&&(SVX.pred||c.tr)){const st=svxBall(t);if(st){svxSetB(st);B.live=true}}
@@ -5691,7 +5729,8 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
 onHook('start',()=>{if(SVX.on)S8.kind='rank'});
 // test only (#test..., hoặc đuôi # có svxtest=<máy chủ>): vào thẳng phòng 1v1 trên sân 3D để thử bằng trình duyệt không người
 {const m=HASH.match(/svxtest=([\w.:-]+)/);if(m&&/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(m[1])){const url='http://'+m[1];
- const s=document.createElement('script');s.src=url+'/colyseus.js';s.onload=async()=>{try{const r=await new window.Colyseus.Client(url).joinOrCreate('pik_1v1',{name:(HASH.match(/svxname=(\w+)/)||[,'Thử'])[1],rules:'fast'});await svxStart(r)}catch(e){console.log('SVXERR',e&&e.message)}};document.head.append(s)}}
+ const s=document.createElement('script');s.src=url+'/colyseus.js';s.onload=async()=>{try{const r=await new window.Colyseus.Client(url).joinOrCreate('pik_1v1',{wait3d:true,name:(HASH.match(/svxname=(\w+)/)||[,'Thử'])[1],rules:'fast'});await svxStart(r)}catch(e){console.log('SVXERR',e&&e.message)}};document.head.append(s)}}
+if(XH.url)void svxRestore();
 // ===TRẬN MÁY CHỦ HẾT===
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();

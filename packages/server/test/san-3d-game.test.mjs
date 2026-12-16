@@ -25,7 +25,8 @@ function section(start, end) {
 const CORE = section('// ===TRẬN MÁY CHỦ: LÕI===', '// ===TRẬN MÁY CHỦ: SÂN 3D===');
 const GLUE = section('// ===TRẬN MÁY CHỦ: SÂN 3D===', '// ===TRẬN MÁY CHỦ HẾT===');
 
-const SCALE = 6;
+// Timer thô trên Windows: giới hạn hệ số tua, giữ nguyên ngưỡng kiểm độ trễ.
+const SCALE = process.platform === 'win32' ? 2 : 6;
 let srv, url;
 before(async () => {
   config.timeScale = SCALE;
@@ -96,7 +97,7 @@ function player(room, seed) {
     if (core.phase === 'rally' || core.phase === 'point') { const q = core.oppAt(now - 0.12); if (q) st.oppZ.push(q.z); }
     if (serveAt != null && now >= serveAt && core.phase === 'serve') { serveAt = null; core.serve('giu', 0); }
     // máy chủ chạy nhanh gấp SCALE lần nên đồng hồ trận chỉ nhích theo bước 1/60 s thật (0,1 s trận): gửi trễ một chút để không bị "future"
-    if (plan && now >= plan.at + 0.07) { const p = plan; plan = null; st.myHits++; core.hit(p.at, p.kind, p.aim, -0.05); }
+    if (plan && now >= plan.at + 0.07 * SCALE / 6) { const p = plan; plan = null; st.myHits++; core.hit(p.at, p.kind, p.aim, -0.05); }
   }, 4);
   return { core, st, room, stop: () => { clearInterval(tick); core.leave(true); } };
 }
@@ -197,4 +198,47 @@ test('game: trận xếp hạng vào sân 3D bằng chỗ đã giữ, trang 2D c
   assert.match(GLUE, /dailyAdd=\(\.\.\.a\)=>\{if\(SVX\.on\)return;/);
   // địa chỉ thử chỉ nhận máy cục bộ
   assert.match(GLUE, /\/\^\(localhost\|127\\\.0\\\.0\\\.1\)\(:\\d\+\)\?\$\//);
+});
+
+test('1v1 bỏ chọn Đôi tạm thời, hủy lượt vào muộn không mở sân', async () => {
+  const ctx = vm.createContext({ SVX: { on: true }, prefs: { dbl: true }, DBLQ: [], XH: { st: 'idle', gen: 0 },
+    xhRender() {}, myName: () => 'An', svxStart: () => assert.fail('đã hủy') });
+  vm.runInContext(html.match(/const wantDbl=.*/)[0] + '\n' + GLUE.match(/DBLQ.unshift.*/)[0], ctx);
+  assert.equal(vm.runInContext('wantDbl()', ctx), false);
+  ctx.SVX.on = false;
+  assert.equal(vm.runInContext('wantDbl()', ctx), true);
+  let resolve, left = false;
+  ctx.xhLib = () => ({ Client: class { joinOrCreate() { return new Promise(r => resolve = r); } } });
+  const p = vm.runInContext(section('async function svxQuick()', '// mỗi khung hình, sau update') + '\nsvxQuick()', ctx);
+  await until(() => !!resolve);
+  ctx.XH.gen++;
+  ctx.XH.st = 'queue';
+  resolve({ leave: async consent => { left = consent; } });
+  await p;
+  assert.equal(left, true);
+  assert.equal(ctx.XH.st, 'queue');
+});
+
+test('reload 3D chỉ dùng lại phiếu của cùng tài khoản, đúng máy chủ và còn hạn', async () => {
+  const data = new Map();
+  const sessionStorage = { getItem: k => data.get(k), setItem: (k,v) => data.set(k,v), removeItem: k => data.delete(k) };
+  let save, uid = 'an', calls = 0, starts = 0;
+  const XH = { url: 'http://localhost:2567', gen: 0 };
+  const SVX = { on: true, ranked: true, c: { room: { reconnectionToken: 'room:token' } } };
+  const ctx = vm.createContext({ XH, SVX, sessionStorage, walUid: () => uid,
+    window: { addEventListener: (_, fn) => { save = fn; } }, show() {}, xhRender() {},
+    xhLib: () => ({ Client: class { async reconnect(t) { calls++; assert.equal(t, 'room:token'); return {}; } } }),
+    svxStart: (_, opts) => { if (opts.ranked) starts++; } });
+  vm.runInContext(section('function svxForget()', 'const SVX_DELAY'), ctx);
+  save(); uid = 'binh'; await ctx.svxRestore();
+  assert.equal(data.size, 0);
+  uid = 'an'; save(); XH.url += '/other'; await ctx.svxRestore();
+  save(); const key = 'pik_3d_session';
+  data.set(key, JSON.stringify({ ...JSON.parse(data.get(key)), until: 1 }));
+  await ctx.svxRestore();
+  assert.equal(calls, 0);
+  save(); await ctx.svxRestore(); await ctx.svxRestore();
+  assert.equal(calls, 1);
+  assert.equal(starts, 1);
+  SVX.ended = {}; save(); assert.equal(data.size, 0);
 });
