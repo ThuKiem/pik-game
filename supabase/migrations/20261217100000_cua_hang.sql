@@ -252,6 +252,9 @@ begin
   if p_key is null or p_key !~ '^[A-Za-z0-9_-]{8,64}$' then raise exception 'thiếu khóa đơn' using errcode = '22023'; end if;
   perform pik_wallet_ensure(uid);
   select * into w from pik_wallet where user_id = uid for update;          -- khóa 1: ví
+  -- Giờ tính giá và hạn lấy sau khi có khóa, không lấy giờ bắt đầu giao dịch: lệnh bắt đầu trước nhưng chờ khóa
+  -- thì tính sau lệnh vừa xong, nên hạn cộng dồn không vượt 60 ngày chỉ vì hai lệnh đến cùng lúc.
+  at := clock_timestamp();
 
   select * into o from pik_shop_order where user_id = uid and key = p_key;
   if found then
