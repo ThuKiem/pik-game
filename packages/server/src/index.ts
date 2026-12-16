@@ -9,6 +9,7 @@ import { MatchRoom } from './room.ts';
 import { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, ranked } from './ranked.ts';
 import { storeFromEnv } from './store.ts';
 import { TICKET_MIN_SECRET } from './ticket.ts';
+import { DoublesRoom, DoublesTestRoom, ROOM_DOUBLES, ROOM_DOUBLES_TEST } from './doubles-room.ts';
 
 export { MatchRoom, config } from './room.ts';
 export { MatchEngine, seededRand } from './engine.ts';
@@ -19,6 +20,8 @@ export { MemoryStore, SupabaseStore, storeFromEnv, QUALIFIED } from './store.ts'
 export { BotPlayer } from './bot.ts';
 export { DoublesEngine, ASSIGN_SPEED } from './doubles-engine.ts';
 export { SeatAuto } from './seat-auto.ts';
+export { SeatBot } from './doubles-bot.ts';
+export { DoublesRoom, DoublesTestRoom, ROOM_DOUBLES, ROOM_DOUBLES_TEST, doubles, pendingDoubles, doublesFromEnv } from './doubles-room.ts';
 export * from './ticket.ts';
 export * from './rating.ts';
 export * from './rewards.ts';
@@ -52,6 +55,8 @@ export interface StartOptions {
   ticketSecret?: string;
   /** Chỉ nhận tài khoản đã xác nhận email (cờ `verified` trong vé). Mặc định tắt. */
   requireVerified?: boolean;
+  /** Mở đánh đôi 2v2 thử (pik_doi_tran, pik_doi_thu). Mặc định tắt; main.ts bật bằng PIK_2V2=1 (không bao giờ ở production). */
+  doubles?: boolean;
 }
 
 /**
@@ -81,6 +86,10 @@ export async function startServer(opts: StartOptions = {}) {
     if (opts.storeFromEnv) ranked.store = storeFromEnv();
     if (opts.ticketSecret !== undefined) ranked.ticketSecret = opts.ticketSecret;
     if (opts.requireVerified !== undefined) ranked.requireVerified = opts.requireVerified;
+  }
+  if (opts.doubles) {
+    gs.define(ROOM_DOUBLES, DoublesRoom);
+    gs.define(ROOM_DOUBLES_TEST, DoublesTestRoom);
   }
   const port = opts.port ?? 2567;
   await gs.listen(port, opts.host);

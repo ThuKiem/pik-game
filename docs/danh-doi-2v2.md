@@ -39,10 +39,10 @@ Mọi chế độ 2v2 chỉ mở khi máy chủ chạy với `PIK_2V2=1`, mặc 
 
 ### Thứ tự sự kiện và lấy lại trạng thái
 
-- Mỗi sự kiện máy chủ phát trong phòng trận có `seq`: số nguyên tăng dần 1, tính chung mọi loại sự kiện của trận (kể cả `callout`, mỗi người chỉ nhận một phần nên có thể thấy nhảy số — xem dưới).
+- Mỗi sự kiện máy chủ phát cho **cả phòng** có `seq`: số nguyên tăng dần 1, tính chung mọi loại sự kiện của trận. Tin riêng (`welcome`, `snapshot`, `callout`, `result`, `reject`, `pong`) không có `seq` và không làm nhảy số.
 - `rallyId` tăng 1 mỗi lần dựng một lượt giao (kể cả giao lại sau rớt mạng). Mọi `launch`, `assign`, `point` mang `rallyId` của pha đó; máy khách bỏ sự kiện có `rallyId` cũ hơn pha đang vẽ.
 - `shot` là số thứ tự cú đánh trong trận (giống `seq` của `launch` 1v1).
-- Mất sự kiện: nếu `seq` nhảy (bỏ qua các `seq` có trong `gapOk`, là số của tin riêng không gửi cho mình), gửi `sync {}`. Máy chủ trả `snapshot` đầy đủ. Máy khách cũng nhận `snapshot` ngay sau `welcome` và sau khi vào lại. `snapshot.seq` là `seq` của sự kiện cuối cùng đã tính trong ảnh đó: bỏ mọi sự kiện có `seq` ≤ số đó.
+- Mất sự kiện: nếu `seq` nhảy, gửi `sync {}`. Máy chủ trả `snapshot` đầy đủ. Máy khách cũng nhận `snapshot` ngay sau `welcome` và sau khi vào lại. `snapshot.seq` là `seq` của sự kiện cuối cùng đã tính trong ảnh đó: bỏ mọi sự kiện có `seq` ≤ số đó.
 - Đơn giản hơn: máy khách được phép gửi `sync` bất cứ lúc nào (tối đa 1 lần/giây; vượt thì `reject` `rate-limit`).
 
 ### Mã lỗi
@@ -82,6 +82,7 @@ Mã đóng kết nối: `4003` bị mời ra vì gian lận, `4004` hủy trận
 | Nhóm (mời bạn) | `pik_doi_nhom` | Máy khách (`create`) | `create` hoặc `joinById(mã nhóm)` + vé |
 | Hàng chờ đôi | `pik_doi_cho` | Máy chủ (một phòng chung) | `joinOrCreate` + vé (một người) hoặc khóa nhóm (cả cặp) |
 | Trận đôi | `pik_doi_tran` | Chỉ máy chủ | `consumeSeatReservation(reservation)` |
+| Phòng thử trên máy | `pik_doi_thu` | Máy khách | `joinOrCreate` không vé (mục 10). Không ghi gì, chỉ để kiểm giao diện và mạng |
 
 ### Vé
 
@@ -257,7 +258,7 @@ Giao, phân công, đánh trả:
 Gọi đồng đội (chỉ đồng đội nhận; người gửi không nhận lại):
 
 ```json
-{ "type": "callout", "seq": 12, "t": 9.4, "seat": "A1", "k": "mine" }
+{ "type": "callout", "t": 9.4, "seat": "A1", "k": "mine" }
 ```
 
 Mất mạng → tạm dừng → bot thay:
@@ -404,3 +405,31 @@ Kiểm thử và mô phỏng:
 npm test -w @pik/server                                   # gồm test/doubles.test.mjs và mốc 1v1 test/moc-1v1.test.mjs
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON packages/server/scripts/mo-phong-doi.mjs 1000   # 1.000 trận đôi, trễ 150 ms khứ hồi
 ```
+
+## 10. Chạy thử 4 phiên trên máy (PR 2)
+
+```
+npm ci
+PIK_2V2=1 npm run start:server          # Windows PowerShell: $env:PIK_2V2=1; npm run start:server
+```
+
+Máy chủ in `Đánh đôi 2v2: BẬT`. Phòng `pik_doi_thu` (không vé, không ghi thưởng) nhận tùy chọn:
+
+```json
+{ "name": "An", "char": "kens", "seat": "A1", "bots": 0, "rules": "fast", "wait3d": true }
+```
+
+- Người thứ nhất `joinOrCreate('pik_doi_thu', …)`. Ba người sau `joinById(roomId, …)` (hoặc `joinOrCreate`, sẽ vào phòng đang chờ). Ghế điền theo thứ tự A1, B1, A2, B2; `seat` xin một ghế cụ thể nếu còn trống.
+- `bots`: số bot lấp từ cuối (ví dụ `bots: 3` để một người chơi với 3 bot, `bots: 2` cho hai tab). Chỉ người tạo phòng đặt được.
+- `rules`: `fast` hoặc `std`, chỉ người tạo phòng đặt.
+- Trận bắt đầu khi đủ người và mọi máy có `wait3d` đã gửi `ready3d`. Quá 20 giây chưa đủ người thì phòng gửi `cancel` và đóng.
+- Mở 4 phiên: 4 tab trình duyệt (hoặc 4 máy cùng Wi-Fi tới `http://<IP>:2567`). Giả lập trễ: kiểm thử dùng `gs.simulateLatency(ms)`.
+- Đổi thời gian để thử nhanh: biến `doubles` trong `packages/server/src/doubles-room.ts` (`pauseS`, `rejoinS`, `absentS`, `teamAbsentS`).
+
+Kiểm thử phòng: `npm run test:doi -w @pik/server` (khoảng 1 phút): 4 máy qua WebSocket thật ở trễ 150 ms khứ hồi đánh hết trận, gọi đồng đội, rớt mạng (về kịp, bot thay rồi trả quyền, hai người rớt cùng lúc, lần thứ ba), chủ động thoát, cả đội vắng, hai đội cùng vắng, một người với ba bot.
+
+Cách áp dụng quy định khi rớt mạng (PR 2):
+
+- Hết 60 giây quyền vào lại mà chưa về thì tính **bỏ trận** ngay (không chờ đủ 90 giây cộng dồn), vì người đó không còn cách nào trở lại.
+- Bot thay người lấy mức theo MMR của người đó, tối đa Vừa. Bot lấp chỗ từ đầu ở phòng thử là Vừa.
+- `end` chỉ phát một lần; người vào lại sau khi hết trận nhận lại `end` (và `result` khi PR 4 có kho).
