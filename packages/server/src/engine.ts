@@ -154,6 +154,7 @@ export class MatchEngine {
   private pos: [Pos, Pos] = [{ x: 0, z: COURT.L / 2 }, { x: 0, z: -COURT.L / 2 }];
   private hist: [{ t: number; x: number; z: number }[], { t: number; x: number; z: number }[]] = [[], []];
   private paused = new Set<Side>();
+  private replayUsed = false;
   private beforePause: Phase = 'waiting';
   private startT = 0;
   private events: EngineEvent[] = [];
@@ -198,6 +199,7 @@ export class MatchEngine {
   private setPhase(p: Phase) { this.phase = p; this.phaseT = this.now; }
 
   private setupServe(replay = false) {
+    this.replayUsed = replay;
     this.ball = null;
     const sp = serveSpots(this.server, this.score[this.server]);
     this.serveX = sp.serveX;
@@ -392,6 +394,8 @@ export class MatchEngine {
   /** Một bên rớt mạng: dừng đồng hồ. Pha đang đánh dở bị hủy, vào lại thì giao lại với tỷ số cũ. */
   pause(side: Side): void {
     if (this.phase === 'ended' || this.phase === 'waiting') return;
+    // Chung một lần giao lại cho cả hai bên. Lần rớt tiếp theo không dừng pha đang diễn ra.
+    if (this.replayUsed && (this.phase === 'serve' || this.phase === 'rally')) return;
     if (!this.paused.size) this.beforePause = this.phase;
     this.paused.add(side);
     this.phase = 'paused';

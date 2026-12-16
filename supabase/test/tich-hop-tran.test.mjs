@@ -132,7 +132,7 @@ function oracle() {
     for (const x of humans) {
       const u = x.user_id, won = x.side === p.winner;
       const rule = matchStarRule({ vsBot, bot, won, forfeit: p.forfeit, duration: p.duration, rallies: p.rallies, strokes: p.strokes[x.side],
-        verified: verified(u), played: get(st.played1, u), pairToday });
+        verified: verified(u), played: get(st.played1, u) + get(st.counts2, u), pairToday });
       const before = get(st.mmr1, u, 1000);
       const after = vsBot ? before : mmr[u].after;
       out[u] = { side: x.side, reason: rule.reason, want: rule.want, stars: pay(day, u, rule.want), before, after };
@@ -389,6 +389,7 @@ test('tích hợp: kết quả trận, MMR, Sao, nhiệm vụ, XP Pass', { skip,
     assert.equal(O.get(O.st.counts2, W), 10, 'đủ 10 trận đôi được tính');
     const res = await rec1(p1Of(normal1[n++ % normal1.length].r, { uid: W }, { uid: V[4] }), 'chỉ chơi đôi');
     onlyDoubles = res.players.find((x) => x.user_id === W).stars_reason;
+    assert.notEqual(onlyDoubles, 'new_account');
   }
   // 4c) Trần 200 Sao mỗi ngày chung 1v1 và 2v2: một người thắng bot Pro liên tục tới trần, rồi một trận đôi thường có bot
   {
