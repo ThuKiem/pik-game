@@ -151,7 +151,7 @@ Mỗi lần bóng sang sân một đội, máy chủ chọn **một** ghế ph�
 | `sync` | `{}` | xin `snapshot` |
 | `leave` | — | dùng `room.leave(true)`: chủ động thoát = bỏ trận |
 
-Giới hạn chung 60 tin/giây như 1v1.
+Giới hạn chung 60 tin/giây như 1v1, tính theo giờ trận: khi kiểm thử tua đồng hồ trọng tài thì giới hạn giờ thật nhân theo hệ số tua (`rateLimit2`), sản xuất luôn hệ số 1. Vượt giới hạn thì phòng bỏ tin, kể cả `hit` và `serve`, và chỉ gửi một `reject rate-limit` mỗi giây.
 
 ### 4.2 Máy chủ → máy khách
 
