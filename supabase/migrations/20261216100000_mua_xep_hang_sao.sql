@@ -74,7 +74,7 @@ create index if not exists pik_match_day on public.pik_match(created_at);
 alter table public.pik_star_ledger drop constraint if exists pik_star_ledger_reason;
 alter table public.pik_star_ledger add constraint pik_star_ledger_reason
   check (reason in ('open','drill','ai_win','tour_champ','daily','daily_streak','buy_item','buy_color','admin',
-                    'ranked_win','ranked_loss','bot_win','bot_loss'));
+                    'ranked_win','ranked_loss','bot_win','bot_loss','shop_rent','shop_buy'));   -- 2 lý do cuối: cửa hàng (20261217100000_cua_hang.sql)
 
 -- ---------- quyền ----------
 alter table public.pik_tier enable row level security;
