@@ -18,7 +18,7 @@
 .duoTeam,.duoPair{display:grid;grid-template-columns:1fr 1fr;gap:5%;justify-content:center}
 .duoCard,#duo .duoTeam button,.duoPair>div{border:3px solid #192a40;background:white;border-radius:18px;box-shadow:0 4px #192a40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px;min-width:0}
 #duo img{display:block;width:100%;height:clamp(95px,24vh,218px);object-fit:contain;object-position:center;border-radius:12px;background:white;padding:3px}
-.duoMoon{display:block;aspect-ratio:1;width:100%;max-width:min(24vh,218px);border-radius:12px;background:url(./moon.png) center 16.8%/115.6% auto no-repeat}
+.duoMoon{display:block;aspect-ratio:1;width:100%;max-width:min(24vh,218px);border-radius:12px;background:url(./moon.webp) center 16.8%/115.6% auto no-repeat}
 .duoCard strong{font:800 21px/1.25 "Baloo 2",sans-serif;margin-top:6px}
 .duoCard span{color:#197250;font-size:14px}
 #duo .duoTeam button,.duoPair>div{border:2px dashed #a29785;background:#fffdf5;color:#675f54;box-shadow:none}
