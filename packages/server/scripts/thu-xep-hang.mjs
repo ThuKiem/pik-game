@@ -12,6 +12,8 @@ import { readFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { startServer, ranked, MemoryStore, resetQueue } from '../src/index.ts';
+import { TIERS, tierOf } from '../src/rating.ts';
+import { STAR_RULES, vnDay } from '../src/rewards.ts';
 import { startFakeSupabase, ACCOUNTS, PASSWORD } from '../test/gia-supabase-http.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -20,7 +22,27 @@ const secret = randomBytes(32).toString('base64url');
 const requireVerified = process.env.PIK_RANKED_VERIFIED === '1';
 
 const store = new MemoryStore();
-const sb = await startFakeSupabase({ secret, port: 8767 });
+// Sao xếp hạng cần email đã xác minh và 10 trận: tài khoản thử đã xác minh coi như đã chơi đủ 10 trận để thấy Sao ngay.
+for (const a of ACCOUNTS) Object.assign(store.account(a.id), { verified: a.verified, aiMatches: a.verified ? 10 : 0 });
+// Mẫu đọc cho giao diện cục bộ. Chỉ thêm lịch sử minh họa khi bật XH_SAMPLE_SEASON.
+function rankedMe(uid) {
+  const r = store.rating(uid), w = store.wallet(uid), a = store.account(uid);
+  const next = TIERS.find(t => t.min > r.mmr);
+  const today = w.day === vnDay(store.clock()) ? w.today : 0;
+  const sample = process.env.XH_SAMPLE_SEASON === '1';
+  const played = a.aiMatches + a.qualified;
+  return {
+    mmr: r.mmr, tier: tierOf(r.mmr),
+    next_tier: next ? { name: next.name, min_mmr: next.min } : null,
+    ranked_played: r.rankedPlayed, ranked_won: r.rankedWon, bot_played: r.botPlayed,
+    stars: { balance: w.stars, rev: w.rev, match_today: today, match_cap: STAR_RULES.matchCap },
+    eligible: { verified: a.verified, played, need_played: STAR_RULES.minPlayed, ranked_stars: a.verified && played >= STAR_RULES.minPlayed },
+    season: sample ? { id: 'demo', name: 'Mùa thử', ends_at: new Date(Date.now() + 14*86400000).toISOString() } : null,
+    season_stats: null,
+    history: sample ? [{ name: 'Mùa mẫu', final_mmr: 1240, peak_mmr: 1262, final_tier: 'Silver', played: 30, won: 17, stars: 520 }] : [],
+  };
+}
+const sb = await startFakeSupabase({ secret, port: 8767, rankedMe });
 const srv = await startServer({ port: 2567, ranked: true, ticketSecret: secret, requireVerified });
 ranked.store = store;
 if (process.env.XH_BOT_AFTER) resetQueue({ botAfter: Number(process.env.XH_BOT_AFTER) });
@@ -32,6 +54,7 @@ function report() {
     soTran: store.matches.size,
     tran: [...store.matches.values()].map(({ rec, out }) => ({ maTran: rec.matchId, gapMay: out.vsBot, benThang: rec.winner, tySo: rec.score, boTran: rec.forfeit, nguoiChoi: out.players })),
     mmr: Object.fromEntries([...store.ratings].map(([uid, r]) => [ACCOUNTS.find((a) => a.id === uid)?.email ?? uid, r])),
+    vi: Object.fromEntries([...store.wallets].map(([uid, w]) => [ACCOUNTS.find((a) => a.id === uid)?.email ?? uid, w])),
     veDaCap: sb.tickets,
   };
 }

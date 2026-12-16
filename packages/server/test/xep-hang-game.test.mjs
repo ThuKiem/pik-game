@@ -103,7 +103,7 @@ test('xhServer: chỉ mở với cờ thử, địa chỉ lấy từ danh sách 
   assert.equal(g.ctx.xhServer('#xhlocal', 'thu.pik-game.pages.dev'), 'http://localhost:2567');
   assert.equal(g.ctx.xhServer('#xhlocal', 'pik-game.pages.dev'), '', 'bản chính thức không mở xếp hạng');
   assert.equal(g.ctx.xhServer('#xhlocal=https://la.example', 'localhost'), 'http://localhost:2567', 'không lấy địa chỉ từ link');
-  assert.equal(g.ctx.xhRatingText({ vsBot: false, before: 1000, after: 1016, delta: 16, tier: 'Bronze' }), 'MMR 1000 → 1016 (+16) · Bậc Bronze');
+  assert.equal(g.ctx.xhRatingText({ vsBot: false, before: 1000, after: 1016, delta: 16, tier: 'Bronze' }), 'MMR 1000 → 1016 (+16) · Bậc Đồng');
   assert.equal(g.ctx.xhRatingText({ vsBot: true, before: 1000, after: 1000, delta: 0, tier: 'Bronze' }), 'Trận gặp máy: MMR giữ nguyên 1000.');
 });
 
@@ -150,7 +150,7 @@ test('trọn luồng: đăng nhập, lấy vé, ghép trận, đánh hết trậ
   assert.equal(pb.ratings.length, 1);
   const ra = pa.ratings[0];
   assert.equal(ra.delta, winner === AN ? 16 : -16);
-  assert.equal(a.ctx.xhRatingText(ra), winner === AN ? 'MMR 1000 → 1016 (+16) · Bậc Bronze' : 'MMR 1000 → 984 (-16) · Bậc Bronze');
+  assert.equal(a.ctx.xhRatingText(ra), winner === AN ? 'MMR 1000 → 1016 (+16) · Bậc Đồng' : 'MMR 1000 → 984 (-16) · Bậc Đồng');
   await pa.stop(); await pb.stop();
 });
 
@@ -259,4 +259,21 @@ test('không nối được máy chủ trận thì game báo lỗi và cho vào 
   await a.ctx.xhStart();
   assert.equal(a.state().st, 'idle');
   assert.match(a.state().msg, /^Không vào được hàng chờ: /);
+});
+
+test('thưởng: nhận một lần, chạm trần, lý do không thưởng và ví trả lời muộn', () => {
+  const ctx = vm.createContext({ WAL: { srv: { uid:'a', rev:3, stars:30 } },
+    walSet(uid,w) { if (uid !== 'a') return false; ctx.WAL.srv = {uid,...w}; return true; },
+    walShow() {} });
+  vm.runInContext(section('function xhReward(', '// ===XẾP HẠNG THỬ: MÀN==='),ctx);
+  for (const n of [3,6,8,10,14,18,20]) assert.equal(ctx.xhReward({ stars:n, starsWant:n }), '+'+n+' ★');
+  assert.match(ctx.xhReward({ stars:2, starsWant:20 }), /trần/);
+  for (const reason of ['forfeit','short','idle','unverified','new_account','pair_limit'])
+    assert.ok(ctx.xhReward({stars:0,starsReason:reason}));
+  ctx.xhWallet('a', {rev:4, stars:50});
+  ctx.xhWallet('a', {rev:4, stars:88});
+  ctx.xhWallet('a', {rev:3, stars:30});
+  ctx.xhWallet('b', {rev:5, stars:99});
+  ctx.xhWallet('a', {rev:6, stars:-1});
+  assert.equal(ctx.WAL.srv.stars,50);
 });

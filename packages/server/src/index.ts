@@ -13,12 +13,13 @@ import { TICKET_MIN_SECRET } from './ticket.ts';
 export { MatchRoom, config } from './room.ts';
 export { MatchEngine, seededRand } from './engine.ts';
 export { AutoPlayer } from './autoplayer.ts';
-export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED, ranked, resetQueue, runQueue } from './ranked.ts';
+export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED, ranked, resetQueue, runQueue, matchRecordOf } from './ranked.ts';
 export { RankedQueue, QUEUE_DEFAULTS } from './matchmaker.ts';
-export { MemoryStore, SupabaseStore, storeFromEnv } from './store.ts';
+export { MemoryStore, SupabaseStore, storeFromEnv, QUALIFIED } from './store.ts';
 export { BotPlayer } from './bot.ts';
 export * from './ticket.ts';
 export * from './rating.ts';
+export * from './rewards.ts';
 
 /** Tên phòng 1v1 mà máy khách gọi joinOrCreate. */
 export const ROOM_1V1 = 'pik_1v1';
