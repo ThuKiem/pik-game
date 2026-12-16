@@ -252,12 +252,18 @@ async function party(uid, mode = 'doi_hang', roomId) {
   return p;
 }
 const last = (p, t) => p.msgs.filter((m) => m.type === t).at(-1);
+/** Đồng đội bấm Sẵn sàng (chủ nhóm luôn sẵn sàng), chờ chủ nhóm thấy đủ người sẵn sàng. */
+async function allReady(lead, ...mates) {
+  for (const m of mates) m.room.send('ready', { ready: true });
+  await until(() => last(lead, 'party')?.members.length === mates.length + 1 && last(lead, 'party').members.every((x) => x.ready));
+}
 
 test('mời bạn: cặp tự lập luôn cùng đội khi gặp hai người lẻ; người thứ ba có vé sai chế độ được yêu cầu lấy vé mới', { timeout: 30_000 }, async () => {
   const lead = await party('pa');
   const fr = await party('pb', 'doi_hang', lead.room.roomId);
   await until(() => last(lead, 'party')?.members.length === 2);
   assert.equal(last(fr, 'party').you, 1);
+  await allReady(lead, fr);
   const s1 = await joinQ('so1', 'doi_hang');
   const s2 = await joinQ('so2', 'doi_hang');
   lead.room.send('find', {});
@@ -274,6 +280,9 @@ test('mời bạn: cặp tự lập luôn cùng đội khi gặp hai người l�
   const l2 = await party('qa', 'doi_hang');
   const f2 = await party('qb', 'doi_thuong', l2.room.roomId);
   await until(() => last(l2, 'party')?.members.length === 2);
+  await until(() => f2.msgs.some((x) => x.type === 'party-need-ticket'));
+  f2.room.send('ready', { ready: true });
+  await until(() => last(l2, 'party')?.members[1].ready);
   l2.room.send('find', {});
   await until(() => f2.msgs.some((x) => x.type === 'party-need-ticket'));
   f2.room.send('ticket', { ticket: tk('qb', 'doi_hang') });
@@ -289,6 +298,7 @@ test('phòng bạn bè: chọn luật Chuẩn, ba người chọn đội, bot l�
   a.room.send('mode', { mode: 'doi_ban', rules: 'std' });
   c.room.send('team', { team: 1 });
   await until(() => last(a, 'party')?.members[2].team === 1 && last(a, 'party').rules === 'std');
+  await allReady(a, b, c);
   a.room.send('find', {});
   await until(() => [a, b, c].every((p) => got(p, 'matched')), 5000);
   const m = got(c, 'matched');
@@ -315,7 +325,7 @@ test('chủ nhóm hủy tìm lúc máy chủ đang đọc MMR: nhóm không vào
   try {
     const lead = await party('ca'); ps.push(lead);
     const fr = await party('cb', 'doi_hang', lead.room.roomId); ps.push(fr);
-    await until(() => last(lead, 'party')?.members.length === 2);
+    await allReady(lead, fr);
     lead.room.send('find', {});
     await until(() => slow.calls === 2);
     lead.room.send('cancel', {});
@@ -341,7 +351,7 @@ test('đồng đội rời nhóm lúc máy chủ đang đọc MMR: người đã
   try {
     const lead = await party('la'); ps.push(lead);
     const fr = await party('lb', 'doi_hang', lead.room.roomId); ps.push(fr);
-    await until(() => last(lead, 'party')?.members.length === 2);
+    await allReady(lead, fr);
     lead.room.send('find', {});
     await until(() => slow.calls === 2);
     await fr.room.leave();
@@ -381,6 +391,7 @@ test('nhóm 4 người: phòng bạn bè, chuyển sang xếp hạng rồi quay 
     await until(() => last(a, 'party')?.mode === 'doi_ban');
     const teams = last(a, 'party').members.map((m) => m.team);
     assert.deepEqual([teams.filter((t) => t === 0).length, teams.filter((t) => t === 1).length], [2, 2], 'quay lại phòng bạn bè: mỗi đội 2 người');
+    await allReady(a, ...ps.slice(1));
     a.room.send('find', {});
     await until(() => ps.every((p) => got(p, 'matched')), 5000);
     const ms = ps.map((p) => got(p, 'matched'));
@@ -388,6 +399,162 @@ test('nhóm 4 người: phòng bạn bè, chuyển sang xếp hạng rồi quay 
     assert.deepEqual(ms.map((m) => m.mySeat).sort(), ['A1', 'A2', 'B1', 'B2']);
     assert.equal(ms[0].bots, 0);
   } finally {
+    for (const p of ps) await p.room.leave().catch(() => {});
+  }
+});
+
+// ---------- nhóm hai người: mã mời, sẵn sàng, trưởng nhóm, rớt mạng (PR nhóm bạn) ----------
+
+test('nhóm: mã 6 ký tự dễ đọc, đủ 2 người thì người thứ ba bị từ chối, mã sai hoặc nhóm đã hủy báo lỗi', { timeout: 30_000 }, async () => {
+  const ps = [];
+  try {
+    const a = await party('na'); ps.push(a);
+    assert.match(a.room.roomId, /^[A-HJKMNP-Z2-9]{6}$/);
+    await until(() => last(a, 'party'));
+    assert.equal(last(a, 'party').code, a.room.roomId);
+    assert.equal(last(a, 'party').max, 2);
+    const b = await party('nb', 'doi_hang', a.room.roomId); ps.push(b);
+    await assert.rejects(party('nc', 'doi_hang', a.room.roomId), /party-full/);
+    await assert.rejects(party('nd', 'doi_hang', 'ZZZZZZ'), (e) => !!e);
+    // hủy nhóm: cả hai bị đóng 4008, mã không vào được nữa
+    const codes = [];
+    a.room.onLeave((c) => codes.push(c)); b.room.onLeave((c) => codes.push(c));
+    a.room.send('disband', {});
+    await until(() => codes.length === 2);
+    assert.deepEqual(codes, [4008, 4008]);
+    await assert.rejects(party('ne', 'doi_hang', a.room.roomId), (e) => !!e);
+    // tài khoản đã được trả: vào hàng lẻ được ngay
+    const q = await joinQ('na', 'doi_hang'); ps.push(q);
+    await until(() => got(q, 'queued'));
+  } finally { for (const p of ps) await p.room.leave().catch(() => {}); }
+});
+
+test('nhóm: đồng đội chưa sẵn sàng thì không tìm được; MMR từng người và cờ chênh 400 hiện trước khi tìm', { timeout: 30_000 }, async () => {
+  const ps = [];
+  try {
+    memoryStore2.mmr.set('ra', 1000); memoryStore2.mmr.set('rb', 1450);
+    const a = await party('ra'); ps.push(a);
+    const b = await party('rb', 'doi_hang', a.room.roomId); ps.push(b);
+    await until(() => last(a, 'party')?.members.length === 2);
+    await until(() => last(a, 'party').members.every((m) => m.mmr != null));
+    const p = last(a, 'party');
+    assert.deepEqual(p.members.map((m) => [m.mmr, m.ready, m.conn]), [[1000, true, 'on'], [1450, false, 'on']]);
+    assert.equal(p.gap, true, 'xếp hạng: chênh 450 > 400');
+    a.room.send('find', {});
+    await until(() => a.msgs.some((x) => String(x.reason).includes('not-ready')));
+    b.room.send('ready', { ready: true });
+    await until(() => last(a, 'party').members[1].ready);
+    a.room.send('find', {});
+    await until(() => a.msgs.some((x) => String(x.reason).includes('pair-gap')));
+    assert.deepEqual(inQueue('ra', 'rb'), []);
+    // đổi sang thường: đồng đội phải sẵn sàng lại và lấy vé mới; không còn cờ chênh
+    a.room.send('mode', { mode: 'doi_thuong' });
+    await until(() => last(a, 'party')?.mode === 'doi_thuong');
+    assert.equal(last(a, 'party').gap, false);
+    assert.equal(last(a, 'party').members[1].ready, false);
+    await until(() => got(a, 'party-need-ticket') && got(b, 'party-need-ticket'));
+    a.room.send('ticket', { ticket: tk('ra', 'doi_thuong') });
+    b.room.send('ticket', { ticket: tk('rb', 'doi_thuong') });
+    b.room.send('ready', { ready: true });
+    await until(() => last(a, 'party').members.every((m) => m.ticketOk && m.ready));
+    a.room.send('find', {});
+    await until(() => got(a, 'queued') && got(b, 'queued'));
+    assert.deepEqual(inQueue('ra', 'rb'), ['ra', 'rb']);
+  } finally { for (const p of ps) await p.room.leave().catch(() => {}); }
+});
+
+test('nhóm: chuyển trưởng nhóm; trưởng nhóm rời thì người còn lại làm trưởng nhóm và tìm trận được', { timeout: 30_000 }, async () => {
+  const ps = [];
+  try {
+    const a = await party('ta'); ps.push(a);
+    const b = await party('tb', 'doi_hang', a.room.roomId); ps.push(b);
+    await allReady(a, b);
+    b.room.send('lead', { slot: 0 }); // không phải trưởng nhóm: bỏ qua
+    a.room.send('lead', { slot: 1 });
+    await until(() => last(b, 'party')?.you === 0);
+    assert.equal(last(a, 'party').you, 1);
+    assert.equal(last(a, 'party').members[1].ready, false, 'đổi trưởng nhóm: người kia xác nhận lại');
+    await a.room.leave();
+    await until(() => last(b, 'party')?.members.length === 1);
+    assert.equal(last(b, 'party').you, 0);
+    b.room.send('find', {});
+    await until(() => got(b, 'queued'));
+  } finally { for (const p of ps) await p.room.leave().catch(() => {}); }
+});
+
+test('nhóm: rớt mạng lúc đang tìm thì dừng tìm; trưởng nhóm rớt thì chuyển quyền; vào lại kịp giữ chỗ, quá hạn thì rời nhóm', { timeout: 30_000 }, async () => {
+  const ps = [];
+  const old = queue2.partyRejoinS;
+  queue2.partyRejoinS = 1;
+  try {
+    const a = await party('da'); ps.push(a);
+    const b = await party('db', 'doi_hang', a.room.roomId); ps.push(b);
+    await allReady(a, b);
+    a.room.send('find', {});
+    await until(() => got(a, 'queued') && got(b, 'queued'));
+    // trưởng nhóm rớt (mất kết nối, không chủ động rời)
+    const tokenA = a.room.reconnectionToken;
+    a.room.connection.close(4999);
+    await until(() => last(b, 'party')?.you === 0 && last(b, 'party').members[1]?.conn === 'off');
+    assert.equal(last(b, 'party').queued, false, 'đang tìm thì dừng');
+    assert.deepEqual(inQueue('da', 'db'), []);
+    // vào lại kịp
+    const back = await new Client(url).reconnect(tokenA);
+    const a2 = { room: back, msgs: [] };
+    for (const t of ['party', 'reject']) back.onMessage(t, (m) => a2.msgs.push({ type: t, ...m }));
+    ps.push(a2);
+    await until(() => last(b, 'party')?.members[1]?.conn === 'on');
+    assert.equal(last(a2, 'party')?.you, 1, 'về lại làm thành viên');
+    // đồng đội rớt quá hạn: rời nhóm, tài khoản được trả
+    a2.room.connection.close(4999);
+    await until(() => last(b, 'party')?.members[1]?.conn === 'off');
+    await until(() => last(b, 'party')?.members.length === 1, 4000);
+    const q = await joinQ('da', 'doi_hang'); ps.push(q);
+    await until(() => got(q, 'queued'));
+  } finally {
+    queue2.partyRejoinS = old;
+    for (const p of ps) await p.room.leave().catch(() => {});
+  }
+});
+
+test('nhóm ghép thành công: hai người cùng đội trên trận, vào được bằng chỗ đã giữ, đúng ghế của mình', { timeout: 30_000 }, async () => {
+  const ps = [];
+  try {
+    const a = await party('ma'); ps.push(a);
+    const b = await party('mb', 'doi_hang', a.room.roomId); ps.push(b);
+    await allReady(a, b);
+    ps.push(await joinQ('mc', 'doi_hang'), await joinQ('md', 'doi_hang'));
+    a.room.send('find', {});
+    await until(() => got(a, 'queued') && got(b, 'queued'));
+    await runQueue2();
+    await until(() => got(a, 'matched') && got(b, 'matched'), 5000);
+    const [ma, mb] = [got(a, 'matched'), got(b, 'matched')];
+    assert.equal(ma.mySeat[0], mb.mySeat[0], 'cùng đội');
+    assert.notEqual(ma.mySeat, mb.mySeat);
+    for (const [p, m] of [[a, ma], [b, mb]]) {
+      const r = await new Client(url).consumeSeatReservation(m.reservation);
+      const w = await new Promise((res) => r.onMessage('welcome', res));
+      assert.equal(w.mySeat, m.mySeat);
+      ps.push({ room: r });
+    }
+  } finally { for (const p of ps) await p.room.leave().catch(() => {}); }
+});
+
+test('nhóm tìm trận khi không có ai ở hàng chờ lẻ: phòng nhóm tự chạy nhịp ghép, có BOT sau khi chờ, cả hai nhận trận cùng đội', { timeout: 30_000 }, async () => {
+  const ps = [];
+  const old = { ...queue2.q.o };
+  try {
+    resetQueue2({ botPlan: [[0.5, 2]] });
+    const a = await party('na', 'doi_thuong'); ps.push(a);
+    const b = await party('nb', 'doi_thuong', a.room.roomId); ps.push(b);
+    await allReady(a, b);
+    a.room.send('find', {});
+    await until(() => got(a, 'matched') && got(b, 'matched'), 8000);
+    const [ma, mb] = [got(a, 'matched'), got(b, 'matched')];
+    assert.equal(ma.mySeat[0], mb.mySeat[0], 'cùng đội');
+    assert.equal(ma.bots, 2);
+  } finally {
+    resetQueue2(old);
     for (const p of ps) await p.room.leave().catch(() => {});
   }
 });
