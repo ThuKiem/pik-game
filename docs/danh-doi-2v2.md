@@ -443,5 +443,7 @@ Cách áp dụng quy định khi rớt mạng (PR 2):
 - MMR đôi riêng (`pik_rating2`, từ 1.000), Elo theo đội (MMR đội = trung bình hai người, K = 32), cùng lịch mùa và 6 bậc với 1v1, chốt mùa kéo về 1.000 theo hệ số 0,5. Chỉ trận `hang` (bốn người thật lúc bắt đầu) đổi MMR.
 - Sao: `hang` thắng 20, thua 8; có bot từ đầu thắng 10, thua 3; phòng bạn bè 0. Trần chung 200 Sao trận/ngày.
 - Bỏ trận: 0 Sao, tính thua MMR kể cả khi đội thắng. Khóa hàng đôi 5 phút từ lần bỏ thứ 2, 30 phút từ lần thứ 3 trong 24 giờ (lỗi `[locked]`).
-- Đồng đội ghép ngẫu nhiên bỏ sớm (tổng điểm lúc bỏ < 11), người còn lại vẫn tích cực và thua: điểm trừ giảm 50% (`reduced: true`). Không áp cho cặp tự lập.
+- Đồng đội ghép ngẫu nhiên bỏ sớm (tổng điểm lúc bỏ < 11), người còn lại vẫn tích cực và thua: điểm trừ giảm 50% (`reduced: true`). Không áp cho người cùng nhóm lập sẵn, người `idle`, `absent` hoặc chính người bỏ trận.
+- Gặp cùng đối thủ (`pik_opp_today`, `supabase/migrations/20261218110000_doi_gioi_han_doi_thu.sql`): đếm hai chiều, trận 1v1 đếm cả 2v2 (`pair_limit`) và trận 2v2 đếm cả 1v1 (`same_opp`). Từ trận thứ 4 trong ngày gặp cùng đối thủ: không Sao trận, không nhiệm vụ, không XP Pass; MMR vẫn tính. Không đếm phòng bạn bè, trận hủy, trận gặp bot và đồng đội. Tính riêng từng tài khoản; ngày đổi lúc 00:00 giờ Việt Nam. Hai trận chung một người ghi cùng lúc thì ghi nối tiếp (khóa ví), trận sau thấy trận trước.
+- Quyết định của Trung ngày 16/12: trận `thuong` qua hàng chờ 20/8 Sao (có bot từ đầu 10/3), không MMR; phòng bạn bè không Sao, không MMR, không nhiệm vụ, không XP Pass; người bỏ trận dù đội thắng vẫn 0 Sao và trừ MMR như thua.
 - Mọi ngưỡng nằm trong bảng `pik_doi_config` để chỉnh sau mô phỏng.

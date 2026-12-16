@@ -77,7 +77,7 @@ export class MemoryStore2 implements RecordStore2 {
       if (mmrOn) {
         delta = won ? g : t === p.winner ? -Math.max(1, Math.round(MMR_K * e)) : -g;
         const early = team(t).some((m) => m !== s && m.abandoned && (m.abandon_points ?? 0) < R.earlyPoints && (!m.party || !s.party || m.party !== s.party));
-        if (delta < 0 && !s.abandoned && early && reason !== 'idle') { delta = -Math.ceil(-delta * (1 - R.reduce)); reduced = true; }
+        if (delta < 0 && !s.abandoned && early && reason !== 'idle' && reason !== 'absent') { delta = -Math.ceil(-delta * (1 - R.reduce)); reduced = true; }
       }
       const before = mmrOf(s.user_id), after = Math.max(0, before + delta);
       return { seat: s.seat, team: t, user_id: s.user_id, abandoned: s.abandoned, mmr_before: before, mmr_after: after, mmr_delta: after - before, tier: tierOf(after), reduced, stars: want, stars_want: want, stars_reason: reason, counts, wallet: null };
