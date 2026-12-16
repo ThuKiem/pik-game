@@ -10,7 +10,7 @@
 #confirm .crow{display:flex;gap:6px}#confirm .crow button{flex:1;padding:7px 8px;font-size:13px}#confirmYes{background:#ffda5b}
 .empty{grid-column:1/-1;text-align:center;padding:28px 12px;color:#50566b;font-weight:700}
 @media(max-width:700px) and (orientation:portrait){section{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:9px}aside{padding:8px;display:grid;grid-template-columns:36% 64%;align-items:center}#hero{grid-row:1/5}#kind,h2,#prog,#info{grid-column:2}.terms,#buyBtn,#confirm,#status{grid-column:1/-1;margin:4px 0}h2{font-size:17px}#grid{grid-template-columns:1fr 1fr}nav button{padding:6px 3px;font-size:12px}small{font-size:12px}main{gap:10px}}
-@media(max-height:540px) and (orientation:landscape){main{padding:6px;gap:6px;grid-template-rows:auto 1fr}header{display:none}button,nav button{font-size:12px;padding:5px}aside{padding:6px}#hero{width:min(90%,30vh)}h2{font-size:14px;margin:1px}.terms{margin:3px 0;gap:3px}.terms button,.terms b{font-size:11px;padding:2px 0}#info,#prog,#status{font-size:10px;min-height:18px}#buyBtn{padding:6px;font-size:12px}#confirm{padding:6px;font-size:11px}#grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}section{gap:7px}}
+@media(max-height:540px) and (orientation:landscape){main{padding:6px;gap:6px;grid-template-rows:auto 1fr}header{display:none}button,nav button{font-size:12px;padding:5px}aside{padding:5px;justify-content:flex-start}#hero{width:min(90%,26vh)}h2{font-size:14px;margin:1px}.terms{margin:3px 0;gap:3px}.terms button,.terms b{font-size:11px;padding:2px 0}#info,#prog,#status{font-size:10px;line-height:1.25;min-height:0;margin:1px 0}#buyBtn{padding:5px;font-size:12px;margin-top:2px}#confirm{padding:6px;font-size:11px}#grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}section{gap:7px}}
 
 #back{font-size:26px;line-height:24px;padding:2px 12px}
 [hidden]{display:none!important}
@@ -25,7 +25,7 @@ canvas{display:block;height:min(34vh,280px);margin:auto}
 @media(max-height:540px) and (orientation:landscape){
 main{grid-template-rows:auto minmax(0,1fr);padding-left:48px}
 header{display:block;position:absolute;left:4px;top:6px}header :not(#back){display:none}
-canvas{height:30vh}#rotate{font-size:10px;right:0}
+canvas{height:24vh}#rotate{font-size:10px;right:0}
 }
 main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
 </style>
