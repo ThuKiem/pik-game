@@ -17,6 +17,8 @@ export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED
 export { RankedQueue, QUEUE_DEFAULTS } from './matchmaker.ts';
 export { MemoryStore, SupabaseStore, storeFromEnv, QUALIFIED } from './store.ts';
 export { BotPlayer } from './bot.ts';
+export { DoublesEngine, ASSIGN_SPEED } from './doubles-engine.ts';
+export { SeatAuto } from './seat-auto.ts';
 export * from './ticket.ts';
 export * from './rating.ts';
 export * from './rewards.ts';

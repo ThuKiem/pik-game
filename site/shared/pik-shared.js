@@ -435,20 +435,102 @@ function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolle
   }
   return cands.find((c) => reach(c.P, c.dt)) || cands.find((c) => !c.volley) || null;
 }
+const SEATS = Object.freeze(["A1", "A2", "B1", "B2"]);
+const TEAM_SEATS = Object.freeze([Object.freeze(["A1", "A2"]), Object.freeze(["B1", "B2"])]);
+const isSeat = (x) => x === "A1" || x === "A2" || x === "B1" || x === "B2";
+const teamOf = (s) => s[0] === "A" ? 0 : 1;
+function seatMate(s) {
+  if (!s) return null;
+  return { A1: "A2", A2: "A1", B1: "B2", B2: "B1" }[s];
+}
+function startDoubles(firstServer = 0) {
+  return { num: 2, sv: TEAM_SEATS[firstServer][0], right: [TEAM_SEATS[0][0], TEAM_SEATS[1][0]] };
+}
+const serverNumber = (rules, d) => rules === "std" && d.num === 2 ? 2 : 1;
+function receiverOf(d, servingSide) {
+  const r = d.right[1 - servingSide];
+  return d.right[servingSide] === d.sv ? r : seatMate(r);
+}
+const servesFromRight = (d, servingSide) => d.right[servingSide] === d.sv;
+function doublesSpots(d, servingSide) {
+  const { L, K } = COURT;
+  const S = d.sv;
+  const R = receiverOf(d, servingSide);
+  const Sm = seatMate(S), Rm = seatMate(R);
+  const fromRight = servesFromRight(d, servingSide);
+  const xs = (fromRight ? 1 : -1) * (servingSide === 0 ? 1 : -1) * 1.05;
+  const s = servingSide === 0 ? 1 : -1;
+  const pos = {};
+  pos[S] = { x: xs, z: s * (L / 2 + 0.35) };
+  pos[R] = { x: -xs * 1.35, z: -s * (L / 2 + 0.25) };
+  pos[Sm] = { x: -xs * 1.55, z: s * (L / 2 + 0.15) };
+  pos[Rm] = { x: xs * 1.4, z: -s * (K + 0.4) };
+  return { server: S, receiver: R, serveX: xs, fromRight, pos, contact: { x: xs, y: 0.95, z: pos[S].z - s * 0.15 } };
+}
+const ASSIGN = Object.freeze({
+  /** Cả hai còn dư hơn chừng này giây thì chọn người gần hơn. */
+  bothSlack: 0.25,
+  /** Thời gian dự phòng khi tính kịp hay không (giây). */
+  margin: 0.15,
+  /** Đồng đội được cứu bóng khi đứng gần bóng hơn người được phân công ít nhất chừng này (m). */
+  saveCloser: 0.8
+});
+function assignSlack(timeLeft, dist, maxSp, react = 0) {
+  return timeLeft - dist / maxSp - react - ASSIGN.margin;
+}
+function assignBall(hits, receiver, cands) {
+  if (hits === 1) {
+    const c = cands.find((x) => x.seat === receiver);
+    return { seat: receiver, why: "receiver", reachable: !!c && c.plan && c.slack >= 0 };
+  }
+  const [a, b] = cands;
+  let w, why;
+  if (a.slack > ASSIGN.bothSlack && b.slack > ASSIGN.bothSlack) {
+    w = a.dist <= b.dist ? a : b;
+    why = "closer";
+  } else {
+    w = a.slack >= b.slack ? a : b;
+    why = "reach";
+  }
+  if (!w.plan) {
+    const o2 = w === a ? b : a;
+    if (o2.plan) {
+      w = o2;
+      why = "reach";
+    }
+  }
+  const o = w === a ? b : a;
+  if (w.bot && !o.bot && o.plan && o.slack >= 0) {
+    w = o;
+    why = "human";
+  }
+  return { seat: w.seat, why, reachable: w.plan && w.slack >= 0 };
+}
+function maySave(hitter, a, hitterDist, assignedDist) {
+  if (hitter === a.seat) return true;
+  if (!a.reachable) return true;
+  return assignedDist - hitterDist >= ASSIGN.saveCloser;
+}
 export {
   AI_LEVELS,
+  ASSIGN,
   COURT,
   MISS_RATE,
   PHYS,
   RALLY_DT,
+  SEATS,
   SHOT_KINDS,
   SHOT_SPREAD,
+  TEAM_SEATS,
   TIMING_WINDOW,
   Trajectory,
   aiLevels,
   aimShot,
+  assignBall,
+  assignSlack,
   callBounce,
   canSmash,
+  doublesSpots,
   farOut,
   flight,
   gradeRelease,
@@ -456,20 +538,28 @@ export {
   humanShot,
   inCourt,
   isGamePoint,
+  isSeat,
+  maySave,
   missWhy,
   pickIntent,
   pickKind,
   pickServe,
   planContact,
   randNormal,
+  receiverOf,
   scorePoint,
+  seatMate,
   serveContact,
   serveSpots,
+  serverNumber,
+  servesFromRight,
   shotMiss,
   shotSafe,
   shotTarget,
   shotVel,
   sideSign,
+  startDoubles,
   stepBall,
-  straightAx
+  straightAx,
+  teamOf
 };

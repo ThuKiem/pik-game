@@ -130,7 +130,7 @@ Mỗi lần bóng sang sân một đội, máy chủ chọn **một** ghế ph�
 2. Sau quả giao: ghế phụ trách là người **kịp** tới điểm chạm; cả hai kịp thì người **gần** hơn (giống `assignRecv` offline).
 3. Đồng đội vẫn được cứu nếu lúc chạm đứng gần bóng hơn người phụ trách ít nhất **0,8 m**, hoặc người phụ trách không thể tới (ngoài tầm theo dự báo).
 4. Bot nhường người thật: nếu ghế bot được phân công nhưng đồng đội người thật kịp tới, máy chủ phân công cho người thật.
-5. Xét vị trí **tại thời điểm chạm** (lùi tối đa 200 ms như 1v1). Mỗi lượt bóng sang sân, đội chỉ được **một** cú hợp lệ. Cú thứ hai (kể cả hai tin `hit` tới gần nhau của hai người) bị `reject` `taken`; cú tới sau nhưng chạm trước thì máy chủ vẫn chọn cú chạm trước nếu cú kia chưa được phát (cửa sổ 200 ms).
+5. Xét vị trí **tại thời điểm chạm** (lùi tối đa 200 ms như 1v1). Mỗi lượt bóng sang sân, đội chỉ được **một** cú hợp lệ. Cú thứ hai (kể cả hai tin `hit` của hai người tới gần nhau) bị `reject` `taken`: tin tới máy chủ trước và hợp lệ được tính, vì cú đã phát `launch` thì không rút lại.
 6. Luật hai nảy, lỗi vô lê trong bếp, biên, chạm lưới giữ như 1v1.
 
 `assign` chỉ để hiển thị và cho bot. Cú của người khác vẫn được tính nếu đúng điều 3.
@@ -373,3 +373,34 @@ Máy chủ gửi thêm `queued`, `waiting`, `matched`, `match-failed` như mục
 | `rating` | `result` | gửi riêng từng người |
 | `pause.side` | `pause.seats[]` | |
 | — | `assign`, `control`, `seat`, `callout`, `snapshot`, `sync` | mới |
+
+## 9. Giao diện module (PR 1)
+
+Lõi chung `packages/shared/src/doubles.ts` (dựng vào `site/shared/pik-shared.js`, không dùng THREE hay DOM, Codex nối phía trình duyệt được):
+
+| Hàm / hằng | Ý nghĩa |
+|---|---|
+| `Seat`, `SEATS`, `TEAM_SEATS`, `isSeat`, `teamOf(seat)`, `seatMate(seat)` | Ghế, đội, đồng đội (`mateOf` offline). `seatMate` dùng thẳng làm tham số `mate` của `scorePoint` |
+| `startDoubles(firstServer)` | `DoublesState<Seat>` đầu trận: `{num: 2, sv: 'A1' \| 'B1', right: ['A1', 'B1']}` (0–0–2) |
+| `serverNumber(rules, d)` | 1 hoặc 2 để hiện (luật Nhanh luôn 1) |
+| `receiverOf(d, servingSide)` | Người nhận giao (`RCV` offline) |
+| `doublesSpots(d, servingSide)` | `{server, receiver, serveX, fromRight, pos{A1..B2}, contact}` (`serveSpots2` offline, tọa độ máy chủ) |
+| `assignBall(hits, receiver, [cand, cand])` | Chọn người đỡ: `{seat, why, reachable}` (`assignRecv` offline + bot nhường người) |
+| `assignSlack(timeLeft, dist, maxSp, react)` | Thời gian dư để tới chỗ chạm |
+| `maySave(hitter, assignment, hitterDist, assignedDist)` | Luật cứu bóng 0,8 m |
+| `ASSIGN` | Ngưỡng: `bothSlack` 0,25 s, `margin` 0,15 s, `saveCloser` 0,8 m |
+
+Trọng tài đôi `packages/server/src/doubles-engine.ts` (lớp `DoublesEngine`, không phụ thuộc Colyseus; trọng tài 1v1 `engine.ts` không đổi):
+
+- Ý định: `move(seat, {x, z, t})`, `serve(seat, {k, aim})`, `hit(seat, {t, kind, aim, rel})` trả `{ok}` hoặc `{ok: false, reason}` với lý do ở mục 1.
+- Điều khiển: `setController(seat, 'human' | 'bot')`, `pause(seat)` (trả `false` khi pha đã giao lại một lần, phòng cho bot vào ngay), `resume(seat)`, `forfeit(team)`, `cancel()`.
+- Sự kiện: `drain()` trả `countdown`, `serve`, `launch`, `assign`, `point`, `pause`, `resume`, `end` đúng dạng mục 4.4 (chưa có `seq`; phòng ở PR 2 đánh số).
+- Kết quả: `result()` gồm tỷ số, từng pha (`fault`), `cancelled`, `replays`, số liệu từng ghế `stats[seat]` = `{hits, strokes, botHits, assigned, activeRallies, targetedRallies}`: cú của bot tách riêng, `assigned`/`targetedRallies` đo bóng được đánh tới người thật (dùng cho điều kiện thưởng PR 4).
+- Người chơi tự động cho một ghế: `SeatAuto` (`src/seat-auto.ts`), chỉ đọc sự kiện công khai, chạy đón bóng khi được phân công.
+
+Kiểm thử và mô phỏng:
+
+```
+npm test -w @pik/server                                   # gồm test/doubles.test.mjs và mốc 1v1 test/moc-1v1.test.mjs
+node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON packages/server/scripts/mo-phong-doi.mjs 1000   # 1.000 trận đôi, trễ 150 ms khứ hồi
+```
