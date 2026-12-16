@@ -435,18 +435,107 @@ function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolle
   }
   return cands.find((c) => reach(c.P, c.dt)) || cands.find((c) => !c.volley) || null;
 }
+const STAT_KEYS = ["power", "control", "spin", "speed", "agility"];
+const STAT_CAP = 0.1;
+const PLAYSTYLES = Object.freeze({
+  allcourt: { id: "allcourt", name: "Toàn diện", en: "All-Court", shift: {}, passive: { pingBoost: true } },
+  banger: {
+    id: "banger",
+    name: "Tay đập",
+    en: "The Banger",
+    shift: { power: 0.06, spin: 0.04, control: -0.06, agility: -0.04 },
+    passive: { driveKick: 1.1, dinkLoose: 0.3 }
+  },
+  dinker: {
+    id: "dinker",
+    name: "Bậc thầy Kitchen",
+    en: "The Dinker",
+    shift: { control: 0.06, agility: 0.04, power: -0.06, speed: -0.04 },
+    passive: { smashRingLead: 0.15 }
+  },
+  speedster: {
+    id: "speedster",
+    name: "Vua bao sân",
+    en: "The Speedster",
+    shift: { speed: 0.05, power: -0.03, agility: -0.02 },
+    passive: { dive: 0.35, diveCooldown: 2 }
+  }
+});
+const PADDLE_MODELS = Object.freeze({
+  balanced: { id: "balanced", name: "Cân bằng", core: "Lõi vừa", shift: {} },
+  power: { id: "power", name: "Thiên lực", core: "Lõi mỏng", shift: { power: 0.04, control: -0.04 } },
+  control: { id: "control", name: "Thiên kiểm soát", core: "Lõi dày", shift: { control: 0.04, power: -0.04 } }
+});
+const DEFAULT_BUILD = Object.freeze({ playstyle: "allcourt", paddle: "balanced" });
+const own = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+function normalizeBuild(raw) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  return {
+    playstyle: own(PLAYSTYLES, r.playstyle) ? r.playstyle : DEFAULT_BUILD.playstyle,
+    paddle: own(PADDLE_MODELS, r.paddle) ? r.paddle : DEFAULT_BUILD.paddle
+  };
+}
+const clampCap = (v) => Math.max(-STAT_CAP, Math.min(STAT_CAP, v));
+const round4 = (v) => Math.round(v * 1e4) / 1e4;
+function buildShift(build) {
+  const b = normalizeBuild(build);
+  const out = {};
+  for (const k of STAT_KEYS) {
+    const v = (PLAYSTYLES[b.playstyle].shift[k] ?? 0) + (PADDLE_MODELS[b.paddle].shift[k] ?? 0);
+    out[k] = round4(clampCap(v));
+  }
+  return out;
+}
+function applyBuild(base, build, items = {}) {
+  const b = normalizeBuild(build);
+  const s = buildShift(b);
+  const out = Object.assign({}, base);
+  out.power = base.power * (1 + s.power + (items.power || 0));
+  out.win = base.win * (1 + s.control + (items.win || 0));
+  out.reach = base.reach * (1 + (items.reach || 0));
+  out.speed = base.speed * (1 + s.speed + (items.speed || 0));
+  if (s.agility || items.vreflex) out.vreflex = (base.vreflex || 1) * (1 - s.agility - (items.vreflex || 0));
+  out.spin = 1 + s.spin;
+  out.volley = 1 + s.agility;
+  out.hype = items.hype || 0;
+  out.passive = PLAYSTYLES[b.playstyle].passive;
+  out.shift = {
+    power: round4(s.power + (items.power || 0)),
+    control: round4(s.control + (items.win || 0)),
+    spin: s.spin,
+    speed: round4(s.speed + (items.speed || 0)),
+    agility: round4(s.agility + (items.vreflex || 0))
+  };
+  return out;
+}
+function isFairShift(shift) {
+  let sum = 0;
+  for (const k of STAT_KEYS) {
+    const v = shift[k] ?? 0;
+    if (Math.abs(v) > STAT_CAP + 1e-9) return false;
+    sum += v;
+  }
+  return Math.abs(sum) < 1e-9;
+}
 export {
   AI_LEVELS,
   COURT,
+  DEFAULT_BUILD,
   MISS_RATE,
+  PADDLE_MODELS,
   PHYS,
+  PLAYSTYLES,
   RALLY_DT,
   SHOT_KINDS,
   SHOT_SPREAD,
+  STAT_CAP,
+  STAT_KEYS,
   TIMING_WINDOW,
   Trajectory,
   aiLevels,
   aimShot,
+  applyBuild,
+  buildShift,
   callBounce,
   canSmash,
   farOut,
@@ -455,8 +544,10 @@ export {
   hasWon,
   humanShot,
   inCourt,
+  isFairShift,
   isGamePoint,
   missWhy,
+  normalizeBuild,
   pickIntent,
   pickKind,
   pickServe,
