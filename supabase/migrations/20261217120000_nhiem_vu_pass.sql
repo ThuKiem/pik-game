@@ -106,6 +106,14 @@ create table if not exists public.pik_reward_claim(
 );
 create index if not exists pik_reward_claim_kind on public.pik_reward_claim(user_id, kind, created_at);
 
+-- Sổ cái nhận thêm 4 lý do. Đặt lại ràng buộc ngay trong tệp này (danh sách đầy đủ, khớp các tệp trước),
+-- để chạy tệp này sau khi #91 đã chạy vẫn đúng, không cần chạy lại migration cũ.
+alter table public.pik_star_ledger drop constraint if exists pik_star_ledger_reason;
+alter table public.pik_star_ledger add constraint pik_star_ledger_reason
+  check (reason in ('open','drill','ai_win','tour_champ','daily','daily_streak','buy_item','buy_color','admin',
+                    'ranked_win','ranked_loss','bot_win','bot_loss','shop_rent','shop_buy',
+                    'quest','first_win','starter','pass'));
+
 -- ---------- hàm phụ ----------
 create or replace function public.pik_vn_start(p_day date) returns timestamptz
 language sql immutable as $$ select p_day::timestamp at time zone 'Asia/Ho_Chi_Minh' $$;

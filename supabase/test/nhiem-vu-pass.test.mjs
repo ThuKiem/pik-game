@@ -80,6 +80,19 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     assert.equal(r.code, 0, f + ': ' + r.err);
   }
 
+  await t.test('chạy tệp này trên cơ sở dữ liệu đã có schema của #91 (không chạy lại migration cũ)', async () => {
+    // đưa ràng buộc sổ cái về đúng danh sách của #91, như cơ sở dữ liệu đã chạy #91 rồi mới nhận tệp này
+    await owner(`alter table pik_star_ledger drop constraint pik_star_ledger_reason;
+      alter table pik_star_ledger add constraint pik_star_ledger_reason check (reason in ('open','drill','ai_win','tour_champ','daily',
+        'daily_streak','buy_item','buy_color','admin','ranked_win','ranked_loss','bot_win','bot_loss','shop_rent','shop_buy'));`);
+    const r = await psql(['-d', DB, '-f', 'supabase/migrations/20261217120000_nhiem_vu_pass.sql']);
+    assert.equal(r.code, 0, r.err);
+    const u = await user();
+    await record([u, { bot: 'easy' }]);
+    assert.equal((await call(u, 'pik_first_win_claim()')).ok, true);
+    assert.equal((await call(u, 'pik_starter_claim()')).ok, true);
+  });
+
   await t.test('nhiệm vụ xoay vòng: 3 mỗi ngày, 2 mỗi tuần, khác nhau, cố định trong kỳ', async () => {
     const days = J(await owner(`select json_agg((select json_agg(id) from public.pik_quests_of('day', d::date)) order by d)::text
       from generate_series(date '2026-12-14', date '2026-12-27', interval '1 day') d;`));
