@@ -34,7 +34,7 @@ Giao diện do Antigravity nối theo mục **API cho máy khách**; các số �
 - Mỗi lần nhận là một hàm: khóa ví, kiểm khóa phần thưởng, kiểm điều kiện, ghi `pik_reward_claim`, trả Sao qua `pik_star_apply`, cấp đồ qua `pik_inventory_grant`. Khóa: `quest:<id>:<ngày đầu kỳ>`, `first_win:<ngày>`, `starter:<1..7>`, `pass:<mùa>:<bậc>`. Bấm lại hay gửi cùng lúc chỉ nhận một lần, các lần sau trả `dup: true`.
 - Mọi phản hồi có `wallet {stars, rev}` và `inv_rev` như cửa hàng, dùng cùng cách bỏ phản hồi cũ.
 
-## API cho máy khách (Codex)
+## API cho máy khách (Antigravity)
 
 Gọi bằng phiên đăng nhập: `POST /rest/v1/rpc/<tên hàm>`.
 
