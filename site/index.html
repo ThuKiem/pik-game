@@ -4276,7 +4276,12 @@ const LCI={allcourt:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fil
 const LCP={balanced:['#FFD455',5],power:['#F97316',3],control:['#14B8A6',8]};
 const lcPad=(c,t)=>`<svg viewBox="0 0 48 48"><g transform="rotate(-24 20 24)"><rect x="8" y="5" width="23" height="27" rx="10" fill="${c}" stroke="${NAVY}" stroke-width="2.4"/><path d="M13 12q4-4 9-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="16.5" y="31" width="6" height="12" rx="2" fill="${NAVY}"/></g><rect x="${40-t/2}" y="9" width="${t}" height="30" rx="1.6" fill="${c}" stroke="${NAVY}" stroke-width="2"/></svg>`;
 // hình vẽ minh họa (site/items/lc-<mã>.png) khi có; chưa có thì dùng SVG ở trên
-const LCIMG=new Set(['allcourt','banger','dinker','speedster','balanced','power','control']),lcIco=(id,svg)=>LCIMG.has(id)?`<img class="ic8" src="items/lc-${id}.png" alt="" draggable="false">`:svg;
+const LCIMG=new Set(['allcourt','banger','dinker','speedster','balanced','power','control']),lcIco=(id,svg)=>LCIMG.has(id)?`<img class="ic8" data-lc-icon="${id}" src="items/lc-${id}.png" alt="" draggable="false">`:svg;
+// Lỗi tải ảnh không nổi bọt. Bắt ở Tủ đồ để bao gồm cả các thẻ dựng lại và ô đang dùng.
+$('locker').addEventListener('error',ev=>{
+ const img=ev.target,id=img.dataset?.lcIcon;
+ if(img.tagName==='IMG'&&LCIMG.has(id))img.outerHTML=LCI[id]||lcPad(...LCP[id]);
+},true);
 const lcPct=v=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+'%';
 // "Lực +6% · Kiểm soát −6%": chỉ các chỉ số có dời, theo thứ tự STAT
 const lcItems=sh=>Object.keys(LCN).filter(k=>sh[k]).map(k=>LCN[k]+' '+lcPct(sh[k]));
@@ -4414,7 +4419,13 @@ function renderLoi(){const g=$('lkGrid');g.innerHTML='';const now=lcBuild(),sel=
   if(c){pickEl(c);return}
   if(a==='def'){S8.lcOk=false;S8.lcSel={...DEFAULT_BUILD};renderLocker();return}
   if(a==='use'&&!same){lcSave(sel);S8.lcSel=null;S8.lcOk=true;renderLocker();$('lkGrid').querySelector('.go')?.focus()}};
- w.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){const c=ev.target.closest('.lc-q');if(c){ev.preventDefault();pickEl(c)}}}}
+ w.onkeydown=ev=>{
+  if(ev.key!=='Enter'&&ev.key!==' ')return;
+  const c=ev.target.closest('.lc-q');if(!c)return;
+  ev.preventDefault();pickEl(c);
+  // renderLocker đã thay phần tử đang giữ tiêu điểm.
+  g.querySelector('.lc-q[aria-checked="true"]')?.focus({preventScroll:true});
+ }}
 {const f=renderLocker;renderLocker=function(){f();$('lkL').insertAdjacentHTML('afterbegin',lcSlot());$('lkL').firstElementChild.onclick=()=>{S8.tab='loi';S8.msg='';renderLocker()};if(S8.tab==='loi')renderLoi()}}
 window.__pik.lcUI={lcTxt,render:()=>{S8.tab='loi';show('locker')}};
 // ---- thẻ Màu đồ trong Tủ đồ (xem trước bằng ảnh chụp nhân vật 3D) ----
