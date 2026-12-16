@@ -20,6 +20,8 @@ const secret = randomBytes(32).toString('base64url');
 const requireVerified = process.env.PIK_RANKED_VERIFIED === '1';
 
 const store = new MemoryStore();
+// Sao xếp hạng cần email đã xác minh và 10 trận: tài khoản thử đã xác minh coi như đã chơi đủ 10 trận để thấy Sao ngay.
+for (const a of ACCOUNTS) Object.assign(store.account(a.id), { verified: a.verified, aiMatches: a.verified ? 10 : 0 });
 const sb = await startFakeSupabase({ secret, port: 8767 });
 const srv = await startServer({ port: 2567, ranked: true, ticketSecret: secret, requireVerified });
 ranked.store = store;
@@ -32,6 +34,7 @@ function report() {
     soTran: store.matches.size,
     tran: [...store.matches.values()].map(({ rec, out }) => ({ maTran: rec.matchId, gapMay: out.vsBot, benThang: rec.winner, tySo: rec.score, boTran: rec.forfeit, nguoiChoi: out.players })),
     mmr: Object.fromEntries([...store.ratings].map(([uid, r]) => [ACCOUNTS.find((a) => a.id === uid)?.email ?? uid, r])),
+    vi: Object.fromEntries([...store.wallets].map(([uid, w]) => [ACCOUNTS.find((a) => a.id === uid)?.email ?? uid, w])),
     veDaCap: sb.tickets,
   };
 }

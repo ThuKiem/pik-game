@@ -95,6 +95,8 @@ export interface MatchResult {
   points: PointLog[];
   /** Số cú đánh hợp lệ của mỗi bên (kể cả giao). */
   hits: [number, number];
+  /** Số cú đánh trả hợp lệ của mỗi bên (không tính giao): điều kiện "có đánh bóng thật" khi thưởng Sao. */
+  strokes: [number, number];
   /** Số lần máy chủ từ chối ý định của mỗi bên, theo lý do. */
   rejects: [Record<string, number>, Record<string, number>];
 }
@@ -157,6 +159,7 @@ export class MatchEngine {
   private events: EngineEvent[] = [];
   private points: PointLog[] = [];
   private hitCount: [number, number] = [0, 0];
+  private strokeCount: [number, number] = [0, 0];
   private rejects: [Record<string, number>, Record<string, number>] = [{}, {}];
   /** Sự kiện serve và launch gần nhất, để gửi lại cho người vào lại. */
   lastServe: EngineEvent | null = null;
@@ -341,6 +344,7 @@ export class MatchEngine {
   private launch(by: Side, hits: number, kind: string, serve: boolean, p: Vec3, v: Vec3, w: number, t0: number) {
     const seq = ++this.seq;
     this.hitCount[by]++;
+    if (!serve) this.strokeCount[by]++;
     this.ball = { tr: new Trajectory(p, v, w), t0, by, hits, seq, kind, judged: 0, farChecked: 0, pending: null };
     const ev: EngineEvent = { type: 'launch', t: t0, seq, by, hits, kind, serve, p: { ...p }, v: { ...v }, w };
     this.lastLaunch = ev;
@@ -429,7 +433,7 @@ export class MatchEngine {
     return {
       winner: this.winner, score: [this.score[0], this.score[1]], rules: this.rules, target: this.target, reason: this.endReason,
       forfeit: this.forfeited, duration: this.now - this.startT, points: this.points.map((p) => ({ ...p, score: [p.score[0], p.score[1]] })),
-      hits: [this.hitCount[0], this.hitCount[1]], rejects: [{ ...this.rejects[0] }, { ...this.rejects[1] }],
+      hits: [this.hitCount[0], this.hitCount[1]], strokes: [this.strokeCount[0], this.strokeCount[1]], rejects: [{ ...this.rejects[0] }, { ...this.rejects[1] }],
     };
   }
 

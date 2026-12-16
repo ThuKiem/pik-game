@@ -1,0 +1,37 @@
+{
+  "_ghi_chu": "Bảng luật thưởng Sao cho trận máy chủ. Hàm SQL pik_match_star_rule và matchStarRule trong packages/server/src/rewards.ts phải ra đúng các số này. Mỗi dòng: [vsBot, bot, won, forfeit, duration, rallies, strokes, verified, played, pairToday, want, reason].",
+  "rule": [
+    [false, null, true, false, 140, 17, 20, true, 10, 0, 20, "win"],
+    [false, null, false, false, 140, 17, 20, true, 10, 0, 8, "loss"],
+    [false, null, false, true, 140, 17, 20, true, 10, 0, 0, "forfeit"],
+    [false, null, true, true, 140, 17, 20, true, 10, 0, 20, "win"],
+    [false, null, true, true, 30, 3, 2, true, 10, 0, 0, "short"],
+    [false, null, true, false, 59.9, 17, 20, true, 10, 0, 0, "short"],
+    [false, null, true, false, 60, 7, 20, true, 10, 0, 0, "short"],
+    [false, null, true, false, 60, 8, 3, true, 10, 0, 20, "win"],
+    [false, null, false, false, 140, 17, 2, true, 10, 0, 0, "idle"],
+    [false, null, true, false, 140, 17, 20, false, 50, 0, 0, "unverified"],
+    [false, null, true, false, 140, 17, 20, true, 9, 0, 0, "new_account"],
+    [false, null, false, false, 140, 17, 20, true, 9, 0, 0, "new_account"],
+    [false, null, true, false, 140, 17, 20, true, 10, 2, 20, "win"],
+    [false, null, true, false, 140, 17, 20, true, 10, 3, 0, "pair_limit"],
+    [false, null, false, false, 140, 17, 20, true, 10, 5, 0, "pair_limit"],
+    [true, "easy", true, false, 140, 17, 20, false, 0, 0, 6, "win"],
+    [true, "mid", true, false, 140, 17, 20, false, 0, 0, 10, "win"],
+    [true, "hard", true, false, 140, 17, 20, true, 3, 0, 14, "win"],
+    [true, "pro", true, false, 140, 17, 20, true, 30, 9, 18, "win"],
+    [true, "pro", false, false, 140, 17, 20, false, 0, 0, 3, "loss"],
+    [true, "easy", false, true, 140, 17, 20, true, 10, 0, 0, "forfeit"],
+    [true, "easy", true, false, 45, 17, 20, true, 10, 0, 0, "short"],
+    [true, "hard", false, false, 140, 17, 1, true, 10, 0, 0, "idle"]
+  ],
+  "_ghi_chu_tran": "Trần 200 Sao từ trận mỗi ngày: [muốn, đã nhận hôm nay, được, bị trần].",
+  "cap": [
+    [20, 0, 20, false],
+    [20, 180, 20, false],
+    [20, 190, 10, true],
+    [8, 200, 0, true],
+    [0, 200, 0, false],
+    [18, 199, 1, true]
+  ]
+}

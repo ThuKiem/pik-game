@@ -19,6 +19,7 @@ export { MemoryStore, SupabaseStore, storeFromEnv } from './store.ts';
 export { BotPlayer } from './bot.ts';
 export * from './ticket.ts';
 export * from './rating.ts';
+export * from './rewards.ts';
 
 /** Tên phòng 1v1 mà máy khách gọi joinOrCreate. */
 export const ROOM_1V1 = 'pik_1v1';

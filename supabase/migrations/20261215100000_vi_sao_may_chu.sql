@@ -43,7 +43,8 @@ create table if not exists public.pik_star_ledger(
 create index if not exists pik_star_ledger_user on public.pik_star_ledger(user_id, created_at);
 alter table public.pik_star_ledger drop constraint if exists pik_star_ledger_reason;
 alter table public.pik_star_ledger add constraint pik_star_ledger_reason
-  check (reason in ('open','drill','ai_win','tour_champ','daily','daily_streak','buy_item','buy_color','admin'));
+  check (reason in ('open','drill','ai_win','tour_champ','daily','daily_streak','buy_item','buy_color','admin',
+                    'ranked_win','ranked_loss','bot_win','bot_loss'));   -- 4 nguồn cuối: trận máy chủ (20261216100000_mua_xep_hang_sao.sql)
 
 -- ---------- bảng giá đồ (giá v.82, đồ mua là vĩnh viễn như v.82) ----------
 create table if not exists public.pik_star_shop(

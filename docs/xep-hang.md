@@ -131,6 +131,6 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres node --test supabase/test/x
 - Mặc định máy chủ chưa chặn tài khoản chưa xác nhận email hay tài khoản khách (bật bằng `PIK_RANKED_VERIFIED=1`), và chưa kiểm điều kiện đủ 10 trận: chờ Trung chốt điều kiện vào xếp hạng. Tên hiển thị ở hàng chờ vẫn do máy khách gửi (tối đa 24 ký tự).
 - Chưa chạy hàm vé trên dự án Supabase thật và chưa đặt khóa ở đó. Nút Xếp hạng trong game mới chạy với máy chủ trận và Supabase giả trên cùng một máy (`xhlocal`); chưa có máy chủ thử trên mạng.
 - Trận xếp hạng đánh trên sân 3D của game (từ v.88). Chưa chạy thử trên điện thoại hay Windows thật, mới chạy trong trình duyệt không người trên Linux.
-- Chưa có Sao cho xếp hạng (thắng 20, thua 8), mùa hạng và thưởng lên bậc: cần chốt nguồn thưởng trước (AGENTS.md).
+- Sao cho xếp hạng (thắng 20, thua 8, gặp bot như đấu AI) và mùa hạng: xem [mua-xep-hang-sao.md](mua-xep-hang-sao.md). Chưa có thưởng lên bậc.
 - Hàng chờ nằm trong bộ nhớ của một tiến trình máy chủ; chạy nhiều tiến trình thì cần chuyển sang Redis.
 - Công thức và ngưỡng (K, khoảng ghép, 25 giây, bậc, độ khó bot) là số tạm, chỉnh sau khi có số liệu.

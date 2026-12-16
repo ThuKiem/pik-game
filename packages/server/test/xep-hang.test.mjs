@@ -254,7 +254,15 @@ test('không có ai: bot vào lấp chỗ, đánh hết trận; MMR không đổ
   assert.ok(pts >= 11, 'bot đánh thật, trận đủ điểm');
   assert.ok(r.result.hits[r.bot.side] > 0, 'bot có đánh bóng');
   assert.equal(r.bot.auto.sent > 0, true);
-  assert.deepEqual(a.ratings, [{ vsBot: true, before: 1300, after: 1300, delta: 0, tier: 'Gold' }]);
+  assert.equal(a.ratings.length, 1);
+  const { season, stars, starsWant, starsReason, wallet, ...base } = a.ratings[0];
+  assert.deepEqual(base, { vsBot: true, before: 1300, after: 1300, delta: 0, tier: 'Gold' });
+  // Sao gặp bot như đấu AI (rewards.ts); số cụ thể kiểm ở sao-xep-hang.test.mjs, ở đây chỉ kiểm tin 'rating' mang đủ và khớp ví
+  assert.equal(season, null);
+  assert.ok(['win', 'loss', 'short', 'idle'].includes(starsReason), starsReason);
+  assert.ok(stars <= starsWant);
+  assert.deepEqual(wallet, { stars: store.wallet(id).stars, rev: store.wallet(id).rev });
+  assert.equal(wallet.stars, stars);
   assert.equal(mmr(id), 1300);
   assert.equal(store.rating(id).rankedPlayed, 0);
   assert.equal(store.rating(id).botPlayed, 1);

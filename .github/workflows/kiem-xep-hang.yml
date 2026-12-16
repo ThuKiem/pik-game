@@ -1,6 +1,7 @@
 # Kiểm Xếp hạng 1v1 (ghép trận, bot, MMR): hàm SQL pik_record_match trên Postgres trống
 # (ghi một lần theo mã trận, gọi cùng lúc, trận gặp bot không đổi MMR, quyền của máy khách)
-# và hàm cấp vé vào trận pik_match_ticket (chữ ký SQL khớp với máy chủ trận).
+# và hàm cấp vé vào trận pik_match_ticket (chữ ký SQL khớp với máy chủ trận),
+# mùa xếp hạng và thưởng Sao theo trận máy chủ (docs/mua-xep-hang-sao.md).
 # Phần máy chủ trận (hàng chờ, bot, ghi một lần qua mạng) chạy trong kiem-may-chu.yml (npm test -w @pik/server).
 # Tách tệp riêng để không đụng các bước kiểm sẵn có.
 name: Kiểm xếp hạng
@@ -38,5 +39,7 @@ jobs:
           node-version: 22
       - name: Kiểm kết quả trận và MMR trên cơ sở dữ liệu
         run: node --test supabase/test/xep-hang.test.mjs
+      - name: Kiểm mùa xếp hạng và thưởng Sao trận máy chủ trên cơ sở dữ liệu
+        run: node --test supabase/test/mua-xep-hang.test.mjs
       - name: Kiểm vé vào trận ký trên cơ sở dữ liệu
         run: node --test supabase/test/ve-vao-tran.test.mjs

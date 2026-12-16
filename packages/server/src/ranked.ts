@@ -248,7 +248,7 @@ export class RankedMatchRoom extends MatchRoom {
       matchId: this.matchId, mode: 'ranked', roomId: this.roomId,
       players: this.seats.map((s) => (isBot(s) ? { bot: s.bot, name: s.name } : { uid: s.uid, name: s.name })) as [Seat, Seat],
       winner: r.winner, score: [r.score[0], r.score[1]], forfeit: r.forfeit, reason: r.reason,
-      duration: Math.round(r.duration * 10) / 10, rallies: r.points.length,
+      duration: Math.round(r.duration * 10) / 10, rallies: r.points.length, strokes: [r.strokes[0], r.strokes[1]],
     };
     this.recording = (async () => {
       for (let i = 0; ; i++) {
@@ -271,6 +271,10 @@ export class RankedMatchRoom extends MatchRoom {
     const side = this.sides.get(c.sessionId);
     const o = this.outcome?.players.find((p) => p.side === side);
     if (!this.outcome || !o) return;
-    c.send('rating', { vsBot: this.outcome.vsBot, before: o.before, after: o.after, delta: o.delta, tier: o.after != null ? tierOf(o.after) : null });
+    // Sao: stars đã cộng, starsWant theo luật (stars < starsWant là chạm trần ngày), starsReason, wallet {stars, rev} (xem docs/mua-xep-hang-sao.md).
+    c.send('rating', {
+      vsBot: this.outcome.vsBot, before: o.before, after: o.after, delta: o.delta, tier: o.after != null ? tierOf(o.after) : null,
+      season: this.outcome.season, stars: o.stars, starsWant: o.starsWant, starsReason: o.starsReason, wallet: o.wallet,
+    });
   }
 }
