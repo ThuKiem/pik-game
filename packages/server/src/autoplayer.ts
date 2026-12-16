@@ -43,6 +43,8 @@ export class AutoPlayer {
   /** Số cú đã gửi, số lần bỏ bóng. */
   sent = 0;
   skipped = 0;
+  /** x của chỗ về chờ (trận đôi: mỗi người giữ nửa sân của mình). Trận đơn là 0. */
+  lane = 0;
 
   constructor(o: AutoOptions) {
     this.side = o.side;
@@ -54,7 +56,7 @@ export class AutoPlayer {
 
   private home(hits: number) {
     const s = sideSign(this.side);
-    return { x: 0, z: s * (hits <= 2 ? COURT.L / 2 - 0.8 : COURT.K + 1.5) };
+    return { x: this.lane, z: s * (hits <= 2 ? COURT.L / 2 - 0.8 : COURT.K + 1.5) };
   }
 
   /** Nhận một sự kiện của trọng tài. now: giờ máy chủ theo đồng hồ của người chơi này. */
