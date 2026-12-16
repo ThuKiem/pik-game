@@ -215,8 +215,8 @@ declare
   v_id text := p->>'id'; v_kind text := p->>'kind'; v_win int; v_can boolean; v_ins text; v_dur numeric; v_ral int;
   v_users uuid[]; s jsonb; n int; ssn pik_season;
   team_mmr numeric[] := array[0, 0]; team_n int[] := array[0, 0]; team_str int[] := array[0, 0];
-  e float8; g_win int; g_lose int; x record; won boolean; reason text; want int; pay jsonb; delta int;
-  opp_max int; early_mate boolean; counts boolean; is_hang boolean; mmr_on boolean; star_tag text;
+  e float8; g_win int; g_lose int; xr record; v_won boolean; v_reason text; v_want int; pay jsonb; v_delta int;
+  opp_max int; early_mate boolean; v_counts boolean; is_hang boolean; mmr_on boolean; star_tag text;
 begin
   if v_id is null or v_id !~ '^[A-Za-z0-9_-]{8,64}$' then raise exception 'mã trận không hợp lệ' using errcode = '22023'; end if;
   if v_kind is null or v_kind not in ('hang','hang_bot','thuong','ban') then raise exception 'loại trận không hợp lệ' using errcode = '22023'; end if;
@@ -267,8 +267,8 @@ begin
       from jsonb_array_elements(p->'seats') x left join pik_rating2 r on r.user_id = nullif(x->>'user_id','')::uuid;
 
   -- số cú cả đội (người và bot) và MMR đội (trung bình người thật)
-  for x in select team, sum(strokes + bot_hits)::int st, avg(mmr_before) m from pik_match2_seat where match_id = v_id group by team loop
-    team_str[x.team + 1] := x.st; team_mmr[x.team + 1] := coalesce(x.m, 1000);
+  for xr in select team, sum(strokes + bot_hits)::int st, avg(mmr_before) m from pik_match2_seat where match_id = v_id group by team loop
+    team_str[xr.team + 1] := xr.st; team_mmr[xr.team + 1] := coalesce(xr.m, 1000);
   end loop;
   is_hang := v_kind = 'hang';
   mmr_on := is_hang and not v_can;
@@ -279,54 +279,54 @@ begin
     g_lose := g_win;
   end if;
 
-  for x in select * from pik_match2_seat where match_id = v_id and user_id is not null order by user_id loop
-    won := not v_can and x.team = v_win and not x.abandoned;
-    delta := 0;
+  for xr in select * from pik_match2_seat where match_id = v_id and user_id is not null order by user_id loop
+    v_won := not v_can and xr.team = v_win and not xr.abandoned;
+    v_delta := 0;
     -- điểm trừ của người bỏ trận ở đội thắng: tính như đội thua
     if mmr_on then
-      if won then delta := g_win;
-      elsif x.team = v_win then delta := -greatest(1, round(((c->>'k')::numeric * e)::numeric)::int);
-      else delta := -g_lose; end if;
+      if v_won then v_delta := g_win;
+      elsif xr.team = v_win then v_delta := -greatest(1, round(((c->>'k')::numeric * e)::numeric)::int);
+      else v_delta := -g_lose; end if;
     end if;
     -- đối thủ gặp nhiều nhất hôm nay (trước trận này), chung 1v1 và 2v2
-    select coalesce(max(pik_opp_today(x.user_id, o.user_id, v_id)), 0) into opp_max
-      from pik_match2_seat o where o.match_id = v_id and o.team <> x.team and o.user_id is not null;
+    select coalesce(max(pik_opp_today(xr.user_id, o.user_id, v_id)), 0) into opp_max
+      from pik_match2_seat o where o.match_id = v_id and o.team <> xr.team and o.user_id is not null;
     -- đồng đội ghép ngẫu nhiên bỏ sớm
-    select exists (select 1 from pik_match2_seat m where m.match_id = v_id and m.team = x.team and m.seat <> x.seat and m.abandoned
+    select exists (select 1 from pik_match2_seat m where m.match_id = v_id and m.team = xr.team and m.seat <> xr.seat and m.abandoned
                      and coalesce(m.abandon_points, 0) < (c->>'early_points')::int
-                     and (m.party is null or x.party is null or m.party <> x.party)) into early_mate;
-    reason := null; want := 0; counts := false;
-    if v_can then reason := 'cancelled';
-    elsif x.abandoned then reason := 'abandon';
-    elsif v_kind = 'ban' then reason := 'friend';
+                     and (m.party is null or xr.party is null or m.party <> xr.party)) into early_mate;
+    v_reason := null; v_want := 0; v_counts := false;
+    if v_can then v_reason := 'cancelled';
+    elsif xr.abandoned then v_reason := 'abandon';
+    elsif v_kind = 'ban' then v_reason := 'friend';
     elsif coalesce(v_dur, 0) < (c->>'min_duration')::numeric or coalesce(v_ral, 0) < (c->>'min_rallies')::int
-          or team_str[x.team + 1] < (c->>'team_strokes')::int then reason := 'short';
-    elsif x.bot_rallies > (c->>'absent_ratio')::numeric * coalesce(v_ral, 0) then reason := 'absent';
-    elsif x.strokes < (c->>'min_strokes')::int or (x.targeted > 0 and x.active < (c->>'active_ratio')::numeric * x.targeted) then reason := 'idle';
-    elsif opp_max >= (c->>'opp_limit')::int then reason := 'same_opp';
-    elsif is_hang and not pik_account_verified(x.user_id) then reason := 'unverified'; counts := true;
-    elsif is_hang and pik_matches_played(x.user_id) + (select count(*)::int from pik_match2_seat z where z.user_id = x.user_id and z.counts) < 10 then reason := 'new_account'; counts := true;
+          or team_str[xr.team + 1] < (c->>'team_strokes')::int then v_reason := 'short';
+    elsif xr.bot_rallies > (c->>'absent_ratio')::numeric * coalesce(v_ral, 0) then v_reason := 'absent';
+    elsif xr.strokes < (c->>'min_strokes')::int or (xr.targeted > 0 and xr.active < (c->>'active_ratio')::numeric * xr.targeted) then v_reason := 'idle';
+    elsif opp_max >= (c->>'opp_limit')::int then v_reason := 'same_opp';
+    elsif is_hang and not pik_account_verified(xr.user_id) then v_reason := 'unverified'; v_counts := true;
+    elsif is_hang and pik_matches_played(xr.user_id) + (select count(*)::int from pik_match2_seat z where z.user_id = xr.user_id and z.counts) < 10 then v_reason := 'new_account'; v_counts := true;
     else
-      counts := true;
-      reason := case when won then 'win' else 'loss' end;
-      want := case when is_hang or (v_kind = 'thuong' and not exists (select 1 from pik_match2_seat b where b.match_id = v_id and b.bot_level is not null))
-                then case when won then (c->>'win')::int else (c->>'loss')::int end
-                else case when won then (c->>'bot_win')::int else (c->>'bot_loss')::int end end;
+      v_counts := true;
+      v_reason := case when v_won then 'win' else 'loss' end;
+      v_want := case when is_hang or (v_kind = 'thuong' and not exists (select 1 from pik_match2_seat b where b.match_id = v_id and b.bot_level is not null))
+                then case when v_won then (c->>'win')::int else (c->>'loss')::int end
+                else case when v_won then (c->>'bot_win')::int else (c->>'bot_loss')::int end end;
     end if;
     -- giảm 50% điểm trừ: đồng đội ghép ngẫu nhiên bỏ sớm, mình còn tích cực và thua (không áp cho cặp tự lập)
-    if mmr_on and delta < 0 and not x.abandoned and early_mate and reason not in ('idle') then
-      delta := -ceil(-delta * (1 - (c->>'reduce')::numeric))::int;
-      update pik_match2_seat set reduced = true where match_id = v_id and seat = x.seat;
+    if mmr_on and v_delta < 0 and not xr.abandoned and early_mate and v_reason not in ('idle') then
+      v_delta := -ceil(-v_delta * (1 - (c->>'reduce')::numeric))::int;
+      update pik_match2_seat set reduced = true where match_id = v_id and seat = xr.seat;
     end if;
-    star_tag := case when is_hang or (v_kind = 'thuong' and want in ((c->>'win')::int, (c->>'loss')::int)) then 'doi_' else 'doi_bot_' end
-                || case when won then 'win' else 'loss' end;
-    pay := pik_match_star_pay(x.user_id, want, star_tag, v_id);
-    update pik_match2_seat set stars = (pay->>'stars')::int, stars_want = want, stars_reason = reason, counts = counts,
-           mmr_after = case when mmr_on then greatest(0, x.mmr_before + delta) else x.mmr_before end,
-           mmr_delta = case when mmr_on then greatest(0, x.mmr_before + delta) - x.mmr_before else 0 end
-      where match_id = v_id and seat = x.seat;
-    if x.abandoned and v_kind <> 'ban' then
-      insert into pik_doi_abandon(user_id, match_id) values (x.user_id, v_id) on conflict do nothing;
+    star_tag := case when is_hang or (v_kind = 'thuong' and v_want in ((c->>'win')::int, (c->>'loss')::int)) then 'doi_' else 'doi_bot_' end
+                || case when v_won then 'win' else 'loss' end;
+    pay := pik_match_star_pay(xr.user_id, v_want, star_tag, v_id);
+    update pik_match2_seat set stars = (pay->>'stars')::int, stars_want = v_want, stars_reason = v_reason, counts = v_counts,
+           mmr_after = case when mmr_on then greatest(0, xr.mmr_before + v_delta) else xr.mmr_before end,
+           mmr_delta = case when mmr_on then greatest(0, xr.mmr_before + v_delta) - xr.mmr_before else 0 end
+      where match_id = v_id and seat = xr.seat;
+    if xr.abandoned and v_kind <> 'ban' then
+      insert into pik_doi_abandon(user_id, match_id) values (xr.user_id, v_id) on conflict do nothing;
     end if;
   end loop;
 
