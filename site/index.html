@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.102</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.103</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1519,7 +1519,9 @@ function measure(A){
  A.mixer.stopAllAction();A.holder.position.copy(hp);A.holder.rotation.y=hr;A.cur=null;
 }
 async function setAthChar(A,key){
- const character=await loadCharacter(key);
+ // Online teammates can choose the same character. Each skeleton needs its own mixer.
+ const duplicate=duoRoster&&duoRoster.indexOf(key)!==ATH.indexOf(A);
+ const character=duplicate?(A.duoCopy?.key===key?A.duoCopy:(A.duoCopy=await buildChar(key))):await loadCharacter(key);
  if(A.C)A.holder.remove(A.C.wrap);A.C=character;A.holder.add(A.C.wrap);applyLook(A.C);
  measure(A);play(A,'ready',0);
  A.T=TRAIT[key];A.maxSp=3.9*A.T.speed;A.runSp=data.clips.run.speed/100*A.C.k;A.H=CH[key].h;A.meter=0;A.spReady=false;
@@ -1834,7 +1836,8 @@ const newStats=()=>({by:[0,0],won:[0,0],winners:[0,0],mc:{},specials:[0,0],pFaul
 let stats=newStats();let pointWait=1.7;const seenRule=new Set(),hintN={};
 let now=0,state='menu',stT=0,server=0,score=[0,0],rallyMax=0,totalHits=0;
 let TARGET=11;
-const HOOKS={},onHook=(e,f)=>(HOOKS[e]=HOOKS[e]||[]).push(f),fire=(e,...a)=>(HOOKS[e]||[]).forEach(f=>f(...a));
+let duoActive=false,duoRoster=null;
+const HOOKS={},onHook=(e,f)=>(HOOKS[e]=HOOKS[e]||[]).push(f),fire=(e,...a)=>duoActive&&['hit','point','over'].includes(e)?undefined:(HOOKS[e]||[]).forEach(f=>f(...a));
 // three intents: the game picks the actual shot from the situation and names it
 const INTENT={giu:{name:'Giữ bóng',col:0x1d4ed8,css:'#1d4ed8'},tan:{name:'Tấn công',col:0xc2410c,css:'#c2410c'},bat:{name:'Bất ngờ',col:0x7e22ce,css:'#7e22ce'}};
 const SHOTNAME={dink:'Dink',drop:'Drop',drive:'Drive',lob:'Lob',smash:'Smash',short:'Angle',slice:'Slice',serve:'Serve'};
@@ -2588,7 +2591,7 @@ function showExplain(key,text){paused=true;resetIN();$('exT').textContent=EXTITL
 $('bExOk').onclick=resume;
 async function startMatch(){
  audioOn();endDrillUI();for(const x of SCR)$(x).hidden=true;for(const id of['over','pause','explain','how','settings','dres','dsheet'])$(id).hidden=true;paused=false;
- dbl=wantDbl();if(dbl)fixDblPick();ATH.length=0;ATH.push(P,AI);if(dbl)ATH.push(P2,AI2);
+ dbl=wantDbl();if(dbl&&!duoRoster)fixDblPick();ATH.length=0;ATH.push(P,AI);if(dbl)ATH.push(P2,AI2);
  $('loading').hidden=false;$('loading').textContent='Đang tải '+(dbl?[pick.me,pick.mate,pick.ai,pick.ai2].map(k=>CH[k].name).join(', '):CH[pick.me].name+' và '+CH[pick.ai].name)+'…';
  for(const A of[P,AI,P2,AI2])A.holder.visible=false; // ẩn khi đang tải, tránh hiện ở giữa lưới
  await Promise.all([setAthChar(P,pick.me),setAthChar(AI,pick.ai),...(dbl?[setAthChar(P2,pick.mate),setAthChar(AI2,pick.ai2)]:[])]);
@@ -4000,7 +4003,7 @@ function applyItems(A){
 // Học chơi và các bài Luyện tập có kỷ lục giữ chuẩn để thành tích so được với nhau.
 // Trận online (máy chủ, 2 máy, Giải nhóm) chưa gửi lối chơi qua vé vào trận nên dùng Toàn diện + Cân bằng cho cả hai bên.
 const lcBuild=()=>normalizeBuild(LS.get('pik_build',null)),lcSave=b=>LS.set('pik_build',normalizeBuild(b));
-const lcLocal=()=>!(drill||MPX.on||SVX.on||GRP.cur||GRP.pending&&GRP.play); // Học chơi và Luyện tập (có kỷ lục) cũng giữ chuẩn
+const lcLocal=()=>!(duoActive||drill||MPX.on||SVX.on||GRP.cur||GRP.pending&&GRP.play); // Học chơi và Luyện tập (có kỷ lục) cũng giữ chuẩn
 function lcShot(A,kind,q,o){const T=A.T,pv=T.passive;
  if(T.spin!==1&&(kind==='drive'||kind==='dink'||kind==='drop'))q.w*=T.spin;
  if(kind==='dink'&&pv.dinkLoose){q.tz+=o*pv.dinkLoose;q.clr=Math.max(q.clr,.2)}
@@ -5619,8 +5622,8 @@ const XH_SERVERS={xhlocal:'http://localhost:2567'},XH_PROD=['pik-game.pages.dev'
 function xhServer(hash,host){if(XH_PROD.includes(host))return'';for(const k in XH_SERVERS)if(String(hash).includes(k))return XH_SERVERS[k];return''}
 // Vé vào trận của tài khoản đang đăng nhập (hàm SQL pik_match_ticket): sống 60 giây, vào hàng chờ được một lần.
 // signal: AbortSignal để bỏ yêu cầu khi người chơi rời màn xếp hạng trong lúc đang lấy vé.
-async function xhTicket(signal){if(!ACC.s)throw Object.assign(new Error('Đăng nhập để chơi xếp hạng.'),{login:true});
- const j=await accFetch('/rest/v1/rpc/pik_match_ticket',{method:'POST',auth:true,uid:ACC.s.uid,body:{p_mode:'ranked'},signal});
+async function xhTicket(signal,mode='ranked'){if(!ACC.s)throw Object.assign(new Error('Đăng nhập để chơi xếp hạng.'),{login:true});
+ const j=await accFetch('/rest/v1/rpc/pik_match_ticket',{method:'POST',auth:true,uid:ACC.s.uid,body:{p_mode:mode},signal});
  if(!j||typeof j.ticket!=='string')throw new Error('Máy chủ không trả vé vào trận.');return j.ticket}
 // Vào hàng chờ pik_xep_hang bằng vé. on: {queued(m), matched(m), failed(reason), left(code)}. Được ghép thì tự rời hàng chờ.
 async function xhJoin(client,ticket,name,on){const q=await client.joinOrCreate('pik_xep_hang',{ticket,wait3d:typeof SVX!=='undefined'&&!String(HASH).includes('xh2d'),name:String(name||'').slice(0,24)});
@@ -5761,7 +5764,8 @@ function xhResult(r){return [xhRatingText(r),xhReward(r)].filter(Boolean).join('
 function xhRender(){if(!XH.url||$('xh').hidden)return;if(XH.uid!==ACC.s?.uid&&XH.st==='done'){XH.rating=null;XH.st='idle';XH.msg=''}xhProfile();const B=$('xhBody');B.innerHTML='';
  const add=(h,t)=>{B.insertAdjacentHTML('beforeend',h);const el=B.lastElementChild;if(t!==undefined)el.textContent=t;return el};
  if(XH.msg)add('<div class="mpst"></div>',XH.msg);
- const quick=()=>{if(XH.st!=='idle'&&XH.st!=='done')return;add('<button class="xhQuick"><span>Phòng 1v1 thường</span><small>Không cần đăng nhập · không tính MMR</small></button>').onclick=svxQuick};
+ const quick=()=>{if(XH.st!=='idle'&&XH.st!=='done')return;add('<button class="xhQuick"><span>Phòng 1v1 thường</span><small>Không cần đăng nhập · không tính MMR</small></button>').onclick=svxQuick;
+ if(ACC.s&&$('duo'))add('<button id="xhDuo" class="xhQuick">Đánh đôi 2v2</button>').onclick=()=>show('duo')};
  if(!ACC.s){add('<div class="muted" style="text-align:center"></div>','Đăng nhập để chơi xếp hạng. Máy chủ trận lấy tài khoản từ vé vào trận có chữ ký.');
   add('<button class="cta"><span>Đăng nhập</span></button>').onclick=()=>accOpen();quick();return}
  add('<div class="muted" style="text-align:center"></div>','Tài khoản: '+(ACC.s.email||'đã đăng nhập')+' · Tên: '+myName());
@@ -5977,26 +5981,26 @@ function svxBall(t){const c=SVX.c,pr=SVX.pred;
  if(pr){const el=Math.max(0,t-pr.t0),s=pr.tr.at(el);return{p:s.p,v:s.v,w:s.w,netted:!!s.netted,bounces:pr.tr.bouncesBefore(el),by:0,hits:pr.hits}}
  return c.ballAt(t)}
 function svxSetB(st){if(!st)return;B.p.set(st.p.x,st.p.y,st.p.z);B.v.set(st.v.x,st.v.y,st.v.z);B.w=st.w;B.netted=st.netted;
- B.bounces=st.bounces.length;B.last=st.by;B.lastA=ATH[st.by];B.hits=st.hits}
+ B.bounces=st.bounces.length;B.last=st.by;B.lastA=ATH[st.actor??st.by];B.hits=st.hits}
 function svxLaunch(e){const c=SVX.c,t=c.now();
  if(e.seq<=SVX.seqSeen)return;SVX.seqSeen=e.seq;
  const shown=B.p.clone();
  if(state!=='rally'){state='rally';stT=0}
  B.held=null;B.drop=false;B.live=true;B.miss=null;B.special=null;hint('');
- if(e.by===0){ // cú của mình: máy chủ đã nhận. Bóng đang vẽ theo dự đoán thì kéo dần về quỹ đạo máy chủ
+ if((e.actor??e.by)===0){ // cú của mình: máy chủ đã nhận. Bóng đang vẽ theo dự đoán thì kéo dần về quỹ đạo máy chủ
   const had=!!SVX.pred;SVX.pred=null;const st=c.ballAt(t);svxSetB(st);
   if(had&&st){SVX.off.copy(shown).sub(B.p);if(SVX.off.length()>2.5)SVX.off.set(0,0,0)}
   if(P.srv&&!P.srv.hit){P.srv=null;P.drib=null}
   AI.plan=null;mark.visible=false;return}
  SVX.pred=null;SVX.off.set(0,0,0);
- const A=AI;A.drib=null;A.srv=null;A.walkTo=null;
+ const A=ATH[e.actor??1];A.drib=null;A.srv=null;A.walkTo=null;
  svxSetB(c.ballAt(t));B.shot={kind:e.kind};
  {const n=svxSwingName(A,e),a=play(A,n,.08);a.time=Math.max(0,data.clips[n].hit);A.yawT=A.face}
  const at=new V3(e.p.x,e.p.y,e.p.z);flash(at);snd('hit',Math.hypot(e.v.x,e.v.y,e.v.z)/16,at);
  if(NL()===2&&SHOTNAME[e.kind])pop(SHOTNAME[e.kind],A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot '+(e.serve?'giu':SHOTINT[e.kind]||'tan'));
  if(!IN.held)IN.k=null;padsUI();
- P.swing=null;P.reach=null;P.farHit=-1;P.plan=predict(P);P.react=now;P.split=now;
- if(!autoP)playerMark();else mark.visible=false}
+ P.swing=null;P.reach=null;P.farHit=-1;P.plan=e.by===0?null:predict(P);P.react=now;P.split=now;
+ if(!autoP&&e.by!==0)playerMark();else mark.visible=false}
 function svxPoint(e){SVX.pred=null;B.miss=null;
  SVX.allow++;try{point(e.winner,e.reason)}finally{SVX.allow--}
  score[0]=e.score[0];score[1]=e.score[1];server=e.server;hud();
@@ -6045,12 +6049,12 @@ function svxFrame(dt){const c=SVX.c;if(!c||!c.synced())return;const t=c.now();
  SVX.off.multiplyScalar(Math.exp(-dt*10));
  ball.position.copy(B.p).add(SVX.off);blob.position.set(ball.position.x,.02,ball.position.z);
  const ms=performance.now();
- if((c.phase==='rally'||c.phase==='point')&&t-SVX.lastMove>=1/15&&ms-SVX.lastMoveMs>=30){SVX.lastMove=t;SVX.lastMoveMs=ms;const h=P.holder.position;c.move(h.x,h.z)}
- const ht=c.phase==='waiting'?(c.opp.name?'Chờ '+svxOpp()+' sẵn sàng…':'Chờ người thứ hai vào phòng…'):c.phase==='countdown'&&c.countdown?'Bắt đầu sau '+Math.max(1,Math.ceil(c.countdown.until-t))+' giây':'';
+ if(!c.bot&&(c.phase==='rally'||c.phase==='point')&&t-SVX.lastMove>=1/15&&ms-SVX.lastMoveMs>=30){SVX.lastMove=t;SVX.lastMoveMs=ms;const h=P.holder.position;c.move(h.x,h.z)}
+ const ht=c.phase==='waiting'?(c.duo?'Chờ đủ 4 người vào sân…':c.opp.name?'Chờ '+svxOpp()+' sẵn sàng…':'Chờ người thứ hai vào phòng…'):c.phase==='countdown'&&c.countdown?'Bắt đầu sau '+Math.max(1,Math.ceil(c.countdown.until-t))+' giây':'';
  if(ht!==SVX.hintT){SVX.hintT=ht;hint(ht)}
- if($('nA').textContent!==svxOpp())$('nA').textContent=svxOpp()}
+ if(!c.duo&&$('nA').textContent!==svxOpp())$('nA').textContent=svxOpp()}
 // đối thủ: đứng đúng chỗ máy chủ báo, chạy hay đứng chờ theo tốc độ
-function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!c.synced()?null:c.oppAt(c.now()-SVX_DELAY);
+function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!c.synced()?null:c.oppAt(c.now()-SVX_DELAY,ATH.indexOf(A));
  if(q){const v=new V3((q.x-h.x)/Math.max(dt,1e-3),0,(q.z-h.z)/Math.max(dt,1e-3));if(v.length()>9)v.setLength(9);A.vel.lerp(v,1-Math.exp(-dt*10));h.x=q.x;h.z=q.z}
  else A.vel.multiplyScalar(Math.exp(-dt*10));
  const sp=A.vel.length(),busy=ONCE.includes(A.curName)&&A.cur&&A.cur.isRunning();
@@ -6064,10 +6068,10 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
 {const f=update;let last=0;update=dt=>{if(!(SVX.on&&SVX.ready)){last=0;f(dt);return}if(paused)paused=false;
  const ms=performance.now();let real=last?Math.min(.25,(ms-last)/1000):dt;last=ms;if(real<dt)real=dt;
  const n=Math.max(1,Math.ceil(real/.05-1e-6));for(let i=0;i<n;i++)f(real/n);svxFrame(real)}}
-{const f=moveAth;moveAth=(A,dt)=>{if(SVX.on&&SVX.ready&&A===AI)return svxMoveOpp(A,dt);f(A,dt)}}
+{const f=moveAth;moveAth=(A,dt)=>{if(SVX.on&&SVX.ready&&(A===AI||SVX.c.duo&&(A!==P||SVX.c.bot)))return svxMoveOpp(A,dt);f(A,dt)}}
 {const f=setupServe;setupServe=()=>{if(SVX.on&&SVX.ready&&!SVX.allow)return;f()}}
 {const f=point;point=(w,why)=>{if(SVX.on&&SVX.ready&&!SVX.allow){B.live=false;return}f(w,why)}}
-{const f=doServe;doServe=(k,aim,sg)=>{if(SVX.on&&SVX.ready){const c=SVX.c;if(SV()!==P||c.phase!=='serve'||c.server!==0)return}f(k,aim,sg)}}
+{const f=doServe;doServe=(k,aim,sg)=>{if(SVX.on&&SVX.ready){const c=SVX.c;if(c.bot||SV()!==P||c.phase!=='serve'||c.server!==0)return}f(k,aim,sg)}}
 // cú đánh và cú giao của mình: tính ngay trên máy (bóng bay luôn), rồi báo máy chủ. Cú của đối thủ chỉ đến từ máy chủ.
 {const f=hitBall;hitBall=(A,n)=>{if(!SVX.on||!SVX.ready)return f(A,n);if(A!==P)return false;const c=SVX.c;
  if(n==='serve'){if(c.phase!=='serve'||c.server!==0)return false;const k=A.srv.k,aim=!autoP&&Math.abs(A.srv.aim||0)>.2?A.srv.aim:0;
@@ -6083,7 +6087,7 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
  $('oT').textContent=w===0?'Bạn thắng!':svxOpp()+' thắng';$('oS').textContent=score[0]+' – '+score[1];
  $('oSub').textContent=myName()+' đấu '+svxOpp()+' · '+(SVX.ranked?'Xếp hạng thử':'Phòng 1v1')+' · Luật '+RULES[rules].name.toLowerCase()+(SVX.ended.forfeit&&SVX.ended.reason?' · '+SVX.ended.reason:'');
  $('bAgain').hidden=true;if(SVX.btn==null)SVX.btn=$('bChange').innerHTML;$('bChange').textContent=SVX.back==='xh'&&XH.url?'Về màn Xếp hạng':'Về trang chủ';
- if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
+ if(SVX.c?.duo){$('oSub').textContent=(SVX.c.kind?.startsWith('hang')?'Xếp hạng':'Đấu thường')+' 2v2 · Luật '+RULES[rules].name;$('oTip').textContent=SVX.c.summary||'Đang chờ máy chủ ghi kết quả…';return}if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
 {const f=pauseGame;pauseGame=()=>{if(!SVX.on)return f();if(!inMatch()||state==='over')return;$('pause').hidden=false;$('bRestart').hidden=true}}
 {const f=showExplain;showExplain=(k,t)=>{if(SVX.on)return;f(k,t)}}
 {const f=say;say=(t,d,cls)=>{if(SVX.on&&typeof t==='string')t=t.replace(/^Máy giao/,svxOpp()+' giao');f(t,d,cls)}}
@@ -6097,6 +6101,114 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
  const s=document.createElement('script');s.src=url+'/colyseus.js';s.onload=async()=>{try{const r=await new window.Colyseus.Client(url).joinOrCreate('pik_1v1',{wait3d:true,name:(HASH.match(/svxname=(\w+)/)||[,'Thử'])[1],rules:'fast'});await svxStart(r)}catch(e){console.log('SVXERR',e&&e.message)}};document.head.append(s)}}
 if(XH.url)void svxRestore();
 // ===TRẬN MÁY CHỦ HẾT===
+if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(location.hostname)){
+ const {joinDoubles,resultText}=await import('./doi/queue.mjs');
+ const {mount}=await import('./doi/preview.mjs');
+ const {court,roster}=await import('./doi/court.mjs');
+ let live=null,owner=null;
+ function placeTurn(c){
+  score[0]=c.score[0];score[1]=c.score[1];server=c.server;
+  DB.sv=ATH[c.order.indexOf(c.serverSeat)];DB.num=c.serverNumber;
+  DB.right=c.right.map(k=>ATH[c.order.indexOf(k)]);hud();
+  for(const row of document.querySelectorAll('.duoNames [data-seat]'))row.classList.toggle('serving',row.dataset.seat===c.serverSeat)
+ }
+ function hold(c){
+  svxHold();state='point';pointWait=Infinity;stT=0;FETCH=null;B.held=null;B.drop=false;
+  for(const a of ATH){a.srv=null;a.drib=null;a.plan=null;a.walkTo=null}
+  score[0]=c.score[0];score[1]=c.score[1];hud();hint('')
+ }
+ function attach(room){
+  const uid=owner;
+  function summary(text){c.summary=text;if(SVX.shown)$('oTip').textContent=text}
+  const c=live=court(room,Trajectory,{
+   result(r){
+    if(c!==live||!uid||uid!==ACC.s?.uid)return;
+    if(r.wallet)xhWallet(uid,r.wallet);
+    summary(resultText(r))
+   },
+   pending(){if(c===live)summary('Chưa nhận được kết quả từ máy chủ.')},
+   hold,notice:svxNote,launch:svxLaunch,reject:svxReject,
+   assign(c,e){
+    if(c.order[2]===e.seat){P.plan=null;mark.visible=false}
+   },
+   serve(c,e){
+    svxNote(c.bot?'BOT đang thay bạn':'');placeTurn(c);svxServe(e);
+    for(const [i,k] of c.order.entries()){const q=c.local(e.pos[k]);pos(ATH[i],q.x,q.z)}
+    SV().serveX=e.serveX*c.f;
+    if(SV()!==P){
+     const text=!NL()?'':SV()===P2?'Đồng đội giao bóng':RCV()===P?'Bạn nhận giao bóng':'Đồng đội nhận giao bóng';
+     hint(text);
+     if(text){$('hint').classList.add('serveHelp');$('serveHelp').textContent=text;$('serveHelp').hidden=false}
+    }
+   },
+   point(c,e){hold(c);placeTurn(c);if(NL())say((e.winner===c.side?'Đội bạn':'Đối thủ')+' · '+e.reason,1)},
+   end(e){if(e.cancelled)svxQuit('Trận đã hủy');else svxEnd(e)},
+   quit(msg){if(SVX.c===c&&SVX.on)svxQuit(msg);else c.stop()}
+  });
+  return c;
+ }
+ function begin(c){
+  Object.assign(SVX,{c,on:true,ready:true,ranked:false,back:'home',saved:null,ended:null,shown:false,rating:null,pred:null,allow:0,lastMove:0,lastMoveMs:0,hintT:'',quitting:false,seqSeen:-1});
+  SVX.off.set(0,0,0);TARGET=c.snapshot.target;$('bRestart').hidden=true;document.body.classList.add('duoLive');
+  c.view=()=>({models:ATH.map(a=>a.C.key),distinct:new Set(ATH.map(a=>a.C.wrap)).size,actors:ATH.map(a=>a.holder.position.toArray()),ball:ball.position.toArray(),server:c.order[ATH.indexOf(SV())]});
+  for(const side of [0,1]){
+   const el=$(side?'nA':'nP'),pair=[c.order[side],c.order[side+2]];
+   el.replaceChildren();el.classList.add('duoNames');
+   for(const seat of pair){
+    const {name,char}=c.players[seat],row=document.createElement('span'),img=document.createElement('img'),label=document.createElement('b');
+    img.src=AV(char);img.alt='';label.textContent=name;row.dataset.seat=seat;
+    row.append(img,label);el.append(row)
+   }
+   if(side)c.opp.name=pair.map(k=>c.players[k].name).join(' & ');
+  }
+  c.start()
+ }
+ const pane=document.createElement('section');pane.className='scr';pane.id='duo';pane.hidden=true;
+ document.body.append(pane);SCR.push('duo');
+ let previous=null;
+ DBLQ.unshift(()=>previous?true:undefined);
+ const ui=mount({root:pane,portrait:()=>IMG(pick.me),profile:()=>({name:myName(),char:pick.me}),home:()=>previous?toHome():show('xh'),notifications:NL,
+  async connect(mode,profile,signal,status){
+   const uid=ACC.s?.uid;if(!uid)throw Error('Hãy đăng nhập lại.');
+   const C=await xhLib();signal.throwIfAborted();
+   const room=await joinDoubles({client:new C.Client(XH.url),ticket:(k,s)=>xhTicket(s,k),mode,profile,signal,status});
+   if(uid!==ACC.s?.uid||signal.aborted){void room.leave(true);throw Error('Phiên đã đổi.')}
+   owner=uid;return room
+  },
+  async play(mode,room,progress){
+   const c=attach(room);
+   {
+    let last='';
+    while(c===live&&!c.left){
+     if(c.me){
+      c.players=roster(c.profiles||c.snapshot.seats,Object.keys(CH));
+      const key=JSON.stringify(c.players);
+      if(key!==last){progress(c.players,c.order);last=key}
+      if(Object.keys(c.players).length===4)break;
+     }
+     await new Promise(r=>setTimeout(r,50))
+    }
+    if(c!==live||!c.me||c.left)throw Error('Chưa nhận ghế');
+    mode=c.rules;
+   }
+   previous={pick,diff,rules,autoP};pick={...pick};rules=mode;diff='mid';autoP=false;duoActive=true;
+   duoRoster=c.order.map(k=>c.players[k].char);[pick.me,pick.ai,pick.mate,pick.ai2]=duoRoster;
+   await startMatch();
+   if(c!==live||c.left)throw Error('Phòng đã đóng');
+   begin(c);
+
+  }});
+ const baseShow=show;
+ show=function(id){
+  if(live){
+   for(const el of [$('nP'),$('nA')]){el.classList.remove('duoNames');el.replaceChildren()}
+   duoRoster=null;document.body.classList.remove('duoLive');live.stop();live=null;SVX.on=false;SVX.ready=false;SVX.c=null;svxNote('')}
+  ui.stop();
+  if(previous){({pick,diff,rules,autoP}=previous);previous=null;duoActive=false}
+  baseShow(id);if(id==='duo')ui.lobby();
+ };
+
+}
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
 window.__pik.sim=async o=>{diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;LS.set('pik_build',o.build||null);

@@ -1,0 +1,95 @@
+#duo{background:#fffaf0;color:#192a40;display:flex;padding:calc(12px + var(--st)) calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl));font:700 16px "Be Vietnam Pro",sans-serif}
+#duo[hidden],#duoPing[hidden],.duoCourt #bMcmd{display:none!important}
+#duo *{box-sizing:border-box}
+.duoWrap{width:min(100%,430px);min-height:min(94%,780px);margin:auto;display:grid;align-items:center;justify-items:stretch;text-align:center;gap:clamp(9px,2vh,22px)}
+#duo button{border:2.5px solid #192a40;box-shadow:0 3px #192a40;background:#fff;color:#192a40;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border-radius:16px;font:800 18px "Baloo 2",sans-serif;min-height:44px;cursor:pointer}
+#duo button:not(nav button):active{transform:translateY(2px);box-shadow:none}
+#duo header{display:grid;grid-template-columns:42px 1fr 42px;align-items:center}
+#duo h1{margin:0;font:800 clamp(20px,6vw,29px)/1.12 "Baloo 2",sans-serif;color:inherit;letter-spacing:-.3px;text-transform:uppercase}
+#duo .rnd{border-radius:14px;background:#fffdf7;min-height:40px;width:40px;height:40px}
+#duo nav,.duoRank{display:flex;background:#f1e9d7;border-radius:24px;padding:4px}
+#duo nav{gap:0;align-items:stretch;padding:0;border:2px solid #192a40;border-radius:14px;overflow:hidden}
+#duo nav button+button{border-left:2px solid #192a40}
+#duo nav button{flex:1;border:none;box-shadow:none;background:transparent;min-height:38px;font-size:16px;line-height:1.1;border-radius:0}
+#duo nav button[aria-pressed=true]{background:#087e78;color:white}
+.duoOptions,#duo footer{display:grid;gap:12px}
+.duoRank{border-radius:14px;align-items:center;justify-content:space-between;padding:8px 12px}
+.duoRank b{background:linear-gradient(135deg,#98512b,#723316);color:#fff4da;padding:5px 12px;border-radius:10px;font-size:14px}
+.duoTeam,.duoPair{display:grid;grid-template-columns:1fr 1fr;gap:5%;justify-content:center}
+.duoCard,#duo .duoTeam button,.duoPair>div{border:3px solid #192a40;background:white;border-radius:18px;box-shadow:0 4px #192a40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px;min-width:0}
+#duo img{display:block;width:100%;height:clamp(95px,24vh,218px);object-fit:contain;object-position:center;border-radius:12px;background:white;padding:3px}
+.duoMoon{display:block;aspect-ratio:1;width:100%;max-width:min(24vh,218px);border-radius:12px;background:url(./moon.png) center 16.8%/115.6% auto no-repeat}
+.duoCard strong{font:800 21px/1.25 "Baloo 2",sans-serif;margin-top:6px}
+.duoCard span{color:#197250;font-size:14px}
+#duo .duoTeam button,.duoPair>div{border:2px dashed #a29785;background:#fffdf5;color:#675f54;box-shadow:none}
+#duoInvite span{font-size:50px;line-height:1}
+#duo p{margin:0;font-size:15px}
+#duo footer button{font-size:20px;min-height:clamp(44px,7vh,60px);background:#ffd455}
+#duo #duoCopy,#duo #duoEnter{background:#73e1cf}
+#duo small{display:grid;align-items:center;min-height:34px;font:600 13px/1.3 "Be Vietnam Pro",sans-serif;color:#495970}
+.duoTimer{justify-self:center;display:flex;align-items:center;gap:10px;font:800 32px/1.3 "Baloo 2",sans-serif;padding:3px 22px;border:2px solid;border-radius:15px;background:#fff0c3;box-shadow:0 3px}
+.duoTimer svg{fill:#ffd455}
+.duoVersus{display:grid;gap:8px;justify-items:center}
+.duoPair{width:min(100%,290px);grid-template-columns:repeat(2,min(40%,15vh));gap:15px}
+.duoPair>div{aspect-ratio:1;font-size:32px}
+#duo .duoPair img{height:100%;min-height:0;padding:0}
+.duoPair>div:has(img,.duoMoon){border:2px solid #192a40;background:#fff2cc}
+.duoVersus i{font:italic 800 32px/1.2 "Baloo 2",sans-serif;text-shadow:2px 2px #ffd455,-2px -1px #76e0d4}
+@media(orientation:landscape){
+ .duoWrap{width:min(100%,810px);grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:5%}
+ #duo header,.duoOptions,#duo footer,.duoTimer{grid-column:2}
+ .duoTeam,.duoVersus{grid-column:1;grid-row:1/4}
+ #duo img{height:min(45vh,215px)}
+ .duoMoon{max-width:min(45vh,215px)}
+ .duoPair{grid-template-columns:repeat(2,min(38%,26vh))}
+ .duoVersus{gap:3px}
+
+}
+@media(max-height:440px){
+ .duoWrap,#duo footer,.duoOptions{gap:7px}
+ #duo h1{font-size:18px}
+ #duo footer button,#duo nav button{font-size:14px;min-height:30px;padding:3px}
+ #duo small{font-size:11px;min-height:20px}
+ .duoRank{padding:4px 7px;font-size:13px}
+ .duoRank b{padding:2px 6px}
+ .duoVersus i{font-size:22px}
+}
+
+#duoPing{position:absolute;z-index:3;left:calc(16px + var(--sl));bottom:calc(196px + var(--sb));touch-action:none}
+#duoPing .mcmd{position:relative;inset:auto;touch-action:none;cursor:pointer}
+#duoChoices:not([hidden]){position:absolute;left:0;bottom:100%;display:flex;flex-direction:column-reverse;gap:0;padding-bottom:2px}
+#duoPing [data-command="dink"]{color:#71baff}
+#duoPing [data-command="dink"] .direction{color:#4388ff;transform:rotate(180deg)}
+#duoPing [data-command="mine"] .direction{display:none}
+#duoCall[aria-expanded=true] svg:first-child,#duoCall[data-command=mine] svg:first-child{background:#ffd455}
+#duoCall.waiting svg:first-child{background:#ccc}
+@media(orientation:landscape){#duoPing{bottom:calc(186px + var(--sb))}}
+@media(max-height:440px){
+ #duoPing{left:calc(8px + var(--sl));bottom:calc(164px + var(--sb))}
+ #duoChoices:not([hidden]){left:48px;bottom:-9px;gap:0;padding:0}
+ #duoPing #duoChoices button{height:33px;min-height:0;box-sizing:border-box;margin:0;font-size:15px}
+ #duoPing .mcmd{gap:4px;font-size:14px}
+ #duoCall[aria-expanded=true] span,#duoCall[aria-expanded=true] .direction{display:none}
+}
+
+#duoChoices button{height:44px;white-space:nowrap;cursor:pointer;text-align:left;background:none;border:0;box-shadow:none;padding:0 8px;font:800 17px/1 "Baloo 2",sans-serif;color:white;paint-order:stroke fill;-webkit-text-stroke:3px #171927;text-shadow:0 2px 3px #0009}
+#duoChoices [data-command="net"]{color:#ff7377}
+#duoChoices button.hover,#duoChoices button:active{color:#ffd455}
+#duoIncoming:not([hidden]){position:absolute;bottom:calc(100% + 6px);left:0;pointer-events:none;color:white;white-space:nowrap;font:800 16px/1.3 "Baloo 2",sans-serif;paint-order:stroke fill;-webkit-text-stroke:3px #171927;text-shadow:0 2px 3px #0009}
+#duoIncoming[data-command="net"]:not([hidden]){color:#ff7377}
+#duoIncoming[data-command="dink"]:not([hidden]){color:#71baff}
+#duoPing:has(#duoCall[aria-expanded=true]) #duoIncoming{display:none}
+@media(orientation:landscape) and (max-height:440px){
+ body.duoLive #notes{top:calc(51px + var(--st));max-width:32vw}
+ body.duoLive #hint,body.duoLive #toast{font-size:11px;padding:2px 6px;line-height:1.25}
+}
+.duoCard strong,.duoPair small{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#duo .duoPair div:has(small) img{height:65%;max-width:100%;object-fit:contain}
+.duoLive #hud .hav{display:none}
+.duoLive #hud .duoNames{display:grid;grid-template-columns:minmax(0,1fr);gap:1px;min-width:0;flex:1}
+.duoNames>span{display:flex;align-items:center;gap:3px;line-height:1.1;font-size:12px;min-width:0}
+.duoNames img{width:15px;height:15px;border-radius:50%;flex:none;object-fit:contain}
+.duoNames b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nA.duoNames>span{flex-direction:row-reverse}
+.duoNames .serving img{outline:2px solid #efb500;outline-offset:-1px}
+@media(max-width:360px){.duoNames>span{font-size:11px;gap:2px}.duoNames img{width:13px;height:13px}}

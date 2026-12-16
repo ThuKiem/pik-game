@@ -12,6 +12,8 @@ export const PASSWORD = 'pik-thu-123';
 export const ACCOUNTS = [
   { id: '00000000-0000-4000-8000-00000000000a', email: 'an@pik.test', name: 'An', verified: true },
   { id: '00000000-0000-4000-8000-00000000000b', email: 'binh@pik.test', name: 'Bình', verified: true },
+  { id: '00000000-0000-4000-8000-00000000000d', email: 'dung@pik.test', name: 'Dũng', verified: true },
+  { id: '00000000-0000-4000-8000-00000000000e', email: 'ha@pik.test', name: 'Hà', verified: true },
   { id: '00000000-0000-4000-8000-00000000000c', email: 'chua@pik.test', name: 'Chưa xác nhận', verified: false },
 ];
 
@@ -90,7 +92,7 @@ export async function startFakeSupabase({ secret, port = 0, host, rankedMe } = {
       // Giống hàm SQL: chỉ vai trò authenticated, chỉ chế độ ranked, vé sống TICKET_TTL giây.
       if (!me) return send(401, { code: '42501', message: 'permission denied for function pik_match_ticket' });
       const mode = body?.p_mode ?? 'ranked';
-      if (mode !== 'ranked') return send(400, { code: '22023', message: 'chế độ không hợp lệ: ' + mode });
+      if (!['ranked','doi_thuong','doi_hang'].includes(mode)) return send(400, { code: '22023', message: 'chế độ không hợp lệ: ' + mode });
       if (out.ticketGate) {
         let gone = false;
         res.on('close', () => { if (!res.writableEnded) gone = true; });
@@ -100,7 +102,7 @@ export async function startFakeSupabase({ secret, port = 0, host, rankedMe } = {
       }
       const iat = Math.floor(Date.now() / 1000);
       out.tickets++;
-      return send(200, { ticket: signTicket({ sub: me.id, verified: me.verified, iat }, secret), exp: iat + TICKET_TTL });
+      return send(200, { ticket: signTicket({ mode, sub: me.id, verified: me.verified, iat }, secret), exp: iat + TICKET_TTL });
     }
     if (p.startsWith('/rest/v1/pik_profile')) {
       if (!me) return send(401, { code: '42501', message: 'permission denied' });
