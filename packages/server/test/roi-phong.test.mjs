@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, config, matchMaker } from './server-under-test.mjs';
-import { netPlayer, until, sleep, roomOf, cut, pair as pairAt } from './helpers.mjs';
+import { netPlayer, until, sleep, roomOf, cut, pair as pairAt, closeServer } from './helpers.mjs';
 
 const SCALE = 6;
 let srv, url;
@@ -15,7 +15,7 @@ before(async () => {
   srv = await startServer({ port: 0 });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 
 const pair = (seedA, seedB, opts) => pairAt(url, seedA, seedB, opts);
 

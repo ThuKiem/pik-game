@@ -6,7 +6,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, config } from './server-under-test.mjs';
-import { until, sleep, roomOf, cut, pair as pairAt } from './helpers.mjs';
+import { until, sleep, roomOf, cut, pair as pairAt, closeServer } from './helpers.mjs';
 import { latencyCase } from './latency-case.mjs';
 
 // Timer thô trên Windows: giới hạn hệ số tua, giữ nguyên ngưỡng kiểm độ trễ.
@@ -19,7 +19,7 @@ before(async () => {
   srv = await startServer({ port: 0 });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 
 const pair = (seedA, seedB, opts) => pairAt(url, seedA, seedB, opts);
 
@@ -39,6 +39,7 @@ test('hai máy khách qua mạng (trễ 150 ms khứ hồi) chơi hết trận v
 
 test('máy khách không tự báo được điểm: tin nhắn lạ, ý định sai và gửi dồn đều bị từ chối', { timeout: 60_000 }, async () => {
   const [a, b] = await pair(21, 22);
+  try {
   a.stopped = true; b.stopped = true; // tự điều khiển
   await until(() => a.room.state.phase === 'serve', 10_000);
   const server = a.room.state.server === a.side ? a : b;
@@ -58,45 +59,49 @@ test('máy khách không tự báo được điểm: tin nhắn lạ, ý định
   await sleep(200);
   assert.ok(recv.rejects.filter((r) => r.type === 'hit').length <= 62);
   assert.equal(a.room.state.score0 + a.room.state.score1, 0, 'tỷ số không đổi');
-  await a.stop(); await b.stop();
+  } finally { await a.stop(); await b.stop(); }
 });
 
 test('phòng chỉ nhận hai người', async () => {
   const [a, b] = await pair(31, 32);
-  const c = new Client(url);
-  await assert.rejects(c.joinById(a.room.roomId, {}));
-  await a.stop(); await b.stop();
+  try {
+    const c = new Client(url);
+    await assert.rejects(c.joinById(a.room.roomId, {}));
+  } finally { await a.stop(); await b.stop(); }
 });
 
 test('rớt mạng giữa trận: phòng tạm dừng, máy tự vào lại, giao lại với tỷ số cũ và chơi tiếp tới hết trận', { timeout: 120_000 }, async () => {
   const [a, b] = await pair(41, 42);
-  // chờ vài điểm rồi cắt mạng của A giữa một pha đang đánh
-  // cắt ngay sau một cú đánh, lúc trọng tài đang xét pha bóng
-  await until(() => {
-    const eng = roomOf(a)?.engine;
-    return a.events.filter((e) => e.type === 'point').length >= 3 && eng.phase === 'rally' && eng.lastLaunch && eng.now - eng.lastLaunch.t < 0.25;
-  }, 60_000, 1);
-  const score = [a.room.state.score0, a.room.state.score1];
-  const drops = [];
-  a.room.onDrop(() => drops.push('drop'));
-  a.room.onReconnect(() => drops.push('reconnect'));
-  cut(a); // như mất sóng
-  await until(() => b.events.some((e) => e.type === 'pause'), 5000, 5);
-  await until(() => drops.includes('reconnect'), 15_000);
-  await until(() => b.events.some((e) => e.type === 'resume'), 5000);
-  const resume = b.events.find((e) => e.type === 'resume');
-  assert.equal(resume.replay, true);
-  const replay = b.events.find((e) => e.type === 'serve' && e.replay);
-  assert.deepEqual(replay.score, score, 'giao lại với tỷ số lúc rớt');
-  assert.ok(a.welcome.length >= 2, 'máy vào lại nhận lại thông tin phòng');
-  assert.equal(a.welcome.at(-1).side, a.side, 'vào lại đúng phía cũ');
-  const [ea, eb] = await Promise.all([a.endPromise, b.endPromise]);
-  assert.deepEqual(ea, eb);
-  assert.equal(ea.forfeit, false);
-  // sau khi vào lại, hai máy nhận cùng chuỗi sự kiện
-  const tail = (p) => p.events.slice(p.events.findIndex((e) => e.type === 'serve' && e.replay));
-  assert.deepEqual(tail(a), tail(b));
-  await a.stop(); await b.stop();
+  try {
+    // chờ vài điểm rồi cắt mạng của A giữa một pha đang đánh
+    // cắt ngay sau một cú đánh, lúc trọng tài đang xét pha bóng
+    await until(() => {
+      const eng = roomOf(a)?.engine;
+      return a.events.filter((e) => e.type === 'point').length >= 3 && eng.phase === 'rally' && eng.lastLaunch && eng.now - eng.lastLaunch.t < 0.25;
+    }, 60_000, 1);
+    const score = [a.room.state.score0, a.room.state.score1];
+    const drops = [];
+    a.room.onDrop(() => drops.push('drop'));
+    a.room.onReconnect(() => drops.push('reconnect'));
+    cut(a); // như mất sóng
+    await until(() => b.events.some((e) => e.type === 'pause'), 5000, 5);
+    await until(() => drops.includes('reconnect'), 15_000);
+    await until(() => b.events.some((e) => e.type === 'resume'), 5000);
+    const resume = b.events.find((e) => e.type === 'resume');
+    assert.equal(resume.replay, true);
+    const replay = b.events.find((e) => e.type === 'serve' && e.replay);
+    assert.deepEqual(replay.score, score, 'giao lại với tỷ số lúc rớt');
+    // welcome gửi riêng cho máy vào lại; máy chủ xếp nó sau lúc nhận lại kết nối nên có thể tới A chậm hơn
+    // tin resume phát cho B một chút (đo được khoảng 0,5 ms, CI từng thất bại vì kiểm ngay lúc B nhận resume).
+    await until(() => a.welcome.length >= 2, 5000);
+    assert.equal(a.welcome.at(-1).side, a.side, 'vào lại đúng phía cũ');
+    const [ea, eb] = await Promise.all([a.endPromise, b.endPromise]);
+    assert.deepEqual(ea, eb);
+    assert.equal(ea.forfeit, false);
+    // sau khi vào lại, hai máy nhận cùng chuỗi sự kiện
+    const tail = (p) => p.events.slice(p.events.findIndex((e) => e.type === 'serve' && e.replay));
+    assert.deepEqual(tail(a), tail(b));
+  } finally { await a.stop(); await b.stop(); }
 });
 
 test('tải lại trang: vào lại bằng mã vào lại từ một máy khách mới', { timeout: 60_000 }, async () => {

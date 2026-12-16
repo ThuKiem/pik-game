@@ -6,7 +6,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, config } from './server-under-test.mjs';
-import { netPlayer, until, sleep, roomOf, cut } from './helpers.mjs';
+import { netPlayer, until, sleep, roomOf, cut, closeServer } from './helpers.mjs';
 import { matchMaker } from '@colyseus/core';
 import { ranked, resetQueue, MemoryStore, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED, signTicket } from '../src/index.ts';
 
@@ -23,7 +23,7 @@ before(async () => {
   srv = await startServer({ port: 0, ranked: true, ticketSecret: SECRET });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 const { createMatchRoom, reserveSeat } = ranked;
 beforeEach(() => {
   ranked.createMatchRoom = createMatchRoom;

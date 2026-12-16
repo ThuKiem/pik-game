@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@colyseus/sdk';
 import { startServer, config } from './server-under-test.mjs';
-import { until, sleep, cut, LATE } from './helpers.mjs';
+import { until, sleep, cut, LATE, closeServer } from './helpers.mjs';
 import { seededRand } from '../src/index.ts';
 import { Trajectory, planContact, COURT } from '../src/shared.js';
 
@@ -35,7 +35,7 @@ before(async () => {
   srv = await startServer({ port: 0 });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 
 /** Lõi của game trong vm (không có THREE, DOM). */
 // sự kiện tạo trong vm có nguyên mẫu (prototype) của vm: chép ra đối tượng thường để so sánh deepEqual

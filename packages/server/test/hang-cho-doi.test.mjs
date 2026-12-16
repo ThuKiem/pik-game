@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, matchMaker } from './server-under-test.mjs';
 import { DoublesQueue, queue2, resetQueue2, runQueue2, memoryStore2, signTicket, doubles, MemoryStore2 } from '../src/index.ts';
-import { until, sleep } from './helpers.mjs';
+import { until, sleep, closeServer } from './helpers.mjs';
 
 // ---------- lớp hàng chờ thuần ----------
 
@@ -84,7 +84,7 @@ before(async () => {
   srv = await startServer({ port: 0, doubles: true, ticketSecret: SECRET });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 beforeEach(() => {
   resetQueue2();
   queue2.now = () => performance.now() / 1000;

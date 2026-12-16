@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, matchMaker } from './server-under-test.mjs';
 import { doubles, doublesFromEnv } from '../src/index.ts';
-import { until, sleep, cut, LATE } from './helpers.mjs';
+import { until, sleep, cut, LATE, closeServer } from './helpers.mjs';
 import { netSeat, four, EVENTS2 } from './helpers2.mjs';
 
 const SCALE = process.platform === 'win32' ? 2 : 6;
@@ -18,7 +18,7 @@ before(async () => {
   srv = await startServer({ port: 0, doubles: true });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 afterEach(() => { Object.assign(doubles, DEF, { timeScale: SCALE }); srv.gs.simulateLatency(0); });
 
 const roomOf = (p) => matchMaker.getLocalRoomById(p.room.roomId);
