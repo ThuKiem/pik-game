@@ -269,6 +269,13 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
     const r2 = await buy(u, racket.id, 'week', k);
     assert.equal(r2.dup, true); assert.equal(r2.cost, r1.cost); assert.equal(r2.expiresAt, r1.expiresAt);
     assert.equal(await stars(u), 1750);
+    // gia hạn bằng khóa khác, rồi gửi lại khóa cũ (máy khách thử lại muộn): entry là dòng hiện tại đi cùng inv_rev hiện tại
+    const r3 = await buy(u, racket.id, 'month');
+    const late = await buy(u, racket.id, 'week', k);
+    assert.equal(late.dup, true); assert.equal(late.inv_rev, r3.inv_rev);
+    assert.deepEqual(late.entry, r3.entry);
+    assert.equal(await stars(u), 1750 - racket.month);
+    await owner(`update pik_wallet set stars = stars + ${racket.month} where user_id='${u}';`);
     await bad('authenticated', u, `select public.pik_shop_buy('${neon.id}', 'week', '${k}');`, /khóa đơn đã dùng/);
     // 10 lần cùng khóa cùng lúc
     const k2 = key();

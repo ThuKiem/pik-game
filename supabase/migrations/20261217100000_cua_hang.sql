@@ -257,7 +257,11 @@ begin
   select * into o from pik_shop_order where user_id = uid and key = p_key;
   if found then
     if o.item_id <> p_item or o.term <> p_term then raise exception 'khóa đơn đã dùng cho món khác' using errcode = '22023'; end if;
-    return o.result || jsonb_build_object('dup', true, 'wallet', jsonb_build_object('stars', w.stars, 'rev', w.rev), 'inv_rev', w.inv_rev);
+    -- entry là dòng tủ đồ hiện tại (không phải dòng lúc mua), vì đi kèm inv_rev hiện tại: máy khách áp nó mà không lùi về trạng thái cũ.
+    select * into inv from pik_inventory where user_id = uid and item_id = o.item_id;
+    select * into c from pik_shop_catalog where item_id = o.item_id;
+    return o.result || jsonb_build_object('dup', true, 'wallet', jsonb_build_object('stars', w.stars, 'rev', w.rev), 'inv_rev', w.inv_rev,
+      'entry', case when inv.user_id is null then null else pik_inventory_json(inv, c, at) end);
   end if;
 
   select * into c from pik_shop_catalog where item_id = p_item and active;
