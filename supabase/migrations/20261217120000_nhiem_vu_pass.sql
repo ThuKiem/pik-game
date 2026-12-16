@@ -33,6 +33,9 @@ create table if not exists public.pik_quest_def(
   active boolean not null default true,
   unique (period, ord)
 );
+-- Trung 16/12: bỏ nhiệm vụ "Thuê 1 món" (thưởng 150 lớn hơn giá thuê rẻ nhất), thay bằng nhiệm vụ chơi.
+delete from public.pik_quest_def where id = 'w_shop_1';
+
 insert into public.pik_quest_def(id, period, ord, title, event, target, stars, xp) values
   ('d_win_1',    'day', 0, 'Thắng 1 trận',                  'win',    1, 20, 100),
   ('d_play_3',   'day', 1, 'Đánh hết 3 trận',               'play',   3, 20, 100),
@@ -43,7 +46,7 @@ insert into public.pik_quest_def(id, period, ord, title, event, target, stars, x
   ('w_win_15',   'week', 0, 'Thắng 15 trận trong tuần',     'win',   15, 150, 300),
   ('w_play_30',  'week', 1, 'Đánh hết 30 trận trong tuần',  'play',  30, 150, 300),
   ('w_ranked_10','week', 2, 'Đánh 10 trận xếp hạng',        'ranked',10, 150, 300),
-  ('w_shop_1',   'week', 3, 'Thuê hoặc gia hạn 1 món đồ',   'shop',   1, 150, 300)
+  ('w_daily_5',  'week', 3, 'Hoàn thành 5 Thử thách ngày',  'daily',  5, 150, 300)
 on conflict (id) do update set period = excluded.period, ord = excluded.ord, title = excluded.title, event = excluded.event,
   target = excluded.target, stars = excluded.stars, xp = excluded.xp;
 

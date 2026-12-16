@@ -132,14 +132,14 @@ Master Plan chỉ chốt tổng (20 Sao mỗi nhiệm vụ ngày, 150 mỗi nhi�
 | `d_drill_2` | Đạt 2 sao luyện tập mới | 2 |
 | `d_ranked_2` | Đánh 2 trận xếp hạng | 2 |
 
-**Nhiệm vụ tuần** (mỗi tuần 2 trong 4; mỗi nhiệm vụ 150 Sao, 300 XP Pass):
+**Nhiệm vụ tuần** (mỗi tuần 2 trong 4; mỗi nhiệm vụ 150 Sao, 300 XP Pass). Trung 16/12 bỏ nhiệm vụ "Thuê 1 món" vì thưởng 150 Sao lớn hơn giá thuê rẻ nhất (80), thay bằng `w_daily_5`:
 
 | Mã | Nội dung | Mục tiêu |
 | :-- | :-- | --: |
 | `w_win_15` | Thắng 15 trận | 15 |
 | `w_play_30` | Đánh hết 30 trận | 30 |
 | `w_ranked_10` | Đánh 10 trận xếp hạng | 10 |
-| `w_shop_1` | Thuê hoặc gia hạn 1 món đồ | 1 |
+| `w_daily_5` | Hoàn thành 5 Thử thách ngày | 5 |
 
 `d_drill_2` cạn dần khi người chơi đã đạt hết sao luyện tập (tối đa 36 sao cả đời), và `d_ranked_2`, `w_ranked_10` cần tài khoản đủ điều kiện xếp hạng. Có thể thay bằng nhiệm vụ khác nếu Trung muốn mọi người luôn làm được.
 
