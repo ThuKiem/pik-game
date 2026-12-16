@@ -14,7 +14,8 @@
     "thu:xep-hang": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/thu-xep-hang.mjs",
     "test:doi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/doubles.test.mjs test/doubles-room.test.mjs test/hang-cho-doi.test.mjs",
     "mo-phong:doi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/mo-phong-doi.mjs",
-    "test:do-tre": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/do-tre-that.mjs"
+    "test:do-tre": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/do-tre-that.mjs",
+    "doi-chieu:mang": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/doi-chieu-mang.mjs"
   },
   "engines": {
     "node": ">=22.18"

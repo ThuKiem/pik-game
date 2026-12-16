@@ -447,3 +447,43 @@ Cách áp dụng quy định khi rớt mạng (PR 2):
 - Gặp cùng đối thủ (`pik_opp_today`, `supabase/migrations/20261218110000_doi_gioi_han_doi_thu.sql`): đếm hai chiều, trận 1v1 đếm cả 2v2 (`pair_limit`) và trận 2v2 đếm cả 1v1 (`same_opp`). Từ trận thứ 4 trong ngày gặp cùng đối thủ: không Sao trận, không nhiệm vụ, không XP Pass; MMR vẫn tính. Không đếm phòng bạn bè, trận hủy, trận gặp bot và đồng đội. Tính riêng từng tài khoản; ngày đổi lúc 00:00 giờ Việt Nam. Hai trận chung một người ghi cùng lúc thì ghi nối tiếp (khóa ví), trận sau thấy trận trước.
 - Quyết định của Trung ngày 16/12: trận `thuong` qua hàng chờ 20/8 Sao (có bot từ đầu 10/3), không MMR; phòng bạn bè không Sao, không MMR, không nhiệm vụ, không XP Pass; người bỏ trận dù đội thắng vẫn 0 Sao và trừ MMR như thua.
 - Mọi ngưỡng nằm trong bảng `pik_doi_config` để chỉnh sau mô phỏng.
+
+## 12. Đối chiếu mạng thật với mô phỏng (PR 4, 16/12)
+
+Câu hỏi: kiểm thử 4 máy qua mạng chỉ được khoảng 3 cú/pha, mô phỏng không mạng được 6,6.
+
+Cách đo (`node scripts/doi-chieu-mang.mjs --rtt <ms> --rooms 12 --rallies 30 [--scale 1]`, thư mục `packages/server`): cùng seed (70000 đến 70011), luật `fast`, người chơi tự động `SeatAuto` ở cả bốn ghế (không bot), seed máy khách như `simDoubles`, cùng cách đếm (`hits` trong sự kiện `point`, tính cả cú giao). Máy chủ Colyseus thật trong cùng tiến trình, 12 phòng `pik_doi_thu`, 48 máy khách WebSocket, đồng hồ trọng tài chạy tốc độ thật (`timeScale` 1), trễ khứ hồi giả lập bằng `gs.simulateLatency(RTT)`. Mô phỏng chạy cùng seed với trễ một chiều RTT/2. Mỗi phòng đánh hết một trận (luật `fast` dưới 30 pha). Không đổi vật lý, tốc độ bóng, chỉ số hay cửa sổ đánh.
+
+| RTT | Cú/pha mô phỏng (TB, trung vị) | Cú/pha qua mạng (TB, trung vị) | Lệnh đánh gửi / nhận / nhận đúng | Trễ chạm tới máy chủ p50 / max |
+|---|---|---|---|---|
+| 0 ms | 6,79 / 4 | 6,90 / 4 | 1.327 / 1.327 / 1.327 | 2 / 19 ms |
+| 50 ms | 6,89 / 4 | 6,95 / 4 | 1.445 / 1.445 / 1.445 | 27 / 44 ms |
+| 100 ms | 6,44 / 4 | 6,51 / 4 | 1.262 / 1.262 / 1.262 | 52 / 71 ms |
+| 150 ms | 6,27 / 4 | 6,41 / 4 | 1.266 / 1.266 / 1.266 | 77 / 95 ms |
+| 250 ms | 6,59 / 4 | 6,45 / 4 | 1.244 / 1.244 / 1.243 (1 `out-of-reach`) | 127 / 144 ms |
+| 150 ms, đồng hồ tua 6 lần | 6,27 / 4 | **3,25 / 3** | **652 / 556** / 552 (4 `out-of-reach`), 510 tin `rate-limit` | 75 / 180 ms |
+| 150 ms, tua 6 lần, giới hạn tin nhân 6 | 6,27 / 4 | 6,38 / 4 | 1.260 / 1.260 / 1.260 | 84 / 193 ms |
+
+Mỗi dòng 225 đến 248 pha; sai số chuẩn của trung bình khoảng 0,4 cú, nên ở đồng hồ thật mạng và mô phỏng không khác nhau ở mọi mức trễ.
+
+- Lý do hết pha: 97 đến 98% là `Bóng nảy 2 lần` sau khi người được phân công không đánh: người chơi tự động cố ý bỏ 12% số bóng (`skip`), khoảng 3% không kịp lập kế hoạch chạm; còn lại `Ra ngoài`, `Chạm lưới`.
+- Phân công: 100% cú trả bóng do đúng người được phân công đánh (người chơi tự động không tranh bóng), không có `not-assigned`, `taken`, `stale`, `too-late`.
+- Sai lệch thời điểm chạm (giờ máy chủ lúc xử lý trừ `t` máy khách báo) bằng RTT/2 cộng khoảng 2 ms, luôn dưới cửa sổ lùi 0,2 giây. Đồng hồ máy khách ước lượng bằng ping lệch giờ trọng tài 0,5 đến 15 ms (trung vị 8 ms).
+- Máy chủ: xử lý một lệnh đánh p50 khoảng 0,3 ms, p99 khoảng 0,7 ms; một bước 60 Hz của trọng tài p99 khoảng 10 ms (đồng hồ thật, cả 48 máy khách cùng tiến trình).
+
+**Nguyên nhân 3 cú/pha:** kiểm thử 4 máy (`test/doubles-room.test.mjs`) tua đồng hồ trọng tài 6 lần (`SCALE = 6`). Người chơi tự động gửi `move` 15 lần mỗi giây theo giờ trận, tức 90 tin mỗi giây theo giờ thật, vượt giới hạn 60 tin mỗi giây (giờ thật) của phòng. Phòng bỏ mọi tin vượt mức, kể cả `hit` và `serve`, và chỉ gửi một `reject rate-limit` mỗi giây, nên khoảng 15% lệnh đánh không tới trọng tài và người đó mất điểm. Không phải lỗi vật lý, trọng tài hay độ trễ. Ở đồng hồ thật (sản xuất luôn `timeScale` 1) không xảy ra.
+
+Đề xuất sửa (nằm ở phòng của PR 2 `doubles-room.ts`, chưa sửa ở PR 4):
+
+1. Giới hạn tin tính theo giờ trận: `RATE_LIMIT2 * Math.max(1, doubles.timeScale)`. Sản xuất không đổi (hệ số 1); kiểm thử tua nhanh không còn bỏ tin. Phòng 1v1 (`room.ts`, `RATE_LIMIT`, các kiểm thử cũng tua 6 lần) có cùng mẫu, chưa đo.
+2. Kiểm thử 4 máy thêm điều kiện: không máy nào nhận `rate-limit`, và số `hit` máy khách gửi bằng số `hit` trọng tài nhận.
+3. Cân nhắc: khi bỏ `hit` hoặc `serve` vì vượt giới hạn thì gửi `reject` cho từng tin, để máy khách 3D biết cú đánh không được tính.
+
+## 13. Tích hợp giao diện 3D (gửi Codex)
+
+- Hợp đồng dữ liệu: mục 1 (quy ước, giờ trận, đồng bộ đồng hồ), mục 2 (phòng, vé), mục 4 (tin nhắn hai chiều, sự kiện có `seq`, `snapshot`), mục 7 (rớt mạng), mục 11 và tin `result` (mục 4.2). Hằng số và hàm dùng chung ở `site/shared/pik-shared.js`.
+- Chạy máy chủ trên máy: `npm ci`, rồi `PIK_2V2=1 npm run start:server` (cổng 2567, in `Đánh đôi 2v2: BẬT`). Windows PowerShell: `$env:PIK_2V2=1; npm run start:server`. Giả lập trễ khứ hồi cho cả máy chủ: thêm biến `COLYSEUS_LATENCY=150` (mili giây).
+- Bốn phiên: phòng thử `pik_doi_thu` (mục 10). Phiên đầu `joinOrCreate('pik_doi_thu', { name, char, rules: 'fast', wait3d: true })`, ba phiên sau `joinById(roomId, { name, char, wait3d: true })` hoặc `joinOrCreate`. Có thể xin ghế bằng `seat: 'A1' | 'B1' | 'A2' | 'B2'`. Một người với ba bot: `bots: 3`; hai tab và hai bot: `bots: 2`. Trận bắt đầu khi đủ người và mọi phiên có `wait3d` đã gửi `ready3d`.
+- Nhịp gửi: tổng mọi tin của một máy (kể cả `move`, `ping`, `hit`) không quá 60 tin mỗi giây theo giờ thật. Nên gửi `move` 15 đến 20 lần mỗi giây và `ping` 2 lần mỗi giây; vượt giới hạn thì phòng bỏ tin, kể cả cú đánh (mục 12).
+- `hit.t` là giờ trận lúc chạm theo đồng hồ đã đồng bộ bằng `ping`/`pong`; tới máy chủ trễ quá 0,2 giây giờ trận thì bị `stale`.
+- Đo lại mạng sau khi tích hợp: `node scripts/doi-chieu-mang.mjs --rtt 150` (mục 12).
