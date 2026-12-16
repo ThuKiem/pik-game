@@ -1,0 +1,238 @@
+// Hàng chờ đôi và nhóm mời bạn (Ngày 5, PR 3).
+import { test, before, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { Client } from '@colyseus/sdk';
+import { startServer, matchMaker } from './server-under-test.mjs';
+import { DoublesQueue, queue2, resetQueue2, runQueue2, memoryStore2, signTicket } from '../src/index.ts';
+import { until, sleep } from './helpers.mjs';
+
+// ---------- lớp hàng chờ thuần ----------
+
+const solo = (uid, mmr, mode = 'doi_hang') => ({ id: uid, mode, party: false, members: [{ uid, name: uid, mmr }] });
+const pair = (id, a, b, mode = 'doi_hang') => ({ id, mode, party: true, members: [{ uid: id + 'a', name: id + 'a', mmr: a }, { uid: id + 'b', name: id + 'b', mmr: b }] });
+const uids = (t) => t.members.map((m) => m.uid).sort();
+
+test('MMR tìm đối thủ của cặp = 60% người cao + 40% người thấp; cặp xếp hạng chênh quá 400 không vào được', () => {
+  const q = new DoublesQueue();
+  assert.equal(q.groupMmr({ members: [{ mmr: 1000 }, { mmr: 1400 }] }), 0.6 * 1400 + 0.4 * 1000);
+  assert.equal(q.join(pair('p', 1000, 1401), 0), false);
+  assert.equal(q.join(pair('p', 1000, 1401, 'doi_thuong'), 0), true, 'chơi thường được');
+  assert.equal(q.join(pair('r', 1000, 1400), 0), true);
+  assert.equal(q.join(solo('pa', 1000), 0), false, 'một uid chỉ một chỗ');
+});
+
+test('đủ 4 người: cặp gặp cặp trước; bốn người lẻ thì cao nhất + thấp nhất gặp hai người giữa', () => {
+  const q = new DoublesQueue();
+  q.join(pair('p1', 1000, 1000), 0); q.join(solo('s1', 1000), 0); q.join(solo('s2', 1000), 0); q.join(pair('p2', 1010, 990), 0);
+  const [m] = q.tick(0);
+  assert.equal(m.bots, 0);
+  assert.deepEqual(m.teams.map(uids), [['p1a', 'p1b'], ['p2a', 'p2b']]);
+  assert.equal(m.teams[0].party, 'p1');
+  assert.equal(q.size, 2);
+  const q2 = new DoublesQueue();
+  for (const [u, r] of [['a', 1000], ['b', 1030], ['c', 1060], ['d', 1090]]) q2.join(solo(u, r), 0);
+  const [m2] = q2.tick(0);
+  assert.deepEqual(m2.teams.map(uids), [['a', 'd'], ['b', 'c']]);
+  // cặp + hai người lẻ: hai người lẻ thành một đội
+  const q3 = new DoublesQueue();
+  q3.join(pair('p', 1000, 1000), 0); q3.join(solo('x', 1000), 0); q3.join(solo('y', 1000), 0);
+  assert.deepEqual(q3.tick(0)[0].teams.map(uids), [['pa', 'pb'], ['x', 'y']]);
+});
+
+test('khoảng MMR nới ±100/200/300/400 ở giây 0/8/15/20; xếp hạng và thường không ghép chung', () => {
+  const q = new DoublesQueue();
+  const g = { since: 0 };
+  assert.deepEqual([0, 7.9, 8, 15, 20, 60].map((t) => q.windowOf(g, t)), [100, 100, 200, 300, 400, 400]);
+  const q2 = new DoublesQueue();
+  for (const [u, r] of [['a', 1000], ['b', 1000], ['c', 1150], ['d', 1150]]) q2.join(solo(u, r), 0);
+  assert.equal(q2.tick(7).length, 0);
+  assert.equal(q2.tick(8).length, 1, 'giây 8: chênh 150 ≤ 200');
+  const q3 = new DoublesQueue();
+  q3.join(solo('a', 1000), 0); q3.join(solo('b', 1000), 0); q3.join(solo('c', 1000, 'doi_thuong'), 0); q3.join(solo('d', 1000, 'doi_thuong'), 0);
+  assert.equal(q3.tick(0).length, 0);
+});
+
+test('lịch bot: 3 + 1 từ giây 10, 2 + 2 từ giây 20 (hai người lẻ chia hai đội), 1 + 3 từ giây 25', () => {
+  const q = new DoublesQueue();
+  for (const u of ['a', 'b', 'c']) q.join(solo(u, 1000), 0);
+  assert.equal(q.tick(9.9).length, 0);
+  const [m] = q.tick(10);
+  assert.equal(m.bots, 1);
+  assert.deepEqual(m.teams.map((t) => t.members.length), [2, 1]);
+  const q2 = new DoublesQueue();
+  q2.join(solo('a', 1000), 0); q2.join(solo('b', 1000), 0);
+  assert.equal(q2.tick(19.9).length, 0);
+  const [m2] = q2.tick(20);
+  assert.deepEqual(m2.teams.map(uids), [['a'], ['b']], 'chia hai đội');
+  assert.equal(m2.bots, 2);
+  const q3 = new DoublesQueue();
+  q3.join(pair('p', 1000, 1000), 0);
+  assert.equal(q3.tick(19.9).length, 0);
+  const [m3] = q3.tick(20);
+  assert.deepEqual([m3.teams[0].members.length, m3.teams[1].members.length, m3.bots], [2, 0, 2], 'cặp gặp hai bot (giây 20)');
+  const q4 = new DoublesQueue();
+  q4.join(solo('z', 1000), 0);
+  assert.equal(q4.tick(24.9).length, 0);
+  assert.equal(q4.tick(25)[0].bots, 3);
+});
+
+// ---------- phòng qua WebSocket ----------
+
+const SECRET = 'x'.repeat(40);
+let srv, url;
+before(async () => {
+  srv = await startServer({ port: 0, doubles: true, ticketSecret: SECRET });
+  url = `http://localhost:${srv.port}`;
+});
+after(async () => { await srv.close(); });
+beforeEach(() => {
+  resetQueue2();
+  queue2.now = () => performance.now() / 1000;
+  queue2.createMatchRoom = (id) => matchMaker.createRoom('pik_doi_tran', { matchId: id });
+  memoryStore2.mmr.clear(); memoryStore2.locks.clear();
+});
+
+const tk = (uid, mode = 'doi_hang') => signTicket({ sub: uid, mode }, SECRET);
+async function joinQ(uid, mode, extra = {}) {
+  const room = await new Client(url).joinOrCreate('pik_doi_cho', { ticket: tk(uid, mode), name: uid, ...extra });
+  const p = { room, msgs: [] };
+  for (const t of ['queued', 'waiting', 'matched', 'match-failed', 'reject']) room.onMessage(t, (m) => p.msgs.push({ type: t, ...m }));
+  return p;
+}
+const got = (p, t) => p.msgs.find((m) => m.type === t);
+
+test('bốn người vào hàng: ghép, mỗi người nhận ghế riêng và vào được trận bằng chỗ đã giữ; không lộ mã giữ chỗ người khác', { timeout: 30_000 }, async () => {
+  const ps = [];
+  for (const u of ['u1', 'u2', 'u3', 'u4']) ps.push(await joinQ(u, 'doi_hang'));
+  await until(() => ps.every((p) => got(p, 'queued')));
+  await runQueue2();
+  await until(() => ps.every((p) => got(p, 'matched')), 5000);
+  const ms = ps.map((p) => got(p, 'matched'));
+  assert.deepEqual(ms.map((m) => m.mySeat).sort(), ['A1', 'A2', 'B1', 'B2']);
+  assert.ok(ms.every((m) => m.kind === 'hang' && m.bots === 0 && m.mmrCounted));
+  const tokens = ms.map((m) => m.reservation.options?.seat ?? m.reservation.sessionId);
+  for (const m of ms) for (const t of tokens) if (t !== (m.reservation.options?.seat ?? m.reservation.sessionId)) assert.ok(!JSON.stringify(m).includes(t));
+  const rooms = await Promise.all(ms.map((m) => new Client(url).consumeSeatReservation(m.reservation)));
+  const live = matchMaker.getLocalRoomById(rooms[0].roomId);
+  await until(() => live.engine.phase !== 'waiting', 5000);
+  assert.ok(rooms.every((r) => r.roomId === rooms[0].roomId));
+  assert.deepEqual(ms.map((m, i) => live.seats[m.mySeat].sessionId === rooms[i].sessionId), [true, true, true, true]);
+  assert.equal(live.kind, 'hang');
+  for (const r of rooms) await r.leave(true);
+  for (const p of ps) await p.room.leave().catch(() => {});
+});
+
+test('hai tab cùng tài khoản, vé dùng lại, vé sai chế độ, đang bị khóa: đều bị từ chối có mã', { timeout: 30_000 }, async () => {
+  const a = await joinQ('dup', 'doi_hang');
+  await assert.rejects(joinQ('dup', 'doi_thuong'), /\[busy\]/);
+  const t = tk('re');
+  const r1 = await new Client(url).joinOrCreate('pik_doi_cho', { ticket: t });
+  await r1.leave();
+  await assert.rejects(new Client(url).joinOrCreate('pik_doi_cho', { ticket: t }), /\[ticket-reused\]/);
+  await assert.rejects(new Client(url).joinOrCreate('pik_doi_cho', { ticket: signTicket({ sub: 'x1' }, SECRET) }), /\[ticket\]/);
+  memoryStore2.locks.set('lk', Date.now() + 300_000);
+  await assert.rejects(joinQ('lk', 'doi_hang'), /\[locked\]/);
+  await a.room.leave();
+  // hủy rồi vào lại bằng vé mới
+  await sleep(50);
+  const b = await joinQ('dup', 'doi_hang');
+  await until(() => got(b, 'queued'));
+  await b.room.leave();
+});
+
+test('không tạo được phòng trận: mọi người nhận match-failed và vào hàng lại được ngay; người hủy giữa chừng không nhận trận', { timeout: 30_000 }, async () => {
+  queue2.createMatchRoom = async () => { throw new Error('giả lỗi'); };
+  const ps = [];
+  for (const u of ['f1', 'f2', 'f3', 'f4']) ps.push(await joinQ(u, 'doi_thuong'));
+  await until(() => ps.every((p) => got(p, 'queued')));
+  await runQueue2();
+  await until(() => ps.every((p) => got(p, 'match-failed')), 5000);
+  assert.equal(queue2.q.size, 0);
+  const again = await joinQ('f1', 'doi_thuong');
+  await until(() => got(again, 'queued'));
+  await again.room.leave();
+  // phản hồi muộn: tạo phòng chậm, một người hủy trong lúc đó
+  queue2.createMatchRoom = async (id) => { await sleep(300); return matchMaker.createRoom('pik_doi_tran', { matchId: id }); };
+  const qs = [];
+  for (const u of ['g1', 'g2', 'g3', 'g4']) qs.push(await joinQ(u, 'doi_thuong'));
+  await until(() => qs.every((p) => got(p, 'queued')));
+  const run = runQueue2();
+  await sleep(50);
+  await qs[0].room.leave();
+  await run;
+  await until(() => qs.slice(1).every((p) => got(p, 'matched')), 5000);
+  assert.ok(!got(qs[0], 'matched'));
+  for (const p of qs.slice(1)) await p.room.leave().catch(() => {});
+});
+
+test('chờ lâu: hai người lẻ có bot, chia hai đội, báo BOT và không tính MMR trước trận', { timeout: 30_000 }, async () => {
+  let fake = 1000;
+  queue2.now = () => fake;
+  const a = await joinQ('l1', 'doi_hang');
+  const b = await joinQ('l2', 'doi_hang');
+  await until(() => got(a, 'queued') && got(b, 'queued'));
+  fake += 20;
+  await runQueue2();
+  await until(() => got(a, 'matched') && got(b, 'matched'), 5000);
+  const m = got(a, 'matched');
+  assert.equal(m.kind, 'hang_bot');
+  assert.equal(m.bots, 2);
+  assert.equal(m.mmrCounted, false);
+  assert.ok(m.seats.filter((s) => s.bot).every((s) => s.name.startsWith('BOT')));
+  const teams = ['l1', 'l2'].map((u) => m.seats.find((s) => s.name === u).seat[0]);
+  assert.notEqual(teams[0], teams[1], 'hai người lẻ chia hai đội');
+  await a.room.leave(); await b.room.leave();
+});
+
+async function party(uid, mode = 'doi_hang', roomId) {
+  const opts = { ticket: tk(uid, mode), name: uid };
+  const room = roomId ? await new Client(url).joinById(roomId, opts) : await new Client(url).create('pik_doi_nhom', opts);
+  const p = { room, msgs: [] };
+  for (const t of ['party', 'queued', 'waiting', 'matched', 'match-failed', 'reject', 'party-need-ticket']) room.onMessage(t, (m) => p.msgs.push({ type: t, ...m }));
+  return p;
+}
+const last = (p, t) => p.msgs.filter((m) => m.type === t).at(-1);
+
+test('mời bạn: cặp tự lập luôn cùng đội khi gặp hai người lẻ; người thứ ba có vé sai chế độ được yêu cầu lấy vé mới', { timeout: 30_000 }, async () => {
+  const lead = await party('pa');
+  const fr = await party('pb', 'doi_hang', lead.room.roomId);
+  await until(() => last(lead, 'party')?.members.length === 2);
+  assert.equal(last(fr, 'party').you, 1);
+  const s1 = await joinQ('so1', 'doi_hang');
+  const s2 = await joinQ('so2', 'doi_hang');
+  lead.room.send('find', {});
+  await until(() => got(lead, 'queued') && got(fr, 'queued'));
+  await runQueue2();
+  await until(() => got(lead, 'matched') && got(fr, 'matched') && got(s1, 'matched'), 5000);
+  const m = got(lead, 'matched');
+  const seatOf = (u) => m.seats.find((s) => s.name === u);
+  assert.equal(seatOf('pa').seat[0], seatOf('pb').seat[0], 'cặp tự lập cùng đội');
+  assert.equal(seatOf('pa').party, lead.room.roomId);
+  assert.equal(seatOf('so1').party, null);
+  await s1.room.leave(); await s2.room.leave();
+  // vé sai chế độ
+  const l2 = await party('qa', 'doi_hang');
+  const f2 = await party('qb', 'doi_thuong', l2.room.roomId);
+  await until(() => last(l2, 'party')?.members.length === 2);
+  l2.room.send('find', {});
+  await until(() => f2.msgs.some((x) => x.type === 'party-need-ticket'));
+  f2.room.send('ticket', { ticket: tk('qb', 'doi_hang') });
+  await until(() => last(l2, 'party')?.members.every((x) => x.ticketOk));
+  await l2.room.leave(); await f2.room.leave();
+});
+
+test('phòng bạn bè: chọn luật Chuẩn, ba người chọn đội, bot lấp chỗ, không tính MMR', { timeout: 30_000 }, async () => {
+  const a = await party('fa', 'doi_ban');
+  const b = await party('fb', 'doi_ban', a.room.roomId);
+  const c = await party('fc', 'doi_ban', a.room.roomId);
+  await until(() => last(a, 'party')?.members.length === 3);
+  a.room.send('mode', { mode: 'doi_ban', rules: 'std' });
+  c.room.send('team', { team: 1 });
+  await until(() => last(a, 'party')?.members[2].team === 1 && last(a, 'party').rules === 'std');
+  a.room.send('find', {});
+  await until(() => [a, b, c].every((p) => got(p, 'matched')), 5000);
+  const m = got(c, 'matched');
+  assert.deepEqual([m.kind, m.rules, m.bots, m.mmrCounted], ['ban', 'std', 1, false]);
+  assert.equal(m.mySeat[0], 'B');
+  assert.equal(got(a, 'matched').mySeat[0], 'A');
+});

@@ -12,7 +12,7 @@
     "test:roi-phong": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/roi-phong.test.mjs",
     "test:xep-hang": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/xep-hang-don-vi.test.mjs test/sao-xep-hang.test.mjs test/xep-hang-bat-tat.test.mjs test/xep-hang.test.mjs test/xep-hang-game.test.mjs",
     "thu:xep-hang": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/thu-xep-hang.mjs",
-    "test:doi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/doubles.test.mjs test/doubles-room.test.mjs",
+    "test:doi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/doubles.test.mjs test/doubles-room.test.mjs test/hang-cho-doi.test.mjs",
     "mo-phong:doi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/mo-phong-doi.mjs",
     "test:do-tre": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test --test-concurrency=1 test/do-tre-that.mjs"
   },
