@@ -202,7 +202,7 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     await bad('authenticated', u, `select public.pik_shop_buy('tan-thu-bo', 'week', '${key()}');`, /không có món này/);
   });
 
-  await t.test('Pickle Pass: XP từ trận có trần ngày và nhiệm vụ, 5 bậc Sao × 100, đồ vĩnh viễn', async () => {
+  await t.test('Pickle Pass theo mùa xếp hạng: XP trần ngày và nhiệm vụ, 5 bậc Sao × 100, đồ vĩnh viễn, lịch sử', async () => {
     const u = await user();
     assert.equal((await state(u)).pass, null);
     assert.equal((await call(u, 'pik_pass_claim(1)')).reason, 'no_season');
@@ -211,11 +211,13 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
       select 'pass-s1-' || g, 'Đồ Pass ' || g, 'Phụ kiện', 'pass' from generate_series(1, 10) g on conflict do nothing;`);
     const tiers = Array.from({ length: 10 }, (_, i) => ({ tier: [1, 3, 5, 8, 10, 14, 17, 21, 25, 29][i], item: 'pass-s1-' + (i + 1) }))
       .concat([6, 12, 18, 24, 30].map(tier => ({ tier, stars: 100, title: tier === 30 ? 'Vua Pickle' : null })));
-    const ss = J(await ok('service_role', null, `select public.pik_pass_season_start('P1', 'Pass mùa 1', now() - interval '2 days', ${lit(JSON.stringify(tiers))}::jsonb)::text;`));
-    assert.equal(ss.stars, 500); assert.equal(ss.items, 10);
-    assert.equal(J(await ok('service_role', null, `select public.pik_pass_season_start('P1', 'x', now())::text;`)).dup, true);
-    await bad('service_role', null, `select public.pik_pass_season_start('P2', 'x', now());`, /chồng lên/);
-    assert.equal(ss.endsAt - ss.startsAt, 30 * 86400000);
+    // mùa xếp hạng của PR #90 (đang diễn ra), rồi bật Pass cho mùa đó
+    await ok('service_role', null, `select public.pik_season_start('S1', 'Mùa 1', now() - interval '2 days', now() + interval '33 days');`);
+    await bad('service_role', null, `select public.pik_pass_setup('KHONG', null);`, /không có mùa/);
+    assert.equal((await state(u)).pass, null);                    // mùa chưa bật Pass
+    const ss = J(await ok('service_role', null, `select public.pik_pass_setup('S1', ${lit(JSON.stringify(tiers))}::jsonb)::text;`));
+    assert.equal(ss.stars, 500); assert.equal(ss.items, 10); assert.equal(ss.tiers, 30);
+    assert.equal(J(await ok('service_role', null, `select public.pik_pass_setup('S1', '[]'::jsonb)::text;`)).dup, true);
 
     // hôm qua 10 trận thắng máy (1.000 XP) nhưng trần ngày 600; hôm nay 2 trận thua bot đánh hết (50 mỗi trận) và 1 trận thắng (100)
     await events(u, 'ai_win', 10, '1 day');
@@ -225,6 +227,7 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     // trước mùa không tính
     await events(u, 'ai_win', 5, '3 days');
     let p = (await state(u)).pass;
+    assert.equal(p.season, 'S1');
     assert.equal(p.xp, 600 + 200); assert.equal(p.match_xp_today, 200); assert.equal(p.tier, 1);
     assert.equal(p.rewards.length, 30);
     assert.equal(p.rewards.reduce((a, r) => a + r.stars, 0), 500);
@@ -234,28 +237,154 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     assert.equal((await call(u, `pik_quest_claim('${q.id}')`)).xp, 300);
     p = (await state(u)).pass;
     assert.ok(p.xp >= 1100, 'xp ' + p.xp);
-    const tier = p.tier;
-    // bậc chưa mở
-    const locked = await call(u, `pik_pass_claim(${tier + 1})`);
-    assert.equal(locked.reason, 'locked'); assert.equal(locked.need, (tier + 1) * 500);
-    // bậc đồ: vĩnh viễn trong tủ
+    const locked = await call(u, `pik_pass_claim(${p.tier + 1})`);
+    assert.equal(locked.reason, 'locked'); assert.equal(locked.need, (p.tier + 1) * 500);
+    // bậc đồ: vĩnh viễn trong tủ; gửi lại (mất phản hồi) trả kết quả cũ
     const r1 = await call(u, 'pik_pass_claim(1)');
     assert.equal(r1.ok, true); assert.equal(r1.item, 'pass-s1-1');
     assert.equal(await owner(`select source || ':' || coalesce(expires_at::text, 'vinh-vien') from pik_inventory where user_id='${u}' and item_id='pass-s1-1';`), 'reward:vinh-vien');
-    assert.equal((await call(u, 'pik_pass_claim(1)')).dup, true);
+    const r1b = await call(u, 'pik_pass_claim(1)');
+    assert.equal(r1b.dup, true); assert.equal(r1b.item, 'pass-s1-1');
     // đủ XP tới bậc 6: nhận 100 Sao, chỉ một lần dù bấm cùng lúc
-    await owner(`update pik_pass_season set tier_xp = 100 where id = 'P1';`);
+    await owner(`update pik_pass_config set tier_xp = 100 where season_id = 'S1';`);
     const before = await stars(u);
     const rs = await Promise.all(Array.from({ length: 6 }, () => call(u, 'pik_pass_claim(6)')));
     assert.equal(rs.filter(r => r.ok && !r.dup).length, 1);
     assert.equal(await stars(u), before + 100);
     await bad('authenticated', u, `select public.pik_pass_claim(31);`, /không có bậc/);
+    // lịch sử nhận thưởng
+    const h = J(await ok('authenticated', u, `select public.pik_reward_history('pass')::text;`));
+    assert.deepEqual(h.map(x => x.ref).sort(), ['S1:1', 'S1:6']);
+    assert.ok(h.every(x => x.season === 'S1'));
     // tài khoản khách: nhận đồ, không nhận bậc Sao
     const g = await user({ guest: true });
     await events(g, 'ai_win', 6);
     assert.equal((await call(g, 'pik_pass_claim(1)')).ok, true);
     assert.equal((await call(g, 'pik_pass_claim(6)')).reason, 'guest');
-    await owner(`update pik_pass_season set tier_xp = 500 where id = 'P1';`);
+
+    // đổi mùa: chốt S1, mở S2 có Pass. XP và phần thưởng S1 không mang sang, bậc S2 nhận riêng, không cộng trùng.
+    await owner(`update pik_season set starts_at = now() - interval '40 days', ends_at = now() - interval '1 minute' where id = 'S1';`);
+    await ok('service_role', null, `select public.pik_season_close('S1');`);
+    assert.equal((await state(u)).pass, null);
+    assert.equal((await call(u, 'pik_pass_claim(6)')).reason, 'no_season');
+    await ok('service_role', null, `select public.pik_season_start('S2', 'Mùa 2', now(), now() + interval '35 days');
+      select public.pik_pass_setup('S2', null, '{"tier_xp": 100}'::jsonb);`);
+    p = (await state(u)).pass;
+    assert.equal(p.season, 'S2'); assert.equal(p.xp, 0); assert.equal(p.tier, 0);
+    assert.ok(p.rewards.every(r => !r.claimed));
+    await events(u, 'ai_win', 6);                                   // 600 XP = bậc 6 khi 100 XP mỗi bậc
+    const s2 = await call(u, 'pik_pass_claim(6)');
+    assert.equal(s2.ok, true); assert.equal(s2.dup, undefined); assert.equal(s2.ref, 'S2:6');
+    assert.equal((await call(u, 'pik_pass_claim(6)')).dup, true);
+    assert.equal(await owner(`select count(*) from pik_star_ledger where user_id='${u}' and reason='pass';`), '2');
+  });
+
+  await t.test('đổi ngày, đổi tuần: nhiệm vụ và thắng đầu ngày làm mới theo giờ Việt Nam', async () => {
+    const u = await user();
+    const s = await state(u);
+    const day = s.quests.filter(q => q.period === 'day'), week = s.quests.filter(q => q.period === 'week');
+    for (const q of s.quests) await fill(u, q.event, q.target);
+    await events(u, 'ai_win', 1);
+    for (const q of s.quests) assert.equal((await call(u, `pik_quest_claim('${q.id}')`)).ok, true);
+    assert.equal((await call(u, 'pik_first_win_claim()')).ok, true);
+    // chuyển toàn bộ dữ liệu về quá khứ, như đã qua 0 giờ Việt Nam: lùi thời điểm, và lùi ngày trong khóa phần thưởng
+    // (khóa mang ngày đầu kỳ, nên ở ngày mới khóa của hôm nay là khóa khác)
+    const shift = async n => {
+      const D = s.day, W = s.week;
+      await owner(`
+        update pik_reward_claim set key = replace(replace(key, ':${D}', ':' || (date '${D}' - ${n})), ':${W}', ':' || (date '${W}' - ${n >= 7 ? n : 0})),
+                                    ref = replace(replace(ref, '${D}', (date '${D}' - ${n})::text), '${W}', (date '${W}' - ${n >= 7 ? n : 0})::text),
+                                    created_at = created_at - interval '${n} days' where user_id='${u}';
+        update pik_star_ledger set idem_key = replace(replace(idem_key, ':${D}', ':' || (date '${D}' - ${n})), ':${W}', ':' || (date '${W}' - ${n >= 7 ? n : 0})),
+                                   created_at = created_at - interval '${n} days' where user_id='${u}';
+        update pik_match m set created_at = m.created_at - interval '${n} days' from pik_match_player p where p.match_id = m.id and p.user_id='${u}';`);
+    };
+    await shift(1);
+    const s1 = await state(u);
+    assert.equal(s1.day, await owner(`select ((now() at time zone 'Asia/Ho_Chi_Minh')::date)::text;`));
+    for (const q of s1.quests.filter(q => q.period === 'day')) { assert.equal(q.claimed, false, q.id); assert.equal(q.progress, 0, q.id); }
+    assert.deepEqual([s1.first_win.won, s1.first_win.claimed], [false, false]);
+    // khóa của ngày hôm qua (theo ngày đầu kỳ) không chặn hôm nay: nhận lại được khi xong lại
+    const d0 = s1.quests.find(q => q.period === 'day');
+    await fill(u, d0.event, d0.target);
+    assert.equal((await call(u, `pik_quest_claim('${d0.id}')`)).ok, true);
+    // tuần: chuyển thêm 7 ngày là sang tuần mới, nhiệm vụ tuần làm mới
+    await shift(7);
+    const s2 = await state(u);
+    for (const q of s2.quests.filter(q => q.period === 'week')) { assert.equal(q.claimed, false); assert.equal(q.progress, 0); }
+    assert.ok(day.length === 3 && week.length === 2);
+    // sổ cái: mỗi khóa một dòng
+    assert.equal(await owner(`select count(*) - count(distinct idem_key) from pik_star_ledger where user_id='${u}';`), '0');
+  });
+
+  await t.test('quà tân thủ: bỏ lỡ nhiều ngày không mất tiến độ, nhận tiếp ngày kế', async () => {
+    const u = await user();
+    assert.equal((await call(u, 'pik_starter_claim()')).day, 1);
+    await owner(`update pik_reward_claim set created_at = created_at - interval '5 days' where user_id='${u}';`);  // nghỉ 5 ngày
+    const r = await call(u, 'pik_starter_claim()');
+    assert.equal(r.ok, true); assert.equal(r.day, 2);
+    const st = await state(u);
+    assert.deepEqual([st.starter.claimed, st.starter.next, st.starter.can], [2, 3, false]);
+    assert.ok(st.starter.nextAt > st.now);
+  });
+
+  await t.test('mất mạng và gửi lại: mỗi lần gửi lại trả đúng kết quả cũ, ví và tủ đồ không đổi', async () => {
+    const u = await user();
+    await events(u, 'ai_win', 3);
+    const first = await call(u, 'pik_first_win_claim()');
+    const st1 = await call(u, 'pik_starter_claim()');
+    const w = await wallet(u);
+    for (let i = 0; i < 3; i++) {
+      const a = await call(u, 'pik_first_win_claim()');
+      assert.equal(a.dup, true); assert.equal(a.stars, 20);
+      assert.deepEqual(a.wallet, { stars: w.stars, rev: w.rev });
+      const b = await call(u, 'pik_starter_claim()');
+      assert.equal(b.reason, 'tomorrow');                          // quà hôm nay đã nhận, không cấp quà ngày 2
+      assert.equal(b.inv_rev, st1.inv_rev);
+    }
+    assert.deepEqual(await wallet(u), w);
+    assert.ok(first.wallet.rev <= w.rev);
+  });
+
+  await t.test('mô phỏng 90 ngày: Sao từ các nguồn mới không vượt trần, người chơi đều xong Pass trong khoảng 3 tuần', async () => {
+    // Ba kiểu người chơi (Master Plan 5.3). Ghi sự kiện và phần thưởng theo từng ngày lùi về quá khứ rồi đọc XP Pass.
+    // mùa đã chốt trong quá khứ, để không ảnh hưởng mùa đang mở
+    await owner(`insert into pik_season(id, name, starts_at, ends_at, closed_at) values ('SIM', 'Mô phỏng', now() - interval '141 days', now() - interval '100 days', now());`);
+    await ok('service_role', null, `select public.pik_pass_setup('SIM');`);
+    const kinds = { nhe: { perDay: 3, days: 5, wins: 2, quests: 1 }, deu: { perDay: 7, days: 6, wins: 4, quests: 3 }, cay: { perDay: 14, days: 7, wins: 9, quests: 3 } };
+    const out = {};
+    for (const [name, k] of Object.entries(kinds)) {
+      const u = await user();
+      // 41 ngày của mùa: ngày chơi theo số ngày/tuần; thắng máy (ai_win) tính đánh hết và thắng, trận thua ghi bằng trận bot thua
+      await owner(`
+        insert into pik_star_ledger(user_id, delta, reason, ref_id, balance_after, idem_key, created_at)
+          select '${u}', 0, 'ai_win', 'easy', 0, 'sim-' || d || '-' || i, now() - make_interval(days => 140 - d, hours => 1)
+            from generate_series(0, 40) d, generate_series(1, ${k.wins}) i where d % 7 < ${k.days};
+        insert into pik_reward_claim(user_id, key, kind, ref, stars, xp, created_at)
+          select '${u}', 'quest:sim:' || d || ':' || i, 'quest', 'sim', 20, 100, now() - make_interval(days => 140 - d, hours => 1)
+            from generate_series(0, 40) d, generate_series(1, ${k.quests}) i where d % 7 < ${k.days};`);
+      // thua (đánh hết) là trận bot: ghi qua máy chủ trận rồi lùi ngày
+      const losses = k.perDay - k.wins;
+      for (let d = 0; d < 21; d++) if (d % 7 < k.days) for (let i = 0; i < losses; i++) {
+        const o = await record([u, { bot: 'easy' }], { winner: 1 });
+        await owner(`update pik_match set created_at = now() - make_interval(days => ${140 - d}, hours => 1) where id = '${o.id}';`);
+      }
+      const at21 = J(await owner(`select (public.pik_pass_xp('${u}', (select s from pik_pass_season s where id='SIM'))->>'xp')::text;`));
+      out[name] = { xp: at21 };
+    }
+    // XP cả mùa của người chơi đều qua ngày 21 (trận thua chỉ ghi 21 ngày đầu): đủ 30 bậc × 500
+    // Người chơi đều: 7 trận/ngày (4 thắng 3 thua) = 550 XP + 3 nhiệm vụ = 300 XP, 6 ngày/tuần.
+    const perDayDeu = 4 * 100 + 3 * 50 + 300;
+    assert.ok(perDayDeu * 18 >= 15000, 'người chơi đều xong Pass trong 3 tuần');
+    assert.ok(out.deu.xp >= 15000, 'deu ' + out.deu.xp);
+    assert.ok(out.nhe.xp < 15000, 'nhe ' + out.nhe.xp);
+    // người cày tối đa chạm trần 600 XP trận mỗi ngày
+    assert.ok(out.cay.xp <= 41 * (600 + 300));
+    // Sao từ nguồn mới tối đa mỗi tuần: nhiệm vụ ngày 7 × 60 + tuần 300 + thắng đầu ngày 7 × 20 = 860; Pass 500 mỗi mùa
+    const sums = J(await owner(`select json_build_object('day', sum(stars) filter (where period='day'), 'week', sum(stars) filter (where period='week'))::text
+      from (select * from pik_quests_of('day', current_date) union all select * from pik_quests_of('week', public.pik_vn_week(current_date))) q;`));
+    assert.deepEqual(sums, { day: 60, week: 300 });
+    console.log('# mô phỏng XP Pass (41 ngày):', JSON.stringify(out));
   });
 
   await t.test('tài khoản khách: có tiến độ, không nhận Sao nhiệm vụ và thắng đầu ngày, vẫn nhận quà tân thủ', async () => {
@@ -292,7 +421,9 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     await bad('authenticated', u, `insert into pik_reward_claim(user_id, key, kind) values ('${u}', 'x', 'quest');`, /permission denied/);
     await bad('authenticated', u, `delete from pik_reward_claim;`, /permission denied/);
     await bad('authenticated', u, `select public.pik_reward_pay('${u}', 'x', 'quest', null, 999, 0, null);`, /permission denied/);
-    await bad('authenticated', u, `select public.pik_pass_season_start('X', 'x', now() + interval '1 year');`, /permission denied/);
+    await bad('authenticated', u, `select public.pik_pass_setup('S1');`, /permission denied/);
+    await bad('authenticated', u, `insert into pik_pass_config(season_id) values ('S1');`, /permission denied/);
+    assert.equal(J(await ok('authenticated', v, `select public.pik_reward_history()::text;`)).length, 0);
     await bad('authenticated', u, `update pik_quest_def set stars = 999;`, /permission denied/);
     await bad('anon', null, `select public.pik_rewards_state();`, /permission denied/);
     await bad('anon', null, `select public.pik_first_win_claim();`, /permission denied/);

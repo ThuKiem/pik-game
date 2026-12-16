@@ -5,7 +5,7 @@
 --   Nhiệm vụ tuần: 2 nhiệm vụ mỗi tuần (từ thứ Hai), 150 Sao mỗi nhiệm vụ (300 mỗi tuần).
 -- - Thắng đầu ngày: thêm 20 Sao, một lần mỗi ngày, cho trận thắng có Sao ở bất kỳ chế độ nào; ngoài trần trận 200.
 -- - Quà tân thủ 7 ngày: mỗi ngày nhận một món đồ vĩnh viễn, ngày 7 là một bộ trang phục. Một ngày nhận một quà.
--- - Pickle Pass: mùa 30 ngày, 30 bậc, một nhánh miễn phí; 5 bậc Sao × 100 (500 mỗi mùa), khoảng 10 món vĩnh viễn, danh hiệu.
+-- - Pickle Pass: theo mùa xếp hạng hiện có (pik_season, 4–6 tuần), 30 bậc, một nhánh miễn phí; 5 bậc Sao × 100 (500 mỗi mùa), khoảng 10 món vĩnh viễn, danh hiệu.
 --   XP Pass từ trận (trần ngày riêng) và nhiệm vụ.
 --
 -- Tiến độ không do máy khách báo: tính lại mỗi lần đọc từ dữ liệu máy chủ đã ghi
@@ -68,20 +68,22 @@ insert into public.pik_starter_gift(day, item_id) values
 on conflict (day) do update set item_id = excluded.item_id;
 
 -- ---------- Pickle Pass ----------
-create table if not exists public.pik_pass_season(
-  id        text primary key check (id ~ '^[A-Za-z0-9_-]{1,32}$'),
-  name      text not null,
-  starts_at timestamptz not null,
-  ends_at   timestamptz not null check (ends_at > starts_at),
-  tiers     int not null default 30 check (tiers between 1 and 100),
-  tier_xp   int not null default 500 check (tier_xp > 0),
-  xp_win    int not null default 100,     -- XP mỗi trận thắng (đã gồm phần đánh hết trận)
-  xp_play   int not null default 50,      -- XP mỗi trận đánh hết mà không thắng
-  xp_day_cap int not null default 600,    -- trần XP từ trận mỗi ngày (giờ Việt Nam); XP nhiệm vụ không tính vào trần
+-- Pass gắn với mùa xếp hạng (pik_season của 20261216100000_mua_xep_hang_sao.sql): mỗi mùa có cấu hình Pass riêng,
+-- thời gian của Pass là thời gian của mùa. Mùa chưa có cấu hình thì không có Pass.
+create table if not exists public.pik_pass_config(
+  season_id  text primary key references public.pik_season(id) on delete cascade,
+  tiers      int not null default 30 check (tiers between 1 and 100),
+  tier_xp    int not null default 500 check (tier_xp > 0),
+  xp_win     int not null default 100 check (xp_win >= 0),     -- XP mỗi trận thắng (đã gồm phần đánh hết trận)
+  xp_play    int not null default 50 check (xp_play >= 0),     -- XP mỗi trận đánh hết mà không thắng
+  xp_day_cap int not null default 600 check (xp_day_cap >= 0), -- trần XP từ trận mỗi ngày (giờ Việt Nam); XP nhiệm vụ ngoài trần
   created_at timestamptz not null default now()
 );
+create or replace view public.pik_pass_season as
+  select s.id, s.name, s.starts_at, s.ends_at, s.closed_at, c.tiers, c.tier_xp, c.xp_win, c.xp_play, c.xp_day_cap
+    from public.pik_season s join public.pik_pass_config c on c.season_id = s.id;
 create table if not exists public.pik_pass_tier(
-  season_id text not null references public.pik_pass_season(id) on delete cascade,
+  season_id text not null references public.pik_pass_config(season_id) on delete cascade,
   tier      int  not null check (tier > 0),
   stars     int  not null default 0 check (stars >= 0),
   item_id   text references public.pik_reward_catalog(item_id),
@@ -158,7 +160,7 @@ $$;
 -- Mùa Pass đang diễn ra, hoặc null.
 create or replace function public.pik_pass_current() returns pik_pass_season
 language sql stable security definer set search_path = public as $$
-  select * from pik_pass_season where starts_at <= now() and now() < ends_at order by starts_at desc limit 1 $$;
+  select * from pik_pass_season where id = (pik_season_current()).id $$;
 
 -- XP Pass của một người trong một mùa: XP trận theo ngày (trần ngày) + XP nhiệm vụ đã nhận trong mùa.
 create or replace function public.pik_pass_xp(p_user uuid, s pik_pass_season) returns jsonb
@@ -335,52 +337,64 @@ begin
   return pik_reward_pay(uid, k, 'pass', s.id || ':' || p_tier, t.stars, 0, t.item_id) || jsonb_build_object('tier', p_tier, 'title', t.title);
 end $$;
 
--- ---------- máy chủ: mở mùa Pass ----------
--- p_tiers: [{tier, stars, item, title}] (bỏ trống thì dùng mặc định: 5 bậc Sao × 100 ở bậc 6, 12, 18, 24, 30, còn lại trống).
--- Đồ phải có trong pik_reward_catalog trước. Mùa mới không chồng lên mùa khác.
-create or replace function public.pik_pass_season_start(p_id text, p_name text, p_starts timestamptz, p_tiers jsonb default null,
-  p_days int default 30) returns jsonb
-language plpgsql volatile security definer set search_path = public as $$
-declare s pik_pass_season;
+-- ---------- máy khách: lịch sử nhận thưởng ----------
+-- Mới nhất trước. p_kind: quest | first_win | starter | pass, hoặc null cho tất cả. Tối đa 200 dòng.
+create or replace function public.pik_reward_history(p_kind text default null, p_limit int default 50) returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare uid uuid := auth.uid();
 begin
-  if exists (select 1 from pik_pass_season where id = p_id) then
-    return jsonb_build_object('id', p_id, 'dup', true);
-  end if;
-  if exists (select 1 from pik_pass_season where tstzrange(starts_at, ends_at) && tstzrange(p_starts, p_starts + make_interval(days => p_days))) then
-    raise exception 'chồng lên mùa Pass khác' using errcode = '22023';
-  end if;
-  insert into pik_pass_season(id, name, starts_at, ends_at) values (p_id, p_name, p_starts, p_starts + make_interval(days => p_days))
-    returning * into s;
-  insert into pik_pass_tier(season_id, tier, stars, item_id, title)
-    select p_id, g, case when g % 6 = 0 then 100 else 0 end, null, null from generate_series(1, s.tiers) g;
+  if uid is null then raise exception 'Chưa đăng nhập' using errcode = '28000'; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('key', key, 'kind', kind, 'ref', ref, 'stars', stars, 'xp', xp,
+            'item', item_id, 'at', pik_ms(created_at),
+            'season', case when kind = 'pass' then split_part(ref, ':', 1) end) order by created_at desc, key), '[]'::jsonb)
+    from (select * from pik_reward_claim where user_id = uid and (p_kind is null or kind = p_kind)
+           order by created_at desc, key limit least(greatest(coalesce(p_limit, 50), 1), 200)) c);
+end $$;
+
+-- ---------- máy chủ: bật Pass cho một mùa xếp hạng ----------
+-- p_tiers: [{tier, stars, item, title}] (bỏ trống thì mặc định 5 bậc Sao × 100 ở bậc 6, 12, 18, 24, 30, còn lại trống).
+-- p_config: {tiers, tier_xp, xp_win, xp_play, xp_day_cap} (bỏ trống dùng mặc định). Đồ phải có trong pik_reward_catalog.
+-- Gọi lại cho mùa đã bật thì không đổi gì (dup), để tiến độ và phần thưởng đã nhận không bị tính lại.
+create or replace function public.pik_pass_setup(p_season text, p_tiers jsonb default null, p_config jsonb default null) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare c pik_pass_config;
+begin
+  if not exists (select 1 from pik_season where id = p_season) then raise exception 'không có mùa này' using errcode = '22023'; end if;
+  if exists (select 1 from pik_pass_config where season_id = p_season) then return jsonb_build_object('season', p_season, 'dup', true); end if;
+  insert into pik_pass_config(season_id, tiers, tier_xp, xp_win, xp_play, xp_day_cap)
+    values (p_season, coalesce((p_config->>'tiers')::int, 30), coalesce((p_config->>'tier_xp')::int, 500),
+            coalesce((p_config->>'xp_win')::int, 100), coalesce((p_config->>'xp_play')::int, 50),
+            coalesce((p_config->>'xp_day_cap')::int, 600))
+    returning * into c;
+  insert into pik_pass_tier(season_id, tier, stars) select p_season, g, case when g % 6 = 0 then 100 else 0 end from generate_series(1, c.tiers) g;
   if p_tiers is not null then
     update pik_pass_tier t set stars = coalesce((x->>'stars')::int, 0), item_id = x->>'item', title = x->>'title'
-      from jsonb_array_elements(p_tiers) x where t.season_id = p_id and t.tier = (x->>'tier')::int;
+      from jsonb_array_elements(p_tiers) x where t.season_id = p_season and t.tier = (x->>'tier')::int;
   end if;
-  return jsonb_build_object('id', p_id, 'startsAt', pik_ms(s.starts_at), 'endsAt', pik_ms(s.ends_at),
-    'stars', (select sum(stars) from pik_pass_tier where season_id = p_id),
-    'items', (select count(item_id) from pik_pass_tier where season_id = p_id));
+  return jsonb_build_object('season', p_season, 'tiers', c.tiers,
+    'stars', (select sum(stars) from pik_pass_tier where season_id = p_season),
+    'items', (select count(item_id) from pik_pass_tier where season_id = p_season));
 end $$;
 
 -- ---------- quyền ----------
 alter table public.pik_quest_def enable row level security;
 alter table public.pik_starter_gift enable row level security;
-alter table public.pik_pass_season enable row level security;
+alter table public.pik_pass_config enable row level security;
 alter table public.pik_pass_tier enable row level security;
 alter table public.pik_reward_claim enable row level security;
-revoke all on public.pik_quest_def, public.pik_starter_gift, public.pik_pass_season, public.pik_pass_tier, public.pik_reward_claim
-  from public, anon, authenticated;
+revoke all on public.pik_quest_def, public.pik_starter_gift, public.pik_pass_config, public.pik_pass_tier, public.pik_reward_claim,
+  public.pik_pass_season from public, anon, authenticated;
 drop policy if exists pik_quest_def_sel on public.pik_quest_def;
 create policy pik_quest_def_sel on public.pik_quest_def for select to anon, authenticated using (active);
 drop policy if exists pik_starter_gift_sel on public.pik_starter_gift;
 create policy pik_starter_gift_sel on public.pik_starter_gift for select to anon, authenticated using (true);
-drop policy if exists pik_pass_season_sel on public.pik_pass_season;
-create policy pik_pass_season_sel on public.pik_pass_season for select to anon, authenticated using (true);
+drop policy if exists pik_pass_config_sel on public.pik_pass_config;
+create policy pik_pass_config_sel on public.pik_pass_config for select to anon, authenticated using (true);
 drop policy if exists pik_pass_tier_sel on public.pik_pass_tier;
 create policy pik_pass_tier_sel on public.pik_pass_tier for select to anon, authenticated using (true);
 drop policy if exists pik_reward_claim_sel on public.pik_reward_claim;
 create policy pik_reward_claim_sel on public.pik_reward_claim for select to authenticated using (user_id = auth.uid());
-grant select on public.pik_quest_def, public.pik_starter_gift, public.pik_pass_season, public.pik_pass_tier to anon, authenticated;
+grant select on public.pik_quest_def, public.pik_starter_gift, public.pik_pass_config, public.pik_pass_season, public.pik_pass_tier to anon, authenticated;
 grant select on public.pik_reward_claim to authenticated;
 
 revoke all on function public.pik_vn_start(date), public.pik_vn_week(date), public.pik_is_guest(uuid),
@@ -388,20 +402,21 @@ revoke all on function public.pik_vn_start(date), public.pik_vn_week(date), publ
   public.pik_quest_progress(uuid,text,text,date), public.pik_pass_current(), public.pik_pass_xp(uuid,pik_pass_season),
   public.pik_rewards_state(), public.pik_reward_pay(uuid,text,text,text,int,int,text), public.pik_reward_no(uuid,text,jsonb),
   public.pik_reward_dup(uuid,text), public.pik_quest_claim(text), public.pik_first_win_claim(), public.pik_starter_claim(),
-  public.pik_pass_claim(int), public.pik_pass_season_start(text,text,timestamptz,jsonb,int)
+  public.pik_pass_claim(int), public.pik_pass_setup(text,jsonb,jsonb), public.pik_reward_history(text,int)
   from public, anon, authenticated;
 grant execute on function public.pik_rewards_state(), public.pik_quest_claim(text), public.pik_first_win_claim(),
-  public.pik_starter_claim(), public.pik_pass_claim(int) to authenticated;
+  public.pik_starter_claim(), public.pik_pass_claim(int), public.pik_reward_history(text,int) to authenticated;
 grant execute on function public.pik_vn_start(date), public.pik_vn_week(date) to anon, authenticated, service_role;
-grant execute on function public.pik_pass_season_start(text,text,timestamptz,jsonb,int) to service_role;
+grant execute on function public.pik_pass_setup(text,jsonb,jsonb) to service_role;
 
 -- Quay lui (bỏ nhiệm vụ, tân thủ, thắng đầu ngày, Pass; ví, cửa hàng, xếp hạng giữ nguyên):
---   drop function if exists public.pik_pass_season_start(text,text,timestamptz,jsonb,int), public.pik_pass_claim(int),
+--   drop function if exists public.pik_pass_setup(text,jsonb,jsonb), public.pik_reward_history(text,int), public.pik_pass_claim(int),
 --     public.pik_starter_claim(), public.pik_first_win_claim(), public.pik_quest_claim(text), public.pik_reward_dup(uuid,text),
 --     public.pik_reward_no(uuid,text,jsonb), public.pik_reward_pay(uuid,text,text,text,int,int,text), public.pik_rewards_state(),
 --     public.pik_pass_xp(uuid,pik_pass_season), public.pik_pass_current(), public.pik_quest_progress(uuid,text,text,date),
 --     public.pik_quests_of(text,date), public.pik_play_events(uuid,timestamptz,timestamptz), public.pik_is_guest(uuid),
 --     public.pik_vn_week(date), public.pik_vn_start(date);
---   drop table if exists public.pik_reward_claim, public.pik_pass_tier, public.pik_pass_season, public.pik_starter_gift, public.pik_quest_def;
+--   drop view if exists public.pik_pass_season;
+--   drop table if exists public.pik_reward_claim, public.pik_pass_tier, public.pik_pass_config, public.pik_starter_gift, public.pik_quest_def;
 --   delete from public.pik_reward_catalog where source_hint = 'starter';   -- chỉ khi chưa cấp cho ai
 -- Sao đã nhận nằm trong sổ cái (quest, first_win, starter, pass); đồ đã cấp nằm trong pik_inventory.
