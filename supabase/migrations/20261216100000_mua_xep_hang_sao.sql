@@ -37,7 +37,7 @@ create table if not exists public.pik_season(
   starts_at  timestamptz not null,
   ends_at    timestamptz not null,
   closed_at  timestamptz,                -- lúc chốt mùa (pik_season_close)
-  carry      numeric,                    -- hệ số giữ MMR lúc chốt: MMR mới = 1000 + (MMR − 1000) × carry
+  carry      numeric not null default 0.5 check (carry between 0 and 1),  -- hệ số giữ MMR lúc chốt: MMR mới = 1000 + (MMR − 1000) × carry
   created_at timestamptz not null default now(),
   check (ends_at - starts_at between interval '28 days' and interval '42 days')   -- 4–6 tuần
 );
@@ -125,10 +125,13 @@ language sql stable security definer set search_path = public as $$
                       and coalesce((to_jsonb(u)->>'is_anonymous')::boolean, false) = false
                    from auth.users u where u.id = p_user), false) $$;
 
--- Số trận máy chủ đã ghi cho tài khoản (xếp hạng, gặp bot, thắng máy đã nhận Sao). Dùng cho điều kiện 10 trận.
+-- Số trận hợp lệ để mở thưởng xếp hạng (điều kiện 10 trận): trận xếp hạng hoặc gặp bot mà người chơi đánh hết,
+-- đủ 60 giây và 8 pha, có đánh bóng thật (lý do Sao khác forfeit, short, idle), cộng số lần thắng máy đã nhận Sao.
+-- Trận bỏ cuộc, quá ngắn hay đứng im không tính, nên bỏ ngay 10 trận bot không mở được thưởng.
 create or replace function public.pik_matches_played(p_user uuid) returns int
 language sql stable security definer set search_path = public as $$
-  select coalesce((select ranked_played + bot_played from pik_rating where user_id = p_user), 0)
+  select (select count(*)::int from pik_match_player
+            where user_id = p_user and stars_reason is not null and stars_reason not in ('forfeit','short','idle'))
        + (select count(*)::int from pik_star_ledger where user_id = p_user and reason = 'ai_win') $$;
 
 -- Mùa đang diễn ra (chưa chốt, trong khoảng thời gian), hoặc null.
@@ -209,6 +212,9 @@ begin
   v_forfeit := coalesce((p->>'forfeit')::boolean, false);
   v_dur := nullif(p->>'duration','')::numeric;
   v_ral := nullif(p->>'rallies','')::int;
+
+  -- mùa đã hết giờ mà chưa chốt thì chốt trước (trước mọi khóa dòng MMR của trận này)
+  if exists (select 1 from pik_season where closed_at is null and ends_at <= now()) then perform pik_season_close_due(); end if;
 
   -- chống ghi trùng: ai chèn được dòng trận trước thì ghi; lần gọi trùng (kể cả cùng lúc) chờ rồi trả kết quả cũ.
   -- Thử lại sau lỗi mạng, vào lại phòng hay hai tiến trình cùng ghi đều dừng ở đây, nên MMR và Sao chỉ cộng một lần.
@@ -309,26 +315,41 @@ begin
   return jsonb_build_object('dup', false, 'id', s.id, 'starts_at', s.starts_at, 'ends_at', s.ends_at);
 end $$;
 
--- Chốt mùa: ghi MMR và bậc cuối mùa vào lịch sử, rồi kéo MMR mọi người về gần 1000 (giữ p_carry phần chênh).
--- Chỉ chốt khi mùa đã hết giờ, trừ khi p_force. Gọi lại trả dup=true, không kéo MMR lần nữa.
-create or replace function public.pik_season_close(p_id text, p_carry numeric default 0.5, p_force boolean default false) returns jsonb
+-- Chốt mùa: ghi MMR và bậc cuối mùa vào lịch sử, rồi kéo MMR mọi người về gần 1000 (giữ carry phần chênh).
+-- MMR cuối mùa lấy từ dữ liệu của chính mùa đó (pik_season_player.mmr: MMR sau trận cuối trong mùa), không lấy MMR hiện tại.
+-- Chỉ chốt khi mùa đã hết giờ, trừ khi p_force. p_carry trống thì dùng carry của mùa (mặc định 0.5).
+-- Gọi lại trả dup=true, không kéo MMR lần nữa.
+-- pik_record_match tự chốt mọi mùa đã hết giờ trước khi ghi trận (pik_season_close_due), nên tác vụ chốt mùa có trễ
+-- thì MMR của mùa sau vẫn bắt đầu từ mức đã kéo, và trận mùa sau không lọt vào số cuối mùa trước.
+create or replace function public.pik_season_close(p_id text, p_carry numeric default null, p_force boolean default false) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
-declare s pik_season; n int;
+declare s pik_season; n int; c numeric;
 begin
-  if p_carry is null or p_carry < 0 or p_carry > 1 then raise exception 'carry từ 0 tới 1' using errcode = '22023'; end if;
+  if p_carry is not null and (p_carry < 0 or p_carry > 1) then raise exception 'carry từ 0 tới 1' using errcode = '22023'; end if;
   select * into s from pik_season where id = p_id for update;
   if not found then raise exception 'không có mùa này' using errcode = 'P0002'; end if;
   if s.closed_at is not null then return jsonb_build_object('dup', true, 'id', s.id, 'closed_at', s.closed_at, 'carry', s.carry); end if;
   if now() < s.ends_at and not p_force then raise exception 'mùa chưa kết thúc' using errcode = '22023'; end if;
-  -- khóa mọi dòng MMR theo cùng thứ tự với pik_record_match; trận đang ghi dở chờ rồi thấy mùa đã chốt
+  c := coalesce(p_carry, s.carry);
+  -- khóa mọi dòng MMR theo cùng thứ tự với pik_record_match; trận đang ghi dở xong trước, trận đến sau chờ rồi thấy mùa đã chốt
   perform 1 from pik_rating order by user_id for update;
-  update pik_season set closed_at = now(), carry = p_carry where id = p_id;
-  update pik_season_player sp set final_mmr = r.mmr, final_tier = pik_tier_of(r.mmr), updated_at = now()
-    from pik_rating r where sp.season_id = p_id and r.user_id = sp.user_id;
+  update pik_season set closed_at = now(), carry = c where id = p_id;
+  update pik_season_player set final_mmr = mmr, final_tier = pik_tier_of(mmr), updated_at = now() where season_id = p_id;
   get diagnostics n = row_count;
-  update pik_rating set mmr = greatest(0, round(1000 + (mmr - 1000) * p_carry)::int), updated_at = now()
-    where mmr <> greatest(0, round(1000 + (mmr - 1000) * p_carry)::int);
-  return jsonb_build_object('dup', false, 'id', p_id, 'players', n, 'carry', p_carry);
+  update pik_rating set mmr = greatest(0, round(1000 + (mmr - 1000) * c)::int), updated_at = now()
+    where mmr <> greatest(0, round(1000 + (mmr - 1000) * c)::int);
+  return jsonb_build_object('dup', false, 'id', p_id, 'players', n, 'carry', c);
+end $$;
+
+-- Chốt mọi mùa đã hết giờ mà chưa chốt, theo thứ tự kết thúc. Trả số mùa vừa chốt.
+create or replace function public.pik_season_close_due() returns int
+language plpgsql volatile security definer set search_path = public as $$
+declare x text; n int := 0;
+begin
+  for x in select id from pik_season where closed_at is null and ends_at <= now() order by ends_at loop
+    if not coalesce((pik_season_close(x) ->> 'dup')::boolean, false) then n := n + 1; end if;
+  end loop;
+  return n;
 end $$;
 
 -- ---------- máy khách: hồ sơ xếp hạng của mình ----------
@@ -376,17 +397,17 @@ revoke all on function public.pik_match_star_rule(boolean,text,boolean,boolean,n
   public.pik_account_verified(uuid), public.pik_matches_played(uuid), public.pik_season_current(),
   public.pik_match_star_pay(uuid,int,text,text), public.pik_match_outcome(text,boolean), public.pik_record_match(jsonb),
   public.pik_season_start(text,text,timestamptz,timestamptz), public.pik_season_close(text,numeric,boolean),
-  public.pik_ranked_me(), public.pik_tier_of(int)
+  public.pik_season_close_due(), public.pik_ranked_me(), public.pik_tier_of(int)
   from public, anon, authenticated;
 grant execute on function public.pik_record_match(jsonb), public.pik_season_start(text,text,timestamptz,timestamptz),
-  public.pik_season_close(text,numeric,boolean), public.pik_match_star_rule(boolean,text,boolean,boolean,numeric,int,int,boolean,int,int)
+  public.pik_season_close(text,numeric,boolean), public.pik_season_close_due(), public.pik_match_star_rule(boolean,text,boolean,boolean,numeric,int,int,boolean,int,int)
   to service_role;
 grant execute on function public.pik_ranked_me() to authenticated;
 grant execute on function public.pik_tier_of(int) to anon, authenticated, service_role;
 
 -- Quay lui (bỏ mùa và thưởng Sao xếp hạng; MMR, trận và ví giữ nguyên):
 --   chạy lại supabase/migrations/20261215120000_xep_hang_mmr.sql (đưa pik_record_match về bản không có Sao), rồi
---   drop function if exists public.pik_ranked_me(), public.pik_season_close(text,numeric,boolean),
+--   drop function if exists public.pik_ranked_me(), public.pik_season_close_due(), public.pik_season_close(text,numeric,boolean),
 --     public.pik_season_start(text,text,timestamptz,timestamptz), public.pik_match_star_pay(uuid,int,text,text),
 --     public.pik_season_current(), public.pik_matches_played(uuid), public.pik_account_verified(uuid),
 --     public.pik_match_star_rule(boolean,text,boolean,boolean,numeric,int,int,boolean,int,int), public.pik_tier_of(int);

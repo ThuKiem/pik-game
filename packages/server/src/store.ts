@@ -52,10 +52,19 @@ export interface ResultStore {
   recordMatch(rec: MatchRecord): Promise<RecordOutcome>;
 }
 
+/** Trận được tính vào điều kiện 10 trận: người chơi đánh hết, trận đủ dài, có đánh bóng thật. */
+export const QUALIFIED = (reason: StarReason) => reason !== 'forfeit' && reason !== 'short' && reason !== 'idle';
+
 export const isBot = (s: Seat): s is { bot: AiLevel } => 'bot' in s;
 
 interface MemRating { mmr: number; rankedPlayed: number; rankedWon: number; botPlayed: number }
-interface MemAccount { verified: boolean; aiMatches: number }
+interface MemAccount {
+  verified: boolean;
+  /** Số lần thắng máy đã nhận Sao (như sổ cái ai_win của ví). */
+  aiMatches: number;
+  /** Trận xếp hạng hoặc gặp bot hợp lệ (không bỏ cuộc, không quá ngắn, không đứng im): như pik_matches_played. */
+  qualified: number;
+}
 interface MemWallet { stars: number; rev: number; day: string; today: number }
 
 export class MemoryStore implements ResultStore {
@@ -75,7 +84,7 @@ export class MemoryStore implements ResultStore {
 
   account(uid: string): MemAccount {
     let a = this.accounts.get(uid);
-    if (!a) { a = { verified: false, aiMatches: 0 }; this.accounts.set(uid, a); }
+    if (!a) { a = { verified: false, aiMatches: 0, qualified: 0 }; this.accounts.set(uid, a); }
     return a;
   }
 
@@ -111,11 +120,12 @@ export class MemoryStore implements ResultStore {
     const pairKey = `${day}|${humans.map((p) => p.uid).sort().join('|')}`;
     const pairToday = vsBot ? 0 : this.pairs.get(pairKey) ?? 0;
     for (const p of humans) {
-      const r = this.rating(p.uid!), a = this.account(p.uid!), w = this.wallet(p.uid!);
+      const a = this.account(p.uid!), w = this.wallet(p.uid!);
       const rule = matchStarRule({
         vsBot, bot, won: p.side === rec.winner, forfeit: rec.forfeit, duration: rec.duration, rallies: rec.rallies,
-        strokes: rec.strokes?.[p.side] ?? 0, verified: a.verified, played: r.rankedPlayed + r.botPlayed + a.aiMatches, pairToday,
+        strokes: rec.strokes?.[p.side] ?? 0, verified: a.verified, played: a.qualified + a.aiMatches, pairToday,
       });
+      if (QUALIFIED(rule.reason)) a.qualified++;
       if (w.day !== day) { w.day = day; w.today = 0; }
       const pay = applyMatchCap(rule.want, w.today);
       if (pay.stars > 0) { w.today += pay.stars; w.stars += pay.stars; w.rev++; }

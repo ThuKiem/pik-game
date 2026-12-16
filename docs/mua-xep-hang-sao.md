@@ -15,11 +15,11 @@ Nối tiếp [xep-hang.md](xep-hang.md) (ghép trận, MMR) và [vi-sao-may-chu.
 Thứ tự kiểm (lý do đầu tiên khớp là lý do trả về, `starsReason`):
 
 1. `forfeit`: người bỏ trận được 0. Bên còn lại vẫn nhận thưởng thắng nếu trận đủ điều kiện ở bước 2 và 3.
-2. `short`: trận dưới 60 giây hoặc dưới 8 pha thì cả hai bên được 0 (chống "cố tình thua nhanh").
+2. `short`: trận dưới 60 giây hoặc dưới 8 pha thì cả hai bên được 0 (chống "cố tình thua nhanh"). Thời lượng xét bằng số đo thật của trọng tài, không làm tròn: 59,96 giây là chưa đủ.
 3. `idle`: người chơi đánh trả dưới 3 cú (không tính giao) được 0 (chống "đứng im").
 4. Chỉ trận với người:
    - `unverified`: chưa xác nhận email, hoặc là tài khoản khách → 0.
-   - `new_account`: chưa đủ 10 trận → 0. Số trận = trận xếp hạng + trận gặp bot + số lần thắng máy đã nhận Sao trong ví (`ai_win`). Trận thua máy chưa lên máy chủ nên chưa tính.
+   - `new_account`: chưa đủ 10 trận hợp lệ → 0. Trận hợp lệ (`pik_matches_played`) = trận xếp hạng hoặc gặp bot mà lý do Sao không phải `forfeit`, `short`, `idle` (tức là đánh hết, đủ 60 giây và 8 pha, có đánh bóng thật), cộng số lần thắng máy đã nhận Sao trong ví (`ai_win`). Bỏ ngay 10 trận bot không mở được thưởng. Trận thua máy chưa lên máy chủ nên chưa tính.
    - `pair_limit`: cùng một cặp đã đấu 3 trận xếp hạng trong ngày (giờ Việt Nam) thì từ trận thứ 4 được 0.
 5. `win` / `loss`: được thưởng theo bảng trên.
 
@@ -45,14 +45,17 @@ Ví giữ nguyên: số dư chỉ đổi qua `pik_star_apply`, `rev` tăng 1 m�
 - Bậc theo MMR (bảng `pik_tier`, khớp `TIERS` trong `packages/server/src/rating.ts`): Bronze dưới 1100, Silver 1100, Gold 1250, Platinum 1400, Diamond 1550, Master 1700. Số tạm.
 - Mùa (`pik_season`) dài 4 đến 6 tuần, không chồng lên mùa chưa chốt khác. Mùa đang diễn ra là mùa chưa chốt có `starts_at <= now() < ends_at`. Không có mùa thì trận vẫn ghi MMR và Sao, chỉ không có số liệu mùa.
 - Mỗi trận trong mùa cập nhật `pik_season_player`: MMR, MMR cao nhất, bậc, bậc cao nhất, số trận, số thắng, trận gặp bot, Sao nhận trong mùa.
-- Chốt mùa ghi `final_mmr`, `final_tier` vào lịch sử, rồi kéo MMR mọi người về gần 1000: `MMR mới = 1000 + (MMR − 1000) × carry` (mặc định 0,5). Gọi lại không kéo lần nữa.
+- Chốt mùa ghi `final_mmr`, `final_tier` vào lịch sử, rồi kéo MMR mọi người về gần 1000: `MMR mới = 1000 + (MMR − 1000) × carry` (`carry` của mùa, mặc định 0,5). Gọi lại không kéo lần nữa.
+- MMR cuối mùa lấy từ dữ liệu của chính mùa đó (`pik_season_player.mmr`, MMR sau trận cuối trong mùa), không lấy MMR hiện tại.
+- Chốt muộn an toàn: trước khi ghi trận, `pik_record_match` tự chốt mọi mùa đã hết giờ mà chưa chốt (`pik_season_close_due`), theo thứ tự kết thúc. Nên trận mùa sau luôn tính từ MMR đã kéo, không lọt vào số cuối mùa trước, và tác vụ chốt chạy muộn chỉ nhận `dup: true`. Nhiều trận ghi cùng lúc ngay lúc mùa hết giờ chỉ chốt và kéo MMR một lần (khóa dòng mùa rồi mọi dòng MMR theo cùng thứ tự với ghi trận).
 
 Mở và chốt mùa chỉ bằng `service_role` (SQL Editor hoặc tác vụ hẹn giờ sau này):
 
 ```sql
 select public.pik_season_start('S1', 'Mùa 1', '2027-01-01 00:00+07', '2027-02-05 00:00+07');
-select public.pik_season_close('S1');               -- sau ends_at; carry mặc định 0.5
-select public.pik_season_close('S1', 0.5, true);    -- chốt sớm (force)
+select public.pik_season_close('S1');               -- sau ends_at; dùng carry của mùa (mặc định 0.5)
+select public.pik_season_close('S1', 0.5, true);    -- chốt sớm (force), đặt carry
+select public.pik_season_close_due();               -- chốt mọi mùa đã hết giờ (ghi trận cũng tự gọi)
 ```
 
 ## API cho máy khách (Codex)
@@ -134,9 +137,10 @@ Máy khách không ghi được bảng nào ở đây và không gọi được 
 ## Máy chủ trận
 
 - `packages/server/src/rewards.ts`: `STAR_RULES`, `matchStarRule`, `applyMatchCap`, `vnDay`. Bản tính chính thức là SQL; tệp này cho kho trong bộ nhớ và kiểm thử.
+- `matchRecordOf()` (ranked.ts) dựng bản ghi gửi kho, giữ nguyên thời lượng chưa làm tròn.
 - `MatchResult.strokes` (engine): cú đánh trả của mỗi bên, không tính giao. Phòng trận gửi kèm `strokes` khi ghi kết quả.
 - `RecordOutcome` có thêm `season`, mỗi người có `tier`, `stars`, `starsWant`, `starsReason`, `wallet`.
-- `MemoryStore` cộng Sao theo cùng luật (ví, trần ngày, luật cặp trong bộ nhớ); điều kiện tài khoản đặt bằng `store.account(uid)` (`verified`, `aiMatches`). Mặc định chưa xác minh. Không có mùa trong bộ nhớ.
+- `MemoryStore` cộng Sao theo cùng luật (ví, trần ngày, luật cặp trong bộ nhớ); điều kiện tài khoản đặt bằng `store.account(uid)` (`verified`, `aiMatches`, `qualified` là số trận hợp lệ, tự tăng khi ghi). Mặc định chưa xác minh. Không có mùa trong bộ nhớ.
 - `npm run thu:xep-hang`: tài khoản thử đã xác nhận email được coi là đủ 10 trận, nên thấy Sao ngay; `/__thu/ket-qua` có thêm `vi`.
 
 ## Kiểm thử
@@ -149,11 +153,12 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres node --test supabase/test/m
 - `supabase/test/sao-tran-cases.json`: bảng luật dùng chung; SQL và `rewards.ts` phải ra cùng số.
 - `packages/server/test/sao-xep-hang.test.mjs`: luật, trần, ngày Việt Nam; kho trong bộ nhớ (thắng/thua, ghi lại không cộng, bỏ trận, bot, điều kiện tài khoản, luật cặp qua ngày, trần 200, đứng im).
 - `supabase/test/mua-xep-hang.test.mjs` (Postgres thật, CI `kiem-xep-hang.yml`): luật và bậc khớp bảng; +20/+8 và sổ cái; gọi lại cùng mã trận; 8 lần gọi cùng lúc; 6 trận khác nhau của cùng cặp ghi cùng lúc (đúng 3 trận có Sao); bỏ trận, trận ngắn, đứng im, thiếu `strokes`; chưa xác minh, khách, chưa đủ 10 trận, thắng máy tính vào 10 trận; bot theo mức và tài khoản khách; trần 200 chung với `pik_star_earn` và qua ngày; mùa (mở, trùng, quá ngắn, số liệu mùa, `pik_ranked_me`, chốt, chốt lại, lịch sử, kéo MMR, trận sau khi chốt); quyền.
+- Hồi quy theo review của Codex: bỏ 10 trận bot (và trận ngắn, đứng im) không mở thưởng; chốt mùa muộn khi mùa sau đã có trận; nhiều trận ghi cùng lúc lúc mùa hết giờ; trận 59,96 giây không được thưởng (SQL và máy chủ).
 - `packages/server/test/xep-hang.test.mjs`: tin `rating` của trận gặp bot mang đủ trường Sao và khớp ví.
 
 ## Cần Trung chốt
 
-- Số trận để mở thưởng xếp hạng đang đếm: trận xếp hạng + trận gặp bot + lần thắng máy có Sao. Trận thua máy chưa lên máy chủ.
+- Số trận để mở thưởng xếp hạng đang đếm: trận xếp hạng hoặc gặp bot hợp lệ + lần thắng máy có Sao. Trận thua máy chưa lên máy chủ.
 - Bên thắng do đối thủ bỏ trận vẫn nhận 20 Sao khi trận đã qua 60 giây và 8 pha.
 - Hệ số kéo MMR khi chốt mùa (0,5) và các ngưỡng 3 cú đánh trả.
 - Sao trận AI hiện tại của ví (`pik_star_earn ai_win`) vẫn theo thang v.82 (1/2/3/4) như Trung chốt ngày 15/12; trận gặp bot trong xếp hạng theo thang Master Plan (6/10/14/18).
@@ -161,7 +166,7 @@ PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres node --test supabase/test/m
 ## Giới hạn
 
 - Chưa có thưởng lần đầu lên bậc trong mùa (100 đến 300 Sao), thưởng thắng đầu ngày, cửa hàng, Pickle Pass: ngoài phạm vi lần này.
-- Chưa có tác vụ tự chốt mùa (pg_cron); mở và chốt mùa bằng tay.
+- Chưa có tác vụ hẹn giờ chốt mùa (pg_cron); mùa hết giờ được chốt ở trận ghi đầu tiên sau đó, hoặc bằng tay.
 - Chưa chạy trên Supabase thật. Máy chủ trận dùng `SupabaseStore` khi có `PIK_SUPABASE_URL` và `PIK_SUPABASE_SERVICE_KEY`.
 
 ## Quay lui

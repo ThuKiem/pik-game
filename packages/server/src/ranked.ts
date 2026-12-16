@@ -188,6 +188,19 @@ function failMatch(uid: string, w: Waiting | undefined) {
 
 // ---------- phòng trận xếp hạng ----------
 
+/**
+ * Bản ghi gửi kho khi hết trận. Thời lượng giữ nguyên số đo của trọng tài, không làm tròn:
+ * điều kiện thưởng (≥ 60 giây) xét trên số thật, trận 59,96 giây không được tính như 60 giây.
+ */
+export function matchRecordOf(matchId: string, roomId: string, seats: readonly Seat[], r: MatchResult): MatchRecord {
+  return {
+    matchId, mode: 'ranked', roomId,
+    players: seats.map((s) => (isBot(s) ? { bot: s.bot, name: s.name } : { uid: s.uid, name: s.name })) as [Seat, Seat],
+    winner: r.winner, score: [r.score[0], r.score[1]], forfeit: r.forfeit, reason: r.reason,
+    duration: r.duration, rallies: r.points.length, strokes: [r.strokes[0], r.strokes[1]],
+  };
+}
+
 export class RankedMatchRoom extends MatchRoom {
   matchId = '';
   seats!: [RankedSeat, RankedSeat];
@@ -244,12 +257,7 @@ export class RankedMatchRoom extends MatchRoom {
   /** Ghi kết quả và MMR. Gọi bao nhiêu lần cũng chỉ ghi một lần; kho chống ghi trùng theo mã trận khi phải thử lại. */
   record(r: MatchResult): Promise<RecordOutcome | null> {
     if (this.recording) return this.recording;
-    const rec: MatchRecord = {
-      matchId: this.matchId, mode: 'ranked', roomId: this.roomId,
-      players: this.seats.map((s) => (isBot(s) ? { bot: s.bot, name: s.name } : { uid: s.uid, name: s.name })) as [Seat, Seat],
-      winner: r.winner, score: [r.score[0], r.score[1]], forfeit: r.forfeit, reason: r.reason,
-      duration: Math.round(r.duration * 10) / 10, rallies: r.points.length, strokes: [r.strokes[0], r.strokes[1]],
-    };
+    const rec = matchRecordOf(this.matchId, this.roomId, this.seats, r);
     this.recording = (async () => {
       for (let i = 0; ; i++) {
         try {

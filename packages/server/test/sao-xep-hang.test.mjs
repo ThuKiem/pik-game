@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MemoryStore, matchStarRule, applyMatchCap, vnDay, STAR_RULES } from '../src/index.ts';
+import { MemoryStore, matchStarRule, applyMatchCap, vnDay, STAR_RULES, matchRecordOf } from '../src/index.ts';
 
 const CASES = JSON.parse(readFileSync(new URL('../../../supabase/test/sao-tran-cases.json', import.meta.url), 'utf8'));
 
@@ -97,4 +97,34 @@ test('kho: đứng im (dưới 3 cú đánh trả) 0 Sao', async () => {
   const s = new MemoryStore(); ready(s, 'a', 'b');
   const o = await s.recordMatch(rec({ strokes: [2, 9] }));
   assert.deepEqual(o.players.map((p) => [p.stars, p.starsReason]), [[0, 'idle'], [8, 'loss']]);
+});
+
+// ---------- hồi quy theo review của Codex (PR #90) ----------
+
+test('hồi quy: bỏ ngay 10 trận bot không mở được thưởng xếp hạng; trận ngắn hay đứng im cũng không tính', async () => {
+  const s = new MemoryStore();
+  for (const u of ['a', 'b']) s.account(u).verified = true;
+  for (let i = 0; i < 10; i++) await s.recordMatch(rec({ players: [{ uid: 'a' }, { bot: 'easy' }], winner: 1, forfeit: true, duration: 5, rallies: 0, strokes: [0, 0] }));
+  for (let i = 0; i < 4; i++) await s.recordMatch(rec({ players: [{ uid: 'a' }, { bot: 'easy' }], duration: 40 }));
+  for (let i = 0; i < 4; i++) await s.recordMatch(rec({ players: [{ uid: 'a' }, { bot: 'easy' }], strokes: [1, 9] }));
+  assert.equal(s.rating('a').botPlayed, 18);
+  assert.equal(s.account('a').qualified, 0);
+  Object.assign(s.account('b'), { aiMatches: 10 });
+  let o = await s.recordMatch(rec());
+  assert.deepEqual([o.players[0].stars, o.players[0].starsReason], [0, 'new_account']);
+  // trận vừa rồi hợp lệ (đánh hết, đủ dài): tính là 1; thêm 9 trận bot hợp lệ là đủ 10
+  for (let i = 0; i < 9; i++) await s.recordMatch(rec({ players: [{ uid: 'a' }, { bot: 'easy' }] }));
+  o = await s.recordMatch(rec({ players: [{ uid: 'a' }, { uid: 'c' }] }));
+  assert.deepEqual([o.players[0].stars, o.players[0].starsReason], [20, 'win']);
+});
+
+test('hồi quy: thời lượng 59,96 giây không làm tròn thành 60, trận không được thưởng', async () => {
+  const s = new MemoryStore(); ready(s, 'a', 'b');
+  const result = (duration) => ({ winner: 0, score: [11, 7], forfeit: false, reason: '', duration, points: Array(12).fill({}), strokes: [9, 9] });
+  const seats = [{ uid: 'a', name: 'A' }, { uid: 'b', name: 'B' }];
+  const r1 = matchRecordOf('dur-5996', 'phong', seats, result(59.96));
+  assert.equal(r1.duration, 59.96);
+  assert.deepEqual((await s.recordMatch(r1)).players.map((p) => p.starsReason), ['short', 'short']);
+  const r2 = matchRecordOf('dur-6000', 'phong', seats, result(60));
+  assert.deepEqual((await s.recordMatch(r2)).players.map((p) => p.stars), [20, 8]);
 });

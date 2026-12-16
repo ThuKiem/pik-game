@@ -7,6 +7,7 @@
     [false, null, true, true, 140, 17, 20, true, 10, 0, 20, "win"],
     [false, null, true, true, 30, 3, 2, true, 10, 0, 0, "short"],
     [false, null, true, false, 59.9, 17, 20, true, 10, 0, 0, "short"],
+    [false, null, true, false, 59.96, 17, 20, true, 10, 0, 0, "short"],
     [false, null, true, false, 60, 7, 20, true, 10, 0, 0, "short"],
     [false, null, true, false, 60, 8, 3, true, 10, 0, 20, "win"],
     [false, null, false, false, 140, 17, 2, true, 10, 0, 0, "idle"],
