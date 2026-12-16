@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIK! · Cửa hàng thử</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b2137;font:16px system-ui;background:#e0f3ed}main{background:#fffcf3;max-width:1120px;height:100dvh;margin:auto;padding:clamp(10px,2vw,26px);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:14px}header,nav,.terms,.row{display:flex;align-items:center;gap:8px}header{justify-content:space-between}b.logo{font:italic 1000 26px system-ui;color:#116861;letter-spacing:-2px}h1{font-size:21px;margin:0 auto 0 6px}button{border:2px solid #1b2137;box-shadow:0 3px #1b2137;background:#fffefa;color:inherit;font:750 14px system-ui;border-radius:14px;padding:10px;cursor:pointer}button:hover{background:#fff3b7}button:active{transform:translateY(2px)}[aria-pressed=true]{background:#ffda5b}nav button,.terms button{flex:1;align-self:stretch}.pill{border-radius:30px;padding:6px 12px;font-size:13px;font-weight:800;background:#d9f4eb;color:#10554e}section{display:grid;grid-template-columns:39% 1fr;gap:18px;min-height:0}aside{display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center;background:#fffaf0;border:2px solid;border-radius:22px;min-height:0;padding:14px;overflow:auto}h2{margin:5px 0;font-size:23px}.art{display:block;background-repeat:no-repeat;aspect-ratio:1.32;margin:auto;max-width:100%;width:100%;mix-blend-mode:multiply}#hero{max-width:340px;width:min(100%,42vh);flex-shrink:0}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px;align-content:start;overflow:auto;padding:3px 5px 12px}.item{display:flex;flex-direction:column;align-items:center;position:relative;gap:5px;justify-content:space-between;background:#fffdf4;padding:6px 7px 11px}.item[aria-pressed=true]{border-color:#08756c;box-shadow:0 0 0 2px #13baa3,0 4px #105650;background:#ecfff9}.price{color:#09655c;font-weight:850}.terms{margin:12px 0}.terms button{padding:9px 1px}.terms b{display:block;font-size:15px}.sale{position:absolute;right:4px;top:4px;background:#c33921;color:white;padding:3px 7px;border-radius:9px;font-size:12px}small{display:block;color:#50566b;line-height:1.45}#info{min-height:42px}.row{justify-content:center}#kind{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:850;color:#116861}
+@media(max-width:700px) and (orientation:portrait){section{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:9px}aside{padding:8px;display:grid;grid-template-columns:36% 64%;align-items:center}#hero{grid-row:1/4}#kind,h2,#info{grid-column:2}.terms{grid-column:1/-1;margin:4px 0}h2{font-size:17px}#grid{grid-template-columns:1fr 1fr}nav button{padding:6px 3px;font-size:12px}small{font-size:12px}main{gap:10px}}
+@media(max-height:540px) and (orientation:landscape){main{padding:6px;gap:6px;grid-template-rows:auto 1fr}header{display:none}button,nav button{font-size:12px;padding:5px}aside{padding:6px}#hero{width:min(90%,34vh)}h2{font-size:14px;margin:1px}.terms{margin:3px 0;gap:3px}.terms button,.terms b{font-size:11px;padding:2px 0}#info{font-size:10px;min-height:28px}#grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}section{gap:7px}}
+
+#back{font-size:26px;line-height:24px;padding:2px 12px}
+[hidden]{display:none!important}
+#viewer{touch-action:none;position:relative;cursor:grab;background:radial-gradient(ellipse at 50% 91%,#98e2d0 0 17%,transparent 18%),linear-gradient(#e4f6f4,#fff9ee);border-radius:14px}
+canvas{display:block;height:min(37vh,310px);margin:auto}
+#rotate{padding:4px 8px;position:absolute;right:2px;bottom:2px;font-size:11px}
+#grid{overscroll-behavior:contain}
+@media(max-width:700px) and (orientation:portrait){
+#viewer{grid-row:1/4;grid-column:1}canvas{height:clamp(95px,18vh,168px);max-width:100%;object-fit:contain;padding-bottom:20px}
+#rotate{left:0;right:0;margin:auto;width:max-content;font-size:10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+main{grid-template-rows:auto minmax(0,1fr);padding-left:48px}
+header{display:block;position:absolute;left:4px;top:6px}header :not(#back){display:none}
+canvas{height:34vh}#rotate{font-size:10px;right:0}
+}
+main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+</style>
+<main><header><button id="back" aria-label="Quay lại">‹</button><h1>Cửa hàng</h1><span class="pill">Thử đồ</span></header><nav></nav>
+<section><aside><div class="art" id="hero"></div><div id="viewer" hidden><canvas width="256" height="320" aria-label="Nhân vật mẫu"></canvas><button id="rotate">↻ Xoay 360°</button></div><div id="kind"></div><h2></h2><small id="info"></small><div class="terms"></div></aside><div id="grid"></div></section></main>
+<script type="module">
+import {catalog, tabs, dailyIds, listShop, quote} from '../shop-catalog.mjs';
+const el=s=>document.querySelector(s),fmt=n=>'★ '+n.toLocaleString('vi-VN');
+let tab=0,term='week',selected=catalog[1],day=Date.now(),deals=dailyIds(day);
+function art(e,item){
+ const n=catalog.indexOf(item),first=n<6,idx=first?n:n<18?n-6:n-18;
+ const file=first?'02-trang-phuc':n<18?'03-vot-giay':'04-hieu-ung';
+ const x=first?[265,684,1105][idx%3]:n<18?[250,527,809,1090][idx%4]:[168,504,840,1176][idx%4];
+ const y=first?[194,553][Math.floor(idx/3)]:n<18?[164,391,610][Math.floor(idx/4)]:[126,378,630][Math.floor(idx/4)];
+ const w=first?418:n<18?277:322,h=w/1.32;
+ e.style.backgroundImage='url('+file+'.png)';
+ e.style.backgroundSize=134400/w+'% auto';
+ e.style.backgroundPosition=(x-w/2)/(1344-w)*100+'% '+(y-h/2)/(756-h)*100+'%';
+}
+function btn(parent,html,active,click){const b=document.createElement('button');b.innerHTML=html;b.setAttribute('aria-pressed',active);b.onclick=click;el(parent).append(b);return b}
+function render(){
+ const items=listShop(tab,deals);
+ if(!items.includes(selected))selected=items[0];
+ for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
+ tabs.forEach((name,i)=>btn('nav',name+(i===2?' −20%':''),tab===i,()=>{tab=i;el('#grid').scrollTop=0;render()}));
+ el('#kind').textContent=selected.group+(deals.includes(selected.id)?' · Giảm 20%':'');
+ el('h2').textContent=selected.name;preview(selected);
+ const q=quote(selected,term,day,deals);
+ el('#info').textContent=(el('#viewer').hidden?'':'Thử màu 3D · ')+(term==='buy'?'Sở hữu vĩnh viễn. Chỉ thay đổi ngoại hình.':'Tiền thuê được trừ vào giá mua đứt. Sau lần thuê này còn '+fmt(quote(selected,'buy',day,deals,{rentPaid:q.cost}).cost)+' nếu mua ngay.');
+ for(const [k,label] of [['week','7 ngày'],['month','30 ngày'],['buy','Mua đứt']])btn('.terms',label+'<b>'+fmt(quote(selected,k,day,deals).cost)+'</b>',k===term,()=>{term=k;render()});
+ for(const i of items){const p=quote(i,term,day,deals);const b=btn('#grid','<span class="art"></span>'+i.name+'<span class="price">'+fmt(p.cost)+'</span>'+(p.discount?'<span class="sale">−20%</span>':''),i===selected,()=>{selected=i;render()});b.className='item';art(b.firstChild,i)}
+}
+const host=window.frameElement;
+el('#back').onclick=()=>host?.closeShop?.();
+const canvas=el('canvas'), viewer=el('#viewer');
+let angle=0, drag=null, previous, frame=0;
+const colors=[['#faf9ef','#eeeedd'],['#10294a','#132441'],['#cf2624','#8c1022'],['#3886de','#254a9d'],['#ff8348','#fc964f'],['#60c790','#308465']];
+function draw(){
+ if(frame||viewer.hidden)return;
+ frame=requestAnimationFrame(()=>{
+  frame=0;
+  if(!viewer.hidden&&host?.drawModel)host.drawModel(canvas,angle);
+ });
+}
+function preview(item){
+ if(previous===item)return;
+ previous=item;angle=0;
+ const i=catalog.indexOf(item);
+ const palette=i<6?{shirt:colors[i][0],bottom:colors[i][1]}:
+  i>=12&&i<16?{shoes:['#ffffff','#b4e123','#d5b489','#88bde4'][i-12]}:null;
+ viewer.hidden=!palette||!host?.prepareModel;
+ el('#hero').hidden=!viewer.hidden;
+ art(el('#hero'),item);
+ if(!viewer.hidden){
+  canvas.getContext('2d').clearRect(0,0,256,320);
+  host.prepareModel(palette).then(draw).catch(()=>{
+   if(previous===item){viewer.hidden=true;el('#hero').hidden=false;el('#info').textContent='Đang xem ảnh minh họa.'}
+  });
+ }
+}
+viewer.onpointerdown=e=>{if(e.target!==el('#rotate')){drag=e.clientX;viewer.setPointerCapture(e.pointerId)}};
+viewer.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*Math.PI*2/viewer.clientWidth;drag=e.clientX;draw()}};
+viewer.onlostpointercapture=()=>drag=null;
+el('#rotate').onclick=()=>{angle+=Math.PI/4;draw()};
+render();
+setInterval(()=>{const next=Date.now();if(dailyIds(next).join()!==deals.join()){day=next;deals=dailyIds(day);render()}},30000);
+</script></html>
