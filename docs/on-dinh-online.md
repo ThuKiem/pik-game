@@ -98,6 +98,50 @@ tân thủ 1; 2v2: thắng 109, thua 77, cùng đối thủ 366, bạn bè 76, b
 5. `MemoryStore2` (chỉ dùng khi chạy trên máy) chưa có giới hạn gặp cùng đối thủ, điều kiện tài khoản và trần ngày, như đã ghi
    ở đầu tệp; bản chính thức là SQL và đã được kiểm ở mục 5.
 
+## 8. Ổn định đợt 2 (PR #106, chồng trên #105): phòng chờ 2v2 và tải lại trang
+
+### 8.1 Lỗi đã sửa
+
+| Lỗi | Sửa |
+|---|---|
+| Tải lại trang giữa trận 2v2: trang lưu mã nối lại như trận 1v1 (`pik_3d_session`), lúc mở lại sẽ dựng sân 1v1 cho phòng `pik_doi_tran` | Trận 2v2 không lưu vào `pik_3d_session` nữa; lưu riêng `pik_doi_session` |
+| Tải lại trang khi đang ở nhóm hoặc phòng riêng: tài khoản còn giữ chỗ 30 giây nên vào lại báo `[busy]` | Khi rời trang (`pagehide`) lưu mã nối lại của nhóm, phòng riêng và trận (30 giây, chỉ trong tab, `sessionStorage`); mở lại thì nối lại đúng chỗ (`openParty`/`openRoom` nhận `rejoin`, `ui.restore`). Trận được nối lại rồi dựng sân ngay, không chờ gì xen giữa, để không lỡ tin `welcome` |
+| Chủ phòng riêng tải lại trang thì mất quyền chủ phòng | Rớt mạng vẫn giữ quyền (phòng không bắt đầu được khi có người mất kết nối); hết thời gian giữ chỗ mới chuyển |
+| Nhóm và phòng riêng không giới hạn tin | Tối đa 10 tin mỗi giây mỗi người (`lobbyRate`, `limitLobby`); dư thì bỏ, báo `reject {type:'*', reason:'rate-limit'}` tối đa một lần mỗi giây |
+
+### 8.2 Kiểm thử mới (`packages/server/test/on-dinh-doi.test.mjs`)
+
+- Gửi dồn ở nhóm (40 tin) và phòng riêng (30 tin): chỉ 10 tin đầu có tác dụng, một lời báo, người khác trong phòng không bị ảnh hưởng, giây sau chạy lại.
+- Hủy tìm ở mọi bước: vừa bấm (máy chủ đang đọc MMR), đã vào hàng chờ, đồng đội rời khi đang chờ, rời phòng khi đang chờ.
+- Ba người rớt cùng lúc trong phòng riêng: hai người về, người thứ ba quá hạn mới rời và được trả tài khoản.
+- Dò rò rỉ: sau mời ra, hủy nhóm, rớt quá hạn, chủ phòng rời, bắt đầu trận rồi hủy phòng, không còn phòng chờ nào, không còn tài khoản giữ chỗ, mã mời hay nhóm trong hàng chờ (`lobbyLeftovers()`). Mọi kiểm thử trong tệp đều kết thúc bằng bước kiểm này.
+
+Chạy thật trên trình duyệt (Chromium, hai tài khoản, máy thử cục bộ): tải lại trang khi ở sảnh phòng riêng, giữa trận (chủ phòng) và khi ở nhóm hai người đều vào lại đúng chỗ, cùng trận, không lỗi trang.
+
+### 8.3 Đo lại
+
+- `room.test.mjs` (1v1, có rớt mạng giữa trận): chạy liền 10 lần, 10/10 đạt, 52 tới 85 giây mỗi lần.
+- `npm run test:db` trên Postgres 16 cục bộ (không phải Supabase): 84/84. Lần chạy đầu sau khi bật Postgres có 1 kiểm thử hỏng trong `danh-doi.test.mjs`, không giữ được chi tiết; chạy lại cả bộ một lần và riêng tệp đó ba lần đều đạt.
+- Độ trễ (`test/do-tre-bang.mjs`, đồng hồ trận tua 6 lần, một trận mỗi ca):
+
+| Chế độ | Trễ khứ hồi | Pha | Cú | Hit gửi / tới | Bị từ chối vì trễ | Bị giới hạn tin | Hit tới trễ p50 / p95 (giờ trận) |
+|---|---|---|---|---|---|---|---|
+| 1v1 | 50 ms | 17 | 103 | 88 / 88 | 4 | 0 | 49 / 111 ms |
+| 1v1 | 100 ms | 15 | 104 | 89 / 89 | 0 | 0 | 59 / 123 ms |
+| 1v1 | 150 ms | 15 | 104 | 89 / 89 | 0 | 0 | 76 / 153 ms |
+| 1v1 | 200 ms | 17 | 107 | 91 / 91 | 1 | 0 | 115 / 182 ms |
+| 2v2 | 50 ms | 14 | 46 | 34 / 34 | 3 | 0 | 36 / 87 ms |
+| 2v2 | 100 ms | 15 | 57 | 42 / 42 | 0 | 0 | 69 / 143 ms |
+| 2v2 | 150 ms | 15 | 57 | 42 / 42 | 0 | 0 | 83 / 156 ms |
+| 2v2 | 200 ms | 13 | 43 | 31 / 31 | 2 | 0 | 115 / 177 ms |
+
+Mọi lệnh đánh máy khách gửi đều tới trọng tài, các máy cùng chuỗi sự kiện và cùng kết quả. Vài cú bị từ chối vì trễ hoặc lệch giờ ở 50 và 200 ms; mục 3 đã ghi đây là ảnh hưởng của việc tua đồng hồ (không có ở giờ thật).
+
+### 8.4 Chưa làm được
+
+- Không đo được hiệu năng và bộ nhớ của sân 3D trên máy này: thư viện three.js tải từ cdn.jsdelivr.net, mạng của máy thử chặn trang đó và gói `three` chưa có trong package-lock.
+- Ghi kết quả đúng một lần: không đổi mã ghi trong PR này; dựa vào kiểm thử tích hợp ở mục 5 (chạy lại đạt) và trận phòng riêng mỗi lần đấu lại là một trận mới với mã trận riêng.
+
 ## Quay lui
 
 Revert các commit của PR (328dda8, e7fb76a, d9948d9, 410a9ce và commit báo cáo này). Không có migration, không đổi dữ liệu.
