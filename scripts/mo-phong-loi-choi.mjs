@@ -7,6 +7,7 @@
 //   THREE_DIR=<thư mục gói three@0.170.0> nếu máy không vào được cdn.jsdelivr.net
 //   SITE=<thư mục site khác> để chạy bản khác (ví dụ bản v.94 lấy bằng git worktree) với cùng hạt giống
 //   ONLY=allcourt/balanced,banger/power  chỉ chạy vài tổ hợp
+// Mỗi luồng tải trang một lần rồi chơi liên tiếp nhiều trận (window.__pik.sim, chỉ có ở #test).
 // Cần gói playwright (npm i -D playwright hoặc dùng bản cài sẵn). Không dùng trong CI.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -44,7 +45,27 @@ for (const s of STYLES) for (const p of PADS) {
   for (let i = 0; i < N; i++) jobs.push({ style: s, paddle: p, seed: 1000 + i, ...plan(i), me: CHARS[i % 6], ai: CHARS[(i + 1 + (i / 6 | 0)) % 6] });
 }
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-async function run(job) {
+// mỗi luồng tải trang một lần rồi chơi liên tiếp nhiều trận bằng window.__pik.sim; đặt lại hạt giống trước mỗi trận
+async function openPage() {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  if (THREE) await page.route(/cdn\.jsdelivr\.net\/npm\/three@0\.170\.0\/(.*)/, r => r.fulfill({ path: join(THREE, new URL(r.request().url()).pathname.replace('/npm/three@0.170.0/', '')), contentType: 'text/javascript' }));
+  await page.route(/peerjs|supabase\.co|fonts\./, r => r.abort());
+  page.on('pageerror', e => console.error('Lỗi trang:', e.message));
+  await page.goto(`http://localhost:${port}/index.html#test,1,human,hard,std,moon,truu,bot`);
+  await page.waitForFunction(() => window.__pik?.sim, null, { timeout: 240000 });
+  // tải sẵn đủ 6 nhân vật (cả trận đôi) để trận thật không phải chờ tải, giữ thứ tự chạy cố định
+  await page.evaluate(async () => { for (const [me, ai] of [['truu', 'moon'], ['lyn', 'su'], ['ian', 'kens']]) await window.__pik.sim({ diff: 'hard', rules: 'fast', dbl: true, me, ai, steps: 1 }); });
+  return page;
+}
+async function run(page, job) {
+  return { ...job, ...await page.evaluate(async ([job]) => {
+    let a = job.seed; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    return window.__pik.sim({ diff: job.diff, rules: job.rules, dbl: job.dbl, me: job.me, ai: job.ai, build: { playstyle: job.style, paddle: job.paddle } });
+  }, [job]) };
+}
+// FRESH=1: mỗi trận tải trang mới, hạt giống đặt trước khi trang chạy (chậm hơn khoảng 2 lần nhưng lặp lại đúng từng bit,
+// dùng để so hồi quy với bản cũ). Cách nhanh mặc định có thể lệch vài trận giữa hai lần chạy vì thứ tự tải bất đồng bộ.
+async function runFresh(job) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   if (THREE) await page.route(/cdn\.jsdelivr\.net\/npm\/three@0\.170\.0\/(.*)/, r => r.fulfill({ path: join(THREE, new URL(r.request().url()).pathname.replace('/npm/three@0.170.0/', '')), contentType: 'text/javascript' }));
   await page.route(/peerjs|supabase\.co|fonts\./, r => r.abort());
@@ -52,17 +73,27 @@ async function run(job) {
     localStorage.setItem('pik_build', build);
     let a = seed; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   }, [JSON.stringify({ playstyle: job.style, paddle: job.paddle }), job.seed]);
-  const hash = `#test,60000,human,${job.diff},${job.rules},${job.me},${job.ai},bot,stopdone${job.dbl ? ',dbl' : ''}`;
-  await page.goto(`http://localhost:${port}/index.html${hash}`);
+  await page.goto(`http://localhost:${port}/index.html#test,60000,human,${job.diff},${job.rules},${job.me},${job.ai},bot,stopdone${job.dbl ? ',dbl' : ''}`);
   await page.waitForFunction(() => window.__pik?.lc?.result().over, null, { timeout: 240000 }).catch(() => {});
   const r = await page.evaluate(() => { const r = window.__pik.lc.result(); return { score: r.score, over: r.over, kinds: r.stats.kinds, grades: r.stats.grades, dive: r.stats.dive || 0, rallies: r.stats.rallies.length, miss: r.stats.miss }; });
   await page.close();
   return { ...job, ...r };
 }
+if (process.env.FRESH) {
+  const out = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: WORKERS }, async () => { while (next < jobs.length) out.push(await runFresh(jobs[next++])); }));
+  await browser.close(); server.close();
+  console.log(JSON.stringify(out));
+  process.exit(0);
+}
+// chia việc cố định: luồng w chạy các trận thứ w, w+WORKERS, ... theo thứ tự, nên cùng N, số luồng và ONLY thì
+// hai bản mã chạy cùng chuỗi trận (trạng thái còn lại từ trận trước cũng giống nhau) và so được từng trận
 const out = [];
-let next = 0;
-await Promise.all(Array.from({ length: WORKERS }, async () => {
-  while (next < jobs.length) { const j = jobs[next++]; out.push(await run(j)); if (out.length % 20 === 0) console.error(out.length + '/' + jobs.length); }
+await Promise.all(Array.from({ length: WORKERS }, async (_, w) => {
+  const page = await openPage();
+  for (let i = w; i < jobs.length; i += WORKERS) { out.push(await run(page, jobs[i])); if (out.length % 20 === 0) console.error(out.length + '/' + jobs.length); }
+  await page.close();
 }));
 await browser.close(); server.close();
 console.log(JSON.stringify(out));

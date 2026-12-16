@@ -23,7 +23,12 @@ Phần trăm so với chỉ số gốc của nhân vật (TRAIT v.94). Ở mỗi
 1. `buildShift(build)`: cộng phần trăm phong cách + lõi, kẹp mỗi chỉ số trong ±10% (`STAT_CAP`).
 2. `applyBuild(TRAIT[nhân vật], build, đồ)`: hệ số = 1 + lối chơi + đồ v77, nhân **một lần** vào chỉ số gốc. Không nhân liên tiếp, không sửa TRAIT.
    - Lực → `T.power` (cú Drive, Smash, giao mạnh). Kiểm soát → `T.win` (độ rộng khoảng Chuẩn). Tốc chạy → `T.speed`.
-   - Nhanh tay → `T.vreflex` (phản xạ vô lê) và `T.volley` (tầm với khi vô lê). Xoáy → `T.spin` (nhân xoáy `w` của Drive, Dink, Drop).
+   - Nhanh tay → `T.vreflex` (phản xạ vô lê) và `T.volley` (tầm với khi vô lê).
+   - Xoáy → `T.spin`: nhân xoáy `w` của Drive, Dink, Drop, và đổi lần chạm sân đầu (`lcKick`, `B.kick`): Drive trượt nhanh hơn ×spin, Dink/Drop nảy thấp hơn ×(2−spin).
+
+Số đo một cú (bóng từ cuối sân, `phys` + `aimShot` thật): Xoáy +4% làm Drive sau khi nảy nhanh 9,74 → 10,22 m/s; Dink nảy cao 0,447 → 0,414 m; Drop 0,948 → 0,877 m.
+Tay đập: Drive nảy cao 0,50 → 0,59 m; Dink rơi cách lưới 1,37 → 1,69 m, qua lưới cao 1,05 → 1,11 m.
+Nhanh tay +4%: tầm với khi vô lê +4% (khoảng 2 cm), phản xạ vô lê 0,120 → 0,115 giây. Kiểm soát +6%: khoảng Chuẩn rộng hơn 6%.
 3. Giới hạn tách riêng: lối chơi ±10%; đồ v77 tối đa +10% mỗi chỉ số (`ICAP`) và chỉ có tác dụng khi tắt Đấu công bằng. Bật Đấu công bằng thì tổng thay đổi so với nhân vật gốc chỉ còn lối chơi, trong ±10%.
 4. Toàn diện + Cân bằng: mọi hệ số bằng 1, trận trùng từng bit với v.94 (kiểm bằng trận có hạt giống cố định, xem phần Kiểm thử).
 
@@ -42,7 +47,8 @@ import { PLAYSTYLES, PADDLE_MODELS, STAT_KEYS, STAT_CAP, DEFAULT_BUILD,
   normalizeBuild, buildShift, applyBuild, isFairShift } from './site/shared/pik-shared.js';
 ```
 
-Trong trang (`#test`): `window.__pik.lc.build()`, `.save(b)`, `.local()`, `.result()` (tỉ số, `over`, `stats` gồm `stats.dive`, `T` của người chơi).
+Trong trang (`#test`): `window.__pik.lc.build()`, `.save(b)`, `.local()`, `.result()` (tỉ số, `over`, `stats` gồm `stats.dive`, `T` của người chơi); `window.__pik.sim({diff,rules,dbl,me,ai,build})` chơi một trận mới trong cùng trang.
+Kiểm trong `src/game.test.cjs`: `lcKick`, `lcDive` (hồi chiêu).
 
 ## Mô phỏng
 
@@ -50,5 +56,7 @@ Trong trang (`#test`): `window.__pik.lc.build()`, `.save(b)`, `.local()`, `.resu
 NODE_PATH=<thư mục có playwright> THREE_DIR=<node_modules/three@0.170.0> node scripts/mo-phong-loi-choi.mjs 80 4 > ket-qua.json
 SITE=<thư mục site bản v.94> ONLY=allcourt/balanced node scripts/mo-phong-loi-choi.mjs 80 4 > v94.json   # so hồi quy
 ```
+
+`FRESH=1`: mỗi trận tải trang mới, lặp lại đúng từng bit, dùng để so hồi quy với v.94. Mặc định nhanh hơn (một trang chơi nhiều trận) nhưng vài trận có thể lệch giữa hai lần chạy.
 
 Người giả lập (testBot) đấu máy Toàn diện + Cân bằng; mỗi tổ hợp 80 trận: Khó Chuẩn 30, Khó Nhanh 20, Vừa 10, Pro 10, Khó đôi 10; 6 nhân vật xoay vòng. Cùng hạt giống cho mọi tổ hợp.

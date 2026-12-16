@@ -1756,7 +1756,7 @@ const mark=new THREE.Mesh(new THREE.RingGeometry(.16,.24,32),new THREE.MeshBasic
 const trailN=14,trail=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(trailN*3),3)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));trail.frustumCulled=false;scene.add(trail);
 const B={p:new V3(0,1,5),v:new V3(),w:0,live:false,held:null,drop:false,last:0,bounces:0,netted:false,hits:0};
 function phys(s,dt,onBounce){ // s:{p,v,w,netted}; tính ở stepBall (packages/shared/src/physics.ts)
- if(s.kick){stepBall(s,dt,q=>{if(s.kick){s.v.y*=s.kick;s.kick=0}return onBounce?onBounce(new V3(q.x,q.y,q.z)):false});return} // kick: Drive của Tay đập nảy cao hơn ở lần chạm sân đầu
+ if(s.kick){stepBall(s,dt,q=>{if(s.kick){const k=s.kick;s.v.y*=k[0];s.v.x*=k[1];s.v.z*=k[1];s.kick=0}return onBounce?onBounce(new V3(q.x,q.y,q.z)):false});return} // kick [nảy dọc, trượt ngang] ở lần chạm sân đầu: Xoáy và nội tại Tay đập (lcKick)
  stepBall(s,dt,onBounce&&(q=>onBounce(new V3(q.x,q.y,q.z))));
 }
 const inCourt=(p,m=0)=>Math.abs(p.x)<=W/2+m&&Math.abs(p.z)<=L/2+m;
@@ -1780,7 +1780,7 @@ function predict(A,noV,X){ // X: đoán trước một cú chưa đánh {st:tr�
  const iq=botIQ(A),cs=[],vc=[]; // máy khôn (Khó trở lên): xét mọi điểm sau khi nảy, kể cả lúc bóng đang bật lên, để đón sớm cú Drive sâu
  const early=iq>=.8||(A===P&&!autoP)||mpRemote(A); // Trung 14/12 (Sửa đủ): người chơi cũng được đón sớm lúc bóng bật lên, không phải lùi đuổi bóng sâu ra tận sau vạch cuối
  if(!X&&(!B.live||B.last===A.idx))return null;
- const hits=X?X.hits:B.hits,s=X?X.st:{p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted,kick:B.kick};let bc=X?0:B.bounces, // Trung 14/12: đoán lại sau khi bóng đã nảy thì phải tính lần nảy đó, nếu không sẽ hẹn đánh sau lần nảy thứ hai
+ const hits=X?X.hits:B.hits,s=X?X.st:{p:B.p.clone(),v:B.v.clone(),w:B.w,netted:B.netted,kick:B.kick&&B.kick.slice()};let bc=X?0:B.bounces, // Trung 14/12: đoán lại sau khi bóng đã nảy thì phải tính lần nảy đó, nếu không sẽ hẹn đánh sau lần nảy thứ hai
  t=0,prevY=s.p.y,prevZ=s.p.z,res=null,outFlag=false;
  let vSkip=false;if(hits>=3&&!noV){const bp=bouncePoint(X&&X.st);vSkip=!!bp&&bp.z*A.s>0&&!inCourt(bp,.3)} // clearly going out: let it go
  const allowV=hits>=3&&!noV,hf=A.contact.forehand.p.y,hs=A.contact.smash.p.y,hT=hf-.35*A.H/1.62;let c1=null,c2=null;
@@ -2057,7 +2057,7 @@ function hitBall(A,n){
  else{const e=d.err*(kind==='smash'?.5:kind==='serve'?.4:1);if(Math.random()<e){tx+=(Math.random()<.5?-1:1)*(1.2+Math.random()*1.2);tz+=o*(Math.random()*1.6)}else{tx+=(Math.random()-.5)*.6;tz+=o*(Math.random()-.5)*.6}
   // Trung 14/12: người chơi giờ hỏng thật khi lệch nhịp, nên máy (từ mức Vừa) cũng hỏng thêm cho trận cân: tỉ lệ trúng của máy còn khoảng Vừa 92%, Khó 90%, Pro 89%
   if(!serve&&!drill&&Math.random()<(AIMISS[diff]||0)){const q={tx,tz,T,w};shotMiss(['long','net','wide'][Math.floor(Math.random()*3)],kind,o,Bc,q,ax);netV=q.netV;({tx,tz,T,w}=q);dlog('AIMISS',A.idx,kind)}}
- B.v.copy(netV||aimShot(Bc,tx,tz,T,w,clr));B.kick=kind==='drive'&&A.T.passive&&A.T.passive.driveKick||0;if(dive){stats.dive=(stats.dive||0)+1;if(A===P&&NL()===2)pop('Lao người!',A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot lob')}B.miss=miss;B.shot={kind,from:Bc.toArray().map(v=>+v.toFixed(2)),tx:+tx.toFixed(2),tz:+tz.toFixed(2),T:+T.toFixed(2),v:B.v.toArray().map(v=>+v.toFixed(2))};B.w=w;if(gr&&gr.g==='weak')B.shot.weak=1;B.p.copy(Bc);if(over>0)phys(B,over,null);if(drill)drillHit(A,kind,gr,Bc,w);
+ B.v.copy(netV||aimShot(Bc,tx,tz,T,w,clr));B.kick=lcKick(A,kind);if(dive){stats.dive=(stats.dive||0)+1;if(A===P&&NL()===2)pop('Lao người!',A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot lob')}B.miss=miss;B.shot={kind,from:Bc.toArray().map(v=>+v.toFixed(2)),tx:+tx.toFixed(2),tz:+tz.toFixed(2),T:+T.toFixed(2),v:B.v.toArray().map(v=>+v.toFixed(2))};B.w=w;if(gr&&gr.g==='weak')B.shot.weak=1;B.p.copy(Bc);if(over>0)phys(B,over,null);if(drill)drillHit(A,kind,gr,Bc,w);
  B.live=true;B.last=A.idx;B.lastA=A;B.bounces=0;B.netted=false;B.hits++;if(drill&&A===AI&&drill.cur().feed)B.hits=Math.max(B.hits,3);totalHits++;rallyMax=Math.max(rallyMax,B.hits);
  stats.kinds[kind]=(stats.kinds[kind]||0)+1;if(serve)stats.serves++;if(A===P)stats.by[0]++;else if(A===P2)stats.by[1]++;
  if(dbl)O=assignRecv(A);
@@ -4005,6 +4005,11 @@ function lcShot(A,kind,q,o){const T=A.T,pv=T.passive;
  if(T.spin!==1&&(kind==='drive'||kind==='dink'||kind==='drop'))q.w*=T.spin;
  if(kind==='dink'&&pv.dinkLoose){q.tz+=o*pv.dinkLoose;q.clr=Math.max(q.clr,.2)}
  return q}
+// Lần chạm sân đầu của cú vừa đánh: [hệ số nảy dọc, hệ số tốc ngang], 0 = như cũ.
+// Xoáy: Drive xoáy lên trượt nhanh hơn sau khi nảy (×spin), Dink và Drop xoáy nảy thấp hơn (×(2−spin)). Tay đập: Drive nảy cao ×driveKick.
+function lcKick(A,kind){const T=A.T,pv=T.passive;let k=1,h=1;
+ if(kind==='drive'){k=pv&&pv.driveKick||1;h=T.spin||1}else if(kind==='dink'||kind==='drop')k=2-(T.spin||1);
+ return k===1&&h===1?0:[k,h]}
 // Vua bao sân: bóng ở sát biên dọc hoặc vạch cuối, xa tầm với không quá passive.dive mét thì tự lao người cứu (thành bóng bổng)
 // Mỗi lần lao người đặt A.diveCd = passive.diveCooldown (2): không lao thêm trong pha đó và pha kế tiếp.
 function lcDive(A,gap,Bc){const pv=A.T.passive,d=pv&&pv.dive;if(!d||A.diveCd>0||gap>d||!(Math.abs(Bc.x)>W/2-1.1||Math.abs(Bc.z)>L/2-1.3))return false;A.diveCd=pv.diveCooldown||1;return true}
@@ -5926,7 +5931,11 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
 if(XH.url)void svxRestore();
 // ===TRẬN MÁY CHỦ HẾT===
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
-else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();
+else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
+window.__pik.sim=async o=>{diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;LS.set('pik_build',o.build||null);
+ await startMatch();for(let i=0;i<(o.steps||60000);i++){update(1/60);stepCam(1/60);if(state==='over')break}
+ return{score:score.slice(),over:state==='over',kinds:stats.kinds,grades:stats.grades,dive:stats.dive||0,rallies:stats.rallies.length,miss:stats.miss}};
+ autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();
  const N=+steps||600;for(let i=0;i<N;i++){update(1/60);stepCam(1/60);if(window.__stopAt&&window.__stopAt())break}for(let i=0;i<60;i++)stepCam(1/60);setTimeout(()=>console.log('CALLS',R.info.render.calls,R.info.render.triangles),1500);if(HASH.includes('camside')){const A=FETCH&&FETCH.C&&FETCH.ph==='pick'?FETCH.C:FETCH&&(FETCH.ph==='toss'||FETCH.ph==='fly')?serveSpots().R:SV(),h=A.holder.position;cam.position.set(h.x+(HASH.includes('camR')?-3.4:3.4),1.2,h.z-A.s*.6);cam.lookAt(h.x,.7,h.z);cam.fov=50;cam.updateProjectionMatrix()}if(HASH.includes('camtop')){cam.position.set(0,24,L/2+5);cam.lookAt(0,0,-.5);cam.fov=55;cam.updateProjectionMatrix()}console.log('POS',ATH.map(A=>(A===P?'P':A===P2?'P2':A===AI?'AI':'AI2')+':'+A.holder.position.x.toFixed(1)+','+A.holder.position.z.toFixed(1)).join(' '),'state',state,'sv',SV()===P?'P':SV()===P2?'P2':SV()===AI?'AI':'AI2',DB.num);(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log('DBG',JSON.stringify(window.__dbg()),P.holder.position.toArray().map(v=>v.toFixed(2)).join(' '))}
 }
 
