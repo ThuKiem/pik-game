@@ -49,6 +49,11 @@ export const doubles = {
 };
 
 export const RATE_LIMIT2 = 60;
+/**
+ * Số tin tối đa mỗi giây giờ thật của một máy. Giới hạn là 60 tin mỗi giây giờ trận, nên khi tua đồng hồ trọng tài
+ * (chỉ kiểm thử, sản xuất luôn timeScale 1) giới hạn nhân theo hệ số tua; không thì phòng bỏ cả lệnh đánh của máy khách.
+ */
+export function rateLimit2(scale = doubles.timeScale): number { return Math.round(RATE_LIMIT2 * Math.max(1, scale)); }
 export const CHEAT_LIMIT2 = 200;
 const CHEAT = new Set(['too-fast', 'bad-input']);
 const CHARS = new Set(['truu', 'moon', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan']);
@@ -266,8 +271,9 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     if (now - r.win >= 1000) { r.win = now; r.n = 0; }
     r.n++;
     this.rate.set(c.sessionId, r);
-    if (r.n === RATE_LIMIT2 + 1) c.send('reject', { type: '*', reason: 'rate-limit' });
-    return r.n <= RATE_LIMIT2;
+    const lim = rateLimit2();
+    if (r.n === lim + 1) c.send('reject', { type: '*', reason: 'rate-limit' });
+    return r.n <= lim;
   }
 
   private input(c: Client, type: string, f: (s: Seat) => Result2) {

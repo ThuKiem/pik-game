@@ -52,8 +52,9 @@ test('bốn máy qua mạng (trễ 150 ms khứ hồi) đánh hết trận: cùn
     let outcomes = 0;
     room.onOutcome = () => { outcomes++; };
     const lags = [];
+    let hitsIn = 0;
     const hit = room.engine.hit.bind(room.engine);
-    room.engine.hit = (s, m) => { if (room.engine.phase === 'rally' && typeof m?.t === 'number') lags.push(room.engine.now - m.t); return hit(s, m); };
+    room.engine.hit = (s, m) => { hitsIn++; if (room.engine.phase === 'rally' && typeof m?.t === 'number') lags.push(room.engine.now - m.t); return hit(s, m); };
     // giữa trận xin lại trạng thái đầy đủ
     await until(() => ps[0].events.filter((e) => e.type === 'point').length >= 3, 120_000);
     ps[1].room.send('sync', {});
@@ -81,8 +82,12 @@ test('bốn máy qua mạng (trễ 150 ms khứ hồi) đánh hết trận: cùn
     const late = ps.flatMap((p) => p.rejects).filter((r) => LATE.includes(r.reason));
     const hits = room.outcome.result.points.reduce((s, p) => s + p.hits, 0);
     assert.ok(late.length <= Math.max(3, 0.03 * hits), JSON.stringify(late));
+    // không mất lệnh đánh nào vì giới hạn tin (đồng hồ tua nhanh vẫn giữ 60 tin mỗi giây giờ trận)
+    assert.deepEqual(ps.flatMap((p) => p.rejects).filter((r) => r.type === '*'), [], 'không máy nào bị giới hạn tin');
+    const hitsOut = ps.reduce((s, p) => s + p.auto.auto.sent, 0);
+    assert.equal(hitsIn, hitsOut, 'mọi lệnh hit máy khách gửi đều tới trọng tài');
     const sorted = lags.sort((a, b) => a - b);
-    console.log(`4 máy, trễ 150 ms: ${pts.length} pha, ${hits} cú, ${late.length} cú bị từ chối vì trễ, hit tới máy chủ trễ p50 ${Math.round(sorted[sorted.length >> 1] * 1000)} ms, max ${Math.round(sorted.at(-1) * 1000)} ms (giờ trận)`);
+    console.log(`4 máy, trễ 150 ms: ${pts.length} pha, ${hits} cú (${(hits / pts.length).toFixed(2)} cú/pha), hit gửi ${hitsOut}, tới trọng tài ${hitsIn}, ${late.length} cú bị từ chối vì trễ, hit tới máy chủ trễ p50 ${Math.round(sorted[sorted.length >> 1] * 1000)} ms, max ${Math.round(sorted.at(-1) * 1000)} ms (giờ trận)`);
   } finally { await stopAll(ps); }
 });
 
