@@ -244,3 +244,34 @@ test('ý định tới quá 200 ms thì không cứu được điểm', () => {
   assert.equal(r.res.ok, false);
   assert.equal(r.res.reason, 'stale');
 });
+
+test('1v1 chỉ giao lại một lần trong cùng pha, kể cả khi đổi bên rớt mạng', () => {
+  const e = new MatchEngine({ seed: 7, serveLimit: 2 });
+  toServeLaunch(e);
+  e.pause(0);
+  e.pause(1);
+  e.resume(0);
+  assert.equal(e.phase, 'paused');
+  e.resume(1);
+  assert.equal(e.phase, 'serve');
+  assert.equal(e.drain().filter(x => x.type === 'serve' && x.replay).length, 1);
+  const deadline = e.serveDeadline;
+  e.pause(1);
+  e.advance(.2);
+  e.resume(1);
+  assert.equal(e.serveDeadline, deadline);
+  assert.equal(e.phase, 'serve');
+  toServeLaunch(e);
+  const time = e.now;
+  for (const side of [0,1,0]) { e.pause(side); e.advance(.05); e.resume(side); }
+  assert.equal(e.phase, 'rally');
+  assert.ok(e.now > time);
+  assert.equal(e.drain().some(x => x.type === 'serve' || x.type === 'pause'), false);
+  runUntil(e, () => e.phase === 'serve');
+  const score = [...e.score];
+  e.pause(1);
+  assert.equal(e.phase, 'paused');
+  e.resume(1);
+  assert.deepEqual(e.score, score);
+  assert.ok(e.lastServe.replay);
+});

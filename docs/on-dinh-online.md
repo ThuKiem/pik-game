@@ -88,12 +88,8 @@ tân thủ 1; 2v2: thắng 109, thua 77, cùng đối thủ 366, bạn bè 76, b
 
 ## 7. Còn tồn đọng (cần Codex hoặc Trung quyết)
 
-1. **Giao lại pha khi rớt mạng ở 1v1 không giới hạn.** Một người có thể ngắt mạng nhiều lần trong cùng một pha; mỗi lần vào lại,
-   pha được giao lại với điểm giữ nguyên (thử 5 lần: 5 lần giao lại, điểm vẫn 1-0). 2v2 đã giới hạn giao lại một lần.
-   Đề nghị áp cùng luật cho 1v1 (`engine.ts`, `pause/resume`, `setupServe(replay)`). Chưa sửa vì là luật trận.
-2. **Điều kiện 10 trận lệch giữa 1v1 và 2v2.** `pik_record_match2` đếm cả trận 1v1 và 2v2; `pik_record_match` chỉ đếm trận 1v1
-   (`pik_matches_played`). Người đã có 10 trận đôi được tính vẫn bị `new_account` ở trận xếp hạng 1v1 đầu tiên (kiểm thử tích hợp
-   in ra dòng này). Cần chốt có tính chung hay không; nếu tính chung thì sửa bằng migration mới.
+1. **Đã chốt — giao lại 1v1.** Cả hai người dùng chung một lần giao lại mỗi pha. Nếu mất kết nối lần nữa trong cùng pha, đồng hồ và bóng vẫn chạy. Sang pha mới thì được giao lại một lần. Hạn vào lại phòng không đổi.
+2. **Đã chốt — 10 trận hợp lệ dùng chung.** Cả hai chế độ tra cùng hàm `pik_matches_played`. Giữ điều kiện cũ cho 1v1 và thắng máy có Sao, cộng mỗi ghế đôi có `counts=true` đúng một lần. Sau khi hoàn thành 10 trận, trận tiếp theo đủ điều kiện mới nhận thưởng xếp hạng. Áp dụng migration `20261218120000_chung_muoi_tran.sql` sau hai migration đánh đôi.
 3. **CI:** thêm `timeout-minutes` cho từng bước kiểm thử trong `.github/workflows/kiem-may-chu.yml` (chặn treo ở mức workflow);
    thêm `npm ci` và `node --test supabase/test/tich-hop-tran.test.mjs` vào `kiem-xep-hang.yml` (tệp này cần mã máy chủ).
    Chưa sửa vì workflow là phần của Codex.

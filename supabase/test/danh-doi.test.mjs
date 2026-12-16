@@ -89,6 +89,24 @@ test('đánh đôi trên cơ sở dữ liệu', { skip }, async (t) => {
   const side1 = (o, u) => o.players.find((x) => x.user_id === u);
   const four = async (vet = true) => { const us = []; for (let i = 0; i < 4; i++) us.push(await user()); if (vet) for (const u of us) await veteran(u); return us; };
 
+  await t.test('10 trận chung: 9 trận đôi chưa đủ, trận thứ 10 không tính hai lần, mở thưởng đơn và đôi từ trận kế', async () => {
+    const [a,b,c,d] = await four(false);
+    const normal = () => m2([seat('A1',a), seat('A2','mid'), seat('B1','mid'), seat('B2','mid')], {kind:'thuong'});
+    const ranked = () => m2([seat('A1',a), seat('A2',b), seat('B1',c), seat('B2',d)]);
+    const total = () => ok("select pik_matches_played('" + a + "');");
+    for (let i=0; i<9; i++) await rec(normal());
+    await rec({...normal(),duration:12});
+    assert.equal(await total(), '9');
+    const tenth = ranked();
+    assert.equal(seatOf(await rec(tenth),'A1').stars_reason,'new_account');
+    await rec(tenth);
+    assert.equal(await total(),'10');
+    assert.equal(side1(await rec1(m11(a,await user())),a).stars_reason,'win');
+    assert.equal(await total(),'11');
+    assert.equal(seatOf(await rec(ranked()),'A1').stars_reason,'win');
+    assert.equal(await total(),'12');
+  });
+
   await t.test('bốn người thật: Elo theo đội, thắng 20, thua 8; ghi một lần theo mã trận, 8 lần gọi cùng lúc chỉ một lần', async () => {
     const [a, b, c, d] = await four();
     const m = m2([seat('A1', a), seat('A2', b), seat('B1', c), seat('B2', d)]);
