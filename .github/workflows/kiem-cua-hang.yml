@@ -1,0 +1,40 @@
+# Kiểm cửa hàng Sao trên máy chủ (Ngày 4, docs/cua-hang-may-chu.md): chạy mọi migration trên Postgres trống
+# (dựng phần Supabase tối thiểu bằng supabase/test/gia-supabase.sql), kiểm thuê, gia hạn, mua đứt, quà, đồng thời, quyền.
+# Tách tệp riêng để không đụng kiem-game.yml của luồng kiểm thử Codex.
+name: Kiểm cửa hàng
+on:
+  pull_request:
+    paths:
+      - 'supabase/**'
+      - 'site/shop-catalog.mjs'
+      - '.github/workflows/kiem-cua-hang.yml'
+permissions:
+  contents: read
+jobs:
+  cua-hang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kiểm cửa hàng trên cơ sở dữ liệu
+        run: node --test supabase/test/cua-hang.test.mjs
+      - name: Kiểm nhiệm vụ, thắng đầu ngày, quà tân thủ, Pickle Pass trên cơ sở dữ liệu
+        run: node --test supabase/test/nhiem-vu-pass.test.mjs
