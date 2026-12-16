@@ -21,6 +21,7 @@ Giao diện do Antigravity nối theo mục **API cho máy khách**; các mức 
   - `win`, `play`: thắng máy có Sao (`ai_win` trong sổ cái) tính là đánh hết và thắng; trận máy chủ (xếp hạng, gặp bot) tính khi lý do Sao khác `forfeit`, `short`, `idle`.
   - `ranked`: trận xếp hạng với người, đánh hết. `drill`: sao luyện tập mới. `daily`: Thử thách ngày. `shop`: thuê, gia hạn hoặc mua đứt.
   - Thua máy chưa lên máy chủ nên chưa tính (như điều kiện 10 trận).
+  - Thắng máy do máy khách báo (`ai_win`) vẫn tính cho nhiệm vụ và XP Pass (Trung chốt 16/12), khác thưởng thắng đầu ngày chỉ tính trận máy chủ ghi.
 - **Thắng có Sao** (thắng đầu ngày, Trung chốt 16/12): chỉ trận do máy chủ trận ghi (xếp hạng, gặp bot) có `stars_reason = 'win'`. Thắng máy do máy khách báo (`ai_win`) không tính cho tới khi có kiểm nhật ký trận AI. Thắng xếp hạng bị 0 Sao vì chưa xác minh, chưa đủ 10 trận hay quá 3 trận cùng cặp cũng không tính. Đã chạm trần 200 vẫn nhận 20 Sao này.
 - **Pass gắn với mùa xếp hạng:** Pass của mùa nào chạy đúng thời gian mùa đó (`pik_season`), bật bằng `pik_pass_setup`. Khóa nhận thưởng mang mã mùa (`pass:<mùa>:<bậc>`), XP chỉ tính sự kiện trong thời gian mùa, nên đổi mùa không mang XP hay phần thưởng sang và không cộng trùng. Mùa đã chốt hoặc hết giờ thì không nhận bậc của mùa đó nữa (lịch sử vẫn còn).
 - **Quà tân thủ không mất khi bỏ lỡ ngày:** quà ngày N+1 nhận được vào bất kỳ ngày nào sau ngày nhận quà N; nghỉ bao lâu cũng nhận tiếp đúng quà kế.
