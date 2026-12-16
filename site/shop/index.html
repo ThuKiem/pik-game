@@ -2,35 +2,86 @@
 <html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PIK! · Cửa hàng thử</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#1b2137;font:16px system-ui;background:#e0f3ed}main{background:#fffcf3;max-width:1120px;height:100dvh;margin:auto;padding:clamp(10px,2vw,26px);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:14px}header,nav,.terms,.row{display:flex;align-items:center;gap:8px}header{justify-content:space-between}b.logo{font:italic 1000 26px system-ui;color:#116861;letter-spacing:-2px}h1{font-size:21px;margin:0 auto 0 6px}button{border:2px solid #1b2137;box-shadow:0 3px #1b2137;background:#fffefa;color:inherit;font:750 14px system-ui;border-radius:14px;padding:10px;cursor:pointer}button:hover{background:#fff3b7}button:active{transform:translateY(2px)}[aria-pressed=true]{background:#ffda5b}nav button,.terms button{flex:1;align-self:stretch}.pill{border-radius:30px;padding:6px 12px;font-size:13px;font-weight:800;background:#d9f4eb;color:#10554e}section{display:grid;grid-template-columns:39% 1fr;gap:18px;min-height:0}aside{display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center;background:#fffaf0;border:2px solid;border-radius:22px;min-height:0;padding:14px;overflow:auto}h2{margin:5px 0;font-size:23px}.art{display:block;background-repeat:no-repeat;aspect-ratio:1.32;margin:auto;max-width:100%;width:100%;mix-blend-mode:multiply}#hero{max-width:340px;width:min(100%,42vh);flex-shrink:0}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px;align-content:start;overflow:auto;padding:3px 5px 12px}.item{display:flex;flex-direction:column;align-items:center;position:relative;gap:5px;justify-content:space-between;background:#fffdf4;padding:6px 7px 11px}.item[aria-pressed=true]{border-color:#08756c;box-shadow:0 0 0 2px #13baa3,0 4px #105650;background:#ecfff9}.price{color:#09655c;font-weight:850}.terms{margin:12px 0}.terms button{padding:9px 1px}.terms b{display:block;font-size:15px}.sale{position:absolute;right:4px;top:4px;background:#c33921;color:white;padding:3px 7px;border-radius:9px;font-size:12px}small{display:block;color:#50566b;line-height:1.45}#info{min-height:42px}.row{justify-content:center}#kind{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:850;color:#116861}
-@media(max-width:700px) and (orientation:portrait){section{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:9px}aside{padding:8px;display:grid;grid-template-columns:36% 64%;align-items:center}#hero{grid-row:1/4}#kind,h2,#info{grid-column:2}.terms{grid-column:1/-1;margin:4px 0}h2{font-size:17px}#grid{grid-template-columns:1fr 1fr}nav button{padding:6px 3px;font-size:12px}small{font-size:12px}main{gap:10px}}
-@media(max-height:540px) and (orientation:landscape){main{padding:6px;gap:6px;grid-template-rows:auto 1fr}header{display:none}button,nav button{font-size:12px;padding:5px}aside{padding:6px}#hero{width:min(90%,34vh)}h2{font-size:14px;margin:1px}.terms{margin:3px 0;gap:3px}.terms button,.terms b{font-size:11px;padding:2px 0}#info{font-size:10px;min-height:28px}#grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}section{gap:7px}}
+*{box-sizing:border-box}body{margin:0;color:#1b2137;font:16px system-ui;background:#e0f3ed}main{background:#fffcf3;max-width:1120px;height:100dvh;margin:auto;padding:clamp(10px,2vw,26px);display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:14px}header,nav,.terms,.row{display:flex;align-items:center;gap:8px}header{justify-content:space-between}b.logo{font:italic 1000 26px system-ui;color:#116861;letter-spacing:-2px}h1{font-size:21px;margin:0 auto 0 6px}button{border:2px solid #1b2137;box-shadow:0 3px #1b2137;background:#fffefa;color:inherit;font:750 14px system-ui;border-radius:14px;padding:10px;cursor:pointer}button:hover:not(:disabled){background:#fff3b7}button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.5;cursor:not-allowed}[aria-pressed=true]{background:#ffda5b}nav button,.terms button{flex:1;align-self:stretch}.pill{border-radius:30px;padding:6px 12px;font-size:13px;font-weight:800;background:#d9f4eb;color:#10554e;white-space:nowrap}section{display:grid;grid-template-columns:39% 1fr;gap:18px;min-height:0}aside{display:flex;flex-direction:column;justify-content:center;align-items:stretch;text-align:center;background:#fffaf0;border:2px solid;border-radius:22px;min-height:0;padding:14px;overflow:auto}h2{margin:5px 0;font-size:23px}.art{display:block;background-repeat:no-repeat;aspect-ratio:1.32;margin:auto;max-width:100%;width:100%;mix-blend-mode:multiply}#hero{max-width:340px;width:min(100%,42vh);flex-shrink:0}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:13px;align-content:start;overflow:auto;padding:3px 5px 12px}.item{display:flex;flex-direction:column;align-items:center;position:relative;gap:5px;justify-content:space-between;background:#fffdf4;padding:6px 7px 11px}.item[aria-pressed=true]{border-color:#08756c;box-shadow:0 0 0 2px #13baa3,0 4px #105650;background:#ecfff9}.price{color:#09655c;font-weight:850}.terms{margin:10px 0}.terms button{padding:9px 1px}.terms b{display:block;font-size:15px}.sale{position:absolute;right:4px;top:4px;background:#c33921;color:white;padding:3px 7px;border-radius:9px;font-size:12px}.badge{position:absolute;left:4px;top:4px;background:#d9f4eb;color:#10554e;border:1.5px solid #1b2137;padding:2px 6px;border-radius:8px;font-size:11px;font-weight:800}.badge.warn{background:#ffe58f;color:#7a4b00}.badge.exp{background:#fde2e2;color:#991b1b}small{display:block;color:#50566b;line-height:1.45}#info{min-height:36px}.row{justify-content:center}#kind{font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:850;color:#116861}
+#prog{margin:4px 0;font-size:12px;font-weight:750;color:#10554e}#prog.warn{color:#9a5b00}#prog.exp{color:#991b1b}
+#buyBtn{background:#ffda5b;width:100%;margin-top:4px;font-size:15px;padding:10px 12px}
+#status{min-height:18px;margin-top:6px;font-size:12px;font-weight:750;color:#10554e}#status.err{color:#b91c1c}
+#confirm{margin-top:6px;padding:9px;border:2px solid #1b2137;border-radius:14px;background:#fff;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px}
+#confirm .crow{display:flex;gap:6px}#confirm .crow button{flex:1;padding:7px 8px;font-size:13px}#confirmYes{background:#ffda5b}
+.empty{grid-column:1/-1;text-align:center;padding:28px 12px;color:#50566b;font-weight:700}
+@media(max-width:700px) and (orientation:portrait){section{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:9px}aside{padding:8px;display:grid;grid-template-columns:36% 64%;align-items:center}#hero{grid-row:1/5}#kind,h2,#prog,#info{grid-column:2}.terms,#buyBtn,#confirm,#status{grid-column:1/-1;margin:4px 0}h2{font-size:17px}#grid{grid-template-columns:1fr 1fr}nav button{padding:6px 3px;font-size:12px}small{font-size:12px}main{gap:10px}}
+@media(max-height:540px) and (orientation:landscape){main{padding:6px;gap:6px;grid-template-rows:auto 1fr}header{display:none}button,nav button{font-size:12px;padding:5px}aside{padding:6px}#hero{width:min(90%,30vh)}h2{font-size:14px;margin:1px}.terms{margin:3px 0;gap:3px}.terms button,.terms b{font-size:11px;padding:2px 0}#info,#prog,#status{font-size:10px;min-height:18px}#buyBtn{padding:6px;font-size:12px}#confirm{padding:6px;font-size:11px}#grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}section{gap:7px}}
 
 #back{font-size:26px;line-height:24px;padding:2px 12px}
 [hidden]{display:none!important}
 #viewer{touch-action:none;position:relative;cursor:grab;background:radial-gradient(ellipse at 50% 91%,#98e2d0 0 17%,transparent 18%),linear-gradient(#e4f6f4,#fff9ee);border-radius:14px}
-canvas{display:block;height:min(37vh,310px);margin:auto}
+canvas{display:block;height:min(34vh,280px);margin:auto}
 #rotate{padding:4px 8px;position:absolute;right:2px;bottom:2px;font-size:11px}
 #grid{overscroll-behavior:contain}
 @media(max-width:700px) and (orientation:portrait){
-#viewer{grid-row:1/4;grid-column:1}canvas{height:clamp(95px,18vh,168px);max-width:100%;object-fit:contain;padding-bottom:20px}
+#viewer{grid-row:1/5;grid-column:1}canvas{height:clamp(90px,17vh,160px);max-width:100%;object-fit:contain;padding-bottom:20px}
 #rotate{left:0;right:0;margin:auto;width:max-content;font-size:10px}
 }
 @media(max-height:540px) and (orientation:landscape){
 main{grid-template-rows:auto minmax(0,1fr);padding-left:48px}
 header{display:block;position:absolute;left:4px;top:6px}header :not(#back){display:none}
-canvas{height:34vh}#rotate{font-size:10px;right:0}
+canvas{height:30vh}#rotate{font-size:10px;right:0}
 }
 main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
 </style>
-<main><header><button id="back" aria-label="Quay lại">‹</button><h1>Cửa hàng</h1><span class="pill">Thử đồ</span></header><nav></nav>
-<section><aside><div class="art" id="hero"></div><div id="viewer" hidden><canvas width="256" height="320" aria-label="Nhân vật mẫu"></canvas><button id="rotate">↻ Xoay 360°</button></div><div id="kind"></div><h2></h2><small id="info"></small><div class="terms"></div></aside><div id="grid"></div></section></main>
+<main>
+ <header><button id="back" aria-label="Quay lại">‹</button><h1>Cửa hàng</h1><span class="pill" id="bal">Thử đồ</span></header>
+ <nav></nav>
+ <section>
+  <aside>
+   <div class="art" id="hero"></div>
+   <div id="viewer" hidden><canvas width="256" height="320" aria-label="Nhân vật mẫu"></canvas><button id="rotate">↻ Xoay 360°</button></div>
+   <div id="kind"></div>
+   <h2></h2>
+   <div id="prog" hidden></div>
+   <small id="info"></small>
+   <div class="terms"></div>
+   <button id="buyBtn"></button>
+   <div id="confirm" hidden>
+    <div id="confirmText"></div>
+    <div class="crow"><button id="confirmNo" type="button">Hủy</button><button id="confirmYes" type="button">Xác nhận</button></div>
+   </div>
+   <div id="status" role="status" aria-live="polite"></div>
+  </aside>
+  <div id="grid"></div>
+ </section>
+</main>
 <script type="module">
-import {catalog, tabs, dailyIds, listShop, quote} from '../shop-catalog.mjs';
-const el=s=>document.querySelector(s),fmt=n=>'★ '+n.toLocaleString('vi-VN');
-let tab=0,term='week',selected=catalog[1],day=Date.now(),deals=dailyIds(day);
+import {catalog as baseCatalog, tabs, dailyIds, quote} from '../shop-catalog.mjs';
+import {createShopClient, entryStatus, formatShopError} from '../shop-api.mjs';
+
+const el=s=>document.querySelector(s),fmt=n=>'★ '+Number(n||0).toLocaleString('vi-VN');
+const host=window.frameElement;
+const api=host?.shopApi||null;
+
+const shop=createShopClient({
+ rpc:api?.rpc,
+ getUid:()=>api?.uid?.()||null,
+ onWallet:(uid,w)=>api?.syncWallet?.(uid,w),
+ onLegacy:(uid,leg)=>api?.syncLegacy?.(uid,leg),
+ storage:typeof sessionStorage!=='undefined'?sessionStorage:null,
+});
+window.__shopClient=shop;
+
+let tab=0,term='week',selectedId=baseCatalog[1].id;
+let pendingQuote=null,quoting=false,statusMsg='',statusErr=false;
+
+function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
+function getCatalog(){return shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog}
+function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
+function getList(){
+ const inv=shop.state.inventory,deals=getDeals();
+ return getCatalog().filter(item=>(tab===2?deals.includes(item.id):item.tab===tab)&&!inv[item.id]?.permanent);
+}
 function art(e,item){
- const n=catalog.indexOf(item),first=n<6,idx=first?n:n<18?n-6:n-18;
+ const n=baseCatalog.findIndex(x=>x.id===item.id);
+ if(n<0)return;
+ const first=n<6,idx=first?n:n<18?n-6:n-18;
  const file=first?'02-trang-phuc':n<18?'03-vot-giay':'04-hieu-ung';
  const x=first?[265,684,1105][idx%3]:n<18?[250,527,809,1090][idx%4]:[168,504,840,1176][idx%4];
  const y=first?[194,553][Math.floor(idx/3)]:n<18?[164,391,610][Math.floor(idx/4)]:[126,378,630][Math.floor(idx/4)];
@@ -40,35 +91,174 @@ function art(e,item){
  e.style.backgroundPosition=(x-w/2)/(1344-w)*100+'% '+(y-h/2)/(756-h)*100+'%';
 }
 function btn(parent,html,active,click){const b=document.createElement('button');b.innerHTML=html;b.setAttribute('aria-pressed',active);b.onclick=click;el(parent).append(b);return b}
+function setStatus(msg,err=false){statusMsg=msg||'';statusErr=!!err;const s=el('#status');s.textContent=statusMsg;s.className=statusErr?'err':''}
+function clearConfirm(){pendingQuote=null;el('#confirm').hidden=true}
+
 function render(){
- const items=listShop(tab,deals);
- if(!items.includes(selected))selected=items[0];
+ const now=shop.serverNow(),deals=getDeals(),inv=shop.state.inventory,items=getList();
+ const logged=isLoggedIn();
+ el('#bal').textContent=logged?fmt(shop.state.stars):'Khách · Xem trước';
+
+ let selected=items.find(i=>i.id===selectedId)||items[0]||null;
+ if(selected)selectedId=selected.id;
+
  for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
- tabs.forEach((name,i)=>btn('nav',name+(i===2?' −20%':''),tab===i,()=>{tab=i;el('#grid').scrollTop=0;render()}));
- el('#kind').textContent=selected.group+(deals.includes(selected.id)?' · Giảm 20%':'');
- el('h2').textContent=selected.name;preview(selected);
- const q=quote(selected,term,day,deals);
- el('#info').textContent=(el('#viewer').hidden?'':'Thử màu 3D · ')+(term==='buy'?'Sở hữu vĩnh viễn. Chỉ thay đổi ngoại hình.':'Tiền thuê được trừ vào giá mua đứt. Sau lần thuê này còn '+fmt(quote(selected,'buy',day,deals,{rentPaid:q.cost}).cost)+' nếu mua ngay.');
- for(const [k,label] of [['week','7 ngày'],['month','30 ngày'],['buy','Mua đứt']])btn('.terms',label+'<b>'+fmt(quote(selected,k,day,deals).cost)+'</b>',k===term,()=>{term=k;render()});
- for(const i of items){const p=quote(i,term,day,deals);const b=btn('#grid','<span class="art"></span>'+i.name+'<span class="price">'+fmt(p.cost)+'</span>'+(p.discount?'<span class="sale">−20%</span>':''),i===selected,()=>{selected=i;render()});b.className='item';art(b.firstChild,i)}
+ tabs.forEach((name,i)=>btn('nav',name+(i===2?' −'+(shop.state.deals?.pct||20)+'%':''),tab===i,()=>{tab=i;clearConfirm();setStatus('');el('#grid').scrollTop=0;render()}));
+
+ if(!items.length){
+  el('#grid').innerHTML='<div class="empty">Bạn đã sở hữu vĩnh viễn toàn bộ món trong mục này.</div>';
+  el('#kind').textContent='';el('h2').textContent='Đã đủ bộ!';el('#prog').hidden=true;
+  el('#info').textContent='Mọi món trong mục này đã nằm vĩnh viễn trong tủ đồ của bạn.';
+  el('#buyBtn').hidden=true;clearConfirm();return;
+ }
+
+ const entry=inv[selected.id]||null;
+ const st=entryStatus(entry,now);
+ const previewQ=quote(selected,term,now,deals,entry||{});
+ const isDeal=deals.includes(selected.id);
+
+ el('#kind').textContent=selected.group+(isDeal?' · Giảm 20%':'');
+ el('h2').textContent=selected.name;
+ preview(selected);
+
+ // Hiển thị hạn thuê & tiến độ sở hữu theo giờ máy chủ
+ const prog=el('#prog');
+ if(st.kind==='active'){
+  prog.hidden=false;prog.className=st.warn?'warn':'';
+  prog.textContent=st.label+(st.rentPaid>0?' · Đã trả '+fmt(st.rentPaid)+' / '+fmt(selected.buy)+(st.left!=null?' (còn '+fmt(st.left)+')':''):'');
+ }else if(st.kind==='expired'){
+  prog.hidden=false;prog.className='exp';
+  prog.textContent='Đã hết hạn'+(st.left!=null?' · Còn '+fmt(st.left)+' nữa là vĩnh viễn':'');
+ }else{
+  prog.hidden=true;prog.textContent='';
+ }
+
+ if(previewQ){
+  el('#info').textContent=(el('#viewer').hidden?'':'Thử màu 3D · ')+
+   (previewQ.blocked?'Món này đã gần trần 60 ngày, chọn gói ngắn hơn hoặc gia hạn sau nhé.':
+    term==='buy'||previewQ.permanent?'Sở hữu vĩnh viễn. Chỉ thay đổi ngoại hình, không đổi chỉ số.':
+    'Tiền thuê trừ vào giá mua đứt. Sau gói này còn '+fmt(previewQ.left)+' để vĩnh viễn.');
+ }else{
+  el('#info').textContent='Bạn đã sở hữu vĩnh viễn món này.';
+ }
+
+ for(const [k,label] of [['week','7 ngày'],['month','30 ngày'],['buy','Mua đứt']]){
+  const qk=quote(selected,k,now,deals,entry||{});
+  const b=btn('.terms',label+'<b>'+(qk?fmt(qk.cost):'Đã có')+'</b>',k===term,()=>{term=k;clearConfirm();setStatus('');render()});
+  if(!qk||qk.blocked)b.disabled=true;
+ }
+
+ const buyBtn=el('#buyBtn');
+ buyBtn.hidden=false;
+ if(!logged){
+  buyBtn.disabled=false;
+  buyBtn.textContent='Đăng nhập để thuê / mua';
+  buyBtn.onclick=()=>api?.openLogin?.();
+ }else if(shop.state.buying||quoting){
+  buyBtn.disabled=true;
+  buyBtn.textContent=shop.state.buying?'Đang xử lý giao dịch…':'Đang lấy báo giá máy chủ…';
+ }else if(!previewQ){
+  buyBtn.disabled=true;
+  buyBtn.textContent='Đã sở hữu vĩnh viễn';
+ }else if(previewQ.blocked){
+  buyBtn.disabled=true;
+  buyBtn.textContent='Vượt trần thuê 60 ngày';
+ }else{
+  buyBtn.disabled=false;
+  const verb=term==='buy'||previewQ.permanent?'Mua đứt':st.kind==='active'?'Gia hạn '+(term==='week'?'7 ngày':'30 ngày'):'Thuê '+(term==='week'?'7 ngày':'30 ngày');
+  buyBtn.textContent=verb+' · '+fmt(previewQ.cost);
+  buyBtn.onclick=()=>requestQuote(selected,term);
+ }
+
+ // Hộp xác nhận báo giá từ máy chủ
+ const cBox=el('#confirm');
+ if(pendingQuote&&pendingQuote.item===selected.id&&pendingQuote.term===term){
+  cBox.hidden=false;
+  const pq=pendingQuote;
+  const termName=term==='buy'||pq.permanent?'sở hữu vĩnh viễn':term==='week'?'thuê 7 ngày':'thuê 30 ngày';
+  const discTxt=pq.discount?' (đã giảm '+pq.discount+'%)':'';
+  const retryKey=shop.getPendingKey(selected.id,term);
+  el('#confirmText').textContent='Xác nhận '+termName+' '+selected.name+' với giá máy chủ '+fmt(pq.cost)+discTxt+'?'+(retryKey?' (Thử lại giao dịch trước, không trừ trùng)':'');
+  el('#confirmYes').disabled=shop.state.buying;
+  el('#confirmNo').disabled=shop.state.buying;
+  el('#confirmYes').textContent=shop.state.buying?'Đang mua…':(retryKey?'Thử lại':'Xác nhận mua');
+  el('#confirmNo').onclick=()=>{clearConfirm();setStatus('');render()};
+  el('#confirmYes').onclick=()=>confirmBuy(selected,term,pq.cost);
+ }else{
+  cBox.hidden=true;
+ }
+
+ for(const i of items){
+  const e=inv[i.id]||null,est=entryStatus(e,now);
+  const p=quote(i,term,now,deals,e||{});
+  const badge=est.kind==='active'?'<span class="badge'+(est.warn?' warn':'')+'">'+est.label+'</span>':
+   est.kind==='expired'?'<span class="badge exp">Hết hạn</span>':'';
+  const b=btn('#grid','<span class="art"></span>'+i.name+'<span class="price">'+(p?fmt(p.cost):'Đã có')+'</span>'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':''),i.id===selected.id,()=>{selectedId=i.id;clearConfirm();setStatus('');render()});
+  b.className='item';b.dataset.id=i.id;art(b.firstChild,i);
+ }
+ el('#status').textContent=statusMsg;
+ el('#status').className=statusErr?'err':'';
 }
-const host=window.frameElement;
+
+async function requestQuote(item,chosenTerm){
+ if(quoting||shop.state.buying)return;
+ quoting=true;clearConfirm();setStatus('Đang kiểm tra giá máy chủ…');render();
+ try{
+  const r=await shop.quoteItem(item.id,chosenTerm);
+  if(r.stale)return;
+  if(!r.ok){setStatus(formatShopError(r,fmt),true);return}
+  const q=r.quote;
+  if(q.owned){setStatus('Đã sở hữu vĩnh viễn.',false);await shop.loadState().catch(()=>{});return}
+  if(q.blocked){setStatus('Chỉ giữ tối đa 60 ngày, gia hạn sau nhé.',true);return}
+  pendingQuote=q;
+  setStatus('');
+ }catch(e){
+  setStatus((e&&e.message)||'Không lấy được báo giá từ máy chủ.',true);
+ }finally{
+  quoting=false;render();
+ }
+}
+
+async function confirmBuy(item,chosenTerm,maxCost){
+ if(shop.state.buying)return;
+ setStatus('Đang gửi giao dịch tới máy chủ…');render();
+ const r=await shop.buyItem(item.id,chosenTerm,maxCost);
+ if(r.stale)return;
+ if(r.ok){
+  clearConfirm();
+  const msg=r.dup?'Giao dịch đã được xử lý trước đó (không trừ lần hai).':
+   r.permanent?'Đã sở hữu vĩnh viễn '+item.name+'!':
+   'Đã '+((chosenTerm==='week'?'thuê 7 ngày ':'thuê 30 ngày ')+item.name)+' ('+fmt(r.cost)+').';
+  setStatus(msg,false);
+  render();return;
+ }
+ if(r.reason==='price_changed'&&r.quote){
+  pendingQuote=r.quote;
+  setStatus(formatShopError(r,fmt),true);
+  render();return;
+ }
+ if(r.reason==='network'){
+  setStatus(r.message+' Bấm "Thử lại" (dùng lại mã giao dịch cũ).',true);
+  render();return;
+ }
+ clearConfirm();
+ setStatus(formatShopError(r,fmt),true);
+ render();
+}
+
 el('#back').onclick=()=>host?.closeShop?.();
-const canvas=el('canvas'), viewer=el('#viewer');
-let angle=0, drag=null, previous, frame=0;
+const canvas=el('canvas'),viewer=el('#viewer');
+let angle=0,drag=null,previous,frame=0;
 const colors=[['#faf9ef','#eeeedd'],['#10294a','#132441'],['#cf2624','#8c1022'],['#3886de','#254a9d'],['#ff8348','#fc964f'],['#60c790','#308465']];
 function draw(){
  if(frame||viewer.hidden)return;
- frame=requestAnimationFrame(()=>{
-  frame=0;
-  if(!viewer.hidden&&host?.drawModel)host.drawModel(canvas,angle);
- });
+ frame=requestAnimationFrame(()=>{frame=0;if(!viewer.hidden&&host?.drawModel)host.drawModel(canvas,angle)});
 }
 function preview(item){
- if(previous===item)return;
- previous=item;angle=0;
- const i=catalog.indexOf(item);
- const palette=i<6?{shirt:colors[i][0],bottom:colors[i][1]}:
+ if(previous===item.id)return;
+ previous=item.id;angle=0;
+ const i=baseCatalog.findIndex(x=>x.id===item.id);
+ const palette=i>=0&&i<6?{shirt:colors[i][0],bottom:colors[i][1]}:
   i>=12&&i<16?{shoes:['#ffffff','#b4e123','#d5b489','#88bde4'][i-12]}:null;
  viewer.hidden=!palette||!host?.prepareModel;
  el('#hero').hidden=!viewer.hidden;
@@ -76,7 +266,7 @@ function preview(item){
  if(!viewer.hidden){
   canvas.getContext('2d').clearRect(0,0,256,320);
   host.prepareModel(palette).then(draw).catch(()=>{
-   if(previous===item){viewer.hidden=true;el('#hero').hidden=false;el('#info').textContent='Đang xem ảnh minh họa.'}
+   if(previous===item.id){viewer.hidden=true;el('#hero').hidden=false;el('#info').textContent='Đang xem ảnh minh họa.'}
   });
  }
 }
@@ -84,6 +274,18 @@ viewer.onpointerdown=e=>{if(e.target!==el('#rotate')){drag=e.clientX;viewer.setP
 viewer.onpointermove=e=>{if(drag!==null){angle+=(e.clientX-drag)*Math.PI*2/viewer.clientWidth;drag=e.clientX;draw()}};
 viewer.onlostpointercapture=()=>drag=null;
 el('#rotate').onclick=()=>{angle+=Math.PI/4;draw()};
+
 render();
-setInterval(()=>{const next=Date.now();if(dailyIds(next).join()!==deals.join()){day=next;deals=dailyIds(day);render()}},30000);
+if(isLoggedIn()){
+ shop.loadState().then(()=>render()).catch(e=>{setStatus((e&&e.message)||'Không tải được cửa hàng từ máy chủ.',true);render()});
+}
+setInterval(()=>{
+ const now=shop.serverNow();
+ if(isLoggedIn()&&shop.state.deals?.endsAt&&now>=shop.state.deals.endsAt){
+  shop.loadState().then(()=>render()).catch(()=>{});
+ }else if(!isLoggedIn()){
+  const next=dailyIds(now);
+  if(next.join()!==getDeals().join()){shop.state.deals={ids:next,pct:20,endsAt:null};render()}
+ }
+},30000);
 </script></html>
