@@ -199,3 +199,14 @@ test('Lối chơi: Xoáy và Tay đập đổi lần nảy đầu, Vua bao sân 
   assert.equal(ctx.lcDive(A,.2,corner),true);
   assert.equal(ctx.lcDive({T:{passive:{pingBoost:true}},diveCd:0},.1,corner),false);
 });
+
+test('Tab Lối chơi ghi dòng chỉ số theo đúng thứ tự, dấu trừ thật và bỏ chỉ số không đổi', () => {
+  const code = section('const LCN=', 'const LCD=') + section('const lcPct=', 'const lcSame=') + ';({lcTxt,lcPct})';
+  const {lcTxt, lcPct} = vm.runInNewContext(code, {});
+  assert.equal(lcTxt({control:-0.06, power:0.06, spin:0.04, agility:-0.04}), 'Lực +6% · Kiểm soát −6% · Xoáy +4% · Nhanh tay −4%');
+  assert.equal(lcTxt({speed:0.05, power:-0.03, agility:-0.02}), 'Lực −3% · Tốc chạy +5% · Nhanh tay −2%');
+  assert.equal(lcTxt({}), 'Không đổi chỉ số');
+  assert.equal(lcTxt({power:0}), 'Không đổi chỉ số');
+  assert.equal(lcPct(0.1), '+10%');
+  assert.equal(lcPct(-0.1), '−10%');
+});

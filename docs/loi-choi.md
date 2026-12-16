@@ -40,6 +40,16 @@ Nhanh tay +4%: tầm với khi vô lê +4% (khoảng 2 cm), phản xạ vô lê 
 - Chỉ áp cho người chơi. Máy và đồng đội máy giữ chuẩn.
 - Giữ chuẩn (Toàn diện + Cân bằng) ở: Online 1v1 máy chủ (`SVX.on`), phòng 2 máy (`MPX.on`), Giải nhóm (`GRP`), Học chơi và Luyện tập (`drill`, có kỷ lục so thành tích). Khi máy chủ hỗ trợ thì gửi qua `pik_build_set` / `character_builds` (Master Plan 6.4) và kiểm bằng `isFairShift`.
 
+## Giao diện trong Tủ đồ
+
+- Tab **Lối chơi** đứng đầu dãy tab Tủ đồ (các tab Vợt, Bóng, Phụ kiện, Màu đồ giữ nguyên). Ô **LỐI CHƠI** đứng đầu cột trái, hiện phong cách đang dùng; bấm ô này mở tab.
+- Hai nhóm thẻ chọn một: Phong cách chơi (4 thẻ, dòng chỉ số + nội tại) và Lõi vợt (3 thẻ, không đổi hình vợt). Thẻ đang xem có dấu ✓, thẻ đang dùng có nhãn "Đang dùng".
+- **Xem trước thay đổi**: 5 thanh chỉ số của lựa chọn đang xem (đã kẹp ±10%), kèm số cũ gạch ngang khi khác lối chơi đang dùng.
+- **↺ Mặc định** chỉ đưa lựa chọn đang xem về Toàn diện + Cân bằng; **Dùng lối chơi này** mới lưu `pik_build` (áp từ trận sau). Rời Tủ đồ thì bỏ lựa chọn chưa lưu.
+- Số liệu lấy thẳng từ `PLAYSTYLES`, `PADDLE_MODELS`, `buildShift` (không chép lại trong trang).
+- Hình: SVG tạm. Khi có hình vẽ Gemini, đặt `site/items/lc-<mã>.png` (mã: allcourt, banger, dinker, speedster, balanced, power, control) và thêm mã vào `LCIMG`.
+- Kiểm trong trang: `window.__pik.lcUI.render()` mở tab; `src/game.test.cjs` kiểm dòng chỉ số (`lcTxt`).
+
 ## Giao diện module cho kiểm thử
 
 ```js
