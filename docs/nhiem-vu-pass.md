@@ -4,7 +4,7 @@ Backend nối tiếp [cua-hang-may-chu.md](cua-hang-may-chu.md). Không đổi `
 
 **Thứ tự gộp:** PR #91 (cửa hàng) trước, rồi PR #92 (tệp này). PR #92 dùng `pik_inventory_grant`, `pik_wallet.inv_rev` và `pik_wallet_ensure` của #91.
 
-Giao diện do Antigravity nối theo mục **API cho máy khách**; các số đánh dấu *đề xuất* chờ Trung duyệt (mục **Bảng đề xuất**).
+Giao diện do Antigravity nối theo mục **API cho máy khách**; các mức thưởng ở mục **Bảng mức thưởng** đã được Trung duyệt ngày 16/12 (trừ đồ quà tân thủ, còn chờ thiết kế).
 
 ## Luật (Master Plan v2.2 mục 4.3, 5.2, 5.3, 5.3a, 5.8)
 
@@ -12,7 +12,7 @@ Giao diện do Antigravity nối theo mục **API cho máy khách**; các số �
 | :-- | :-- | :-- |
 | Nhiệm vụ ngày | 20 Sao + 100 XP Pass mỗi nhiệm vụ | 3 nhiệm vụ mỗi ngày (60 Sao) |
 | Nhiệm vụ tuần | 150 Sao + 300 XP Pass mỗi nhiệm vụ | 2 nhiệm vụ mỗi tuần, từ thứ Hai (300 Sao) |
-| Thắng đầu ngày | 20 Sao | Một lần mỗi ngày, trận thắng có Sao ở bất kỳ chế độ nào; ngoài trần trận 200 |
+| Thắng đầu ngày | 20 Sao | Một lần mỗi ngày, trận thắng có Sao do máy chủ trận ghi; ngoài trần trận 200 |
 | Quà tân thủ | Một món vĩnh viễn mỗi ngày, ngày 7 là bộ trang phục | 7 quà, mỗi ngày nhận một |
 | Pickle Pass | 30 bậc, 5 bậc Sao × 100 (500 mỗi mùa), khoảng 10 món vĩnh viễn, danh hiệu | Theo mùa xếp hạng của PR #90 (4–6 tuần), một nhánh miễn phí, không có Pass trả phí |
 
@@ -21,10 +21,10 @@ Giao diện do Antigravity nối theo mục **API cho máy khách**; các số �
   - `win`, `play`: thắng máy có Sao (`ai_win` trong sổ cái) tính là đánh hết và thắng; trận máy chủ (xếp hạng, gặp bot) tính khi lý do Sao khác `forfeit`, `short`, `idle`.
   - `ranked`: trận xếp hạng với người, đánh hết. `drill`: sao luyện tập mới. `daily`: Thử thách ngày. `shop`: thuê, gia hạn hoặc mua đứt.
   - Thua máy chưa lên máy chủ nên chưa tính (như điều kiện 10 trận).
-- **Thắng có Sao** (thắng đầu ngày): thắng máy có Sao, hoặc trận máy chủ có `stars_reason = 'win'`. Thắng xếp hạng bị 0 Sao vì chưa xác minh, chưa đủ 10 trận hay quá 3 trận cùng cặp thì không tính. Đã chạm trần 200 vẫn nhận 20 Sao này.
+- **Thắng có Sao** (thắng đầu ngày, Trung chốt 16/12): chỉ trận do máy chủ trận ghi (xếp hạng, gặp bot) có `stars_reason = 'win'`. Thắng máy do máy khách báo (`ai_win`) không tính cho tới khi có kiểm nhật ký trận AI. Thắng xếp hạng bị 0 Sao vì chưa xác minh, chưa đủ 10 trận hay quá 3 trận cùng cặp cũng không tính. Đã chạm trần 200 vẫn nhận 20 Sao này.
 - **Pass gắn với mùa xếp hạng:** Pass của mùa nào chạy đúng thời gian mùa đó (`pik_season`), bật bằng `pik_pass_setup`. Khóa nhận thưởng mang mã mùa (`pass:<mùa>:<bậc>`), XP chỉ tính sự kiện trong thời gian mùa, nên đổi mùa không mang XP hay phần thưởng sang và không cộng trùng. Mùa đã chốt hoặc hết giờ thì không nhận bậc của mùa đó nữa (lịch sử vẫn còn).
 - **Quà tân thủ không mất khi bỏ lỡ ngày:** quà ngày N+1 nhận được vào bất kỳ ngày nào sau ngày nhận quà N; nghỉ bao lâu cũng nhận tiếp đúng quà kế.
-- **XP Pass** (*đề xuất*): trận thắng 100, trận đánh hết mà thua 50, trần 600 XP từ trận mỗi ngày; nhiệm vụ cộng XP khi nhận, ngoài trần. 500 XP mỗi bậc. Người chơi đều (7 trận/ngày, 6 ngày/tuần, làm nhiệm vụ) xong 30 bậc trong khoảng 3 tuần. Các số nằm trong `pik_pass_season`, chỉnh được.
+- **XP Pass:** trận thắng 100, trận đánh hết mà thua 50, trần 600 XP từ trận mỗi ngày; nhiệm vụ cộng XP khi nhận, ngoài trần. 500 XP mỗi bậc. Người chơi đều (7 trận/ngày, 6 ngày/tuần, làm nhiệm vụ) xong 30 bậc trong khoảng 3 tuần. Các số nằm trong `pik_pass_season`, chỉnh được.
 - **Tài khoản khách** (ẩn danh): có tiến độ, nhận quà tân thủ và đồ Pass; không nhận Sao từ nhiệm vụ, thắng đầu ngày, bậc Sao của Pass (Master Plan 5.3a). Gắn email vào đúng tài khoản rồi nhận Sao được, tiến độ giữ nguyên.
 - Đồ thưởng là mẫu riêng (`pik_reward_catalog`), không bán. Trùng món đang thuê thì chuyển vĩnh viễn, không hoàn Sao (qua `pik_inventory_grant`).
 - **4 quy định kinh tế Ngày 3 giữ nguyên:** không sửa `pik_record_match`, `pik_star_earn`, luật thưởng trận, chốt mùa, thang AI 1/2/3/4, bot 6/10/14/18 hay điều kiện 10 trận. Sổ cái chỉ nhận thêm 4 lý do `quest`, `first_win`, `starter`, `pass`, không được đếm vào trận hợp lệ.
@@ -104,7 +104,7 @@ select public.pik_pass_setup('S1',
 1. Xoay vòng nhiệm vụ: 3 nhiệm vụ ngày, 2 nhiệm vụ tuần, khác nhau, tuần bắt đầu thứ Hai, tổng 60 / 300 Sao.
 2. Nhận nhiệm vụ: chưa xong không nhận, xong nhận đúng Sao, nhận lại `dup`, nhiệm vụ ngoài kỳ, mã sai.
 3. Tiến độ chỉ trong kỳ, trận bỏ hay quá ngắn không tính, 8 lần nhận cùng lúc chỉ trả một lần.
-4. Thắng đầu ngày: không thắng, thắng hôm qua, thua bot, thắng xếp hạng 0 Sao không tính; đã chạm trần 200 vẫn +20 và `match_today` giữ 200; 6 lần cùng lúc chỉ một lần; thắng máy vẫn 1 Sao (thang 1/2/3/4) cộng 20 riêng.
+4. Thắng đầu ngày: không thắng, thắng hôm qua, thua bot, thắng xếp hạng 0 Sao và thắng máy do máy khách báo không tính; đã chạm trần 200 vẫn +20 và `match_today` giữ 200; 6 lần cùng lúc chỉ một lần; thắng máy vẫn 1 Sao (thang 1/2/3/4).
 5. Quà tân thủ 7 ngày: mỗi ngày một món vĩnh viễn, bấm cùng lúc chỉ nhận một, ngày 7 bộ trang phục, hết quà, không bán trong cửa hàng.
 6. Pickle Pass theo mùa xếp hạng: mùa chưa bật Pass, bật lại `dup`; XP trần ngày, trước mùa không tính, XP nhiệm vụ; bậc khóa; bậc đồ vĩnh viễn; bậc Sao một lần dù bấm cùng lúc; lịch sử; tài khoản khách; **đổi mùa**: chốt S1, mở S2, XP và phần thưởng không mang sang, nhận bậc S2 riêng.
 7. **Đổi ngày, đổi tuần**: dữ liệu lùi qua 0 giờ Việt Nam thì nhiệm vụ ngày và thắng đầu ngày làm mới, lùi 7 ngày thì nhiệm vụ tuần làm mới, khóa sổ cái không trùng.
@@ -116,9 +116,9 @@ select public.pik_pass_setup('S1',
 
 Mô phỏng 30–90 ngày theo 3 kiểu người chơi: `node scripts/mo-phong-nhiem-vu.mjs` (bảng ở mục dưới).
 
-## Bảng đề xuất (chờ Trung duyệt)
+## Bảng mức thưởng (Trung duyệt 16/12)
 
-Master Plan chỉ chốt tổng (20 Sao mỗi nhiệm vụ ngày, 150 mỗi nhiệm vụ tuần, thắng đầu ngày 20, Pass 30 bậc, 5 bậc Sao × 100, khoảng 10 món). Các số dưới đây là đề xuất đang dùng trong mã, đổi được bằng dữ liệu (không sửa hàm).
+Master Plan chỉ chốt tổng (20 Sao mỗi nhiệm vụ ngày, 150 mỗi nhiệm vụ tuần, thắng đầu ngày 20, Pass 30 bậc, 5 bậc Sao × 100, khoảng 10 món). Các số dưới đây đã được Trung đồng ý ngày 16/12 và đang dùng trong mã, đổi được bằng dữ liệu (không sửa hàm). Đồ quà tân thủ và đồ Pass vẫn chờ thiết kế.
 
 **Nhiệm vụ ngày** (mỗi ngày 3 trong 6, xoay vòng; mỗi nhiệm vụ 20 Sao, 100 XP Pass):
 
@@ -156,9 +156,9 @@ Master Plan chỉ chốt tổng (20 Sao mỗi nhiệm vụ ngày, 150 mỗi nhi�
 | Bậc đồ | 1, 3, 5, 8, 10, 14, 17, 21, 25, 29 | Đồ thưởng riêng, chờ thiết kế |
 | Danh hiệu | Bậc 30 | |
 
-**Thắng đầu ngày:** tính trận thắng có Sao từ máy chủ trận (xếp hạng, gặp bot) và thắng máy đã được ví nhận (`ai_win`). Thắng máy vẫn do máy khách báo như ví Sao hiện tại (cùng mức tin cậy với 200 Sao trận AI mỗi ngày). Nếu Trung muốn chỉ dùng nguồn máy chủ trận thì bỏ `ai_win` khỏi `star_win`, đổi lại người chỉ đánh với máy sẽ chưa nhận được thưởng này cho tới khi có kiểm nhật ký trận AI.
+**Thắng đầu ngày:** chỉ tính trận thắng có Sao do máy chủ trận ghi (đã chốt). Người chỉ đánh với máy chưa nhận được thưởng này cho tới khi có kiểm nhật ký trận AI (Master Plan 5.7).
 
-**Mô phỏng 30–90 ngày** (Sao chỉ từ nguồn mới: nhiệm vụ, thắng đầu ngày, bậc Sao của Pass; `node scripts/mo-phong-nhiem-vu.mjs`, mùa 35 ngày):
+**Mô phỏng 30–90 ngày** (giả định mỗi ngày chơi có một trận thắng máy chủ; Sao chỉ từ nguồn mới: nhiệm vụ, thắng đầu ngày, bậc Sao của Pass; `node scripts/mo-phong-nhiem-vu.mjs`, mùa 35 ngày):
 
 | Kiểu | 30 ngày | 60 ngày | 90 ngày | Xong Pass (ngày thứ) |
 | :-- | --: | --: | --: | --: |

@@ -3,7 +3,7 @@
 -- Master Plan v2.2 mục 4.3, 5.2, 5.3, 5.3a, 5.8, 6.4, 6.5 (claim-reward).
 -- - Nhiệm vụ ngày: 3 nhiệm vụ mỗi ngày (giờ Việt Nam), 20 Sao mỗi nhiệm vụ (60 mỗi ngày).
 --   Nhiệm vụ tuần: 2 nhiệm vụ mỗi tuần (từ thứ Hai), 150 Sao mỗi nhiệm vụ (300 mỗi tuần).
--- - Thắng đầu ngày: thêm 20 Sao, một lần mỗi ngày, cho trận thắng có Sao ở bất kỳ chế độ nào; ngoài trần trận 200.
+-- - Thắng đầu ngày: thêm 20 Sao, một lần mỗi ngày, cho trận thắng có Sao do máy chủ trận ghi; ngoài trần trận 200.
 -- - Quà tân thủ 7 ngày: mỗi ngày nhận một món đồ vĩnh viễn, ngày 7 là một bộ trang phục. Một ngày nhận một quà.
 -- - Pickle Pass: theo mùa xếp hạng hiện có (pik_season, 4–6 tuần), 30 bậc, một nhánh miễn phí; 5 bậc Sao × 100 (500 mỗi mùa), khoảng 10 món vĩnh viễn, danh hiệu.
 --   XP Pass từ trận (trần ngày riêng) và nhiệm vụ.
@@ -118,12 +118,14 @@ language sql stable security definer set search_path = public as $$
 
 -- Sự kiện chơi của một người trong khoảng [p_from, p_to), lấy từ dữ liệu máy chủ.
 -- Trận máy chủ: tính khi lý do Sao khác forfeit, short, idle (đánh hết, đủ 60 giây và 8 pha, có đánh bóng).
--- Thắng máy (ai_win) tính là một trận đánh hết và thắng. star_win: thắng ở chế độ có Sao (cho thưởng thắng đầu ngày).
+-- Thắng máy (ai_win) tính là một trận đánh hết và thắng.
+-- star_win (thưởng thắng đầu ngày, Trung chốt 16/12): chỉ trận do máy chủ trận ghi (xếp hạng, gặp bot) mà người chơi
+-- thắng có Sao (stars_reason = 'win'). Thắng máy do máy khách báo (ai_win) không tính cho tới khi có kiểm nhật ký trận AI.
 create or replace function public.pik_play_events(p_user uuid, p_from timestamptz, p_to timestamptz)
 returns table(at timestamptz, play int, win int, ranked int, drill int, daily int, shop int, star_win int)
 language sql stable security definer set search_path = public as $$
   select l.created_at, (l.reason = 'ai_win')::int, (l.reason = 'ai_win')::int, 0, (l.reason = 'drill')::int,
-         (l.reason = 'daily')::int, (l.reason in ('shop_rent','shop_buy'))::int, (l.reason = 'ai_win')::int
+         (l.reason = 'daily')::int, (l.reason in ('shop_rent','shop_buy'))::int, 0
     from pik_star_ledger l
    where l.user_id = p_user and l.created_at >= p_from and l.created_at < p_to
      and l.reason in ('ai_win','drill','daily','shop_rent','shop_buy')

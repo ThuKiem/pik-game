@@ -144,7 +144,7 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     }
   });
 
-  await t.test('thắng đầu ngày: 20 Sao một lần mỗi ngày, chế độ có Sao, ngoài trần trận', async () => {
+  await t.test('thắng đầu ngày: 20 Sao một lần mỗi ngày, chỉ trận máy chủ có Sao, ngoài trần trận', async () => {
     const u = await user(), o = await user();
     assert.equal((await call(u, 'pik_first_win_claim()')).reason, 'no_win');
     // thắng hôm qua không tính
@@ -167,13 +167,18 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     assert.equal(after.match_today, 200);
     const s = await state(u);
     assert.deepEqual([s.first_win.won, s.first_win.claimed, s.first_win.stars], [true, true, 20]);
-    // thắng máy (pik_star_earn) cũng tính
+    // thắng máy do máy khách báo (pik_star_earn) không tính: chỉ nguồn máy chủ trận (Trung chốt 16/12)
     const v = await user();
     J(await ok('authenticated', v, `select public.pik_star_earn('ai_win', 'easy', '${key()}')::text;`));
+    await events(v, 'ai_win', 3);
+    assert.equal((await state(v)).first_win.won, false);
+    assert.equal((await call(v, 'pik_first_win_claim()')).reason, 'no_win');
+    // thang AI giữ 1/2/3/4: thắng máy dễ vẫn chỉ 1 Sao
+    assert.equal(await owner(`select string_agg(reason || ':' || delta, ',' order by id) from pik_star_ledger where user_id='${v}' and reason in ('ai_win','first_win') and delta <> 0;`), 'ai_win:1');
+    // trận máy chủ thì nhận: thắng bot
+    await record([v, { bot: 'easy' }]);
     const r = await call(v, 'pik_first_win_claim()');
     assert.equal(r.ok, true); assert.equal(r.stars, 20);
-    // thang AI giữ 1/2/3/4: thắng máy dễ vẫn chỉ 1 Sao, thưởng đầu ngày là khoản riêng
-    assert.equal(await owner(`select string_agg(reason || ':' || delta, ',' order by id) from pik_star_ledger where user_id='${v}' and reason<>'open';`), 'ai_win:1,first_win:20');
   });
 
   await t.test('quà tân thủ 7 ngày: mỗi ngày một món vĩnh viễn, ngày 7 bộ trang phục', async () => {
@@ -284,7 +289,7 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     const s = await state(u);
     const day = s.quests.filter(q => q.period === 'day'), week = s.quests.filter(q => q.period === 'week');
     for (const q of s.quests) await fill(u, q.event, q.target);
-    await events(u, 'ai_win', 1);
+    await record([u, { bot: 'easy' }]);
     for (const q of s.quests) assert.equal((await call(u, `pik_quest_claim('${q.id}')`)).ok, true);
     assert.equal((await call(u, 'pik_first_win_claim()')).ok, true);
     // chuyển toàn bộ dữ liệu về quá khứ, như đã qua 0 giờ Việt Nam: lùi thời điểm, và lùi ngày trong khóa phần thưởng
@@ -330,8 +335,9 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
 
   await t.test('mất mạng và gửi lại: mỗi lần gửi lại trả đúng kết quả cũ, ví và tủ đồ không đổi', async () => {
     const u = await user();
-    await events(u, 'ai_win', 3);
+    await record([u, { bot: 'easy' }]);
     const first = await call(u, 'pik_first_win_claim()');
+    assert.equal(first.ok, true);
     const st1 = await call(u, 'pik_starter_claim()');
     const w = await wallet(u);
     for (let i = 0; i < 3; i++) {
@@ -395,10 +401,10 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     await fill(g, q.event, q.target);
     assert.equal((await state(g)).quests[0].done, true);
     assert.equal((await call(g, `pik_quest_claim('${q.id}')`)).reason, 'guest');
-    await events(g, 'ai_win', 1);
+    await record([g, { bot: 'easy' }]);
     assert.equal((await call(g, 'pik_first_win_claim()')).reason, 'guest');
     assert.equal((await call(g, 'pik_starter_claim()')).ok, true);
-    assert.equal(await stars(g), 0);
+    assert.equal(await owner(`select count(*) from pik_star_ledger where user_id='${g}' and reason in ('quest','first_win','starter','pass');`), '0');   // chỉ có Sao thắng bot
     // gắn email (cùng tài khoản): nhận được Sao, tiến độ giữ nguyên
     await owner(`update auth.users set is_anonymous = false, email = '${g}@pik.test', email_confirmed_at = now() where id='${g}';`);
     assert.equal((await call(g, `pik_quest_claim('${q.id}')`)).ok, true);
@@ -407,8 +413,9 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
 
   await t.test('đồng bộ thiết bị và quyền', async () => {
     const u = await user();
-    await events(u, 'ai_win', 1);
+    await record([u, { bot: 'easy' }]);
     const r = await call(u, 'pik_first_win_claim()');
+    assert.equal(r.ok, true);
     const s = await state(u);                                  // máy khác
     assert.deepEqual(s.wallet, r.wallet); assert.equal(s.inv_rev, r.inv_rev);
     assert.equal(s.first_win.claimed, true);
