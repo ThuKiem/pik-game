@@ -85,7 +85,7 @@ Thành công:
   "wallet": { "stars": 1400, "rev": 8 }, "inv_rev": 4 }
 ```
 
-Gửi lại cùng khóa: như trên, thêm `"dup": true`, `wallet` và `inv_rev` là số hiện tại.
+Gửi lại cùng khóa: như trên, thêm `"dup": true`; `wallet`, `inv_rev` và `entry` là trạng thái hiện tại (không phải lúc mua), nên áp `entry` theo `inv_rev` không làm lùi tủ đồ.
 
 Không mua (không trừ Sao, không ghi gì):
 
