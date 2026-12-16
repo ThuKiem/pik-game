@@ -117,7 +117,7 @@ function render(){
  const previewQ=quote(selected,term,now,deals,entry||{});
  const isDeal=deals.includes(selected.id);
 
- el('#kind').textContent=selected.group+(isDeal?' · Giảm 20%':'');
+ el('#kind').textContent=selected.group+(isDeal?' · Giảm '+(shop.state.deals?.pct||20)+'%':'');
  el('h2').textContent=selected.name;
  preview(selected);
 
