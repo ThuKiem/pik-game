@@ -287,7 +287,7 @@ Hết trận (phát một lần; người vào lại sau đó nhận lại `end`
 { "type": "end", "seq": 220, "t": 498.7, "winner": 0, "score": [11, 8], "reason": "Hết trận", "forfeit": false, "abandoned": [] }
 ```
 
-`reason` khác: `Đội bạn rời trận` (cả đội vắng 60 giây), `Gian lận`. `abandoned`: các ghế đã bỏ trận.
+`reason` khác: `Đội bạn rời trận` (cả đội vắng 60 giây), `Gian lận`, `Hủy trận: cả hai đội vắng` (khi đó `winner: -1`, `cancelled: true`, không có `result` thưởng). `abandoned`: các ghế đã bỏ trận.
 
 Kết quả riêng từng người (xếp hạng, bốn người thật):
 
@@ -358,7 +358,7 @@ Máy chủ gửi thêm `queued`, `waiting`, `matched`, `match-failed` như mục
 - Vắng cộng dồn quá **90 giây**, hoặc chủ động thoát (`leave(true)`): bỏ trận (`conn = gone`, `why=abandon`, đóng 4006). Bot đánh tiếp tới hết; người bỏ vẫn tính thua và 0 Sao kể cả khi đội thắng.
 - Cả đội (mọi người thật của một đội) vắng liên tục **60 giây**: đội đó thua (`end.forfeit = true`, `reason = 'Đội bạn rời trận'`).
 - Vào lại: Colyseus `reconnect(reconnectionToken)` như 1v1. Ngay sau đó máy chủ gửi `welcome` (kèm `snapshot`); nếu trận đã hết thì gửi thêm `end` và `result` của mình.
-- **Chưa quy định** *(cần Trung chốt)*: cả hai đội cùng vắng toàn bộ. Đề xuất: đội nào đủ 60 giây trước thì thua; nếu cả hai cùng vượt trong một bước máy chủ thì trận hủy, không kết quả, không Sao, không MMR.
+- Cả hai đội cùng vắng hết người (Trung chốt 16/12): **hủy trận, không thắng thua**, không Sao, không MMR, không tính bỏ trận cho ai. Cách áp dụng: khi đồng hồ 60 giây của một đội hết hạn, nếu lúc đó đội kia cũng đang vắng hết người thật thì hủy trận (`end` với `winner: -1`, `reason: 'Hủy trận: cả hai đội vắng'`, `cancelled: true`); nếu đội kia còn người thì đội vắng thua như trên. Trận chỉ có người thật ở một đội (đội kia toàn bot) thì không áp dụng ca này.
 
 ## 8. Bảng đối chiếu với 1v1
 
