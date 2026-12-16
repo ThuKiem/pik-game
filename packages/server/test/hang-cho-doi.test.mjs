@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, matchMaker } from './server-under-test.mjs';
 import { DoublesQueue, queue2, resetQueue2, runQueue2, memoryStore2, signTicket, doubles, MemoryStore2 } from '../src/index.ts';
-import { until, sleep } from './helpers.mjs';
+import { until, sleep, closeServer } from './helpers.mjs';
 
 // ---------- lớp hàng chờ thuần ----------
 
@@ -84,7 +84,7 @@ before(async () => {
   srv = await startServer({ port: 0, doubles: true, ticketSecret: SECRET });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 beforeEach(() => {
   resetQueue2();
   queue2.now = () => performance.now() / 1000;
@@ -295,4 +295,99 @@ test('phòng bạn bè: chọn luật Chuẩn, ba người chọn đội, bot l�
   assert.deepEqual([m.kind, m.rules, m.bots, m.mmrCounted], ['ban', 'std', 1, false]);
   assert.equal(m.mySeat[0], 'B');
   assert.equal(got(a, 'matched').mySeat[0], 'A');
+});
+
+// ---------- ba lỗi chặn gộp: hủy hoặc rời lúc máy chủ đang đọc MMR; nhóm 4 người đổi chế độ rồi quay lại ----------
+
+/** Kho đọc MMR chậm: mỗi lần getMmr2 chờ tới khi gọi open(). Trả { calls, open, restore }. */
+function slowMmr() {
+  const def = queue2.store;
+  let release; const gate = new Promise((r) => (release = r));
+  const s = { calls: 0, open: () => release(), restore: () => { queue2.store = def; } };
+  queue2.store = { lockedUntil: (u) => def.lockedUntil(u), getMmr2: async (u) => { s.calls++; await gate; return def.getMmr2(u); } };
+  return s;
+}
+const inQueue = (...uids) => uids.filter((u) => queue2.q.hasUid(u));
+
+test('chủ nhóm hủy tìm lúc máy chủ đang đọc MMR: nhóm không vào hàng chờ; bấm tìm lại thì vào được', { timeout: 30_000 }, async () => {
+  const slow = slowMmr();
+  const ps = [];
+  try {
+    const lead = await party('ca'); ps.push(lead);
+    const fr = await party('cb', 'doi_hang', lead.room.roomId); ps.push(fr);
+    await until(() => last(lead, 'party')?.members.length === 2);
+    lead.room.send('find', {});
+    await until(() => slow.calls === 2);
+    lead.room.send('cancel', {});
+    await sleep(100);
+    slow.open();
+    await sleep(200);
+    assert.deepEqual(inQueue('ca', 'cb'), [], 'đã hủy thì không ai vào hàng chờ');
+    assert.ok(!got(lead, 'queued') && !got(fr, 'queued'), 'không ai nhận queued');
+    assert.equal(last(lead, 'party').queued, false);
+    // nhóm vẫn dùng được: tìm lại thì vào hàng
+    lead.room.send('find', {});
+    await until(() => got(lead, 'queued') && got(fr, 'queued'));
+    assert.deepEqual(inQueue('ca', 'cb'), ['ca', 'cb']);
+  } finally {
+    slow.open(); slow.restore();
+    for (const p of ps) await p.room.leave().catch(() => {});
+  }
+});
+
+test('đồng đội rời nhóm lúc máy chủ đang đọc MMR: người đã rời không bị ghép, chủ nhóm không vào hàng với cặp cũ', { timeout: 30_000 }, async () => {
+  const slow = slowMmr();
+  const ps = [];
+  try {
+    const lead = await party('la'); ps.push(lead);
+    const fr = await party('lb', 'doi_hang', lead.room.roomId); ps.push(fr);
+    await until(() => last(lead, 'party')?.members.length === 2);
+    lead.room.send('find', {});
+    await until(() => slow.calls === 2);
+    await fr.room.leave();
+    await until(() => last(lead, 'party')?.members.length === 1);
+    slow.open();
+    await sleep(200);
+    assert.deepEqual(inQueue('la', 'lb'), [], 'không ai vào hàng chờ bằng lần tìm cũ');
+    assert.ok(!got(lead, 'queued'));
+    // người đã rời tự vào hàng lẻ được, cùng hai người khác và chủ nhóm tìm lại: ghép trận chỉ có người đang có mặt
+    const solo = [await joinQ('lb', 'doi_hang'), await joinQ('lc', 'doi_hang'), await joinQ('ld', 'doi_hang')];
+    ps.push(...solo);
+    lead.room.send('find', {});
+    await until(() => got(lead, 'queued') && solo.every((p) => got(p, 'queued')));
+    assert.equal(queue2.q.groups().find((g) => g.id === lead.room.roomId).members.length, 1, 'nhóm vào hàng chỉ còn chủ nhóm');
+    await runQueue2();
+    await until(() => got(lead, 'matched') && solo.every((p) => got(p, 'matched')), 5000);
+    const names = got(lead, 'matched').seats.map((s) => s.name);
+    assert.deepEqual(names.filter((n) => n === 'lb'), ['lb'], 'lb chỉ có một ghế (của chính mình ở hàng lẻ)');
+    assert.equal(got(lead, 'matched').bots, 0);
+  } finally {
+    slow.open(); slow.restore();
+    for (const p of ps) await p.room.leave().catch(() => {});
+  }
+});
+
+test('nhóm 4 người: phòng bạn bè, chuyển sang xếp hạng rồi quay lại: mỗi đội 2 người, cả 4 nhận trận', { timeout: 30_000 }, async () => {
+  const ps = [];
+  try {
+    const a = await party('ga', 'doi_ban'); ps.push(a);
+    for (const u of ['gb', 'gc', 'gd']) ps.push(await party(u, 'doi_ban', a.room.roomId));
+    await until(() => last(a, 'party')?.members.length === 4);
+    assert.deepEqual(last(a, 'party').members.map((m) => m.team), [0, 0, 1, 1]);
+    a.room.send('mode', { mode: 'doi_hang' });
+    await until(() => last(a, 'party')?.mode === 'doi_hang');
+    assert.deepEqual(last(a, 'party').members.map((m) => m.team), [0, 0, 0, 0], 'xếp hạng: một đội');
+    a.room.send('mode', { mode: 'doi_ban' });
+    await until(() => last(a, 'party')?.mode === 'doi_ban');
+    const teams = last(a, 'party').members.map((m) => m.team);
+    assert.deepEqual([teams.filter((t) => t === 0).length, teams.filter((t) => t === 1).length], [2, 2], 'quay lại phòng bạn bè: mỗi đội 2 người');
+    a.room.send('find', {});
+    await until(() => ps.every((p) => got(p, 'matched')), 5000);
+    const ms = ps.map((p) => got(p, 'matched'));
+    assert.ok(ms.every((m) => m.reservation), 'cả 4 người đều có chỗ giữ');
+    assert.deepEqual(ms.map((m) => m.mySeat).sort(), ['A1', 'A2', 'B1', 'B2']);
+    assert.equal(ms[0].bots, 0);
+  } finally {
+    for (const p of ps) await p.room.leave().catch(() => {});
+  }
 });

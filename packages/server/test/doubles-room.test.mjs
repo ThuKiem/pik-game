@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, matchMaker } from './server-under-test.mjs';
 import { doubles, doublesFromEnv } from '../src/index.ts';
-import { until, sleep, cut, LATE } from './helpers.mjs';
+import { RATE_LIMIT2, rateLimit2 } from '../src/doubles-room.ts';
+import { until, sleep, cut, LATE, closeServer, track } from './helpers.mjs';
 import { netSeat, four, EVENTS2 } from './helpers2.mjs';
 
 const SCALE = process.platform === 'win32' ? 2 : 6;
@@ -18,7 +19,7 @@ before(async () => {
   srv = await startServer({ port: 0, doubles: true });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 afterEach(() => { Object.assign(doubles, DEF, { timeScale: SCALE }); srv.gs.simulateLatency(0); });
 
 const roomOf = (p) => matchMaker.getLocalRoomById(p.room.roomId);
@@ -32,7 +33,8 @@ async function rejoin(token) {
   room.onMessage('welcome', (m) => q.welcome.push(m));
   for (const t of EVENTS2) room.onMessage(t, (e) => q.events.push(e));
   for (const t of ['snapshot', 'result', 'reject', 'pong', 'callout', 'cancel']) room.onMessage(t, () => {});
-  return q;
+  q.stop = async () => { try { await room.leave(true); } catch {} };
+  return track(q);
 }
 const inRally = (p) => until(() => p.room.state.phase === 'rally', 30_000);
 
@@ -88,6 +90,26 @@ test('bốn máy qua mạng (trễ 150 ms khứ hồi) đánh hết trận: cùn
     assert.equal(hitsIn, hitsOut, 'mọi lệnh hit máy khách gửi đều tới trọng tài');
     const sorted = lags.sort((a, b) => a - b);
     console.log(`4 máy, trễ 150 ms: ${pts.length} pha, ${hits} cú (${(hits / pts.length).toFixed(2)} cú/pha), hit gửi ${hitsOut}, tới trọng tài ${hitsIn}, ${late.length} cú bị từ chối vì trễ, hit tới máy chủ trễ p50 ${Math.round(sorted[sorted.length >> 1] * 1000)} ms, max ${Math.round(sorted.at(-1) * 1000)} ms (giờ trận)`);
+  } finally { await stopAll(ps); }
+});
+
+test('gửi dồn vượt giới hạn tin mỗi giây: phần dư bị bỏ, phản hồi chỉ một reject chung và một reject cho cú đánh bị bỏ', { timeout: 60_000 }, async () => {
+  const ps = await four(url, { play: false });
+  try {
+    const p = ps[1];
+    await until(() => p.room.state.phase === 'serve', 20_000);
+    const lim = rateLimit2();
+    assert.equal(lim, RATE_LIMIT2 * SCALE);
+    clearInterval(p.pingTimer);
+    await sleep(1100); // cửa sổ mới, cả loạt nằm trong 1 giây
+    const before = p.rejects.length;
+    for (let i = 0; i < lim + 140; i++) p.room.send('hit', { t: 0.5, kind: 'drive' });
+    await until(() => p.rejects.some((r) => r.type === 'hit' && r.reason === 'rate-limit'));
+    await sleep(300);
+    const burst = p.rejects.slice(before);
+    assert.deepEqual(burst.filter((r) => r.reason === 'rate-limit'), [{ type: '*', reason: 'rate-limit' }, { type: 'hit', reason: 'rate-limit', t: 0.5 }]);
+    assert.equal(burst.length, lim + 2, 'mỗi tin được nhận có đúng một reject, phần bị bỏ chỉ thêm 2 tin');
+    assert.equal(ps[0].room.state.score0 + ps[0].room.state.score1, 0, 'tỷ số không đổi');
   } finally { await stopAll(ps); }
 });
 

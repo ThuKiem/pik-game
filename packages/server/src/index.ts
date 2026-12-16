@@ -13,7 +13,7 @@ import { DoublesRoom, DoublesTestRoom, ROOM_DOUBLES, ROOM_DOUBLES_TEST, doubles 
 import { store2FromEnv } from './store2.ts';
 import { DoublesQueueRoom, DoublesPartyRoom, ROOM_DOUBLES_QUEUE, ROOM_DOUBLES_PARTY, queue2 } from './doubles-queue.ts';
 
-export { MatchRoom, config } from './room.ts';
+export { MatchRoom, config, RATE_LIMIT, rateLimit } from './room.ts';
 export { MatchEngine, seededRand } from './engine.ts';
 export { AutoPlayer } from './autoplayer.ts';
 export { QueueRoom, RankedMatchRoom, ROOM_QUEUE, ROOM_RANKED, CLOSE_MATCH_FAILED, ranked, resetQueue, runQueue, matchRecordOf } from './ranked.ts';

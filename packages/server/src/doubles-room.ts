@@ -55,6 +55,8 @@ export const RATE_LIMIT2 = 60;
  */
 export function rateLimit2(scale = doubles.timeScale): number { return Math.round(RATE_LIMIT2 * Math.max(1, scale)); }
 export const CHEAT_LIMIT2 = 200;
+/** Lệnh quan trọng: bị bỏ vì vượt giới hạn thì báo riêng (mỗi loại tối đa một lần mỗi giây). */
+const RATE_TOLD2 = new Set(['hit', 'serve']);
 const CHEAT = new Set(['too-fast', 'bad-input']);
 const CHARS = new Set(['truu', 'moon', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan']);
 const NEUTRAL_STYLE = 'toan-dien', NEUTRAL_CORE = 'can-bang';
@@ -140,7 +142,7 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
   resultFor?: (seat: Seat) => Record<string, unknown> | null;
   private seq = 0;
   private bySession = new Map<string, Seat>();
-  private rate = new Map<string, { win: number; n: number }>();
+  private rate = new Map<string, { win: number; n: number; told?: Set<string> }>();
   private syncAt = new Map<string, number>();
   private calls = new Map<Seat, number[]>();
   private pauseTimer: { clear(): void } | null = null;
@@ -170,9 +172,9 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     for (const sp of spec.seats) this.addSeat(sp);
     this.setMetadata({ kind: spec.kind, rules: spec.rules, doubles: true });
     this.onMessage('ready3d', (c) => { const s = this.bySession.get(c.sessionId); if (s && this.seats[s].loading) { this.seats[s].loading = false; this.tryStart(); } });
-    this.onMessage('move', (c, m) => this.input(c, 'move', (s) => this.engine.move(s, m ?? {})));
-    this.onMessage('serve', (c, m) => this.input(c, 'serve', (s) => this.engine.serve(s, m ?? {})));
-    this.onMessage('hit', (c, m) => this.input(c, 'hit', (s) => this.engine.hit(s, m ?? {})));
+    this.onMessage('move', (c, m) => this.input(c, 'move', (s) => this.engine.move(s, m ?? {}), m));
+    this.onMessage('serve', (c, m) => this.input(c, 'serve', (s) => this.engine.serve(s, m ?? {}), m));
+    this.onMessage('hit', (c, m) => this.input(c, 'hit', (s) => this.engine.hit(s, m ?? {}), m));
     this.onMessage('callout', (c, m) => this.callout(c, m));
     this.onMessage('sync', (c) => {
       if (!this.allow(c)) return;
@@ -265,20 +267,30 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     };
   }
 
-  private allow(c: Client): boolean {
+  /**
+   * Đếm tin của máy khách trong cửa sổ 1 giây. Vượt giới hạn: bỏ tin, gửi một `reject {type:'*'}` cho cả cửa sổ,
+   * và với hit/serve thêm một `reject {type, reason:'rate-limit', t}` cho lệnh đầu tiên bị bỏ của mỗi loại.
+   * Tối đa 3 tin phản hồi mỗi giây dù máy khách gửi dồn bao nhiêu.
+   */
+  private allow(c: Client, type?: string, m?: { t?: unknown }): boolean {
     const now = Date.now();
     const r = this.rate.get(c.sessionId) ?? { win: now, n: 0 };
-    if (now - r.win >= 1000) { r.win = now; r.n = 0; }
+    if (now - r.win >= 1000) { r.win = now; r.n = 0; r.told = undefined; }
     r.n++;
     this.rate.set(c.sessionId, r);
     const lim = rateLimit2();
+    if (r.n <= lim) return true;
     if (r.n === lim + 1) c.send('reject', { type: '*', reason: 'rate-limit' });
-    return r.n <= lim;
+    if (type && RATE_TOLD2.has(type) && !r.told?.has(type)) {
+      (r.told ??= new Set()).add(type);
+      c.send('reject', { type, reason: 'rate-limit', ...(typeof m?.t === 'number' ? { t: m.t } : {}) });
+    }
+    return false;
   }
 
-  private input(c: Client, type: string, f: (s: Seat) => Result2) {
+  private input(c: Client, type: string, f: (s: Seat) => Result2, m?: { t?: unknown }) {
     const s = this.bySession.get(c.sessionId);
-    if (!s || !this.allow(c)) return;
+    if (!s || !this.allow(c, type, m)) return;
     if (this.engine.controller[s] === 'bot') { if (type !== 'move') c.send('reject', { type, reason: 'bot-control' }); return; }
     const r = f(s);
     if (!r.ok) {

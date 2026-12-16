@@ -16,8 +16,11 @@ export async function latencyCase({ srv, url, scale, rtt = 150, seeds = [11, 12]
     room.onResult = (r) => { result = r; };
     // ghi lại máy chủ nhận tin hit trễ bao lâu so với lúc chạm máy khách báo (giây, theo giờ trận)
     const lags = [];
+    // đếm lệnh hit máy khách gửi và trọng tài nhận: phòng không được bỏ lệnh đánh nào (giới hạn tin, mạng)
+    let sentHits = 0, gotHits = 0;
+    for (const p of [a, b]) p.sendHook = (type) => { if (type === 'hit') sentHits++; };
     const hit = room.engine.hit.bind(room.engine);
-    room.engine.hit = (side, m) => { if (room.engine.phase === 'rally' && typeof m?.t === 'number') lags.push(room.engine.now - m.t); return hit(side, m); };
+    room.engine.hit = (side, m) => { gotHits++; if (room.engine.phase === 'rally' && typeof m?.t === 'number') lags.push(room.engine.now - m.t); return hit(side, m); };
     const [ea, eb] = await Promise.all([a.endPromise, b.endPromise]);
     assert.deepEqual(ea, eb);
     assert.equal(ea.forfeit, false);
@@ -49,7 +52,7 @@ export async function latencyCase({ srv, url, scale, rtt = 150, seeds = [11, 12]
     const sorted = [...lags].sort((x, y) => x - y);
     const ms = (q) => (sorted.length ? Math.round(sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] * 1000) : null);
     return {
-      result, hits: result.hits[0] + result.hits[1], rejects,
+      result, hits: result.hits[0] + result.hits[1], rejects, sentHits, gotHits,
       late: rejects.filter((r) => LATE.includes(r.reason)),
       dropped: rejects.filter((r) => r.reason === 'rate-limit').length,
       hitLagMs: { p50: ms(0.5), p95: ms(0.95), max: ms(1) },

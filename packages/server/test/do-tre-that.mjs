@@ -5,6 +5,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, config } from './server-under-test.mjs';
+import { closeServer } from './helpers.mjs';
 import { latencyCase } from './latency-case.mjs';
 
 let srv, url;
@@ -15,7 +16,7 @@ before(async () => {
   srv = await startServer({ port: 0 });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { await srv.close(); });
+after(async () => { await closeServer(srv); });
 
 test('đồng hồ thật: trễ 150 ms khứ hồi, hai máy chơi hết trận, cùng kết quả, không có cú bị từ chối vì tới trễ', { timeout: 15 * 60_000 }, async (t) => {
   const r = await latencyCase({ srv, url, scale: 1 });

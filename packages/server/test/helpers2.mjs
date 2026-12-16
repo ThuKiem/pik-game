@@ -3,7 +3,7 @@
 import { Client } from '@colyseus/sdk';
 import { SeatAuto } from '../src/seat-auto.ts';
 import { seededRand } from '../src/engine.ts';
-import { ServerClock, sleep } from './helpers.mjs';
+import { ServerClock, sleep, track } from './helpers.mjs';
 
 export const EVENTS2 = ['countdown', 'serve', 'launch', 'assign', 'point', 'pause', 'resume', 'control', 'seat', 'end'];
 
@@ -46,7 +46,7 @@ export async function netSeat(url, { seed = 1, name, seat, bots, rules, roomId, 
     clearInterval(p.pingTimer); clearInterval(p.tickTimer);
     if (leave) { try { await p.room.leave(true); } catch {} }
   };
-  return p;
+  return track(p);
 }
 
 /** Bốn người vào cùng một phòng thử (A1, B1, A2, B2). */

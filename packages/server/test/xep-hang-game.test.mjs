@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Client } from '@colyseus/sdk';
 import { startServer, config } from './server-under-test.mjs';
-import { netPlayer, until } from './helpers.mjs';
+import { netPlayer, until, closeServer } from './helpers.mjs';
 import { ranked, resetQueue, MemoryStore } from '../src/index.ts';
 import { startFakeSupabase, ACCOUNTS, PASSWORD } from './gia-supabase-http.mjs';
 
@@ -36,7 +36,7 @@ before(async () => {
   srv = await startServer({ port: 0, ranked: true, ticketSecret: SECRET });
   url = `http://localhost:${srv.port}`;
 });
-after(async () => { ranked.requireVerified = false; await srv.close(); await sb.close(); });
+after(async () => { ranked.requireVerified = false; try { await closeServer(srv); } finally { await sb.close(); } });
 beforeEach(() => {
   store = new MemoryStore();
   ranked.store = store;
