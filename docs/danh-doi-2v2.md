@@ -1,0 +1,375 @@
+# Đánh đôi 2v2 qua máy chủ — Hợp đồng dữ liệu (Ngày 5)
+
+Bản hợp đồng giữa máy chủ (Claude: `packages/shared`, `packages/server`, `supabase`) và máy khách (Codex: giao diện, sân 3D). Hai bên làm song song theo tài liệu này. Muốn đổi tên trường thì gửi bảng đối chiếu cũ → mới trước khi nối dữ liệu.
+
+Trạng thái: **bản đề xuất, cần Codex xác nhận ở PR 1**. Mọi chỗ ghi *(đề xuất)* là quyết định chưa được Trung chốt.
+
+Mọi chế độ 2v2 chỉ mở khi máy chủ chạy với `PIK_2V2=1`, mặc định tắt, và luôn tắt khi `PIK_ENV=production`. Chưa ghi thưởng vào môi trường thật.
+
+## 1. Quy ước chung
+
+### Ghế, đội, người điều khiển
+
+| Ghế | Đội | Phía sân |
+|---|---|---|
+| `A1`, `A2` | `0` (đội A) | z > 0 (giống phía 0 của 1v1) |
+| `B1`, `B2` | `1` (đội B) | z < 0 (giống phía 1 của 1v1) |
+
+- Ghế cố định suốt trận. `A1`/`B1` là người đứng ô phải lúc 0–0 (người giao/nhận đầu tiên của đội).
+- Ba khái niệm tách riêng: `team` (0/1), `seat` (A1…B2), `controller` (`human` | `bot`). Một ghế của người thật có thể tạm do bot điều khiển khi người đó rớt mạng.
+- Chỉ máy chủ quyết định ai điều khiển ghế nào. Máy khách chỉ gửi ý định cho **ghế của mình** (`mySeat`); máy chủ bỏ qua mọi tin gửi khi ghế đó đang do bot điều khiển (`reject` `bot-control`).
+- Mỗi máy khách nhận `mySeat` riêng trong `welcome`. Không có tin nào chứa vé, khóa vào lại hay uid của người khác.
+
+### Hệ tọa độ (giữ nguyên 1v1)
+
+- Mét. Gốc ở giữa lưới. `x` ngang sân, `z` dọc sân, `y` lên trên. Sân rộng `COURT.W` = 6,1 m, dài `COURT.L` = 13,41 m, vùng bếp `|z| < COURT.K` = 2,13 m (lấy từ `packages/shared`).
+- Đội A ở z > 0, nhìn về phía −z. Đội B ở z < 0, nhìn về phía +z.
+- **Ô phải** của mỗi đội tính theo hướng nhìn của đội đó: đội A ô phải là x > 0, đội B ô phải là x < 0.
+- Máy chủ chỉ gửi tọa độ máy chủ. Codex xoay góc nhìn cho đội B (x → −x, z → −z) như trận 1v1 phía 1.
+
+### Thời gian
+
+| Loại | Đơn vị | Trường |
+|---|---|---|
+| Giờ trận | giây (số thực), đồng hồ trọng tài, **đứng yên khi tạm dừng** | `t`, `serverTime`, `deadline`, `until`, `t0` |
+| Giờ thật | mili giây kể từ 1970 (`Date.now()` của máy chủ) | mọi trường kết thúc bằng `At` (`rejoinAt`, `botAt`…) |
+| Khoảng thời gian | giây | trường kết thúc bằng `S` (`rejoinS`, `waitS`) |
+
+Ước lượng giờ trận bằng `ping {c}` → `pong {c, t, scale, phase}` như 1v1. `ping` **chỉ** dùng đo mạng. Gọi đồng đội dùng `callout` (mục 4.4).
+
+### Thứ tự sự kiện và lấy lại trạng thái
+
+- Mỗi sự kiện máy chủ phát trong phòng trận có `seq`: số nguyên tăng dần 1, tính chung mọi loại sự kiện của trận (kể cả `callout`, mỗi người chỉ nhận một phần nên có thể thấy nhảy số — xem dưới).
+- `rallyId` tăng 1 mỗi lần dựng một lượt giao (kể cả giao lại sau rớt mạng). Mọi `launch`, `assign`, `point` mang `rallyId` của pha đó; máy khách bỏ sự kiện có `rallyId` cũ hơn pha đang vẽ.
+- `shot` là số thứ tự cú đánh trong trận (giống `seq` của `launch` 1v1).
+- Mất sự kiện: nếu `seq` nhảy (bỏ qua các `seq` có trong `gapOk`, là số của tin riêng không gửi cho mình), gửi `sync {}`. Máy chủ trả `snapshot` đầy đủ. Máy khách cũng nhận `snapshot` ngay sau `welcome` và sau khi vào lại. `snapshot.seq` là `seq` của sự kiện cuối cùng đã tính trong ảnh đó: bỏ mọi sự kiện có `seq` ≤ số đó.
+- Đơn giản hơn: máy khách được phép gửi `sync` bất cứ lúc nào (tối đa 1 lần/giây; vượt thì `reject` `rate-limit`).
+
+### Mã lỗi
+
+Lỗi khi vào phòng (Colyseus ném lỗi lúc `joinOrCreate`, `joinById`, `consumeSeatReservation`): `error.message` có dạng `[mã] lời tiếng Việt`. Máy khách đọc mã trong ngoặc vuông, hiện phần lời.
+
+| Mã | Khi nào |
+|---|---|
+| `off` | Máy chủ chưa bật 2v2 |
+| `ticket` | Thiếu vé, vé sai chữ ký, hết hạn, sai chế độ |
+| `ticket-reused` | Vé đã dùng |
+| `unverified` | Chế độ cần tài khoản đã xác nhận |
+| `busy` | Tài khoản đang ở hàng chờ, nhóm hoặc trận khác (kể cả tab khác) |
+| `locked` | Đang bị khóa hàng đôi; lời có giờ mở (`đến HH:mm`) |
+| `party-full` | Nhóm đã đủ người |
+| `invite` | Mã mời sai hoặc hết hạn |
+| `seat` | Không có chỗ cho bạn trong trận này |
+| `failed` | Máy chủ lỗi tạm thời, thử lại |
+
+Lỗi trong trận: tin `reject {type, reason}`. Lý do giữ nguyên của 1v1 (`not-started`, `not-rally`, `not-your-turn`, `not-server`, `bad-input`, `future`, `stale`, `too-early`, `too-late`, `ball-not-your-side`, `out-of-reach`, `too-fast`, `ended`, `rate-limit`, `unknown-message`) và thêm:
+
+| Lý do | Nghĩa |
+|---|---|
+| `not-receiver` | Quả giao: chỉ người nhận được đánh |
+| `not-assigned` | Bóng do đồng đội phụ trách và bạn không đủ điều kiện cứu (mục 3.3) |
+| `taken` | Lượt bóng này của đội đã có một cú hợp lệ |
+| `bot-control` | Ghế của bạn đang do bot giữ; quyền trả lại ở lượt giao kế tiếp |
+| `callout-rate` | Gọi đồng đội quá 1 lần/1,5 giây hoặc 4 lần/10 giây |
+| `callout-kind` | Loại gọi không phải `mine`, `net`, `dink` |
+
+Mã đóng kết nối: `4003` bị mời ra vì gian lận, `4004` hủy trận trước khi bắt đầu, `4005` không tạo được trận (vào hàng lại được ngay), `4006` bạn đã bỏ trận (hết 90 giây vắng hoặc chủ động thoát).
+
+## 2. Phòng và cách vào
+
+| Phòng | Tên | Ai tạo | Vào bằng |
+|---|---|---|---|
+| Nhóm (mời bạn) | `pik_doi_nhom` | Máy khách (`create`) | `create` hoặc `joinById(mã nhóm)` + vé |
+| Hàng chờ đôi | `pik_doi_cho` | Máy chủ (một phòng chung) | `joinOrCreate` + vé (một người) hoặc khóa nhóm (cả cặp) |
+| Trận đôi | `pik_doi_tran` | Chỉ máy chủ | `consumeSeatReservation(reservation)` |
+
+### Vé
+
+Vé lấy từ Supabase như 1v1 (`/rest/v1/rpc/pik_match_ticket`), thêm tham số chế độ. Vé có chữ ký, sống 60 giây, dùng một lần, chứa `sub` (uid), `mode`, `verified`. Máy chủ lấy uid **chỉ từ vé**, không từ `name` hay bất cứ trường máy khách tự khai.
+
+| `mode` trong vé | Dùng cho |
+|---|---|
+| `doi_hang` | Xếp hạng đôi (Nhanh 11 cách 2) |
+| `doi_thuong` | Trận đôi thường qua hàng chờ (không MMR) |
+| `doi_ban` | Phòng bạn bè (không Sao, không MMR) |
+
+Vé `ranked` của 1v1 không vào được phòng đôi, và ngược lại.
+
+Chạy thử trên máy (không Supabase): máy chủ chạy với `PIK_2V2=1 PIK_TICKET_SECRET=<32 ký tự>`, công cụ `npm run thu:doi -w @pik/server` in vé thử cho 4 tài khoản giả (có ở PR 2).
+
+### Tùy chọn khi vào (mọi phòng)
+
+```json
+{ "ticket": "<vé>", "name": "Trung", "char": "kens", "style": "toan-dien", "core": "can-bang", "wait3d": true }
+```
+
+- `char`: mã nhân vật (`truu`, `moon`, `lyn`, `su`, `ian`, `kens`, …). Mã lạ → `kens`.
+- `style`, `core`: lối chơi và lõi vợt. Bản thử 2v2 **chỉ nhận Toàn diện + Cân bằng** (`toan-dien`, `can-bang`) cho tới khi Lối chơi Ngày 4 được gộp và có đường xác nhận qua vé. Giá trị khác bị thay bằng giá trị trung tính; ghế trong `snapshot` luôn mang giá trị **máy chủ đã xác nhận**.
+- `wait3d`: như 1v1, trận chờ `ready3d` của máy này (tối đa 45 giây).
+
+## 3. Luật trên máy chủ
+
+### 3.1 Luật tính điểm
+
+- Xếp hạng và trận thường: Nhanh (`fast`), tới 11 cách 2.
+- Phòng bạn bè: chủ nhóm chọn `std` (Chuẩn) hoặc `fast` (Nhanh), tới 11 cách 2.
+- Chuẩn mở đầu **0–0–2**: đội giao trước chỉ có một lượt giao (`serverNumber` = 2).
+- Tính điểm bằng `scorePoint` của lõi chung (như chế độ đánh đôi offline).
+
+### 3.2 Bố trí sân (theo `serveSpots2` offline)
+
+- Người giao đứng ô của mình theo `right`: nếu người giao đang đứng ô phải của đội thì giao từ ô phải. Người nhận là người **đứng chéo** bên kia (`RCV` offline).
+- Đồng đội người giao đứng cuối sân ô kia; đồng đội người nhận đứng sát vạch bếp. Vị trí cụ thể nằm trong sự kiện `serve.pos`.
+- Ca bắt buộc (có kiểm thử): A1 thua pha, B1 thua pha, rồi B2 giao **từ ô trái** sang A2 dù tỷ số vẫn 0–0 (luật Chuẩn).
+
+### 3.3 Ai đánh quả này
+
+Mỗi lần bóng sang sân một đội, máy chủ chọn **một** ghế phụ trách và phát `assign`:
+
+1. Quả giao: chỉ người nhận (`receiverSeat`) được đánh. Người kia đánh → mất điểm (`Sai người đỡ giao`).
+2. Sau quả giao: ghế phụ trách là người **kịp** tới điểm chạm; cả hai kịp thì người **gần** hơn (giống `assignRecv` offline).
+3. Đồng đội vẫn được cứu nếu lúc chạm đứng gần bóng hơn người phụ trách ít nhất **0,8 m**, hoặc người phụ trách không thể tới (ngoài tầm theo dự báo).
+4. Bot nhường người thật: nếu ghế bot được phân công nhưng đồng đội người thật kịp tới, máy chủ phân công cho người thật.
+5. Xét vị trí **tại thời điểm chạm** (lùi tối đa 200 ms như 1v1). Mỗi lượt bóng sang sân, đội chỉ được **một** cú hợp lệ. Cú thứ hai (kể cả hai tin `hit` tới gần nhau của hai người) bị `reject` `taken`; cú tới sau nhưng chạm trước thì máy chủ vẫn chọn cú chạm trước nếu cú kia chưa được phát (cửa sổ 200 ms).
+6. Luật hai nảy, lỗi vô lê trong bếp, biên, chạm lưới giữ như 1v1.
+
+`assign` chỉ để hiển thị và cho bot. Cú của người khác vẫn được tính nếu đúng điều 3.
+
+## 4. Tin nhắn trong phòng trận `pik_doi_tran`
+
+### 4.1 Máy khách → máy chủ
+
+| Tin | Dữ liệu | Ghi chú |
+|---|---|---|
+| `ready3d` | `{}` | Đã tải xong sân |
+| `move` | `{x, z, t}` | ~15 lần/giây, tọa độ máy chủ, `t` giờ trận |
+| `serve` | `{k, aim}` | `k`: `giu`, `tan`, `bat`; `aim` −1..1 |
+| `hit` | `{t, kind, aim, rel}` | như 1v1 |
+| `callout` | `{k}` | `mine` (của tôi), `net` (lên lưới), `dink` (đánh dink) |
+| `ping` | `{c}` | đo mạng |
+| `sync` | `{}` | xin `snapshot` |
+| `leave` | — | dùng `room.leave(true)`: chủ động thoát = bỏ trận |
+
+Giới hạn chung 60 tin/giây như 1v1.
+
+### 4.2 Máy chủ → máy khách
+
+| Tin | Gửi cho | Khi nào |
+|---|---|---|
+| `welcome` | người mới vào / vào lại | `mySeat`, `myTeam`, luật, `snapshot` |
+| `snapshot` | người xin / vào lại | trạng thái đầy đủ |
+| `countdown` | cả phòng | đếm ngược trước pha đầu |
+| `serve` | cả phòng | dựng lượt giao |
+| `launch` | cả phòng | một cú hợp lệ (cả giao) |
+| `assign` | cả phòng | ghế phụ trách lượt bóng này |
+| `point` | cả phòng | hết pha |
+| `pause` / `resume` | cả phòng | rớt mạng / tiếp tục |
+| `control` | cả phòng | ghế đổi người điều khiển (người ↔ bot) |
+| `seat` | cả phòng | trạng thái kết nối của một ghế đổi |
+| `callout` | **chỉ đồng đội** | đồng đội gọi |
+| `end` | cả phòng | hết trận (chỉ phát một lần) |
+| `result` | **từng người** | MMR, Sao, lý do của riêng người đó |
+| `reject` | người gửi | ý định bị từ chối |
+| `pong` | người gửi | đo mạng |
+
+Colyseus vẫn đồng bộ trạng thái gọn 15 lần/giây (`phase`, `score0`, `score1`, `seats` với `x`, `z`, `conn`, `controller`) để vẽ vị trí. Sự kiện và `snapshot` mới là nguồn chính của luật.
+
+### 4.3 Snapshot
+
+```json
+{
+  "type": "snapshot",
+  "matchId": "6f1c0a52-0c1e-4c86-9a5e-1f7d2b3c4d5e",
+  "kind": "hang",
+  "seq": 418,
+  "rallyId": 23,
+  "phase": "rally",
+  "rules": "fast",
+  "target": 11,
+  "score": [7, 5],
+  "servingSide": 0,
+  "serverSeat": "A2",
+  "receiverSeat": "B2",
+  "serverNumber": 1,
+  "right": ["A2", "B1"],
+  "serveX": -1.05,
+  "assignedSeat": "B1",
+  "serverTime": 412.533,
+  "seats": [
+    { "seat": "A1", "team": 0, "name": "Trung", "char": "kens", "style": "toan-dien", "core": "can-bang", "x": -1.4, "z": 6.1, "conn": "on", "controller": "human", "bot": null, "rejoinAt": null, "party": "p1" },
+    { "seat": "A2", "team": 0, "name": "Lan", "char": "moon", "style": "toan-dien", "core": "can-bang", "x": 1.2, "z": 2.6, "conn": "off", "controller": "bot", "bot": "mid", "rejoinAt": 1797423611000, "party": "p1" },
+    { "seat": "B1", "team": 1, "name": "Minh", "char": "lyn", "style": "toan-dien", "core": "can-bang", "x": -1.0, "z": -2.5, "conn": "on", "controller": "human", "bot": null, "rejoinAt": null, "party": null },
+    { "seat": "B2", "team": 1, "name": "BOT Vừa", "char": "su", "style": "toan-dien", "core": "can-bang", "x": 1.5, "z": -6.2, "conn": "on", "controller": "bot", "bot": "mid", "rejoinAt": null, "party": null }
+  ],
+  "ball": { "shot": 96, "rallyId": 23, "by": "A1", "team": 0, "hits": 4, "kind": "drive", "serve": false, "t0": 411.92, "p": { "x": -0.8, "y": 0.9, "z": 5.2 }, "v": { "x": 0.6, "y": 2.1, "z": -14.8 }, "w": 6.0 },
+  "deadline": null,
+  "pauseUntil": null,
+  "winner": -1,
+  "reason": ""
+}
+```
+
+- `phase`: `waiting`, `countdown`, `serve`, `rally`, `point`, `paused`, `ended`.
+- `score[0]` là đội A, `score[1]` là đội B. `servingSide` là đội đang giao.
+- `serverNumber`: 1 hoặc 2 (luật Chuẩn; luật Nhanh luôn 1).
+- `right[team]`: ghế đang đứng ô phải của đội đó.
+- `seats[i].conn`: `on`, `off` (đang rớt, còn quyền vào lại tới `rejoinAt`), `gone` (đã bỏ trận).
+- `seats[i].controller`: `human` hoặc `bot`. `seats[i].bot`: mức bot đang điều khiển (`easy`, `mid`) hoặc `null`. Ghế bot từ đầu có tên `BOT <mức>`; giao diện **phải hiện nhãn BOT**.
+- `seats[i].party`: mã nhóm tự lập (hai người cùng nhóm luôn cùng đội), `null` nếu ghép ngẫu nhiên. Chỉ là nhãn, không phải khóa vào nhóm.
+- `ball`: cú gần nhất của pha đang đánh (máy khách tự mô phỏng đường bay bằng `Trajectory` như 1v1), `null` khi không có bóng.
+- `deadline`: hạn 10 giây giao bóng (giờ trận) khi `phase = serve`. `pauseUntil`: giờ thật (ms) bot sẽ vào thay nếu chưa ai về, khi `phase = paused`.
+
+### 4.4 Ví dụ từng sự kiện
+
+Vào trận (`welcome`, gửi riêng):
+
+```json
+{ "type": "welcome", "matchId": "6f1c…", "mySeat": "A1", "myTeam": 0, "kind": "hang", "rules": "fast", "target": 11, "now": 0, "scale": 1, "rejoinS": 60, "snapshot": { "…": "như 4.3" } }
+```
+
+Đếm ngược và dựng lượt giao (0–0, luật Nhanh, đội A giao trước):
+
+```json
+{ "type": "countdown", "seq": 1, "t": 0, "until": 3 }
+{ "type": "serve", "seq": 2, "t": 3, "rallyId": 1, "replay": false, "score": [0, 0], "servingSide": 0, "serverSeat": "A1", "receiverSeat": "B1", "serverNumber": 1, "right": ["A1", "B1"], "serveX": 1.05, "deadline": 13,
+  "pos": { "A1": { "x": 1.05, "z": 7.055 }, "A2": { "x": -1.6275, "z": 6.855 }, "B1": { "x": -1.4175, "z": -6.955 }, "B2": { "x": 1.47, "z": -2.53 } } }
+```
+
+Giao, phân công, đánh trả:
+
+```json
+{ "type": "launch", "seq": 3, "t": 4.21, "rallyId": 1, "shot": 1, "by": "A1", "team": 0, "hits": 1, "kind": "serve", "serve": true, "p": { "x": 1.05, "y": 0.95, "z": 6.905 }, "v": { "x": -1.2, "y": 3.9, "z": -11.6 }, "w": 0 }
+{ "type": "assign", "seq": 4, "t": 4.21, "rallyId": 1, "team": 1, "seat": "B1", "why": "receiver" }
+{ "type": "launch", "seq": 5, "t": 5.37, "rallyId": 1, "shot": 2, "by": "B1", "team": 1, "hits": 2, "kind": "drive", "serve": false, "p": { "x": -1.3, "y": 0.7, "z": -6.4 }, "v": { "x": 0.8, "y": 3.1, "z": 12.9 }, "w": 4 }
+{ "type": "assign", "seq": 6, "t": 5.37, "rallyId": 1, "team": 0, "seat": "A2", "why": "closer" }
+```
+
+`why`: `receiver` (quả giao), `reach` (chỉ người này kịp), `closer` (cả hai kịp, người này gần hơn), `human` (bot nhường người thật). Cú cứu của đồng đội không đổi `assign`, chỉ có `launch` với `by` là người cứu.
+
+Điểm:
+
+```json
+{ "type": "point", "seq": 9, "t": 8.02, "rallyId": 1, "winner": 1, "reason": "Ra ngoài", "fault": "A2", "kind": "point", "score": [0, 1], "servingSide": 1, "serverSeat": "B1", "serverNumber": 1, "right": ["A1", "B1"], "finished": false, "gamePoint": false, "hits": 3 }
+```
+
+`reason` giữ chữ của game (`Ra ngoài`, `Chạm lưới`, `Bóng nảy 2 lần`, `Giao hỏng`, `Đánh bóng chưa nảy`, `Vô lê trong bếp`, `Quá 10 giây chưa giao`, `Lỗi`) và thêm `Sai người đỡ giao`. `fault`: ghế gây lỗi (nếu xác định được), để hiện thông báo điểm. `kind`: `point`, `side-out`, `second-server` như `scorePoint`.
+
+Gọi đồng đội (chỉ đồng đội nhận; người gửi không nhận lại):
+
+```json
+{ "type": "callout", "seq": 12, "t": 9.4, "seat": "A1", "k": "mine" }
+```
+
+Mất mạng → tạm dừng → bot thay:
+
+```json
+{ "type": "seat", "seq": 40, "seat": "A2", "conn": "off", "rejoinAt": 1797423611000, "drops": 1 }
+{ "type": "pause", "seq": 41, "t": 61.3, "rallyId": 9, "seats": ["A2"], "until": 1797423556000 }
+{ "type": "control", "seq": 42, "t": 61.3, "seat": "A2", "controller": "bot", "bot": "mid", "why": "drop" }
+{ "type": "resume", "seq": 43, "t": 61.3, "replay": true }
+{ "type": "serve", "seq": 44, "t": 61.3, "rallyId": 10, "replay": true, "…": "điểm, người giao, ô đứng như trước pha dở" }
+```
+
+Trở lại (quyền điều khiển chỉ trả ở lượt giao kế tiếp):
+
+```json
+{ "type": "seat", "seq": 57, "seat": "A2", "conn": "on", "rejoinAt": null, "drops": 1 }
+{ "type": "point", "seq": 61, "…": "…" }
+{ "type": "control", "seq": 62, "t": 80.1, "seat": "A2", "controller": "human", "bot": null, "why": "back" }
+{ "type": "serve", "seq": 63, "…": "…" }
+```
+
+`control.why`: `drop` (rớt mạng), `back` (người về), `third-drop` (từ lần rớt thứ ba bot vào ngay), `abandon` (người bỏ trận, bot giữ tới hết). Ghế đã `abandon` không trả lại.
+
+Hết trận (phát một lần; người vào lại sau đó nhận lại `end` và `result` của mình):
+
+```json
+{ "type": "end", "seq": 220, "t": 498.7, "winner": 0, "score": [11, 8], "reason": "Hết trận", "forfeit": false, "abandoned": [] }
+```
+
+`reason` khác: `Đội bạn rời trận` (cả đội vắng 60 giây), `Gian lận`. `abandoned`: các ghế đã bỏ trận.
+
+Kết quả riêng từng người (xếp hạng, bốn người thật):
+
+```json
+{ "type": "result", "matchId": "6f1c…", "kind": "hang", "mySeat": "A1", "won": true, "abandoned": false,
+  "mmr": { "before": 1032, "after": 1049, "delta": 17, "tier": "Bronze", "season": "2026-12" },
+  "stars": 20, "starsWant": 20, "starsReason": "win", "wallet": { "stars": 340, "rev": 18 },
+  "rewards": { "missions": true, "passXp": true }, "reduced": false, "note": null }
+```
+
+Trận có BOT từ đầu (không MMR):
+
+```json
+{ "type": "result", "matchId": "…", "kind": "hang_bot", "mySeat": "B1", "won": false, "abandoned": false, "mmr": null, "stars": 3, "starsWant": 3, "starsReason": "loss", "wallet": { "stars": 323, "rev": 19 }, "rewards": { "missions": true, "passXp": true }, "reduced": false, "note": "Trận có BOT: không tính MMR" }
+```
+
+`kind`: `hang` (bốn người thật lúc bắt đầu), `hang_bot` (có bot từ đầu), `thuong`, `ban`. Bot thay giữa trận giữ `kind` gốc.
+`starsReason` thêm so với 1v1: `abandon` (bỏ trận), `same_opp` (gặp cùng đối thủ từ trận thứ 4 trong ngày: không Sao, không nhiệm vụ, không XP Pass), `friend` (phòng bạn bè). `reduced: true` khi được giảm 50% điểm trừ vì đồng đội ghép ngẫu nhiên bỏ sớm. Kết quả chưa ghi được (kho lỗi) thì không có `result`, chỉ có `end`; máy khách hiện "Đang ghi kết quả" rồi thôi.
+
+## 5. Hàng chờ `pik_doi_cho`
+
+Vào một mình: `joinOrCreate('pik_doi_cho', {ticket, name, char, style, core})`. Vào theo cặp: chủ nhóm bấm tìm trong phòng nhóm (mục 6); máy chủ tự đưa cả cặp vào, mỗi người vẫn nhận tin ở phòng nhóm.
+
+```json
+{ "type": "queued", "mode": "doi_hang", "partySize": 1, "botPlanS": [10, 20, 25] }
+{ "type": "waiting", "waitS": 12, "found": 3, "window": 200 }
+{ "type": "matched", "reservation": { "…": "chỗ đã giữ" }, "mySeat": "B2", "kind": "hang_bot",
+  "seats": [ { "seat": "A1", "name": "Trung", "char": "kens", "bot": null, "party": "p1" }, { "seat": "A2", "name": "Lan", "char": "moon", "bot": null, "party": "p1" }, { "seat": "B1", "name": "Minh", "char": "lyn", "bot": null, "party": null }, { "seat": "B2", "name": "Bạn", "char": "su", "bot": null, "party": null } ],
+  "bots": 0, "mmrCounted": true }
+{ "type": "match-failed", "reason": "Máy chủ chưa tạo được trận. Vào hàng lại để thử tiếp." }
+```
+
+- `found`: số người thật hàng chờ đang gom được cho trận của bạn. `window`: khoảng MMR đang nới (±).
+- Hủy tìm: `room.leave()`. Hủy rồi vào lại cần vé mới. Ghép xong mà chưa kịp vào trận thì chỗ được giữ 20 giây.
+- `matched.bots` > 0 hoặc `kind = hang_bot`: giao diện hiện **có BOT** và **không tính MMR** trước khi vào trận (`mmrCounted: false`).
+- Lịch thêm bot *(đề xuất theo yêu cầu)*: đủ 4 người thì ghép ngay; từ giây 10 nhận 3 người + 1 bot, từ giây 20 nhận 2 + 2, từ giây 25 nhận 1 + 3.
+- MMR tìm đối thủ của một cặp = 60% người cao + 40% người thấp. Cặp xếp hạng chênh trong cặp quá 400 không vào được `doi_hang` (lỗi `[pair-gap]`), vẫn chơi `doi_thuong` được.
+
+## 6. Nhóm và mời bạn `pik_doi_nhom`
+
+Tạo nhóm: `create('pik_doi_nhom', {ticket, name, char, style, core})`. Mời: gửi link chứa `roomId` (link do Codex dựng, ví dụ `…/#doi=<roomId>`). Bạn vào: `joinById(roomId, {ticket, …})`. Nhóm sống tối đa 10 phút khi chưa vào trận.
+
+Máy chủ → máy khách:
+
+```json
+{ "type": "party", "code": "aB3xYz9Q", "leader": 0, "you": 1, "mode": "doi_hang", "rules": "fast",
+  "members": [ { "slot": 0, "name": "Trung", "char": "kens", "team": 0 }, { "slot": 1, "name": "Lan", "char": "moon", "team": 0 } ] }
+```
+
+Máy khách → máy chủ:
+
+| Tin | Ai gửi | Dữ liệu |
+|---|---|---|
+| `mode` | chủ nhóm | `{mode: 'doi_hang' \| 'doi_thuong' \| 'doi_ban', rules?: 'std' \| 'fast'}` (`rules` chỉ cho `doi_ban`) |
+| `team` | ai cũng được, chỉ ở `doi_ban` | `{team: 0 \| 1}` đổi đội |
+| `find` | chủ nhóm | bắt đầu tìm (`doi_hang`, `doi_thuong`: tối đa 2 người, luôn cùng đội) hoặc vào trận ngay (`doi_ban`: 2–4 người, chỗ trống là bot) |
+| `cancel` | chủ nhóm | hủy tìm |
+| `kick` | chủ nhóm | `{slot}` |
+
+Máy chủ gửi thêm `queued`, `waiting`, `matched`, `match-failed` như mục 5 vào phòng nhóm. `mode` của nhóm phải khớp `mode` trong vé của **từng** người; người có vé khác chế độ nhận `[ticket]` khi chủ nhóm bấm `find` và phải lấy vé mới (máy chủ gửi `party-need-ticket {slot}`, người đó gửi `ticket {ticket}`).
+
+## 7. Rớt mạng và vào lại
+
+- Rớt mạng (lần 1, 2): tạm dừng tối đa **5 giây** (`pause.until`). Về kịp thì giao lại pha dở. Chưa về thì bot vào thay (`control why=drop`), giao lại pha dở. Điểm, người giao, ô đứng giữ nguyên.
+- Mỗi pha chỉ bị giao lại **một lần**: ai rớt trong pha đã giao lại thì bot vào ngay, không dừng. Hai người rớt cùng lúc chung một lần tạm dừng.
+- Từ lần rớt thứ ba: bot vào ngay (`why=third-drop`), không tạm dừng, pha chơi tiếp.
+- Quyền vào lại: 60 giây mỗi lần rớt (`rejoinAt`). Về rồi thì điều khiển chỉ trả lại ở lượt giao kế tiếp.
+- Vắng cộng dồn quá **90 giây**, hoặc chủ động thoát (`leave(true)`): bỏ trận (`conn = gone`, `why=abandon`, đóng 4006). Bot đánh tiếp tới hết; người bỏ vẫn tính thua và 0 Sao kể cả khi đội thắng.
+- Cả đội (mọi người thật của một đội) vắng liên tục **60 giây**: đội đó thua (`end.forfeit = true`, `reason = 'Đội bạn rời trận'`).
+- Vào lại: Colyseus `reconnect(reconnectionToken)` như 1v1. Ngay sau đó máy chủ gửi `welcome` (kèm `snapshot`); nếu trận đã hết thì gửi thêm `end` và `result` của mình.
+- **Chưa quy định** *(cần Trung chốt)*: cả hai đội cùng vắng toàn bộ. Đề xuất: đội nào đủ 60 giây trước thì thua; nếu cả hai cùng vượt trong một bước máy chủ thì trận hủy, không kết quả, không Sao, không MMR.
+
+## 8. Bảng đối chiếu với 1v1
+
+| 1v1 | 2v2 | Ghi chú |
+|---|---|---|
+| `side` 0/1 | `team` 0/1 + `seat` | |
+| `server` (phía) | `servingSide` + `serverSeat` | |
+| `launch.seq` | `launch.shot` | `seq` 2v2 là số sự kiện |
+| `launch.by` (phía) | `launch.by` (ghế) + `launch.team` | |
+| `serve.pos [Pos, Pos]` | `serve.pos {A1…B2}` | |
+| `welcome.side` | `welcome.mySeat`, `welcome.myTeam` | |
+| `rating` | `result` | gửi riêng từng người |
+| `pause.side` | `pause.seats[]` | |
+| — | `assign`, `control`, `seat`, `callout`, `snapshot`, `sync` | mới |
