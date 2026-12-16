@@ -64,6 +64,8 @@ export interface SeatStats {
   assigned: number;
   /** Số pha người thật có ít nhất một cú đánh trả. */
   activeRallies: number;
+  /** Số pha kết thúc khi ghế đang do bot giữ (người vắng): quá 50% số pha thì không nhận Sao trận. */
+  botRallies: number;
   /** Số pha bóng được phân công cho người thật ít nhất một lần. */
   targetedRallies: number;
 }
@@ -138,7 +140,7 @@ export class DoublesEngine {
   private startT = 0;
   private events: Event2[] = [];
   private points: PointLog2[] = [];
-  private stats: Record<Seat, SeatStats> = perSeat(() => ({ hits: 0, strokes: 0, botHits: 0, assigned: 0, activeRallies: 0, targetedRallies: 0 }));
+  private stats: Record<Seat, SeatStats> = perSeat(() => ({ hits: 0, strokes: 0, botHits: 0, assigned: 0, activeRallies: 0, targetedRallies: 0, botRallies: 0 }));
   private rallyActive = new Set<Seat>();
   private rallyTargeted = new Set<Seat>();
   private rejects: Record<Seat, Record<string, number>> = perSeat(() => ({}));
@@ -267,6 +269,7 @@ export class DoublesEngine {
     this.finished = r.finished;
     if (r.finished) this.winner = w;
     for (const s of this.rallyActive) this.stats[s].activeRallies++;
+    for (const s of SEATS) if (this.controller[s] === 'bot') this.stats[s].botRallies++;
     for (const s of this.rallyTargeted) this.stats[s].targetedRallies++;
     this.rallyActive.clear(); this.rallyTargeted.clear();
     this.points.push({ t: at, rallyId: this.rallyId, winner: w, reason, fault, kind: r.kind, score: [r.score[0], r.score[1]], servingSide: r.server, serverSeat: this.serverSeat, hits });

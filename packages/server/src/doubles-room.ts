@@ -14,6 +14,7 @@ import { DoublesEngine, type Event2, type Doubles2Result, type Result2 } from '.
 import { SeatBot } from './doubles-bot.ts';
 import { seededRand } from './engine.ts';
 import { botLevelFor } from './rating.ts';
+import { record2Of, resultMessage, MemoryStore2, type Outcome2, type RecordStore2 } from './store2.ts';
 import { AI_LEVELS, SEATS, TEAM_SEATS, isSeat, teamOf, type AiLevel, type Rules, type Seat, type Side } from './shared.js';
 
 export const ROOM_DOUBLES = 'pik_doi_tran';
@@ -39,6 +40,10 @@ export const doubles = {
   callGap: 1.5, callWindow: 10, callMax: 4,
   /** Hệ số tua nhanh đồng hồ trọng tài (chỉ kiểm thử). */
   timeScale: Number(process.env.PIK_TIME_SCALE || 1),
+  /** Kho kết quả trận đôi (máy chủ đặt store2FromEnv khi chạy thật). Phòng thử pik_doi_thu không ghi. */
+  store: new MemoryStore2() as RecordStore2,
+  /** Thử lại khi kho lỗi (ms). */
+  retries: [1000, 3000, 9000],
   /** Hàm giờ thật (ms), kiểm thử thay được. */
   wall: () => Date.now(),
 };
@@ -110,6 +115,8 @@ export interface SeatRuntime {
   /** Người đã về nhưng chờ lượt giao kế tiếp mới trả quyền. */
   returning: boolean;
   abandoned: boolean;
+  /** Tổng điểm hai đội lúc bỏ trận (xét bỏ sớm). */
+  abandonPoints: number | null;
   loading: boolean;
 }
 
@@ -196,7 +203,7 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
       name: String(sp.name ?? '').slice(0, 24) || sp.seat, char: CHARS.has(String(sp.char)) ? String(sp.char) : 'kens',
       style: NEUTRAL_STYLE, core: NEUTRAL_CORE, mmr: sp.mmr ?? 1000, party: sp.party ?? null,
       botFromStart, botLevel: cap(sp.bot ?? botLevelFor(sp.mmr ?? 1000)), sessionId: null,
-      conn: botFromStart ? 'on' : 'wait', drops: 0, offSince: null, absentMs: 0, rejoinAt: null, returning: false, abandoned: false, loading: false,
+      conn: botFromStart ? 'on' : 'wait', drops: 0, offSince: null, absentMs: 0, rejoinAt: null, returning: false, abandoned: false, abandonPoints: null, loading: false,
     };
     this.seats[sp.seat] = rt;
     const ss = new SeatState();
@@ -410,6 +417,7 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     const rt = this.seats[s];
     if (rt.offSince == null) rt.offSince = doubles.wall();
     rt.abandoned = true;
+    rt.abandonPoints = this.engine.score[0] + this.engine.score[1];
     rt.conn = 'gone';
     rt.rejoinAt = null;
     this.emit({ type: 'seat', seat: s, conn: 'gone', rejoinAt: null, drops: rt.drops });
@@ -499,6 +507,11 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     ss.bot = this.engine.controller[s] === 'bot' ? rt.botLevel : '';
   }
 
+  /** Kết quả đã ghi kho (có sau khi ghi xong). */
+  recorded: Outcome2 | null = null;
+  recording: Promise<Outcome2 | null> | null = null;
+  recordCalls = 0;
+
   private finish() {
     if (this.outcome) return;
     const result = this.engine.result();
@@ -506,7 +519,30 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     this.pauseTimer?.clear();
     this.outcome = { matchId: this.matchId, kind: this.kind, result, seats: SEATS.map((s) => ({ ...this.seats[s] })) };
     this.onOutcome?.(this.outcome, this);
+    if (this.kind !== 'thu') void this.record();
     this.clock.setTimeout(() => this.disconnect(), 10_000);
+  }
+
+  /** Ghi kết quả đúng một lần (kho chống ghi trùng theo mã trận khi phải thử lại), rồi gửi result riêng từng người. */
+  record(): Promise<Outcome2 | null> {
+    if (this.recording || !this.outcome) return this.recording ?? Promise.resolve(null);
+    const rec = record2Of(this.outcome, this.roomId, this.engine.rules);
+    this.recording = (async () => {
+      for (let i = 0; ; i++) {
+        try {
+          this.recordCalls++;
+          const out = await doubles.store.record2(rec);
+          this.recorded = out;
+          this.resultFor = (s) => resultMessage(out, s);
+          for (const s of SEATS) { const r = this.resultFor(s); const c = this.clientOf(s); if (r && c) c.send('result', r); }
+          return out;
+        } catch (e) {
+          if (i >= doubles.retries.length) { console.error(`ghi trận đôi ${rec.id} lỗi`, e); return null; }
+          await new Promise((res) => setTimeout(res, doubles.retries[i]));
+        }
+      }
+    })();
+    return this.recording;
   }
 }
 

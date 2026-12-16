@@ -3,7 +3,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client } from '@colyseus/sdk';
 import { startServer, matchMaker } from './server-under-test.mjs';
-import { DoublesQueue, queue2, resetQueue2, runQueue2, memoryStore2, signTicket } from '../src/index.ts';
+import { DoublesQueue, queue2, resetQueue2, runQueue2, memoryStore2, signTicket, doubles, MemoryStore2 } from '../src/index.ts';
 import { until, sleep } from './helpers.mjs';
 
 // ---------- lớp hàng chờ thuần ----------
@@ -118,8 +118,68 @@ test('bốn người vào hàng: ghép, mỗi người nhận ghế riêng và v
   assert.ok(rooms.every((r) => r.roomId === rooms[0].roomId));
   assert.deepEqual(ms.map((m, i) => live.seats[m.mySeat].sessionId === rooms[i].sessionId), [true, true, true, true]);
   assert.equal(live.kind, 'hang');
+  // hết trận: ghi kho đúng một lần, mỗi người nhận result của riêng mình
+  const results = rooms.map(() => []);
+  rooms.forEach((r, i) => r.onMessage('result', (m) => results[i].push(m)));
+  for (const r of rooms) for (const t of ['end', 'seat', 'control', 'serve', 'countdown', 'launch', 'assign', 'point', 'pause', 'resume', 'snapshot', 'welcome', 'pong']) r.onMessage(t, () => {});
+  live.engine.forfeit(1);
+  live.flush();
+  await until(() => results.every((x) => x.length === 1), 5000);
+  await live.record();
+  assert.equal(live.recordCalls, 1);
+  assert.deepEqual(results.map((x) => x[0].mySeat), ms.map((m) => m.mySeat));
+  for (const [i, x] of results.entries()) assert.equal(x[0].won, ms[i].mySeat[0] === 'A');
+  assert.ok(results.every((x) => x[0].mmr && x[0].kind === 'hang'));
   for (const r of rooms) await r.leave(true);
   for (const p of ps) await p.room.leave().catch(() => {});
+});
+
+test('người bỏ trận 0 Sao, vẫn trừ MMR; kho lỗi một lần thì thử lại, kết quả chỉ ghi một lần và mỗi người còn lại nhận một result', { timeout: 30_000 }, async () => {
+  const DEF = { store: doubles.store, retries: doubles.retries };
+  const mem = new MemoryStore2();
+  let calls = 0;
+  doubles.store = { getMmr2: (u) => mem.getMmr2(u), lockedUntil: (u) => mem.lockedUntil(u), record2: async (p) => { if (++calls === 1) throw new Error('mạng lỗi'); return mem.record2(p); } };
+  doubles.retries = [20];
+  const ps = [];
+  try {
+    for (const u of ['v1', 'v2', 'v3', 'v4']) ps.push(await joinQ(u, 'doi_hang'));
+    await until(() => ps.every((p) => got(p, 'queued')));
+    await runQueue2();
+    await until(() => ps.every((p) => got(p, 'matched')), 5000);
+    const ms = ps.map((p) => got(p, 'matched'));
+    const rooms = await Promise.all(ms.map((m) => new Client(url).consumeSeatReservation(m.reservation)));
+    const live = matchMaker.getLocalRoomById(rooms[0].roomId);
+    await until(() => live.engine.phase !== 'waiting', 5000);
+    const results = rooms.map(() => []);
+    rooms.forEach((r, i) => r.onMessage('result', (m) => results[i].push(m)));
+    for (const r of rooms) for (const t of ['end', 'seat', 'control', 'serve', 'countdown', 'launch', 'assign', 'point', 'pause', 'resume', 'snapshot', 'welcome', 'pong']) r.onMessage(t, () => {});
+    // người ở ghế B2 chủ động thoát giữa trận, rồi đội B (còn B1) thua
+    const iB2 = ms.findIndex((m) => m.mySeat === 'B2');
+    await rooms[iB2].leave(true);
+    await until(() => live.seats.B2.abandoned, 5000);
+    live.engine.forfeit(1);
+    live.flush();
+    const stay = rooms.map((_, i) => i).filter((i) => i !== iB2);
+    await until(() => stay.every((i) => results[i].length === 1), 5000);
+    const out = await live.record();
+    assert.equal(calls, 2, 'lần đầu lỗi, lần hai ghi được');
+    assert.equal(live.recordCalls, 2);
+    assert.equal((await mem.record2({ id: live.matchId })).dup, true, 'kho đã có trận này, ghi lại thì trùng');
+    await sleep(100);
+    assert.deepEqual(stay.map((i) => results[i].length), [1, 1, 1], 'mỗi người còn lại nhận đúng một result');
+    assert.equal(results[iB2].length, 0, 'người đã rời không nhận gì');
+    for (const i of stay) assert.equal(results[i][0].mySeat, ms[i].mySeat);
+    const b2 = out.seats.find((s) => s.seat === 'B2');
+    assert.deepEqual([b2.abandoned, b2.stars, b2.stars_reason, b2.counts], [true, 0, 'abandon', false]);
+    assert.ok(b2.mmr_delta < 0, 'người bỏ trận vẫn trừ MMR');
+    const msgB2 = live.resultFor('B2');
+    assert.deepEqual([msgB2.won, msgB2.abandoned, msgB2.stars, msgB2.starsReason], [false, true, 0, 'abandon']);
+    for (const i of stay) assert.notEqual(results[i][0].starsReason, 'abandon');
+    for (const i of stay) await rooms[i].leave(true);
+  } finally {
+    Object.assign(doubles, DEF);
+    for (const p of ps) await p.room.leave().catch(() => {});
+  }
 });
 
 test('hai tab cùng tài khoản, vé dùng lại, vé sai chế độ, đang bị khóa: đều bị từ chối có mã', { timeout: 30_000 }, async () => {
