@@ -63,16 +63,16 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   input.focus({preventScroll:true});
  }
  /** Tạo nhóm (code rỗng) hoặc vào nhóm bằng mã. */
- async function joinGroup(code){
+ async function joinGroup(code,rejoin=''){
   if(loading||group)return;
   loading=true;
   const run=++generation,ab=attempt=new AbortController();
-  root.innerHTML='<div class="duoWrap">'+header(code?'Đang vào nhóm':'Đang tạo nhóm')+'<footer><small id="duoNote" role="status">Đang lấy vé…</small></footer></div>';
+  root.innerHTML='<div class="duoWrap">'+header(rejoin?'Đang vào lại nhóm':code?'Đang vào nhóm':'Đang tạo nhóm')+'<footer><small id="duoNote" role="status">'+(rejoin?'Đang nối lại…':'Đang lấy vé…')+'</small></footer></div>';
   button('Back',()=>{ab.abort();loading=false;lobby()});
   const g={api:null,data:null,note:'',queued:false,off:false};
   try{
    g.net=await net(ab.signal);
-   g.api=await openParty({net:g.net,mode:ranked?'doi_hang':'doi_thuong',code,profile:profile(),signal:ab.signal,on:{
+   g.api=await openParty({net:g.net,mode:ranked?'doi_hang':'doi_thuong',code,rejoin,profile:profile(),signal:ab.signal,on:{
     party(m){g.data=m;ranked=m.mode!=='doi_thuong';if(group===g&&!g.queued)partyView();else if(group===g&&!m.queued&&g.queued){g.queued=false;partyView(g.note)}},
     queued(m){g.queued=true;g.note='';if(group===g)partyQueue(m)},
     waiting(m){if(group===g&&g.queued){const n=find('Note');if(n&&!n.dataset.fixed)n.textContent='Đang ghép · khoảng MMR ±'+m.window}},
@@ -91,7 +91,8 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
    if(run!==generation)return;
    loading=false;
    if(error?.name==='AbortError')return;
-   if(code)codeView(joinError(error));else lobby(joinError(error));
+   if(rejoin)lobby('Nhóm cũ đã đóng hoặc hết thời gian giữ chỗ.');
+   else if(code)codeView(joinError(error));else lobby(joinError(error));
   }
  }
  // đổi đuôi # của trang mà không tải lại: đường dẫn mời đã dùng thì bỏ khỏi thanh địa chỉ
@@ -243,16 +244,16 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
  function privEntry(message=''){if(priv)roomView(message);else codeView(message,'room')}
 
  // ---------- phòng riêng ----------
- async function joinRoom(code){
+ async function joinRoom(code,rejoin='',playing=false){
   if(loading||group||priv)return;
   loading=true;
   const run=++generation,ab=attempt=new AbortController();
-  root.innerHTML='<div class="duoWrap">'+header(code?'Đang vào phòng':'Đang tạo phòng')+'<footer><small id="duoNote" role="status">Đang lấy vé…</small></footer></div>';
+  root.innerHTML='<div class="duoWrap">'+header(rejoin?'Đang vào lại phòng':code?'Đang vào phòng':'Đang tạo phòng')+'<footer><small id="duoNote" role="status">'+(rejoin?'Đang nối lại…':'Đang lấy vé…')+'</small></footer></div>';
   button('Back',()=>{ab.abort();loading=false;privEntry()});
-  const r={api:null,data:null,note:'',off:false,playing:false};
+  const r={api:null,data:null,note:'',off:false,playing};
   try{
    r.net=await net(ab.signal);
-   r.api=await openRoom({net:r.net,code,profile:profile(),signal:ab.signal,on:{
+   r.api=await openRoom({net:r.net,code,rejoin,profile:profile(),signal:ab.signal,on:{
     room(m){r.data=m;if(priv===r&&!r.playing)roomView()},
     matched(m){if(priv===r)roomMatched(r,m)},
     failed(text){if(priv===r&&!r.playing)roomView(text)},
@@ -264,12 +265,45 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
    if(run!==generation||ab.signal.aborted){r.api.close();return}
    loading=false;attempt=null;priv=r;
    if(location.hash.includes('phong='))try{window.history.replaceState(null,'',roomLink(r.api.code).replace(/,?phong=[A-Z0-9]{6}/,''))}catch{}
-   roomView();
+   if(!r.playing)roomView();
   }catch(error){
    if(run!==generation)return;
    loading=false;
    if(error?.name==='AbortError')return;
-   codeView(roomJoinError(error),'room');
+   codeView(rejoin?'Phòng cũ đã đóng hoặc hết thời gian giữ chỗ.':roomJoinError(error),'room');
+  }
+ }
+ /** Mã nối lại để tải lại trang không mất chỗ: nhóm (chưa vào trận) và phòng riêng. Trận thì trang tự lưu. */
+ function saved(){
+  const x={},gt=group&&!group.matched&&group.api?.room?.reconnectionToken,rt=priv?.api?.room?.reconnectionToken;
+  if(gt)x.group={token:gt,ranked};
+  if(rt)x.room={token:rt};
+  return x;
+ }
+ /**
+  * Sau khi tải lại trang: nối lại phòng riêng hoặc nhóm, rồi trận đang đấu (nếu có).
+  * x = saved() cộng match: {token, rules}. Trả về true khi đã vào lại được trận.
+  */
+ async function restore(x={}){
+  if(loading||group||priv)return false;
+  if(x.room)await joinRoom('',x.room.token,!!x.match);
+  else if(x.group&&!x.match){ranked=x.group.ranked!==false;await joinGroup('',x.group.token)}
+  if(!x.match?.token)return false;
+  const r=priv,run=++generation;
+  root.innerHTML='<div class="duoWrap queue">'+header('Đang vào lại trận')+'<footer><small id="duoNote" role="status">Đang nối lại…</small></footer></div>';
+  try{
+   const n=r?.net||await net(new AbortController().signal);
+   const joined=await n.client.reconnect(x.match.token);
+   // vào sân ngay sau khi nối (không chờ gì khác), để không lỡ tin 'welcome' máy chủ gửi lại
+   if(run!==generation){void joined.leave(true);return false}
+   if(r)r.playing=true;
+   await enter(run,joined,x.match.rules||'fast');
+   return true;
+  }catch{
+   if(run!==generation)return false;
+   if(r&&priv===r){r.playing=false;r.api.send('back',{});roomView('Trận cũ đã xong hoặc hết thời gian vào lại.')}
+   else lobby('Trận cũ đã xong hoặc hết thời gian vào lại.');
+   return false;
   }
  }
  function leaveRoom(){const r=priv;priv=null;r?.api?.close();lobby()}
@@ -427,5 +461,5 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
  document.addEventListener('pointerdown',e=>{if(!options.hidden&&!pings.contains(e.target))expand(false)},true);
  pings.onkeydown=e=>{if(e.key==='Escape'){expand(false);trigger.focus()}};
  resetCall();
- return {lobby,stop,invite,inviteRoom,leaveGroup,inGroup:()=>!!group,inRoom:()=>!!priv,back:backToRoom,leaveRoom};
+ return {lobby,stop,invite,inviteRoom,leaveGroup,inGroup:()=>!!group,inRoom:()=>!!priv,back:backToRoom,leaveRoom,saved,restore};
 }

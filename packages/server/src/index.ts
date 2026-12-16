@@ -26,7 +26,7 @@ export { SeatAuto } from './seat-auto.ts';
 export { SeatBot } from './doubles-bot.ts';
 export { DoublesQueue, QUEUE2_DEFAULTS } from './matchmaker2.ts';
 export { MemoryStore2, SupabaseStore2, store2FromEnv, record2Of, resultMessage, DOI_RULES } from './store2.ts';
-export { DoublesQueueRoom, DoublesPartyRoom, ROOM_DOUBLES_QUEUE, ROOM_DOUBLES_PARTY, queue2, resetQueue2, runQueue2, kindOf, memoryStore2 } from './doubles-queue.ts';
+export { DoublesQueueRoom, DoublesPartyRoom, ROOM_DOUBLES_QUEUE, ROOM_DOUBLES_PARTY, queue2, resetQueue2, runQueue2, kindOf, memoryStore2, lobbyRate, lobbyLeftovers } from './doubles-queue.ts';
 export { DoublesPrivateRoom, ROOM_DOUBLES_PRIVATE, privateRoom } from './doubles-private.ts';
 export { DoublesRoom, DoublesTestRoom, ROOM_DOUBLES, ROOM_DOUBLES_TEST, doubles, pendingDoubles, doublesFromEnv } from './doubles-room.ts';
 export * from './ticket.ts';

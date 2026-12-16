@@ -12,7 +12,7 @@ import { Room, matchMaker, type Client } from '@colyseus/core';
 import { doubles, type DoublesSpec, type SeatSpec } from './doubles-room.ts';
 import { AI_LEVELS, TEAM_SEATS, type AiLevel, type Rules } from './shared.js';
 import { MMR_START } from './rating.ts';
-import { queue2, holders, fail, checkTicket, cleanName, createMatch, matchedMsg, takeCode, freeCode, type Holder } from './doubles-queue.ts';
+import { queue2, holders, fail, checkTicket, cleanName, createMatch, matchedMsg, takeCode, freeCode, limitLobby, type Holder } from './doubles-queue.ts';
 
 export const ROOM_DOUBLES_PRIVATE = 'pik_doi_phong';
 const LEVELS: AiLevel[] = ['easy', 'mid', 'hard', 'pro'];
@@ -47,7 +47,10 @@ export class DoublesPrivateRoom extends Room {
   private round = 0;
   private idle: { clear(): void } | null = null;
 
+  private forgetRate: (id: string) => void = () => {};
+
   onCreate() {
+    this.forgetRate = limitLobby(this);
     this.roomId = takeCode();
     this.level = levelOk('mid') ? 'mid' : 'easy';
     this.touch();
@@ -152,7 +155,8 @@ export class DoublesPrivateRoom extends Room {
     if (!x) return;
     x.off = true;
     if (x !== this.host && this.phase === 'lobby') x.ready = false;
-    if (x === this.host) { const y = this.mates().find((z) => !z.off); if (y) this.makeHost(y); }
+    // Chủ phòng rớt mạng vẫn giữ quyền (tải lại trang, đổi mạng): phòng chưa bắt đầu được khi có người mất kết nối,
+    // nên không cần chuyển ngay. Hết thời gian giữ chỗ (onLeave) mới chuyển cho người đang có mặt.
     this.push();
     try { await this.allowReconnection(client, this.phase === 'lobby' ? queue2.partyRejoinS : privateRoom.playRejoinS); } catch { /* hết hạn: onLeave */ }
   }
@@ -166,6 +170,7 @@ export class DoublesPrivateRoom extends Room {
   }
 
   onLeave(client: Client) {
+    this.forgetRate(client.sessionId);
     const x = this.mates().find((y) => y.client.sessionId === client.sessionId);
     if (!x) return;
     if (holders.get(x.uid) === x.holder) holders.delete(x.uid);

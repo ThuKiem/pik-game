@@ -39,12 +39,16 @@ export const LEVEL_NAMES={easy:'Dễ',mid:'Vừa',hard:'Khó',pro:'Chuyên'};
  * Mở phòng riêng (tạo mới khi không có mã). net = {client, ticket(mode, signal)}.
  * on: {room(m), matched(m), failed(text), reject(text), drop(), back(), closed(code, text)}.
  */
-export async function openRoom({net,code,profile,signal,on}){
+export async function openRoom({net,code,profile,signal,on,rejoin}){
  signal?.throwIfAborted();
- const token=await net.ticket('doi_ban',signal);
- signal?.throwIfAborted();
- const opts={ticket:token,name:profile.name,char:profile.char,wait3d:true};
- const room=code?await net.client.joinById(code,opts):await net.client.create('pik_doi_phong',opts);
+ let room;
+ if(rejoin)room=await net.client.reconnect(rejoin); // tải lại trang: nối lại chỗ cũ
+ else{
+  const token=await net.ticket('doi_ban',signal);
+  signal?.throwIfAborted();
+  const opts={ticket:token,name:profile.name,char:profile.char,wait3d:true};
+  room=code?await net.client.joinById(code,opts):await net.client.create('pik_doi_phong',opts);
+ }
  if(signal?.aborted){room.leave(true).catch(()=>{});signal.throwIfAborted()}
  let open=true,expired='';
  const send=(type,data={})=>{if(!open)return false;try{room.send(type,data);return true}catch{return false}};

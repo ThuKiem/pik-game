@@ -163,7 +163,7 @@ test('phòng riêng: mời ra 4007, giao chủ phòng, chủ phòng rời thì n
   } finally { await leaveAll(ps); }
 });
 
-test('phòng riêng: rớt mạng thì giữ chỗ và đồng đội về chưa sẵn sàng; chủ phòng rớt thì chuyển quyền; quá hạn thì rời phòng', { timeout: 30_000 }, async () => {
+test('phòng riêng: rớt mạng thì giữ chỗ và đồng đội về chưa sẵn sàng; chủ phòng rớt vẫn giữ quyền; quá hạn thì rời phòng và chuyển quyền', { timeout: 30_000 }, async () => {
   const ps = [];
   const old = queue2.partyRejoinS;
   queue2.partyRejoinS = 1;
@@ -174,15 +174,18 @@ test('phòng riêng: rớt mạng thì giữ chỗ và đồng đội về chưa
     await until(() => view(a)?.slots[1].ready === true);
     const tokenA = a.room.reconnectionToken;
     a.room.connection.close(4999);
-    await until(() => view(b)?.host === 1 && view(b).slots[0].conn === 'off');
+    await until(() => view(b)?.slots[0].conn === 'off');
+    assert.equal(view(b).host, 0, 'chủ phòng rớt mạng vẫn giữ quyền');
+    assert.match(view(b).blocker, /^\[slots\]/);
     const back = await new Client(url).reconnect(tokenA);
     const a2 = { room: back, msgs: [] };
     for (const t of TYPES) back.onMessage(t, (m) => a2.msgs.push({ ...m, of: m?.type, type: t }));
     ps.push(a2);
     await until(() => view(b)?.slots[0].conn === 'on');
-    assert.equal(view(b).host, 1, 'quyền chủ phòng ở lại người đang có mặt');
+    assert.equal(view(b).host, 0, 'nối lại thì vẫn là chủ phòng');
     a2.room.connection.close(4999);
     await until(() => view(b)?.slots[0].kind === 'empty', 4000);
+    assert.equal(view(b).host, 1, 'quá hạn thì quyền chủ phòng sang người đang có mặt');
     const free = await room('da'); ps.push(free);
   } finally { queue2.partyRejoinS = old; await leaveAll(ps); }
 });

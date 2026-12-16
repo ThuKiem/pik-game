@@ -31,6 +31,35 @@ export interface Doubles2Store {
 
 export const memoryStore2 = { mmr: new Map<string, number>(), locks: new Map<string, number>() };
 
+/**
+ * Phòng chờ (nhóm, phòng riêng) chỉ nhận tin khi người chơi bấm nút: tối đa `perSec` tin mỗi giây mỗi người.
+ * Phần dư bị bỏ; người gửi nhận `reject {type:'*', reason:'rate-limit'}` tối đa một lần mỗi giây.
+ */
+export const lobbyRate = { perSec: 10, now: () => Date.now() };
+type AnyFn = (...a: unknown[]) => unknown;
+/** Bọc mọi `onMessage` đăng ký sau lời gọi này. Trả về hàm xóa bộ đếm của một người (gọi ở onLeave). */
+export function limitLobby(room: Room): (sessionId: string) => void {
+  const seen = new Map<string, { at: number; n: number; told: number }>();
+  const target = room as unknown as { onMessage: AnyFn };
+  const on = target.onMessage.bind(room) as AnyFn;
+  target.onMessage = (...args: unknown[]) => {
+    const cb = args[args.length - 1] as AnyFn;
+    args[args.length - 1] = (c: Client, ...rest: unknown[]) => {
+      const now = lobbyRate.now();
+      const s = seen.get(c.sessionId) ?? { at: now, n: 0, told: -Infinity };
+      if (now - s.at >= 1000) { s.at = now; s.n = 0; }
+      s.n++; seen.set(c.sessionId, s);
+      if (s.n > lobbyRate.perSec) {
+        if (now - s.told >= 1000) { s.told = now; c.send('reject', { type: '*', reason: 'rate-limit' }); }
+        return;
+      }
+      return cb(c, ...rest);
+    };
+    return on(...args);
+  };
+  return (id) => { seen.delete(id); };
+}
+
 export const queue2 = {
   q: new DoublesQueue(),
   store: {
@@ -251,6 +280,8 @@ export function partyCode(rand: () => number = Math.random): string {
 /** Lấy mã cho phòng mới (nhóm hoặc phòng riêng dùng chung một bộ mã). */
 export function takeCode(): string { const c = partyCode(); usedCodes.add(c); return c; }
 export function freeCode(c: string) { usedCodes.delete(c); }
+/** Để kiểm thử dò rò rỉ: số tài khoản còn giữ chỗ và số mã nhóm, mã phòng còn mở. */
+export function lobbyLeftovers() { return { holders: holders.size, codes: usedCodes.size, queued: queue2.q.size }; }
 
 export class DoublesPartyRoom extends Room {
   maxClients = 2;
@@ -264,7 +295,10 @@ export class DoublesPartyRoom extends Room {
   /** Tăng mỗi lần tìm, hủy tìm hay đổi người lúc đang đọc MMR: lần đọc cũ xong muộn thì bỏ, không vào hàng chờ. */
   private findGen = 0;
 
+  private forgetRate: (id: string) => void = () => {};
+
   onCreate() {
+    this.forgetRate = limitLobby(this);
     // mã mời = mã phòng, ngắn để đọc qua điện thoại hoặc gõ tay
     this.roomId = takeCode();
     this.clock.setTimeout(() => { if (!this.done) { this.broadcast('cancel', { reason: 'Nhóm đã hết hạn' }); this.disconnect(); } }, queue2.partyTtl * 1000);
@@ -379,6 +413,7 @@ export class DoublesPartyRoom extends Room {
   }
 
   onLeave(client: Client) {
+    this.forgetRate(client.sessionId);
     const i = this.members.findIndex((m) => m.client.sessionId === client.sessionId);
     if (i < 0) return;
     const m = this.members[i];
