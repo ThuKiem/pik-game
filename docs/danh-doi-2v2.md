@@ -473,11 +473,11 @@ Mỗi dòng 225 đến 248 pha; sai số chuẩn của trung bình khoảng 0,4 
 
 **Nguyên nhân 3 cú/pha:** kiểm thử 4 máy (`test/doubles-room.test.mjs`) tua đồng hồ trọng tài 6 lần (`SCALE = 6`). Người chơi tự động gửi `move` 15 lần mỗi giây theo giờ trận, tức 90 tin mỗi giây theo giờ thật, vượt giới hạn 60 tin mỗi giây (giờ thật) của phòng. Phòng bỏ mọi tin vượt mức, kể cả `hit` và `serve`, và chỉ gửi một `reject rate-limit` mỗi giây, nên khoảng 15% lệnh đánh không tới trọng tài và người đó mất điểm. Không phải lỗi vật lý, trọng tài hay độ trễ. Ở đồng hồ thật (sản xuất luôn `timeScale` 1) không xảy ra.
 
-Đề xuất sửa (nằm ở phòng của PR 2 `doubles-room.ts`, chưa sửa ở PR 4):
+Đã sửa ở PR 2 (#97) theo quyết định của Trung ngày 16/12 (tái hiện lỗi cũ: `--scale 6 --rate-scale 1`):
 
-1. Giới hạn tin tính theo giờ trận: `RATE_LIMIT2 * Math.max(1, doubles.timeScale)`. Sản xuất không đổi (hệ số 1); kiểm thử tua nhanh không còn bỏ tin. Phòng 1v1 (`room.ts`, `RATE_LIMIT`, các kiểm thử cũng tua 6 lần) có cùng mẫu, chưa đo.
-2. Kiểm thử 4 máy thêm điều kiện: không máy nào nhận `rate-limit`, và số `hit` máy khách gửi bằng số `hit` trọng tài nhận.
-3. Cân nhắc: khi bỏ `hit` hoặc `serve` vì vượt giới hạn thì gửi `reject` cho từng tin, để máy khách 3D biết cú đánh không được tính.
+1. Giới hạn tin tính theo giờ trận: `rateLimit2()` = `RATE_LIMIT2 * max(1, doubles.timeScale)`. Sản xuất không đổi (hệ số 1); kiểm thử tua nhanh không còn bỏ tin.
+2. Kiểm thử 4 máy kiểm thêm: không máy nào nhận `rate-limit`, và số `hit` máy khách gửi bằng số `hit` trọng tài nhận (sau khi sửa: 52/52, 48/48 qua các lần chạy). Một trận chỉ 15 đến 16 pha nên số cú/pha của riêng kiểm thử này dao động mạnh (3,8 đến 4,5 qua các lần chạy); số đo đáng tin là bảng trên.
+3. Còn mở: khi bỏ `hit` hoặc `serve` vì vượt giới hạn thì gửi `reject` cho từng tin, để máy khách 3D biết cú đánh không được tính. Phòng 1v1 (`room.ts`, các kiểm thử cũng tua 6 lần) có cùng mẫu giới hạn, chưa đo, chưa sửa.
 
 ## 13. Tích hợp giao diện 3D (gửi Codex)
 

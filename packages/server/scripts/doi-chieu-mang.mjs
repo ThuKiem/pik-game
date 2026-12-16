@@ -116,9 +116,9 @@ function summarize(stats, clients) {
   };
 }
 
-// --rate-scale k: thử nhân giới hạn 60 tin/giây của phòng lên k lần (chỉ để kiểm giả thuyết khi tua nhanh đồng hồ)
-const RATE_SCALE = Number(arg('rate-scale', 1));
-if (RATE_SCALE !== 1) {
+// --rate-scale k: ép giới hạn 60 tin/giây giờ thật nhân k lần (bỏ qua rateLimit2); --scale 6 --rate-scale 1 tái hiện lỗi trước khi sửa ở PR 2
+const RATE_SCALE = arg('rate-scale', null) == null ? null : Number(arg('rate-scale'));
+if (RATE_SCALE != null) {
   DoublesRoom.prototype.allow = function (c) {
     const now = Date.now();
     const r = this.rate.get(c.sessionId) ?? { win: now, n: 0 };
