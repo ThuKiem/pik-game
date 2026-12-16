@@ -12,9 +12,9 @@ export const PASSWORD = 'pik-thu-123';
 export const ACCOUNTS = [
   { id: '00000000-0000-4000-8000-00000000000a', email: 'an@pik.test', name: 'An', verified: true },
   { id: '00000000-0000-4000-8000-00000000000b', email: 'binh@pik.test', name: 'Bình', verified: true },
+  { id: '00000000-0000-4000-8000-00000000000c', email: 'chua@pik.test', name: 'Chưa xác nhận', verified: false },
   { id: '00000000-0000-4000-8000-00000000000d', email: 'dung@pik.test', name: 'Dũng', verified: true },
   { id: '00000000-0000-4000-8000-00000000000e', email: 'ha@pik.test', name: 'Hà', verified: true },
-  { id: '00000000-0000-4000-8000-00000000000c', email: 'chua@pik.test', name: 'Chưa xác nhận', verified: false },
 ];
 
 /**
