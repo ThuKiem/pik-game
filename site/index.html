@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.93</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.94</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4352,6 +4352,31 @@ if(HASH.slice(1).split(',').includes('shop')){
   if(id==='shopPreview')pane.src='./shop/index.html';
  };
  entry.onclick=()=>show('shopPreview');
+}
+// ---- phần thưởng Ngày 4 (nhiệm vụ, quà tân thủ, Pickle Pass) · bản xem trước #shop hoặc #rewards ----
+if(HASH.slice(1).split(',').some(x=>x==='shop'||x==='rewards')){
+ const entry=document.createElement('button');
+ entry.id='openRewards';entry.textContent='Phần thưởng';
+ entry.style.cssText='padding:4px 9px;border:2px solid var(--ink);background:#d9f4eb;border-radius:14px;font-size:14px;min-height:36px;margin-left:6px';
+ const shopBtn=$('openShop');if(shopBtn)shopBtn.after(entry);else $('locker').querySelector('.lk-ttl').replaceWith(entry);
+ const pane=document.createElement('iframe');
+ pane.id='rewardsPreview';pane.hidden=true;pane.title='Phần thưởng';
+ pane.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%;z-index:100;background:#fffcf3';
+ document.body.append(pane);SCR.push(pane.id);
+ pane.closeRewards=()=>{if(!pane.hidden)goBack('locker')};
+ pane.rewardsApi={
+  uid:()=>walUid(),
+  rpc:(fn,body,uid)=>accFetch('/rest/v1/rpc/'+fn,{method:'POST',auth:true,uid,body}),
+  syncWallet:(uid,w)=>{if(walSet(uid,w))walShow()},
+  openLogin:()=>{if(!pane.hidden)goBack('locker');accOpen()}
+ };
+ const previousShow=show;
+ show=function(id){
+  if(id!=='rewardsPreview'&&!pane.hidden)pane.removeAttribute('src');
+  previousShow(id);
+  if(id==='rewardsPreview')pane.src='./rewards/index.html';
+ };
+ entry.onclick=()=>show('rewardsPreview');
 }
 window.__pik.items.looks=()=>looks;window.__pik.items.lookPrep=k=>cache[k]&&lookPrep(cache[k]).base;
 // ---- chọn sân (bước 9) ----

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIK! · Phần thưởng</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b2137;font:16px system-ui;background:#e0f3ed}
+main{background:#fffcf3;max-width:1120px;height:100dvh;margin:auto;padding:clamp(10px,2vw,26px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}
+header,nav{display:flex;align-items:center;gap:8px}header{justify-content:space-between}h1{font-size:21px;margin:0 auto 0 6px}
+button{border:2px solid #1b2137;box-shadow:0 3px #1b2137;background:#fffefa;color:inherit;font:750 14px system-ui;border-radius:14px;padding:10px;cursor:pointer}
+button:hover:not(:disabled){background:#fff3b7}button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.55;cursor:not-allowed}
+[aria-pressed=true]{background:#ffda5b}nav button{flex:1;align-self:stretch;position:relative}
+.dot{position:absolute;top:-6px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#c33921;color:#fff;font-size:12px;line-height:16px;border:2px solid #1b2137;padding:0 4px}
+.pill{border-radius:30px;padding:6px 12px;font-size:13px;font-weight:800;background:#d9f4eb;color:#10554e;white-space:nowrap}
+#back{font-size:26px;line-height:24px;padding:2px 12px}
+#view{overflow:auto;min-height:0;padding:3px 5px 12px;overscroll-behavior:contain}
+h3{margin:4px 2px 8px;font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}h3 small{font-weight:700;color:#50566b;font-size:12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:14px}
+.card{border:2px solid #1b2137;border-radius:16px;background:#fffdf4;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.card.done{background:#ecfff9;border-color:#08756c}.card.got{opacity:.62}
+.card b{font-size:15px}.rw{font-size:12px;font-weight:800;color:#09655c}
+.bar{grid-column:1/-1;height:10px;border:2px solid #1b2137;border-radius:8px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:#13baa3}
+.card button{padding:7px 12px;font-size:13px;grid-row:1/3;grid-column:2}.go{background:#ffda5b}
+.fw{grid-template-columns:auto 1fr auto;background:#fff6d6;margin-bottom:14px}.fw .ic{font-size:30px;grid-row:1/3}.fw button{grid-column:3}
+.gifts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gift{border:2px solid #1b2137;border-radius:16px;background:#fffdf4;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:118px}
+.gift .d{font-size:12px;font-weight:850;text-transform:uppercase;letter-spacing:1px;color:#116861}.gift .ic{font-size:28px}.gift small{color:#50566b;font-size:11px}
+.gift.got{background:#ecfff9;border-color:#08756c}.gift.now{background:#fff3b7;box-shadow:0 0 0 3px #ffda5b}.gift.lock{opacity:.6}
+.gift.big{grid-column:span 1;background:linear-gradient(#fff6d6,#ffe9a8)}
+.gift button{padding:6px 10px;font-size:13px}
+.ph{border:2px solid #1b2137;border-radius:16px;background:#fff6d6;padding:10px 12px;margin-bottom:12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.ph .t{font:italic 1000 30px system-ui;color:#116861;grid-row:1/3}.ph .bar{grid-column:2/4}
+.tiers{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tier{border:2px solid #1b2137;border-radius:14px;background:#fffdf4;padding:6px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center;min-height:88px;justify-content:center;box-shadow:none;font-weight:700}
+.tier .n{font-size:11px;font-weight:850;color:#50566b}.tier .r{font-size:13px;font-weight:850;line-height:1.2}.tier small{font-size:11px;color:#50566b}
+.tier.open{background:#fff3b7;box-shadow:0 3px #1b2137}.tier.got{background:#ecfff9;border-color:#08756c}.tier.lock{opacity:.55}.tier.cur{outline:3px solid #13baa3}
+.tier.star .r{color:#a15c00}.tier.empty .r{color:#8a90a2;font-weight:700}
+#status{min-height:18px;font-size:13px;font-weight:750;color:#10554e;text-align:center}#status.err{color:#b91c1c}
+.note{background:#d9f4eb;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:#10554e;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.note button{padding:5px 10px;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:700px) and (orientation:portrait){main{gap:9px}nav button{padding:7px 3px;font-size:12px}.list{grid-template-columns:1fr}.gifts{grid-template-columns:repeat(3,1fr)}.gift{min-height:104px}.gift.big{grid-column:1/-1}.tiers{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.ph .t{font-size:24px}}
+@media(max-height:540px) and (orientation:landscape){main{padding:6px 6px 6px 52px;gap:6px;grid-template-rows:auto minmax(0,1fr) auto}header{position:absolute;left:4px;top:6px}header :not(#back){display:none}
+ button,nav button{font-size:12px;padding:5px}.dot{min-width:16px;height:16px;font-size:10px;line-height:12px;top:-5px}h3{font-size:13px;margin:2px 2px 5px}
+ .list{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:8px}.card{padding:6px 8px;border-radius:12px}.card b{font-size:13px}.fw{margin-bottom:8px}.fw .ic{font-size:22px}
+ .gifts{grid-template-columns:repeat(7,1fr);gap:5px}.gift{min-height:96px;padding:5px 3px}.gift .ic{font-size:20px}.gift .d{font-size:10px}.gift small{font-size:10px}.gift button{padding:3px 6px;font-size:11px}
+ .ph{padding:6px 8px;margin-bottom:6px}.ph .t{font-size:22px}.tiers{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px}.tier{min-height:66px}.tier .r{font-size:11px}
+ #status{font-size:11px;min-height:0}.note{padding:5px 8px;font-size:11px;margin-bottom:6px}}
+main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}
+</style>
+<main>
+ <header><button id="back" aria-label="Quay lại">‹</button><h1>Phần thưởng</h1><span class="pill" id="bal">Xem trước</span></header>
+ <nav></nav>
+ <div id="view"></div>
+ <div id="status" role="status" aria-live="polite"></div>
+</main>
+<script type="module">
+import {createRewardsClient, rewardMessage, timeLeft, passProgress, pendingCount, demoState} from '../rewards-api.mjs';
+
+const el=s=>document.querySelector(s),fmt=n=>'★ '+Number(n||0).toLocaleString('vi-VN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const host=window.frameElement;
+const api=host?.rewardsApi||null;
+const rw=createRewardsClient({
+ rpc:api?.rpc,
+ getUid:()=>api?.uid?.()||null,
+ onWallet:(uid,w)=>{api?.syncWallet?.(uid,w);stars=w.stars},
+});
+window.__rewardsClient=rw;
+const TABS=['Nhiệm vụ','Quà tân thủ','Pickle Pass'];
+let tab=+(new URLSearchParams(location.search).get('tab')||0)||0,stars=null,statusMsg='',statusErr=false;
+const logged=()=>!!(api&&api.uid&&api.uid());
+const data=()=>logged()?rw.state.data:demoState(Date.now());
+const now=()=>logged()?rw.serverNow():Date.now();
+const ICON={'Phụ kiện':'🎽','Sticker':'💬','Hiệu ứng':'✨','Động tác':'🙌','Giày':'👟','Trang phục':'👕','Vợt':'🏓'};
+
+function setStatus(m,err=false){statusMsg=m||'';statusErr=!!err;const s=el('#status');s.textContent=statusMsg;s.className=statusErr?'err':''}
+
+function render(){
+ const d=data();
+ el('#bal').textContent=logged()?(stars==null?'…':fmt(stars)):'Xem trước';
+ const nav=el('nav');nav.replaceChildren();
+ const counts=d?[questCount(d),d.starter?.can?1:0,passProgress(d.pass)?.claimable||0]:[0,0,0];
+ TABS.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',tab===i);
+  b.innerHTML=esc(name)+(counts[i]?'<span class="dot">'+counts[i]+'</span>':'');
+  b.onclick=()=>{tab=i;setStatus('');el('#view').scrollTop=0;render()};nav.append(b)});
+ const v=el('#view');
+ if(!d){v.innerHTML='<div class="note">Đang tải phần thưởng từ máy chủ…</div>';return}
+ let html='';
+ if(!logged())html+='<div class="note"><span>Bản xem trước với số mẫu. Đăng nhập để có tiến độ thật và nhận thưởng.</span>'+(api?.openLogin?'<button data-act="login">Đăng nhập</button>':'')+'</div>';
+ else if(d.guest)html+='<div class="note"><span>Tài khoản khách vẫn có tiến độ và nhận đồ. Gắn email để nhận Sao.</span>'+(api?.openLogin?'<button data-act="login">Gắn email</button>':'')+'</div>';
+ html+=[questsView,starterView,passView][tab](d);
+ v.innerHTML=html;
+}
+function questCount(d){return (d.quests||[]).filter(q=>q.done&&!q.claimed).length+(d.first_win?.won&&!d.first_win.claimed?1:0)}
+function claimBtn(kind,arg,label,go=true){return '<button class="'+(go?'go':'')+'" data-act="claim" data-kind="'+kind+'" data-arg="'+esc(arg??'')+'"'+(logged()?'':' disabled')+'>'+label+'</button>'}
+
+function questsView(d){
+ const t=now(),fw=d.first_win,qs=d.quests||[];
+ let h='';
+ if(fw){
+  const st=fw.claimed?'<button disabled>Đã nhận</button>':fw.won?claimBtn('first_win',null,'Nhận'):'<button disabled>Chưa thắng</button>';
+  h+='<div class="card fw'+(fw.claimed?' got':'')+'"><span class="ic">🏆</span><b>Thắng đầu ngày</b>'+st+'<span class="rw">'+fmt(fw.stars)+' · trận xếp hạng hoặc gặp bot có Sao</span></div>';
+ }
+ for(const [period,title] of [['day','Hôm nay'],['week','Tuần này']]){
+  const list=qs.filter(q=>q.period===period);if(!list.length)continue;
+  h+='<h3>'+title+'<small>'+(list[0].endsAt?'Làm mới · '+timeLeft(list[0].endsAt,t).replace('Còn ','sau '):'')+'</small></h3><div class="list">';
+  for(const q of list){
+   const pct=Math.round(Math.min(1,q.progress/q.target)*100);
+   const btn=q.claimed?'<button disabled>Đã nhận</button>':q.done?claimBtn('quest',q.id,'Nhận'):'<button disabled>'+q.progress+'/'+q.target+'</button>';
+   h+='<div class="card'+(q.claimed?' got':q.done?' done':'')+'"><b>'+esc(q.title)+'</b>'+btn+'<span class="rw">'+fmt(q.stars)+' · +'+q.xp+' XP Pass</span><div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  }
+  h+='</div>';
+ }
+ return h||'<div class="note">Chưa có nhiệm vụ.</div>';
+}
+
+function starterView(d){
+ const s=d.starter;if(!s)return '<div class="note">Chưa có quà tân thủ.</div>';
+ let h='<h3>Quà tân thủ 7 ngày<small>'+(s.next==null?'Đã nhận đủ 7 quà':s.can?'Quà ngày '+s.next+' đang chờ':'Quà ngày '+s.next+' · '+(s.nextAt?timeLeft(s.nextAt,now()).replace('Còn ','sau '):'ngày mai'))+'</small></h3><div class="gifts">';
+ for(const g of s.gifts||[]){
+  const got=g.day<=s.claimed,cur=g.day===s.next;
+  const cls=got?'got':cur&&s.can?'now':'lock';
+  const act=got?'<small>Đã nhận</small>':cur&&s.can?claimBtn('starter',null,'Nhận'):cur?'<small>Ngày mai</small>':'<small>Sau quà ngày '+(g.day-1)+'</small>';
+  h+='<div class="gift '+cls+(g.day===7?' big':'')+'"><span class="d">Ngày '+g.day+'</span><span class="ic">'+(ICON[g.group]||'🎁')+'</span><b style="font-size:13px">'+esc(g.name)+'</b>'+act+'</div>';
+ }
+ return h+'</div><div class="note" style="margin-top:12px">Đồ tân thủ là vĩnh viễn. Bỏ lỡ ngày nào thì hôm sau vẫn nhận tiếp đúng quà kế.</div>';
+}
+
+function passView(d){
+ const p=d.pass,pp=passProgress(p);
+ if(!p)return '<div class="note">Pickle Pass mở cùng mùa xếp hạng. Hiện chưa có mùa Pass đang diễn ra.</div>';
+ const t=now();
+ let h='<div class="ph"><span class="t">'+pp.tier+'<small style="font-size:13px">/'+pp.tiers+'</small></span><b>Pickle Pass · '+esc(p.name)+'</b><small class="rw">'+timeLeft(p.endsAt,t)+'</small>'+
+  '<small style="grid-column:2/4;color:#50566b;font-weight:700">'+(pp.max?'Đã xong mọi bậc':pp.into+'/'+pp.tierXp+' XP đến bậc '+(pp.tier+1))+' · XP trận hôm nay '+p.match_xp_today+'/'+p.xp_day_cap+' · thắng '+p.xp_win+', thua đánh hết '+p.xp_play+'</small>'+
+  '<div class="bar"><i style="width:'+pp.pct+'%"></i></div></div>';
+ if(pp.claimable>1)h+='<div class="note"><span>Có '+pp.claimable+' bậc đang chờ nhận.</span>'+claimBtn('pass_all',null,'Nhận tất cả')+'</div>';
+ h+='<div class="tiers">';
+ for(const r of p.rewards||[]){
+  const has=r.stars>0||r.item||r.title;
+  const label=r.stars>0?fmt(r.stars):r.item?esc(r.name||r.item):r.title?'Danh hiệu «'+esc(r.title)+'»':'—';
+  const sub=r.stars>0&&r.title?'<small>+ danh hiệu</small>':r.item&&r.title?'<small>+ «'+esc(r.title)+'»</small>':'';
+  const cls=[r.claimed&&has?'got':r.unlocked&&has?'open':r.unlocked?'':'lock',r.stars>0?'star':'',has?'':'empty',r.tier===pp.tier+1?'cur':''].join(' ');
+  const tail=!has?'':r.claimed?'<small>Đã nhận</small>':r.unlocked&&has?'<small><b>Nhận</b></small>':r.unlocked?'':'<small>🔒</small>';
+  h+='<button class="tier '+cls+'" data-act="'+(r.unlocked&&has&&!r.claimed?'claim':'')+'" data-kind="pass" data-arg="'+r.tier+'"'+(r.unlocked&&has&&!r.claimed&&logged()?'':' tabindex="-1"')+'><span class="n">Bậc '+r.tier+'</span><span class="r">'+label+'</span>'+sub+tail+'</button>';
+ }
+ return h+'</div>';
+}
+
+async function doClaim(kind,arg){
+ if(!logged()){setStatus(rewardMessage({reason:'auth'}),true);return}
+ if(kind==='pass_all'){
+  const tiers=(rw.state.data?.pass?.rewards||[]).filter(r=>r.unlocked&&!r.claimed&&(r.stars>0||r.item||r.title)).map(r=>r.tier);
+  let n=0;
+  for(const t of tiers){setStatus('Đang nhận bậc '+t+'…');const r=await rw.claim('pass',t);if(r.stale)return;if(!r.ok){setStatus(rewardMessage(r),true);break}n++;render()}
+  if(n)setStatus('Đã nhận '+n+' bậc Pass.');
+  rw.loadState().then(render).catch(()=>{});render();return;
+ }
+ setStatus('Đang nhận…');
+ const r=await rw.claim(kind,arg);
+ if(r.stale)return;
+ if(r.ok){
+  const parts=[];if(r.stars>0)parts.push('+'+fmt(r.stars));if(r.xp>0)parts.push('+'+r.xp+' XP');if(r.item)parts.push('đồ mới đã vào tủ đồ');if(r.title)parts.push('danh hiệu «'+r.title+'»');
+  setStatus(r.dup?'Phần thưởng này đã nhận trước đó.':'Đã nhận'+(parts.length?': '+parts.join(', '):'')+'.');
+ }else setStatus(rewardMessage(r),true);
+ render();
+ rw.loadState().then(render).catch(()=>{});
+}
+
+el('#view').onclick=e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+ if(b.dataset.act==='login'){api?.openLogin?.();return}
+ if(b.dataset.act==='claim')doClaim(b.dataset.kind,b.dataset.arg===''?null:b.dataset.arg);
+};
+el('#back').onclick=()=>host?.closeRewards?.();
+render();
+async function refresh(){
+ if(!logged()){render();return}
+ try{await rw.loadState();render()}catch(e){setStatus((e&&e.message)||'Không tải được phần thưởng từ máy chủ.',true);render()}
+}
+refresh();
+// Qua 0 giờ Việt Nam hoặc hết hạn chờ quà thì tải lại; còn lại chỉ vẽ lại đồng hồ.
+setInterval(()=>{
+ const d=rw.state.data,t=now();
+ const due=d&&[...(d.quests||[]).map(q=>q.endsAt),d.starter?.nextAt].some(x=>x&&t>=x);
+ if(logged()&&due)refresh();else render();
+},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+window.__rewardsCount=()=>pendingCount(data());
+</script></html>
