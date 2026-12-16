@@ -16,3 +16,5 @@ node --input-type=module -e "import {catalog} from './site/shop-catalog.mjs';con
 - Ảnh Gemini nằm ở `site/shop/`. Thứ tự ô theo các nhóm 6, 12, 12 trong danh mục. Thử màu trang phục và giày trên nhân vật hiện tại. Chưa gắn họa tiết, hiệu ứng hoặc hoạt ảnh mới vào trận.
 
 Kiểm tra bằng `node --test src/game.test.cjs src/shop.test.mjs`.
+
+Backend máy chủ (thuê, gia hạn, mua đứt, tủ đồ, quà) và API cho giao diện: xem [cua-hang-may-chu.md](cua-hang-may-chu.md).
