@@ -84,7 +84,7 @@ function bind(r) {
   // Chỉ phòng xếp hạng gửi hai tin này.
   r.onMessage('rating', (m) => {
     log(m.vsBot ? `Trận gặp máy: MMR giữ nguyên ${m.after}` : `MMR ${m.before} → ${m.after} (${m.delta > 0 ? '+' : ''}${m.delta}), bậc ${m.tier}`);
-    tell({ pik: 'rating', vsBot: m.vsBot, before: m.before, after: m.after, delta: m.delta, tier: m.tier });
+    tell({ pik: 'rating', stars: m.stars, starsWant: m.starsWant, starsReason: m.starsReason, vsBot: m.vsBot, before: m.before, after: m.after, delta: m.delta, tier: m.tier });
   });
   r.onMessage('cancel', (m) => { log(`Trận bị hủy: ${m?.reason ?? ''}`); tell({ pik: 'cancel' }); });
   r.onStateChange((s) => { state = s; });

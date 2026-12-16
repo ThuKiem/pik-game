@@ -21,7 +21,7 @@ export const ACCOUNTS = [
  * ticketGate: đặt một Promise thì yêu cầu lấy vé chờ nó xong mới trả lời (để kiểm lúc người chơi rời khi đang lấy vé);
  * ticketsWaiting: số yêu cầu đang chờ ticketGate; ticketsAborted: số yêu cầu lấy vé mà máy khách đã bỏ trước khi được trả lời.
  */
-export async function startFakeSupabase({ secret, port = 0, host } = {}) {
+export async function startFakeSupabase({ secret, port = 0, host, rankedMe } = {}) {
   if (!secret) throw new Error('cần khóa ký vé');
   const sessions = new Map(); // access_token → account
   const refresh = new Map(); // refresh_token → account
@@ -82,6 +82,10 @@ export async function startFakeSupabase({ secret, port = 0, host } = {}) {
     if (p === '/auth/v1/user' && req.method === 'GET') return me ? send(200, userOf(me)) : send(401, { msg: 'invalid JWT', error_code: 'bad_jwt' });
     if (p === '/auth/v1/logout') { sessions.delete(bearer); return send(204); }
 
+    if (rankedMe && p === '/rest/v1/rpc/pik_ranked_me' && req.method === 'POST') {
+      if (!me) return send(401, { code: '42501', message: 'Đăng nhập để xem hạng.' });
+      return send(200, rankedMe(me.id));
+    }
     if (p === '/rest/v1/rpc/pik_match_ticket' && req.method === 'POST') {
       // Giống hàm SQL: chỉ vai trò authenticated, chỉ chế độ ranked, vé sống TICKET_TTL giây.
       if (!me) return send(401, { code: '42501', message: 'permission denied for function pik_match_ticket' });

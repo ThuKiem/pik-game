@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.88</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.90</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -5373,8 +5373,22 @@ function xhErr(e){const m=String(e&&e.message||e||'lỗi lạ');
  return'Không vào được hàng chờ: '+m}
 // Gói chỗ đã giữ thành link trang trận của máy chủ (trang thử, sân vẽ từ trên xuống; chỉ dùng khi đuôi # có "xh2d"). Trang đó gửi lại kết quả qua postMessage.
 function xhMatchUrl(url,reservation){return url+'/#seat='+encodeURIComponent(JSON.stringify(reservation))}
+const xhTier=t=>({Bronze:'Đồng',Silver:'Bạc',Gold:'Vàng',Platinum:'Bạch kim',Diamond:'Kim cương',Master:'Cao thủ'})[t]||t;
 function xhRatingText(r){if(!r)return'';if(r.vsBot)return'Trận gặp máy: MMR giữ nguyên '+r.after+'.';
- return'MMR '+r.before+' → '+r.after+' ('+(r.delta>0?'+':'')+r.delta+') · Bậc '+r.tier}
+ return'MMR '+r.before+' → '+r.after+' ('+(r.delta>0?'+':'')+r.delta+') · Bậc '+xhTier(r.tier)}
+function xhReward(r){
+ if(!r||!Number.isInteger(r.stars)||r.stars<0)return '';
+ if(r.stars<r.starsWant)return (r.stars?'+'+r.stars+' ★ · ':'')+'Đã đạt trần Sao hôm nay';
+ if(r.stars)return '+'+r.stars+' ★';
+ return ({forfeit:'Bỏ trận không nhận Sao',short:'Cần đủ 60 giây và 8 pha bóng',idle:'Cần ít nhất 3 cú đánh trả',
+  unverified:'Xác nhận email để nhận Sao xếp hạng',new_account:'Cần 10 trận hợp lệ để nhận Sao xếp hạng',
+  pair_limit:'Đã gặp đối thủ này 3 trận hôm nay'})[r.starsReason]||'';
+}
+function xhWallet(uid,w){
+ if(!uid||!w||!Number.isSafeInteger(w.rev)||w.rev<0||!Number.isSafeInteger(w.stars)||w.stars<0)return;
+ if(WAL.srv?.uid===uid&&WAL.srv.rev!=null&&w.rev<=WAL.srv.rev)return;
+ if(walSet(uid,w))walShow();
+}
 // ===XẾP HẠNG THỬ: MÀN===
 const XH={url:xhServer(HASH,location.hostname),st:'idle',msg:'',client:null,q:null,queued:null,m:null,rating:null,t0:0,lib:null,tick:0,closeAt:0,gen:0,ab:null};
 function xhLib(){if(window.Colyseus)return Promise.resolve(window.Colyseus);
@@ -5385,7 +5399,7 @@ function xhLib(){if(window.Colyseus)return Promise.resolve(window.Colyseus);
 // mọi kết quả đến muộn của lượt cũ (vé, vào hàng, tin queued/matched) bị bỏ qua, và kết nối hàng chờ mở muộn thì đóng ngay.
 async function xhStart(){if(XH.st==='busy'||XH.st==='queue'||XH.st==='match')return;
  const g=++XH.gen,ab=XH.ab=typeof AbortController==='function'?new AbortController():null,live=()=>g===XH.gen;
- Object.assign(XH,{st:'busy',msg:'Đang lấy vé vào trận…',rating:null,m:null,queued:null});xhRender();
+ Object.assign(XH,{uid:ACC.s?.uid,st:'busy',msg:'Đang lấy vé vào trận…',rating:null,m:null,queued:null});xhRender();
  try{const C=await xhLib();if(!live())return;
   const ticket=await xhTicket(ab&&ab.signal);if(!live())return;XH.ab=null;XH.msg='Đang vào hàng chờ…';xhRender();
   XH.client=new C.Client(XH.url);
@@ -5413,24 +5427,88 @@ function xhFrameBtn(){const b=$('xhClose');if(!b)return;b.textContent=XH.st!=='m
 function xhCloseFrame(){const f=$('xhFrame');if(f)f.remove()}
 function xhOnFrame(e){if(!XH.url)return;const f=$('xhFrame'),fr=f&&f.querySelector('iframe');
  if(!fr||e.source!==fr.contentWindow||e.origin!==new URL(XH.url).origin)return;const d=e.data||{};
- if(d.pik==='rating'){XH.rating={vsBot:!!d.vsBot,before:+d.before,after:+d.after,delta:+d.delta,tier:String(d.tier||'')};XH.st='done';xhFrameBtn();xhRender()}
+ if(d.pik==='rating'&&XH.uid===walUid()){if(HASH.includes('acclocal'))xhWallet(XH.uid,d.wallet);XH.rating={stars:d.stars,starsWant:d.starsWant,starsReason:d.starsReason,vsBot:!!d.vsBot,before:+d.before,after:+d.after,delta:+d.delta,tier:String(d.tier||'')};XH.st='done';xhFrameBtn();xhRender()}
  else if(d.pik==='cancel'){XH.st='idle';XH.msg='Trận bị hủy vì một bên không vào kịp. Không tính kết quả.';xhCloseFrame();xhRender()}
  else if(d.pik==='left'&&XH.st==='match'){XH.st='idle';XH.msg='Đã rời phòng trận.';xhFrameBtn();xhRender()}}
-function xhRender(){if(!XH.url||$('xh').hidden)return;const B=$('xhBody');B.innerHTML='';
+// Hồ sơ chỉ đọc. Tách yêu cầu này khỏi việc lấy vé và hủy khi rời màn hình.
+let xhRead=null;
+function xhProfile(){
+ const panel=$('xhProfile'),uid=ACC.s?.uid;
+ xhRead?.abort();xhRead=null;
+ panel.hidden=!uid||$('xh').hidden||!['idle','done'].includes(XH.st);
+ panel.replaceChildren();if(panel.hidden)return;
+ const controller=xhRead=new AbortController();
+ const alive=()=>controller===xhRead&&ACC.s?.uid===uid&&!$('xh').hidden;
+ panel.textContent='Đang tải hồ sơ…';
+ const timer=setTimeout(()=>controller.abort(),8000);
+ accFetch('/rest/v1/rpc/pik_ranked_me',{method:'POST',auth:true,uid,body:{},signal:controller.signal})
+ .then(p=>{
+  if(!alive())return;
+  if(!Number.isFinite(p?.mmr)||!p.stars||!p.eligible)throw Error();
+  xhWallet(uid,{stars:p.stars.balance,rev:p.stars.rev});
+  panel.replaceChildren();
+  const put=(parent,tag,text,cls='')=>{
+   const e=document.createElement(tag);e.className=cls;e.textContent=text;parent.append(e);return e
+  };
+  const tier=xhTier;
+  const box=put(panel,'div','','xhCard');
+  const season=p.season,stats=p.season_stats,next=p.next_tier,s=p.stars;
+  const title=put(box,'div','','xhRow');
+  put(title,'strong',season?.name||'Ngoài mùa giải');
+  put(title,'span','★ '+s.balance,'xhBalance');
+  const rank=put(box,'div','','xhRank');
+  put(rank,'span','★','xhMedal');
+  put(rank,'b',tier(p.tier)+' · '+p.mmr+' MMR');
+  if(next){
+   const start=({Bronze:0,Silver:1100,Gold:1250,Platinum:1400,Diamond:1550})[p.tier]||0;
+   const bar=put(box,'progress','');bar.max=Math.max(1,next.min_mmr-start);bar.value=Math.max(0,p.mmr-start);
+   const msg='Còn '+Math.max(0,next.min_mmr-p.mmr)+' MMR lên '+tier(next.name);
+   bar.setAttribute('aria-label',msg);put(box,'div',msg,'xhSmall');
+  }else put(box,'div','Đã đạt bậc cao nhất','xhSmall');
+  const row=put(box,'div','','xhRow');
+  put(row,'span','Thắng '+(season?stats?.won??0:p.ranked_won)+'/'+(season?stats?.played??0:p.ranked_played));
+  put(row,'span','Hôm nay '+s.match_today+'/'+s.match_cap+' ★');
+  if(season){
+   const end=new Date(season.ends_at);
+   if(Number.isFinite(+end))put(box,'div','Đến '+end.toLocaleDateString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})+' · '+(stats?.stars||0)+' ★ mùa này','xhSmall');
+  }
+  const e=p.eligible,need=[];
+  if(!e.verified)need.push('xác nhận email');
+  if(e.played<e.need_played)need.push('chơi thêm '+(e.need_played-e.played)+' trận hợp lệ');
+  if(need.length)put(panel,'div','Để nhận Sao khi đấu với người, hãy '+need.join(' và ')+'.','xhNotice');
+  if(s.match_today>=s.match_cap)put(panel,'div','Đã đạt trần Sao từ trận hôm nay.','xhNotice');
+  const history=put(panel,'details','','xhHistory');
+  put(history,'summary','Lịch sử mùa');
+  const rows=Array.isArray(p.history)?p.history.slice(0,20):[];
+  if(!rows.length)put(history,'p','Chưa có mùa đã chốt.');
+  for(const h of rows){
+   const line=put(history,'div','','xhSeason');
+   const label=put(line,'div','','xhRow');
+   put(label,'strong',h.name);put(label,'b',h.stars+' ★');
+   put(line,'div',tier(h.final_tier)+' · '+h.final_mmr+' MMR · Đỉnh '+h.peak_mmr+' · Thắng '+h.won+'/'+h.played,'xhSmall');
+  }
+ }).catch(()=>{
+  if(!alive())return;
+  panel.textContent='Chưa tải được hồ sơ. ';
+  const b=document.createElement('button');b.textContent='Thử lại';b.onclick=xhProfile;panel.append(b)
+ }).finally(()=>clearTimeout(timer))
+}
+function xhResult(r){return [xhRatingText(r),xhReward(r)].filter(Boolean).join(' · ')}
+function xhRender(){if(!XH.url||$('xh').hidden)return;if(XH.uid!==ACC.s?.uid&&XH.st==='done'){XH.rating=null;XH.st='idle';XH.msg=''}xhProfile();const B=$('xhBody');B.innerHTML='';
  const add=(h,t)=>{B.insertAdjacentHTML('beforeend',h);const el=B.lastElementChild;if(t!==undefined)el.textContent=t;return el};
  if(XH.msg)add('<div class="mpst"></div>',XH.msg);
- const quick=()=>{if(XH.st!=='idle'&&XH.st!=='done')return;add('<button><span>Phòng 1v1 thường</span><small>Không cần đăng nhập · không tính MMR</small></button>').onclick=svxQuick};
+ const quick=()=>{if(XH.st!=='idle'&&XH.st!=='done')return;add('<button class="xhQuick"><span>Phòng 1v1 thường</span><small>Không cần đăng nhập · không tính MMR</small></button>').onclick=svxQuick};
  if(!ACC.s){add('<div class="muted" style="text-align:center"></div>','Đăng nhập để chơi xếp hạng. Máy chủ trận lấy tài khoản từ vé vào trận có chữ ký.');
   add('<button class="cta"><span>Đăng nhập</span></button>').onclick=()=>accOpen();quick();return}
  add('<div class="muted" style="text-align:center"></div>','Tài khoản: '+(ACC.s.email||'đã đăng nhập')+' · Tên: '+myName());
  if(XH.st==='queue'&&XH.queued){const q=XH.queued,bx=add('<div class="mpbox"><div class="lbl">Đang tìm đối thủ</div><div class="mpcode"></div><div class="mplink"></div></div>');
   bx.querySelector('.mpcode').textContent=Math.floor((Date.now()-XH.t0)/1000)+'s';
-  bx.querySelector('.mplink').textContent='MMR '+q.mmr+' · Bậc '+q.tier+' · Chờ '+q.botAfter+' giây chưa có ai thì gặp máy';
+  bx.querySelector('.mplink').textContent='MMR '+q.mmr+' · Bậc '+xhTier(q.tier)+' · Chờ '+q.botAfter+' giây chưa có ai thì gặp máy';
   add('<button>Rời hàng chờ</button>').onclick=xhCancel;return}
  if(XH.st==='busy'){add('<div class="muted" style="text-align:center"></div>',XH.msg?'':'Đang kết nối…');return}
  if(XH.st==='match'||XH.st==='done'){const m=XH.m||{},o=m.opponent||{};
   add('<div class="mpbox"><div class="lbl"></div></div>').firstChild.textContent='Gặp '+(o.bot?'máy':'')+(o.name?(o.bot?' · ':'')+o.name:'')+(m.side===1?' · Bạn ở phía trên':' · Bạn ở phía dưới');
-  if(XH.rating)add('<div class="mpbox" style="text-align:center;font-weight:800"></div>',xhRatingText(XH.rating));
+  if(XH.rating)add('<div class="mpbox" style="text-align:center;font-weight:800"></div>',xhResult(XH.rating));
   else add('<div class="muted" style="text-align:center"></div>',$('xhFrame')?'Trận đang mở trên trang trận của máy chủ. Hết trận, kết quả và MMR hiện ở đây.':'Đang vào trận trên sân 3D… Hết trận, kết quả và MMR hiện ở đây.');
   if(XH.st==='done'||(!$('xhFrame')&&!SVX.on))add('<button class="cta"><span>Vào hàng lại</span></button>').onclick=()=>{xhCloseFrame();XH.st='idle';xhStart()};
   if(XH.st==='done'&&!SVX.on&&!$('xhFrame'))quick();
@@ -5438,10 +5516,28 @@ function xhRender(){if(!XH.url||$('xh').hidden)return;const B=$('xhBody');B.inne
  add('<div class="muted" style="text-align:center"></div>','Ghép với người gần MMR, chờ lâu thì gặp máy. Trận gặp máy không đổi MMR.');
  add('<button class="cta"><span>Vào hàng chờ</span><small>Luật nhanh · 1 đấu 1</small></button>').onclick=xhStart;quick()}
 if(XH.url){
- document.head.insertAdjacentHTML('beforeend',`<style>#xhFrame{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
+ document.head.insertAdjacentHTML('beforeend',`<style>#xh .col{background:#fffaf0;color:#20283c}
+#xh .top{background:#fffaf0}
+#xhProfile{display:grid;gap:10px;font:650 15px/1.35 system-ui;overflow-wrap:anywhere}
+#xhProfile[hidden]{display:none}
+.xhCard,.xhHistory{background:#fffdf7;border:2px solid #20283c;border-radius:16px;box-shadow:0 3px #20283c;padding:12px 16px}
+.xhCard{background:linear-gradient(150deg,#fff4c6,#fffdf7 68%);text-align:center}
+.xhRow,.xhRank{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.xhRank{justify-content:center;font:800 24px/1.1 'Baloo 2',system-ui;margin:6px auto}
+.xhBalance,.xhNotice{background:#ffea98;border-radius:10px;padding:4px 10px}
+.xhMedal{background:#ffd449;border:3px solid #b57412;box-shadow:inset 0 0 0 3px #ffe69d,0 2px #20283c;color:#73440d;border-radius:50%;width:42px;line-height:36px}
+.xhCard progress{width:100%;height:13px;accent-color:#098776}
+.xhSmall{font-size:13px;color:#505971;margin:4px 0 8px}
+.xhSeason{border-top:1px solid #ccd0d6;margin-top:9px;padding-top:8px}
+.xhHistory summary{cursor:pointer}
+#xhBody button.xhQuick{background:#78dfd0}#xhBody .xhQuick small{display:block;margin-top:3px}
+#oTip .xhBonus{display:block;margin:6px auto;padding:6px 10px;border-radius:12px;background:#fff0b7;font-weight:800;color:#563c09}
+@media(max-height:440px) and (orientation:landscape){#xh .col{display:grid;grid-template-columns:1fr 1fr;max-width:860px;align-content:start}#xh .top,#xhFoot,#xhBody:only-child{grid-column:1/-1}#xhProfile[hidden]+#xhBody{grid-column:1/-1}#xh .grow{display:none}.xhCard{padding:6px}.xhRank{font-size:18px}.xhMedal{width:30px;line-height:24px}#xhProfile{font-size:13px}}
+#xhFrame{position:fixed;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
 #xhFrame iframe{flex:1;border:0;width:100%}#xhFrame button{margin:8px auto calc(8px + env(safe-area-inset-bottom));padding:10px 22px;border-radius:999px;font-weight:800}</style>`);
  $('home').insertAdjacentHTML('afterend',`<section class="scr" id="xh" hidden><div class="col">
  <div class="top"><button class="rnd" id="xhBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Xếp hạng (thử)</div></div>
+ <div id="xhProfile" hidden></div>
  <div id="xhBody" style="display:flex;flex-direction:column;gap:12px"></div>
  <div class="grow"></div>
  <div class="muted" id="xhFoot" style="font-size:12px;text-align:center"></div>
@@ -5449,7 +5545,7 @@ if(XH.url){
  SCR.push('xh');$('xhFoot').textContent='Bản thử, máy chủ trận '+XH.url+'. Trận đánh trên sân 3D, máy chủ làm trọng tài.';
  {const b=$('bOnl');b.disabled=false;b.innerHTML='Xếp hạng<small>Bản thử · 1 đấu 1</small>';b.onclick=()=>show('xh')}
  $('xhBack').onclick=()=>{if(XH.st==='queue'||XH.st==='busy')xhCancel();goBack('home')};
- {const f=show;show=function(id){if(id!=='xh'&&(XH.st==='queue'||XH.st==='busy'))xhCancel();f(id);if(id==='xh')xhRender()}}
+ {const f=show;show=function(id){if(id!=='xh'&&(XH.st==='queue'||XH.st==='busy'))xhCancel();f(id);if(id==='xh')xhRender();else{xhRead?.abort();xhRead=null}}}
  addEventListener('message',xhOnFrame);
  {const f=accHomeBtn;accHomeBtn=function(){f();xhRender()}}
 }
@@ -5491,7 +5587,7 @@ function svxCore(room,opt={}){
  room.onMessage('resume',e=>emit('resume',{replay:!!(e&&e.replay)}));
  room.onMessage('end',e=>{c.phase='ended';c.tr=null;c.score=pair(e.score);c.ended={winner:loc(e.winner),score:c.score.slice(),reason:e.reason,forfeit:!!e.forfeit};emit('end',c.ended)});
  room.onMessage('reject',e=>{c.rejects.push(e);emit('reject',e)});
- room.onMessage('rating',m=>{c.rating={vsBot:!!m.vsBot,before:+m.before,after:+m.after,delta:+m.delta,tier:String(m.tier||'')};emit('rating',c.rating)});
+ room.onMessage('rating',m=>{c.rating={stars:m.stars,starsWant:m.starsWant,starsReason:m.starsReason,wallet:m.wallet,season:m.season,vsBot:!!m.vsBot,before:+m.before,after:+m.after,delta:+m.delta,tier:String(m.tier||'')};emit('rating',c.rating)});
  room.onMessage('cancel',m=>{c.cancel={reason:m&&m.reason||''};emit('cancel',c.cancel)});
  room.onStateChange(s=>{if(c.side==null||!s)return;if(s.phase)c.phase=s.phase;const t=c.now();
   s.players&&s.players.forEach(p=>{if(p.side===c.side){c.meName=p.name;return}
@@ -5544,7 +5640,7 @@ async function svxRestore(){
   if(x.uid!==walUid())throw Error();
   const r=await new C.Client(XH.url).reconnect(x.token);
   if(g!==XH.gen||x.uid!==walUid()){await r.leave(true);throw Error()}
-  XH.st=x.ranked?'match':'idle';XH.msg='';
+  XH.uid=x.uid;XH.st=x.ranked?'match':'idle';XH.msg='';
   await svxStart(r,{ranked:x.ranked,back:'xh'});
  }catch{
   if(g!==XH.gen)return;
@@ -5575,7 +5671,7 @@ async function svxStart(room,o={}){
   resume:()=>svxNote(''),
   end:e=>{if(SVX.ready)svxEnd(e)},
   reject:e=>svxReject(e),
-  rating:r=>svxRating(r),
+  rating:r=>{if(SVX.c===c&&SVX.on&&SVX.ranked&&XH.uid===walUid())svxRating(r)},
   cancel:e=>svxQuit((e?.reason||'Trận bị hủy vì một bên không vào kịp')+'. Không tính kết quả.'),
   drop:()=>svxNote('Mất kết nối với máy chủ trận. Đang vào lại…'),
   reconnect:()=>svxNote(''),
@@ -5649,8 +5745,13 @@ function svxEnd(e){if(SVX.ended&&SVX.shown)return;SVX.ended=e;svxForget();SVX.pr
 function svxReject(e){const c=SVX.c;dlog('SVX reject',e.type,e.reason);
  if(e.type==='hit'&&SVX.pred){SVX.pred=null;const st=c.ballAt(c.now());if(st)svxSetB(st)}
  if(e.type==='serve'&&SVX.ready&&c.phase==='serve'&&c.serveEv)svxServe(c.serveEv)}
-function svxRating(r){SVX.rating=r;if(XH.url&&SVX.ranked){XH.rating=r;XH.st='done'}
- if(SVX.shown&&!$('over').hidden)$('oTip').innerHTML='<b>Kết quả:</b> '+xhRatingText(r).replace(/[<>&]/g,'')}
+function xhShowResult(r){
+ const tip=$('oTip');tip.textContent=xhRatingText(r);
+ const msg=xhReward(r);if(!msg)return;
+ const badge=document.createElement('span');badge.className='xhBonus';badge.textContent=msg;tip.append(badge)
+}
+function svxRating(r){SVX.rating=r;if(XH.url&&SVX.ranked){if(HASH.includes('acclocal'))xhWallet(XH.uid,r.wallet);XH.rating=r;XH.st='done'}
+ if(SVX.shown&&!$('over').hidden)xhShowResult(r)}
 // rời chế độ trận qua máy chủ, về màn trước. msg: câu báo ở màn Xếp hạng (hoặc trang chủ)
 function svxQuit(msg){if(!SVX.on||SVX.quitting)return;SVX.quitting=true;svxForget();
  const c=SVX.c,mid=!SVX.ended&&!!c&&!c.left&&SVX.ready,s=SVX.saved;
@@ -5718,7 +5819,7 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
  $('oT').textContent=w===0?'Bạn thắng!':svxOpp()+' thắng';$('oS').textContent=score[0]+' – '+score[1];
  $('oSub').textContent=myName()+' đấu '+svxOpp()+' · '+(SVX.ranked?'Xếp hạng thử':'Phòng 1v1')+' · Luật '+RULES[rules].name.toLowerCase()+(SVX.ended.forfeit&&SVX.ended.reason?' · '+SVX.ended.reason:'');
  $('bAgain').hidden=true;if(SVX.btn==null)SVX.btn=$('bChange').innerHTML;$('bChange').textContent=SVX.back==='xh'&&XH.url?'Về màn Xếp hạng':'Về trang chủ';
- $('oTip').innerHTML=SVX.rating?'<b>Kết quả:</b> '+xhRatingText(SVX.rating).replace(/[<>&]/g,''):SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
+ if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
 {const f=pauseGame;pauseGame=()=>{if(!SVX.on)return f();if(!inMatch()||state==='over')return;$('pause').hidden=false;$('bRestart').hidden=true}}
 {const f=showExplain;showExplain=(k,t)=>{if(SVX.on)return;f(k,t)}}
 {const f=say;say=(t,d,cls)=>{if(SVX.on&&typeof t==='string')t=t.replace(/^Máy giao/,svxOpp()+' giao');f(t,d,cls)}}
