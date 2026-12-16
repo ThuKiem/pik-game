@@ -176,3 +176,26 @@ test('Tạo âm thanh bóng tại máy và chỉ tải tệp khán giả có s�
   assert.equal(samples.length,16);
   assert.ok(samples.every(Boolean));
 });
+
+test('Lối chơi: Xoáy và Tay đập đổi lần nảy đầu, Vua bao sân lao người có hồi chiêu', () => {
+  const ctx={W:6.1,L:13.41,P:{},B:{},ATH:[],hooks:{},onHook(k,f){(this.hooks[k]=this.hooks[k]||[]).push(f)}};
+  ctx.onHook=ctx.onHook.bind(ctx);
+  vm.runInNewContext(section('function lcKick(', '// Bậc thầy Kitchen: vòng canh nhịp'),ctx);
+  const T=(spin,passive={})=>({T:{spin,passive}});
+  assert.equal(ctx.lcKick(T(1),'drive'),0); // Toàn diện + Cân bằng: như v.94
+  assert.equal(ctx.lcKick(T(1),'dink'),0);
+  assert.equal(JSON.stringify(ctx.lcKick(T(1.04,{driveKick:1.1}),'drive')),'[1.1,1.04]');
+  assert.equal(JSON.stringify(ctx.lcKick(T(1.04),'dink').map(v=>+v.toFixed(2))),'[0.96,1]');
+  assert.equal(ctx.lcKick(T(1.04),'lob'),0);
+  const A={T:{passive:{dive:.35,diveCooldown:2}},diveCd:0};ctx.ATH.push(A);
+  const corner={x:2.8,z:-1},mid={x:0,z:-3};
+  assert.equal(ctx.lcDive(A,.2,mid),false); // không phải góc chết
+  assert.equal(ctx.lcDive(A,.5,corner),false); // quá xa
+  assert.equal(ctx.lcDive(A,.2,corner),true);
+  assert.equal(ctx.lcDive(A,.2,corner),false); // cùng pha
+  ctx.hooks.point.forEach(f=>f());
+  assert.equal(ctx.lcDive(A,.2,corner),false); // pha kế tiếp vẫn nghỉ
+  ctx.hooks.point.forEach(f=>f());
+  assert.equal(ctx.lcDive(A,.2,corner),true);
+  assert.equal(ctx.lcDive({T:{passive:{pingBoost:true}},diveCd:0},.1,corner),false);
+});
