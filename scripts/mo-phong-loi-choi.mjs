@@ -44,7 +44,8 @@ for (const s of STYLES) for (const p of PADS) {
   if (only && !only.includes(s + '/' + p)) continue;
   for (let i = 0; i < N; i++) jobs.push({ style: s, paddle: p, seed: 1000 + i, ...plan(i), me: CHARS[i % 6], ai: CHARS[(i + 1 + (i / 6 | 0)) % 6] });
 }
-const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+// CHROME=<đường dẫn Chromium> khi máy không tải được trình duyệt của Playwright
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: [...(process.env.CHROME ? ['--no-sandbox', '--no-zygote', '--in-process-gpu', '--ignore-gpu-blocklist'] : []), '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 // mỗi luồng tải trang một lần rồi chơi liên tiếp nhiều trận bằng window.__pik.sim; đặt lại hạt giống trước mỗi trận
 async function openPage() {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
