@@ -325,7 +325,9 @@ Vào một mình: `joinOrCreate('pik_doi_cho', {ticket, name, char, style, core}
 - Hủy tìm: `room.leave()`. Hủy rồi vào lại cần vé mới. Ghép xong mà chưa kịp vào trận thì chỗ được giữ 20 giây.
 - `matched.bots` > 0 hoặc `kind = hang_bot`: giao diện hiện **có BOT** và **không tính MMR** trước khi vào trận (`mmrCounted: false`).
 - Lịch thêm bot *(đề xuất theo yêu cầu)*: đủ 4 người thì ghép ngay; từ giây 10 nhận 3 người + 1 bot, từ giây 20 nhận 2 + 2, từ giây 25 nhận 1 + 3.
-- MMR tìm đối thủ của một cặp = 60% người cao + 40% người thấp. Cặp xếp hạng chênh trong cặp quá 400 không vào được `doi_hang` (lỗi `[pair-gap]`), vẫn chơi `doi_thuong` được.
+- MMR tìm đối thủ của một cặp = 60% người cao + 40% người thấp. Cặp xếp hạng chênh trong cặp quá 400 không tìm được `doi_hang` (chủ nhóm nhận `reject {type: 'find', reason: '[pair-gap] …'}`), vẫn chơi `doi_thuong` được.
+- Ưu tiên đủ 4 người thật; cặp tự lập gặp cặp tự lập trước; bốn người lẻ thì người cao nhất + thấp nhất gặp hai người giữa. Có bot: cặp một đội, người lẻ sang đội kia; hai người lẻ chia hai đội. Bot lấp chỗ theo MMR trung bình, tối đa Vừa.
+- Ghép xong mà máy chủ không tạo được trận: `match-failed`; người lẻ bị đóng kết nối 4005 (vào hàng lại ngay với vé mới), nhóm vẫn giữ, chủ nhóm bấm `find` lại.
 
 ## 6. Nhóm và mời bạn `pik_doi_nhom`
 
@@ -334,8 +336,8 @@ Tạo nhóm: `create('pik_doi_nhom', {ticket, name, char, style, core})`. Mời:
 Máy chủ → máy khách:
 
 ```json
-{ "type": "party", "code": "aB3xYz9Q", "leader": 0, "you": 1, "mode": "doi_hang", "rules": "fast",
-  "members": [ { "slot": 0, "name": "Trung", "char": "kens", "team": 0 }, { "slot": 1, "name": "Lan", "char": "moon", "team": 0 } ] }
+{ "type": "party", "code": "aB3xYz9Q", "leader": 0, "you": 1, "mode": "doi_hang", "rules": "fast", "queued": false,
+  "members": [ { "slot": 0, "name": "Trung", "char": "kens", "team": 0, "ticketOk": true }, { "slot": 1, "name": "Lan", "char": "moon", "team": 0, "ticketOk": true } ] }
 ```
 
 Máy khách → máy chủ:
@@ -346,7 +348,8 @@ Máy khách → máy chủ:
 | `team` | ai cũng được, chỉ ở `doi_ban` | `{team: 0 \| 1}` đổi đội |
 | `find` | chủ nhóm | bắt đầu tìm (`doi_hang`, `doi_thuong`: tối đa 2 người, luôn cùng đội) hoặc vào trận ngay (`doi_ban`: 2–4 người, chỗ trống là bot) |
 | `cancel` | chủ nhóm | hủy tìm |
-| `kick` | chủ nhóm | `{slot}` |
+| `kick` | chủ nhóm | `{slot}` (người bị mời ra nhận mã đóng 4007) |
+| `ticket` | thành viên có `ticketOk: false` | `{ticket}` vé mới đúng chế độ của nhóm |
 
 Máy chủ gửi thêm `queued`, `waiting`, `matched`, `match-failed` như mục 5 vào phòng nhóm. `mode` của nhóm phải khớp `mode` trong vé của **từng** người; người có vé khác chế độ nhận `[ticket]` khi chủ nhóm bấm `find` và phải lấy vé mới (máy chủ gửi `party-need-ticket {slot}`, người đó gửi `ticket {ticket}`).
 
