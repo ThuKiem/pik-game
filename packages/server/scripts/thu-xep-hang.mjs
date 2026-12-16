@@ -11,7 +11,7 @@ import path from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { startServer, ranked, MemoryStore, resetQueue } from '../src/index.ts';
+import { startServer, doublesFromEnv, doubles, queue2, MemoryStore2, ranked, MemoryStore, resetQueue } from '../src/index.ts';
 import { TIERS, tierOf } from '../src/rating.ts';
 import { STAR_RULES, vnDay } from '../src/rewards.ts';
 import { startFakeSupabase, ACCOUNTS, PASSWORD } from '../test/gia-supabase-http.mjs';
@@ -43,15 +43,35 @@ function rankedMe(uid) {
   };
 }
 const sb = await startFakeSupabase({ secret, port: 8767, rankedMe });
-const srv = await startServer({ port: 2567, ranked: true, ticketSecret: secret, requireVerified });
+const srv = await startServer({ port: 2567, doubles: doublesFromEnv(), ranked: true, ticketSecret: secret, requireVerified });
 ranked.store = store;
+// Ví thử dùng chung với 1v1. Máy chủ thật ghi bằng pik_record_match2.
+const tranDoi = [];
+class DemoStore2 extends MemoryStore2 {
+  async record2(p) {
+    const out = await super.record2(p);
+    if (out.dup) return out;
+    const day = vnDay(store.clock());
+    for (const seat of out.seats) {
+      if (!seat.user_id) continue;
+      const w = store.wallet(seat.user_id);
+      if (w.day !== day) { w.day = day; w.today = 0; }
+      seat.stars = Math.min(seat.stars_want, Math.max(0, STAR_RULES.matchCap - w.today));
+      if (seat.stars) { w.stars += seat.stars; w.today += seat.stars; w.rev++; }
+      seat.wallet = { stars: w.stars, rev: w.rev };
+    }
+    tranDoi.push(out);
+    return out;
+  }
+}
+if (doublesFromEnv()) doubles.store = queue2.store = new DemoStore2();
 if (process.env.XH_BOT_AFTER) resetQueue({ botAfter: Number(process.env.XH_BOT_AFTER) });
 
 // Kết quả đã ghi (chỉ có ở môi trường thử này), để đối chiếu với số trên màn hình game.
 function report() {
   return {
     ghiKetQuaDaGoi: store.calls,
-    soTran: store.matches.size,
+    soTran: store.matches.size, tranDoi,
     tran: [...store.matches.values()].map(({ rec, out }) => ({ maTran: rec.matchId, gapMay: out.vsBot, benThang: rec.winner, tySo: rec.score, boTran: rec.forfeit, nguoiChoi: out.players })),
     mmr: Object.fromEntries([...store.ratings].map(([uid, r]) => [ACCOUNTS.find((a) => a.id === uid)?.email ?? uid, r])),
     vi: Object.fromEntries([...store.wallets].map(([uid, w]) => [ACCOUNTS.find((a) => a.id === uid)?.email ?? uid, w])),
