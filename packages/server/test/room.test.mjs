@@ -9,7 +9,8 @@ import { startServer, config } from './server-under-test.mjs';
 import { until, sleep, roomOf, cut, pair as pairAt } from './helpers.mjs';
 import { latencyCase } from './latency-case.mjs';
 
-const SCALE = 6;
+// Timer thô trên Windows: giới hạn hệ số tua, giữ nguyên ngưỡng kiểm độ trễ.
+const SCALE = process.platform === 'win32' ? 2 : 6;
 let srv, url;
 before(async () => {
   config.timeScale = SCALE;
@@ -29,9 +30,9 @@ test('trang thử và đường kiểm tra sống được phục vụ cùng c�
   }
 });
 
-test('hai máy khách qua mạng (trễ 150 ms khứ hồi) chơi hết trận và nhận cùng lượt giao, tỷ số, kết quả', { timeout: 120_000 }, async () => {
+test('hai máy khách qua mạng (trễ 150 ms khứ hồi) chơi hết trận và nhận cùng lượt giao, tỷ số, kết quả', { timeout: 240_000 }, async () => {
   const { late, hits } = await latencyCase({ srv, url, scale: SCALE });
-  // Đồng hồ tua nhanh 6 lần nên độ rung của bộ hẹn giờ cũng bị nhân lên; cho phép rất ít cú tới trễ.
+  // Đồng hồ tua nhanh nên độ rung của bộ hẹn giờ cũng bị nhân lên; cho phép rất ít cú tới trễ.
   // Trên máy có bộ hẹn giờ thô (Windows mặc định khoảng 15,6 ms) mức rung này vượt ngưỡng: khi đó xem do-tre-that.mjs.
   assert.ok(late.length <= Math.max(2, 0.03 * hits), JSON.stringify(late));
 });
@@ -113,4 +114,21 @@ test('tải lại trang: vào lại bằng mã vào lại từ một máy khách
   await until(() => b.events.some((e) => e.type === 'resume'), 5000);
   await room2.leave(true);
   await b.stop();
+});
+
+test('phòng 3D chỉ đếm ngược khi cả hai đã tải xong, ready trùng không thay người còn lại', async () => {
+  const a = await new Client(url).create('pik_1v1', { wait3d: true });
+  const b = await new Client(url).joinById(a.roomId, { wait3d: true });
+  try {
+    const room = roomOf({ room: a });
+    a.send('ready3d', {});
+    a.send('ready3d', {});
+    await sleep(150);
+    assert.equal(room.engine.phase, 'waiting');
+    room.engine.advance(16);
+    assert.deepEqual(room.engine.score, [0, 0]);
+    b.send('ready3d', {});
+    await until(() => room.engine.phase === 'countdown');
+    assert.deepEqual(room.engine.score, [0, 0]);
+  } finally { await Promise.all([a.leave(), b.leave()]); }
 });

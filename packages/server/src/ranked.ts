@@ -47,7 +47,7 @@ export const ranked = {
   /** Tạo phòng trận cho một cặp đã ghép (kiểm thử thay được để giả lỗi). */
   createMatchRoom: (matchId: string): Promise<IRoomCache> => matchMaker.createRoom(ROOM_RANKED, { matchId }),
   /** Giữ chỗ cho một người trong phòng trận (kiểm thử thay được để giả lỗi). */
-  reserveSeat: (room: IRoomCache, seat: string, name: string | undefined) => matchMaker.reserveSeatFor(room, { seat, name }),
+  reserveSeat: (room: IRoomCache, seat: string, name: string | undefined, wait3d = false) => matchMaker.reserveSeatFor(room, { seat, name, wait3d }),
 };
 
 /** Mã đóng kết nối hàng chờ khi máy chủ không tạo được trận: máy khách vào hàng lại được ngay. */
@@ -74,7 +74,7 @@ export class QueueRoom extends Room {
     this.onMessage('*', (c, type) => c.send('reject', { type: String(type), reason: 'unknown-message' }));
   }
 
-  async onJoin(client: Client, options: { ticket?: unknown; name?: unknown } = {}) {
+  async onJoin(client: Client, options: { ticket?: unknown; name?: unknown; wait3d?: boolean } = {}) {
     // uid lấy từ vé vào trận có chữ ký (pik_match_ticket trên Supabase), không lấy từ máy khách.
     if (!ranked.ticketSecret) throw new Error('máy chủ chưa có khóa vé vào trận');
     let uid: string;
@@ -89,7 +89,7 @@ export class QueueRoom extends Room {
     // Giữ chỗ cho uid ngay, trước lần chờ đọc MMR: hai tab vào gần như cùng lúc thì tab sau bị từ chối,
     // thay vì cả hai cùng qua bước kiểm rồi tab sau ghi đè chỗ chờ của tab đầu.
     if (ranked.queue.has(uid) || waiting.has(uid)) throw new Error('tài khoản này đang ở hàng chờ');
-    const entry: Waiting = { client, room: this };
+    const entry: Waiting = { client, room: this, wait3d: options.wait3d === true };
     waiting.set(uid, entry);
     this.uidOf.set(client.sessionId, uid);
     let mmr: number;
@@ -120,7 +120,7 @@ export class QueueRoom extends Room {
   }
 }
 
-type Waiting = { client: Client; room: QueueRoom };
+type Waiting = { client: Client; room: QueueRoom; wait3d: boolean };
 
 let busy = false;
 /** Một vòng ghép: lấy các cặp từ hàng chờ, tạo phòng trận, giữ chỗ và báo cho từng người. */
@@ -153,7 +153,7 @@ async function startMatch(p: Pairing, wa: Waiting | undefined, wb: Waiting | und
     room = await ranked.createMatchRoom(matchId);
     for (const side of humans) {
       const s = seats[side] as RankedSeat & { uid: string };
-      reservations[side] = await ranked.reserveSeat(room, s.token!, s.name);
+      reservations[side] = await ranked.reserveSeat(room, s.token!, s.name, entries.get(side)?.wait3d);
     }
   } catch (e) {
     // Không tạo được trận: bỏ phòng dở dang, báo cho từng người và đưa họ ra khỏi hàng chờ để vào lại được ngay.
@@ -219,7 +219,7 @@ export class RankedMatchRoom extends MatchRoom {
       this.state.players.set(BOT_ID, p);
     }
     this.clock.setTimeout(() => {
-      if (this.engine.phase !== 'waiting') return;
+      if (this.engine.phase !== 'waiting' || this.sides.size + (this.bot ? 1 : 0) === 2) return;
       this.broadcast('cancel', { reason: 'Đối thủ không vào trận' });
       this.disconnect(4004);
     }, ranked.seatSeconds * 1000);
