@@ -43,11 +43,12 @@ Nhanh tay +4%: tầm với khi vô lê +4% (khoảng 2 cm), phản xạ vô lê 
 ## Giao diện trong Tủ đồ
 
 - Tab **Lối chơi** đứng đầu dãy tab Tủ đồ (các tab Vợt, Bóng, Phụ kiện, Màu đồ giữ nguyên). Ô **LỐI CHƠI** đứng đầu cột trái, hiện phong cách đang dùng; bấm ô này mở tab.
-- Hai nhóm thẻ chọn một: Phong cách chơi (4 thẻ, dòng chỉ số + nội tại) và Lõi vợt (3 thẻ, không đổi hình vợt). Thẻ đang xem có dấu ✓, thẻ đang dùng có nhãn "Đang dùng".
-- **Xem trước thay đổi**: 5 thanh chỉ số của lựa chọn đang xem (đã kẹp ±10%), kèm số cũ gạch ngang khi khác lối chơi đang dùng.
-- **↺ Mặc định** chỉ đưa lựa chọn đang xem về Toàn diện + Cân bằng; **Dùng lối chơi này** mới lưu `pik_build` (áp từ trận sau). Rời Tủ đồ thì bỏ lựa chọn chưa lưu.
+- Hai nhóm thẻ chọn một: Phong cách chơi (4 thẻ, dòng chỉ số + nội tại) và Lõi vợt (3 thẻ, không đổi hình vợt). Phong cách xếp 2×2, lõi vợt một hàng. Thẻ trắng; thẻ đang xem nền kem `#FFFBEA`, viền vàng `#FFD455` và dấu ✓; thẻ đã lưu có nhãn "Đang dùng". Tên chỉ số và con số không tách dòng.
+- **Xem trước thay đổi**: 5 thanh (Lực, Kiểm soát, Xoáy, Tốc chạy, Nhanh tay), mốc 0 ở giữa, thang −10% đến +10%. Tăng sang phải màu `#087253` có dấu +, giảm sang trái màu `#B54708` có dấu −, 0% xám không tô. Số là tổng phong cách + lõi theo `buildShift`; khác cấu hình đang dùng thì ghi "+6% → +10%".
+- **↺ Mặc định** chỉ đưa lựa chọn đang xem về Toàn diện + Cân bằng; **Dùng lối chơi này** mới lưu `pik_build` (áp từ trận sau) và báo "✓ Đã lưu" ngay trên nút, không che nhân vật. Rời Tủ đồ thì bỏ lựa chọn chưa lưu.
+- Tab Tủ đồ phẳng, cùng chiều cao, tab chọn chỉ đổi màu. Màn ngang thấp (cao ≤ 500 px, như 568×320, 844×390): nhân vật và 8 ô bên trái, tab và bảng bên phải, không phải cuộn mới thấy tab. Hướng thiết kế do Codex chốt dưới PR #100 ngày 16/12/2026.
 - Số liệu lấy thẳng từ `PLAYSTYLES`, `PADDLE_MODELS`, `buildShift` (không chép lại trong trang).
-- Hình: SVG tạm. Khi có hình vẽ Gemini, đặt `site/items/lc-<mã>.png` (mã: allcourt, banger, dinker, speedster, balanced, power, control) và thêm mã vào `LCIMG`.
+- Hình: SVG dự phòng (lõi vợt cùng góc nhìn, phân biệt bằng mặt cắt và màu vàng/cam/xanh ngọc). Hình chính là PNG 512×512 nền trong suốt; đặt `site/items/lc-<mã>.png` (mã: allcourt, banger, dinker, speedster, balanced, power, control) và thêm mã vào `LCIMG`.
 - Kiểm trong trang: `window.__pik.lcUI.render()` mở tab; `src/game.test.cjs` kiểm dòng chỉ số (`lcTxt`).
 
 ## Giao diện module cho kiểm thử

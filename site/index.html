@@ -4092,12 +4092,12 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #lkImg.art{height:286px;margin-bottom:-18px}.lk-3d{position:absolute;top:4px;right:0;z-index:3;min-height:30px;padding:0 10px;border-radius:999px;font:800 13px 'Baloo 2';border:2px solid var(--ink);background:#fff;box-shadow:0 2px 0 var(--ink)}
 .lk-pod{width:92%;height:54px;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#8fd16a,#5aa63e 70%);border:3px solid var(--ink);box-shadow:0 7px 0 #6b4f2a,0 7px 0 3px var(--ink);position:relative;z-index:1}
 .lk-pod::before,.lk-pod::after{content:"";position:absolute;top:18%;bottom:18%;width:3px;background:#f1f5f9;border-radius:2px;transform:skewX(-14deg)}.lk-pod::before{left:28%}.lk-pod::after{right:28%;transform:skewX(14deg)}
-.lk-st{position:relative;z-index:3;margin-top:-14px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font:800 13px "Be Vietnam Pro";box-shadow:0 3px 0 var(--ink);text-align:center;max-width:100%}
+.lk-st{position:relative;z-index:3;margin-top:-14px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font:800 13px "Be Vietnam Pro";box-shadow:0 3px 0 var(--ink);text-align:center;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .lk-st.off{color:var(--mut);font-weight:700}
 .lk-panel{background:#fff;border:3px solid var(--ink);border-radius:0 0 22px 22px;margin-top:-3px;padding:10px;flex:1;display:flex;flex-direction:column;min-height:0;box-shadow:0 4px 0 var(--ink)}
 .lk-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:end}
 .lk-tabs button{border:3px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0;min-height:44px;font:800 clamp(13px,3.9vw,17px)/1.05 "Baloo 2";background:#f1f5f9;margin-right:-3px;padding:4px 2px}
-.lk-tabs button:last-child{margin-right:0}.lk-tabs button[aria-checked=true]{background:var(--y);min-height:50px;position:relative;z-index:2}
+.lk-tabs button:last-child{margin-right:0}.lk-tabs button[aria-checked=true]{background:var(--y);position:relative;z-index:2}
 .lk-f{display:flex;gap:6px;justify-content:center;margin-bottom:8px}.lk-f button{min-height:44px;padding:0 12px;border-radius:999px;font-size:12px;border-width:2px}.lk-f button[aria-pressed=true]{background:var(--ink);color:#fff}
 .lk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow-y:auto;min-height:150px;flex:1;align-content:start;padding:4px 4px 8px}
 .it8{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 22px;border-radius:18px;background:#fff;border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);text-align:center;min-height:150px;position:relative;margin-bottom:10px}
@@ -4129,7 +4129,7 @@ $('tour').insertAdjacentHTML('afterend',`<section class="scr" id="locker" hidden
  <div class="lk-foot"><button class="lk-tog" role="switch" id="lkFair">Đấu công bằng<i></i></button><button class="lk-info" id="lkInfo" aria-label="Giải thích">i</button></div>
 </div></section>`);
 SCR.push('locker');
-let lkBack='home';$('lkBack').onclick=()=>{S8.lcSel=null;goBack(lkBack)};
+let lkBack='home';$('lkBack').onclick=()=>{S8.lcSel=null;S8.lcOk=false;goBack(lkBack)};
 $('lkInfo').onclick=()=>{const d=document.createElement('div');d.className='lk-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Mỗi chỉ số cộng tối đa +10%.<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: luyện tập, Thử thách ngày, thắng máy (★1 đến ★3), vô địch giải.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)};
 $('hCups').insertAdjacentHTML('afterend','<button class="wal" id="hWal" aria-label="Tủ đồ"></button>');
 $('hWal').onclick=()=>{lkBack='home';show('locker')};
@@ -4265,17 +4265,20 @@ function lookFor(A){if(A===P)return looks[A.C.key]||null;if(T2.playing){const p=
 // Số liệu lấy thẳng từ packages/shared/src/playstyle.ts (PLAYSTYLES, PADDLE_MODELS, buildShift), không chép lại ở đây.
 // Bấm thẻ chỉ đổi lựa chọn đang xem (S8.lcSel); "Dùng lối chơi này" mới lưu pik_build, có hiệu lực từ trận sau.
 const LCN={power:'Lực',control:'Kiểm soát',spin:'Xoáy',speed:'Tốc chạy',agility:'Nhanh tay'};
-const LCD={allcourt:'Giữ nguyên chỉ số gốc của nhân vật.',banger:'Drive nảy cao hơn, Dink rơi xa lưới hơn.',dinker:'Vòng canh nhịp hiện sớm hơn khi đỡ Smash.',speedster:'Tự lao người cứu bóng ở góc chết (thành bóng bổng).'};
+const LCD={allcourt:'Giữ chỉ số gốc.',banger:'Drive nảy cao, Dink rơi xa lưới.',dinker:'Canh nhịp sớm khi đỡ Smash.',speedster:'Tự lao cứu bóng góc chết.'};
 const LCI={allcourt:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fde047" stroke="${NAVY}" stroke-width="2.6"/><circle cx="24" cy="24" r="10" fill="#fff" stroke="${NAVY}" stroke-width="2.4"/><circle cx="24" cy="24" r="4" fill="${NAVY}"/></svg>`,
  banger:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fb7185" stroke="${NAVY}" stroke-width="2.6"/><path d="M27 9l-10 16h7l-4 14 12-18h-7l4-12z" fill="#fde047" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/></svg>`,
  dinker:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#6ee7b7" stroke="${NAVY}" stroke-width="2.6"/><path d="M8 28h32" stroke="${NAVY}" stroke-width="2.6"/><g stroke="${NAVY}" stroke-width="1.2" opacity=".55"><path d="M12 28v8M18 28v9M24 28v9M30 28v9M36 28v8"/></g><path d="M13 25q11-17 22 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="3 3"/><circle cx="35" cy="24" r="3.4" fill="#fde047" stroke="${NAVY}" stroke-width="1.8"/></svg>`,
  speedster:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#93c5fd" stroke="${NAVY}" stroke-width="2.6"/><path d="M14 31c0-5 2-11 7-12l2 3 3-1 2 3 3 0 2 2c4 1 7 2 7 5v2H14z" fill="#fff" stroke="${NAVY}" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 20h9M3 25h8M6 30h6" stroke="${NAVY}" stroke-width="2.4" stroke-linecap="round"/></svg>`};
-const LCP={balanced:['#facc15',''],power:['#fb7185','bolt'],control:['#60a5fa','grid']};
+const LCP={balanced:['#FFD455',5],power:['#F97316',3],control:['#14B8A6',8]};
+const lcPad=(c,t)=>`<svg viewBox="0 0 48 48"><g transform="rotate(-24 20 24)"><rect x="8" y="5" width="23" height="27" rx="10" fill="${c}" stroke="${NAVY}" stroke-width="2.4"/><path d="M13 12q4-4 9-4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><rect x="16.5" y="31" width="6" height="12" rx="2" fill="${NAVY}"/></g><rect x="${40-t/2}" y="9" width="${t}" height="30" rx="1.6" fill="${c}" stroke="${NAVY}" stroke-width="2"/></svg>`;
 // hình vẽ Gemini (site/items/lc-<mã>.png) khi có; chưa có thì dùng SVG ở trên
 const LCIMG=new Set([]),lcIco=(id,svg)=>LCIMG.has(id)?`<img class="ic8" src="items/lc-${id}.png" alt="" draggable="false">`:svg;
 const lcPct=v=>(v>0?'+':v<0?'−':'')+Math.round(Math.abs(v)*100)+'%';
 // "Lực +6% · Kiểm soát −6%": chỉ các chỉ số có dời, theo thứ tự STAT
-function lcTxt(sh){const t=Object.keys(LCN).filter(k=>sh[k]).map(k=>LCN[k]+' '+lcPct(sh[k]));return t.length?t.join(' · '):'Không đổi chỉ số'}
+const lcItems=sh=>Object.keys(LCN).filter(k=>sh[k]).map(k=>LCN[k]+' '+lcPct(sh[k]));
+function lcTxt(sh){const t=lcItems(sh);return t.length?t.join(' · '):'Không đổi chỉ số'}
+function lcHtml(sh){const t=lcItems(sh);return t.length?t.map(x=>'<span class="nw">'+x+'</span>').join(' · '):'Không đổi chỉ số'}
 const lcSame=(a,b)=>a.playstyle===b.playstyle&&a.paddle===b.paddle;
 function lcSlot(){const b=lcBuild(),ps=PLAYSTYLES[b.playstyle];return`<button class="slot lc-slot" data-tab="loi">${lcIco(b.playstyle,LCI[b.playstyle])}Lối chơi<small>${ps.name}</small></button>`}
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -4284,37 +4287,50 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lc-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lc-g.p3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .lc-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;border-radius:16px;border:3px solid var(--ink);background:#fff;box-shadow:0 3px 0 var(--ink);text-align:center;min-height:0}
 .lc-c svg,.lc-c .ic8{width:52px;height:52px;flex:none}.lc-c b{font:800 16px/1.1 "Baloo 2";overflow-wrap:anywhere}.lc-c span{font-size:11.5px;font-weight:700;color:#334155;line-height:1.25}.lc-c small{font-size:11px;font-weight:600;color:var(--mut);line-height:1.25}
-.lc-c[aria-checked=true]{background:#fffbea;border-color:#f5b800;box-shadow:0 0 0 2px var(--ink),0 3px 0 2px var(--ink)}
-.lc-c .ck{position:absolute;top:-9px;right:-6px;width:26px;height:26px;border-radius:50%;background:#16a34a;color:#fff;border:2px solid var(--ink);font:800 15px/22px "Baloo 2"}
+.lc-c[aria-checked=true]{background:#FFFBEA;border-color:#FFD455;box-shadow:0 0 0 2px var(--ink),0 3px 0 2px var(--ink)}
+.lc-c .ck{position:absolute;top:-9px;right:-6px;width:26px;height:26px;border-radius:50%;background:#FFD455;color:var(--ink);border:2px solid var(--ink);font:800 15px/22px "Baloo 2"}
+.lc-c .nw{white-space:nowrap}.lc-c .ic8,.lc-slot .ic8{object-fit:contain}
 .lc-c .now{position:absolute;top:-9px;left:-4px;background:var(--ink);color:#fff;border-radius:8px;font:800 10px "Be Vietnam Pro";padding:1px 6px;text-transform:uppercase}
 .lc-pv{border:3px solid var(--ink);border-radius:16px;background:#f8fafc;padding:8px 10px;display:flex;flex-direction:column;gap:5px}
 .lc-row{display:grid;grid-template-columns:76px 1fr 92px;align-items:center;gap:6px;font-size:13px;font-weight:700}
 .lc-bar{position:relative;height:10px;border-radius:999px;background:#e2e8f0;border:2px solid var(--ink);overflow:hidden}.lc-bar i{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--ink);opacity:.4}
-.lc-bar b{position:absolute;top:0;bottom:0}.lc-bar b.up{background:#22c55e}.lc-bar b.dn{background:#f87171}
-.lc-row em{font-style:normal;text-align:right;white-space:nowrap}.lc-row em s{color:var(--mut);font-weight:600;margin-right:3px}.lc-row em .up{color:#15803d}.lc-row em .dn{color:#b91c1c}
+.lc-bar b{position:absolute;top:0;bottom:0}.lc-bar b.up{background:#087253}.lc-bar b.dn{background:#B54708}
+.lc-row em{font-style:normal;text-align:right;white-space:nowrap}.lc-row em .was{color:var(--mut);font-weight:600}.lc-row em .up{color:#087253}.lc-row em .dn{color:#B54708}.lc-row em .z{color:var(--mut)}
+.lc-act .go.ok:disabled{background:#d1fae5;color:#087253}
 .lc-note{font-size:12px;font-weight:600;color:var(--mut);line-height:1.35;text-align:center}
 .lc-act{display:flex;gap:8px}.lc-act button{min-height:48px;border-radius:14px;font:800 16px "Baloo 2";border-width:3px}.lc-act .rs{flex:0 0 auto;padding:0 12px;background:#fff}.lc-act .go{flex:1;background:var(--y)}.lc-act .go:disabled{background:#e2e8f0;color:var(--mut);opacity:1}
-@media (max-width:360px){.lc-c b{font-size:14px}.lc-c svg{width:44px;height:44px}.lc-row{grid-template-columns:64px 1fr 84px;font-size:12px}.lc-act button{font-size:14px}}
+@media (orientation:landscape) and (max-height:500px){
+#locker>.col{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-rows:auto auto 1fr auto;column-gap:12px;row-gap:6px;max-width:920px;align-items:start}
+#locker>.col>.lk-top{grid-column:1/-1}
+#locker .lk-hero{grid-column:1;grid-row:2/span 3;min-height:0;grid-template-columns:58px 1fr 58px;position:sticky;top:48px}
+#locker .lk-hero+div{grid-column:2;grid-row:2/span 2;min-width:0}#locker .lk-foot{grid-column:2;grid-row:4}
+#locker .lk-stage{height:min(300px,calc(100dvh - 92px))}#locker .lk-stage img{height:calc(min(300px,calc(100dvh - 92px)) - 34px)}
+#locker .lk-col{gap:6px}#locker .slot{min-height:0;padding:3px 2px;border-radius:13px}#locker .slot svg,#locker .slot .ic8{width:30px;height:30px}#locker .slot small{max-width:52px}
+#locker .lk-tabs button{font-size:13px;min-height:38px}
+#locker .slot{font-size:9px;letter-spacing:0}#locker .lk-st{font-size:11px;padding:3px 8px;border-radius:14px}
+}
+@media (orientation:landscape) and (max-height:360px){#locker .lk-hero{grid-template-columns:64px 1fr 64px}#locker .slot small{display:none}#locker .slot svg,#locker .slot .ic8{width:26px;height:26px}#locker .lk-col{gap:5px}}
+@media (max-width:360px){.lc-g.p3{gap:7px}.lc-g.p3 .lc-c{padding:8px 2px 10px}.lc-g.p3 .lc-c span{font-size:10.5px;letter-spacing:-.2px}.lc-c b{font-size:14px}.lc-c svg{width:44px;height:44px}.lc-row{grid-template-columns:64px 1fr 84px;font-size:12px}.lc-act button{font-size:14px}}
 </style>`);
 function renderLoi(){const g=$('lkGrid');g.innerHTML='';const now=lcBuild(),sel=S8.lcSel=normalizeBuild(S8.lcSel||now),w=document.createElement('div');w.className='lc';g.append(w);
  const card=(grp,id,ic,name,sub,desc)=>{const on=sel[grp]===id,cur=now[grp]===id;return`<button class="lc-c" role="radio" aria-checked="${on}" data-g="${grp}" data-id="${id}">${cur?'<em class="now">Đang dùng</em>':''}${on?'<i class="ck" aria-hidden="true">✓</i>':''}${ic}<b>${name}</b>${sub?'<small>'+sub+'</small>':''}<span>${desc}</span></button>`};
  let h='<h4>Phong cách chơi</h4><div class="lc-g" role="radiogroup" aria-label="Phong cách chơi">';
- for(const id in PLAYSTYLES){const ps=PLAYSTYLES[id];h+=card('playstyle',id,lcIco(id,LCI[id]),ps.name,'',lcTxt(ps.shift)+'<br><small>'+LCD[id]+'</small>')}
+ for(const id in PLAYSTYLES){const ps=PLAYSTYLES[id];h+=card('playstyle',id,lcIco(id,LCI[id]),ps.name,'',lcHtml(ps.shift)+'<br><small>'+LCD[id]+'</small>')}
  h+='</div><h4>Lõi vợt<small>Không đổi hình vợt</small></h4><div class="lc-g p3" role="radiogroup" aria-label="Lõi vợt">';
- for(const id in PADDLE_MODELS){const pm=PADDLE_MODELS[id];h+=card('paddle',id,lcIco(id,padSvg(...LCP[id])),pm.name,pm.core,lcTxt(pm.shift))}
+ for(const id in PADDLE_MODELS){const pm=PADDLE_MODELS[id];h+=card('paddle',id,lcIco(id,lcPad(...LCP[id])),pm.name,pm.core,lcHtml(pm.shift))}
  h+='</div>';
  // xem trước: tổng dời của lựa chọn đang xem so với lối chơi đang dùng (đã kẹp ±10%)
  const a=buildShift(now),b=buildShift(sel),same=lcSame(now,sel);
  h+=`<h4>Xem trước thay đổi<small>${PLAYSTYLES[sel.playstyle].name} + ${PADDLE_MODELS[sel.paddle].name}</small></h4><div class="lc-pv">`;
  for(const k in LCN){const v=b[k],wd=Math.min(50,Math.abs(v)*500),cl=v>0?'up':v<0?'dn':'';
-  h+=`<div class="lc-row"><span>${LCN[k]}</span><div class="lc-bar"><i></i>${v?`<b class="${cl}" style="${v>0?'left:50%':'right:50%'};width:${wd}%"></b>`:''}</div><em>${a[k]!==v?'<s>'+(a[k]?lcPct(a[k]):'0%')+'</s>→ ':''}<span class="${cl}">${v?lcPct(v):'0%'}</span></em></div>`}
- h+=`</div><div class="lc-note">${same?'Đây là lối chơi đang dùng.':'Chưa lưu. Bấm "Dùng lối chơi này" để áp từ trận sau.'} Trận online, Giải nhóm, Học chơi và Luyện tập luôn dùng Toàn diện + Cân bằng.</div>
- <div class="lc-act"><button class="rs" data-a="def"${lcSame(sel,DEFAULT_BUILD)?' disabled':''}>↺ Mặc định</button><button class="go" data-a="use"${same?' disabled':''}>Dùng lối chơi này</button></div>`;
+  h+=`<div class="lc-row"><span>${LCN[k]}</span><div class="lc-bar"><i></i>${v?`<b class="${cl}" style="${v>0?'left:50%':'right:50%'};width:${wd}%"></b>`:''}</div><em>${a[k]!==v?'<span class="was">'+(a[k]?lcPct(a[k]):'0%')+' → </span>':''}<span class="${cl||'z'}">${v?lcPct(v):'0%'}</span></em></div>`}
+ h+=`</div><div class="lc-note">${same?(S8.lcOk?'':'Đây là lối chơi đang dùng.'):'Chưa lưu. Bấm "Dùng lối chơi này" để áp từ trận sau.'} Trận online, Giải nhóm, Học chơi và Luyện tập luôn dùng Toàn diện + Cân bằng.</div>
+ <div class="lc-act"><button class="rs" data-a="def"${lcSame(sel,DEFAULT_BUILD)?' disabled':''}>↺ Mặc định</button>${S8.lcOk&&same?'<button class="go ok" disabled role="status">✓ Đã lưu, áp từ trận sau</button>':`<button class="go" data-a="use"${same?' disabled':''}>Dùng lối chơi này</button>`}</div>`;
  w.innerHTML=h;
  w.onclick=ev=>{const c=ev.target.closest('.lc-c'),a=ev.target.closest('button')?.dataset.a;
-  if(c){S8.lcSel={...sel,[c.dataset.g]:c.dataset.id};renderLocker();return}
-  if(a==='def'){S8.lcSel={...DEFAULT_BUILD};renderLocker();return}
-  if(a==='use'&&!same){lcSave(sel);S8.lcSel=null;toast8('Đã chọn '+PLAYSTYLES[sel.playstyle].name+' + '+PADDLE_MODELS[sel.paddle].name);renderLocker()}}}
+  if(c){S8.lcOk=false;S8.lcSel={...sel,[c.dataset.g]:c.dataset.id};renderLocker();return}
+  if(a==='def'){S8.lcOk=false;S8.lcSel={...DEFAULT_BUILD};renderLocker();return}
+  if(a==='use'&&!same){lcSave(sel);S8.lcSel=null;S8.lcOk=true;renderLocker();$('lkGrid').querySelector('.go')?.focus()}}}
 {const f=renderLocker;renderLocker=function(){f();$('lkL').insertAdjacentHTML('afterbegin',lcSlot());$('lkL').firstElementChild.onclick=()=>{S8.tab='loi';S8.msg='';renderLocker()};if(S8.tab==='loi')renderLoi()}}
 window.__pik.lcUI={lcTxt,render:()=>{S8.tab='loi';show('locker')}};
 // ---- thẻ Màu đồ trong Tủ đồ (xem trước bằng ảnh chụp nhân vật 3D) ----
