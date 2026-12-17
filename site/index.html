@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <script src="cai-game.js"></script>
+<script src="may-app.js"></script>
 <meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Truu, Lyn, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
@@ -832,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.111</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.112</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1470,6 +1471,7 @@ async function buildChar(key){
 const V3=THREE.Vector3,UP=new V3(0,1,0),Q4=THREE.Quaternion,clamp=THREE.MathUtils.clamp;
 const ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const rn=()=>(Math.random()+Math.random()+Math.random()-1.5)/.5; // ~ normal, sd 1
+const PUB=(window.PIK_APP&&PIK_APP.origin)||location.origin; // địa chỉ web thật (site/may-app.js)
 const HASH=location.hash,DBGLOG=HASH.includes('log'),TESTBOT=HASH.includes('bot');
 const dlog=(...a)=>{if(DBGLOG)console.log(...a)};
 const ONCE=['forehand','volley','smash','backhand','bvolley','dink'],STROKES=ONCE,GROUND={forehand:1,backhand:1,dink:1};
@@ -2576,7 +2578,7 @@ function navArm(){if(navArmed||HASH.startsWith('#test'))return;navArmed=true;try
 addEventListener('pointerdown',navArm,true);addEventListener('keydown',navArm,true);
 addEventListener('popstate',()=>{navArmed=false;
  if(navStep()){navArm();return}
- if(Date.now()-navExitT<2200){history.back();return}
+ if(Date.now()-navExitT<2200){if(window.PIK_APP)PIK_APP.exit();else history.back();return}
  navExitT=Date.now();navToast('Bấm Quay lại lần nữa để thoát game');navArm()});
 // Chữ báo đặt vào khoảng trống giữa tên nhân vật và các nút ở trang chủ; máy nhỏ không đủ chỗ thì nằm thay dòng tên nhân vật. Không đè lên nút nào.
 function navToast(t){let el=$('navT');if(!el){el=document.createElement('div');el.id='navT';el.className='navT';el.setAttribute('role','status');document.body.append(el)}
@@ -2584,6 +2586,7 @@ function navToast(t){let el=$('navT');if(!el){el=document.createElement('div');e
  el.style.top=(nx.top-a.bottom>=56?(a.bottom+nx.top)/2:(a.top+a.bottom)/2)+'px';
  el.classList.add('on');clearTimeout(navToast.t);navToast.t=setTimeout(()=>el.classList.remove('on'),2000)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&inMatch()&&!paused&&!autoP)pauseGame()});
+addEventListener('pik:nen',()=>{if(inMatch()&&!paused&&!autoP)pauseGame()}); // ứng dụng Android/iOS xuống nền
 // first fault of each kind: a short card that pauses the match
 function showExplain(key,text){paused=true;resetIN();$('exT').textContent=EXTITLE[key]||'Luật';$('exD').textContent=text;$('exK').hidden=key!=='Vô lê trong vùng bếp';
  $('exS').textContent=(SV()===P?'Bạn':SV()===P2?'Đồng đội':'Máy')+' giao bóng tiếp. '+(rules==='std'?'Điểm gọi: '+score[server]+' – '+score[1-server]+(dbl?' – '+DB.num:'')+'.':'Tỉ số '+score[0]+' – '+score[1]+'.');$('explain').hidden=false}
@@ -3808,7 +3811,7 @@ function loadPeerJs(){if(PJ)return PJ;PJ=new Promise((res,rej)=>{if(window.Peer)
 const ICE_STUN=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
 function iceServers(){if(ICE)return ICE;
  ICE=(async()=>{if(HASH.includes('pjlocal')&&!HASH.includes('ice'))return{list:ICE_STUN,turn:false};
-  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);const r=await fetch('/api/ice',{signal:ac.signal,cache:'no-store'});clearTimeout(t);
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),5000);const r=await fetch(PUB+'/api/ice',{signal:ac.signal,cache:'no-store'});clearTimeout(t);
    const j=r.ok?await r.json():null;
    if(j&&Array.isArray(j.iceServers)&&j.iceServers.length){
     // bỏ cổng 53: trình duyệt chặn cổng này, để lại chỉ làm chậm việc dò đường
@@ -3865,7 +3868,7 @@ async function mpApi(){if(MP.api!==null)return MP.api;
  if(!IN_CLAUDE)return MP.api={join:(n,role,say)=>peerRoom(n,role,say)};
  try{MP.api=await Promise.race([window.claude.use('room'),new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){MP.api=null}
  return MP.api}
-const mpLink=c=>IN_CLAUDE?MP_LINK+'#pik-'+c:location.origin+location.pathname+'#pik-'+c;
+const mpLink=c=>IN_CLAUDE?MP_LINK+'#pik-'+c:PUB+(window.PIK_APP?'/':location.pathname)+'#pik-'+c;
 const mpCodeOk=c=>/^\d{4}$/.test(c);
 async function mpJoin(code,role){
  await mpLeave();MP.code=code;MP.role=role;MP.ready=role==='host';MP.status='Đang kết nối…';renderMp();
@@ -4953,7 +4956,7 @@ async function gnRpc(fn,args){
  if(fn==='gt_report'&&j?.code!==args.p_code)throw new Error('Chưa nhận xác nhận kết quả');
  return j}
 const gnEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const gnLink=c=>location.origin+location.pathname+'#giai-'+c;
+const gnLink=c=>PUB+(window.PIK_APP?'/':location.pathname)+'#giai-'+c;
 
 // ---------- lịch đấu và xếp hạng (tính từ draw + kết quả) ----------
 function gnHash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
@@ -5314,7 +5317,7 @@ window.__pik.acc=ACC;
 const accSaveS=()=>{if(ACC.s)LS.set('pik_acc',ACC.s);else store&&store.removeItem('pik_acc')};
 const accSaveSync=()=>{if(ACC.sync)LS.set('pik_acc_sync',ACC.sync);else store&&store.removeItem('pik_acc_sync')};
 const accEsc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const accBack=()=>location.origin+location.pathname+(HASH.includes('acclocal')?'#acclocal':'');
+const accBack=()=>PUB+(window.PIK_APP?'/':location.pathname)+(HASH.includes('acclocal')?'#acclocal':'');
 
 // ---------- lỗi máy chủ → câu tiếng Việt ----------
 function accMsg(j,st){const c=String(j&&(j.error_code||j.code||j.error)||''),m=String(j&&(j.msg||j.message||j.error_description)||'');
@@ -5626,7 +5629,7 @@ accHomeBtn();
 // "acclocal" để đăng nhập ở Supabase giả: http://localhost:8770/#acclocal,xhlocal. Trên pik-game.pages.dev luôn tắt.
 // Địa chỉ máy chủ trận chỉ lấy từ XH_SERVERS, không lấy từ link, vì game tải thư viện Colyseus từ máy chủ đó.
 const XH_SERVERS={xhlocal:'http://localhost:2567'},XH_PROD=['pik-game.pages.dev','www.pik-game.pages.dev'];
-function xhServer(hash,host){if(XH_PROD.includes(host))return'';for(const k in XH_SERVERS)if(String(hash).includes(k))return XH_SERVERS[k];return''}
+function xhServer(hash,host){if(XH_PROD.includes(host)||window.PIK_APP)return'';for(const k in XH_SERVERS)if(String(hash).includes(k))return XH_SERVERS[k];return''}
 // Vé vào trận của tài khoản đang đăng nhập (hàm SQL pik_match_ticket): sống 60 giây, vào hàng chờ được một lần.
 // signal: AbortSignal để bỏ yêu cầu khi người chơi rời màn xếp hạng trong lúc đang lấy vé.
 async function xhTicket(signal,mode='ranked'){if(!ACC.s)throw Object.assign(new Error('Đăng nhập để chơi xếp hạng.'),{login:true});

@@ -1,0 +1,58 @@
+name: Dựng APK Android thử nghiệm
+on:
+  pull_request:
+    paths:
+      - 'app/android/**'
+      - 'app/package*.json'
+      - 'app/capacitor.config.json'
+      - '.github/workflows/android-debug.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-debug-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Đồng bộ tài nguyên Android
+        run: |
+          npm ci --no-audit --no-fund
+          npx --no-install cap sync android
+      - name: Dựng APK debug
+        working-directory: app/android
+        run: bash gradlew --no-daemon :app:assembleDebug
+      - name: Kiểm tra tài nguyên trong APK
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          site = Path('../site')
+          with ZipFile('android/app/build/outputs/apk/debug/app-debug.apk') as apk:
+              for path in site.rglob('*'):
+                  if path.name != '_worker.js' and path.suffix.lower() in {'.glb', '.vrm', '.mjs', '.js', '.html'}:
+                      key = 'assets/public/' + path.relative_to(site).as_posix()
+                      if apk.read(key) != path.read_bytes():
+                          raise SystemExit(f'Sai nội dung: {key}')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PIK-Android-debug-${{ github.run_number }}
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
