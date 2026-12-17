@@ -13,7 +13,8 @@ import {
 } from '../site/sanh-sport.mjs';
 
 const HTML = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-const CSS = fs.readFileSync(new URL('../site/sanh-sport.css', import.meta.url), 'utf8');
+const BASE_CSS = fs.readFileSync(new URL('../site/sport-ui.css', import.meta.url), 'utf8');
+const CSS = BASE_CSS + '\n' + fs.readFileSync(new URL('../site/sanh-sport.css', import.meta.url), 'utf8');
 
 test('1. Thanh trên: phân tách tên người chơi với nhân vật, khách thấy lối đăng nhập, định dạng 1.250 Sao', () => {
   const guest = homeTopModel({ prefsName: '', acc: null, charKey: 'moon', wallet: 0, pend: 0 });
@@ -150,4 +151,8 @@ test('5. Hồi quy HTML/CSS sảnh Sport: đủ ID điều hướng, ẩn World 
   assert.ok(HTML.includes('<link rel="stylesheet" href="sanh-sport.css">'), 'Nạp stylesheet sanh-sport.css');
   assert.ok(CSS.includes('--sp-lime:') && CSS.includes('--sp-cta-bg:') && CSS.includes('--sp-bg-court:'), 'Dùng CSS variables cho giao diện Sport');
   assert.ok(CSS.includes('--sp-tap: 44px'), 'Giữ chuẩn vùng chạm tối thiểu 44px');
+  const walRule = CSS.match(/#home\.sp-home #hWal\.sp-wardrobe\s*\{[\s\S]*?\}/);
+  assert.ok(walRule, 'Phải có quy tắc #home.sp-home #hWal.sp-wardrobe');
+  assert.ok(!/clip-path\s*:/i.test(walRule[0]), 'Nút Tủ đồ #hWal không được dùng clip-path cắt góc làm đứt viền');
+  assert.ok(walRule[0].includes('border-radius: var(--sp-rad)'), 'Nút Tủ đồ #hWal phải bo đều 4 góc đồng bộ cụm Sao/Cài đặt');
 });
