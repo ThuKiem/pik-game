@@ -271,3 +271,199 @@ test('hồi quy Codex 4: không phục hồi trang chủ từ request có Author
   await (await c.caches.open('pik-v1')).put(new Request(ORIGIN+'/',{headers:{Authorization:'Bearer test'}}),basic('restricted'));
   await assert.rejects(c.go(ORIGIN+'/?cai=1',{},'navigate'),/offline/);
 });
+
+// ---- Bộ tài nguyên chơi offline: site/tai-nguyen.json (scripts/tai-nguyen.mjs), tải trước bởi site/cai-game.js
+import {lap} from '../scripts/tai-nguyen.mjs';
+const TN=JSON.parse(fs.readFileSync(new URL('../site/tai-nguyen.json',import.meta.url),'utf8'));
+const SITE=new URL('../site/',import.meta.url);
+
+test('tai-nguyen.json khớp các tệp trong site/ (lệch thì chạy: node scripts/tai-nguyen.mjs)',()=>{
+  // đường dẫn và mã băm nội dung (trang chính không có mã băm, xác minh bằng appVer)
+  assert.deepEqual(TN.tep.map(e=>[e[0],e[2]]),lap().tep.map(e=>[e[0],e[2]]));
+  assert.equal(TN.tep.find(e=>e[0]==='./')[2],null);
+  for(const [p,b] of TN.tep){
+    assert.ok(fs.existsSync(new URL(p==='./'?'index.html':p,SITE)),p);
+    assert.ok(Number.isInteger(b)&&b>0,p);
+  }
+});
+test('tai-nguyen.json có đủ thứ cần để chơi offline: Three.js, mọi nhân vật, sân, âm thanh; không có API hay tệp máy chủ',()=>{
+  const P=new Set(TN.tep.map(e=>e[0])),HTML=fs.readFileSync(new URL('index.html',SITE),'utf8');
+  for(const p of ['./','cai-game.js','manifest.webmanifest','clips.json','shared/pik-shared.js','lib/three-vrm.module.min.js',
+    'lib/three/0.170.0/build/three.module.min.js','lib/three/0.170.0/examples/jsm/loaders/GLTFLoader.js','lib/three/0.170.0/examples/jsm/utils/BufferGeometryUtils.js'])
+    assert.ok(P.has(p),p);
+  // mọi mô hình, ảnh sân và âm thanh mà index.html nhắc tới
+  const refs=[...HTML.matchAll(/['"`]((?:san|sfx)\/[\w.-]+|[\w-]+\.(?:glb|vrm))['"`]/g)].map(m=>m[1]);
+  assert.ok(refs.length>=10);
+  for(const r of refs)assert.ok(P.has(r),r);
+  for(const d of ['av/','cards/','full/','courts/','drills/','items/','doi/'])assert.ok([...P].some(p=>p.startsWith(d)),d);
+  for(const p of P){
+    assert.ok(!/^(api\/|_|sw\.js$|shop\/|rewards\/)/.test(p),p);
+    assert.ok(!/^https?:|\.\./.test(p),p);
+  }
+  assert.ok(!P.has('ian.glb'),'ian.glb không dùng');
+});
+
+const listed=['lib/three/0.170.0/build/three.module.min.js','moon.glb','ian.vrm'];
+async function withList(s){
+  const ca=await s.caches.open('pik-v2');
+  await ca.put(new Request(ORIGIN+'/tai-nguyen.json'),basic(JSON.stringify({tep:listed.map(p=>[p,1])})));
+  for(const p of listed)await ca.put(new Request(ORIGIN+'/'+p),basic(p));
+}
+test('Hết dung lượng: nhường chỗ không xóa bộ tài nguyên offline (chỉ xóa mục ngoài bộ)',async()=>{
+  const s=load(async()=>basic('x'));
+  await withList(s);
+  for(let i=0;i<5;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  s.caches.ctl.fail=u=>u.endsWith('/moi.png')?quota():null;
+  await s.go(ORIGIN+'/moi.png');
+  const k=await s.keys();
+  for(const p of listed)assert.ok(k.includes('/'+p),p);
+  assert.ok(k.includes('/tai-nguyen.json'));
+  assert.ok(!k.some(p=>/^\/f\d\.png$/.test(p)),'mục ngoài bộ bị xóa để nhường chỗ');
+  // chỉ còn bộ tài nguyên: ghi lỗi tiếp cũng không xóa gì
+  await s.go(ORIGIN+'/moi.png');
+  assert.deepEqual((await s.keys()).sort(),k.sort());
+});
+test('Quá 200 mục: xóa mục ngoài bộ tài nguyên offline trước, dù bộ đó cũ hơn',async()=>{
+  const s=load(async()=>basic('x'));
+  await withList(s);
+  for(let i=0;i<220;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  const k=await s.keys();
+  assert.equal(k.length,200);
+  for(const p of listed)assert.ok(k.includes('/'+p),p);
+  assert.equal(k.at(-1),'/f219.png');
+});
+test('Hỏi lại bằng ETag: 304 trả nguyên cho trang, không ghi đè bản đã lưu',async()=>{
+  let net=async r=>r.headers.get('if-none-match')==='"v1"'?new Response(null,{status:304}):basic('v2',{etag:'"v2"'});
+  const s=load(async r=>net(r));
+  const ca=await s.caches.open('pik-v2');
+  await ca.put(new Request(ORIGIN+'/moon.glb'),basic('v1',{etag:'"v1"'}));
+  const a=await s.go(ORIGIN+'/moon.glb',{headers:{'If-None-Match':'"v1"'},cache:'no-store'});
+  assert.equal(a.res.status,304);
+  assert.equal(await (await ca.match(new Request(ORIGIN+'/moon.glb'))).text(),'v1');
+  const b=await s.go(ORIGIN+'/moon.glb',{headers:{'If-None-Match':'"cu"'},cache:'no-store'});
+  assert.equal(b.res.status,200);
+  assert.equal(await (await ca.match(new Request(ORIGIN+'/moon.glb'))).text(),'v2');
+});
+
+// ---- site/ngoai-tuyen.js: tải sẵn, trạng thái offline, chặn nhẹ chức năng cần mạng
+const NTJS=fs.readFileSync(new URL('ngoai-tuyen.js',SITE),'utf8');
+test('ngoai-tuyen.js: được nạp trong <head> sau cai-game.js; chức năng cần mạng trỏ tới ID có thật; chỉ ghi khóa của riêng nó',()=>{
+  const HTML=fs.readFileSync(new URL('index.html',SITE),'utf8');
+  assert.match(HTML,/<script src="cai-game\.js"><\/script>\n<script src="may-app\.js"><\/script>\n<script src="ngoai-tuyen\.js"><\/script>/);
+  const ids=[...NTJS.match(/CAN_MANG=\[([\s\S]*?)\n\];/)[1].matchAll(/\['(\w+)','/g)].map(m=>m[1]);
+  assert.deepEqual(ids,['bMp','bOnl','hAcc','bAccS']);
+  for(const id of ids)assert.ok(HTML.includes(`id="${id}"`)||HTML.includes(`b.id='${id}'`),id);
+  assert.deepEqual([...new Set([...NTJS.matchAll(/localStorage\.(?:setItem|removeItem)\('([^']+)'/g)].map(m=>m[1]))],['pik_ngoai_tuyen']);
+  for(const k of ['chua-du','dang-tai','san-sang','mat-mang','loi'])assert.ok(NTJS.includes(`'${k}'`),k);
+  assert.ok(!/=>|\basync\b|\bawait\b|\blet\b|\bconst\b|`/.test(NTJS.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'')),'ES5: tệp còn chạy trong trình duyệt nhúng cũ');
+});
+
+
+// ---- Hồi quy cập nhật offline (Codex, #113): chỉ tính xong khi bản lưu đúng phiên bản mới.
+// Chạy đúng site/ngoai-tuyen.js trong vm; trang, bộ nhớ đệm và sw được giả lập. Bộ nhớ đệm và localStorage giữ qua các lần mở.
+import {bam} from '../scripts/tai-nguyen.mjs';
+function offlineWorld(){
+  const store=new Map(),ls=new Map(),net={up:true,quota:false,swOld:false,files:new Map(),calls:[]};
+  const res=(body,etag)=>new Response(body,{status:200,headers:etag?{etag}:{}});
+  const withUrl=(r,u)=>(Object.defineProperty(r,'url',{value:u}),r);
+  const caches={async match(u){const c=store.get(String(u));return c?res(c.body,c.etag):undefined},
+    async keys(){return ['pik-v2']},
+    async open(){return {async keys(){return [...store.keys()].map(u=>new Request(u))},
+      async matchAll(){return [...store].map(([u,c])=>withUrl(res(c.body,c.etag),u))}}}};
+  // sw.js giả: mạng trước; lưu khi 200 (hết dung lượng thì giữ bản cũ); mất mạng thì trả bản lưu, trừ khi có X-PIK-Chi-Mang
+  // (swOld: sw cũ chưa biết header, vẫn trả bản lưu)
+  async function fetch(u,o={}){
+    u=new URL(String(u),ORIGIN+'/').href;net.calls.push(u.replace(ORIGIN,''));
+    const chiMang=o.headers&&o.headers['X-PIK-Chi-Mang'];
+    try{
+      if(!net.up)throw new TypeError('Failed to fetch');
+      const f=net.files.get(u.replace(ORIGIN,''));if(!f)return new Response('',{status:404});
+      if(!(net.quota&&store.has(u)))store.set(u,{...f});
+      return res(f.body,f.etag);
+    }catch(e){
+      if(chiMang&&!net.swOld)throw e;
+      const c=store.get(u);if(c)return res(c.body,c.etag);throw e;
+    }
+  }
+  function open(appVer){
+    const on={},el={appVer:{textContent:appVer},home:{hidden:false}};
+    const W={
+      matchMedia:q=>({matches:/standalone/.test(q)}),
+      document:{hidden:false,baseURI:ORIGIN+'/',getElementById:id=>el[id],querySelector:()=>null,addEventListener(){},
+        createElement:()=>({}),head:{appendChild(){}},body:{appendChild(){}}},
+      navigator:{onLine:true,serviceWorker:{controller:{},addEventListener(){}},storage:{estimate:async()=>({quota:1e12,usage:0}),persist:async()=>true}},
+      localStorage:{getItem:k=>ls.has(k)?ls.get(k):null,setItem:(k,v)=>ls.set(k,String(v))},
+      location:{hash:'',href:ORIGIN+'/'},caches,fetch,crypto:globalThis.crypto,TextDecoder,URL,Response,Promise,Uint8Array,Error,JSON,
+      addEventListener:(t,f)=>on[t]=f,
+      setTimeout:(f,ms)=>{if(ms<=5000)setImmediate(f);return 0},clearTimeout(){},
+    };
+    W.window=W;
+    vm.runInNewContext(fs.readFileSync(new URL('ngoai-tuyen.js',SITE),'utf8'),W);
+    return {W,on,el};
+  }
+  async function launch(appVer){
+    const g=open(appVer);g.on.load();
+    // chờ theo thời gian thật: crypto.subtle băm trên luồng riêng
+    for(let i=0;i<1000;i++){await new Promise(r=>setTimeout(r,3));const k=g.W.PIK_NGOAI_TUYEN;if(k.ly_do!=='dang-kiem'&&k.trang_thai!=='dang-tai')break}
+    await new Promise(r=>setTimeout(r,30));
+    return g.W.PIK_NGOAI_TUYEN;
+  }
+  function serve(path,body,etag){net.files.set(path,{body,etag})}
+  return {store,ls,net,launch,serve,st:()=>JSON.parse(ls.get('pik_ngoai_tuyen')||'{}'),body:p=>store.get(ORIGIN+p)?.body};
+}
+// v.112: core.js "cu", moon.glb; v.113: core.js "moi", moon.glb không đổi
+function setup(){
+  const w=offlineWorld();
+  const list=(ver,core)=>JSON.stringify({tep:[['./',10,null],['core.js',3,bam(core)],['moon.glb',4,bam('moon')]]});
+  w.serve('/','<b id="appVer">PIK! v.112</b>','"i112"');w.serve('/core.js','cu','"cu"');w.serve('/moon.glb','moon','"m"');
+  w.serve('/tai-nguyen.json',list(112,'cu'),'"l112"');
+  return {w,deploy113(){w.serve('/','<b id="appVer">PIK! v.113</b>','"i113"');w.serve('/core.js','moi','"moi"');w.serve('/tai-nguyen.json',list(113,'moi'),'"l113"');
+    w.store.set(ORIGIN+'/',{body:'<b id="appVer">PIK! v.113</b>',etag:'"i113"'})}}; // trang v.113 đã mở và được lưu
+}
+test('Hồi quy 1: bản mới tải về nhưng lưu không được (hết dung lượng) → giữ bản cũ, không đánh dấu xong, lần sau thử lại',async()=>{
+  const {w,deploy113}=setup();
+  let k=await w.launch('PIK! v.112');assert.equal(k.trang_thai,'san-sang');
+  deploy113();w.net.quota=true;w.net.calls.length=0;
+  k=await w.launch('PIK! v.113');
+  assert.equal(k.trang_thai,'loi');assert.equal(k.ly_do,'thieu-dung-luong');
+  assert.equal(w.body('/core.js'),'cu','bản cũ còn nguyên để chơi');
+  assert.notEqual(w.st().h['core.js'],bam('moi'),'không ghi đã xác minh bản mới');
+  assert.ok(!w.net.calls.includes('/moon.glb'),'tệp không đổi không tải lại');
+  // mở lại khi đủ dung lượng: tải lại đúng tệp đổi, xác minh xong
+  w.net.quota=false;w.net.calls.length=0;
+  k=await w.launch('PIK! v.113');
+  assert.equal(k.trang_thai,'san-sang');assert.equal(w.body('/core.js'),'moi');assert.equal(w.st().h['core.js'],bam('moi'));
+  assert.deepEqual(w.net.calls.sort(),['/core.js','/tai-nguyen.json']);
+});
+for(const swOld of [false,true])test(`Hồi quy 2: đang cập nhật thì mất mạng mà máy vẫn báo có mạng (${swOld?'sw cũ vẫn trả bản lưu':'sw báo lỗi theo X-PIK-Chi-Mang'}) → không coi bản cũ là bản mới`,async()=>{
+  const {w,deploy113}=setup();
+  await w.launch('PIK! v.112');
+  deploy113();
+  // danh sách v.113 lấy được, rồi mạng đứt ở tệp đầu tiên cần tải (navigator.onLine vẫn true)
+  w.net.swOld=swOld;let n=0;const g=w.net;
+  Object.defineProperty(g,'up',{get(){return n++===0},configurable:true});
+  let k=await w.launch('PIK! v.113');
+  assert.equal(k.trang_thai,'mat-mang');
+  assert.equal(w.body('/core.js'),'cu','bản cũ còn để chơi');
+  assert.notEqual(w.st().h['core.js'],bam('moi'));
+  // có mạng lại: tải xong
+  Object.defineProperty(g,'up',{value:true,writable:true,configurable:true});
+  k=await w.launch('PIK! v.113');
+  assert.equal(k.trang_thai,'san-sang');assert.equal(w.body('/core.js'),'moi');
+});
+test('Không tải lại tệp không đổi: mở lại cùng phiên bản không gọi mạng ngoài danh sách; đổi phiên bản chỉ tải tệp khác mã băm',async()=>{
+  const {w,deploy113}=setup();
+  await w.launch('PIK! v.112');w.net.calls.length=0;
+  let k=await w.launch('PIK! v.112');assert.equal(k.trang_thai,'san-sang');assert.deepEqual(w.net.calls,['/tai-nguyen.json']);
+  deploy113();w.net.calls.length=0;
+  k=await w.launch('PIK! v.113');assert.equal(k.trang_thai,'san-sang');assert.deepEqual(w.net.calls.sort(),['/core.js','/tai-nguyen.json']);
+  // trang chính lưu là bản cũ (v.112) trong khi trang đang chạy là v.113: chưa sẵn sàng cho tới khi lưu được trang mới
+  w.store.set(ORIGIN+'/',{body:'<b id="appVer">PIK! v.112</b>',etag:'"i112"'});w.net.calls.length=0;
+  k=await w.launch('PIK! v.113');assert.equal(k.trang_thai,'san-sang');assert.ok(w.net.calls.includes('/'));assert.match(w.body('/'),/v\.113/);
+});
+test('sw: yêu cầu có X-PIK-Chi-Mang khi mất mạng báo lỗi, không trả bản lưu; yêu cầu thường vẫn nhận bản lưu',async()=>{
+  let up=true;const s=load(async()=>{if(!up)throw new TypeError('offline');return basic('v1')});
+  await s.go(ORIGIN+'/core.js');up=false;
+  await assert.rejects(s.go(ORIGIN+'/core.js',{headers:{'X-PIK-Chi-Mang':'1'}}),/offline/);
+  assert.equal(await (await s.go(ORIGIN+'/core.js')).res.text(),'v1');
+});

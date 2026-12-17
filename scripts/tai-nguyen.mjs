@@ -1,0 +1,63 @@
+// Danh sách tài nguyên để bản PWA đã cài chơi được khi mất mạng: site/tai-nguyen.json.
+// site/cai-game.js đọc tệp này rồi tải trước từng tệp qua service worker (site/sw.js lưu vào bộ nhớ đệm).
+// Chạy lại sau khi thêm, xóa, đổi tên hoặc sửa nội dung tệp trong danh sách:   node scripts/tai-nguyen.mjs
+// Kiểm thử src/sw.test.mjs báo lỗi nếu danh sách lệch với các tệp thật.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+
+const SITE = fileURLToPath(new URL('../site/', import.meta.url));
+
+// Không tải trước: tệp chỉ máy chủ web dùng, trang riêng không phải game, giấy tờ, và tệp game không dùng.
+const BO = [
+  /^_headers$/, /^_routes\.json$/, /^_worker\.js$/, /^sw\.js$/, /^tai-nguyen\.json$/,
+  /^shop\//, /^rewards\//, /^(shop-api|shop-catalog|rewards-api)\.mjs$/,
+  /(^|\/)(LICENSE|NGUON\.md)$/, /\.(md|py|map)$/,
+  /^ian\.glb$/, // game nạp ian.vrm (bản có xương VRM); ian.glb không được dùng
+];
+// Thứ tự tải: phần cần để mở game và vào trận trước, mô hình nhân vật sau, ảnh cuối.
+const NHOM = [
+  p => p === 'index.html' || /^[^/]+\.(js|mjs|webmanifest)$/.test(p),
+  p => p.startsWith('lib/') || p.startsWith('shared/') || p.startsWith('doi/') || p === 'clips.json' || p.startsWith('sfx/'),
+  p => /\.(glb|vrm)$/.test(p),
+  p => p.startsWith('san/') || p.startsWith('courts/'),
+  () => true,
+];
+
+function walk(dir, base = '') {
+  const out = [];
+  for (const f of fs.readdirSync(dir).sort()) {
+    const p = path.join(dir, f), rel = base ? base + '/' + f : f;
+    if (fs.statSync(p).isDirectory()) out.push(...walk(p, rel));
+    else out.push(rel);
+  }
+  return out;
+}
+
+/** Mã băm nội dung: 16 ký tự hex đầu của SHA-256. site/ngoai-tuyen.js tính đúng như vậy bằng crypto.subtle. */
+export const bam = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
+
+/** Danh sách theo đúng quy tắc ở trên: [[đường dẫn, số byte, mã băm], ...]. index.html ghi là "./" (trang mở bằng địa chỉ
+    gốc) và không có mã băm: trang đổi ở mọi PR (appVer), nên được xác minh bằng chuỗi appVer trong nội dung.
+    Mã băm để biết bản đã lưu đúng phiên bản chưa; sửa nội dung một tệp trong danh sách thì phải chạy lại script
+    (src/sw.test.mjs báo lỗi nếu lệch). Số byte chỉ để hiện tiến trình. */
+export function lap(site = SITE) {
+  const files = walk(site).filter(p => !BO.some(r => r.test(p)));
+  const rank = p => NHOM.findIndex(f => f(p));
+  files.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  const byte = files.reduce((s, p) => s + fs.statSync(path.join(site, p)).size, 0);
+  return {
+    ghi_chu: 'Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.',
+    byte,
+    tep: files.map(p => p === 'index.html' ? ['./', fs.statSync(path.join(site, p)).size, null]
+      : [p, fs.statSync(path.join(site, p)).size, bam(fs.readFileSync(path.join(site, p)))]),
+  };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const j = lap();
+  const body = JSON.stringify({...j, tep: []}, null, 1).replace('"tep": []', '"tep": [\n' + j.tep.map(e => '  ' + JSON.stringify(e)).join(',\n') + '\n ]');
+  fs.writeFileSync(path.join(SITE, 'tai-nguyen.json'), body + '\n');
+  console.log(`site/tai-nguyen.json: ${j.tep.length} tệp, ${(j.byte / 1048576).toFixed(1)} MB`);
+}
