@@ -1,11 +1,11 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 16101528,
- "so_tep": 107,
- "bam_ds": "a46a94d16a9b8fbb",
+ "byte": 16125397,
+ "so_tep": 108,
+ "bam_ds": "8ffb2c20d3bab68f",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
-  ["./",663797,"4184f2631b58695d"],
+  ["./",664039,"733b4bef233b5917"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2169,"4d3b3170cf580642"],
   ["ngoai-tuyen.js",24641,"f5d90212743d8580"],
@@ -37,7 +37,7 @@
   ["courts/park.jpg",14185,"e40fbe495e575754"],
   ["san/biet-thu-mat-tien.jpg",98518,"23076e2302d4ce7a"],
   ["san/pho-mat-tien.jpg",64431,"1e7a8c90823600cd"],
-  ["san/sanh-sport.svg",9933,"115d9bfb533f3745"],
+  ["san/sanh-sport.svg",9815,"1a288b971d582715"],
   ["san/thap-mat-tien.jpg",56263,"d336a1e6da4cd470"],
   ["san/troi-dem.jpg",95172,"019111d08b2935f0"],
   ["san/troi-ngay.jpg",101514,"64a079d391550260"],
@@ -110,6 +110,7 @@
   ["items/vot-sam.png",29619,"f433f88ac297ebf7"],
   ["items/vot-song.png",32520,"f584dc087fda811a"],
   ["items/vot-vang.png",32257,"ea2b2ab797767eb5"],
-  ["sanh-sport.css",27471,"e38de0ce4e1ec196"]
+  ["sanh-sport.css",27064,"fd8aaea52edb5009"],
+  ["sport-ui.css",24152,"d9bcb1daec8112e7"]
  ]
 }
