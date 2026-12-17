@@ -877,7 +877,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <b class="h" id="oT"></b>
   <div class="score"><img class="av" id="oMe" width="56" height="56" alt=""><span id="oS"></span><img class="av" id="oAi" width="56" height="56" alt=""></div>
   <div class="muted" id="oSub"></div>
-  <div class="stats"><div><b id="oR">0</b>chạm, pha dài nhất</div><div><b id="oOk">0</b>cú Chuẩn</div><div><b id="oK">0</b>lỗi vùng bếp</div></div>
+  <div class="stats" id="oStats"><div><b id="oR">0</b>chạm, pha dài nhất</div><div><b id="oOk">0</b>cú Chuẩn</div><div><b id="oK">0</b>lỗi vùng bếp</div></div>
   <div class="mrow" id="oMiss" hidden></div>
   <div class="dblst" id="oDbl" aria-label="Thống kê từng người trong đội" hidden></div>
   <div style="font-size:14px;line-height:1.45" id="oTip"></div>
@@ -6085,7 +6085,8 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
  if(B.live)SVX.pred={tr:new Trajectory({x:B.p.x,y:B.p.y,z:B.p.z},{x:B.v.x,y:B.v.y,z:B.v.z},B.w),t0:c.now(),hits:B.hits};
  return r}}
 // Màn kết quả Online 2v2: tên hai đội theo roster online (ghế BOT thay giữ tên người), không theo nhân vật.
-// Tạm ẩn thống kê từng người (#oDbl): trận online chưa đếm cú và điểm theo sự kiện máy chủ.
+// Tạm ẩn thống kê (#oStats: pha dài nhất, cú Chuẩn, lỗi vùng bếp; #oMiss; #oDbl): trận online chưa đếm theo sự kiện máy chủ.
+// Màn kết quả các chế độ khác hiện lại #oStats; #oMiss và #oDbl do showOver gốc đặt lại mỗi lần.
 // Ảnh chỉ đổi khi khác roster; thiếu roster thì ẩn ảnh, không hiện nhân vật của chế độ đánh với máy.
 let svxOverLabels=null;
 function svxDuoOver(c){
@@ -6095,10 +6096,10 @@ function svxDuoOver(c){
   if(!x||!x.char||!CH[x.char])e.style.visibility='hidden';
   else if(e.getAttribute('src')!==AV(x.char))e.src=AV(x.char);
  }
- $('oDbl').hidden=true;
+ for(const id of ['oStats','oMiss','oDbl'])$(id).hidden=true;
  return L?L.me.name+' & '+L.mate.name+' đấu '+L.opp.name+' & '+L.opp2.name:'';
 }
-{const f=showOver;showOver=w=>{if(SVX.on){if(!SVX.ended||SVX.shown)return}f(w);for(const k of ['oMe','oAi'])$(k).style.visibility='';if(!SVX.on)return;SVX.shown=true;
+{const f=showOver;showOver=w=>{if(SVX.on){if(!SVX.ended||SVX.shown)return}f(w);for(const k of ['oMe','oAi'])$(k).style.visibility='';$('oStats').hidden=false;if(!SVX.on)return;SVX.shown=true;
  $('oT').textContent=w===0?'Bạn thắng!':svxOpp()+' thắng';$('oS').textContent=score[0]+' – '+score[1];
  $('oSub').textContent=myName()+' đấu '+svxOpp()+' · '+(SVX.ranked?'Xếp hạng thử':'Phòng 1v1')+' · Luật '+RULES[rules].name.toLowerCase()+(SVX.ended.forfeit&&SVX.ended.reason?' · '+SVX.ended.reason:'');
  $('bAgain').hidden=true;if(SVX.btn==null)SVX.btn=$('bChange').innerHTML;$('bChange').textContent=SVX.back==='xh'&&XH.url?'Về màn Xếp hạng':'Về trang chủ';

@@ -122,7 +122,7 @@ test('Màn kết quả 2v2 ở bốn ghế: ẩn thống kê từng người, t�
  const players=roster(ROWS,Object.values(CHAR));
  for(const me of ['A1','A2','B1','B2']){
   const P=page(),o=viewFor(me).order;online(P,me,players);P.go(1);const $=P.$;
-  assert.equal($('oDbl').hidden,true,me);
+  for(const id of ['oStats','oMiss','oDbl'])assert.equal($(id).hidden,true,me+' '+id);
   assert.equal($('oSub').textContent,NAME[me]+' & '+NAME[MATE[me]]+' đấu '+NAME[o[1]]+' & '+NAME[o[3]]+' · Xếp hạng 2v2 · Luật Chuẩn',me);
   assert.ok(!$('oSub').textContent.includes('Moon')||NAME[MATE[me]]==='Moon');
   assert.equal($('oS').textContent,'0 – 11');assert.equal($('oTip').textContent,'MMR đôi 1000 (-12)');
@@ -134,7 +134,7 @@ test('Màn kết quả 2v2 ở bốn ghế: ẩn thống kê từng người, t�
 test('Màn kết quả 2v2 thiếu roster: không tên nhân vật, ẩn ảnh, vẫn ẩn thống kê',()=>{
  for(const players of [{},{A1:{name:'An',char:'kens'}}]){
   const P=page();online(P,'A1',players);P.go(1);
-  assert.equal(P.$('oDbl').hidden,true);
+  for(const id of ['oStats','oMiss','oDbl'])assert.equal(P.$(id).hidden,true,id);
   assert.ok(!/Moon|Trửu|Cipu|Kens/.test(P.$('oSub').textContent),P.$('oSub').textContent);
   assert.equal(P.$('oAi').style.visibility,'hidden');
  }
@@ -156,4 +156,22 @@ test('Online 1v1 không qua svxDuoOver: thống kê không bị ẩn thêm, tên
  const P=page();P.set(g=>{g.dbl=false;Object.assign(g.SVX,{on:true,ended:{winner:0},shown:false,c:{duo:false},ranked:false})});
  P.go(0);assert.equal(P.$('oMe').style.visibility,'');assert.match(P.$('oTip').textContent,/không tính MMR/);
  assert.equal((WRAP.match(/svxDuoOver\(/g)||[]).length,1);
+});
+
+test('Chuyển chế độ liên tiếp: Online 2v2 ẩn thống kê; offline đôi, offline đơn, Online 1v1 hiện lại đúng trạng thái',()=>{
+ const P=page(),$=P.$,players=roster(ROWS,Object.values(CHAR));
+ const offline=(dblOn,mc={})=>{P.set(g=>{g.SVX.on=false;g.SVX.c=null;g.dbl=dblOn;g.stats.mc=mc;Object.assign(g.pick,{me:'kens',mate:'moon',ai:'truu',ai2:'cipu'})});P.go(0)};
+ const shown=()=>({stats:!$('oStats').hidden,miss:!$('oMiss').hidden,dbl:!$('oDbl').hidden});
+ // missRow thật cần cho #oMiss: dùng hàm trong index.html
+ vm.runInNewContext(cut('function missRow(','\nfunction missTip(')+';this.missRow=missRow',Object.assign(P,{MLAB:{late:'Muộn',early:'Sớm',wide:'Lệch'}}));
+ offline(true,{late:2});assert.deepEqual(shown(),{stats:true,miss:true,dbl:true});
+ online(P,'B2',players);P.set(g=>{g.stats.mc={late:2}});P.go(1);assert.deepEqual(shown(),{stats:false,miss:false,dbl:false});
+ assert.equal($('oS').textContent,'0 – 11');assert.match($('oSub').textContent,/^Dũng & Chi đấu/);assert.equal($('oTip').textContent,'MMR đôi 1000 (-12)');
+ offline(true,{late:2});assert.deepEqual(shown(),{stats:true,miss:true,dbl:true});
+ assert.equal($('oR').textContent,4);assert.equal($('oOk').textContent,3);
+ online(P,'A1',players);P.go(1);assert.deepEqual(shown(),{stats:false,miss:false,dbl:false});
+ offline(false);assert.deepEqual(shown(),{stats:true,miss:false,dbl:false},'offline đơn, không có quả hỏng');
+ online(P,'A2',players);P.go(1);
+ P.set(g=>{g.dbl=false;g.stats.mc={wide:1};Object.assign(g.SVX,{on:true,ended:{winner:0},shown:false,c:{duo:false},ranked:false})});P.go(0);
+ assert.deepEqual(shown(),{stats:true,miss:true,dbl:false},'Online 1v1 sau 2v2');
 });
