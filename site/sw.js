@@ -16,6 +16,7 @@ const HOSTS=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',()=>self.skipWaiting());
 const isOld=k=>k!==CACHE&&/^pik-/.test(k);
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
+
   const olds=(await caches.keys()).filter(isOld);
   try{await migrate(olds)}catch(_){}
   // Phục hồi: không chép được trang chính thì giữ một bản cũ chỉ còn trang chính hợp lệ (xóa không cần hạn mức);
@@ -149,10 +150,44 @@ async function save(key,res){
   await trim(ca);
   if(key.url===self.location.origin+'/')for(const k of (await caches.keys()).filter(isOld))await caches.delete(k);
 }
+// ---- Kho phiên bản (ngoai-tuyen.js dựng, docs/pwa-hieu-nang.md mục 7): chơi offline bằng đúng một phiên bản trọn gói.
+// kho-pik-tep: mỗi nội dung một mục, khóa /__kho/<mã băm>. kho-pik-ban: bảng từng phiên bản (/__kho/ban/<id>) và con trỏ
+// /__kho/hien-tai {id, tat}. Tên không bắt đầu bằng "pik-": sw.js v.112–114 xóa mọi bộ pik-* khác pik-v2 khi kích hoạt,
+// ngoai-tuyen.js v.113–114 đọc mọi bộ pik-*, nên quay lui không xóa kho và bản cũ không đọc nhầm kho.
+// Con trỏ tat:true (công tắc "kho": false trong tai-nguyen.json, xem ngoai-tuyen.js) thì sw.js bỏ qua kho, làm như v.114.
+const KHO_TEP='kho-pik-tep',KHO_BAN='kho-pik-ban';
+let khoMemo=null; // {id, map đường dẫn -> mã băm}
+async function khoActive(){
+  try{
+    if(!(await caches.has(KHO_BAN)))return null; // chưa có kho: không tạo
+    const b=await caches.open(KHO_BAN);
+    const p=await b.match(new Request(self.location.origin+'/__kho/hien-tai'));
+    const ptr=p&&await p.json();
+    if(!ptr||ptr.tat||!ptr.id)return null;
+    if(khoMemo&&khoMemo.id===ptr.id)return khoMemo;
+    const m=await b.match(new Request(self.location.origin+'/__kho/ban/'+ptr.id));
+    const j=m&&await m.json();
+    if(!j||!Array.isArray(j.tep))return null;
+    khoMemo={id:ptr.id,map:new Map(j.tep.map(e=>[e[0],e[1]]))};
+    return khoMemo;
+  }catch(_){return null}
+}
+function khoPath(u){const p=u.pathname.replace(/^\//,'');return p===''||p==='index.html'?'./':p}
+async function fromKho(path){
+  const a=await khoActive(),h=a&&a.map.get(path);
+  if(!h)return null;
+  try{return (await (await caches.open(KHO_TEP)).match(new Request(self.location.origin+'/__kho/'+h)))||null}catch(_){return null}
+}
+// tệp đã có trong phiên bản đang dùng của kho thì không lưu thêm vào CACHE (mỗi nội dung một bản).
+// Trang chính và tai-nguyen.json vẫn lưu: logic trang chính và bảo vệ bộ tài nguyên ở trên dựa vào chúng.
+// ngoai-tuyen.js hỏi service worker đang chạy có đọc kho không, trước khi bỏ bản trùng trong CACHE (sw v.114 không trả lời)
+self.addEventListener('message',e=>{if(e.data==='pik-kho?'&&e.source)e.source.postMessage('pik-kho:1')});
+async function inKho(u){const p=khoPath(u);if(p==='./'||p==='tai-nguyen.json')return false;const a=await khoActive();return !!(a&&a.map.has(p))}
 self.addEventListener('fetch',e=>{
   const r=e.request;
   if(!handles(r,self.location.origin))return;
   const u=new URL(r.url);
+  const tai=!!r.headers.get('x-pik-chi-mang'); // tải sẵn của ngoai-tuyen.js
   e.respondWith((async()=>{
     // trang chính: bỏ ?cai=1, ?h=... để mọi link dùng chung một bản lưu
     const key=r.mode==='navigate'?new Request(u.origin+u.pathname):r;
@@ -160,15 +195,23 @@ self.addEventListener('fetch',e=>{
       const res=await fetch(r);
       if(storable(res)){
         const c=res.clone();
-        e.waitUntil(save(key,c).catch(()=>{}));
+        e.waitUntil((async()=>{
+          // tải sẵn khi kho đang dùng: trang tự lưu vào kho. Kho tắt (quay lui) hay chưa có: lưu như v.114,
+          // để trang v.114 chạy cùng sw này trong lúc chuyển giao vẫn lưu được.
+          if(tai?await khoActive():await inKho(u))return;
+          await save(key,c);
+        })().catch(()=>{}));
       }
       return res;
     }catch(err){
-      // ngoai-tuyen.js tải sẵn bằng header này: cần biết mạng có thật sự trả bản mới không, nên không trả bản lưu thay
-      if(r.headers.get('x-pik-chi-mang'))throw err;
+      // tải sẵn cần biết mạng có thật sự trả bản mới không, nên không trả bản lưu thay
+      if(tai)throw err;
+      // mất mạng: tệp thuộc phiên bản đang dùng của kho lấy từ kho, để trang và tài nguyên cùng một phiên bản
+      const k=await fromKho(khoPath(u));
+      if(k)return k;
       const hit=await lookup(key);
       if(hit)return hit;
-      if(r.mode==='navigate'){const home=await lookup(new Request(u.origin+'/'));if(home)return home}
+      if(r.mode==='navigate'){const home=(await fromKho('./'))||(await lookup(new Request(u.origin+'/')));if(home)return home}
       throw err;
     }
   })());

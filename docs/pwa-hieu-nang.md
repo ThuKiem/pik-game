@@ -113,3 +113,47 @@ Chưa kiểm:
 - Trên máy Android, iPhone và Windows thật.
 - `storage.persist()` bị từ chối trong Chrome headless. Trình duyệt thật thường cho phép với PWA đã cài, nhưng chưa xác nhận.
 - iPhone: bản thêm vào màn hình chính có bộ nhớ riêng với Safari, nên tự tải sẵn khi mở từ biểu tượng; chưa thử trên máy thật.
+
+## 7. Kho phiên bản: cập nhật offline trọn gói (PR #115, Đợt A)
+
+Từ #115, bản đã cài không còn giữ tài nguyên offline theo từng tệp nữa. Tài nguyên nằm trong một **kho theo phiên bản**: khi mất mạng, game nhận **trọn một phiên bản** (trang chính cùng mọi tệp), không bao giờ trộn bản cũ và bản mới.
+
+| Bộ nhớ | Khóa | Nội dung |
+|---|---|---|
+| `kho-pik-tep` | `/__kho/<mã băm>` | Mỗi nội dung lưu một lần. Hai phiên bản dùng chung tệp không đổi. |
+| `kho-pik-ban` | `/__kho/ban/<id>` | Bảng của một phiên bản: đường dẫn sang mã băm. `id` là mã băm của bảng, gồm cả mã băm `index.html`, nên hai bản cùng appVer khác nội dung là hai bản. |
+| `kho-pik-ban` | `/__kho/hien-tai` | Con trỏ `{id}` tới phiên bản đang dùng; `{id, tat:true}` khi bật công tắc quay lui. |
+
+**Cập nhật** (`site/ngoai-tuyen.js`, chỉ bản đã cài, các tab lần lượt nhờ Web Locks):
+1. Lấy `tai-nguyen.json` và `index.html` thẳng từ mạng (header `X-PIK-Chi-Mang`), băm trang chính, tính `id`. Trùng con trỏ và đủ nội dung thì báo sẵn sàng, không tải gì.
+2. Ghi bảng phiên bản mới trước, để bước dọn không xóa nội dung đang chuẩn bị.
+3. Chép tệp đúng mã băm đang có: trang chính vừa tải, và các tệp đang nằm trong `pik-v2` (người dùng v.112–114 không phải tải lại).
+4. Tải phần còn thiếu, chỉ khi ở trang chủ (vào trận thì tạm dừng). Băm nội dung trước khi lưu; sai mã băm hay 404 thì không lưu.
+5. **Chỉ chuyển con trỏ khi mọi nội dung của bản mới đã có trong kho.** Mất mạng, hết dung lượng (khi ghi nội dung hay ghi con trỏ), tệp sai hay thiếu, hoặc đóng trình duyệt giữa chừng thì con trỏ đứng yên: bản cũ vẫn trọn vẹn, lần sau làm tiếp và không tải lại phần đã có.
+6. Sau khi chuyển: xóa nội dung và bảng không còn phiên bản nào dùng. Nếu service worker đang chạy đọc được kho (hỏi bằng `postMessage('pik-kho?')`; `sw.js` v.114 không trả lời) thì bỏ bản trùng trong `pik-v2`, chỉ giữ trang chính và `tai-nguyen.json`.
+
+**`site/sw.js`:**
+- Khi mất mạng, tệp có trong phiên bản đang dùng lấy từ kho; điều hướng lấy trang chính của phiên bản đó.
+- Khi có mạng vẫn mạng trước như cũ, nhưng không lưu thêm vào `pik-v2` những tệp đã có trong kho.
+- Yêu cầu tải sẵn không lưu vào `pik-v2` khi kho đang dùng; khi kho chưa có hoặc đã tắt thì lưu như v.114.
+- Các lớp chặn riêng tư, `Authorization`, `no-store`, `Range`, `/api/` không đổi.
+
+**Quay lui.** Tên kho cố ý không bắt đầu bằng `pik-`. `sw.js` v.112–114 xóa mọi bộ `pik-*` khác `pik-v2` khi kích hoạt, còn `ngoai-tuyen.js` v.113–114 đọc mọi bộ `pik-*`. Nhờ vậy quay lui không xóa kho, và bản cũ không đọc nhầm kho.
+1. **Trước khi revert:** đặt `"kho": false` trong `site/tai-nguyen.json`, rồi triển khai. Script `scripts/tai-nguyen.mjs` giữ nguyên trường này khi chạy lại. Mỗi máy mở game sẽ chép phiên bản đang dùng về `pik-v2` theo đường dẫn (đúng bố cục v.114) và đặt con trỏ `tat`. Từ đó `sw.js` mới cư xử như v.114.
+2. **Revert PR.** `sw.js` v.114 giữ nguyên kho và thấy đủ tệp trong `pik-v2`, nên chơi offline được ngay. Chỉ tệp khác nội dung giữa hai bản mới phải tải.
+3. **Bật lại:** bỏ `"kho": false` (hoặc triển khai lại #115). Kho còn nguyên nên chuyển con trỏ không tải gì.
+
+Nếu revert mà chưa qua bước 1, v.114 vẫn chạy: nó tải lại vào `pik-v2` những tệp thiếu (tốn mạng, không mất dữ liệu). Kho khoảng 15 MB nằm lại cho tới khi bật lại hoặc một bản sau dọn.
+
+**Dung lượng thực tế** (Chrome, bộ 104 tệp, 15,3 MB):
+
+| Lúc | Tổng dung lượng trang dùng |
+|---|---|
+| v.114 đã tải đủ | 15,4 MB |
+| Ngay sau khi nâng cấp lên #115 (chép sang kho, chưa bỏ bản trùng) | khoảng 33,6 MB |
+| Sau khi bỏ bản trùng (vài giây sau khi báo sẵn sàng) | 16,6 MB |
+| Đang tải dở bản mới (3 mô hình và một module đổi) | 18,5 MB |
+| Sau khi chuyển và dọn | 16,6 MB |
+| Sau khi bật công tắc quay lui (kho và `pik-v2` cùng giữ) | khoảng 31–33 MB |
+
+**Đợt B (chưa làm):** ghim phiên bản theo từng trang đang mở cả khi có mạng. Kho này là nền cho việc đó: mỗi trang chỉ cần nhớ `id` phiên bản của mình, `sw.js` lấy tệp theo bảng của `id` đó và giữ lại các bảng còn trang dùng.

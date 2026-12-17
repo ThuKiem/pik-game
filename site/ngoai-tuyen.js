@@ -1,24 +1,22 @@
 /* PIK! chơi khi mất mạng (PWA). Chạy sau cai-game.js, trước mã game (thẻ script thường trong <head>).
-   Viết theo ES5 như cai-game.js: tệp còn chạy trong trình duyệt nhúng cũ.
+   Viết theo ES5 như cai-game.js: tệp còn chạy trong trình duyệt nhúng cũ. Thiết kế: docs/pwa-hieu-nang.md mục 6 và 7.
 
-   1. Tải sẵn tài nguyên trong tai-nguyen.json (scripts/tai-nguyen.mjs): Three.js, mọi nhân vật, sân, âm thanh, ảnh.
-      Service worker (sw.js) lưu từng tệp và không xóa bộ này để nhường chỗ.
-      - Chỉ tải khi game đã cài ra màn hình chính (hoặc vừa cài từ tab trình duyệt), không bật Tiết kiệm dữ liệu, không phải mạng 2G.
-      - Không bắt chờ: tải nền từng tệp; chỉ tải khi đang ở trang chủ và trang đang hiện, vào trận thì tạm dừng.
-      - Mất mạng thì dừng; có mạng lại, hoặc mở lại game, thì tải tiếp từ chỗ dở (tiến độ lưu theo phiên bản).
-      - Xác minh đúng phiên bản bằng mã băm nội dung trong tai-nguyen.json (trang chính: chuỗi appVer trong trang).
-        Tệp đã xác minh và bản lưu không đổi (cùng ETag) thì không đọc lại, không hỏi mạng; tệp không đổi giữa hai phiên bản
-        cũng không tải lại. Chỉ tệp khác mã băm mới được tải, kèm header X-PIK-Chi-Mang để sw.js không trả bản lưu thay.
-      - Chỉ đánh dấu xong khi bản lưu là bản mới (đúng ETag mới hoặc đúng mã băm). Lưu không được (hết dung lượng) hay
-        nhận lại bản cũ (mất mạng mà máy vẫn báo có mạng) thì giữ bản cũ để chơi, lần sau thử lại.
-      - Thiếu dung lượng: kiểm trước bằng storage.estimate; lưu không được thì dừng, bản đã lưu vẫn dùng được.
-      - Chỉ báo "Sẵn sàng" sau khi mọi tệp đã xác minh đúng phiên bản và service worker đang điều khiển trang.
+   1. Kho phiên bản (bản đã cài; sw.js đọc khi mất mạng):
+      - kho-pik-tep: mỗi nội dung lưu một lần, khóa /__kho/<mã băm SHA-256>. Hai phiên bản dùng chung tệp không đổi.
+      - kho-pik-ban: bảng mỗi phiên bản (đường dẫn -> mã băm) và con trỏ /__kho/hien-tai. Mã phiên bản là mã băm của bảng,
+        gồm cả mã băm index.html, nên hai bản cùng appVer khác nội dung là hai bản.
+      - Cập nhật: ghi bảng bản mới, chép tệp đúng mã băm đang có (pik-v2, kho), tải phần thiếu (băm trước khi lưu), rồi mới
+        chuyển con trỏ. Lỗi, mất mạng, hết dung lượng hay đóng trình duyệt giữa chừng thì con trỏ đứng yên: bản cũ vẫn trọn
+        vẹn; lần sau làm tiếp, không tải lại tệp đã có. Sau khi chuyển: xóa nội dung không còn bản nào dùng, bỏ bản trùng
+        trong pik-v2 (khi sw.js đang chạy đọc được kho).
+      - Chỉ tải khi đã cài (hoặc vừa cài từ tab), đang ở trang chủ và trang đang hiện; không khi Tiết kiệm dữ liệu hay 2G.
+      - Các tab cập nhật lần lượt (Web Locks). Quay lui: "kho": false trong tai-nguyen.json chép bản đang dùng về pik-v2.
    2. Năm trạng thái thống nhất (window.PIK_NGOAI_TUYEN.trang_thai), lý do chi tiết ở .ly_do:
-      chua-du (chua-cai, tiet-kiem, chua-san-sang, khong-ho-tro) · dang-tai (tam-dung) · san-sang ·
+      chua-du (chua-cai, tiet-kiem, chua-san-sang, khong-ho-tro, tat) · dang-tai (tam-dung) · san-sang ·
       mat-mang (mất mạng khi chưa tải đủ) · loi (thieu-dung-luong, tai-loi; có nút Thử lại).
-      Dòng trạng thái #ntSt nằm trong Cài đặt, ngay trên số phiên bản.
+      .co_ban: đang tải bản mới mà bản hiện có vẫn chơi offline được. Dòng #ntSt nằm trong Cài đặt, trên số phiên bản.
    3. Chức năng cần mạng (CAN_MANG) bấm khi mất mạng: báo ngắn, giữ nguyên màn đang ở, không đổi trạng thái game.
-   Dữ liệu người chơi không bị đụng tới; tệp chỉ ghi khóa pik_ngoai_tuyen (mã đã xác minh theo từng tệp). */
+   Không đụng dữ liệu người chơi. localStorage: chỉ xóa khóa pik_ngoai_tuyen của #113 (không dùng nữa). */
 (function(){
 'use strict';
 var W=window,D=document,N=navigator;
@@ -39,16 +37,21 @@ function onHome(){var h=D.getElementById('home');return !!h&&!h.hidden&&!D.query
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function mb(b){return(b/1048576).toFixed(1).replace('.',',')}
 
-var NT=W.PIK_NGOAI_TUYEN={trang_thai:'chua-du',ly_do:'dang-kiem',xong:0,tong:0,byte_xong:0,byte_tong:0,can_them:0,loi:0},busy=false,cai=false,t0=Date.now();
-var MANG={'X-PIK-Chi-Mang':'1'}; // sw.js: mất mạng thì báo lỗi, không trả bản lưu thay
-// pik_ngoai_tuyen: {h:{đường dẫn: mã đã xác minh}, e:{đường dẫn: ETag của bản lưu lúc xác minh}}.
-// Mã là mã băm nội dung trong tai-nguyen.json; riêng trang chính "./" là "v:" + appVer (xác minh bằng chuỗi appVer trong trang).
-var st={h:{},e:{}},ver='';
-function getSt(){try{var o=JSON.parse(localStorage.getItem('pik_ngoai_tuyen'))||{};return{h:o.h||{},e:o.e||{}}}catch(_){return{h:{},e:{}}}}
-function putSt(){try{localStorage.setItem('pik_ngoai_tuyen',JSON.stringify(st))}catch(_){}}
+var NT=W.PIK_NGOAI_TUYEN={trang_thai:'chua-du',ly_do:'dang-kiem',xong:0,tong:0,byte_xong:0,byte_tong:0,can_them:0,loi:0,ban:'',co_ban:false},
+ busy=false,cai=false,t0=Date.now();
+var MANG={'X-PIK-Chi-Mang':'1'}; // sw.js: không trả bản lưu thay khi mất mạng, không tự lưu (trang lưu vào kho)
+// Kho (sw.js đọc khi mất mạng). Tên không bắt đầu bằng "pik-": sw.js v.112–114 xóa mọi bộ pik-* khác pik-v2,
+// ngoai-tuyen.js v.113–114 đọc mọi bộ pik-*. Quay lui vì thế không xóa kho, và bản cũ không đọc nhầm kho.
+var KHO_TEP='kho-pik-tep',KHO_BAN='kho-pik-ban',BASE='';
+function kTep(h){return BASE+'__kho/'+h}
+function kBan(id){return BASE+'__kho/ban/'+id}
+function kPtr(){return BASE+'__kho/hien-tai'}
 function set(k,why){NT.trang_thai=k;NT.ly_do=why||'';show()}
-function has(u){return caches.match(u).then(function(r){return r||null},function(){return null})}
 function err(k,why){var e=new Error(k);e.nt=k;e.why=why||'';return e}
+function each(list,f){return list.reduce(function(p,x){return p.then(function(){return f(x)})},Promise.resolve())}
+function readJSON(c,k){return c.match(k).then(function(r){return r?r.json():null}).then(null,function(){return null})}
+function putJSON(c,k,o){return c.put(k,new Response(JSON.stringify(o),{headers:{'content-type':'application/json'}}))}
+function quota(e){return e&&(e.name==='QuotaExceededError'||e.code===22)}
 // chờ tới lúc ở trang chủ và trang đang hiện; trả false nếu mất mạng
 function free(){return new Promise(function(res){(function w(){
  if(N.onLine===false)return res(false);
@@ -58,102 +61,165 @@ function ctl(){if(N.serviceWorker.controller)return Promise.resolve(true);
  return new Promise(function(res){var t=setTimeout(function(){res(!!N.serviceWorker.controller)},15000);
   N.serviceWorker.addEventListener('controllerchange',function(){clearTimeout(t);res(true)})})}
 function hex(buf){return crypto.subtle.digest('SHA-256',buf).then(function(d){var a=new Uint8Array(d),s='';for(var i=0;i<8;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s})}
-function tok(it){return it.p==='./'?'v:'+ver:it.h}
-// nội dung buf có đúng phiên bản trong danh sách không
-function good(it,buf){
- if(it.p==='./')return Promise.resolve(!ver||new TextDecoder().decode(buf).indexOf('>'+ver+'<')>=0);
- if(!it.h)return Promise.resolve(true);
- return hex(buf).then(function(x){return x===it.h});
+function utf8(s){return new TextEncoder().encode(s)}
+// các tab cùng cập nhật thì lần lượt (Web Locks); trình duyệt không có thì vẫn an toàn vì mọi bước ghi lặp lại được
+function lock(fn){return N.locks&&N.locks.request?N.locks.request('pik-kho',function(){return fn()}):fn()}
+// bộ nhớ đệm chạy (pik-*, của sw.js): url -> phản hồi; dùng để chép sang kho không cần tải lại (người dùng v.112–114)
+function runtime(){var m={};return caches.keys().then(function(ns){
+ return each(ns.filter(function(n){return /^pik-/.test(n)}),function(n){return caches.open(n).then(function(c){return c.matchAll()})
+  .then(function(rs){rs.forEach(function(r){if(r.url&&!m[r.url])m[r.url]=r})})});
+}).then(function(){return m},function(){return m})}
+function storeBytes(tep,it,buf,headers){
+ var h={'content-type':headers&&headers.get('content-type')||'application/octet-stream'};
+ var et=headers&&headers.get('etag');if(et)h.etag=et;
+ return tep.put(kTep(it.h),new Response(buf,{status:200,headers:h})).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e});
 }
-function mark(it,et){st.h[it.p]=tok(it);st.e[it.p]=et;putSt();it.ok=true}
-// Ảnh chụp bộ nhớ đệm: mỗi bộ pik-* một lần keys() + matchAll(), thay cho từng caches.match() (chậm khi gọi lần lượt).
-// m: url phản hồi -> phản hồi (bộ tạo trước được ưu tiên, như caches.match); k: url các khóa đang có.
-function snap(){var m={},k={};return caches.keys().then(function(ns){
- return each(ns.filter(function(n){return /^pik-/.test(n)}),function(n){return caches.open(n).then(function(c){return Promise.all([c.keys(),c.matchAll()])})
-  .then(function(rs){rs[0].forEach(function(q){k[q.url]=1});rs[1].forEach(function(r){if(r.url&&!m[r.url])m[r.url]=r})})});
-}).then(function(){return{m:m,k:k}},function(){return{m:m,k:k}})}
-// bản đang lưu đã đúng phiên bản chưa. Đã xác minh mà ETag bản lưu không đổi thì tin luôn (không đọc lại); không thì băm lại.
-function check(it,S){
- var c=S&&S.m[it.url];
- return(c||!S||S.k[it.url]?(c?Promise.resolve(c):has(it.url)):Promise.resolve(null)).then(function(c){
-  it.old=!!c;it.oldEt=c&&c.headers.get('etag')||'';it.ok=false;
-  if(!c)return false;
-  if(it.oldEt&&st.h[it.p]===tok(it)&&st.e[it.p]===it.oldEt){it.ok=true;return true}
-  return c.arrayBuffer().then(function(b){return good(it,b)}).then(function(ok){if(ok)mark(it,it.oldEt);return ok});
+// bảng phiên bản hiện dùng có đủ mọi nội dung trong kho không
+function complete(ban,tep,id){
+ if(!id)return Promise.resolve(false);
+ return Promise.all([readJSON(ban,kBan(id)),tep.keys()]).then(function(r){
+  if(!r[0]||!r[0].tep)return false;
+  var k={};r[1].forEach(function(q){k[q.url]=1});
+  return r[0].tep.every(function(e){return k[kTep(e[1])]});
  });
 }
-// sau khi tải: chờ sw.js lưu xong rồi xác nhận bản lưu là bản mới (đúng ETag mới, hoặc đúng mã băm khi không có ETag)
-function confirm(it,et){var n=0;return(function p(){return has(it.url).then(function(c){
-  if(!c)return false;
-  if(et)return(c.headers.get('etag')||'')===et;
-  return c.arrayBuffer().then(function(b){return good(it,b)});
- }).then(function(ok){if(ok){mark(it,et);return true}return ++n>20?false:wait(150).then(p)})})()}
-function one(it){
- return fetch(it.url,{cache:'no-cache',headers:MANG}).then(function(r){
-  if(!r.ok){var e=new Error('http '+r.status);e.http=r.status;throw e}
-  var et=r.headers.get('etag')||'';
-  return r.arrayBuffer().then(function(b){return good(it,b)}).then(function(ok){
-   if(!ok){
-    if(it.old&&et&&et===it.oldEt)throw err('mat-mang'); // nhận lại đúng bản đang lưu: phản hồi từ bộ nhớ chứ không từ mạng
-    var e=new Error('khac');e.http='khac';throw e;        // máy chủ trả nội dung khác danh sách (đang triển khai dở)
-   }
-   return confirm(it,et);
-  }).then(function(ok){if(!ok)throw err('loi','thieu-dung-luong')}); // không lưu được: bản cũ vẫn còn, lần sau thử lại
- },function(e){if(e&&e.nt)throw e;throw err('mat-mang')});
+// Công tắc quay lui ("kho": false trong tai-nguyen.json): chép phiên bản đang dùng trở lại pik-v2 theo đường dẫn
+// (đúng bố cục v.114), rồi đánh dấu con trỏ tat để sw.js không dùng kho. Kho được giữ để bật lại không phải tải.
+function tat(ban,tep,ptr){
+ return readJSON(ban,kBan(ptr.id)).then(function(m){
+  if(!m||!m.tep)return;
+  return caches.open('pik-v2').then(function(rt){
+   return each(m.tep,function(e){
+    if(e[0]==='./')return;
+    return tep.match(kTep(e[1])).then(function(r){if(r)return rt.put(new Request(BASE+e[0]),r)});
+   });
+  });
+ }).then(function(){return putJSON(ban,kPtr(),{id:ptr.id,tat:true})});
 }
-function each(list,f){return list.reduce(function(p,x){return p.then(function(){return f(x)})},Promise.resolve())}
+// service worker đang điều khiển trang có đọc kho không (sw.js v.114 không trả lời: giữ nguyên pik-v2)
+function swKho(){return new Promise(function(res){
+ var c=N.serviceWorker.controller,done=false;if(!c||!c.postMessage)return res(false);
+ function on(e){if(e&&e.data==='pik-kho:1'&&!done){done=true;N.serviceWorker.removeEventListener('message',on);res(true)}}
+ N.serviceWorker.addEventListener('message',on);
+ setTimeout(function(){if(!done){done=true;N.serviceWorker.removeEventListener('message',on);res(false)}},3000);
+ try{c.postMessage('pik-kho?')}catch(_){}
+})}
+// Sau khi chuyển: xóa nội dung và bảng không còn phiên bản nào dùng; bỏ bản trùng trong pik-v2 khi sw.js đọc được kho.
+function don(ban,tep,id,map){
+ return tep.keys().then(function(ks){return each(ks,function(q){if(!map[q.url])return tep.delete(q)})})
+ .then(function(){return ban.keys()}).then(function(ks){return each(ks,function(q){
+  if(q.url.indexOf(BASE+'__kho/ban/')===0&&q.url!==kBan(id))return ban.delete(q)})})
+ .then(swKho).then(function(swOk){
+  if(!swOk)return;
+  return readJSON(ban,kBan(id)).then(function(m){
+   return caches.keys().then(function(ns){return each(ns.filter(function(n){return /^pik-/.test(n)}),function(n){
+    var bo={};m.tep.forEach(function(e){if(e[0]!=='./'&&e[0]!=='tai-nguyen.json')bo[BASE+e[0]]=1});
+    return caches.open(n).then(function(c){return c.keys().then(function(ks){return each(ks,function(q){if(bo[q.url])return c.delete(q)})})});
+   })});
+  });
+ });
+}
 
 function run(force){
  if(force)cai=true; // vừa cài từ tab trình duyệt: các lần sau cũng tính là đã cài
  if(busy)return;
- if(!W.caches||!N.serviceWorker||!W.fetch||!W.Promise||!W.crypto||!crypto.subtle||!W.TextDecoder){set('chua-du','khong-ho-tro');return}
+ if(!W.caches||!N.serviceWorker||!W.fetch||!W.Promise||!W.crypto||!crypto.subtle||!W.TextEncoder){set('chua-du','khong-ho-tro');return}
  busy=true;NT.loi=0;
- var canDl=cai||installed(),items=[],base=D.baseURI||location.href,listOffline=false;
+ try{localStorage.removeItem('pik_ngoai_tuyen')}catch(_){} // khóa của #113, không dùng nữa
+ var canDl=cai||installed();
  if(canDl)try{if(N.storage&&N.storage.persist)N.storage.persist().catch(function(){})}catch(_){}
- ver=((D.getElementById('appVer')||{}).textContent||'').trim();st=getSt();
+ lock(function(){return work(canDl)}).then(null,function(e){set(e&&e.nt||'mat-mang',e&&e.why)}).then(function(){
+  busy=false;
+  if(NT.trang_thai==='mat-mang')setTimeout(function(){if(NT.trang_thai==='mat-mang')run()},60000);
+ });
+}
+function work(canDl){
+ BASE=new URL('./',D.baseURI||location.href).href;
+ var ban,tep,ptr,list,idx,items=[],id='';
  function prog(){NT.xong=0;NT.byte_xong=0;NT.can_them=0;items.forEach(function(it){if(it.ok){NT.xong++;NT.byte_xong+=it.b}else NT.can_them+=it.b});show()}
- function step(it){
-  if(it.ok)return;
-  return free().then(function(on){if(!on)throw err('mat-mang');return one(it)}).then(prog,function(e){
-   if(e&&e.nt)throw e;
-   if(e&&e.http){NT.loi++;return} // lỗi phía máy chủ: bỏ qua tệp này, lần sau thử lại
-   throw err('mat-mang');
+ // mất mạng (hoặc chưa lấy được danh sách): chỉ kiểm phiên bản đang dùng
+ function offline(){return complete(ban,tep,ptr&&!ptr.tat&&ptr.id).then(function(ok){
+  if(ok){set('san-sang');return}throw err('mat-mang')})}
+ return ctl().then(function(ok){if(!ok)throw err('chua-du','chua-san-sang');
+  return caches.has(KHO_BAN)}).then(function(co){
+  // chưa cài và chưa có kho: không tạo kho, không tải gì
+  if(!canDl&&!co)throw err('chua-du','chua-cai');
+  return Promise.all([caches.open(KHO_BAN),caches.open(KHO_TEP)])})
+ .then(function(c){ban=c[0];tep=c[1];return readJSON(ban,kPtr())})
+ .then(function(p){ptr=p;
+  return fetch('tai-nguyen.json',{cache:'no-cache',headers:MANG}).then(function(r){if(!r.ok)throw err('loi','tai-loi');return r.json()},function(e){if(e&&e.nt)throw e;return null});
+ }).then(function(j){
+  if(!j)return offline();
+  list=j;
+  if(j.kho===false){ // quay lui: trả phiên bản đang dùng về pik-v2
+   if(!ptr||!ptr.id||ptr.tat){set('chua-du','tat');return}
+   return complete(ban,tep,ptr.id).then(function(ok){return tat(ban,tep,ptr).then(function(){set(ok?'san-sang':'chua-du','tat')})});
+  }
+  // chưa cài: chỉ kiểm phiên bản đang dùng (kho có sẵn từ bản đã cài dùng chung bộ nhớ), không tải trang chính để băm
+  if(!canDl)return complete(ban,tep,ptr&&!ptr.tat&&ptr.id).then(function(ok){if(ok){set('san-sang');return}throw err('chua-du','chua-cai')});
+  // trang chính lấy thẳng từ mạng: mã băm của nó là một phần mã phiên bản (hai bản cùng appVer khác nội dung là hai bản)
+  return fetch('./',{cache:'no-cache',headers:MANG}).then(function(r){if(!r.ok)throw err('loi','tai-loi');
+   return r.arrayBuffer().then(function(b){idx={buf:b,headers:r.headers};return hex(b)})},function(e){if(e&&e.nt)throw e;return null})
+  .then(function(ih){
+   if(!ih)return offline();
+   items=(list.tep||[]).map(function(e){return{p:e[0],b:+e[1]||0,h:e[0]==='./'?ih:e[2],url:new URL(e[0],BASE).href}});
+   NT.tong=items.length;NT.byte_tong=items.reduce(function(s,it){return s+it.b},0);
+   return hex(utf8(JSON.stringify(items.map(function(it){return[it.p,it.h]})))).then(function(x){id=x;NT.ban=id;return stage()});
+  });
+ });
+ function stage(){
+  var cur=ptr&&!ptr.tat&&ptr.id===id;
+  return tep.keys().then(function(ks){
+   var k={};ks.forEach(function(q){k[q.url]=1});
+   items.forEach(function(it){it.ok=!!k[kTep(it.h)]});prog();
+   return complete(ban,tep,ptr&&!ptr.tat&&ptr.id);
+  }).then(function(oldOk){
+   NT.co_ban=!!oldOk&&!cur;
+   var pend=items.filter(function(it){return!it.ok});
+   if(!pend.length&&cur)return finish();
+   // ghi bảng phiên bản trước khi chép/tải, để bước dọn của tab khác không xóa nội dung đang chuẩn bị
+   return putJSON(ban,kBan(id),{id:id,tep:items.map(function(it){return[it.p,it.h,it.b]}),t:Date.now()}).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e})
+   .then(function(){return copy(pend)}).then(function(){return download(items.filter(function(it){return!it.ok}))}).then(finish);
   });
  }
- ctl().then(function(ok){
-  if(!ok)throw err('chua-du','chua-san-sang');
-  return fetch('tai-nguyen.json',{cache:'no-cache',headers:MANG}).then(null,function(){
-   // mất mạng: dùng danh sách đã lưu để kiểm bản offline hiện có, không tải gì
-   listOffline=true;return has(new URL('tai-nguyen.json',base).href).then(function(r){if(!r)throw err('mat-mang');return r});
-  });
- }).then(function(r){if(!r.ok)throw err('loi','tai-loi');return r.json()})
- .then(function(j){
-  items=(j.tep||[]).map(function(e){return{p:e[0],b:+e[1]||0,h:e[2]||null,url:new URL(e[0],base).href}});
-  NT.tong=items.length;NT.byte_tong=items.reduce(function(s,it){return s+it.b},0);
-  return snap().then(function(S){return each(items,function(it){return check(it,S)})}); // lần lượt từng tệp, không nạp cùng lúc 15 MB
- }).then(function(){
-  prog();
-  var pend=items.filter(function(it){return!it.ok});
-  if(!pend.length)return; // đủ và đúng phiên bản
-  if(listOffline||N.onLine===false)throw err('mat-mang');
-  if(!canDl)throw err('chua-du','chua-cai');
+ // chép phần đã có: trang chính vừa tải, và các tệp đúng mã băm đang nằm trong pik-v2 (không tốn mạng)
+ function copy(pend){
+  return runtime().then(function(rt){return each(pend,function(it){
+   if(it.p==='./')return storeBytes(tep,it,idx.buf,idx.headers).then(function(){it.ok=true;prog()});
+   var r=rt[it.url];if(!r)return;
+   return r.arrayBuffer().then(function(b){return hex(b).then(function(x){if(x!==it.h)return;
+    return storeBytes(tep,it,b,r.headers).then(function(){it.ok=true;prog()})})});
+  })});
+ }
+ function download(pend){
+  if(!pend.length)return;
   var c=N.connection;if(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))throw err('chua-du','tiet-kiem');
   return(N.storage&&N.storage.estimate?N.storage.estimate().then(function(q){
    if(q&&q.quota&&q.quota-(q.usage||0)<NT.can_them*1.2+5242880)throw err('loi','thieu-dung-luong')},function(e){if(e&&e.nt)throw e}):Promise.resolve())
   .then(function(){set('dang-tai');return wait(t0+5000-Date.now())}) // để trang mở xong rồi mới tải
-  .then(function(){return each(pend,step)});
- }).then(function(){
+  .then(function(){return each(pend,function(it){
+   return free().then(function(on){if(!on)throw err('mat-mang');
+    return fetch(it.url,{cache:'no-cache',headers:MANG})}).then(function(r){
+    if(!r.ok){NT.loi++;return}
+    return r.arrayBuffer().then(function(b){return hex(b).then(function(x){
+     if(x!==it.h){NT.loi++;return} // nội dung khác danh sách (máy chủ đang triển khai dở): không lưu, lần sau thử lại
+     return storeBytes(tep,it,b,r.headers).then(function(){it.ok=true;prog()});
+    })});
+   },function(e){if(e&&e.nt)throw e;throw err('mat-mang')});
+  })});
+ }
+ // chỉ chuyển con trỏ khi mọi nội dung của bản mới đã có trong kho (đã băm trước khi lưu)
+ function finish(){
   if(NT.loi)throw err('loi','tai-loi');
-  // kiểm lại toàn bộ trước khi báo sẵn sàng (đã xác minh và bản lưu không đổi thì không đọc lại)
-  return snap().then(function(S){return each(items,function(it){return check(it,S)})}).then(function(){prog();
-   if(!N.serviceWorker.controller||!items.length||items.some(function(it){return!it.ok}))throw err('loi','tai-loi');
-   return has(new URL('tai-nguyen.json',base).href).then(function(r){if(!r)throw err('loi','tai-loi');set('san-sang')});
+  return complete(ban,tep,id).then(function(ok){
+   if(!ok)throw err('loi','tai-loi');
+   return putJSON(ban,kPtr(),{id:id}).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e});
+  }).then(function(){
+   var map={};items.forEach(function(it){map[kTep(it.h)]=1});
+   NT.co_ban=false;set('san-sang');
+   return don(ban,tep,id,map).then(null,function(){});
   });
- }).then(null,function(e){set(e&&e.nt||'mat-mang',e&&e.why)})
- .then(function(){
-  busy=false;
-  if(NT.trang_thai==='mat-mang')setTimeout(function(){if(NT.trang_thai==='mat-mang')run()},60000);
- });
+ }
 }
 
 // ---- dòng trạng thái trong Cài đặt
@@ -161,13 +227,14 @@ function text(){
  var k=NT.trang_thai,why=NT.ly_do,p=NT.byte_tong?Math.floor(NT.byte_xong*100/NT.byte_tong):0,
   part=p+'% ('+mb(NT.byte_xong)+'/'+mb(NT.byte_tong)+' MB)';
  if(k==='san-sang')return'Sẵn sàng chơi offline.';
- if(k==='dang-tai')return'Đang tải để chơi offline: '+part+'. '+(why==='tam-dung'?'Tạm dừng trong trận, về trang chủ sẽ tải tiếp.':'Vẫn chơi được trong lúc tải.');
- if(k==='mat-mang')return'Mất mạng khi chưa tải đủ để chơi offline ('+p+'%). Có mạng lại sẽ tải tiếp.';
+ if(k==='dang-tai')return(NT.co_ban?'Đang tải bản mới để chơi offline: ':'Đang tải để chơi offline: ')+part+'. '+(why==='tam-dung'?'Tạm dừng trong trận, về trang chủ sẽ tải tiếp.':NT.co_ban?'Bản hiện có vẫn chơi offline được.':'Vẫn chơi được trong lúc tải.');
+ if(k==='mat-mang')return NT.co_ban?'Mất mạng khi đang tải bản mới ('+p+'%). Bản hiện có vẫn chơi offline được; có mạng lại sẽ tải tiếp.':'Mất mạng khi chưa tải đủ để chơi offline ('+p+'%). Có mạng lại sẽ tải tiếp.';
  if(k==='loi')return why==='thieu-dung-luong'?'Máy không đủ dung lượng để tải đủ (cần thêm khoảng '+mb(NT.can_them)+' MB). Phần đã tải vẫn chơi được.':
   'Chưa tải được '+(NT.loi?NT.loi+' tệp':'đủ tài nguyên')+' để chơi offline.';
  if(why==='chua-cai')return'Chưa tải đủ để chơi offline. Cài game ra màn hình chính để tải sẵn'+(NT.byte_tong?' ('+mb(NT.byte_tong)+' MB)':'')+'.';
  if(why==='tiet-kiem')return'Chưa tải đủ để chơi offline: máy đang bật Tiết kiệm dữ liệu.';
  if(why==='khong-ho-tro')return'Trình duyệt này không hỗ trợ chơi offline.';
+ if(why==='tat')return'Chưa tải đủ để chơi offline.';
  return'Chưa tải đủ để chơi offline. Mở lại game để tải tiếp.';
 }
 function show(){

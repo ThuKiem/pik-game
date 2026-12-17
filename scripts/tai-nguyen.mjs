@@ -57,6 +57,8 @@ export function lap(site = SITE) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const j = lap();
+  // giữ công tắc quay lui "kho": false nếu đang đặt (docs/pwa-hieu-nang.md mục 7)
+  try { if (JSON.parse(fs.readFileSync(path.join(SITE, 'tai-nguyen.json'), 'utf8')).kho === false) j.kho = false; } catch (_) {}
   const body = JSON.stringify({...j, tep: []}, null, 1).replace('"tep": []', '"tep": [\n' + j.tep.map(e => '  ' + JSON.stringify(e)).join(',\n') + '\n ]');
   fs.writeFileSync(path.join(SITE, 'tai-nguyen.json'), body + '\n');
   console.log(`site/tai-nguyen.json: ${j.tep.length} tệp, ${(j.byte / 1048576).toFixed(1)} MB`);
