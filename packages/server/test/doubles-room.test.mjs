@@ -257,3 +257,56 @@ test('một người và ba bot đánh hết trận; bot từ đầu có nhãn B
     assert.ok(end.winner === 0 || end.winner === 1);
   } finally { await p.stop(); }
 });
+
+// ---------- vào sân (PR #106 đợt 3): máy tải chậm, hỏi lại danh sách ghế, rời lúc chờ ----------
+const W3 = { extra: { wait3d: true } };
+
+test('máy tải sân quá lâu: bot cầm ghế đó và trận bắt đầu; máy tải xong thì lấy lại ghế ở điểm sau', { timeout: 120_000 }, async () => {
+  doubles.loadS = 1;
+  const ps = await four(url, W3);
+  try {
+    const room = roomOf(ps[0]);
+    for (const p of ps.slice(0, 3)) p.room.send('ready3d', {});
+    await sleep(300);
+    assert.equal(room.engine.phase, 'waiting', 'còn một máy đang tải: chưa bắt đầu');
+    await until(() => room.engine.phase !== 'waiting', 10_000);
+    const late = ps[3].seat;
+    assert.equal(room.engine.controller[late], 'bot');
+    await until(() => ps[0].events.some((e) => e.type === 'control' && e.seat === late && e.controller === 'bot' && e.why === 'load'), 5_000);
+    ps[3].room.send('ready3d', {});
+    await until(() => room.engine.controller[late] === 'human', 60_000);
+    await until(() => ps[0].events.some((e) => e.type === 'control' && e.seat === late && e.controller === 'human' && e.why === 'back'), 5_000);
+  } finally { await stopAll(ps); }
+});
+
+test('trận chưa bắt đầu: xin sync thì nhận lại welcome có ghế của mình và danh sách ghế mới nhất', { timeout: 30_000 }, async () => {
+  const a = await netSeat(url, { seed: 21, name: 'An', ...W3 });
+  try {
+    await until(() => a.welcome.length === 1);
+    const b = await netSeat(url, { seed: 22, name: 'Bình', roomId: a.room.roomId, ...W3 });
+    try {
+      a.room.send('sync', {});
+      await until(() => a.welcome.length === 2);
+      const w = a.welcome[1];
+      assert.equal(w.mySeat, a.seat);
+      assert.equal(w.snapshot.phase, 'waiting');
+      assert.equal(w.snapshot.seats.find((s) => s.seat === b.seat).conn, 'on', 'thấy người vào sau mình');
+      assert.equal(a.snapshots.length, 0, 'không gửi snapshot khi trận chưa bắt đầu');
+    } finally { await b.stop(); }
+  } finally { await a.stop(); }
+});
+
+test('rời phòng trận lúc còn chờ, đã quá giờ chờ vào: hủy trận ngay, không treo phòng', { timeout: 30_000 }, async () => {
+  doubles.seatSeconds = 0.5;
+  const ps = await four(url, W3);
+  const id = ps[0].room.roomId;
+  const codes = [];
+  for (const p of ps.slice(0, 3)) p.room.onLeave((c) => codes.push(c));
+  try {
+    await sleep(800);
+    assert.equal(roomOf(ps[0]).engine.phase, 'waiting');
+    await ps[3].stop();
+    await until(() => codes.length === 3, 5_000);
+    await until(async () => !(await matchMaker.query({ roomId: id })).length, 5_000);
+  } finally { await stopAll(ps); }
+});
