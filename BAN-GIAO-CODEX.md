@@ -17,8 +17,8 @@ main tại de92103 (v.105). Bản đối chiếu gameplay ban đầu là v.77. a
 | PR / nhánh | Đích | Mốc mới nhất | Trạng thái | Việc tiếp theo |
 |---|---|---|---|---|
 | [#106](https://github.com/ThuKiem/pik-game/pull/106) claude/doi-on-dinh | main | 64b27ad, v.106 | CI xanh, gộp được (clean) | Codex review, Antigravity kiểm trình duyệt, Trung gộp đầu tiên. |
-| [#107](https://github.com/ThuKiem/pik-game/pull/107) claude/pwa-hieu-nang | nhánh #106 | f05a372, v.107 | CI xanh, đã nhận bản sửa #106 | Sau khi #106 gộp: đổi base về main, kiểm appVer, CI, cập nhật SW, mở khi tắt mạng. |
-| [#109](https://github.com/ThuKiem/pik-game/pull/109) codex/doi-ui-109 | nhánh #107 | 96a95dc, v.109 | Vẫn dựa trên mốc cũ 8119c4e của #107 | Gộp f05a372 vào #109. Claude đã thử gộp: không xung đột (preview.mjs, index.html tự ghép), appVer giữ v.109, 43/43 kiểm thử client của CI đạt. |
+| [#107](https://github.com/ThuKiem/pik-game/pull/107) claude/pwa-hieu-nang | nhánh #106 | fb66add, v.107 | Đã nhận bản sửa #106. Commit fb66add (09:54) sửa sw.js: không xóa bản lưu trước khi ghi, giữ bản cũ khi hết hạn mức. CI chạy lại; f05a372 trước đó xanh | Sau khi #106 gộp: đổi base về main, kiểm appVer, CI, cập nhật SW, mở khi tắt mạng. |
+| [#109](https://github.com/ThuKiem/pik-game/pull/109) codex/doi-ui-109 | nhánh #107 | 96a95dc, v.109 | Vẫn dựa trên mốc cũ 8119c4e của #107 | Gộp đầu mới nhất của #107 (fb66add) vào #109. Claude đã thử gộp: không xung đột (preview.mjs, index.html tự ghép), appVer giữ v.109, 43/43 kiểm thử client của CI đạt. |
 | [#108](https://github.com/ThuKiem/pik-game/pull/108) claude/capacitor | nhánh #107 | 2da3dfc, v.108 | Nháp, CI xanh | Giữ nháp. Đồng bộ sau cùng để không hạ appVer. |
 | claude/three-noi-bo (chưa có PR) | dựa trên #107 | a77c98f | Chờ Trung quyết có mở PR | Three.js 0.170.0 nằm trong site/lib/three, chơi được khi không có mạng. Khi mở PR thì đổi appVer thành số PR mới. |
 
@@ -162,7 +162,7 @@ Số đo Three.js nội bộ (Chromium không GPU, chỉ để so sánh tương 
 
 ## 5. Phân công tiếp theo
 
-- **Codex:** review độc lập #106 (64b27ad) và #107 (f05a372); gộp f05a372 vào #109 rồi chạy lại CI; kiểm tích hợp, báo Trung. Sau khi đủ tính năng mới chạy đợt 1.000 trận.
+- **Codex:** review độc lập #106 (64b27ad) và #107 (fb66add); gộp fb66add vào #109 rồi chạy lại CI; kiểm tích hợp, báo Trung. Sau khi đủ tính năng mới chạy đợt 1.000 trận.
 - **Antigravity:** kiểm lại kịch bản P0 2 người + 2 BOT trên 64b27ad, rồi UI #109 trên 7 cỡ màn. Xác nhận với Trung trước để không giao trùng.
 - **Claude:** chờ Trung quyết mở PR Three.js; sẵn sàng sửa nếu Codex hoặc Antigravity báo lỗi trên #106–108. Không sửa CSS và bố cục phòng riêng (thuộc Codex).
 
