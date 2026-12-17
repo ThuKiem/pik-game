@@ -34,6 +34,8 @@ export const doubles = {
   instantBotFrom: 3,
   /** Chưa đủ người vào trận sau chừng này giây thì hủy. */
   seatSeconds: 20,
+  /** Đủ người đã nối mà còn máy tải sân quá chừng này giây: bot cầm ghế đó, trận bắt đầu, máy tải xong lấy lại ghế ở điểm sau. */
+  loadS: 30,
   /** Mức bot cao nhất (bot thay người và bot lấp chỗ). */
   maxBot: 'mid' as AiLevel,
   /** Gọi đồng đội: tối đa 1 lần mỗi 1,5 giây và 4 lần mỗi 10 giây. */
@@ -116,6 +118,8 @@ export interface SeatRuntime {
   rejoinAt: number | null;
   /** Người đã về nhưng chờ lượt giao kế tiếp mới trả quyền. */
   returning: boolean;
+  /** Bot cầm ghế vì máy này tải sân quá lâu (trả ghế khi máy gửi ready3d). */
+  loadLate: boolean;
   abandoned: boolean;
   /** Tổng điểm hai đội lúc bỏ trận (xét bỏ sớm). */
   abandonPoints: number | null;
@@ -146,6 +150,9 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
   private syncAt = new Map<string, number>();
   private calls = new Map<Seat, number[]>();
   private pauseTimer: { clear(): void } | null = null;
+  private loadTimer: { clear(): void } | null = null;
+  /** Hết giờ chờ vào trận (ms, đồng hồ thật): sau mốc này ai rời lúc trận chưa bắt đầu thì hủy trận. */
+  private seatDeadline = 0;
   pauseUntil: number | null = null;
   private teamAbsentSince: [number | null, number | null] = [null, null];
   private lastEvents: (Event2 & { seq: number })[] = [];
@@ -171,7 +178,14 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     this.setState(st);
     for (const sp of spec.seats) this.addSeat(sp);
     this.setMetadata({ kind: spec.kind, rules: spec.rules, doubles: true });
-    this.onMessage('ready3d', (c) => { const s = this.bySession.get(c.sessionId); if (s && this.seats[s].loading) { this.seats[s].loading = false; this.tryStart(); } });
+    this.onMessage('ready3d', (c) => {
+      const s = this.bySession.get(c.sessionId);
+      if (!s) return;
+      const rt = this.seats[s];
+      if (rt.loading) { rt.loading = false; this.tryStart(); return; }
+      // tải xong sau khi bot đã cầm ghế vì tải chậm: trả ghế ở điểm sau
+      if (rt.loadLate && this.engine.phase !== 'ended' && this.engine.controller[s] === 'bot' && rt.conn === 'on') { rt.loadLate = false; rt.returning = true; }
+    });
     this.onMessage('move', (c, m) => this.input(c, 'move', (s) => this.engine.move(s, m ?? {}), m));
     this.onMessage('serve', (c, m) => this.input(c, 'serve', (s) => this.engine.serve(s, m ?? {}), m));
     this.onMessage('hit', (c, m) => this.input(c, 'hit', (s) => this.engine.hit(s, m ?? {}), m));
@@ -181,6 +195,9 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
       const now = this.clock.currentTime, last = this.syncAt.get(c.sessionId) ?? -Infinity;
       if (now - last < 1000) { c.send('reject', { type: 'sync', reason: 'rate-limit' }); return; }
       this.syncAt.set(c.sessionId, now);
+      // trận chưa bắt đầu: gửi lại welcome (có ghế của mình và danh sách ghế mới nhất) cho máy còn chờ vào sân
+      const s = this.bySession.get(c.sessionId);
+      if (s && this.engine.phase === 'waiting') { c.send('welcome', this.welcome(s)); return; }
       c.send('snapshot', this.snapshot());
     });
     this.onMessage('ping', (c, m) => {
@@ -190,11 +207,11 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     this.onMessage('*', (c, type) => { if (this.allow(c)) c.send('reject', { type: String(type), reason: 'unknown-message' }); });
     this.setSimulationInterval((dt) => this.step(dt), 1000 / 60);
     this.clock.setInterval(() => this.watchAbsence(), 250);
+    this.seatDeadline = doubles.wall() + doubles.seatSeconds * 1000;
     this.clock.setTimeout(() => {
       if (this.engine.phase !== 'waiting') return;
       if (SEATS.every((s) => this.seats[s].conn !== 'wait')) return;
-      this.broadcast('cancel', { reason: 'Có người không vào trận' });
-      this.disconnect(4004);
+      this.cancelWaiting();
     }, doubles.seatSeconds * 1000);
   }
 
@@ -205,7 +222,7 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
       name: String(sp.name ?? '').slice(0, 24) || sp.seat, char: CHARS.has(String(sp.char)) ? String(sp.char) : 'kens',
       style: NEUTRAL_STYLE, core: NEUTRAL_CORE, mmr: sp.mmr ?? 1000, party: sp.party ?? null,
       botFromStart, botLevel: cap(sp.bot ?? botLevelFor(sp.mmr ?? 1000)), sessionId: null,
-      conn: botFromStart ? 'on' : 'wait', drops: 0, offSince: null, absentMs: 0, rejoinAt: null, returning: false, abandoned: false, abandonPoints: null, loading: false,
+      conn: botFromStart ? 'on' : 'wait', drops: 0, offSince: null, absentMs: 0, rejoinAt: null, returning: false, loadLate: false, abandoned: false, abandonPoints: null, loading: false,
     };
     this.seats[sp.seat] = rt;
     const ss = new SeatState();
@@ -235,12 +252,38 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     this.tryStart();
   }
 
+  private cancelWaiting() {
+    this.loadTimer?.clear(); this.loadTimer = null;
+    this.broadcast('cancel', { reason: 'Có người không vào trận' });
+    this.disconnect(4004);
+  }
+
   private tryStart() {
     if (this.engine.phase !== 'waiting') return;
-    if (SEATS.some((s) => this.seats[s].conn !== 'on' || this.seats[s].loading)) return;
+    if (SEATS.some((s) => this.seats[s].conn !== 'on')) return;
+    if (SEATS.some((s) => this.seats[s].loading)) {
+      // mọi người đã nối, còn máy đang tải sân: chờ có hạn
+      this.loadTimer ??= this.clock.setTimeout(() => this.loadOver(), doubles.loadS * 1000);
+      return;
+    }
+    this.loadTimer?.clear(); this.loadTimer = null;
     this.lock();
     this.engine.start();
     this.flush();
+  }
+
+  /** Hết giờ tải sân: bot cầm ghế của máy còn tải, rồi bắt đầu. */
+  private loadOver() {
+    this.loadTimer = null;
+    if (this.engine.phase !== 'waiting') return;
+    if (SEATS.some((s) => this.seats[s].conn !== 'on')) return;
+    for (const s of SEATS) {
+      const rt = this.seats[s];
+      if (!rt.loading) continue;
+      rt.loading = false; rt.loadLate = true;
+      this.botIn(s, 'load');
+    }
+    this.tryStart();
   }
 
   private welcome(s: Seat) {
@@ -326,7 +369,7 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
 
   // ---------- rớt mạng, bot thay, trở lại ----------
 
-  private botIn(s: Seat, why: 'drop' | 'third-drop' | 'abandon' | null) {
+  private botIn(s: Seat, why: 'drop' | 'third-drop' | 'abandon' | 'load' | null) {
     const rt = this.seats[s];
     const wasBot = this.engine.controller[s] === 'bot';
     this.engine.setController(s, 'bot');
@@ -416,8 +459,10 @@ export class DoublesRoom extends Room<{ state: Match2State }> {
     const rt = this.seats[s];
     if (this.engine.phase === 'waiting') {
       // chưa bắt đầu: trả chỗ (người có mã giữ chỗ vào lại được tới khi hết giờ chờ)
-      rt.sessionId = null; rt.conn = 'wait'; this.bySession.delete(client.sessionId);
+      rt.sessionId = null; rt.conn = 'wait'; rt.loading = false; this.bySession.delete(client.sessionId);
       this.syncSeat(s);
+      // đã quá giờ chờ vào trận: không còn ai giữ chỗ này nữa, hủy để không treo phòng
+      if (doubles.wall() >= this.seatDeadline) this.cancelWaiting();
       return;
     }
     // chủ động thoát, hoặc hết quyền vào lại: bỏ trận

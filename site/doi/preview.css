@@ -233,3 +233,9 @@
  .duoWrap:has(#duoCodeIn){width:min(100%,510px);grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;min-height:0}
  #duo .duoWrap:has(#duoCodeIn)>*{grid-column:1}
 }
+
+@media(orientation:portrait) and (max-height:600px){
+ #duo .duoPriv{row-gap:3px;min-height:0}
+ #duo .duoPriv .duoOptions,#duo .duoPriv footer{row-gap:3px}
+ #duo .duoPriv .duoSlot{padding-block:1px}
+}

@@ -45,7 +45,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   root.querySelector('.duoCard strong').textContent=profile().name;
   find('Note').textContent=message||(ranked?'Chỉ tính MMR khi đủ 4 người thật.':'Có thưởng Sao · Không tính MMR');
   button('Back',home);button('Rank',()=>{ranked=true;lobby()});button('Normal',()=>{ranked=false;lobby()});
-  button('Find',queue);button('Invite',()=>joinGroup(''));button('Code',codeView);button('Priv',()=>privEntry());
+  button('Find',queue);button('Invite',()=>joinGroup(''));button('Code',()=>codeView());button('Priv',()=>privEntry());
  }
  function codeView(message='',kind='group'){
   stop();
@@ -73,14 +73,15 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   try{
    g.net=await net(ab.signal);
    g.api=await openParty({net:g.net,mode:ranked?'doi_hang':'doi_thuong',code,rejoin,profile:profile(),signal:ab.signal,on:{
-    party(m){g.data=m;ranked=m.mode!=='doi_thuong';if(group===g&&!g.queued)partyView();else if(group===g&&!m.queued&&g.queued){g.queued=false;partyView(g.note)}},
+    // đã ghép trận: nhóm thôi xếp hàng khi đồng đội vào trận trước, đừng vẽ lại nhóm (stop() sẽ bỏ lượt vào trận đang dở)
+    party(m){g.data=m;ranked=m.mode!=='doi_thuong';if(g.matched)return;if(group===g&&!g.queued)partyView();else if(group===g&&!m.queued&&g.queued){g.queued=false;partyView(g.note)}},
     queued(m){g.queued=true;g.note='';if(group===g)partyQueue(m)},
     waiting(m){if(group===g&&g.queued){const n=find('Note');if(n&&!n.dataset.fixed)n.textContent='Đang ghép · khoảng MMR ±'+m.window}},
     matched(m){if(group===g)partyMatched(g,m)},
-    failed(text){g.queued=false;if(group===g)partyView(text)},
-    reject(text){g.note=text;if(group===g&&!g.queued)partyView(text)},
-    drop(){g.off=true;if(group===g&&!g.queued)partyView('Mất kết nối, đang nối lại…')},
-    back(){g.off=false;if(group===g&&!g.queued)partyView('Đã nối lại')},
+    failed(text){g.queued=false;if(group===g&&!g.matched)partyView(text)},
+    reject(text){g.note=text;if(group===g&&!g.queued&&!g.matched)partyView(text)},
+    drop(){g.off=true;if(group===g&&!g.queued&&!g.matched)partyView('Mất kết nối, đang nối lại…')},
+    back(){g.off=false;if(group===g&&!g.queued&&!g.matched)partyView('Đã nối lại')},
     closed(code,text){if(group!==g)return;group=null;if(!g.matched)lobby(text)}
    }});
    if(run!==generation||ab.signal.aborted){g.api.close();return}
@@ -225,6 +226,11 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
  async function enter(run,joined,mode){
   room=joined;channel.bind(room);clearInterval(timer);loading=false;
   const h=root.querySelector('h1');if(h)h.textContent='Đang vào sân';
+  // còn chờ đủ người vào sân: Quay lại thì rời phòng trận (stop() trong roomView/lobby đóng kết nối) và về chỗ cũ
+  const bk=find('Back');if(bk){bk.disabled=false;bk.onclick=()=>{
+   if(run!==generation)return;
+   const r=priv;if(r){r.playing=false;r.api.send('back',{});roomView('')}else lobby('');
+  }}
   await play(mode,room,(players,order)=>{
    if(run!==generation)return;
    const slots=root.querySelectorAll('.duoPair>div');
@@ -320,7 +326,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
    '<div class="duoCodeRow"><div><span>Mã phòng</span><b id="duoCodeText"></b></div><button id="duoCopy" class="duoMini">Sao chép</button><button id="duoShare" class="duoMini">Mời</button></div>'+
    '<div class="duoLevel"><span>BOT</span><nav aria-label="Độ khó BOT" id="duoLevels"></nav></div></div>'+
    '<div class="duoSlots" id="duoSlots"></div>'+
-   '<footer><p>Không cộng Sao, MMR, nhiệm vụ hay XP Pass</p><button id="duoMain"></button><div class="duoRow">'+(host?'<button id="duoFill" class="duoLink">Thêm BOT vào chỗ trống</button>':'')+'<button id="duoLeave" class="duoLink">Rời phòng</button>'+(host?'<button id="duoDisband" class="duoLink">Hủy phòng</button>':'')+'</div><small id="duoNote" role="status"></small></footer></div>';
+   '<footer><p>Không cộng Sao, MMR, nhiệm vụ hay XP Pass</p><button id="duoMain"></button><div class="duoRow">'+(host?'<button id="duoFill" class="duoLink">Thêm BOT</button>':'')+'<button id="duoLeave" class="duoLink">Rời phòng</button>'+(host?'<button id="duoDisband" class="duoLink">Hủy phòng</button>':'')+'</div><small id="duoNote" role="status"></small></footer></div>';
   find('CodeText').textContent=m.code;
   const lockOpt=!host||!lobbyPhase;
   for(const id of ['Fast','Std']){const b=find(id);b.disabled=lockOpt}
@@ -394,6 +400,8 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   r.playing=true;
   const run=++generation;
   root.innerHTML='<div class="duoWrap queue">'+header('Đang vào sân')+'<div class="duoVersus"><b>Đội bạn</b><div class="duoPair"><div>'+avatar()+'</div><div>?</div></div><i>VS</i><b>Đối thủ</b><div class="duoPair"><div>?</div><div>?</div></div></div><footer><small id="duoNote" role="status">'+(m.bots?'Có '+m.bots+' BOT · ':'')+'Phòng riêng · Luật '+(m.rules==='std'?'chuẩn':'nhanh')+'</small></footer></div>';
+  // mạng chậm, chưa vào được phòng trận: Quay lại thì bỏ lượt vào (roomView -> stop() tăng generation, phòng vào muộn tự rời)
+  button('Back',()=>{if(run!==generation||priv!==r)return;r.playing=false;r.api.send('back',{});roomView('')});
   try{
    const joined=await r.net.client.consumeSeatReservation(m.reservation);
    if(run!==generation){void joined.leave(true);return}
