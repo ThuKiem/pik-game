@@ -18,6 +18,13 @@ export function roster(rows,characters){
  }
  return players;
 }
+// Màn kết quả 2v2: tên và nhân vật theo roster online của ghế (ghế BOT thay vẫn giữ tên người đã ngồi).
+// Thiếu dữ liệu thì name là nhãn trung tính và char là null (không lấy nhân vật của chế độ đánh với máy).
+export function overLabels(c){
+ const p=c?.players||{},o=c?.order||[];
+ const at=(k,label)=>{const x=k&&p[k];return x&&x.name?{name:x.name,char:x.char||null}:{name:label,char:null}};
+ return {me:at(o[0]||c?.me,'Bạn'),mate:at(o[2],'Đồng đội'),opp:at(o[1],'Đối thủ'),opp2:at(o[3],'Đối thủ')};
+}
 const profileOf=p=>({seat:p.seat,name:p.name,char:p.char,conn:p.conn,controller:p.controller});
 export function court(room,Trajectory,events){
  const ms=()=>performance.now()/1000,buffers=new Map();

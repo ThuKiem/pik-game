@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.109</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.110</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -877,7 +877,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <b class="h" id="oT"></b>
   <div class="score"><img class="av" id="oMe" width="56" height="56" alt=""><span id="oS"></span><img class="av" id="oAi" width="56" height="56" alt=""></div>
   <div class="muted" id="oSub"></div>
-  <div class="stats"><div><b id="oR">0</b>chạm, pha dài nhất</div><div><b id="oOk">0</b>cú Chuẩn</div><div><b id="oK">0</b>lỗi vùng bếp</div></div>
+  <div class="stats" id="oStats"><div><b id="oR">0</b>chạm, pha dài nhất</div><div><b id="oOk">0</b>cú Chuẩn</div><div><b id="oK">0</b>lỗi vùng bếp</div></div>
   <div class="mrow" id="oMiss" hidden></div>
   <div class="dblst" id="oDbl" aria-label="Thống kê từng người trong đội" hidden></div>
   <div style="font-size:14px;line-height:1.45" id="oTip"></div>
@@ -2639,6 +2639,14 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dblst{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600}
 .dblst div{min-width:0;line-height:1.35}.dblst b{display:block;font:800 15px "Baloo 2"}.dblst div:nth-child(2){text-align:right}
 .dblst i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#0ea5e9 var(--p),#cbd5e1 var(--p))}
+#oSub{overflow-wrap:anywhere}
+@media(max-width:360px){
+ #over .panel{margin-top:0;padding:12px;gap:8px}
+ #over .score{gap:8px;font-size:32px}
+ #over .score .av{width:44px;height:44px}
+ #over #oS{white-space:nowrap}
+}
+#over #oT{overflow-wrap:anywhere} /* tên người chơi dài ở màn kết quả Online 2v2 không tràn ngang màn 320px */
 </style>`);
 function stepMeRing(){if(!dbl&&!meRing.visible&&$('bMcmd').hidden)return;mcmdUI();const on=dbl&&state!=='menu'&&!autoP&&!!P.C;if(meRing.visible!==on)meRing.visible=on;if(on){const h=P.holder.position;meRing.position.set(h.x,.022,h.z);meRing.material.opacity=.55+.2*Math.sin(now*4)}}
 
@@ -6083,11 +6091,27 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
  c.hit(t,kind,aim,rel);
  if(B.live)SVX.pred={tr:new Trajectory({x:B.p.x,y:B.p.y,z:B.p.z},{x:B.v.x,y:B.v.y,z:B.v.z},B.w),t0:c.now(),hits:B.hits};
  return r}}
-{const f=showOver;showOver=w=>{if(SVX.on){if(!SVX.ended||SVX.shown)return}f(w);if(!SVX.on)return;SVX.shown=true;
+// Màn kết quả Online 2v2: tên hai đội theo roster online (ghế BOT thay giữ tên người), không theo nhân vật.
+// Tạm ẩn thống kê (#oStats: pha dài nhất, cú Chuẩn, lỗi vùng bếp; #oMiss; #oDbl): trận online chưa đếm theo sự kiện máy chủ.
+// Màn kết quả các chế độ khác hiện lại #oStats; #oMiss và #oDbl do showOver gốc đặt lại mỗi lần.
+// Ảnh chỉ đổi khi khác roster; thiếu roster thì ẩn ảnh, không hiện nhân vật của chế độ đánh với máy.
+let svxOverLabels=null;
+function svxDuoOver(c){
+ const L=svxOverLabels?svxOverLabels(c):null;
+ for(const [id,x] of [['oMe',L&&L.me],['oAi',L&&L.opp]]){
+  const e=$(id);
+  if(!x||!x.char||!CH[x.char])e.style.visibility='hidden';
+  else if(e.getAttribute('src')!==AV(x.char))e.src=AV(x.char);
+ }
+ for(const id of ['oStats','oMiss','oDbl'])$(id).hidden=true;
+ const ping=$('duoPing');if(ping)ping.hidden=true; // nút gọi đồng đội không nằm đè màn kết quả; sân trận sau tự hiện lại
+ return L?L.me.name+' & '+L.mate.name+' đấu '+L.opp.name+' & '+L.opp2.name:'';
+}
+{const f=showOver;showOver=w=>{if(SVX.on){if(!SVX.ended||SVX.shown)return}f(w);for(const k of ['oMe','oAi'])$(k).style.visibility='';$('oStats').hidden=false;if(!SVX.on)return;SVX.shown=true;
  $('oT').textContent=w===0?'Bạn thắng!':svxOpp()+' thắng';$('oS').textContent=score[0]+' – '+score[1];
  $('oSub').textContent=myName()+' đấu '+svxOpp()+' · '+(SVX.ranked?'Xếp hạng thử':'Phòng 1v1')+' · Luật '+RULES[rules].name.toLowerCase()+(SVX.ended.forfeit&&SVX.ended.reason?' · '+SVX.ended.reason:'');
  $('bAgain').hidden=true;if(SVX.btn==null)SVX.btn=$('bChange').innerHTML;$('bChange').textContent=SVX.back==='xh'&&XH.url?'Về màn Xếp hạng':'Về trang chủ';
- if(SVX.c?.duo){$('oSub').textContent=(SVX.c.kind?.startsWith('hang')?'Xếp hạng':'Đấu thường')+' 2v2 · Luật '+RULES[rules].name;$('oTip').textContent=SVX.c.summary||'Đang chờ máy chủ ghi kết quả…';return}if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
+ if(SVX.c?.duo){const who=svxDuoOver(SVX.c),k=SVX.c.kind;$('oSub').textContent=(who?who+' · ':'')+(k==='ban'?'Phòng riêng':k?.startsWith('hang')?'Xếp hạng':'Đấu thường')+' 2v2 · Luật '+RULES[rules].name;$('oTip').textContent=SVX.c.summary||'Đang chờ máy chủ ghi kết quả…';return}if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
 {const f=pauseGame;pauseGame=()=>{if(!SVX.on)return f();if(!inMatch()||state==='over')return;$('pause').hidden=false;$('bRestart').hidden=true}}
 {const f=showExplain;showExplain=(k,t)=>{if(SVX.on)return;f(k,t)}}
 {const f=say;say=(t,d,cls)=>{if(SVX.on&&typeof t==='string')t=t.replace(/^Máy giao/,svxOpp()+' giao');f(t,d,cls)}}
@@ -6104,7 +6128,7 @@ if(XH.url)void svxRestore();
 if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(location.hostname)){
  const {joinDoubles,resultText}=await import('./doi/queue.mjs');
  const {mount}=await import('./doi/preview.mjs');
- const {court,roster}=await import('./doi/court.mjs');
+ const {court,roster,overLabels}=await import('./doi/court.mjs');svxOverLabels=overLabels;
  let live=null,owner=null;
  function placeTurn(c){
   score[0]=c.score[0];score[1]=c.score[1];server=c.server;
@@ -6249,7 +6273,6 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  {const f=svxQuit;svxQuit=msg=>{const p=privMatch(),again=privAgain;privAgain=false;f(msg);if(p){show('duo');ui.back(again)}}}
  {const f=$('bAgain').onclick;$('bAgain').onclick=e=>{if(privMatch()){privAgain=true;svxQuit('');return}f(e)}}
  {const f=showOver;showOver=w=>{f(w);if(!privMatch()||!SVX.shown)return;
-  $('oSub').textContent='Phòng riêng 2v2 · Luật '+RULES[rules].name;
   if(!SVX.c.summary)$('oTip').textContent='Phòng riêng không cộng Sao, MMR, nhiệm vụ hay XP Pass.';
   $('bAgain').hidden=false;$('bChange').textContent='Về phòng'}}
 
