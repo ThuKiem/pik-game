@@ -271,3 +271,74 @@ test('hồi quy Codex 4: không phục hồi trang chủ từ request có Author
   await (await c.caches.open('pik-v1')).put(new Request(ORIGIN+'/',{headers:{Authorization:'Bearer test'}}),basic('restricted'));
   await assert.rejects(c.go(ORIGIN+'/?cai=1',{},'navigate'),/offline/);
 });
+
+// ---- Bộ tài nguyên chơi offline: site/tai-nguyen.json (scripts/tai-nguyen.mjs), tải trước bởi site/cai-game.js
+import {lap} from '../scripts/tai-nguyen.mjs';
+const TN=JSON.parse(fs.readFileSync(new URL('../site/tai-nguyen.json',import.meta.url),'utf8'));
+const SITE=new URL('../site/',import.meta.url);
+
+test('tai-nguyen.json khớp các tệp trong site/ (lệch thì chạy: node scripts/tai-nguyen.mjs)',()=>{
+  assert.deepEqual(TN.tep.map(e=>e[0]),lap().tep.map(e=>e[0]));
+  for(const [p,b] of TN.tep){
+    assert.ok(fs.existsSync(new URL(p==='./'?'index.html':p,SITE)),p);
+    assert.ok(Number.isInteger(b)&&b>0,p);
+  }
+});
+test('tai-nguyen.json có đủ thứ cần để chơi offline: Three.js, mọi nhân vật, sân, âm thanh; không có API hay tệp máy chủ',()=>{
+  const P=new Set(TN.tep.map(e=>e[0])),HTML=fs.readFileSync(new URL('index.html',SITE),'utf8');
+  for(const p of ['./','cai-game.js','manifest.webmanifest','clips.json','shared/pik-shared.js','lib/three-vrm.module.min.js',
+    'lib/three/0.170.0/build/three.module.min.js','lib/three/0.170.0/examples/jsm/loaders/GLTFLoader.js','lib/three/0.170.0/examples/jsm/utils/BufferGeometryUtils.js'])
+    assert.ok(P.has(p),p);
+  // mọi mô hình, ảnh sân và âm thanh mà index.html nhắc tới
+  const refs=[...HTML.matchAll(/['"`]((?:san|sfx)\/[\w.-]+|[\w-]+\.(?:glb|vrm))['"`]/g)].map(m=>m[1]);
+  assert.ok(refs.length>=10);
+  for(const r of refs)assert.ok(P.has(r),r);
+  for(const d of ['av/','cards/','full/','courts/','drills/','items/','doi/'])assert.ok([...P].some(p=>p.startsWith(d)),d);
+  for(const p of P){
+    assert.ok(!/^(api\/|_|sw\.js$|shop\/|rewards\/)/.test(p),p);
+    assert.ok(!/^https?:|\.\./.test(p),p);
+  }
+  assert.ok(!P.has('ian.glb'),'ian.glb không dùng');
+});
+
+const listed=['lib/three/0.170.0/build/three.module.min.js','moon.glb','ian.vrm'];
+async function withList(s){
+  const ca=await s.caches.open('pik-v2');
+  await ca.put(new Request(ORIGIN+'/tai-nguyen.json'),basic(JSON.stringify({tep:listed.map(p=>[p,1])})));
+  for(const p of listed)await ca.put(new Request(ORIGIN+'/'+p),basic(p));
+}
+test('Hết dung lượng: nhường chỗ không xóa bộ tài nguyên offline (chỉ xóa mục ngoài bộ)',async()=>{
+  const s=load(async()=>basic('x'));
+  await withList(s);
+  for(let i=0;i<5;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  s.caches.ctl.fail=u=>u.endsWith('/moi.png')?quota():null;
+  await s.go(ORIGIN+'/moi.png');
+  const k=await s.keys();
+  for(const p of listed)assert.ok(k.includes('/'+p),p);
+  assert.ok(k.includes('/tai-nguyen.json'));
+  assert.ok(!k.some(p=>/^\/f\d\.png$/.test(p)),'mục ngoài bộ bị xóa để nhường chỗ');
+  // chỉ còn bộ tài nguyên: ghi lỗi tiếp cũng không xóa gì
+  await s.go(ORIGIN+'/moi.png');
+  assert.deepEqual((await s.keys()).sort(),k.sort());
+});
+test('Quá 200 mục: xóa mục ngoài bộ tài nguyên offline trước, dù bộ đó cũ hơn',async()=>{
+  const s=load(async()=>basic('x'));
+  await withList(s);
+  for(let i=0;i<220;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  const k=await s.keys();
+  assert.equal(k.length,200);
+  for(const p of listed)assert.ok(k.includes('/'+p),p);
+  assert.equal(k.at(-1),'/f219.png');
+});
+test('Hỏi lại bằng ETag: 304 trả nguyên cho trang, không ghi đè bản đã lưu',async()=>{
+  let net=async r=>r.headers.get('if-none-match')==='"v1"'?new Response(null,{status:304}):basic('v2',{etag:'"v2"'});
+  const s=load(async r=>net(r));
+  const ca=await s.caches.open('pik-v2');
+  await ca.put(new Request(ORIGIN+'/moon.glb'),basic('v1',{etag:'"v1"'}));
+  const a=await s.go(ORIGIN+'/moon.glb',{headers:{'If-None-Match':'"v1"'},cache:'no-store'});
+  assert.equal(a.res.status,304);
+  assert.equal(await (await ca.match(new Request(ORIGIN+'/moon.glb'))).text(),'v1');
+  const b=await s.go(ORIGIN+'/moon.glb',{headers:{'If-None-Match':'"cu"'},cache:'no-store'});
+  assert.equal(b.res.status,200);
+  assert.equal(await (await ca.match(new Request(ORIGIN+'/moon.glb'))).text(),'v2');
+});
