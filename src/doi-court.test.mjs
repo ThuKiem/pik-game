@@ -45,6 +45,26 @@ test('Hai ghế trùng nhân vật vẫn giữ riêng tên và bỏ ghế chưa 
   {seat:'A2',conn:'on',name:'Linh',char:'moon'},{seat:'B1',conn:'wait',name:'B1',char:'kens'}];
  assert.deepEqual(roster(rows,['moon','kens']),{A1:{name:'Nguyễn Hoàng A',char:'moon'},A2:{name:'Linh',char:'moon'}});
 });
+test('Ghế BOT đã thay (rớt tạm hoặc bỏ trận) tính là đủ, ghế chờ người thật vẫn chờ',()=>{
+ const rows=[{seat:'A1',conn:'on',controller:'human',name:'An',char:'moon'},
+  {seat:'A2',conn:'off',controller:'bot',name:'Bình',char:'moon'},
+  {seat:'B1',conn:'gone',controller:'bot',name:'Chưa',char:'kens'},
+  {seat:'B2',conn:'off',controller:'human',name:'Dũng',char:'kens'}];
+ assert.deepEqual(Object.keys(roster(rows,['moon','kens'])),['A1','A2','B1']);
+ rows[3].controller='bot';assert.equal(Object.keys(roster(rows,['moon','kens'])).length,4);
+ // trạng thái đồng bộ (onStateChange) không có controller thì ghế rớt không được tính
+ assert.deepEqual(Object.keys(roster([{seat:'A2',conn:'off',name:'x',char:'moon'}],['moon'])),[]);
+});
 test('Tên trống và nhân vật không có trong bản game dùng thông tin dự phòng',()=>{
  assert.deepEqual(roster([{seat:'B2',conn:'on',name:'\n',char:'missing'}],['kens']),{B2:{name:'B2',char:'kens'}});
+});
+
+test('Tải lại giữa trận giữ ghế có bot thay người ngắt mạng, vẫn chờ ghế chưa có người',()=>{
+ const seats=['A1','A2','B1','B2'].map(seat=>({seat,name:seat,char:'moon',conn:'on',controller:'human'}));
+ for(const conn of ['off','gone']){
+  Object.assign(seats[1],{conn,controller:'bot'});
+  assert.equal(Object.keys(roster(seats,['moon'])).length,4);
+ }
+ Object.assign(seats[1],{conn:'off',controller:'human'});
+ assert.equal(Object.keys(roster(seats,['moon'])).length,3);
 });

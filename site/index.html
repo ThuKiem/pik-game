@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.105</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.106</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -5892,7 +5892,7 @@ DBLQ.unshift(()=>SVX.on?false:undefined);
 function svxForget(){try{sessionStorage.removeItem('pik_3d_session')}catch{}}
 window.addEventListener('pagehide',()=>{
  const c=SVX.c;
- if(!XH.url||!SVX.on||SVX.ended||!c||c.left||!c.room.reconnectionToken)return;
+ if(!XH.url||!SVX.on||SVX.ended||!c||c.duo||c.left||!c.room.reconnectionToken)return; // trận 2v2 lưu riêng (pik_doi_session)
  try{sessionStorage.setItem('pik_3d_session',JSON.stringify({token:c.room.reconnectionToken,url:XH.url,
   uid:walUid(),ranked:SVX.ranked,until:Date.now()+30000}))}catch{}
 });
@@ -6184,17 +6184,23 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   async play(mode,room,progress){
    const c=attach(room);
    {
-    let last='';
+    // chờ đủ 4 ghế (người đang nối, hoặc ghế BOT cầm): đọc danh sách mới nhất mỗi lần, hỏi lại máy chủ
+    // mỗi 2 giây nếu đứng yên; quá 60 giây thì rời phòng trận và báo không vào được
+    let last='',t0=performance.now(),asked=t0;
     while(c===live&&!c.left){
+     const now=performance.now();
      if(c.me){
-      c.players=roster(c.profiles||c.snapshot.seats,Object.keys(CH));
+      c.players=roster(c.seatList(),Object.keys(CH));
       const key=JSON.stringify(c.players);
       if(key!==last){progress(c.players,c.order);last=key}
       if(Object.keys(c.players).length===4)break;
      }
+     if(now-asked>2000){asked=now;c.resync()}
+     if(now-t0>60000)break;
      await new Promise(r=>setTimeout(r,50))
     }
-    if(c!==live||!c.me||c.left)throw Error('Chưa nhận ghế');
+    if(c!==live||!c.me||c.left||Object.keys(c.players||{}).length!==4){
+     if(c===live){c.stop();live=null}try{room.leave(true)?.catch?.(()=>{})}catch{}throw Error('Chưa nhận ghế')}
     mode=c.rules;
    }
    previous={pick,diff,rules,autoP};pick={...pick};rules=mode;diff='mid';autoP=false;duoActive=true;
@@ -6222,7 +6228,21 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   if(ui.inGroup()||ui.inRoom())return;
   show('duo');if(room)ui.inviteRoom(room);else ui.invite(code)
  }
- inviteFromHash();addEventListener('hashchange',inviteFromHash);
+ // tải lại trang khi đang ở nhóm, phòng riêng hoặc trận 2v2: lưu mã nối lại (30 giây, chỉ trong tab này) rồi vào lại chỗ cũ
+ addEventListener('pagehide',()=>{
+  if(!XH.url||!ACC.s?.uid)return;
+  const x={...ui.saved(),url:XH.url,uid:ACC.s.uid,until:Date.now()+30000};
+  if(live&&SVX.on&&SVX.c===live&&!SVX.ended&&!live.left&&live.room.reconnectionToken)x.match={token:live.room.reconnectionToken,rules};
+  if(!x.group&&!x.room&&!x.match)return;
+  try{sessionStorage.setItem('pik_doi_session',JSON.stringify(x))}catch{}
+ });
+ function restoreDuo(){
+  let x;try{x=JSON.parse(sessionStorage.getItem('pik_doi_session'));sessionStorage.removeItem('pik_doi_session')}catch{}
+  if(!x||x.url!==XH.url||!ACC.s||x.uid!==ACC.s.uid||!(x.until>Date.now()))return false;
+  show('duo');void ui.restore(x);return true
+ }
+ if(!restoreDuo())inviteFromHash();
+ addEventListener('hashchange',inviteFromHash);
  // trận phòng riêng xong: màn kết quả có Đấu lại (về phòng, sẵn sàng) và Về phòng; rời trận giữa chừng cũng về phòng
  const privMatch=()=>SVX.on&&SVX.c?.duo&&SVX.c.kind==='ban'&&ui.inRoom();
  let privAgain=false;

@@ -62,3 +62,16 @@ test('openRoom: hủy giữa chừng thì rời phòng vừa vào', async () => 
  await assert.rejects(openRoom({net,code:'',profile:{name:'An',char:'kens'},signal:ctl.signal,on:{}}));
  assert.equal(room.left,1);
 });
+
+test('tải lại trang: openRoom và openParty nối lại bằng mã nối lại, không xin vé mới', async () => {
+ const {openParty}=await import('../site/doi/party.mjs');
+ const room=fakeRoom('QZ6X2X'),used=[];
+ const net={ticket:async()=>{throw Error('không xin vé khi nối lại')},client:{
+  async reconnect(t){used.push(t);return room},
+  async create(){throw Error('không gọi')},async joinById(){throw Error('không gọi')}}};
+ const r=await openRoom({net,code:'',rejoin:'QZ6X2X:abc',profile:{name:'An',char:'kens'},on:{}});
+ assert.equal(r.code,'QZ6X2X');
+ const p=await openParty({net,mode:'doi_hang',code:'',rejoin:'QZ6X2X:def',profile:{name:'An',char:'kens'},on:{}});
+ assert.equal(p.code,'QZ6X2X');
+ assert.deepEqual(used,['QZ6X2X:abc','QZ6X2X:def']);
+});

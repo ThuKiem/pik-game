@@ -9,6 +9,7 @@
 import http from 'node:http';
 import path from 'node:path';
 import { readFile } from 'node:fs/promises';
+import { matchMaker } from '@colyseus/core';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { startServer, doublesFromEnv, doubles, queue2, MemoryStore2, ranked, MemoryStore, resetQueue } from '../src/index.ts';
@@ -85,6 +86,13 @@ const web = http.createServer(async (req, res) => {
   if (url === '/__thu/ket-qua') {
     res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' });
     res.end(JSON.stringify(report(), null, 2));
+    return;
+  }
+  if (url === '/__thu/phong') {
+    // Các phòng còn mở trên máy chủ thử, để kiểm tra không sót phòng sau khi đấu xong hoặc thoát.
+    const rooms = (await matchMaker.query({})).map((r) => ({ ten: r.name, nguoi: r.clients, khoa: r.locked }));
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache' });
+    res.end(JSON.stringify(rooms));
     return;
   }
   const file = path.join(site, url.endsWith('/') ? url + 'index.html' : url);
