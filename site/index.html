@@ -19,7 +19,7 @@
 <script src="ngoai-tuyen.js"></script>
 <meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Truu, Lyn, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#1d1f33;--mut:#4b5570;--y:#ffd23f;--giu:#1d4ed8;--tan:#c2410c;--bat:#7e22ce;--line:#dbe3f0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 /* Trung 13/12: mở trong trình duyệt thì thanh địa chỉ đã nằm trên, nên không chừa khoảng thanh trạng thái ở mép trên (Chrome Android báo khoảng này dù trang nằm dưới thanh địa chỉ). Cài lên màn hình chính thì vẫn chừa. */
@@ -513,7 +513,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  body.s5 #serveHelp:not([hidden]){left:50%;right:auto;transform:translateX(-50%);bottom:auto;top:calc(70px + var(--st))}
 }
 </style>
-<!-- ===TÀI KHOẢN ĐẦU TRANG=== -->
+<link rel="stylesheet" href="sanh-sport.css">
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
 <!-- ===TÀI KHOẢN ĐẦU TRANG HẾT=== -->
@@ -554,23 +554,110 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  </div>
  <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
 
- <!-- home -->
- <section class="scr home" id="home" hidden><div class="col">
-  <div class="top"><button class="me" id="hMe" aria-label="Đổi tên và nhân vật"><img class="av" id="hMeImg" width="36" height="36" alt=""><span id="hMeName">Bạn</span></button><div class="grow"></div>
-   <button class="rnd" id="hSet" aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-  <div class="logo">PIK!</div><div>Pickleball 3D</div>
-  <div class="big"><img id="hBig" alt=""></div>
-  <div class="hero" id="hHero"></div>
-  <div class="grow"></div>
-  <button class="newb" id="bNew" hidden>Lần đầu chơi? Học chơi trong 3 phút</button>
-  <button class="cta" id="bQuick"><span>Đấu nhanh</span><small id="qSub"></small></button>
-  <div class="grid2">
-   <button class="mode" id="bPrac">Luyện tập<small>12 bài tập · Đơn & Đôi</small></button>
-   <button class="mode" id="bVsAI">Đấu với máy<small>Chọn nhân vật, mức, luật</small></button>
-   <button class="mode" disabled>Thử thách ngày<small>Đợt 2</small></button>
-   <button class="mode" disabled>Đánh giải<small>Đợt 2</small></button>
-   <button class="mode" id="bMp0" disabled>Online<small>Sắp mở</small></button>
-   <button class="mode" id="bOnl" disabled>Online<small>Sắp mở</small></button>
+ <!-- home (PIK! Sport) -->
+ <section class="scr home sp-home" id="home" hidden><div class="sp-shell">
+  <header class="sp-top">
+   <button class="sp-acc" id="hAcc" aria-label="Tài khoản">
+    <span class="sp-acc-avwrap"><img class="av" id="hMeImg" width="36" height="36" alt=""></span>
+    <span class="sp-acc-txt"><span id="hMeName">Khách</span><small class="sp-acc-hint" id="hAccHint">Đăng nhập</small></span>
+   </button>
+   <div class="sp-top-r">
+    <button class="sp-star" id="hStar" aria-label="Số Sao hiện có">
+     <svg class="sp-star-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.4l2.9 5.88 6.5.94-4.7 4.58 1.11 6.47L12 17.2l-5.81 3.07 1.11-6.47-4.7-4.58 6.5-.94z"/></svg>
+     <b id="hStarVal">0</b><small id="hStarPend"></small>
+    </button>
+    <button class="sp-wardrobe" id="hWal" aria-label="Tủ đồ">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.2 5.2a1.9 1.9 0 1 1 3.5.9c-.3.5-.9.9-1.7 1.3V9"/><path fill="currentColor" stroke="none" d="M8.6 8.6L4.2 11l1.8 3.2 2-.9V20h8v-6.7l2 .9 1.8-3.2-4.4-2.4-1.3 1.4a2.8 2.8 0 0 1-4.2 0L8.6 8.6z"/></svg>
+     <span>Tủ đồ</span>
+    </button>
+    <button class="sp-set" id="hSet" aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+   </div>
+  </header>
+
+  <div class="sp-main">
+   <div class="sp-hero">
+    <div class="sp-brand">
+     <div class="sp-logo" aria-label="PIK! Pickleball 3D">
+      <span class="sp-logo-word">PIK!</span>
+      <svg class="sp-logo-ball" viewBox="0 0 48 48" aria-hidden="true">
+       <circle cx="24" cy="24" r="21" fill="#d8f838" stroke="#0f1a33" stroke-width="4"/>
+       <g fill="#9cb918"><circle cx="24" cy="13" r="3"/><circle cx="15" cy="19" r="3"/><circle cx="33" cy="19" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="16" cy="31" r="3"/><circle cx="32" cy="31" r="3"/><circle cx="24" cy="36" r="2.7"/></g>
+      </svg>
+     </div>
+     <div class="hcups" id="hCups" aria-label="Cúp đã đạt"></div>
+    </div>
+
+    <div class="sp-stage">
+     <button class="sp-char-hit" id="hCharHit" aria-label="Đổi nhân vật và tên">
+      <img id="hBig" alt="">
+     </button>
+    </div>
+
+    <div class="sp-ctrls">
+     <div class="sp-char-ctl" role="group" aria-label="Chọn nhân vật">
+      <button class="sp-arrow" id="hPrevCh" aria-label="Nhân vật trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="sp-char-name" id="hMe" aria-label="Đổi nhân vật và tên"><span id="hHero">Moon</span></button>
+      <button class="sp-arrow" id="hNextCh" aria-label="Nhân vật tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+     </div>
+     <button class="sp-pad" id="hPad" aria-label="Đổi vợt nhanh">
+      <svg class="sp-pad-ic" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(42 12 12)"><rect x="6.5" y="2.2" width="11" height="13.5" rx="4.2" fill="currentColor"/><rect x="10.4" y="15.2" width="3.2" height="6.8" rx="1.2" fill="currentColor"/></g></svg>
+      <span class="sp-pad-name" id="hPadName">Vợt Chuẩn</span>
+      <svg class="sp-pad-chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>
+     </button>
+    </div>
+   </div>
+
+   <div class="sp-actions">
+    <div class="sp-slot is-empty" id="hSlot">
+     <!-- Sẵn khung World Tour cho giai đoạn sau, mặc định ẩn trên mọi thiết bị -->
+     <button class="sp-ctx sp-ctx-tour" id="hTourSlot" hidden aria-label="World Tour">
+      <span class="sp-ctx-txt"><strong>WORLD TOUR</strong></span>
+     </button>
+     <button class="sp-ctx sp-ctx-cup" id="hCupResume" hidden>
+      <svg class="sp-ctx-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h12v3a6 6 0 0 1-5 5.92V16h3v2H8v-2h3v-3.08A6 6 0 0 1 6 7V4zm-2 1h2v3a4 4 0 0 1-2-3.46V5zm14 0h2v-.46A4 4 0 0 1 18 8V5z"/></svg>
+      <span class="sp-ctx-txt" id="hCupResumeTxt">Tiếp tục <strong>Cúp · Tứ kết</strong></span>
+      <svg class="sp-ctx-chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>
+     </button>
+     <button class="sp-ctx sp-ctx-learn" id="bNew" hidden>
+      <svg class="sp-ctx-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path fill="currentColor" d="M10 8.5l6 3.5-6 3.5z"/></svg>
+      <span class="sp-ctx-txt">Lần đầu chơi? <strong>Học chơi trong 3 phút</strong></span>
+      <svg class="sp-ctx-chev" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>
+     </button>
+    </div>
+
+    <div class="sp-play-row">
+     <button class="sp-cta" id="bQuick">
+      <svg class="sp-cta-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.2v13.6c0 1 1.1 1.6 1.9 1.1l10.6-6.8c.8-.5.8-1.7 0-2.2L8.9 4.1C8.1 3.6 7 4.2 7 5.2z"/></svg>
+      <span class="sp-cta-txt"><span class="sp-cta-title">ĐẤU VỚI MÁY</span><small class="sp-cta-sub" id="qSub">Đơn · Vừa · Nhanh</small></span>
+     </button>
+     <button class="sp-custom" id="bVsAI">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="17" r="2" fill="currentColor"/></svg>
+      <span>Tùy chỉnh</span>
+     </button>
+    </div>
+
+    <div class="sp-grid">
+     <button class="mode sp-card" id="bMp0" disabled>
+      <span class="sp-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="sp-fill" d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7.5 1a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4zM3.2 18.6c0-2.8 2.6-4.6 5.8-4.6s5.8 1.8 5.8 4.6V20H3.2v-1.4zm12.8 1.4v-1.4c0-1.3-.4-2.5-1.2-3.4.6-.2 1.2-.3 1.9-.3 2.5 0 4.3 1.4 4.3 3.7V20H16z"/></svg></span>
+      <span class="sp-card-body"><span class="sp-card-ttl">Online</span><small class="sp-card-sub">Tạo / Nhập mã</small></span>
+     </button>
+     <button class="mode sp-card" id="bTour" disabled>
+      <span class="sp-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="sp-fill" d="M6 4h12v3a6 6 0 0 1-5 5.92V16h3.5v2.2h-9V16H11v-3.08A6 6 0 0 1 6 7V4zM3.5 5H6v3.5A4 4 0 0 1 3.5 5zm14.5 0h2.5A4 4 0 0 1 18 8.5V5z"/></svg></span>
+      <span class="sp-card-body"><span class="sp-card-ttl">Giải đấu</span><small class="sp-card-sub" id="bTourSub">Cúp · Giải nhóm</small></span>
+     </button>
+     <button class="mode sp-card" id="bPrac">
+      <span class="sp-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.6" class="sp-fill"/><path d="M18.5 5.5L13.5 10.5"/></svg></span>
+      <span class="sp-card-body"><span class="sp-card-ttl">Học viện</span><small class="sp-card-sub" id="bPracSub">Học chơi · 12 bài</small></span>
+     </button>
+     <button class="mode sp-card" id="bDaily" disabled>
+      <span class="sp-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.8"/><path d="M8 3.2v3.2M16 3.2v3.2M3.5 9.8h17"/><path class="sp-fill" d="M12 11.8l1.1 2.2 2.4.35-1.75 1.7.42 2.4L12 17.3l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z"/></svg></span>
+      <span class="sp-card-body"><span class="sp-card-ttl">Thử thách</span><small class="sp-card-sub" id="bDailySub">Hôm nay</small></span>
+     </button>
+     <button class="mode sp-card sp-onl-test" id="bOnl" disabled hidden>
+      <span class="sp-card-body"><span class="sp-card-ttl">Xếp hạng</span><small class="sp-card-sub" id="bOnlSub">Bản thử</small></span>
+     </button>
+    </div>
+   </div>
   </div>
  </div></section>
 
@@ -835,7 +922,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.115</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.118</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -894,6 +981,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scorePoint,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
+import {homeTopModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -2466,7 +2554,7 @@ const NAV={st:[],cur:'home',back:false};
 function goBack(fb){const p=NAV.st.pop()||fb||'home';NAV.back=true;show(p)}
 function show(id){if(id!==NAV.cur){if(id==='home')NAV.st=[];else if(!NAV.back){const i=NAV.st.indexOf(id);if(i>=0)NAV.st.length=i;else NAV.st.push(NAV.cur)}NAV.cur=id}NAV.back=false;
  for(const x of SCR)$(x).hidden=x!==id;if(id==='home')renderHome();if(id==='pick')renderPick();if(id==='setup')renderSetup();if(id==='prac')renderPrac()}
-function renderHome(){$('bNew').hidden=!!prefs.learned;const c=CH[pick.me];$('hMeImg').src=AV(pick.me);$('hMeName').textContent='Chọn nhân vật';$('hBig').src=IMG(pick.me);$('hBig').alt=c.name;$('hHero').textContent=myName()+' · '+c.age;
+function renderHome(){$('bNew').hidden=!!prefs.learned;const c=CH[pick.me];$('hMeImg').src=AV(pick.me);if(!$('home').classList.contains('sp-home')){$('hMeName').textContent='Chọn nhân vật';$('hBig').src=IMG(pick.me);$('hHero').textContent=myName()+' · '+c.age}$('hBig').alt=c.name;
  if(prefs.dbl)fixDblPick();
  $('qSub').textContent=(prefs.dbl?'Đôi · '+c.name+' & '+CH[pick.mate].name+' đấu '+CH[pick.ai].name+' & '+CH[pick.ai2].name:c.name+' đấu '+CH[pick.ai].name)+' · '+DIFF[diff].name+' · Luật '+RULES[rules].name.toLowerCase()}
 function renderPick(){const g=$('cards');
@@ -3662,12 +3750,13 @@ $('over').querySelector('.panel').insertAdjacentHTML('beforeend','<div id="tourO
 $('hud').insertAdjacentHTML('beforeend','<div class="ttag" id="tourTag" hidden></div>');
 $('tBack').onclick=()=>goBack('home');
 SCR.push('tour');
-{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.onclick=()=>show('tour')}
-$('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
+{const b=$('bTour')||[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.onclick=()=>show('tour')}
+if(!$('hCups'))$('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
 {const f=show;show=function(id){f(id);if(id==='tour'&&!$('tour').hidden)renderTour();if(id==='tour')for(const x of SCR)if(x!=='tour')$(x).hidden=true;if(id==='home')renderTourHome()}}
 function renderTourHome(){
  $('hCups').innerHTML=['easy','mid','hard'].filter(k=>cups[k]).map(k=>`<span title="${TOUR_LV[k].cup}">${TOUR_LV[k].ic}${cups[k]>1?'<i>'+cups[k]+'</i>':''}</span>`).join('');
- const t=tours[tKey(T2.lvl,T2.dbl)];$('bTour').innerHTML='Đánh giải<small>'+(t&&t.groups&&t.state==='play'&&(t.round>0||t.retry<1)?TOUR_ROUNDS[t.round].name+' · '+TOUR_LV[t.lvl].name:'Vòng bảng + 3 vòng · giành cúp')+'</small>'}
+ const sub=$('bTourSub');if(sub)sub.textContent='Cúp · Giải nhóm';
+ else{const t=tours[tKey(T2.lvl,T2.dbl)];$('bTour').innerHTML='Đánh giải<small>'+(t&&t.groups&&t.state==='play'&&(t.round>0||t.retry<1)?TOUR_ROUNDS[t.round].name+' · '+TOUR_LV[t.lvl].name:'Vòng bảng + 3 vòng · giành cúp')+'</small>'}}
 // thẻ một trận của người chơi: tên đối thủ và nhân vật cùng cỡ chữ, cách nhau dấu chấm
 function tRow(t,r,res,cls,right){
  const R=TOUR_ROUNDS[r],o=res?res.b:oppSlot(t,r),known=o!=null&&(r<=t.round||t.state!=='play');
@@ -3773,10 +3862,12 @@ $('over').insertAdjacentHTML('afterend',`<div class="ov" id="dsh" hidden><div cl
  <div class="muted" style="font-size:12px;text-align:center">Nhiệm vụ đổi lúc 0 giờ. Làm đủ 7 ngày liền được thêm 1 vật phẩm.</div>
  <div class="seg" role="radiogroup" aria-label="Kiểu đánh" id="dshDbl"><button role="radio" data-k="0">Đơn</button><button role="radio" data-k="1">Đôi<small>Chỉ tính cú của bạn</small></button></div>
  <button class="ybtn" id="dshGo">Chơi ngay</button><button id="dshX">Đóng</button></div></div>`);
-{const b=[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Thử thách ngày'));b.id='bDaily';b.disabled=false;b.classList.add('daily');b.onclick=openDaily}
+{const b=$('bDaily')||[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Thử thách ngày'));b.id='bDaily';b.disabled=false;b.classList.add('daily');b.onclick=openDaily}
 $('dshX').onclick=()=>{$('dsh').hidden=true};
 function renderDailyHome(){const s=dailyState(),T=dailyTask(),b=$('bDaily');b.classList.toggle('ok',s.done);
- const sh=T.t.length>22?T.t.slice(0,21)+'…':T.t;b.innerHTML='Thử thách ngày<small>'+(s.done?'✓ Xong hôm nay':sh+(T.n>1?' · '+s.prog+'/'+T.n:''))+'</small>'}
+ const sub=$('bDailySub');
+ if(sub){sub.textContent=s.done?'✓ Xong hôm nay':T.n>1&&s.prog>0?'Hôm nay · '+s.prog+'/'+T.n:'Hôm nay'}
+ else{const sh=T.t.length>22?T.t.slice(0,21)+'…':T.t;b.innerHTML='Thử thách ngày<small>'+(s.done?'✓ Xong hôm nay':sh+(T.n>1?' · '+s.prog+'/'+T.n:''))+'</small>'}}
 function openDaily(){const s=dailyState(),T=dailyTask(),st=liveStreak(s);
  const [y,m,d]=s.day.split('-');$('dshD').textContent='THỬ THÁCH HÔM NAY · '+(+d)+'/'+(+m);$('dshS').textContent=st?'🔥 '+st+' ngày liền':'';
  $('dshT').textContent=T.t;$('dshN').textContent=T.note;$('dshB').style.width=(s.prog/T.n*100)+'%';
@@ -3922,7 +4013,7 @@ document.body.insertAdjacentHTML('beforeend','<div class="mpwave" id="mpWaveFx" 
 SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trên claude.ai: mỗi người cần đăng nhập Claude và được chia sẻ link. Mỗi lần có bản mới, phòng đang mở sẽ bị xóa.':'Hai máy nối thẳng với nhau qua mạng, không cần tài khoản. Nếu vào không được, thử cho hai máy dùng chung một wifi.';
 $('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';goBack('home')};
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
-{const b=$('bMp0');b.id='bMp';b.disabled=false;b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
+{const b=$('bMp0');b.id='bMp';b.disabled=false;if(!b.classList.contains('sp-card'))b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
  d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=AV(ch);
  d.querySelector('b').textContent=String(pr.name||'Người chơi').slice(0,14)+' · '+CH[ch].name+(me?' (bạn)':'');
@@ -4150,12 +4241,12 @@ $('tour').insertAdjacentHTML('afterend',`<section class="scr" id="locker" hidden
 SCR.push('locker');
 let lkBack='home';$('lkBack').onclick=()=>{S8.lcSel=null;S8.lcOk=false;goBack(lkBack)};
 $('lkInfo').onclick=()=>{const d=document.createElement('div');d.className='lk-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Mỗi chỉ số cộng tối đa +10%.<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: luyện tập, Thử thách ngày, thắng máy (★1 đến ★3), vô địch giải.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)};
-$('hCups').insertAdjacentHTML('afterend','<button class="wal" id="hWal" aria-label="Tủ đồ"></button>');
+if(!$('hWal'))$('hCups').insertAdjacentHTML('afterend','<button class="wal" id="hWal" aria-label="Tủ đồ"></button>');
 $('hWal').onclick=()=>{lkBack='home';show('locker')};
 {const tl=[...document.querySelectorAll('#setup .tile')].find(x=>x.textContent.startsWith('Vật phẩm'));if(tl){tl.id='suItems';tl.disabled=false;tl.onclick=()=>{lkBack='setup';show('locker')}}}
 $('lkFair').onclick=()=>{S8.fair=!S8.fair;LS.set('pik_fair',S8.fair);renderLocker()};
 {const f=show;show=function(id){f(id);if(id==='locker'){for(const x of SCR)$(x).hidden=x!=='locker';renderLocker()}if(id==='home')renderWal();if(id==='setup')renderSuItems()}}
-function renderWal(){$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
+function renderWal(){if($('hStarVal')){const m=homeTopModel({prefsName:prefs.name,acc:null,charKey:pick.me,wallet,pend:STAR.pend});$('hStarVal').textContent=m.starsText;$('hStarPend').textContent=m.pendText;$('hStar').setAttribute('aria-label','Số Sao: '+m.starsText+(m.pendText?' ('+m.pendText+' chờ)':''));return}$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
 function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().filter(id=>id!=='vot-go'),s=statsOf(eqIds());
  tl.innerHTML=`<span>Vật phẩm</span><b>${ids.length?ids.length+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
 function slotHtml(lbl,id,tab){const i=id&&IT(id);return`<button class="slot${i?'':' empty'}" data-tab="${tab}">${i?icoOf(i):'<div class="e"></div>'}${lbl}${i?'<small>'+i.name+'</small>':''}</button>`}
@@ -5542,9 +5633,7 @@ $('home').insertAdjacentHTML('afterend',`<section class="scr" id="acc" hidden><d
 </div></section>`);
 SCR.push('acc');
 const ACC_ICON='<svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
-{const f=renderHome;renderHome=function(){f();$('hMeName').innerHTML='<span class="l">Chọn nhân vật</span><span class="s">Nhân vật</span>'}}
-if(!$('home').hidden)renderHome();
-$('hSet').insertAdjacentHTML('beforebegin',`<button class="rnd" id="hAcc" aria-label="Tài khoản">${ACC_ICON}</button>`);
+if(!$('hAcc'))$('hSet').insertAdjacentHTML('beforebegin',`<button class="rnd" id="hAcc" aria-label="Tài khoản">${ACC_ICON}</button>`);
 $('hAcc').onclick=()=>accOpen();
 // Cài đặt: thêm dòng Tài khoản (chỉ khi mở từ trang chủ, không hiện trong trận)
 $('bAccS').onclick=()=>{$('bSetOk').click();accOpen()};
@@ -5824,7 +5913,7 @@ if(XH.url){
  <div class="muted" id="xhFoot" style="font-size:12px;text-align:center"></div>
 </div></section>`);
  SCR.push('xh');$('xhFoot').textContent='Bản thử, máy chủ trận '+XH.url+'. Trận đánh trên sân 3D, máy chủ làm trọng tài.';
- {const b=$('bOnl');b.disabled=false;b.innerHTML='Xếp hạng<small>Bản thử · 1 đấu 1</small>';b.onclick=()=>show('xh')}
+ {const b=$('bOnl');b.disabled=false;b.hidden=false;if(b.classList.contains('sp-card')){const s=$('bOnlSub');if(s)s.textContent='Bản thử · 1 đấu 1'}else b.innerHTML='Xếp hạng<small>Bản thử · 1 đấu 1</small>';b.onclick=()=>show('xh')}
  $('xhBack').onclick=()=>{if(XH.st==='queue'||XH.st==='busy')xhCancel();goBack('home')};
  {const f=show;show=function(id){if(id!=='xh'&&(XH.st==='queue'||XH.st==='busy'))xhCancel();f(id);if(id==='xh')xhRender();else{xhRead?.abort();xhRead=null}}}
  addEventListener('message',xhOnFrame);
@@ -6282,6 +6371,102 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   $('bAgain').hidden=false;$('bChange').textContent='Về phòng'}}
 
 }
+// ===TRANG CHỦ SPORT BẮT ĐẦU===
+{
+ let sportCup=null,sportHeroReq=0,sportSlotMo=null,sportCaiWatched=null;
+ const compactPlay=()=>window.matchMedia&&window.matchMedia('(orientation: landscape) and (max-height: 440px) and (max-width: 720px)').matches;
+ function watchCaiEl(){
+  const caiEl=$('hCai');
+  if(!caiEl||caiEl===sportCaiWatched||typeof MutationObserver==='undefined')return;
+  sportCaiWatched=caiEl;
+  new MutationObserver(()=>syncSportSlot()).observe(caiEl,{attributes:true,attributeFilter:['hidden']});
+ }
+ function syncSportSlot(){
+  const slotEl=$('hSlot');if(!slotEl)return;
+  watchCaiEl();
+  const activeCup=findActiveCup(tours,T2.lvl,T2.dbl,TOUR_ROUNDS);
+  sportCup=activeCup;
+  const caiEl=$('hCai');
+  const canInstall=!!(caiEl&&!caiEl.hidden);
+  const slot=homeSlotModel({activeCup,learned:!!prefs.learned,canInstall,worldTourOpen:false});
+  const tEl=$('hTourSlot');if(tEl&&tEl.hidden!==(slot.kind!=='tour'))tEl.hidden=slot.kind!=='tour';
+  const cupBtn=$('hCupResume');
+  if(cupBtn){
+   const wantCupHide=slot.kind!=='cup';
+   if(cupBtn.hidden!==wantCupHide)cupBtn.hidden=wantCupHide;
+   const txt=$('hCupResumeTxt');
+   if(slot.kind==='cup'&&txt&&txt.dataset.v!==slot.text){
+    txt.dataset.v=slot.text;
+    txt.innerHTML=slot.prefix+' <strong>'+slot.highlight.replace(/[<>&]/g,'')+'</strong>';
+   }
+  }
+  const bNew=$('bNew');if(bNew&&bNew.hidden!==(slot.kind!=='learn'))bNew.hidden=slot.kind!=='learn';
+  slotEl.classList.toggle('has-prio',slot.kind==='tour'||slot.kind==='cup'||slot.kind==='learn');
+  slotEl.classList.toggle('is-empty',slot.kind==='empty');
+ }
+ function syncSportHome(){
+  if(!$('home')||!$('home').classList.contains('sp-home'))return;
+  if(prefs.dbl)fixDblPick();
+  const c=CH[pick.me]||CH.moon;
+  const top=homeTopModel({prefsName:prefs.name,acc:ACC.s,charKey:pick.me,wallet,pend:STAR.pend});
+  $('hMeImg').src=AV(top.avatarKey);
+  $('hMeName').textContent=top.displayName;
+  if($('hAccHint'))$('hAccHint').hidden=!top.showLoginHint;
+  if($('hAcc')){
+   $('hAcc').classList.toggle('on',!top.isGuest);
+   $('hAcc').setAttribute('aria-label',top.accAria);
+  }
+  if($('hStarVal'))$('hStarVal').textContent=top.starsText;
+  if($('hStarPend'))$('hStarPend').textContent=top.pendText;
+  if($('hStar'))$('hStar').setAttribute('aria-label','Số Sao: '+top.starsText+(top.pendText?' ('+top.pendText+' chờ)':''));
+  $('hHero').textContent=c.name;
+  const big=$('hBig');
+  big.alt=c.name;
+  const req=++sportHeroReq,key=pick.me;
+  if(big.dataset.k!==key){big.dataset.k=key;big.src=FULL.has(key)?artSrc(key):IMG(key)}
+  if(FULL.has(key))artLook(key,looks[key]).then(u=>{if(req===sportHeroReq&&pick.me===key&&u)big.src=u});
+  const padFull=(IT(S8.equip.vot)&&IT(S8.equip.vot).name)||'Vợt Chuẩn';
+  if($('hPadName'))$('hPadName').textContent=paddleLabel(S8.equip.vot,ITEMS);
+  if($('hPad'))$('hPad').setAttribute('aria-label','Đổi vợt nhanh: '+padFull);
+  syncSportSlot();
+  const play=homePlayModel({dbl:!!prefs.dbl,diffName:DIFF[diff].name,rulesName:RULES[rules].name});
+  $('qSub').textContent=compactPlay()?play.shortSub:play.fullSub;
+  const modes=homeModesModel({activeCup:sportCup,dailyState:dailyState(),dailyTask:dailyTask(),worldTourOpen:false});
+  if($('bTourSub')){$('bTourSub').textContent=modes.tour.sub;$('bTourSub').classList.toggle('is-badge',modes.tour.badge)}
+  if($('bDailySub'))$('bDailySub').textContent=modes.daily.sub;
+  if($('bDaily'))$('bDaily').classList.toggle('ok',modes.daily.done);
+ }
+ function stepSportChar(dir){
+  const keys=Object.keys(CH),next=cycleCharKey(keys,pick.me,dir);
+  pick.me=next;
+  if(pick.ai===next)pick.ai=keys.find(k=>k!==next)||next;
+  if(prefs.dbl)fixDblPick();
+  savePick();
+  renderHome();
+ }
+ if($('hCharHit'))$('hCharHit').onclick=()=>show('pick');
+ if($('hPrevCh'))$('hPrevCh').onclick=()=>stepSportChar(-1);
+ if($('hNextCh'))$('hNextCh').onclick=()=>stepSportChar(1);
+ if($('hStar'))$('hStar').onclick=()=>{lkBack='home';show('locker')};
+ if($('hPad'))$('hPad').onclick=()=>{S8.tab='vot';lkBack='home';show('locker')};
+ if($('hCupResume'))$('hCupResume').onclick=()=>{
+  if(sportCup){T2.lvl=sportCup.lvl;T2.dbl=sportCup.dbl;LS.set('pik_tour_lvl',T2.lvl);LS.set('pik_tour_dbl',T2.dbl)}
+  show('tour');
+ };
+ {const f=renderHome;renderHome=function(){f();syncSportHome()}}
+ {const f=renderWal;renderWal=function(){f();syncSportHome()}}
+ {const f=renderTourHome;renderTourHome=function(){f();syncSportHome()}}
+ {const f=renderDailyHome;renderDailyHome=function(){f();syncSportHome()}}
+ {const f=accHomeBtn;accHomeBtn=function(){f();syncSportHome()}}
+ if($('hSlot')&&typeof MutationObserver!=='undefined'){
+  sportSlotMo=new MutationObserver(()=>{watchCaiEl();syncSportSlot()});
+  sportSlotMo.observe($('hSlot'),{childList:true});
+ }
+ addEventListener('resize',()=>{if(!$('home').hidden)syncSportHome()});
+ if(!HASH.startsWith('#test'))syncSportHome();
+ window.__pik.sportHome={sync:syncSportHome,stepChar:stepSportChar};
+}
+// ===TRANG CHỦ SPORT HẾT===
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
 window.__pik.sim=async o=>{diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;LS.set('pik_build',o.build||null);
