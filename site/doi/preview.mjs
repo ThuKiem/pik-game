@@ -45,7 +45,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   root.querySelector('.duoCard strong').textContent=profile().name;
   find('Note').textContent=message||(ranked?'Chỉ tính MMR khi đủ 4 người thật.':'Có thưởng Sao · Không tính MMR');
   button('Back',home);button('Rank',()=>{ranked=true;lobby()});button('Normal',()=>{ranked=false;lobby()});
-  button('Find',queue);button('Invite',()=>joinGroup(''));button('Code',codeView);button('Priv',()=>privEntry());
+  button('Find',queue);button('Invite',()=>joinGroup(''));button('Code',()=>codeView());button('Priv',()=>privEntry());
  }
  function codeView(message='',kind='group'){
   stop();
@@ -326,7 +326,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
    '<div class="duoCodeRow"><div><span>Mã phòng</span><b id="duoCodeText"></b></div><button id="duoCopy" class="duoMini">Sao chép</button><button id="duoShare" class="duoMini">Mời</button></div>'+
    '<div class="duoLevel"><span>BOT</span><nav aria-label="Độ khó BOT" id="duoLevels"></nav></div></div>'+
    '<div class="duoSlots" id="duoSlots"></div>'+
-   '<footer><p>Không cộng Sao, MMR, nhiệm vụ hay XP Pass</p><button id="duoMain"></button><div class="duoRow">'+(host?'<button id="duoFill" class="duoLink">Thêm BOT vào chỗ trống</button>':'')+'<button id="duoLeave" class="duoLink">Rời phòng</button>'+(host?'<button id="duoDisband" class="duoLink">Hủy phòng</button>':'')+'</div><small id="duoNote" role="status"></small></footer></div>';
+   '<footer><p>Không cộng Sao, MMR, nhiệm vụ hay XP Pass</p><button id="duoMain"></button><div class="duoRow">'+(host?'<button id="duoFill" class="duoLink">Thêm BOT</button>':'')+'<button id="duoLeave" class="duoLink">Rời phòng</button>'+(host?'<button id="duoDisband" class="duoLink">Hủy phòng</button>':'')+'</div><small id="duoNote" role="status"></small></footer></div>';
   find('CodeText').textContent=m.code;
   const lockOpt=!host||!lobbyPhase;
   for(const id of ['Fast','Std']){const b=find(id);b.disabled=lockOpt}
@@ -372,7 +372,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   return b.replace(/^\[[\w-]+\]\s*/,'');
  }
  function slotCard(r,m,x,host,lobbyPhase){
-  const card=document.createElement('div');card.className='duoSlot '+x.kind+(x.slot===m.you?' me':'');card.dataset.slot=x.slot;
+  const card=document.createElement('div');card.className='duoSlot '+x.kind+(x.slot===m.you?' duoSelf':'');card.dataset.slot=x.slot;
   const mini=(label,fn,extra='')=>{const b=document.createElement('button');b.className='duoMini'+extra;b.textContent=label;b.disabled=!lobbyPhase;b.onclick=fn;return b};
   const text=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e};
   if(x.kind==='human'){
