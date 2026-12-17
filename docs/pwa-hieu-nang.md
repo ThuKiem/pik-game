@@ -26,7 +26,7 @@ Không đổi `_headers` (thời gian lưu của trình duyệt). Tệp không c
 
 ## 3. Kiểm thử
 
-- `src/sw.test.mjs` (14 kiểm thử, chạy trong CI `kiem-game`). Bộ nhớ đệm giả theo spec: `put` ghi đè đưa mục lên cuối, `put` lỗi thì giữ nguyên.
+- `src/sw.test.mjs` (15 kiểm thử, chạy trong CI `kiem-game`). Bộ nhớ đệm giả theo spec: `put` ghi đè đưa mục lên cuối, `put` lỗi thì giữ nguyên.
   - mạng trước, mất mạng dùng bản lưu, trang chính bỏ query, trang lạ mở trang chính;
   - những gì không đi qua sw;
   - những gì không được lưu;
@@ -34,7 +34,7 @@ Không đổi `_headers` (thời gian lưu của trình duyệt). Tệp không c
   - `QuotaExceededError` giữ bản cũ, mất mạng ngay sau lần ghi lỗi vẫn mở bản cũ, hết lỗi thì bản mới thay;
   - trình duyệt lỡ xóa mục cũ khi ghi lỗi thì đặt lại bản cũ;
   - lỗi ghi khác không xóa mục nào; đầy 200 mục rồi ghi lỗi không vượt 200;
-  - hồi quy theo báo cáo Codex: hết hạn mức khi chép không mất trang chính offline và không giữ mục riêng tư; 200 mục đứng trước trang chính vẫn chép trang chính; xóa mục cũ khi quá 200 không xóa trang chính;
+  - hồi quy theo báo cáo Codex: hết hạn mức khi chép không mất trang chính offline và không giữ mục riêng tư; 200 mục đứng trước trang chính vẫn chép trang chính; xóa mục cũ khi quá 200 không xóa trang chính; không phục hồi trang chính từ request có Authorization (hay request không hợp lệ khác) trong bản cũ;
   - cập nhật sw: chép mục hợp lệ từ `pik-v1` (bỏ `private`, `no-store`, `/api/`, máy lạ), không đè mục mới, tối đa 200, ghi lỗi khi chép vẫn xóa bản cũ.
 - Chromium thật, cập nhật từ sw của `main` (`pik-v1`) lên bản này: `pik-v2` nhận `/`, `/favicon.ico`, `/x.js`, bỏ `/priv` (`private`) mà bản cũ từng lưu; tắt mạng mở lại `/?cai=1` vẫn lên trang. Chrome cũng xác nhận `put` ghi đè đưa mục xuống cuối `keys()`, đúng giả định của cách xóa mục lâu chưa dùng.
 - Chromium thật trên máy chủ thử cục bộ:

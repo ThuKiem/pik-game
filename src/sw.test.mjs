@@ -248,3 +248,26 @@ test('hồi quy Codex 3: trim khi ghi thành công không xóa trang chủ dù l
   online=false;
   assert.equal(await (await s.go(ORIGIN+'/?cai=1',{},'navigate')).res.text(),'v:/');
 });
+
+test('hồi quy Codex 4: không phục hồi trang chủ từ request có Authorization trong bản cũ', async()=>{
+  // a) pik-v2 ghi được: không chép trang chủ có Authorization
+  const a=load(async()=>{throw new TypeError('offline')});
+  const v1=await a.caches.open('pik-v1');
+  await v1.put(new Request(ORIGIN+'/',{headers:{Authorization:'Bearer test'}}),basic('restricted'));
+  await v1.put(new Request(ORIGIN+'/a.js'),basic('cu-a'));
+  await activate(a);
+  assert.ok(!(await a.keys()).includes('/'));
+  assert.deepEqual(await a.caches.keys(),['pik-v2']);
+  await assert.rejects(a.go(ORIGIN+'/?cai=1',{},'navigate'),/offline/);
+  // b) pik-v2 không ghi được (nhánh phục hồi): cũng không giữ trang chủ có Authorization
+  const b=load(async()=>{throw new TypeError('offline')});
+  await (await b.caches.open('pik-v1')).put(new Request(ORIGIN+'/',{headers:{Authorization:'Bearer test'}}),basic('restricted'));
+  b.caches.ctl.fail=(u,name)=>name==='pik-v2'?quota():null;
+  await activate(b);
+  assert.deepEqual(await b.caches.keys(),['pik-v2']);
+  await assert.rejects(b.go(ORIGIN+'/?cai=1',{},'navigate'),/offline/);
+  // c) bản cũ còn sót (activate chưa dọn) có trang chủ Authorization: lookup không trả
+  const c=load(async()=>{throw new TypeError('offline')});
+  await (await c.caches.open('pik-v1')).put(new Request(ORIGIN+'/',{headers:{Authorization:'Bearer test'}}),basic('restricted'));
+  await assert.rejects(c.go(ORIGIN+'/?cai=1',{},'navigate'),/offline/);
+});

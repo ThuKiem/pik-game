@@ -25,11 +25,19 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   }
   await self.clients.claim();
 })()));
-/** Xóa mọi mục của bản lưu name trừ trang chính; trả true nếu còn trang chính hợp lệ. */
+/** Trang chính hợp lệ của bản lưu cũ: mọi request trang chính đã lưu phải qua handles() (không Authorization, không Range...)
+    và phản hồi phải storable(). Có request không hợp lệ thì coi như không có. */
+async function oldHome(old){
+  const origin=self.location.origin,home=origin+'/';
+  const qs=(await old.keys()).filter(q=>q.url===home);
+  if(!qs.length||!qs.every(q=>handles(q,origin)))return null;
+  const res=await old.match(qs[0]);
+  return res&&storable(res)?res:null;
+}
+/** Xóa mọi mục của bản lưu name trừ trang chính hợp lệ; trả true nếu còn trang chính hợp lệ. */
 async function onlyHome(name){
   const home=self.location.origin+'/',old=await caches.open(name);
-  const res=await old.match(new Request(home));
-  if(!res||!storable(res))return false;
+  if(!(await oldHome(old)))return false;
   for(const q of await old.keys())if(q.url!==home)await old.delete(q);
   return true;
 }
@@ -38,8 +46,8 @@ async function lookup(req){
   const hit=await (await caches.open(CACHE)).match(req,{ignoreVary:true});
   if(hit||req.url!==self.location.origin+'/')return hit;
   for(const k of (await caches.keys()).filter(isOld)){
-    const res=await (await caches.open(k)).match(req);
-    if(res&&storable(res))return res;
+    const res=await oldHome(await caches.open(k));
+    if(res)return res;
   }
 }
 /** Chép mục của bản lưu cũ sang CACHE mới. Chỉ chép mục vẫn qua handles() và storable() (không private, no-store,
@@ -52,9 +60,10 @@ async function migrate(olds){
   const have=new Set((await ca.keys()).map(q=>q.url));
   const picks=new Map(); // url -> {req, cache}; bản cũ đứng sau ghi đè bản cũ đứng trước
   for(const name of olds){
-    const old=await caches.open(name);
-    for(const req of await old.keys()){
-      if(have.has(req.url)||!handles(req,origin))continue;
+    const old=await caches.open(name),keys=await old.keys();
+    const bad=new Set(keys.filter(q=>!handles(q,origin)).map(q=>q.url)); // url có request không hợp lệ: bỏ cả url
+    for(const req of keys){
+      if(have.has(req.url)||bad.has(req.url))continue;
       picks.delete(req.url);picks.set(req.url,{req,old});
     }
   }
