@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PIK!</title>
 <link rel="preload" href="clips.json" as="fetch" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff7a2e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -516,7 +515,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
 <!-- ===TÀI KHOẢN ĐẦU TRANG HẾT=== -->
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
 <body>
 <div class="stage" id="stage">
