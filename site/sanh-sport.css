@@ -1,44 +1,13 @@
-/* PIK! · Giao diện Trang chủ Sport (theo mẫu 07C + icon áo đấu 07A + bố cục 05/06)
-   Tuân thủ docs/kien-truc.md: toàn bộ màu sắc, cỡ chữ, khoảng cách, bo góc, bóng và nền đi qua CSS variables.
+/* PIK! · Giao diện Trang chủ Sport (kế thừa bộ biến --sp-* từ site/sport-ui.css)
    Giới hạn phạm vi trong #home.sp-home để không ảnh hưởng các màn hình khác. */
 
 #home.sp-home {
-  --sp-bg-court: url('san/sanh-sport.svg');
-  --sp-navy: #0e172e;
-  --sp-navy-2: #162447;
-  --sp-navy-3: #1d305c;
-  --sp-navy-glass: rgba(14, 23, 46, .84);
-  --sp-navy-panel: rgba(11, 20, 42, .86);
-  --sp-ink: #0f1a33;
-  --sp-ink-soft: #475569;
-  --sp-white: #ffffff;
-  --sp-white-soft: rgba(255, 255, 255, .92);
-  --sp-border: rgba(255, 255, 255, .18);
-  --sp-border-strong: rgba(255, 255, 255, .34);
-  --sp-gold: #ffd02f;
-  --sp-amber: #ff8c08;
-  --sp-cta-bg: linear-gradient(135deg, #ffc824 0%, #ff8a0a 100%);
-  --sp-cta-hover: linear-gradient(135deg, #ffd34a 0%, #ff9824 100%);
-  --sp-lime: #d8f838;
-  --sp-lime-hi: #e3ff59;
-  --sp-lime-border: #0f1a33;
-  --sp-online-dot: #22c55e;
   --sp-cup-border: rgba(255, 208, 47, .55);
   --sp-cup-bg: linear-gradient(135deg, rgba(22, 36, 71, .94) 0%, rgba(14, 23, 46, .96) 100%);
-  --sp-font-head: "Baloo 2", system-ui, sans-serif;
-  --sp-font-body: "Be Vietnam Pro", system-ui, sans-serif;
-  --sp-tap: 44px;
-  --sp-rad-sm: 10px;
-  --sp-rad: 12px;
-  --sp-rad-lg: 14px;
   --sp-gap: 10px;
   --sp-gap-sm: 8px;
   --sp-pad-x: 12px;
   --sp-pad-y: 10px;
-  --sp-sh-sm: 0 4px 12px rgba(7, 13, 28, .28);
-  --sp-sh-md: 0 8px 22px rgba(7, 13, 28, .38);
-  --sp-sh-cta: 0 6px 18px rgba(255, 140, 8, .36);
-  --sp-tr: 140ms cubic-bezier(.2, .8, .2, 1);
   --sp-max-w: 440px;
 
   position: absolute;
@@ -947,6 +916,16 @@
     min-height: 44px;
     padding: 6px 10px;
     font-size: 13px;
+  }
+}
+
+/* Dọc thấp 320×568: nâng mặt sân cobalt-blue lên rõ ngay dưới đôi giày nhân vật */
+@media (orientation: portrait) and (max-height: 640px) {
+  #home.sp-home {
+    background-image:
+      linear-gradient(180deg, rgba(14, 23, 46, .16) 0%, rgba(14, 23, 46, 0) 16%, rgba(14, 23, 46, 0) 56%, rgba(11, 20, 42, .82) 70%, var(--sp-navy) 84%),
+      var(--sp-bg-court);
+    background-position: center, center 76%;
   }
 }
 

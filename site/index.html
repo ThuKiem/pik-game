@@ -513,6 +513,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  body.s5 #serveHelp:not([hidden]){left:50%;right:auto;transform:translateX(-50%);bottom:auto;top:calc(70px + var(--st))}
 }
 </style>
+<link rel="stylesheet" href="sport-ui.css">
 <link rel="stylesheet" href="sanh-sport.css">
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
@@ -981,7 +982,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scorePoint,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
-import {homeTopModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel} from './sanh-sport.mjs';
+import {formatStars,homeTopModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -4230,8 +4231,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .s8o{text-align:center;font-weight:800;font-size:14px;color:#a16207}
 .toast8{position:fixed;left:50%;top:calc(110px + var(--st,0px));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:14px;border-radius:999px;padding:6px 16px;z-index:50;pointer-events:none}
 </style>`);
-function toast8(t){const d=document.createElement('div');d.className='toast8';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
-$('tour').insertAdjacentHTML('afterend',`<section class="scr" id="locker" hidden><div class="col">
+function toast8(t){const d=document.createElement('div');d.className='toast8 sp-toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
+$('tour').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="locker" hidden><div class="col">
  <div class="lk-top"><button class="rnd" id="lkBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lk-ttl">TỦ ĐỒ</div><div class="wal" id="lkWal"></div></div>
  <div class="lk-hero"><div class="lk-col" id="lkL"></div><div class="lk-stage"><img id="lkImg" alt=""><button id="lk3d" class="lk-3d" hidden>3D</button><div class="lk-pod"></div><div class="lk-st" id="lkSt"></div></div><div class="lk-col" id="lkR"></div></div>
  <div><div class="lk-tabs" role="radiogroup" aria-label="Loại món" id="lkTabs"></div>
@@ -4240,7 +4241,7 @@ $('tour').insertAdjacentHTML('afterend',`<section class="scr" id="locker" hidden
 </div></section>`);
 SCR.push('locker');
 let lkBack='home';$('lkBack').onclick=()=>{S8.lcSel=null;S8.lcOk=false;goBack(lkBack)};
-$('lkInfo').onclick=()=>{const d=document.createElement('div');d.className='lk-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Mỗi chỉ số cộng tối đa +10%.<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: luyện tập, Thử thách ngày, thắng máy (★1 đến ★3), vô địch giải.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)};
+$('lkInfo').onclick=()=>{const d=document.createElement('div');d.className='lk-sheet sp-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Mỗi chỉ số cộng tối đa +10%.<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: Học viện, Thử thách, thắng máy (★1 đến ★3), vô địch Giải đấu.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)};
 if(!$('hWal'))$('hCups').insertAdjacentHTML('afterend','<button class="wal" id="hWal" aria-label="Tủ đồ"></button>');
 $('hWal').onclick=()=>{lkBack='home';show('locker')};
 {const tl=[...document.querySelectorAll('#setup .tile')].find(x=>x.textContent.startsWith('Vật phẩm'));if(tl){tl.id='suItems';tl.disabled=false;tl.onclick=()=>{lkBack='setup';show('locker')}}}
@@ -4252,7 +4253,7 @@ function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().f
 function slotHtml(lbl,id,tab){const i=id&&IT(id);return`<button class="slot${i?'':' empty'}" data-tab="${tab}">${i?icoOf(i):'<div class="e"></div>'}${lbl}${i?'<small>'+i.name+'</small>':''}</button>`}
 const STI={power:'💪',win:'🎯',speed:'👟',reach:'🏓',vreflex:'⚡',hype:'🔥'};
 function renderLocker(){
- $('lkWal').innerHTML='<span class="st">★</span> '+wallet;const e=S8.equip;
+ $('lkWal').innerHTML='<span class="st">★</span> '+formatStars(wallet);const e=S8.equip;
  $('lkL').innerHTML=slotHtml('Vợt',e.vot,'vot')+slotHtml('Bóng',e.bong,'bong')+slotHtml('Giày',e.giay,'pk');
  $('lkR').innerHTML=slotHtml('Áo',e.ao,'pk')+[0,1,2].map(k=>slotHtml('Phụ kiện '+(k+1),e.pk[k],'pk')).join('');
  document.querySelectorAll('#locker .slot').forEach(b=>b.onclick=()=>{S8.tab=b.dataset.tab;renderLocker()});
@@ -4275,9 +4276,9 @@ function tapItem(i){S8.msg='';const e=S8.equip;
   else e[i.t]=e[i.t]===i.id?null:i.id;
   saveEq();renderLocker();return}
  if(!i.price){S8.msg='Món này nhận được khi '+i.how.toLowerCase()+'.';renderLocker();return}
- const d=document.createElement('div');d.className='lk-sheet';const can=wallet>=i.price;
- d.innerHTML=`<div class="p">${icoOf(i)}<b>${i.name}</b><div>${statTxt(i.st)||i.desc||''}</div><div class="muted">${can?'Đổi ★ '+i.price+' lấy món này? Còn lại ★ '+(wallet-i.price)+'.':'Cần ★ '+i.price+', anh đang có ★ '+wallet+'. Chơi thêm để kiếm sao.'}</div>
-  ${can?'<button class="cta" data-a="buy">Đổi ★ '+i.price+'</button>':''}<button data-a="no">${can?'Thôi':'Đóng'}</button></div>`;
+ const d=document.createElement('div');d.className='lk-sheet sp-sheet';const can=wallet>=i.price;
+ d.innerHTML=`<div class="p">${icoOf(i)}<b>${i.name}</b><div>${statTxt(i.st)||i.desc||''}</div><div class="muted">${can?'Đổi ★ '+formatStars(i.price)+' lấy món này? Còn lại ★ '+formatStars(wallet-i.price)+'.':'Cần ★ '+formatStars(i.price)+', hiện đang có ★ '+formatStars(wallet)+'. Chơi thêm để kiếm sao.'}</div>
+  ${can?'<button class="cta" data-a="buy">Đổi ★ '+formatStars(i.price)+'</button>':''}<button data-a="no">${can?'Thôi':'Đóng'}</button></div>`;
  d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();
   if(a==='buy'){const b=ev.target.closest('button');if(b.disabled)return;b.disabled=true;b.textContent='Đang đổi…';
    STAR.spend('item',i.id,i.price).then(r=>{d.remove();if(!r.ok){toast8(r.msg||'Chưa đủ ★ để đổi món này.');return}
@@ -4302,7 +4303,7 @@ const PALS=[
  {id:'retro',name:'Sân cổ điển',c:['#efe3c8','#2f6b4f','#efe3c8'],how:'free'},
  {id:'neon',name:'Neon',c:['#c6f432','#25262e','#c6f432'],m:'win10',mt:'Thắng 10 trận với máy'},
  {id:'hoanghon',name:'Hoàng hôn',c:['#ff7a6b','#1f2a55','#ffd7c2'],m:'cup',mt:'Vô địch một giải bất kỳ'},
- {id:'daiduong',name:'Đại dương',c:['#2ec4b6','#e9dcc0','#2b59c3'],m:'drill10',mt:'Đạt 10 sao luyện tập'},
+ {id:'daiduong',name:'Đại dương',c:['#2ec4b6','#e9dcc0','#2b59c3'],m:'drill10',mt:'Đạt 10 sao Học viện'},
  {id:'tet',name:'Tết',c:['#d62f3a','#f4c430','#d62f3a'],m:'streak7',mt:'7 ngày Thử thách liền'}];
 const ZN=[['shirt','Áo'],['bottom','Quần / váy'],['shoes','Giày']];
 let looks=LS.get('pik_looks',{}),wins=LS.get('pik_wins',0),ownC=LS.get('pik_colors',[]);
@@ -4519,7 +4520,7 @@ function renderLoi(){const g=$('lkGrid');g.innerHTML='';const now=lcBuild(),sel=
  for(const k in LCN){const v=b[k],wd=Math.min(50,Math.abs(v)*500),cl=v>0?'up':v<0?'dn':'';
   h+=`<div class="lc-row"><span>${LCN[k]}</span><div class="lc-bar"><i></i>${v?`<b class="${cl}" style="${v>0?'left:50%':'right:50%'};width:${wd}%"></b>`:''}</div><em>${a[k]!==v?'<span class="was">'+(a[k]?lcPct(a[k]):'0%')+' → </span>':''}<span class="${cl||'z'}">${v?lcPct(v):'0%'}</span></em></div>`}
  h+=`</div><div class="lc-act"><button class="rs" data-a="def"${lcSame(sel,DEFAULT_BUILD)?' disabled':''}>↺ Mặc định</button>${S8.lcOk&&same?'<button class="go ok" disabled role="status">✓ Đã lưu, áp từ trận sau</button>':`<button class="go" data-a="use"${same?' disabled':''}>Dùng lối chơi này</button>`}</div>
- <div class="lc-note">${same?(S8.lcOk?'Đã áp dụng cho các trận đấu tiếp theo.':'Đây là lối chơi đang dùng.'):'Chưa lưu. Bấm "Dùng lối chơi này" để áp từ trận sau.'} Trận online, Giải nhóm, Học chơi và Luyện tập luôn dùng Toàn diện + Cân bằng.</div>`;
+ <div class="lc-note">${same?(S8.lcOk?'Đã áp dụng cho các trận đấu tiếp theo.':'Đây là lối chơi đang dùng.'):'Chưa lưu. Bấm "Dùng lối chơi này" để áp từ trận sau.'} Trận Online, Giải nhóm, Học chơi và Học viện luôn dùng Toàn diện + Cân bằng.</div>`;
  w.innerHTML=h;
  const pickEl=c=>{S8.lcOk=false;S8.lcSel={...sel,[c.dataset.g]:c.dataset.id};renderLocker()};
  w.onclick=ev=>{const c=ev.target.closest('.lc-c'),a=ev.target.closest('button')?.dataset.a;
@@ -4568,8 +4569,8 @@ w.insertAdjacentHTML('beforeend','<div class="muted" style="font-size:12px;text-
 function tapColor(c,z){S8.msg='';if(colOwned(c)){setLook(z,c.hex);return}
  if(c.xu){S8.msg='Màu '+c.name+' mua bằng xu, có ở đợt 3.';renderLocker();return}
  const fake={id:'mau-'+c.id,name:'Màu '+c.name,st:{},price:c.price,desc:'Dùng được cho áo, quần và giày của mọi nhân vật',col:c.hex,ic:'ao'};
- const d=document.createElement('div');d.className='lk-sheet';const can=wallet>=c.price;
- d.innerHTML=`<div class="p">${icoOf(fake)}<b>${fake.name}</b><div>${fake.desc}</div><div class="muted">${can?'Đổi ★ '+c.price+'? Còn lại ★ '+(wallet-c.price)+'.':'Cần ★ '+c.price+', anh đang có ★ '+wallet+'.'}</div>${can?'<button class="cta" data-a="buy">Đổi ★ '+c.price+'</button>':''}<button data-a="no">${can?'Thôi':'Đóng'}</button></div>`;
+ const d=document.createElement('div');d.className='lk-sheet sp-sheet';const can=wallet>=c.price;
+ d.innerHTML=`<div class="p">${icoOf(fake)}<b>${fake.name}</b><div>${fake.desc}</div><div class="muted">${can?'Đổi ★ '+formatStars(c.price)+'? Còn lại ★ '+formatStars(wallet-c.price)+'.':'Cần ★ '+formatStars(c.price)+', hiện đang có ★ '+formatStars(wallet)+'.'}</div>${can?'<button class="cta" data-a="buy">Đổi ★ '+formatStars(c.price)+'</button>':''}<button data-a="no">${can?'Thôi':'Đóng'}</button></div>`;
  d.onclick=ev=>{const a=ev.target.closest('button')?.dataset.a;if(ev.target===d||a==='no')d.remove();if(a==='buy'){const b=ev.target.closest('button');if(b.disabled)return;b.disabled=true;b.textContent='Đang đổi…';
   STAR.spend('color',c.id,c.price).then(r=>{d.remove();if(!r.ok){toast8(r.msg||'Chưa đủ ★ để đổi màu này.');return}
    STAR.own('color',c.id);setLook(z,c.hex)})}};document.body.append(d)}
