@@ -5,6 +5,8 @@
    Giữ tối đa MAX mục; quá thì xóa mục lâu chưa dùng nhất (put ghi đè và đưa mục lên cuối keys()).
    Ghi lỗi (ví dụ QuotaExceededError) thì giữ bản lưu cũ của mục đó, nhường chỗ bằng cách xóa vài mục cũ khác.
    Trang chính luôn được giữ: không bị xóa khi quá MAX hay khi nhường chỗ, và được chép trước tiên khi đổi CACHE.
+   Bộ tài nguyên offline (tai-nguyen.json) không bị xóa khi nhường chỗ, và chỉ bị xóa sau mục khác khi quá MAX.
+   Yêu cầu có header X-PIK-Chi-Mang (tải sẵn của ngoai-tuyen.js) mất mạng thì báo lỗi, không trả bản lưu thay.
    Đổi CACHE: khi service worker mới chạy, chép các mục còn được phép lưu sang CACHE mới rồi mới xóa bản cũ,
    để mất mạng ngay sau khi cập nhật vẫn mở được. Chép lỗi thì chỉ giữ trang chính hợp lệ của bản cũ. */
 const CACHE='pik-v2';
@@ -106,17 +108,31 @@ function storable(res){
   if(/\b(no-store|private)\b/.test(cc))return false;
   return (res.headers.get('vary')||'').trim()!=='*';
 }
-/** Xóa mục cũ nhất khi quá MAX (keys() theo thứ tự ghi; put ghi đè thì mục lên cuối). Không xóa trang chính. */
+/** Bộ tài nguyên chơi offline (tai-nguyen.json đã lưu, do cai-game.js tải trước): tập url cần giữ. */
+async function offlineSet(ca){
+  try{
+    const r=await ca.match(new Request(self.location.origin+'/tai-nguyen.json'));
+    const j=r&&await r.json();
+    const set=new Set((j&&Array.isArray(j.tep)?j.tep:[]).map(e=>new URL(Array.isArray(e)?e[0]:e,self.location.origin+'/').href));
+    if(set.size)set.add(self.location.origin+'/tai-nguyen.json'); // giữ cả danh sách, không thì lần sau không biết giữ gì
+    return set;
+  }catch(_){return new Set()}
+}
+/** Xóa mục cũ nhất khi quá MAX (keys() theo thứ tự ghi; put ghi đè thì mục lên cuối). Không xóa trang chính;
+    xóa mục ngoài bộ tài nguyên offline trước, chỉ đụng tới bộ đó khi vẫn quá MAX. */
 async function trim(ca){
   const home=self.location.origin+'/';
   const keys=await ca.keys();
-  const others=keys.filter(q=>q.url!==home);
-  for(let i=0;i<keys.length-MAX&&i<others.length;i++)await ca.delete(others[i]);
+  if(keys.length<=MAX)return;
+  const keep=await offlineSet(ca),others=keys.filter(q=>q.url!==home);
+  const order=[...others.filter(q=>!keep.has(q.url)),...others.filter(q=>keep.has(q.url))];
+  for(let i=0;i<keys.length-MAX&&i<order.length;i++)await ca.delete(order[i]);
 }
-/** Xóa n mục cũ nhất để nhường chỗ, trừ trang chính và trừ url keep. */
+/** Xóa n mục cũ nhất để nhường chỗ, trừ trang chính, trừ url keep và trừ bộ tài nguyên offline đang dùng:
+    hết dung lượng thì thà không lưu được mục mới còn hơn làm hỏng bản chơi offline đã tải đủ. */
 async function evict(ca,n,keep){
-  const home=self.location.origin+'/';
-  const k=(await ca.keys()).filter(q=>q.url!==keep&&q.url!==home);
+  const home=self.location.origin+'/',off=await offlineSet(ca);
+  const k=(await ca.keys()).filter(q=>q.url!==keep&&q.url!==home&&!off.has(q.url));
   for(const q of k.slice(0,n))await ca.delete(q);
 }
 /** Lưu res vào key. Không xóa bản cũ trước khi ghi: put thất bại thì bản cũ vẫn dùng được khi mất mạng. */
@@ -148,6 +164,8 @@ self.addEventListener('fetch',e=>{
       }
       return res;
     }catch(err){
+      // ngoai-tuyen.js tải sẵn bằng header này: cần biết mạng có thật sự trả bản mới không, nên không trả bản lưu thay
+      if(r.headers.get('x-pik-chi-mang'))throw err;
       const hit=await lookup(key);
       if(hit)return hit;
       if(r.mode==='navigate'){const home=await lookup(new Request(u.origin+'/'));if(home)return home}
