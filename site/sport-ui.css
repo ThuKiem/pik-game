@@ -769,54 +769,151 @@
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
+  #locker.sp-sub {
+    height: 100dvh;
+    overflow: hidden;
+    padding:
+      calc(6px + var(--st, env(safe-area-inset-top, 0px)))
+      calc(10px + var(--sr, env(safe-area-inset-right, 0px)))
+      calc(6px + var(--sb, env(safe-area-inset-bottom, 0px)))
+      calc(10px + var(--sl, env(safe-area-inset-left, 0px)));
+  }
   #locker.sp-sub > .col {
     display: grid;
-    grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
-    grid-template-rows: auto auto 1fr auto;
-    column-gap: 12px;
-    row-gap: 8px;
+    grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 10px;
+    row-gap: 6px;
     max-width: 920px;
-    align-items: start;
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
   }
   #locker.sp-sub > .col > .lk-top {
     grid-column: 1 / -1;
+    grid-row: 1;
+    position: relative;
     top: 0;
     margin: 0;
-    padding: 6px 10px;
+    padding: 3px 8px;
     border: 1.5px solid var(--sp-border);
     border-radius: var(--sp-rad);
   }
+  #locker.sp-sub .lk-ttl {
+    font-size: 20px;
+  }
   #locker.sp-sub .lk-hero {
     grid-column: 1;
-    grid-row: 2 / span 3;
+    grid-row: 2 / span 2;
+    position: static;
     min-height: 0;
-    grid-template-columns: 62px minmax(0, 1fr) 62px;
-    position: sticky;
-    top: 52px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    grid-template-columns: 60px minmax(0, 1fr) 60px;
+    gap: 5px;
+    align-content: center;
+  }
+  #locker.sp-sub .lk-col {
+    gap: 4px;
   }
   #locker.sp-sub .lk-stage > img,
   #locker.sp-sub #lkImg.art {
-    margin: 0 auto 24px;
-    max-height: min(204px, calc(100dvh - 146px));
+    margin: 0 auto 18px;
+    max-height: min(194px, calc(100dvh - 122px));
   }
   #locker.sp-sub .lk-pod {
-    height: 42px;
-    margin-bottom: 8px;
+    height: 36px;
+    margin-bottom: 4px;
+  }
+  #locker.sp-sub .lk-st {
+    margin-top: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
   }
   #locker.sp-sub .lk-hero + div {
     grid-column: 2;
-    grid-row: 2 / span 2;
+    grid-row: 2;
     min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #locker.sp-sub .lk-tabs {
+    flex: none;
+  }
+  #locker.sp-sub .lk-panel {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 8px 8px 22px;
+  }
+  #locker.sp-sub .lk-grid {
+    max-height: none;
+    overflow: visible;
+    padding: 4px 2px 18px;
+    gap: 8px;
+  }
+  #locker.sp-sub .it8 {
+    min-height: 108px;
+    padding: 6px 6px 18px;
+    margin-bottom: 6px;
+  }
+  #locker.sp-sub .it8 .ic8,
+  #locker.sp-sub .it8 svg {
+    width: 48px;
+    height: 48px;
+  }
+  #locker.sp-sub .it8 b {
+    font-size: 13px;
+  }
+  #locker.sp-sub .it8 span {
+    font-size: 10.5px;
+  }
+  .lk-sheet.sp-sheet .p {
+    max-height: calc(100dvh - 12px);
+    overflow-y: auto;
+    padding: 12px 16px calc(12px + var(--sb, env(safe-area-inset-bottom, 0px)));
+    gap: 8px;
+  }
+  .lk-sheet.sp-sheet .p .ic8,
+  .lk-sheet.sp-sheet .p svg {
+    width: 64px;
+    height: 64px;
+  }
+  .lk-sheet.sp-sheet .p b {
+    font-size: 17px;
+  }
+  .lk-sheet.sp-sheet .p button,
+  .lk-sheet.sp-sheet .p button.cta {
+    min-height: var(--sp-tap);
   }
   #locker.sp-sub .lk-foot {
     grid-column: 2;
-    grid-row: 4;
+    grid-row: 3;
+    padding-top: 0;
+  }
+  #locker.sp-sub .lk-tog {
+    min-height: var(--sp-tap);
+    height: var(--sp-tap);
+    font-size: 13.5px;
+    padding: 0 12px;
+  }
+  #locker.sp-sub .lk-info {
+    width: var(--sp-tap);
+    height: var(--sp-tap);
+    min-width: var(--sp-tap);
+    min-height: var(--sp-tap);
+    font-size: 16px;
   }
   #locker.sp-sub .lk-col .slot {
-    height: clamp(46px, calc((100dvh - 140px) / 4), 64px);
+    height: clamp(44px, calc((100dvh - 126px) / 4), 60px);
     min-height: var(--sp-tap);
-    padding: 3px 3px;
-    font-size: 8.5px;
+    padding: 2px 2px;
+    font-size: 8px;
   }
   #locker.sp-sub .lk-col .slot small {
     font-size: 7.5px;
@@ -824,8 +921,8 @@
   }
   #locker.sp-sub .lk-col .slot svg,
   #locker.sp-sub .lk-col .slot .ic8 {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
   }
   #locker.sp-sub .lk-tabs button {
     min-height: var(--sp-tap);

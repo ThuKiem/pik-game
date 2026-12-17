@@ -188,7 +188,7 @@
   display: none;
 }
 
-/* Nút Tủ đồ 07C (xanh chanh, góc vát thể thao, icon áo đấu móc treo 07A màu navy) */
+/* Nút Tủ đồ 07C (xanh chanh, bo đều 4 góc đồng bộ cụm Sao/Cài đặt, icon áo đấu móc treo 07A màu navy) */
 #home.sp-home #hWal.sp-wardrobe {
   flex: none;
   height: var(--sp-tap);
@@ -202,14 +202,18 @@
   background: linear-gradient(180deg, var(--sp-lime-hi) 0%, var(--sp-lime) 100%);
   color: var(--sp-ink);
   border: 2px solid var(--sp-lime-border);
-  border-radius: var(--sp-rad-sm);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  border-radius: var(--sp-rad);
   box-shadow: 0 4px 14px rgba(216, 248, 56, .28);
   white-space: nowrap;
   container-type: normal;
 }
 #home.sp-home #hWal.sp-wardrobe:hover {
   filter: brightness(1.04);
+}
+#home.sp-home #hWal.sp-wardrobe:focus-visible {
+  outline: 2.5px solid var(--sp-white);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(15, 26, 51, .75), 0 4px 14px rgba(216, 248, 56, .35);
 }
 #home.sp-home #hWal.sp-wardrobe svg {
   width: 18px;

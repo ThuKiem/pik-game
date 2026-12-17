@@ -38,5 +38,6 @@ test('4. Chuẩn vùng chạm 44px và phản hồi 5 kích thước trong Tủ 
   assert.ok(SPORT_CSS.includes('#locker.sp-sub .sw button') && SPORT_CSS.includes('width: var(--sp-tap)'), 'Ô chọn màu phải >= 44×44px');
   assert.ok(SPORT_CSS.includes('@media (max-width: 359px)'), 'Phải có bố cục cho điện thoại nhỏ 320×568');
   assert.ok(SPORT_CSS.includes('@media (orientation: landscape) and (max-height: 500px)'), 'Phải có bố cục 2 cột cho ngang thấp 568×320 / 844×390');
+  assert.ok(SPORT_CSS.includes('overflow-y: auto;') && SPORT_CSS.includes('overscroll-behavior: contain;'), 'Màn ngang thấp phải ưu tiên cuộn riêng vùng danh sách .lk-panel');
   assert.ok(SPORT_CSS.includes('@media (min-width: 900px) and (min-height: 541px)'), 'Phải có bố cục 2 cột cho PC 1366×768');
 });
