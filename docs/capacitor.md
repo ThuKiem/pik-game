@@ -1,6 +1,6 @@
-# Bản Android và iOS (Capacitor) — PR #108
+# Bản Android và iOS (Capacitor) — PR #112
 
-Trạng thái: chuẩn bị. Chưa ký ứng dụng, chưa đưa lên cửa hàng. Máy thử của Claude không tải được Android SDK, nên **chưa dựng được APK**. Bước dựng ở mục 4 cần chạy trên máy có Android Studio hoặc Xcode.
+Trạng thái: chuẩn bị. Chưa ký ứng dụng, chưa đưa lên cửa hàng. PR #112 chuyển phần Capacitor của #108 (draft, dựa trên v.107) sang main v.111, dùng three.js nội bộ từ #111. Máy thử của Claude không tải được Gradle và Android SDK, cũng không có macOS, nên **chưa dựng được APK hay IPA**. Bước dựng ở mục 4 cần chạy trên máy có Android Studio hoặc Xcode.
 
 ## 1. Cấu trúc
 
@@ -17,7 +17,7 @@ Trạng thái: chuẩn bị. Chưa ký ứng dụng, chưa đưa lên cửa hàn
 | Tệp | Việc |
 |---|---|
 | `site/may-app.js` (mới) | Chỉ chạy khi có cầu nối Capacitor. Tạo `window.PIK_APP`; `navigator.vibrate` gọi Haptics; nút Quay lại lùi lịch sử, hết lịch sử thì thu nhỏ ứng dụng; ứng dụng xuống nền thì phát sự kiện `pik:nen`. |
-| `site/index.html` | `PUB` là địa chỉ web thật, dùng cho link mời Trận 2 máy, link giải đấu, link quay về sau đăng nhập và `/api/ice`. Trong ứng dụng, `location.origin` là `https://localhost`. Thêm: `pik:nen` tạm dừng trận; bấm Quay lại hai lần ở trang chủ thì thu nhỏ ứng dụng; `xhServer` luôn tắt trong ứng dụng, nên Online không tự bật. appVer v.108. |
+| `site/index.html` | `PUB` là địa chỉ web thật, dùng cho link mời Trận 2 máy, link giải đấu, link quay về sau đăng nhập và `/api/ice`. Trong ứng dụng, `location.origin` là `https://localhost`. Thêm: `pik:nen` tạm dừng trận; bấm Quay lại hai lần ở trang chủ thì thu nhỏ ứng dụng; `xhServer` luôn tắt trong ứng dụng, nên Online (kể cả Online 2v2) không tự bật. |
 | `site/cai-game.js` | Trong ứng dụng: không đăng ký service worker, không kiểm bản mới bằng ETag, không hiện nút Cài game. Link chia sẻ dùng địa chỉ web thật. |
 | `site/_worker.js` | `/api/ice` trả `Access-Control-Allow-Origin` cho `https://localhost` và `capacitor://localhost`, để ứng dụng lấy được máy chủ TURN. Trang lạ vẫn không đọc được. |
 
@@ -53,23 +53,30 @@ cd android
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-iOS (cần macOS và Xcode bản mới; ứng dụng chạy từ iOS 15): mở bằng `npx cap open ios`, chọn máy hoặc máy giả lập, rồi bấm Run. Muốn chạy trên iPhone thật thì phải chọn Team, tức là ký ứng dụng. Việc này chưa làm.
+iOS (cần macOS và Xcode bản mới; dự án đang đặt iOS 15, nhưng xem mục 5 về iOS 16.4): mở bằng `npx cap open ios`, chọn máy hoặc máy giả lập, rồi bấm Run. Muốn chạy trên iPhone thật thì phải chọn Team, tức là ký ứng dụng. Việc này chưa làm.
 
 Mỗi lần đổi `site/` thì chạy lại `npx cap sync`.
 
-## 5. Đã kiểm và chưa kiểm
+## 5. Đã kiểm và chưa kiểm (PR #112, main v.111)
 
-Đã kiểm trong Chromium, có giả lập cầu nối Capacitor:
-- `PIK_APP` đúng;
-- không có service worker và nút Cài game;
-- rung gọi `Haptics.impact`;
-- Quay lại khi hết lịch sử thì thu nhỏ ứng dụng;
-- xuống nền phát `pik:nen`;
-- không lỗi trang;
-- `/api/ice` cho đúng hai địa chỉ ứng dụng.
+Đã kiểm trên máy thử:
+- `npm ci` và `npx cap sync` (Capacitor 8.7.1, plugin `@capacitor/app` 8.1.2 và `@capacitor/haptics` 8.0.2) chạy được cho cả Android và iOS. Gói web được chép vào `android/app/src/main/assets/public` và `ios/App/App/public` (24 MB, 120 tệp), có đủ three.js 0.170.0 trong `lib/three/0.170.0/` và mọi mô hình nhân vật. Hai thư mục này đã nằm trong `.gitignore`.
+- Chạy đúng gói đã chép trong Chromium, giả lập cầu nối Capacitor, **chặn mọi máy ngoài ngay từ lần mở đầu**:
+  - sân 3D khởi động từ `lib/`;
+  - nạp `moon`, `truu`, `lyn`, `su`, `kens` (`.glb`) và `ian` (`.vrm`);
+  - ba trận (hai đơn, một đôi) chạy đến hết;
+  - không có service worker; `PIK_APP` đúng; rung gọi `Haptics.impact`; đăng ký nghe `backButton` và `appStateChange`; không lỗi trang.
+  Ứng dụng chứa sẵn mã web nên chơi được khi không có mạng ngay từ lần đầu, không cần tải trước như PWA. Thiếu mạng thì chỉ mất phông Google (dùng phông dự phòng).
+- Bản web không đổi: service worker vẫn đăng ký, mở lại khi mất mạng vẫn chơi được.
+- `/api/ice` chỉ trả `Access-Control-Allow-Origin` cho `https://localhost` và `capacitor://localhost`; địa chỉ lạ và `http://localhost` thì không.
 
 Chưa kiểm:
-- **Dựng APK và IPA:** máy thử không tải được Android SDK, và không có macOS.
-- **Luồng Quay lại và tạm dừng trong trận thật:** sân 3D cần three.js từ CDN, mà CDN bị chặn trên máy thử.
-- **Lần đầu mở cần có mạng:** bản ứng dụng vẫn tải three.js từ `cdn.jsdelivr.net`. Muốn chơi được khi không có mạng thì phải đưa three.js vào `site/lib`, và việc đó cần Trung quyết.
-- **Bản ứng dụng có thể cũ hơn máy chủ:** mỗi lần cập nhật cửa hàng mới có mã mới. Trước khi bật Online cho ứng dụng, cần kiểm phiên bản giữa máy khách và máy chủ.
+- **Dựng APK và IPA:** máy thử không tải được Gradle (`services.gradle.org`) và Android SDK, và không có macOS.
+- **Chạy trên máy thật:** WebView Android, WKWebView iOS, vùng an toàn, thanh hệ thống, nút Quay lại và xuống nền trong trận thật.
+
+Cần quyết trước khi phát hành:
+- **iOS 16.4 trở lên:** game nạp three.js bằng `importmap`, mà WebKit chỉ hỗ trợ từ iOS 16.4. Dự án đang đặt iOS 15.0 (`IPHONEOS_DEPLOYMENT_TARGET`, `Package.swift`), nên trên iOS 15.0–16.3 ứng dụng cài được nhưng sân 3D không khởi động. Hướng xử lý: nâng lên 16.4 (bỏ các máy đó), hoặc thêm cách nạp không cần importmap. Bản web hiện cũng có giới hạn này.
+- **Android:** `importmap` cần WebView Chromium 89 trở lên. Android 7 trở lên cập nhật WebView qua Play, nhưng máy không cập nhật vẫn có thể gặp lỗi.
+- **Bản ứng dụng có thể cũ hơn máy chủ:** mỗi lần cập nhật cửa hàng mới có mã mới. Trước khi bật Online cho ứng dụng, cần kiểm phiên bản giữa máy khách và máy chủ. Link mời Online 2v2 (`site/doi/party.mjs`, `room.mjs`) vẫn dùng `location.origin`; ứng dụng không vào được Online nên chưa ảnh hưởng, nhưng phải đổi sang địa chỉ web thật khi bật Online.
+- **Gói web chứa cả tệp chỉ dành cho máy chủ web** (`_worker.js`, `_headers`, `sw.js`). Không gây lỗi, tốn chưa tới 30 KB; có thể loại ra khi dựng bản phát hành.
+- **`appId` `dev.pages.pikgame`** cần chốt trước khi đưa lên cửa hàng.
