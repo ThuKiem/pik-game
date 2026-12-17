@@ -1,0 +1,72 @@
+# PWA và hiệu năng (PR #107)
+
+## 1. Hiện trạng trước PR này
+
+- `manifest.webmanifest` đủ cho Chrome cài: tên, `start_url`, `display: fullscreen`, biểu tượng 192, 512 và maskable 512. Chrome báo 0 lỗi cài đặt (`Page.getInstallabilityErrors`).
+- `sw.js` lấy mạng trước, chỉ dùng bản lưu khi mất mạng, nên bản mới tới ngay, không kẹt bản cũ.
+- `cai-game.js` hỏi ETag của trang mỗi khi quay lại app và 5 phút một lần. Có bản mới thì tải lại, nhưng chỉ khi đang ở trang chủ, không khi đang chơi.
+- Bộ nhớ đệm không lưu `/api/*`, Supabase (khác máy), máy chủ trận (WebSocket) hay yêu cầu có Range. Vì vậy tài khoản, ví, vé trận và các phản hồi riêng tư vốn đã không bị lưu.
+
+## 2. Thay đổi
+
+| Phần | Trước | Sau |
+|---|---|---|
+| Yêu cầu có `Authorization` | đi qua sw, có thể bị lưu nếu cùng máy | không đi qua sw |
+| Phản hồi `Cache-Control: no-store` hoặc `private`, `Vary: *` | bị lưu | không lưu |
+| Máy ngoài danh sách qua `http:` | không qua sw | không qua sw (chỉ nhận `https:`) |
+| Số mục trong bộ nhớ đệm | không giới hạn | tối đa 200, xóa mục lâu chưa dùng nhất |
+| Ghi bộ nhớ đệm lỗi (ví dụ `QuotaExceededError`) | — | giữ bản lưu cũ của mục đó; hết hạn mức thì xóa 20 mục cũ khác (trừ trang chính) để lần sau ghi được |
+| Trang chính `/` | có thể bị xóa | không bị xóa khi quá 200 mục hay khi nhường chỗ; chép trước tiên khi đổi bộ nhớ đệm |
+| Tên bộ nhớ đệm | `pik-v1` | `pik-v2`: khi sw mới chạy, chép các mục còn được phép lưu từ `pik-v1` sang (tối đa 200) rồi mới xóa `pik-v1`, nên mất mạng ngay sau cập nhật vẫn mở được. Chép trang chính bị hết hạn mức thì nhường chỗ và thử lại một lần; vẫn lỗi thì giữ `pik-v1` nhưng xóa mọi mục trừ trang chính hợp lệ, dọn hẳn khi trang chính ghi được vào `pik-v2`. Khi mất mạng chỉ đọc `pik-v2` (và trang chính đã lọc của bản cũ) |
+| Ảnh Moon ở màn 2v2 (`doi/moon.png`, 1085×1450) | 1 492 KB | `doi/moon.webp`, 760×1016, 51 KB |
+
+Ảnh Moon hiển thị rộng tối đa khoảng 252 px CSS (218 px × 115,6%), nên 760 px vẫn đủ nét ở màn 3x. Ảnh chụp trước và sau giống nhau.
+
+Không đổi `_headers` (thời gian lưu của trình duyệt). Tệp không có mã băm trong tên, nên lưu lâu hơn sẽ làm người chơi thấy ảnh hoặc mã cũ sau khi cập nhật.
+
+## 3. Kiểm thử
+
+- `src/sw.test.mjs` (15 kiểm thử, chạy trong CI `kiem-game`). Bộ nhớ đệm giả theo spec: `put` ghi đè đưa mục lên cuối, `put` lỗi thì giữ nguyên.
+  - mạng trước, mất mạng dùng bản lưu, trang chính bỏ query, trang lạ mở trang chính;
+  - những gì không đi qua sw;
+  - những gì không được lưu;
+  - giới hạn 200 mục;
+  - `QuotaExceededError` giữ bản cũ, mất mạng ngay sau lần ghi lỗi vẫn mở bản cũ, hết lỗi thì bản mới thay;
+  - trình duyệt lỡ xóa mục cũ khi ghi lỗi thì đặt lại bản cũ;
+  - lỗi ghi khác không xóa mục nào; đầy 200 mục rồi ghi lỗi không vượt 200;
+  - hồi quy theo báo cáo Codex: hết hạn mức khi chép không mất trang chính offline và không giữ mục riêng tư; 200 mục đứng trước trang chính vẫn chép trang chính; xóa mục cũ khi quá 200 không xóa trang chính; không phục hồi trang chính từ request có Authorization (hay request không hợp lệ khác) trong bản cũ;
+  - cập nhật sw: chép mục hợp lệ từ `pik-v1` (bỏ `private`, `no-store`, `/api/`, máy lạ), không đè mục mới, tối đa 200, ghi lỗi khi chép vẫn xóa bản cũ.
+- Chromium thật, cập nhật từ sw của `main` (`pik-v1`) lên bản này: `pik-v2` nhận `/`, `/favicon.ico`, `/x.js`, bỏ `/priv` (`private`) mà bản cũ từng lưu; tắt mạng mở lại `/?cai=1` vẫn lên trang. Chrome cũng xác nhận `put` ghi đè đưa mục xuống cuối `keys()`, đúng giả định của cách xóa mục lâu chưa dùng.
+- Chromium thật trên máy chủ thử cục bộ:
+  - Chrome báo 0 lỗi cài đặt PWA và 0 lỗi manifest.
+  - Sw chạy và lưu 11 tệp của trang.
+  - Tắt mạng rồi mở `/?h=ABC234`: trang lên từ sw, hiện `PIK! v.107`.
+
+## 4. Đo trước và sau
+
+| Đo | Trước | Sau |
+|---|---|---|
+| Màn 2v2, nhân vật Moon: tổng byte tải | 1 766 KB | 325 KB |
+| Ảnh Moon | 1 492 KB | 51 KB |
+| Trang chủ tải lần đầu (không tính three.js trên CDN) | 1 328 KB, 12 yêu cầu | không đổi |
+| Trang chủ tải lần hai | 0 KB qua mạng | không đổi |
+
+### Bộ nhớ màn 2v2
+
+Thử: tạo phòng riêng rồi hủy, tạo nhóm rồi hủy, lặp lại; chụp heap sau khi dọn rác toàn bộ.
+
+| | Sau 5 vòng | Sau 30 vòng |
+|---|---|---|
+| Heap | 2 674 KB | 2 783 KB |
+| Số đối tượng | 55 603 | 56 295 |
+| Phần tử SVG trên trang | 7 | 7 |
+
+Sau 30 vòng, heap tăng 109 KB, chủ yếu là chuỗi nhật ký của trang thử. Không còn WebSocket nào mở. Kết luận: màn 2v2 không rò rỉ.
+
+Lần đo đầu cho kết quả tăng 250 phần tử mỗi vòng. Nguyên nhân là công cụ đo (puppeteer `waitForSelector`) giữ tham chiếu tới phần tử, không phải lỗi của game. Đo lại bằng cách bấm qua `evaluate` thì số phần tử không tăng.
+
+## 5. Chưa làm được
+
+- Sân 3D (three.js tải từ `cdn.jsdelivr.net`) không chạy được trên máy thử vì mạng chặn CDN này. Vì vậy chưa đo khung hình, bộ nhớ trong trận và thời gian tải mô hình.
+- Cách mở khóa: cài gói `three` (đúng bản trên CDN) chỉ trên máy thử, rồi cho máy chủ thử phục vụ thay CDN. Việc này cần Trung đồng ý.
+- Chưa thử thật luồng cập nhật bằng ETag (`cai-game.js`) qua một lần triển khai Cloudflare Pages.
