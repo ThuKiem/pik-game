@@ -2639,6 +2639,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .dblst{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:600}
 .dblst div{min-width:0;line-height:1.35}.dblst b{display:block;font:800 15px "Baloo 2"}.dblst div:nth-child(2){text-align:right}
 .dblst i{grid-column:1/-1;height:8px;border-radius:4px;background:linear-gradient(90deg,#0ea5e9 var(--p),#cbd5e1 var(--p))}
+#oSub{overflow-wrap:anywhere} /* tên người chơi dài ở màn kết quả Online 2v2 không tràn ngang màn 320px */
 </style>`);
 function stepMeRing(){if(!dbl&&!meRing.visible&&$('bMcmd').hidden)return;mcmdUI();const on=dbl&&state!=='menu'&&!autoP&&!!P.C;if(meRing.visible!==on)meRing.visible=on;if(on){const h=P.holder.position;meRing.position.set(h.x,.022,h.z);meRing.material.opacity=.55+.2*Math.sin(now*4)}}
 
