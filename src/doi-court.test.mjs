@@ -175,3 +175,47 @@ test('Chuyển chế độ liên tiếp: Online 2v2 ẩn thống kê; offline đ
  P.set(g=>{g.dbl=false;g.stats.mc={wide:1};Object.assign(g.SVX,{on:true,ended:{winner:0},shown:false,c:{duo:false},ranked:false})});P.go(0);
  assert.deepEqual(shown(),{stats:true,miss:true,dbl:false},'Online 1v1 sau 2v2');
 });
+
+// Phòng riêng: chạy thêm bản bọc showOver của privMatch() lấy từ index.html (định nghĩa sau bản bọc trận máy chủ)
+const PRIV=cut(' const privMatch=','\n\n}');
+function privPage(){
+ const P=page();
+ Object.assign(P,{ui:{inRoom:()=>true,back(){}},show(){},svxQuit(){}});
+ vm.runInNewContext(PRIV,P);
+ return P;
+}
+test('Phòng riêng 2v2: tên hai đội còn sau bản bọc privMatch (kể cả BOT thay), giữ Đấu lại, Về phòng, lời báo phần thưởng',()=>{
+ for(const me of ['A1','A2','B1','B2']){
+  const P=privPage(),$=P.$,o=viewFor(me).order;
+  online(P,me,roster(ROWS,Object.values(CHAR)));P.set(g=>{g.SVX.c.kind='ban';g.SVX.c.summary=''});P.go(1);
+  assert.equal($('oSub').textContent,NAME[me]+' & '+NAME[MATE[me]]+' đấu '+NAME[o[1]]+' & '+NAME[o[3]]+' · Phòng riêng 2v2 · Luật Chuẩn',me);
+  assert.equal($('oTip').textContent,'Phòng riêng không cộng Sao, MMR, nhiệm vụ hay XP Pass.');
+  assert.equal($('bAgain').hidden,false);assert.equal($('bChange').textContent,'Về phòng');
+  assert.equal($('oS').textContent,'0 – 11');
+ }
+ assert.ok(!PRIV.includes("$('oSub')"),'bản bọc phòng riêng không ghi oSub');
+});
+test('Nút gọi đồng đội #duoPing ẩn khi màn kết quả mở (mọi kiểu 2v2), hiện lại khi sân trận sau bắt đầu',()=>{
+ for(const kind of ['ban','hang','thuong']){
+  const P=privPage(),$=P.$;$('duoPing').hidden=false;
+  online(P,'A1',roster(ROWS,Object.values(CHAR)));P.set(g=>{g.SVX.c.kind=kind});P.go(1);
+  assert.equal($('duoPing').hidden,true,kind);
+  assert.match($('oSub').textContent,kind==='ban'?/Phòng riêng 2v2/:kind==='hang'?/Xếp hạng 2v2/:/Đấu thường 2v2/);
+ }
+ // sân trận bắt đầu (preview.mjs) là chỗ duy nhất hiện lại nút; #duoPing[hidden] là display:none nên không nhận thao tác
+ const PV=fs.readFileSync(new URL('../site/doi/preview.mjs',import.meta.url),'utf8'),CSS=fs.readFileSync(new URL('../site/doi/preview.css',import.meta.url),'utf8');
+ assert.match(PV,/classList\.add\('duoCourt'\);resetCall\(\);pings\.hidden=false;room\.send\('ready3d'/);
+ assert.match(CSS,/#duoPing\[hidden\][^{]*\{display:none!important\}/);
+ // offline không có #duoPing: không lỗi, không đụng
+ const P=page();P.go(0);assert.equal(P.$('duoPing').hidden,false);
+});
+test('Phòng riêng chuyển trận: BOT thay ở trận 1, trận 2 roster mới; tên theo trận đang kết thúc',()=>{
+ const P=privPage(),$=P.$;
+ online(P,'A1',roster(ROWS,Object.values(CHAR)));P.set(g=>{g.SVX.c.kind='ban'});P.go(1);
+ assert.match($('oSub').textContent,/^An & Bình đấu Chi & Dũng · Phòng riêng/);
+ const rows2=ROWS.map(r=>({...r,conn:'on',controller:'human'}));rows2[1]={...rows2[1],name:'Bảo'};
+ online(P,'A1',roster(rows2,Object.values(CHAR)));P.set(g=>{g.SVX.c.kind='ban'});$('duoPing').hidden=false;P.go(0);
+ assert.match($('oSub').textContent,/^An & Bảo đấu Chi & Dũng · Phòng riêng/);
+ assert.equal($('duoPing').hidden,true);
+ for(const id of ['oStats','oMiss','oDbl'])assert.equal($(id).hidden,true,id);
+});

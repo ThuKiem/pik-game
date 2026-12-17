@@ -6097,13 +6097,14 @@ function svxDuoOver(c){
   else if(e.getAttribute('src')!==AV(x.char))e.src=AV(x.char);
  }
  for(const id of ['oStats','oMiss','oDbl'])$(id).hidden=true;
+ const ping=$('duoPing');if(ping)ping.hidden=true; // nút gọi đồng đội không nằm đè màn kết quả; sân trận sau tự hiện lại
  return L?L.me.name+' & '+L.mate.name+' đấu '+L.opp.name+' & '+L.opp2.name:'';
 }
 {const f=showOver;showOver=w=>{if(SVX.on){if(!SVX.ended||SVX.shown)return}f(w);for(const k of ['oMe','oAi'])$(k).style.visibility='';$('oStats').hidden=false;if(!SVX.on)return;SVX.shown=true;
  $('oT').textContent=w===0?'Bạn thắng!':svxOpp()+' thắng';$('oS').textContent=score[0]+' – '+score[1];
  $('oSub').textContent=myName()+' đấu '+svxOpp()+' · '+(SVX.ranked?'Xếp hạng thử':'Phòng 1v1')+' · Luật '+RULES[rules].name.toLowerCase()+(SVX.ended.forfeit&&SVX.ended.reason?' · '+SVX.ended.reason:'');
  $('bAgain').hidden=true;if(SVX.btn==null)SVX.btn=$('bChange').innerHTML;$('bChange').textContent=SVX.back==='xh'&&XH.url?'Về màn Xếp hạng':'Về trang chủ';
- if(SVX.c?.duo){const who=svxDuoOver(SVX.c);$('oSub').textContent=(who?who+' · ':'')+(SVX.c.kind?.startsWith('hang')?'Xếp hạng':'Đấu thường')+' 2v2 · Luật '+RULES[rules].name;$('oTip').textContent=SVX.c.summary||'Đang chờ máy chủ ghi kết quả…';return}if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
+ if(SVX.c?.duo){const who=svxDuoOver(SVX.c),k=SVX.c.kind;$('oSub').textContent=(who?who+' · ':'')+(k==='ban'?'Phòng riêng':k?.startsWith('hang')?'Xếp hạng':'Đấu thường')+' 2v2 · Luật '+RULES[rules].name;$('oTip').textContent=SVX.c.summary||'Đang chờ máy chủ ghi kết quả…';return}if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
 {const f=pauseGame;pauseGame=()=>{if(!SVX.on)return f();if(!inMatch()||state==='over')return;$('pause').hidden=false;$('bRestart').hidden=true}}
 {const f=showExplain;showExplain=(k,t)=>{if(SVX.on)return;f(k,t)}}
 {const f=say;say=(t,d,cls)=>{if(SVX.on&&typeof t==='string')t=t.replace(/^Máy giao/,svxOpp()+' giao');f(t,d,cls)}}
@@ -6265,7 +6266,6 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  {const f=svxQuit;svxQuit=msg=>{const p=privMatch(),again=privAgain;privAgain=false;f(msg);if(p){show('duo');ui.back(again)}}}
  {const f=$('bAgain').onclick;$('bAgain').onclick=e=>{if(privMatch()){privAgain=true;svxQuit('');return}f(e)}}
  {const f=showOver;showOver=w=>{f(w);if(!privMatch()||!SVX.shown)return;
-  $('oSub').textContent='Phòng riêng 2v2 · Luật '+RULES[rules].name;
   if(!SVX.c.summary)$('oTip').textContent='Phòng riêng không cộng Sao, MMR, nhiệm vụ hay XP Pass.';
   $('bAgain').hidden=false;$('bChange').textContent='Về phòng'}}
 
