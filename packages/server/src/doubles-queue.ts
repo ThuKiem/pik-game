@@ -42,6 +42,8 @@ export const queue2 = {
   now: () => performance.now() / 1000,
   /** Nhóm chưa vào trận sống tối đa (giây). */
   partyTtl: 600,
+  /** Thành viên nhóm rớt mạng được giữ chỗ (giây). */
+  partyRejoinS: 30,
   createMatchRoom: (matchId: string): Promise<IRoomCache> => matchMaker.createRoom(ROOM_DOUBLES, { matchId }),
   reserveSeat: (room: IRoomCache, seat: string, wait3d = false) => matchMaker.reserveSeatFor(room, { seat, wait3d }),
 };
@@ -222,7 +224,26 @@ const capLevel = (l: AiLevel): AiLevel => (['easy', 'mid', 'hard', 'pro'].indexO
 
 // ---------- nhóm mời bạn ----------
 
-interface PartyMember { uid: string; name: string; char: string; team: 0 | 1; mode: Mode2Any; client: Client; holder: Holder }
+interface PartyMember {
+  uid: string; name: string; char: string; team: 0 | 1; mode: Mode2Any; client: Client; holder: Holder;
+  /** MMR đôi đọc lúc vào nhóm, chỉ để hiện và báo trước chênh lệch khi chọn Xếp hạng (bấm tìm vẫn đọc lại). null: đang đọc. */
+  mmr: number | null;
+  /** Đồng đội bấm Sẵn sàng. Chủ nhóm luôn sẵn sàng. */
+  ready: boolean;
+  /** Đang chờ vào lại sau khi rớt mạng. */
+  off: boolean;
+}
+
+/** Mã nhóm dễ đọc, dễ gõ: 6 ký tự, bỏ 0/O, 1/I/L. */
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const usedCodes = new Set<string>();
+export function partyCode(rand: () => number = Math.random): string {
+  for (;;) {
+    let c = '';
+    for (let i = 0; i < 6; i++) c += CODE_CHARS[Math.floor(rand() * CODE_CHARS.length)];
+    if (!usedCodes.has(c)) return c;
+  }
+}
 
 export class DoublesPartyRoom extends Room {
   maxClients = 4;
@@ -238,14 +259,26 @@ export class DoublesPartyRoom extends Room {
   private findGen = 0;
 
   onCreate() {
+    // mã mời = mã phòng, ngắn để đọc qua điện thoại hoặc gõ tay
+    this.roomId = partyCode();
+    usedCodes.add(this.roomId);
     this.clock.setTimeout(() => { if (!this.done) { this.broadcast('cancel', { reason: 'Nhóm đã hết hạn' }); this.disconnect(); } }, queue2.partyTtl * 1000);
+    // hàng chờ chạy theo nhịp của mọi phòng đang có người chờ: nhóm vẫn được ghép khi không có phòng pik_doi_cho nào mở
+    this.clock.setInterval(() => { if (this.queued) void runQueue2(); }, queue2.tickMs);
+    this.clock.setInterval(() => {
+      if (!this.queued) return;
+      const now = queue2.now(), g = queue2.q.groups().find((x) => x.id === this.roomId);
+      if (g) this.broadcast('waiting', { waitS: Math.floor(now - g.since), found: g.members.length, window: queue2.q.windowOf(g, now) });
+    }, 2000);
     const lead = (c: Client) => this.members[0]?.client === c;
     this.onMessage('mode', (c, m) => {
       if (!lead(c) || this.queued || this.starting) return;
+      const before = this.mode;
       if (MODES.includes(m?.mode)) this.mode = m.mode;
       if (m?.rules === 'std' || m?.rules === 'fast') this.rules = m.rules;
       // xếp hạng/thường: một đội; quay lại phòng bạn bè thì chia lại để mỗi đội tối đa 2 người
       if (this.mode !== 'doi_ban') this.sameTeam(); else this.splitTeams();
+      if (this.mode !== before) { for (const x of this.members.slice(1)) x.ready = false; this.askTickets(); }
       this.push();
     });
     this.onMessage('team', (c, m) => {
@@ -254,6 +287,30 @@ export class DoublesPartyRoom extends Room {
       if (this.members.filter((x) => x.team === m.team && x !== me).length >= 2) return;
       me.team = m.team;
       this.push();
+    });
+    this.onMessage('ready', (c, m) => {
+      const i = this.members.findIndex((x) => x.client === c);
+      if (i <= 0 || this.queued || this.starting) return; // chủ nhóm luôn sẵn sàng
+      this.members[i].ready = m?.ready !== false;
+      this.push();
+    });
+    // chuyển trưởng nhóm cho người đang có mặt
+    this.onMessage('lead', (c, m) => {
+      if (!lead(c) || this.queued || this.starting) return;
+      const i = Number(m?.slot);
+      const v = this.members[i];
+      if (!v || i === 0 || v.off) return;
+      this.makeLeader(i);
+      this.push();
+    });
+    // hủy nhóm: mọi người rời (mã đóng 4008), mã mời hết hiệu lực ngay
+    this.onMessage('disband', (c) => {
+      if (!lead(c) || this.starting || this.done) return;
+      if (this.reading) this.stopReading();
+      if (this.queued) this.unqueue();
+      this.done = true;
+      for (const m of this.members) if (m.client !== c) m.client.leave(4008);
+      c.leave(4008);
     });
     this.onMessage('kick', (c, m) => {
       if (!lead(c) || this.queued || this.starting) return;
@@ -279,22 +336,56 @@ export class DoublesPartyRoom extends Room {
     this.onMessage('*', (c, type) => c.send('reject', { type: String(type), reason: 'unknown-message' }));
   }
 
+  onDispose() { usedCodes.delete(this.roomId); }
+
+  /** Số người tối đa: tìm trận (thường, xếp hạng) chỉ nhận cặp hai người. */
+  private get cap() { return this.mode === 'doi_ban' ? 4 : 2; }
+
   async onJoin(client: Client, options: { ticket?: unknown; name?: unknown; char?: unknown; wait3d?: boolean } = {}) {
     if (this.queued || this.starting || this.done) throw fail('party-full', 'nhóm đang tìm trận');
+    if (this.members.length >= this.cap) throw fail('party-full', 'nhóm đã đủ người');
     const t = checkTicket(options.ticket, MODES);
     const uid = t.sub;
     if (holders.has(uid) || queue2.q.hasUid(uid)) throw fail('busy', 'tài khoản này đang ở hàng chờ, nhóm hoặc trận khác');
-    if (this.members.length >= 4) throw fail('party-full', 'nhóm đã đủ người');
     const h: Holder = { client, room: this, wait3d: options.wait3d === true, groupId: this.roomId };
     holders.set(uid, h);
     if (!this.members.length) this.mode = t.mode as Mode2Any;
     const team: 0 | 1 = this.mode === 'doi_ban' && this.members.filter((m) => m.team === 0).length >= 2 ? 1 : 0;
-    this.members.push({ uid, name: cleanName(options.name), char: String(options.char ?? ''), team, mode: t.mode as Mode2Any, client, holder: h });
+    this.members.push({ uid, name: cleanName(options.name), char: String(options.char ?? ''), team, mode: t.mode as Mode2Any, client, holder: h, mmr: null, ready: !this.members.length, off: false });
+    if (t.mode !== this.mode) client.send('party-need-ticket', { slot: this.members.length - 1, mode: this.mode });
+    this.push();
+    // MMR chỉ để hiện và báo trước chênh lệch: đọc nền, không giữ người chờ (bấm tìm vẫn đọc lại)
+    const me = this.members.at(-1)!;
+    queue2.store.getMmr2(uid).then((mmr) => { if (this.members.includes(me)) { me.mmr = mmr; this.push(); } }, () => {});
+  }
+
+  /** Rớt mạng: giữ chỗ trong nhóm tối đa queue2.partyRejoinS giây. Đang tìm thì dừng tìm, vì người vắng không nhận được trận. */
+  async onDrop(client: Client) {
+    const i = this.members.findIndex((m) => m.client === client);
+    if (i < 0 || this.done) return;
+    const m = this.members[i];
+    m.off = true;
+    if (i > 0) m.ready = false;
+    if (this.reading) this.stopReading();
+    if (this.queued) this.unqueue();
+    // trưởng nhóm rớt: chuyển cho người đang có mặt để nhóm không bị kẹt
+    if (i === 0) { const j = this.members.findIndex((x) => !x.off); if (j > 0) this.makeLeader(j); }
+    this.push();
+    try { await this.allowReconnection(client, queue2.partyRejoinS); } catch { /* hết hạn: onLeave cho rời nhóm */ }
+  }
+
+  onReconnect(client: Client) {
+    const m = this.members.find((x) => x.client.sessionId === client.sessionId);
+    if (!m) return;
+    m.client = client; m.holder.client = client; m.off = false;
+    if (this.members[0] === m) m.ready = true;
+    // máy chủ đổi chế độ lúc người này vắng: xin vé mới
+    if (m.mode !== this.mode) client.send('party-need-ticket', { slot: this.members.indexOf(m), mode: this.mode });
     this.push();
   }
 
   onLeave(client: Client) {
-    const i = this.members.findIndex((m) => m.client === client);
+    const i = this.members.findIndex((m) => m.client.sessionId === client.sessionId);
     if (i < 0) return;
     const m = this.members[i];
     if (holders.get(m.uid) === m.holder) holders.delete(m.uid);
@@ -302,8 +393,23 @@ export class DoublesPartyRoom extends Room {
     // rời lúc máy chủ còn đọc MMR: bỏ lần tìm đó, người đã rời không được ghép
     if (this.reading) this.stopReading();
     if (this.queued) this.unqueue(true);
+    // trưởng nhóm rời: người kế tiếp (ưu tiên người đang có mặt) làm trưởng nhóm
+    if (i === 0 && this.members.length) { const j = this.members.findIndex((x) => !x.off); if (j > 0) this.makeLeader(j); }
+    if (this.members[0]) this.members[0].ready = true;
     if (!this.members.length) this.disconnect();
     else this.push();
+  }
+
+  private makeLeader(i: number) {
+    const [m] = this.members.splice(i, 1);
+    this.members.unshift(m);
+    m.ready = true;
+    for (const x of this.members.slice(1)) x.ready = false; // đổi trưởng nhóm: mọi người xác nhận lại
+  }
+
+  /** Người có vé khác chế độ của nhóm nhận yêu cầu lấy vé mới (máy khách tự xin vé rồi gửi 'ticket'). */
+  private askTickets() {
+    for (const [slot, m] of this.members.entries()) if (m.mode !== this.mode && !m.off) m.client.send('party-need-ticket', { slot, mode: this.mode });
   }
 
   private sameTeam() { for (const m of this.members) m.team = 0; }
@@ -326,10 +432,13 @@ export class DoublesPartyRoom extends Room {
 
   private push() {
     const leader = 0;
+    const gap = this.mode === 'doi_hang' && this.members.length === 2 && this.members.every((m) => m.mmr != null)
+      && !queue2.q.pairAllowed(this.members.map((m) => ({ uid: m.uid, name: m.name, mmr: m.mmr! })), 'doi_hang');
     for (const [you, m] of this.members.entries()) {
       m.client.send('party', {
         code: this.roomId, leader, you, mode: this.mode, rules: this.mode === 'doi_ban' ? this.rules : 'fast', queued: this.queued,
-        members: this.members.map((x, slot) => ({ slot, name: x.name, char: x.char, team: x.team, ticketOk: x.mode === this.mode })),
+        max: this.cap, gap, rejoinS: queue2.partyRejoinS,
+        members: this.members.map((x, slot) => ({ slot, name: x.name, char: x.char, team: x.team, ticketOk: x.mode === this.mode, ready: x.ready, conn: x.off ? 'off' : 'on', mmr: x.mmr })),
       });
     }
   }
@@ -338,6 +447,8 @@ export class DoublesPartyRoom extends Room {
     if (this.queued || this.starting || !this.members.length) return;
     const bad = this.members.map((m, slot) => ({ m, slot })).filter((x) => x.m.mode !== this.mode);
     if (bad.length) { for (const x of bad) x.m.client.send('party-need-ticket', { slot: x.slot, mode: this.mode }); return; }
+    if (this.members.some((m) => m.off)) { this.members[0].client.send('reject', { type: 'find', reason: '[offline] Đồng đội đang mất kết nối' }); return; }
+    if (this.members.some((m) => !m.ready)) { this.members[0].client.send('reject', { type: 'find', reason: '[not-ready] Đồng đội chưa sẵn sàng' }); return; }
     if (this.mode === 'doi_ban') { await this.startFriends(); return; }
     if (this.members.length > 2) { this.members[0].client.send('reject', { type: 'find', reason: 'Tìm trận chỉ nhận nhóm tối đa 2 người' }); return; }
     this.starting = true;
