@@ -136,3 +136,51 @@
  #duo .duoParty footer button{min-height:44px}
  #duo .duoParty footer .duoLink{min-height:30px}
 }
+/* phòng riêng */
+.duoSlots{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}
+.duoSide{display:grid;gap:6px;min-width:0}
+.duoSide>b{font:800 15px/1 "Baloo 2",sans-serif}
+.duoVs{font:italic 800 22px/1 "Baloo 2",sans-serif;text-shadow:2px 2px #ffd455,-2px -1px #76e0d4}
+.duoSlot{border:2.5px solid #192a40;background:#fff;border-radius:16px;box-shadow:0 3px #192a40;display:grid;justify-items:center;gap:2px;padding:5px 4px;min-width:0}
+.duoSlot.me{background:#fff2cc}
+.duoSlot.empty{border:2px dashed #a29785;background:#fffdf5;box-shadow:none;color:#675f54}
+.duoSlot.bot{background:#eef3f7}
+#duo .duoSlot img{width:clamp(38px,7vh,64px);height:clamp(38px,7vh,64px);padding:0;border-radius:50%;object-fit:cover;background:#fff2cc}
+.duoSlot strong{font:800 16px/1.15 "Baloo 2",sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.duoSlot .duoState{margin:0;padding:0 8px;border-radius:9px;background:#f1e9d7;color:#675f54;font-size:12px}
+.duoSlot .duoState.on{background:#d6f5ee;color:#197250}
+.duoSlot .duoState.off{background:#ffe2dc;color:#b0322a}
+.duoBot{width:clamp(38px,7vh,64px);height:clamp(38px,7vh,64px);display:grid;place-items:center;border-radius:50%;background:#192a40;color:#73e1cf;font:800 14px "Baloo 2",sans-serif;letter-spacing:1px}
+.duoPlus{font:normal 30px/1 "Baloo 2",sans-serif;height:clamp(38px,7vh,64px);display:grid;place-items:center}
+#duo .duoSlot .duoMini{min-height:30px;font-size:13px;padding:1px 8px;white-space:nowrap}
+.duoLevel{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.duoLevel>span{font:800 15px "Baloo 2",sans-serif}
+#duo .duoLevel nav button{min-height:32px;font-size:15px}
+#duo nav button:disabled[aria-pressed=true]{opacity:.85}
+.duoPriv footer p{font-size:13px;color:#495970}
+@media(orientation:landscape){.duoSlots{grid-column:1;grid-row:1/4}}
+@media(max-height:440px){
+ #duo .duoSlot img,.duoBot,.duoPlus{width:30px;height:30px}
+ .duoPlus{font-size:22px}
+ .duoSlot{padding:2px 3px;gap:1px;border-radius:12px}
+ .duoSlot strong{font-size:13px}
+ #duo .duoSlot .duoMini{min-height:22px;font-size:11px;padding:0 5px}
+ .duoSlot .duoState{font-size:10px}
+ #duo .duoLevel nav button{min-height:24px;font-size:12px}
+ .duoLevel>span{font-size:12px}
+ .duoSide>b{font-size:12px}
+}
+@media(max-width:360px){#duo .duoSlot .duoMini{font-size:11px;padding:1px 5px}.duoSlot strong{font-size:14px}}
+@media(max-height:440px){.duoBot{font-size:9px;letter-spacing:0}}
+@media(orientation:portrait) and (max-height:700px){
+ #duo .duoSlot img,.duoBot,.duoPlus{width:34px;height:34px}
+ .duoBot{font-size:10px;letter-spacing:0}
+ .duoPlus{font-size:22px}
+ .duoSlot{padding:3px;gap:1px}
+ .duoSlot strong{font-size:14px}
+ .duoSlot .duoState{font-size:11px}
+ #duo .duoSlot .duoMini{min-height:24px;font-size:11px;padding:0 5px}
+ .duoSlot>div{gap:3px}
+ .duoSlots,.duoSide{gap:4px}
+ .duoPriv footer p{font-size:12px;margin:2px 0}
+}

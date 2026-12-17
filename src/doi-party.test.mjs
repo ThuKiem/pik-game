@@ -20,6 +20,8 @@ test('đường dẫn mời giữ cờ thử của trang, thay mã cũ; đọc l
 test('lời báo lỗi tiếng Việt cho vào nhóm, tìm trận và đóng nhóm', () => {
  assert.match(joinError(new Error('[party-full] nhóm đã đủ người')),/đủ người/);
  assert.match(joinError(new Error('[busy] x')),/tab khác/);
+ assert.match(joinError(new Error('room "QZ6X2X" is locked')),/đủ người/);
+ assert.match(joinError(new Error('[locked] x')),/tạm khóa/);
  assert.match(joinError(new Error('room "ABCDEF" not found')),/hết hạn/);
  assert.match(findError('[pair-gap] x'),/400/);
  assert.match(findError('[not-ready] x'),/chưa sẵn sàng/);

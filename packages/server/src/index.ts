@@ -12,6 +12,7 @@ import { TICKET_MIN_SECRET } from './ticket.ts';
 import { DoublesRoom, DoublesTestRoom, ROOM_DOUBLES, ROOM_DOUBLES_TEST, doubles } from './doubles-room.ts';
 import { store2FromEnv } from './store2.ts';
 import { DoublesQueueRoom, DoublesPartyRoom, ROOM_DOUBLES_QUEUE, ROOM_DOUBLES_PARTY, queue2 } from './doubles-queue.ts';
+import { DoublesPrivateRoom, ROOM_DOUBLES_PRIVATE } from './doubles-private.ts';
 
 export { MatchRoom, config, RATE_LIMIT, rateLimit } from './room.ts';
 export { MatchEngine, seededRand } from './engine.ts';
@@ -26,6 +27,7 @@ export { SeatBot } from './doubles-bot.ts';
 export { DoublesQueue, QUEUE2_DEFAULTS } from './matchmaker2.ts';
 export { MemoryStore2, SupabaseStore2, store2FromEnv, record2Of, resultMessage, DOI_RULES } from './store2.ts';
 export { DoublesQueueRoom, DoublesPartyRoom, ROOM_DOUBLES_QUEUE, ROOM_DOUBLES_PARTY, queue2, resetQueue2, runQueue2, kindOf, memoryStore2 } from './doubles-queue.ts';
+export { DoublesPrivateRoom, ROOM_DOUBLES_PRIVATE, privateRoom } from './doubles-private.ts';
 export { DoublesRoom, DoublesTestRoom, ROOM_DOUBLES, ROOM_DOUBLES_TEST, doubles, pendingDoubles, doublesFromEnv } from './doubles-room.ts';
 export * from './ticket.ts';
 export * from './rating.ts';
@@ -97,6 +99,7 @@ export async function startServer(opts: StartOptions = {}) {
     gs.define(ROOM_DOUBLES_TEST, DoublesTestRoom);
     gs.define(ROOM_DOUBLES_QUEUE, DoublesQueueRoom);
     gs.define(ROOM_DOUBLES_PARTY, DoublesPartyRoom);
+    gs.define(ROOM_DOUBLES_PRIVATE, DoublesPrivateRoom);
     if (opts.ticketSecret !== undefined) queue2.ticketSecret = opts.ticketSecret;
     if (opts.requireVerified !== undefined) queue2.requireVerified = opts.requireVerified;
     if (opts.storeFromEnv) { doubles.store = store2FromEnv(); queue2.store = doubles.store; }

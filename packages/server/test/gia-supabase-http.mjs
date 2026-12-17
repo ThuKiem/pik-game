@@ -92,7 +92,7 @@ export async function startFakeSupabase({ secret, port = 0, host, rankedMe } = {
       // Giống hàm SQL: chỉ vai trò authenticated, chỉ chế độ ranked, vé sống TICKET_TTL giây.
       if (!me) return send(401, { code: '42501', message: 'permission denied for function pik_match_ticket' });
       const mode = body?.p_mode ?? 'ranked';
-      if (!['ranked','doi_thuong','doi_hang'].includes(mode)) return send(400, { code: '22023', message: 'chế độ không hợp lệ: ' + mode });
+      if (!['ranked','doi_thuong','doi_hang','doi_ban'].includes(mode)) return send(400, { code: '22023', message: 'chế độ không hợp lệ: ' + mode });
       if (out.ticketGate) {
         let gone = false;
         res.on('close', () => { if (!res.writableEnded) gone = true; });

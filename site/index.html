@@ -833,7 +833,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.104</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.105</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -6213,10 +6213,25 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   if(previous){({pick,diff,rules,autoP}=previous);previous=null;duoActive=false}
   baseShow(id);if(id==='duo')ui.lobby();
  };
- // đường dẫn mời #…,nhom=ABC234: mở màn đánh đôi và vào thẳng nhóm
+ // đường dẫn mời #…,nhom=ABC234 (nhóm) hoặc #…,phong=ABC234 (phòng riêng): mở màn đánh đôi và vào thẳng
  const {codeFromHash}=await import('./doi/party.mjs');
- function inviteFromHash(){const code=codeFromHash();if(!code)return;if(!ACC.s){toast8('Đăng nhập để vào nhóm đánh đôi.');return}if(!ui.inGroup()){show('duo');ui.invite(code)}}
+ const {roomFromHash}=await import('./doi/room.mjs');
+ function inviteFromHash(){
+  const code=codeFromHash(),room=roomFromHash();if(!code&&!room)return;
+  if(!ACC.s){toast8('Đăng nhập để vào '+(room?'phòng riêng.':'nhóm đánh đôi.'));return}
+  if(ui.inGroup()||ui.inRoom())return;
+  show('duo');if(room)ui.inviteRoom(room);else ui.invite(code)
+ }
  inviteFromHash();addEventListener('hashchange',inviteFromHash);
+ // trận phòng riêng xong: màn kết quả có Đấu lại (về phòng, sẵn sàng) và Về phòng; rời trận giữa chừng cũng về phòng
+ const privMatch=()=>SVX.on&&SVX.c?.duo&&SVX.c.kind==='ban'&&ui.inRoom();
+ let privAgain=false;
+ {const f=svxQuit;svxQuit=msg=>{const p=privMatch(),again=privAgain;privAgain=false;f(msg);if(p){show('duo');ui.back(again)}}}
+ {const f=$('bAgain').onclick;$('bAgain').onclick=e=>{if(privMatch()){privAgain=true;svxQuit('');return}f(e)}}
+ {const f=showOver;showOver=w=>{f(w);if(!privMatch()||!SVX.shown)return;
+  $('oSub').textContent='Phòng riêng 2v2 · Luật '+RULES[rules].name;
+  if(!SVX.c.summary)$('oTip').textContent='Phòng riêng không cộng Sao, MMR, nhiệm vụ hay XP Pass.';
+  $('bAgain').hidden=false;$('bChange').textContent='Về phòng'}}
 
 }
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
