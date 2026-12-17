@@ -145,9 +145,13 @@ function doiBan(dich){
  })();
 }
 // sau mỗi lần kiểm/cập nhật: con trỏ đã ở bản khác bản trang đang ghim (hoặc trang chưa ghim, như lần đầu chưa đủ kho)
+// Bản đã ghim thiếu tệp trong kho (hong, sw.js trả 503 cho tệp đó thay vì trả bản khác): bản ghim là bản đang dùng thì chạy
+// lại bước kiểm để tải bù (tối đa một lần mỗi phút); bản ghim đã cũ thì chuyển sang bản đang dùng ở trang chủ.
+var suaLuc=0;
 function kiemBan(){return banHoi().then(function(d){
  if(!d)return;myBan=d.ban;
- if(d.hien_tai&&d.ban!==d.hien_tai&&NT.trang_thai==='san-sang')doiBan(d.hien_tai);
+ if(d.hong&&d.ban&&d.ban===d.hien_tai){if(!busy&&Date.now()-suaLuc>60000){suaLuc=Date.now();run()}return}
+ if(d.hien_tai&&d.ban!==d.hien_tai&&(d.hong||NT.trang_thai==='san-sang'))doiBan(d.hien_tai);
 })}
 // Sau khi chuyển: xóa bảng và nội dung không còn phiên bản nào dùng; bỏ bản trùng trong pik-v2 khi sw.js đọc được kho.
 // Chỉ dọn khi có Web Locks (cả đoạn dọn nằm trong khóa nên không tab nào đang ghi kho). Không có khóa thì KHÔNG dọn gì:
@@ -162,7 +166,7 @@ function don(ban,tep,id){
  .then(function(){return readJSON(ban,kPtr())}).then(function(p){keep[kBan(id)]=1;if(p&&p.id)keep[kBan(p.id)]=1;return ban.keys()})
  .then(function(ks){return each(ks,function(q){
   if(q.url.indexOf(BASE+'__kho/trang/')!==0)return;
-  return readJSON(ban,q.url).then(function(g){if(g&&g.id)keep[kBan(g.id)]=1});
+  return readJSON(ban,q.url).then(function(g){if(g&&g.id&&!g.bo)keep[kBan(g.id)]=1}); // ghim "bỏ" (trang đã đóng) không giữ bản
  }).then(function(){return ks})})
  .then(function(ks){return each(ks,function(q){
   if(q.url.indexOf(BASE+'__kho/ban/')!==0)return;
@@ -371,6 +375,8 @@ D.addEventListener('visibilitychange',function(){if(!D.hidden&&!busy&&NT.trang_t
 if(W.setInterval)W.setInterval(function(){if(!D.hidden&&!busy&&NT.trang_thai==='san-sang')kiemBan()},300000);
 // khôi phục từ bfcache: ghim lại bản của trang (worker có thể đã bỏ ghim khi trang nằm trong bfcache);
 // bản đó đã bị dọn thì tải lại ở thời điểm an toàn
+// sw.js báo bản đã ghim thiếu tệp: hỏi lại ngay (không đợi lần kiểm sau)
+if(N.serviceWorker&&N.serviceWorker.addEventListener)N.serviceWorker.addEventListener('message',function(e){if(e&&e.data&&e.data.pik==='hong')kiemBan()});
 W.addEventListener('pageshow',function(e){
  if(!e||!e.persisted||!myBan)return;
  swAsk({pik:'ghim',id:myBan},function(d){return d&&d.pik==='ghim'}).then(function(d){

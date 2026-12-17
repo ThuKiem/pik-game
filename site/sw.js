@@ -184,8 +184,15 @@ async function fromKho(path){
 // được ghim vào bản đó: trang chính và mọi tệp trong danh sách của trang lấy từ đúng bản đó trong kho, cả khi có mạng,
 // nên triển khai mới giữa trận, tệp tải muộn hay mạng chập chờn không trộn bản. Ghim lưu bền ở kho-pik-ban
 // /__kho/trang/<clientId> = {id, t} (worker khởi động lại vẫn đọc được). Kho tắt (tat) hay chưa có: không ghim, mạng trước.
+// Chỉ dùng bản trong kho cho trang chính khi ghim được VÀ đã ghi bền ghim (C1, C2 của Codex): không có resultingClientId
+// (trình duyệt không hỗ trợ) hay ghi ghim lỗi (thiếu dung lượng) thì trang không ghim, mạng trước như đợt A.
+// Trang đã ghim chỉ nhận nội dung đúng mã băm của bản đã ghim (C3, C4): tệp trong danh sách mà kho mất thì tìm lại theo mã
+// băm (pik-v2, rồi mạng); không có thì trả lỗi 503 và báo trang (trang sửa kho hoặc chuyển bản ở trang chủ), không bao giờ
+// trả bản khác. Trang đóng: ghim thành "bỏ" (bo) chứ không xóa ngay, để trang quay lại từ bfcache sau khi bảng đã bị dọn
+// vẫn bị nhận ra là trang đã ghim (không lấy nhầm bản mới); ghim bỏ không giữ bản khi dọn và bị xóa sau 24 giờ.
 const ghimMemo=new Map(),banMemo=new Map();
 const kTrang=cid=>new Request(self.location.origin+'/__kho/trang/'+encodeURIComponent(cid));
+const kTep=h=>new Request(self.location.origin+'/__kho/'+h);
 async function banMap(id,fresh){
   if(!fresh&&banMemo.has(id))return banMemo.get(id);
   try{
@@ -196,10 +203,14 @@ async function banMap(id,fresh){
     return map;
   }catch(_){return null}
 }
+// ghi ghim; chỉ nhớ (memo) khi đã ghi bền xong. Trả true/false.
 async function ghim(cid,id){
-  if(!cid||!id)return;ghimMemo.set(cid,id);
-  try{await (await caches.open(KHO_BAN)).put(kTrang(cid),new Response(JSON.stringify({id,t:Date.now()}),{headers:{'content-type':'application/json'}}))}catch(_){}
+  if(!cid||!id)return false;
+  try{await (await caches.open(KHO_BAN)).put(kTrang(cid),new Response(JSON.stringify({id,t:Date.now()}),{headers:{'content-type':'application/json'}}))}
+  catch(_){return false}
+  ghimMemo.set(cid,{id,bo:false});return true;
 }
+// ghim của trang: {id, bo} hay null (trang không ghim)
 async function ghimOf(cid){
   if(!cid)return null;
   if(ghimMemo.has(cid))return ghimMemo.get(cid);
@@ -207,16 +218,46 @@ async function ghimOf(cid){
     if(!(await caches.has(KHO_BAN)))return null;
     const r=await (await caches.open(KHO_BAN)).match(kTrang(cid));
     const j=r&&await r.json();
-    ghimMemo.set(cid,j&&j.id||'');
-    return j&&j.id||'';
+    const g=j&&j.id?{id:j.id,bo:!!j.bo}:null;
+    ghimMemo.set(cid,g);return g;
   }catch(_){return null}
 }
+// trang đang gửi yêu cầu nên còn sống: ghim đã "bỏ" mà bảng còn thì ghim lại
+async function ghimSong(cid){
+  const g=await ghimOf(cid);
+  if(g&&g.bo&&(await banMap(g.id,true))&&(await ghim(cid,g.id)))return ghimMemo.get(cid);
+  return g;
+}
+async function tepBam(h){try{return (await (await caches.open(KHO_TEP)).match(kTep(h)))||null}catch(_){return null}}
 async function fromBan(id,path){
   const m=await banMap(id),h=m&&m.get(path);
-  if(!h)return null;
-  try{return (await (await caches.open(KHO_TEP)).match(new Request(self.location.origin+'/__kho/'+h)))||null}catch(_){return null}
+  return h?tepBam(h):null;
 }
-// bỏ ghim của trang đã đóng (không còn trong clients.matchAll); ghim mới hơn 60 giây được giữ (trang vừa mở có thể chưa hiện)
+async function bamOf(buf){const a=new Uint8Array(await crypto.subtle.digest('SHA-256',buf));let s='';for(let i=0;i<8;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s}
+// tệp của bản đã ghim bị mất khỏi kho: tìm lại đúng mã băm h trong pik-v2 rồi trên mạng; đúng thì trả và cất lại vào kho
+async function timLai(h,key,r,e){
+  const thu=async res=>{
+    if(!res||!res.ok||!storable(res))return null;
+    const buf=await res.arrayBuffer();if((await bamOf(buf))!==h)return null;
+    const hd={'content-type':res.headers.get('content-type')||'application/octet-stream'};
+    const et=res.headers.get('etag');if(et)hd.etag=et;
+    e.waitUntil((async()=>(await caches.open(KHO_TEP)).put(kTep(h),new Response(buf.slice(0),{status:200,headers:hd})))().catch(()=>{}));
+    return new Response(buf,{status:200,headers:hd});
+  };
+  try{const x=await thu(await lookup(key));if(x)return x}catch(_){}
+  try{return await thu(await fetch(r))}catch(_){return null}
+}
+// báo trang: bản đã ghim thiếu tệp (trang hỏi lại 'ban?' rồi sửa kho hay chuyển bản ở trang chủ)
+function baoHong(cid,e){
+  e.waitUntil((async()=>{const c=cid&&await self.clients.get(cid);if(c)c.postMessage({pik:'hong'})})().catch(()=>{}));
+  return new Response('',{status:503,statusText:'PIK: thieu tep cua ban da ghim',headers:{'x-pik-loi':'thieu-tep'}});
+}
+// bản đã ghim có đủ bảng và nội dung trong kho không
+async function banDu(id){
+  const m=await banMap(id,true);if(!m)return false;
+  try{const ks=new Set((await (await caches.open(KHO_TEP)).keys()).map(q=>q.url));return [...m.values()].every(h=>ks.has(kTep(h).url))}catch(_){return false}
+}
+// trang đã đóng (không còn trong clients.matchAll) quá 60 giây: ghim thành "bỏ"; ghim bỏ quá 24 giờ thì xóa
 async function boGhimCu(){
   if(!(await caches.has(KHO_BAN)))return;
   const live=new Set((await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>c.id));
@@ -226,19 +267,22 @@ async function boGhimCu(){
     const cid=decodeURIComponent(q.url.slice(pre.length));
     if(live.has(cid))continue;
     const r=await b.match(q),j=r&&await r.json().catch(()=>null);
-    if(j&&Date.now()-j.t<60000)continue;
+    if(j&&!j.bo&&Date.now()-j.t<60000)continue;
+    if(j&&j.id&&!j.bo){await b.put(q,new Response(JSON.stringify({id:j.id,t:Date.now(),bo:true}),{headers:{'content-type':'application/json'}}));ghimMemo.delete(cid);continue}
+    if(j&&j.bo&&Date.now()-j.t<86400000)continue;
     await b.delete(q);ghimMemo.delete(cid);
   }
 }
-// ngoai-tuyen.js hỏi: worker có đọc kho không (trước khi bỏ bản trùng; sw v.114 không trả lời); trang đang ghim bản nào và
-// con trỏ đang ở đâu; ghim lại sau khi khôi phục (bfcache); bỏ ghim của trang đã đóng trước khi dọn kho.
+// ngoai-tuyen.js hỏi: worker có đọc kho không (trước khi bỏ bản trùng; sw v.114 không trả lời); trang đang ghim bản nào,
+// bản đó còn đủ không (hong) và con trỏ đang ở đâu; ghim lại sau khi khôi phục (bfcache); bỏ ghim của trang đã đóng trước khi dọn kho.
 self.addEventListener('message',e=>{
   const d=e.data,src=e.source;if(!src)return;
   if(d==='pik-kho?'){src.postMessage('pik-kho:1');return}
   if(!d||typeof d!=='object')return;
   const job=(async()=>{
-    if(d.pik==='ban?'){const id=await ghimOf(src.id),a=await khoActive();src.postMessage({pik:'ban',ban:id||'',hien_tai:a?a.id:''})}
-    else if(d.pik==='ghim'){const ok=!!(d.id&&(await khoActive())&&(await banMap(d.id,true)));if(ok)await ghim(src.id,d.id);src.postMessage({pik:'ghim',ok})}
+    if(d.pik==='ban?'){const g=await ghimSong(src.id),a=await khoActive();
+      src.postMessage({pik:'ban',ban:g?g.id:'',hien_tai:a?a.id:'',hong:!!(g&&!(await banDu(g.id)))})}
+    else if(d.pik==='ghim'){const ok=!!(d.id&&(await khoActive())&&(await banMap(d.id,true))&&(await ghim(src.id,d.id)));src.postMessage({pik:'ghim',ok})}
     else if(d.pik==='don-ghim'){await boGhimCu().catch(()=>{});src.postMessage({pik:'don-ghim'})}
   })();
   if(e.waitUntil)e.waitUntil(job.catch(()=>{}));
@@ -257,12 +301,19 @@ self.addEventListener('fetch',e=>{
       // tệp của trang đã ghim lấy từ đúng bản đã ghim. Kho tắt hay chưa có (khoActive null): như cũ.
       const a=await khoActive();
       if(a&&r.mode==='navigate'&&khoPath(u)==='./'){
-        const res=await fromBan(a.id,'./');
-        if(res){e.waitUntil(ghim(e.resultingClientId,a.id));return res}
+        // chỉ khi ghim được và đã ghi bền ghim; không thì mạng trước (trang chính và tệp cùng một nguồn)
+        const res=e.resultingClientId&&await fromBan(a.id,'./');
+        if(res&&await ghim(e.resultingClientId,a.id))return res;
       }else if(a&&r.mode!=='navigate'){
-        const id=await ghimOf(e.clientId);
-        const res=id&&await fromBan(id,khoPath(u));
-        if(res)return res;
+        const g=await ghimSong(e.clientId);
+        if(g){
+          const p=khoPath(u),m=await banMap(g.id);
+          if(m){
+            const h=m.get(p);
+            if(h)return (await tepBam(h))||(await timLai(h,key,r,e))||baoHong(e.clientId,e);
+            // ngoài danh sách của bản đã ghim: như cũ (mạng trước)
+          }else if(a.map.has(p))return baoHong(e.clientId,e); // bảng đã bị dọn: không biết mã băm, không trả bản khác
+        }
       }
     }
     try{
