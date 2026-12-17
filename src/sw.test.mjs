@@ -747,3 +747,42 @@ for(const locks of [false,true])test(`Hai tab khác phiên bản (${locks?'có':
    const k=await w.launch('PIK! v.3');assert.equal(k.trang_thai,'san-sang');
    const off=await offlineView(w);assert.match(off['/'],/v\.3/);assert.equal(off['core.js'],'core-3');}
 });
+// S4 (Codex, kiểm 62eb838): tab A liệt kê bảng rồi dừng; tab B tạo bản 3 và chuyển con trỏ; A chạy tiếp không được xóa nội dung bản 3.
+test('S4: old cleanup resumes after new commit',{timeout:5000},async()=>{
+  const {w}=await v1World();
+  let resume,pause;
+  const held=new Promise(r=>resume=r),entered=new Promise(r=>pause=r);
+  const open=w.caches.open;
+  w.caches.open=async name=>{
+    const c=await open(name),keys=c.keys;
+    if(name==='kho-pik-ban')c.keys=async()=>{
+      const snapshot=await keys();
+      if(pause){pause();pause=null;await held}
+      return snapshot;
+    };
+    return c;
+  };
+  w.deploy(2,F2);
+  const a=w.page('PIK! v.2',{locks:false,tab:'a'});a.load();
+  await Promise.race([entered,w.settle(a)]);
+  w.deploy(3,F3);
+  const b=w.page('PIK! v.3',{locks:false,tab:'b'});b.load();
+  assert.equal((await w.settle(b)).trang_thai,'san-sang');
+  const id=w.ptr().id;
+  assert.equal((await offlineView(w))['core.js'],'core-3');
+  resume();await w.settle(a);
+  const off=await offlineView(w);
+  assert.equal(w.ptr().id,id);
+  assert.equal(off['core.js'],'core-3');assert.equal(off['moon.glb'],'moon-3');assert.match(off['/'],/v\.3/);
+});
+test('Dọn kho: không có Web Locks thì không xóa gì (kho và pik-v2); có Web Locks thì dọn bản cũ và bản trùng',async()=>{
+  for(const locks of [false,true]){
+    const w=world();w.installSw(SRC);await w.activate();
+    const v1=w.deploy(1,F1);await w.launch(v1,{locks});await w.launch(v1,{locks});
+    const v2=w.deploy(2,F2);await w.launch(v2,{locks});
+    const ban=w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,rt=[...w.store.get('pik-v2').keys()].length;
+    if(locks){assert.equal(ban,1);assert.equal(w.kho().tep,6);assert.ok(rt<=2)}
+    else{assert.equal(ban,2,'giữ bảng bản 1');assert.equal(w.kho().tep,10,'giữ nội dung riêng của bản 1 (6 tệp bản 1 + 3 tệp đổi và trang chính bản 2)');assert.ok(rt>=6,'giữ bản trùng trong pik-v2')}
+    const off=await offlineView(w);assert.match(off['/'],/v\.2/);assert.equal(off['core.js'],'core-2');
+  }
+});

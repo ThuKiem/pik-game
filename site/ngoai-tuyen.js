@@ -127,19 +127,18 @@ function swKho(){return new Promise(function(res){
  try{c.postMessage('pik-kho?')}catch(_){}
 })}
 // Sau khi chuyển: xóa bảng và nội dung không còn phiên bản nào dùng; bỏ bản trùng trong pik-v2 khi sw.js đọc được kho.
-// Giữ: bảng của con trỏ hiện tại (đọc lại, tab khác có thể vừa chuyển), bảng của tab này, và khi không có Web Locks thì cả
-// các bảng ghi trong 1 giờ qua (tab khác có thể đang chuẩn bị). Nội dung giữ = mọi mã băm của các bảng được giữ.
-var GIU=3600000;
+// Chỉ dọn khi có Web Locks (cả đoạn dọn nằm trong khóa nên không tab nào đang ghi kho). Không có khóa thì KHÔNG dọn gì:
+// một tab có thể liệt kê bảng rồi dừng, tab khác tạo bản mới và chuyển con trỏ, tab đầu chạy tiếp sẽ xóa nội dung bản mới
+// (S4 của Codex). Cái giá: trình duyệt không có Web Locks (Chrome < 69, Firefox < 96, Safari < 15.4) giữ mãi nội dung các
+// bản cũ và bản trùng trong pik-v2, dung lượng tăng theo mỗi lần cập nhật (thường chỉ phần tệp đổi).
 function don(ban,tep,id){
+ if(!(N.locks&&N.locks.request))return Promise.resolve();
  var keep={},hashes={};
  return readJSON(ban,kPtr()).then(function(p){keep[kBan(id)]=1;if(p&&p.id)keep[kBan(p.id)]=1;return ban.keys()})
  .then(function(ks){return each(ks,function(q){
   if(q.url.indexOf(BASE+'__kho/ban/')!==0)return;
-  return readJSON(ban,q.url).then(function(m){
-   var fresh=!(N.locks&&N.locks.request)&&m&&m.t>Date.now()-GIU;
-   if(keep[q.url]||fresh){if(m&&m.tep)m.tep.forEach(function(e){hashes[kTep(e[1])]=1});return}
-   return ban.delete(q);
-  });
+  if(!keep[q.url])return ban.delete(q);
+  return readJSON(ban,q.url).then(function(m){if(m&&m.tep)m.tep.forEach(function(e){hashes[kTep(e[1])]=1})});
  })})
  .then(function(){return tep.keys()}).then(function(ks){return each(ks,function(q){if(!hashes[q.url])return tep.delete(q)})})
  .then(swKho).then(function(swOk){
