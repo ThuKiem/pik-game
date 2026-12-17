@@ -6187,17 +6187,23 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   async play(mode,room,progress){
    const c=attach(room);
    {
-    let last='';
+    // chờ đủ 4 ghế (người đang nối, hoặc ghế BOT cầm): đọc danh sách mới nhất mỗi lần, hỏi lại máy chủ
+    // mỗi 2 giây nếu đứng yên; quá 60 giây thì rời phòng trận và báo không vào được
+    let last='',t0=performance.now(),asked=t0;
     while(c===live&&!c.left){
+     const now=performance.now();
      if(c.me){
-      c.players=roster(c.profiles||c.snapshot.seats,Object.keys(CH));
+      c.players=roster(c.seatList(),Object.keys(CH));
       const key=JSON.stringify(c.players);
       if(key!==last){progress(c.players,c.order);last=key}
       if(Object.keys(c.players).length===4)break;
      }
+     if(now-asked>2000){asked=now;c.resync()}
+     if(now-t0>60000)break;
      await new Promise(r=>setTimeout(r,50))
     }
-    if(c!==live||!c.me||c.left)throw Error('Chưa nhận ghế');
+    if(c!==live||!c.me||c.left||Object.keys(c.players||{}).length!==4){
+     if(c===live){c.stop();live=null}try{room.leave(true)?.catch?.(()=>{})}catch{}throw Error('Chưa nhận ghế')}
     mode=c.rules;
    }
    previous={pick,diff,rules,autoP};pick={...pick};rules=mode;diff='mid';autoP=false;duoActive=true;
