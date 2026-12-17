@@ -237,5 +237,9 @@
 @media(orientation:portrait) and (max-height:600px){
  #duo .duoPriv{row-gap:3px;min-height:0}
  #duo .duoPriv .duoOptions,#duo .duoPriv footer{row-gap:3px}
- #duo .duoPriv .duoSlot{padding-block:1px}
+ /* Đặt ảnh cạnh tên, dành trọn chiều ngang cho trạng thái và nút 44px. */
+ #duo .duoPriv .duoSlot{padding-block:1px;grid-template-columns:26px minmax(0,1fr);column-gap:4px;align-items:center}
+ #duo .duoPriv .duoSlot>strong{justify-self:start}
+ #duo .duoPriv .duoSlot>:nth-child(n+3){grid-column:1/-1}
+ #duo .duoPriv .duoBot{font-size:10px;letter-spacing:0}
 }
