@@ -97,6 +97,10 @@ tân thủ 1; 2v2: thắng 109, thua 77, cùng đối thủ 366, bạn bè 76, b
    kiểm thử chậm; có thể cho chỉnh độ trễ thử lại khi kiểm thử.
 5. `MemoryStore2` (chỉ dùng khi chạy trên máy) chưa có giới hạn gặp cùng đối thủ, điều kiện tài khoản và trần ngày, như đã ghi
    ở đầu tệp; bản chính thức là SQL và đã được kiểm ở mục 5.
+6. **Thống kê từng người ở màn kết quả Online 2v2 (`#oDbl`) đang tạm ẩn.** Trận online chưa đếm đúng: cú của người khác
+   tới qua `svxLaunch`, điểm tới qua sự kiện `point`, nên `stats.by[1]`, `stats.winners`, `stats.won` luôn là 0 và
+   `stats.by[0]` đếm cả cú bị máy chủ từ chối. Việc cần làm: đếm theo sự kiện máy chủ (launch có `actor`, point có người
+   thắng pha) rồi hiện lại `#oDbl`. Màn kết quả hiện vẫn có tên hai đội theo người chơi, tỷ số và kết quả của máy chủ.
 
 ## 8. Ổn định đợt 2 (PR #106, chồng trên #105): phòng chờ 2v2 và tải lại trang
 

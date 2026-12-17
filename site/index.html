@@ -6083,11 +6083,25 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
  c.hit(t,kind,aim,rel);
  if(B.live)SVX.pred={tr:new Trajectory({x:B.p.x,y:B.p.y,z:B.p.z},{x:B.v.x,y:B.v.y,z:B.v.z},B.w),t0:c.now(),hits:B.hits};
  return r}}
-{const f=showOver;showOver=w=>{if(SVX.on){if(!SVX.ended||SVX.shown)return}f(w);if(!SVX.on)return;SVX.shown=true;
+// Màn kết quả Online 2v2: tên hai đội theo roster online (ghế BOT thay giữ tên người), không theo nhân vật.
+// Tạm ẩn thống kê từng người (#oDbl): trận online chưa đếm cú và điểm theo sự kiện máy chủ.
+// Ảnh chỉ đổi khi khác roster; thiếu roster thì ẩn ảnh, không hiện nhân vật của chế độ đánh với máy.
+let svxOverLabels=null;
+function svxDuoOver(c){
+ const L=svxOverLabels?svxOverLabels(c):null;
+ for(const [id,x] of [['oMe',L&&L.me],['oAi',L&&L.opp]]){
+  const e=$(id);
+  if(!x||!x.char||!CH[x.char])e.style.visibility='hidden';
+  else if(e.getAttribute('src')!==AV(x.char))e.src=AV(x.char);
+ }
+ $('oDbl').hidden=true;
+ return L?L.me.name+' & '+L.mate.name+' đấu '+L.opp.name+' & '+L.opp2.name:'';
+}
+{const f=showOver;showOver=w=>{if(SVX.on){if(!SVX.ended||SVX.shown)return}f(w);for(const k of ['oMe','oAi'])$(k).style.visibility='';if(!SVX.on)return;SVX.shown=true;
  $('oT').textContent=w===0?'Bạn thắng!':svxOpp()+' thắng';$('oS').textContent=score[0]+' – '+score[1];
  $('oSub').textContent=myName()+' đấu '+svxOpp()+' · '+(SVX.ranked?'Xếp hạng thử':'Phòng 1v1')+' · Luật '+RULES[rules].name.toLowerCase()+(SVX.ended.forfeit&&SVX.ended.reason?' · '+SVX.ended.reason:'');
  $('bAgain').hidden=true;if(SVX.btn==null)SVX.btn=$('bChange').innerHTML;$('bChange').textContent=SVX.back==='xh'&&XH.url?'Về màn Xếp hạng':'Về trang chủ';
- if(SVX.c?.duo){$('oSub').textContent=(SVX.c.kind?.startsWith('hang')?'Xếp hạng':'Đấu thường')+' 2v2 · Luật '+RULES[rules].name;$('oTip').textContent=SVX.c.summary||'Đang chờ máy chủ ghi kết quả…';return}if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
+ if(SVX.c?.duo){const who=svxDuoOver(SVX.c);$('oSub').textContent=(who?who+' · ':'')+(SVX.c.kind?.startsWith('hang')?'Xếp hạng':'Đấu thường')+' 2v2 · Luật '+RULES[rules].name;$('oTip').textContent=SVX.c.summary||'Đang chờ máy chủ ghi kết quả…';return}if(SVX.rating)xhShowResult(SVX.rating);else $('oTip').textContent=SVX.ranked?'Đang chờ máy chủ ghi kết quả MMR…':'Trận phòng 1v1 không tính MMR, không cộng sao.'}}
 {const f=pauseGame;pauseGame=()=>{if(!SVX.on)return f();if(!inMatch()||state==='over')return;$('pause').hidden=false;$('bRestart').hidden=true}}
 {const f=showExplain;showExplain=(k,t)=>{if(SVX.on)return;f(k,t)}}
 {const f=say;say=(t,d,cls)=>{if(SVX.on&&typeof t==='string')t=t.replace(/^Máy giao/,svxOpp()+' giao');f(t,d,cls)}}
@@ -6104,7 +6118,7 @@ if(XH.url)void svxRestore();
 if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(location.hostname)){
  const {joinDoubles,resultText}=await import('./doi/queue.mjs');
  const {mount}=await import('./doi/preview.mjs');
- const {court,roster}=await import('./doi/court.mjs');
+ const {court,roster,overLabels}=await import('./doi/court.mjs');svxOverLabels=overLabels;
  let live=null,owner=null;
  function placeTurn(c){
   score[0]=c.score[0];score[1]=c.score[1];server=c.server;
