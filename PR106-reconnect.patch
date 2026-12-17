@@ -1,0 +1,40 @@
+diff --git a/site/doi/court.mjs b/site/doi/court.mjs
+index 889c0a8..fb7c2e4 100644
+--- a/site/doi/court.mjs
++++ b/site/doi/court.mjs
+@@ -8,7 +8,7 @@ export function viewFor(me){
+ export function roster(rows,characters){
+  const players={};
+  for(const p of rows){
+-  if(!seats.includes(p.seat)||p.conn!=='on')continue;
++  if(!seats.includes(p.seat)||(p.conn!=='on'&&p.controller!=='bot'))continue;
+   const char=characters.includes(p.char)?p.char:'kens';
+   const name=String(p.name??'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,24)||p.seat;
+   players[p.seat]={name,char};
+@@ -98,7 +98,7 @@ export function court(room,Trajectory,events){
+  on('cancel',()=>events.quit('Phòng đã hủy'));
+  room.onStateChange(s=>{
+   if(closed||!c.me)return;
+-  if(!ready)c.profiles=Array.from(s.seats.values(),p=>({seat:p.seat,name:p.name,char:p.char,conn:p.conn}));
++  if(!ready)c.profiles=Array.from(s.seats.values(),p=>({seat:p.seat,name:p.name,char:p.char,conn:p.conn,controller:p.controller}));
+   const t=c.now();
+   s.seats.forEach((p,key)=>{
+    if(key===c.me&&!c.bot)return;
+diff --git a/src/doi-court.test.mjs b/src/doi-court.test.mjs
+index dbf5df5..5ebfc34 100644
+--- a/src/doi-court.test.mjs
++++ b/src/doi-court.test.mjs
+@@ -48,3 +48,13 @@ test('Hai ghế trùng nhân vật vẫn giữ riêng tên và bỏ ghế chưa
+ test('Tên trống và nhân vật không có trong bản game dùng thông tin dự phòng',()=>{
+  assert.deepEqual(roster([{seat:'B2',conn:'on',name:'\n',char:'missing'}],['kens']),{B2:{name:'B2',char:'kens'}});
+ });
++
++test('Tải lại giữa trận giữ ghế có bot thay người ngắt mạng, vẫn chờ ghế chưa có người',()=>{
++ const seats=['A1','A2','B1','B2'].map(seat=>({seat,name:seat,char:'moon',conn:'on',controller:'human'}));
++ for(const conn of ['off','gone']){
++  Object.assign(seats[1],{conn,controller:'bot'});
++  assert.equal(Object.keys(roster(seats,['moon'])).length,4);
++ }
++ Object.assign(seats[1],{conn:'off',controller:'human'});
++ assert.equal(Object.keys(roster(seats,['moon'])).length,3);
++});
