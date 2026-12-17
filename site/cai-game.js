@@ -8,7 +8,7 @@
 'use strict';
 var W=window,D=document,N=navigator,UA=N.userAgent||'';
 // --- 1. Link chuyển từ trình duyệt trong app sang Chrome/Safari mang mã phòng trong ?h=..., trả lại thành #... cho game đọc
-var Q=new URLSearchParams(location.search),AUTO=Q.has('cai');
+var Q=new URLSearchParams(location.search),AUTO=Q.has('cai'),INV_H=Q.get('h')||'';
 if(Q.has('h')||Q.has('cai')){
  var h=Q.get('h');Q.delete('h');Q.delete('cai');
  var qs=Q.toString();
@@ -320,12 +320,27 @@ function close(skip){
 W.addEventListener('keydown',function(e){if(e.key==='Escape'&&sheet&&!sheet.hidden){e.stopPropagation();close(true)}},true);
 W.addEventListener('popstate',function(e){if(sheet&&!sheet.hidden){close(true);e.stopImmediatePropagation();try{history.pushState({pik:1},'')}catch(_){}}},true);
 
+function inMatchContext(){
+ var h=D.getElementById('home'),acc=D.getElementById('accountSettings'),st=D.getElementById('settings');
+ if(h&&h.hidden)return true;
+ if(st&&!st.hidden&&acc&&acc.hidden)return true;
+ return false;
+}
+function canAutoOpen(){
+ var h=D.getElementById('home');
+ if(!h||h.hidden)return false;
+ if(D.querySelector('.scr:not(#home):not([hidden]),.ov:not([hidden])'))return false;
+ if(D.body&&(D.body.classList.contains('duoCourt')||D.body.classList.contains('drilling')))return false;
+ if(sheet&&!sheet.hidden)return false;
+ return true;
+}
+
 function refresh(){
  var inst=installed();
  if(chip)chip.hidden=inst||likelyInstalled();
  var sb=D.getElementById('bCaiS');
  if(sb){
-  sb.hidden=inst;
+  sb.hidden=inst||inMatchContext();
   if(!inst)sb.textContent=bip?'Cài PIK! ngay':likelyInstalled()?'Cài ứng dụng PIK! (hướng dẫn)':'Cài ứng dụng PIK!';
  }
  if(sheet&&!sheet.hidden&&!done)render();
@@ -350,13 +365,14 @@ function boot(){
   };
  }
  refresh();
- // Tự mở bảng: chỉ khi ?cai=1, hoặc mobile lần đầu (không phải link mời phòng/nhóm/giải, chưa cài, nghỉ 7 ngày sau khi bấm Để sau). Không tự bật trên desktop.
- var room=/pik-|giai-|nhom=|phong=/i.test(location.hash||''),skip=0;
+ // Ưu tiên link mời phòng/nhóm/giải trước (kể cả khi có ?cai=1&h=...).
+ // Tự mở bảng: ?cai=1 (không có link mời), hoặc mobile lần đầu trên trang chủ (nghỉ 7 ngày sau khi bấm Để sau). Không tự bật trên desktop.
+ var room=/pik-|giai-|nhom=|phong=/i.test((location.hash||'')+' '+INV_H),skip=0;
  try{skip=+localStorage.getItem('pik_cai_skip')||0}catch(_){}
- if(AUTO){
-  setTimeout(function(){if(!installed())open()},400);
- }else if(MOBILE&&!room&&!likelyInstalled()&&Date.now()-skip>7*864e5){
-  setTimeout(function(){if(!installed()&&!likelyInstalled())open()},1500);
+ if(!room&&AUTO){
+  setTimeout(function(){if(!installed()&&canAutoOpen())open()},400);
+ }else if(!room&&MOBILE&&!likelyInstalled()&&Date.now()-skip>7*864e5){
+  setTimeout(function(){if(!installed()&&!likelyInstalled()&&canAutoOpen())open()},1500);
  }
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
