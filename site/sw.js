@@ -180,8 +180,69 @@ async function fromKho(path){
 }
 // tệp đã có trong phiên bản đang dùng của kho thì không lưu thêm vào CACHE (mỗi nội dung một bản).
 // Trang chính và tai-nguyen.json vẫn lưu: logic trang chính và bảo vệ bộ tài nguyên ở trên dựa vào chúng.
-// ngoai-tuyen.js hỏi service worker đang chạy có đọc kho không, trước khi bỏ bản trùng trong CACHE (sw v.114 không trả lời)
-self.addEventListener('message',e=>{if(e.data==='pik-kho?'&&e.source)e.source.postMessage('pik-kho:1')});
+// ---- Ghim phiên bản theo trang (đợt B, docs/pwa-hieu-nang.md mục 8). Mỗi trang (client) mở khi kho có con trỏ hợp lệ
+// được ghim vào bản đó: trang chính và mọi tệp trong danh sách của trang lấy từ đúng bản đó trong kho, cả khi có mạng,
+// nên triển khai mới giữa trận, tệp tải muộn hay mạng chập chờn không trộn bản. Ghim lưu bền ở kho-pik-ban
+// /__kho/trang/<clientId> = {id, t} (worker khởi động lại vẫn đọc được). Kho tắt (tat) hay chưa có: không ghim, mạng trước.
+const ghimMemo=new Map(),banMemo=new Map();
+const kTrang=cid=>new Request(self.location.origin+'/__kho/trang/'+encodeURIComponent(cid));
+async function banMap(id,fresh){
+  if(!fresh&&banMemo.has(id))return banMemo.get(id);
+  try{
+    const m=await (await caches.open(KHO_BAN)).match(new Request(self.location.origin+'/__kho/ban/'+id));
+    const j=m&&await m.json();
+    const map=j&&Array.isArray(j.tep)?new Map(j.tep.map(e=>[e[0],e[1]])):null;
+    if(map)banMemo.set(id,map);else banMemo.delete(id);
+    return map;
+  }catch(_){return null}
+}
+async function ghim(cid,id){
+  if(!cid||!id)return;ghimMemo.set(cid,id);
+  try{await (await caches.open(KHO_BAN)).put(kTrang(cid),new Response(JSON.stringify({id,t:Date.now()}),{headers:{'content-type':'application/json'}}))}catch(_){}
+}
+async function ghimOf(cid){
+  if(!cid)return null;
+  if(ghimMemo.has(cid))return ghimMemo.get(cid);
+  try{
+    if(!(await caches.has(KHO_BAN)))return null;
+    const r=await (await caches.open(KHO_BAN)).match(kTrang(cid));
+    const j=r&&await r.json();
+    ghimMemo.set(cid,j&&j.id||'');
+    return j&&j.id||'';
+  }catch(_){return null}
+}
+async function fromBan(id,path){
+  const m=await banMap(id),h=m&&m.get(path);
+  if(!h)return null;
+  try{return (await (await caches.open(KHO_TEP)).match(new Request(self.location.origin+'/__kho/'+h)))||null}catch(_){return null}
+}
+// bỏ ghim của trang đã đóng (không còn trong clients.matchAll); ghim mới hơn 60 giây được giữ (trang vừa mở có thể chưa hiện)
+async function boGhimCu(){
+  if(!(await caches.has(KHO_BAN)))return;
+  const live=new Set((await self.clients.matchAll({includeUncontrolled:true,type:'window'})).map(c=>c.id));
+  const b=await caches.open(KHO_BAN),pre=self.location.origin+'/__kho/trang/';
+  for(const q of await b.keys()){
+    if(!q.url.startsWith(pre))continue;
+    const cid=decodeURIComponent(q.url.slice(pre.length));
+    if(live.has(cid))continue;
+    const r=await b.match(q),j=r&&await r.json().catch(()=>null);
+    if(j&&Date.now()-j.t<60000)continue;
+    await b.delete(q);ghimMemo.delete(cid);
+  }
+}
+// ngoai-tuyen.js hỏi: worker có đọc kho không (trước khi bỏ bản trùng; sw v.114 không trả lời); trang đang ghim bản nào và
+// con trỏ đang ở đâu; ghim lại sau khi khôi phục (bfcache); bỏ ghim của trang đã đóng trước khi dọn kho.
+self.addEventListener('message',e=>{
+  const d=e.data,src=e.source;if(!src)return;
+  if(d==='pik-kho?'){src.postMessage('pik-kho:1');return}
+  if(!d||typeof d!=='object')return;
+  const job=(async()=>{
+    if(d.pik==='ban?'){const id=await ghimOf(src.id),a=await khoActive();src.postMessage({pik:'ban',ban:id||'',hien_tai:a?a.id:''})}
+    else if(d.pik==='ghim'){const ok=!!(d.id&&(await khoActive())&&(await banMap(d.id,true)));if(ok)await ghim(src.id,d.id);src.postMessage({pik:'ghim',ok})}
+    else if(d.pik==='don-ghim'){await boGhimCu().catch(()=>{});src.postMessage({pik:'don-ghim'})}
+  })();
+  if(e.waitUntil)e.waitUntil(job.catch(()=>{}));
+});
 async function inKho(u){const p=khoPath(u);if(p==='./'||p==='tai-nguyen.json')return false;const a=await khoActive();return !!(a&&a.map.has(p))}
 self.addEventListener('fetch',e=>{
   const r=e.request;
@@ -191,6 +252,19 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
     // trang chính: bỏ ?cai=1, ?h=... để mọi link dùng chung một bản lưu
     const key=r.mode==='navigate'?new Request(u.origin+u.pathname):r;
+    if(!tai){
+      // ghim: mở trang chính lấy từ bản đang dùng của kho (không chờ mạng) và ghim trang mới vào bản đó;
+      // tệp của trang đã ghim lấy từ đúng bản đã ghim. Kho tắt hay chưa có (khoActive null): như cũ.
+      const a=await khoActive();
+      if(a&&r.mode==='navigate'&&khoPath(u)==='./'){
+        const res=await fromBan(a.id,'./');
+        if(res){e.waitUntil(ghim(e.resultingClientId,a.id));return res}
+      }else if(a&&r.mode!=='navigate'){
+        const id=await ghimOf(e.clientId);
+        const res=id&&await fromBan(id,khoPath(u));
+        if(res)return res;
+      }
+    }
     try{
       const res=await fetch(r);
       if(storable(res)){

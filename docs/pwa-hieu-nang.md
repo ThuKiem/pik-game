@@ -165,3 +165,27 @@ Nếu revert mà chưa qua bước 1, v.114 vẫn chạy: nó tải lại vào `
 **Quy tắc cho mọi PR:** `tai-nguyen.json` có mã băm của `index.html`, mà `index.html` đổi ở mọi PR (appVer), nên **mọi PR phải chạy `node scripts/tai-nguyen.mjs`** sau khi chốt appVer. `src/sw.test.mjs` báo lỗi nếu quên. Không có vòng phụ thuộc mã băm: `index.html` không chứa mã băm nào của danh sách.
 
 **Đợt B (chưa làm):** ghim phiên bản theo từng trang đang mở cả khi có mạng. Kho này là nền cho việc đó: mỗi trang chỉ cần nhớ `id` phiên bản của mình, `sw.js` lấy tệp theo bảng của `id` đó và giữ lại các bảng còn trang dùng.
+
+## 8. Ghim phiên bản theo từng trang (Đợt B, Issue #117)
+
+Từ đợt B, mỗi trang (client của service worker) mở khi kho có bản hợp lệ được **ghim** vào bản đó. Trang chính và mọi tệp trong danh sách mà trang yêu cầu đều lấy từ đúng bản đó trong kho, **cả khi có mạng**. Vì vậy máy chủ triển khai bản mới giữa trận, tệp tải muộn hay mạng chập chờn không còn trộn bản. Hai tab có thể chạy hai bản khác nhau.
+
+| Phần | Cách làm |
+|---|---|
+| Mở trang | Có con trỏ hợp lệ thì `sw.js` trả `index.html` của bản đó **từ kho, không chờ mạng**, rồi ghim `resultingClientId`. Chưa có kho, kho chưa đủ, hoặc kho tắt (`tat`) thì mạng trước như cũ và trang không ghim. |
+| Tệp tải sau | Trang đã ghim: tệp có trong bảng của bản đã ghim lấy từ kho, không hỏi mạng. Tệp ngoài danh sách (phông, trang phụ) giữ cách cũ. Nội dung lỡ bị mất khỏi kho thì về mạng trước. |
+| Lưu ghim | `kho-pik-ban/__kho/trang/<clientId>` = `{id, t}`, cộng bộ nhớ tạm trong worker. Worker khởi động lại vẫn đọc được. |
+| Chuyển bản | `ngoai-tuyen.js` vẫn chuẩn bị bản mới ở nền như đợt A. Khi con trỏ đã ở bản khác bản trang đang ghim (hoặc trang chưa ghim, như lần đầu chưa đủ kho), trang **chỉ tải lại khi đang ở trang chủ và đang hiện**, không bao giờ giữa trận. Trang hỏi lại worker sau mỗi lần kiểm, khi được xem lại và 5 phút một lần. `sessionStorage` (`pik_doi_ban`) chống tải lại lặp cho cùng một đích. |
+| Dọn kho | Chỉ khi có Web Locks (như đợt A). Giữ thêm mọi bản còn tab ghim. Trước khi dọn, trang nhờ worker bỏ ghim của tab không còn trong `clients.matchAll`; ghim mới hơn 60 giây được giữ, vì tab vừa mở có thể chưa hiện. Không có Web Locks thì không dọn gì. |
+| Khôi phục (bfcache) | `pageshow` có `persisted` thì trang gửi lại ghim của mình. Bản đó đã bị dọn thì tải lại ở thời điểm an toàn. |
+| Cập nhật lỗi, thiếu dung lượng | Như đợt A: con trỏ đứng yên, trang giữ bản đang ghim, không tải lại. |
+| Thông điệp worker | `{pik:'ban?'}` trả `{ban, hien_tai}`; `{pik:'ghim', id}` ghim lại; `{pik:'don-ghim'}` bỏ ghim của tab đã đóng; `'pik-kho?'` như đợt A. |
+
+**Đánh đổi:** bản đã cài mở bằng bản trong kho, nên bản mới có hiệu lực ở lần về trang chủ (hoặc lần mở) sau khi tải nền xong. Bù lại, mở game không chờ mạng. `cai-game.js` vẫn tải lại ở trang chủ khi ETag trang đổi; nếu kho chưa xong, lần tải lại đó vẫn ra bản cũ, nên có thể thêm một lần tải lại ở trang chủ khi kho xong.
+
+**Còn trộn được:** trang không ghim (người chưa cài và không có kho dùng chung, lần đầu chưa đủ kho, kho tắt) vẫn mạng trước như trước đợt B, nên vẫn có thể trộn khi máy chủ triển khai giữa phiên.
+
+**Quay lui:**
+- `"kho": false` (mục 7): worker bỏ qua kho và ghim, quay về mạng trước như v.114.
+- Revert PR đợt B: về đợt A. Các mục `__kho/trang/*` nhỏ nằm lại, vô hại, vì đợt A chỉ đọc `__kho/ban/` và con trỏ. Trang đang mở trở lại mạng trước.
+- Revert tiếp về v.114: như mục 7.
