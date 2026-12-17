@@ -1,0 +1,1181 @@
+/* PIK! · Giao diện Trang chủ Sport (theo mẫu 07C + icon áo đấu 07A + bố cục 05/06)
+   Tuân thủ docs/kien-truc.md: toàn bộ màu sắc, cỡ chữ, khoảng cách, bo góc, bóng và nền đi qua CSS variables.
+   Giới hạn phạm vi trong #home.sp-home để không ảnh hưởng các màn hình khác. */
+
+#home.sp-home {
+  --sp-bg-court: url('san/sanh-sport.svg');
+  --sp-navy: #0e172e;
+  --sp-navy-2: #162447;
+  --sp-navy-3: #1d305c;
+  --sp-navy-glass: rgba(14, 23, 46, .84);
+  --sp-navy-panel: rgba(11, 20, 42, .86);
+  --sp-ink: #0f1a33;
+  --sp-ink-soft: #475569;
+  --sp-white: #ffffff;
+  --sp-white-soft: rgba(255, 255, 255, .92);
+  --sp-border: rgba(255, 255, 255, .18);
+  --sp-border-strong: rgba(255, 255, 255, .34);
+  --sp-gold: #ffd02f;
+  --sp-amber: #ff8c08;
+  --sp-cta-bg: linear-gradient(135deg, #ffc824 0%, #ff8a0a 100%);
+  --sp-cta-hover: linear-gradient(135deg, #ffd34a 0%, #ff9824 100%);
+  --sp-lime: #d8f838;
+  --sp-lime-hi: #e3ff59;
+  --sp-lime-border: #0f1a33;
+  --sp-online-dot: #22c55e;
+  --sp-cup-border: rgba(255, 208, 47, .55);
+  --sp-cup-bg: linear-gradient(135deg, rgba(22, 36, 71, .94) 0%, rgba(14, 23, 46, .96) 100%);
+  --sp-font-head: "Baloo 2", system-ui, sans-serif;
+  --sp-font-body: "Be Vietnam Pro", system-ui, sans-serif;
+  --sp-tap: 44px;
+  --sp-rad-sm: 10px;
+  --sp-rad: 12px;
+  --sp-rad-lg: 14px;
+  --sp-gap: 10px;
+  --sp-gap-sm: 8px;
+  --sp-pad-x: 12px;
+  --sp-pad-y: 10px;
+  --sp-sh-sm: 0 4px 12px rgba(7, 13, 28, .28);
+  --sp-sh-md: 0 8px 22px rgba(7, 13, 28, .38);
+  --sp-sh-cta: 0 6px 18px rgba(255, 140, 8, .36);
+  --sp-tr: 140ms cubic-bezier(.2, .8, .2, 1);
+  --sp-max-w: 440px;
+
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--sp-navy);
+  background-image:
+    linear-gradient(180deg, rgba(14, 23, 46, .20) 0%, rgba(14, 23, 46, 0) 18%, rgba(14, 23, 46, .06) 52%, rgba(11, 20, 42, .84) 66%, var(--sp-navy) 78%),
+    var(--sp-bg-court);
+  background-size: 100% 100%, cover;
+  background-position: center, center 44%;
+  background-repeat: no-repeat;
+  color: var(--sp-white);
+  font-family: var(--sp-font-body);
+}
+
+#home.sp-home > .sp-shell {
+  width: 100%;
+  max-width: var(--sp-max-w);
+  height: 100%;
+  margin: 0 auto;
+  padding:
+    calc(var(--sp-pad-y) + var(--st, env(safe-area-inset-top, 0px)))
+    calc(var(--sp-pad-x) + var(--sr, env(safe-area-inset-right, 0px)))
+    calc(var(--sp-pad-y) + var(--sb, env(safe-area-inset-bottom, 0px)))
+    calc(var(--sp-pad-x) + var(--sl, env(safe-area-inset-left, 0px)));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-gap-sm);
+  min-height: 0;
+}
+
+/* Ghi đè an toàn các quy tắc button mặc định của game trong phạm vi sảnh Sport */
+#home.sp-home button {
+  margin: 0;
+  min-height: var(--sp-tap);
+  font-family: var(--sp-font-body);
+  border-radius: var(--sp-rad);
+  border: 1.5px solid var(--sp-border);
+  transition: transform var(--sp-tr), box-shadow var(--sp-tr), background var(--sp-tr), border-color var(--sp-tr);
+}
+#home.sp-home button:active:not(:disabled) {
+  transform: translateY(1.5px) scale(.985);
+}
+
+/* ==================== 1. THANH TRÊN (chuẩn 07C + áo đấu 07A) ==================== */
+#home.sp-home .sp-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: var(--sp-tap);
+  z-index: 3;
+}
+
+#home.sp-home .sp-acc {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: var(--sp-tap);
+  padding: 0 10px 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  box-shadow: var(--sp-sh-sm);
+  backdrop-filter: blur(8px);
+  text-align: left;
+}
+#home.sp-home .sp-acc:hover {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-navy-2);
+}
+#home.sp-home .sp-acc-avwrap {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+#home.sp-home .sp-acc #hMeImg {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, .82);
+  background: var(--sp-white);
+  display: block;
+}
+#home.sp-home .sp-acc.on .sp-acc-avwrap::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sp-online-dot);
+  border: 2px solid var(--sp-navy);
+}
+#home.sp-home .sp-acc-txt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  line-height: 1.1;
+}
+#home.sp-home .sp-acc #hMeName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--sp-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+}
+#home.sp-home .sp-acc-hint {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--sp-lime);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+#home.sp-home .sp-acc-hint[hidden] {
+  display: none;
+}
+
+#home.sp-home .sp-top-r {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+#home.sp-home .sp-star {
+  flex: none;
+  height: var(--sp-tap);
+  min-width: var(--sp-tap);
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  box-shadow: var(--sp-sh-sm);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+#home.sp-home .sp-star:hover {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-navy-2);
+}
+#home.sp-home .sp-star-ic {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--sp-gold);
+}
+#home.sp-home .sp-star b {
+  font: 800 15px/1 var(--sp-font-head);
+  letter-spacing: .2px;
+}
+#home.sp-home .sp-star small {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sp-gold);
+}
+#home.sp-home .sp-star small:empty {
+  display: none;
+}
+
+/* Nút Tủ đồ 07C (xanh chanh, góc vát thể thao, icon áo đấu móc treo 07A màu navy) */
+#home.sp-home #hWal.sp-wardrobe {
+  flex: none;
+  height: var(--sp-tap);
+  min-height: var(--sp-tap);
+  min-width: var(--sp-tap);
+  padding: 0 11px 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: linear-gradient(180deg, var(--sp-lime-hi) 0%, var(--sp-lime) 100%);
+  color: var(--sp-ink);
+  border: 2px solid var(--sp-lime-border);
+  border-radius: var(--sp-rad-sm);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  box-shadow: 0 4px 14px rgba(216, 248, 56, .28);
+  white-space: nowrap;
+  container-type: normal;
+}
+#home.sp-home #hWal.sp-wardrobe:hover {
+  filter: brightness(1.04);
+}
+#home.sp-home #hWal.sp-wardrobe svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: var(--sp-ink);
+  stroke: var(--sp-ink);
+}
+#home.sp-home #hWal.sp-wardrobe span {
+  font: 800 13.5px/1 var(--sp-font-body);
+  color: var(--sp-ink);
+  letter-spacing: -.1px;
+}
+
+#home.sp-home #hSet.sp-set {
+  flex: none;
+  width: var(--sp-tap);
+  height: var(--sp-tap);
+  min-width: var(--sp-tap);
+  min-height: var(--sp-tap);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  box-shadow: var(--sp-sh-sm);
+  backdrop-filter: blur(8px);
+}
+#home.sp-home #hSet.sp-set:hover {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-navy-2);
+}
+#home.sp-home #hSet.sp-set svg {
+  width: 21px;
+  height: 21px;
+  stroke: var(--sp-white);
+  fill: none;
+}
+
+/* ==================== 2. KHUNG CHÍNH (1 cột dọc -> 2 cột ngang/PC) ==================== */
+#home.sp-home .sp-main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-gap-sm);
+}
+
+/* Khu vực nhân vật giữa sảnh */
+#home.sp-home .sp-hero {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  position: relative;
+}
+
+/* Logo PIK! phong cách Sport */
+#home.sp-home .sp-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  z-index: 2;
+}
+#home.sp-home .sp-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+  filter: drop-shadow(0 4px 8px rgba(10, 18, 38, .32));
+}
+#home.sp-home .sp-logo-word {
+  font: 800 clamp(34px, 9.5vw, 48px)/.88 var(--sp-font-head);
+  font-style: italic;
+  letter-spacing: -1.2px;
+  color: var(--sp-white);
+  -webkit-text-stroke: 3.5px var(--sp-ink);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--sp-ink);
+  padding-right: 2px;
+}
+#home.sp-home .sp-logo-ball {
+  width: clamp(30px, 8.2vw, 42px);
+  height: clamp(30px, 8.2vw, 42px);
+  flex: none;
+  display: block;
+}
+
+/* Dải cúp đã đạt (chỉ hiện khi có cúp, không phá thanh trên) */
+#home.sp-home .hcups {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(14, 23, 46, .66);
+  border: 1px solid var(--sp-border);
+  font-size: 14px;
+  line-height: 1.2;
+}
+#home.sp-home .hcups:empty {
+  display: none;
+}
+
+/* Sân khấu nhân vật toàn thân — co giãn tự động, KHÔNG BAO GIỜ bị hàng nút dưới đè chân */
+#home.sp-home .sp-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 2px 8px 0;
+}
+#home.sp-home .sp-stage::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(56%, 176px);
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(10, 18, 38, .48) 0%, rgba(10, 18, 38, 0) 74%);
+  pointer-events: none;
+  z-index: 0;
+}
+#home.sp-home .sp-char-hit {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  width: auto;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+#home.sp-home .sp-char-hit:active {
+  transform: scale(.99);
+}
+#home.sp-home #hBig {
+  display: block;
+  height: 100%;
+  max-height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 6px 12px rgba(9, 17, 36, .35));
+  pointer-events: none;
+}
+
+/* Hàng 2 nút tách biệt dưới chân nhân vật: < Ian > và Vợt Chuẩn > */
+#home.sp-home .sp-ctrls {
+  flex: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  z-index: 2;
+}
+#home.sp-home .sp-char-ctl {
+  display: inline-flex;
+  align-items: center;
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  box-shadow: var(--sp-sh-sm);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  min-height: var(--sp-tap);
+}
+#home.sp-home .sp-char-ctl button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--sp-white);
+  min-height: var(--sp-tap);
+  box-shadow: none;
+}
+#home.sp-home .sp-arrow {
+  width: var(--sp-tap);
+  min-width: var(--sp-tap);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, .84);
+}
+#home.sp-home .sp-arrow:hover {
+  background: rgba(255, 255, 255, .1);
+}
+#home.sp-home .sp-arrow svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#home.sp-home #hMe.sp-char-name {
+  min-width: 52px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 14.5px/1 var(--sp-font-body);
+  color: var(--sp-white);
+  white-space: nowrap;
+  flex: none;
+  height: var(--sp-tap);
+  container-type: normal;
+}
+#home.sp-home #hMe.sp-char-name:hover {
+  background: rgba(255, 255, 255, .08);
+}
+#home.sp-home #hHero {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+#home.sp-home .sp-pad {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: var(--sp-tap);
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  box-shadow: var(--sp-sh-sm);
+  backdrop-filter: blur(8px);
+  font: 700 13.5px/1 var(--sp-font-body);
+  white-space: nowrap;
+  max-width: 54%;
+}
+#home.sp-home .sp-pad:hover {
+  border-color: var(--sp-border-strong);
+  background: var(--sp-navy-2);
+}
+#home.sp-home .sp-pad-ic {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--sp-white);
+}
+#home.sp-home .sp-pad-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#home.sp-home .sp-pad-chev {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  opacity: .78;
+}
+
+/* ==================== 3. KHỐI HÀNH ĐỘNG (Slot + Split-CTA + Lưới 2x2) ==================== */
+#home.sp-home .sp-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-gap-sm);
+  z-index: 2;
+}
+
+/* Khe ngang ngữ cảnh duy nhất (Tour ẩn -> Cúp dở -> Học 3 phút -> Cài PIK! -> Thu gọn) */
+#home.sp-home .sp-slot {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+#home.sp-home .sp-slot.is-empty {
+  display: none;
+}
+#home.sp-home .sp-slot.has-prio #hCai {
+  display: none !important;
+}
+
+#home.sp-home .sp-ctx,
+#home.sp-home .sp-slot #hCai {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--sp-cup-bg) !important;
+  border: 1.5px solid var(--sp-cup-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  box-shadow: var(--sp-sh-sm);
+  text-align: left;
+  justify-content: flex-start;
+  font: 700 14px/1.2 var(--sp-font-body);
+}
+#home.sp-home .sp-ctx:hover,
+#home.sp-home .sp-slot #hCai:hover {
+  border-color: var(--sp-gold);
+}
+#home.sp-home .sp-ctx[hidden],
+#home.sp-home .sp-slot #hCai[hidden] {
+  display: none !important;
+}
+#home.sp-home .sp-ctx-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--sp-gold);
+}
+#home.sp-home .sp-ctx-txt {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home.sp-home .sp-ctx-txt strong {
+  color: var(--sp-gold);
+  font-weight: 800;
+}
+#home.sp-home .sp-ctx-chev {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--sp-gold);
+}
+#home.sp-home .sp-slot #hCai svg {
+  color: var(--sp-lime);
+}
+#home.sp-home .sp-slot #hCai::after {
+  content: "›";
+  margin-left: auto;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--sp-lime);
+}
+
+/* Chuẩn bị sẵn style cho khe World Tour (mặc định hidden ở đợt này) */
+#home.sp-home .sp-ctx-tour {
+  border-color: rgba(125, 211, 252, .35);
+  background: linear-gradient(135deg, #162544 0%, #0e1931 100%) !important;
+}
+
+/* Hàng Chơi chính: ĐẤU VỚI MÁY + Tùy chỉnh */
+#home.sp-home .sp-play-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(98px, 1fr);
+  gap: var(--sp-gap-sm);
+}
+
+#home.sp-home #bQuick.sp-cta {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 12px;
+  background: var(--sp-cta-bg);
+  border: 0;
+  border-radius: var(--sp-rad);
+  box-shadow: var(--sp-sh-cta);
+  color: var(--sp-ink);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+#home.sp-home #bQuick.sp-cta::after {
+  content: "";
+  position: absolute;
+  right: -12px;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  background: rgba(255, 255, 255, .14);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+#home.sp-home #bQuick.sp-cta:hover {
+  background: var(--sp-cta-hover);
+}
+#home.sp-home .sp-cta-ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: var(--sp-ink);
+}
+#home.sp-home .sp-cta-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+#home.sp-home .sp-cta-title {
+  font: 800 16.5px/1.05 var(--sp-font-body);
+  letter-spacing: -.2px;
+  color: var(--sp-ink);
+  white-space: nowrap;
+}
+#home.sp-home #qSub.sp-cta-sub {
+  font: 600 12px/1.15 var(--sp-font-body);
+  color: rgba(15, 26, 51, .82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#home.sp-home #bVsAI.sp-custom {
+  height: auto;
+  min-height: 56px;
+  padding: 8px 10px;
+  background: var(--sp-navy-2);
+  border: 1.5px solid var(--sp-border-strong);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: 700 14px/1.1 var(--sp-font-body);
+  white-space: nowrap;
+  box-shadow: var(--sp-sh-sm);
+}
+#home.sp-home #bVsAI.sp-custom:hover {
+  background: var(--sp-navy-3);
+  border-color: var(--sp-white);
+}
+#home.sp-home #bVsAI.sp-custom svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: var(--sp-white);
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+
+/* Lưới 2×2: Online, Giải đấu, Học viện, Thử thách */
+#home.sp-home .sp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-gap-sm);
+}
+#home.sp-home .sp-card {
+  height: auto;
+  min-height: 56px;
+  padding: 9px 10px;
+  background: var(--sp-white);
+  border: 0;
+  border-radius: var(--sp-rad);
+  box-shadow: var(--sp-sh-sm);
+  color: var(--sp-ink);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+}
+#home.sp-home .sp-card::after {
+  content: "";
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  width: 24px;
+  height: 36px;
+  background: rgba(15, 26, 51, .05);
+  transform: skewX(-24deg);
+  pointer-events: none;
+}
+#home.sp-home .sp-card:hover:not(:disabled) {
+  background: #f5f8ff;
+}
+#home.sp-home .sp-card.daily {
+  border: 0;
+  box-shadow: var(--sp-sh-sm);
+}
+#home.sp-home .sp-card.daily.ok {
+  background: #f0fdf4;
+}
+#home.sp-home .sp-card-ic {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  color: var(--sp-ink);
+  display: grid;
+  place-items: center;
+}
+#home.sp-home .sp-card-ic svg {
+  width: 22px;
+  height: 22px;
+  stroke: var(--sp-ink);
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#home.sp-home .sp-card-ic .sp-fill {
+  fill: var(--sp-ink);
+  stroke: none;
+}
+#home.sp-home .sp-card-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+#home.sp-home .sp-card-ttl {
+  font: 800 14.5px/1.1 var(--sp-font-body);
+  color: var(--sp-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home.sp-home .sp-card-sub {
+  font: 600 11.5px/1.15 var(--sp-font-body);
+  color: var(--sp-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home.sp-home .sp-card.daily.ok .sp-card-sub {
+  color: #15803d;
+}
+#home.sp-home .sp-card-sub.is-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--sp-gold);
+  color: var(--sp-ink);
+  font-weight: 800;
+  font-size: 10.5px;
+}
+
+/* Nút Xếp hạng thử nghiệm (#bOnl): mặc định hidden, chỉ hiện trong môi trường thử #xhlocal/#doi */
+#home.sp-home #bOnl.sp-onl-test {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, .94);
+}
+#home.sp-home #bOnl[hidden] {
+  display: none !important;
+}
+
+/* ==================== 4. ĐIỆN THOẠI NHỎ 320×568 ==================== */
+@media (max-width: 359px) {
+  #home.sp-home {
+    --sp-pad-x: 8px;
+    --sp-pad-y: 8px;
+    --sp-gap-sm: 6px;
+  }
+  #home.sp-home .sp-top {
+    gap: 4px;
+  }
+  #home.sp-home .sp-top-r {
+    gap: 4px;
+  }
+  #home.sp-home .sp-acc {
+    padding: 0 7px 0 4px;
+    gap: 5px;
+  }
+  #home.sp-home .sp-acc-avwrap,
+  #home.sp-home .sp-acc #hMeImg {
+    width: 30px;
+    height: 30px;
+  }
+  #home.sp-home .sp-acc #hMeName {
+    font-size: 12.5px;
+  }
+  #home.sp-home .sp-acc-hint {
+    font-size: 9.5px;
+  }
+  #home.sp-home .sp-star {
+    padding: 0 7px;
+    gap: 3px;
+  }
+  #home.sp-home .sp-star b {
+    font-size: 13.5px;
+  }
+  #home.sp-home #hWal.sp-wardrobe {
+    padding: 0 8px 0 7px;
+    gap: 4px;
+  }
+  #home.sp-home #hWal.sp-wardrobe svg {
+    width: 15px;
+    height: 15px;
+  }
+  #home.sp-home #hWal.sp-wardrobe span {
+    font-size: 12px;
+  }
+  #home.sp-home .sp-logo-word {
+    font-size: 32px;
+    -webkit-text-stroke-width: 3px;
+  }
+  #home.sp-home .sp-logo-ball {
+    width: 28px;
+    height: 28px;
+  }
+  #home.sp-home .sp-arrow {
+    width: var(--sp-tap);
+    min-width: var(--sp-tap);
+  }
+  #home.sp-home #hMe.sp-char-name {
+    min-width: var(--sp-tap);
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  #home.sp-home .sp-pad {
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  #home.sp-home .sp-play-row {
+    grid-template-columns: minmax(0, 1.85fr) minmax(88px, 1fr);
+  }
+  #home.sp-home #bQuick.sp-cta {
+    min-height: 52px;
+    padding: 7px 10px;
+    gap: 8px;
+  }
+  #home.sp-home .sp-cta-ic {
+    width: 18px;
+    height: 18px;
+  }
+  #home.sp-home .sp-cta-title {
+    font-size: 14.5px;
+  }
+  #home.sp-home #qSub.sp-cta-sub {
+    font-size: 11px;
+  }
+  #home.sp-home #bVsAI.sp-custom {
+    min-height: 52px;
+    padding: 7px 8px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  #home.sp-home #bVsAI.sp-custom svg {
+    display: none;
+  }
+  #home.sp-home .sp-card {
+    min-height: 52px;
+    padding: 7px 8px;
+    gap: 7px;
+  }
+  #home.sp-home .sp-card-ic {
+    width: 20px;
+    height: 20px;
+  }
+  #home.sp-home .sp-card-ic svg {
+    width: 19px;
+    height: 19px;
+  }
+  #home.sp-home .sp-card-ttl {
+    font-size: 13.5px;
+  }
+  #home.sp-home .sp-card-sub {
+    font-size: 10.5px;
+  }
+  #home.sp-home .sp-ctx,
+  #home.sp-home .sp-slot #hCai {
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+/* ==================== 5. ĐIỆN THOẠI NGANG THẤP 568×320 & 844×390 (theo 05) ==================== */
+@media (orientation: landscape) and (max-height: 540px) {
+  #home.sp-home {
+    --sp-max-w: 100%;
+    --sp-pad-x: 12px;
+    --sp-pad-y: 8px;
+    --sp-gap-sm: 6px;
+    background-image:
+      linear-gradient(90deg, rgba(14, 23, 46, .08) 0%, rgba(14, 23, 46, .08) 38%, rgba(11, 20, 42, .86) 50%, var(--sp-navy) 62%),
+      var(--sp-bg-court);
+    background-size: 100% 100%, cover;
+    background-position: center, 24% center;
+  }
+  #home.sp-home .sp-top {
+    justify-content: space-between;
+  }
+  #home.sp-home .sp-acc {
+    flex: 0 1 230px;
+    max-width: 240px;
+  }
+  #home.sp-home .sp-main {
+    display: grid;
+    grid-template-columns: minmax(0, 44%) minmax(0, 56%);
+    gap: 10px;
+    align-items: stretch;
+  }
+  #home.sp-home .sp-hero {
+    gap: 2px;
+  }
+  #home.sp-home .sp-logo-word {
+    font-size: clamp(26px, 4.5vw, 38px);
+    -webkit-text-stroke-width: 3px;
+  }
+  #home.sp-home .sp-logo-ball {
+    width: clamp(24px, 4vw, 34px);
+    height: clamp(24px, 4vw, 34px);
+  }
+  #home.sp-home .sp-ctrls {
+    gap: 4px;
+    padding-top: 2px;
+  }
+  #home.sp-home .sp-arrow {
+    width: var(--sp-tap);
+    min-width: var(--sp-tap);
+  }
+  #home.sp-home #hMe.sp-char-name {
+    min-width: var(--sp-tap);
+    padding: 0 3px;
+    font-size: 13px;
+  }
+  #home.sp-home .sp-pad {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 7px;
+    gap: 4px;
+    font-size: 12px;
+    max-width: none;
+  }
+  #home.sp-home .sp-actions {
+    justify-content: center;
+    gap: 6px;
+  }
+  #home.sp-home .sp-ctx,
+  #home.sp-home .sp-slot #hCai {
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  #home.sp-home .sp-play-row {
+    grid-template-columns: minmax(0, 1.8fr) minmax(94px, 1fr);
+    gap: 6px;
+  }
+  #home.sp-home #bQuick.sp-cta,
+  #home.sp-home #bVsAI.sp-custom {
+    min-height: 48px;
+    padding: 6px 10px;
+  }
+  #home.sp-home .sp-cta-title {
+    font-size: 15px;
+  }
+  #home.sp-home #qSub.sp-cta-sub {
+    font-size: 11px;
+  }
+  #home.sp-home .sp-grid {
+    gap: 6px;
+  }
+  #home.sp-home .sp-card {
+    min-height: 48px;
+    padding: 6px 9px;
+    gap: 8px;
+  }
+  #home.sp-home .sp-card-ttl {
+    font-size: 13.5px;
+  }
+  #home.sp-home .sp-card-sub {
+    font-size: 11px;
+  }
+}
+
+/* Màn ngang rất thấp 568×320: giữ chặt không cuộn, rút gọn nhẹ khoảng cách */
+@media (orientation: landscape) and (max-height: 360px) {
+  #home.sp-home {
+    --sp-pad-y: 6px;
+    --sp-pad-x: 10px;
+  }
+  #home.sp-home .sp-logo-word {
+    font-size: 26px;
+  }
+  #home.sp-home .sp-logo-ball {
+    width: 22px;
+    height: 22px;
+  }
+  #home.sp-home .sp-actions {
+    gap: 5px;
+  }
+  #home.sp-home #bQuick.sp-cta,
+  #home.sp-home #bVsAI.sp-custom,
+  #home.sp-home .sp-card {
+    min-height: 44px;
+    padding: 4px 8px;
+  }
+  #home.sp-home .sp-ctx,
+  #home.sp-home .sp-slot #hCai {
+    min-height: 44px;
+    padding: 4px 10px;
+  }
+  #home.sp-home .sp-grid {
+    gap: 5px;
+  }
+  #home.sp-home .sp-pad-ic {
+    display: none;
+  }
+  #home.sp-home .sp-pad {
+    padding: 0 6px;
+    gap: 2px;
+    font-size: 11.5px;
+  }
+}
+
+/* ==================== 6. MÁY TÍNH / DESKTOP 1366×768 (theo 06) ==================== */
+@media (min-width: 900px) and (min-height: 541px) {
+  #home.sp-home {
+    --sp-max-w: 1040px;
+    --sp-pad-x: 24px;
+    --sp-pad-y: 22px;
+    --sp-gap: 14px;
+    --sp-gap-sm: 12px;
+    background-image:
+      linear-gradient(180deg, rgba(14, 23, 46, .22) 0%, rgba(14, 23, 46, 0) 24%, rgba(14, 23, 46, .18) 100%),
+      var(--sp-bg-court);
+    background-size: 100% 100%, cover;
+    background-position: center, center 44%;
+  }
+  #home.sp-home .sp-top {
+    gap: 10px;
+  }
+  #home.sp-home .sp-acc {
+    flex: 0 1 260px;
+    height: 48px;
+    padding: 0 14px 0 6px;
+  }
+  #home.sp-home .sp-acc-avwrap,
+  #home.sp-home .sp-acc #hMeImg {
+    width: 36px;
+    height: 36px;
+  }
+  #home.sp-home .sp-star,
+  #home.sp-home #hWal.sp-wardrobe,
+  #home.sp-home #hSet.sp-set {
+    height: 48px;
+  }
+  #home.sp-home #hSet.sp-set {
+    width: 48px;
+  }
+  #home.sp-home .sp-top-r {
+    gap: 10px;
+  }
+  #home.sp-home .sp-main {
+    display: grid;
+    grid-template-columns: minmax(0, 45%) minmax(0, 55%);
+    gap: 32px;
+    align-items: center;
+    padding: 8px 0 12px;
+  }
+  #home.sp-home .sp-hero {
+    height: 100%;
+    max-height: 620px;
+    gap: 8px;
+  }
+  #home.sp-home .sp-logo-word {
+    font-size: 56px;
+    -webkit-text-stroke-width: 4px;
+  }
+  #home.sp-home .sp-logo-ball {
+    width: 48px;
+    height: 48px;
+  }
+  #home.sp-home .sp-stage {
+    padding: 4px 12px 10px;
+  }
+  #home.sp-home .sp-ctrls {
+    max-width: 360px;
+    padding-top: 8px;
+  }
+  #home.sp-home .sp-actions {
+    background: var(--sp-navy-panel);
+    border: 1.5px solid var(--sp-border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--sp-sh-md);
+    backdrop-filter: blur(14px);
+    gap: 12px;
+  }
+  #home.sp-home #bQuick.sp-cta,
+  #home.sp-home #bVsAI.sp-custom {
+    min-height: 66px;
+  }
+  #home.sp-home .sp-cta-title {
+    font-size: 19px;
+  }
+  #home.sp-home #qSub.sp-cta-sub {
+    font-size: 13px;
+  }
+  #home.sp-home .sp-card {
+    min-height: 66px;
+    padding: 12px 14px;
+    gap: 12px;
+  }
+  #home.sp-home .sp-card-ttl {
+    font-size: 16px;
+  }
+  #home.sp-home .sp-card-sub {
+    font-size: 12.5px;
+  }
+}
+
+/* Chế độ giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+  #home.sp-home button {
+    transition: none;
+  }
+}

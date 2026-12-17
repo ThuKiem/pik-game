@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {
+  formatStars,
+  homeTopModel,
+  findActiveCup,
+  homeSlotModel,
+  homePlayModel,
+  homeModesModel,
+  cycleCharKey,
+  paddleLabel,
+} from '../site/sanh-sport.mjs';
+
+const HTML = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
+const CSS = fs.readFileSync(new URL('../site/sanh-sport.css', import.meta.url), 'utf8');
+
+test('1. Thanh trên: phân tách tên người chơi với nhân vật, khách thấy lối đăng nhập, định dạng 1.250 Sao', () => {
+  const guest = homeTopModel({ prefsName: '', acc: null, charKey: 'moon', wallet: 0, pend: 0 });
+  assert.equal(guest.displayName, 'Khách');
+  assert.equal(guest.avatarKey, 'moon');
+  assert.equal(guest.showLoginHint, true);
+  assert.equal(guest.loginHint, 'Đăng nhập');
+  assert.equal(guest.starsText, '0');
+
+  const namedGuest = homeTopModel({ prefsName: 'Trung', acc: null, charKey: 'ian', wallet: 120, pend: 0 });
+  assert.equal(namedGuest.displayName, 'Trung');
+  assert.equal(namedGuest.avatarKey, 'ian');
+  assert.equal(namedGuest.showLoginHint, true);
+  assert.equal(namedGuest.starsText, '120');
+
+  const longUser = homeTopModel({
+    prefsName: 'Nguyễn Minh Tú',
+    acc: { uid: 'u1', email: 'tu@pik.test' },
+    charKey: 'kens',
+    wallet: 1250,
+    pend: 15,
+  });
+  assert.equal(longUser.displayName, 'Nguyễn Minh Tú');
+  assert.equal(longUser.displayName.length, 14);
+  assert.equal(longUser.showLoginHint, false);
+  assert.equal(longUser.starsText, '1.250');
+  assert.equal(longUser.pendText, '+15');
+  assert.equal(formatStars(100000), '100.000');
+});
+
+test('2. Thanh ngang: ẩn World Tour mặc định và giữ đúng thứ tự ưu tiên Cúp > Học 3 phút > Cài PIK! > Trống', () => {
+  const rounds = [
+    { name: 'Vòng bảng 1' },
+    { name: 'Vòng bảng 2' },
+    { name: 'Vòng bảng 3' },
+    { name: 'Tứ kết' },
+    { name: 'Bán kết' },
+    { name: 'Chung kết' },
+  ];
+  const tours = {
+    mid: { lvl: 'mid', dbl: false, groups: [[0, 1, 2, 3]], state: 'play', round: 3, retry: 1 },
+    easy: { lvl: 'easy', dbl: false, groups: [[0, 1, 2, 3]], state: 'champ', round: 5, retry: 1 },
+  };
+  const cup = findActiveCup(tours, 'easy', false, rounds);
+  assert.ok(cup);
+  assert.equal(cup.lvl, 'mid');
+  assert.equal(cup.roundName, 'Tứ kết');
+
+  assert.equal(homeSlotModel({ activeCup: cup, learned: false, canInstall: true }).kind, 'cup');
+  assert.equal(homeSlotModel({ activeCup: cup, learned: true, canInstall: true }).text, 'Tiếp tục Cúp · Tứ kết');
+  assert.equal(homeSlotModel({ activeCup: null, learned: false, canInstall: true }).kind, 'learn');
+  assert.equal(homeSlotModel({ activeCup: null, learned: true, canInstall: true }).kind, 'install');
+  assert.equal(homeSlotModel({ activeCup: null, learned: true, canInstall: false }).kind, 'empty');
+});
+
+test('3. Hàng chơi chính & lưới 2x2: giữ tên chuẩn và dòng phụ phản ánh trạng thái thật', () => {
+  const p1 = homePlayModel({ dbl: false, diffName: 'Vừa', rulesName: 'Nhanh' });
+  assert.equal(p1.title, 'ĐẤU VỚI MÁY');
+  assert.equal(p1.fullSub, 'Đơn · Vừa · Nhanh');
+  assert.equal(p1.shortSub, 'Đơn · Vừa');
+
+  const p2 = homePlayModel({ dbl: true, diffName: 'Khó', rulesName: 'Chuẩn' });
+  assert.equal(p2.fullSub, 'Đôi · Khó · Chuẩn');
+  assert.equal(p2.shortSub, 'Đôi · Khó');
+
+  const mNormal = homeModesModel({
+    activeCup: { roundName: 'Tứ kết' },
+    dailyState: { done: false, prog: 2 },
+    dailyTask: { n: 5 },
+    worldTourOpen: false,
+  });
+  assert.equal(mNormal.online.title, 'Online');
+  assert.equal(mNormal.online.sub, 'Tạo / Nhập mã');
+  assert.equal(mNormal.tour.title, 'Giải đấu');
+  assert.equal(mNormal.tour.sub, 'Cúp · Giải nhóm');
+  assert.equal(mNormal.tour.badge, false);
+  assert.equal(mNormal.academy.title, 'Học viện');
+  assert.equal(mNormal.academy.sub, 'Học chơi · 12 bài');
+  assert.equal(mNormal.daily.title, 'Thử thách');
+  assert.equal(mNormal.daily.sub, 'Hôm nay · 2/5');
+
+  const mDone = homeModesModel({ dailyState: { done: true, prog: 1 }, dailyTask: { n: 1 } });
+  assert.equal(mDone.daily.sub, '✓ Xong hôm nay');
+  assert.equal(mDone.daily.done, true);
+});
+
+test('4. Đổi nhân vật đủ 6 người và đọc đúng tên vợt đang trang bị', () => {
+  const chars = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens'];
+  let cur = 'moon';
+  const visited = [cur];
+  for (let i = 0; i < chars.length; i++) {
+    cur = cycleCharKey(chars, cur, 1);
+    visited.push(cur);
+  }
+  assert.deepEqual(visited, ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'moon']);
+  assert.equal(cycleCharKey(chars, 'moon', -1), 'kens');
+
+  const items = [
+    { id: 'vot-go', name: 'Vợt gỗ Classic' },
+    { id: 'vot-carbon', name: 'Vợt Carbon' },
+  ];
+  assert.equal(paddleLabel('vot-go', items), 'Vợt Chuẩn');
+  assert.equal(paddleLabel('vot-carbon', items), 'Vợt Carbon');
+});
+
+test('5. Hồi quy HTML/CSS sảnh Sport: đủ ID điều hướng, ẩn World Tour & Online thử, đúng 4 tên menu, không style inline', () => {
+  const m = HTML.match(/<section class="scr home sp-home" id="home"[\s\S]*?<\/section>/);
+  assert.ok(m, 'Phải có section #home.sp-home');
+  const homeHtml = m[0];
+
+  for (const id of [
+    'hAcc', 'hMeImg', 'hMeName', 'hAccHint', 'hStar', 'hStarVal', 'hWal', 'hSet',
+    'hCups', 'hCharHit', 'hBig', 'hPrevCh', 'hMe', 'hHero', 'hNextCh', 'hPad', 'hPadName',
+    'hSlot', 'hTourSlot', 'hCupResume', 'bNew', 'bQuick', 'qSub', 'bVsAI',
+    'bMp0', 'bTour', 'bPrac', 'bDaily', 'bOnl',
+  ]) {
+    assert.ok(homeHtml.includes(`id="${id}"`), `Thiếu ID điều hướng #${id} trong #home`);
+  }
+
+  assert.match(homeHtml, /id="hTourSlot"\s+hidden/, 'World Tour phải mặc định ẩn');
+  assert.match(homeHtml, /id="bOnl"\s+disabled\s+hidden/, 'Nút Online Xếp hạng thử nghiệm phải mặc định ẩn');
+  assert.ok(!/Sắp mở/i.test(homeHtml), 'Không được có nhãn Sắp mở trên trang chủ');
+  assert.ok(!/\sstyle="/i.test(homeHtml), 'Không viết style= inline trong #home.sp-home');
+
+  const gridIdx = [
+    homeHtml.indexOf('>Online<'),
+    homeHtml.indexOf('>Giải đấu<'),
+    homeHtml.indexOf('>Học viện<'),
+    homeHtml.indexOf('>Thử thách<'),
+  ];
+  assert.ok(gridIdx.every(i => i > 0), 'Phải đủ 4 tên menu: Online, Giải đấu, Học viện, Thử thách');
+  assert.ok(gridIdx[0] < gridIdx[1] && gridIdx[1] < gridIdx[2] && gridIdx[2] < gridIdx[3], 'Đúng thứ tự lưới 2x2');
+
+  assert.ok(HTML.includes('<link rel="stylesheet" href="sanh-sport.css">'), 'Nạp stylesheet sanh-sport.css');
+  assert.ok(CSS.includes('--sp-lime:') && CSS.includes('--sp-cta-bg:') && CSS.includes('--sp-bg-court:'), 'Dùng CSS variables cho giao diện Sport');
+  assert.ok(CSS.includes('--sp-tap: 44px'), 'Giữ chuẩn vùng chạm tối thiểu 44px');
+});
