@@ -366,7 +366,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
   return b.replace(/^\[[\w-]+\]\s*/,'');
  }
  function slotCard(r,m,x,host,lobbyPhase){
-  const card=document.createElement('div');card.className='duoSlot '+x.kind+(x.slot===m.you?' me':'');card.dataset.slot=x.slot;
+  const card=document.createElement('div');card.className='duoSlot '+x.kind+(x.slot===m.you?' duoSelf':'');card.dataset.slot=x.slot;
   const mini=(label,fn,extra='')=>{const b=document.createElement('button');b.className='duoMini'+extra;b.textContent=label;b.disabled=!lobbyPhase;b.onclick=fn;return b};
   const text=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e};
   if(x.kind==='human'){
