@@ -2,6 +2,8 @@
 
 Đọc [Master Plan v2.2](docs/master-plan-v2.2.md) và phần giao việc liên quan. Mốc đối chiếu là [v77](https://github.com/ThuKiem/pik-game/tree/3ece43f4c1a5dbf4f663d75ef6e3b1a41bfadecf). Dùng nhánh pik-day1-setup làm điểm xuất phát cho các nhánh ngày 1.
 
+Khi phát triển tính năng mới hoặc sửa phần bắt buộc, tuân theo [nguyên tắc kiến trúc](docs/kien-truc.md): tách gameplay khỏi hiển thị, dùng CSS variables, dùng ID ổn định, APK và PWA chung nguồn giao diện. Không refactor hàng loạt mã cũ và không thiết kế lại giao diện trong giai đoạn này.
+
 ## Ranh giới công việc
 
 - Claude Code phụ trách tính năng, tách lõi và công cụ dựng. Xem [giao việc Claude](docs/day1/claude.md).

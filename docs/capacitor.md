@@ -1,5 +1,7 @@
 # Bản Android và iOS (Capacitor) — PR #112
 
+**Mục tiêu bàn giao (Trung, 17/12):** ưu tiên 1 là APK Android cài trực tiếp; 2 là PWA cài qua trình duyệt (Android, iOS, Windows); 3 là chơi trên trình duyệt như hiện tại. **iOS native (Xcode, IPA, App Store) tạm hoãn**: thư mục `app/ios/` giữ nguyên để sau này dùng, không đầu tư thêm. Không làm bản Windows native.
+
 Trạng thái: chuẩn bị. Chưa ký ứng dụng, chưa đưa lên cửa hàng. PR #112 chuyển phần Capacitor của #108 (draft, dựa trên v.107) sang main v.111, dùng three.js nội bộ từ #111. Máy thử của Claude không tải được Gradle và Android SDK, cũng không có macOS, nên **chưa dựng được APK hay IPA**. Bước dựng ở mục 4 cần chạy trên máy có Android Studio hoặc Xcode.
 
 ## 1. Cấu trúc
@@ -75,7 +77,9 @@ Chưa kiểm:
 - **Chạy trên máy thật:** WebView Android, WKWebView iOS, vùng an toàn, thanh hệ thống, nút Quay lại và xuống nền trong trận thật.
 
 Cần quyết trước khi phát hành:
-- **iOS 16.4 trở lên:** game nạp three.js bằng `importmap`, mà WebKit chỉ hỗ trợ từ iOS 16.4. Dự án đang đặt iOS 15.0 (`IPHONEOS_DEPLOYMENT_TARGET`, `Package.swift`), nên trên iOS 15.0–16.3 ứng dụng cài được nhưng sân 3D không khởi động. Hướng xử lý: nâng lên 16.4 (bỏ các máy đó), hoặc thêm cách nạp không cần importmap. Bản web hiện cũng có giới hạn này.
+- **Khóa ký APK cố định:** APK mới chỉ cài đè được APK cũ khi cùng khóa ký. Nếu đổi khóa, người chơi phải gỡ bản cũ và mất dữ liệu lưu trong ứng dụng. Cần tạo và giữ một khóa ký ngay từ bản đầu tiên phát cho người chơi; chưa làm vì chưa được ký.
+- **Dữ liệu APK và PWA tách nhau:** ứng dụng chạy ở `https://localhost`, còn PWA ở `pik-game.pages.dev`, nên `localStorage` không chung. Người chơi chuyển từ PWA sang APK (hoặc ngược lại) sẽ không thấy tiến độ cũ, trừ khi đồng bộ qua tài khoản.
+- **iOS 16.4 trở lên (khi làm lại iOS native):** game nạp three.js bằng `importmap`, mà WebKit chỉ hỗ trợ từ iOS 16.4. Dự án đang đặt iOS 15.0 (`IPHONEOS_DEPLOYMENT_TARGET`, `Package.swift`), nên trên iOS 15.0–16.3 ứng dụng cài được nhưng sân 3D không khởi động. Hướng xử lý: nâng lên 16.4 (bỏ các máy đó), hoặc thêm cách nạp không cần importmap. Bản web hiện cũng có giới hạn này.
 - **Android:** `importmap` cần WebView Chromium 89 trở lên. Android 7 trở lên cập nhật WebView qua Play, nhưng máy không cập nhật vẫn có thể gặp lỗi.
 - **Bản ứng dụng có thể cũ hơn máy chủ:** mỗi lần cập nhật cửa hàng mới có mã mới. Trước khi bật Online cho ứng dụng, cần kiểm phiên bản giữa máy khách và máy chủ. Link mời Online 2v2 (`site/doi/party.mjs`, `room.mjs`) vẫn dùng `location.origin`; ứng dụng không vào được Online nên chưa ảnh hưởng, nhưng phải đổi sang địa chỉ web thật khi bật Online.
 - **Gói web chứa cả tệp chỉ dành cho máy chủ web** (`_worker.js`, `_headers`, `sw.js`). Không gây lỗi, tốn chưa tới 30 KB; có thể loại ra khi dựng bản phát hành.
