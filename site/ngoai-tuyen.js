@@ -6,15 +6,19 @@
       - Chỉ tải khi game đã cài ra màn hình chính (hoặc vừa cài từ tab trình duyệt), không bật Tiết kiệm dữ liệu, không phải mạng 2G.
       - Không bắt chờ: tải nền từng tệp; chỉ tải khi đang ở trang chủ và trang đang hiện, vào trận thì tạm dừng.
       - Mất mạng thì dừng; có mạng lại, hoặc mở lại game, thì tải tiếp từ chỗ dở (tiến độ lưu theo phiên bản).
-      - Không tải lại tệp không đổi: khi appVer đổi, tệp đã lưu được hỏi lại bằng ETag (If-None-Match), 304 thì giữ bản cũ.
+      - Xác minh đúng phiên bản bằng mã băm nội dung trong tai-nguyen.json (trang chính: chuỗi appVer trong trang).
+        Tệp đã xác minh và bản lưu không đổi (cùng ETag) thì không đọc lại, không hỏi mạng; tệp không đổi giữa hai phiên bản
+        cũng không tải lại. Chỉ tệp khác mã băm mới được tải, kèm header X-PIK-Chi-Mang để sw.js không trả bản lưu thay.
+      - Chỉ đánh dấu xong khi bản lưu là bản mới (đúng ETag mới hoặc đúng mã băm). Lưu không được (hết dung lượng) hay
+        nhận lại bản cũ (mất mạng mà máy vẫn báo có mạng) thì giữ bản cũ để chơi, lần sau thử lại.
       - Thiếu dung lượng: kiểm trước bằng storage.estimate; lưu không được thì dừng, bản đã lưu vẫn dùng được.
-      - Chỉ báo "Sẵn sàng" sau khi kiểm lại từng tệp có trong bộ nhớ đệm và service worker đang điều khiển trang.
+      - Chỉ báo "Sẵn sàng" sau khi mọi tệp đã xác minh đúng phiên bản và service worker đang điều khiển trang.
    2. Năm trạng thái thống nhất (window.PIK_NGOAI_TUYEN.trang_thai), lý do chi tiết ở .ly_do:
       chua-du (chua-cai, tiet-kiem, chua-san-sang, khong-ho-tro) · dang-tai (tam-dung) · san-sang ·
       mat-mang (mất mạng khi chưa tải đủ) · loi (thieu-dung-luong, tai-loi; có nút Thử lại).
       Dòng trạng thái #ntSt nằm trong Cài đặt, ngay trên số phiên bản.
    3. Chức năng cần mạng (CAN_MANG) bấm khi mất mạng: báo ngắn, giữ nguyên màn đang ở, không đổi trạng thái game.
-   Dữ liệu người chơi không bị đụng tới; tệp chỉ ghi khóa pik_ngoai_tuyen. */
+   Dữ liệu người chơi không bị đụng tới; tệp chỉ ghi khóa pik_ngoai_tuyen (mã đã xác minh theo từng tệp). */
 (function(){
 'use strict';
 var W=window,D=document,N=navigator;
@@ -36,89 +40,117 @@ function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function mb(b){return(b/1048576).toFixed(1).replace('.',',')}
 
 var NT=W.PIK_NGOAI_TUYEN={trang_thai:'chua-du',ly_do:'dang-kiem',xong:0,tong:0,byte_xong:0,byte_tong:0,can_them:0,loi:0},busy=false,cai=false,t0=Date.now();
-function getSt(){try{return JSON.parse(localStorage.getItem('pik_ngoai_tuyen'))||{}}catch(_){return{}}}
-function putSt(o){try{localStorage.setItem('pik_ngoai_tuyen',JSON.stringify(o))}catch(_){}}
+var MANG={'X-PIK-Chi-Mang':'1'}; // sw.js: mất mạng thì báo lỗi, không trả bản lưu thay
+// pik_ngoai_tuyen: {h:{đường dẫn: mã đã xác minh}, e:{đường dẫn: ETag của bản lưu lúc xác minh}}.
+// Mã là mã băm nội dung trong tai-nguyen.json; riêng trang chính "./" là "v:" + appVer (xác minh bằng chuỗi appVer trong trang).
+var st={h:{},e:{}},ver='';
+function getSt(){try{var o=JSON.parse(localStorage.getItem('pik_ngoai_tuyen'))||{};return{h:o.h||{},e:o.e||{}}}catch(_){return{h:{},e:{}}}}
+function putSt(){try{localStorage.setItem('pik_ngoai_tuyen',JSON.stringify(st))}catch(_){}}
 function set(k,why){NT.trang_thai=k;NT.ly_do=why||'';show()}
 function has(u){return caches.match(u).then(function(r){return r||null},function(){return null})}
 function err(k,why){var e=new Error(k);e.nt=k;e.why=why||'';return e}
-// chờ tới lúc ở trang chủ và trang đang hiện; trả false nếu mất mạng.
-// quiet: chỉ hỏi lại tệp đã có (đổi phiên bản), không đổi trạng thái đang hiện (vẫn "Sẵn sàng").
-function free(quiet){return new Promise(function(res){(function w(){
+// chờ tới lúc ở trang chủ và trang đang hiện; trả false nếu mất mạng
+function free(){return new Promise(function(res){(function w(){
  if(N.onLine===false)return res(false);
- if(onHome()&&!D.hidden){if(!quiet&&(NT.trang_thai!=='dang-tai'||NT.ly_do))set('dang-tai');return res(true)}
- if(!quiet&&NT.ly_do!=='tam-dung')set('dang-tai','tam-dung');setTimeout(w,2000)})()})}
+ if(onHome()&&!D.hidden){if(NT.trang_thai!=='dang-tai'||NT.ly_do)set('dang-tai');return res(true)}
+ if(NT.ly_do!=='tam-dung')set('dang-tai','tam-dung');setTimeout(w,2000)})()})}
 function ctl(){if(N.serviceWorker.controller)return Promise.resolve(true);
  return new Promise(function(res){var t=setTimeout(function(){res(!!N.serviceWorker.controller)},15000);
   N.serviceWorker.addEventListener('controllerchange',function(){clearTimeout(t);res(true)})})}
-// sw.js lưu trong lúc trả phản hồi: chờ một chút cho bản lưu xuất hiện
-function stored(u){var n=0;return(function p(){return has(u).then(function(r){return r||++n>20?!!r:wait(150).then(p)})})()}
-function one(it){
- var et=it.old&&it.old.headers.get('etag'),o=et?{cache:'no-store',headers:{'If-None-Match':et}}:{cache:'no-cache'};
- return fetch(it.url,o).then(function(r){
-  if(r.status===304)return;
-  if(!r.ok){var e=new Error('http '+r.status);e.http=r.status;throw e}
-  return r.arrayBuffer().then(function(){return stored(it.url)}).then(function(ok){if(!ok)throw err('loi','thieu-dung-luong')});
+function hex(buf){return crypto.subtle.digest('SHA-256',buf).then(function(d){var a=new Uint8Array(d),s='';for(var i=0;i<8;i++)s+=(a[i]<16?'0':'')+a[i].toString(16);return s})}
+function tok(it){return it.p==='./'?'v:'+ver:it.h}
+// nội dung buf có đúng phiên bản trong danh sách không
+function good(it,buf){
+ if(it.p==='./')return Promise.resolve(!ver||new TextDecoder().decode(buf).indexOf('>'+ver+'<')>=0);
+ if(!it.h)return Promise.resolve(true);
+ return hex(buf).then(function(x){return x===it.h});
+}
+function mark(it,et){st.h[it.p]=tok(it);st.e[it.p]=et;putSt();it.ok=true}
+// Ảnh chụp bộ nhớ đệm: mỗi bộ pik-* một lần keys() + matchAll(), thay cho từng caches.match() (chậm khi gọi lần lượt).
+// m: url phản hồi -> phản hồi (bộ tạo trước được ưu tiên, như caches.match); k: url các khóa đang có.
+function snap(){var m={},k={};return caches.keys().then(function(ns){
+ return each(ns.filter(function(n){return /^pik-/.test(n)}),function(n){return caches.open(n).then(function(c){return Promise.all([c.keys(),c.matchAll()])})
+  .then(function(rs){rs[0].forEach(function(q){k[q.url]=1});rs[1].forEach(function(r){if(r.url&&!m[r.url])m[r.url]=r})})});
+}).then(function(){return{m:m,k:k}},function(){return{m:m,k:k}})}
+// bản đang lưu đã đúng phiên bản chưa. Đã xác minh mà ETag bản lưu không đổi thì tin luôn (không đọc lại); không thì băm lại.
+function check(it,S){
+ var c=S&&S.m[it.url];
+ return(c||!S||S.k[it.url]?(c?Promise.resolve(c):has(it.url)):Promise.resolve(null)).then(function(c){
+  it.old=!!c;it.oldEt=c&&c.headers.get('etag')||'';it.ok=false;
+  if(!c)return false;
+  if(it.oldEt&&st.h[it.p]===tok(it)&&st.e[it.p]===it.oldEt){it.ok=true;return true}
+  return c.arrayBuffer().then(function(b){return good(it,b)}).then(function(ok){if(ok)mark(it,it.oldEt);return ok});
  });
 }
-// kiểm lại: mọi tệp trong danh sách (và chính danh sách) có trong bộ nhớ đệm, service worker đang điều khiển trang
-function verify(items,base){
- if(!N.serviceWorker.controller||!items.length)return Promise.resolve(false);
- return Promise.all([stored(new URL('tai-nguyen.json',base).href)].concat(items.map(function(it){return has(it.url)})))
-  .then(function(rs){return rs.every(Boolean)});
+// sau khi tải: chờ sw.js lưu xong rồi xác nhận bản lưu là bản mới (đúng ETag mới, hoặc đúng mã băm khi không có ETag)
+function confirm(it,et){var n=0;return(function p(){return has(it.url).then(function(c){
+  if(!c)return false;
+  if(et)return(c.headers.get('etag')||'')===et;
+  return c.arrayBuffer().then(function(b){return good(it,b)});
+ }).then(function(ok){if(ok){mark(it,et);return true}return ++n>20?false:wait(150).then(p)})})()}
+function one(it){
+ return fetch(it.url,{cache:'no-cache',headers:MANG}).then(function(r){
+  if(!r.ok){var e=new Error('http '+r.status);e.http=r.status;throw e}
+  var et=r.headers.get('etag')||'';
+  return r.arrayBuffer().then(function(b){return good(it,b)}).then(function(ok){
+   if(!ok){
+    if(it.old&&et&&et===it.oldEt)throw err('mat-mang'); // nhận lại đúng bản đang lưu: phản hồi từ bộ nhớ chứ không từ mạng
+    var e=new Error('khac');e.http='khac';throw e;        // máy chủ trả nội dung khác danh sách (đang triển khai dở)
+   }
+   return confirm(it,et);
+  }).then(function(ok){if(!ok)throw err('loi','thieu-dung-luong')}); // không lưu được: bản cũ vẫn còn, lần sau thử lại
+ },function(e){if(e&&e.nt)throw e;throw err('mat-mang')});
 }
+function each(list,f){return list.reduce(function(p,x){return p.then(function(){return f(x)})},Promise.resolve())}
 
 function run(force){
  if(force)cai=true; // vừa cài từ tab trình duyệt: các lần sau cũng tính là đã cài
  if(busy)return;
- if(!W.caches||!N.serviceWorker||!W.fetch||!W.Promise){set('chua-du','khong-ho-tro');return}
+ if(!W.caches||!N.serviceWorker||!W.fetch||!W.Promise||!W.crypto||!crypto.subtle||!W.TextDecoder){set('chua-du','khong-ho-tro');return}
  busy=true;NT.loi=0;
- var canDl=cai||installed();
+ var canDl=cai||installed(),items=[],base=D.baseURI||location.href,listOffline=false;
  if(canDl)try{if(N.storage&&N.storage.persist)N.storage.persist().catch(function(){})}catch(_){}
- var ver=((D.getElementById('appVer')||{}).textContent||'').trim(),st=getSt(),items=[],base=D.baseURI||location.href,miss=0;
- if(st.v!==ver||!st.da)st={v:ver,da:{}};
- function prog(){NT.xong=0;NT.byte_xong=0;items.forEach(function(it){if(it.ok||it.old){NT.xong++;NT.byte_xong+=it.b}});show()}
- function step(i){
-  if(i>=items.length)return Promise.resolve();
-  var it=items[i];if(it.ok)return step(i+1);
-  var dl=!it.old; // tải mới (thiếu) hay chỉ hỏi lại tệp đã có
-  return free(!dl&&!miss).then(function(on){
-   if(!on)throw err(miss?'mat-mang':'san-sang');
-   return one(it)}).then(function(){
-   it.ok=true;st.da[it.p]=1;putSt(st);if(dl)miss--;prog();return step(i+1);
-  },function(e){
+ ver=((D.getElementById('appVer')||{}).textContent||'').trim();st=getSt();
+ function prog(){NT.xong=0;NT.byte_xong=0;NT.can_them=0;items.forEach(function(it){if(it.ok){NT.xong++;NT.byte_xong+=it.b}else NT.can_them+=it.b});show()}
+ function step(it){
+  if(it.ok)return;
+  return free().then(function(on){if(!on)throw err('mat-mang');return one(it)}).then(prog,function(e){
    if(e&&e.nt)throw e;
-   if(e&&e.http){NT.loi++;return step(i+1)} // lỗi phía máy chủ: bỏ qua, lần sau thử lại
-   throw err(miss?'mat-mang':'san-sang');    // đứt mạng giữa chừng
+   if(e&&e.http){NT.loi++;return} // lỗi phía máy chủ: bỏ qua tệp này, lần sau thử lại
+   throw err('mat-mang');
   });
  }
- ctl().then(function(ok){if(!ok)throw err('chua-du','chua-san-sang');return fetch('tai-nguyen.json',{cache:'no-cache'})})
- .then(function(r){if(!r.ok)throw err('loi','tai-loi');return r.json()},function(e){if(e&&e.nt)throw e;throw err('mat-mang')})
+ ctl().then(function(ok){
+  if(!ok)throw err('chua-du','chua-san-sang');
+  return fetch('tai-nguyen.json',{cache:'no-cache',headers:MANG}).then(null,function(){
+   // mất mạng: dùng danh sách đã lưu để kiểm bản offline hiện có, không tải gì
+   listOffline=true;return has(new URL('tai-nguyen.json',base).href).then(function(r){if(!r)throw err('mat-mang');return r});
+  });
+ }).then(function(r){if(!r.ok)throw err('loi','tai-loi');return r.json()})
  .then(function(j){
-  items=(j.tep||[]).map(function(e){return{p:e[0],b:+e[1]||0,url:new URL(e[0],base).href}});
+  items=(j.tep||[]).map(function(e){return{p:e[0],b:+e[1]||0,h:e[2]||null,url:new URL(e[0],base).href}});
   NT.tong=items.length;NT.byte_tong=items.reduce(function(s,it){return s+it.b},0);
-  return Promise.all(items.map(function(it){return has(it.url).then(function(r){it.old=r;it.ok=!!(r&&st.da[it.p])})}));
+  return snap().then(function(S){return each(items,function(it){return check(it,S)})}); // lần lượt từng tệp, không nạp cùng lúc 15 MB
  }).then(function(){
-  miss=0;NT.can_them=0;items.forEach(function(it){if(!it.old){miss++;NT.can_them+=it.b}});prog();
-  // đủ tệp: báo sẵn sàng sau khi kiểm lại; còn hỏi lại tệp đổi phiên bản thì làm nền, không đổi trạng thái
-  if(!miss)return verify(items,base).then(function(ok){if(!ok)throw err('chua-du','chua-san-sang');set('san-sang')});
+  prog();
+  var pend=items.filter(function(it){return!it.ok});
+  if(!pend.length)return; // đủ và đúng phiên bản
+  if(listOffline||N.onLine===false)throw err('mat-mang');
   if(!canDl)throw err('chua-du','chua-cai');
   var c=N.connection;if(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))throw err('chua-du','tiet-kiem');
-  if(N.onLine===false)throw err('mat-mang');
-  if(N.storage&&N.storage.estimate)return N.storage.estimate().then(function(q){
-   if(q&&q.quota&&q.quota-(q.usage||0)<NT.can_them*1.2+5242880)throw err('loi','thieu-dung-luong')},function(e){if(e&&e.nt)throw e});
- }).then(function(){
-  if(!canDl)return; // chưa cài: chỉ kiểm, không tải hay hỏi lại
-  var c=N.connection;if(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))return;
-  if(miss)set('dang-tai');
-  return wait(t0+5000-Date.now()).then(function(){return step(0)}); // để trang mở xong rồi mới tải
+  return(N.storage&&N.storage.estimate?N.storage.estimate().then(function(q){
+   if(q&&q.quota&&q.quota-(q.usage||0)<NT.can_them*1.2+5242880)throw err('loi','thieu-dung-luong')},function(e){if(e&&e.nt)throw e}):Promise.resolve())
+  .then(function(){set('dang-tai');return wait(t0+5000-Date.now())}) // để trang mở xong rồi mới tải
+  .then(function(){return each(pend,step)});
  }).then(function(){
   if(NT.loi)throw err('loi','tai-loi');
-  return verify(items,base).then(function(ok){if(!ok)throw err(miss?'loi':'chua-du',miss?'tai-loi':'chua-san-sang');st.xong=1;putSt(st);set('san-sang')});
- }).then(null,function(e){
-  var k=e&&e.nt||'mat-mang';
-  if(k==='san-sang')return verify(items,base).then(function(ok){set(ok?'san-sang':'chua-du',ok?'':'chua-san-sang')});
-  set(k,e&&e.why);
- }).then(function(){
+  // kiểm lại toàn bộ trước khi báo sẵn sàng (đã xác minh và bản lưu không đổi thì không đọc lại)
+  return snap().then(function(S){return each(items,function(it){return check(it,S)})}).then(function(){prog();
+   if(!N.serviceWorker.controller||!items.length||items.some(function(it){return!it.ok}))throw err('loi','tai-loi');
+   return has(new URL('tai-nguyen.json',base).href).then(function(r){if(!r)throw err('loi','tai-loi');set('san-sang')});
+  });
+ }).then(null,function(e){set(e&&e.nt||'mat-mang',e&&e.why)})
+ .then(function(){
   busy=false;
   if(NT.trang_thai==='mat-mang')setTimeout(function(){if(NT.trang_thai==='mat-mang')run()},60000);
  });

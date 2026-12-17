@@ -6,6 +6,7 @@
    Ghi lỗi (ví dụ QuotaExceededError) thì giữ bản lưu cũ của mục đó, nhường chỗ bằng cách xóa vài mục cũ khác.
    Trang chính luôn được giữ: không bị xóa khi quá MAX hay khi nhường chỗ, và được chép trước tiên khi đổi CACHE.
    Bộ tài nguyên offline (tai-nguyen.json) không bị xóa khi nhường chỗ, và chỉ bị xóa sau mục khác khi quá MAX.
+   Yêu cầu có header X-PIK-Chi-Mang (tải sẵn của ngoai-tuyen.js) mất mạng thì báo lỗi, không trả bản lưu thay.
    Đổi CACHE: khi service worker mới chạy, chép các mục còn được phép lưu sang CACHE mới rồi mới xóa bản cũ,
    để mất mạng ngay sau khi cập nhật vẫn mở được. Chép lỗi thì chỉ giữ trang chính hợp lệ của bản cũ. */
 const CACHE='pik-v2';
@@ -163,6 +164,8 @@ self.addEventListener('fetch',e=>{
       }
       return res;
     }catch(err){
+      // ngoai-tuyen.js tải sẵn bằng header này: cần biết mạng có thật sự trả bản mới không, nên không trả bản lưu thay
+      if(r.headers.get('x-pik-chi-mang'))throw err;
       const hit=await lookup(key);
       if(hit)return hit;
       if(r.mode==='navigate'){const home=await lookup(new Request(u.origin+'/'));if(home)return home}

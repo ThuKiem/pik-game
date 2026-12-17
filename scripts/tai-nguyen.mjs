@@ -1,9 +1,10 @@
 // Danh sách tài nguyên để bản PWA đã cài chơi được khi mất mạng: site/tai-nguyen.json.
 // site/cai-game.js đọc tệp này rồi tải trước từng tệp qua service worker (site/sw.js lưu vào bộ nhớ đệm).
-// Chạy lại sau khi thêm, xóa hoặc đổi tên tệp trong site/:   node scripts/tai-nguyen.mjs
+// Chạy lại sau khi thêm, xóa, đổi tên hoặc sửa nội dung tệp trong danh sách:   node scripts/tai-nguyen.mjs
 // Kiểm thử src/sw.test.mjs báo lỗi nếu danh sách lệch với các tệp thật.
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 
 const SITE = fileURLToPath(new URL('../site/', import.meta.url));
@@ -34,8 +35,13 @@ function walk(dir, base = '') {
   return out;
 }
 
-/** Danh sách theo đúng quy tắc ở trên: [[đường dẫn, số byte], ...]. index.html ghi là "./": trang mở bằng địa chỉ gốc.
-    Số byte chỉ để hiện tiến trình; kiểm thử chỉ so đường dẫn, nên sửa nội dung tệp không bắt chạy lại script. */
+/** Mã băm nội dung: 16 ký tự hex đầu của SHA-256. site/ngoai-tuyen.js tính đúng như vậy bằng crypto.subtle. */
+export const bam = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
+
+/** Danh sách theo đúng quy tắc ở trên: [[đường dẫn, số byte, mã băm], ...]. index.html ghi là "./" (trang mở bằng địa chỉ
+    gốc) và không có mã băm: trang đổi ở mọi PR (appVer), nên được xác minh bằng chuỗi appVer trong nội dung.
+    Mã băm để biết bản đã lưu đúng phiên bản chưa; sửa nội dung một tệp trong danh sách thì phải chạy lại script
+    (src/sw.test.mjs báo lỗi nếu lệch). Số byte chỉ để hiện tiến trình. */
 export function lap(site = SITE) {
   const files = walk(site).filter(p => !BO.some(r => r.test(p)));
   const rank = p => NHOM.findIndex(f => f(p));
@@ -44,7 +50,8 @@ export function lap(site = SITE) {
   return {
     ghi_chu: 'Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.',
     byte,
-    tep: files.map(p => [p === 'index.html' ? './' : p, fs.statSync(path.join(site, p)).size]),
+    tep: files.map(p => p === 'index.html' ? ['./', fs.statSync(path.join(site, p)).size, null]
+      : [p, fs.statSync(path.join(site, p)).size, bam(fs.readFileSync(path.join(site, p)))]),
   };
 }
 
