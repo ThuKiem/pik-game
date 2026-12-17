@@ -342,3 +342,16 @@ test('Hỏi lại bằng ETag: 304 trả nguyên cho trang, không ghi đè bả
   assert.equal(b.res.status,200);
   assert.equal(await (await ca.match(new Request(ORIGIN+'/moon.glb'))).text(),'v2');
 });
+
+// ---- site/ngoai-tuyen.js: tải sẵn, trạng thái offline, chặn nhẹ chức năng cần mạng
+const NTJS=fs.readFileSync(new URL('ngoai-tuyen.js',SITE),'utf8');
+test('ngoai-tuyen.js: được nạp trong <head> sau cai-game.js; chức năng cần mạng trỏ tới ID có thật; chỉ ghi khóa của riêng nó',()=>{
+  const HTML=fs.readFileSync(new URL('index.html',SITE),'utf8');
+  assert.match(HTML,/<script src="cai-game\.js"><\/script>\n<script src="may-app\.js"><\/script>\n<script src="ngoai-tuyen\.js"><\/script>/);
+  const ids=[...NTJS.match(/CAN_MANG=\[([\s\S]*?)\n\];/)[1].matchAll(/\['(\w+)','/g)].map(m=>m[1]);
+  assert.deepEqual(ids,['bMp','bOnl','hAcc','bAccS']);
+  for(const id of ids)assert.ok(HTML.includes(`id="${id}"`)||HTML.includes(`b.id='${id}'`),id);
+  assert.deepEqual([...new Set([...NTJS.matchAll(/localStorage\.(?:setItem|removeItem)\('([^']+)'/g)].map(m=>m[1]))],['pik_ngoai_tuyen']);
+  for(const k of ['chua-du','dang-tai','san-sang','mat-mang','loi'])assert.ok(NTJS.includes(`'${k}'`),k);
+  assert.ok(!/=>|\basync\b|\bawait\b|\blet\b|\bconst\b|`/.test(NTJS.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\/\/.*$/gm,'')),'ES5: tệp còn chạy trong trình duyệt nhúng cũ');
+});

@@ -71,3 +71,39 @@ Lần đo đầu cho kết quả tăng 250 phần tử mỗi vòng. Nguyên nhâ
   Trên máy thử chặn mọi máy ngoài localhost, sân 3D đã khởi động, nạp nhân vật và mở lại được khi mất mạng.
   Khung hình, bộ nhớ trong trận và thời gian tải mô hình trên thiết bị thật vẫn chưa đo.
 - Chưa thử thật luồng cập nhật bằng ETag (`cai-game.js`) qua một lần triển khai Cloudflare Pages.
+
+## 6. Chơi offline sau khi tải đủ (PR #113)
+
+Bản PWA đã cài (mở từ biểu tượng trên màn hình chính, hoặc ngay sau khi cài từ tab trình duyệt) tự tải nền mọi tài nguyên cần để chơi khi mất mạng. Tài nguyên gồm Three.js, cả 6 nhân vật kể cả nhân vật chưa từng chọn, sân, âm thanh và ảnh: 104 tệp, 15,3 MB.
+
+| Phần | Tệp | Việc |
+|---|---|---|
+| Danh sách | `site/tai-nguyen.json`, sinh bằng `node scripts/tai-nguyen.mjs` | Đường dẫn và số byte từng tệp, theo thứ tự: phần mở game, Three.js, mô hình, sân, ảnh. Bỏ tệp chỉ máy chủ web dùng, trang riêng (`shop/`, `rewards/`), giấy tờ và `ian.glb` (game dùng `ian.vrm`). Thêm, xóa hay đổi tên tệp trong `site/` thì chạy lại script; `src/sw.test.mjs` báo lỗi nếu danh sách lệch. |
+| Tải sẵn và trạng thái | `site/ngoai-tuyen.js` (mới, ES5, nạp sau `cai-game.js`) | Tải nền từng tệp qua service worker, chỉ khi đang ở trang chủ và trang đang hiện (vào trận thì tạm dừng). Mất mạng thì dừng, có mạng lại hoặc mở lại game thì tải tiếp. Khi appVer đổi, tệp đã lưu được hỏi lại bằng ETag (`If-None-Match`), máy chủ trả 304 thì không tải lại. Kiểm dung lượng trước (`storage.estimate`) và xin lưu trữ bền (`storage.persist`). Bỏ qua khi bật Tiết kiệm dữ liệu hoặc mạng 2G. |
+| Giữ bản offline | `site/sw.js` | Hết dung lượng thì không xóa mục thuộc `tai-nguyen.json` (cả chính danh sách) để nhường chỗ. Quá 200 mục thì xóa mục ngoài bộ này trước. |
+| Chức năng cần mạng | `site/ngoai-tuyen.js` (`CAN_MANG`) | Bấm Tạo phòng chơi, Xếp hạng hay Tài khoản khi mất mạng thì hiện một dòng báo ngắn và ở nguyên màn đang mở. |
+
+Năm trạng thái thống nhất (`window.PIK_NGOAI_TUYEN.trang_thai`, lý do ở `.ly_do`). Dòng `#ntSt` hiện trong Cài đặt, ngay trên số phiên bản; màu, cỡ chữ, khoảng cách lấy từ CSS variables `--nt-*`.
+
+| Trạng thái | Lý do | Dòng hiện |
+|---|---|---|
+| `chua-du` | `chua-cai`, `tiet-kiem`, `chua-san-sang`, `khong-ho-tro` | Chưa tải đủ, kèm lý do. Chưa cài thì gợi ý cài để tải sẵn. |
+| `dang-tai` | `tam-dung` khi đang trong trận | Phần trăm và số MB, có thanh tiến trình. Vẫn chơi được trong lúc tải. |
+| `san-sang` | | “Sẵn sàng chơi offline.” Chỉ hiện sau khi kiểm lại từng tệp và chính danh sách đều có trong bộ nhớ đệm, và service worker đang điều khiển trang. |
+| `mat-mang` | | Mất mạng khi chưa tải đủ, kèm phần trăm. Tự tải tiếp khi có mạng. |
+| `loi` | `thieu-dung-luong`, `tai-loi` | Báo lỗi, có nút **Thử lại**. |
+
+Dữ liệu người chơi không bị đụng tới: tệp chỉ ghi khóa `pik_ngoai_tuyen` (phiên bản và tiến độ tải).
+
+Kiểm trên Chrome headless, máy chủ thử có ETag và 304 như Cloudflare Pages, giả bản đã cài bằng `display-mode: standalone`:
+- **Cài mới:** bắt đầu tải sau khoảng 10 giây. Rời trang chủ thì dừng hẳn (0 yêu cầu trong 5 giây). Đứt mạng ở 46% chuyển sang `mat-mang`; có mạng lại thì tải tiếp và xong sau 48 giây. Tổng cộng tải đúng 15,3 MB, không tệp nào tải hai lần, đủ 104/104 tệp.
+- **Tắt mạng, đóng rồi mở lại:** báo `san-sang`, máy chủ không nhận yêu cầu nào. Ba trận với nhân vật chưa từng chọn đều chạy đến hết: `ian`–`su` đơn, `lyn`–`kens` đôi, `su`–`ian` đôi.
+- **Cập nhật** (đổi appVer và một module): chỉ tải lại `index.html` và module đó (0,6 MB); 120 tệp còn lại nhận 304. Trạng thái vẫn là `san-sang` trong lúc hỏi lại. Khi mất mạng thì dùng được bản mới.
+- **Chưa cài** cho `chua-du/chua-cai`; **Tiết kiệm dữ liệu** cho `chua-du/tiet-kiem`; **thiếu dung lượng** cho `loi/thieu-dung-luong` có nút Thử lại, bấm khi đủ chỗ thì thành `san-sang`.
+- **Xóa một mô hình khỏi bộ nhớ đệm rồi mở lại:** không báo sẵn sàng; chuyển `dang-tai` rồi mới `san-sang`.
+- **Mất mạng, bấm Tạo phòng chơi, Tài khoản (ở trang chủ và trong Cài đặt):** ở nguyên màn, hiện dòng báo. Có mạng lại thì vào được như cũ.
+
+Chưa kiểm:
+- Trên máy Android, iPhone và Windows thật.
+- `storage.persist()` bị từ chối trong Chrome headless. Trình duyệt thật thường cho phép với PWA đã cài, nhưng chưa xác nhận.
+- iPhone: bản thêm vào màn hình chính có bộ nhớ riêng với Safari, nên tự tải sẵn khi mở từ biểu tượng; chưa thử trên máy thật.
