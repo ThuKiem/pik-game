@@ -5,18 +5,32 @@ export function viewFor(me){
  return {side,f,order,pair:a=>[a[side],a[1-side]],team:i=>i===side?0:1,
   local:p=>({x:p.x*f,y:p.y,z:p.z*f})};
 }
+// Ghế đủ để vào sân: người đang nối, hoặc người đã rớt (off) hay bỏ trận (gone) mà BOT đã cầm ghế.
+// Ghế còn chờ người thật vào lần đầu (máy chủ gửi conn 'off' với controller 'human') vẫn phải chờ.
+export const seatReady=p=>p.conn==='on'||(p.controller==='bot'&&(p.conn==='off'||p.conn==='gone'));
 export function roster(rows,characters){
  const players={};
  for(const p of rows){
-  if(!seats.includes(p.seat)||p.conn!=='on')continue;
+  if(!seats.includes(p.seat)||!seatReady(p))continue;
   const char=characters.includes(p.char)?p.char:'kens';
   const name=String(p.name??'').replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,24)||p.seat;
   players[p.seat]={name,char};
  }
  return players;
 }
+const profileOf=p=>({seat:p.seat,name:p.name,char:p.char,conn:p.conn,controller:p.controller});
 export function court(room,Trajectory,events){
  const ms=()=>performance.now()/1000,buffers=new Map();
+ function liveSeats(){
+  const m=room.state?.seats;if(!m||typeof m.values!=='function')return null;
+  const a=Array.from(m.values(),profileOf);return a.length?a:null;
+ }
+ // Khi chưa vào sân, tin seat/control vẫn cập nhật ghế trong snapshot (để danh sách không đứng ở bản cũ).
+ function patchSeat(k,e){
+  const row=c.snapshot?.seats?.find(p=>p.seat===e.seat);if(!row)return;
+  if(k==='seat'&&e.conn)row.conn=e.conn;
+  if(k==='control'&&e.controller)row.controller=e.controller;
+ }
  let offset=null,best=Infinity,scale=1,seq=-1,ready=false,closed=false,syncing=false;
  const c={room,duo:true,opp:{name:''},phase:'waiting',left:false,tr:null,score:[0,0],sent:{move:0,hit:0,serve:0},rejects:[],
   now:()=>offset===null?0:ms()*scale+offset,synced:()=>offset!==null,
@@ -24,6 +38,11 @@ export function court(room,Trajectory,events){
   hit:(t,kind,aim,rel)=>send('hit',{t,kind,aim:aim*c.f,rel}),
   serve:(k,aim)=>send('serve',{k,aim:aim*c.f}),
   leave:()=>{stop();return Promise.resolve()},stop,
+  // Danh sách ghế mới nhất khi chưa vào sân: trạng thái phòng đang có (luôn mới, không phụ thuộc
+  // việc onStateChange hay welcome tới trước), rồi bản từ onStateChange, rồi snapshot của welcome.
+  seatList:()=>liveSeats()||c.profiles||c.snapshot?.seats||[],
+  // Hỏi lại máy chủ khi danh sách ghế đứng yên (máy chủ trả welcome khi trận chưa bắt đầu).
+  resync:()=>{if(!closed&&!c.left)room.send('sync',{})},
   start(){ready=true;if(c.snapshot)restore(c.snapshot);ping()},
   ballAt(t){
    if(!c.tr)return null;
@@ -84,9 +103,10 @@ export function court(room,Trajectory,events){
   const t=ms(),r=t-m.c;if(r>best*1.5)return;
   best=Math.min(best,r);offset=m.t+(r/2-t)*scale;
  });
- on('snapshot',s=>{if(ready&&s.seq>=seq)restore(s)});
+ on('snapshot',s=>{if(!ready){if(c.snapshot)c.snapshot=s;return}if(s.seq>=seq)restore(s)});
  for(const k of ['control','seat','serve','launch','assign','point','pause','resume','end','countdown'])on(k,e=>{
-  if(!ready||e.seq<seq||(e.seq===seq&&k!=='end'))return;
+  if(!ready){if(k==='seat'||k==='control')patchSeat(k,e);return}
+  if(e.seq<seq||(e.seq===seq&&k!=='end'))return;
   if(e.seq>seq+1&&!syncing){syncing=true;send('sync',{})}
   seq=e.seq;apply(k,e);
  });
@@ -98,7 +118,7 @@ export function court(room,Trajectory,events){
  on('cancel',()=>events.quit('Phòng đã hủy'));
  room.onStateChange(s=>{
   if(closed||!c.me)return;
-  if(!ready)c.profiles=Array.from(s.seats.values(),p=>({seat:p.seat,name:p.name,char:p.char,conn:p.conn}));
+  if(!ready)c.profiles=Array.from(s.seats.values(),profileOf);
   const t=c.now();
   s.seats.forEach((p,key)=>{
    if(key===c.me&&!c.bot)return;
