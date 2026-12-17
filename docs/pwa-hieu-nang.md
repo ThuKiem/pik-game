@@ -121,16 +121,22 @@ Từ #115, bản đã cài không còn giữ tài nguyên offline theo từng t�
 | Bộ nhớ | Khóa | Nội dung |
 |---|---|---|
 | `kho-pik-tep` | `/__kho/<mã băm>` | Mỗi nội dung lưu một lần. Hai phiên bản dùng chung tệp không đổi. |
-| `kho-pik-ban` | `/__kho/ban/<id>` | Bảng của một phiên bản: đường dẫn sang mã băm. `id` là mã băm của bảng, gồm cả mã băm `index.html`, nên hai bản cùng appVer khác nội dung là hai bản. |
+| `kho-pik-ban` | `/__kho/ban/<id>` | Bảng của một phiên bản: đường dẫn sang mã băm. `id` là `bam_ds` của `tai-nguyen.json`, tức mã băm của mọi cặp (đường dẫn, mã băm), gồm cả `index.html`. Vì vậy hai bản cùng appVer khác nội dung là hai bản. |
 | `kho-pik-ban` | `/__kho/hien-tai` | Con trỏ `{id}` tới phiên bản đang dùng; `{id, tat:true}` khi bật công tắc quay lui. |
 
 **Cập nhật** (`site/ngoai-tuyen.js`, chỉ bản đã cài, các tab lần lượt nhờ Web Locks):
-1. Lấy `tai-nguyen.json` và `index.html` thẳng từ mạng (header `X-PIK-Chi-Mang`), băm trang chính, tính `id`. Trùng con trỏ và đủ nội dung thì báo sẵn sàng, không tải gì.
+1. Lấy `tai-nguyen.json` thẳng từ mạng (header `X-PIK-Chi-Mang`) và **kiểm danh sách**:
+   - không rỗng, `so_tep` đúng số mục, có trang chính `./`;
+   - đường dẫn tương đối hợp lệ (không `..`, `/api/`, `__kho` hay tệp bắt đầu bằng `_`) và không trùng;
+   - mã băm đúng dạng 16 ký tự hex;
+   - `bam_ds` khớp các mục, nên danh sách bị cắt hay sửa dở đều bị phát hiện mà không cần gắn cứng số tệp.
+
+   Danh sách sai thì không ghi kho, không chuyển con trỏ, không dọn. Sau đó lấy `index.html`: trang phải **đúng mã băm `./` trong danh sách** và được phép lưu, nếu không thì dừng (máy chủ đang triển khai dở). Trùng con trỏ và đủ nội dung thì báo sẵn sàng, không tải gì.
 2. Ghi bảng phiên bản mới trước, để bước dọn không xóa nội dung đang chuẩn bị.
 3. Chép tệp đúng mã băm đang có: trang chính vừa tải, và các tệp đang nằm trong `pik-v2` (người dùng v.112–114 không phải tải lại).
-4. Tải phần còn thiếu, chỉ khi ở trang chủ (vào trận thì tạm dừng). Băm nội dung trước khi lưu; sai mã băm hay 404 thì không lưu.
-5. **Chỉ chuyển con trỏ khi mọi nội dung của bản mới đã có trong kho.** Mất mạng, hết dung lượng (khi ghi nội dung hay ghi con trỏ), tệp sai hay thiếu, hoặc đóng trình duyệt giữa chừng thì con trỏ đứng yên: bản cũ vẫn trọn vẹn, lần sau làm tiếp và không tải lại phần đã có.
-6. Sau khi chuyển: xóa nội dung và bảng không còn phiên bản nào dùng. Nếu service worker đang chạy đọc được kho (hỏi bằng `postMessage('pik-kho?')`; `sw.js` v.114 không trả lời) thì bỏ bản trùng trong `pik-v2`, chỉ giữ trang chính và `tai-nguyen.json`.
+4. Tải phần còn thiếu, chỉ khi ở trang chủ (vào trận thì tạm dừng). Băm nội dung trước khi lưu; sai mã băm hay 404 thì không lưu. **Mọi đường vào kho** (trang chính, tệp tải mới, tệp chép từ `pik-v2`) đều kiểm phản hồi gốc như `storable()` của `sw.js`: `Cache-Control: private` hay `no-store`, hoặc `Vary: *`, thì không lưu.
+5. **Chỉ chuyển con trỏ khi mọi nội dung của bản mới đã có trong kho**, và ngay trước khi chuyển, hỏi lại danh sách (thường chỉ 304): nếu máy chủ đã phục vụ bản khác thì không chuyển, để không chuyển lùi hay chồng lên bản mới hơn mà tab khác vừa chuyển. Mất mạng, hết dung lượng (khi ghi nội dung hay ghi con trỏ), tệp sai hay thiếu, hoặc đóng trình duyệt giữa chừng thì con trỏ đứng yên: bản cũ vẫn trọn vẹn, lần sau làm tiếp và không tải lại phần đã có.
+6. Sau khi chuyển: xóa bảng và nội dung không còn phiên bản nào dùng. Bảng được giữ gồm: bảng của con trỏ hiện tại (đọc lại), bảng của tab đang chạy, và **khi trình duyệt không có Web Locks** thì cả các bảng ghi trong 1 giờ qua, vì tab khác có thể đang chuẩn bị (hoãn dọn). Nội dung được giữ là mọi mã băm của các bảng đó. Nếu service worker đang chạy đọc được kho (hỏi bằng `postMessage('pik-kho?')`; `sw.js` v.114 không trả lời) thì bỏ bản trùng trong `pik-v2`, chỉ giữ trang chính và `tai-nguyen.json`.
 
 **`site/sw.js`:**
 - Khi mất mạng, tệp có trong phiên bản đang dùng lấy từ kho; điều hướng lấy trang chính của phiên bản đó.
@@ -155,5 +161,7 @@ Nếu revert mà chưa qua bước 1, v.114 vẫn chạy: nó tải lại vào `
 | Đang tải dở bản mới (3 mô hình và một module đổi) | 18,5 MB |
 | Sau khi chuyển và dọn | 16,6 MB |
 | Sau khi bật công tắc quay lui (kho và `pik-v2` cùng giữ) | khoảng 31–33 MB |
+
+**Quy tắc cho mọi PR:** `tai-nguyen.json` có mã băm của `index.html`, mà `index.html` đổi ở mọi PR (appVer), nên **mọi PR phải chạy `node scripts/tai-nguyen.mjs`** sau khi chốt appVer. `src/sw.test.mjs` báo lỗi nếu quên. Không có vòng phụ thuộc mã băm: `index.html` không chứa mã băm nào của danh sách.
 
 **Đợt B (chưa làm):** ghim phiên bản theo từng trang đang mở cả khi có mạng. Kho này là nền cho việc đó: mỗi trang chỉ cần nhớ `id` phiên bản của mình, `sw.js` lấy tệp theo bảng của `id` đó và giữ lại các bảng còn trang dùng.

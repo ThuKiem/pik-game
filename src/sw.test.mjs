@@ -278,9 +278,11 @@ const TN=JSON.parse(fs.readFileSync(new URL('../site/tai-nguyen.json',import.met
 const SITE=new URL('../site/',import.meta.url);
 
 test('tai-nguyen.json khớp các tệp trong site/ (lệch thì chạy: node scripts/tai-nguyen.mjs)',()=>{
-  // đường dẫn và mã băm nội dung (trang chính không có mã băm, xác minh bằng appVer)
-  assert.deepEqual(TN.tep.map(e=>[e[0],e[2]]),lap().tep.map(e=>[e[0],e[2]]));
-  assert.equal(TN.tep.find(e=>e[0]==='./')[2],null);
+  // đường dẫn và mã băm nội dung, kể cả trang chính; so_tep và bam_ds khớp các mục
+  const L=lap();
+  assert.deepEqual(TN.tep.map(e=>[e[0],e[2]]),L.tep.map(e=>[e[0],e[2]]));
+  assert.match(TN.tep.find(e=>e[0]==='./')[2],/^[0-9a-f]{16}$/);
+  assert.equal(TN.so_tep,TN.tep.length);assert.equal(TN.bam_ds,bamDs(TN.tep));
   for(const [p,b] of TN.tep){
     assert.ok(fs.existsSync(new URL(p==='./'?'index.html':p,SITE)),p);
     assert.ok(Number.isInteger(b)&&b>0,p);
@@ -370,11 +372,11 @@ test('sw: yêu cầu có X-PIK-Chi-Mang khi mất mạng báo lỗi, không tr�
 // ==== Kho phiên bản (Đợt A): kho theo mã băm, chuyển phiên bản offline trọn gói ====================================
 // "Thế giới" giả: một máy chủ, bộ nhớ đệm dùng chung (nhiều bộ, matchAll, giả hết dung lượng), sw.js thật và các trang
 // chạy ngoai-tuyen.js thật. Mọi yêu cầu của trang đi qua sw.js như trong trình duyệt.
-import {bam} from '../scripts/tai-nguyen.mjs';
+import {bam,bamDs} from '../scripts/tai-nguyen.mjs';
 const SW_V114=fs.readFileSync(new URL('./mau/sw-v114.js',import.meta.url),'utf8');
 const NT_NEW=fs.readFileSync(new URL('ngoai-tuyen.js',SITE),'utf8');
 function world(){
-  const W={files:new Map(),up:true,ops:0,net:[],quota:()=>false,dropAfter:Infinity,served:0,ls:new Map()};
+  const W={files:new Map(),up:true,ops:0,net:[],quota:()=>false,dropAfter:Infinity,served:0,ls:new Map(),gate:{},tabFiles:{}};
   // ---- bộ nhớ đệm
   const store=new Map(); // tên -> Map(url -> {status, headers, body, url})
   const key=q=>typeof q==='string'?q:q.url;
@@ -399,11 +401,12 @@ function world(){
   // ---- máy chủ
   async function net(req){
     const u=new URL(req.url);
+    const tab=req.headers.get('x-tab');if(tab&&W.gate[tab]){const g=W.gate[tab](u.pathname);if(g)await g}
     if(!W.up||W.served>=W.dropAfter)throw new TypeError('Failed to fetch');
     W.served++;W.net.push(u.pathname);
-    const f=W.files.get(u.pathname==='/'?'/':u.pathname);
+    const f=(tab&&W.tabFiles[tab]||W.files).get(u.pathname==='/'?'/':u.pathname);
     // như trình duyệt: phản hồi mạng có url và type, clone() giữ nguyên
-    const mk=()=>{const r=f?new Response(f.body,{status:200,headers:{etag:f.etag,'content-type':f.type}}):new Response('',{status:404});
+    const mk=()=>{const r=f?new Response(f.body,{status:200,headers:{etag:f.etag,'content-type':f.type,...(f.extra||{})}}):new Response('',{status:404});
       Object.defineProperty(r,'url',{value:req.url});Object.defineProperty(r,'type',{value:'basic'});Object.defineProperty(r,'clone',{value:mk});return r};
     return mk();
   }
@@ -427,7 +430,7 @@ function world(){
     controller:{postMessage:m=>{if(sw.message)sw.message({data:m,source:{postMessage:d=>ls.slice().forEach(f=>f({data:d}))}})}}}}
   // ---- trang (ngoai-tuyen.js thật). Khóa Web Locks giả: lần lượt; đóng trang thì nhả khóa.
   let lockQ=Promise.resolve();
-  function page(appVer,{installed=true,locks=true,src=NT_NEW}={}){
+  function page(appVer,{installed=true,locks=true,src=NT_NEW,tab=''}={}){
     const on={},el={appVer:{textContent:appVer},home:{hidden:false}};let alive=true,release=null;
     const Wn={
       matchMedia:q=>({matches:installed&&/standalone/.test(q)}),
@@ -435,7 +438,7 @@ function world(){
       navigator:{get onLine(){return true},serviceWorker:swPort(),storage:{estimate:async()=>({quota:1e12,usage:0}),persist:async()=>true},
         locks:locks?{request:(n,f)=>{const run=lockQ.then(()=>alive?new Promise((res,rej)=>{release=res;Promise.resolve().then(f).then(res,rej)}):undefined);lockQ=run.catch(()=>{});return run}}:undefined},
       localStorage:{getItem:k=>W.ls.has(k)?W.ls.get(k):null,setItem:(k,v)=>W.ls.set(k,String(v)),removeItem:k=>W.ls.delete(k)},
-      location:{hash:'',href:ORIGIN+'/'},caches,fetch:(u,o)=>alive?viaSw(u,o):new Promise(()=>{}),
+      location:{hash:'',href:ORIGIN+'/'},caches,fetch:(u,o={})=>alive?viaSw(u,tab?{...o,headers:{...(o.headers||{}),'x-tab':tab}}:o):new Promise(()=>{}),
       crypto:globalThis.crypto,TextEncoder,TextDecoder,URL,Request,Response,Promise,Uint8Array,Error,JSON,
       addEventListener:(t,f)=>on[t]=f,setTimeout:(f,ms)=>{if(ms<=5000)setImmediate(f);return 0},clearTimeout(){},
     };
@@ -450,20 +453,25 @@ function world(){
   // mở game: điều hướng tới trang chính qua sw, rồi chạy ngoai-tuyen.js
   async function launch(appVer,o){await viaSw('/',{}, 'navigate').catch(()=>{});const p=page(appVer,o);p.load();return settle(p).then(k=>({...k,page:p}))}
   const body=async(path,mode='cors')=>{try{const r=await viaSw(path,{},mode);return r.ok?await r.text():'('+r.status+')'}catch(e){return '(lỗi)'}};
-  const deploy=(v,files)=>{ // một bản triển khai: index ghi appVer, mọi tệp và danh sách có mã băm thật
-    W.files.clear();
+  // một bản triển khai như script thật: index ghi appVer; danh sách có mã băm mọi tệp (cả trang chính), so_tep, bam_ds
+  function build(v,files){
+    const M=new Map();
     const idx=`<b id="appVer">PIK! v.${v}</b>`+(files.__idx||'');
-    W.files.set('/',{body:idx,etag:'"i'+bam(idx)+'"',type:'text/html'});
-    const tep=[['./',idx.length,null]];
-    for(const [p,b] of Object.entries(files))if(!p.startsWith('__')){W.files.set('/'+p,{body:b,etag:'"'+bam(b)+'"',type:p.endsWith('.js')?'text/javascript':'application/octet-stream'});tep.push([p,b.length,bam(b)])}
-    const list=JSON.stringify({tep,...(files.__kho===false?{kho:false}:{})});
-    W.files.set('/tai-nguyen.json',{body:list,etag:'"l'+bam(list)+'"',type:'application/json'});
+    M.set('/',{body:idx,etag:'"i'+bam(idx)+'"',type:'text/html'});
+    const tep=[['./',idx.length,bam(idx)]];
+    for(const [p,b] of Object.entries(files))if(!p.startsWith('__')){M.set('/'+p,{body:b,etag:'"'+bam(b)+'"',type:p.endsWith('.js')?'text/javascript':'application/octet-stream'});tep.push([p,b.length,bam(b)])}
+    const list=JSON.stringify(files.__list||{so_tep:tep.length,bam_ds:bamDs(tep),tep,...(files.__kho===false?{kho:false}:{})});
+    M.set('/tai-nguyen.json',{body:list,etag:'"l'+bam(list)+'"',type:'application/json'});
+    return M;
+  }
+  const deploy=(v,files)=>{
+    const m=build(v,files);W.files.clear();for(const [k,f] of m)W.files.set(k,f);
     return `PIK! v.${v}`;
   };
   const kho=()=>({tep:[...(store.get('kho-pik-tep')?.keys()||[])].length,ban:[...(store.get('kho-pik-ban')?.keys()||[])].map(u=>u.replace(ORIGIN,''))});
   const ptr=()=>{const e=store.get('kho-pik-ban')?.get(ORIGIN+'/__kho/hien-tai');return e?JSON.parse(new TextDecoder().decode(e.body)):null};
   const bytes=()=>{let n=0;for(const m of store.values())for(const e of m.values())n+=e.body.length;return n};
-  return {W,store,caches,installSw,activate,viaSw,page,launch,settle,body,deploy,kho,ptr,bytes};
+  return {W,store,caches,installSw,activate,viaSw,page,launch,settle,body,deploy,build,kho,ptr,bytes};
 }
 const F1={'core.js':'core-1','lib/three.js':'three-1','moon.glb':'moon-1','su.glb':'su-1','san/a.webp':'san-1'};
 const F2={...F1,'core.js':'core-2','su.glb':'su-2','san/a.webp':'san-2'}; // 3 tệp đổi
@@ -546,7 +554,8 @@ test('Kho: hai tab cùng cập nhật (có và không có Web Locks) → một c
     const off=await offlineView(w);assert.match(off['/'],/v\.2/);assert.equal(off['su.glb'],'su-2');
     const per={};for(const x of w.W.net)per[x]=(per[x]||0)+1;
     if(locks)for(const f of ['/core.js','/su.glb','/san/a.webp'])assert.equal(per[f],1,f);
-    assert.equal(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,1,'chỉ còn bảng của bản đang dùng');
+    // có khóa: dọn ngay, chỉ còn bảng của bản đang dùng. Không khóa: hoãn dọn bảng mới ghi (tab khác có thể đang chuẩn bị)
+    assert.equal(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,locks?1:2);
   }
 });
 test('Kho: một tệp sai mã băm hoặc thiếu trên máy chủ → không chuyển, bản cũ giữ nguyên; sửa xong thì chuyển',async()=>{
@@ -644,4 +653,97 @@ test('Kho: quay lui, trang v.114 chạy cùng sw mới (kho đã tắt) trong l�
   const old=await w.launch(v1,{src:fs.readFileSync(new URL('./mau/ngoai-tuyen-v114.js',import.meta.url),'utf8')});
   assert.equal(old.trang_thai,'san-sang');
   w.W.up=false;assert.equal(await w.body('core.js'),'core-114');
+});
+
+
+// ---- Hồi quy theo kiểm độc lập của Codex (#115 tại 0a7601e)
+async function v1World(){const w=world();w.installSw(SRC);await w.activate();const v1=w.deploy(1,F1);await w.launch(v1);await w.launch(v1);return {w,v1,id1:w.ptr().id,tep1:w.kho().tep}}
+async function giuBan1(w,why){ // con trỏ, nội dung kho và bản cũ khi mất mạng
+  assert.equal(w.ptr().id,w._id1,why+': con trỏ đứng yên');
+  const off=await offlineView(w);
+  assert.match(off['/'],/v\.1/,why);for(const [p,b] of Object.entries(F1))assert.equal(off[p],b,why+': '+p);
+}
+test('Codex 1: HTML v3 đi cùng danh sách và tài nguyên v2 → không chuyển, không lưu HTML lạ, bản cũ chạy offline',async()=>{
+  const {w,id1}=await v1World();w._id1=id1;
+  const v2=w.deploy(2,F2);const v3=w.build(3,F2);w.W.files.set('/',v3.get('/'));
+  const k=await w.launch(v2);
+  assert.equal(k.trang_thai,'loi');
+  const html3=bam(v3.get('/').body);
+  assert.ok(![...w.store.get('kho-pik-tep').keys()].some(u=>u.endsWith('/'+html3)),'không lưu HTML v3');
+  await giuBan1(w,'HTML v3');
+});
+test('Codex 2 + danh sách hỏng: rỗng, thiếu trang chính, trùng, mã băm sai dạng, đường dẫn lạ, bị cắt → không ghi, không chuyển, không dọn',async()=>{
+  const good=JSON.parse(world().build(2,F2).get('/tai-nguyen.json').body);
+  const cut=good.tep.slice(0,-1);
+  const bad={
+    rong:{tep:[]},
+    rong_du:{tep:[],so_tep:0,bam_ds:bamDs([])},
+    thieu_trang:(t=>({tep:t,so_tep:t.length,bam_ds:bamDs(t)}))(good.tep.filter(e=>e[0]!=='./')),
+    trung:(t=>({tep:t,so_tep:t.length,bam_ds:bamDs(t)}))([...good.tep,good.tep[1]]),
+    bam_sai:(t=>({tep:t,so_tep:t.length,bam_ds:bamDs(t)}))(good.tep.map((e,i)=>i===1?[e[0],e[1],'XYZ']:e)),
+    duong_dan:(t=>({tep:t,so_tep:t.length,bam_ds:bamDs(t)}))([...good.tep,['../ngoai.js',1,'0123456789abcdef']]),
+    api:(t=>({tep:t,so_tep:t.length,bam_ds:bamDs(t)}))([...good.tep,['api/ice',1,'0123456789abcdef']]),
+    bi_cat:{...good,tep:cut},
+    sai_bam_ds:{...good,tep:cut,so_tep:cut.length},
+  };
+  for(const [ten,list] of Object.entries(bad)){
+    const {w,id1,tep1}=await v1World();w._id1=id1;
+    const v2=w.deploy(2,{...F2,__list:list});
+    const k=await w.launch(v2);
+    assert.equal(k.trang_thai,'loi',ten);
+    assert.equal(w.kho().tep,tep1,ten+': kho giữ nguyên');
+    assert.equal(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,1,ten+': không ghi bảng mới');
+    await giuBan1(w,ten);
+  }
+});
+for(const [ten,extra] of [['Cache-Control: private',{'cache-control':'private'}],['Cache-Control: no-store',{'cache-control':'no-store'}],['Vary: *',{vary:'*'}],
+  ['Cache-Control: private, max-age=60',{'cache-control':'max-age=60, private'}]])
+test(`Codex 3–5: core.js đúng mã băm nhưng có ${ten} → không vào kho, không chuyển, bản cũ chạy offline`,async()=>{
+  const {w,id1}=await v1World();w._id1=id1;
+  const v2=w.deploy(2,F2);w.W.files.get('/core.js').extra=extra;
+  const k=await w.launch(v2);
+  assert.equal(k.trang_thai,'loi',ten);
+  assert.ok(![...w.store.get('kho-pik-tep').keys()].some(u=>u.endsWith('/'+bam('core-2'))),ten+': core.js v2 không vào kho');
+  await giuBan1(w,ten);
+});
+test('Header cấm: trang chính no-store, và tệp chép từ pik-v2 mang private → không lưu vào kho',async()=>{
+  {const {w,id1}=await v1World();w._id1=id1;const v2=w.deploy(2,F2);w.W.files.get('/').extra={'cache-control':'no-store'};
+   assert.equal((await w.launch(v2)).trang_thai,'loi');await giuBan1(w,'trang no-store')}
+  {const w=world();w.installSw(SW_V114);await w.activate();const v1=w.deploy(1,F1);
+   // bản ghi cũ trong pik-v2 mang private (giả bản lưu từ trước); máy chủ không còn trả core.js
+   const rt=await w.caches.open('pik-v2');const r=new Response('core-1',{headers:{'cache-control':'private','content-type':'text/javascript'}});Object.defineProperty(r,'url',{value:ORIGIN+'/core.js'});
+   await rt.put(ORIGIN+'/core.js',r);w.W.files.delete('/core.js');
+   w.installSw(SRC);await w.activate();
+   const k=await w.launch(v1);
+   assert.notEqual(k.trang_thai,'san-sang');assert.equal(w.ptr(),null,'không chuyển con trỏ');
+   assert.ok(!w.store.has('kho-pik-tep')||![...w.store.get('kho-pik-tep').keys()].some(u=>u.endsWith('/'+bam('core-1'))))}
+});
+const F3={...F2,'core.js':'core-3','moon.glb':'moon-3'};
+// tab a chuẩn bị bản 2, tab b chuẩn bị bản 3 (máy chủ triển khai giữa hai lần lấy danh sách). gate: giữ tab ở trước các tệp nội dung.
+// thả ra thì tab thấy đúng bản máy chủ đang phục vụ (tabFiles chỉ là bản tab thấy lúc đầu)
+function chan(w,tab){let mo;const p=new Promise(r=>mo=r);w.W.gate[tab]=path=>/^\/(tai-nguyen\.json)?$/.test(path)?null:p;return ()=>{w.W.gate[tab]=null;delete w.W.tabFiles[tab];mo()}}
+for(const locks of [false,true])test(`Hai tab khác phiên bản (${locks?'có':'không có'} Web Locks): xen kẽ ghi, chuyển con trỏ, dọn, đóng tab → không xóa bản đang dùng hay đang chuẩn bị`,async()=>{
+  // S1: a thấy bản 2 rồi dừng giữa chừng; máy chủ đã là bản 3; b (bản 3) làm xong, chuyển, dọn; a làm tiếp
+  //     → a nhận nội dung bản 3 (sai mã băm bản 2) nên không chuyển; con trỏ ở bản 3, nội dung bản 3 còn đủ
+  {const {w,id1}=await v1World();w.deploy(3,F3);w.W.tabFiles.a=w.build(2,F2);
+   const tha=chan(w,'a');const a=w.page('PIK! v.2',{locks,tab:'a'});a.load();await new Promise(r=>setTimeout(r,80));
+   const b=w.page('PIK! v.3',{locks,tab:'b'});b.load();
+   if(!locks){assert.equal((await w.settle(b)).trang_thai,'san-sang');const id3=w.ptr().id;assert.notEqual(id3,id1);
+     tha();await w.settle(a);assert.equal(w.ptr().id,id3,'không chuyển lùi về bản 2');}
+   else{tha();await w.settle(a);await w.settle(b)}
+   const off=await offlineView(w);assert.match(off['/'],/v\.3/);assert.equal(off['core.js'],'core-3');assert.equal(off['moon.glb'],'moon-3');assert.equal(off['su.glb'],'su-2');}
+  // S2: b thấy bản 3 sớm (máy chủ còn bản 2) rồi dừng giữa chừng; a (bản 2) làm xong, chuyển, dọn; máy chủ lên bản 3; b làm tiếp
+  //     → nội dung b đã chuẩn bị không bị dọn (không khóa); b chuyển sang bản 3
+  {const {w}=await v1World();w.deploy(2,F2);w.W.tabFiles.b=w.build(3,F3);
+   const thb=chan(w,'b');const b=w.page('PIK! v.3',{locks,tab:'b'});b.load();await new Promise(r=>setTimeout(r,80));
+   const a=w.page('PIK! v.2',{locks,tab:'a'});a.load();
+   if(!locks){assert.equal((await w.settle(a)).trang_thai,'san-sang');
+     assert.ok(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length>=2,'bảng bản 3 đang chuẩn bị không bị xóa');}
+   w.deploy(3,F3);thb();assert.equal((await w.settle(b)).trang_thai,'san-sang');if(locks)await w.settle(a);
+   const off=await offlineView(w);assert.match(off['/'],/v\.3/);assert.equal(off['core.js'],'core-3');assert.equal(off['su.glb'],'su-2');}
+  // S3: a (bản 2) đóng giữa chừng; b (bản 3) làm xong → bản 3 đủ, offline đúng
+  {const {w}=await v1World();w.W.tabFiles.a=w.build(2,F2);w.deploy(3,F3);
+   chan(w,'a');const a=w.page('PIK! v.2',{locks,tab:'a'});a.load();await new Promise(r=>setTimeout(r,80));a.close();
+   const k=await w.launch('PIK! v.3');assert.equal(k.trang_thai,'san-sang');
+   const off=await offlineView(w);assert.match(off['/'],/v\.3/);assert.equal(off['core.js'],'core-3');}
 });

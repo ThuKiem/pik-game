@@ -69,7 +69,29 @@ function runtime(){var m={};return caches.keys().then(function(ns){
  return each(ns.filter(function(n){return /^pik-/.test(n)}),function(n){return caches.open(n).then(function(c){return c.matchAll()})
   .then(function(rs){rs.forEach(function(r){if(r.url&&!m[r.url])m[r.url]=r})})});
 }).then(function(){return m},function(){return m})}
+// phản hồi được phép lưu (như storable() của sw.js): không private, không no-store, không Vary: *
+function allowed(headers){
+ var cc=(headers&&headers.get('cache-control')||'').toLowerCase();
+ if(/(^|[,\s])(no-store|private)([,\s=]|$)/.test(cc))return false;
+ return !(headers&&(headers.get('vary')||'').split(',').some(function(v){return v.trim()==='*'}));
+}
+// kiểm danh sách trước khi ghi kho: không rỗng, đủ số tệp, có trang chính, đường dẫn hợp lệ và không trùng, mã băm đúng dạng,
+// và bam_ds khớp các mục (danh sách không bị cắt hay sửa dở). Trả mã phiên bản (bam_ds) hoặc ném lỗi.
+var PATH=/^(\.\/|[A-Za-z0-9_-][A-Za-z0-9_.-]*(\/[A-Za-z0-9_-][A-Za-z0-9_.-]*)*)$/;
+function validList(j){
+ var t=j&&j.tep,seen={},home=false;
+ if(!Array.isArray(t)||!t.length||j.so_tep!==t.length||!/^[0-9a-f]{16}$/.test(j.bam_ds||''))return Promise.reject(err('loi','tai-loi'));
+ for(var i=0;i<t.length;i++){
+  var e=t[i];
+  if(!Array.isArray(e)||typeof e[0]!=='string'||!PATH.test(e[0])||/(^|\/)\.\.?(\/|$)/.test(e[0].replace(/^\.\/$/,''))||/^(api|__kho)(\/|$)|^_/.test(e[0])||
+   !(e[1]>=0&&e[1]%1===0)||typeof e[2]!=='string'||!/^[0-9a-f]{16}$/.test(e[2])||seen[e[0]])return Promise.reject(err('loi','tai-loi'));
+  seen[e[0]]=1;if(e[0]==='./')home=true;
+ }
+ if(!home)return Promise.reject(err('loi','tai-loi'));
+ return hex(utf8(JSON.stringify(t.map(function(e){return[e[0],e[2]]})))).then(function(x){if(x!==j.bam_ds)throw err('loi','tai-loi');return x});
+}
 function storeBytes(tep,it,buf,headers){
+ if(!allowed(headers))return Promise.reject(err('loi','tai-loi')); // phản hồi bị cấm lưu: không đưa vào kho
  var h={'content-type':headers&&headers.get('content-type')||'application/octet-stream'};
  var et=headers&&headers.get('etag');if(et)h.etag=et;
  return tep.put(kTep(it.h),new Response(buf,{status:200,headers:h})).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e});
@@ -104,11 +126,22 @@ function swKho(){return new Promise(function(res){
  setTimeout(function(){if(!done){done=true;N.serviceWorker.removeEventListener('message',on);res(false)}},3000);
  try{c.postMessage('pik-kho?')}catch(_){}
 })}
-// Sau khi chuyển: xóa nội dung và bảng không còn phiên bản nào dùng; bỏ bản trùng trong pik-v2 khi sw.js đọc được kho.
-function don(ban,tep,id,map){
- return tep.keys().then(function(ks){return each(ks,function(q){if(!map[q.url])return tep.delete(q)})})
- .then(function(){return ban.keys()}).then(function(ks){return each(ks,function(q){
-  if(q.url.indexOf(BASE+'__kho/ban/')===0&&q.url!==kBan(id))return ban.delete(q)})})
+// Sau khi chuyển: xóa bảng và nội dung không còn phiên bản nào dùng; bỏ bản trùng trong pik-v2 khi sw.js đọc được kho.
+// Giữ: bảng của con trỏ hiện tại (đọc lại, tab khác có thể vừa chuyển), bảng của tab này, và khi không có Web Locks thì cả
+// các bảng ghi trong 1 giờ qua (tab khác có thể đang chuẩn bị). Nội dung giữ = mọi mã băm của các bảng được giữ.
+var GIU=3600000;
+function don(ban,tep,id){
+ var keep={},hashes={};
+ return readJSON(ban,kPtr()).then(function(p){keep[kBan(id)]=1;if(p&&p.id)keep[kBan(p.id)]=1;return ban.keys()})
+ .then(function(ks){return each(ks,function(q){
+  if(q.url.indexOf(BASE+'__kho/ban/')!==0)return;
+  return readJSON(ban,q.url).then(function(m){
+   var fresh=!(N.locks&&N.locks.request)&&m&&m.t>Date.now()-GIU;
+   if(keep[q.url]||fresh){if(m&&m.tep)m.tep.forEach(function(e){hashes[kTep(e[1])]=1});return}
+   return ban.delete(q);
+  });
+ })})
+ .then(function(){return tep.keys()}).then(function(ks){return each(ks,function(q){if(!hashes[q.url])return tep.delete(q)})})
  .then(swKho).then(function(swOk){
   if(!swOk)return;
   return readJSON(ban,kBan(id)).then(function(m){
@@ -157,15 +190,18 @@ function work(canDl){
   }
   // chưa cài: chỉ kiểm phiên bản đang dùng (kho có sẵn từ bản đã cài dùng chung bộ nhớ), không tải trang chính để băm
   if(!canDl)return complete(ban,tep,ptr&&!ptr.tat&&ptr.id).then(function(ok){if(ok){set('san-sang');return}throw err('chua-du','chua-cai')});
-  // trang chính lấy thẳng từ mạng: mã băm của nó là một phần mã phiên bản (hai bản cùng appVer khác nội dung là hai bản)
-  return fetch('./',{cache:'no-cache',headers:MANG}).then(function(r){if(!r.ok)throw err('loi','tai-loi');
-   return r.arrayBuffer().then(function(b){idx={buf:b,headers:r.headers};return hex(b)})},function(e){if(e&&e.nt)throw e;return null})
-  .then(function(ih){
-   if(!ih)return offline();
-   items=(list.tep||[]).map(function(e){return{p:e[0],b:+e[1]||0,h:e[0]==='./'?ih:e[2],url:new URL(e[0],BASE).href}});
+  // danh sách không hợp lệ: không ghi kho, không chuyển con trỏ, không dọn; bản đang dùng giữ nguyên
+  return validList(list).then(function(x){
+   id=x;NT.ban=id;
+   items=list.tep.map(function(e){return{p:e[0],b:e[1],h:e[2],url:new URL(e[0],BASE).href}});
    NT.tong=items.length;NT.byte_tong=items.reduce(function(s,it){return s+it.b},0);
-   return hex(utf8(JSON.stringify(items.map(function(it){return[it.p,it.h]})))).then(function(x){id=x;NT.ban=id;return stage()});
-  });
+   // trang chính lấy thẳng từ mạng và phải đúng mã băm trong danh sách (trang và tài nguyên cùng một bản)
+   return fetch('./',{cache:'no-cache',headers:MANG}).then(function(r){
+    if(!r.ok||!allowed(r.headers))throw err('loi','tai-loi');
+    return r.arrayBuffer().then(function(b){return hex(b).then(function(x){
+     if(x!==items.filter(function(it){return it.p==='./'})[0].h)throw err('loi','tai-loi'); // máy chủ đang triển khai dở
+     idx={buf:b,headers:r.headers};return true})})},function(e){if(e&&e.nt)throw e;return null});
+  }).then(function(ok){if(!ok)return offline();return stage()});
  });
  function stage(){
   var cur=ptr&&!ptr.tat&&ptr.id===id;
@@ -186,7 +222,7 @@ function work(canDl){
  function copy(pend){
   return runtime().then(function(rt){return each(pend,function(it){
    if(it.p==='./')return storeBytes(tep,it,idx.buf,idx.headers).then(function(){it.ok=true;prog()});
-   var r=rt[it.url];if(!r)return;
+   var r=rt[it.url];if(!r||!allowed(r.headers))return; // mục bị cấm lưu thì tải lại (và lại bị kiểm)
    return r.arrayBuffer().then(function(b){return hex(b).then(function(x){if(x!==it.h)return;
     return storeBytes(tep,it,b,r.headers).then(function(){it.ok=true;prog()})})});
   })});
@@ -202,22 +238,31 @@ function work(canDl){
     return fetch(it.url,{cache:'no-cache',headers:MANG})}).then(function(r){
     if(!r.ok){NT.loi++;return}
     return r.arrayBuffer().then(function(b){return hex(b).then(function(x){
-     if(x!==it.h){NT.loi++;return} // nội dung khác danh sách (máy chủ đang triển khai dở): không lưu, lần sau thử lại
+     if(x!==it.h||!allowed(r.headers)){NT.loi++;return} // khác danh sách (máy chủ đang triển khai dở) hay bị cấm lưu: không lưu
      return storeBytes(tep,it,b,r.headers).then(function(){it.ok=true;prog()});
     })});
    },function(e){if(e&&e.nt)throw e;throw err('mat-mang')});
   })});
  }
  // chỉ chuyển con trỏ khi mọi nội dung của bản mới đã có trong kho (đã băm trước khi lưu)
+ var stale=false;
  function finish(){
   if(NT.loi)throw err('loi','tai-loi');
   return complete(ban,tep,id).then(function(ok){
    if(!ok)throw err('loi','tai-loi');
-   return putJSON(ban,kPtr(),{id:id}).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e});
+   // ngay trước khi chuyển: máy chủ có còn phục vụ đúng bản này không (thường chỉ 304). Đã có bản khác (tab này cũ, hoặc
+   // vừa triển khai) thì không chuyển, để không chuyển lùi hay chồng lên bản mới hơn tab khác vừa chuyển. Không hỏi được thì
+   // vẫn chuyển: bản này đã đủ và đã xác minh.
+   return fetch('tai-nguyen.json',{cache:'no-cache',headers:MANG}).then(function(r){return r.ok?r.json():null},function(){return null})
+   .then(function(j){
+    if(j&&j.bam_ds&&j.bam_ds!==id){stale=true;return}
+    return putJSON(ban,kPtr(),{id:id}).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e});
+   });
   }).then(function(){
-   var map={};items.forEach(function(it){map[kTep(it.h)]=1});
+   // có bản mới hơn: giữ con trỏ hiện tại, lần mở sau cập nhật tiếp; không dọn
+   if(stale)return readJSON(ban,kPtr()).then(function(p){return complete(ban,tep,p&&!p.tat&&p.id)}).then(function(ok){set(ok?'san-sang':'chua-du',ok?'':'chua-san-sang')});
    NT.co_ban=false;set('san-sang');
-   return don(ban,tep,id,map).then(null,function(){});
+   return don(ban,tep,id).then(null,function(){});
   });
  }
 }

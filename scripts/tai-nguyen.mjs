@@ -39,19 +39,24 @@ function walk(dir, base = '') {
 export const bam = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 16);
 
 /** Danh sách theo đúng quy tắc ở trên: [[đường dẫn, số byte, mã băm], ...]. index.html ghi là "./" (trang mở bằng địa chỉ
-    gốc) và không có mã băm: trang đổi ở mọi PR (appVer), nên được xác minh bằng chuỗi appVer trong nội dung.
-    Mã băm để biết bản đã lưu đúng phiên bản chưa; sửa nội dung một tệp trong danh sách thì phải chạy lại script
-    (src/sw.test.mjs báo lỗi nếu lệch). Số byte chỉ để hiện tiến trình. */
+    gốc), cũng có mã băm thật: trang và tài nguyên phải cùng một bản. Không có vòng phụ thuộc vì index.html không chứa
+    mã băm nào của danh sách. Vì index.html đổi ở mọi PR (appVer), mọi PR phải chạy lại script; src/sw.test.mjs báo lỗi
+    nếu lệch. Số byte chỉ để hiện tiến trình.
+    so_tep và bam_ds để ngoai-tuyen.js kiểm danh sách đủ và nguyên vẹn (không gắn cứng số tệp):
+    bam_ds = mã băm của JSON.stringify([[đường dẫn, mã băm], ...]) và cũng là mã phiên bản trong kho. */
+export const bamDs = tep => bam(Buffer.from(JSON.stringify(tep.map(e => [e[0], e[2]]))));
 export function lap(site = SITE) {
   const files = walk(site).filter(p => !BO.some(r => r.test(p)));
   const rank = p => NHOM.findIndex(f => f(p));
   files.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const byte = files.reduce((s, p) => s + fs.statSync(path.join(site, p)).size, 0);
+  const tep = files.map(p => [p === 'index.html' ? './' : p, fs.statSync(path.join(site, p)).size, bam(fs.readFileSync(path.join(site, p)))]);
   return {
     ghi_chu: 'Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.',
     byte,
-    tep: files.map(p => p === 'index.html' ? ['./', fs.statSync(path.join(site, p)).size, null]
-      : [p, fs.statSync(path.join(site, p)).size, bam(fs.readFileSync(path.join(site, p)))]),
+    so_tep: tep.length,
+    bam_ds: bamDs(tep),
+    tep,
   };
 }
 
