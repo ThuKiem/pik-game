@@ -15,7 +15,8 @@
 | Phản hồi `Cache-Control: no-store` hoặc `private`, `Vary: *` | bị lưu | không lưu |
 | Máy ngoài danh sách qua `http:` | không qua sw | không qua sw (chỉ nhận `https:`) |
 | Số mục trong bộ nhớ đệm | không giới hạn | tối đa 200, xóa mục lâu chưa dùng nhất |
-| Tên bộ nhớ đệm | `pik-v1` | `pik-v2`: bản lưu cũ bị xóa khi sw mới chạy |
+| Ghi bộ nhớ đệm lỗi (ví dụ `QuotaExceededError`) | — | giữ bản lưu cũ của mục đó; hết hạn mức thì xóa 20 mục cũ khác (trừ trang chính) để lần sau ghi được |
+| Tên bộ nhớ đệm | `pik-v1` | `pik-v2`: khi sw mới chạy, chép các mục còn được phép lưu từ `pik-v1` sang (tối đa 200) rồi mới xóa `pik-v1`, nên mất mạng ngay sau cập nhật vẫn mở được |
 | Ảnh Moon ở màn 2v2 (`doi/moon.png`, 1085×1450) | 1 492 KB | `doi/moon.webp`, 760×1016, 51 KB |
 
 Ảnh Moon hiển thị rộng tối đa khoảng 252 px CSS (218 px × 115,6%), nên 760 px vẫn đủ nét ở màn 3x. Ảnh chụp trước và sau giống nhau.
@@ -24,12 +25,16 @@ Không đổi `_headers` (thời gian lưu của trình duyệt). Tệp không c
 
 ## 3. Kiểm thử
 
-- `src/sw.test.mjs` (5 kiểm thử, chạy trong CI `kiem-game`):
+- `src/sw.test.mjs` (10 kiểm thử, chạy trong CI `kiem-game`). Bộ nhớ đệm giả theo spec: `put` ghi đè đưa mục lên cuối, `put` lỗi thì giữ nguyên.
   - mạng trước, mất mạng dùng bản lưu, trang chính bỏ query, trang lạ mở trang chính;
   - những gì không đi qua sw;
   - những gì không được lưu;
   - giới hạn 200 mục;
-  - xóa bộ nhớ đệm của bản cũ.
+  - `QuotaExceededError` giữ bản cũ, mất mạng ngay sau lần ghi lỗi vẫn mở bản cũ, hết lỗi thì bản mới thay;
+  - trình duyệt lỡ xóa mục cũ khi ghi lỗi thì đặt lại bản cũ;
+  - lỗi ghi khác không xóa mục nào; đầy 200 mục rồi ghi lỗi không vượt 200;
+  - cập nhật sw: chép mục hợp lệ từ `pik-v1` (bỏ `private`, `no-store`, `/api/`, máy lạ), không đè mục mới, tối đa 200, ghi lỗi khi chép vẫn xóa bản cũ.
+- Chromium thật, cập nhật từ sw của `main` (`pik-v1`) lên bản này: `pik-v2` nhận `/`, `/favicon.ico`, `/x.js`, bỏ `/priv` (`private`) mà bản cũ từng lưu; tắt mạng mở lại `/?cai=1` vẫn lên trang. Chrome cũng xác nhận `put` ghi đè đưa mục xuống cuối `keys()`, đúng giả định của cách xóa mục lâu chưa dùng.
 - Chromium thật trên máy chủ thử cục bộ:
   - Chrome báo 0 lỗi cài đặt PWA và 0 lỗi manifest.
   - Sw chạy và lưu 11 tệp của trang.
