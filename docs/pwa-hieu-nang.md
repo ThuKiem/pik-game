@@ -67,6 +67,7 @@ Lần đo đầu cho kết quả tăng 250 phần tử mỗi vòng. Nguyên nhâ
 
 ## 5. Chưa làm được
 
-- Sân 3D (three.js tải từ `cdn.jsdelivr.net`) không chạy được trên máy thử vì mạng chặn CDN này. Vì vậy chưa đo khung hình, bộ nhớ trong trận và thời gian tải mô hình.
-- Cách mở khóa: cài gói `three` (đúng bản trên CDN) chỉ trên máy thử, rồi cho máy chủ thử phục vụ thay CDN. Việc này cần Trung đồng ý.
+- Từ v.111, three.js 0.170.0 nằm trong `site/lib/three/0.170.0/` (xem `NGUON.md` ở đó), sân 3D không còn cần `cdn.jsdelivr.net`.
+  Trên máy thử chặn mọi máy ngoài localhost, sân 3D đã khởi động, nạp nhân vật và mở lại được khi mất mạng.
+  Khung hình, bộ nhớ trong trận và thời gian tải mô hình trên thiết bị thật vẫn chưa đo.
 - Chưa thử thật luồng cập nhật bằng ETag (`cai-game.js`) qua một lần triển khai Cloudflare Pages.
