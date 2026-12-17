@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {
   formatStars,
   homeTopModel,
+  homeStatsModel,
   findActiveCup,
   homeSlotModel,
   homePlayModel,
@@ -45,7 +46,7 @@ test('1. Thanh trên: phân tách tên người chơi với nhân vật, khách 
   assert.equal(formatStars(100000), '100.000');
 });
 
-test('2. Thanh ngang: ẩn World Tour mặc định và giữ đúng thứ tự ưu tiên Cúp > Học 3 phút > Cài PIK! > Trống', () => {
+test('2. Thanh ngang & 3 chỉ số: luôn hiển thị WORLD TOUR · Sắp mở (tách cờ mở) và 3 chỉ số theo TRAIT.bar', () => {
   const rounds = [
     { name: 'Vòng bảng 1' },
     { name: 'Vòng bảng 2' },
@@ -63,11 +64,19 @@ test('2. Thanh ngang: ẩn World Tour mặc định và giữ đúng thứ tự 
   assert.equal(cup.lvl, 'mid');
   assert.equal(cup.roundName, 'Tứ kết');
 
-  assert.equal(homeSlotModel({ activeCup: cup, learned: false, canInstall: true }).kind, 'cup');
-  assert.equal(homeSlotModel({ activeCup: cup, learned: true, canInstall: true }).text, 'Tiếp tục Cúp · Tứ kết');
-  assert.equal(homeSlotModel({ activeCup: null, learned: false, canInstall: true }).kind, 'learn');
-  assert.equal(homeSlotModel({ activeCup: null, learned: true, canInstall: true }).kind, 'install');
-  assert.equal(homeSlotModel({ activeCup: null, learned: true, canInstall: false }).kind, 'empty');
+  const soon = homeSlotModel({ activeCup: cup, learned: false, canInstall: true, worldTourOpen: false });
+  assert.equal(soon.kind, 'tour-soon');
+  assert.equal(soon.open, false);
+  assert.equal(soon.label, 'WORLD TOUR');
+  assert.equal(soon.badge, 'Sắp mở');
+
+  const opened = homeSlotModel({ activeCup: null, learned: true, canInstall: false, worldTourOpen: true });
+  assert.equal(opened.kind, 'tour');
+  assert.equal(opened.open, true);
+
+  const st = homeStatsModel([58, 84, 55], 'Ian');
+  assert.deepEqual(st.items.map(i => [i.label, i.value]), [['Tầm với', 58], ['Tốc độ', 84], ['Lực', 55]]);
+  assert.match(st.ariaLabel, /Ian.*Tầm với 58.*Tốc độ 84.*Lực 55/);
 });
 
 test('3. Hàng chơi chính & lưới 2x2: giữ tên chuẩn và dòng phụ phản ánh trạng thái thật', () => {
@@ -89,16 +98,18 @@ test('3. Hàng chơi chính & lưới 2x2: giữ tên chuẩn và dòng phụ ph
   assert.equal(mNormal.online.title, 'Online');
   assert.equal(mNormal.online.sub, 'Tạo / Nhập mã');
   assert.equal(mNormal.tour.title, 'Giải đấu');
-  assert.equal(mNormal.tour.sub, 'Cúp · Giải nhóm');
-  assert.equal(mNormal.tour.badge, false);
+  assert.equal(mNormal.tour.sub, '▶ Tiếp tục · Tứ kết');
+  assert.equal(mNormal.tour.badge, true);
   assert.equal(mNormal.academy.title, 'Học viện');
   assert.equal(mNormal.academy.sub, 'Học chơi · 12 bài');
   assert.equal(mNormal.daily.title, 'Thử thách');
   assert.equal(mNormal.daily.sub, 'Hôm nay · 2/5');
 
-  const mDone = homeModesModel({ dailyState: { done: true, prog: 1 }, dailyTask: { n: 1 } });
-  assert.equal(mDone.daily.sub, '✓ Xong hôm nay');
-  assert.equal(mDone.daily.done, true);
+  const mNoCup = homeModesModel({ activeCup: null, dailyState: { done: true, prog: 1 }, dailyTask: { n: 1 } });
+  assert.equal(mNoCup.tour.sub, 'Cúp · Giải nhóm');
+  assert.equal(mNoCup.tour.badge, false);
+  assert.equal(mNoCup.daily.sub, '✓ Xong hôm nay');
+  assert.equal(mNoCup.daily.done, true);
 });
 
 test('4. Đổi nhân vật đủ 6 người và đọc đúng tên vợt đang trang bị', () => {
@@ -120,24 +131,30 @@ test('4. Đổi nhân vật đủ 6 người và đọc đúng tên vợt đang 
   assert.equal(paddleLabel('vot-carbon', items), 'Vợt Carbon');
 });
 
-test('5. Hồi quy HTML/CSS sảnh Sport: đủ ID điều hướng, ẩn World Tour & Online thử, đúng 4 tên menu, không style inline', () => {
+test('5. Hồi quy HTML/CSS sảnh Sport & luồng Tùy chỉnh: đủ ID điều hướng, 3 chỉ số, WORLD TOUR Sắp mở, Setup/Pick Sport', () => {
   const m = HTML.match(/<section class="scr home sp-home" id="home"[\s\S]*?<\/section>/);
   assert.ok(m, 'Phải có section #home.sp-home');
   const homeHtml = m[0];
 
   for (const id of [
     'hAcc', 'hMeImg', 'hMeName', 'hAccHint', 'hStar', 'hStarVal', 'hWal', 'hSet',
-    'hCups', 'hCharHit', 'hBig', 'hPrevCh', 'hMe', 'hHero', 'hNextCh', 'hPad', 'hPadName',
+    'hCups', 'hCharHit', 'hBig', 'hStats', 'hStReach', 'hStSpeed', 'hStPower',
+    'hPrevCh', 'hMe', 'hHero', 'hNextCh', 'hPad', 'hPadName',
     'hSlot', 'hTourSlot', 'hCupResume', 'bNew', 'bQuick', 'qSub', 'bVsAI',
     'bMp0', 'bTour', 'bPrac', 'bDaily', 'bOnl',
   ]) {
     assert.ok(homeHtml.includes(`id="${id}"`), `Thiếu ID điều hướng #${id} trong #home`);
   }
 
-  assert.match(homeHtml, /id="hTourSlot"\s+hidden/, 'World Tour phải mặc định ẩn');
+  assert.ok(homeHtml.includes('id="hTourSlot"') && homeHtml.includes('aria-disabled="true"') && homeHtml.includes('Sắp mở'), 'Thanh WORLD TOUR · Sắp mở phải luôn hiển thị ở trạng thái chưa khả dụng');
   assert.match(homeHtml, /id="bOnl"\s+disabled\s+hidden/, 'Nút Online Xếp hạng thử nghiệm phải mặc định ẩn');
-  assert.ok(!/Sắp mở/i.test(homeHtml), 'Không được có nhãn Sắp mở trên trang chủ');
   assert.ok(!/\sstyle="/i.test(homeHtml), 'Không viết style= inline trong #home.sp-home');
+
+  assert.ok(HTML.includes('<section class="scr sp-sub" id="pick" hidden>'), '#pick phải gắn class sp-sub');
+  assert.ok(HTML.includes('<section class="scr sp-sub" id="setup" hidden>'), '#setup phải gắn class sp-sub');
+  assert.ok(HTML.includes('id="suBack" data-back="home"'), '#setup phải quay lại thẳng #home');
+  assert.ok(HTML.includes('id="suMeBtn"'), '#setup phải có nút đổi nhân vật #suMeBtn');
+  assert.ok(HTML.includes("$('bVsAI').onclick=()=>show('setup')"), 'Tùy chỉnh (#bVsAI) phải mở thẳng #setup');
 
   const gridIdx = [
     homeHtml.indexOf('>Online<'),

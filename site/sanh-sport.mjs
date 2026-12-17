@@ -73,38 +73,45 @@ export function findActiveCup(tours, preferredLvl = 'mid', preferredDbl = false,
   return null;
 }
 
+export function homeStatsModel(bar, charName = '') {
+  const arr = Array.isArray(bar) ? bar : [50, 50, 50];
+  const clamp = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const items = [
+    { key: 'reach', label: 'Tầm với', value: clamp(arr[0]) },
+    { key: 'speed', label: 'Tốc độ', value: clamp(arr[1]) },
+    { key: 'power', label: 'Lực', value: clamp(arr[2]) },
+  ];
+  const prefix = charName ? `Chỉ số ${charName}: ` : 'Chỉ số nhân vật: ';
+  const ariaLabel = prefix + items.map(it => `${it.label} ${it.value} trên 100`).join(', ');
+  return { items, ariaLabel };
+}
+
 export function homeSlotModel({
   activeCup = null,
   learned = false,
   canInstall = false,
   worldTourOpen = false,
 } = {}) {
-  // World Tour mặc định ẩn ở đợt triển khai này; chỉ bật khi có cờ worldTourOpen thật.
-  if (worldTourOpen) return { kind: 'tour', label: 'WORLD TOUR' };
-  if (activeCup) {
+  // Luôn hiển thị thanh WORLD TOUR ngay trên hàng Đấu với máy; tách trạng thái hiển thị khỏi cờ mở tính năng.
+  if (worldTourOpen) {
     return {
-      kind: 'cup',
-      prefix: 'Tiếp tục',
-      highlight: 'Cúp · ' + activeCup.roundName,
-      text: 'Tiếp tục Cúp · ' + activeCup.roundName,
-      cup: activeCup,
+      kind: 'tour',
+      open: true,
+      label: 'WORLD TOUR',
+      badge: 'Mở',
+      ariaLabel: 'World Tour',
     };
   }
-  if (!learned) {
-    return {
-      kind: 'learn',
-      prefix: 'Lần đầu chơi?',
-      highlight: 'Học chơi trong 3 phút',
-      text: 'Lần đầu chơi? Học chơi trong 3 phút',
-    };
-  }
-  if (canInstall) {
-    return {
-      kind: 'install',
-      text: 'Cài PIK!',
-    };
-  }
-  return { kind: 'empty', text: '' };
+  return {
+    kind: 'tour-soon',
+    open: false,
+    label: 'WORLD TOUR',
+    badge: 'Sắp mở',
+    ariaLabel: 'World Tour · Sắp mở · Chế độ chưa khả dụng',
+    activeCup,
+    learned: !!learned,
+    canInstall: !!canInstall,
+  };
 }
 
 export function homePlayModel({
@@ -138,7 +145,7 @@ export function homeModesModel({
     dailySub = `Hôm nay · ${dailyState.prog}/${dailyTask.n}`;
   }
 
-  const cupBadge = !!(worldTourOpen && activeCup);
+  const cupBadge = !!activeCup;
   const tourSub = cupBadge
     ? '▶ Tiếp tục · ' + activeCup.roundName
     : 'Cúp · Giải nhóm';
