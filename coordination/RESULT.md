@@ -1,14 +1,44 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 19:55 (+07:00). Main `b42b381`. Chỉ một phiên Claude, không có việc dở ở máy khác.
+Cập nhật: 2026-12-18 (+07:00), sau khi mở #129. Main `b42b381`. Chỉ một phiên Claude (phiên này là phiên đã nhận L2b), không có việc dở ở máy khác.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
 L3 | **đã gộp b42b381** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
-L2b trúng người | **đã nhận, đang làm** | claude/luat-trung-nguoi (mới, không có nhánh cũ) | gốc b42b381 | (chưa mở) | — | Codex kiểm độc lập
-L4 | đã duyệt A+B+C, sau L2b | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
+L2b trúng người | **mở PR, chờ Codex** | claude/luat-trung-nguoi | b42b381 → **25d638a** | #129 | CI 7/7 (gồm Cloudflare); Preview https://b080c8d8.pik-game.pages.dev; lõi+game+supabase 79/79; server 173/174 (san-3d-game "lệch giờ" chập chờn, main b42b381 cũng hỏng 2/4 lần); Chrome kiem-trung-nguoi 6/6 | xem mục L2b
+L4 | đã duyệt A+B+C, sau L2b và PR độ cao 2–5 cm | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
+
+## L2b · bóng trúng người 10.C.3 (#129, 25d638a)
+- **Luật:**
+  - Bóng còn sống chạm thân thì đội người đó mất pha ("Trúng người"), trước hay sau khi nảy, kể cả đồng đội người đánh.
+  - Bóng chết (nảy ra ngoài, nảy 2 lần) thì không xét. Mỗi pha một lần ghi điểm.
+  - Trận đôi: `fault` là người bị trúng.
+- **Hình thân:** trụ `BODY_R` 0,12 m, xét theo mép bóng.
+  - Cao theo nhân vật (game); máy chủ dùng `BODY_H` 1,7 m.
+  - `BODY_GRACE` 0,25 s cho người vừa đánh.
+  - `BODY_TOL` 0,05 s: đang vung, bóng chạm thân ngay trước lúc vợt chạm thì tính là vợt.
+- **Máy chủ:** xét sau `REWIND` theo lịch sử vị trí; trúng trước kết quả đang chờ thì thay. Cú báo trễ sau lúc trúng quá `BODY_TOL` → `too-late`.
+- **Né:** máy, Hỗ trợ chạy và người không đánh quả đó tự né ngang (`dodgeSpot`; game `dodgeT`). Người tự lái tự tránh. AutoPlayer chọn chỗ đứng đánh không nằm trên đường bóng.
+- **Vì sao 0,12 m:** game đặt chỗ chạm vợt cách tâm người 0,19–0,35 m. Thử 0,2 m thì cú đánh thường bị bắt nhầm, pha 1–3 cú của người mô phỏng đơn tăng từ 22% lên 42%.
+- **Số liệu so với main, seed 900–923** (pha / 1–3 / ≥10 / trung vị / trúng người):
+  - Người mô phỏng, Khó, Nhanh, 24 trận mỗi nhóm:
+    - đơn: 436/22%/31%/6 → 429/25%/33%/6/0
+    - đôi: 479/24%/36%/7 → 424/23%/38%/7/9
+  - Bot máy chủ, lat 0,075:
+    - đơn: 443/50%/26%/4 → 443/50%/26%/4/4
+    - đôi: 445/49%/23%/4 → 452/50%/23%/4/39
+  - Lần trúng của Bot là pha bỏ bóng (`skip` 0,12), người được điểm như trước. Với `skip` 0 thì không có lần nào.
+- **Test:**
+  - Lõi `trung-nguoi.test.mjs`; máy chủ 10 ca đơn, 2 ca đôi; Chrome `scripts/kiem-trung-nguoi.mjs` 6/6.
+  - Test cũ đặt người đúng tâm bóng hoặc trên đường bóng: chỉnh đứng lệch 0,5–0,55 m.
+  - Mốc `moc-1v1.json` ghi lại bằng `--ghi`: 8/50 trận khác, không đổi người thắng.
+- **Cần Codex kiểm:**
+  - BODY_R/BODY_TOL với hoạt ảnh vung thật.
+  - Ca người tự lái bị trúng trên Preview.
+  - Online đôi trên máy chủ thật.
+- **Sau khi gộp:** mở PR độ cao vượt lưới 2–5 cm từ main mới, rồi L4.
 
 ## L3 · sửa theo REVIEW (da899e2)
 1. **`predict` (site/index.html):** chỉ bỏ đón khi bóng đã chạm lưới **và** đang đi ngược về phía người đánh; bóng sượt mép mà vẫn đang sang thì đoán tiếp.
