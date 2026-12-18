@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-18T19:47:33.4644604+07:00",
+  "as_of": "2026-12-18T14:20:53.162Z",
   "repo": "ThuKiem/pik-game",
   "main": "b42b381ab613d0ffbb018cf1b67955aacbe9895b",
   "version": "v.128",
   "plan": 125,
   "step": 2,
   "active": "L2b",
-  "pr": null,
-  "head": null,
-  "next": "Claude L2b bóng trúng người",
+  "pr": 129,
+  "head": "25d638a3980429241839f6367271b9122745bf90",
+  "next": "Claude sửa L2b-C1 và C2 trên #129 theo REVIEW.md",
   "implementation": "Claude",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -19,6 +19,6 @@
   ],
   "rules_revision": 5,
   "L4": "approved A+B+C, max speed x1.10, after net tuning",
-  "codex": "Review L2b",
+  "codex": "Chờ SHA mới, kiểm lại C1/C2. Sport B thử riêng trên codex/sport-b-preview 2d5b495.",
   "L3_trial": "Approved 2–5 cm, no 25% retargeting. Separate PR after L2b before L4"
 }

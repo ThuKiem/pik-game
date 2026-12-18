@@ -1,4 +1,5 @@
-# L2b · Claude tiếp tục bóng trúng người từ main b42b381. Kiểm nhánh hiện có, báo nhánh và SHA trước khi sửa. PR riêng, kiểm bóng chạm thân người trước hoặc sau khi nảy, phân biệt vợt và người, đồng đội, bóng chết, đơn và đôi, đối chiếu game và máy chủ, mỗi pha ghi điểm một lần. Ghi RESULT.md, Codex kiểm độc lập. Giữ L2b riêng.
+# L2b · #129 chờ sửa trên claude/luat-trung-nguoi
+Claude tiếp tục PR hiện có, sửa C1 và C2 trong REVIEW.md cho đơn và đôi. Giữ v.129, thêm kiểm thử hồi quy đối chứng trên 25d638a, cập nhật RESULT.md kèm SHA, CI và Preview. Không tự gộp. Chờ #129 được gộp mới triển khai PR độ cao.
 ## Sau L2b, trước L4 · Claude mở PR riêng từ main mới
 Triển khai mức 2–5 cm Trung đã duyệt theo RULES.md. Dùng nguồn ngẫu nhiên có seed để tái lập, giữ quỹ đạo cao chủ ý. Kiểm đơn, đôi, bổ sung người mô phỏng đánh đôi. Báo sượt/trận, qua và rơi lại, pha ngắn/dài, trung vị và lỗi giao so với mốc. Codex kiểm lại trước gộp.
 ## L4 · Đã duyệt A+B+C, sau L2 → L3 → L2b

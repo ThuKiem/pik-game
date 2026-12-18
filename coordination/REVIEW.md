@@ -1,1 +1,17 @@
+## L2b · #129 · 25d638a · Chưa gộp
+
+Codex kiểm độc lập trên main b42b381. 125 ca shared, game, engine và doubles đạt. Chrome cục bộ 6/6 với đường dẫn Windows, máy chủ loopback. Preview b080c8d8 có tai-nguyen.json tương đương theo JSON, bam_ds 3b8b737b0e301e5a. Chưa thử máy chủ Online thật. Hai lỗi chặn gộp trong packages/server/src/engine.ts và doubles-engine.ts.
+
+### L2b-C1 · Cửa sổ ưu tiên vợt vượt qua thời điểm bóng chết
+
+Tái hiện được trên cả đơn và đôi. Dùng bodySetup ở engine.test.mjs hoặc DoublesEngine seed 3 sau toServe. Launch drive cú thứ 5 từ bên 0 (A1), p=(0.3,1,5.5), v=(0,2.5,-24), w=0. Gọi bo là tr.bounces[0], T=t0+bo.dt, bo.dt=0.7666667, bo.p.z=-8.60260. Đặt người nhận 1 (B1) tại (0.3, bo.p.z+0.20), các người khác lệch đường bóng, cập nhật cả pos và hist. Advance 1/120 tới T+0.025. Khi pending còn Ra ngoài, gọi hit của người nhận với t=T+0.015, kind drive, aim 0, rel -0.1. Cả hai máy chủ trả ok=true, xóa pending và tiếp tục pha.
+
+scanBody(tc) thay mốc bóng chết bằng mốc chạm thân, sau đó BODY_TOL cho phép đánh qua cả lần nảy ngoài. Phải từ chối cú đánh sau khi bóng chết. Chạm thân trước khi ra ngoài nên chốt đúng một pha Trúng người cho bên 0, fault B1 ở đôi. Giữ riêng mốc bóng chết khi xét ưu tiên vợt. Kiểm cả ngay trước/sau mốc, bóng nảy lần hai và trường hợp vợt hợp lệ.
+
+### L2b-C2 · Cú đánh bị từ chối làm thay đổi phán quyết khi có dữ liệu né muộn
+
+Đã tái hiện ở đơn. Kiểm thêm đôi vì cùng cơ chế. Trong engine.test.mjs dùng bodySetup({x:0,y:3.5,z:-18},s=>s.p.z < -5 && s.p.y>0.4 && s.p.y<1.4). Advance tới tb+0.085. Chạy hai bản giống nhau, riêng bản B thử e.hit(1,{t:tb+0.08,kind:'drive',aim:0,rel:-0.1}) bị từ chối too-late. Sau đó cả hai e.move(1,{x:spot.x+0.9,z:spot.z,t:tb-0.09}) đều ok, posAt(1,tb) cùng (1.2,-5.0138). runPts(e,3) cho A Ra ngoài bên 1 thắng, B Trúng người bên 0 thắng. Cả hai phải ra ngoài, bên 1 thắng đúng một lần.
+
+Không để scanBody(tc) trong hit ghi vĩnh viễn kết quả hoặc con trỏ quét trong phần lịch sử còn có thể thay đổi khi cú đánh bị từ chối. Xét thử không ghi trạng thái hoặc khôi phục đầy đủ khi từ chối. Kiểm đối chứng cả né ra và đi vào đường bóng trong REWIND.
+
 L3 #128 đã gộp b42b381 từ da899e2. GitHub 7 kiểm tra đạt. Preview khớp 3 tệp. Codex chạy 99/99 lõi và trọng tài, 142/142 game, Chrome 10/10 so với bản cũ trượt 6. Bộ chạy QA cục bộ đã chỉnh đường dẫn Windows và cổng localhost. Chưa đổi độ cao mặc định. Trung đã duyệt mức 2–5 cm, cần lưu ý trung vị Bot đôi giảm 4 xuống 3, chưa đo người mô phỏng đánh đôi.
