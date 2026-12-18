@@ -67,9 +67,17 @@ test('luật Nhanh: bên giao ghi điểm thì người giao đổi ô; bên nh�
   assert.deepEqual(st.doubles.right, ['A2', 'B1']);
   assert.equal(doublesSpots(st.doubles, 0).fromRight, false, 'điểm lẻ: A1 giao từ ô trái');
   assert.equal(receiverOf(st.doubles, 0), 'B2');
-  st = play(st, 1); // B ghi điểm 1 (lẻ): người đứng ô trái của B giao
+  st = play(st, 1); // B ghi điểm 1 (lẻ): B1 sang ô trái, B2 đứng ô phải và giao từ ô phải (14.A.4, 5.B.3)
   assert.deepEqual(st.score, [1, 1]);
   assert.equal(st.doubles.sv, 'B2');
+  assert.deepEqual(st.doubles.right, ['A2', 'B2']);
+  assert.equal(doublesSpots(st.doubles, 1).fromRight, true, 'đổi giao: giao từ ô phải');
+  assert.equal(receiverOf(st.doubles, 1), 'A2', 'người nhận chéo: ô phải của A (A2, vì A có 1 điểm nên A1 đứng trái)');
+  st = play(st, 0); // A ghi điểm 2 (chẵn): A1 về ô phải và giao
+  assert.deepEqual(st.score, [2, 1]);
+  assert.deepEqual(st.doubles.right, ['A1', 'B2']);
+  assert.equal(st.doubles.sv, 'A1');
+  assert.equal(doublesSpots(st.doubles, 0).fromRight, true);
 });
 
 test('chỗ đứng khi giao giống serveSpots2 offline', () => {

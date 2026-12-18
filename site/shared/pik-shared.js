@@ -27,7 +27,8 @@ function scorePoint(s, w, mate) {
         right[w] = mate(right[w]);
         doubles = { num: doubles.num, sv: doubles.sv, right };
       } else {
-        doubles = { num: 1, sv: score[w] % 2 === 0 ? right[w] : mate(right[w]), right };
+        right[w] = mate(right[w]);
+        doubles = { num: 1, sv: right[w], right };
       }
     }
     server = w;
