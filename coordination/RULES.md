@@ -17,3 +17,11 @@ Mục tiêu Trung chốt cho L4 là kéo dài các pha giằng co, tăng kịch 
 
 ## L3 · Trung chốt mức 2–5 cm ngày 18/12/2026
 Áp dụng mức vượt lưới tối thiểu ngẫu nhiên 2–5 cm cho cú tốt theo cấu hình thử nghiệm, thay mức 12 cm. Bỏ phương án chuyển 25% cú hỏng vào mép lưới. Không ép số pha hoặc kết quả va chạm. Giữ đồng bộ người và Bot, game và máy chủ.
+
+## Chuyển máy ngày 18/12/2026
+Khi chuyển máy, Claude Desktop đã nhận L2b trên claude/luat-trung-nguoi. Đọc RESULT.md mới nhất và kiểm PR trước khi tiếp tục. Không mở thêm phiên Claude làm trùng. Phần chưa đẩy từ máy cũ không tự đồng bộ.
+Trung gửi bốn demo giao diện tham khảo. Giữ Sport B đã duyệt, chưa thay đổi game theo các ảnh này. Kiểm tra quyền xem Drive bằng tài khoản phù hợp.
+- [Sảnh ngang](https://drive.google.com/file/d/1b4CxqvS_-enutgaWzGkD3dfyKTBZe_Pw/view) · nhân vật bên trái, menu bên phải.
+- [Sảnh dọc](https://drive.google.com/file/d/1JMnzYI6nn7Md9of0rKQ0BfzYnhQ1iwy8/view) · nhân vật giữa sân, menu dưới.
+- [Trong trận](https://drive.google.com/file/d/1sFmJQvq4DJNOvYcx7eGT-d7cCpTd9LhS/view) · cần trái, năm nút đánh bên phải.
+- [Thiết lập trận](https://drive.google.com/file/d/1zku9mUGhHuUZSDtPs0jQuCJAeX-8JZfn/view) · luật, đội hình, độ khó và sân trên một màn.
