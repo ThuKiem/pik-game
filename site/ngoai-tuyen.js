@@ -118,13 +118,40 @@ function tat(ban,tep,ptr){
   });
  }).then(function(){return putJSON(ban,kPtr(),{id:ptr.id,tat:true})});
 }
-// service worker đang điều khiển trang có đọc kho không (sw.js v.114 không trả lời: giữ nguyên pik-v2)
-function swKho(){return new Promise(function(res){
- var c=N.serviceWorker.controller,done=false;if(!c||!c.postMessage)return res(false);
- function on(e){if(e&&e.data==='pik-kho:1'&&!done){done=true;N.serviceWorker.removeEventListener('message',on);res(true)}}
+// hỏi service worker đang điều khiển trang; trả lời khớp ok(data) thì trả data, không trả lời trong 3 giây thì null
+function swAsk(msg,ok){return new Promise(function(res){
+ var c=N.serviceWorker&&N.serviceWorker.controller,done=false;if(!c||!c.postMessage)return res(null);
+ function on(e){if(e&&ok(e.data)&&!done){done=true;N.serviceWorker.removeEventListener('message',on);res(e.data)}}
  N.serviceWorker.addEventListener('message',on);
- setTimeout(function(){if(!done){done=true;N.serviceWorker.removeEventListener('message',on);res(false)}},3000);
- try{c.postMessage('pik-kho?')}catch(_){}
+ setTimeout(function(){if(!done){done=true;N.serviceWorker.removeEventListener('message',on);res(null)}},3000);
+ try{c.postMessage(msg)}catch(_){}
+})}
+// service worker đang điều khiển trang có đọc kho không (sw.js v.114 không trả lời: giữ nguyên pik-v2)
+function swKho(){return swAsk('pik-kho?',function(d){return d==='pik-kho:1'}).then(function(d){return !!d})}
+// ---- Ghim phiên bản (đợt B): trang đang chạy bản nào (sw.js ghim lúc mở trang từ kho)
+var myBan=null;
+function banHoi(){return swAsk({pik:'ban?'},function(d){return d&&d.pik==='ban'})}
+// Chuyển sang bản mới chỉ ở thời điểm an toàn: đang ở trang chủ và trang đang hiện (không bao giờ giữa trận).
+// sessionStorage chống tải lại lặp: đã tải lại vì đích này rồi thì thôi.
+var doiDich='';
+function doiBan(dich){
+ if(!dich||doiDich===dich)return;
+ try{if(sessionStorage.getItem('pik_doi_ban')===dich)return}catch(_){}
+ doiDich=dich;
+ (function w(){
+  if(doiDich!==dich)return;
+  if(onHome()&&!D.hidden){try{sessionStorage.setItem('pik_doi_ban',dich)}catch(_){}location.reload();return}
+  setTimeout(w,2000);
+ })();
+}
+// sau mỗi lần kiểm/cập nhật: con trỏ đã ở bản khác bản trang đang ghim (hoặc trang chưa ghim, như lần đầu chưa đủ kho)
+// Bản đã ghim thiếu tệp trong kho (hong, sw.js trả 503 cho tệp đó thay vì trả bản khác): bản ghim là bản đang dùng thì chạy
+// lại bước kiểm để tải bù (tối đa một lần mỗi phút); bản ghim đã cũ thì chuyển sang bản đang dùng ở trang chủ.
+var suaLuc=0;
+function kiemBan(){return banHoi().then(function(d){
+ if(!d)return;myBan=d.ban;
+ if(d.hong&&d.ban&&d.ban===d.hien_tai){if(!busy&&Date.now()-suaLuc>60000){suaLuc=Date.now();run()}return}
+ if(d.hien_tai&&d.ban!==d.hien_tai&&(d.hong||NT.trang_thai==='san-sang'))doiBan(d.hien_tai);
 })}
 // Sau khi chuyển: xóa bảng và nội dung không còn phiên bản nào dùng; bỏ bản trùng trong pik-v2 khi sw.js đọc được kho.
 // Chỉ dọn khi có Web Locks (cả đoạn dọn nằm trong khóa nên không tab nào đang ghi kho). Không có khóa thì KHÔNG dọn gì:
@@ -134,7 +161,13 @@ function swKho(){return new Promise(function(res){
 function don(ban,tep,id){
  if(!(N.locks&&N.locks.request))return Promise.resolve();
  var keep={},hashes={};
- return readJSON(ban,kPtr()).then(function(p){keep[kBan(id)]=1;if(p&&p.id)keep[kBan(p.id)]=1;return ban.keys()})
+ // giữ cả bản còn tab ghim (đợt B): nhờ sw.js bỏ ghim của tab đã đóng trước, rồi đọc các ghim còn lại
+ return swAsk({pik:'don-ghim'},function(d){return d&&d.pik==='don-ghim'})
+ .then(function(){return readJSON(ban,kPtr())}).then(function(p){keep[kBan(id)]=1;if(p&&p.id)keep[kBan(p.id)]=1;return ban.keys()})
+ .then(function(ks){return each(ks,function(q){
+  if(q.url.indexOf(BASE+'__kho/trang/')!==0)return;
+  return readJSON(ban,q.url).then(function(g){if(g&&g.id&&!g.bo)keep[kBan(g.id)]=1}); // ghim "bỏ" (trang đã đóng) không giữ bản
+ }).then(function(){return ks})})
  .then(function(ks){return each(ks,function(q){
   if(q.url.indexOf(BASE+'__kho/ban/')!==0)return;
   if(!keep[q.url])return ban.delete(q);
@@ -163,7 +196,8 @@ function run(force){
  lock(function(){return work(canDl)}).then(null,function(e){set(e&&e.nt||'mat-mang',e&&e.why)}).then(function(){
   busy=false;
   if(NT.trang_thai==='mat-mang')setTimeout(function(){if(NT.trang_thai==='mat-mang')run()},60000);
- });
+  return kiemBan();
+ }).then(null,function(){});
 }
 function work(canDl){
  BASE=new URL('./',D.baseURI||location.href).href;
@@ -261,6 +295,9 @@ function work(canDl){
    // có bản mới hơn: giữ con trỏ hiện tại, lần mở sau cập nhật tiếp; không dọn
    if(stale)return readJSON(ban,kPtr()).then(function(p){return complete(ban,tep,p&&!p.tat&&p.id)}).then(function(ok){set(ok?'san-sang':'chua-du',ok?'':'chua-san-sang')});
    NT.co_ban=false;set('san-sang');
+   // kiểm ghim ngay, không đợi dọn xong (dọn có thể mất vài giây): trang chưa ghim hay ghim bản cũ thì tải lại ở trang chủ
+   // sớm nhất. Tải lại giữa lúc dọn không sao: lần chạy sau dọn tiếp.
+   kiemBan();
    return don(ban,tep,id).then(null,function(){});
   });
  }
@@ -332,4 +369,18 @@ W.addEventListener('load',function(){t0=Date.now();mount();run()}); // kiểm b�
 W.addEventListener('online',function(){if(NT.trang_thai==='mat-mang'||NT.trang_thai==='loi')run()});
 W.addEventListener('offline',function(){if(NT.trang_thai==='dang-tai')set('mat-mang')});
 W.addEventListener('appinstalled',function(){run(true)});
+// tab khác có thể đã chuyển con trỏ sang bản mới: hỏi lại khi tab được xem lại và 5 phút một lần (chỉ là thông điệp tới
+// worker). Tải lại vẫn chỉ khi đang ở trang chủ (doiBan).
+D.addEventListener('visibilitychange',function(){if(!D.hidden&&!busy&&NT.trang_thai==='san-sang')kiemBan()});
+if(W.setInterval)W.setInterval(function(){if(!D.hidden&&!busy&&NT.trang_thai==='san-sang')kiemBan()},300000);
+// khôi phục từ bfcache: ghim lại bản của trang (worker có thể đã bỏ ghim khi trang nằm trong bfcache);
+// bản đó đã bị dọn thì tải lại ở thời điểm an toàn
+// sw.js báo bản đã ghim thiếu tệp: hỏi lại ngay (không đợi lần kiểm sau)
+if(N.serviceWorker&&N.serviceWorker.addEventListener)N.serviceWorker.addEventListener('message',function(e){if(e&&e.data&&e.data.pik==='hong')kiemBan()});
+W.addEventListener('pageshow',function(e){
+ if(!e||!e.persisted||!myBan)return;
+ swAsk({pik:'ghim',id:myBan},function(d){return d&&d.pik==='ghim'}).then(function(d){
+  if(d&&!d.ok)banHoi().then(function(x){if(x&&x.hien_tai)doiBan(x.hien_tai)});
+ });
+});
 })();

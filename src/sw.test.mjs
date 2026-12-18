@@ -376,7 +376,7 @@ import {bam,bamDs} from '../scripts/tai-nguyen.mjs';
 const SW_V114=fs.readFileSync(new URL('./mau/sw-v114.js',import.meta.url),'utf8');
 const NT_NEW=fs.readFileSync(new URL('ngoai-tuyen.js',SITE),'utf8');
 function world(){
-  const W={files:new Map(),up:true,ops:0,net:[],quota:()=>false,dropAfter:Infinity,served:0,ls:new Map(),gate:{},tabFiles:{}};
+  const W={files:new Map(),up:true,ops:0,net:[],quota:()=>false,dropAfter:Infinity,served:0,ls:new Map(),gate:{},tabFiles:{},reloads:[],tua:0};
   // ---- bộ nhớ đệm
   const store=new Map(); // tên -> Map(url -> {status, headers, body, url})
   const key=q=>typeof q==='string'?q:q.url;
@@ -413,37 +413,50 @@ function world(){
   // ---- service worker
   let sw=null;
   function installSw(src){
-    const on={};const self={location:new URL(ORIGIN+'/sw.js'),addEventListener:(t,f)=>on[t]=f,skipWaiting(){},clients:{claim:async()=>{}}};
-    vm.runInNewContext(src,{self,caches,fetch:net,Request,Response,URL,Headers,console});
+    const on={};const self={location:new URL(ORIGIN+'/sw.js'),addEventListener:(t,f)=>on[t]=f,skipWaiting(){},
+      clients:{claim:async()=>{},matchAll:async()=>[...live].map(id=>({id})),
+        get:async id=>live.has(id)&&ports.has(id)?{id,postMessage:d=>ports.get(id).slice().forEach(f=>f({data:d}))}:undefined}};
+    // đồng hồ của worker tua được (W.tua): để thử quy tắc giữ ghim 60 giây mà không phải chờ
+    const Clock=class extends Date{static now(){return Date.now()+W.tua}};
+    vm.runInNewContext(src,{self,caches,fetch:net,Request,Response,URL,Headers,console,crypto:globalThis.crypto,Date:Clock});
     sw=on;
   }
   async function activate(){let p;sw.activate({waitUntil:x=>p=x});await p}
-  async function viaSw(url,init={},mode='cors'){
+  const live=new Set();let nextId=0;
+  async function viaSw(url,init={},mode='cors',ev={}){
     const req=new Request(new URL(url,ORIGIN+'/').href,init);Object.defineProperty(req,'mode',{value:mode});
     let p=null;const waits=[];
-    sw.fetch({request:req,respondWith:x=>p=x,waitUntil:x=>waits.push(x)});
+    sw.fetch({request:req,respondWith:x=>p=x,waitUntil:x=>waits.push(x),clientId:ev.clientId||'',resultingClientId:ev.resultingClientId||''});
     if(!p)return net(req);
     try{return await p}finally{await Promise.allSettled(waits)}
   }
   // ---- kênh postMessage giữa trang và sw (sw v.114 không có trình nghe 'message': không trả lời)
-  function swPort(){const ls=[];return {addEventListener:(t,f)=>{if(t==='message')ls.push(f)},removeEventListener:(t,f)=>{const i=ls.indexOf(f);if(i>=0)ls.splice(i,1)},
-    controller:{postMessage:m=>{if(sw.message)sw.message({data:m,source:{postMessage:d=>ls.slice().forEach(f=>f({data:d}))}})}}}}
+  const ports=new Map();
+  function swPort(id){const ls=[];ports.set(id,ls);return {addEventListener:(t,f)=>{if(t==='message')ls.push(f)},removeEventListener:(t,f)=>{const i=ls.indexOf(f);if(i>=0)ls.splice(i,1)},
+    controller:{postMessage:m=>{if(sw.message)sw.message({data:m,source:{id,postMessage:d=>ls.slice().forEach(f=>f({data:d}))},waitUntil(){}})}}}}
   // ---- trang (ngoai-tuyen.js thật). Khóa Web Locks giả: lần lượt; đóng trang thì nhả khóa.
   let lockQ=Promise.resolve();
-  function page(appVer,{installed=true,locks=true,src=NT_NEW,tab=''}={}){
-    const on={},el={appVer:{textContent:appVer},home:{hidden:false}};let alive=true,release=null;
+  function page(appVer,{installed=true,locks=true,src=NT_NEW,tab='',id='c'+(++nextId)}={}){
+    const on={},el={appVer:{textContent:appVer},home:{hidden:false}};let alive=true,release=null;live.add(id);const ss=new Map();
     const Wn={
       matchMedia:q=>({matches:installed&&/standalone/.test(q)}),
-      document:{hidden:false,baseURI:ORIGIN+'/',getElementById:id=>el[id],querySelector:()=>null,addEventListener(){},createElement:()=>({}),head:{appendChild(){}},body:{appendChild(){}}},
-      navigator:{get onLine(){return true},serviceWorker:swPort(),storage:{estimate:async()=>({quota:1e12,usage:0}),persist:async()=>true},
+      document:{hidden:false,baseURI:ORIGIN+'/',getElementById:id=>el[id],querySelector:()=>null,addEventListener:(t,f)=>{if(t==='visibilitychange')on.vis=f},createElement:()=>({}),head:{appendChild(){}},body:{appendChild(){}}},
+      navigator:{get onLine(){return true},serviceWorker:swPort(id),storage:{estimate:async()=>({quota:1e12,usage:0}),persist:async()=>true},
         locks:locks?{request:(n,f)=>{const run=lockQ.then(()=>alive?new Promise((res,rej)=>{release=res;Promise.resolve().then(f).then(res,rej)}):undefined);lockQ=run.catch(()=>{});return run}}:undefined},
       localStorage:{getItem:k=>W.ls.has(k)?W.ls.get(k):null,setItem:(k,v)=>W.ls.set(k,String(v)),removeItem:k=>W.ls.delete(k)},
-      location:{hash:'',href:ORIGIN+'/'},caches,fetch:(u,o={})=>alive?viaSw(u,tab?{...o,headers:{...(o.headers||{}),'x-tab':tab}}:o):new Promise(()=>{}),
+      location:{hash:'',href:ORIGIN+'/',reload:()=>W.reloads.push(id)},caches,fetch:(u,o={})=>alive?viaSw(u,tab?{...o,headers:{...(o.headers||{}),'x-tab':tab}}:o,'cors',{clientId:id}):new Promise(()=>{}),
+      sessionStorage:{getItem:k=>ss.has(k)?ss.get(k):null,setItem:(k,v)=>ss.set(k,String(v))},
       crypto:globalThis.crypto,TextEncoder,TextDecoder,URL,Request,Response,Promise,Uint8Array,Error,JSON,
-      addEventListener:(t,f)=>on[t]=f,setTimeout:(f,ms)=>{if(ms<=5000)setImmediate(f);return 0},clearTimeout(){},
+      addEventListener:(t,f)=>on[t]=f,
+      // hẹn giờ: chờ 5 giây trước khi tải và hỏi worker 3 giây thì chạy ngay; vòng chờ 2 giây (trong trận, chờ về trang chủ)
+      // nghỉ 3 ms thật để không quay vô tận; trang đã đóng thì không hẹn nữa; mọi hẹn giờ thật đều unref
+      setTimeout:(f,ms)=>{if(!alive||ms>5000)return 0;if(ms===2000){const t=setTimeout(f,3);t.unref?.();return 0}setImmediate(f);return 0},clearTimeout(){},
     };
     Wn.window=Wn;vm.runInNewContext(src,Wn);
-    return {nt:()=>Wn.PIK_NGOAI_TUYEN,load:()=>on.load(),close(){alive=false;if(release)release()}};
+    return {id,nt:()=>Wn.PIK_NGOAI_TUYEN,load:()=>on.load(),close(){alive=false;live.delete(id);if(release)release()},
+      inMatch(v){el.home.hidden=v},pageshow:()=>on.pageshow&&on.pageshow({persisted:true}),visible:()=>on.vis&&on.vis(),
+      // tệp tải muộn của trang này (đi qua sw với clientId của trang)
+      get:async path=>{try{const r=await viaSw(path,{},'cors',{clientId:id});return r.ok?await r.text():'('+r.status+')'}catch(e){return '(lỗi)'}}};
   }
   async function settle(p){
     for(let i=0;i<4000;i++){await new Promise(r=>setTimeout(r,2));const k=p.nt();
@@ -451,7 +464,10 @@ function world(){
     return p.nt();
   }
   // mở game: điều hướng tới trang chính qua sw, rồi chạy ngoai-tuyen.js
-  async function launch(appVer,o){await viaSw('/',{}, 'navigate').catch(()=>{});const p=page(appVer,o);p.load();return settle(p).then(k=>({...k,page:p}))}
+  // mở game: điều hướng tới trang chính qua sw (trang mới nhận resultingClientId), rồi chạy ngoai-tuyen.js
+  async function openPage(o={}){const id='c'+(++nextId);let html='';try{const r=await viaSw('/',{},'navigate',{resultingClientId:id});html=await r.text()}catch(_){}
+    const v=(html.match(/PIK! v\.\d+/)||['PIK! v.?'])[0];const p=page(v,{...o,id});p.html=html;return p}
+  async function launch(appVer,o={}){const p=await openPage(o);p.load();return settle(p).then(k=>({...k,page:p}))}
   const body=async(path,mode='cors')=>{try{const r=await viaSw(path,{},mode);return r.ok?await r.text():'('+r.status+')'}catch(e){return '(lỗi)'}};
   // một bản triển khai như script thật: index ghi appVer; danh sách có mã băm mọi tệp (cả trang chính), so_tep, bam_ds
   function build(v,files){
@@ -471,7 +487,7 @@ function world(){
   const kho=()=>({tep:[...(store.get('kho-pik-tep')?.keys()||[])].length,ban:[...(store.get('kho-pik-ban')?.keys()||[])].map(u=>u.replace(ORIGIN,''))});
   const ptr=()=>{const e=store.get('kho-pik-ban')?.get(ORIGIN+'/__kho/hien-tai');return e?JSON.parse(new TextDecoder().decode(e.body)):null};
   const bytes=()=>{let n=0;for(const m of store.values())for(const e of m.values())n+=e.body.length;return n};
-  return {W,store,caches,installSw,activate,viaSw,page,launch,settle,body,deploy,build,kho,ptr,bytes};
+  return {W,store,caches,installSw,activate,viaSw,page,openPage,launch,settle,body,deploy,build,kho,ptr,bytes,live};
 }
 const F1={'core.js':'core-1','lib/three.js':'three-1','moon.glb':'moon-1','su.glb':'su-1','san/a.webp':'san-1'};
 const F2={...F1,'core.js':'core-2','su.glb':'su-2','san/a.webp':'san-2'}; // 3 tệp đổi
@@ -500,7 +516,7 @@ for(const pct of [10,50,99])test(`Kho: mất mạng ở ${pct}% khi cập nhật
   const many={...F2};for(let i=0;i<20;i++)many['m'+i+'.glb']='m2-'+i;
   const v2=w.deploy(2,many);
   const need=23; // 3 tệp đổi + 20 tệp mới (trang chính và danh sách tính riêng)
-  w.W.served=0;w.W.dropAfter=3+Math.max(1,Math.floor(need*pct/100)); // 3 = điều hướng mở game + danh sách + trang chính
+  w.W.served=0;w.W.dropAfter=2+Math.max(1,Math.floor(need*pct/100)); // 2 = danh sách + trang chính (mở game lấy từ kho, đợt B)
   let k=await w.launch(v2);
   assert.equal(k.trang_thai,'mat-mang');assert.equal(w.ptr().id,id1,'con trỏ đứng yên');
   const off=await offlineView(w);
@@ -632,8 +648,10 @@ test('Kho: chưa cài không tạo kho; dung lượng thực tế khi chuyển b
   const v1=w.deploy(1,F1);const k=await w.launch(v1,{installed:false});
   assert.equal(k.trang_thai,'chua-du');assert.ok(!w.store.has('kho-pik-tep')&&!w.store.has('kho-pik-ban'));
   // đã cài: sau khi dọn, kho chỉ còn nội dung của bản đang dùng
-  await w.launch(v1);await w.launch(v1);
-  const v2=w.deploy(2,F2);await w.launch(v2);
+  (await w.launch(v1)).page.close();(await w.launch(v1)).page.close(); // đóng tab: không còn tab ghim bản 1
+  w.W.tua+=61000; // quá 60 giây: worker bỏ ghim của tab đã đóng
+  // mở sau khi máy chủ lên bản 2: trang vẫn là bản 1 (ghim), chuẩn bị bản 2 rồi tải lại ở trang chủ sang bản 2
+  const v2=w.deploy(2,F2);(await w.launch(v2)).page.close();w.W.tua+=61000;await w.launch(v2);
   assert.equal(w.kho().tep,6,'bản 1 hết dùng thì nội dung riêng của nó bị xóa');
 });
 test('Kho: trang mới mà sw v.114 còn điều khiển → không bỏ bản trùng trong pik-v2 (sw cũ không đọc kho)',async()=>{
@@ -778,11 +796,243 @@ test('S4: old cleanup resumes after new commit',{timeout:5000},async()=>{
 test('Dọn kho: không có Web Locks thì không xóa gì (kho và pik-v2); có Web Locks thì dọn bản cũ và bản trùng',async()=>{
   for(const locks of [false,true]){
     const w=world();w.installSw(SRC);await w.activate();
-    const v1=w.deploy(1,F1);await w.launch(v1,{locks});await w.launch(v1,{locks});
-    const v2=w.deploy(2,F2);await w.launch(v2,{locks});
+    const v1=w.deploy(1,F1);(await w.launch(v1,{locks})).page.close();(await w.launch(v1,{locks})).page.close();
+    w.W.tua+=61000;const v2=w.deploy(2,F2);(await w.launch(v2,{locks})).page.close();w.W.tua+=61000;await w.launch(v2,{locks});
     const ban=w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,rt=[...w.store.get('pik-v2').keys()].length;
     if(locks){assert.equal(ban,1);assert.equal(w.kho().tep,6);assert.ok(rt<=2)}
     else{assert.equal(ban,2,'giữ bảng bản 1');assert.equal(w.kho().tep,10,'giữ nội dung riêng của bản 1 (6 tệp bản 1 + 3 tệp đổi và trang chính bản 2)');assert.ok(rt>=6,'giữ bản trùng trong pik-v2')}
     const off=await offlineView(w);assert.match(off['/'],/v\.2/);assert.equal(off['core.js'],'core-2');
   }
+});
+
+// ==== Đợt B: ghim phiên bản theo từng trang (Issue #117) ==========================================================
+// trang A mở khi kho ở bản 1 (ghim bản 1); trả về {w, A}
+async function ghimV1({locks=true}={}){
+  const w=world();w.installSw(SRC);await w.activate();
+  const v1=w.deploy(1,F1);(await w.launch(v1,{locks})).page.close();
+  const A=(await w.launch(v1,{locks})).page;
+  assert.match(A.html,/v\.1/);
+  w.W.reloads.length=0; // lần cài đầu (trang chưa ghim) đã tải lại một lần sau khi kho đủ: xem B8
+  return {w,A,v1};
+}
+// một tab khác cập nhật kho lên bản 2 (mở trang: vẫn bản 1, chuẩn bị bản 2, chuyển con trỏ), rồi đóng
+async function capNhat(w,v,files,o={}){const vv=w.deploy(v,files);const k=await w.launch(vv,o);k.page.close();return k}
+test('Ghim B1: có mạng, máy chủ lên bản 2 → trang đang mở vẫn nhận tệp bản 1, kể cả tệp tải muộn',async()=>{
+  const {w,A}=await ghimV1();
+  w.deploy(2,F2);
+  assert.equal(await A.get('core.js'),'core-1');assert.equal(await A.get('su.glb'),'su-1');assert.equal(await A.get('san/a.webp'),'san-1');
+  w.W.net.length=0;await A.get('core.js');assert.deepEqual(w.W.net,[],'không hỏi mạng');
+});
+test('Ghim B2: hai tab hai bản cùng lúc, có mạng và mất mạng',async()=>{
+  const {w,A}=await ghimV1();
+  await capNhat(w,2,F2);
+  const B=(await w.launch('PIK! v.2')).page; // mở sau khi con trỏ đã sang bản 2
+  assert.match(B.html,/v\.2/);
+  for(const up of [true,false]){
+    w.W.up=up;
+    assert.equal(await A.get('core.js'),'core-1',up?'có mạng':'mất mạng');assert.equal(await A.get('su.glb'),'su-1');
+    assert.equal(await B.get('core.js'),'core-2');assert.equal(await B.get('su.glb'),'su-2');
+    assert.equal(await A.get('moon.glb'),'moon-1');assert.equal(await B.get('moon.glb'),'moon-1'); // tệp chung
+  }
+});
+test('Ghim B3: triển khai mới giữa trận → không tải lại giữa trận, tệp tải muộn vẫn bản cũ; về trang chủ mới tải lại',async()=>{
+  const {w,A}=await ghimV1();
+  A.inMatch(true);w.deploy(2,F2);
+  A.load(); // ngoai-tuyen.js của A chạy lại (ví dụ có mạng lại): thấy bản 2 nhưng đang trong trận
+  await new Promise(r=>setTimeout(r,300));
+  assert.equal(A.nt().ly_do,'tam-dung');assert.deepEqual(w.W.reloads,[],'không tải lại giữa trận');
+  assert.equal(await A.get('su.glb'),'su-1');assert.equal(await A.get('core.js'),'core-1');
+  A.inMatch(false);await w.settle(A);await new Promise(r=>setTimeout(r,50));
+  assert.equal(A.nt().trang_thai,'san-sang');assert.deepEqual(w.W.reloads,[A.id],'về trang chủ: tải lại một lần');
+  const A2=(await w.launch('PIK! v.2')).page;assert.match(A2.html,/v\.2/);assert.equal(await A2.get('core.js'),'core-2');
+});
+test('Ghim B4: mạng chập chờn → trang đã ghim luôn nhận đúng bản của mình',async()=>{
+  const {w,A}=await ghimV1();w.deploy(2,F2);
+  const seen=new Set();for(let i=0;i<10;i++){w.W.up=i%2===0;seen.add(await A.get('core.js'));seen.add(await A.get('su.glb'))}
+  assert.deepEqual([...seen].sort(),['core-1','su-1']);
+});
+test('Ghim B5: worker khởi động lại (mất bộ nhớ tạm) → ghim đọc lại từ kho, vẫn đúng bản',async()=>{
+  const {w,A}=await ghimV1();await capNhat(w,2,F2);
+  w.installSw(SRC); // worker mới: ghimMemo, banMemo rỗng
+  assert.equal(await A.get('core.js'),'core-1');assert.equal(await A.get('su.glb'),'su-1');
+  const B=(await w.launch('PIK! v.2')).page;assert.equal(await B.get('core.js'),'core-2');
+});
+test('Ghim B6: còn tab ghim bản 1 thì dọn kho không xóa bản 1; đóng tab rồi dọn thì xóa',async()=>{
+  const {w,A}=await ghimV1();await capNhat(w,2,F2);
+  w.W.tua+=61000;await w.launch('PIK! v.2'); // dọn với A vẫn mở
+  assert.equal(await A.get('core.js'),'core-1','bản 1 còn cho A');
+  assert.ok(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length>=2);
+  A.close();w.W.tua+=61000;(await w.launch('PIK! v.2')).page.close();
+  assert.equal(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,1,'A đóng: bỏ bảng bản 1');
+  assert.ok(![...w.store.get('kho-pik-tep').keys()].some(u=>u.endsWith('/'+bam('core-1'))),'bỏ nội dung riêng của bản 1');
+});
+test('Ghim B7: khôi phục từ bfcache → ghim lại; bản đã bị dọn thì tải lại khi ở trang chủ',async()=>{
+  // bản 1 còn: ghim lại được, không tải lại
+  {const {w,A}=await ghimV1();A.load();await w.settle(A);
+   w.live.delete(A.id);w.W.tua+=61000;await w.viaSw('x',{}).catch(()=>{}); // A nằm trong bfcache: không còn trong clients
+   await capNhat(w,2,F2);                                                   // tab cập nhật cũng ghim bản 1 tới khi tải lại
+   w.W.tua+=61000;(await w.launch('PIK! v.2')).page.close();               // dọn: không còn tab nào ghim bản 1 → xóa
+   assert.equal(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,1);
+   w.W.reloads.length=0;
+   w.live.add(A.id);A.pageshow();await new Promise(r=>setTimeout(r,50));
+   assert.deepEqual(w.W.reloads,[A.id],'bản 1 đã bị dọn: tải lại để sang bản 2');}
+  {const {w,A}=await ghimV1();A.load();await w.settle(A);
+   w.live.delete(A.id);w.W.tua+=61000;
+   await w.viaSw('/',{},'navigate',{resultingClientId:'khac'});const P=w.page('PIK! v.1',{id:'khac'});P.load();await w.settle(P); // dọn không có bản mới
+   w.live.add(A.id);A.pageshow();await new Promise(r=>setTimeout(r,50));
+   assert.deepEqual(w.W.reloads,[],'bản 1 còn: ghim lại, không tải lại');assert.equal(await A.get('core.js'),'core-1');}
+});
+test('Ghim B8: lần đầu chưa đủ kho → trang không ghim (mạng trước); tải đủ thì tải lại một lần ở trang chủ rồi thôi',async()=>{
+  const w=world();w.installSw(SRC);await w.activate();
+  const v1=w.deploy(1,F1);const k=await w.launch(v1);await new Promise(r=>setTimeout(r,50));
+  assert.equal(k.trang_thai,'san-sang');assert.deepEqual(w.W.reloads,[k.page.id]);
+  k.page.load();await w.settle(k.page);await new Promise(r=>setTimeout(r,50));
+  assert.deepEqual(w.W.reloads,[k.page.id],'cùng trang không tải lại lần nữa');
+});
+test('Ghim B9: cập nhật lỗi hay thiếu dung lượng → con trỏ đứng yên, trang ghim bản 1 không tải lại',async()=>{
+  for(const loi of ['quota','sai']){
+    const {w,A}=await ghimV1();const v2=w.deploy(2,F2);
+    if(loi==='quota')w.W.quota=(u,n)=>n==='kho-pik-tep';else w.W.files.get('/su.glb').body='hong';
+    A.load();await w.settle(A);
+    assert.equal(A.nt().trang_thai,'loi',loi);assert.deepEqual(w.W.reloads,[],loi);assert.equal(await A.get('core.js'),'core-1',loi);
+  }
+});
+test('Ghim B10: quay lui "kho": false → bỏ qua ghim, mạng trước như v.114',async()=>{
+  const {w,A}=await ghimV1();
+  w.deploy(1,{...F1,__kho:false});(await w.launch('PIK! v.1')).page.close();
+  assert.equal(w.ptr().tat,true);
+  w.W.files.get('/core.js').body='core-moi';
+  assert.equal(await A.get('core.js'),'core-moi','kho tắt: không trả từ kho');
+  const B=await w.openPage();assert.match(B.html,/v\.1/);w.W.net.length=0;await B.get('su.glb');assert.deepEqual(w.W.net,['/su.glb']);
+});
+test('Ghim B11: không có Web Locks → không dọn gì, tab ghim bản cũ luôn còn nội dung',async()=>{
+  const {w,A}=await ghimV1({locks:false});await capNhat(w,2,F2,{locks:false});
+  A.close();w.W.tua+=61000;(await w.launch('PIK! v.2',{locks:false})).page.close();
+  assert.equal(w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length,2,'không dọn');
+});
+test('Ghim B12: tab khác đã chuyển con trỏ → tab đang ghim bản cũ biết khi được xem lại, chỉ tải lại khi ở trang chủ',async()=>{
+  const {w,A}=await ghimV1();A.load();await w.settle(A);w.W.reloads.length=0;
+  await capNhat(w,2,F2);w.W.reloads.length=0; // tab cập nhật tự tải lại (B3); xét riêng A
+  A.inMatch(true);A.visible();await new Promise(r=>setTimeout(r,60));
+  assert.deepEqual(w.W.reloads,[],'đang trong trận: chưa tải lại');assert.equal(await A.get('core.js'),'core-1');
+  A.inMatch(false);await new Promise(r=>setTimeout(r,60));
+  assert.deepEqual(w.W.reloads,[A.id]);
+});
+
+// ==== Kiểm cuối Codex 9078d14 (PR #120): C1–C4, nguyên văn ===========================================================
+test('C1 no resultingClientId: use network for both',async()=>{
+ const {w}=await ghimV1();w.deploy(2,F2);
+ const html=await (await w.viaSw('/',{},'navigate',{resultingClientId:''})).text();
+ const js=await w.body('core.js');console.log('C1',html,js);
+ assert.match(html,/v\.2/);assert.equal(js,'core-2');
+});
+test('C2 quota writing pin then worker restart',async()=>{
+ const {w}=await ghimV1();w.deploy(2,F2);
+ w.W.quota=(u,n)=>u.includes('/__kho/trang/');
+ const b=await w.openPage();w.W.quota=()=>false;
+ const before=await b.get('core.js');w.installSw(SRC);
+ const after=await b.get('core.js');console.log('C2',b.html,before,after);
+ assert.equal(after,before);assert.equal(after,b.html.includes('v.1')?'core-1':'core-2');
+});
+test('C3 missing pinned file must not return next version',async()=>{
+ const {w,A}=await ghimV1();await capNhat(w,2,F2);
+ const tep=await w.caches.open('kho-pik-tep');
+ assert.ok(await tep.delete(ORIGIN+'/__kho/'+bam('core-1')));
+ const js=await A.get('core.js').catch(()=>null);console.log('C3',A.html,js);
+ assert.notEqual(js,'core-2');
+});
+test('C4 offline missing pinned file must not return next version',async()=>{
+ const {w,A}=await ghimV1();await capNhat(w,2,F2);
+ const tep=await w.caches.open('kho-pik-tep');
+ assert.ok(await tep.delete(ORIGIN+'/__kho/'+bam('core-1')));
+ w.W.up=false;const js=await A.get('core.js').catch(()=>null);console.log('C4',A.html,js);
+ assert.notEqual(js,'core-2');
+});
+
+// ---- Claude: phục hồi sau C1–C4 (không dùng dữ liệu sai, không tải lại giữa trận)
+const nBan=w=>w.kho().ban.filter(u=>u.startsWith('/__kho/ban/')).length;
+const nghi=ms=>new Promise(r=>setTimeout(r,ms));
+test('C1b không có resultingClientId, mất mạng → trang chính và tệp cùng lấy từ bản đang dùng của kho',async()=>{
+  const {w}=await ghimV1();w.deploy(2,F2);w.W.up=false;
+  const html=await (await w.viaSw('/',{},'navigate',{resultingClientId:''})).text();
+  assert.match(html,/v\.1/);assert.equal(await w.body('core.js'),'core-1');
+});
+test('C2b ghim lại sau bfcache lỗi ghi do thiếu dung lượng → ok:false, không nhớ ghim chỉ trong RAM, trước/sau khởi động lại như nhau',async()=>{
+  const {w,A}=await ghimV1();A.load();await w.settle(A);w.W.reloads.length=0;
+  await (await w.caches.open('kho-pik-ban')).delete(ORIGIN+'/__kho/trang/'+A.id);w.installSw(SRC); // ghim đã mất
+  w.W.quota=u=>u.includes('/__kho/trang/');A.pageshow();await nghi(60);w.W.quota=()=>false;
+  assert.ok(!w.store.get('kho-pik-ban').has(ORIGIN+'/__kho/trang/'+A.id),'không có ghim');
+  assert.deepEqual(w.W.reloads,[A.id],'không ghim được: tải lại ở trang chủ');
+  w.deploy(2,F2);const before=await A.get('core.js');w.installSw(SRC);const after=await A.get('core.js');
+  assert.equal(after,before);
+});
+test('C3b tệp ghim bị mất nhưng mạng vẫn phục vụ đúng mã băm → trả đúng và cất lại vào kho',async()=>{
+  const {w,A}=await ghimV1();
+  const tep=await w.caches.open('kho-pik-tep');await tep.delete(ORIGIN+'/__kho/'+bam('core-1'));
+  assert.equal(await A.get('core.js'),'core-1');
+  assert.ok(w.store.get('kho-pik-tep').has(ORIGIN+'/__kho/'+bam('core-1')),'đã cất lại');
+  w.W.up=false;assert.equal(await A.get('core.js'),'core-1');
+});
+test('C3c tệp ghim bị mất, bản ghim là bản đang dùng, mạng đã sang bản khác → 503, trang chạy lại bước kiểm; không tải lại',async()=>{
+  const {w,A}=await ghimV1();A.load();await w.settle(A);w.W.reloads.length=0;
+  w.deploy(2,F2); // máy chủ đã sang bản 2 nhưng kho vẫn bản 1
+  const tep=await w.caches.open('kho-pik-tep');await tep.delete(ORIGIN+'/__kho/'+bam('core-1'));
+  A.inMatch(true);
+  assert.equal(await A.get('core.js'),'(503)','không trả core-2');
+  await nghi(30);await w.settle(A);
+  assert.deepEqual(w.W.reloads,[],'không tải lại giữa trận');
+  assert.equal(await A.get('su.glb'),'su-1');assert.notEqual(await A.get('core.js'),'core-2');
+});
+test('C3d tệp ghim bị mất, bản ghim là bản đang dùng, máy chủ vẫn bản đó → trang tải bù vào kho, hết lỗi',async()=>{
+  const {w,A}=await ghimV1();A.load();await w.settle(A);w.W.reloads.length=0;
+  const tep=await w.caches.open('kho-pik-tep');await tep.delete(ORIGIN+'/__kho/'+bam('su-1'));
+  w.W.up=false;assert.equal(await A.get('su.glb'),'(503)','mất mạng: không có đúng bản thì báo lỗi');
+  w.W.up=true;await nghi(30);await w.settle(A);
+  assert.ok(w.store.get('kho-pik-tep').has(ORIGIN+'/__kho/'+bam('su-1')),'đã tải bù');
+  w.W.up=false;assert.equal(await A.get('su.glb'),'su-1');assert.deepEqual(w.W.reloads,[]);
+});
+test('C4b tệp của bản ghim cũ bị mất → 503 giữa trận, không tải lại; về trang chủ mới chuyển sang bản đang dùng',async()=>{
+  for(const up of [true,false]){
+    const {w,A}=await ghimV1();A.load();await w.settle(A);
+    await capNhat(w,2,F2);w.W.reloads.length=0;A.inMatch(true);
+    const tep=await w.caches.open('kho-pik-tep');await tep.delete(ORIGIN+'/__kho/'+bam('core-1'));
+    w.W.up=up;assert.equal(await A.get('core.js'),'(503)');await nghi(60);
+    assert.deepEqual(w.W.reloads,[],'giữa trận');
+    A.inMatch(false);await nghi(60);assert.deepEqual(w.W.reloads,[A.id],'trang chủ: tải lại một lần');
+    const A2=await w.openPage();assert.match(A2.html,/v\.2/);assert.equal(await A2.get('core.js'),'core-2');
+  }
+});
+test('C5 bfcache: bảng bản ghim đã bị dọn, trang quay lại giữa trận → không nhận bản mới, về trang chủ mới tải lại',async()=>{
+  for(const up of [true,false]){
+    const {w,A}=await ghimV1();A.load();await w.settle(A);
+    A.inMatch(true);w.live.delete(A.id);w.W.tua+=61000;          // A vào bfcache giữa trận
+    await capNhat(w,2,F2);w.W.tua+=61000;(await w.launch('PIK! v.2')).page.close(); // dọn: bỏ ghim A, xóa bản 1
+    w.W.tua+=61000;(await w.launch('PIK! v.2')).page.close();
+    assert.equal(nBan(w),1,'bản 1 đã bị dọn');w.W.reloads.length=0;
+    w.live.add(A.id);A.pageshow();w.W.up=up;
+    for(const p of ['core.js','su.glb','san/a.webp'])assert.equal(await A.get(p),'(503)',p+(up?' có mạng':' mất mạng'));
+    await nghi(60);assert.deepEqual(w.W.reloads,[],'giữa trận: không tải lại');
+    A.inMatch(false);await nghi(60);assert.deepEqual(w.W.reloads,[A.id]);
+  }
+});
+test('C5b bfcache: ghim đã thành "bỏ" nhưng bảng còn → trang quay lại vẫn nhận bản của mình và được ghim lại',async()=>{
+  const {w,A}=await ghimV1();A.load();await w.settle(A);
+  await capNhat(w,2,F2);w.live.delete(A.id);w.W.tua+=61000;
+  await w.viaSw('/',{},'navigate',{resultingClientId:'khac'});const P=w.page('PIK! v.2',{id:'khac'});
+  await new Promise(r=>{P.load();r()});await w.settle(P);P.close();          // dọn chạy khi A vắng: ghim A thành "bỏ"
+  const g=JSON.parse(new TextDecoder().decode(w.store.get('kho-pik-ban').get(ORIGIN+'/__kho/trang/'+A.id).body));
+  w.live.add(A.id);
+  if(nBan(w)===2){assert.equal(g.bo,true);assert.equal(await A.get('core.js'),'core-1');
+    const g2=JSON.parse(new TextDecoder().decode(w.store.get('kho-pik-ban').get(ORIGIN+'/__kho/trang/'+A.id).body));
+    assert.ok(!g2.bo,'đã ghim lại')}
+  else assert.notEqual(await A.get('core.js'),'core-2');
+});
+test('C6 ghim "bỏ" không giữ bản khi dọn và bị xóa sau 24 giờ',async()=>{
+  const {w,A}=await ghimV1();A.close();
+  await capNhat(w,2,F2);
+  for(let i=0;i<2;i++){w.W.tua+=61000;(await w.launch('PIK! v.2')).page.close()}
+  assert.equal(nBan(w),1);
+  const k=ORIGIN+'/__kho/trang/'+A.id;assert.ok(w.store.get('kho-pik-ban').has(k),'còn ghim bỏ');
+  w.W.tua+=86400000+1000;(await w.launch('PIK! v.2')).page.close();
+  assert.ok(!w.store.get('kho-pik-ban').has(k),'quá 24 giờ: xóa');
 });
