@@ -157,6 +157,20 @@ const MISS_RATE = Object.freeze({
 });
 const LOWK = { dink: 1, drop: 1, short: 1 };
 const inCourt = (p, m = 0) => Math.abs(p.x) <= COURT.W / 2 + m && Math.abs(p.z) <= COURT.L / 2 + m;
+const LINE_MARGIN = PHYS.BR;
+const ballIn = (p) => inCourt(p, LINE_MARGIN);
+function serveFault(p, serveX) {
+  if (!ballIn(p)) return "out";
+  if (Math.abs(p.z) <= COURT.K + LINE_MARGIN) return "kitchen";
+  if (p.x * Math.sign(serveX) > LINE_MARGIN) return "court";
+  return null;
+}
+const serveIn = (p, serveX) => serveFault(p, serveX) === null;
+const FOOT_REACH = 0.15;
+const touchesKitchen = (z) => Math.abs(z) <= COURT.K + FOOT_REACH;
+const KITCHEN_STOP = COURT.K + FOOT_REACH + 0.01;
+const VOLLEY_STAND = COURT.K + FOOT_REACH + 0.05;
+const MOMENTUM_WINDOW = 0.8;
 function shotVel(from, tgt, T) {
   const v = v3((tgt.x - from.x) / T, 0, (tgt.z - from.z) / T);
   v.y = (tgt.y - from.y + 0.5 * PHYS.G * T * T) / T;
@@ -403,8 +417,7 @@ function callBounce(p, by, bounces, hits, netted, serveX) {
   const other = 1 - by;
   if (side === by) return { winner: other, reason: netted ? "Chạm lưới" : "Lỗi" };
   if (bounces === 0) {
-    let ok = inCourt(p, 0.02);
-    if (ok && hits === 1) ok = Math.abs(p.z) > COURT.K && Math.sign(p.x) !== Math.sign(serveX);
+    const ok = hits === 1 ? serveIn(p, serveX) : ballIn(p);
     if (!ok) return { winner: side, reason: hits === 1 ? "Giao hỏng" : "Ra ngoài" };
     return null;
   }
@@ -599,7 +612,11 @@ export {
   ASSIGN,
   COURT,
   DEFAULT_BUILD,
+  FOOT_REACH,
+  KITCHEN_STOP,
+  LINE_MARGIN,
   MISS_RATE,
+  MOMENTUM_WINDOW,
   PADDLE_MODELS,
   PHYS,
   PLAYSTYLES,
@@ -612,11 +629,13 @@ export {
   TEAM_SEATS,
   TIMING_WINDOW,
   Trajectory,
+  VOLLEY_STAND,
   aiLevels,
   aimShot,
   applyBuild,
   assignBall,
   assignSlack,
+  ballIn,
   buildShift,
   callBounce,
   canSmash,
@@ -642,6 +661,8 @@ export {
   scorePoint,
   seatMate,
   serveContact,
+  serveFault,
+  serveIn,
   serveSpots,
   serverNumber,
   servesFromRight,
@@ -653,5 +674,6 @@ export {
   startDoubles,
   stepBall,
   straightAx,
-  teamOf
+  teamOf,
+  touchesKitchen
 };

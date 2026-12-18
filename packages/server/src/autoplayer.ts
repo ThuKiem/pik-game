@@ -2,7 +2,7 @@
 // Dùng trong kiểm thử (hai máy khách giả lập) và làm phần chân tay cho bot lấp chỗ.
 // Chỉ đọc sự kiện công khai (serve, launch, point), không nhìn vào bên trong trọng tài.
 
-import { COURT, Trajectory, planContact, sideSign, type Side, type Rand } from './shared.js';
+import { COURT, Trajectory, planContact, sideSign, VOLLEY_STAND, type Side, type Rand } from './shared.js';
 import type { EngineEvent } from './engine.ts';
 
 export type Action =
@@ -81,7 +81,7 @@ export class AutoPlayer {
       // đứng lệch vào trong sân 0,55 m so với bóng (tay cầm vợt với ra), không vào vùng bếp khi vô lê
       const sx = Math.sign(pl.P.x) || 1;
       let z = pl.P.z;
-      if (pl.volley && Math.abs(z) < COURT.K + 0.2) z = s * (COURT.K + 0.2);
+      if (pl.volley && Math.abs(z) < VOLLEY_STAND) z = s * VOLLEY_STAND;
       this.target = { x: pl.P.x - sx * 0.55, z };
       const pick = this.o.chooseShot ? this.o.chooseShot({ hits: ev.hits, P: pl.P, volley: pl.volley })
         : { kind: (['dink', 'drop', 'drive', 'lob', 'slice'] as const)[Math.floor(this.o.rand() * 5)], aim: (this.o.rand() - 0.5) * 1.2, rel: -0.1 };

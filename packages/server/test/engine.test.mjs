@@ -275,3 +275,165 @@ test('1v1 chỉ giao lại một lần trong cùng pha, kể cả khi đổi bê
   assert.deepEqual(e.score, score);
   assert.ok(e.lastServe.replay);
 });
+
+// ---- USA Pickleball 2026: bếp xét theo chân (11.A.1, 11.A.3) và đà sau vô lê (11.A.2)
+import { FOOT_REACH, VOLLEY_STAND, MOMENTUM_WINDOW } from '../src/shared.js';
+
+// dựng một cú đánh của bên 1 ở chỗ đứng có |z| = standZ; volley: đánh lúc bóng chưa nảy
+function hitAt(standZ, volley) {
+  for (let seed = 1; seed < 80; seed++) {
+    const g = playUntilIncoming(seed, 1, 3); // từ quả thứ 3 trở đi mới được vô lê (luật hai lần nảy)
+    if (!g) continue;
+    const { e, L } = g;
+    const r = intercept(e, 1, L, (st, dt, nb) => {
+      if ((volley ? nb !== 0 : nb !== 1) || st.p.z > -0.2 || st.p.y > 2 || st.p.y < 0.3) return null;
+      const stand = { x: st.p.x, z: -standZ };
+      return Math.hypot(stand.x - st.p.x, stand.z - st.p.z) < REACH - 0.3 ? stand : null;
+    });
+    if (r && r.res.ok) return { e, r };
+  }
+  return null;
+}
+// sau cú đánh, bước về phía lưới tới |z| = toZ trong `after` giây
+function stepIn(e, toZ, after) {
+  const p0 = e.position(1), steps = Math.max(1, Math.round(after * 120)), evs = [];
+  for (let i = 1; i <= steps && e.phase === 'rally'; i++) {
+    e.advance(1 / 120);
+    const z = p0.z + (-toZ - p0.z) * (i / steps);
+    e.move(1, { x: p0.x, z, t: e.now });
+    evs.push(...e.drain());
+  }
+  return evs;
+}
+
+test('11.A.1/11.A.3: tâm người sau vạch bếp 10 cm (mũi chân còn trên vạch) mà vô lê là lỗi', () => {
+  const g = hitAt(COURT.K + 0.1, true);
+  assert.ok(g, 'không dựng được vô lê sát vạch');
+  const pt = g.e.drain().find((x) => x.type === 'point');
+  assert.ok(pt); assert.equal(pt.reason, 'Vô lê trong vùng bếp'); assert.equal(pt.winner, 0);
+  assert.ok(COURT.K + 0.1 < COURT.K + FOOT_REACH);
+});
+
+test('11.A.2: vô lê hợp lệ rồi đà đưa chân vào bếp trong lúc bóng còn sống là lỗi', () => {
+  const g = hitAt(VOLLEY_STAND + 0.05, true);
+  assert.ok(g, 'không dựng được vô lê hợp lệ');
+  const first = g.e.drain();
+  assert.ok(first.find((x) => x.type === 'launch' && x.by === 1), 'vô lê hợp lệ thành cú đánh');
+  const evs = stepIn(g.e, COURT.K - 0.2, 0.25);
+  const pt = evs.find((x) => x.type === 'point');
+  assert.ok(pt, 'phải có lỗi đà');
+  assert.equal(pt.reason, 'Đà vào vùng bếp'); assert.equal(pt.winner, 0);
+});
+
+test('11.A.2: đánh sau khi bóng nảy rồi bước vào bếp không phải lỗi đà', () => {
+  const g = hitAt(COURT.K + 1.2, false);
+  assert.ok(g, 'không dựng được cú đánh sau nảy');
+  g.e.drain();
+  const evs = stepIn(g.e, COURT.K - 0.2, 0.25);
+  assert.ok(!evs.some((x) => x.type === 'point' && x.reason === 'Đà vào vùng bếp'));
+  assert.ok(MOMENTUM_WINDOW > 0.25);
+});
+
+// 11.A.2 tính cả khi bóng đã chết: bên 1 vô lê hợp lệ, bên 0 lập tức vô lê trong bếp (bên 1 thắng pha) khi bên 1 còn trong khoảng đà.
+// Kết quả được giữ tới hết khoảng đà: bên 1 bước vào bếp thì bên 0 được điểm; không thì bên 1 được điểm. Chỉ ghi điểm một lần.
+function volleyThenOpponentFault() {
+  for (let seed = 1; seed < 120; seed++) {
+    const g = playUntilIncoming(seed, 1, 3);
+    if (!g) continue;
+    const { e, L } = g;
+    const r1 = intercept(e, 1, L, (st, dt, nb) => {
+      if (nb !== 0 || st.p.z > -0.2 || st.p.y > 2 || st.p.y < 0.3) return null;
+      const stand = { x: st.p.x, z: -(VOLLEY_STAND + 0.05) };
+      return Math.hypot(stand.x - st.p.x, stand.z - st.p.z) < REACH - 0.3 ? stand : null;
+    });
+    if (!r1 || !r1.res.ok) continue;
+    const L2 = e.drain().find((x) => x.type === 'launch' && x.by === 1);
+    if (!L2) continue;
+    const va = r1.t;
+    const r0 = intercept(e, 0, L2, (st, dt, nb) => {
+      if (nb !== 0 || st.p.z < 0.2 || st.p.y > 2 || st.p.y < 0.3) return null;
+      const stand = { x: st.p.x, z: COURT.K - 0.4 };
+      return Math.hypot(stand.x - st.p.x, stand.z - st.p.z) < REACH - 0.3 && e.now + dt < va + MOMENTUM_WINDOW - 0.3 ? stand : null;
+    }, { speed: 6 });
+    if (!r0 || !r0.res.ok || r0.t - va > MOMENTUM_WINDOW - 0.25) continue;
+    return { e, va };
+  }
+  return null;
+}
+for (const stepIn of [false, true]) {
+  test(`11.A.2 sau khi bóng chết: ${stepIn ? 'bước vào bếp trong khoảng đà thì bên kia được điểm' : 'đứng yên thì giữ kết quả cũ'}, chỉ ghi điểm một lần`, () => {
+    const g = volleyThenOpponentFault();
+    assert.ok(g, 'không dựng được pha');
+    const { e, va } = g;
+    const pts = [];
+    pts.push(...e.drain().filter((x) => x.type === 'point'));
+    assert.equal(pts.length, 0, 'đang giữ kết quả, chưa ghi điểm');
+    const p1 = e.position(1);
+    for (let i = 0; i < 240; i++) {
+      e.advance(1 / 120);
+      const z = stepIn && e.now <= va + MOMENTUM_WINDOW - 0.05 ? -(COURT.K - 0.2) : p1.z;
+      e.move(1, { x: p1.x, z, t: e.now });
+      pts.push(...e.drain().filter((x) => x.type === 'point'));
+    }
+    assert.equal(pts.length, 1, 'chỉ một lần ghi điểm');
+    if (stepIn) assert.deepEqual([pts[0].winner, pts[0].reason], [0, 'Đà vào vùng bếp']);
+    else { assert.deepEqual([pts[0].winner, pts[0].reason], [1, 'Vô lê trong vùng bếp']); assert.ok(pts[0].t >= va + MOMENTUM_WINDOW + REWIND - 1e-6, 'chốt sau khoảng đà'); }
+  });
+}
+
+// ---- Codex REVIEW #127 (0cc97f3): chạm bếp trong 200 ms chờ xác nhận bóng chết (REWIND) phải được tính.
+// Bên 0 vô lê lúc va (z = 2,31), bóng chết lúc va + 0,30 (bên 0 thắng, nảy lần 2), rồi bên 0 vào bếp (z = 2,26) lúc va + d, 40 ms sau lùi ra 2,40.
+function pendingSetup(seed = 3) {
+  const g = playUntilIncoming(seed, 1, 3);
+  const { e, L } = g;
+  const va = e.now;
+  e['volleyAt'][0] = va;
+  e['pos'][0] = { x: 0, z: 2.31 }; e['hist'][0] = [{ t: va, x: 0, z: 2.31 }];
+  return { e, L, va, b: e['ball'] };
+}
+function runMoves(e, side, plan, until) {
+  const pts = [];
+  while (e.now < until) {
+    e.advance(0.01);
+    const z = plan(e.now);
+    if (z != null) e.move(side, { x: 0, z, t: e.now });
+    pts.push(...e.drain().filter((x) => x.type === 'point'));
+  }
+  return pts;
+}
+for (const d of [0.35, 0.45, 0.55, null]) {
+  test(`REWIND: bóng chết lúc +0,30; ${d == null ? 'đứng yên thì bên vô lê giữ điểm' : `vào bếp lúc +${d} rồi lùi ra thì bên kia được điểm`}, ghi một lần`, () => {
+    const { e, va, b } = pendingSetup();
+    b.pending = { at: va + 0.3, call: { winner: 0, reason: 'Bóng nảy 2 lần' } };
+    const pts = runMoves(e, 0, (t) => (d == null ? 2.31 : t >= va + d && t < va + d + 0.04 ? 2.26 : t >= va + d + 0.04 ? 2.4 : 2.31), va + 2);
+    assert.equal(pts.length, 1, 'ghi điểm một lần');
+    if (d == null) assert.deepEqual([pts[0].winner, pts[0].reason], [0, 'Bóng nảy 2 lần']);
+    else assert.deepEqual([pts[0].winner, pts[0].reason], [1, 'Đà vào vùng bếp']);
+  });
+}
+for (const touch of [true, false]) {
+  test(`REWIND: cú trả hợp lệ báo trễ thay kết quả đang chờ; ${touch ? 'người vô lê đã chạm bếp trong lúc chờ thì lỗi đà' : 'không chạm thì pha tiếp tục'}`, () => {
+    let done = false;
+    for (let seed = 1; seed < 40 && !done; seed++) {
+      const { e, L, va, b } = pendingSetup(seed);
+      const tr = new Trajectory(L.p, L.v, L.w);
+      let tc = null, P = null;
+      for (let k = Math.ceil((e.now - L.t) * 120) + 8; k < 120 * 0.5 + (e.now - L.t) * 120; k++) {
+        const st = tr.at(k / 120), nb = tr.bouncesBefore(k / 120).filter((x) => x.p.z < 0).length;
+        if (st.p.z < -(COURT.K + 0.4) && st.p.y > 0.3 && st.p.y < 1.6 && nb < 2) { tc = L.t + k / 120; P = st.p; break; }
+      }
+      if (tc == null) continue;
+      e['pos'][1] = { x: P.x, z: P.z }; e['hist'][1] = [{ t: e.now, x: P.x, z: P.z }];
+      b.pending = { at: tc + 0.05, call: { winner: 0, reason: 'Bóng nảy 2 lần' } };
+      const pts = runMoves(e, 0, (t) => (touch && t >= tc + 0.07 && t < tc + 0.11 ? 2.26 : t >= tc + 0.11 ? 2.4 : 2.31), tc + 0.14);
+      assert.equal(pts.length, 0, 'chưa chốt trước khi cú trả tới');
+      const r = e.hit(1, { t: tc, kind: 'drive', aim: 0, rel: -0.1 });
+      if (!r.ok) continue;
+      const after = e.drain().filter((x) => x.type === 'point');
+      if (touch) { assert.equal(after.length, 1); assert.deepEqual([after[0].winner, after[0].reason], [1, 'Đà vào vùng bếp']); }
+      else assert.equal(after.length, 0, 'cú trả hợp lệ, pha tiếp tục');
+      done = true;
+    }
+    assert.ok(done, 'không dựng được cú trả báo trễ');
+  });
+}
