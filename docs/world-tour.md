@@ -31,15 +31,19 @@
   - Bỏ giải: giữ điểm theo vòng đã thắng; bỏ khi đã vào chung kết tính Á quân. Bỏ khi chưa đấu trận nào thì chặng không tính là đã đấu.
 - **Nhánh đấu:** dựng lại từ `seed` cộng kết quả đã có, nên tải lại không đổi đối thủ. Đối thủ không trùng nhân vật đã khóa. Máy mạnh dần qua các vòng (`ramp`, cùng hệ số với Cúp); mọi trận chạm 11.
 
-## Lịch mùa thử (CHƯA CHỐT)
+## Lịch mùa thử (Trung đã duyệt trên #122)
 
-`SEASON` và `MASTERY` là bảng cấu hình, đổi được mà không sửa logic. Trung duyệt điểm, điều kiện mở và thưởng trước khi áp dụng chính thức. `rewardsPreview` luôn là `null`: chưa có thưởng và không cộng Sao.
+`SEASON` và `MASTERY` là bảng cấu hình, đổi được mà không sửa logic. Trung đã duyệt bảng dưới đây ([#122](https://github.com/ThuKiem/pik-game/issues/122#issuecomment-7825719485)). Chưa bật thưởng Sao hay tăng sức mạnh theo cấp: `rewardsPreview` luôn là `null`.
+
+Mốc 235 là á quân hai chặng đầu (70 + 165), nên người chưa có danh hiệu vẫn thử được giải đôi. Arena Finals vẫn cần 500 điểm và ít nhất 1 danh hiệu.
+
+Tổng điểm là tổng thành tích tốt nhất của từng chặng. Đánh lại mà chỉ bằng thành tích cũ thì không cộng thêm. Giao diện nên ghi rõ số điểm còn thiếu (`unlockReason`) và kết quả cần cải thiện (`best`, `pointsTable`).
 
 | Chặng | Thể thức | Điểm theo số trận thắng (`pts`) | Mở khi |
 |---|---|---|---|
 | Cipu Open (`ciputra`) | Đơn · Dễ · 4 người | 40 / 70 / 100 | Mở sẵn |
 | Park Series (`park`) | Đơn · Vừa · 8 người | 50 / 110 / 165 / 200 | Đấu xong Cipu Open |
-| Lantern Masters (`lantern`) | Đôi · Vừa · 8 cặp | 80 / 180 / 280 / 350 | ≥ 250 điểm |
+| Lantern Masters (`lantern`) | Đôi · Vừa · 8 cặp | 80 / 180 / 280 / 350 | ≥ 235 điểm, không cần danh hiệu |
 | Arena Finals (`hall`) | Đơn · Khó · 8 người | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu |
 
 - **Thành thạo:** thắng +10 XP, thua +3, vô địch thêm +20. Cấp 1–5 ở mốc 0 / 50 / 150 / 300 / 500.

@@ -4,7 +4,8 @@
 
 export const WT_PUBLIC = false; // bản công khai giữ "World Tour · Sắp mở" tới khi Trung duyệt mở
 
-// ---- Lịch mùa thử: CHƯA CHỐT. Trung duyệt điểm, điều kiện mở và thưởng trước khi áp dụng chính thức.
+// ---- Lịch mùa thử: Trung đã duyệt (#122, 18/12/2026). Lantern Masters mở ở 235 = á quân hai chặng đầu (70 + 165),
+// không cần danh hiệu. Thưởng Sao và tăng sức mạnh theo cấp: chưa bật.
 // pts[k] = điểm chặng khi giải kết thúc sau k trận thắng (k = 0..số vòng); pts.length = số vòng + 1.
 export const SEASON = {
   id: 'thu-1',
@@ -12,7 +13,7 @@ export const SEASON = {
   events: [
     { id: 'cipu-open', name: 'Cipu Open', tier: 1, court: 'ciputra', dbl: false, diff: 'easy', size: 4, pts: [40, 70, 100], unlock: {} },
     { id: 'park-series', name: 'Park Series', tier: 2, court: 'park', dbl: false, diff: 'mid', size: 8, pts: [50, 110, 165, 200], unlock: { done: ['cipu-open'] } },
-    { id: 'lantern-masters', name: 'Lantern Masters', tier: 3, court: 'lantern', dbl: true, diff: 'mid', size: 8, pts: [80, 180, 280, 350], unlock: { points: 250 } },
+    { id: 'lantern-masters', name: 'Lantern Masters', tier: 3, court: 'lantern', dbl: true, diff: 'mid', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
     { id: 'arena-finals', name: 'Arena Finals', tier: 4, court: 'hall', dbl: false, diff: 'hard', size: 8, pts: [120, 270, 410, 500], unlock: { points: 500, titles: 1 } },
   ],
 };
