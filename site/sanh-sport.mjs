@@ -91,22 +91,36 @@ export function homeSlotModel({
   learned = false,
   canInstall = false,
   worldTourOpen = false,
+  worldTourProgress = null,
 } = {}) {
   // Luôn hiển thị thanh WORLD TOUR ngay trên hàng Đấu với máy; tách trạng thái hiển thị khỏi cờ mở tính năng.
   if (worldTourOpen) {
+    const hasProg = !!(worldTourProgress && worldTourProgress.stageNum && worldTourProgress.charName);
+    const progText = hasProg
+      ? `Chặng ${worldTourProgress.stageNum} · ${worldTourProgress.charName}`
+      : '';
     return {
       kind: 'tour',
       open: true,
       label: 'WORLD TOUR',
-      badge: 'Mở',
-      ariaLabel: 'World Tour',
+      actionText: hasProg ? 'Tiếp tục' : 'Khám phá',
+      showChevron: true,
+      progressText: progText,
+      avatarKey: hasProg ? (worldTourProgress.charKey || '') : '',
+      ariaLabel: hasProg
+        ? `World Tour · ${progText} · Tiếp tục`
+        : 'World Tour · Khám phá',
     };
   }
   return {
     kind: 'tour-soon',
     open: false,
     label: 'WORLD TOUR',
+    actionText: 'Sắp mở',
     badge: 'Sắp mở',
+    showChevron: false,
+    progressText: '',
+    avatarKey: '',
     ariaLabel: 'World Tour · Sắp mở · Chế độ chưa khả dụng',
     activeCup,
     learned: !!learned,

@@ -638,12 +638,27 @@
   color: var(--sp-lime);
 }
 
-/* Thanh WORLD TOUR · Sắp mở (luôn hiện trên hàng Đấu với máy, họa tiết đường bay mẫu 05/06) */
+/* Thanh WORLD TOUR theo đúng mẫu 02-Sport.png: nền navy, viền xanh xám mảnh, bản đồ chấm mờ, 2 đường bay cong vàng & xanh nhạt, ghim địa điểm */
 #home.sp-home .sp-ctx-tour {
+  --sp-wt-map: url('san/world-tour-bar.svg');
   position: relative;
   overflow: hidden;
-  border-color: rgba(125, 211, 252, .36);
-  background: linear-gradient(135deg, rgba(22, 39, 76, .92) 0%, rgba(13, 24, 49, .95) 100%) !important;
+  min-height: 48px;
+  padding: 8px 13px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid rgba(138, 170, 214, .38);
+  border-radius: var(--sp-rad);
+  background-color: #101d38 !important;
+  background-image:
+    linear-gradient(90deg, rgba(16, 29, 56, .92) 0%, rgba(16, 29, 56, .58) 34%, rgba(14, 25, 49, .18) 56%, rgba(14, 25, 49, .58) 80%, rgba(13, 24, 47, .92) 100%),
+    var(--sp-wt-map),
+    linear-gradient(135deg, #17294d 0%, #0d1831 100%) !important;
+  background-size: 100% 100%, auto 100%, 100% 100% !important;
+  background-position: center, 56% center, center !important;
+  background-repeat: no-repeat !important;
+  box-shadow: var(--sp-sh-sm);
 }
 #home.sp-home .sp-ctx-tour.is-soon,
 #home.sp-home .sp-ctx-tour:disabled {
@@ -651,48 +666,74 @@
   cursor: default;
 }
 #home.sp-home .sp-ctx-tour:disabled:hover {
-  border-color: rgba(125, 211, 252, .36);
+  border-color: rgba(138, 170, 214, .38);
 }
-#home.sp-home .sp-tour-art {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  color: rgba(125, 211, 252, .26);
+#home.sp-home .sp-ctx-tour:not(:disabled):hover {
+  border-color: var(--sp-gold);
+}
+#home.sp-home .sp-tour-l {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: 76px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
 }
-#home.sp-home .sp-tour-art svg {
-  width: 58%;
-  max-width: 168px;
-  height: 100%;
-}
-#home.sp-home .sp-tour-globe {
-  position: relative;
-  z-index: 1;
-  color: #7dd3fc;
-}
-#home.sp-home .sp-ctx-tour .sp-ctx-txt {
-  position: relative;
-  z-index: 1;
-  letter-spacing: .5px;
-}
-#home.sp-home .sp-ctx-tour .sp-ctx-txt strong {
+#home.sp-home .sp-tour-ttl {
   color: var(--sp-white);
-  font: 800 13.5px/1 var(--sp-font-body);
+  font: 800 14.5px/1.05 var(--sp-font-body);
+  letter-spacing: .55px;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(7, 13, 28, .65);
 }
-#home.sp-home .sp-tour-soon {
+#home.sp-home .sp-tour-prog {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(226, 232, 240, .88);
+  font: 600 12px/1.1 var(--sp-font-body);
+  white-space: nowrap;
+}
+#home.sp-home .sp-tour-prog[hidden] {
+  display: none;
+}
+#home.sp-home .sp-tour-av {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--sp-white);
+  object-fit: cover;
+  flex: none;
+}
+#home.sp-home .sp-tour-av[hidden] {
+  display: none;
+}
+#home.sp-home .sp-tour-r {
   position: relative;
   z-index: 1;
   flex: none;
-  padding: 4px 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, .12);
-  border: 1px solid rgba(255, 255, 255, .26);
-  color: var(--sp-white-soft);
-  font: 700 11px/1.1 var(--sp-font-body);
-  letter-spacing: .2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--sp-gold);
+}
+#home.sp-home .sp-tour-act {
+  color: var(--sp-gold);
+  font: 800 13.5px/1 var(--sp-font-body);
+  letter-spacing: .15px;
+  white-space: nowrap;
+  text-shadow: 0 1px 6px rgba(7, 13, 28, .65);
+}
+#home.sp-home .sp-tour-chev {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--sp-gold);
+}
+#home.sp-home .sp-tour-chev[hidden] {
+  display: none;
 }
 
 /* Hàng Chơi chính: ĐẤU VỚI MÁY + Tùy chỉnh */

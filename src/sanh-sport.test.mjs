@@ -68,11 +68,24 @@ test('2. Thanh ngang & 3 chỉ số: luôn hiển thị WORLD TOUR · Sắp mở
   assert.equal(soon.kind, 'tour-soon');
   assert.equal(soon.open, false);
   assert.equal(soon.label, 'WORLD TOUR');
-  assert.equal(soon.badge, 'Sắp mở');
+  assert.equal(soon.actionText, 'Sắp mở');
+  assert.equal(soon.showChevron, false);
+  assert.equal(soon.progressText, '');
+  assert.equal(soon.avatarKey, '');
 
-  const opened = homeSlotModel({ activeCup: null, learned: true, canInstall: false, worldTourOpen: true });
+  const opened = homeSlotModel({
+    activeCup: null,
+    learned: true,
+    canInstall: false,
+    worldTourOpen: true,
+    worldTourProgress: { stageNum: 2, charName: 'Kens', charKey: 'kens' },
+  });
   assert.equal(opened.kind, 'tour');
   assert.equal(opened.open, true);
+  assert.equal(opened.actionText, 'Tiếp tục');
+  assert.equal(opened.showChevron, true);
+  assert.equal(opened.progressText, 'Chặng 2 · Kens');
+  assert.equal(opened.avatarKey, 'kens');
 
   const st = homeStatsModel([58, 84, 55], 'Ian');
   assert.deepEqual(st.items.map(i => [i.label, i.value]), [['Tầm với', 58], ['Tốc độ', 84], ['Lực', 55]]);

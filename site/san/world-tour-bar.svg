@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 76" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="wtGlowY" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd02f" stop-opacity=".48"/>
+      <stop offset="100%" stop-color="#ffd02f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="wtGlowB" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity=".38"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wtArcY" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity=".75"/>
+      <stop offset="50%" stop-color="#ffd02f" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#ffd02f" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="wtArcB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity=".8"/>
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity=".95"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle dotted world map silhouette in the center band -->
+  <g fill="#7fa8d9" opacity=".28">
+    <!-- Americas -->
+    <circle cx="122" cy="14" r="1.4"/><circle cx="128" cy="14" r="1.4"/><circle cx="134" cy="14" r="1.4"/><circle cx="140" cy="14" r="1.4"/>
+    <circle cx="126" cy="20" r="1.4"/><circle cx="132" cy="20" r="1.4"/><circle cx="138" cy="20" r="1.4"/><circle cx="144" cy="20" r="1.4"/>
+    <circle cx="130" cy="26" r="1.4"/><circle cx="136" cy="26" r="1.4"/><circle cx="142" cy="26" r="1.4"/>
+    <circle cx="136" cy="32" r="1.4"/><circle cx="142" cy="32" r="1.4"/>
+    <circle cx="144" cy="38" r="1.4"/><circle cx="150" cy="38" r="1.4"/><circle cx="156" cy="38" r="1.4"/>
+    <circle cx="148" cy="44" r="1.4"/><circle cx="154" cy="44" r="1.4"/><circle cx="160" cy="44" r="1.4"/>
+    <circle cx="150" cy="50" r="1.4"/><circle cx="156" cy="50" r="1.4"/>
+    <circle cx="152" cy="56" r="1.4"/><circle cx="156" cy="62" r="1.3"/>
+
+    <!-- Europe & Africa -->
+    <circle cx="176" cy="12" r="1.4"/><circle cx="182" cy="12" r="1.4"/><circle cx="188" cy="12" r="1.4"/><circle cx="194" cy="12" r="1.4"/><circle cx="200" cy="12" r="1.4"/>
+    <circle cx="174" cy="18" r="1.4"/><circle cx="180" cy="18" r="1.4"/><circle cx="186" cy="18" r="1.4"/><circle cx="192" cy="18" r="1.4"/><circle cx="198" cy="18" r="1.4"/>
+    <circle cx="178" cy="24" r="1.4"/><circle cx="184" cy="24" r="1.4"/><circle cx="190" cy="24" r="1.4"/><circle cx="196" cy="24" r="1.4"/>
+    <circle cx="176" cy="30" r="1.4"/><circle cx="182" cy="30" r="1.4"/><circle cx="188" cy="30" r="1.4"/><circle cx="194" cy="30" r="1.4"/><circle cx="200" cy="30" r="1.4"/>
+    <circle cx="178" cy="36" r="1.4"/><circle cx="184" cy="36" r="1.4"/><circle cx="190" cy="36" r="1.4"/><circle cx="196" cy="36" r="1.4"/><circle cx="202" cy="36" r="1.4"/>
+    <circle cx="184" cy="42" r="1.4"/><circle cx="190" cy="42" r="1.4"/><circle cx="196" cy="42" r="1.4"/><circle cx="202" cy="42" r="1.4"/>
+    <circle cx="186" cy="48" r="1.4"/><circle cx="192" cy="48" r="1.4"/><circle cx="198" cy="48" r="1.4"/>
+    <circle cx="188" cy="54" r="1.4"/><circle cx="194" cy="54" r="1.4"/>
+    <circle cx="190" cy="60" r="1.3"/>
+
+    <!-- Asia & Oceania -->
+    <circle cx="208" cy="12" r="1.4"/><circle cx="214" cy="12" r="1.4"/><circle cx="220" cy="12" r="1.4"/><circle cx="226" cy="12" r="1.4"/><circle cx="232" cy="12" r="1.4"/><circle cx="238" cy="12" r="1.4"/><circle cx="244" cy="12" r="1.4"/><circle cx="250" cy="12" r="1.4"/>
+    <circle cx="206" cy="18" r="1.4"/><circle cx="212" cy="18" r="1.4"/><circle cx="218" cy="18" r="1.4"/><circle cx="224" cy="18" r="1.4"/><circle cx="230" cy="18" r="1.4"/><circle cx="236" cy="18" r="1.4"/><circle cx="242" cy="18" r="1.4"/><circle cx="248" cy="18" r="1.4"/><circle cx="254" cy="18" r="1.4"/><circle cx="260" cy="18" r="1.4"/>
+    <circle cx="210" cy="24" r="1.4"/><circle cx="216" cy="24" r="1.4"/><circle cx="222" cy="24" r="1.4"/><circle cx="228" cy="24" r="1.4"/><circle cx="234" cy="24" r="1.4"/><circle cx="240" cy="24" r="1.4"/><circle cx="246" cy="24" r="1.4"/><circle cx="252" cy="24" r="1.4"/><circle cx="258" cy="24" r="1.4"/>
+    <circle cx="214" cy="30" r="1.4"/><circle cx="220" cy="30" r="1.4"/><circle cx="226" cy="30" r="1.4"/><circle cx="232" cy="30" r="1.4"/><circle cx="238" cy="30" r="1.4"/><circle cx="244" cy="30" r="1.4"/><circle cx="250" cy="30" r="1.4"/>
+    <circle cx="222" cy="36" r="1.4"/><circle cx="228" cy="36" r="1.4"/><circle cx="234" cy="36" r="1.4"/><circle cx="240" cy="36" r="1.4"/><circle cx="246" cy="36" r="1.4"/>
+    <circle cx="234" cy="42" r="1.4"/><circle cx="240" cy="42" r="1.4"/><circle cx="248" cy="42" r="1.3"/>
+    <circle cx="242" cy="50" r="1.4"/><circle cx="248" cy="50" r="1.4"/><circle cx="254" cy="50" r="1.4"/><circle cx="260" cy="50" r="1.4"/>
+    <circle cx="244" cy="56" r="1.4"/><circle cx="250" cy="56" r="1.4"/><circle cx="256" cy="56" r="1.4"/><circle cx="262" cy="56" r="1.4"/>
+    <circle cx="250" cy="62" r="1.3"/><circle cx="256" cy="62" r="1.3"/>
+  </g>
+
+  <!-- Soft glows behind map pins -->
+  <circle cx="254" cy="26" r="14" fill="url(#wtGlowY)"/>
+  <circle cx="238" cy="54" r="11" fill="url(#wtGlowB)"/>
+  <circle cx="176" cy="34" r="11" fill="url(#wtGlowB)"/>
+
+  <!-- Two graceful curved flight paths (yellow & light blue, matching 02-Sport.png) -->
+  <path d="M176 34 Q216 10 254 26" fill="none" stroke="url(#wtArcY)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M176 34 Q210 38 238 54" fill="none" stroke="url(#wtArcB)" stroke-width="1.35" stroke-linecap="round"/>
+  <path d="M176 34 Q216 10 254 26" fill="none" stroke="#fff7c2" stroke-width=".7" stroke-dasharray="2 4" opacity=".7"/>
+
+  <!-- Location pins (teardrop pins matching 02-Sport.png) -->
+  <!-- Left hub pin (light blue-white) -->
+  <g transform="translate(176 34)">
+    <path d="M0 0 C-4 -5 -5 -8 -5 -10.5 A5 5 0 1 1 5 -10.5 C5 -8 4 -5 0 0 Z" fill="#e2effd" stroke="#0f1a33" stroke-width="1.1"/>
+    <circle cx="0" cy="-10.5" r="2" fill="#1d4ed8"/>
+  </g>
+  <!-- Top-right destination pin (gold) -->
+  <g transform="translate(254 26)">
+    <path d="M0 0 C-4.2 -5.2 -5.2 -8.2 -5.2 -10.8 A5.2 5.2 0 1 1 5.2 -10.8 C5.2 -8.2 4.2 -5.2 0 0 Z" fill="#ffd02f" stroke="#0f1a33" stroke-width="1.1"/>
+    <circle cx="0" cy="-10.8" r="2" fill="#0f1a33"/>
+  </g>
+  <!-- Bottom-right secondary pin (light blue) -->
+  <g transform="translate(238 54)">
+    <path d="M0 0 C-3.6 -4.5 -4.4 -7 -4.4 -9.2 A4.4 4.4 0 1 1 4.4 -9.2 C4.4 -7 3.6 -4.5 0 0 Z" fill="#7dd3fc" stroke="#0f1a33" stroke-width="1"/>
+    <circle cx="0" cy="-9.2" r="1.7" fill="#0f1a33"/>
+  </g>
+</svg>
