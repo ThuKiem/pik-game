@@ -1,12 +1,12 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 18:35 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
+Cập nhật: 2026-12-18 20:10 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
-L3 | **đã sửa theo REVIEW, chờ Codex kiểm lại; thử nghiệm đang chạy** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
+L3 | **đã sửa theo REVIEW, chờ Codex kiểm lại; thử nghiệm xong, chờ Trung chọn** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
 L2b trúng người | sau L3 | — | — | — | — | —
 L4 | đã duyệt A+B+C, sau L2b | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
 
@@ -26,7 +26,55 @@ L4 | đã duyệt A+B+C, sau L2b | claude/toc-do-chay (chưa tạo) | mốc 009d
    - Tâm thấp hơn mép nhưng cuối bước cao hơn mép + BR: bóng đi lên xuyên lưới trước đây, nay đập lưới.
    - Tâm cao hơn mép + BR nhưng cuối bước thấp hơn: trước đây tính chạm lưới, nay qua sạch.
 
-**Thử nghiệm 4 nhóm** (0%/25% cú hỏng vào lưới nhắm dải mép × quỹ đạo cú tốt hiện tại/thấp hơn): đang chạy trên cùng SHA, không đổi mặc định. Sẽ báo ở đây.
+## L3 · thử nghiệm sượt mép (chỉ mô phỏng, mặc định không đổi; mã gốc da899e2)
+**Cách đo:**
+- **Bot:** `simMatch` / `simDoubles` của máy chủ (fast, lat 0,075, hạt giống 900–923, tham số khác mặc định như mốc của Codex), 24 trận đơn + 24 trận đôi mỗi nhóm.
+- **Người mô phỏng:** game offline `#test` (người giả lập + máy, hạt giống 900–911, trộn Dễ/Vừa/Khó, Chuẩn/Nhanh), 12 trận đơn mỗi nhóm.
+- **Chỉnh tham số:** chỉ trên bản sao tạm, qua biến môi trường hoặc chèn lúc phục vụ trang; không commit.
+- **Đếm va chạm thực:**
+  - Bot: chạy lại vật lý từng sự kiện `launch`, lấy lần chạm lưới đầu tiên. Mép thì tâm sau va chạm ≥ mép lưới; thân thì thấp hơn.
+  - Người: theo dõi quả bóng thật trong trang.
+- **"Pha tiếp":** người nhận đánh trả được sau khi bóng sượt mép.
+- **Nhóm đối chứng** trùng mốc Codex: đơn 400 pha, trung vị 4, 155 pha 1–3 cú, 75 pha ≥10 cú, 5 "Chạm lưới"; đôi 445 / 4 / 216 / 104.
+
+**Phát hiện chính:**
+1. **"25% cú hỏng vào lưới nhắm dải mép" không đạt mục tiêu.**
+   - Bot gần như không đánh hỏng vào lưới (5–6 lần chạm thân lưới trên 24 trận), nên ra 0 lần sượt mép.
+   - Người mô phỏng (74 lần chạm thân lưới trên 12 trận) chỉ được 0,33 lần mỗi trận, và cả 4 lần đều rơi lại.
+2. **Hạ `clr` (mức chặn độ cao vượt lưới của cú tốt) từ 12 xuống 6 cm không tạo pha sượt mép nào.** Cú đánh thật qua lưới thấp nhất khoảng `clr`; dải mép là 0–3,7 cm.
+3. **Muốn có sượt mép thì `clr` phải dưới bán kính bóng.**
+   - Bot, `clr` cố định 3 cm: 2,0 lần mỗi trận đơn và 1,7 mỗi trận đôi, nhưng 100% lăn qua (các cú dồn đúng mức chặn).
+   - `clr` = 0: khoảng 5,8 lần mỗi trận, 2/3 rơi lại; "Chạm lưới" tăng từ 5 lên 97, pha ≥10 cú giảm từ 19% xuống 13%. Không nên dùng.
+   - `clr` = 2 cm: khoảng 4 lần mỗi trận.
+
+**Bảng chính** (`clr` ngẫu nhiên mỗi cú tốt trong khoảng, rút từ số ngẫu nhiên có hạt giống của trận; máy chủ vẫn tất định):
+
+| Nhóm | Sượt mép / trận | Trận có sượt | Qua / rơi lại | Pha tiếp sau sượt | "Chạm lưới" | Giao hỏng | Pha | Trung vị cú | 1–3 cú | ≥10 cú |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Bot đơn, mốc 12 cm | 0 | 0/24 | 0/0 | 0 | 5 | 0 | 400 | 4 | 39% | 19% |
+| Bot đơn, 25% hỏng nhắm mép | 0 | 0/24 | 0/0 | 0 | 5 | 0 | 399 | 4 | 39% | 19% |
+| Bot đơn, 1,5–4,5 cm | 1,71 | 20/24 | 37/4 | 26 | 8 | 0 | 408 | 4 | 38% | 19% |
+| Bot đơn, 2–5 cm | 0,92 | 16/24 | 22/0 | 15 | 4 | 0 | 396 | 4 | 39% | 20% |
+| Bot đôi, mốc | 0 | 0/24 | 0/0 | 0 | 6 | 0 | 445 | 4 | 49% | 23% |
+| Bot đôi, 1,5–4,5 cm | 2,21 | 17/24 | 49/4 | 36 | 7 | 0 | 457 | 3 | 51% | 22% |
+| Bot đôi, 2–5 cm | 1,25 | 16/24 | 30/0 | 24 | 5 | 0 | 460 | 3 | 51% | 22% |
+| Người đơn, mốc | 0 | 0/12 | 0/0 | 0 | 74 | 0 | 255 | 5 | 34% | 21% |
+| Người đơn, 25% hỏng nhắm mép | 0,33 | 3/12 | 0/4 | 0 | 56 | 2 | 238 | 6 | 29% | 26% |
+| Người đơn, 1,5–4,5 cm | 2,83 | 11/12 | 31/3 | 20 | 49 | 2 | 231 | 5 | 32% | 24% |
+| Người đơn, 1,5–4,5 cm + 25% | 3,25 | 11/12 | 32/7 | 20 | 63 | 2 | 254 | 5 | 31% | 25% |
+| Người đơn, 2–5 cm | 2,0 | 8/12 | 23/1 | 17 | 75 | 1 | 276 | 6 | 26% | 25% |
+
+- **Người mô phỏng:** cú sượt mép chia đều giữa người và máy đánh (13/11 ở khoảng 2–5 cm). Không có lỗi trang.
+- **Bên thắng:** Bot đơn, bên 0 thắng 24/24 ở mọi nhóm, giống mốc (do tham số mặc định của sim). Người mô phỏng thắng 8–12/12.
+
+**Đề xuất cho Trung:**
+- **Thay** "25% cú hỏng vào lưới nhắm mép" bằng: `clr` của cú tốt rút ngẫu nhiên trong **2–5 cm**, áp cùng cho người và Bot, ở game và máy chủ. Mặc định hiện là 12 cm.
+  - Trung bình khoảng 1–2 lần sượt mép mỗi trận (Bot 0,9–1,25, người 2,0); gần hết lăn qua, phần lớn pha được đánh tiếp.
+  - Độ dài pha của Bot không đổi; của người tăng nhẹ (pha ngắn giảm từ 34% xuống 26%, pha dài tăng từ 21% lên 25%).
+- **Nếu muốn có thêm quả rơi lại:** dùng 1,5–4,5 cm (khoảng 10% rơi lại), nhưng người mô phỏng lên khoảng 2,8 lần mỗi trận.
+- **Chưa đo:** trận đôi của người mô phỏng; máy thật.
+- Khi Trung chọn, tôi làm trên PR riêng sau L3, đối chiếu lại cùng hạt giống.
+
 
 ## L3 · bóng chạm mép lưới (6f43037, #128)
 - **Cơ chế** (`stepBall`, dùng chung): xét độ cao tâm bóng lúc qua mặt lưới so với mép lưới.
