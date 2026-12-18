@@ -2,7 +2,7 @@
 // Dùng trong kiểm thử (hai máy khách giả lập) và làm phần chân tay cho bot lấp chỗ.
 // Chỉ đọc sự kiện công khai (serve, launch, point), không nhìn vào bên trong trọng tài.
 
-import { COURT, Trajectory, planContact, sideSign, VOLLEY_STAND, type Side, type Rand } from './shared.js';
+import { COURT, Trajectory, planContact, sideSign, VOLLEY_STAND, RALLY_DT, pathHits, dodgeSpot, type Side, type Rand } from './shared.js';
 import type { EngineEvent } from './engine.ts';
 
 export type Action =
@@ -73,16 +73,26 @@ export class AutoPlayer {
     if (ev.type === 'launch') {
       this.plan = null;
       this.live = true;
-      if (ev.by === this.side) { this.target = this.home(ev.hits); return; }
       const tr = new Trajectory(ev.p, ev.v, ev.w);
+      const from = Math.max(0, now - ev.t);
+      // bóng trúng người là mất pha (10.C.3): chỗ chờ nằm trên đường bóng thì né sang bên tới lúc bóng nảy bên mình
+      const dodge = (want: { x: number; z: number }) => {
+        const nb = tr.bounces.find((x) => x.p.z * s > 0);
+        return dodgeSpot(tr, from, nb ? nb.dt : 4, want);
+      };
+      if (ev.by === this.side) { this.target = dodge(this.home(ev.hits)); return; }
       if (this.o.rand() < this.o.skip) { this.skipped++; return; }
-      const pl = planContact(tr, this.side, ev.hits, this.pos, this.o.maxSp, this.o.react, Math.max(0, now - ev.t));
-      if (!pl) return;
-      // đứng lệch vào trong sân 0,55 m so với bóng (tay cầm vợt với ra), không vào vùng bếp khi vô lê
+      const pl = planContact(tr, this.side, ev.hits, this.pos, this.o.maxSp, this.o.react, from);
+      if (!pl) { this.target = dodge(this.target); return; }
+      // đứng lệch vào trong sân 0,55 m so với bóng (tay cầm vợt với ra), không vào vùng bếp khi vô lê.
+      // Bóng bay xiên cắt qua chỗ đứng đó trước lúc chạm vợt thì đứng phía bên kia, hay lệch ngang so với hướng bóng.
       const sx = Math.sign(pl.P.x) || 1;
       let z = pl.P.z;
       if (pl.volley && Math.abs(z) < VOLLEY_STAND) z = s * VOLLEY_STAND;
-      this.target = { x: pl.P.x - sx * 0.55, z };
+      const st = tr.at(pl.dt), n = Math.hypot(st.v.x, st.v.z) || 1, qx = -st.v.z / n, qz = st.v.x / n;
+      const cands = [{ x: pl.P.x - sx * 0.55, z }, { x: pl.P.x + sx * 0.55, z }, { x: pl.P.x + qx * 0.55, z: z + qz * 0.55 }, { x: pl.P.x - qx * 0.55, z: z - qz * 0.55 }]
+        .filter((c) => c.z * s >= (pl.volley ? VOLLEY_STAND : 0.1));
+      this.target = cands.find((c) => !pathHits(tr, from, pl.dt - RALLY_DT, c)) || cands[0] || { x: pl.P.x - sx * 0.55, z };
       const pick = this.o.chooseShot ? this.o.chooseShot({ hits: ev.hits, P: pl.P, volley: pl.volley })
         : { kind: (['dink', 'drop', 'drive', 'lob', 'slice'] as const)[Math.floor(this.o.rand() * 5)], aim: (this.o.rand() - 0.5) * 1.2, rel: -0.1 };
       this.plan = { seq: ev.seq, hitAt: ev.t + pl.dt, ...pick };

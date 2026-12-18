@@ -192,6 +192,33 @@ const touchesKitchen = (z) => Math.abs(z) <= COURT.K + FOOT_REACH;
 const KITCHEN_STOP = COURT.K + FOOT_REACH + 0.01;
 const VOLLEY_STAND = COURT.K + FOOT_REACH + 0.05;
 const MOMENTUM_WINDOW = 0.8;
+const BODY_R = 0.12;
+const BODY_H = 1.7;
+const BODY_GRACE = 0.25;
+const BODY_TOL = 0.05;
+function bodyCross(a, b, pos, h = BODY_H) {
+  const R = BODY_R * h / BODY_H + PHYS.BR;
+  const ax = a.x - pos.x, az = a.z - pos.z, dx = b.x - a.x, dz = b.z - a.z;
+  const A = dx * dx + dz * dz, Bq = ax * dx + az * dz, C = ax * ax + az * az - R * R;
+  let f1, f2;
+  if (A < 1e-12) {
+    if (C > 0) return -1;
+    f1 = 0;
+    f2 = 1;
+  } else {
+    const disc = Bq * Bq - A * C;
+    if (disc < 0) return -1;
+    const r = Math.sqrt(disc);
+    f1 = Math.max(0, (-Bq - r) / A);
+    f2 = Math.min(1, (-Bq + r) / A);
+    if (f1 > f2) return -1;
+  }
+  const top = h + PHYS.BR, ya = a.y + (b.y - a.y) * f1, yb = a.y + (b.y - a.y) * f2;
+  const ok = (y) => y < top && y > -PHYS.BR;
+  if (ok(ya)) return f1;
+  if (!ok(yb) || ya < top) return -1;
+  return f1 + (f2 - f1) * (ya - top) / (ya - yb);
+}
 function shotVel(from, tgt, T) {
   const v = v3((tgt.x - from.x) / T, 0, (tgt.z - from.z) / T);
   v.y = (tgt.y - from.y + 0.5 * PHYS.G * T * T) / T;
@@ -445,6 +472,25 @@ function callBounce(p, by, bounces, hits, netted, serveX) {
   return { winner: by, reason: "Bóng nảy 2 lần" };
 }
 const farOut = (p) => Math.abs(p.z) > COURT.L / 2 + 9 || Math.abs(p.x) > COURT.W / 2 + 9;
+function pathHits(tr, from, to, pos, h = BODY_H) {
+  tr.extend(to);
+  for (let i = Math.max(0, Math.floor(from / RALLY_DT)); i < tr.steps && i * RALLY_DT < to; i++) {
+    if (bodyCross(tr.states[i].p, tr.states[i + 1].p, pos, h) >= 0) return true;
+  }
+  return false;
+}
+function dodgeSpot(tr, from, to, want, h = BODY_H) {
+  if (!pathHits(tr, from, to, want, h)) return want;
+  const st = tr.at(Math.max(from, 0));
+  const vx = st.v.x, vz = st.v.z, n = Math.hypot(vx, vz) || 1;
+  const px = -vz / n, pz = vx / n, s = Math.sign(want.z) || 1;
+  for (const d of [0.35, -0.35, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3]) {
+    const c = { x: want.x + px * d, z: want.z + pz * d };
+    if (c.z * s < 0.1) continue;
+    if (!pathHits(tr, from, to, c, h)) return c;
+  }
+  return want;
+}
 function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolley = true) {
   const s = sideSign(side);
   tr.extend(4);
@@ -631,6 +677,10 @@ function maySave(hitter, a, hitterDist, assignedDist) {
 export {
   AI_LEVELS,
   ASSIGN,
+  BODY_GRACE,
+  BODY_H,
+  BODY_R,
+  BODY_TOL,
   COURT,
   DEFAULT_BUILD,
   FOOT_REACH,
@@ -657,9 +707,11 @@ export {
   assignBall,
   assignSlack,
   ballIn,
+  bodyCross,
   buildShift,
   callBounce,
   canSmash,
+  dodgeSpot,
   doublesSpots,
   farOut,
   flight,
@@ -673,6 +725,7 @@ export {
   maySave,
   missWhy,
   normalizeBuild,
+  pathHits,
   pickIntent,
   pickKind,
   pickServe,
