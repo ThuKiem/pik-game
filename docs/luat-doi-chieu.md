@@ -13,6 +13,7 @@
 | Chân chạm bếp hoặc vạch bếp khi vô lê | 11.A.1 | Tâm người cách mép vạch bếp **không quá** `FOOT_REACH = 0,15 m`; đúng bằng là chạm | `touchesKitchen` |
 | Ra hẳn khỏi bếp mới được vô lê lại | 11.A.3 | Cùng mốc trên: cả hai chân ở sau vạch | `touchesKitchen`, `VOLLEY_STAND` |
 | Đà sau vô lê | 11.A.2 | Trong `MOMENTUM_WINDOW = 0,8 s` sau cú vô lê mà chân chạm bếp là lỗi "Đà vào vùng bếp". Người tự lái (cần điều khiển, phím, máy kia lái) bị phạt. Người do game tự chạy (hỗ trợ chạy, máy) dừng ở `KITCHEN_STOP` (ngoài bếp 1 cm). **Tính cả khi bóng đã chết:** pha kết thúc mà bên thắng có người vừa vô lê còn trong khoảng đà thì giữ kết quả tới hết khoảng đó (máy chủ cộng thêm `REWIND` cho vị trí báo trễ). Chân chạm bếp thì bên kia được điểm; không thì chốt kết quả cũ. Mỗi pha chỉ ghi điểm một lần. Game offline chỉ giữ khi người đó đang tự lái. | `index.html` (`point`, bước di chuyển), máy chủ `award()` / `move()` / `advance()` |
+| Bóng chạm lưới vẫn sống, kể cả quả giao | 13.A, 7.E | Độ cao tâm bóng lúc qua mặt lưới so với mép lưới: cao hơn từ một bán kính thì qua sạch; ngang hoặc cao hơn mép dưới một bán kính thì **chạm mép lưới**, nảy theo pháp tuyến (`CORD_E` 0,35, `CORD_T` 0,7, `CORD_X` 0,8) nên lăn qua hoặc rơi lại; thấp hơn mép thì đập mặt lưới, rơi lại như v77. Quả giao sượt lưới xét theo điểm rơi như quả thường. | `stepBall` (`physics.ts`), game và máy chủ dùng chung |
 | Lượt giao luật Nhanh đánh đôi | 14.A.4, 5.B.3 | Bên nhận ghi điểm thì đổi ô theo điểm đội, người ô phải giao | `scorePoint` (#126) |
 
 Game offline, trận 2 máy và máy chủ Online (đơn và đôi) dùng chung các hàm trong `packages/shared/src/rally.ts`.
@@ -21,5 +22,5 @@ Game offline, trận 2 máy và máy chủ Online (đơn và đôi) dùng chung 
 - **Đà sau vô lê khi bóng đã chết:** điểm của pha công bố chậm nhất khoảng 0,8 s, cộng `REWIND` trên máy chủ, vì phải chờ hết khoảng đà. Sự kiện `point` vẫn chỉ gửi một lần nên không đổi giao thức.
 - **Đà chạm đồng đội trong bếp (11.A.2):** chưa xét.
 - **Bóng trúng người (10.C.3):** PR riêng.
-- **Bóng sượt lưới rồi qua (13.A):** PR L3.
+- **Bóng sượt lưới:** trong trận hiện gần như không xảy ra. Cú đánh thường ngắm cao hơn lưới 12 cm, còn cú hỏng vào lưới nhắm thân lưới (0,3–0,6 m). Muốn có pha sượt lưới thì phải cho một phần cú hỏng vào lưới nhắm dải mép; việc này đổi cân bằng nên chờ quyết định.
 - **Vị trí người chơi:** game và máy chủ chỉ có tâm người, nên chân được ước lượng bằng `FOOT_REACH` chứ không lấy từ xương bàn chân.

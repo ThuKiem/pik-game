@@ -56,7 +56,13 @@ const PHYS = Object.freeze({
   /** Hệ số xoáy (Magnus) theo trục dọc. */
   KM: 18e-4,
   /** Bước con khi tích phân (giây). */
-  SUB: 1 / 240
+  SUB: 1 / 240,
+  /** Hệ số nảy khi bóng chạm mép lưới (dây viền trên), theo phương pháp tuyến. */
+  CORD_E: 0.35,
+  /** Phần vận tốc tiếp tuyến còn lại sau khi chạm mép lưới (ma sát với dây viền). */
+  CORD_T: 0.7,
+  /** Phần vận tốc ngang (x) còn lại sau khi chạm mép lưới. */
+  CORD_X: 0.8
 });
 const clamp$1 = (value, min, max) => Math.max(min, Math.min(max, value));
 function stepBall(s, dt, onBounce) {
@@ -68,7 +74,7 @@ function stepBall(s, dt, onBounce) {
   while (t < dt - 1e-9) {
     const h = Math.min(SUB, dt - t);
     t += h;
-    const z0 = p.z;
+    const z0 = p.z, y0 = p.y;
     const sp = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
     const vh = Math.hypot(v.x, v.z);
     const w = s.w || 0;
@@ -80,12 +86,27 @@ function stepBall(s, dt, onBounce) {
     p.x += v.x * h;
     p.y += v.y * h;
     p.z += v.z * h;
-    if (!s.netted && Math.sign(z0) !== Math.sign(p.z) && Math.abs(p.x) < W / 2 + 0.3 && p.y < NETH + BR) {
-      s.netted = true;
-      p.z = z0 > 0 ? BR : -BR;
-      v.z *= -0.15;
-      v.x *= 0.3;
-      v.y = Math.min(v.y, 0);
+    const d = !s.netted && Math.sign(z0) !== Math.sign(p.z) && Math.abs(p.x) < W / 2 + 0.3 ? y0 + (p.y - y0) * (z0 / (z0 - p.z)) - NETH : BR;
+    if (d < BR) {
+      if (d < 0) {
+        s.netted = true;
+        p.z = z0 > 0 ? BR : -BR;
+        v.z *= -0.15;
+        v.x *= 0.3;
+        v.y = Math.min(v.y, 0);
+      } else {
+        s.netted = true;
+        const { CORD_E, CORD_T, CORD_X } = PHYS;
+        const sz = z0 > 0 ? 1 : -1, ny = d / BR, nz = sz * Math.sqrt(1 - ny * ny);
+        const vn = v.y * ny + v.z * nz, ty = v.y - vn * ny, tz = v.z - vn * nz;
+        const vn2 = vn < 0 ? -CORD_E * vn : vn;
+        v.y = vn2 * ny + CORD_T * ty;
+        v.z = vn2 * nz + CORD_T * tz;
+        v.x *= CORD_X;
+        p.y = NETH + ny * BR;
+        p.z = nz * BR || sz * 1e-6;
+        s.w = w * 0.5;
+      }
     }
     if (p.y < BR && v.y < 0) {
       p.y = BR;

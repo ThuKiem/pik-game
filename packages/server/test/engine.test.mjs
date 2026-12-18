@@ -437,3 +437,19 @@ for (const touch of [true, false]) {
     assert.ok(done, 'không dựng được cú trả báo trễ');
   });
 }
+
+// ---- L3 (13.A): bóng chạm mép lưới trên máy chủ, mỗi pha một lần ghi điểm
+import { PHYS } from '../src/shared.js';
+for (const [k, want] of [[0.3, [1, 'Chạm lưới']], [0.9, [0, 'Bóng nảy 2 lần']]]) {
+  test(`13.A máy chủ: chạm mép lưới ${k >= 0.6 ? 'lăn qua, không ai đỡ thì bên đánh được điểm' : 'rơi lại thì bên kia được điểm (Chạm lưới)'}, ghi một lần`, () => {
+    const g = playUntilIncoming(5, 1, 3);
+    assert.ok(g);
+    const { e } = g;
+    e['launch'](0, 5, 'dink', false, { x: 0.4, y: PHYS.NETH + k * PHYS.BR, z: 0.02 }, { x: 0, y: 0, z: -6 }, 0, e.now);
+    e.drain();
+    const pts = [];
+    for (let i = 0; i < 400; i++) { e.advance(1 / 120); pts.push(...e.drain().filter((x) => x.type === 'point')); }
+    assert.equal(pts.length, 1, 'một lần ghi điểm');
+    assert.deepEqual([pts[0].winner, pts[0].reason], want);
+  });
+}
