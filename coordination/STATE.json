@@ -1,0 +1,21 @@
+{
+  "as_of": "2026-12-18T14:31:03+07:00",
+  "repo": "ThuKiem/pik-game",
+  "main": "009df4c7285eabb20388d958985e52ee4850f20f",
+  "version": "v.126",
+  "plan": 125,
+  "step": 2,
+  "active": "L2",
+  "pr": 127,
+  "head": "046d1136e935167b4a042999a7f0dd3e6c28cc08",
+  "next": "Codex review",
+  "implementation": "Claude",
+  "design": "Codex",
+  "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
+  "paused": [
+    108,
+    122,
+    124
+  ],
+  "rules_revision": 1
+}
