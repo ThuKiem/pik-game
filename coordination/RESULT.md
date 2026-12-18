@@ -1,14 +1,27 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 (+07:00), sau khi mở #129. Main `b42b381`. Chỉ một phiên Claude (phiên này là phiên đã nhận L2b), không có việc dở ở máy khác.
+Cập nhật: 2026-12-18 (+07:00), sau khi sửa C1/C2 trên #129. Main `b42b381`. Chỉ một phiên Claude.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
 L3 | **đã gộp b42b381** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
-L2b trúng người | **mở PR, chờ Codex** | claude/luat-trung-nguoi | b42b381 → **25d638a** | #129 | CI 7/7 (gồm Cloudflare); Preview https://b080c8d8.pik-game.pages.dev; lõi+game+supabase 79/79; server 173/174 (san-3d-game "lệch giờ" chập chờn, main b42b381 cũng hỏng 2/4 lần); Chrome kiem-trung-nguoi 6/6 | xem mục L2b
+L2b trúng người | **đã sửa C1/C2, chờ Codex kiểm lại** | claude/luat-trung-nguoi | 25d638a → **53b3a57** | #129 | CI 7/7 (gồm Cloudflare); Preview https://1109b024.pik-game.pages.dev; lõi+game+supabase 79/79; server 180/182 khi chạy cả bộ (moc đã ghi lại; san-3d-game chập chờn, chạy riêng 2/2 đạt) | xem mục L2b-C1/C2
 L4 | đã duyệt A+B+C, sau L2b và PR độ cao 2–5 cm | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
+
+## L2b-C1/C2 · sửa theo REVIEW (53b3a57, giữ v.129)
+- **C1:** ưu tiên vợt (`BODY_TOL`) không còn vượt lúc bóng chết. Có kết quả nảy hoặc ra ngoài đang chờ và t ≥ lúc đó thì cú đánh luôn `too-late`. Ca Codex (v=(0,2.5,-24), người nhận tại bo.z+0,2, đánh lúc T+0,015) nay bị từ chối và chốt một lần "Trúng người" cho bên 0; trận đôi `fault` B1.
+- **C2:** `hit()` chỉ xét thử trúng người (`findBody`), không ghi kết quả hay con trỏ quét.
+  - Lần trúng người tách khỏi `pending`, lưu riêng ở `ball.body`, chỉ chốt khi quét tới now − REWIND trong `judgeFlight`.
+  - Ghi điểm sau thêm `BODY_TOL`, để cú vợt chặn trước thân báo trễ vẫn kịp tới.
+  - Lúc bóng chết dùng mốc sớm hơn của hai kết quả (cả trong `move` cho lỗi đà).
+- **Test hồi quy** (đơn và đôi):
+  - 4 ca hỏng trên 25d638a: C1 đơn, C1 đôi, C2 đơn, C2 đôi có cú bị từ chối.
+  - Đối chứng đạt cả hai bản: đánh ngay trước lúc nảy ra ngoài trong `BODY_TOL` hợp lệ; né ra không có cú bị từ chối; bước vào đường bóng báo trễ thì "Trúng người".
+- **Mốc 1v1** ghi lại: 6/50 trận khác 25d638a, so với main 8/50, không đổi người thắng.
+- **Số liệu Bot máy chủ** không đổi: đơn 443/50%/26%/4/4, đôi 452/50%/23%/4/40.
+- **Game offline** không đổi: không có REWIND, bóng nảy ra ngoài là chốt ngay.
 
 ## L2b · bóng trúng người 10.C.3 (#129, 25d638a)
 - **Luật:**
