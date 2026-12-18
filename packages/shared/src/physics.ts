@@ -91,9 +91,9 @@ export function stepBall(s: BallState, dt: number, onBounce?: BounceHandler | nu
     p.x += v.x * h;
     p.y += v.y * h;
     p.z += v.z * h;
-    if (!s.netted && Math.sign(z0) !== Math.sign(p.z) && Math.abs(p.x) < W / 2 + 0.3 && p.y < NETH + BR) {
-      // độ cao tâm bóng so với mép lưới, nội suy tại mặt lưới (z = 0)
-      const d = y0 + (p.y - y0) * (z0 / (z0 - p.z)) - NETH;
+    // độ cao tâm bóng so với mép lưới, nội suy tại mặt lưới (z = 0); xét cả bóng đi lên lẫn đi xuống trong bước con
+    const d = !s.netted && Math.sign(z0) !== Math.sign(p.z) && Math.abs(p.x) < W / 2 + 0.3 ? y0 + (p.y - y0) * (z0 / (z0 - p.z)) - NETH : BR;
+    if (d < BR) {
       if (d < 0) {
         // tâm thấp hơn mép: chạm mặt lưới, rơi lại phía người đánh (v77)
         s.netted = true;
@@ -101,7 +101,7 @@ export function stepBall(s: BallState, dt: number, onBounce?: BounceHandler | nu
         v.z *= -0.15;
         v.x *= 0.3;
         v.y = Math.min(v.y, 0);
-      } else if (d < BR) {
+      } else {
         // mép lưới (tâm ngang hoặc cao hơn mép, dưới một bán kính): pháp tuyến (ny, nz) từ mép tới tâm bóng, tâm ở phía bóng tới
         s.netted = true;
         const { CORD_E, CORD_T, CORD_X } = PHYS;
@@ -115,8 +115,7 @@ export function stepBall(s: BallState, dt: number, onBounce?: BounceHandler | nu
         p.z = nz * BR || sz * 1e-6;
         s.w = w * 0.5;
       }
-      // d ≥ BR: tâm vừa qua cao hơn mép một bán kính, qua sạch
-    }
+    } // d ≥ BR: tâm qua cao hơn mép từ một bán kính, qua sạch
     if (p.y < BR && v.y < 0) {
       p.y = BR;
       v.y = -v.y * (w < -35 ? 0.4 : 0.63);

@@ -84,3 +84,21 @@ test('Máy chủ (Trajectory) và game (stepBall) cho cùng điểm nảy với 
     assert.equal(tr.at(tr.bounces[0].dt).netted, true);
   }
 });
+
+test('Codex #128: xét theo độ cao nội suy tại mặt lưới, cả bóng đi lên lẫn đi xuống, hai chiều', () => {
+  for (const dir of [-1, 1]) {
+    // ca Codex: p = (0, NETH + 0,030, ±0,005), v = (0, 3, ∓8), một bước con. Tâm tại mặt lưới cao hơn mép 31,85 mm < BR,
+    // cuối bước 42,31 mm > BR: trước đây bị bỏ qua
+    const up = { p: { x: 0, y: NETH + 0.03, z: -dir * 0.005 }, v: { x: 0, y: 3, z: dir * 8 }, w: 0, netted: false };
+    stepBall(up, SUB);
+    assert.equal(up.netted, true, `đi lên, chiều ${dir}`);
+    // đi xuống: cuối bước thấp hơn mép + BR nhưng tâm tại mặt lưới cao hơn mép + BR thì qua sạch
+    const down = { p: { x: 0, y: NETH + BR + 0.004, z: -dir * 0.005 }, v: { x: 0, y: -3, z: dir * 8 }, w: 0, netted: false };
+    stepBall(down, SUB);
+    assert.equal(down.netted, false, `đi xuống qua sạch, chiều ${dir}`);
+    // đi xuống, tâm tại mặt lưới trong dải mép
+    const graze = { p: { x: 0, y: NETH + 0.032, z: -dir * 0.005 }, v: { x: 0, y: -3, z: dir * 8 }, w: 0, netted: false };
+    stepBall(graze, SUB);
+    assert.equal(graze.netted, true, `đi xuống sượt mép, chiều ${dir}`);
+  }
+});

@@ -1900,7 +1900,7 @@ function predict(A,noV,X){ // X: đoán trước một cú chưa đánh {st:tr�
  for(let i=0;i<360&&!res;i++){
   const dt=1/120;let bounced=false;
   phys(s,dt,p=>{if(p.z*A.s>0){bc++;bounced=true;if(bc===1&&!inCourt(p,LINE_MARGIN))outFlag=true}else{res={none:true}}return false});
-  t+=dt;if(s.netted&&s.p.z*A.s<=0.05){return null}
+  t+=dt;if(s.netted&&s.p.z*A.s<=0.05&&s.v.z*A.s<=0){return null} // chạm lưới rồi rơi lại phía người đánh; sượt lưới mà vẫn đang sang thì đoán tiếp (13.A)
   const onSide=s.p.z*A.s>.3,desc=s.v.y<0;
   if(outFlag)return{out:true,bounce:s.p.clone()};
   if(onSide&&bc===0&&allowV){

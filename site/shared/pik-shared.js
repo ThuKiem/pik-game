@@ -86,15 +86,15 @@ function stepBall(s, dt, onBounce) {
     p.x += v.x * h;
     p.y += v.y * h;
     p.z += v.z * h;
-    if (!s.netted && Math.sign(z0) !== Math.sign(p.z) && Math.abs(p.x) < W / 2 + 0.3 && p.y < NETH + BR) {
-      const d = y0 + (p.y - y0) * (z0 / (z0 - p.z)) - NETH;
+    const d = !s.netted && Math.sign(z0) !== Math.sign(p.z) && Math.abs(p.x) < W / 2 + 0.3 ? y0 + (p.y - y0) * (z0 / (z0 - p.z)) - NETH : BR;
+    if (d < BR) {
       if (d < 0) {
         s.netted = true;
         p.z = z0 > 0 ? BR : -BR;
         v.z *= -0.15;
         v.x *= 0.3;
         v.y = Math.min(v.y, 0);
-      } else if (d < BR) {
+      } else {
         s.netted = true;
         const { CORD_E, CORD_T, CORD_X } = PHYS;
         const sz = z0 > 0 ? 1 : -1, ny = d / BR, nz = sz * Math.sqrt(1 - ny * ny);
