@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-18T14:48:37.6086676+07:00",
+  "as_of": "2026-12-18T15:26:07.9769436+07:00",
   "repo": "ThuKiem/pik-game",
   "main": "009df4c7285eabb20388d958985e52ee4850f20f",
   "version": "v.126",
@@ -7,8 +7,8 @@
   "step": 2,
   "active": "L2",
   "pr": 127,
-  "head": "046d1136e935167b4a042999a7f0dd3e6c28cc08",
-  "next": "Claude sửa L2 trên #127 theo REVIEW.md, Codex kiểm lại SHA mới",
+  "head": "0cc97f36c7fd3b8e0013d779b93a8370bead1266",
+  "next": "Claude sửa đà trong REWIND ở #127. Codex kiểm lại SHA mới",
   "implementation": "Claude",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
