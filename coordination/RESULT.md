@@ -1,12 +1,12 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 16:55 (+07:00). Main `009df4c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
+Cập nhật: 2026-12-18 16:30 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
-L2 | **đã sửa lỗi đà trong REWIND, chờ Codex kiểm lại** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
-L3 | chờ L2 gộp | claude/luat-luoi (chưa tạo) | — | — | — | Codex kiểm physics.ts, bản dựng
+L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
+L3 | **đã nhận, đang làm** | claude/luat-luoi | gốc 3109e2c | (chưa mở) | — | Codex kiểm physics.ts, bản dựng
 L2b trúng người | sau L3 | — | — | — | — | —
 L4 | đã duyệt A+B+C, sau L2b | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
 
