@@ -2,7 +2,8 @@
 // Chạy trên đúng tệp trang web và máy chủ tải (site/shared/pik-shared.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { COURT, PHYS, ballIn, serveIn, callBounce, touchesKitchen, FOOT_REACH, VOLLEY_STAND, LINE_MARGIN, MOMENTUM_WINDOW } from '../../../site/shared/pik-shared.js';
+import fs from 'node:fs';
+import { COURT, PHYS, ballIn, serveIn, serveFault, callBounce, touchesKitchen, FOOT_REACH, VOLLEY_STAND, KITCHEN_STOP, LINE_MARGIN, MOMENTUM_WINDOW } from '../../../site/shared/pik-shared.js';
 
 const { W, L, K } = COURT, BR = PHYS.BR;
 const v = (x, z, y = BR) => ({ x, y, z });
@@ -57,4 +58,63 @@ test('11.A.1, 11.A.3: chân chạm bếp hoặc vạch bếp tính theo tâm ng�
     assert.equal(touchesKitchen(sgn * (K + FOOT_REACH + 0.001)), false, 'cả hai chân ra khỏi bếp');
     assert.equal(touchesKitchen(sgn * VOLLEY_STAND), false);
   }
+});
+
+// ---- Quy ước biên (Codex, REVIEW L2 #127): đúng bằng ngưỡng là đang chạm; kiểm đúng ngưỡng và ±1 mm, hai phía
+const MM = 0.001;
+test('Biên vạch biên/cuối: tâm cách mép vạch đúng bán kính bóng là chạm (trong); xa thêm 1 mm là ngoài', () => {
+  for (const sgn of [1, -1]) {
+    for (const [x, z] of [[W / 2, 3], [0, L / 2]]) {
+      const at = (e) => v(sgn * (x ? x + BR + e : 0.5), sgn * (z === 3 ? 3 : L / 2 + BR + e));
+      assert.equal(ballIn(at(0)), true, `đúng ngưỡng ${x ? 'biên' : 'cuối'} ${sgn}`);
+      assert.equal(ballIn(at(-MM)), true);
+      assert.equal(ballIn(at(MM)), false);
+    }
+  }
+});
+
+test('8.C biên vạch bếp khi giao: |z| = K + bán kính là chạm vạch bếp (hỏng); +1 mm là tốt; cả hai bên giao', () => {
+  for (const sx of [1, -1]) { // người giao ở ô x dấu sx, phía 0 giao sang z<0 hoặc phía 1 giao sang z>0
+    for (const side of [1, -1]) {
+      const p = (e) => v(-sx * 1, -side * (K + BR + e));
+      assert.equal(serveFault(p(0), sx), 'kitchen', `đúng ngưỡng sx=${sx} phía=${side}`);
+      assert.equal(serveFault(p(-MM), sx), 'kitchen');
+      assert.equal(serveFault(p(MM), sx), null);
+      assert.equal(serveIn(p(0), sx), false);
+    }
+  }
+  // ca Codex tái hiện: serveX = 1, x = -1, z = -(K + LINE_MARGIN) phải hỏng
+  assert.equal(serveIn(v(-1, -(K + LINE_MARGIN)), 1), false);
+});
+
+test('7.E biên vạch giữa: lệch sang ô sai đúng bán kính bóng là chạm vạch giữa (trong); +1 mm là sai ô; cả hai bên giao', () => {
+  for (const sx of [1, -1]) {
+    const p = (e) => v(sx * (BR + e), -4);
+    assert.equal(serveFault(p(0), sx), null, `đúng ngưỡng sx=${sx}`);
+    assert.equal(serveFault(p(-MM), sx), null);
+    assert.equal(serveFault(p(MM), sx), 'court');
+  }
+  assert.equal(serveFault(v(-1, -(L / 2 + BR + MM)), 1), 'out');
+});
+
+test('11.A.1/11.A.3 biên chân: |z| = K + FOOT_REACH là chạm bếp; +1 mm là ra khỏi bếp; chỗ dừng tự động ngoài bếp', () => {
+  for (const sgn of [1, -1]) {
+    assert.equal(touchesKitchen(sgn * (K + FOOT_REACH)), true, 'đúng ngưỡng');
+    assert.equal(touchesKitchen(sgn * (K + FOOT_REACH - MM)), true);
+    assert.equal(touchesKitchen(sgn * (K + FOOT_REACH + MM)), false);
+    assert.equal(touchesKitchen(sgn * KITCHEN_STOP), false, 'chỗ dừng tự động không tự phạt');
+    assert.equal(touchesKitchen(sgn * VOLLEY_STAND), false);
+  }
+});
+
+test('Bài tập giao bóng dùng cùng trọng tài với trận (serveFault), cả bài người giao và bài máy giao', () => {
+  const html = fs.readFileSync(new URL('../../../site/index.html', import.meta.url), 'utf8');
+  assert.match(html, /judge:p=>\(\{out:'Ra ngoài',kitchen:'Rơi vào bếp',court:'Sai ô giao'\}\)\[serveFault\(p,P\.serveX\)\]/);
+  assert.match(html, /if\(serveFault\(p,AI\.serveX\)\)\{drillEnd\(null,'Máy giao hỏng'\)/);
+  assert.doesNotMatch(html, /Math\.abs\(p\.z\)<=K\?'Rơi vào bếp'/, 'không còn xét tâm');
+  // các ca Codex: (0.0185, -4) hợp lệ trong trận thì bài tập cũng hợp lệ; (-1, -2.15) hỏng ở cả hai
+  assert.equal(serveFault(v(0.0185, -4), 1), null);
+  assert.equal(serveFault(v(-1, -2.15), 1), 'kitchen');
+  assert.equal(callBounce(v(0.0185, -4), 0, 0, 1, false, 1), null);
+  assert.deepEqual(callBounce(v(-1, -2.15), 0, 0, 1, false, 1), { winner: 1, reason: 'Giao hỏng' });
 });

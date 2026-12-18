@@ -159,11 +159,16 @@ const LOWK = { dink: 1, drop: 1, short: 1 };
 const inCourt = (p, m = 0) => Math.abs(p.x) <= COURT.W / 2 + m && Math.abs(p.z) <= COURT.L / 2 + m;
 const LINE_MARGIN = PHYS.BR;
 const ballIn = (p) => inCourt(p, LINE_MARGIN);
-function serveIn(p, serveX) {
-  return ballIn(p) && Math.abs(p.z) >= COURT.K + LINE_MARGIN && p.x * Math.sign(serveX) <= LINE_MARGIN;
+function serveFault(p, serveX) {
+  if (!ballIn(p)) return "out";
+  if (Math.abs(p.z) <= COURT.K + LINE_MARGIN) return "kitchen";
+  if (p.x * Math.sign(serveX) > LINE_MARGIN) return "court";
+  return null;
 }
+const serveIn = (p, serveX) => serveFault(p, serveX) === null;
 const FOOT_REACH = 0.15;
-const touchesKitchen = (z) => Math.abs(z) < COURT.K + FOOT_REACH;
+const touchesKitchen = (z) => Math.abs(z) <= COURT.K + FOOT_REACH;
+const KITCHEN_STOP = COURT.K + FOOT_REACH + 0.01;
 const VOLLEY_STAND = COURT.K + FOOT_REACH + 0.05;
 const MOMENTUM_WINDOW = 0.8;
 function shotVel(from, tgt, T) {
@@ -608,6 +613,7 @@ export {
   COURT,
   DEFAULT_BUILD,
   FOOT_REACH,
+  KITCHEN_STOP,
   LINE_MARGIN,
   MISS_RATE,
   MOMENTUM_WINDOW,
@@ -655,6 +661,7 @@ export {
   scorePoint,
   seatMate,
   serveContact,
+  serveFault,
   serveIn,
   serveSpots,
   serverNumber,

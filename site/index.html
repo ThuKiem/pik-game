@@ -1000,7 +1000,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint,callBounce,touchesKitchen,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
+import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
@@ -1983,7 +1983,7 @@ const LANEX=W*.22;
 const SRV10=10;const srv10=()=>MPX.on||(diff!=='easy'&&!drill);
 function setupServe(){
  const caught=!!(FETCH&&FETCH.ph==='done'&&B.held===SV()&&!FETCH.spare&&FETCH.C!==SV());FETCH=null;B.kin=null;
- state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.miss=null;B.lastA=null;B.drop=false;B.w=0;mark.visible=false;
+ HOLD=null;state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.miss=null;B.lastA=null;B.drop=false;B.w=0;mark.visible=false;
  const{S,R,xs,sp,rp,even,mates}=serveSpots();
  pos(S,sp.x,sp.z);pos(R,rp.x,rp.z);for(const[A,p]of mates){pos(A,p.x,p.z);A.home.copy(p);if(Math.abs(p.z)<K+1)A.home.z=A.s*(K+.45)}
  if(dbl){setLanes(S);setLanes(R);R.home.copy(rp)}
@@ -2268,7 +2268,15 @@ function recordWinner(w){
  stats.winners[player]++;
  if(rules!=='std'||server===w)stats.won[player]++;
 }
+// đà sau vô lê (11.A.2) tính cả khi bóng đã chết: pha kết thúc mà người vừa vô lê của bên thắng đang tự lái và còn trong
+// MOMENTUM_WINDOW thì giữ kết quả (HOLD) tới hết khoảng đó; chân chạm bếp thì bên kia được điểm, không thì giữ kết quả cũ.
+// Mỗi pha chỉ ghi điểm một lần. Người do game tự chạy không thể phạm lỗi đà (dừng ở KITCHEN_STOP) nên không phải chờ.
+let HOLD=null;
+const steers=A=>(A===P&&!autoP&&(joy.on||!!keyVec()))||(mpRemote(A)&&!!(MPX.RIN&&MPX.RIN.j));
 function point(w,why){
+ if(HOLD)return; // đang chờ xét đà: kết quả chưa chốt, bỏ qua các lần gọi khác (bóng nảy tiếp…)
+ if(!drill&&why!=='Đà vào vùng bếp'){const V=ATH.find(X=>X.idx===w&&X.volAt&&now-X.volAt<=MOMENTUM_WINDOW&&steers(X));
+  if(V){HOLD={w,why,A:V};B.live=false;return}}
  if(drill){drillEnd(false,why);return}
  fire('point',w,why);dlog('PT',w,why,'hits',B.hits,'t',now.toFixed(2),why==='Chạm lưới'?JSON.stringify(B.shot):'');
  state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;for(const X of ATH){X.read=null;X.volAt=0}stats.rallies.push(B.hits);recordWinner(w);
@@ -2337,10 +2345,11 @@ function moveAth(A,dt){
  const fx=state==='point'&&FETCH?W/2+4.6:W/2+2.2,fz=state==='point'&&FETCH?L/2+3.6:L/2+4.5; // between points you may walk to the fence to fetch the ball
  if(A.s>0){h.z=clamp(h.z,.35,fz)}else{h.z=clamp(h.z,-fz,-.35)}
  h.x=clamp(h.x,-fx,fx);
- if(A.volAt){if(state!=='rally'||!B.live||now-A.volAt>MOMENTUM_WINDOW)A.volAt=0;
-  else if(touchesKitchen(h.z)){const steer=(A===P&&!autoP&&(joy.on||!!keyVec()))||(mpRemote(A)&&!!MPX.RIN.j);
-   if(steer){A.volAt=0;point(1-A.idx,'Đà vào vùng bếp')} // 11.A.2: đà sau vô lê đưa chân vào vùng bếp
-   else{h.z=A.s*(K+FOOT_REACH);if(A.vel.z*A.s<0)A.vel.z=0}}} // game tự chạy: dừng chân ngoài bếp, không tự phạm lỗi thay người chơi
+ if(A.volAt){const held=HOLD&&HOLD.A===A;
+  if(state!=='rally'||!(B.live||held)||now-A.volAt>MOMENTUM_WINDOW){A.volAt=0;if(held){const H=HOLD;HOLD=null;point(H.w,H.why)}} // hết khoảng đà: chốt kết quả đang giữ
+  else if(touchesKitchen(h.z)){const steer=steers(A);
+   if(steer){A.volAt=0;B.live=false;if(held)HOLD=null;point(1-A.idx,'Đà vào vùng bếp')} // 11.A.2: đà sau vô lê đưa chân vào vùng bếp
+   else{h.z=A.s*KITCHEN_STOP;if(A.vel.z*A.s<0)A.vel.z=0}}} // game tự chạy: dừng chân ngoài bếp, không tự phạm lỗi thay người chơi
  const sp=A.vel.length();
  if(!swinging){
   const inFollow=ONCE.includes(A.curName)&&A.cur.isRunning();
@@ -3101,7 +3110,7 @@ const KITCHEN=[[.3,K+.3],[-.2,-(K+.3)]],BASE=[[0,L/2-.5],[0,-(K+.4)]];
 const DRILLS=[
  {id:'serve',en:'Serve',vi:'Giao bóng',use:['giu','tan','bat'],serve:0,zone:()=>[P.serveX>0?-W/2:0,P.serveX>0?0:W/2,-L/2,-K],use5:null,you5:'Giao 10 quả, thử nhiều nút giao.',say5:'Nhấn rồi thả một nút để giao chéo sang ô vàng. Dink, Drop giao an toàn; Drive giao mạnh; Slice, Lob giao góc.',
   ai:'Đứng nhận ở cuối sân.',you:'Giao 10 quả, thử cả 3 kiểu giao.',win:'Bóng qua vùng bếp, rơi trong ô giao chéo.',say:'Nhấn rồi thả một nút để giao chéo sang ô vàng.',sayT:'Giữ một nút, thả khi chấm đen chạy vào ô vàng trên dải nhịp. Bóng phải rơi trong ô giao chéo.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)<=K?'Rơi vào bếp':Math.sign(p.x)===Math.sign(P.serveX)?'Sai ô giao':''},
+  judge:p=>({out:'Ra ngoài',kitchen:'Rơi vào bếp',court:'Sai ô giao'})[serveFault(p,P.serveX)]||''}, // cùng trọng tài với trận (serveFault)
  {id:'ret',en:'Return',vi:'Trả giao',use:['giu','tan','bat'],serve:1,zone:()=>ZDEEP,
   ai:'Giao 10 quả.',you:'Để bóng nảy rồi trả thật sâu.',win:'Bóng rơi trong 2 m cuối sân đối diện.',say:'Chờ bóng giao nảy rồi trả sâu vào dải vàng cuối sân.',
   judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)<L/2-2?'Chưa đủ sâu':''},
@@ -3249,7 +3258,7 @@ async function startDrill(id){
  document.body.classList.add('drilling');$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';s5UI();
  meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall();for(const A of ATH)A.holder.visible=true}
 function drillBall(){const d=drill.cur();
- state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.miss=null;B.lastA=null;B.drop=false;B.w=0;B.special=null;mark.visible=false;kitchenWarn=0;
+ HOLD=null;state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.miss=null;B.lastA=null;B.drop=false;B.w=0;B.special=null;mark.visible=false;kitchenWarn=0;
  FETCH=null;B.kin=null;for(const A of ATH){A.swing=null;A.plan=null;A.reach=null;A.srv=null;A.drib=null;A.faceTo=null;A.walkTo=null;play(A,'ready',.2)}
  const s=spotsFor(d);pos(P,s.p.x,s.p.z);pos(AI,s.a.x,s.a.z);AI.home.copy(s.a);P.home.copy(s.p);
  if(dbl&&s.p2){pos(P2,s.p2.x,s.p2.z);pos(AI2,s.a2.x,s.a2.z);P2.home.copy(s.p2);AI2.home.copy(s.a2);P.lane=1;P2.lane=-1;DB.sv=AI}drill.who=null;
@@ -3274,7 +3283,7 @@ function drillBounce(p){
  if(B.last===1){
   if(side===1){drillEnd(null,'Máy đưa hỏng');return true}
   B.bounces++;
-  if(B.bounces===1&&B.hits===1&&d.serve===1){const ok=inCourt(p,LINE_MARGIN)&&Math.abs(p.z)>K&&Math.sign(p.x)!==Math.sign(AI.serveX);if(!ok){drillEnd(null,'Máy giao hỏng');return true}}
+  if(B.bounces===1&&B.hits===1&&d.serve===1){if(serveFault(p,AI.serveX)){drillEnd(null,'Máy giao hỏng');return true}}
   else if(B.bounces===1&&!inCourt(p,.3)){drillEnd(null,'Máy đưa hỏng');return true}
   if(d.id==='volley'&&!drill.learn){drillEnd(false,drill.pressed?'Bóng đã nảy, phải chặn trước':'Chưa bấm');return true}
   if(B.bounces>=2&&drill.who===P2){if(d.mate&&drill.pressed)drillEnd(false,'Bóng của đồng đội, đừng bấm');else drillEnd(null,'Đồng đội trượt');return true}

@@ -155,6 +155,8 @@ export class MatchEngine {
   private hist: [{ t: number; x: number; z: number }[], { t: number; x: number; z: number }[]] = [[], []];
   /** Lúc vô lê gần nhất của mỗi bên trong pha đang chơi (đà sau vô lê, 11.A.2); -1 là không có. */
   private volleyAt: [number, number] = [-1, -1];
+  /** Kết quả pha đang giữ chờ xét đà sau vô lê của bên thắng (11.A.2 tính cả khi bóng đã chết). */
+  private hold: { w: Side; reason: string; hits: number; at: number; until: number } | null = null;
   private paused = new Set<Side>();
   private replayUsed = false;
   private beforePause: Phase = 'waiting';
@@ -201,6 +203,8 @@ export class MatchEngine {
   private setPhase(p: Phase) { this.phase = p; this.phaseT = this.now; }
 
   private setupServe(replay = false) {
+    this.hold = null;
+    this.volleyAt = [-1, -1];
     this.replayUsed = replay;
     this.ball = null;
     const sp = serveSpots(this.server, this.score[this.server]);
@@ -230,7 +234,11 @@ export class MatchEngine {
       if (this.now >= this.serveDeadline) this.award((1 - this.server) as Side, 'Quá 10 giây chưa giao', 0, this.serveDeadline);
       return;
     }
-    if (this.phase === 'rally') { this.judgeFlight(); return; }
+    if (this.phase === 'rally') {
+      // hết khoảng đà (cộng REWIND cho vị trí báo trễ) mà không chạm bếp: chốt kết quả đang giữ
+      if (this.hold) { if (this.now >= this.hold.until + REWIND) { const h = this.hold; this.hold = null; this.award(h.w, h.reason, h.hits, h.at, true); } return; }
+      this.judgeFlight(); return;
+    }
     if (this.phase === 'point' && this.now >= this.phaseT + this.pointWait) {
       if (this.finished) this.end(this.winner as Side, 'Hết trận', false);
       else this.setupServe();
@@ -265,7 +273,15 @@ export class MatchEngine {
     if (b.pending && this.now >= b.pending.at + REWIND) this.award(b.pending.call.winner, b.pending.call.reason, b.hits, b.pending.at);
   }
 
-  private award(w: Side, reason: string, hits: number, at: number) {
+  private award(w: Side, reason: string, hits: number, at: number, final = false) {
+    // bên thắng có người vừa vô lê còn trong khoảng đà: giữ kết quả, chưa ghi điểm (chỉ ghi một lần)
+    const va = this.volleyAt[w];
+    if (!final && reason !== 'Đà vào vùng bếp' && va >= 0 && at - va <= MOMENTUM_WINDOW) {
+      this.hold = { w, reason, hits, at, until: va + MOMENTUM_WINDOW };
+      this.ball = null;
+      return;
+    }
+    this.hold = null;
     this.volleyAt = [-1, -1];
     const r = scorePoint({ rules: this.rules, target: this.target, score: this.score, server: this.server, doubles: null }, w, () => null);
     this.score = r.score;
@@ -326,9 +342,12 @@ export class MatchEngine {
     else h.push({ t: ts, x, z });
     while (h.length > 2 && h[1].t < this.now - HISTORY) h.shift();
     // đà sau vô lê (USA Pickleball 2026, 11.A.2): trong MOMENTUM_WINDOW giây sau cú vô lê, chân chạm vùng bếp là lỗi
-    const va = this.volleyAt[side], b = this.ball;
-    if (va >= 0 && b && this.phase === 'rally' && ts >= va && ts - va <= MOMENTUM_WINDOW && touchesKitchen(z) && (!b.pending || ts < b.pending.at)) {
-      this.award((1 - side) as Side, 'Đà vào vùng bếp', b.hits, ts);
+    const va = this.volleyAt[side], b = this.ball, held = this.hold && this.hold.w === side ? this.hold : null;
+    const live = this.phase === 'rally' && ((b && (!b.pending || ts < b.pending.at)) || held);
+    if (va >= 0 && live && ts >= va && ts - va <= MOMENTUM_WINDOW && touchesKitchen(z)) {
+      const hits = b ? b.hits : held!.hits;
+      this.hold = null;
+      this.award((1 - side) as Side, 'Đà vào vùng bếp', hits, ts);
     }
     return res;
   }

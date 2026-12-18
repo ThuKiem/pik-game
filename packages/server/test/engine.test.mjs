@@ -333,3 +333,50 @@ test('11.A.2: đánh sau khi bóng nảy rồi bước vào bếp không phải 
   assert.ok(!evs.some((x) => x.type === 'point' && x.reason === 'Đà vào vùng bếp'));
   assert.ok(MOMENTUM_WINDOW > 0.25);
 });
+
+// 11.A.2 tính cả khi bóng đã chết: bên 1 vô lê hợp lệ, bên 0 lập tức vô lê trong bếp (bên 1 thắng pha) khi bên 1 còn trong khoảng đà.
+// Kết quả được giữ tới hết khoảng đà: bên 1 bước vào bếp thì bên 0 được điểm; không thì bên 1 được điểm. Chỉ ghi điểm một lần.
+function volleyThenOpponentFault() {
+  for (let seed = 1; seed < 120; seed++) {
+    const g = playUntilIncoming(seed, 1, 3);
+    if (!g) continue;
+    const { e, L } = g;
+    const r1 = intercept(e, 1, L, (st, dt, nb) => {
+      if (nb !== 0 || st.p.z > -0.2 || st.p.y > 2 || st.p.y < 0.3) return null;
+      const stand = { x: st.p.x, z: -(VOLLEY_STAND + 0.05) };
+      return Math.hypot(stand.x - st.p.x, stand.z - st.p.z) < REACH - 0.3 ? stand : null;
+    });
+    if (!r1 || !r1.res.ok) continue;
+    const L2 = e.drain().find((x) => x.type === 'launch' && x.by === 1);
+    if (!L2) continue;
+    const va = r1.t;
+    const r0 = intercept(e, 0, L2, (st, dt, nb) => {
+      if (nb !== 0 || st.p.z < 0.2 || st.p.y > 2 || st.p.y < 0.3) return null;
+      const stand = { x: st.p.x, z: COURT.K - 0.4 };
+      return Math.hypot(stand.x - st.p.x, stand.z - st.p.z) < REACH - 0.3 && e.now + dt < va + MOMENTUM_WINDOW - 0.3 ? stand : null;
+    }, { speed: 6 });
+    if (!r0 || !r0.res.ok || r0.t - va > MOMENTUM_WINDOW - 0.25) continue;
+    return { e, va };
+  }
+  return null;
+}
+for (const stepIn of [false, true]) {
+  test(`11.A.2 sau khi bóng chết: ${stepIn ? 'bước vào bếp trong khoảng đà thì bên kia được điểm' : 'đứng yên thì giữ kết quả cũ'}, chỉ ghi điểm một lần`, () => {
+    const g = volleyThenOpponentFault();
+    assert.ok(g, 'không dựng được pha');
+    const { e, va } = g;
+    const pts = [];
+    pts.push(...e.drain().filter((x) => x.type === 'point'));
+    assert.equal(pts.length, 0, 'đang giữ kết quả, chưa ghi điểm');
+    const p1 = e.position(1);
+    for (let i = 0; i < 240; i++) {
+      e.advance(1 / 120);
+      const z = stepIn && e.now <= va + MOMENTUM_WINDOW - 0.05 ? -(COURT.K - 0.2) : p1.z;
+      e.move(1, { x: p1.x, z, t: e.now });
+      pts.push(...e.drain().filter((x) => x.type === 'point'));
+    }
+    assert.equal(pts.length, 1, 'chỉ một lần ghi điểm');
+    if (stepIn) assert.deepEqual([pts[0].winner, pts[0].reason], [0, 'Đà vào vùng bếp']);
+    else { assert.deepEqual([pts[0].winner, pts[0].reason], [1, 'Vô lê trong vùng bếp']); assert.ok(pts[0].t >= va + MOMENTUM_WINDOW + REWIND - 1e-6, 'chốt sau khoảng đà'); }
+  });
+}
