@@ -10,3 +10,6 @@ Nhánh coordination chỉ chứa hồ sơ. Không gộp vào main, không đưa 
 - Codex điều phối, kiểm độc lập, gộp đúng SHA sau CI, Preview và kiểm chéo, kiểm lại main và production. Codex nhận toàn bộ việc Anti gồm #119, UI/UX, 3D, tài sản, âm thanh, camera, thao tác và QA. Claude giữ logic, Bot, dữ liệu, máy chủ và kiểm chéo mã Codex. Một người sửa tệp chung mỗi lượt.
 - #125 giữ thứ tự. Sport B đã duyệt tại e292147 trên antigravity/sport-b-concept-buoc1. Chưa nhân rộng trước khi qua bước 2. L1 luật Nhanh đôi cả Online, giữ 11 điểm. L2 phán quyết đúng làm mặc định. L3 sượt lưới. L4 đo trước khi tối ưu chạy.
 - Giữ P2P, tiến trình, ví. WORLD TOUR khóa, 235 điểm và 500 kèm ít nhất một danh hiệu. Không thưởng Sao, mở máy chủ, native hay phát hành khi chưa được Trung duyệt. #122, #124, #108 tạm gác.
+
+## L4 · Trung duyệt A+B+C ngày 18/12/2026
+Tăng tốc độ chạy tối đa từng nhân vật 10% so với mốc trước L4, giữ khác biệt giữa nhân vật. Áp dụng cùng giới hạn vật lý cho người và Bot, đồng bộ kiểm tra Online. Bóng nhanh cho phép lao và vươn thêm khoảng 0,5 m với chuyển động chân, thân tự nhiên và thời gian hồi phục. Chỉ tự bước khi bật hỗ trợ chạy và chưa có lệnh hướng. Nhường ngay khi có lệnh, không tự đánh thay. Tắt hỗ trợ thì di chuyển hoàn toàn thủ công.
