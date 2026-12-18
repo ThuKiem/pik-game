@@ -135,3 +135,93 @@
 .device-frame.vp-568 .b-actor.is-foe {left:39%}
 .device-frame.vp-568 .b-actor.is-me {left:62.5%}
 .device-frame.vp-568 .b-mode-tile-sub {font-size:9px}
+
+/* Chế độ thử trên chính thiết bị */
+#tryLive {text-decoration:none;display:inline-flex;align-items:center}
+body.try-live {overflow:hidden;margin:0;padding:0;background:#061428}
+.try-live :is(#wbMeta,#wbBar,#btnShowBar,.safe-overlay) {display:none!important}
+.try-live .wb-canvas,.try-live #wbCanvas {position:fixed;inset:0;margin:0;padding:0;display:block;overflow:hidden}
+.try-live #wbCanvas .device-frame {
+  --pk-safe-t:env(safe-area-inset-top,0px);
+  --pk-safe-b:env(safe-area-inset-bottom,0px);
+  --pk-safe-l:env(safe-area-inset-left,0px);
+  --pk-safe-r:env(safe-area-inset-right,0px);
+  width:100%;height:100%;border:0;border-radius:0;box-shadow:none;
+}
+.try-live .b-setup-scroll {overscroll-behavior:contain}
+.try-live button {touch-action:manipulation}
+@media (orientation:portrait) and (min-width:520px) {
+  .try-live .b-home {width:min(100%,610px);margin:auto}
+  .try-live .b-setup-wrap {max-width:580px}
+}
+@media (orientation:landscape) and (min-height:500px) {
+  .try-live .is-landscape .b-deck {align-self:center;width:100%;gap:16px;padding:22px}
+  .try-live .is-landscape .b-mode-tile {min-height:78px}
+}
+/* Sảnh máy tính */
+.device-frame.is-pc .pk-arena-bg {
+  background:linear-gradient(90deg,#021327a0,transparent 32%,transparent 55%,#021327ad),var(--day) center/100% 100%;
+}
+.device-frame.is-pc .b-pc-hero::before {display:none}
+.device-frame.is-pc .b-pc-hero img {max-height:94%;filter:drop-shadow(6px 4px 6px #14231844)}
+.device-frame.is-pc .b-pc-panel {
+  background:linear-gradient(145deg,#102644f5,#04142be8);
+  backdrop-filter:blur(12px);border-color:#88b8dd75;
+}
+.device-frame.is-pc .b-pc-panel-title {flex-wrap:wrap;row-gap:7px}
+.device-frame.is-pc .b-pc-panel-title span {line-height:1.4}
+.device-frame.is-pc .b-pc-stats-list {gap:16px}
+.device-frame.is-pc .b-pc-skill-box p {font-weight:500;line-height:1.55}
+.device-frame.is-pc .b-tour-strip {border-color:#efc776;box-shadow:inset 0 0 9px #f6c04933}
+.device-frame.is-pc .pk-logo-word {color:#ffe186}
+.device-frame.is-pc .b-pc-roster-btn {gap:5px}
+.device-frame.is-pc .b-pc-roster-btn img {width:42px;height:42px}
+/* Kết quả */
+.device-frame .b-result-bg {filter:blur(3px) brightness(.72)}
+.device-frame .b-result-card {border-color:#8cb5da66;background:linear-gradient(150deg,#102443fc,#06142af7)}
+.device-frame .b-res-banner {background:radial-gradient(ellipse at 50% -35%,#cfae4866,transparent 80%),linear-gradient(110deg,#1b3446,#172441);border-bottom-color:#ffda6a66}
+.device-frame .b-res-banner.is-loss {background:linear-gradient(130deg,#203d62,#142341);border-bottom-color:#7ccaff66}
+.device-frame .b-res-title {font-family:"Exo 2",sans-serif;font-weight:900;color:#ffe08a;letter-spacing:.3px;text-shadow:0 2px 0 #68400d}
+.device-frame .is-loss .b-res-title {color:#bfebff;text-shadow:0 2px 0 #092045}
+.device-frame .b-res-avs img {border-radius:50%}
+.device-frame .b-res-scorebox {background:linear-gradient(100deg,#bafe3712,transparent 45%,#4b9dff16)}
+.device-frame .b-res-digits {font-family:"Exo 2",sans-serif}
+.device-frame .b-res-kicker {background:#ffdc72;color:#30240c}
+.device-frame .is-loss .b-res-kicker {background:#9cddff;color:#10233a}
+.device-frame .b-res-sub {color:#d2e5f8;font-weight:500}
+.device-frame.vp-390 .b-res-banner {padding-block:22px}
+.device-frame.vp-390 .b-res-title {font-size:34px}
+.device-frame.vp-390 .b-res-avs img {height:54px;width:54px}
+.device-frame.vp-390 .b-res-scorebox {padding-block:16px}
+.device-frame.vp-390 .b-res-digits {font-size:42px}
+.device-frame.vp-390 .b-res-stat {padding-block:12px}
+.device-frame.vp-390 .b-res-stat strong {font-size:25px}
+.device-frame.vp-390 .b-res-col {gap:14px}
+.device-frame.vp-390 .b-res-body {gap:15px}
+.device-frame .b-setup-col {padding-inline:4px}
+.device-frame.is-landscape .b-actor.is-foe2 {left:62%;top:41%}
+.device-frame.is-landscape .b-actor.is-mate {left:31%;top:78%}
+.device-frame.vp-568 .b-actor.is-mate .b-actor-img {height:75px}
+.device-frame.vp-320 .b-actor.is-mate {top:70%}
+.device-frame.vp-390 .b-res-scorebox.is-doubles .b-res-avs img {height:44px;width:44px}
+.device-frame.vp-390 .b-res-scorebox.is-doubles .b-res-digits {font-size:37px}
+#matchDialog {
+  width:min(336px,92vw);max-height:94dvh;padding:18px;
+  border:1px solid #7297b9;border-radius:18px;color:white;
+  background:linear-gradient(145deg,#182f50,#081528);box-shadow:0 12px 42px #00112d80;
+  font:700 14px "Be Vietnam Pro",sans-serif;
+}
+#matchDialog::backdrop {background:#01153099;backdrop-filter:blur(5px)}
+#matchDialog form {display:grid;gap:12px}
+#matchDialog h2 {text-align:center;margin:0;font:900 italic 26px "Exo 2",sans-serif}
+#matchDialog label {min-height:48px;display:flex;align-items:center;justify-content:space-between}
+#matchDialog input {width:22px;height:22px;accent-color:#bcfb39}
+#matchDialog :is(select,button) {
+  font:inherit;padding:8px 10px;min-height:44px;border-radius:9px;
+  background:#1d3554;color:white;border:1px solid #7392b6;
+}
+#matchDialog .resume {background:linear-gradient(155deg,#ffda3f,#ff9516);color:#3f2302;border-color:#ffe268}
+#matchDialog [hidden] {display:none}
+.team-label {display:grid;gap:3px;line-height:1.15}
+.team-label span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.team-label span+span {color:#b6daff;font-size:.93em}

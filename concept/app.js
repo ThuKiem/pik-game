@@ -676,8 +676,12 @@
     var opp2 = CHARS[state.opp2Id];
     var court = COURTS[state.courtId];
     var callText = state.doubles ? '9 – 7 – 2' : '9 – 7';
-    var myLabel = state.doubles ? playerName() + ' / ' + mate.name : playerName();
-    var foeLabel = state.doubles ? opp.name + ' / ' + opp2.name : opp.name;
+    function teamLabel(first, second) {
+      if (!state.doubles) return esc(first);
+      return '<span class="team-label"><span>' + esc(first) + '</span><span>' + esc(second) + '</span></span>';
+    }
+    var myLabel = teamLabel(playerName(), mate.name);
+    var foeLabel = teamLabel(opp.name, opp2.name);
     var isPc = state.vp === '1366x768';
 
     /* 5 nút tròn đồng bộ 100% (gồm cả Slice tròn >= 44px) */
@@ -770,9 +774,9 @@
           '<div class="b-hud-top" data-pik-id="hud">' +
             '<div class="b-sb-left-col">' +
               '<div class="b-sb-wing is-left">' +
-                '<button type="button" class="b-sb-pause" data-pik-id="bPause" data-act="go-home" aria-label="Tạm dừng">' + IC.pause + '</button>' +
+                '<button type="button" class="b-sb-pause" data-pik-id="bPause" data-act="pause" aria-label="Tạm dừng">' + IC.pause + '</button>' +
                 '<img class="b-sb-av" src="../site/av/' + me.id + '.png" alt="">' +
-                '<span class="b-sb-nm" data-pik-id="nP">' + esc(myLabel) + '</span>' +
+                '<span class="b-sb-nm" data-pik-id="nP">' + myLabel + '</span>' +
                 '<i class="b-sb-dot" data-pik-id="srvP" aria-label="đang giao"></i>' +
                 '<span class="b-sb-score" data-pik-id="sP">9</span>' +
               '</div>' +
@@ -789,12 +793,12 @@
             '<div class="b-sb-right-col">' +
               '<div class="b-sb-wing is-right">' +
                 '<span class="b-sb-score" data-pik-id="sA">7</span>' +
-                '<span class="b-sb-nm" data-pik-id="nA">' + esc(foeLabel) + '</span>' +
+                '<span class="b-sb-nm" data-pik-id="nA">' + foeLabel + '</span>' +
                 '<img class="b-sb-av" src="../site/av/' + opp.id + '.png" alt="">' +
               '</div>' +
               /* Giữ đủ 4 nút tiện ích >= 44×44px, tự xếp 2 trên 2 dưới ở màn ngang/nhỏ không đè Scorebug */
               '<div class="b-hud-utils">' +
-                '<button type="button" class="b-util-btn" data-pik-id="bSetM" data-act="toast-set" aria-label="Cài đặt">' + IC.gear + '</button>' +
+                '<button type="button" class="b-util-btn" data-pik-id="bSetM" data-act="match-settings" aria-label="Cài đặt">' + IC.gear + '</button>' +
                 '<button type="button" class="b-util-btn" data-pik-id="bCam" data-act="toggle-kitchen" aria-label="Đổi góc camera / bật tắt cảnh báo bếp">' + IC.cam + '</button>' +
                 '<button type="button" class="b-util-btn" data-pik-id="bKsw" data-act="toggle-ctl" aria-label="Đổi 5 nút / 3 nút">' + IC.swap + '</button>' +
                 '<button type="button" class="b-util-btn" data-pik-id="bBackM" data-act="go-result" aria-label="Xem màn kết quả">' + IC.exit + '</button>' +
@@ -840,7 +844,7 @@
     var win = state.resultWin;
     var sMe = win ? 11 : 9;
     var sAi = win ? 7 : 11;
-    var subText = (state.doubles ? 'Đôi 2v2' : 'Đơn 1v1') + ' · Mức ' + diffLabel() + ' · Luật ' + (state.rules === 'std' ? 'Chuẩn' : 'Nhanh') + ' · ' + court.name;
+    var subText = 'Mức ' + diffLabel() + ' · Luật ' + (state.rules === 'std' ? 'Chuẩn' : 'Nhanh') + ' · ' + court.name;
 
     return (
       '<section class="pk-screen" data-pik-id="over">' +
@@ -848,7 +852,7 @@
         '<div class="b-result">' +
           '<div class="b-result-card">' +
             '<div class="b-res-banner ' + (win ? '' : 'is-loss') + '">' +
-              '<span class="b-res-kicker"><span>' + (win ? 'KẾT THÚC TRẬN · THẮNG' : 'KẾT THÚC TRẬN · CỐ LÊN') + '</span></span>' +
+              '<span class="b-res-kicker"><span>' + (state.doubles ? 'ĐÔI · 2V2' : 'ĐƠN · 1V1') + '</span></span>' +
               '<h2 class="b-res-title" data-pik-id="oT">' + (win ? 'CHIẾN THẮNG!' : 'SUÝT CHÚT NỮA!') + '</h2>' +
               '<div class="b-res-sub" data-pik-id="oSub">' + esc(subText) + '</div>' +
             '</div>' +
@@ -966,7 +970,23 @@
     );
   }
 
+  // Dùng cùng dữ liệu với bàn duyệt. Chỉ đổi bố cục khi xoay thiết bị.
+  function fitScreen() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const desktop = w >= 1100 && h >= 700 && !matchMedia('(pointer: coarse)').matches;
+    const wide = w > h;
+    state.vp = desktop ? '1366x768' : wide
+      ? (h < 380 || w < 750 ? '568x320' : '844x390')
+      : (h < 790 || w < 370 ? '320x568' : '390x844');
+    if (state.screen.startsWith('home-') || state.screen === 'gallery') {
+      state.screen = desktop ? 'home-pc' : wide ? 'home-landscape' : 'home-portrait';
+    }
+  }
+
   function render() {
+    const live = location.hash === '#thu';
+    document.body.classList.toggle('try-live', live);
+    if (live) fitScreen();
     var root = document.getElementById('wbCanvas');
     var meta = document.getElementById('wbMeta');
     var bar = document.getElementById('wbBar');
@@ -1003,7 +1023,7 @@
     }
 
     var vp = VIEWPORTS[state.vp] || VIEWPORTS['390x844'];
-    var safeCls = state.safeArea ? ' has-safe-area' : '';
+    var safeCls = !live && state.safeArea ? ' has-safe-area' : '';
     meta.innerHTML =
       '<strong>' + esc(scrInfo.label) + '</strong> · Khung <code>' + vp.w + '×' + vp.h + '</code> · ' +
       'Nhân vật <code>' + CHARS[state.charId].name + '</code> · ' +
@@ -1088,6 +1108,18 @@
     var act = btn.getAttribute('data-act');
     var val = btn.getAttribute('data-val');
 
+    if (act === 'pause' || act === 'match-settings') {
+      const dialog = document.getElementById('matchDialog');
+      const settings = act === 'match-settings';
+      dialog.querySelector('h2').textContent = settings ? 'Cài đặt trận' : 'Tạm dừng';
+      dialog.querySelector('.match-options').hidden = !settings;
+      dialog.querySelector('.match-exit').hidden = settings;
+      dialog.querySelector('.resume').textContent = settings ? 'Áp dụng' : 'Tiếp tục';
+      dialog.querySelector('select').value = state.controls;
+      dialog.querySelector('input').checked = state.kitchenAlert;
+      dialog.showModal();
+      return;
+    }
     if (act === 'open-screen') {
       state.screen = val;
       state.vp = btn.getAttribute('data-vp') || SCREENS[val].defaultVp;
@@ -1168,6 +1200,31 @@
   var selCourt = document.getElementById('selCourt');
   if (selCourt) selCourt.addEventListener('change', function () { state.courtId = selCourt.value; render(); });
 
+  const matchDialog = document.getElementById('matchDialog');
+  matchDialog.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const leave = e.submitter?.value === 'home';
+    const settings = !matchDialog.querySelector('.match-options').hidden;
+    matchDialog.close();
+    if (leave) {
+      state.screen = state.vp === '1366x768' ? 'home-pc' : VIEWPORTS[state.vp].w > VIEWPORTS[state.vp].h ? 'home-landscape' : 'home-portrait';
+    } else if (settings) {
+      state.controls = matchDialog.querySelector('select').value;
+      state.kitchenAlert = matchDialog.querySelector('input').checked;
+    } else return;
+    render();
+    if (!leave) document.querySelector('[data-pik-id="bSetM"]')?.focus();
+  });
+  window.addEventListener('hashchange', render);
+  let resizeFrame;
+  window.addEventListener('resize', function () {
+    if (location.hash !== '#thu') return;
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(render);
+  });
+  document.addEventListener('keydown', function(e) {
+    if (!matchDialog.open && e.key === 'Escape' && location.hash === '#thu') location.hash = '';
+  });
   render();
 })();
 

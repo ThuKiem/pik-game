@@ -40,6 +40,21 @@ function checkLobby(){
     if(pads.length!==5 || pads.some(b=>b.offsetWidth<44 || b.offsetHeight<44 || b.getBoundingClientRect().left<joy.right))
       errors.push([size,'pads']);
   }
+  for (const size of ['320x568','390x844','568x320','844x390','1366x768']) {
+    get('[data-scr="match-hud"]').click();
+    get('[data-vp-btn="'+size+'"]').click();
+    const foes = [...document.querySelectorAll('.is-foe .b-actor-img')];
+    if (foes.length !== 2 || foes[0].getBoundingClientRect().right > foes[1].getBoundingClientRect().left)
+      errors.push([size,'đội hình']);
+    get('[data-pik-id="bPause"]').click();
+    if (!get('#matchDialog').open) errors.push([size,'pause']);
+    get('#matchDialog .resume').click();
+    if (!get('.b-match') || get('#matchDialog').open) errors.push([size,'resume']);
+    get('[data-pik-id="bBackM"]').click();
+    if (!get('.b-result')) errors.push([size,'result']);
+    get('[data-pik-id="bResHome"]').click();
+    if (!get('[data-pik-id="bVsAI"]')) errors.push([size,'home']);
+  }
   document.body.textContent='QA='+JSON.stringify(errors);
 }
 const dir=mkdtempSync(join(tmpdir(),'pik-sport-'));
@@ -52,7 +67,7 @@ try {
     {encoding:'utf8',windowsHide:true,timeout:20000,stdio:['ignore','pipe','ignore']});
   const result=output.match(/<body[^>]*>QA=([^<]+)/)?.[1];
   if(result?.trim()!=='[]') throw Error(result || 'Không chạy được bản thử');
-  console.log('24/24 ca sảnh, thiết lập và điều khiển đạt');
+  console.log('29/29 ca sảnh, thiết lập, điều khiển và kết quả đạt');
 } finally {
   unlinkSync(file);
   rmSync(dir,{recursive:true,force:true,maxRetries:3});

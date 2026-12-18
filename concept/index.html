@@ -39,6 +39,7 @@
         <button type="button" class="wb-btn" data-vp-btn="1366x768">1366×768</button>
       </div>
 
+      <a href="#thu" class="wb-btn is-on" id="tryLive">Thử vừa màn hình</a>
       <button type="button" class="wb-btn" id="btnHideBar" style="margin-left:auto;border:1px solid var(--pk-border-med)">Ẩn thanh duyệt</button>
     </div>
 
@@ -89,6 +90,19 @@
     <div id="wbCanvas"></div>
   </main>
 
+  <dialog id="matchDialog" aria-labelledby="matchTitle">
+    <form method="dialog">
+      <h2 id="matchTitle">Tạm dừng</h2>
+      <div class="match-options" hidden>
+        <label>Điều khiển
+          <select><option value="s5">5 nút đánh</option><option value="s3">3 nút đánh</option></select>
+        </label>
+        <label>Cảnh báo vùng bếp <input type="checkbox"></label>
+      </div>
+      <button class="resume" value="resume" autofocus>Tiếp tục</button>
+      <button class="match-exit" value="home">Về sảnh</button>
+    </form>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>
