@@ -1,0 +1,148 @@
+/* ==========================================================================
+   PIK! — Phương án B: Sport thế hệ mới (Bước 1 · #119 theo plan125.md)
+   Hệ biến thiết kế dùng chung (Design Tokens).
+   Tuân thủ docs/kien-truc.md: mọi màu sắc, chữ, kích thước, bo góc, bóng,
+   chuyển động và lớp độ sâu đều đi qua CSS variables.
+   Hoạt động 100% cục bộ, không tải font hay tài nguyên từ mạng.
+   ========================================================================== */
+
+:root {
+  /* ---- Bảng màu thương hiệu & sân đấu ---- */
+  --pk-bg-deep: #070d1d;
+  --pk-bg-navy: #0c162c;
+  --pk-bg-surface: #132140;
+  --pk-bg-elevated: #1a2d54;
+  --pk-glass-dark: rgba(11, 20, 42, 0.76);
+  --pk-glass-heavy: rgba(9, 17, 36, 0.88);
+  --pk-glass-light: rgba(255, 255, 255, 0.10);
+  --pk-glass-card: rgba(246, 250, 255, 0.94);
+
+  /* Nhận diện Sport thế hệ mới: Electric Volt (bóng pickleball) + Solar Orange (CTA) + Cobalt Pro Court */
+  --pk-volt: #d4ff2a;
+  --pk-volt-hi: #e5ff6e;
+  --pk-volt-dim: rgba(212, 255, 42, 0.18);
+  --pk-volt-glow: 0 0 22px rgba(212, 255, 42, 0.36);
+
+  --pk-solar-1: #ffc41f;
+  --pk-solar-2: #ff6b14;
+  --pk-solar-grad: linear-gradient(112deg, var(--pk-solar-1) 0%, var(--pk-solar-2) 100%);
+  --pk-solar-hover: linear-gradient(112deg, #ffd147 0%, #ff7f2e 100%);
+  --pk-solar-glow: 0 10px 26px rgba(255, 114, 24, 0.38);
+
+  --pk-court-cobalt: #1f64b8;
+  --pk-court-cobalt-hi: #2f82e0;
+  --pk-court-kitchen: #4ea8ee;
+  --pk-court-kitchen-alert: rgba(239, 68, 68, 0.42);
+  --pk-court-apron: #1d5b49;
+  --pk-court-line: #ffffff;
+
+  /* Chữ & viền */
+  --pk-ink: #0a1224;
+  --pk-ink-soft: #475569;
+  --pk-white: #ffffff;
+  --pk-text-hi: #f8fbff;
+  --pk-text-mid: rgba(236, 244, 255, 0.82);
+  --pk-text-low: rgba(203, 218, 240, 0.64);
+  --pk-border-subtle: rgba(255, 255, 255, 0.14);
+  --pk-border-med: rgba(255, 255, 255, 0.26);
+  --pk-border-hi: rgba(255, 255, 255, 0.48);
+  --pk-border-volt: rgba(212, 255, 42, 0.62);
+
+  /* Trạng thái & chỉ báo */
+  --pk-gold: #ffd02f;
+  --pk-cyan: #38bdf8;
+  --pk-ok: #22c55e;
+  --pk-ok-bg: rgba(34, 197, 94, 0.18);
+  --pk-warn: #f59e0b;
+  --pk-warn-bg: rgba(245, 158, 11, 0.20);
+  --pk-danger: #ef4444;
+  --pk-danger-bg: rgba(239, 68, 68, 0.20);
+
+  /* Màu ngữ nghĩa cú đánh (giữ trực quan, tách biệt với sân xanh và bóng vàng chanh) */
+  --pk-shot-giu: #2563eb;      /* Giữ bóng / Drop */
+  --pk-shot-dink: #7c3aed;     /* Dink */
+  --pk-shot-tan: #ea580c;      /* Tấn công / Drive */
+  --pk-shot-lob: #0891b2;      /* Lob */
+  --pk-shot-slice: #16a34a;    /* Slice */
+  --pk-shot-bat: #9333ea;      /* Bất ngờ */
+
+  /* Màu lý do bóng hỏng (khớp game gốc) */
+  --pk-miss-early: #fde047;
+  --pk-miss-late: #7dd3fc;
+  --pk-miss-wide: #fdba74;
+
+  /* ---- Phông chữ tiếng Việt hiện đại chuẩn Sport thế hệ mới (Exo 2 + Be Vietnam Pro) ---- */
+  --pk-font-display: "Exo 2", "Be Vietnam Pro", "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --pk-font-body: "Be Vietnam Pro", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+
+  /* ---- Góc cắt chéo hình bình hành đặc trưng Sport thế hệ mới ---- */
+  --pk-skew: -10deg;
+  --pk-unskew: 10deg;
+  --pk-skew-soft: -7deg;
+  --pk-unskew-soft: 7deg;
+  --pk-cut: 10px;
+  --pk-cut-sm: 7px;
+
+  /* ---- Cỡ chữ ---- */
+  --pk-fs-2xs: 10px;
+  --pk-fs-xs: 11.5px;
+  --pk-fs-sm: 13px;
+  --pk-fs-md: 14.5px;
+  --pk-fs-lg: 17px;
+  --pk-fs-xl: 22px;
+  --pk-fs-2xl: 32px;
+
+  /* ---- Khoảng cách & kích thước chạm ---- */
+  --pk-tap: 44px;              /* Chuẩn vùng chạm tối thiểu >= 44x44px */
+  --pk-tap-lg: 52px;
+  --pk-gap-xs: 6px;
+  --pk-gap-sm: 8px;
+  --pk-gap-md: 12px;
+  --pk-gap-lg: 16px;
+  --pk-pad-x: 12px;
+  --pk-pad-y: 10px;
+
+  /* Safe-area mô phỏng (có thể bật/tắt trên thanh công cụ duyệt mẫu) */
+  --pk-safe-t: 0px;
+  --pk-safe-b: 0px;
+  --pk-safe-l: 0px;
+  --pk-safe-r: 0px;
+
+  /* ---- Bo góc (tránh bo tròn quá mức kiểu viên thuốc cũ; dùng bo thể thao sắc gọn) ---- */
+  --pk-rad-xs: 8px;
+  --pk-rad-sm: 10px;
+  --pk-rad-md: 14px;
+  --pk-rad-lg: 18px;
+  --pk-rad-xl: 22px;
+
+  /* ---- Bóng đổ & hiệu ứng ---- */
+  --pk-sh-sm: 0 4px 14px rgba(4, 9, 22, 0.34);
+  --pk-sh-md: 0 12px 30px rgba(4, 9, 22, 0.46);
+  --pk-sh-lg: 0 22px 54px rgba(3, 8, 20, 0.62);
+  --pk-blur-sm: blur(10px);
+  --pk-blur-md: blur(16px);
+
+  /* ---- Chuyển động ---- */
+  --pk-ease: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --pk-dur-fast: 130ms;
+  --pk-dur-med: 240ms;
+
+  /* ---- Tài sản nền cục bộ ---- */
+  --pk-asset-court-svg: url('../site/san/sanh-sport.svg');
+  --pk-asset-wt-map: url('../site/san/world-tour-bar.svg');
+}
+
+/* Chế độ mô phỏng Safe Area (tai thỏ / thanh cử chỉ) */
+.has-safe-area {
+  --pk-safe-t: 26px;
+  --pk-safe-b: 20px;
+  --pk-safe-l: 0px;
+  --pk-safe-r: 0px;
+}
+
+.has-safe-area.is-landscape {
+  --pk-safe-t: 0px;
+  --pk-safe-b: 14px;
+  --pk-safe-l: 28px;
+  --pk-safe-r: 20px;
+}
