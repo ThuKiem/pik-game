@@ -14,3 +14,6 @@ Nhánh coordination chỉ chứa hồ sơ. Không gộp vào main, không đưa 
 ## L4 · Trung duyệt A+B+C ngày 18/12/2026
 Tăng tốc độ chạy tối đa từng nhân vật 10% so với mốc trước L4, giữ khác biệt giữa nhân vật. Áp dụng cùng giới hạn vật lý cho người và Bot, đồng bộ kiểm tra Online. Bóng nhanh cho phép lao và vươn thêm khoảng 0,5 m với chuyển động chân, thân tự nhiên và thời gian hồi phục. Chỉ tự bước khi bật hỗ trợ chạy và chưa có lệnh hướng. Nhường ngay khi có lệnh, không tự đánh thay. Tắt hỗ trợ thì di chuyển hoàn toàn thủ công.
 Mục tiêu Trung chốt cho L4 là kéo dài các pha giằng co, tăng kịch tính và sức hấp dẫn của trận đấu. Vẫn phải thưởng cho cú đánh hiểm, giữ khác biệt kỹ năng và quyền chủ động của người chơi.
+
+## L3 · Trung duyệt thử nghiệm, chưa đổi mặc định
+Thử nhắm sát mép cho 25% cú vốn sẽ hỏng vào lưới và thử hạ quỹ đạo cú tốt. Áp dụng cùng nguyên tắc cho người và Bot. Chỉ điều chỉnh mục tiêu trước khi đánh, để vật lý quyết định qua hay rơi lại. Mục tiêu tham khảo trung bình 1–2 lần sượt mép mỗi trận 11 điểm, không ép số lần từng trận. Trình Trung số liệu trước khi áp dụng chính thức.
