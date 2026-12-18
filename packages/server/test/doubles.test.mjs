@@ -266,3 +266,49 @@ test('trận đôi tự động: 4 máy cùng chuỗi sự kiện, tỷ số kh�
     assert.deepEqual(simDoubles({ seed: 21, rules }).result, r);
   }
 });
+
+test('USA Pickleball 2026 11.A.2, đôi: vô lê hợp lệ ở cú thứ 4 rồi đà đưa chân vào bếp thì mất điểm, lỗi ghi cho người vô lê', () => {
+  let done = false;
+  for (let seed = 1; seed < 60 && !done; seed++) {
+    const e = new DoublesEngine({ seed });
+    const { launch, assign } = toServe(e);
+    const c1 = reachBall(e, assign.seat, launch);
+    if (!c1 || !e.hit(assign.seat, { t: c1.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    let evs = e.drain();
+    const l2 = evs.find((x) => x.type === 'launch'), a2 = evs.find((x) => x.type === 'assign');
+    if (!l2 || !a2) continue;
+    // đội vừa trả giao tiến lên gần lưới (|z| = K + 1) trong 0,5 giây, tốc độ hợp lệ
+    const ret = teamOf(assign.seat), sr = sideSign(ret), seats = ret === 0 ? ['A1', 'A2'] : ['B1', 'B2'];
+    const pf = Object.fromEntries(seats.map((q) => [q, e.position(q)]));
+    for (let i = 1; i <= 60; i++) {
+      e.advance(1 / 120);
+      for (const q of seats) {
+        const tz = sr * (K + 1), dz = tz - pf[q].z, step = Math.sign(dz) * Math.min(Math.abs(dz), 4 * i / 120);
+        e.move(q, { x: pf[q].x, z: pf[q].z + step, t: e.now });
+      }
+    }
+    e.drain();
+    const c2 = reachBall(e, a2.seat, l2);
+    if (!c2 || !e.hit(a2.seat, { t: c2.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    evs = e.drain();
+    const l3 = evs.find((x) => x.type === 'launch'), a3 = evs.find((x) => x.type === 'assign');
+    if (!l3 || !a3 || e.phase !== 'rally') continue;
+    const c3 = reachBall(e, a3.seat, l3, { volley: true });
+    if (!c3 || !e.hit(a3.seat, { t: c3.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    evs = e.drain();
+    if (!evs.some((x) => x.type === 'launch' && x.seat === a3.seat) && !evs.some((x) => x.type === 'launch')) continue;
+    if (evs.some((x) => x.type === 'point')) continue;
+    // đà: 0,25 giây sau cú vô lê, bước vào trong vạch bếp
+    const s = sideSign(teamOf(a3.seat)), p0 = e.position(a3.seat);
+    let pt = null;
+    for (let i = 1; i <= 30 && e.phase === 'rally'; i++) {
+      e.advance(1 / 120);
+      e.move(a3.seat, { x: p0.x, z: p0.z + (s * (K - 0.2) - p0.z) * (i / 30), t: e.now });
+      pt = pt || e.drain().find((x) => x.type === 'point');
+    }
+    assert.ok(pt, 'phải có lỗi đà');
+    assert.deepEqual([pt.reason, pt.winner, pt.fault], ['Đà vào vùng bếp', 1 - teamOf(a3.seat), a3.seat]);
+    done = true;
+  }
+  assert.ok(done, 'không dựng được pha vô lê cú thứ 4');
+});

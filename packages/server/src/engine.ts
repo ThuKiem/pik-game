@@ -8,7 +8,7 @@
 // đều do máy chủ tự mô phỏng và chốt.
 
 import {
-  COURT, scorePoint, humanShot, gradeRelease, serveSpots, serveContact, sideSign, callBounce, farOut,
+  COURT, scorePoint, humanShot, gradeRelease, serveSpots, serveContact, sideSign, callBounce, farOut, touchesKitchen, MOMENTUM_WINDOW,
   Trajectory, SHOT_KINDS, type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand,
 } from './shared.js';
 
@@ -153,6 +153,8 @@ export class MatchEngine {
   private seq = 0;
   private pos: [Pos, Pos] = [{ x: 0, z: COURT.L / 2 }, { x: 0, z: -COURT.L / 2 }];
   private hist: [{ t: number; x: number; z: number }[], { t: number; x: number; z: number }[]] = [[], []];
+  /** Lúc vô lê gần nhất của mỗi bên trong pha đang chơi (đà sau vô lê, 11.A.2); -1 là không có. */
+  private volleyAt: [number, number] = [-1, -1];
   private paused = new Set<Side>();
   private replayUsed = false;
   private beforePause: Phase = 'waiting';
@@ -264,6 +266,7 @@ export class MatchEngine {
   }
 
   private award(w: Side, reason: string, hits: number, at: number) {
+    this.volleyAt = [-1, -1];
     const r = scorePoint({ rules: this.rules, target: this.target, score: this.score, server: this.server, doubles: null }, w, () => null);
     this.score = r.score;
     this.server = r.server;
@@ -322,6 +325,11 @@ export class MatchEngine {
     if (last && last.t === ts) h[h.length - 1] = { t: ts, x, z };
     else h.push({ t: ts, x, z });
     while (h.length > 2 && h[1].t < this.now - HISTORY) h.shift();
+    // đà sau vô lê (USA Pickleball 2026, 11.A.2): trong MOMENTUM_WINDOW giây sau cú vô lê, chân chạm vùng bếp là lỗi
+    const va = this.volleyAt[side], b = this.ball;
+    if (va >= 0 && b && this.phase === 'rally' && ts >= va && ts - va <= MOMENTUM_WINDOW && touchesKitchen(z) && (!b.pending || ts < b.pending.at)) {
+      this.award((1 - side) as Side, 'Đà vào vùng bếp', b.hits, ts);
+    }
     return res;
   }
 
@@ -382,8 +390,9 @@ export class MatchEngine {
     const other = (1 - side) as Side;
     // luật 2 nảy: quả giao và quả trả giao phải nảy rồi mới được đánh
     if (nb === 0 && b.hits <= 2) { this.award(other, 'Đánh bóng chưa nảy', b.hits + 1, tc); return { ok: true }; }
-    // lỗi vùng bếp: vô lê khi đang đứng trong vùng bếp
-    if (nb === 0 && Math.abs(me.z) < COURT.K) { this.award(other, 'Vô lê trong vùng bếp', b.hits + 1, tc); return { ok: true }; }
+    // lỗi vùng bếp (11.A.1, 11.A.3): vô lê khi chân còn chạm vùng bếp hoặc vạch bếp
+    if (nb === 0 && touchesKitchen(me.z)) { this.award(other, 'Vô lê trong vùng bếp', b.hits + 1, tc); return { ok: true }; }
+    if (nb === 0) this.volleyAt[side] = tc;
     const aim = m.aim == null ? 0 : clamp(m.aim, -1, 1);
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
     const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand });

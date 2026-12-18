@@ -36,6 +36,34 @@ const LOWK: Partial<Record<string, number>> = { dink: 1, drop: 1, short: 1 };
 /** Bóng trong sân (có lề m). */
 export const inCourt = (p: Vec3, m = 0): boolean => Math.abs(p.x) <= COURT.W / 2 + m && Math.abs(p.z) <= COURT.L / 2 + m;
 
+// ---- Phán quyết luật (USA Pickleball 2026). Dùng chung cho game offline, trận 2 máy và máy chủ Online.
+/** Bóng chạm vạch là trong (3.A.4.f, 8.E): xét mép bóng, tức tâm bóng cách vùng sân không quá bán kính bóng. */
+export const LINE_MARGIN = PHYS.BR;
+/** Lần nảy đầu của bóng (không phải quả giao) có trong sân không. */
+export const ballIn = (p: Vec3): boolean => inCourt(p, LINE_MARGIN);
+/**
+ * Quả giao hợp lệ (7.E, 8.C): rơi trong sân, không chạm vạch bếp (vạch bếp thuộc vùng bếp) và rơi đúng ô chéo.
+ * Vạch giữa thuộc cả hai ô giao nên bóng chạm vạch giữa là trong. serveX: x của người giao (ô chéo là phía x ngược dấu).
+ */
+export function serveIn(p: Vec3, serveX: number): boolean {
+  return ballIn(p) && Math.abs(p.z) >= COURT.K + LINE_MARGIN && p.x * Math.sign(serveX) <= LINE_MARGIN;
+}
+/**
+ * Khoảng từ tâm người tới mép bàn chân phía lưới (m). Vị trí người chơi trong game và trên máy chủ là tâm người,
+ * nên chân chạm vùng bếp hoặc vạch bếp (11.A.1) khi tâm cách mép vạch bếp dưới mức này. Đứng sau mức này là cả hai chân
+ * đã ra khỏi bếp, đủ điều kiện vô lê lại (11.A.3).
+ */
+export const FOOT_REACH = 0.15;
+/** Chân đang chạm vùng bếp (gồm vạch bếp). z: tâm người. */
+export const touchesKitchen = (z: number): boolean => Math.abs(z) < COURT.K + FOOT_REACH;
+/** Chỗ đứng gần lưới nhất khi vô lê: ngoài vùng bếp, chừa 5 cm. */
+export const VOLLEY_STAND = COURT.K + FOOT_REACH + 0.05;
+/**
+ * Đà sau vô lê (11.A.2): trong khoảng này (giây) sau cú vô lê, chân người vô lê chạm vùng bếp là lỗi.
+ * Hết khoảng này coi như đã đứng vững. Giới hạn: chỉ xét khi bóng còn sống (chưa xử lỗi sau khi pha đã kết thúc).
+ */
+export const MOMENTUM_WINDOW = 0.8;
+
 /** Vận tốc bay thẳng (không cản gió) để tới tgt sau T giây. */
 export function shotVel(from: Vec3, tgt: Vec3, T: number): Vec3 {
   const v = v3((tgt.x - from.x) / T, 0, (tgt.z - from.z) / T);
@@ -353,8 +381,7 @@ export function callBounce(p: Vec3, by: Side, bounces: number, hits: number, net
   const other: Side = (1 - by) as Side;
   if (side === by) return { winner: other, reason: netted ? 'Chạm lưới' : 'Lỗi' };
   if (bounces === 0) {
-    let ok = inCourt(p, 0.02);
-    if (ok && hits === 1) ok = Math.abs(p.z) > COURT.K && Math.sign(p.x) !== Math.sign(serveX);
+    const ok = hits === 1 ? serveIn(p, serveX) : ballIn(p);
     if (!ok) return { winner: side, reason: hits === 1 ? 'Giao hỏng' : 'Ra ngoài' };
     return null;
   }

@@ -942,7 +942,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.126</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.127</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1000,7 +1000,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
+import {scorePoint,callBounce,touchesKitchen,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
@@ -1863,7 +1863,7 @@ const blob=new THREE.Mesh(new THREE.CircleGeometry(.06,20),new THREE.MeshBasicMa
 // chấm mờ chỉ chỗ cần đứng để đánh khi tự chạy (Trung 14/12: không hiện ở Pro, không hiện khi Hỗ trợ chạy đã tự chạy tới)
 const standDot=new THREE.Mesh(new THREE.CircleGeometry(.2,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.3,depthWrite:false}));standDot.rotation.x=-Math.PI/2;standDot.visible=false;scene.add(standDot);
 function stepStandDot(){const pl=P.plan,on=state==='rally'&&!autoP&&diff!=='pro'&&!asOn()&&B.live&&B.last!==P.idx&&pl&&!pl.out&&pl.D&&!(P.swing&&!P.swing.done);
- if(!on){standDot.visible=false;return}const tz=!GROUND[pl.n]&&Math.abs(pl.D.z)<K+.08?P.s*(K+.08):pl.D.z,d=Math.hypot(pl.D.x-P.holder.position.x,tz-P.holder.position.z);
+ if(!on){standDot.visible=false;return}const tz=!GROUND[pl.n]&&Math.abs(pl.D.z)<VOLLEY_STAND?P.s*VOLLEY_STAND:pl.D.z,d=Math.hypot(pl.D.x-P.holder.position.x,tz-P.holder.position.z);
  standDot.position.set(pl.D.x,.025,tz);standDot.visible=true;standDot.material.opacity=d<.35?.12:.3}
 const mark=new THREE.Mesh(new THREE.RingGeometry(.16,.24,32),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));mark.rotation.x=-Math.PI/2;mark.visible=false;scene.add(mark);
 const trailN=14,trail=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(trailN*3),3)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55}));trail.frustumCulled=false;scene.add(trail);
@@ -1899,7 +1899,7 @@ function predict(A,noV,X){ // X: đoán trước một cú chưa đánh {st:tr�
  const allowV=hits>=3&&!noV,hf=A.contact.forehand.p.y,hs=A.contact.smash.p.y,hT=hf-.35*A.H/1.62;let c1=null,c2=null;
  for(let i=0;i<360&&!res;i++){
   const dt=1/120;let bounced=false;
-  phys(s,dt,p=>{if(p.z*A.s>0){bc++;bounced=true;if(bc===1&&!inCourt(p,.02))outFlag=true}else{res={none:true}}return false});
+  phys(s,dt,p=>{if(p.z*A.s>0){bc++;bounced=true;if(bc===1&&!inCourt(p,LINE_MARGIN))outFlag=true}else{res={none:true}}return false});
   t+=dt;if(s.netted&&s.p.z*A.s<=0.05){return null}
   const onSide=s.p.z*A.s>.3,desc=s.v.y<0;
   if(outFlag)return{out:true,bounce:s.p.clone()};
@@ -2136,8 +2136,10 @@ function hitBall(A,n){
   const lim=(human?(!(A===P?IN.k:MPX.RIN.k)&&diff==='easy'&&!drill?.5:diff==='easy'||asOn()?.6:.45):.55*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach*(A.T.volley!==1&&(n==='volley'||n==='bvolley')?A.T.volley:1); // không bấm thì với kém hơn; volley: Nhanh tay của lối chơi
   dlog('HIT',A.idx,n,'y',Bc.y.toFixed(2),'alt',IN.altRel,'res',res.toFixed(2),'D',A.plan?A.plan.D.distanceTo(A.holder.position).toFixed(2):'-','reach',A.reach?A.reach.d.length().toFixed(2):'-','dy',(F.y-Bc.y).toFixed(2),'yaw',(A.holder.rotation.y-A.face).toFixed(2),'over',over.toFixed(3));
   if(res>lim){if(lcDive(A,res-lim,Bc))dive=true;else{stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}}
-  if(B.bounces===0&&Math.abs(A.holder.position.z)<K){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true}
   if(dbl&&B.hits===1&&A!==RCV()){B.live=false;point(1-A.idx,'Đỡ giao sai người');return true}
+  if(B.bounces===0&&B.hits<=2){B.live=false;point(1-A.idx,'Đánh bóng chưa nảy');return true} // luật hai lần nảy (10.A): quả giao và quả trả giao phải nảy rồi mới được đánh
+  if(B.bounces===0&&touchesKitchen(A.holder.position.z)){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true} // chân chạm bếp hoặc vạch bếp khi vô lê (11.A.1, 11.A.3)
+  A.volAt=B.bounces===0?now:0; // đà sau vô lê (11.A.2)
  }else stats.serveRes.push(+F.distanceTo(Bc).toFixed(2));
  B.held=null;B.drop=false;A.read=null;
  let intent,gr=null,ax;
@@ -2242,24 +2244,23 @@ function onBounce(p){
  if(drill)return drillBounce(p);
  if(state!=='rally')return;
  sndBounce(p);
- const side=p.z>0?0:1;
- if(side===B.last){point(1-B.last,B.netted?'Chạm lưới':'Lỗi');return true}
+ // trọng tài dùng chung với máy chủ Online (callBounce, packages/shared/src/rally.ts): vạch xét theo mép bóng (USA Pickleball 2026, 3.A.4.f, 8.E),
+ // quả giao chạm vạch bếp là hỏng (8.C), chạm vạch giữa là trong (7.E)
+ const sx=(B.lastA||ATH[B.last]).serveX||0,c=callBounce(p,B.last,B.bounces,B.hits,!!B.netted,sx);
+ if(c){if(c.reason==='Giao hỏng'||c.reason==='Ra ngoài')dlog('FAULT',B.last,B.hits,p.x.toFixed(2),p.z.toFixed(2),'sx',sx);point(c.winner,c.reason);return true}
  B.bounces++;
- if(B.bounces===1){
-  let ok=inCourt(p,.02);
-  if(ok&&B.hits===1){const S=B.lastA||ATH[B.last];ok=Math.abs(p.z)>K&&Math.sign(p.x)!==Math.sign(S.serveX)}
-  if(!ok){dlog('FAULT',B.last,B.hits,p.x.toFixed(2),p.z.toFixed(2),'sx',((B.lastA||ATH[B.last]).serveX||0));point(side,B.hits===1?'Giao hỏng':'Ra ngoài');return true}
- }else{point(B.last,'Bóng nảy 2 lần');return true}
 }
-const EXPLAIN={'Vô lê trong vùng bếp':'Lỗi vùng bếp: không được đánh bóng chưa nảy khi đang đứng trong vùng bếp, tức vùng sát lưới.',
+const EXPLAIN={'Vô lê trong vùng bếp':'Lỗi vùng bếp: không được đánh bóng chưa nảy khi chân còn chạm vùng bếp hay vạch bếp. Lùi cả hai chân ra sau vạch rồi mới vô lê.',
  'Giao hỏng':'Giao hỏng: bóng giao phải bay chéo, qua khỏi vùng bếp và rơi trong ô giao đối diện.',
- 'Ra ngoài':'Ra ngoài: bóng rơi ngoài vạch sân thì người đánh quả đó mất pha bóng.',
+ 'Ra ngoài':'Ra ngoài: bóng rơi ngoài vạch sân thì người đánh quả đó mất pha bóng. Bóng chạm vạch vẫn là trong.',
  'Lỗi':'Bóng không qua lưới thì người đánh mất pha bóng.','Chạm lưới':'Bóng không qua lưới thì người đánh mất pha bóng.',
  'Bóng nảy 2 lần':'Bóng chỉ được nảy một lần bên sân mình. Nảy lần thứ hai là mất pha bóng.',
+ 'Đánh bóng chưa nảy':'Luật hai lần nảy: quả giao và quả trả giao đều phải nảy một lần rồi mới được đánh. Từ cú thứ ba mới được vô lê.',
+ 'Đà vào vùng bếp':'Lỗi đà: vừa vô lê xong mà đà chạy đưa chân chạm vùng bếp hay vạch bếp là lỗi, kể cả khi đã đánh xong. Vô lê xong thì dừng lại sau vạch.',
  'Đỡ giao sai người':'Đánh đôi: chỉ người đứng chéo với người giao được đỡ quả giao. Đồng đội của người nhận đỡ là mất pha bóng.',
  'Quá 10 giây chưa giao':'Luật 10 giây: người giao có 10 giây để giao bóng. Quá 10 giây là lỗi giao: luật Chuẩn thì mất quyền giao, luật Nhanh thì bên kia được 1 điểm.',
  sideout:'Luật chuẩn: chỉ bên giao mới được điểm. Bên nhận thắng pha thì giành quyền giao, điểm không đổi.'};
-const EXTITLE={'Vô lê trong vùng bếp':'Lỗi vùng bếp','Giao hỏng':'Giao hỏng','Ra ngoài':'Bóng ra ngoài','Lỗi':'Bóng không qua lưới','Chạm lưới':'Bóng không qua lưới','Bóng nảy 2 lần':'Bóng nảy 2 lần','Quá 10 giây chưa giao':'Lỗi 10 giây','Đỡ giao sai người':'Đỡ giao sai người',sideout:'Đổi giao',srv2:'Người giao thứ hai'};
+const EXTITLE={'Vô lê trong vùng bếp':'Lỗi vùng bếp','Giao hỏng':'Giao hỏng','Ra ngoài':'Bóng ra ngoài','Lỗi':'Bóng không qua lưới','Chạm lưới':'Bóng không qua lưới','Bóng nảy 2 lần':'Bóng nảy 2 lần','Quá 10 giây chưa giao':'Lỗi 10 giây','Đỡ giao sai người':'Đỡ giao sai người','Đánh bóng chưa nảy':'Luật hai lần nảy','Đà vào vùng bếp':'Lỗi đà vào bếp',sideout:'Đổi giao',srv2:'Người giao thứ hai'};
 EXPLAIN.srv2='Luật đôi: mỗi đội có 2 lượt giao. Thua pha thì đồng đội giao tiếp, thua tiếp mới đổi giao sang đội kia. Riêng đầu trận đội giao trước chỉ có 1 lượt (gọi 0-0-2).';
 function recordWinner(w){
  if(w!==0||!B.hits||B.last!==0)return;
@@ -2270,7 +2271,7 @@ function recordWinner(w){
 function point(w,why){
  if(drill){drillEnd(false,why);return}
  fire('point',w,why);dlog('PT',w,why,'hits',B.hits,'t',now.toFixed(2),why==='Chạm lưới'?JSON.stringify(B.shot):'');
- state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;for(const X of ATH)X.read=null;stats.rallies.push(B.hits);recordWinner(w);
+ state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;for(const X of ATH){X.read=null;X.volAt=0}stats.rallies.push(B.hits);recordWinner(w);
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
  let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
  const nl=NL(),lo=w!==0&&!autoP?'lo':'';
@@ -2320,13 +2321,13 @@ function moveAth(A,dt){
    }
    else if(mpRemote(A)){const j=MPX.RIN.j;if(j){want.set(j[0],0,j[1]).multiplyScalar(A.maxSp);if(want.length()>A.maxSp)want.setLength(A.maxSp);target=null}else if(!MPX.RIN.as&&!(A.plan&&A.plan.out))target=null}
   }
-  if(target&&A.plan&&target===A.plan.D&&!GROUND[A.plan.n]&&Math.abs(target.z)<K+.08){target=target.clone();target.z=A.s*(K+.08)}
+  if(target&&A.plan&&target===A.plan.D&&!GROUND[A.plan.n]&&Math.abs(target.z)<VOLLEY_STAND){target=target.clone();target.z=A.s*VOLLEY_STAND}
   if(state==='point'&&A.walkTo&&stT>.9)target=A.walkTo;
   if(target){const d=target.clone().sub(h);d.y=0;const dist=d.length();const sp=Math.min(state==='point'?2.3:A.maxSp*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),dist*5);if(dist>.03)want.copy(d.setLength(sp))}
  }
  if(swinging){ // lunge: close the last gap so the paddle meets the ball where it really is
   want.set(0,0,0);
-  if(A.plan&&A.plan.D){const tz=!GROUND[A.plan.n]&&Math.abs(A.plan.D.z)<K+.08?A.s*(K+.08):A.plan.D.z;
+  if(A.plan&&A.plan.D){const tz=!GROUND[A.plan.n]&&Math.abs(A.plan.D.z)<VOLLEY_STAND?A.s*VOLLEY_STAND:A.plan.D.z;
    const d=new V3(A.plan.D.x-h.x,0,tz-h.z),left=Math.max(.06,A.plan.T-now),sp=Math.min(A.maxSp*1.4*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),d.length()/left);if(d.length()>.01)want.copy(d.setLength(sp))}
   if(A.reach&&!A.reach.frozen&&A.plan){const exp=A.contact[A.swing.n].p.clone().applyAxisAngle(UP,A.face).add(h);A.reach.d.copy(A.plan.P).sub(exp);const rd=A.reach.d;rd.y=clamp(rd.y,-.85,.4);const hz=Math.hypot(rd.x,rd.z),hm=.5*A.T.reach;if(hz>hm){rd.x*=hm/hz;rd.z*=hm/hz}A.reach.Tc=A.plan.T}
  }
@@ -2336,6 +2337,10 @@ function moveAth(A,dt){
  const fx=state==='point'&&FETCH?W/2+4.6:W/2+2.2,fz=state==='point'&&FETCH?L/2+3.6:L/2+4.5; // between points you may walk to the fence to fetch the ball
  if(A.s>0){h.z=clamp(h.z,.35,fz)}else{h.z=clamp(h.z,-fz,-.35)}
  h.x=clamp(h.x,-fx,fx);
+ if(A.volAt){if(state!=='rally'||!B.live||now-A.volAt>MOMENTUM_WINDOW)A.volAt=0;
+  else if(touchesKitchen(h.z)){const steer=(A===P&&!autoP&&(joy.on||!!keyVec()))||(mpRemote(A)&&!!MPX.RIN.j);
+   if(steer){A.volAt=0;point(1-A.idx,'Đà vào vùng bếp')} // 11.A.2: đà sau vô lê đưa chân vào vùng bếp
+   else{h.z=A.s*(K+FOOT_REACH);if(A.vel.z*A.s<0)A.vel.z=0}}} // game tự chạy: dừng chân ngoài bếp, không tự phạm lỗi thay người chơi
  const sp=A.vel.length();
  if(!swinging){
   const inFollow=ONCE.includes(A.curName)&&A.cur.isRunning();
@@ -2463,7 +2468,7 @@ function popFit(el){const box=$('pops').getBoundingClientRect(),others=[...$('po
  for(let d=6;d<=box.height;d+=6){if(free(y-d)){y-=d;break}if(free(y+d)){y+=d;break}}
  el.style.top=y+'px'}
 const kGlow=new THREE.Mesh(new THREE.PlaneGeometry(W,K),new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:0,depthWrite:false}));kGlow.rotation.x=-Math.PI/2;kGlow.position.set(0,.02,K/2);kGlow.visible=false;scene.add(kGlow);let kitchenWarn=0;
-function stepKitchen(){const on=(!!drill&&!!drill.cur().kitchen&&state==='rally')||!autoP&&state==='rally'&&B.live&&B.last===1&&B.bounces===0&&B.hits>=2&&Math.abs(P.holder.position.z)<K;kGlow.visible=on;if(on){kGlow.material.opacity=.28+.18*Math.sin(now*12);if(!kitchenWarn){kitchenWarn=1;ruleHint('kit','Đang trong vùng bếp: lùi ra sau vạch, hoặc chờ bóng nảy rồi mới đánh.')}}else if(kitchenWarn&&state==='rally'&&B.bounces>0){kitchenWarn=0;hint(drill?drill.cur().say:'')}}
+function stepKitchen(){const on=(!!drill&&!!drill.cur().kitchen&&state==='rally')||!autoP&&state==='rally'&&B.live&&B.last===1&&B.bounces===0&&B.hits>=2&&touchesKitchen(P.holder.position.z);kGlow.visible=on;if(on){kGlow.material.opacity=.28+.18*Math.sin(now*12);if(!kitchenWarn){kitchenWarn=1;ruleHint('kit','Đang trong vùng bếp: lùi ra sau vạch, hoặc chờ bóng nảy rồi mới đánh.')}}else if(kitchenWarn&&state==='rally'&&B.bounces>0){kitchenWarn=0;hint(drill?drill.cur().say:'')}}
 const fl=new THREE.Mesh(new THREE.RingGeometry(.05,.12,24),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,side:THREE.DoubleSide}));fl.visible=false;scene.add(fl);let flT=0;
 function flash(p){fl.position.copy(p);fl.visible=true;flT=.25}
 // timing and aim cues for the player: paddle glow, contact ring at the feet, aim arrow with target ring
@@ -3096,31 +3101,31 @@ const KITCHEN=[[.3,K+.3],[-.2,-(K+.3)]],BASE=[[0,L/2-.5],[0,-(K+.4)]];
 const DRILLS=[
  {id:'serve',en:'Serve',vi:'Giao bóng',use:['giu','tan','bat'],serve:0,zone:()=>[P.serveX>0?-W/2:0,P.serveX>0?0:W/2,-L/2,-K],use5:null,you5:'Giao 10 quả, thử nhiều nút giao.',say5:'Nhấn rồi thả một nút để giao chéo sang ô vàng. Dink, Drop giao an toàn; Drive giao mạnh; Slice, Lob giao góc.',
   ai:'Đứng nhận ở cuối sân.',you:'Giao 10 quả, thử cả 3 kiểu giao.',win:'Bóng qua vùng bếp, rơi trong ô giao chéo.',say:'Nhấn rồi thả một nút để giao chéo sang ô vàng.',sayT:'Giữ một nút, thả khi chấm đen chạy vào ô vàng trên dải nhịp. Bóng phải rơi trong ô giao chéo.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':Math.abs(p.z)<=K?'Rơi vào bếp':Math.sign(p.x)===Math.sign(P.serveX)?'Sai ô giao':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)<=K?'Rơi vào bếp':Math.sign(p.x)===Math.sign(P.serveX)?'Sai ô giao':''},
  {id:'ret',en:'Return',vi:'Trả giao',use:['giu','tan','bat'],serve:1,zone:()=>ZDEEP,
   ai:'Giao 10 quả.',you:'Để bóng nảy rồi trả thật sâu.',win:'Bóng rơi trong 2 m cuối sân đối diện.',say:'Chờ bóng giao nảy rồi trả sâu vào dải vàng cuối sân.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':Math.abs(p.z)<L/2-2?'Chưa đủ sâu':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)<L/2-2?'Chưa đủ sâu':''},
  {id:'dink',en:'Dink',vi:'Bỏ nhỏ',use:['giu'],at:KITCHEN,feed:'dink',zone:()=>ZKIT,use5:['dink'],you5:'Đứng ở vạch bếp, nhấn Dink {lúc}.',say5:'Nhấn Dink {lúc}. Bóng phải rơi trong vùng vàng.',
   ai:'Đứng ở vạch bếp, dink sang.',you:'Đứng ở vạch bếp, giữ Giữ bóng, thả {lúc}.',win:'Bóng rơi vào vùng bếp đối diện, bạn không bước vào bếp.',say:'Giữ nút Giữ bóng, thả {lúc}. Bóng phải rơi trong vùng vàng.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':Math.abs(p.z)>K?'Dài quá vùng bếp':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)>K?'Dài quá vùng bếp':''},
  {id:'drop',en:'Drop',vi:'Thả bóng',use:['giu'],at:BASE,feed:'deep',zone:()=>ZKIT,use5:['drop'],you5:'Đứng cuối sân, nhấn Drop {lúc}.',say5:'Từ cuối sân: nhấn Drop {lúc} cho bóng rơi vào vùng vàng. Thả sớm thì bóng bay dài.',
   ai:'Đứng ở lưới, đánh sâu về cuối sân.',you:'Đứng cuối sân, giữ Giữ bóng rồi vuốt lên (Drop).',win:'Bóng rơi vào vùng bếp đối diện.',say:'Từ cuối sân: giữ Giữ bóng, vuốt lên chọn Drop, cho bóng rơi vào vùng vàng.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':Math.abs(p.z)>K?'Chưa rơi vào bếp':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)>K?'Chưa rơi vào bếp':''},
  {id:'drive',en:'Drive',vi:'Đánh mạnh',use:['tan'],at:[[0,L/2-1.2],[0,-(L/2-1)]],feed:'mid',zone:()=>ZFULL,use5:['drive'],you5:'Nhấn Drive {lúc}.',say5:'Nhấn Drive {lúc}. Bóng phải bay thấp qua lưới và rơi trong sân.',
   ai:'Bắn bóng tới giữa sân.',you:'Giữ Tấn công, thả {lúc}.',win:'Bóng bay thấp sát lưới và rơi trong sân.',say:'Giữ Tấn công. Bóng phải bay thấp qua lưới và rơi trong sân.',
-  judge:p=>drill.kind!=='drive'&&drill.kind!=='smash'?'Chưa phải cú Drive':!inCourt(p,.02)?'Ra ngoài':(drill.netY??9)>NETH+.6?'Bóng bay cao quá':''},
+  judge:p=>drill.kind!=='drive'&&drill.kind!=='smash'?'Chưa phải cú Drive':!inCourt(p,LINE_MARGIN)?'Ra ngoài':(drill.netY??9)>NETH+.6?'Bóng bay cao quá':''},
  {id:'lob',en:'Lob',vi:'Đánh bổng',use:['bat'],at:KITCHEN,feed:'dink',zone:()=>ZDEEP,use5:['lob'],you5:'Nhấn Lob {lúc}.',say5:'Nhấn Lob {lúc} cho bóng bay qua đầu máy, rơi vào dải vàng.',
   ai:'Đứng sát lưới.',you:'Giữ Bất ngờ rồi vuốt lên (Lob).',win:'Bóng bay qua đầu máy, rơi trong 2 m cuối sân.',say:'Giữ Bất ngờ, vuốt lên chọn Lob, cho bóng qua đầu máy rơi vào dải vàng.',
-  judge:p=>drill.kind!=='lob'?'Chưa phải cú Lob':!inCourt(p,.02)?'Ra ngoài':Math.abs(p.z)<L/2-2?'Chưa đủ sâu':''},
+  judge:p=>drill.kind!=='lob'?'Chưa phải cú Lob':!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)<L/2-2?'Chưa đủ sâu':''},
  {id:'volley',en:'Volley',vi:'Vô lê',use:['giu','tan'],at:[[0,K+.35],[0,-(L/2-1.5)]],feed:'body',zone:()=>ZFULL,
   ai:'Bắn bóng nhanh vào người.',you:'Đứng sau vạch bếp, chặn bóng trước khi nảy.',win:'Bóng rơi trong sân, bạn không bước vào bếp.',say:'Bóng tới nhanh: đánh trước khi bóng nảy, đừng bước vào vùng bếp.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':''},
  {id:'smash',en:'Smash',vi:'Đập bóng',use:['tan'],at:[[0,K+1.6],[0,-(L/2-1)]],feed:'high',zone:()=>ZFULL,use5:['drive'],you5:'Nhấn Drive khi bóng bổng cao, Drive tự thành Smash.',say5:'Bóng bổng: nhấn Drive {lúc}, bóng cao tự thành Smash.',
   ai:'Bắn bóng bổng cao.',you:'Giữ Tấn công rồi vuốt lên (Smash).',win:'Đập trúng và bóng rơi trong sân.',say:'Bóng bổng: giữ Tấn công, vuốt lên chọn Smash, thả {lúc}.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':drill.kind!=='smash'?'Chưa phải cú Smash':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':drill.kind!=='smash'?'Chưa phải cú Smash':''},
  {id:'timing',en:'Timing',vi:'Canh nhịp',use:['giu','tan','bat'],at:[[0,L/2-1.2],[0,-(L/2-1)]],feed:'mid',zone:()=>ZFULL,you5:'Nhấn hoặc thả nút {lúc}.',say5:'Nút nào cũng được. Thả {lúc} để được Chuẩn. Sớm thì bóng dài, muộn thì vào lưới.',
   ai:'Bắn bóng đều tay.',you:'Thả nút {lúc}.',win:'Được Chuẩn và bóng rơi trong sân.',say:'Nút nào cũng được. Thả {lúc} để được Chuẩn. Sớm thì bóng dài, muộn thì vào lưới.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':drill.grade!=='ok'?'Chưa Chuẩn':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':drill.grade!=='ok'?'Chưa Chuẩn':''},
 ];
 // Trung 14/12: Luyện tập có Đơn | Đôi. Đôi là 3 bài riêng (anh Trung chọn), bạn đứng cạnh đồng đội máy, 2 đối thủ bên kia.
 // at4: chỗ đứng [bạn, máy nạp bóng, đồng đội, đối thủ thứ hai]. mate: bài có bóng của đồng đội (không bấm mới là đúng)
@@ -3128,15 +3133,15 @@ const DDRILLS=[
  {id:'ddink',dbl:1,ic:'↙',en:'Cross Dink',vi:'Dink chéo đôi',use:['giu'],use5:['dink'],feed:'d_dink',at4:[[1.3,K+.35],[-1.3,-(K+.3)],[-1.3,K+.35],[1.3,-(K+.3)]],zone:()=>[-W/2,0,-K,0],
   ai:'Đối thủ chéo góc dink sang chỗ bạn.',you:'Đứng vạch bếp cạnh đồng đội. Giữ Giữ bóng, trượt ngón sang trái, thả {lúc}.',you5:'Đứng vạch bếp cạnh đồng đội. Nhấn Dink, trượt ngón sang trái, thả {lúc}.',
   win:'Bóng rơi vào nửa bếp chéo góc (ô vàng). Dink chéo bay qua chỗ lưới thấp nhất, đối thủ khó tấn công.',say:'Dink chéo: giữ Giữ bóng, trượt ngón sang trái, thả {lúc}.',say5:'Dink chéo: nhấn Dink, trượt ngón sang trái, thả {lúc}.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':Math.abs(p.z)>K?'Dài quá vùng bếp':p.x>0?'Chưa chéo góc':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)>K?'Dài quá vùng bếp':p.x>0?'Chưa chéo góc':''},
  {id:'dmid',dbl:1,ic:'⇣',en:'Middle',vi:'Đánh khe giữa',use:['giu','tan','bat'],use5:null,feed:'d_mid',at4:[[1.2,K+2.2],[-1.3,-(K+.3)],[-1.2,K+2.2],[1.3,-(K+.3)]],zone:()=>[-.9,.9,-L/2,0],
   ai:'Hai đối thủ đứng vạch bếp, đưa bóng tới giữa sân.',you:'Đánh vào khe giữa hai đối thủ: trượt ngón về phía giữa sân.',
   win:'Bóng rơi trong dải vàng giữa sân. Khe giữa làm hai người bên kia lúng túng ai đỡ.',say:'Đánh vào khe giữa: trượt ngón về giữa sân, thả {lúc}.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':Math.abs(p.x)>.9?'Chưa vào khe giữa':''},
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.x)>.9?'Chưa vào khe giữa':''},
  {id:'dcall',dbl:1,mate:1,ic:'🗣',en:'Call It',vi:'Ai đánh?',use:['giu','tan','bat'],use5:null,feed:'d_call',at4:[[1.3,K+.4],[0,-(L/2-1.5)],[-1.3,K+.4],[1.5,-(K+.3)]],zone:()=>ZFULL,
   ai:'Bắn bóng lúc vào nửa sân bạn, lúc vào nửa sân đồng đội.',you:'Bóng bên bạn ("Của anh!") thì đánh. Bóng bên đồng đội ("Để em!") thì đừng bấm.',
   win:'5 bóng của bạn, 5 bóng của đồng đội. Muốn có sao, cần đúng ít nhất 5 lần, gồm cả đánh và nhường.',say:'Nghe đồng đội gọi: "Của anh!" thì đánh, "Để em!" thì để yên.',
-  judge:p=>!inCourt(p,.02)?'Ra ngoài':''}];
+  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':''}];
 const DREC={dink:{k:'giu',alt:false},drop:{k:'giu',alt:true},drive:{k:'tan',alt:false},lob:{k:'bat',alt:true},smash:{k:'tan',alt:true}};
 const DBY=Object.fromEntries(DRILLS.concat(DDRILLS).map(d=>[d.id,d]));
 // lời dặn theo kiểu nút: bài có you5/say5 thì dùng khi đang 5 nút
@@ -3144,12 +3149,12 @@ const P5=()=>prefs.pLv!=='pro';
 const D5=(d,f)=>P5()&&d[f+'5']&&!(drill&&drill.learn)?d[f+'5']:d[f];
 const S5N={dink:'Dink',drop:'Drop',drive:'Drive',slice:'Slice',lob:'Lob'};
 // guided lesson: each step waits until the player does it (need = successes), retries up to 3 misses, a demo hand shows the gesture
-const inC=p=>!inCourt(p,.02)?'Ra ngoài':'';
+const inC=p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':'';
 const LEARN=[
  {move:[1.3,K+2.6],hand:'drag',say:'Kéo cần Chạy bên trái để chạy tới vòng vàng.'},
  {intro:['giu','tan','bat'],use:['giu','tan','bat'],say:'Chạm lần lượt từng nút đang sáng.'},
  {...DBY.dink,use:['giu'],slow:true,cue:true,need:2,hand:'hold',judge:inC,zone:()=>ZFULL,say:'Bóng bay chậm lại. Giữ nút Giữ bóng, thả tay {lúc} (có chữ Thả!).'},
- {...DBY.dink,use:['giu'],slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,.02)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
+ {...DBY.dink,use:['giu'],slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
  {card:true,t:'Sớm, Muộn, ra biên',d:'Thả trước {lúc} là Sớm: bóng bay dài ra cuối sân. Giữ quá lâu là Muộn: bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Trong trận từ mức Vừa, các cú này có thể hỏng thật, lý do hiện ngay dưới tỉ số.'},
  {...DBY.dink,use:['giu'],slow:true,cue:true,need:1,hand:'swipe',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa vuốt lên để chọn Drop':inC(p),say:'Giữ Giữ bóng rồi vuốt lên: tên cú đổi từ Dink sang Drop. Thả {lúc}.'},
  {...DBY.dink,use:['giu','tan'],slow:true,cue:true,need:1,hand:'slide',zone:()=>ZFULL,judge:p=>drill.kind!=='drive'&&drill.kind!=='smash'?'Chưa trượt sang Tấn công':inC(p),say:'Đổi ý giữa chừng: giữ Giữ bóng rồi trượt ngón sang nút Tấn công để thành Drive.'},
@@ -3167,7 +3172,7 @@ const LEARN5=[
  {move:[1.3,K+2.6],hand:'drag',say:'Kéo cần Chạy bên trái để chạy tới vòng vàng.'},
  {intro5:['dink','drop','drive','slice','lob'],use5:null,say:'Chạm lần lượt từng nút đang sáng.'},
  {...DBY.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'hold',judge:inC,zone:()=>ZFULL,say:'Bóng bay chậm lại. Giữ nút Dink, thả tay {lúc} (có chữ Thả!).'},
- {...DBY.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,.02)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
+ {...DBY.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
  {card:true,t:'Sớm, Muộn, ra biên',d:'Thả trước {lúc} là Sớm: bóng bay dài ra cuối sân. Giữ quá lâu là Muộn: bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Trong trận từ mức Vừa, các cú này có thể hỏng thật, lý do hiện ngay dưới tỉ số.'},
  {...DBY.dink,use5:['drop'],btn:'drop',slow:true,cue:true,need:1,hand:'hold',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa phải cú Drop':inC(p),say:'Nút Drop thả bóng nhẹ rơi sát lưới, hợp khi đứng xa lưới. Giữ Drop, thả {lúc}.'},
  {...DBY.dink,use5:['dink','drive'],btn:'dink',btn2:'drive',slow:true,cue:true,need:1,hand:'slide',zone:()=>ZFULL,judge:p=>drill.kind!=='drive'&&drill.kind!=='smash'?'Chưa trượt sang Drive':inC(p),say:'Đổi ý giữa chừng: giữ Dink rồi trượt ngón sang nút Drive để đánh mạnh.'},
@@ -3269,7 +3274,7 @@ function drillBounce(p){
  if(B.last===1){
   if(side===1){drillEnd(null,'Máy đưa hỏng');return true}
   B.bounces++;
-  if(B.bounces===1&&B.hits===1&&d.serve===1){const ok=inCourt(p,.02)&&Math.abs(p.z)>K&&Math.sign(p.x)!==Math.sign(AI.serveX);if(!ok){drillEnd(null,'Máy giao hỏng');return true}}
+  if(B.bounces===1&&B.hits===1&&d.serve===1){const ok=inCourt(p,LINE_MARGIN)&&Math.abs(p.z)>K&&Math.sign(p.x)!==Math.sign(AI.serveX);if(!ok){drillEnd(null,'Máy giao hỏng');return true}}
   else if(B.bounces===1&&!inCourt(p,.3)){drillEnd(null,'Máy đưa hỏng');return true}
   if(d.id==='volley'&&!drill.learn){drillEnd(false,drill.pressed?'Bóng đã nảy, phải chặn trước':'Chưa bấm');return true}
   if(B.bounces>=2&&drill.who===P2){if(d.mate&&drill.pressed)drillEnd(false,'Bóng của đồng đội, đừng bấm');else drillEnd(null,'Đồng đội trượt');return true}

@@ -275,3 +275,61 @@ test('1v1 chỉ giao lại một lần trong cùng pha, kể cả khi đổi bê
   assert.deepEqual(e.score, score);
   assert.ok(e.lastServe.replay);
 });
+
+// ---- USA Pickleball 2026: bếp xét theo chân (11.A.1, 11.A.3) và đà sau vô lê (11.A.2)
+import { FOOT_REACH, VOLLEY_STAND, MOMENTUM_WINDOW } from '../src/shared.js';
+
+// dựng một cú đánh của bên 1 ở chỗ đứng có |z| = standZ; volley: đánh lúc bóng chưa nảy
+function hitAt(standZ, volley) {
+  for (let seed = 1; seed < 80; seed++) {
+    const g = playUntilIncoming(seed, 1, 3); // từ quả thứ 3 trở đi mới được vô lê (luật hai lần nảy)
+    if (!g) continue;
+    const { e, L } = g;
+    const r = intercept(e, 1, L, (st, dt, nb) => {
+      if ((volley ? nb !== 0 : nb !== 1) || st.p.z > -0.2 || st.p.y > 2 || st.p.y < 0.3) return null;
+      const stand = { x: st.p.x, z: -standZ };
+      return Math.hypot(stand.x - st.p.x, stand.z - st.p.z) < REACH - 0.3 ? stand : null;
+    });
+    if (r && r.res.ok) return { e, r };
+  }
+  return null;
+}
+// sau cú đánh, bước về phía lưới tới |z| = toZ trong `after` giây
+function stepIn(e, toZ, after) {
+  const p0 = e.position(1), steps = Math.max(1, Math.round(after * 120)), evs = [];
+  for (let i = 1; i <= steps && e.phase === 'rally'; i++) {
+    e.advance(1 / 120);
+    const z = p0.z + (-toZ - p0.z) * (i / steps);
+    e.move(1, { x: p0.x, z, t: e.now });
+    evs.push(...e.drain());
+  }
+  return evs;
+}
+
+test('11.A.1/11.A.3: tâm người sau vạch bếp 10 cm (mũi chân còn trên vạch) mà vô lê là lỗi', () => {
+  const g = hitAt(COURT.K + 0.1, true);
+  assert.ok(g, 'không dựng được vô lê sát vạch');
+  const pt = g.e.drain().find((x) => x.type === 'point');
+  assert.ok(pt); assert.equal(pt.reason, 'Vô lê trong vùng bếp'); assert.equal(pt.winner, 0);
+  assert.ok(COURT.K + 0.1 < COURT.K + FOOT_REACH);
+});
+
+test('11.A.2: vô lê hợp lệ rồi đà đưa chân vào bếp trong lúc bóng còn sống là lỗi', () => {
+  const g = hitAt(VOLLEY_STAND + 0.05, true);
+  assert.ok(g, 'không dựng được vô lê hợp lệ');
+  const first = g.e.drain();
+  assert.ok(first.find((x) => x.type === 'launch' && x.by === 1), 'vô lê hợp lệ thành cú đánh');
+  const evs = stepIn(g.e, COURT.K - 0.2, 0.25);
+  const pt = evs.find((x) => x.type === 'point');
+  assert.ok(pt, 'phải có lỗi đà');
+  assert.equal(pt.reason, 'Đà vào vùng bếp'); assert.equal(pt.winner, 0);
+});
+
+test('11.A.2: đánh sau khi bóng nảy rồi bước vào bếp không phải lỗi đà', () => {
+  const g = hitAt(COURT.K + 1.2, false);
+  assert.ok(g, 'không dựng được cú đánh sau nảy');
+  g.e.drain();
+  const evs = stepIn(g.e, COURT.K - 0.2, 0.25);
+  assert.ok(!evs.some((x) => x.type === 'point' && x.reason === 'Đà vào vùng bếp'));
+  assert.ok(MOMENTUM_WINDOW > 0.25);
+});
