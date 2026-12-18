@@ -566,10 +566,15 @@
 }
 
 /* Khe ngang ngữ cảnh duy nhất (Tour ẩn -> Cúp dở -> Học 3 phút -> Cài PIK! -> Thu gọn) */
+/* Khe ngang WORLD TOUR: nới đều chiều rộng thực hai bên trong safe-area, không kéo giãn lưới 2×2 bên dưới */
 #home.sp-home .sp-slot {
+  --sp-slot-bleed: 7px;
   display: flex;
   flex-direction: column;
   flex: none;
+  margin-left: calc(var(--sp-slot-bleed) * -1);
+  margin-right: calc(var(--sp-slot-bleed) * -1);
+  width: calc(100% + var(--sp-slot-bleed) * 2);
 }
 #home.sp-home .sp-slot.is-empty {
   display: none;
@@ -638,13 +643,13 @@
   color: var(--sp-lime);
 }
 
-/* Thanh WORLD TOUR theo đúng mẫu 02-Sport.png: nền navy, viền xanh xám mảnh, bản đồ chấm mờ, 2 đường bay cong vàng & xanh nhạt, ghim địa điểm */
+/* Thanh WORLD TOUR khung rộng: bản đồ chấm mờ, 3 ghim & 2 cung bay trải rộng sang phải; giữ riêng bố cục Tiếp tục khi Tour mở */
 #home.sp-home .sp-ctx-tour {
   --sp-wt-map: url('san/world-tour-bar.svg');
   position: relative;
   overflow: hidden;
   min-height: 48px;
-  padding: 8px 13px;
+  padding: 8px 14px;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
@@ -652,13 +657,21 @@
   border-radius: var(--sp-rad);
   background-color: #101d38 !important;
   background-image:
-    linear-gradient(90deg, rgba(16, 29, 56, .92) 0%, rgba(16, 29, 56, .58) 34%, rgba(14, 25, 49, .18) 56%, rgba(14, 25, 49, .58) 80%, rgba(13, 24, 47, .92) 100%),
+    linear-gradient(90deg, rgba(16, 29, 56, .96) 0%, rgba(16, 29, 56, .82) 30%, rgba(14, 25, 49, .14) 50%, rgba(13, 24, 47, .22) 100%),
     var(--sp-wt-map),
     linear-gradient(135deg, #17294d 0%, #0d1831 100%) !important;
-  background-size: 100% 100%, auto 100%, 100% 100% !important;
-  background-position: center, 56% center, center !important;
+  background-size: 100% 100%, min(256px, calc(100% - 114px)) auto, 100% 100% !important;
+  background-position: center, right 6px center, center !important;
   background-repeat: no-repeat !important;
   box-shadow: var(--sp-sh-sm);
+}
+#home.sp-home .sp-ctx-tour:not(.is-soon) {
+  background-image:
+    linear-gradient(90deg, rgba(16, 29, 56, .95) 0%, rgba(16, 29, 56, .66) 34%, rgba(14, 25, 49, .16) 56%, rgba(14, 25, 49, .62) 80%, rgba(13, 24, 47, .94) 100%),
+    var(--sp-wt-map),
+    linear-gradient(135deg, #17294d 0%, #0d1831 100%) !important;
+  background-size: 100% 100%, min(186px, calc(100% - 196px)) auto, 100% 100% !important;
+  background-position: center, right 82px center, center !important;
 }
 #home.sp-home .sp-ctx-tour.is-soon,
 #home.sp-home .sp-ctx-tour:disabled {
@@ -718,6 +731,9 @@
   align-items: center;
   gap: 3px;
   color: var(--sp-gold);
+}
+#home.sp-home .sp-tour-r[hidden] {
+  display: none;
 }
 #home.sp-home .sp-tour-act {
   color: var(--sp-gold);
@@ -1061,6 +1077,14 @@
     padding: 6px 10px;
     font-size: 13px;
   }
+  #home.sp-home .sp-slot {
+    --sp-slot-bleed: 4px;
+  }
+  #home.sp-home .sp-ctx-tour {
+    padding: 6px 12px;
+    background-size: 100% 100%, min(210px, calc(100% - 108px)) auto, 100% 100% !important;
+    background-position: center, right 4px center, center !important;
+  }
   #home.sp-home .sp-char-hit {
     transform: translateX(-26px);
   }
@@ -1170,11 +1194,26 @@
     justify-content: center;
     gap: 6px;
   }
+  #home.sp-home .sp-slot {
+    --sp-slot-bleed: 5px;
+  }
+  #home.sp-home .sp-ctx-tour {
+    background-size: 100% 100%, min(280px, calc(100% - 118px)) auto, 100% 100% !important;
+    background-position: center, right 6px center, center !important;
+  }
   #home.sp-home .sp-ctx,
   #home.sp-home .sp-slot #hCai {
     min-height: 44px;
     padding: 6px 10px;
     font-size: 13px;
+  }
+  #home.sp-home .sp-slot {
+    --sp-slot-bleed: 4px;
+  }
+  #home.sp-home .sp-ctx-tour {
+    padding: 6px 12px;
+    background-size: 100% 100%, min(210px, calc(100% - 108px)) auto, 100% 100% !important;
+    background-position: center, right 4px center, center !important;
   }
   #home.sp-home .sp-play-row {
     grid-template-columns: minmax(0, 1.8fr) minmax(94px, 1fr);
@@ -1222,6 +1261,14 @@
   }
   #home.sp-home .sp-actions {
     gap: 5px;
+  }
+  #home.sp-home .sp-slot {
+    --sp-slot-bleed: 5px;
+  }
+  #home.sp-home .sp-ctx-tour {
+    padding: 4px 12px;
+    background-size: 100% 100%, min(204px, calc(100% - 110px)) auto, 100% 100% !important;
+    background-position: center, right 4px center, center !important;
   }
   #home.sp-home #bQuick.sp-cta,
   #home.sp-home #bVsAI.sp-custom,
@@ -1365,6 +1412,15 @@
     box-shadow: var(--sp-sh-md);
     backdrop-filter: blur(14px);
     gap: 12px;
+  }
+  #home.sp-home .sp-slot {
+    --sp-slot-bleed: 10px;
+  }
+  #home.sp-home .sp-ctx-tour {
+    min-height: 52px;
+    padding: 8px 16px;
+    background-size: 100% 100%, min(312px, calc(100% - 134px)) auto, 100% 100% !important;
+    background-position: center, right 10px center, center !important;
   }
   #home.sp-home #bQuick.sp-cta,
   #home.sp-home #bVsAI.sp-custom {

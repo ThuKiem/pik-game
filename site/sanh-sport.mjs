@@ -116,16 +116,55 @@ export function homeSlotModel({
     kind: 'tour-soon',
     open: false,
     label: 'WORLD TOUR',
-    actionText: 'Sắp mở',
-    badge: 'Sắp mở',
+    actionText: '',
+    badge: '',
     showChevron: false,
     progressText: '',
     avatarKey: '',
-    ariaLabel: 'World Tour · Sắp mở · Chế độ chưa khả dụng',
+    ariaLabel: 'WORLD TOUR',
     activeCup,
     learned: !!learned,
     canInstall: !!canInstall,
   };
+}
+
+export function resolveRosterAfterMeChange(orig = {}, nextMe = DEFAULT_CHAR, charKeys = [], isDoubles = false) {
+  const keys = Array.isArray(charKeys) && charKeys.length
+    ? charKeys
+    : ['moon', 'truu', 'lyn', 'su', 'ian', 'kens'];
+  const me = keys.includes(nextMe) ? nextMe : (orig.me || keys[0]);
+  const fallbackPool = [];
+  if (orig.me && orig.me !== me && keys.includes(orig.me)) fallbackPool.push(orig.me);
+  for (const k of keys) {
+    if (k !== me && !fallbackPool.includes(k)) fallbackPool.push(k);
+  }
+
+  if (!isDoubles) {
+    const ai = orig.ai && orig.ai !== me && keys.includes(orig.ai)
+      ? orig.ai
+      : (fallbackPool[0] || me);
+    return {
+      me,
+      ai,
+      mate: orig.mate || fallbackPool[1] || ai,
+      ai2: orig.ai2 || fallbackPool[2] || ai,
+    };
+  }
+
+  const used = new Set([me]);
+  const pickSlot = prev => {
+    if (prev && !used.has(prev) && keys.includes(prev)) {
+      used.add(prev);
+      return prev;
+    }
+    const rep = fallbackPool.find(k => !used.has(k)) || keys.find(k => !used.has(k)) || me;
+    used.add(rep);
+    return rep;
+  };
+  const mate = pickSlot(orig.mate);
+  const ai = pickSlot(orig.ai);
+  const ai2 = pickSlot(orig.ai2);
+  return { me, mate, ai, ai2 };
 }
 
 export function homePlayModel({

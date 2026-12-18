@@ -615,14 +615,14 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 
    <div class="sp-actions">
     <div class="sp-slot has-prio" id="hSlot">
-     <!-- Thanh World Tour theo mẫu 02-Sport.png: bản đồ chấm mờ, 2 đường bay cong vàng & xanh nhạt, ghim địa điểm; bản công khai giữ Sắp mở (disabled) -->
-     <button class="sp-ctx sp-ctx-tour is-soon" id="hTourSlot" type="button" disabled aria-disabled="true" aria-label="World Tour · Sắp mở · Chế độ chưa khả dụng">
+     <!-- Thanh World Tour khung rộng: bản đồ chấm mờ, 3 ghim & 2 đường bay trải sang phải; bản công khai chỉ hiện tiêu đề WORLD TOUR (disabled) -->
+     <button class="sp-ctx sp-ctx-tour is-soon" id="hTourSlot" type="button" disabled aria-disabled="true" aria-label="WORLD TOUR">
       <span class="sp-tour-l">
        <strong class="sp-tour-ttl">WORLD TOUR</strong>
        <span class="sp-tour-prog" id="hTourProg" hidden><span id="hTourProgTxt"></span><img class="sp-tour-av" id="hTourAv" width="20" height="20" alt="" hidden></span>
       </span>
-      <span class="sp-tour-r">
-       <span class="sp-tour-act" id="hTourAct">Sắp mở</span>
+      <span class="sp-tour-r" id="hTourR" hidden>
+       <span class="sp-tour-act" id="hTourAct"></span>
        <svg class="sp-tour-chev" id="hTourChev" viewBox="0 0 24 24" aria-hidden="true" hidden><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>
       </span>
      </button>
@@ -1001,7 +1001,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scorePoint,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
-import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel} from './sanh-sport.mjs';
+import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -2579,43 +2579,53 @@ function renderHome(){$('bNew').hidden=!!prefs.learned;const c=CH[pick.me];$('hM
  $('qSub').textContent=(prefs.dbl?'Đôi · '+c.name+' & '+CH[pick.mate].name+' đấu '+CH[pick.ai].name+' & '+CH[pick.ai2].name:c.name+' đấu '+CH[pick.ai].name)+' · '+DIFF[diff].name+' · Luật '+RULES[rules].name.toLowerCase()}
 let pickCtx=null;
 function openPick(from){
- pickCtx={from:from||'home',prevMe:pick.me,prevName:prefs.name||''};
+ pickCtx={
+  from:from||'home',
+  orig:{me:pick.me,ai:pick.ai,mate:pick.mate,ai2:pick.ai2,name:prefs.name||''},
+  draftMe:pick.me,
+  draftName:prefs.name||''
+ };
  show('pick');
 }
 function cancelPick(){
- if(pickCtx&&pickCtx.from==='setup'){
-  pick.me=pickCtx.prevMe;
-  prefs.name=pickCtx.prevName;
-  savePrefs();
-  if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me)||pick.ai;
-  if(prefs.dbl)fixDblPick();
-  pickCtx=null;
-  goBack('setup');
-  return;
+ const from=pickCtx?pickCtx.from:'home';
+ if(pickCtx&&pickCtx.orig){
+  const o=pickCtx.orig;
+  pick.me=o.me;pick.ai=o.ai;pick.mate=o.mate;pick.ai2=o.ai2;
+  prefs.name=o.name;
+  savePick();
  }
  pickCtx=null;
- savePick();
- goBack('home');
+ goBack(from==='setup'?'setup':'home');
 }
 function confirmPick(){
  const from=pickCtx?pickCtx.from:'home';
- if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me)||pick.ai;
- if(prefs.dbl)fixDblPick();
+ if(pickCtx){
+  const nextRoster=resolveRosterAfterMeChange(pickCtx.orig,pickCtx.draftMe,Object.keys(CH),!!prefs.dbl);
+  pick.me=nextRoster.me;pick.ai=nextRoster.ai;pick.mate=nextRoster.mate;pick.ai2=nextRoster.ai2;
+  prefs.name=(pickCtx.draftName||'').slice(0,14);
+ }else{
+  if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me)||pick.ai;
+  if(prefs.dbl)fixDblPick();
+ }
  savePick();
  pickCtx=null;
  goBack(from==='setup'?'setup':'home');
 }
 function renderPick(){const g=$('cards');
+ const curMe=pickCtx?pickCtx.draftMe:pick.me;
+ const curRawName=pickCtx?pickCtx.draftName:(prefs.name||'');
+ const dispName=curRawName.trim()||CH[curMe].name;
  if(!g.children.length)for(const[k,c]of Object.entries(CH)){const b=document.createElement('button');b.className='card';b.dataset.k=k;b.innerHTML=`<img src="${IMG(k)}" alt=""><b>${c.name}</b><span>${c.age} · ${String(c.h).replace('.',',')} m</span>`;
-  b.onclick=()=>{pick.me=k;if(pick.ai===k)pick.ai=Object.keys(CH).find(x=>x!==k);renderPick()};g.append(b)}
- g.querySelectorAll('.card').forEach(b=>{const me=b.dataset.k===pick.me;b.setAttribute('aria-pressed',me);b.querySelector('b').textContent=me?myName():CH[b.dataset.k].name});
- {const T=TRAIT[pick.me],lab=['Tầm với','Tốc độ','Lực'];$('trait').innerHTML=`<div class="th">${myName()}<span>${T.note}</span></div><div class="bars">${T.bar.map((v,i)=>`<span>${lab[i]}</span><div class="bar"><i style="width:${v}%"></i></div>`).join('')}</div><p><b>Cú đặc biệt: ${T.spName}.</b> ${T.spDesc}</p>`}
- const n=$('nameIn');if(document.activeElement!==n)n.value=prefs.name||'';$('nameN').textContent=n.value.length+'/14';
+  b.onclick=()=>{if(pickCtx)pickCtx.draftMe=k;else{pick.me=k;if(pick.ai===k)pick.ai=Object.keys(CH).find(x=>x!==k)}renderPick()};g.append(b)}
+ g.querySelectorAll('.card').forEach(b=>{const me=b.dataset.k===curMe;b.setAttribute('aria-pressed',me);b.querySelector('b').textContent=me?dispName:CH[b.dataset.k].name});
+ {const T=TRAIT[curMe],lab=['Tầm với','Tốc độ','Lực'];$('trait').innerHTML=`<div class="th">${dispName}<span>${T.note}</span></div><div class="bars">${T.bar.map((v,i)=>`<span>${lab[i]}</span><div class="bar"><i style="width:${v}%"></i></div>`).join('')}</div><p><b>Cú đặc biệt: ${T.spName}.</b> ${T.spDesc}</p>`}
+ const n=$('nameIn');if(document.activeElement!==n)n.value=curRawName;$('nameN').textContent=n.value.length+'/14';
  const fromSetup=!!(pickCtx&&pickCtx.from==='setup');
  if($('pTtl'))$('pTtl').textContent=fromSetup?'Đổi nhân vật':'Nhân vật & tên';
  if($('bPickCancel'))$('bPickCancel').hidden=!fromSetup;
  $('bPickNext').textContent=fromSetup?'Xác nhận':'Lưu & Về sảnh'}
-$('nameIn').addEventListener('input',e=>{prefs.name=e.target.value.slice(0,14);savePrefs();renderPick()});
+$('nameIn').addEventListener('input',e=>{const v=e.target.value.slice(0,14);if(pickCtx)pickCtx.draftName=v;else{prefs.name=v;savePrefs()}renderPick()});
 function renderSetup(){const D=!!prefs.dbl;if(D)fixDblPick();
  $('vsMe').src=AV(pick.me);$('vsMeN').textContent=myName()+(D?' & '+CH[pick.mate].name:'');$('vsAi').src=AV(pick.ai);$('vsAiN').textContent=CH[pick.ai].name+(D?' & '+CH[pick.ai2].name:'');
  $('dblSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===(D?'1':'0')));$('mateBox').hidden=!D;$('oppL').textContent=D?'Đối thủ (chọn 2 người)':'Đối thủ';
@@ -6448,10 +6458,13 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
    tEl.hidden=false;
    tEl.disabled=!slot.open;
    tEl.setAttribute('aria-disabled',String(!slot.open));
-   tEl.setAttribute('aria-label',slot.ariaLabel||'World Tour · Sắp mở');
+   tEl.setAttribute('aria-label',slot.ariaLabel||'WORLD TOUR');
    tEl.classList.toggle('is-soon',!slot.open);
-   if($('hTourAct'))$('hTourAct').textContent=slot.actionText||'Sắp mở';
-   if($('hTourChev'))$('hTourChev').hidden=!slot.showChevron;
+   const rEl=$('hTourR');
+   const hasAct=!!(slot.open&&slot.actionText);
+   if(rEl)rEl.hidden=!hasAct;
+   if($('hTourAct'))$('hTourAct').textContent=hasAct?slot.actionText:'';
+   if($('hTourChev'))$('hTourChev').hidden=!(hasAct&&slot.showChevron);
    const prEl=$('hTourProg');
    if(prEl){
     const hasPr=!!(slot.open&&slot.progressText);
