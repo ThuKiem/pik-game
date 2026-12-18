@@ -1,14 +1,28 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 16:30 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
+Cập nhật: 2026-12-18 17:35 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
-L3 | **đã nhận, đang làm** | claude/luat-luoi | gốc 3109e2c | (chưa mở) | — | Codex kiểm physics.ts, bản dựng
+L3 | **chờ Codex kiểm** | claude/luat-luoi | 3109e2c → **6f43037** | #128 | CI 6/6 + Cloudflare; Preview https://2261157c.pik-game.pages.dev; shared+game 63/63, kiem-game 142/142, server 164/164; 200.000 ca: 647 khác bản cũ, đều trong dải mép lưới, 0 ngoài dải; 12 trận như main | trong trận gần như không có pha sượt lưới; đề xuất 25% cú hỏng vào lưới nhắm dải mép, chờ quyết định
 L2b trúng người | sau L3 | — | — | — | — | —
 L4 | đã duyệt A+B+C, sau L2b | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
+
+## L3 · bóng chạm mép lưới (6f43037, #128)
+- **Cơ chế** (`stepBall`, dùng chung): xét độ cao tâm bóng lúc qua mặt lưới so với mép lưới.
+  - Cao hơn từ một bán kính: qua sạch.
+  - Ngang hoặc cao hơn mép dưới một bán kính: chạm mép lưới, nảy theo pháp tuyến (`CORD_E` 0,35, `CORD_T` 0,7, `CORD_X` 0,8), lăn qua hoặc rơi lại.
+  - Thấp hơn mép: như v77.
+  - Tất định.
+- **Kiểm Codex đã nêu:**
+  - qua sạch, chạm mép qua hoặc rơi lại, hai chiều sân;
+  - quả giao chạm mép: rơi đúng ô thì hợp lệ, rơi bếp thì hỏng, rơi lại thì "Chạm lưới";
+  - game và máy chủ cùng điểm nảy (`Trajectory` = `stepBall`);
+  - máy chủ ghi điểm một lần.
+- **Tần suất:** 12 trận thật cho 0 pha sượt lưới, vì cú thường ngắm cao hơn lưới 12 cm và cú hỏng vào lưới nhắm thân lưới. Đề xuất cho 25% cú hỏng vào lưới nhắm dải mép; cần Trung hoặc Codex quyết định (đổi cân bằng).
+- **Giới hạn:** lưới cao đều 0,89 m; mỗi lượt bay chỉ một lần chạm lưới.
 
 ## L2 · lỗi đà trong 200 ms chờ xác nhận bóng chết (6d006cf)
 - **Nguyên nhân:** `move()` bỏ qua lần chạm có `ts ≥ pending.at`, còn kết quả giữ chỉ được tạo khi `judgeFlight` chốt sau `REWIND`.
