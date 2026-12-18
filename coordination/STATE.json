@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-18T17:01:05.8867174+07:00",
+  "as_of": "2026-12-18T19:46:17.9215428+07:00",
   "repo": "ThuKiem/pik-game",
-  "main": "3109e2c4c9eaf7362aac9394d4094bb8cc53d698",
-  "version": "v.127",
+  "main": "b42b381ab613d0ffbb018cf1b67955aacbe9895b",
+  "version": "v.128",
   "plan": 125,
   "step": 2,
-  "active": "L3",
-  "pr": 128,
-  "head": "6f43037b6fbca7350ed2ae88b6c98ddd4c7b6cba",
-  "next": "Claude sửa predict và ngưỡng lưới",
+  "active": "L2b",
+  "pr": null,
+  "head": null,
+  "next": "Claude L2b bóng trúng người",
   "implementation": "Claude",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -19,6 +19,6 @@
   ],
   "rules_revision": 4,
   "L4": "approved A+B+C, max speed x1.10, after L2b",
-  "codex": "Retest L3 after update",
-  "L3_trial": "approved, 0/25% x normal/lower, simulation only"
+  "codex": "Review L2b",
+  "L3_trial": "Completed, awaiting Trung decision"
 }
