@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-18T19:46:17.9215428+07:00",
+  "as_of": "2026-12-18T19:47:33.4644604+07:00",
   "repo": "ThuKiem/pik-game",
   "main": "b42b381ab613d0ffbb018cf1b67955aacbe9895b",
   "version": "v.128",
@@ -17,8 +17,8 @@
     122,
     124
   ],
-  "rules_revision": 4,
-  "L4": "approved A+B+C, max speed x1.10, after L2b",
+  "rules_revision": 5,
+  "L4": "approved A+B+C, max speed x1.10, after net tuning",
   "codex": "Review L2b",
-  "L3_trial": "Completed, awaiting Trung decision"
+  "L3_trial": "Approved 2–5 cm, no 25% retargeting. Separate PR after L2b before L4"
 }
