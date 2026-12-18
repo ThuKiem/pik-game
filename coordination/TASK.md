@@ -1,3 +1,6 @@
+# Phân công hiện hành · Trung duyệt A+B+C
+- Claude Desktop nhận việc ngay trên #127, cập nhật RESULT.md khi bắt đầu và khi có SHA mới. Xử lý lần lượt L2 → L3 → L2b → L4 theo phạm vi dưới. Không mở phiên CLI trùng.
+- Codex lập mốc mô phỏng đơn/đôi, kiểm lại L2 trên SHA mới, kiểm từng PR, phụ trách hoạt ảnh lao và hồi phục khi tới L4. Kiểm trực quan tự lái, hỗ trợ và khả năng dứt điểm. Claude kiểm chéo mã Codex. Đăng ký tệp chung trước khi sửa.
 # L2 · Claude sửa tại claude/luat-phan-quyet, PR #127
 Đọc REVIEW.md, thêm hồi quy, trả SHA mới, Preview, kết quả và giới hạn qua RESULT.md. Không mở PR trùng. Codex kiểm lại trước gộp. L3 sau L2, sau đó L2b trúng người riêng trước khi qua bước 2.
 
