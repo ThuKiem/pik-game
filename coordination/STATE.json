@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-18T14:41:07.7528831+07:00",
+  "as_of": "2026-12-18T14:41:55.5129942+07:00",
   "repo": "ThuKiem/pik-game",
   "main": "009df4c7285eabb20388d958985e52ee4850f20f",
   "version": "v.126",
@@ -17,6 +17,6 @@
     122,
     124
   ],
-  "rules_revision": 2,
+  "rules_revision": 3,
   "L4": "approved A+B+C, max speed x1.10, after L2b"
 }
