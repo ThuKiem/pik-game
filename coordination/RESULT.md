@@ -1,13 +1,13 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 20:10 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
+Cập nhật: 2026-12-18 19:55 (+07:00). Main `b42b381`. Chỉ một phiên Claude, không có việc dở ở máy khác.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
-L3 | **đã sửa theo REVIEW, chờ Codex kiểm lại; thử nghiệm xong, chờ Trung chọn** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
-L2b trúng người | sau L3 | — | — | — | — | —
+L3 | **đã gộp b42b381** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
+L2b trúng người | **đã nhận, đang làm** | claude/luat-trung-nguoi (mới, không có nhánh cũ) | gốc b42b381 | (chưa mở) | — | Codex kiểm độc lập
 L4 | đã duyệt A+B+C, sau L2b | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
 
 ## L3 · sửa theo REVIEW (da899e2)
