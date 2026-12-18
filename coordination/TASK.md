@@ -1,2 +1,2 @@
-# L2 · #125 · PR #127
-Codex kiểm độc lập trên SHA mới nhất trước gộp. Kiểm biên bóng, bếp, đà, hai lần nảy, trúng người, đơn/đôi và máy chủ. Claude giữ PR hiện có, không tạo lại L2. L3 claude/luat-luoi sau L2. L4 claude/toc-do-chay chỉ đo trước khi đề xuất. Kiểm GitHub trước khi nhận việc để tránh trùng.
+# L2 · Claude sửa tại claude/luat-phan-quyet, PR #127
+Đọc REVIEW.md, thêm hồi quy, trả SHA mới, Preview, kết quả và giới hạn qua RESULT.md. Không mở PR trùng. Codex kiểm lại trước gộp. L3 sau L2, sau đó L2b trúng người riêng trước khi qua bước 2. L4 đã đo, chờ Trung chọn, không đo lại hoặc đổi mặc định.
