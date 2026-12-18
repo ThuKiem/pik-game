@@ -22,6 +22,23 @@ function checkLobby(){
       get('#btnCup').click();
     }
   }
+  for (const size of ['320x568','390x844','568x320','844x390','1366x768']) {
+    get('[data-scr="setup"]').click();
+    get('[data-vp-btn="'+size+'"]').click();
+    for (const mode of [0,1]) {
+      get('[data-act="set-dbl"][data-val="'+mode+'"]').click();
+      const area=get('.b-setup-scroll'), title=get('.b-court-info strong');
+      if (area.scrollHeight>area.clientHeight+1 || area.scrollWidth>area.clientWidth+1 ||
+          title.scrollWidth>title.clientWidth+1) errors.push([size,mode,area.scrollHeight-area.clientHeight,title.scrollWidth-title.clientWidth]);
+    }
+    if (size==='1366x768') continue;
+    get('[data-scr="match-hud"]').click();
+    get('[data-vp-btn="'+size+'"]').click();
+    const pads=[...document.querySelectorAll('.b-pad-btn')];
+    const joy=get('.b-joy-base').getBoundingClientRect();
+    if(pads.length!==5 || pads.some(b=>b.offsetWidth<44 || b.offsetHeight<44 || b.getBoundingClientRect().left<joy.right))
+      errors.push([size,'pads']);
+  }
   document.body.textContent='QA='+JSON.stringify(errors);
 }
 const dir=mkdtempSync(join(tmpdir(),'pik-sport-'));
@@ -34,7 +51,7 @@ try {
     {encoding:'utf8',windowsHide:true,timeout:20000,stdio:['ignore','pipe','ignore']});
   const result=output.match(/<body[^>]*>QA=([^<]+)/)?.[1];
   if(result?.trim()!=='[]') throw Error(result || 'Không chạy được bản thử');
-  console.log('10/10 trạng thái sảnh đạt');
+  console.log('24/24 ca sảnh, thiết lập và điều khiển đạt');
 } finally {
   unlinkSync(file);
   rmSync(dir,{recursive:true,force:true,maxRetries:3});

@@ -3565,3 +3565,143 @@ button:disabled {
 .b-mode-tile.is-resume :is(.b-mode-tile-ic, .b-mode-tile-sub) {
   color: #ffda72;
 }
+
+/* Sport B • sân sáng, vùng lệnh tách khỏi đường biên */
+.device-frame:not(.is-pc) .pk-arena-bg::after {background:linear-gradient(180deg,#06132c29,transparent 32%,#07153128)}
+.device-frame.is-landscape .pk-arena-bg {
+  background-image:linear-gradient(90deg,transparent 29%,#0a172efa 57%),var(--pk-asset-court-svg);
+  background-size:100% 100%,58% 100%;
+  background-position:center,left center;
+}
+.device-frame:not(.is-pc) .b-char-switcher {background:#071c2dee;border-color:#b3f6ee54}
+.device-frame:not(.is-pc) .b-tour-strip {
+  background-color:#18253b;border-color:#efc879;
+  box-shadow:inset 0 0 12px #ffca5020,0 0 8px #efb93121;
+}
+.b-tour-ttl {color:#fff4d9}
+.device-frame.vp-844 .b-deck {gap:12px;padding:14px}
+.device-frame.vp-844 .b-mode-tile {min-height:62px}
+.device-frame.vp-844 .b-tour-strip {height:50px}
+.device-frame.vp-844 .b-cta-play {min-height:64px}
+.device-frame.vp-390 .b-mode-tile {min-height:58px}
+.b-mode-tile:nth-child(-n+2) .b-mode-tile-ic {background:#ffc74e1c;color:#ffdb79}
+
+/* Thiết lập • đưa nút đổi người lên đầu ở màn thấp */
+.quick-player {display:none}
+.device-frame:is(.vp-568,.vp-844,.vp-320) .b-fight-card {display:none}
+.device-frame:is(.vp-568,.vp-844,.vp-320) .quick-player {
+ display:flex;align-items:center;gap:6px;padding:0 8px;height:44px;
+ border:1px solid #7f9ab65c;border-radius:10px;background:#192942;color:#e3ff80;font:800 13px var(--pk-font-display);
+}
+.quick-player img {width:30px;height:30px;border-radius:50%}
+.device-frame:is(.vp-568,.vp-844,.vp-320) .b-sub-title {padding:0;font-size:16px}
+.device-frame:not(.is-pc) .b-setup-col {min-width:0;gap:6px}
+.device-frame:not(.is-pc) .b-setup-scroll {gap:8px;padding-block:6px}
+.device-frame.vp-320 .b-seg-pair {grid-template-columns:1fr 1fr}
+.device-frame:is(.vp-568,.vp-320) .b-car-track {grid-template-columns:1fr}
+.device-frame:is(.vp-568,.vp-320) .b-car-item.is-side {display:none}
+.device-frame:is(.vp-568,.vp-320) .b-car-item.is-active {width:100%;justify-content:center}
+.device-frame.vp-568 .b-setup-scroll {padding-block:3px}
+.device-frame.vp-568 .b-setup-col {gap:4px}
+.device-frame.vp-568 .b-car-item.is-active {min-height:44px;padding:2px}
+.device-frame.vp-568 .b-car-item.is-active img {width:36px;height:36px}
+.device-frame.vp-568 .b-sec-lbl {letter-spacing:0;font-size:10px}
+.device-frame.vp-568 .b-setup-foot {padding-block:4px}
+.device-frame.vp-568 .b-lvl-chip {min-height:46px}
+.device-frame.vp-568 .b-court-loop {height:84px}
+.device-frame.vp-568 :is(.b-court-focus,.b-court-peek) {min-height:80px}
+.device-frame:not(.is-pc) .b-joy-base {box-shadow:inset 0 0 0 5px #ffffff0d,0 4px 12px #05102355;touch-action:none}
+.b-pad-btn:active {filter:brightness(1.35);box-shadow:0 0 0 4px #ffdd70}
+.device-frame:is(.vp-320,.vp-568) .b-court-loop {grid-template-columns:1fr}
+.device-frame:is(.vp-320,.vp-568) .b-court-peek {display:none}
+.device-frame:is(.vp-320,.vp-568) .b-court-dots {position:absolute;right:8px;top:8px}
+.device-frame.vp-320 .b-court-focus {min-height:110px}
+.device-frame.vp-320 .b-setup-col {gap:9px}
+.device-frame.vp-844 .b-setup-col {gap:11px}
+.device-frame.vp-844 .b-court-focus {min-height:112px}
+.device-frame.is-landscape .b-setup-scroll {align-content:center;align-content:safe center;column-gap:16px}
+.device-frame.vp-568 .b-sec-lbl {padding-inline:2px}
+.device-frame .b-joy-base .b-joy-knob {transform:none;pointer-events:none}
+.b-pad-btn {touch-action:manipulation}
+.b-pad-btn.is-pressed {outline:3px solid #ffe167;outline-offset:2px;filter:brightness(1.25)}
+
+/* Sảnh ngoài trời */
+.device-frame:not(.is-pc) .pk-logo-word {
+  background:linear-gradient(#fffbd7 16%,#ffdb62 54%,#fb9c20 85%);
+  background-clip:text;color:transparent;text-shadow:none;
+  filter:drop-shadow(0 2px 1px #593009);
+}
+.device-frame:not(.is-pc) .pk-arena-bg::after {
+  background:linear-gradient(180deg,#4fc3ff30,transparent 34%,#ade36538 60%,#051e2850);
+  backdrop-filter:brightness(1.14);
+}
+.device-frame:not(.is-pc) .pk-arena-bg::before {
+  content:"";position:absolute;inset:46% 0 0;
+  background:linear-gradient(#81bd4577,#558b30b0);
+  backdrop-filter:hue-rotate(-105deg) brightness(1.32);
+  mask-image:linear-gradient(transparent,#000 17%);
+}
+.device-frame.is-landscape .pk-arena-bg::before {right:54%}
+.device-frame:not(.is-pc) .b-tour-strip::after {
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;
+  background:linear-gradient(110deg,#ffdc76,transparent 47%,#61e4ec);
+  mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+  mask-composite:exclude;
+}
+.b-tour-lock {color:#efc458}
+.device-frame.vp-390 .b-tour-ttl {font-size:15px}
+.device-frame.vp-390 .b-mode-tile-ttl {font-size:15px}
+.device-frame.vp-390 .b-mode-tile-sub {font-size:11px}
+.device-frame.vp-390 .b-deck {gap:9px}
+.device-frame.vp-390 .b-hero-brand {top:10px}
+.device-frame.vp-390 .b-char-hit {max-height:92%}
+.device-frame.vp-390 .b-setup-scroll {padding-top:16px;gap:18px}
+.device-frame.vp-390 .b-setup-col {gap:12px}
+.device-frame.vp-390 .b-sec-lbl {font-size:12px}
+.device-frame.vp-390 .b-fight-card {min-height:124px}
+.device-frame.vp-390 .b-fc-avs img {height:50px;width:50px}
+.b-fc-avs img,.b-car-item img,.b-car-item.is-active img {border-radius:50%}
+.b-fc-vs {background:transparent;color:var(--pk-volt);box-shadow:none;font-size:28px;text-shadow:0 0 15px #a4dd4255}
+.device-frame.vp-390 .b-court-focus {min-height:90px}
+.device-frame.vp-390 .b-court-dots {position:absolute;right:8px;top:8px}
+.device-frame.vp-390 .b-role-tab,.device-frame.vp-390 .b-lvl-chip {min-height:52px}
+.device-frame.vp-390 .b-seg button {min-height:50px}
+.b-setup {background:radial-gradient(ellipse at 42% 35%,#112449,#040d20 76%)}
+.b-setup .b-sub-title {font-style:normal}
+.b-lvl-chip[aria-pressed="true"],.b-role-tab.is-on {box-shadow:inset 0 0 18px #d2ff2a19,0 0 10px #cafa331a}
+
+/* HUD dọc */
+.device-frame:is(.vp-320,.vp-390) .b-hud-utils {display:flex;flex-direction:column;gap:6px;width:44px}
+.device-frame:is(.vp-320,.vp-390) .b-util-btn {transform:none;background:#0c253e99}
+.device-frame:is(.vp-320,.vp-390) .b-notice-lane {
+  left:50%;transform:translateX(-50%);align-items:center;max-width:calc(100% - 108px);width:max-content;
+}
+.device-frame:is(.vp-320,.vp-390) .b-court-view {background:linear-gradient(#5eb6fa,#d8f6fe 23%,#60a867 36%)}
+.device-frame:is(.vp-320,.vp-390) .b-court-backdrop {
+  height:40%;object-position:center 8%;mask-image:linear-gradient(transparent 8%,#000 70%);filter:brightness(1.1);
+}
+.device-frame:is(.vp-320,.vp-390) .b-court-svg {filter:brightness(1.14) saturate(.8)}
+.b-pad-btn[data-s] {
+  background:radial-gradient(circle at 28% 15%,#ffffff65,transparent 25%),linear-gradient(145deg,var(--shot),color-mix(in srgb,var(--shot) 63%,transparent));
+  border:2px solid color-mix(in srgb,var(--shot),white 54%);
+  box-shadow:inset 0 -4px 8px #ffffff42,0 3px 9px #0b19384a;
+  text-shadow:0 1px 3px #102340;
+}
+.s5-drop {--shot:#3479df}
+.s5-lob {--shot:#199db3}
+.s5-drive {--shot:#e98024}
+.s5-dink {--shot:#8b4bcb}
+.s5-slice {--shot:#16a768}
+.b-pad-btn.is-rec {outline:2px solid #ffea86}
+.b-joy-base::before {content:"";position:absolute;inset:19%;border:1px solid #ffffff55;border-radius:50%}
+.device-frame:not(.is-pc) .pk-logo-word {-webkit-text-stroke:.6px #8e5414}
+.device-frame:not(.is-pc) .b-tour-strip {border-color:transparent}
+.device-frame:is(.vp-320,.vp-390) .b-court-backdrop {height:100%;object-position:50% 0;mask-image:linear-gradient(transparent,#000 22%,#000 35%,transparent 36%)}
+.device-frame.vp-320 .b-actor.is-me .b-actor-img {height:90px}
+.device-frame.vp-320 .b-actor.is-mate .b-actor-img {height:80px}
+.device-frame.vp-320 .b-timing-ring {width:48px;height:48px}
+.device-frame.vp-320 .b-actor.is-foe .b-actor-img {height:68px}
+.device-frame.vp-320 .b-actor.is-foe2 .b-actor-img {height:66px}
+.device-frame.is-landscape .b-actor.is-me {left:62%}
+.device-frame.vp-568 .b-actor.is-me .b-actor-img {height:94px}
+.device-frame.vp-568 .b-actor.is-foe .b-actor-img {height:54px}

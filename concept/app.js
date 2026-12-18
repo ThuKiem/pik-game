@@ -225,7 +225,7 @@
   function renderTourSlot() {
     return (
       '<button type="button" class="b-tour-strip" data-pik-id="hTourSlot" disabled aria-disabled="true" aria-label="WORLD TOUR">' +
-        '<span class="b-tour-ttl">WORLD TOUR</span>' +
+        '<span class="b-tour-ttl">WORLD TOUR ' + IC.lock + '</span>' +
       '</button>'
     );
   }
@@ -594,6 +594,7 @@
           '<header class="b-sub-head">' +
             '<button type="button" class="b-icon-btn b-skew-icon" data-pik-id="suBack" data-act="go-home" aria-label="Quay lại sảnh">' + IC.back + '</button>' +
             '<div class="b-sub-title">Thiết lập trận</div>' +
+            '<button class="quick-player" data-act="next-char" aria-label="Đổi nhân vật của bạn"><img src="../site/av/' + me.id + '.png" alt="">' + esc(me.name) + ' ›</button>' +
           '</header>' +
 
           '<div class="b-setup-wrap">' +
@@ -636,7 +637,7 @@
                   '</div>' +
                 '</div>' +
 
-                '<div class="b-sec-lbl"><span>' + (state.doubles ? 'Tay vợt máy (vuốt / xoay vòng)' : 'Đối thủ máy (vuốt / xoay vòng)') + '</span><span>' + (cIdx + 1) + '/' + pool.length + '</span></div>' +
+                '<div class="b-sec-lbl"><span>' + (state.doubles ? 'Tay vợt máy' : 'Đối thủ máy') + '</span><span>' + (cIdx + 1) + '/' + pool.length + '</span></div>' +
                 roleTabs +
                 charCarouselHtml +
               '</div>' +
@@ -645,7 +646,7 @@
                 '<div class="b-sec-lbl"><span>Mức độ máy</span><span>4 bậc</span></div>' +
                 '<div class="b-lvl-row" data-pik-id="lvls">' + lvlsHtml + '</div>' +
 
-                '<div class="b-sec-lbl"><span>Sân đấu (vuốt / xoay vòng)</span><span>' + (ctIdx + 1) + '/4</span></div>' +
+                '<div class="b-sec-lbl"><span>Sân đấu</span><span>' + (ctIdx + 1) + '/4</span></div>' +
                 courtCarouselHtml +
               '</div>' +
             '</div>' +
@@ -699,7 +700,7 @@
         '<div class="b-match">' +
           /* Lớp sân đấu — bỏ chữ in VÙNG CẤM VOLLEY giữa mặt sân theo quyết định của Trung */
           '<div class="b-court-view">' +
-            '<img class="b-court-backdrop" src="' + court.img + '" alt="">' +
+            '<img class="b-court-backdrop" src="' + (state.courtId === "park" ? "../site/san/sanh-sport.svg" : court.img) + '" alt="">' +
             '<svg class="b-court-svg" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
               '<defs>' +
                 '<linearGradient id="pkCourtFill" x1="0" y1="0" x2="0" y2="1">' +
@@ -723,7 +724,10 @@
                 '<line x1="200" y1="436" x2="200" y2="668" stroke-width="3.4"/>' +
               '</g>' +
               '<g>' +
-                '<rect x="52" y="340" width="296" height="36" fill="rgba(7,13,29,0.44)"/>' +
+                '<rect x="52" y="340" width="296" height="36" fill="rgba(7,13,29,0.22)"/>' +
+                '<path stroke="#071d2e" opacity=".58" stroke-width=".8" d="' +
+                Array.from({length:58},(_,i)=>'M'+(57+5*i)+' 340v36').join('') +
+                'M52 346h296M52 352h296M52 358h296M52 364h296M52 370h296M52 376h296"/>' +
                 '<line x1="52" y1="340" x2="348" y2="340" stroke="#ffffff" stroke-width="4.5"/>' +
                 '<line x1="200" y1="340" x2="200" y2="376" stroke="#e2e8f0" stroke-width="3"/>' +
                 '<rect x="46" y="335" width="7" height="44" rx="2" fill="#0f172a"/>' +
@@ -1166,3 +1170,38 @@
 
   render();
 })();
+
+// Thử điều khiển cảm ứng độc lập với mô phỏng trận đấu.
+document.addEventListener('pointerdown', function (event) {
+  const base = event.target.closest('.b-joy-base');
+  if (!base || base.hasAttribute('data-dragging')) return;
+  const knob = base.querySelector('.b-joy-knob');
+  const rect = base.getBoundingClientRect();
+  const radius = (rect.width - knob.getBoundingClientRect().width) / 2;
+  const scale = base.offsetWidth / rect.width;
+  base.dataset.dragging = '1';
+  base.setPointerCapture(event.pointerId);
+  function move(e) {
+    if (e.pointerId !== event.pointerId) return;
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    const factor = scale * Math.min(1, radius / (Math.hypot(x, y) || 1));
+    knob.style.transform = 'translate(' + x * factor + 'px,' + y * factor + 'px)';
+  }
+  function reset(e) {
+    if (e.pointerId !== event.pointerId) return;
+    knob.style.transform = '';
+    delete base.dataset.dragging;
+    base.removeEventListener('pointermove', move);
+    base.removeEventListener('lostpointercapture', reset);
+  }
+  base.addEventListener('pointermove', move);
+  base.addEventListener('lostpointercapture', reset);
+  move(event);
+});
+document.addEventListener('click', function (e) {
+  const pad = e.target.closest('.b-pad-btn');
+  if (!pad) return;
+  pad.classList.add('is-pressed');
+  setTimeout(() => pad.classList.remove('is-pressed'), 180);
+});
