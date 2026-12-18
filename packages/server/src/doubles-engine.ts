@@ -270,7 +270,23 @@ export class DoublesEngine {
     }
   }
 
+  /** Lần đầu chân một người vô lê của đội chạm bếp trong khoảng đà, theo lịch sử vị trí (xem engine.ts), hoặc null. */
+  private momentumTouch(team: Side): { t: number; seat: Seat } | null {
+    let best: { t: number; seat: Seat } | null = null;
+    for (const q of TEAM_SEATS[team]) {
+      const va = this.volleyAt[q];
+      if (va === undefined) continue;
+      for (const p of this.hist[q]) if (p.t >= va && p.t - va <= MOMENTUM_WINDOW && touchesKitchen(p.z)) { if (!best || p.t < best.t) best = { t: p.t, seat: q }; break; }
+    }
+    return best;
+  }
+
   private award(w: Side, reason: string, fault: Seat | null, hits: number, at: number, final = false) {
+    if (!final && reason !== 'Đà vào vùng bếp') {
+      // người vô lê của đội thắng đã chạm bếp trong khoảng đà (kể cả lúc chờ xác nhận bóng chết): đội kia được điểm
+      const mt = this.momentumTouch(w);
+      if (mt) { this.award((1 - w) as Side, 'Đà vào vùng bếp', mt.seat, hits, mt.t, true); return; }
+    }
     // đội thắng có người vừa vô lê còn trong khoảng đà: giữ kết quả, chưa ghi điểm (chỉ ghi một lần)
     if (!final && reason !== 'Đà vào vùng bếp') {
       const va = Math.max(-1, ...TEAM_SEATS[w].map((q) => this.volleyAt[q] ?? -1));
@@ -442,6 +458,11 @@ export class DoublesEngine {
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
     const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand });
     this.launch(s, b.hits + 1, shot.kind, false, st.p, shot.v, shot.w, tc);
+    // cú trả báo trễ thay kết quả đang chờ: pha vẫn sống, nên lần chạm bếp đã ghi trong lúc chờ là lỗi đà ngay
+    for (const q of [0, 1] as Side[]) {
+      const mt = this.momentumTouch(q);
+      if (mt) { this.award((1 - q) as Side, 'Đà vào vùng bếp', mt.seat, b.hits + 1, mt.t, true); break; }
+    }
     return { ok: true };
   }
 

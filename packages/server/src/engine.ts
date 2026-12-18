@@ -276,6 +276,11 @@ export class MatchEngine {
   private award(w: Side, reason: string, hits: number, at: number, final = false) {
     // bên thắng có người vừa vô lê còn trong khoảng đà: giữ kết quả, chưa ghi điểm (chỉ ghi một lần)
     const va = this.volleyAt[w];
+    if (!final && reason !== 'Đà vào vùng bếp') {
+      // người vô lê của bên thắng đã chạm bếp trong khoảng đà (kể cả lúc chờ xác nhận bóng chết): bên kia được điểm
+      const tt = this.momentumTouch(w);
+      if (tt >= 0) { this.award((1 - w) as Side, 'Đà vào vùng bếp', hits, tt, true); return; }
+    }
     if (!final && reason !== 'Đà vào vùng bếp' && va >= 0 && at - va <= MOMENTUM_WINDOW) {
       this.hold = { w, reason, hits, at, until: va + MOMENTUM_WINDOW };
       this.ball = null;
@@ -298,6 +303,18 @@ export class MatchEngine {
   private reject(side: Side, reason: Reject): Result {
     this.rejects[side][reason] = (this.rejects[side][reason] || 0) + 1;
     return { ok: false, reason };
+  }
+
+  /**
+   * Lần đầu chân người vô lê của side chạm bếp trong khoảng đà, theo lịch sử vị trí đã báo (giữ HISTORY giây), hoặc -1.
+   * Dùng khi xác nhận bóng chết: lần chạm trong lúc chờ REWIND (lệnh di chuyển tới sau lúc bóng chết) vẫn được tính,
+   * kể cả khi đã lùi ra ngay sau đó.
+   */
+  private momentumTouch(side: Side): number {
+    const va = this.volleyAt[side];
+    if (va < 0) return -1;
+    for (const p of this.hist[side]) if (p.t >= va && p.t - va <= MOMENTUM_WINDOW && touchesKitchen(p.z)) return p.t;
+    return -1;
   }
 
   /** Vị trí của side tại thời điểm t (nội suy lịch sử). */
@@ -416,6 +433,11 @@ export class MatchEngine {
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
     const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand });
     this.launch(side, b.hits + 1, shot.kind, false, st.p, shot.v, shot.w, tc);
+    // cú trả báo trễ thay kết quả đang chờ: pha vẫn sống, nên lần chạm bếp đã ghi trong lúc chờ là lỗi đà ngay
+    for (const q of [0, 1] as Side[]) {
+      const tt = this.momentumTouch(q);
+      if (tt >= 0) { this.award((1 - q) as Side, 'Đà vào vùng bếp', b.hits + 1, tt, true); break; }
+    }
     return { ok: true };
   }
 
