@@ -1,0 +1,137 @@
+/* Sân công viên. Giữ nền riêng để nhân vật và nút vẫn tương tác độc lập. */
+.device-frame {
+  --day: url("park-sun.webp");
+  --pk-font-display: "Be Vietnam Pro",system-ui,sans-serif;
+  --pk-volt:#bcfb39;
+  --pk-solar-grad:linear-gradient(160deg,#ffde35,#ffb017 55%,#ff8b0a);
+  --pk-text-low:#acc8e2;
+}
+.device-frame:not(.is-pc) .pk-arena-bg {
+  background:linear-gradient(180deg,transparent 54%,#092f28b8 80%,#092922),var(--day) center top/124% 77% no-repeat;
+}
+.device-frame.is-landscape .pk-arena-bg {
+  background:linear-gradient(90deg,transparent 31%,#071629 53%),var(--day) left center/52% 100% no-repeat;
+}
+.device-frame:not(.is-pc) .pk-arena-bg::before,
+.device-frame:not(.is-pc) .pk-arena-bg::after {content:none}
+.device-frame .b-char-img {filter:drop-shadow(4px 4px 4px #19271d40) saturate(1.08) brightness(1.04)}
+.b-stage::after {opacity:.68}
+.device-frame:not(.is-pc) .pk-logo-word {
+  font-family:"Exo 2",sans-serif;letter-spacing:-1px;
+  background:linear-gradient(#fffceb 14%,#ffe38a 48%,#d78203 90%);
+  background-clip:text;-webkit-text-stroke:.8px #8a5b10;
+  filter:drop-shadow(0 2px 0 #784309) drop-shadow(0 2px 3px #5d4009aa);
+}
+.pk-logo-ball {filter:drop-shadow(0 0 6px #dcff54)}
+.device-frame.vp-390 .pk-logo-word {font-size:38px}
+.device-frame.vp-390 .b-hero-brand {top:14px}
+.b-cups-pill {color:#ffdb66;background:#0d2444dd;text-shadow:0 1px 3px #162535}
+.device-frame .b-deck,.device-frame .b-topbar.is-joined {
+  background:linear-gradient(150deg,#102844f7,#041229f7);
+  border:1px solid #9cc4e455;box-shadow:0 5px 14px #04172f4f,inset 0 1px #ffffff14;
+}
+.device-frame .b-mode-tile {border:1px solid #6185a77a;background:linear-gradient(125deg,#1d324e,#12233e);border-radius:10px}
+.device-frame .b-mode-tile.is-resume {border-color:#e3bb58}
+.device-frame .b-mode-tile:nth-child(n+3) .b-mode-tile-ic {color:#c2ff53;background:#bfff4326}
+.device-frame .b-mode-tile-ttl,.b-cta-play-title {font-style:normal;letter-spacing:-.25px}
+.device-frame .b-mode-tile-sub {font-weight:500}
+.device-frame .b-cta-play {
+  color:#502600;box-shadow:inset 0 2px 1px #fff698,inset 0 -3px #d77411,inset 0 0 0 1px #ffcb4e,0 4px 10px #060b194d;
+}
+.device-frame .b-cta-play-ic {background:#7e460440;box-shadow:inset 0 1px 3px #6335003d}
+.device-frame .b-cta-play-ic svg {color:#fff392;filter:drop-shadow(0 2px 1px #8a5c09)}
+.device-frame .b-cta-custom svg,.device-frame .b-star-chip {color:#ffd449}
+.device-frame .b-locker-btn {background:linear-gradient(125deg,#cdff43,#a3f22f);color:#10252a}
+.device-frame .b-acc-sub.is-signed {color:#a8daf1}
+.device-frame .b-tour-strip::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 5px 1px at 6% 4%,white,transparent),
+    radial-gradient(ellipse 1px 6px at 6% 4%,#fff7ae,transparent),
+    linear-gradient(115deg,#ffbd3622,transparent 43%,#31bfff14);
+  box-shadow:inset 2px 0 9px #f4c75735,inset -2px 0 9px #45f9ff25;
+}
+.device-frame.vp-320 .b-locker-btn span {display:inline;font-size:10px}
+.device-frame.vp-320 .b-locker-btn {padding:0 7px;gap:3px}
+.device-frame.vp-320 .b-locker-btn svg {width:14px}
+.device-frame.vp-320 .b-acc-sub {font-size:8px}
+.device-frame.vp-390 .b-cta-play-title {font-size:16px}
+.device-frame.vp-390 .b-mode-tile-ttl {font-size:14px}
+.device-frame.vp-390 .b-cta-play-sub {font-size:12px;font-weight:500}
+.device-frame .b-setup {background:radial-gradient(ellipse at 50% 25%,#10254b90,#030919 89%),repeating-linear-gradient(115deg,#0b1c36 0 2px,#0c203e 2px 4px)}
+.device-frame .b-sec-lbl {letter-spacing:0;color:#afc1de}
+.device-frame .b-fc-vs {font:900 italic 34px "Exo 2",sans-serif}
+.device-frame .b-role-tab,.device-frame .b-lvl-chip {font-style:normal}
+.device-frame.vp-390 .b-sub-title {font-size:22px;letter-spacing:-.4px}
+.device-frame.vp-390 .b-setup-col {gap:15px}
+.device-frame.vp-390 .b-setup-scroll {gap:22px}
+.device-frame.vp-390 .b-lvl-chip strong {font-size:15px}
+.device-frame.vp-390 .b-role-tab {font-size:10px}
+.device-frame.vp-390 .b-fight-card {border:2px solid #9bb6c770}
+.device-frame.vp-390 .b-car-item.is-active {min-height:58px}
+.device-frame.vp-390 .b-car-item.is-active img {width:44px;height:44px}
+.device-frame .b-role-tab.is-on,.device-frame .b-lvl-chip[aria-pressed="true"],.device-frame .b-car-item.is-active {
+  background:linear-gradient(128deg,#baff3a35,#97cc3611);
+  border-color:#d8ff8d;box-shadow:0 0 10px #bdff3b30,inset 0 0 9px #cfff4920;
+}
+/* Phần trời và hàng rào trên sân. */
+.device-frame:is(.vp-390,.vp-320) .b-court-backdrop[data-court="park"] {
+  width:122%;left:-11%;height:76%;object-fit:fill;filter:none;
+  mask-image:linear-gradient(#000 45%,transparent 49%);
+}
+.device-frame .b-hype-bar i.on {background:linear-gradient(#ffcb79,#ff9845)}
+.device-frame .b-sb-wing,.device-frame .b-sb-center-call {background:#091831e8;border:1px solid #9cbada77}
+.device-frame .b-util-btn {box-shadow:inset 0 1px 1px #ffffff4d,0 2px 5px #0b274833}
+.device-frame .b-pad-btn[data-s] {
+  background:radial-gradient(ellipse at 26% 16%,#ffffff65,transparent 22%),linear-gradient(135deg,color-mix(in srgb,var(--shot) 42%,#11284177),color-mix(in srgb,var(--shot) 83%,transparent));
+  box-shadow:inset 0 -3px 9px #ffffff54,inset 1px 2px 5px #ffffff38,0 3px 7px #061e3955;
+}
+.device-frame .b-pad-btn strong {font-weight:800;letter-spacing:-.3px}
+.device-frame.vp-390 .b-pad-btn strong {font-size:13px}
+.device-frame.vp-390 .b-pad-btn small {font-size:10px}
+.device-frame.vp-390 .b-pad-btn.s5-drive strong {font-size:15px}
+.device-frame .b-joy-base {background:linear-gradient(145deg,#94dbff50,#0b254845);border-color:#caf1ff9e}
+.device-frame .b-sb-score {font-family:"Exo 2",sans-serif;font-weight:900}
+.device-frame button:enabled:active {filter:brightness(1.18)}
+.device-frame.vp-320 .pk-arena-bg {background-size:100% 100%,112% 65%;background-color:#12362b}
+.device-frame.vp-320 .pk-arena-bg::after {content:"";background:linear-gradient(transparent 54%,#113729 65%);backdrop-filter:none}
+.device-frame .b-fight-card {background-position:center 63%}
+.device-frame.vp-390 .b-fc-meta strong {font-size:15px}
+.device-frame.vp-390 .b-role-tab {font-size:10.5px;letter-spacing:-.3px}
+.device-frame .b-setup .b-car-item.is-side span {font-weight:500}
+.device-frame .b-court-view[data-environment="park"]::after {
+  content:"";position:absolute;inset:35.5% 0 0;pointer-events:none;
+  background:linear-gradient(112deg,#ffe89144,transparent 50%),
+    linear-gradient(160deg,#70c6d83d,transparent 56%,#02174266);
+  mix-blend-mode:soft-light;
+}
+.device-frame .b-court-view[data-environment="park"]::before {
+  content:"";position:absolute;inset:35.5% 0 0;pointer-events:none;
+  background:var(--day) center bottom/100% 360% no-repeat;
+  filter:saturate(.65) brightness(1.25);
+}
+.device-frame .b-court-view[data-environment="park"] .b-court-svg {opacity:.91}
+.device-frame .b-actor-img {filter:drop-shadow(3px 3px 2px #072e5552)}
+.device-frame.vp-390 .b-actor-tag {font-size:11px;font-style:normal}
+.device-frame.vp-390 .b-sb-center-call b {font:800 14px "Be Vietnam Pro",sans-serif}
+.device-frame.vp-390 .b-sb-center-call small {font-size:10px}
+.device-frame.vp-390 .b-sb-nm {font-size:12px}
+.device-frame.vp-390 .b-sb-score {font-size:24px}
+.device-frame.vp-390 .b-hint-chip,.device-frame.vp-390 .b-kitchen-pill {font-style:normal;font-size:11px}
+.device-frame.vp-390 .b-pad-btn {border-width:2.5px}
+.device-frame.vp-390 .b-pad-btn small {font-weight:500}
+.device-frame .b-pad-btn[data-s]::before {
+ content:"";position:absolute;inset:4px;border-radius:50%;
+ background:linear-gradient(145deg,#ffffff55,transparent 26%,transparent 78%,#ffffff40);
+ pointer-events:none;
+}
+.device-frame.vp-390 .b-actor.is-me .b-actor-img {height:155px}
+
+/* Khung ngang nhìn xuống sân, chỉ lấy phần mặt sân dưới lưới của ảnh nền. */
+.device-frame:is(.is-landscape,.is-pc) .b-court-view[data-environment="park"]::before {
+  inset:0;background-size:100% 320%;
+}
+.device-frame:is(.is-landscape,.is-pc) .b-court-backdrop[data-court="park"] {display:none}
+.device-frame:is(.is-landscape,.is-pc) .b-court-view[data-environment="park"]::after {inset:0}
+.device-frame.vp-568 .b-actor.is-foe {left:39%}
+.device-frame.vp-568 .b-actor.is-me {left:62.5%}
+.device-frame.vp-568 .b-mode-tile-sub {font-size:9px}

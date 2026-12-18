@@ -63,7 +63,7 @@
   var CHAR_KEYS = ['ian', 'moon', 'truu', 'lyn', 'su', 'kens'];
 
   var COURTS = {
-    park:    { id: 'park',    name: 'Công viên',    sub: 'Ngoài trời · Nắng nhẹ', img: '../site/courts/park.jpg',    surface: '#1f64b8', kitchen: '#4ea8ee', apron: '#1f5e48' },
+    park:    { id: 'park',    name: 'Công viên',    sub: 'Ngoài trời · Nắng nhẹ', img: 'park-sun.webp',    surface: '#317fba', kitchen: '#589fc5', apron: '#1f5e48' },
     hall:    { id: 'hall',    name: 'Nhà thi đấu',  sub: 'Trong nhà · Khán đài',  img: '../site/courts/hall.jpg',    surface: '#2259a8', kitchen: '#4999de', apron: '#8f6741' },
     lantern: { id: 'lantern', name: 'Phố đèn lồng', sub: 'Buổi tối · Phố cổ',     img: '../site/courts/lantern.jpg', surface: '#167a63', kitchen: '#39a38b', apron: '#7f2c22' },
     ciputra: { id: 'ciputra', name: 'Cipu',         sub: 'Khu đô thị · Biệt thự', img: '../site/courts/ciputra.jpg', surface: '#4e50ad', kitchen: '#7d80d9', apron: '#266b47' }
@@ -699,13 +699,13 @@
       '<section class="pk-screen" data-pik-id="match">' +
         '<div class="b-match">' +
           /* Lớp sân đấu — bỏ chữ in VÙNG CẤM VOLLEY giữa mặt sân theo quyết định của Trung */
-          '<div class="b-court-view">' +
-            '<img class="b-court-backdrop" src="' + (state.courtId === "park" ? "../site/san/sanh-sport.svg" : court.img) + '" alt="">' +
+          '<div class="b-court-view" data-environment="' + esc(state.courtId) + '">' +
+            '<img class="b-court-backdrop" data-court="' + esc(state.courtId) + '" src="' + court.img + '" alt="">' +
             '<svg class="b-court-svg" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
               '<defs>' +
                 '<linearGradient id="pkCourtFill" x1="0" y1="0" x2="0" y2="1">' +
                   '<stop offset="0%" stop-color="' + court.surface + '" stop-opacity="0.92"/>' +
-                  '<stop offset="100%" stop-color="#11386e" stop-opacity="0.96"/>' +
+                  '<stop offset="100%" stop-color="#165581" stop-opacity="0.96"/>' +
                 '</linearGradient>' +
                 '<linearGradient id="pkKitFill" x1="0" y1="0" x2="0" y2="1">' +
                   '<stop offset="0%" stop-color="' + court.kitchen + '" stop-opacity="0.95"/>' +
@@ -715,7 +715,7 @@
               '<polygon points="0,255 400,255 400,720 0,720" fill="' + court.apron + '" opacity="0.72"/>' +
               '<polygon points="88,266 312,266 382,668 18,668" fill="url(#pkCourtFill)"/>' +
               '<polygon points="74,322 326,322 346,436 54,436" fill="url(#pkKitFill)"/>' +
-              (state.kitchenAlert ? '<polygon points="64,376 336,376 346,436 54,436" fill="#ef4444" opacity="0.28"/>' : '') +
+              (state.kitchenAlert ? '<polygon points="64,376 336,376 346,436 54,436" fill="#ef4444" opacity="0.14"/>' : '') +
               '<g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">' +
                 '<polygon points="88,266 312,266 382,668 18,668" stroke-width="3.4"/>' +
                 '<line x1="74" y1="322" x2="326" y2="322" stroke-width="2.6"/>' +

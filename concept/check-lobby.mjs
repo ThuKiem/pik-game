@@ -7,6 +7,7 @@ import {execFileSync} from 'node:child_process';
 function checkLobby(){
   const get = s => document.querySelector(s);
   const errors = [];
+  if(!document.fonts.check('800 16px "Be Vietnam Pro"','Thiết lập trận')) errors.push('font');
   for(const size of ['320x568','390x844','568x320','844x390','1366x768']){
     const screen = size==='1366x768'?'home-pc':parseInt(size)<500?'home-portrait':'home-landscape';
     get('[data-scr="'+screen+'"]').click();
@@ -45,9 +46,9 @@ const dir=mkdtempSync(join(tmpdir(),'pik-sport-'));
 const file=new URL('./.check-'+process.pid+'.html',import.meta.url);
 try {
   const html=readFileSync(new URL('./index.html',import.meta.url),'utf8').replace(/<link[^>]*https:[^>]*>/g,'');
-  writeFileSync(file,html.replace('</body>','<script>('+checkLobby.toString()+')()</script></body>'));
+  writeFileSync(file,html.replace('</body>','<script>document.fonts.ready.then('+checkLobby.toString()+')</script></body>'));
   const output=execFileSync(process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    ['--headless=new','--disable-background-networking','--no-first-run','--user-data-dir='+dir,'--dump-dom',file.href],
+    ['--headless=new','--virtual-time-budget=3000','--disable-background-networking','--no-first-run','--user-data-dir='+dir,'--dump-dom',file.href],
     {encoding:'utf8',windowsHide:true,timeout:20000,stdio:['ignore','pipe','ignore']});
   const result=output.match(/<body[^>]*>QA=([^<]+)/)?.[1];
   if(result?.trim()!=='[]') throw Error(result || 'Không chạy được bản thử');
@@ -56,4 +57,3 @@ try {
   unlinkSync(file);
   rmSync(dir,{recursive:true,force:true,maxRetries:3});
 }
-
