@@ -560,3 +560,43 @@ test('10.C.3 máy chủ: người nhận báo trễ (trong REWIND) đã né kh�
   assert.equal(pts.length, 1);
   assert.deepEqual([pts[0].winner, pts[0].reason], [1, 'Ra ngoài']);
 });
+
+// ---- Codex REVIEW #129 (25d638a): L2b-C1 ưu tiên vợt không vượt lúc bóng chết; L2b-C2 cú bị từ chối không đổi phán quyết
+for (const [when, dt, ok] of [['sau lúc bóng nảy ra ngoài (bóng chết)', 0.015, false], ['ngay trước lúc bóng nảy ra ngoài, trong BODY_TOL', -0.005, true]]) {
+  test(`L2b-C1 máy chủ: bóng chạm thân rồi mới nảy ra ngoài; người bị trúng báo chạm vợt ${when} thì ${ok ? 'hợp lệ' : 'bị từ chối, Trúng người một lần'}`, () => {
+    const v = { x: 0, y: 2.5, z: -24 };
+    const { e, tr, t0, tb } = bodySetup(v, (st, i, T) => st.p.z <= T.bounces[0].p.z + 0.2);
+    const T = t0 + tr.bounces[0].dt;
+    assert.ok(tb < T && T + dt < tb + BODY_TOL, 'dựng đúng ca: trúng thân trước lúc nảy, lúc đánh còn trong BODY_TOL');
+    while (e.now < T + 0.025) e.advance(1 / 120);
+    assert.equal(e['ball'].pending?.call.reason, 'Ra ngoài');
+    const r = e.hit(1, { t: T + dt, kind: 'drive', aim: 0, rel: -0.1 });
+    if (ok) { assert.ok(r.ok, r.reason); return; }
+    assert.deepEqual(r, { ok: false, reason: 'too-late' });
+    const pts = runPts(e, 2);
+    assert.equal(pts.length, 1);
+    assert.deepEqual([pts[0].winner, pts[0].reason], [0, 'Trúng người']);
+  });
+}
+
+for (const tryHit of [false, true]) {
+  test(`L2b-C2 máy chủ: ${tryHit ? 'có' : 'không có'} cú đánh bị từ chối trước đó, người nhận báo trễ đã né thì vẫn Ra ngoài một lần`, () => {
+    const { e, tb, spot } = bodySetup({ x: 0, y: 3.5, z: -18 }, (s) => s.p.z < -5 && s.p.y > 0.4 && s.p.y < 1.4);
+    while (e.now < tb + 0.085) e.advance(1 / 120);
+    if (tryHit) assert.deepEqual(e.hit(1, { t: tb + 0.08, kind: 'drive', aim: 0, rel: -0.1 }), { ok: false, reason: 'too-late' });
+    assert.ok(e.move(1, { x: spot.x + 0.9, z: spot.z, t: tb - 0.09 }).ok);
+    const pts = runPts(e, 3);
+    assert.equal(pts.length, 1);
+    assert.deepEqual([pts[0].winner, pts[0].reason], [1, 'Ra ngoài']);
+  });
+}
+
+test('L2b-C2 máy chủ: người nhận báo trễ (trong REWIND) đã bước vào đường bóng thì Trúng người', () => {
+  const { e, tb, spot } = bodySetup({ x: 0, y: 3.5, z: -18 }, (s) => s.p.z < -5 && s.p.y > 0.4 && s.p.y < 1.4);
+  putAt(e, 1, spot.x + 0.9, spot.z);
+  while (e.now < tb + 0.085) e.advance(1 / 120);
+  assert.ok(e.move(1, { x: spot.x, z: spot.z, t: tb - 0.09 }).ok);
+  const pts = runPts(e, 3);
+  assert.equal(pts.length, 1);
+  assert.deepEqual([pts[0].winner, pts[0].reason], [0, 'Trúng người']);
+});

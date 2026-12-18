@@ -460,3 +460,46 @@ for (const [victim, want] of [['A2', 1], ['B2', 0]]) {
     assert.deepEqual([pts[0].winner, pts[0].reason, pts[0].fault], [want, 'Trúng người', victim]);
   });
 }
+
+// ---- Codex REVIEW #129 (25d638a): L2b-C1 và C2, trận đôi
+import { BODY_TOL } from '../src/shared.js';
+function body2(v, pick) {
+  const e = new DoublesEngine({ seed: 3 });
+  toServe(e);
+  e.drain();
+  const p = { x: 0.3, y: 1, z: 5.5 };
+  const tr = new Trajectory(p, v, 0);
+  tr.extend(3);
+  const st = tr.states.find((x) => pick(x, tr));
+  const pos = { A1: { x: -2, z: 6.2 }, A2: { x: -2.5, z: 3 }, B1: { x: st.p.x, z: st.p.z }, B2: { x: 2.5, z: -6 } };
+  for (const q of ['A1', 'A2', 'B1', 'B2']) { e['pos'][q] = { ...pos[q] }; e['hist'][q] = [{ t: e.now - 1, ...pos[q] }]; }
+  const t0 = e.now;
+  e['launch']('A1', 5, 'drive', false, p, v, 0, t0);
+  let tb = null;
+  for (let i = 0; i < tr.steps && tb == null; i++) { const a = tr.states[i].p; if (Math.hypot(a.x - st.p.x, a.z - st.p.z) <= 0.157) tb = t0 + i / 120; }
+  return { e, tr, t0, tb, spot: pos.B1 };
+}
+const run2 = (e, secs) => { const pts = [...e.drain().filter((x) => x.type === 'point')]; for (let i = 0; i < secs * 120; i++) { e.advance(1 / 120); pts.push(...e.drain().filter((x) => x.type === 'point')); } return pts; };
+
+test('L2b-C1 đôi: bóng chạm thân B1 rồi nảy ra ngoài; B1 báo chạm vợt sau lúc bóng chết thì bị từ chối, Trúng người fault B1 một lần', () => {
+  const { e, tr, t0, tb } = body2({ x: 0, y: 2.5, z: -24 }, (x, T) => x.p.z <= T.bounces[0].p.z + 0.2);
+  const T = t0 + tr.bounces[0].dt;
+  assert.ok(tb < T && T + 0.015 < tb + BODY_TOL);
+  while (e.now < T + 0.025) e.advance(1 / 120);
+  assert.deepEqual(e.hit('B1', { t: T + 0.015, kind: 'drive', aim: 0, rel: -0.1 }), { ok: false, reason: 'too-late' });
+  const pts = run2(e, 2);
+  assert.equal(pts.length, 1);
+  assert.deepEqual([pts[0].winner, pts[0].reason, pts[0].fault], [0, 'Trúng người', 'B1']);
+});
+
+for (const tryHit of [false, true]) {
+  test(`L2b-C2 đôi: ${tryHit ? 'có' : 'không có'} cú bị từ chối trước đó, B1 báo trễ đã né thì vẫn Ra ngoài một lần`, () => {
+    const { e, tb, spot } = body2({ x: 0, y: 3.5, z: -18 }, (x) => x.p.z < -5 && x.p.y > 0.4 && x.p.y < 1.4);
+    while (e.now < tb + 0.085) e.advance(1 / 120);
+    if (tryHit) assert.deepEqual(e.hit('B1', { t: tb + 0.08, kind: 'drive', aim: 0, rel: -0.1 }), { ok: false, reason: 'too-late' });
+    assert.ok(e.move('B1', { x: spot.x + 0.9, z: spot.z, t: tb - 0.09 }).ok);
+    const pts = run2(e, 3);
+    assert.equal(pts.length, 1);
+    assert.deepEqual([pts[0].winner, pts[0].reason], [1, 'Ra ngoài']);
+  });
+}
