@@ -1,6 +1,4 @@
-# L3 · Claude Desktop · Bóng sượt lưới
-#127 đã gộp. Kiểm tra việc dở rồi tiếp tục claude/luat-luoi từ main 3109e2c, báo SHA gốc khi nhận. PR riêng cho physics.ts, bản dựng, phiên bản, manifest LF và test. So bóng qua sạch, chạm mép qua hoặc rơi lại, giao hợp lệ/hỏng theo điểm rơi, hai chiều sân, thống nhất offline và máy chủ. Không ghi điểm hai lần. Báo PR, SHA, CI, Preview, giới hạn trong RESULT.md. Codex kiểm độc lập và gộp khi đạt.
-Tiếp theo L2b bóng trúng người rồi L4. Codex giữ hoạt ảnh lao và hồi phục, Claude kiểm chéo.
+# L3 · Claude sửa trên PR #128 hiện có theo REVIEW.md, không mở nhánh trùng. Báo SHA, Preview và test mới. Chưa áp 25% vào game. Sau khi gộp mới chuyển L2b, rồi L4.
 ## L4 · Đã duyệt A+B+C, sau L2 → L3 → L2b
 Claude triển khai riêng trên claude/toc-do-chay theo RULES.md mục L4, gồm tăng 10% tốc độ tối đa. Không gộp vào #127. Codex phụ trách hoạt ảnh và kiểm độc lập, phối hợp trước khi sửa tệp chung. Dùng lại mốc 009df4c, seed 900–923 để so trước/sau theo nhân vật, loại cú và hỗ trợ bật/tắt. Kiểm hủy tự bước khi đổi hướng, hồi phục sau lao, lỗi bếp, Bot và kiểm tầm với Online. Báo SHA, PR, test và giới hạn qua RESULT.md.
 Nghiệm thu L4 theo mục tiêu trên. So cùng seed và đối thủ, báo trung vị số cú mỗi pha, tỷ lệ pha ngắn (1–3 cú), pha dài (≥10 cú), điểm thắng trực tiếp từ drive/smash và lỗi tự đánh hỏng. Tách tự lái và hỗ trợ, kiểm cả đơn và đôi. Các nhóm số cú chỉ để thống kê. Codex chơi thử xem có cơ hội cứu bóng, phản công và dứt điểm, tránh cứu tự động hoặc lặp vô tận. Trình Trung nếu cần chỉnh thêm.

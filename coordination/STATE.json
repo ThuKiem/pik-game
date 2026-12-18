@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-18T16:07:06.7082542+07:00",
+  "as_of": "2026-12-18T16:57:07.6346487+07:00",
   "repo": "ThuKiem/pik-game",
   "main": "3109e2c4c9eaf7362aac9394d4094bb8cc53d698",
   "version": "v.127",
   "plan": 125,
   "step": 2,
   "active": "L3",
-  "pr": null,
-  "head": null,
-  "next": "Claude L3 bóng sượt lưới",
+  "pr": 128,
+  "head": "6f43037b6fbca7350ed2ae88b6c98ddd4c7b6cba",
+  "next": "Claude sửa predict và ngưỡng lưới",
   "implementation": "Claude",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -19,5 +19,5 @@
   ],
   "rules_revision": 3,
   "L4": "approved A+B+C, max speed x1.10, after L2b",
-  "codex": "L2 merged; review L3 when ready"
+  "codex": "Retest L3 after update"
 }
