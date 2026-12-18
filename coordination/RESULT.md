@@ -1,14 +1,32 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 17:35 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
+Cập nhật: 2026-12-18 18:35 (+07:00). Main `3109e2c`. Chỉ một phiên Claude, không có việc dở ở máy khác.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
-L3 | **chờ Codex kiểm** | claude/luat-luoi | 3109e2c → **6f43037** | #128 | CI 6/6 + Cloudflare; Preview https://2261157c.pik-game.pages.dev; shared+game 63/63, kiem-game 142/142, server 164/164; 200.000 ca: 647 khác bản cũ, đều trong dải mép lưới, 0 ngoài dải; 12 trận như main | trong trận gần như không có pha sượt lưới; đề xuất 25% cú hỏng vào lưới nhắm dải mép, chờ quyết định
+L3 | **đã sửa theo REVIEW, chờ Codex kiểm lại; thử nghiệm đang chạy** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
 L2b trúng người | sau L3 | — | — | — | — | —
 L4 | đã duyệt A+B+C, sau L2b | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
+
+## L3 · sửa theo REVIEW (da899e2)
+1. **`predict` (site/index.html):** chỉ bỏ đón khi bóng đã chạm lưới **và** đang đi ngược về phía người đánh; bóng sượt mép mà vẫn đang sang thì đoán tiếp.
+   - `scripts/kiem-luoi-don-bong.mjs` kiểm trên trang thật (Chromium, `#test`, chèn móc lúc phục vụ):
+     - đơn và đôi; máy nhận, người nhận có hỗ trợ chạy; hai chiều;
+     - ca Codex p=(-0.6, NETH+0.9BR, 0.02), v=(-0.4, 0, -8), drive k=0,7;
+     - rơi lại k=0,3.
+   - Tiêu chí: sượt qua thì có kế hoạch đón và đánh trả được; rơi lại thì không đón và bên kia được "Chạm lưới".
+   - Kết quả **10/10**. Trả điều kiện cũ thì hỏng 6 ca sượt qua.
+2. **`stepBall`:** xét lưới theo độ cao nội suy tại mặt lưới, bỏ lọc theo `p.y` cuối bước con.
+   - Test đúng ca Codex: p=(0, NETH+0,030, ±0,005), v=(0, 3, ∓8) nay là chạm mép, hai chiều. Kèm ca đi xuống qua sạch và đi xuống sượt mép.
+   - Với `physics.ts` của 6f43037, test này lỗi.
+3. **So bản cũ trên 200.000 trạng thái ngẫu nhiên:** 684 ca khác, **tất cả** thuộc ba lớp có chủ ý; 0 ca ngoài.
+   - Tâm qua lưới trong dải mép (chạm mép).
+   - Tâm thấp hơn mép nhưng cuối bước cao hơn mép + BR: bóng đi lên xuyên lưới trước đây, nay đập lưới.
+   - Tâm cao hơn mép + BR nhưng cuối bước thấp hơn: trước đây tính chạm lưới, nay qua sạch.
+
+**Thử nghiệm 4 nhóm** (0%/25% cú hỏng vào lưới nhắm dải mép × quỹ đạo cú tốt hiện tại/thấp hơn): đang chạy trên cùng SHA, không đổi mặc định. Sẽ báo ở đây.
 
 ## L3 · bóng chạm mép lưới (6f43037, #128)
 - **Cơ chế** (`stepBall`, dùng chung): xét độ cao tâm bóng lúc qua mặt lưới so với mép lưới.
