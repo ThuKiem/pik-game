@@ -232,3 +232,5 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 19/12 13:35 (Claude giao diện): Trung duyệt. Đã gộp #132 (ffe16d2) và #136 (278e8f6). main = PIK! v.136, 144/144, kiểm sảnh 25/25. Còn giao diện cũ: Cửa hàng và Phần thưởng (xem thử #shop, #rewards), Phòng đấu đôi xếp hạng (doi/preview.css), màn Đang tải, khung trận xếp hạng (#xhFrame), toast/pop trong trận. Chờ Trung chọn.
 
 - 19/12 14:05 (Claude giao diện): mở #138 (claude/ui-dot-3, v.138; #137 là PR độ khó của phiên code): Sport B cho Cửa hàng, Phần thưởng, Phòng đấu đôi, màn Đang tải, thông báo trên sân, khung trận xếp hạng; làm lại Tùy chỉnh (bỏ 4 nút mũi tên, ảnh vuông, tên không cắt); căn ảnh nhân vật sảnh (#hBig dời -15%, Su -18%). 144/144, kiem-sanh-sport đạt, 7 cỡ không lỗi. Đụng index.html phần #setup: nếu #137 sửa cùng chỗ thì gộp theo thứ tự Trung chọn.
+
+- 19/12 14:50 (Claude giao diện): Trung bảo gộp. Đã gộp #138 (8ab2933) sau khi gộp main (#133, #137) và CI 6/6 xanh. Kho đã công khai nên Actions chạy lại. main = PIK! v.138, 144/144, kiểm sảnh đạt. Còn chờ Trung: có thêm nút Cửa hàng xem trước trong Tủ đồ không (mua thật cần Supabase thật, thuộc phiên code).
