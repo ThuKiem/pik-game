@@ -1,14 +1,14 @@
 {
   "as_of": "2026-12-19T04:00:00Z",
   "repo": "ThuKiem/pik-game",
-  "main": "f8f6952490ce3f67a8ceb56d4517b6b1aad73913",
-  "version": "v.130",
+  "main": "51562fdfd7a298d69231c3c5c8f7f5d82e91b84e",
+  "version": "v.137",
   "plan": 125,
   "step": 2,
-  "active": "L3_C",
-  "pr": 131,
-  "head": "075fae3",
-  "next": "Claude Code: gộp #131 (C) sau CI, rồi L4 trên claude/toc-do-chay. Phiên giao diện: #132 và phần giao diện.",
+  "active": null,
+  "pr": null,
+  "head": null,
+  "next": "Trung chơi thử bản chính v.137 (L4, độ khó, canh Chuẩn). Claude Code chờ góp ý; #122, #124, #108 vẫn tạm dừng.",
   "implementation": "Claude",
   "design": "Claude",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -32,16 +32,5 @@
   "coordination": "Claude",
   "review": "Claude",
   "merge": "Claude",
-  "open_prs": {
-    "131": {
-      "branch": "claude/vuot-luoi-2-5",
-      "head": "075fae3",
-      "status": "C đã chốt, chờ CI rồi gộp"
-    },
-    "132": {
-      "branch": "claude/sua-sanh-130",
-      "head": "b01b3eb",
-      "status": "kiểm độc lập đạt, chờ Trung duyệt gộp (phiên giao diện)"
-    }
-  }
+  "open_prs": {}
 }
