@@ -7,7 +7,7 @@ Trung giao lại ngày 19/12: **Claude Code lo phần code**, **Claude (phiên g
 - **Claude Code:** #131 (A/B/C), L4 `claude/toc-do-chay`, luật, vật lý, Bot, máy chủ, dữ liệu, CI; #122/#124/#108 khi đến lượt.
 - **Phiên giao diện:** UI/UX Sport B, #119 và các trang con, 4 ảnh demo, tài sản, sân 3D về mặt hình ảnh, camera, hoạt ảnh, âm thanh, HUD, PWA phần giao diện, ảnh xem trước 7 cỡ màn. Nhận tiếp #132 (kiểm độc lập trước, sửa tiếp nếu cần). Nhánh mới đặt tên `claude/ui-*`.
 - **Tệp chung:** CSS (`site/sport-b.css` và CSS giao diện khác) do phiên giao diện giữ. `site/index.html`: phiên giao diện chỉ sửa markup/CSS nội tuyến và hàm render màn hình; lõi trận (`hitBall`, `onBounce`, `predict`, `stepKitchen`, di chuyển, Bot) do Claude Code giữ. Trước khi sửa `index.html`, ghi dòng đăng ký ở đây (nhánh, vùng hàm). PR nào gộp sau thì cập nhật main trước khi gộp. `tai-nguyen.json` sinh lại trên từng nhánh.
-- **Đăng ký hiện tại:** phiên giao diện chưa sửa tệp nào; bắt đầu bằng kiểm #132 tại b01b3eb.
+- **Đăng ký hiện tại:** phiên giao diện chưa sửa tệp nào. Đã kiểm #132 tại b01b3eb: đạt (REVIEW.md). Tiếp theo: chụp hiện trạng các màn #119 chưa theo Sport B, làm ảnh đề xuất cho Trung duyệt trước khi sửa mã.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---

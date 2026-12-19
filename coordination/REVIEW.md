@@ -1,3 +1,11 @@
+## #132 kiểm độc lập (phiên giao diện) · b01b3eb · đạt
+Phiên giao diện (khác phiên viết mã) kiểm lại 19/12 10:30 +07:00 trên đúng b01b3eb.
+- Đọc diff: `selectSportChar` dùng `resolveRosterAfterMeChange` (đã có test), đổi mức không còn đặt lại luật (luật lưu trong prefs, chọn Dễ không còn tự sang Nhanh), `#suProLock`, `title` Pro tách câu, avatar 44. Không chạm lõi trận, `packages/` hay máy chủ.
+- Chromium 158 (gói npm, ngoài thư mục dự án): `scripts/kiem-sanh-sport.mjs` 25/25 đạt.
+- Ảnh sảnh và thiết lập đơn/đôi ở 320×640, 390×844, 430×932, 768×1024, 844×390, 1366×768, 568×320: dòng khóa Pro hiện ở mọi cỡ, không cuộn trong `#setup`, không lỗi trang. Phông Google bị chặn khi chụp nên chữ là phông dự phòng.
+- Nhỏ, không chặn gộp: ở 568×320 và 844×390 dòng khóa Pro sát nhãn "Sân đấu"; để vào đợt chỉnh giao diện sau.
+- Chưa kiểm: thiết bị thật, nâng cấp PWA đã cài. Gộp chờ Trung duyệt.
+
 ## Trung duyệt · Claude tạm tiếp quản toàn bộ PIK!
 Mốc main f8f6952 v.130. Claude tiếp quản kiểm cuối, gộp và theo dõi production theo RULES.md. #131 chờ thử A/B/C và Trung chốt. Các mục giao diện tồn sau #130 đã chuyển vào TASK.md. Chờ Claude xác nhận.
 
