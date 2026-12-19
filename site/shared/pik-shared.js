@@ -422,7 +422,14 @@ function humanShot(q) {
     if (kind === "smash" && !canSmash(F)) kind = "drive";
     ax = Math.abs(q.aim) > 0.2 ? q.aim : straightAx(F);
   }
+  if (q.lunge && !q.serve) kind = "lob";
   const plan = shotTarget(kind, intent, ax, F, s, q.serveX, rand);
+  if (q.lunge && !q.serve) {
+    plan.tx = ax * COURT.W * 0.25;
+    plan.tz = o * (COURT.K + 0.5 + rand() * 1.8);
+    plan.T = 1.6 + rand() * 0.25;
+    plan.w = 0;
+  }
   const gr = q.serve ? null : q.grade || { g: "late", sp: 0.3, aim: q.aim };
   const sp = q.serve ? { giu: 0.05, tan: 0.12, bat: 0.14 }[intent] ?? 0.05 : gr.sp;
   const spm = SHOT_SPREAD[kind] ?? 1;
@@ -492,6 +499,13 @@ function callBounce(p, by, bounces, hits, netted, serveX) {
   return { winner: by, reason: "Bóng nảy 2 lần" };
 }
 const farOut = (p) => Math.abs(p.z) > COURT.L / 2 + 9 || Math.abs(p.x) > COURT.W / 2 + 9;
+const RUN_BASE = 3.9;
+const RUN_L4 = 1.1;
+const LUNGE = 0.5;
+const LUNGE_REC = 0.45;
+const LUNGE_SLOW = 0.5;
+const LUNGE_SLOWBALL = 1.08;
+const LUNGE_SPREAD = 0.35;
 function pathHits(tr, from, to, pos, h = BODY_H) {
   tr.extend(to);
   for (let i = Math.max(0, Math.floor(from / RALLY_DT)); i < tr.steps && i * RALLY_DT < to; i++) {
@@ -511,7 +525,7 @@ function dodgeSpot(tr, from, to, want, h = BODY_H) {
   }
   return want;
 }
-function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolley = true) {
+function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolley = true, lunge = 0) {
   const s = sideSign(side);
   tr.extend(4);
   let firstBounce = null;
@@ -523,7 +537,8 @@ function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolle
     if (b.p.z * s <= 0) return null;
   }
   if (firstBounce && !inCourt(firstBounce.p, 0.02)) return null;
-  const reach = (P, dt) => Math.max(0, Math.hypot(P.x - pos.x, P.z - pos.z) - 0.9) / maxSp + react <= dt - from;
+  const reachW = (P, dt, extra) => Math.max(0, Math.hypot(P.x - pos.x, P.z - pos.z) - 0.9 - extra) / maxSp + react <= dt - from;
+  const reach = (P, dt) => reachW(P, dt, 0);
   const cands = [];
   for (let i = Math.ceil(from / RALLY_DT); i <= tr.steps; i++) {
     const st = tr.states[i], dt = i * RALLY_DT, P = st.p;
@@ -534,7 +549,11 @@ function planContact(tr, side, hits, pos, maxSp, react = 0, from = 0, allowVolle
     if (bounced && st.v.y < 0 && P.y >= 0.3 && P.y <= 1.1) cands.push({ dt, P: copy(P), volley: false });
     if (firstBounce && tr.bounces.some((b) => b.dt > firstBounce.dt && b.dt <= dt)) break;
   }
-  return cands.find((c) => reach(c.P, c.dt)) || cands.find((c) => !c.volley) || null;
+  const normal = cands.find((c) => reach(c.P, c.dt));
+  if (normal) return normal;
+  const lg = lunge > 0 ? cands.find((c) => reachW(c.P, c.dt, lunge)) : void 0;
+  if (lg) return { ...lg, lunge: true };
+  return cands.find((c) => !c.volley) || null;
 }
 const STAT_KEYS = ["power", "control", "spin", "speed", "agility"];
 const STAT_CAP = 0.1;
@@ -710,12 +729,19 @@ export {
   FOOT_REACH,
   KITCHEN_STOP,
   LINE_MARGIN,
+  LUNGE,
+  LUNGE_REC,
+  LUNGE_SLOW,
+  LUNGE_SLOWBALL,
+  LUNGE_SPREAD,
   MISS_RATE,
   MOMENTUM_WINDOW,
   PADDLE_MODELS,
   PHYS,
   PLAYSTYLES,
   RALLY_DT,
+  RUN_BASE,
+  RUN_L4,
   SEATS,
   SHOT_KINDS,
   SHOT_SPREAD,

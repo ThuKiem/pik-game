@@ -10,19 +10,19 @@
 import {
   COURT, scorePoint, humanShot, gradeRelease, serveSpots, serveContact, sideSign, callBounce, farOut, touchesKitchen, MOMENTUM_WINDOW, bodyCross, BODY_GRACE, BODY_TOL, RALLY_DT,
   Trajectory, SHOT_KINDS, type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand,
-  CLR_DEFAULT, type ClrMode,
+  CLR_DEFAULT, type ClrMode, RUN_L4, LUNGE,
 } from './shared.js';
 
 /** Lùi thời gian tối đa khi xét cú đánh (giây). Master Plan 6.2: khoảng 200 ms. */
 export const REWIND = 0.2;
 /** Cho phép đồng hồ máy khách nhanh hơn máy chủ một chút (giây). */
 export const FUTURE_SLACK = 0.05;
-/** Tầm với: khoảng cách ngang lớn nhất giữa người và bóng lúc chạm (m). */
+/** Tầm với thường: khoảng cách ngang lớn nhất giữa người và bóng lúc chạm (m). Xa hơn, tới REACH + LUNGE, là cú lao (L4). */
 export const REACH = 1.6;
 /** Bóng cao hơn mức này thì không với tới (m). */
 export const REACH_Y = 2.6;
-/** Tốc độ chạy lớn nhất máy chủ chấp nhận (m/s). Nhân vật v77 chạy 3,9 m/s, cộng phần lao người. */
-export const MAX_SPEED = 5;
+/** Tốc độ chạy lớn nhất máy chủ chấp nhận (m/s). Nhân vật v77 chạy 3,9 m/s; L4 tăng 10% (RUN_L4) nên trần cũng tăng 10%. */
+export const MAX_SPEED = 5 * RUN_L4;
 /** Sai số cho mỗi lần di chuyển (m), bù rung mạng. */
 export const MOVE_SLACK = 0.25;
 /** Thời gian giữ lịch sử vị trí (giây). */
@@ -484,7 +484,10 @@ export class MatchEngine {
     const s = sideSign(side);
     if (st.p.z * s <= 0) return this.reject(side, 'ball-not-your-side');
     const me = this.posAt(side, tc);
-    if (Math.hypot(st.p.x - me.x, st.p.z - me.z) > REACH || st.p.y > REACH_Y) return this.reject(side, 'out-of-reach');
+    const myDist = Math.hypot(st.p.x - me.x, st.p.z - me.z);
+    // L4: xa hơn tầm thường tới LUNGE là cú lao (bóng kém hơn); xa hơn nữa thì không tới
+    if (myDist > (b.kind === 'smash' ? REACH : REACH + LUNGE) || st.p.y > REACH_Y) return this.reject(side, 'out-of-reach'); // không lao để đỡ cú đập
+    const lunge = myDist > REACH;
     const nb = b.tr.bouncesBefore(el).filter((x) => x.p.z * s > 0).length;
     if (nb >= 2) return this.reject(side, 'too-late');
     const other = (1 - side) as Side;
@@ -495,7 +498,7 @@ export class MatchEngine {
     if (nb === 0) this.volleyAt[side] = tc;
     const aim = m.aim == null ? 0 : clamp(m.aim, -1, 1);
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
-    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode });
+    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode, lunge });
     this.launch(side, b.hits + 1, shot.kind, false, st.p, shot.v, shot.w, tc);
     // cú trả báo trễ thay kết quả đang chờ: pha vẫn sống, nên lần chạm bếp đã ghi trong lúc chờ là lỗi đà ngay
     for (const q of [0, 1] as Side[]) {

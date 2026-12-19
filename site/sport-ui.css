@@ -1037,26 +1037,6 @@
 #pick.sp-sub > .col {
   gap: 10px;
 }
-#pick.sp-sub .namebox {
-  background: var(--sp-navy-glass);
-  border: 1.5px solid var(--sp-border-strong);
-  border-radius: var(--sp-rad);
-  padding: 2px 12px;
-  box-shadow: var(--sp-sh-sm);
-}
-#pick.sp-sub .namebox input {
-  color: var(--sp-white);
-  font: 700 15px/1.3 var(--sp-font-body);
-  min-height: var(--sp-tap);
-  background: transparent;
-}
-#pick.sp-sub .namebox input::placeholder {
-  color: var(--sp-white-muted);
-}
-#pick.sp-sub .namebox span {
-  color: var(--sp-lime);
-  font: 700 12px/1 var(--sp-font-body);
-}
 #pick.sp-sub #cards {
   gap: 8px;
 }

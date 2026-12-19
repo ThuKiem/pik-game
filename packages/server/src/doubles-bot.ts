@@ -3,7 +3,7 @@
 
 import { SeatAuto } from './seat-auto.ts';
 import type { Action } from './autoplayer.ts';
-import { AI_LEVELS, COURT, pickIntent, pickKind, pickServe, TEAM_SEATS, teamOf, type AiLevel, type Rand, type Seat, type Side } from './shared.js';
+import { AI_LEVELS, COURT, RUN_L4, pickIntent, pickKind, pickServe, TEAM_SEATS, teamOf, type AiLevel, type Rand, type Seat, type Side } from './shared.js';
 import type { DoublesEngine, Event2 } from './doubles-engine.ts';
 
 const BOT_H = 1.62;
@@ -20,7 +20,7 @@ export class SeatBot {
     const L = AI_LEVELS[level];
     this.auto = new SeatAuto(seat, {
       rand,
-      maxSp: 4.2 * L.sp,
+      maxSp: 4.2 * RUN_L4 * L.sp,
       react: L.react,
       skip: Math.min(0.3, L.err * 0.9),
       serveDelay: 1,
