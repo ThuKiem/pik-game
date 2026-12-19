@@ -258,9 +258,6 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .mode{height:58px;line-height:1.15;padding:4px 8px}
 .mode small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
 .mode:disabled{border-style:dashed;border-color:var(--mut);background:rgba(255,255,255,.55);color:#3b4257}
-.namebox{display:flex;align-items:center;gap:8px;height:52px;border:3px solid var(--ink);border-radius:16px;background:#fff;padding:0 14px;margin-top:-6px}
-.namebox input{flex:1;border:0;outline:0;font:700 18px "Be Vietnam Pro";color:var(--ink);background:transparent}
-.namebox span{font-size:12px;color:var(--mut)}
 .card{position:relative;padding:7px;text-align:left;border-radius:18px}
 .card img{width:100%;height:118px;object-fit:contain;border-radius:12px;display:block;background:#fff}
 .card b{display:block;font:800 18px/1.1 "Baloo 2";margin-top:6px}.card span{font-size:12px;font-weight:600}
@@ -607,7 +604,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
 
     <div class="sp-stage">
-     <button class="sp-char-hit" id="hCharHit" aria-label="Đổi nhân vật và tên">
+     <button class="sp-char-hit" id="hCharHit" aria-label="Đổi nhân vật">
       <img id="hBig" alt="">
      </button>
      <div class="sp-stats" id="hStats" role="group" aria-label="Chỉ số nhân vật">
@@ -620,7 +617,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="sp-ctrls">
      <div class="sp-char-ctl" role="group" aria-label="Chọn nhân vật">
       <button class="sp-arrow" id="hPrevCh" aria-label="Nhân vật trước"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <button class="sp-char-name" id="hMe" aria-label="Đổi nhân vật và tên"><span id="hHero">Moon</span></button>
+      <button class="sp-char-name" id="hMe" aria-label="Đổi nhân vật"><span id="hHero">Moon</span></button>
       <button class="sp-arrow" id="hNextCh" aria-label="Nhân vật tiếp theo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
      </div>
      <button class="sp-pad" id="hPad" aria-label="Đổi vợt nhanh">
@@ -707,7 +704,6 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <!-- choose name and character -->
  <section class="scr sp-sub" id="pick" hidden><div class="col">
   <div class="top"><button class="rnd" id="pBack" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="pTtl">Chọn nhân vật</div></div>
-  <div class="lbl">Chọn nhân vật</div>
   <div class="grid2" id="cards"></div>
   <div class="trait" id="trait"></div>
   <div class="grow"></div>
@@ -718,7 +714,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <section class="scr sp-sub" id="setup" hidden><div class="col">
   <div class="top"><button class="rnd" id="suBack" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Thiết lập trận</div></div>
   <div class="vs">
-   <button type="button" class="su-me-btn" id="suMeBtn" aria-label="Đổi nhân vật và tên">
+   <button type="button" class="su-me-btn" id="suMeBtn" aria-label="Đổi nhân vật">
     <img class="av" id="vsMe" width="44" height="44" alt="">
     <img class="av" id="vsMate" hidden alt=""><span class="su-me-txt"><b id="vsMeN"></b><small>Đổi nhân vật ›</small></span>
    </button>
