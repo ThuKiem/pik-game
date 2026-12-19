@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-19T14:31:38.244Z",
+  "as_of": "2026-12-19T14:39:09.598Z",
   "repo": "ThuKiem/pik-game",
   "main": "882f2a27c29214bed2f16c8f5b9d5fed62047404",
   "version": "v.148",
@@ -34,7 +34,7 @@
     "108": "Capacitor 2da3dfc draft",
     "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)",
     "149": "Codex · 903b4f3 · mẫu dọc 672×1454 và ngang 1344×756, chờ duyệt",
-    "150": "Codex · b95f05a · Công viên xanh, lượt giao và độ nét 3× trên #149, chờ Trung duyệt"
+    "150": "Codex · b868b24 · Công viên lam dịu, khán giả và cụm điều khiển, chờ Trung duyệt"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",

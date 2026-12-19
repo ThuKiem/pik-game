@@ -1,3 +1,6 @@
+## #150 · b868b24
+https://9819272c.pik-game.pages.dev/ · Công viên mặt sân lam tách khỏi cỏ, khán giả theo nhóm minh họa. Cần di chuyển phẳng, đổi 3/5 nút, vòng gọi đồng đội giảm 24%, vùng chạm 44–46 px trên Chrome 844×390 và 390×844 DPR 3. 182/182 cục bộ. Chưa đo điện thoại thật.
+
 ## #150 · b95f05a
 https://0691f60a.pik-game.pages.dev/ · Công viên xanh theo sảnh, khán giả minh họa, 182/182. Chrome 3× 1170×2532 và ngang, ô Lượt giao hiện cả đơn và đôi. Chưa đo FPS trên điện thoại thật.
 
