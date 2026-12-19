@@ -1,3 +1,6 @@
+## #149 · 903b4f3
+Hai mẫu trận đôi Trung gửi. HUD dọc 672×1454 và ngang 1344×756. Cụm kính 2–2–1, ảnh đôi, lượt giao, thanh nhắc, nút đồng đội, joystick và 5 nút viền kép. https://8a0eef00.pik-game.pages.dev/ · 182/182, giữ nút 3/5 đạt, Preview 6 cỡ đôi. Hạ góc sau lưng ngang để tránh che đầu đối thủ. Tài sản sân chưa đổi.
+
 ## #149 · e2294b6
 Ảnh trận đôi Moon & Lyn và Truu & Ian do Trung gửi. Nền kính xanh đậm, ảnh tròn xếp đôi, lượt giao có bóng xanh, nút chức năng kính 2–2–1 khi dọc, điều khiển tròn viền kép. Áp dụng cho các màn trận đấu còn lại. Preview https://8617ebdf.pik-game.pages.dev/ đã kiểm đơn, đôi, 3/5 nút, tạm dừng và kết quả ở 5 cỡ. 182/182. Sân 3D giữ nguyên.
 
