@@ -800,7 +800,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="group-content">
      <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Điều khiển &gt; Kiểu nút.</p>
      <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b class="shot-mark" data-shot="dink">Dink</b> bỏ nhỏ, <b class="shot-mark" data-shot="drop">Drop</b> thả bóng, <b class="shot-mark" data-shot="drive">Drive</b> đánh mạnh, <b class="shot-mark" data-shot="slice">Slice</b> cắt xoáy, <b class="shot-mark" data-shot="lob">Lob</b> bổng sâu. Nhấn, hoặc giữ rồi thả, lúc vòng quanh bóng sáng vàng (mức Pro: lúc vợt sáng nhất). Drive gặp bóng cao tự thành Smash.</p>
-     <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt sang nút khác để đổi ý, trượt trái phải để chọn hướng.</p>
+     <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt trái phải để chọn hướng. Ngón trượt qua nút khác cũng không đổi cú.</p>
      <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua. Bài luyện tập cũng vậy (trừ Học chơi).</p>
      <p class="hkb"><b>Bàn phím.</b> 5 nút: J Dink, I Drop, K Drive, O Slice, L Lob. 3 nút: J Giữ bóng, K Tấn công, L Bất ngờ, mũi tên trái phải lúc thả để chọn hướng. W A S D chạy, Space giao bóng, Esc tạm dừng.</p>
     </div>
@@ -979,7 +979,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.147</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.148</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2446,12 +2446,9 @@ function resetIN(){IN.k=null;IN.shot=null;IN.held=false;IN.aim=0;IN.aimRel=0;IN.
 function press(k,x,y=0){if(state==='menu'||state==='over'||autoP||paused)return;if(drill&&drill.learn&&drill.cur().intro){introTap(k);return}audioOn();if(drill&&state==='rally')drill.pressed=true;IN.shot=null;IN.k=k;IN.held=true;IN.t0=now;IN.x0=x;IN.y0=y;IN.aim=0;IN.ov=0;IN.alt=false;IN.consumed=false;padsUI()}
 // kiểu 5 nút: nhấn (hoặc giữ rồi thả) đúng lúc vợt sáng; cú đã chọn giữ nguyên tới lúc đánh
 function press5(sh,x,y=0){if(!SHOT5[sh])return;if(drill&&drill.learn&&drill.cur().intro5){if(state!=='menu'&&!paused)introTap5(sh);return}press(SHOT5[sh].k,x,y);if(!IN.held)return;IN.shot=sh;IN.alt=SHOT5[sh].alt;padsUI()}
-// slide onto another button to switch intent; swipe up (Medium/Hard) for the button's second shot; sideways to aim
+// Trung 19/12: đang giữ một nút thì ngón trượt qua nút khác không đổi cú, chỉ chỉnh hướng (trái phải) và cú thứ hai (vuốt lên)
 function aimMove(x,y){if(!IN.held)return;
- if(IN.shot){for(const b of document.querySelectorAll('#pads .s5b')){const sh=b.dataset.s;if(sh===IN.shot)continue;const r=b.getBoundingClientRect();if(Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)<r.width*.4){IN.shot=sh;IN.k=SHOT5[sh].k;IN.alt=SHOT5[sh].alt;IN.x0=x;IN.y0=y;IN.aim=0;IN.ov=0;padsUI();return}}aimSet(x);return}
- for(const b of document.querySelectorAll('#pads .it')){if(b.dataset.k===IN.k)continue;const r=b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  if(Math.hypot(x-cx,y-cy)<r.width*.42){IN.k=b.dataset.k;IN.x0=x;IN.y0=y;IN.aim=0;IN.ov=0;IN.alt=false;padsUI();return}}
- aimSet(x);
+ aimSet(x);if(IN.shot)return;
  if(diff!=='easy'&&state!=='serve'){const dy=y-IN.y0;if(!IN.alt&&dy<-30)IN.alt=true;else if(IN.alt&&dy>-14)IN.alt=false}}
 function aimSet(x){const r=(x-IN.x0)/70;IN.aim=clamp(r,-1,1);IN.ov=Math.max(0,Math.abs(r)-1.15)}
 // đo muộn bao lâu: lúc nhấc tay sau cú đánh (sau cú đánh IN đã xóa nên đo ở đây, trước khi kiểm tra IN.held)
@@ -3335,7 +3332,6 @@ const LEARN=[
  {...DBY.dink,use:['giu'],slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
  {card:true,t:'Sớm, Muộn, ra biên',d:'Thả trước {lúc} là Sớm: bóng bay dài ra cuối sân. Giữ quá lâu là Muộn: bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Trong trận từ mức Vừa, các cú này có thể hỏng thật, lý do hiện ngay dưới tỉ số.'},
  {...DBY.dink,use:['giu'],slow:true,cue:true,need:1,hand:'swipe',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa vuốt lên để chọn Drop':inC(p),say:'Giữ Giữ bóng rồi vuốt lên: tên cú đổi từ Dink sang Drop. Thả {lúc}.'},
- {...DBY.dink,use:['giu','tan'],slow:true,cue:true,need:1,hand:'slide',zone:()=>ZFULL,judge:p=>drill.kind!=='drive'&&drill.kind!=='smash'?'Chưa trượt sang Tấn công':inC(p),say:'Đổi ý giữa chừng: giữ Giữ bóng rồi trượt ngón sang nút Tấn công để thành Drive.'},
  {...DBY.dink,use:['giu','tan','bat'],slow:true,need:1,hand:'rec',zone:()=>ZFULL,judge:inC,say:'Nút có viền vàng là cú game gợi ý nên đánh. Thử đánh theo gợi ý.'},
  {...DBY.serve,use:['giu','tan','bat'],need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Giữ bóng là Deep serve (an toàn), Tấn công là Power serve (mạnh và sâu), Bất ngờ là Angle serve (chéo góc).'},
  {card:true,t:'Giao trong 10 giây',d:'Trong trận, mức Dễ chờ 6 giây thì máy giao hộ. Từ mức Vừa, bạn có 10 giây để giao, quá giờ là lỗi giao. Từ mức Khó, giữ nút rồi thả khi chấm đen chạy vào ô vàng trên dải nhịp.'},
@@ -3353,7 +3349,6 @@ const LEARN5=[
  {...DBY.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
  {card:true,t:'Sớm, Muộn, ra biên',d:'Thả trước {lúc} là Sớm: bóng bay dài ra cuối sân. Giữ quá lâu là Muộn: bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Trong trận từ mức Vừa, các cú này có thể hỏng thật, lý do hiện ngay dưới tỉ số.'},
  {...DBY.dink,use5:['drop'],btn:'drop',slow:true,cue:true,need:1,hand:'hold',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa phải cú Drop':inC(p),say:'Nút Drop thả bóng nhẹ rơi sát lưới, hợp khi đứng xa lưới. Giữ Drop, thả {lúc}.'},
- {...DBY.dink,use5:['dink','drive'],btn:'dink',btn2:'drive',slow:true,cue:true,need:1,hand:'slide',zone:()=>ZFULL,judge:p=>drill.kind!=='drive'&&drill.kind!=='smash'?'Chưa trượt sang Drive':inC(p),say:'Đổi ý giữa chừng: giữ Dink rồi trượt ngón sang nút Drive để đánh mạnh.'},
  {...DBY.dink,use5:null,slow:true,need:1,hand:'rec',zone:()=>ZFULL,judge:inC,say:'Nút có viền vàng là cú game gợi ý nên đánh. Thử đánh theo gợi ý.'},
  {...DBY.serve,use5:null,btn:'dink',need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Dink, Drop giao an toàn; Drive giao mạnh; Slice, Lob giao góc.'},
  {card:true,t:'Giao trong 10 giây',d:'Trong trận, mức Dễ chờ 6 giây thì máy giao hộ. Từ mức Vừa, bạn có 10 giây để giao, quá giờ là lỗi giao. Từ mức Khó, giữ nút rồi thả khi chấm đen chạy vào ô vàng trên dải nhịp.'},
