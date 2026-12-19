@@ -185,3 +185,34 @@ Mùa đầu gồm 12 bộ. Bốn bộ đã có trong bảng quà được hoàn 
 - Đồng bộ hình sảnh, thẻ VS, mô hình thi đấu và kết quả. Trong trận dùng họa tiết tĩnh, không phát sáng hoặc tạo vệt che bóng. Tắt chuyển động trang trí khi người chơi chọn giảm chuyển động. Không thay đổi chỉ số, tầm với hay va chạm.
 - Lưu tiến độ Phượng Hoàng theo mã trận duy nhất, Song Kiếm theo cặp nhân vật và tập mã giải đã vô địch. Chỉ tính kết quả hợp lệ. Khi thử lại cùng giải hoặc tải lại, không cộng trùng. Không suy đoán thành tích cũ nếu dữ liệu chưa ghi đủ.
 - Đề xuất thử ba bộ Bình Minh Hồ Tây, Tuyển Việt Nam và LEGEND trước. Kiểm cả sáu nhân vật, cử động đánh bóng, cảnh đôi, máy yếu và dung lượng ngoại tuyến trước khi sản xuất đủ bộ. Chưa bán bằng Sao, chưa triển khai hoặc phát hành.
+
+## 9. Thời trang nữ · Phối đồ theo phong cách riêng
+
+Đề xuất dành cho người chơi thích làm đẹp và sưu tập. Làm trước trên Ian, Moon và Lyn. Quyền nhận đồ không phụ thuộc giới tính tài khoản. Đây là các biến thể và phụ kiện của bộ sưu tập mục 8, dùng chung điều kiện mở bộ gốc. Không yêu cầu cày lại để đổi phom.
+
+### Tám phối đồ gợi ý theo điểm đến
+
+| Bộ gốc | Phối đồ nữ | Điểm nhấn |
+|---|---|---|
+| Bình Minh Hồ Tây | Polo trắng sữa viền xanh hồ, chân váy xếp ly xanh nhạt có quần trong, giày trắng | Nơ buộc tóc xanh hồ, tất viền đôi |
+| Rồng Sông Hàn | Áo thể thao xanh biển phối trắng, quần short cạp cao ống rộng | Mũ lưỡi trai thêu sóng và dây giày cam san hô |
+| Đêm Phố Hội | Váy thể thao chữ A đỏ son hoặc chàm, cổ đứng thấp, đường viền vàng | Kẹp tóc hoa mai và họa tiết đèn lồng ở gấu váy |
+| Tuyển Việt Nam | Áo cổ V đỏ sao vàng, chân váy trắng hoặc quần short đỏ, áo khoác đồng đội ngoài sân | Băng đô đỏ và họa tiết trống đồng chìm |
+| Ngọc Vịnh | Áo xanh bạc hà phối đường cong trắng, váy quần lệch lớp, giày xanh ngọc | Dây buộc tóc xếp nếp và túi đeo vai ngoài sân |
+| Tia Chớp Tokyo | Áo khoác tím đen dáng rộng ngoài sân, áo thi đấu tím lilac, quần short đen | Kẹp tóc ngôi sao, giày đế tím và hai phối màu neon |
+| Hoàng Hôn Paris | Polo dệt màu kem, chân váy xếp ly hồng đất, áo khoác mỏng màu mận ngoài sân | Nơ satin, tất kem và túi vợt cùng tông |
+| Nhà vô địch thế giới | Váy thi đấu trắng ngọc viền vàng, áo khoác xanh đêm thêu tên khi nhận cúp | Băng đô ánh ngọc và giày trắng gót vàng |
+
+### Có đồ đẹp ngay từ ngày đầu
+
+- Đề xuất tặng miễn phí bộ Sân Nhà gồm áo trắng, váy quần hoặc short xanh navy, giày trắng và một phụ kiện tóc tự chọn ngay khi mở Tủ đồ lần đầu. Không cần chơi Tour để dùng.
+- Hoàn thành trận Cipu đầu tiên, kể cả thua, mở Bình Minh Hồ Tây theo mục 8. Người chơi có thể phối ngay nơ xanh và chân váy mới với áo Sân Nhà.
+- Đề xuất mỗi chặng có một phụ kiện nhỏ cho lần đầu hoàn thành một trận tại sân đó. Đây là quà thêm bên cạnh mốc mục 7. Không bắt buộc vô địch, không cấp trùng. Bộ trọn vẹn vẫn theo mục 8.
+- Với LEGEND, đề xuất thêm biến thể Dạ Kim gồm váy đen xếp ly lót vàng, áo khoác thêu tám ngôi sao và kẹp tóc vương miện. Mở cùng bộ LEGEND.
+
+### Tủ đồ và thử nghiệm
+
+- Hai lựa chọn “Mặc cả bộ” và “Tự phối”. Nhóm đồ gồm áo, váy hoặc quần, giày, phụ kiện tóc và áo khoác ngoài sân. Váy liền thay cả áo và phần dưới. Cho phép hoàn tác về phối đồ trước khi thử.
+- Xem nhân vật toàn thân ở sảnh và dưới ánh sáng sân. Cho lưu ba phối đồ yêu thích trên từng nhân vật. Có lựa chọn không đeo phụ kiện. Đồ chưa mở có nút xem cách nhận.
+- Giữ nhận diện tóc và khuôn mặt. Nơ, kẹp, băng đô và mũ có vị trí riêng theo kiểu tóc. Mũ và phụ kiện xung đột không mặc chồng. Trang phục thể thao phù hợp lứa tuổi, không vướng tay vung vợt, không che bóng và không tác động chỉ số.
+- Trước khi làm đủ tám bộ, thử ba phong cách trên ba nhân vật. Ian mặc Bình Minh Hồ Tây, Moon mặc Hoàng Hôn Paris, Lyn mặc Tia Chớp Tokyo. Sau đó thử đổi chéo cả ba bộ và kiểm động tác chạy, đánh bóng, cúi người, phối đôi và tải ngoại tuyến. Chưa phê duyệt sản xuất hình ảnh hoặc mã game.
