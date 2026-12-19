@@ -10,14 +10,14 @@ import {
   SEATS, TEAM_SEATS, teamOf, seatMate, startDoubles, receiverOf, doublesSpots, serverNumber, assignBall, assignSlack, maySave,
   type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand, type Seat, type DoublesState,
   type Assignment, type AssignCandidate, type AssignWhy,
-  CLR_DEFAULT, type ClrMode,
+  CLR_DEFAULT, type ClrMode, LUNGE, RUN_L4,
 } from './shared.js';
 import { REWIND, FUTURE_SLACK, REACH, REACH_Y, MAX_SPEED, MOVE_SLACK, seededRand, type Pos, type ServeInput, type HitInput } from './engine.ts';
 
 const HISTORY = 1.5;
 const SHOT_INTENT: Record<string, Intent> = { dink: 'giu', drop: 'giu', drive: 'tan', smash: 'tan', lob: 'bat', short: 'bat', slice: 'bat' };
 /** Tốc độ chạy dùng khi máy chủ dự báo ai kịp tới bóng (m/s), như AutoPlayer mặc định. */
-export const ASSIGN_SPEED = 4.2;
+export const ASSIGN_SPEED = 4.2 * RUN_L4;
 
 export type Phase2 = 'waiting' | 'countdown' | 'serve' | 'rally' | 'point' | 'paused' | 'ended';
 export type Controller = 'human' | 'bot';
@@ -502,7 +502,9 @@ export class DoublesEngine {
     if (st.p.z * sg <= 0) return this.reject(s, 'ball-not-your-side');
     const me = this.posAt(s, tc);
     const myDist = Math.hypot(st.p.x - me.x, st.p.z - me.z);
-    if (myDist > REACH || st.p.y > REACH_Y) return this.reject(s, 'out-of-reach');
+    // L4: xa hơn tầm thường tới LUNGE là cú lao (bóng kém hơn)
+    if (myDist > REACH + LUNGE || st.p.y > REACH_Y) return this.reject(s, 'out-of-reach');
+    const lunge = myDist > REACH;
     const nb = b.tr.bouncesBefore(el).filter((x) => x.p.z * sg > 0).length;
     if (nb >= 2) return this.reject(s, 'too-late');
     const other = (1 - side) as Side;
@@ -519,7 +521,7 @@ export class DoublesEngine {
     if (nb === 0) this.volleyAt[s] = tc;
     const aim = m.aim == null ? 0 : clamp(m.aim, -1, 1);
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
-    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode });
+    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode, lunge });
     this.launch(s, b.hits + 1, shot.kind, false, st.p, shot.v, shot.w, tc);
     // cú trả báo trễ thay kết quả đang chờ: pha vẫn sống, nên lần chạm bếp đã ghi trong lúc chờ là lỗi đà ngay
     for (const q of [0, 1] as Side[]) {

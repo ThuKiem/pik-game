@@ -333,6 +333,8 @@ export interface ShotInput {
   clrRand?: Rand;
   /** Cấu hình độ cao vượt lưới; không có thì CLR_DEFAULT. */
   clrMode?: ClrMode;
+  /** L4: cú lao người (ngoài tầm với thường): bóng chậm hơn và lệch hơn. */
+  lunge?: boolean;
   /** true: cú giao (intent là kiểu giao giu, tan, bat). */
   serve: boolean;
   /** Loại cú (bỏ qua khi giao). Smash ở điểm chạm thấp đổi thành Drive. */
@@ -387,6 +389,7 @@ export function humanShot(q: ShotInput): ShotOutput {
   const spm = SHOT_SPREAD[kind as ShotKind | 'serve'] ?? 1;
   plan.tx += randNormal(rand) * sp * spm;
   plan.tz += o * randNormal(rand) * sp * spm;
+  if (q.lunge) { plan.T *= LUNGE_SLOWBALL; plan.tx += randNormal(rand) * LUNGE_SPREAD; plan.tz += o * randNormal(rand) * LUNGE_SPREAD; }
   if (gr && gr.g === 'ok' && (kind === 'drive' || kind === 'smash')) plan.T *= 0.93;
   let miss: ShotOutput['miss'] = null;
   if (!q.serve && MISS_RATE[q.level]) {
@@ -478,6 +481,21 @@ export function callBounce(p: Vec3, by: Side, bounces: number, hits: number, net
 /** Bóng bay quá xa sân: pha bóng kết thúc (như game: quá 9 m ngoài vạch). */
 export const farOut = (p: Vec3): boolean => Math.abs(p.z) > COURT.L / 2 + 9 || Math.abs(p.x) > COURT.W / 2 + 9;
 
+/**
+ * L4 (Trung duyệt A+B+C ngày 18/12/2026): tốc độ chạy và lao người, cùng giới hạn cho người và Bot, game và máy chủ.
+ * - RUN_BASE: tốc độ chạy tối đa gốc (m/s) nhân hệ số tốc độ của nhân vật; RUN_L4: +10%.
+ * - LUNGE: vươn thêm (m, nhân tầm với của nhân vật) khi lao người đón bóng ngoài tầm với thường.
+ * - Sau cú lao: hồi phục LUNGE_REC giây, tốc độ chạy còn LUNGE_SLOW; đang hồi phục thì không lao tiếp.
+ * - Cú lao kém hơn cú thường: bóng chậm hơn LUNGE_SLOWBALL lần, lệch thêm LUNGE_SPREAD m (độ lệch chuẩn) quanh điểm nhắm.
+ */
+export const RUN_BASE = 3.9;
+export const RUN_L4 = 1.1;
+export const LUNGE = 0.5;
+export const LUNGE_REC = 0.45;
+export const LUNGE_SLOW = 0.5;
+export const LUNGE_SLOWBALL = 1.08;
+export const LUNGE_SPREAD = 0.35;
+
 /** Người đứng yên ở pos có bị bóng trên đường bay tr trúng trong khoảng [from, to] (giây từ lúc rời vợt) không. */
 export function pathHits(tr: Trajectory, from: number, to: number, pos: { x: number; z: number }, h = BODY_H): boolean {
   tr.extend(to);
@@ -512,6 +530,8 @@ export interface ContactPlan {
   P: Vec3;
   /** Đánh bóng chưa nảy (vô lê). */
   volley: boolean;
+  /** L4: phải lao người (vươn thêm LUNGE) mới tới. */
+  lunge?: boolean;
 }
 
 /**
@@ -520,13 +540,14 @@ export interface ContactPlan {
  * from: thời điểm bắt đầu xét (giây từ lúc rời vợt). pos: vị trí người, maxSp: tốc độ chạy, react: thời gian phản xạ.
  * Trả null khi bóng sẽ ra ngoài hoặc không qua lưới (để bóng đi là hơn).
  */
-export function planContact(tr: Trajectory, side: Side, hits: number, pos: { x: number; z: number }, maxSp: number, react = 0, from = 0, allowVolley = true): ContactPlan | null {
+export function planContact(tr: Trajectory, side: Side, hits: number, pos: { x: number; z: number }, maxSp: number, react = 0, from = 0, allowVolley = true, lunge = 0): ContactPlan | null {
   const s = sideSign(side);
   tr.extend(4);
   let firstBounce: Bounce | null = null;
   for (const b of tr.bounces) { if (b.p.z * s > 0) { firstBounce = b; break; } if (b.p.z * s <= 0) return null; }
   if (firstBounce && !inCourt(firstBounce.p, 0.02)) return null;
-  const reach = (P: Vec3, dt: number) => Math.max(0, Math.hypot(P.x - pos.x, P.z - pos.z) - 0.9) / maxSp + react <= dt - from;
+  const reachW = (P: Vec3, dt: number, extra: number) => Math.max(0, Math.hypot(P.x - pos.x, P.z - pos.z) - 0.9 - extra) / maxSp + react <= dt - from;
+  const reach = (P: Vec3, dt: number) => reachW(P, dt, 0);
   const cands: ContactPlan[] = [];
   for (let i = Math.ceil(from / RALLY_DT); i <= tr.steps; i++) {
     const st = tr.states[i], dt = i * RALLY_DT, P = st.p;
@@ -537,5 +558,10 @@ export function planContact(tr: Trajectory, side: Side, hits: number, pos: { x: 
     if (bounced && st.v.y < 0 && P.y >= 0.3 && P.y <= 1.1) cands.push({ dt, P: copy(P), volley: false });
     if (firstBounce && tr.bounces.some((b) => b.dt > firstBounce!.dt && b.dt <= dt)) break;
   }
-  return cands.find((c) => reach(c.P, c.dt)) || cands.find((c) => !c.volley) || null;
+  // L4: không kịp với tầm thường thì lao (vươn thêm lunge m) nếu kịp
+  const normal = cands.find((c) => reach(c.P, c.dt));
+  if (normal) return normal;
+  const lg = lunge > 0 ? cands.find((c) => reachW(c.P, c.dt, lunge)) : undefined;
+  if (lg) return { ...lg, lunge: true };
+  return cands.find((c) => !c.volley) || null;
 }
