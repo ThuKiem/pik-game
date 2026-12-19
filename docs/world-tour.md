@@ -90,3 +90,33 @@ const wt = createWorldTour({ storage: localStorage, owner: acc ? 'u:' + acc.uid 
 - dữ liệu hỏng, hết dung lượng;
 - nhánh đấu dựng lại được;
 - module tách biệt, bản công khai vẫn "Sắp mở".
+
+## Nối trận (WT6)
+
+Lõi cầu nằm ở `site/world-tour-tran.mjs`. Đoạn nối trong `site/index.html` nằm sau phần Cúp, mở đầu bằng `// ---- World Tour: nối trận`. Nút WORLD TOUR ở sảnh vẫn khóa (`WT_PUBLIC=false`). Giao diện Tour (#139) và kiểm thử gọi qua `window.__pik.wt`:
+
+| Hàm | Việc |
+|---|---|
+| `summary()`, `event(id)`, `start(id, ch, mate)`, `abandon(id)`, `rewards(ch)` | Gọi thẳng WT1/WT3 với owner hiện tại (`u:<uid>` hoặc `guest`) |
+| `play(id)` | Lấy trận kế tiếp từ WT1 rồi vào trận 3D |
+| `onBack(fn)` | Đặt hàm chạy khi bấm "Về World Tour" ở màn kết quả. Chưa đặt thì nút là "Về sảnh" |
+| `state()` | Trạng thái trận Tour: `on`, `pending`, `token`, `deficit` |
+
+**Trong trận `play(id)` dựng:**
+- Nhân vật của mình và đồng đội lấy theo lượt đã khóa. Đối thủ lấy theo sơ đồ. Bốn nhân vật luôn khác nhau.
+- Mức máy theo chặng, chỉnh theo vòng như Cúp. Giải Khó/Pro chỉ nới 35%.
+- Luật chuẩn, chạm 11, sân của chặng. Bảng điểm có nhãn "World Tour · vòng".
+
+**Hết trận:**
+- Ghi kết quả vào WT1 và WT3 đúng một lần, kèm điểm bị dẫn lớn nhất. Điểm này lấy sau mỗi pha thật, dùng cho mốc Ngược Dòng.
+- Màn kết quả hiện điểm Tour, cấp thông thạo và quà mới. Còn vòng thì có nút "Vòng tiếp".
+- Trang phát sự kiện `pik:wt-ket-qua` với `{result, newIds, newNames, maxDeficit, saveOk}`.
+
+**Ràng buộc:**
+- Trận Tour không nhận Sao thắng máy (`S8.kind='wt'`, như Cúp). Không ghi ví hay vật phẩm cửa hàng.
+- Rời trận hoặc về sảnh thì trả lại nhân vật, mức và luật cũ.
+- Bỏ dở giữa trận (thoát, tải lại) thì trận chưa ghi. Lần sau vào lại đúng vòng đó với token mới, token cũ không ghi được nữa.
+
+Kiểm thử:
+- `src/world-tour-tran.test.mjs` chạy trong CI.
+- `scripts/kiem-world-tour-tran.mjs` chạy trên Chromium thật, 14 mục.

@@ -979,7 +979,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.143</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.145</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -3954,6 +3954,65 @@ function toTour(){$('over').hidden=true;toHome();show('tour')}
 for(const id of['bQuick','bGo','bWatch','bAgain'])(b=>{const f=b.onclick;b.onclick=e=>{if(id!=='bAgain'||!T2.playing)restoreFromTour();f&&f(e)}})($(id));
 {const f=toHome;toHome=function(){restoreFromTour();f()}}
 
+// ---- World Tour: nối trận (WT6, #122). Bản công khai vẫn khóa (WT_PUBLIC=false, nút sảnh disabled).
+// Giao diện Tour (#139) gọi window.__pik.wt.play(id) sau khi đã wtStartEvent; kết quả báo qua sự kiện 'pik:wt-ket-qua'.
+// Không ghi ví Sao, không trao vật phẩm cửa hàng: điểm, danh hiệu do WT1 giữ, quà do WT3 giữ (khóa riêng theo tài khoản).
+const WTX={on:false,pending:false,m:null,saved:null,br:null,own:null,back:null};
+const wtOwner=()=>typeof ACC!=='undefined'&&ACC.s&&ACC.s.uid?'u:'+ACC.s.uid:'guest';
+let wtLib=null;
+async function wtBridge(){wtLib=wtLib||await import('./world-tour-tran.mjs');const o=wtOwner();
+ if(!WTX.br||WTX.own!==o){WTX.br=wtLib.createTourMatch({storage:store,owner:o,chars:Object.keys(CH)});WTX.own=o;try{WTX.br.reconcile()}catch(_){}}
+ return WTX.br}
+function wtOff(){if(!WTX.on&&!WTX.pending&&!WTX.saved)return;WTX.on=false;WTX.pending=false;$('tourTag').hidden=true;
+ for(const k of Object.keys(DIFF0))Object.assign(DIFF[k],DIFF0[k]);
+ if(WTX.saved){Object.assign(pick,WTX.saved.pick);diff=WTX.saved.diff;rules=WTX.saved.rules;WTX.saved=null}}
+async function wtPlay(id){
+ if(MPX.on)return null;const br=await wtBridge(),m=br.begin(id);if(!m)return null;
+ restoreFromTour(); // rời Cúp nếu đang ở chế độ giải
+ if(!WTX.saved)WTX.saved={pick:{me:pick.me,mate:pick.mate,ai:pick.ai,ai2:pick.ai2},diff,rules};
+ Object.assign(pick,wtLib.tourPick(m,Object.keys(CH)));diff=m.diff;rules='std';
+ WTX.m=m;WTX.pending=true;autoP=false;$('over').hidden=true;startMatch();return m}
+DBLQ.push(()=>WTX.pending||WTX.on?!!(WTX.m&&WTX.m.dbl):undefined);
+onHook('start',()=>{
+ const again=WTX.on&&!WTX.pending; // Chơi lại khi tạm dừng: vẫn là trận Tour đó
+ WTX.on=WTX.pending||again;WTX.pending=false;
+ if(!WTX.on){wtOff();return}
+ const m=WTX.m;WTX.br.restart();
+ TARGET=m.to;Object.assign(DIFF[diff],wtLib.tourDiff(DIFF0[diff],m.ramp,isHard()));
+ $('nA').textContent=m.opp?m.opp.name+(m.dbl?' & '+m.opp.name2:''):CH[pick.ai].name;
+ const tg=$('tourTag');tg.hidden=false;tg.textContent='World Tour · '+m.roundName+' · chạm '+m.to;
+});
+onHook('point',()=>{if(WTX.on&&WTX.br)WTX.br.track(score[0],score[1])});
+onHook('over',w=>{
+ if(!WTX.on)return;WTX.on=false;
+ const box=$('tourOver'),m=WTX.m;[$('bAgain'),$('bChange')].forEach(b=>b.hidden=true);box.hidden=false;box.innerHTML='';
+ const out=WTX.br.finish(w===0,score[0],score[1]),r=out&&out.result;
+ const btn=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;box.append(b);return b};
+ const home=()=>{$('over').hidden=true;toHome();if(WTX.back)try{WTX.back(r)}catch(_){}};
+ if(!r){$('oT').textContent='Trận chưa được ghi';box.insertAdjacentHTML('beforeend','<div class="trw">Kết quả trận này không còn hợp lệ trong World Tour (đã ghi ở thẻ khác hoặc giải đã đổi).</div>');btn('Về sảnh','',home);return}
+ $('oSub').textContent=r.eventName+' · '+r.roundName+(m&&m.opp?' · '+m.opp.name+(m.dbl?' & '+m.opp.name2:''):'');
+ $('oT').textContent=r.status==='vo-dich'?'Vô địch '+r.eventName+'!':r.won?'Thắng '+r.roundName:'Dừng ở '+r.roundName;
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let tx=(r.pointsGained>0?'+<b>'+r.pointsGained+'</b> điểm Tour · ':'')+'Tổng '+r.points+' điểm';
+ if(r.mastery&&r.mastery.levelUp)tx+='<br>'+esc(CH[r.mastery.char]?CH[r.mastery.char].name:'')+' lên cấp thông thạo '+r.mastery.level;
+ if(out.newNames.length)tx+='<br>Quà mới: <b>'+out.newNames.map(esc).join(', ')+'</b>';
+ if(!out.saveOk)tx+='<br>Máy hết chỗ lưu: kết quả giữ trong lần chơi này.';
+ box.insertAdjacentHTML('beforeend','<div class="trw">'+tx+'</div>');
+ if(r.status==='tiep')btn('Vòng tiếp: '+r.next.roundName,'ybtn',()=>wtPlay(r.eventId));
+ btn(WTX.back?'Về World Tour':'Về sảnh',r.status==='tiep'?'':'ybtn',home);
+ try{dispatchEvent(new CustomEvent('pik:wt-ket-qua',{detail:out}))}catch(_){}
+});
+for(const id of['bQuick','bGo','bWatch'])(b=>{const f=b.onclick;b.onclick=e=>{wtOff();f&&f(e)}})($(id));
+{const f=toHome;toHome=function(){wtOff();f()}}
+window.__pik.wt={
+ summary:async()=>(await wtBridge()).tour.wtGetSummary(),
+ event:async id=>(await wtBridge()).tour.wtGetEvent(id),
+ start:async(id,ch,mate)=>(await wtBridge()).tour.wtStartEvent(id,ch,mate),
+ abandon:async id=>(await wtBridge()).tour.wtAbandonEvent(id),
+ rewards:async ch=>(await wtBridge()).rewards.wtGetRewards(ch),
+ api:wtBridge,play:wtPlay,onBack:f=>{WTX.back=typeof f==='function'?f:null},
+ state:()=>({on:WTX.on,pending:WTX.pending,token:WTX.m&&WTX.m.token,deficit:WTX.br?WTX.br.deficit():null})};
+
 // ---- giao diện: CSS, màn sơ đồ giải, nút trang chủ ----
 document.head.insertAdjacentHTML('beforeend',`<style>
 .trow{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:10px 12px;position:relative}
@@ -4332,8 +4391,8 @@ const saveEq=()=>LS.set('pik_equip',S8.equip),addStars=n=>{wallet+=n;LS.set('pik
 // sao luyện tập: mỗi sao lần đầu đạt được cộng vào ví (sao đã có từ trước được cộng một lần)
 {let paid=LS.get('pik_drill_paid',null);if(!paid){paid=Object.assign({},prefs.drills||{});addStars(Object.values(paid).reduce((a,b)=>a+b,0));LS.set('pik_drill_paid',paid)}
  onHook('drill',(id,st)=>{const prev=paid[id]||0;if(st>prev){for(let l=prev+1;l<=st;l++)STAR.earn('drill',id+':'+l,1);paid[id]=st;LS.set('pik_drill_paid',paid);toast8('★ +'+(st-prev)+' vào ví sao')}})}
-// thắng máy: 1, 2, 3 sao theo mức (giải đã có thưởng riêng)
-onHook('start',()=>{S8.kind=T2.playing?'tour':drill?'drill':autoP?'watch':'match';const e=$('s8Over');if(e)e.remove()});
+// thắng máy: 1, 2, 3 sao theo mức (giải đã có thưởng riêng; World Tour không trao Sao khi chưa được Trung duyệt)
+onHook('start',()=>{S8.kind=T2.playing?'tour':WTX.on?'wt':drill?'drill':autoP?'watch':'match';const e=$('s8Over');if(e)e.remove()});
 onHook('over',w=>{if(S8.kind!=='match'||w!==0)return;const n={easy:1,mid:2,hard:3,pro:4}[diff]||1;STAR.earn('ai_win',diff,n);
  $('over').querySelector('.panel').insertAdjacentHTML('beforeend',`<div id="s8Over" class="s8o">★ +${n} vào ví sao · đang có ★ ${wallet}</div>`)});
 // cú đánh làm đầy Hứng khởi: Áo đội cho thêm cơ hội nạp nhanh
@@ -4930,7 +4989,7 @@ window.__pik.items.looks=()=>looks;window.__pik.items.lookPrep=k=>cache[k]&&look
 {const m=HASH.match(/court=(\w+)/);if(m&&COURTS_INFO[m[1]])prefs.court=m[1]}
 const myCourt=()=>COURTS_INFO[prefs.court]?prefs.court:'park';
 onHook('point',()=>{venCheer=1});window.__cheer=()=>{venCheer=1};
-onHook('start',()=>{let k=myCourt();if(T2.playing){const t=tourOf(T2.lvl);if(t&&TOUR_COURT[t.round])k=TOUR_COURT[t.round]}setVenue(k)});
+onHook('start',()=>{let k=myCourt();if(WTX.on&&WTX.m&&COURTS_INFO[WTX.m.court])k=WTX.m.court;else if(T2.playing){const t=tourOf(T2.lvl);if(t&&TOUR_COURT[t.round])k=TOUR_COURT[t.round]}setVenue(k)});
 {const f=startDrill;startDrill=async id=>{setVenue(myCourt());return f(id)}}
 const courtKeys=Object.keys(COURTS_INFO);
 bindSetupSlider($('suCourts'),d=>{
