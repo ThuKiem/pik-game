@@ -1,6 +1,6 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-19 16:30 (+07:00). Main `8ab2933` v.138. Codex điều phối lại (07363f1). Claude: WT1 (#124) và WT3 (#143) xong, chờ Codex kiểm.
+Cập nhật: 2026-12-19 16:30 (+07:00). Main `8ab2933` v.138. Codex điều phối lại (07363f1). Claude: WT1 đã gộp; WT3 #143 và WT6 #145 xong, chờ gộp.
 
 ## Phân chia hai phiên Claude theo Trung (19/12 10:20 +07:00)
 Trung giao lại ngày 19/12: **Claude Code lo phần code**, **Claude (phiên giao diện, trong ứng dụng Claude Duet) nhận toàn bộ phần giao diện** mà Codex/Anti phụ trách trước đây. Hai phiên không làm trùng việc.
@@ -26,6 +26,7 @@ Tạm gác (Trung 19/12 15:13, chưa thuê máy chủ) | thử Online trên máy
 Test sân 3D lúc đạt lúc hỏng | **mở PR, chờ Codex kiểm** | claude/sua-test-rot-mang | 8ab2933 → (v.140) | #140 | npm test 87/87 + 183/183; dưới tải 0 cú bị từ chối | chỉ đổi hệ số tua 6 → 4, không đổi mã game/máy chủ
 WT1 World Tour Mùa 1 | **đã gộp b4cab8e** | claude/world-tour-logic | 378574f → **424e7b5** (gộp main v.144 0c2e89c, giữ v.124) | #124 | world-tour.test 22/22; kiem-game 166/166; CI 6/6 + Cloudflare, Preview https://6a03d7a1.pik-game.pages.dev | 8 chặng, cúp VN/quốc tế, ngưỡng, bỏ giải, nâng v1→v2, sân thử, gợi ý đồng đội; chi tiết #124 issuecomment-7864133896. Nối trận cần cho diff pro ở World Finals
 WT3 phần thưởng | **đã kiểm, đồng bộ main, chờ Codex gộp** | claude/world-tour-rewards (base main) | 08c81e9 → **1405747** (gộp main b4cab8e, giữ v.143) | #143 | world-tour-rewards.test 9/9; kiem-game 175/175; CI 6/6 + Cloudflare, Preview https://19631384.pik-game.pages.dev | 42 vật phẩm, slot outfit/paddle/frame/head/wrist/bag; danh mục #122 issuecomment-7864529579; docs/world-tour-rewards.md. Không ghi ví Sao, không tăng chỉ số, không sửa shop/UI/WT1; index chỉ appVer. Lội ngược dòng cần game truyền maxDeficit
+WT6 nối trận | **mở PR, chờ gộp** (Trung giao 18:13, Claude tự gộp; gộp bị chế độ tự động chặn, chờ Trung duyệt) | claude/world-tour-tran (xếp trên #143) | **a305743** (v.145) | #145 | world-tour-tran.test 7/7; kiem-game 182/182; Chromium thật 14/14; CI 6/6 + Cloudflare, Preview https://8f1bdcb9.pik-game.pages.dev | __pik.wt, hook start/point/over, sân và đôi theo chặng, kết quả + quà, maxDeficit, không Sao (S8.kind=wt). Nút sảnh vẫn khóa. #139 chỉ cần gọi __pik.wt.play(id) và onBack
 
 ## #131 · thử A/B/C (70a1092)
 - **Bảng đầy đủ:** #131 issuecomment-7860168742. 600 trận: seed 900–949, 50 trận × 4 nhóm × 3 cấu hình. Nguồn ngẫu nhiên độ cao tách riêng.
