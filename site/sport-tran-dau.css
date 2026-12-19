@@ -1311,3 +1311,11 @@ body #pads button.it.off svg {
  #pause #tgsP { min-height:0; overflow-y:auto; overscroll-behavior:contain; margin:0; }
  #pause .panel button { min-height:44px; }
 }
+
+/* Cả hai đội có thể đạt điểm hai chữ số ở trận kéo dài. */
+@media (max-width:380px), (orientation:landscape) and (max-height:600px) and (max-width:700px) {
+ #over .score:has(.av2:not([hidden])) { padding-inline:6px; gap:5px; }
+ #over .score .o-team:has(.av2:not([hidden])) .av { width:34px; height:34px; border-radius:9px; }
+ #over .score .o-team .av2:not([hidden]) { margin-left:-9px; }
+ #over .score:has(.av2:not([hidden])) #oS { font-size:24px; white-space:nowrap; }
+}
