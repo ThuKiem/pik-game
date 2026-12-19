@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-19T13:39:10.669Z",
+  "as_of": "2026-12-19T14:02:11.793Z",
   "repo": "ThuKiem/pik-game",
   "main": "882f2a27c29214bed2f16c8f5b9d5fed62047404",
   "version": "v.148",
@@ -33,7 +33,7 @@
   "open_prs": {
     "108": "Capacitor 2da3dfc draft",
     "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)",
-    "149": "Codex trận đấu 4e11f58 trên #148, chờ Trung duyệt"
+    "149": "Codex · mẫu trận đôi e2294b6, chờ Trung duyệt"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",
@@ -49,5 +49,6 @@
     "style": "Nhật ký du lịch, biển ngọc, san hô, giấy sáng. Không bắt buộc theo Sport B.",
     "flag": true,
     "pending": "Chờ #139 đăng ký màn Tour"
-  }
+  },
+  "match_design": "Ảnh trận đôi Moon & Lyn và Truu & Ian do Trung gửi. Nền kính xanh đậm, ảnh tròn xếp đôi, lượt giao có bóng xanh, nút chức năng kính 2–2–1 khi dọc, điều khiển tròn viền kép. Áp dụng cho các màn trận đấu còn lại."
 }

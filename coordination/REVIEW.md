@@ -1,3 +1,6 @@
+## #149 · e2294b6
+Ảnh trận đôi Moon & Lyn và Truu & Ian do Trung gửi. Nền kính xanh đậm, ảnh tròn xếp đôi, lượt giao có bóng xanh, nút chức năng kính 2–2–1 khi dọc, điều khiển tròn viền kép. Áp dụng cho các màn trận đấu còn lại. Preview https://8617ebdf.pik-game.pages.dev/ đã kiểm đơn, đôi, 3/5 nút, tạm dừng và kết quả ở 5 cỡ. 182/182. Sân 3D giữ nguyên.
+
 ## #149 · 4e11f58
 Đã ghép #148, khôi phục cụm điều khiển cũ, bỏ bóng, nền thông báo và khung tiện ích, thêm xoay màn hình, giữ thông tin giao đôi và đích luật nhanh. 182/182 và kiểm vuốt 3/5 đạt. Preview https://d8239392.pik-game.pages.dev kiểm 5 cỡ. Xoay kiểm qua mô phỏng API, chưa thử máy thật.
 
