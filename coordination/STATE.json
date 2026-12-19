@@ -8,7 +8,7 @@
   "active": "L3_trial",
   "pr": 131,
   "head": "70a1092",
-  "next": "Trung chọn A/B/C cho #131 (Claude đề xuất C). #132 chờ gộp (cần quyền gộp). Sau đó L4.",
+  "next": "Trung chọn A/B/C cho #131 (Claude Code đề xuất C). #132 đã kiểm độc lập, chờ Trung duyệt gộp (phiên giao diện). Sau #131: L4 (Claude Code).",
   "implementation": "Claude",
   "design": "Claude",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -41,7 +41,7 @@
     "132": {
       "branch": "claude/sua-sanh-130",
       "head": "b01b3eb",
-      "status": "CI đạt, chờ gộp"
+      "status": "kiểm độc lập đạt, chờ Trung duyệt gộp (phiên giao diện)"
     }
   }
 }
