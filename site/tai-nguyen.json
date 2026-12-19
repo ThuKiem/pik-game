@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 16931189,
+ "byte": 16932466,
  "so_tep": 132,
- "bam_ds": "9d9c588f588580bc",
+ "bam_ds": "f41cc3c46d79e943",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["./",686300,"844ec805beb6b213"],
@@ -46,8 +46,8 @@
   ["san/troi-ngay.jpg",101514,"64a079d391550260"],
   ["san/world-tour-bar.svg",8705,"ef5e03c6d53e44d9"],
   ["san/world-tour-dots.svg",1225,"6318bd607bd49c40"],
-  ["san/world-tour-sea.svg",1685,"e2fef8094befd9c9"],
-  ["san/world-tour-vn.svg",10605,"8beb1aa49517427c"],
+  ["san/world-tour-sea.svg",1685,"49826a28dc4b91fb"],
+  ["san/world-tour-vn.svg",10605,"2bc4c05433b63ec6"],
   ["av/ian.png",51634,"48d64f6bfef2fb1a"],
   ["av/kens.png",57695,"fbbcfa6fdc6ef860"],
   ["av/lyn.png",62683,"6c30ab3ac41ef73a"],
@@ -135,6 +135,6 @@
   ["sport-trang-phu.css",5510,"06922627aa438981"],
   ["sport-ui.css",37006,"eb359cf9bdbb62d4"],
   ["world-tour-preview.html",449,"0df3dcadf5b51ca2"],
-  ["world-tour-ui.css",8892,"6ed4868951653ab7"]
+  ["world-tour-ui.css",10169,"a5d1a6d7831aa6a2"]
  ]
 }

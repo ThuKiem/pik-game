@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" preserveAspectRatio="none">
  <defs>
-  <linearGradient id="sea" x2=".8" y2="1"><stop stop-color="#66d7cf"/><stop offset=".62" stop-color="#47c8d9"/><stop offset="1" stop-color="#53addb"/></linearGradient>
+  <linearGradient id="sea" x2=".8" y2="1"><stop stop-color="#62dfd4"/><stop offset=".62" stop-color="#46cbdc"/><stop offset="1" stop-color="#1996cc"/></linearGradient>
   <pattern id="wave" width="64" height="44" patternUnits="userSpaceOnUse"><path d="M1 8q6 4 12 0t12 0M35 34q5 3 10 0t10 0" fill="none" stroke="#efffff" stroke-opacity=".26" stroke-width="1.5"/></pattern>
   <pattern id="grid" width="50" height="40" patternUnits="userSpaceOnUse"><path d="M50 0H0V40" fill="none" stroke="#d4ffff" stroke-opacity=".48" stroke-dasharray="2 4"/></pattern>
   <g id="sail"><ellipse rx="24" ry="4" cy="7" fill="#188fa8" opacity=".44"/><path d="M-18 0H19L10 8H-9Z" fill="#113958"/><path d="M-3-3V-38L-16-3Z" fill="#fff7db"/><path d="M0-3V-29L15-3Z" fill="#fa6849"/><path d="M-3-41v8l10-4Z" fill="#fdf8e3"/></g>
