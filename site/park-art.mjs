@@ -1,5 +1,5 @@
 // Công viên · đơn vị mét, gốc ở giữa lưới. Không dùng bộ số ngẫu nhiên của trận.
-export function parkArt(T, { W, L, box, std, crowdInst }) {
+export function parkArt(T, { W, L, box, std, cheer }) {
   let seed = 67331;
   const rand = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
   const g = new T.Group();
@@ -39,7 +39,7 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
     x.putImageData(data,0,0);
     return texture(x);
   }
-  const court = paint(512,1024,'#73ad3c'), grass = paint(768,1024,'#62953c',true);
+  const court = paint(512,1024,'#427b96'), grass = paint(768,1024,'#648660',true);
   // Bóng đổ trên nền, chừa vùng thi đấu.
   const shade = surface(768,1024);
   shade.setTransform(768/20,0,0,1024/26,384,512);
@@ -80,8 +80,8 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
     return new T.MeshBasicMaterial({map:texture(x),alphaTest:.42,side:T.DoubleSide});
   }
   const leaves=[
-    foliage(['#153e36','#235c46','#35815a','#63a859','#a1cc65']),
-    foliage(['#224b3a','#377246','#619545','#91b74f','#d6e778'])
+    foliage(['#153e36','#235c46','#35815a','#659968','#a1cc65']),
+    foliage(['#224b3a','#377246','#619545','#98ad6c','#cdd89b'])
   ];
   const bark=std(0x634831),twig=std(0x71573d);
   function branch(a,b,r,d,m){
@@ -115,43 +115,48 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
   }
   for(let i=0;i<15;i++) crown(i*2.5-17,3.6+rand(),-20,6,rand()*.4,leaves[i%2]);
   // Khán đài gỗ hai tầng. Để trống trục nhìn giữa sân.
-  const fans=[], wood=std(0xb78c5c), iron=std(0x304447), dark=std(0x273445),shoe=std(0xe6e4d8);
-  const shirts=[0xeadbbc,0x497998,0xb8624a,0x304969,0xf2f1e4,0x709b86,0xe6ad4e,0x995065];
+  const wood=std(0x93704b),iron=std(0x304447);
   const fanMap=new T.TextureLoader().load('san/park-fans.webp');
   fanMap.colorSpace=T.SRGBColorSpace;fanMap.anisotropy=8;
-  const seats=new T.MeshBasicMaterial({map:fanMap,side:T.DoubleSide,alphaTest:.48,color:0xcedad6});
-  function stand(x,z,ry,count){
+  const seats=[0xdce3e7,0xb7c6cc].map(color=>new T.MeshBasicMaterial({
+    map:fanMap,side:T.DoubleSide,alphaTest:.46,color
+  }));
+  // Mỗi phần tư ảnh là một nhóm riêng. Chừa lối đi, xếp lệch hàng sau.
+  const people=[];
+  function stand(x,z,ry,layout){
     const group=new T.Group();group.position.set(x,0,z);group.rotation.y=ry;g.add(group);
-    const length=count*.71;
+    const length=ry?7.6:5.6;
     shadow(x,z,ry?2:length*.76,ry?length*.76:2,.62);
-    const front=new T.Mesh(new T.PlaneGeometry(length,1.68),seats);
-    front.position.set(0,.79,.35);
-    front.rotation.x=-.19;
-    if(x<0)front.scale.x=-1;
-    group.add(front);
-    for(let row=0;row<2;row++){
-      const y=.48+row*.49;
-      box(group,length,.12,.61,wood,0,y,-row*.85);
-      box(group,length,.12,.85,iron,0,y-.43,.26-row*.85);
-      for(let i=0;i<count;i++){
-        const u=i*.71-length/2+.355;
-        if(i%3===0)box(group,.075,y,.42,iron,u,y/2,-row*.85);
-        if(!row||rand()<.27)continue;
-        const v=-row*.85+.11;
-        fans.push([x+Math.cos(ry)*u+Math.sin(ry)*v,y+.32,z-Math.sin(ry)*u+Math.cos(ry)*v,shirts[Math.floor(rand()*shirts.length)]]);
-        for(const d of [-.105,.105]){
-          box(group,.15,.16,.42,dark,u+d,y+.13,v+.15);
-          box(group,.125,.39,.14,dark,u+d,y-.07,v+.34);
-          box(group,.135,.105,.24,shoe,u+d,y-.285,v+.38);
-        }
-      }
-    }
+    layout.forEach((arr,row)=>{
+      const y=.48+row*.48, depth=-row*.94;
+      box(group,length,.10,.49,wood,0,y,depth);
+      box(group,length,.09,.91,iron,0,y-.43,depth+.23);
+      for(const u of [-.45,0,.45])box(group,.08,y,.42,iron,u*length,y/2,depth);
+      arr.forEach((id,i)=>{
+        if(id<0)return;
+        const h=1.54+rand()*.12;
+        const geo=new T.PlaneGeometry(h*.75,h);
+        const uv=geo.attributes.uv;
+        for(let j=0;j<uv.count;j++)uv.setX(j,(id+(x<0?1-uv.getX(j):uv.getX(j)))/4);
+        const pair=new T.Mesh(geo,seats[row]);
+        pair.position.set(length*((i+.5)/arr.length-.5),y+.26,depth+.24);
+        pair.rotation.order='YXZ';
+        pair.rotation.set(-.22,-ry*.39+(rand()-.5)*.14,0);
+        pair.userData.sway={ax:'z',ph:rand()*6.28,sp:1+rand(),amp:.009};
+        group.add(pair);
+        people.push([pair,y+.26,rand()*6.28]);
+      });
+    });
   }
-  for(const sign of [-1,1]){
-    stand(sign*4.5,-L/2-5.12,0,8);
-    stand(sign*(W/2+6),-4.6,-sign*Math.PI/2,11);
-  }
-  crowdInst(g,fans,true);
+  stand(-4.5,-L/2-5.12,0,[[0,1,3,2],[2,-1,0]]);
+  stand(4.5,-L/2-5.12,0,[[3,2,-1,0],[1,0,3]]);
+  stand(-W/2-6,-4.6,Math.PI/2,[[1,0,2,3,-1],[3,2,-1,1,0]]);
+  stand(W/2+6,-4.6,-Math.PI/2,[[2,3,1,-1,0],[0,-1,2,3,1]]);
+  g.userData.crowd=t=>{
+    const lift=cheer();
+    for(const [pair,y,phase] of people)
+      pair.position.y=y+lift*.065*Math.abs(Math.sin(7*t+phase));
+  };
   // Bảng quảng cáo nghiêng ngoài biên.
   const brand=surface(512,128);
   const bg=brand.createLinearGradient(0,0,512,128);
