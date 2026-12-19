@@ -235,10 +235,23 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home .pc-stats meter::-webkit-meter-optimum-value {background:linear-gradient(90deg,#48cff9,#caff39)}
  #home .pc-special {display:grid;gap:5px;border-left:3px solid var(--lime);padding:11px;background:#cafa4010;border-radius:8px}
  #home .pc-special small {text-transform:uppercase;color:var(--lime);font-weight:800}
- #home .pc-roster {display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
- #home .pc-roster button {padding:6px 0;border:var(--line);border-radius:10px;background:#193251;color:white;font:700 12px var(--sp-font-body)}
- #home .pc-roster img {width:37px;height:37px;border-radius:50%;display:block;margin:0 auto 4px}
- #home .pc-roster [aria-pressed=true] {border-color:var(--lime);background:#355432;color:var(--lime)}
+ #home .pc-roster {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #home .pc-roster button{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;
+  height:clamp(74px,11.8vh,112px);padding:0 0 5px;border:1px solid #60809e;border-radius:8px;
+  background:#edf5ff;color:white;font:800 13px/1.15 var(--sp-font-body);text-shadow:0 1px 3px #000
+ }
+ #home .pc-roster [data-char=moon]{--tint:#ffe9a6}
+ #home .pc-roster [data-char=truu]{--tint:#ffc8c5}
+ #home .pc-roster [data-char=lyn]{--tint:#b9f5e8}
+ #home .pc-roster [data-char=su]{--tint:#ffd5af}
+ #home .pc-roster [data-char=ian]{--tint:#eadbff}
+ #home .pc-roster [data-char=kens]{--tint:#c1e2ff}
+ #home .pc-roster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;border-radius:0;z-index:-2;transform:scale(1.19);transform-origin:50% 4%}
+ #home .pc-roster button::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 55%,#05112050 68%,#031027f5 100%),linear-gradient(90deg,var(--tint),transparent 42% 58%,var(--tint));mix-blend-mode:multiply}
+ #home .pc-roster button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+ #home .pc-roster button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:7px;box-shadow:inset 0 0 0 2px var(--lime)}
+ #home .pc-roster button:focus-visible{outline:2px solid white;outline-offset:1px}
 }
 #over #oDbl {color:#d7eaff;background:#112f50;border:1px solid #3b6288}
 #over #oDbl b,#over #oStats b {font-family:var(--sp-font-head);color:#caff4c}
@@ -517,8 +530,6 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 @media(orientation:landscape) and (min-width:1100px) and (min-height:690px){
  #home.sp-home .sp-team{background:linear-gradient(150deg,#162e4af5,#06172ef5);border:1px solid #466682;border-radius:14px}
  #home.sp-home .pc-stats{display:none}
- #home.sp-home .pc-roster button{border-radius:8px;background:#152942;border:1px solid #456180}
- #home.sp-home .pc-roster [aria-pressed=true]{background:#bafa36;border-color:#dfff92;color:#102315}
  #home.sp-home .sp-stage{padding-top:42px}
 }
 #home.sp-home .sp-ctrls{max-width:none}

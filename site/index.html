@@ -6700,7 +6700,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   if(!$('pcRoster').children.length){
    for(const [id,ch] of Object.entries(CH)){
     const b=document.createElement('button'),img=document.createElement('img');
-    b.type='button';b.dataset.char=id;img.src=AV(id);img.alt='';
+    b.type='button';b.dataset.char=id;img.src=IMG(id);img.alt='';
     b.append(img,ch.name);b.onclick=()=>selectSportChar(id);$('pcRoster').append(b);
    }
   }
