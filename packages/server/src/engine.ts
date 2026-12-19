@@ -8,7 +8,7 @@
 // đều do máy chủ tự mô phỏng và chốt.
 
 import {
-  COURT, scorePoint, humanShot, gradeRelease, serveSpots, serveContact, sideSign, callBounce, farOut, touchesKitchen, MOMENTUM_WINDOW,
+  COURT, scorePoint, humanShot, gradeRelease, serveSpots, serveContact, sideSign, callBounce, farOut, touchesKitchen, MOMENTUM_WINDOW, bodyCross, BODY_GRACE, BODY_TOL, RALLY_DT,
   Trajectory, SHOT_KINDS, type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand,
 } from './shared.js';
 
@@ -126,6 +126,10 @@ interface Ball {
   judged: number;
   /** Số bước đường bay đã xét bóng bay quá xa. */
   farChecked: number;
+  /** Đã xét trúng người tới bước này của đường bay. */
+  bodyChecked: number;
+  /** Lần bóng chạm thân người đã chốt (xét tới now - REWIND), tách khỏi kết quả nảy/ra ngoài đang chờ. */
+  body: { at: number; who: Side } | null;
   /** Lần nảy (hoặc bóng ra xa) kết thúc pha, chờ REWIND giây mới chốt vì cú đánh tới muộn vẫn có thể chặn trước. */
   pending: { at: number; call: BounceCall } | null;
 }
@@ -270,8 +274,55 @@ export class MatchEngine {
       }
       if (!b.pending && el > 15) b.pending = { at: this.now, call: { winner: b.by, reason: 'Bóng nảy 2 lần' } };
     }
-    if (b.pending && this.now >= b.pending.at + REWIND) this.award(b.pending.call.winner, b.pending.call.reason, b.hits, b.pending.at);
+    // trúng người xét sau REWIND giây, khi vị trí người chơi lúc đó đã báo đủ; chờ thêm BODY_TOL cho cú vợt chặn trước thân
+    this.scanBody(this.now - REWIND);
+    if (b.body && (!b.pending || b.body.at < b.pending.at)) {
+      if (this.now >= b.body.at + REWIND + BODY_TOL) this.award((1 - b.body.who) as Side, 'Trúng người', b.hits, b.body.at);
+    } else if (b.pending && this.now >= b.pending.at + REWIND) this.award(b.pending.call.winner, b.pending.call.reason, b.hits, b.pending.at);
   }
+
+  /**
+   * Bóng trúng người (10.C.3) tới thời điểm upTo (giờ máy chủ): xét từng bước đường bay với vị trí người lúc đó.
+   * Trúng trước khi bóng chết (trước kết quả đang chờ) thì thay kết quả: bên kia được điểm.
+   * Người vừa đánh không tính trong BODY_GRACE giây đầu (bóng vừa rời vợt cạnh thân).
+   */
+  private scanBody(upTo: number) {
+    const b = this.ball;
+    if (!b || b.body) return;
+    const r = this.findBody(b, upTo);
+    if (r.hit) b.body = r.hit;
+    b.bodyChecked = r.next;
+  }
+
+  /**
+   * Tìm lần bóng chạm thân đầu tiên từ bước b.bodyChecked tới upTo (không quá lúc bóng chết theo kết quả đang chờ),
+   * theo lịch sử vị trí hiện có. Không ghi gì vào bóng: cú đánh bị từ chối không được làm đổi phán quyết về sau.
+   */
+  private findBody(b: Ball, upTo: number): { hit: { at: number; who: Side } | null; next: number } {
+    const lim = Math.min(upTo, b.pending ? b.pending.at : Infinity) - b.t0;
+    b.tr.extend(lim);
+    let i = b.bodyChecked;
+    for (; i < b.tr.steps && (i + 1) * RALLY_DT <= lim + 1e-9; i++) {
+      const a = b.tr.states[i].p, c = b.tr.states[i + 1].p;
+      let best = -1, who: Side | null = null;
+      for (const q of [0, 1] as Side[]) {
+        if (q === b.by && (i + 1) * RALLY_DT <= BODY_GRACE) continue;
+        const f = bodyCross(a, c, this.posAt(q, b.t0 + (i + 1) * RALLY_DT));
+        if (f >= 0 && (best < 0 || f < best)) { best = f; who = q; }
+      }
+      if (best >= 0 && who !== null) {
+        const at = b.t0 + (i + best) * RALLY_DT;
+        if (!b.pending || at < b.pending.at) return { hit: { at, who }, next: i + 1 };
+      }
+    }
+    return { hit: null, next: i };
+  }
+
+  /** Lúc bóng chết: lần nảy/ra ngoài đang chờ hoặc lần trúng người đã chốt, cái nào sớm hơn. */
+  private deadAt(b: Ball): number {
+    return Math.min(b.pending ? b.pending.at : Infinity, b.body ? b.body.at : Infinity);
+  }
+
 
   private award(w: Side, reason: string, hits: number, at: number, final = false) {
     // bên thắng có người vừa vô lê còn trong khoảng đà: giữ kết quả, chưa ghi điểm (chỉ ghi một lần)
@@ -360,7 +411,7 @@ export class MatchEngine {
     while (h.length > 2 && h[1].t < this.now - HISTORY) h.shift();
     // đà sau vô lê (USA Pickleball 2026, 11.A.2): trong MOMENTUM_WINDOW giây sau cú vô lê, chân chạm vùng bếp là lỗi
     const va = this.volleyAt[side], b = this.ball, held = this.hold && this.hold.w === side ? this.hold : null;
-    const live = this.phase === 'rally' && ((b && (!b.pending || ts < b.pending.at)) || held);
+    const live = this.phase === 'rally' && ((b && ts < this.deadAt(b)) || held);
     if (va >= 0 && live && ts >= va && ts - va <= MOMENTUM_WINDOW && touchesKitchen(z)) {
       const hits = b ? b.hits : held!.hits;
       this.hold = null;
@@ -391,7 +442,7 @@ export class MatchEngine {
     const seq = ++this.seq;
     this.hitCount[by]++;
     if (!serve) this.strokeCount[by]++;
-    this.ball = { tr: new Trajectory(p, v, w), t0, by, hits, seq, kind, judged: 0, farChecked: 0, pending: null };
+    this.ball = { tr: new Trajectory(p, v, w), t0, by, hits, seq, kind, judged: 0, farChecked: 0, bodyChecked: 0, body: null, pending: null };
     const ev: EngineEvent = { type: 'launch', t: t0, seq, by, hits, kind, serve, p: { ...p }, v: { ...v }, w };
     this.lastLaunch = ev;
     this.events.push(ev);
@@ -413,8 +464,13 @@ export class MatchEngine {
     if (t > this.now + FUTURE_SLACK) return this.reject(side, 'future');
     if (t < this.now - REWIND) return this.reject(side, 'stale');
     if (t < b.t0 + 0.05) return this.reject(side, 'too-early');
+    // bóng đã chết theo nảy hoặc ra ngoài: không còn ưu tiên vợt
     if (b.pending && t >= b.pending.at) return this.reject(side, 'too-late');
     const tc = Math.min(t, this.now);
+    // bóng đã trúng người trước lúc chạm vợt thì pha đã kết thúc, trừ khi chính người này chạm vợt trong BODY_TOL
+    // (vợt chặn trước thân). Chỉ xét thử, không ghi: cú bị từ chối không làm đổi kết quả khi vị trí báo trễ tới sau.
+    const bd = b.body ?? this.findBody(b, tc).hit;
+    if (bd && t >= bd.at && !(bd.who === side && t < bd.at + BODY_TOL)) return this.reject(side, 'too-late');
     const el = tc - b.t0;
     const st = b.tr.at(el);
     const s = sideSign(side);

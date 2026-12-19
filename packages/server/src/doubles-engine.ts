@@ -6,7 +6,7 @@
 // Không phụ thuộc Colyseus. Đồng hồ là thời gian mô phỏng (giây), chỉ chạy khi phòng gọi advance().
 
 import {
-  COURT, scorePoint, humanShot, gradeRelease, sideSign, callBounce, farOut, planContact, Trajectory, SHOT_KINDS, touchesKitchen, MOMENTUM_WINDOW,
+  COURT, scorePoint, humanShot, gradeRelease, sideSign, callBounce, farOut, planContact, Trajectory, SHOT_KINDS, touchesKitchen, MOMENTUM_WINDOW, bodyCross, BODY_GRACE, BODY_TOL, RALLY_DT,
   SEATS, TEAM_SEATS, teamOf, seatMate, startDoubles, receiverOf, doublesSpots, serverNumber, assignBall, assignSlack, maySave,
   type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand, type Seat, type DoublesState,
   type Assignment, type AssignCandidate, type AssignWhy,
@@ -100,6 +100,10 @@ interface Ball2 {
   kind: string;
   judged: number;
   farChecked: number;
+  /** Đã xét trúng người tới bước này của đường bay. */
+  bodyChecked: number;
+  /** Lần bóng chạm thân người đã chốt (xét tới now - REWIND), tách khỏi kết quả nảy/ra ngoài đang chờ. */
+  body: { at: number; who: Seat } | null;
   pending: { at: number; call: BounceCall } | null;
   assign: Assignment | null;
 }
@@ -262,13 +266,59 @@ export class DoublesEngine {
       }
       if (!b.pending && el > 15) b.pending = { at: this.now, call: { winner: b.team, reason: 'Bóng nảy 2 lần' } };
     }
-    if (b.pending && this.now >= b.pending.at + REWIND) {
+    // trúng người xét sau REWIND giây, khi vị trí người chơi lúc đó đã báo đủ; chờ thêm BODY_TOL cho cú vợt chặn trước thân
+    this.scanBody(this.now - REWIND);
+    if (b.body && (!b.pending || b.body.at < b.pending.at)) {
+      if (this.now >= b.body.at + REWIND + BODY_TOL) this.award((1 - teamOf(b.body.who)) as Side, 'Trúng người', b.body.who, b.hits, b.body.at);
+    } else if (b.pending && this.now >= b.pending.at + REWIND) {
       const c = b.pending.call;
       // lỗi của bên đánh: người vừa đánh; bên nhận để bóng nảy 2 lần: người được phân công
       const fault = c.winner === b.team ? (b.assign?.seat ?? null) : b.by;
       this.award(c.winner, c.reason, fault, b.hits, b.pending.at);
     }
   }
+
+  /**
+   * Bóng trúng người (10.C.3) tới thời điểm upTo, cả bốn người, kể cả đồng đội của người vừa đánh (xem engine.ts).
+   * Trúng trước khi bóng chết thì thay kết quả: đội kia được điểm.
+   */
+  private scanBody(upTo: number) {
+    const b = this.ball;
+    if (!b || b.body) return;
+    const r = this.findBody(b, upTo);
+    if (r.hit) b.body = r.hit;
+    b.bodyChecked = r.next;
+  }
+
+  /**
+   * Tìm lần bóng chạm thân đầu tiên từ bước b.bodyChecked tới upTo (không quá lúc bóng chết theo kết quả đang chờ),
+   * theo lịch sử vị trí hiện có. Không ghi gì vào bóng: cú đánh bị từ chối không được làm đổi phán quyết về sau.
+   */
+  private findBody(b: Ball2, upTo: number): { hit: { at: number; who: Seat } | null; next: number } {
+    const lim = Math.min(upTo, b.pending ? b.pending.at : Infinity) - b.t0;
+    b.tr.extend(lim);
+    let i = b.bodyChecked;
+    for (; i < b.tr.steps && (i + 1) * RALLY_DT <= lim + 1e-9; i++) {
+      const a = b.tr.states[i].p, c = b.tr.states[i + 1].p;
+      let best = -1, who: Seat | null = null;
+      for (const q of SEATS) {
+        if (q === b.by && (i + 1) * RALLY_DT <= BODY_GRACE) continue;
+        const f = bodyCross(a, c, this.posAt(q, b.t0 + (i + 1) * RALLY_DT));
+        if (f >= 0 && (best < 0 || f < best)) { best = f; who = q; }
+      }
+      if (best >= 0 && who !== null) {
+        const at = b.t0 + (i + best) * RALLY_DT;
+        if (!b.pending || at < b.pending.at) return { hit: { at, who }, next: i + 1 };
+      }
+    }
+    return { hit: null, next: i };
+  }
+
+  /** Lúc bóng chết: lần nảy/ra ngoài đang chờ hoặc lần trúng người đã chốt, cái nào sớm hơn. */
+  private deadAt(b: Ball2): number {
+    return Math.min(b.pending ? b.pending.at : Infinity, b.body ? b.body.at : Infinity);
+  }
+
 
   /** Lần đầu chân một người vô lê của đội chạm bếp trong khoảng đà, theo lịch sử vị trí (xem engine.ts), hoặc null. */
   private momentumTouch(team: Side): { t: number; seat: Seat } | null {
@@ -358,7 +408,7 @@ export class DoublesEngine {
     while (h.length > 2 && h[1].t < this.now - HISTORY) h.shift();
     // đà sau vô lê (USA Pickleball 2026, 11.A.2): trong MOMENTUM_WINDOW giây sau cú vô lê, chân chạm vùng bếp là lỗi
     const va = this.volleyAt[s], b = this.ball, held = this.hold && this.hold.w === teamOf(s) ? this.hold : null;
-    const live = this.phase === 'rally' && ((b && (!b.pending || ts < b.pending.at)) || held);
+    const live = this.phase === 'rally' && ((b && ts < this.deadAt(b)) || held);
     if (va !== undefined && live && ts >= va && ts - va <= MOMENTUM_WINDOW && touchesKitchen(z)) {
       const hits = b ? b.hits : held!.hits;
       this.hold = null;
@@ -389,7 +439,7 @@ export class DoublesEngine {
     const st = this.stats[by];
     if (this.controller[by] === 'bot') st.botHits++;
     else { st.hits++; if (!serve) { st.strokes++; this.rallyActive.add(by); } }
-    this.ball = { tr: new Trajectory(p, v, w), t0, by, team, hits, shot, kind, judged: 0, farChecked: 0, pending: null, assign: null };
+    this.ball = { tr: new Trajectory(p, v, w), t0, by, team, hits, shot, kind, judged: 0, farChecked: 0, bodyChecked: 0, body: null, pending: null, assign: null };
     const ev: Event2 = { type: 'launch', t: t0, rallyId: this.rallyId, shot, by, team, hits, kind, serve, p: { ...p }, v: { ...v }, w };
     this.lastLaunch = ev;
     this.events.push(ev);
@@ -431,8 +481,13 @@ export class DoublesEngine {
     if (t > this.now + FUTURE_SLACK) return this.reject(s, 'future');
     if (t < this.now - REWIND) return this.reject(s, 'stale');
     if (t < b.t0 + 0.05) return this.reject(s, 'too-early');
+    // bóng đã chết theo nảy hoặc ra ngoài: không còn ưu tiên vợt
     if (b.pending && t >= b.pending.at) return this.reject(s, 'too-late');
     const tc = Math.min(t, this.now);
+    // bóng đã trúng người trước lúc chạm vợt thì pha đã kết thúc, trừ khi chính người này chạm vợt trong BODY_TOL
+    // (vợt chặn trước thân). Chỉ xét thử, không ghi: cú bị từ chối không làm đổi kết quả khi vị trí báo trễ tới sau.
+    const bd = b.body ?? this.findBody(b, tc).hit;
+    if (bd && t >= bd.at && !(bd.who === s && t < bd.at + BODY_TOL)) return this.reject(s, 'too-late');
     const el = tc - b.t0;
     const st = b.tr.at(el);
     const sg = sideSign(side);
