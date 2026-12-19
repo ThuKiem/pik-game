@@ -23,8 +23,13 @@ await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localS
 await page.goto(URL0);
 await page.waitForFunction(() => document.querySelector('#pcRoster button') && window.__pik && window.__pik.wt, null, { timeout: 120000 });
 const before = await page.evaluate(() => ({ slot: document.getElementById('hTourSlot').disabled }));
-check('nút World Tour ở sảnh vẫn khóa', before.slot === true, before);
+check('chưa có màn Tour: nút sảnh vẫn khóa', before.slot === true, before);
 const pre = await page.evaluate(() => JSON.parse(localStorage.getItem('pik3d')));
+// mở công khai: nút sáng khi màn Tour đăng ký; bấm gọi màn Tour
+await page.evaluate(() => window.__pik.wt.ui(() => { window.__wtOpened = (window.__wtOpened || 0) + 1; }));
+await page.waitForFunction(() => !document.getElementById('hTourSlot').disabled, null, { timeout: 10000 }).catch(() => {});
+const op = await page.evaluate(() => { const b = document.getElementById('hTourSlot'); b.click(); return { dis: b.disabled, act: document.getElementById('hTourAct').textContent, opened: window.__wtOpened }; });
+check('màn Tour đăng ký: nút sảnh sáng, Khám phá, bấm mở màn Tour', !op.dis && op.act === 'Khám phá' && op.opened === 1, op);
 
 // 1. vào trận Cipu
 const st = await page.evaluate(() => window.__pik.wt.start('cipu-open', 'moon'));
@@ -59,15 +64,21 @@ check('Vòng tiếp vào Chung kết', /Chung kết/.test(tag2), tag2);
 await page.evaluate(() => { window.__pik.score([7, 11]); window.__pik.showOver(1); });
 await page.waitForTimeout(300);
 const ov2 = await page.evaluate(() => ({ t: document.getElementById('oT').textContent, btns: [...document.querySelectorAll('#tourOver button')].map(b => b.textContent) }));
-check('thua: dừng giải, chỉ Về sảnh', /Dừng ở Chung kết/.test(ov2.t) && ov2.btns.length === 1 && /Về sảnh/.test(ov2.btns[0]), ov2);
+check('thua: dừng giải, chỉ Về World Tour', /Dừng ở Chung kết/.test(ov2.t) && ov2.btns.length === 1 && /Về World Tour/.test(ov2.btns[0]), ov2);
 await page.evaluate(() => [...document.querySelectorAll('#tourOver button')][0].click());
 await page.waitForTimeout(300);
-const back = await page.evaluate(() => ({ home: !document.getElementById('home').hidden, tag: document.getElementById('tourTag').hidden, prefs: JSON.parse(localStorage.getItem('pik3d')), wallet: localStorage.getItem('pik_wallet'), wt: window.__pik.wt.state() }));
-check('Về sảnh: trả lại nhân vật, mức, luật; ẩn nhãn Tour; không ghi ví', back.home && back.tag && !back.wt.on && back.prefs.me === pre.me && back.prefs.diff === pre.diff && back.prefs.rules === pre.rules && back.wallet === '7', { back, pre });
+const back = await page.evaluate(() => ({ opened: window.__wtOpened, home: !document.getElementById('home').hidden, tag: document.getElementById('tourTag').hidden, prefs: JSON.parse(localStorage.getItem('pik3d')), wallet: localStorage.getItem('pik_wallet'), wt: window.__pik.wt.state() }));
+await page.waitForTimeout(200);
+const hp = await page.evaluate(() => ({ act: document.getElementById('hTourAct').textContent, prog: document.getElementById('hTourProgTxt').textContent }));
+check('sảnh sau khi dừng giải: Khám phá lại', hp.act === 'Khám phá', hp);
+check('Về World Tour: mở lại màn Tour; trả lại nhân vật, mức, luật; ẩn nhãn Tour; không ghi ví', back.opened === 2 && back.home && back.tag && !back.wt.on && back.prefs.me === pre.me && back.prefs.diff === pre.diff && back.prefs.rules === pre.rules && back.wallet === '7', { back, pre });
 
 // 5. trận đôi Hội An với đồng đội đã khóa
 await page.evaluate(() => { const k = 'pik_wt_v1:guest', s = JSON.parse(localStorage.getItem(k)); s.open.push('lantern-masters'); localStorage.setItem(k, JSON.stringify(s)); });
 const st2 = await page.evaluate(() => window.__pik.wt.start('lantern-masters', 'moon', 'su'));
+await page.evaluate(() => window.__pik.wt.refresh()); await page.waitForTimeout(200);
+const hp2 = await page.evaluate(() => ({ act: document.getElementById('hTourAct').textContent, prog: document.getElementById('hTourProgTxt').textContent }));
+check('sảnh khi đang dở giải: Tiếp tục, chặng và nhân vật', hp2.act === 'Tiếp tục' && /^Chặng 3 · /.test(hp2.prog), hp2);
 const m2 = await page.evaluate(() => window.__pik.wt.play('lantern-masters'));
 await page.waitForFunction(() => window.__pik.wt.state().on && document.getElementById('loading').hidden && !document.getElementById('hud').hidden, null, { timeout: 120000 });
 const dd = await page.evaluate(() => ({ dbl: document.body.classList.contains('dbl'), nP: document.getElementById('nP').textContent, nA: document.getElementById('nA').textContent }));

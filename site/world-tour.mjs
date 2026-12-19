@@ -2,7 +2,7 @@
 // Giao diện (world-tour-ui.*, Antigravity) gọi API của createWorldTour; phần nối trận vào index.html làm ở PR sau.
 // Hợp đồng dữ liệu: https://github.com/ThuKiem/pik-game/issues/122 (bình luận "Claude nhận phần logic"), docs/world-tour.md.
 
-export const WT_PUBLIC = false; // bản công khai giữ "World Tour · Sắp mở" tới khi Trung duyệt mở
+export const WT_PUBLIC = true; // Trung duyệt mở 19/12 19:21. Nút sảnh chỉ sáng khi màn Tour (#139) đã đăng ký qua __pik.wt.ui
 
 // ---- Mùa 1 (WORLD-TOUR-8.md, Trung duyệt A–D 19/12/2026): 4 chặng Việt Nam, 4 chặng quốc tế, Vừa → Khó → Pro.
 // Địa điểm và độ khó đã duyệt; điểm và điều kiện chặng 5–8 là cấu hình thử cân bằng.
