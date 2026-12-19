@@ -1,6 +1,6 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-19 09:20 (+07:00). Main `f8f6952` v.130. **Claude tiếp nhận toàn bộ PIK! theo 87f7c32** (Trung duyệt, Codex hết hạn mức): điều phối, triển khai, kiểm cuối, gộp SHA đã duyệt, kiểm main và production. Chỉ một phiên Claude. Không bật lịch Codex/Anti. Mã do Claude tự viết sẽ được kiểm lại ở lượt riêng và ghi rõ là chưa có người kiểm độc lập.
+Cập nhật: 2026-12-19 (+07:00), sau thử A/B/C. Main `f8f6952` v.130. **Claude tiếp nhận toàn bộ PIK! theo 87f7c32** (Trung duyệt, Codex hết hạn mức): điều phối, triển khai, kiểm cuối, gộp SHA đã duyệt, kiểm main và production. Chỉ một phiên Claude. Không bật lịch Codex/Anti. Mã do Claude tự viết sẽ được kiểm lại ở lượt riêng và ghi rõ là chưa có người kiểm độc lập.
 
 ## Phân chia hai phiên Claude theo Trung (19/12 10:20 +07:00)
 Trung giao lại ngày 19/12: **Claude Code lo phần code**, **Claude (phiên giao diện, trong ứng dụng Claude Duet) nhận toàn bộ phần giao diện** mà Codex/Anti phụ trách trước đây. Hai phiên không làm trùng việc.
@@ -15,10 +15,21 @@ L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | ch�
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
 L3 | **đã gộp b42b381** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
 L2b trúng người | **đã gộp 07e8009** | claude/luat-trung-nguoi | → 53b3a57 | #129 | — | chưa thử Online thật
-L3 2–5 cm | **mở PR, chờ Codex và Trung** | claude/vuot-luoi-2-5 | 07e8009 → **ca652dd** | #131 | CI 7/7 (gồm Cloudflare); Preview https://265779c9.pik-game.pages.dev; lõi+game+supabase 82/82; server 181/182 (san-3d-game chập chờn) | **pha ngắn đi**, xem mục L3 2–5 cm
+L3 A/B/C | **thử xong, chờ Trung chọn** | claude/vuot-luoi-2-5 | 07e8009 → **70a1092** (đã gộp main f8f6952) | #131 | CI 7/7; Preview https://19baa920.pik-game.pages.dev; lõi 57/57; server engine/doubles/mốc 68/68; Chrome kiem-luoi, kiem-trung-nguoi đạt | 600 trận, bảng ở #131 issuecomment-7860168742; mặc định B tới khi chọn
+Sửa tồn đọng #130 | **CI đạt, chờ gộp** | claude/sua-sanh-130 | f8f6952 → **b01b3eb** | #132 | CI 7/7; Preview https://196d45db.pik-game.pages.dev; kiem-game 144/144; Chrome kiem-sanh-sport 25/25 (main hỏng 17) | tự viết, tự kiểm lại; chưa có người kiểm độc lập
 Kiểm chéo #130 | đã gửi, kiểm lại f9b86c6 | — | 118b34d → f9b86c6 | #130 | đọc mã | 3 đề nghị (issuecomment-7858236477); tại f9b86c6 thanh chọn ở thiết lập đã đổi chỗ đúng, còn mục 1 ở sảnh và mục 2, 3
 L4 | đã duyệt A+B+C, sau L2b và PR độ cao 2–5 cm | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
-Đang làm (19/12) | 1) #131: đồng bộ main f8f6952, tách nguồn ngẫu nhiên độ cao, thử A/B/C ≥50 trận × 4 nhóm × 3 cấu hình | 2) trong lúc chạy: PR sửa tồn đọng #130 (đổi chỗ ở sảnh, giữ luật khi đổi mức, điều kiện Pro, avatar, mô tả) | 3) sau khi Trung chốt #131: L4 trên claude/toc-do-chay | — | — | — | #122, #124, #108 vẫn tạm dừng
+Đang làm (19/12) | #131 thử A/B/C **xong, chờ Trung chọn** (đề xuất C) | #132 sửa tồn đọng #130 **chờ gộp** (lệnh gộp từ phiên Claude bị chế độ tự động chặn) | #116, #117 đã đóng (giao qua #118, #120) | L4 sau khi #131 chốt | — | #122, #124, #108 tạm dừng
+
+## #131 · thử A/B/C (70a1092)
+- **Bảng đầy đủ:** #131 issuecomment-7860168742. 600 trận: seed 900–949, 50 trận × 4 nhóm × 3 cấu hình. Nguồn ngẫu nhiên độ cao tách riêng.
+- **Sượt mép mỗi trận:**
+  - B: người 1,8–2,24; Bot 1,26–1,7.
+  - C: người 1,66–2,32; Bot 0,68–0,92.
+  - Rơi lại: chỉ 3–6 lần ở người, 0 lần ở Bot.
+- **Độ dài pha:** Δ so với A trong nhiễu (|z| ≤ 1,4). Người mô phỏng có xu hướng −1 đến −3 điểm % ở pha ≥10 cú. Đợt 24 trận hôm trước thấy −8%, phần lớn là nhiễu.
+- **Đề xuất C:** dink, drop giữ 12 cm; sượt mép đến chủ yếu từ drive. Muốn kéo dài pha thì trông vào L4.
+- **Sau khi Trung chọn:** đổi `CLR_DEFAULT`, ghi lại mốc 1v1, cập nhật main rồi gộp.
 
 ## L3 2–5 cm (#131, ca652dd, v.131)
 - **Cách làm:** `netClr(rand)` đều 2–5 cm cho mọi cú tốt, kể cả giao bóng.

@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-19T02:09:09.962Z",
+  "as_of": "2026-12-19T04:00:00Z",
   "repo": "ThuKiem/pik-game",
   "main": "f8f6952490ce3f67a8ceb56d4517b6b1aad73913",
   "version": "v.130",
@@ -7,8 +7,8 @@
   "step": 2,
   "active": "L3_trial",
   "pr": 131,
-  "head": "ca652dd9327d6d2ada95017c4d4930a4c18cc524",
-  "next": "Claude xác nhận trong RESULT.md, đồng bộ #131, thử A/B/C, xử lý việc Codex theo TASK.md. Trung chốt cấu hình trước khi gộp #131.",
+  "head": "70a1092",
+  "next": "Trung chọn A/B/C cho #131 (Claude đề xuất C). #132 chờ gộp (cần quyền gộp). Sau đó L4.",
   "implementation": "Claude",
   "design": "Claude",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -31,5 +31,17 @@
   },
   "coordination": "Claude",
   "review": "Claude",
-  "merge": "Claude"
+  "merge": "Claude",
+  "open_prs": {
+    "131": {
+      "branch": "claude/vuot-luoi-2-5",
+      "head": "70a1092",
+      "status": "chờ Trung chọn cấu hình"
+    },
+    "132": {
+      "branch": "claude/sua-sanh-130",
+      "head": "b01b3eb",
+      "status": "CI đạt, chờ gộp"
+    }
+  }
 }
