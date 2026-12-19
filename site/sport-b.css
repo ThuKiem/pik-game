@@ -1,0 +1,566 @@
+/* Sport B, gắn vào phần tử thật, không đổi dữ liệu hay vùng điều khiển 3D. */
+#home.sp-home,#setup,#over,#pause,#settings {
+ --sp-font-head:"Be Vietnam Pro",sans-serif;
+ --gold:linear-gradient(155deg,#ffdf38,#ff990c 82%);
+ --night:linear-gradient(145deg,#142d4bfa,#07152bf7);
+ --line:1px solid #7195bc70;
+ --lime:#c5ff3e;
+ font-family:"Be Vietnam Pro",sans-serif;
+}
+#home.sp-home {
+ background:linear-gradient(transparent 53%,#0a3824a8 72%,#061729 79%),url(san/park-sun.webp) center top/126% 78% no-repeat;
+}
+#home.sp-home .sp-hero {position:relative}
+#home.sp-home .sp-brand {position:absolute;left:0;top:4px;align-items:flex-start;pointer-events:none}
+#home.sp-home .sp-logo-word {
+ font-family:"Exo 2",sans-serif;font-weight:900;background:linear-gradient(#fff9d7,#ffcf56 62%,#fa8a0b);
+ background-clip:text;color:transparent;-webkit-text-stroke:.7px #975410;text-shadow:none;
+ filter:drop-shadow(0 2px #7c4004) drop-shadow(0 2px 2px #623f15a8);
+}
+#home.sp-home .sp-logo-ball {filter:drop-shadow(0 0 6px #cfff41)}
+#home.sp-home .sp-top,#home.sp-home .sp-actions {
+ background:var(--night);border:var(--line);border-radius:14px;box-shadow:0 5px 15px #03163952;
+}
+#home.sp-home .sp-actions {padding:9px}
+#home.sp-home .sp-top {padding:0 3px}
+#home.sp-home :is(.sp-acc,.sp-star,.sp-set) {background:transparent;box-shadow:none;border:0}
+#home.sp-home .sp-star {color:#ffdb48}
+#home.sp-home .sp-wardrobe {background:linear-gradient(135deg,#daff42,#aaf428);border:0;box-shadow:inset 0 1px 1px white;border-radius:9px}
+#home.sp-home .sp-slot {--sp-slot-bleed:0px}
+#home.sp-home #hTourSlot {
+ border:1px solid #ffdd87;border-radius:10px;
+ box-shadow:inset 3px 0 9px #ffcc3855,inset -3px 0 9px #44d9fc55;
+}
+#home.sp-home #hTourSlot::after {
+ content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;
+ background:linear-gradient(105deg,#ffd35b,transparent 44%,#60e4e6);
+ mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude;
+ pointer-events:none;
+}
+#home.sp-home .sp-card {background:linear-gradient(125deg,#203655,#12233e);border:var(--line);color:white;border-radius:10px}
+#home.sp-home .sp-card::after {display:none}
+#home.sp-home .sp-card-body .sp-card-ttl {color:white;font-weight:800}
+#home.sp-home .sp-card-body .sp-card-sub {color:#b6d1ee;font-weight:500}
+#home.sp-home .sp-card-ic {color:#ffda50;background:#ffda5020;border-radius:7px;padding:4px}
+#home.sp-home :is(#bPrac,#bDaily) .sp-card-ic {color:#c5ff49;background:#bfff4220}
+#home.sp-home .sp-card-ic svg {color:inherit;fill:none}
+#home.sp-home .sp-custom {background:#0a1931;border:var(--line)}
+#home.sp-home .sp-custom svg {color:#ffdc4d}
+#home.sp-home .sp-cta,#setup #bGo,#over #bAgain {
+ background:var(--gold);color:#442000;border:1px solid #ffd840;
+ box-shadow:inset 0 1px #fff6ad,inset 0 -3px #c96711,0 4px 10px #03132755;
+}
+#home.sp-home .sp-cta-title {font-weight:800}
+#home.sp-home .sp-char-ctl,#home.sp-home .sp-pad {background:#06182bed;border:var(--line)}
+#home.sp-home .sp-stats {background:#081a30df;border:var(--line)}
+#home.sp-home .sp-stat-bar i {background:linear-gradient(90deg,#62dded,#ceff32)}
+#home.sp-home #hBig {filter:drop-shadow(5px 4px 3px #14340942)}
+@media (orientation:portrait) and (max-height:690px) {
+ #home.sp-home {background-size:100% 100%,113% 64%}
+ #home.sp-home .sp-actions {padding:5px;gap:5px}
+ #home.sp-home .sp-logo-word {font-size:25px}
+ #home.sp-home .sp-card {padding:4px 6px}
+}
+@media (orientation:landscape) {
+ #home.sp-home {background:linear-gradient(90deg,transparent 31%,#071629 54%),url(san/park-sun.webp) left center/54% 100% no-repeat}
+ #home.sp-home .sp-top {background:transparent;box-shadow:none;border:0}
+ #home.sp-home .sp-acc,#home.sp-home .sp-top-r {background:#0a1b33ef;border-radius:11px}
+ #home.sp-home .sp-actions {align-self:center;width:100%;padding:12px}
+}
+@media (orientation:landscape) and (max-height:360px) {
+ #home.sp-home .sp-actions {padding:6px}
+ #home.sp-home .sp-card {padding:4px}
+ #home.sp-home .sp-logo-word {font-size:22px}
+}
+@media (min-width:900px) and (min-height:541px) {
+ #home.sp-home {background:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580),url(san/park-sun.webp) center/100% 100%}
+ #home.sp-home .sp-actions {padding:18px}
+ #home.sp-home .sp-card {min-height:66px}
+}
+
+/* Thiết lập */
+#setup.sp-sub {background:radial-gradient(ellipse at 45% 25%,#152c50,#061124 77%);color:#fff}
+#setup.sp-sub .col {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;
+ grid-template-areas:"top top" "vs vs" "fmt rules" "team team" "lvl lvl" "court court" "start start";
+ width:100%;max-width:540px;gap:12px 8px;margin:auto;min-height:0;
+}
+#setup .col>* {min-width:0}
+#setup.sp-sub .top {grid-area:top;position:static;padding:0;margin:0;background:none;border:0;min-height:44px}
+#setup.sp-sub .ttl {font-size:21px;font-weight:800}
+#setup.sp-sub .vs {grid-area:vs;min-height:94px;gap:4px;padding:8px;background:linear-gradient(90deg,#05142de8,#07183375,#05142de8),var(--court-img,url(san/park-sun.webp)) center 60%/cover;border:var(--line);border-radius:14px}
+#setup .vs .x {font:900 italic 27px "Exo 2",sans-serif;color:var(--lime);text-shadow:0 0 10px #cafa4744}
+#setup.sp-sub .vs :is(.su-me-btn,.su-ai-box) {min-width:0;flex:1;flex-wrap:wrap;justify-content:center;gap:2px;padding:3px;min-height:44px}
+#setup .vs .av {height:36px;width:36px;flex:none;border-radius:50%}
+#setup .vs #vsMate,#setup .vs #vsAi {margin-left:-7px}
+#setup .vs :is(.su-me-txt,#vsAiN) {order:2;flex-basis:100%;text-align:center;font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#setup .vs .su-me-txt small {font-size:10px;color:var(--lime)}
+#setup .su-format {grid-area:fmt}
+#setup .su-rules {grid-area:rules}
+#setup .su-roster {grid-area:team}
+#setup .su-level {grid-area:lvl}
+#setup .grid2 {grid-area:court}
+#setup .su-start {grid-area:start;display:grid;grid-template-columns:1.7fr 1fr;gap:6px}
+#setup.sp-sub .lbl {color:#c0d5ed;font:800 11px/1.25 var(--sp-font-head);margin:0 0 5px;padding:0}
+#setup.sp-sub .seg {display:flex;padding:0;border:var(--line);border-radius:10px;background:#162641}
+#setup.sp-sub .seg button {min-height:46px;min-width:0;padding:3px 1px;flex:1;font-size:12px}
+#setup.sp-sub .seg small {font-size:10px}
+#setup.sp-sub .seg [aria-checked=true],#setup.sp-sub .opp [aria-pressed=true] {background:var(--lime);color:#102034}
+#setup #mateBox {margin-bottom:8px}
+#setup.sp-sub .opp {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;padding:0;margin:0}
+#setup.sp-sub .opp button {display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;min-height:51px;font-size:10px;padding:3px 0;border:var(--line);background:#172943;color:white}
+#setup .opp button .av {width:27px;height:27px}
+#setup.is-doubles #opp button:last-child {font-size:10px;line-height:1.2;white-space:normal}
+#setup #lvls {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#setup.sp-sub #lvls .lv {display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:53px;font-size:0;padding:4px 0;background:#162640;border:var(--line);color:white}
+#setup #lvls .lv :is(span,small) {display:none}
+#setup #lvls .lv b {font-size:14px;line-height:1.1;text-align:center;min-width:0;width:auto}
+#setup #lvls .lv::after {content:"";display:block;width:32px;height:5px;background:repeating-linear-gradient(90deg,var(--lime) 0 6px,transparent 6px 8px);position:static}
+#setup #lvls [data-k=easy]::after {clip-path:inset(0 75% 0 0)}
+#setup #lvls [data-k=mid]::after {clip-path:inset(0 50% 0 0)}
+#setup #lvls [data-k=hard]::after {clip-path:inset(0 25% 0 0)}
+#setup.sp-sub #lvls .lv[aria-pressed=true] {background:linear-gradient(145deg,#40592b,#142939);border:1px solid #c9fa73;color:#ceff67;box-shadow:0 0 12px #c9ff412c}
+#setup #suLevelHelp {color:#bfd6ed;font:500 11px/1.4 var(--sp-font-body);margin-top:6px}
+#setup.sp-sub .tile {padding:7px 4px;min-height:63px;background:#162943;color:white;border:var(--line)}
+#setup #bCourt {background:linear-gradient(#02122666,#021226db),var(--court-img,url(san/park-sun.webp)) center/cover;border-color:#bffa47}
+#setup .tile span {font-size:10px;color:#d2e7ff}
+#setup .tile b {font-size:14px}
+#setup.sp-sub .su-start button {margin:0;border-radius:10px;min-height:50px;font-size:14px;font-weight:800;padding:6px}
+#setup #bWatch {background:#172946;border:var(--line);color:white}
+#setup #bGo {text-transform:uppercase}
+@media (max-height:730px) {
+ #setup.sp-sub .col {gap:6px}
+ #setup.sp-sub .vs {min-height:56px;padding:3px}
+ #setup .vs .av {width:28px;height:28px}
+ #setup .vs .su-me-txt small {display:none}
+ #setup.sp-sub .opp button {min-height:44px;padding:0}
+ #setup.sp-sub #lvls .lv,#setup.sp-sub .su-start button {min-height:44px}
+ #setup .tile span:last-child {display:none}
+ #setup.sp-sub .tile {min-height:46px;padding:3px}
+ #setup.sp-sub .lbl {font-size:10px;margin-bottom:2px}
+ #setup #mateBox {margin-bottom:4px}
+ #setup #suLevelHelp {font-size:10px;margin-top:3px}
+}
+@media (orientation:landscape) {
+ #setup.sp-sub .col {
+  max-width:1040px;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-areas:"top top top top" "vs vs vs vs" "fmt rules lvl lvl" "team team court court" "team team start start";
+  align-items:center;column-gap:10px;
+ }
+}
+@media (orientation:landscape) and (max-height:540px) {
+ #setup.sp-sub .col {grid-template-areas:"top top vs vs" "fmt rules lvl lvl" "team team court court" "team team start start";gap:7px}
+ #setup.sp-sub .top {min-height:44px}
+ #setup.sp-sub .vs {min-height:48px;padding:1px}
+ #setup .vs .av {width:23px;height:23px}
+ #setup .vs :is(.su-me-txt,#vsAiN) {font-size:10px}
+ #setup.sp-sub .vs :is(.su-me-btn,.su-ai-box) {padding:0}
+ #setup .vs .x {font-size:20px}
+ #setup .su-level .lbl {display:none}
+ #setup.sp-sub #lvls .lv b {font-size:12px}
+ #setup .su-start #bWatch {font-size:12px}
+ #setup #suLevelHelp {font-size:10px;line-height:1.2}
+ #setup.sp-sub .seg button {font-size:11px}
+ #setup.sp-sub .seg small {font-size:9px}
+}
+#over .panel,#pause .panel,#settings .panel {background:var(--night);border:var(--line);color:white;box-shadow:0 16px 42px #06132f66;border-radius:18px}
+#over #oT {font:900 italic clamp(24px,6vw,34px)/1.1 "Exo 2",sans-serif;color:#ffdd78}
+#over .score {background:linear-gradient(100deg,#bafe3712,transparent,#4b9dff20);border:var(--line);border-radius:12px;padding:8px}
+#over .score .av {border-radius:50%}
+#over #oS {font:900 italic 34px "Exo 2",sans-serif;color:#ceff50}
+#over :is(#oStats>div,#oTip) {background:#193454;border-radius:10px;color:#daf0ff;padding:8px}
+#over #oStats b {color:var(--lime)}
+#over .muted,#pause .muted,#settings .muted {color:#c4def8}
+#over #bChange,#pause button:not(.ybtn,.px),#settings button:not(.ybtn,.px,[aria-pressed=true]) {background:#1b3552;color:white;border:var(--line)}
+#over #bAgain,#pause .ybtn,#settings .ybtn {background:var(--gold);color:#462901}
+#pads .s5b[data-s=dink] {--c:#8848ce}
+#pads .s5b[data-s=drop] {--c:#3375dc}
+#pads .s5b[data-s=lob] {--c:#148aab}
+#pads .s5b[data-s=drive] {--c:#dc6d19}
+#pads .s5b[data-s=slice] {--c:#159660}
+body.s5 #pads .s5b:not(.on,.sel) {
+ background:radial-gradient(ellipse at 25% 15%,#ffffff65,transparent 25%),linear-gradient(145deg,color-mix(in srgb,var(--c) 64%,#0d244d70),var(--c));
+ border:2px solid color-mix(in srgb,var(--c),white 56%);
+ box-shadow:inset 0 -3px 8px #ffffff52,0 3px 7px #07203c66;text-shadow:0 1px 3px #142639;
+}
+body.s5 #pads .s5b {font:800 14px/1.1 "Be Vietnam Pro",sans-serif}
+body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
+#joybase {background:linear-gradient(145deg,#86ceff55,#0b254875);border:2px solid #d5f7ff9e}
+#joyknob {background:radial-gradient(circle at 33% 26%,white,#b8d6ff);border:2px solid #0a1b32}
+#hud,#dh {font-family:"Be Vietnam Pro",sans-serif}
+#hud .side {background:#091931e8;color:white;border:1px solid #8fbbda70;border-radius:9px}
+#hud .sc {font:900 24px "Exo 2",sans-serif}
+#home.sp-home .sp-card .sp-card-ic svg .sp-fill {fill:currentColor}
+#home.sp-home .sp-card .sp-card-ic svg {display:block;width:100%;height:100%;margin:0}
+#home.sp-home .sp-card .sp-card-ic {display:grid;place-items:center;flex:none;width:26px;height:26px;padding:3px}
+#setup.sp-sub .vs .x {font:900 italic 22px "Exo 2",sans-serif;color:var(--lime)}
+#setup.sp-sub .vs .av {width:37px;height:37px}
+#setup.sp-sub #lvls .lv.lock svg {position:absolute;top:3px;right:3px;width:12px;height:12px}
+#setup.sp-sub #lvls .lv {position:relative;height:54px}
+#setup.sp-sub .grid2 .tile {text-align:center;align-items:center}
+#setup.sp-sub #bWatch {text-decoration:none}
+#setup.sp-sub .su-start #bGo {min-height:48px}
+@media (max-height:730px) {
+ #setup.sp-sub #lvls .lv {height:46px;gap:4px}
+ #setup.sp-sub .vs .av {width:26px;height:26px}
+ #setup.sp-sub .su-start #bGo {height:46px;min-height:44px;padding:0}
+ #setup.sp-sub .col {padding-block:0}
+ #setup.sp-sub .top .ttl {font-size:16px;line-height:1.2}
+}
+@media (orientation:landscape) and (max-height:360px) {
+ #setup.sp-sub .col {gap:4px 8px}
+ #setup.sp-sub .vs .av {width:23px;height:23px}
+ #setup.sp-sub .top .ttl {font-size:15px;white-space:nowrap}
+}
+@media (min-height:760px) and (orientation:portrait) {
+ #setup.sp-sub .col {row-gap:17px}
+ #setup.sp-sub .vs {min-height:118px}
+ #setup.sp-sub .vs .av {height:46px;width:46px}
+ #setup.sp-sub .grid2 .tile {min-height:80px}
+}
+/* Máy tính: danh sách dùng cùng lựa chọn với mũi tên trên điện thoại. */
+#home .sp-team {display:none}
+@media(orientation:landscape) and (min-width:1100px) and (min-height:690px) {
+ #home.sp-home {--sp-max-w:1440px}
+ #home.sp-home .sp-main {display:grid;grid-template-columns:minmax(255px,24%) minmax(0,1fr) minmax(360px,34%);gap:18px;align-items:stretch}
+ #home.sp-home .sp-hero {width:100%;min-width:0}
+ #home.sp-home .sp-hero .sp-stats {display:none}
+ #home.sp-home .sp-team {display:flex;flex-direction:column;align-self:center;gap:14px;padding:18px;background:var(--night);border:var(--line);border-radius:16px;text-align:left}
+ #home .sp-team h2 {margin:0;font:900 italic 28px "Exo 2",sans-serif}
+ #home .sp-team p {margin:0;font:500 13px/1.45 var(--sp-font-body);color:#cfe1f4}
+ #home .pc-stats {display:grid;gap:9px;font-size:13px}
+ #home .pc-stats b {float:right}
+ #home .pc-stats meter {width:100%;height:12px;display:block}
+ #home .pc-stats meter::-webkit-meter-bar {background:#344866;border:0}
+ #home .pc-stats meter::-webkit-meter-optimum-value {background:linear-gradient(90deg,#48cff9,#caff39)}
+ #home .pc-special {display:grid;gap:5px;border-left:3px solid var(--lime);padding:11px;background:#cafa4010;border-radius:8px}
+ #home .pc-special small {text-transform:uppercase;color:var(--lime);font-weight:800}
+ #home .pc-roster {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #home .pc-roster button{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;
+  height:clamp(74px,11.8vh,112px);padding:0 0 5px;border:1px solid #60809e;border-radius:8px;
+  background:#edf5ff;color:white;font:800 13px/1.15 var(--sp-font-body);text-shadow:0 1px 3px #000
+ }
+ #home .pc-roster [data-char=moon]{--tint:#ffe9a6}
+ #home .pc-roster [data-char=truu]{--tint:#ffc8c5}
+ #home .pc-roster [data-char=lyn]{--tint:#b9f5e8}
+ #home .pc-roster [data-char=su]{--tint:#ffd5af}
+ #home .pc-roster [data-char=ian]{--tint:#eadbff}
+ #home .pc-roster [data-char=kens]{--tint:#c1e2ff}
+ #home .pc-roster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;border-radius:0;z-index:-2;transform:scale(1.19);transform-origin:50% 4%}
+ #home .pc-roster button::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 55%,#05112050 68%,#031027f5 100%),linear-gradient(90deg,var(--tint),transparent 42% 58%,var(--tint));mix-blend-mode:multiply}
+ #home .pc-roster button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
+ #home .pc-roster button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:7px;box-shadow:inset 0 0 0 2px var(--lime)}
+ #home .pc-roster button:focus-visible{outline:2px solid white;outline-offset:1px}
+}
+#over #oDbl {color:#d7eaff;background:#112f50;border:1px solid #3b6288}
+#over #oDbl b,#over #oStats b {font-family:var(--sp-font-head);color:#caff4c}
+#over #bAgain,#pause #bResume,#pause .h,#settings .h,#settings button {font-family:var(--sp-font-head)}
+#hud.sb {background:transparent;box-shadow:none;border:0;gap:6px;justify-content:space-between;padding:0;max-width:calc(100% - 16px - var(--sl) - var(--sr))}
+#hud .side,#hud .mid,#hud .pz {border-radius:10px;color:white;background:#071931ed;border:1px solid #7598b87a}
+#hud .side {height:40px;padding:0 8px;font:800 12px "Be Vietnam Pro",sans-serif}
+#hud .mid {padding:3px 7px}
+#hud .mid b {color:white;font:800 14px "Exo 2",sans-serif}
+#hud .mid small {display:block;color:#d3ff55;font-size:9px}
+#hud .pz {width:44px;height:44px}
+#hud .pz rect {fill:white}
+#hud .dot {border:0;box-shadow:0 0 8px #cfff36}
+#hud .sc {flex:none}
+#hud .hav {display:none}
+#hud .side .nm {min-width:0}
+#pads .it {font-family:"Be Vietnam Pro",sans-serif;border-color:#effaffb8;box-shadow:inset 0 0 10px #ffffff55,0 3px 6px #12233a4f}
+#pads .it:not(.on,.sel) {background:linear-gradient(145deg,color-mix(in srgb,var(--c) 65%,#07193190),var(--c))}
+@media(max-width:360px) {
+ #hud .side {padding:0 4px;font-size:10px}
+ #hud .mid b {font-size:12px}
+ #hud .sc {font-size:18px}
+ #hud.sb {gap:3px}
+}
+#pads .it.tan {--c:#c85914}
+#pads .it.bat {--c:#813aca}
+#pads .it.giu {--c:#2461c6}
+#over #s8Over {color:#ffdd72}
+#home.sp-home .sp-card .sp-card-ic svg {stroke:currentColor}
+#setup.sp-sub .su-start button {line-height:1.2}
+#setup.sp-sub .su-start #bWatch {min-width:0}
+#setup #lvls .lv.lock {opacity:.72}
+#home.sp-home #hTourSlot:disabled .sp-tour-ttl::after {
+ content:"";display:inline-block;margin-left:7px;width:12px;height:13px;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Crect x='1' y='7' width='14' height='10' rx='2' fill='%23ffd660'/%3E%3Cpath d='M4 7V5a4 4 0 0 1 8 0v2' stroke='%23ffd660' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+}
+
+/* Tỷ lệ từ ảnh dọc 390 × 844 và ngang 844 × 390. */
+#home.sp-home {
+ background:linear-gradient(180deg,transparent 53%,#164a3166 66%,#0c422e 76%,#0a3c28),url(san/park-sun.webp) center top/100% 71% no-repeat;
+}
+#home.sp-home .sp-top {border-radius:10px}
+#home.sp-home #hWal.sp-wardrobe {background:linear-gradient(115deg,#d2ff49,#aaf333);border:0;box-shadow:inset 0 1px #edffac;border-radius:9px}
+#home.sp-home .sp-acc-hint {color:#acd9ee}
+#home.sp-home .sp-cta-ic {width:34px;height:34px;background:#8c550444;color:#ffe461;fill:currentColor;padding:5px;border-radius:7px;box-shadow:inset 0 1px 3px #65380344}
+#home.sp-home .sp-cta-title {color:#492204;letter-spacing:-.4px}
+#home.sp-home .sp-cta::after {display:none}
+#home.sp-home #bVsAI.sp-custom {flex-direction:column;gap:3px;justify-content:center;background:#071931;border:1px solid #689cc68f}
+#home.sp-home #bVsAI.sp-custom svg {stroke:#ffcf46}
+#home.sp-home .sp-card .sp-card-sub {font-weight:500;color:#accee7}
+#home.sp-home .sp-ctx-tour {background-color:#0c1c33}
+#home.sp-home .sp-card .sp-card-ic {width:29px;height:29px;padding:4px}
+#home.sp-home .sp-card .sp-card-ttl {font-size:14px}
+#home.sp-home .sp-logo-ball {filter:drop-shadow(0 0 6px #fff77a)}
+#home.sp-home .sp-ctrls {justify-content:center}
+#home.sp-home .sp-char-ctl {min-width:50%;justify-content:space-between}
+#home.sp-home #hPad {min-width:44px}
+#home.sp-home .sp-stats {background:#081a30bf;backdrop-filter:blur(5px)}
+#home.sp-home .sp-stage #hBig {filter:drop-shadow(5px 4px 4px #11271044)}
+@media(orientation:portrait) and (min-height:740px) {
+ #home.sp-home .sp-actions {padding:10px;gap:8px}
+ #home.sp-home .sp-stage {padding-top:24px}
+ #home.sp-home .sp-brand {top:9px}
+ #home.sp-home .sp-char-ctl,#home.sp-home #hPad {background:#0a2232d9}
+ #home.sp-home .sp-card {min-height:52px;padding:7px}
+ #home.sp-home #hTourSlot {min-height:44px}
+ #home.sp-home .sp-card .sp-card-ic {width:30px;height:30px}
+}
+@media(orientation:portrait) and (max-height:690px) {
+ #home.sp-home {background-size:100% 100%,100% 60%;background-color:#10442d}
+ #home.sp-home .sp-char-ctl {min-width:0}
+ #home.sp-home .sp-cta-ic {width:23px;height:23px;padding:2px}
+ #home.sp-home .sp-card .sp-card-ic {width:22px;height:22px;padding:3px}
+ #home.sp-home .sp-card .sp-card-ttl {font-size:12px}
+}
+@media(orientation:landscape) {
+ #home.sp-home {background:linear-gradient(90deg,transparent 31%,#06152b 52%),url(san/park-sun.webp) left center/52% 100% no-repeat}
+ #home.sp-home .sp-char-ctl {min-width:0;flex:1}
+}
+@media(orientation:landscape) and (max-height:540px) {
+ #home.sp-home .sp-actions {min-height:100%;justify-content:center;gap:7px}
+ #home.sp-home .sp-hero {align-self:stretch}
+ #home.sp-home .sp-card {min-height:52px}
+}
+@media(orientation:landscape) and (max-height:360px) {
+ #home.sp-home .sp-card {min-height:44px}
+ #home.sp-home .sp-actions {gap:5px}
+ #home.sp-home .sp-card .sp-card-ttl {font-size:12px}
+ #home.sp-home .sp-cta-ic {width:23px;height:23px;padding:2px}
+}
+@media(min-width:900px) and (min-height:541px) {
+ #home.sp-home {background:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580),url(san/park-sun.webp) center/100% 100%}
+}
+@media(orientation:portrait) {
+ #hud .mid {margin-inline:4px;background:#0b192fe8}
+ #hud .side {font-size:12px}
+ #hud .mid small {font:700 10px "Be Vietnam Pro",sans-serif}
+ #hud .mid b {font:800 14px "Be Vietnam Pro",sans-serif}
+ .camb:not(.arm) {border-radius:10px!important;background:#102f4299;backdrop-filter:blur(4px)}
+ #pads .s5b:not(.sel,.on) {border-width:2px}
+ #pads .s5b[data-s=drive] {font-size:17px}
+ #pads .s5b small {font:500 10px/1.1 "Be Vietnam Pro",sans-serif}
+}
+#setup.sp-sub .grid2{display:contents}
+#setup.sp-sub #suItems{grid-area:top;justify-self:end;align-self:center;z-index:3;width:55px;min-height:44px;height:44px;padding:0;font-size:12px}
+#setup.sp-sub #suItems>*{display:none}
+#setup #suItems:after{content:"Tủ đồ"}
+#setup .su-courts{grid-area:court;min-width:0}
+#setup .su-roster>:is(#mateBox,#opp,#oppL){display:none!important}
+#setup .su-slide,#setup #suRoles:not([hidden]){display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:5px}
+#setup .su-slide{grid-template-columns:44px 14% minmax(0,1fr) 14% 44px;touch-action:pan-y}
+#setup :is(.su-slide,#suRoles) button,#setup #suCurrent{border:1px solid #52617b;border-radius:11px;background:#13203ab3;color:white;min-height:44px;padding:2px;min-width:0;font:bold 12px system-ui;overflow:hidden;text-overflow:ellipsis}
+#setup .su-slide button:is(:first-child,:last-child){color:#dbffaa;font-size:29px;align-self:center}
+#setup #suRoles [aria-pressed=true],#setup #suCurrent,#setup.sp-sub #bCourt{background-color:#344727;color:#deff92;border:2px solid #dafa93;box-shadow:0 0 12px #c4fa3438}
+#setup .su-slide img{width:30px;height:30px;border-radius:50%;display:block;margin:auto}
+#setup #suCurrent{display:flex;align-items:center;gap:6px;font-size:15px}
+#setup #suCurrent img{width:40px;height:40px;margin:0}
+#setup #suCurrent span{min-width:0}
+#setup #suCurrent small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:white;font-size:11px}
+#setup #suCourts button[id]:not(#bCourt){background:linear-gradient(transparent,#081225),var(--peek) center/cover;white-space:nowrap;padding-top:28px}
+#setup.sp-sub #bCourt{padding:5px;min-height:56px;height:auto}
+#setup .lbl span{float:right}
+#home.sp-home #hTourSlot.is-soon{background-size:100% 100%,min(240px,calc(100% - 152px)) auto,100% 100%!important}
+@media(max-width:355px),(orientation:landscape) and (max-width:715px){
+ #setup .su-slide{grid-template-columns:44px minmax(0,1fr) 44px}
+ #setup .su-slide button[id]:not(#bCourt){display:none}
+ #setup #suRoles button{font-size:11px}
+}
+#setup.sp-sub .top{z-index:1;backdrop-filter:none}
+#setup.sp-sub #suItems{position:relative;z-index:10;display:grid;place-items:center;background:#192e48;color:#dafa93;border:1px solid #627691;border-radius:10px}
+#setup.sp-sub #suItems::after{display:block;position:static;background:none;content:"Tủ đồ";color:#deff92}
+#setup #suCourts #bCourt{background:linear-gradient(#02122622,#021226ca),var(--court-img) center/cover;text-align:left;padding-left:10px}
+#setup #bCourt span:first-child{display:none}
+#setup #suRoles:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr)) 44px}
+#setup #suRoles button:last-child{font-size:20px}
+@media(max-height:590px){
+ #setup.sp-sub .col{row-gap:4px}
+ #setup #suCourts #bCourt{min-height:46px}
+}
+@media(orientation:portrait) and (min-height:790px){
+ #setup.sp-sub .col{min-height:calc(100dvh - 36px);align-content:space-between}
+ #setup.sp-sub .vs .x{font-size:34px}
+ #setup .su-slide{min-height:62px}
+ #setup #suCourts{min-height:79px}
+ #setup.sp-sub .su-start #bGo{font-size:18px}
+ #setup #suCurrent img{width:46px;height:46px}
+}
+#setup.sp-sub .col .top{width:100%;max-width:100%;min-width:0;margin:0;inset:auto}
+#setup #suCourts #bCourt{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-shadow:0 1px 4px #001329}
+#setup #suCourts #bCourt b{color:white;font-size:16px}
+/* Sport B — sảnh dọc và bảng điểm */
+/* Thành phần sảnh dùng chung cho mọi kích thước */
+ #home.sp-home .sport-titles{display:flex;align-items:center;gap:4px;font:800 clamp(11px,3.4vw,17px)/1.25 "Be Vietnam Pro",sans-serif;color:white;text-shadow:0 1px 4px #102b45}
+ #home.sp-home .sport-titles b{color:#ffd367}
+ #home.sp-home .sport-titles svg{width:1.45em;filter:drop-shadow(1px 2px 2px #53240080)}
+ #home.sp-home :is(#hCups,#hPad,#hHero){display:none!important}
+ #home.sp-home .sp-ctrls{position:absolute;inset:0;pointer-events:none;padding:0}
+ #home.sp-home .sp-char-ctl{width:100%;height:100%;background:none;border:0;box-shadow:none;pointer-events:none}
+ #home.sp-home .sp-char-ctl #hMe{pointer-events:auto;position:absolute;inset:15% 32% 3%;width:36%;height:82%;background:none;border:0;box-shadow:none}
+ #home.sp-home .sp-char-ctl .sp-arrow{pointer-events:auto;align-self:flex-end;background:none;filter:drop-shadow(0 1px 3px #142936)}
+@media(orientation:portrait){#home.sp-home .sp-stage{padding-block:clamp(38px,6vh,64px) 3vh}}
+#hud #bPause,#dh #bPause2{display:none!important}
+#hud.sb{padding-inline:6px;gap:clamp(6px,7vw,56px)}
+#hud.sb :is(.side,.mid){transform:skewX(-14deg);border:1.5px solid #425f79;background:linear-gradient(125deg,#1c273e,#07172cee);border-radius:7px;min-height:42px}
+#hud.sb :is(.side,.mid)>*{transform:skewX(14deg)}
+#hud.sb .side{justify-content:center;gap:6px;padding:0 5px}
+#hud.sb .mid{flex:none;min-width:56px;margin:0}
+#hud.sb .sc{font-size:23px}
+#hud.sb .dot{width:8px;height:8px}
+#settings #matchMenu:not([hidden]){display:block;width:100%;min-height:44px;margin-block:8px}
+body .camb:not(.arm){border:1.5px solid #d7faff69!important;border-radius:12px!important;background:linear-gradient(130deg,#43657580,#142a4099)!important;box-shadow:0 2px 5px #00142244,inset 0 1px 1px #ffffff29;backdrop-filter:blur(6px)}
+@media(max-width:355px){
+ #hud.sb{gap:9px}
+}
+ #home.sp-home .sp-ctrls,#home.sp-home .sp-char-ctl,#home.sp-home .sp-char-ctl #hMe{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ #home.sp-home .sp-brand{gap:3px}
+ #home.sp-home .sp-logo-word{font-size:clamp(26px,8vw,41px)}
+#hud.sb .side .nm{flex:0 1 auto;font-size:clamp(11px,3.1vw,14px)}
+#hud.sb .mid>*{display:block}
+#hud.sb .side .sc{font-style:normal}
+#joyzone #joybase.rest{opacity:1;background:radial-gradient(circle,#10345566 36%,#a8dfff55 38%,#13385b77 40%,#4587bb55 72%);border:3px solid #c0e8ffa8}
+#joybase.rest:before{content:"";position:absolute;inset:4px;background:#d1edffaa;clip-path:polygon(50% 0,56% 7%,44% 7%,50% 0,0 50%,7% 44%,7% 56%,0 50%,50% 0,100% 50%,93% 44%,93% 56%,100% 50%,50% 0,50% 100%,44% 93%,56% 93%,50% 100%)}
+#joyzone #joyknob{background:radial-gradient(circle at 38% 30%,white 20%,#e9f4ff 62%,#b4d5fa);box-shadow:0 4px 9px #0c254788;border:3px solid #081936}
+body.s5 #pads button.s5b:not(.on,.sel){
+ background:radial-gradient(ellipse 20% 8% at 31% 12%,#ffffff96,transparent),radial-gradient(circle at 48% 43%,#10295257,transparent 60%),linear-gradient(140deg,color-mix(in srgb,var(--c) 32%,#bbdfff77),color-mix(in srgb,var(--c) 83%,transparent));
+ border:2px solid color-mix(in srgb,var(--c) 38%,white);box-shadow:inset 0 0 10px #ffffff60,0 3px 8px #10203977;backdrop-filter:blur(3px)
+}
+body.s5 #pads button.s5b.drive:not(.on,.sel){border-color:#ffcf96;box-shadow:0 0 12px #ffac4d99,inset 0 0 10px #ffe7a994}
+body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;top:0;color:#fff7c9;text-shadow:0 0 6px #ffcd39;font-size:16px;pointer-events:none}
+ #home.sp-home .sp-stage::before,#home.sp-home .sp-stage::after{bottom:3vh}
+
+ #home.sp-home .sp-hero .sp-stats,#home.sp-home #hStar .sp-star-ic,#home.sp-home #hWal svg:first-child{display:none!important}
+ #home.sp-home .sp-top{padding-inline:5px 1px;background:linear-gradient(110deg,#142946ee,#0c213bed);border:1px solid #476786;border-radius:9px}
+ #home.sp-home .sp-top-r{gap:5px}
+ #home.sp-home #hStar,#home.sp-home #hWal.sp-wardrobe,#home.sp-home #hSet{
+  position:relative;isolation:isolate;min-height:44px;overflow:visible;background:none;border:0;box-shadow:none;gap:4px;padding:0 9px
+ }
+ #home.sp-home #hStar::before,#home.sp-home #hWal.sp-wardrobe::before,#home.sp-home #hSet::before{
+  content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,7.2vw,37px);box-sizing:border-box;
+  background:linear-gradient(125deg,#10243b,#09192f);border:1.5px solid #35597a;border-radius:5px;z-index:-1;pointer-events:none
+ }
+ #home.sp-home #hStar{min-width:clamp(60px,18vw,94px);color:#ffd729}
+ #home.sp-home #hStar #hStarVal{font:800 clamp(13px,3.8vw,19px)/1 "Be Vietnam Pro",sans-serif;letter-spacing:0}
+ #home.sp-home #hWal.sp-wardrobe{min-width:clamp(62px,17.5vw,94px);color:#112817}
+ #home.sp-home #hWal.sp-wardrobe::before{background:linear-gradient(120deg,#bbfd40,#b0f72b);border:1px solid #c1ff5a}
+ #home.sp-home #hWal.sp-wardrobe span{font:800 clamp(12px,3.55vw,18px)/1 "Be Vietnam Pro",sans-serif}
+ #home.sp-home #hStar .portrait-star,#home.sp-home #hWal.sp-wardrobe .portrait-bag{display:block;flex:none;width:clamp(15px,4.3vw,22px);height:auto;stroke:none}
+ #home.sp-home #hStar .portrait-star{filter:drop-shadow(0 1px 1px #a96700)}
+ #home.sp-home #hWal.sp-wardrobe .portrait-bag{fill:#102513}
+ #home.sp-home #hSet.sp-set{width:44px;height:44px;color:#a7d5f7;padding:0;border:none;background:transparent;box-shadow:none}
+ #home.sp-home #hSet::before{inset-inline:6px;transform:translateY(-50%);border-radius:6px}
+ #home.sp-home #hSet.sp-set svg{width:19px;height:19px;stroke:currentColor;stroke-width:3}
+@media(orientation:portrait) and (max-width:355px){
+ #home.sp-home #hWal.sp-wardrobe,#home.sp-home #hStar{padding-inline:6px}
+}
+
+/* Sảnh – hai cạnh trong song song, cạnh ngoài thẳng hàng với lưới. */
+ #home.sp-home .sp-play-row{grid-template-columns:66% 4% 30%;gap:0;justify-content:space-between}
+ #home.sp-home #bQuick.sp-cta,#home.sp-home #bVsAI.sp-custom{
+  min-height:clamp(50px,14.3vw,68px);width:100%;border:0;box-shadow:none;border-radius:0;
+  background:transparent center/100% 100% no-repeat;transition:filter .12s
+ }
+ #home.sp-home #bQuick.sp-cta{
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20234%2056%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22gold%22%20x2%3D%22.75%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffdf32%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23ffad12%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8e05%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%3Cpath%20fill%3D%22%23d8730d%22%20d%3D%22M1%2036H222L217%2052Q216%2055.5%20213%2055.5H5Q1%2055.5%201%2051Z%22%2F%3E%0A%3Cpath%20fill%3D%22url(%23gold)%22%20stroke%3D%22%23ffe46a%22%20stroke-width%3D%221.4%22%20d%3D%22M5%201H229Q234%201%20232%206L217%2050Q216%2054%20212%2054H5Q1%2054%201%2050V5Q1%201%205%201Z%22%2F%3E%3C%2Fsvg%3E");
+  grid-area:1/1/2/3;clip-path:polygon(0 0,100% 0,93% 100%,0 100%);
+  justify-content:flex-start;padding:5px 8% 6px 4.6%;gap:clamp(7px,2.55vw,14px);
+ }
+ #home.sp-home #bQuick .sp-cta-ic{
+  width:clamp(26px,8.2vw,41px);height:clamp(29px,8.8vw,44px);padding:4px;background:linear-gradient(130deg,#af7303c9,#da9204ab);
+  fill:#ffde42;box-shadow:inset 0 1px 2px #85480055,0 1px 1px #ffe476;border-radius:6px
+ }
+ #home.sp-home #bQuick .sp-cta-ic path{filter:drop-shadow(0 1px 1px #7c4606)}
+ #home.sp-home #bQuick .sp-cta-title{font:800 clamp(14px,4.5vw,22px)/1.12 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:-.35px;color:#672702}
+ #home.sp-home #bQuick #qSub{font:500 clamp(10.5px,3.3vw,16px)/1.2 "Be Vietnam Pro",sans-serif;color:#6a330a}
+ #home.sp-home #bVsAI.sp-custom{
+  background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20110%2056%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%2307172b%22%20stroke%3D%22%23395879%22%20stroke-width%3D%221.3%22%20d%3D%22M21%201H105Q109%201%20109%205V51Q109%2055%20105%2055H5Q0%2055%202%2050L17%205Q18%201%2021%201Z%22%2F%3E%3C%2Fsvg%3E");
+  grid-area:1/2/2/4;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);
+  padding:4px 2px 4px 12px;gap:2px;font:700 clamp(12px,3.6vw,17px)/1.2 "Be Vietnam Pro",sans-serif;
+ }
+ #home.sp-home #bVsAI.sp-custom svg{display:block;color:#ffcf29;stroke:currentColor;width:clamp(19px,5.3vw,25px);height:clamp(19px,5.3vw,25px);stroke-width:1.7}
+ #home.sp-home #bVsAI.sp-custom circle{r:2.35px;stroke:none}
+ #home.sp-home .sp-play-row button:is(:hover,:focus-visible){filter:brightness(1.13)}
+ #home.sp-home .sp-play-row button:focus-visible{outline:3px solid white;outline-offset:-4px}
+ #home.sp-home .sp-play-row button:active{filter:brightness(.88)}
+@media(orientation:landscape){
+ #home.sp-home .sp-top-r,#home.sp-home .sp-top .sp-acc{background:none;box-shadow:none}
+ #home.sp-home .sp-top .sp-acc{width:auto;max-width:45%}
+ #home.sp-home .sp-top{padding-inline:8px 3px}
+ #home.sp-home .sp-hero .sp-char-hit{transform:none}
+ #home.sp-home .sp-stage::before,#home.sp-home .sp-stage::after{left:50%}
+ #home.sp-home .sp-stage{padding-block:16px 3vh}
+ #home.sp-home .sp-brand{top:6px}
+ #home.sp-home .sp-logo-word{font-size:clamp(21px,3.35vw,41px)}
+ #home.sp-home .sport-titles{font-size:clamp(10px,1.55vw,16px)}
+ #home.sp-home .sp-actions{min-height:auto;align-self:center;container-type:inline-size;border-radius:14px}
+ #home.sp-home #bQuick.sp-cta,#home.sp-home #bVsAI.sp-custom{min-height:clamp(48px,16cqi,68px)}
+ #home.sp-home #bQuick .sp-cta-title{font-size:clamp(13px,4.95cqi,22px)}
+ #home.sp-home #bQuick #qSub{font-size:clamp(10px,3.7cqi,16px)}
+ #home.sp-home #bQuick .sp-cta-ic{width:clamp(24px,9.4cqi,40px);height:clamp(26px,10cqi,43px)}
+ #home.sp-home #bQuick.sp-cta{gap:clamp(6px,2.8cqi,13px)}
+ #home.sp-home #bVsAI.sp-custom{font-size:clamp(11px,4cqi,17px)}
+ #home.sp-home #bVsAI.sp-custom svg{width:clamp(16px,6cqi,25px);height:clamp(16px,6cqi,25px)}
+ #home.sp-home .sp-card .sp-card-ic{width:clamp(22px,8cqi,34px);height:clamp(22px,8cqi,34px)}
+ #home.sp-home #hStar::before,#home.sp-home #hWal.sp-wardrobe::before,#home.sp-home #hSet::before{height:clamp(28px,4vh,36px)}
+ #home.sp-home #hStar,#home.sp-home #hWal.sp-wardrobe{min-width:clamp(72px,11vw,98px)}
+ #home.sp-home #hStar #hStarVal,#home.sp-home #hWal.sp-wardrobe span{font-size:clamp(14px,2vw,17px)}
+ #home.sp-home #hStar .portrait-star,#home.sp-home #hWal.sp-wardrobe .portrait-bag{width:clamp(16px,2.3vw,21px)}
+}
+@media(orientation:landscape) and (max-height:540px){
+ #home.sp-home .sp-stage{padding-top:10px}
+ #home.sp-home .sp-main{grid-template-columns:44fr 56fr}
+ #home.sp-home .sp-card{min-height:clamp(44px,13vh,58px)}
+ #home.sp-home #bQuick.sp-cta,#home.sp-home #bVsAI.sp-custom{min-height:clamp(46px,15vh,62px)}
+ #home.sp-home .sp-logo-ball{width:23px;height:23px}
+}
+@media(orientation:landscape) and (min-width:1100px) and (min-height:690px){
+ #home.sp-home .sp-team{background:linear-gradient(150deg,#162e4af5,#06172ef5);border:1px solid #466682;border-radius:14px}
+ #home.sp-home .pc-stats{display:none}
+ #home.sp-home .sp-stage{padding-top:42px}
+}
+#home.sp-home .sp-ctrls{max-width:none}
+#home.sp-home .sp-card .sp-card-sub{line-height:1.4}
+#home.sp-home .sp-card .sp-card-ttl{line-height:1.25}
+#home.sp-home .sp-card-body{gap:0}
+#home.sp-home .sp-card.daily{border:var(--line)}
+@media(orientation:landscape){
+ #home.sp-home .sp-card{padding:5px 8px}
+ #home.sp-home .sp-hero .sp-logo-ball{width:clamp(23px,3.45vw,42px);height:auto}
+ #home.sp-home .sp-card .sp-card-ttl{font-size:clamp(12px,3.85cqi,17px)}
+ #home.sp-home .sp-card .sp-card-sub{font-size:clamp(10px,3.15cqi,14px)}
+}
+@media(orientation:landscape) and (max-width:710px){
+ #home.sp-home .sp-card{padding:4px;gap:5px}
+ #home.sp-home .sp-actions{padding:6px}
+}
+@media(orientation:portrait) and (min-width:600px){
+ #home.sp-home{--sp-max-w:560px;background:linear-gradient(transparent 55%,#0a38242b 75%,#061729ad),url(san/park-sun.webp) center/100% 100% no-repeat}
+ #home.sp-home .sp-actions{padding:14px;gap:10px}
+ #home.sp-home .sp-card{min-height:64px;padding:10px}
+ #home.sp-home .sp-card .sp-card-ttl{font-size:17px}
+ #home.sp-home .sp-card .sp-card-sub{font-size:14px}
+ #home.sp-home #hTourSlot{min-height:54px}
+}
+@media(orientation:portrait) and (min-width:900px){
+ #home.sp-home .sp-main{display:flex;gap:12px;align-items:stretch}
+ #home.sp-home .sp-hero{max-height:none;height:auto}
+}
+@media(orientation:landscape) and (min-height:541px) and (max-width:899px){
+ #home.sp-home{--sp-max-w:100%;background:linear-gradient(90deg,transparent 40%,#06152b 64%),url(san/park-sun.webp) left center/65% 100% no-repeat}
+ #home.sp-home .sp-main{display:grid;grid-template-columns:44fr 56fr;gap:10px}
+ #home.sp-home .sp-hero{min-width:0}
+}
