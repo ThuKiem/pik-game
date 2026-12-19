@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-19T02:05:22.785Z",
+  "as_of": "2026-12-19T02:09:09.962Z",
   "repo": "ThuKiem/pik-game",
   "main": "f8f6952490ce3f67a8ceb56d4517b6b1aad73913",
   "version": "v.130",
@@ -8,19 +8,19 @@
   "active": "L3_trial",
   "pr": 131,
   "head": "ca652dd9327d6d2ada95017c4d4930a4c18cc524",
-  "next": "Đồng bộ #131 với main v.130 trên nhánh hiện có, Codex kiểm sau khi CI đạt.",
+  "next": "Claude xác nhận trong RESULT.md, đồng bộ #131, thử A/B/C, xử lý việc Codex theo TASK.md. Trung chốt cấu hình trước khi gộp #131.",
   "implementation": "Claude",
-  "design": "Codex",
+  "design": "Claude",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
   "paused": [
     108,
     122,
     124
   ],
-  "rules_revision": 5,
+  "rules_revision": 6,
   "L4": "approved A+B+C, max speed x1.10, after net tuning",
-  "codex": "Đã gộp #130 và kiểm production v.130. Theo dõi ba góp ý kiểm chéo trong REVIEW.md.",
-  "L3_trial": "Approved 2–5 cm, no 25% retargeting. Separate PR after L2b before L4",
+  "codex": "Tạm bàn giao toàn bộ cho Claude tới khi Codex có hạn mức và xác nhận tiếp quản lại.",
+  "L3_trial": "Approved A/B/C comparison only. C as specified in TASK.md. At least 50 matches per group per configuration. No final selection yet.",
   "ui": {
     "pr": 130,
     "branch": "codex/sport-b-game",
@@ -28,5 +28,8 @@
     "base": "07e8009",
     "status": "merged",
     "merge": "f8f6952490ce3f67a8ceb56d4517b6b1aad73913"
-  }
+  },
+  "coordination": "Claude",
+  "review": "Claude",
+  "merge": "Claude"
 }

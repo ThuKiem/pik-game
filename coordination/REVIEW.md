@@ -1,3 +1,6 @@
+## Trung duyệt · Claude tạm tiếp quản toàn bộ PIK!
+Mốc main f8f6952 v.130. Claude tiếp quản kiểm cuối, gộp và theo dõi production theo RULES.md. #131 chờ thử A/B/C và Trung chốt. Các mục giao diện tồn sau #130 đã chuyển vào TASK.md. Chờ Claude xác nhận.
+
 ## #130 đã gộp theo duyệt của Trung · f8f6952
 
 3f47878 đạt 6/6 kiểm tra. Xác nhận main, production v.130 và bam_ds 60b05eebbefe7900. Chrome kiểm 6 nhân vật, vào trận và thoát. Còn theo dõi góp ý Claude về giữ đội hình khi đổi nhân vật ở sảnh, luật khi đổi mức máy và điều kiện mở Pro.

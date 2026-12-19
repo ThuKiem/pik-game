@@ -1,8 +1,21 @@
-# #130 đã gộp f8f6952 · v.130
-Claude giữ PR #131 hiện có cho mức 2–5 cm. Đồng bộ main v.130, giữ giao diện Sport B, chốt v.131 và sinh lại tai-nguyen.json trước khi báo SHA cùng CI. Không mở nhánh trùng, không tự gộp.
+# Claude tiếp quản toàn bộ · main v.130 f8f6952 · kế hoạch #125
 
-## Sau L2b, trước L4 · Claude mở PR riêng từ main mới
-Triển khai mức 2–5 cm Trung đã duyệt theo RULES.md. Dùng nguồn ngẫu nhiên có seed để tái lập, giữ quỹ đạo cao chủ ý. Kiểm đơn, đôi, bổ sung người mô phỏng đánh đôi. Báo sượt/trận, qua và rơi lại, pha ngắn/dài, trung vị và lỗi giao so với mốc. Codex kiểm lại trước gộp.
+Trong thời gian Codex hết hạn mức, Claude là đầu mối duy nhất, tiếp nhận cả việc Codex và phần Anti đã chuyển cho Codex. Quyết định này thay các phân công và yêu cầu chờ Codex trước đây trong thời gian bàn giao. Claude được cập nhật cả năm tệp coordination, điều phối, triển khai, kiểm cuối, gộp đúng SHA đã được duyệt sau CI và Preview, kiểm main và production. Giữ quyền quyết định sản phẩm, chi phí và phát hành của Trung. Tôn trọng bảo vệ nhánh. Khi tự viết mã, kiểm lại ở lượt riêng, ghi rõ phần chưa có người kiểm độc lập. Không bật lịch Codex hoặc Anti, không chạy hai phiên Claude trùng việc.
+Khi Codex có hạn mức và xác nhận trở lại, Claude ghi mốc bàn giao, nhánh, SHA, việc dở, kiểm thử và quyết định còn chờ trước khi chuyển quyền. Không tự suy đoán thời điểm khôi phục.
+
+Đọc STATE.json, RULES.md, TASK.md, RESULT.md, REVIEW.md và cập nhật mới trên #125. Xác nhận tiếp nhận trong RESULT.md và #125, ghi việc đang làm, nhánh và SHA. Kiểm tra GitHub trước khi sửa. Dùng đúng PR hiện có. Không cần đợi Codex cho các việc đã duyệt.
+
+## 1. #131 · Trung duyệt thử thêm phương án C
+- Dùng PR #131 hiện có, mốc ca652dd. Giải quyết xung đột với main v.130, giữ Sport B, PWA, luật trúng người. Đồng bộ game và máy chủ, người và Bot. Chốt appVer theo PR, sinh lại site/tai-nguyen.json bằng node scripts/tai-nguyen.mjs trên LF.
+- So sánh mức vượt lưới tối thiểu của cú tốt. A dùng 12 cm theo mốc cũ. B dùng 2–5 cm theo #131. C dùng Drive và Smash 2–5 cm, Slice 5–8 cm, Dink và Drop 12 cm, Lob giữ quỹ đạo hiện tại. Giữ cú hỏng, ngoại lệ Su và quỹ đạo cao chủ ý. Không ép sượt lưới hoặc kết quả. Ghi rõ cách phân loại nếu mã chưa tách cú.
+- Tối thiểu 50 trận mỗi nhóm mỗi cấu hình, tổng ít nhất 600 trận. Bốn nhóm gồm người mô phỏng đơn, đôi và Bot máy chủ đơn, đôi. Cùng bộ seed, đội hình, đối thủ và điều kiện. Tách nguồn ngẫu nhiên độ cao để tránh làm lệch chuỗi Bot giữa các cấu hình. Chưa pha thay đổi tốc độ L4 vào phép so.
+- Báo pha 1–3 cú, pha ≥10 cú, trung vị số cú, sượt/trận, qua và rơi lại, lỗi giao, cứu bóng và điểm kết thúc theo loại cú. Nêu rõ mẫu số, sai khác và hạn chế. Kiểm hồi quy, CI, Chrome, Preview. Đăng bảng và đề xuất lên #131, #125, RESULT.md. Trung duyệt thử, chưa chốt phương án phát hành. Chờ Trung chọn trước khi gộp #131. Sau đó thực hiện L4 theo mục dưới.
+
+## 2. Phần Codex · làm trong lúc chờ quyết định
+- #130 đã gộp và xác minh production. Mở PR sửa riêng nếu chưa có. Ở sảnh đổi chỗ khi chọn người đang thuộc đội hình, giữ nguyên các vị trí khác. Đổi độ khó giữ luật đã chọn. Hiện điều kiện mở Pro trên điện thoại, sửa mô tả dính chữ và kích thước avatar đồng đội. Test đơn, đôi, Hủy, vào trận, màn nhỏ và PWA. Phối hợp thứ tự sửa index.html, cập nhật main trước gộp.
+- Tiếp quản toàn bộ #125, #119 và các trang con, UI/UX Sport B, 4 ảnh demo đã duyệt, tài sản, sân 3D, camera, thao tác, hoạt ảnh, âm thanh, QA, PWA, máy chủ, dữ liệu, kiểm PR và phát hành theo quyết định Trung. Giữ mẫu sảnh v.130. Rà #116 và #117 theo mã đã gộp, tránh làm lại. Theo dõi ca rớt mạng sân 3D và kiểm thiết bị thật khi có điều kiện.
+- Giữ thứ tự và các mục đang tạm dừng trong STATE.json. Khi đến lượt, tiếp tục #122 và PR #124 hiện có, giữ World Tour khóa công khai, mốc 235 và 500 kèm danh hiệu. #108 chưa ký hay phát hành. Ghi tiến độ và vướng mắc trên GitHub. Tiếp tục các việc độc lập đã duyệt khi một phần chờ Trung.
+
 ## L4 · Đã duyệt A+B+C, sau L2 → L3 → L2b
 Claude triển khai riêng trên claude/toc-do-chay theo RULES.md mục L4, gồm tăng 10% tốc độ tối đa. Không gộp vào #127. Codex phụ trách hoạt ảnh và kiểm độc lập, phối hợp trước khi sửa tệp chung. Dùng lại mốc 009df4c, seed 900–923 để so trước/sau theo nhân vật, loại cú và hỗ trợ bật/tắt. Kiểm hủy tự bước khi đổi hướng, hồi phục sau lao, lỗi bếp, Bot và kiểm tầm với Online. Báo SHA, PR, test và giới hạn qua RESULT.md.
 Nghiệm thu L4 theo mục tiêu trên. So cùng seed và đối thủ, báo trung vị số cú mỗi pha, tỷ lệ pha ngắn (1–3 cú), pha dài (≥10 cú), điểm thắng trực tiếp từ drive/smash và lỗi tự đánh hỏng. Tách tự lái và hỗ trợ, kiểm cả đơn và đôi. Các nhóm số cú chỉ để thống kê. Codex chơi thử xem có cơ hội cứu bóng, phản công và dứt điểm, tránh cứu tự động hoặc lặp vô tận. Trình Trung nếu cần chỉnh thêm.
