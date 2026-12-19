@@ -13,7 +13,6 @@
   <path d="M-43 12h52M-30 19h25" stroke="white" opacity=".9" stroke-width="4" stroke-linecap="round"/>
  </g>
  <use href="#sail" transform="translate(87 230) rotate(-7)"/>
- <use href="#sail" transform="translate(427 270) scale(.65)"/>
  <path d="M362 49q7-5 15 1 5-9 13-8M385 63q4-5 10-1 5-7 10-6" fill="none" stroke="#17627c" stroke-width="2.5" stroke-linecap="round"/>
  <g fill="#fff" opacity=".8"><path d="M15 104h88q-2-11-16-10C79 72 57 73 51 93Q28 88 15 104"/><path d="M285 285h75q-8-14-20-11c-1-16-23-16-26-1q-16-3-29 12"/></g>
 </svg>

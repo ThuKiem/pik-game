@@ -20,7 +20,7 @@ body:has(#tourPreview){background:#fff9e9;margin:0}
 .wt-app :is(.wt-board,.wt-card,.wt-pass,.wt-finish){background:#fffefa;border:1px solid #e5ddc9;border-radius:19px;box-shadow:0 5px 14px #79551b14;overflow:hidden}
 .wt-app .wt-board{padding:6px;background:#fffefa}
 .wt-map{position:relative;height:clamp(265px,48vh,460px);background:url(san/world-tour-sea.svg) center/100% 100%;border-radius:14px;overflow:hidden}
-.wt-map:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,#c7ec8b,#69ca8d);opacity:1;filter:drop-shadow(0 2px 0 white);clip-path:polygon(9% 14%,17% 5%,27% 9%,33% 3%,47% 10%,40% 16%,34% 18%,37% 24%,53% 32%,64% 42%,73% 56%,72% 68%,61% 77%,48% 86%,40% 96%,30% 90%,38% 80%,52% 75%,57% 67%,65% 61%,60% 49%,51% 41%,37% 34%,27% 26%,17% 24%)}
+.wt-map:before{content:"";position:absolute;inset:0}
 .wt-map.world:before{background:url(san/world-tour-dots.svg) center/100% 100% no-repeat;clip-path:none;opacity:1}
 .wt-map svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#155372;stroke-width:.64;stroke-dasharray:2 2}
 .wt-map path.lit{stroke:#fff9dd;stroke-dasharray:2 1}
@@ -109,3 +109,18 @@ body:has(#tourPreview){background:#fff9e9;margin:0}
 .wt-map.world{background:linear-gradient(135deg,#68ddd2,#39b8d2)}
 .wt-app .wt-pass h2{margin-bottom:7px}
 .wt-app .wt-cover b{width:fit-content;transform:none}
+
+.wt-map.vn{height:auto;aspect-ratio:400/340;max-width:480px;margin:auto}
+.wt-map.vn:before{background:url(san/world-tour-vn.svg) center/contain no-repeat}
+.wt-map.vn button.pin{width:44px}
+.wt-map.vn .pin span{font-size:clamp(10px,2.95vw,13px);right:85%;padding:4px;letter-spacing:-.3px}
+.wt-map.vn i{width:26px;height:26px;font-size:12px}
+.wt-map.vn:after{content:"✦";position:absolute;right:10%;top:12%;color:#fffbe9;font-size:21px;text-shadow:0 0 9px #ffde6c,-14px 13px 1px #fff9,12px -8px 4px #fffa;pointer-events:none}
+.wt-cover{position:relative}
+.wt-cover:after{content:"✦";position:absolute;right:6%;top:7%;font-size:22px;color:#fff8c6;text-shadow:0 0 10px #ffdc48,12px 13px 2px #fff9,-16px -4px 3px #ffec9799}
+.wt-cover[data-tier="3"]:before{content:"";position:absolute;top:-5px;right:16%;width:2px;height:22px;background:#ffda77;box-shadow:0 18px 0 6px #ff754a,0 18px 16px 9px #ff943c9e,0 29px 0 #ffd572,16px -5px #ffde88,16px 6px 0 5px #ffb32e,16px 7px 15px 7px #ffdb4f80;transform:rotate(6deg);border-radius:50%}
+.wt-pass button:nth-child(3n+1){background:linear-gradient(145deg,#fff9de,#ffedbc)}
+.wt-pass button:nth-child(3n+2){background:linear-gradient(145deg,#f0fff7,#c7f1e6)}
+.wt-pass button:nth-child(3n){background:linear-gradient(145deg,#fff7f3,#ffdfd8)}
+@media(max-width:360px){.wt-map.vn .pin span{font-size:10px;right:82%}}
+@media(orientation:landscape) and (max-height:450px){.wt-map.vn{max-width:300px}.wt-map.vn .pin span{font-size:10px;right:82%}}

@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mountTour} from '../site/world-tour-ui.mjs';
@@ -38,4 +39,15 @@ test('Hộ chiếu và danh sách có đủ tám chặng, quay lại đúng màn
   }
   close();
   assert.equal(root.innerHTML,'');
+});
+
+test('Bản đồ Việt Nam giữ tên và ký hiệu của cả hai quần đảo',()=>{
+  const svg=readFileSync(new URL('../site/san/world-tour-vn.svg',import.meta.url),'utf8');
+  for(const name of ['Hoàng Sa','Trường Sa']){
+    assert.ok(svg.includes('>'+name+'</text>'));
+    assert.ok(svg.includes('aria-label="'+name+'"><circle'));
+  }
+  assert.equal(svg.split('>Quần đảo</text>').length,3);
+  const {root}=harness();
+  assert.match(root.innerHTML,/Quần đảo Hoàng Sa và Quần đảo Trường Sa/);
 });

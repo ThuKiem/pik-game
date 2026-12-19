@@ -5,7 +5,7 @@ const number=n=>Number(n).toLocaleString('vi-VN');
 const seq=n=>String(n).padStart(2,'0');
 const caption=e=>e.roundName||(!e.unlocked?'Chưa mở':e.titles?'Vô địch':e.best?'Đã đấu':'Có thể đấu');
 const route=[
- [[25,14],[62,41],[69,62],[40,85]],
+ [[27,17.35],[27,38.53],[27,54.71],[27,77.06]],
  [[81,58],[91,36],[46,27],[13,44]]
 ];
 
@@ -22,15 +22,15 @@ export function mountTour(root,initial,actions){
  function board(){
    const stages=model.events.slice(region*4,region*4+4);
    const coords=route[region];
-   const paths=coords.slice(1).map(([x,y],i)=>{
+   const paths=region?coords.slice(1).map(([x,y],i)=>{
      const [a,b]=coords[i];
      return `<path d="M${a} ${b} Q${(a+x)/2+5} ${(b+y)/2-10} ${x} ${y}" class="${stages[i+1].unlocked?'lit':''}"/>`;
-   }).join('');
+   }).join(''):'';
    return `<div class="wt-board">
     <div class="wt-switch">${tab('vn','Việt Nam',!region)}${tab('world','Quốc tế',!!region)}</div>
-    <div class="wt-map ${region?'world':'vn'}">
+    <div aria-label="${region?'Các chặng quốc tế':'Việt Nam, Quần đảo Hoàng Sa và Quần đảo Trường Sa'}" role="group" class="wt-map ${region?'world':'vn'}">
      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>
-     ${stages.map((e,i)=>`<button data-event="${esc(e.id)}" class="pin ${coords[i][0]>50?'west':''} ${e.unlocked?'open':''}" style="left:${coords[i][0]}%;top:${coords[i][1]}%" aria-pressed="${chosen===e.id}" aria-label="${esc(e.city+' · '+caption(e))}"><i>${seq(e.tier)}</i><span>${esc(e.city)}</span></button>`).join('')}
+     ${stages.map((e,i)=>`<button data-event="${esc(e.id)}" class="pin ${!region||coords[i][0]>50?'west':''} ${e.unlocked?'open':''}" style="left:${coords[i][0]}%;top:${coords[i][1]}%" aria-pressed="${chosen===e.id}" aria-label="${esc(e.city+' · '+caption(e))}"><i>${seq(e.tier)}</i><span>${esc(e.city)}</span></button>`).join('')}
     </div></div>`;
  }
  function rows(){
@@ -44,7 +44,7 @@ export function mountTour(root,initial,actions){
     '<button class="wt-go" data-action="back">Quay lại</button>'):
     '<button class="wt-go" data-action="room">'+(e.unlocked?'Phòng giải':'Xem điều kiện')+' ›</button>';
    return `<article class="wt-card" aria-live="polite">
-    <div class="wt-cover" style="background-image:linear-gradient(0deg,#092833ed,#10374403 94%),url(${art})">
+    <div class="wt-cover" data-tier="${e.tier}" style="background-image:linear-gradient(0deg,#092833ed,#10374403 94%),url(${art})">
      <b>${seq(e.tier)} / 08　·　${esc(e.city)}</b>
      <h2>${esc(e.name)}</h2><span>${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)} · ${2**(e.pointsTable.length-1)} ${e.dbl?'cặp':'tay vợt'}</span>
     </div>
