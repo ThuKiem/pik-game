@@ -127,7 +127,10 @@ test('Màn kết quả 2v2 ở bốn ghế: ẩn thống kê từng người, t�
   assert.ok(!$('oSub').textContent.includes('Moon')||NAME[MATE[me]]==='Moon');
   assert.equal($('oS').textContent,'0 – 11');assert.equal($('oTip').textContent,'MMR đôi 1000 (-12)');
   assert.equal($('oMe').src,'av/'+CHAR[me]+'.png');assert.equal($('oAi').src,'av/'+CHAR[o[1]]+'.png');
-  assert.deepEqual(P.sets,['oMe','oAi'],'ảnh không bị gán lại khi roster đã đúng');
+  assert.equal($('oMe2').src,'av/'+CHAR[o[2]]+'.png');
+  assert.equal($('oAi2').src,'av/'+CHAR[o[3]]+'.png');
+  for(const id of ['oMe2','oAi2'])assert.equal($(id).hidden,false);
+  assert.deepEqual(P.sets,['oMe','oAi','oMe2','oAi2'],'ảnh không bị gán lại khi roster đã đúng');
   assert.equal($('oMe').style.visibility+$('oAi').style.visibility,'');
  }
 });
@@ -137,6 +140,7 @@ test('Màn kết quả 2v2 thiếu roster: không tên nhân vật, ẩn ảnh, 
   for(const id of ['oStats','oMiss','oDbl'])assert.equal(P.$(id).hidden,true,id);
   assert.ok(!/Moon|Trửu|Cipu|Kens/.test(P.$('oSub').textContent),P.$('oSub').textContent);
   assert.equal(P.$('oAi').style.visibility,'hidden');
+  for(const id of ['oMe2','oAi2'])assert.equal(P.$(id).hidden,true);
  }
 });
 test('Từ Online 2v2 sang offline: thống kê từng người và ảnh hiện lại như cũ',()=>{
@@ -151,6 +155,7 @@ test('Từ Online 2v2 sang offline: thống kê từng người và ảnh hiện
  assert.equal($('oMe').src,'av/kens.png');
  // offline đơn: #oDbl ẩn như trước
  P.set(g=>{g.dbl=false});P.go(0);assert.equal($('oDbl').hidden,true);
+ for(const id of ['oMe2','oAi2'])assert.equal($(id).hidden,true);
 });
 test('Online 1v1 không qua svxDuoOver: thống kê không bị ẩn thêm, tên đối thủ như cũ',()=>{
  const P=page();P.set(g=>{g.dbl=false;Object.assign(g.SVX,{on:true,ended:{winner:0},shown:false,c:{duo:false},ranked:false})});
