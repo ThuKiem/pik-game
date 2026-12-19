@@ -1,3 +1,6 @@
+## #150 · 814b8e6 · Draft dựa trên #149
+https://c3923411.pik-game.pages.dev/ · Riêng sân Công viên nâng mặt sân, cây, ánh sáng, khán đài và lưới. Thông báo trận bỏ nền và khung mọi sân. 182/182 cục bộ, Preview Chrome 6 cỡ đôi. Chưa thử điện thoại thật. Chờ Trung duyệt, kiểm lại base sau khi gộp #149.
+
 ## #149 · 903b4f3
 Hai mẫu trận đôi Trung gửi. HUD dọc 672×1454 và ngang 1344×756. Cụm kính 2–2–1, ảnh đôi, lượt giao, thanh nhắc, nút đồng đội, joystick và 5 nút viền kép. https://8a0eef00.pik-game.pages.dev/ · 182/182, giữ nút 3/5 đạt, Preview 6 cỡ đôi. Hạ góc sau lưng ngang để tránh che đầu đối thủ. Tài sản sân chưa đổi.
 
