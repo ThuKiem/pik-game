@@ -579,6 +579,10 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
      </svg>
      <span>Tủ đồ</span>
     </button>
+    <button class="sp-shop" id="hShop" aria-label="Cửa hàng">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12a2 2 0 0 0 2 1.6H19M6 6h16l-2.2 7H7.3"/><circle cx="10" cy="20.5" r="1"/><circle cx="18" cy="20.5" r="1"/></svg>
+     <span>Cửa hàng</span>
+    </button>
     <button class="sp-set" id="hSet" aria-label="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
    </div>
   </header>
@@ -4862,12 +4866,9 @@ function drawPreview8(c,key,cv,angle){
  finally{R.setRenderTarget(old);R.setClearColor(color,alpha);
  pv.sc.remove(c.wrap);if(par)par.add(c.wrap);c.wrap.position.copy(pp);c.wrap.quaternion.copy(pq)}
  const x=cv.getContext('2d'),id=x.createImageData(256,320);for(let y=0;y<320;y++)id.data.set(buf.subarray((319-y)*1024,(320-y)*1024),y*1024);x.putImageData(id,0,0)}
-// Bản xem thử độc lập với giao dịch thật, chỉ mở bằng #shop.
-if(HASH.slice(1).split(',').includes('shop')){
- const entry=document.createElement('button');
- entry.id='openShop';entry.textContent='Cửa hàng';
- entry.style.cssText='padding:4px 9px;border:2px solid var(--ink);background:#ffda5b;border-radius:14px;font-size:14px;min-height:36px';
- $('locker').querySelector('.lk-ttl').replaceWith(entry);
+// Nút Cửa hàng ở sảnh (cạnh Tủ đồ). Trung 19/12: bật mua thật. Đã đăng nhập thì thuê/mua bằng Sao trên máy chủ; khách thì xem trước và được mời đăng nhập.
+{
+ const entry=$('hShop');let from='home';
  const pane=document.createElement('iframe');
  pane.id='shopPreview';pane.hidden=true;pane.title='Cửa hàng thử';
  pane.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%;z-index:100;background:#fffcf3';
@@ -4879,13 +4880,13 @@ if(HASH.slice(1).split(',').includes('shop')){
   initPreview8();applyLook8(c,{...looks[key],...palette});model=c;
  };
  pane.drawModel=(canvas,angle)=>{if(model&&!pane.hidden)drawPreview8(model,pick.me,canvas,angle)};
- pane.closeShop=()=>{if(!pane.hidden)goBack('locker')};
+ pane.closeShop=()=>{if(!pane.hidden)goBack(from)};
  pane.shopApi={
   uid:()=>walUid(),
   rpc:(fn,body,uid)=>accFetch('/rest/v1/rpc/'+fn,{method:'POST',auth:true,uid,body}),
   syncWallet:(uid,w)=>{if(walSet(uid,w))walShow()},
   syncLegacy:(uid,leg)=>walOwn(uid,leg),
-  openLogin:()=>{if(!pane.hidden)goBack('locker');accOpen()}
+  openLogin:()=>{if(!pane.hidden)goBack(from);accOpen()}
  };
  const previousShow=show;
  show=function(id){
@@ -4896,14 +4897,14 @@ if(HASH.slice(1).split(',').includes('shop')){
   previousShow(id);
   if(id==='shopPreview')pane.src='./shop/index.html';
  };
- entry.onclick=()=>show('shopPreview');
+ entry.onclick=()=>{from=$('locker').hidden?'home':'locker';show('shopPreview')};
 }
 // ---- phần thưởng Ngày 4 (nhiệm vụ, quà tân thủ, Pickle Pass) · bản xem trước #shop hoặc #rewards ----
 if(HASH.slice(1).split(',').some(x=>x==='shop'||x==='rewards')){
  const entry=document.createElement('button');
- entry.id='openRewards';entry.textContent='Phần thưởng';
- entry.style.cssText='padding:4px 9px;border:2px solid var(--ink);background:#d9f4eb;border-radius:14px;font-size:14px;min-height:36px;margin-left:6px';
- const shopBtn=$('openShop');if(shopBtn)shopBtn.after(entry);else $('locker').querySelector('.lk-ttl').replaceWith(entry);
+ entry.id='openRewards';entry.className='lk-go lk-rew';entry.setAttribute('aria-label','Phần thưởng');
+ entry.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 1 6-1.5S14 5 12 9"/></svg><span>Phần thưởng</span>';
+ $('lkWal').before(entry);
  const pane=document.createElement('iframe');
  pane.id='rewardsPreview';pane.hidden=true;pane.title='Phần thưởng';
  pane.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%;z-index:100;background:#fffcf3';
