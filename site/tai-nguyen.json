@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 16678621,
+ "byte": 16678613,
  "so_tep": 122,
- "bam_ds": "ce5ed4e0e993db4f",
+ "bam_ds": "8f9577e0febb6163",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["./",675790,"7ee3e0880cc44a65"],
@@ -124,7 +124,7 @@
   ["items/vot-song.png",32520,"f584dc087fda811a"],
   ["items/vot-vang.png",32257,"ea2b2ab797767eb5"],
   ["sanh-sport.css",34663,"9acbd15d2e1ac026"],
-  ["sport-b.css",17244,"d306f8f24a73ce63"],
+  ["sport-b.css",17236,"ed1384afcf5190ae"],
   ["sport-ui.css",37528,"7f6f4b5972e321e9"]
  ]
 }

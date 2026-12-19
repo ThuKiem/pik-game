@@ -43,7 +43,7 @@
 #home.sp-home .sp-card-body .sp-card-sub {color:#b6d1ee;font-weight:500}
 #home.sp-home .sp-card-ic {color:#ffda50;background:#ffda5020;border-radius:7px;padding:4px}
 #home.sp-home :is(#bPrac,#bDaily) .sp-card-ic {color:#c5ff49;background:#bfff4220}
-#home.sp-home .sp-card-ic svg {color:inherit;fill:currentColor}
+#home.sp-home .sp-card-ic svg {color:inherit;fill:none}
 #home.sp-home .sp-custom {background:#0a1931;border:var(--line)}
 #home.sp-home .sp-custom svg {color:#ffdc4d}
 #home.sp-home .sp-cta,#setup #bGo,#over #bAgain {
