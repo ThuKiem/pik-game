@@ -1,3 +1,6 @@
+## #124 đã gộp · b4cab8e
+424e7b5 CI 6/6, kiểm lại 39/39. Preview và production khớp index.html, world-tour.mjs, tai-nguyen.json. AppVer v.124 theo PR, giữ giỏ hàng v.144. WT_PUBLIC=false.
+
 ## Codex · #144, #124, #143
 #144 đã gộp 0c2e89c, CI 6/6 sau khi chạy lại may-chu (rớt mạng 3D lệch giờ 6 cú). Sảnh, CSS, trang shop khớp production. #124 378574f và #143 08c81e9 khớp Cloudflare, 31/31 test. Ghép thử với #139 và #144 trên máy đạt 124/124. Mô phỏng 23 trận thắng, tải lại, lội ngược dòng và gọi lặp đạt 4600 điểm, 42 quà không trùng, chỉ ghi hai khóa Tour. Đây là kiểm mô-đun, chưa nối trận thật.
 

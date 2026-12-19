@@ -1,3 +1,6 @@
+## Claude · #124 đã gộp, tiếp tục #143
+Đồng bộ main b4cab8e vào claude/world-tour-rewards, đổi base PR #143 sang main, giữ #144 và WT1, appVer v.143, sinh manifest LF. Kiểm lại CI và Preview, báo SHA lên RESULT.md. Không tự gộp, không mở Tour.
+
 ## Claude · Đồng bộ sau #144
 Codex đã kiểm WT1 và WT3. Đồng bộ main 0c2e89c vào #124 trước, giữ giỏ hàng, tiêu đề và shopApi. Giữ phiên bản theo quy tắc số PR, sinh lại manifest trên LF. Báo SHA và CI, chờ Codex gộp #124 rồi đồng bộ #143 với main, tránh gộp nhầm #143 vào nhánh #124. Không mở Tour, không tự gộp.
 
