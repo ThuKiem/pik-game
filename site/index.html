@@ -716,10 +716,10 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <div class="vs">
    <button type="button" class="su-me-btn" id="suMeBtn" aria-label="Đổi nhân vật">
     <img class="av" id="vsMe" width="44" height="44" alt="">
-    <img class="av" id="vsMate" hidden alt=""><span class="su-me-txt"><b id="vsMeN"></b><small>Đổi nhân vật ›</small></span>
+    <img class="av" id="vsMate" width="44" height="44" hidden alt=""><span class="su-me-txt"><b id="vsMeN"></b><small>Đổi nhân vật ›</small></span>
    </button>
    <span class="x" aria-label="đấu với">VS</span>
-   <div class="su-ai-box"><b id="vsAiN"></b><img class="av" id="vsAi2" hidden alt=""><img class="av" id="vsAi" width="44" height="44" alt=""></div>
+   <div class="su-ai-box"><b id="vsAiN"></b><img class="av" id="vsAi2" width="44" height="44" hidden alt=""><img class="av" id="vsAi" width="44" height="44" alt=""></div>
   </div>
   <div class="su-format"><div class="lbl">Thể thức</div>
   <div class="seg" role="radiogroup" aria-label="Kiểu đánh" id="dblSeg"><button role="radio" data-k="0">Đơn<small>1 đấu 1</small></button><button role="radio" data-k="1">Đôi<small>2 đấu 2</small></button></div>
@@ -752,7 +752,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    <button class="lv" data-k="hard"><b>Khó</b>Nhịp hẹp, tự chọn hướng, giao bóng cũng canh nhịp. Lệch nhịp dễ hỏng hơn. Máy đọc bóng, chạy đỡ giỏi.</button>
    <button class="lv lock" data-k="pro" disabled aria-disabled="true"><b>Pro</b><span>Không có vòng canh nhịp, chỉ có vợt sáng. Máy đánh như tay vợt chuyên nghiệp.<small>Vô địch Giải đấu Khó để mở</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
   </div>
-  <div id="suLevelHelp" aria-live="polite"></div></div>
+  <div id="suLevelHelp" aria-live="polite"></div><small id="suProLock" hidden></small></div>
   <div class="grid2">
    <div class="su-courts">
     <div class="lbl">Sân đấu <span id="suCourtIndex"></span></div>
@@ -979,7 +979,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.135</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.132</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2774,12 +2774,15 @@ function renderSetup(){const D=!!prefs.dbl;if(D)fixDblPick();
   b.querySelector('span').innerHTML=on?'Máy đọc bóng gần như mọi cú, chạy nhanh, rất hiếm khi hỏng.':'Máy đánh như tay vợt chuyên nghiệp.<small>Vô địch Giải đấu Khó để mở</small>'}
  $('lvls').querySelectorAll('.lv').forEach(b=>{
   b.setAttribute('aria-pressed',b.dataset.k===diff);
-  const desc=b.textContent.trim().slice(b.querySelector('b').textContent.length).trim();
-  b.title=desc;
+  // mô tả: chữ sau tên mức; phần <small> (điều kiện mở khóa) tách bằng dấu chấm, không dính chữ
+  const sp=b.querySelector('span'),sm=sp&&sp.querySelector('small');
+  const desc=sp?[...sp.childNodes].filter(n=>n!==sm).map(n=>n.textContent).join('').trim():[...b.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join(' ').trim();
+  b.title=sm?desc+' '+sm.textContent+'.':desc;
   if(b.dataset.k===diff)$('suLevelHelp').textContent=desc;
  });
+ {const lk=$('lvls').querySelector('[data-k=pro]');$('suProLock').hidden=!lk.disabled;$('suProLock').textContent=lk.disabled?'Pro đang khóa: vô địch Giải đấu Khó để mở.':''}
  $('rulesSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===rules))}
-$('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{diff=b.dataset.k;rules=diff==='easy'?'fast':'std';renderSetup()});
+$('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{diff=b.dataset.k;renderSetup()}); // đổi mức độ giữ luật đã chọn
 $('rulesSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{rules=b.dataset.k;renderSetup()});
 $('dblSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{suRole=b.dataset.k==='1'?'mate':'ai';prefs.dbl=b.dataset.k==='1';savePrefs();renderSetup()});
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -6722,9 +6725,11 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   selectSportChar(cycleCharKey(Object.keys(CH),pick.me,dir));
  }
  function selectSportChar(next){
-  const keys=Object.keys(CH);
-  pick.me=next;
-  if(pick.ai===next)pick.ai=keys.find(k=>k!==next)||next;
+  // người được chọn đang giữ vị trí nào trong đội hình (đối thủ, đồng đội, đối thủ 2) thì nhân vật cũ sang vị trí đó,
+  // các vị trí khác giữ nguyên (như thanh chọn ở màn thiết lập).
+  // dùng chung hàm đã kiểm với màn chọn nhân vật (resolveRosterAfterMeChange, src/sanh-sport.test.mjs)
+  if(next===pick.me)return;
+  Object.assign(pick,resolveRosterAfterMeChange({...pick},next,Object.keys(CH),!!prefs.dbl));
   if(prefs.dbl)fixDblPick();
   savePick();
   renderHome();
