@@ -1,3 +1,6 @@
+## #150 · b95f05a
+https://0691f60a.pik-game.pages.dev/ · Công viên xanh theo sảnh, khán giả minh họa, 182/182. Chrome 3× 1170×2532 và ngang, ô Lượt giao hiện cả đơn và đôi. Chưa đo FPS trên điện thoại thật.
+
 ## #150 · 814b8e6 · Draft dựa trên #149
 https://c3923411.pik-game.pages.dev/ · Riêng sân Công viên nâng mặt sân, cây, ánh sáng, khán đài và lưới. Thông báo trận bỏ nền và khung mọi sân. 182/182 cục bộ, Preview Chrome 6 cỡ đôi. Chưa thử điện thoại thật. Chờ Trung duyệt, kiểm lại base sau khi gộp #149.
 
