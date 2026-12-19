@@ -416,3 +416,22 @@
    Dời ảnh sang trái đúng phần đó để thân người đứng giữa màn (Trung 19/12). Vùng bấm #hMe không đổi. */
 #home.sp-home #hBig {translate:-15% 0}
 #home.sp-home #hBig[src*="full/su."] {translate:-18% 0}
+
+/* Ô chọn sân cao gấp đôi để nhìn rõ ảnh sân (Trung 19/12): băng sân ở Tùy chỉnh và danh sách trong hộp Chọn sân đấu. */
+#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:124px}
+#setup.sp-sub #suCourts #bCourt {padding:8px 10px;background-position:center,center 55%}
+@media (max-height:730px) {#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:100px}}
+@media (orientation:landscape) and (max-height:540px) {#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:96px}}
+@media (orientation:landscape) and (max-height:360px) {#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:72px}#setup.sp-sub #suLevelHelp {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#setup.sp-sub .su-start button {min-height:44px}}
+#courtPick.sp-ov .panel {background:linear-gradient(180deg,#ffffff0f,#ffffff00 46%),linear-gradient(175deg,#173357,#0c1d38 70%);border:1px solid #9cc0e852;border-radius:22px;box-shadow:inset 0 1px 0 #ffffff1f,0 24px 50px #000b}
+#courtPick.sp-ov .dsh {font:800 italic 24px/1.1 "Exo 2","Be Vietnam Pro",sans-serif;color:#f3f7ff}
+#courtPick.sp-ov .cpl {gap:10px}
+#courtPick.sp-ov .cpl button {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:126px;padding:10px 12px;border:1px solid #9cc0e847;border-radius:14px;background:#0c1d38;box-shadow:inset 0 1px 0 #ffffff17,0 10px 22px #04091266;text-align:left}
+#courtPick.sp-ov .cpl button img {position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 55%;border:0;border-radius:0}
+#courtPick.sp-ov .cpl button::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c1d3800 35%,#081428e6)}
+#courtPick.sp-ov .cpl button b {font:800 italic 19px/1.15 "Exo 2","Be Vietnam Pro",sans-serif;color:#f3f7ff;text-shadow:0 1px 4px #000}
+#courtPick.sp-ov .cpl button small {color:#d4e2f4;text-shadow:0 1px 3px #000}
+#courtPick.sp-ov .cpl button[aria-pressed=true] {border:1px solid #c5ff3e;box-shadow:0 0 0 1px #c5ff3e59,0 0 16px #c5ff3e26,0 10px 22px #04091266;background:#0c1d38}
+#courtPick.sp-ov .cpl button[aria-pressed=true] b {color:#c5ff3e}
+#courtPick.sp-ov .link {color:#a9bfdc;border:1px solid #9cc0e847;border-radius:14px;text-decoration:none;font-weight:700}
+@media (orientation:landscape) and (max-height:540px) {#courtPick.sp-ov .cpl {display:grid;grid-template-columns:1fr 1fr}#courtPick.sp-ov .cpl button {min-height:110px}}
