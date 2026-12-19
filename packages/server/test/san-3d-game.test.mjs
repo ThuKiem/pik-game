@@ -26,7 +26,9 @@ const CORE = section('// ===TRẬN MÁY CHỦ: LÕI===', '// ===TRẬN MÁY CH�
 const GLUE = section('// ===TRẬN MÁY CHỦ: SÂN 3D===', '// ===TRẬN MÁY CHỦ HẾT===');
 
 // Timer thô trên Windows: giới hạn hệ số tua, giữ nguyên ngưỡng kiểm độ trễ.
-const SCALE = process.platform === 'win32' ? 2 : 6;
+// Tua 6 lần thì cửa sổ lùi giờ của máy chủ (REWIND 0,2 s trận) chỉ còn 33 ms thật: khi chạy cả bộ test song song,
+// vòng lặp sự kiện bị nghẽn quá mức đó nên vài cú thành 'stale'/'future' và test lúc đạt lúc hỏng. Tua 4 lần (50 ms thật).
+const SCALE = process.platform === 'win32' ? 2 : 4;
 let srv, url;
 before(async () => {
   config.timeScale = SCALE;
