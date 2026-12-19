@@ -1,3 +1,7 @@
+## #130 · d25b5bf · Sport B
+
+Theo phản hồi của Trung, Codex cập nhật cảnh sân, Ian mặc định, camera dọc và dải chọn đội hình, sân. 144/144 ca cục bộ đạt. Kiểm Chrome ở 5 kích thước và luồng chơi trên https://1cccd1a5.pik-game.pages.dev. Sân 3D và nhân vật khi thi đấu còn khác ảnh mẫu. Giữ draft chờ kiểm chéo và duyệt.
+
 ## #129 đã gộp · 53b3a57 → 07e8009
 C1 đơn và đôi từ chối cú đánh sau lúc bóng chết. C2 né báo muộn cho cùng kết quả khi có và không có cú đánh bị từ chối. 134/134 kiểm thử lõi, game, máy chủ đơn, đôi và mốc 50 trận đạt. 8 trận khác số liệu, không đổi người thắng. CI 7/7, HTML, shared và danh sách Preview khớp. Production đã đối chiếu danh sách tài nguyên. Chưa thử Online trên máy chủ thật. Các mục chặn C1/C2 phía dưới là lịch sử.
 
