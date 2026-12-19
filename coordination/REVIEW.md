@@ -1,3 +1,6 @@
+## World Tour · Đã mở lại #122 và #124 theo lệnh Trung
+Codex tiếp quản điều phối, kiểm cuối và gộp. Claude WT1/WT3, Codex WT2/WT4/WT5, cùng kiểm WT6. Mốc main v.138. Chưa mở Tour công khai.
+
 ## #132 kiểm độc lập (phiên giao diện) · b01b3eb · đạt
 Phiên giao diện (khác phiên viết mã) kiểm lại 19/12 10:30 +07:00 trên đúng b01b3eb.
 - Đọc diff: `selectSportChar` dùng `resolveRosterAfterMeChange` (đã có test), đổi mức không còn đặt lại luật (luật lưu trong prefs, chọn Dễ không còn tự sang Nhanh), `#suProLock`, `title` Pro tách câu, avatar 44. Không chạm lõi trận, `packages/` hay máy chủ.

@@ -1,25 +1,23 @@
 {
-  "as_of": "2026-12-19T04:00:00Z",
+  "as_of": "2026-12-19T08:31:15.366Z",
   "repo": "ThuKiem/pik-game",
-  "main": "51562fdfd7a298d69231c3c5c8f7f5d82e91b84e",
-  "version": "v.137",
+  "main": "8ab2933e3cf87083cb1966685cad800217b6c9c8",
+  "version": "v.138",
   "plan": 125,
   "step": 2,
-  "active": null,
-  "pr": null,
-  "head": null,
-  "next": "Trung chơi thử v.137. Việc cần máy chủ riêng tạm gác (Trung chưa thuê máy chủ, 19/12 15:13). #122, #124, #108 tạm dừng.",
-  "implementation": "Claude",
-  "design": "Claude",
+  "active": "WT1 + WT2",
+  "pr": 124,
+  "head": "24553d18081eb99fb9fbfbc9502689fd446d69ef",
+  "next": "Claude xác nhận WT1 trên #124 và RESULT.md. Codex triển khai WT2 song song trên codex/world-tour-ui.",
+  "implementation": "Claude WT1/WT3 + Codex WT2/WT4/WT5",
+  "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
   "paused": [
-    108,
-    122,
-    124
+    108
   ],
-  "rules_revision": 6,
+  "rules_revision": 7,
   "L4": "approved A+B+C, max speed x1.10, after net tuning",
-  "codex": "Tạm bàn giao toàn bộ cho Claude tới khi Codex có hạn mức và xác nhận tiếp quản lại.",
+  "codex": "Đã tiếp quản lại theo quyết định Trung. WT6 kiểm tích hợp. Không bật lịch tự kiểm.",
   "L3_trial": "Trung chose C on 2026-12-19: drive/smash 2-5 cm, slice 5-8 cm, others 12 cm. CLR_DEFAULT=C in #131.",
   "ui": {
     "pr": 130,
@@ -29,13 +27,21 @@
     "status": "merged",
     "merge": "f8f6952490ce3f67a8ceb56d4517b6b1aad73913"
   },
-  "coordination": "Claude",
-  "review": "Claude",
-  "merge": "Claude",
-  "open_prs": {},
+  "coordination": "Codex",
+  "review": "Codex",
+  "merge": "Codex",
+  "open_prs": {
+    "124": "Claude WT1, chờ xác nhận tiếp nhận"
+  },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",
     "Máy chủ kiểm thời gian hồi phục sau cú lao (chỉ có ý nghĩa khi Online)",
     "Bật Online production"
-  ]
+  ],
+  "world_tour": {
+    "public": false,
+    "plan": "WORLD-TOUR-8.md",
+    "ui": "codex/world-tour-ui",
+    "logic": "claude/world-tour-logic"
+  }
 }
