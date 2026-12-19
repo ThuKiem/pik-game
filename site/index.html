@@ -2507,6 +2507,7 @@ function sfx(pitch=1,vol=.12){if(!AC||AC.state!=='running'||!prefs.sound)return;
 // ---------- HUD ----------
 function hud(){$('sP').textContent=score[0];$('sA').textContent=score[1];$('srvP').hidden=server!==0;$('srvA').hidden=server!==1;
  const extra=rules!=='std'||dbl;
+ $('callL').parentElement.classList.toggle('serve-turn',rules==='std'&&dbl);
  $('callL').parentElement.hidden=!extra;
  $('callL').textContent=rules==='std'?'Lượt giao':'Nhanh';
  $('call').textContent=rules==='std'?(dbl?DB.num:''):'Đến '+TARGET;
@@ -5051,8 +5052,22 @@ function renderCourtPick(){const L=$('cpL');L.innerHTML='';
 $('bCourt').onclick=()=>{renderCourtPick();$('courtPick').hidden=false};$('cpX').onclick=()=>{$('courtPick').hidden=true};
 courtUI();
 // biểu tượng nhân vật (Gemini) cạnh tên trên bảng tỉ số
-onHook('start',()=>{for(const[id,k,pre]of[['nP',pick.me,1],['nA',pick.ai,0]]){const n=$(id);if(!n)continue;let im=n.parentNode.querySelector('img.hav');
- if(!im){im=document.createElement('img');im.className='hav';im.alt='';pre?n.before(im):n.after(im)}im.src=AV(k)}});
+onHook('start',()=>{
+ for(const [id,first,second] of [['nP',pick.me,pick.mate],['nA',pick.ai,pick.ai2]]){
+  const name=$(id);
+  if(!name)continue;
+  let group=name.parentNode.querySelector('.hud-faces');
+  if(!group){
+   group=document.createElement('span');group.className='hud-faces';
+   id==='nP'?name.before(group):name.after(group);
+  }
+  group.replaceChildren();
+  for(const k of dbl?[first,second]:[first]){
+   if(!CH[k])continue;
+   const img=document.createElement('img');img.className='hav';img.alt='';img.src=AV(k);group.append(img);
+  }
+ }
+});
 document.head.insertAdjacentHTML('beforeend','<style>.hav{width:22px;height:22px;border-radius:50%;flex:none;align-self:center}</style>');
 // ================= ĐỢT 3 · BƯỚC 1: TRẬN THẬT GIỮA 2 MÁY =================
 // Chủ phòng tính toàn bộ trận (bóng, luật, điểm, động tác). Máy được mời chỉ vẽ: nhận "ảnh trận" 30 lần mỗi giây
