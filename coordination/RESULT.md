@@ -243,3 +243,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Nút Cửa hàng ở sảnh (#hShop): dọc 2 ô biểu tượng, ngang thêm nút có chữ; mở bản xem trước, chỉ #shop mới nối shopApi.
 - Thẻ sảnh và nút Cửa hàng/Phần thưởng giữ màu khi di chuột; bỏ chấm xanh góc #hAcc; bỏ 2 vạch trên bệ Tủ đồ.
 - appVer v.141. Chờ Trung duyệt gộp.
+- 19/12 16:04: Trung duyệt, đã gộp #141 (3bdf9bb). Bản chính PIK! v.141.
