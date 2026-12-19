@@ -1,0 +1,151 @@
+/* PIK! · Sport B cho các màn con còn giao diện sáng cũ (#119)
+   Học viện (#prac), Giải đấu (#tour, #gn), Tài khoản (#acc), hộp Thử thách (#dsh) và phối màu lại Cài đặt (#settings).
+   Chỉ đổi hình thức: giữ ID, thứ tự phần tử và hành vi. Mọi quy tắc gói trong ID của màn, không chạm sân 3D hay HUD. */
+
+#prac,#tour,#gn,#acc,#dsh,#settings {
+ --mc-bg:radial-gradient(ellipse 90% 45% at 50% 12%,#1d3d68 0%,#0d1f3c 58%,#071328 100%);
+ --mc-panel:linear-gradient(170deg,#16304f,#0c1c36);
+ --mc-card:#172d4d;
+ --mc-card-2:#11233f;
+ --mc-line:1px solid #8fb4dc3d;
+ --mc-line-hi:1px solid #a9c8ea7a;
+ --mc-txt:#f4f8ff;
+ --mc-sub:#b6c9e2;
+ --mc-mut:#8ea6c6;
+ --mc-lime:#c5ff3e;
+ --mc-on:#0f2238;
+ --mc-gold:linear-gradient(155deg,#ffdf38,#ff990c 82%);
+ --mc-gold-ink:#3f2500;
+ --mc-star:#ffd24a;
+ --mc-ok:#5be38f;
+ --mc-bad:#ff8d8d;
+ --mc-head:"Exo 2","Be Vietnam Pro",sans-serif;
+ --mc-body:"Be Vietnam Pro",system-ui,sans-serif;
+}
+
+/* ---------- Nền, thanh đỉnh, nút chung của 4 màn ---------- */
+:is(#prac,#tour,#gn,#acc).scr.sp-sub {background:var(--mc-bg);color:var(--mc-txt);font-family:var(--mc-body)}
+:is(#prac,#tour,#gn,#acc) .top .ttl {font:800 21px/1.2 var(--mc-head);letter-spacing:.2px;color:var(--mc-txt)}
+:is(#prac,#tour,#gn,#acc) button {background:var(--mc-card);color:var(--mc-txt);border:var(--mc-line);font-family:var(--mc-body)}
+:is(#prac,#tour,#gn,#acc) button:disabled {opacity:.5}
+:is(#prac,#tour,#gn,#acc) .muted {color:var(--mc-sub);line-height:1.5}
+:is(#prac,#tour,#gn,#acc) .lbl {color:var(--mc-sub);font:800 11px/1.3 var(--mc-body);text-transform:uppercase;letter-spacing:.6px}
+:is(#prac,#tour,#gn,#acc) .cta {background:var(--mc-gold);color:var(--mc-gold-ink);border:0;border-radius:14px;font:800 20px/1 var(--mc-head);box-shadow:0 6px 18px #ff8a0a3d}
+:is(#prac,#tour,#gn,#acc) .cta small {color:#5a3a06;font-family:var(--mc-body)}
+:is(#prac,#tour,#gn,#acc) .cta:disabled {background:#2a3d5a;color:var(--mc-mut);box-shadow:none;opacity:1}
+
+/* Thanh chọn 2, 3, 4 ô: nền tối, ô đang chọn màu chanh như Thiết lập trận */
+:is(#prac,#tour,#gn,#acc,#dsh) :is(.seg,.seg3,.seg3t) {background:var(--mc-card-2);border:var(--mc-line);border-radius:12px;gap:0}
+:is(#prac,#tour,#gn,#acc,#dsh) :is(.seg,.seg3,.seg3t) button {background:transparent;color:var(--mc-txt);border:0;border-radius:0;font-family:var(--mc-body);font-weight:800}
+:is(#prac,#tour,#gn,#acc,#dsh) :is(.seg3,.seg3t) button+button,:is(#prac,#tour,#gn,#acc,#dsh) .seg button+button {border-left:1px solid #8fb4dc2e}
+:is(#prac,#tour,#gn,#acc,#dsh) .seg3t button {border-right:0}
+:is(#prac,#tour,#gn,#acc,#dsh) :is(.seg,.seg3,.seg3t) small {color:var(--mc-sub);font-weight:600}
+:is(#prac,#tour,#gn,#acc,#dsh) :is(.seg,.seg3,.seg3t) button[aria-checked=true] {background:var(--mc-lime);color:var(--mc-on)}
+:is(#prac,#tour,#gn,#acc,#dsh) :is(.seg,.seg3,.seg3t) button[aria-checked=true] small {color:#2d4a14}
+:is(#prac,#tour,#gn,#acc,#dsh) .seg3 button {font-size:15px}
+
+/* ---------- Học viện ---------- */
+#prac .lesson {background:var(--mc-card);border:var(--mc-line);border-radius:14px;color:var(--mc-txt);padding:9px 12px}
+#prac .lesson b {font:800 17px/1.15 var(--mc-head)}
+#prac .lesson small {color:var(--mc-sub)}
+#prac .lesson .pl {background:#25466f;color:var(--mc-txt);font-family:var(--mc-head)}
+#prac .lesson.guide {border:var(--mc-line)}
+#prac .lesson.guide .pl {color:var(--mc-lime)}
+#prac #bLearn {background:linear-gradient(120deg,#2f5222,#173a2a 55%,#13304a);border:1px solid #c5ff3e8a;box-shadow:0 0 14px #c5ff3e1f}
+#prac #bLearn .pl {background:var(--mc-lime);color:var(--mc-on)}
+#prac .lesson i {background:#0f2238;color:var(--mc-lime);border:1px solid #c5ff3e80;font-family:var(--mc-body)}
+#prac .drills {gap:8px}
+#prac .dr {background:linear-gradient(170deg,#1b3457,#11233f);border:var(--mc-line);border-radius:12px;color:var(--mc-txt)}
+#prac .dr b {font:800 15px/1.1 var(--mc-head)}
+#prac .dr small {color:var(--mc-sub)}
+#prac .dr .st {color:#4d6585}
+#prac .dr .st .f {color:var(--mc-star)}
+#prac .dr:disabled {opacity:.45}
+#prac .ptot {font:800 17px var(--mc-head);color:var(--mc-star)}
+#prac > .col > .muted {text-align:left;font-size:12px;background:#0a182f99;border:var(--mc-line);border-radius:12px;padding:10px 12px}
+
+/* ---------- Giải đấu: cúp với máy ---------- */
+#tour .thead .ic {filter:drop-shadow(0 4px 10px #0009)}
+#tour .thead b {font:800 21px/1.2 var(--mc-head);color:var(--mc-txt)}
+#tour .thead span {color:var(--mc-sub)}
+:is(#tour,#gn) .tsec {color:var(--mc-sub);font-family:var(--mc-body)}
+:is(#tour,#gn) .gtab {background:var(--mc-card-2);border:var(--mc-line);border-radius:12px}
+:is(#tour,#gn) .gtab .gh {background:#24426b;color:var(--mc-txt)}
+:is(#tour,#gn) .gtab .gr+.gr {border-top:1px solid #8fb4dc24}
+:is(#tour,#gn) .gtab .gr i {color:var(--mc-mut)}
+:is(#tour,#gn) .gtab .gr b small {color:var(--mc-mut)}
+:is(#tour,#gn) .gtab .gr img {border:1px solid #a9c8ea7a;background:#24426b}
+:is(#tour,#gn) .gtab .gr.up {background:#1f4a3299}
+:is(#tour,#gn) .gtab .gr.you b {color:var(--mc-lime)}
+:is(#tour,#gn) .trow {background:var(--mc-card);border:var(--mc-line);border-radius:14px;color:var(--mc-txt)}
+:is(#tour,#gn) .trow+.trow::before {background:#8fb4dc66;width:3px}
+:is(#tour,#gn) .trow img {border:1px solid #a9c8ea7a;background:#24426b}
+:is(#tour,#gn) .trow .r {color:var(--mc-sub)}
+:is(#tour,#gn) .trow .o {font-family:var(--mc-head)}
+:is(#tour,#gn) .trow .o .ch {color:#9fd0ff}
+:is(#tour,#gn) .trow .o span {color:var(--mc-mut)}
+:is(#tour,#gn) .trow .s {font-family:var(--mc-head)}
+:is(#tour,#gn) .trow .c {color:var(--mc-mut)}
+:is(#tour,#gn) .trow.done {background:#173f2e;border-color:#5be38f66}
+:is(#tour,#gn) .trow.lost {background:#4a1f2a;border-color:#ff8d8d66}
+:is(#tour,#gn) .trow.cur {background:linear-gradient(120deg,#4a3b12,#1d3150 70%);border:1px solid #ffd24ab3;box-shadow:0 0 0 2px #ffd24a40,0 6px 16px #0006}
+:is(#tour,#gn) .trow.lock {opacity:.5}
+:is(#tour,#gn) .trow svg {fill:currentColor}
+:is(#tour,#gn) .gmore summary {color:var(--mc-sub)}
+#tour #tNote {color:var(--mc-sub)}
+
+/* ---------- Giải nhóm ---------- */
+#gn :is(.gn-in,input,select,textarea) {background:#0b1a31;color:var(--mc-txt);border:var(--mc-line-hi);border-radius:12px}
+#gn :is(.gn-in,input)::placeholder {color:var(--mc-mut)}
+#gn :is(.gn-in,input,select):focus {outline:2px solid var(--mc-lime);outline-offset:1px}
+#gn [style*="background:#fff"],#gn [style*="background: #fff"] {background:var(--mc-card)!important;color:var(--mc-txt)!important}
+
+/* ---------- Tài khoản ---------- */
+#acc .acc-box {background:var(--mc-card);border:var(--mc-line);border-radius:14px}
+#acc .acc-box .lbl {text-transform:none;letter-spacing:0;font-size:13px}
+#acc .acc-in {background:#0b1a31;color:var(--mc-txt);border:var(--mc-line-hi);border-radius:12px}
+#acc .acc-in::placeholder {color:var(--mc-mut)}
+#acc .acc-in:focus {outline:2px solid var(--mc-lime);outline-offset:1px}
+#acc .acc-pw button {background:transparent;border:0;color:#9fd0ff}
+#acc .acc-link {background:transparent;border:0;color:#9fd0ff}
+#acc a {color:#9fd0ff}
+
+/* ---------- Hộp Thử thách hôm nay ---------- */
+#dsh {background:#030a18b8}
+#dsh .panel {background:var(--mc-panel);border:var(--mc-line-hi);border-radius:18px;color:var(--mc-txt);box-shadow:0 18px 44px #000a;font-family:var(--mc-body)}
+#dsh .dhd {color:var(--mc-lime)}
+#dsh .dtt {font:800 23px/1.15 var(--mc-head);color:var(--mc-txt)}
+#dsh .muted {color:var(--mc-sub)}
+#dsh .dbar {background:#0b1a31;border:var(--mc-line-hi)}
+#dsh .dbar i {background:linear-gradient(90deg,#8be33a,var(--mc-lime))}
+#dsh .dft {color:var(--mc-txt)}
+#dsh .ybtn {background:var(--mc-gold);color:var(--mc-gold-ink);border:0;border-radius:14px;font:800 20px var(--mc-head)}
+#dsh button:not(.ybtn,.px,[role=radio]) {background:var(--mc-card);color:var(--mc-txt);border:var(--mc-line-hi);border-radius:14px}
+#dsh .px,#settings .px {background:#ffffff14;border-radius:50%;width:40px;height:40px;top:10px;right:10px}
+#dsh .px svg,#settings .px svg {stroke:var(--mc-txt);stroke-width:2.6}
+#dsh .px:active,#settings .px:active {background:#ffffff26}
+
+/* ---------- Cài đặt: phối màu lại, dịu mắt ---------- */
+#settings {background:#030a18c2}
+#settings .panel {background:var(--mc-panel);border:var(--mc-line-hi);border-radius:18px;box-shadow:0 18px 44px #000a;color:var(--mc-txt);gap:8px}
+#settings .h {font:800 26px/1.1 var(--mc-head);letter-spacing:.3px;color:var(--mc-txt)}
+#settings details.menu-group {background:var(--mc-card);border:var(--mc-line);border-radius:12px;padding:0;margin:0}
+#settings details.menu-group[open] {background:#1a3356;border:var(--mc-line-hi)}
+#settings details.menu-group summary {min-height:48px;padding:6px 14px;font:700 15px var(--mc-body);color:var(--mc-txt)}
+#settings details.menu-group[open] summary {color:var(--mc-lime)}
+#settings .group-content {display:flex;flex-direction:column;gap:6px;padding:0 12px 12px}
+#settings .group-content button:not(.tg) {background:var(--mc-card-2);color:var(--mc-txt);border:var(--mc-line);border-radius:10px;font:600 14px var(--mc-body);min-height:44px;text-align:left;padding:8px 12px}
+#settings .group-content .tgs {gap:6px}
+#settings .tg {background:var(--mc-card-2);border:var(--mc-line);border-radius:10px;color:var(--mc-txt);padding:6px 12px;min-height:44px;font:600 14px var(--mc-body);gap:10px;text-align:left}
+#settings .tg i {background:#334a6b;border:0;width:44px;height:24px}
+#settings .tg i::after {background:#dbe6f4;border:0;left:3px;width:18px;height:18px}
+#settings .tg[aria-checked=true] i {background:var(--mc-lime)}
+#settings .tg[aria-checked=true] i::after {background:var(--mc-on);left:23px}
+#settings #bCaiS,#settings #matchMenu,#settings #bHowS {background:var(--mc-card);color:var(--mc-txt);border:var(--mc-line-hi);border-radius:12px;font:700 15px var(--mc-body)}
+#settings .ybtn {background:var(--mc-gold);color:var(--mc-gold-ink);border:0;border-radius:12px;font:800 18px var(--mc-head)}
+#settings .muted,#settings #ntSt {color:var(--mc-sub)}
+#settings .credit {color:var(--mc-mut)}
+#settings .credit b {color:var(--mc-txt)}
+#settings .credit a {color:#9fd0ff}
+#settings .group-content button:not(.tg) {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#settings .group-content button:not(.tg)::after {content:"›";font:700 20px/1 var(--mc-body);color:var(--mc-sub);flex:none}
