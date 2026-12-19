@@ -138,6 +138,7 @@
 #acc .acc-box .lbl {font-size:13px;letter-spacing:0}
 #acc .acc-in {background:var(--mc-well);color:var(--mc-txt);border:1px solid var(--mc-hair-2);border-radius:12px;box-shadow:var(--mc-well-in)}
 #acc .acc-in::placeholder {color:var(--mc-mut)}
+#acc .acc-hint {display:block;margin:-2px 2px 4px;color:var(--mc-mut);font:500 12px/1.4 var(--mc-body)}
 #acc .acc-in:focus {outline:0;border-color:var(--mc-sky);box-shadow:var(--mc-well-in),0 0 0 3px #62b0ff33}
 #acc .acc-pw button {background:transparent;border:0;box-shadow:none;color:var(--mc-sky)}
 #acc .acc-link {background:transparent;border:0;box-shadow:none;color:var(--mc-sky)}
