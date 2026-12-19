@@ -42,7 +42,7 @@ Hàm này không suy ra cặp đôi hay trận lội ngược dòng.
 
 `outfit`, `paddle`, `frame`, `head`, `wrist`, `bag`. Giá trị `null` là vật sưu tập để trưng trong Hộ chiếu (nhãn dán, bưu thiếp, huy chương, cúp, huy hiệu, danh hiệu, hộ chiếu), không mặc được.
 
-## Danh mục (41 vật phẩm)
+## Danh mục (42 vật phẩm)
 
 Mỗi chặng có ba mốc: đấu trận đầu, thắng trận đầu, vô địch.
 
