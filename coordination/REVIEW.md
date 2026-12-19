@@ -1,3 +1,7 @@
+## #130 · e6a4951 · Sảnh dọc
+
+Trung yêu cầu ẩn chỉ số ở sảnh dọc, bám mẫu Sao và Tủ đồ. Dùng biểu tượng ba lô ở sảnh dọc. 144/144 ca cục bộ đạt, kiểm Chrome 5 kích thước và https://42972d0b.pik-game.pages.dev. Giữ draft.
+
 ## #130 · 0630ff8 · Nút Sport B
 
 Sảnh dọc bỏ khung tên và nút vợt, chạm nhân vật để đổi, hiển thị tổng cúp. Trong trận bỏ nút dừng riêng, dùng bánh răng → Menu trận đấu. Đã kiểm Chrome 5 kích thước, 144/144 ca cục bộ đạt, kiểm tiếp tục và thoát trên https://5b21d5e0.pik-game.pages.dev. Giữ draft.
