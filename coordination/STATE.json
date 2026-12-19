@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-19T01:58:39.640Z",
+  "as_of": "2026-12-19T02:05:22.785Z",
   "repo": "ThuKiem/pik-game",
-  "main": "07e8009012198bb58b52fa73f23f07ae7d338dd4",
-  "version": "v.129",
+  "main": "f8f6952490ce3f67a8ceb56d4517b6b1aad73913",
+  "version": "v.130",
   "plan": 125,
   "step": 2,
   "active": "L3_trial",
-  "pr": null,
-  "head": null,
-  "next": "Claude tiếp tục PR riêng 2–5 cm đã giao. Kiểm chéo #130, không sửa nhánh Codex.",
+  "pr": 131,
+  "head": "ca652dd9327d6d2ada95017c4d4930a4c18cc524",
+  "next": "Đồng bộ #131 với main v.130 trên nhánh hiện có, Codex kiểm sau khi CI đạt.",
   "implementation": "Claude",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -19,13 +19,14 @@
   ],
   "rules_revision": 5,
   "L4": "approved A+B+C, max speed x1.10, after net tuning",
-  "codex": "Sport B tích hợp theo yêu cầu Trung, chờ kiểm chéo và duyệt phát hành.",
+  "codex": "Đã gộp #130 và kiểm production v.130. Theo dõi ba góp ý kiểm chéo trong REVIEW.md.",
   "L3_trial": "Approved 2–5 cm, no 25% retargeting. Separate PR after L2b before L4",
   "ui": {
     "pr": 130,
     "branch": "codex/sport-b-game",
     "head": "3f4787865da67394c754f06bbb41a3c9c128d1eb",
     "base": "07e8009",
-    "status": "draft"
+    "status": "merged",
+    "merge": "f8f6952490ce3f67a8ceb56d4517b6b1aad73913"
   }
 }

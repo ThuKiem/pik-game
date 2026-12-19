@@ -1,3 +1,7 @@
+## #130 đã gộp theo duyệt của Trung · f8f6952
+
+3f47878 đạt 6/6 kiểm tra. Xác nhận main, production v.130 và bam_ds 60b05eebbefe7900. Chrome kiểm 6 nhân vật, vào trận và thoát. Còn theo dõi góp ý Claude về giữ đội hình khi đổi nhân vật ở sảnh, luật khi đổi mức máy và điều kiện mở Pro.
+
 ## #130 · 3f47878 · Chọn nhân vật trên máy tính
 
 Dùng ảnh vuông có sẵn phủ kín thẻ. Kiểm 6 nhân vật ở 4 kích thước và https://015c98e7.pik-game.pages.dev. 144/144 ca cục bộ đạt. Giữ draft.
