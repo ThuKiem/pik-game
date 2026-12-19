@@ -1,0 +1,55 @@
+/* PIK! · Sport B cho hai trang xem thử Cửa hàng (shop/) và Phần thưởng (rewards/) (Trung 19/12).
+   Cùng bảng màu với sport-man-con.css: nền đêm, thẻ ánh kính, chanh cho đang chọn, vàng cam cho hành động chính và Sao.
+   Ảnh vật phẩm có nền kem nên đặt trên một khay sáng bo góc để không lệch màu. Chỉ đổi hình thức, giữ ID và hành vi. */
+:root{--t-night:#081428;--t-deep:#0c1d38;--t-card:#152c4d;--t-card-hi:#1b3860;--t-well:#0a1a33;--t-hair:#9cc0e829;--t-hair-2:#9cc0e847;
+ --t-txt:#f3f7ff;--t-sub:#a9bfdc;--t-mut:#7f97b8;--t-lime:#c5ff3e;--t-on:#10210c;--t-gold:#ffc83d;--t-ok:#58e08e;--t-bad:#ff8e8e;
+ --t-cta:linear-gradient(160deg,#ffd84a,#ff9a1f 85%);--t-cta-ink:#3d2300;--t-sheen:linear-gradient(180deg,#ffffff0f,#ffffff00 46%);
+ --t-lift:inset 0 1px 0 #ffffff17,0 10px 22px #04091266;--t-well-in:inset 0 2px 6px #00000059,inset 0 0 0 1px #00000026;
+ --t-head:"Exo 2","Be Vietnam Pro",system-ui,sans-serif;--t-body:"Be Vietnam Pro",system-ui,sans-serif}
+body{background:var(--t-night);color:var(--t-txt);font-family:var(--t-body)}
+main{background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38f2 220px,var(--t-deep) 300px,var(--t-night) 100%),url(../san/park-sun.webp) center top/max(100%,720px) auto no-repeat,var(--t-night)}
+h1{font:800 italic 22px/1.15 var(--t-head);color:var(--t-txt);letter-spacing:.2px}
+h2,h3{color:var(--t-txt)}h2{font:800 italic 22px/1.15 var(--t-head)}
+small,h3 small{color:var(--t-sub)}
+button{background:var(--t-sheen),var(--t-card);color:var(--t-txt);border:1px solid var(--t-hair-2);box-shadow:var(--t-lift);font-family:var(--t-body)}
+button:hover:not(:disabled){background:var(--t-sheen),var(--t-card-hi)}
+button:focus-visible{outline:2.5px solid var(--t-lime);outline-offset:2px}
+#back{border-radius:12px;width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;font:600 28px/1 var(--t-body);background:#0a172ecc;border:1px solid var(--t-hair-2)}
+.pill{border-radius:10px;padding:7px 12px;background:var(--t-sheen),var(--t-card);color:var(--t-txt);border:1px solid var(--t-hair-2);box-shadow:var(--t-lift);font:700 13px/1.1 var(--t-body)}
+nav{background:var(--t-well);border:1px solid var(--t-hair);border-radius:14px;padding:3px;gap:3px;box-shadow:var(--t-well-in)}
+nav button{background:transparent;border:0;box-shadow:none;color:var(--t-sub);font-weight:800}
+nav button:hover:not(:disabled){background:#ffffff0d}
+[aria-pressed=true],nav button[aria-pressed=true]{background:linear-gradient(180deg,#d8ff6e,var(--t-lime) 60%);color:var(--t-on);box-shadow:inset 0 1px 0 #ffffff8c,0 0 0 1px #c5ff3e73,0 6px 16px #c5ff3e2e}
+#status{color:var(--t-ok)}#status.err{color:var(--t-bad)}
+/* Cửa hàng */
+aside{background:var(--t-sheen),var(--t-card);border:1px solid var(--t-hair);box-shadow:var(--t-lift)}
+#kind{color:var(--t-lime)}
+.art{background-color:#fdf8ea;border-radius:14px;mix-blend-mode:normal;box-shadow:inset 0 0 0 1px #00000014}
+#viewer{background:radial-gradient(ellipse at 50% 91%,#2b5f8f 0 17%,transparent 18%),linear-gradient(#1b3860,#0c1d38);box-shadow:inset 0 0 0 1px var(--t-hair)}
+#rotate{font-size:11px}
+.item{background:var(--t-sheen),linear-gradient(175deg,var(--t-card-hi),var(--t-card) 60%);border:1px solid var(--t-hair);color:var(--t-txt)}
+.item[aria-pressed=true]{background:var(--t-sheen),linear-gradient(175deg,#1d3b52,var(--t-card) 60%);border-color:var(--t-lime);color:var(--t-txt);box-shadow:0 0 0 1px #c5ff3e59,0 0 16px #c5ff3e26,0 10px 22px #04091266}
+.price{color:var(--t-gold)}
+.sale{background:#ff7f66}
+.badge{background:#58e08e26;color:var(--t-ok);border:1px solid #58e08e66}
+.badge.warn{background:#ffc83d26;color:var(--t-gold);border-color:#ffc83d66}
+.badge.exp{background:#ff8e8e26;color:var(--t-bad);border-color:#ff8e8e66}
+#prog{color:var(--t-ok)}#prog.warn{color:var(--t-gold)}#prog.exp{color:var(--t-bad)}
+.terms button b{color:inherit}
+#buyBtn,#confirmYes,.go{background:var(--t-cta);color:var(--t-cta-ink);border:0;font-family:var(--t-head);font-style:italic;font-weight:800;box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #c2580a59,0 8px 20px #ff8a0a47}
+#confirm{background:var(--t-well);border:1px solid var(--t-hair-2);color:var(--t-txt);box-shadow:var(--t-well-in)}
+.empty{color:var(--t-sub)}
+/* Phần thưởng */
+.card,.gift,.tier{background:var(--t-sheen),var(--t-card);border:1px solid var(--t-hair);color:var(--t-txt);box-shadow:var(--t-lift)}
+.card.done,.gift.got,.tier.got{background:var(--t-sheen),linear-gradient(175deg,#173f3e,var(--t-card) 70%);border-color:#58e08e66}
+.gift.now,.tier.open{background:var(--t-sheen),linear-gradient(175deg,#3d3214,#1b3356 70%);border-color:#ffc83dcc;box-shadow:0 0 0 2px #ffc83d26,0 0 16px #ffc83d1f}
+.tier.cur{outline:2px solid var(--t-lime);outline-offset:1px}
+.gift.big,.fw,.ph{background:var(--t-sheen),linear-gradient(115deg,#3d3214,#1b3356 70%);border:1px solid #ffc83d73;color:var(--t-txt)}
+.ph .t{font:800 italic 30px var(--t-head);color:var(--t-gold)}
+.rw,.gift .d{color:var(--t-lime)}
+.tier.star .r{color:var(--t-gold)}.tier.empty .r{color:var(--t-mut)}
+.tier .n,.tier small,.gift small{color:var(--t-sub)}
+.bar{background:var(--t-well);border:1px solid var(--t-hair);box-shadow:var(--t-well-in)}
+.bar i{background:linear-gradient(90deg,#8fd61f,var(--t-lime) 70%,#e2ff8f);box-shadow:0 0 8px #c5ff3e47}
+.dot{background:#ff7f66;border-color:var(--t-night)}
+.note{background:#ffc83d14;border:1px solid #ffc83d40;border-left:3px solid var(--t-gold);color:#ffe7a3}

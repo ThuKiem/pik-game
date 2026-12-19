@@ -589,12 +589,11 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 @media (orientation:landscape) and (max-height:540px) {#pick.sp-sub #cards .card {aspect-ratio:auto;height:128px}#pick.sp-sub #cards .card img,#pick.sp-sub #cards .card[aria-pressed=true] img {object-fit:contain;object-position:50% 100%;transform:none}}
 @media (prefers-reduced-motion:reduce) {#pick.sp-sub #cards .card img {transition:none}}
 
-/* Lượt trau chuốt 19/12 theo góp ý Gemini: màn Chọn nhân vật dùng cùng nền, thanh đỉnh, ô biểu tượng tiêu đề và
-   thẻ ánh kính như các màn con khác (sport-man-con.css). Màu nhận diện của màn này là tím nhạt; chanh vẫn chỉ cho thẻ đang chọn. */
+/* Lượt trau chuốt 19/12 theo góp ý Gemini: màn Chọn nhân vật dùng cùng nền, thanh đỉnh và
+   thẻ ánh kính như các màn con khác (sport-man-con.css). Tiêu đề chỉ có chữ, không ô biểu tượng (Trung 19/12). */
 #pick.scr.sp-sub {background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38f2 220px,#0c1d38 300px,#081428 100%),url(san/park-sun.webp) center top/max(100%,720px) auto no-repeat,#081428}
 #pick.sp-sub > .col > .top {background:#0a172ecc;border-bottom:1px solid #9cc0e829}
 #pick.sp-sub .top .ttl {display:flex;align-items:center;justify-content:center;gap:10px;font:800 italic 22px/1.15 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:.2px;color:#f3f7ff}
-#pick.sp-sub .top .ttl::before {content:"";flex:none;width:34px;height:34px;border-radius:10px;background:#b79bff24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b79bff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5'/%3E%3Cpath d='M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.6 5.2'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:inset 0 0 0 1px #b79bff66}
 #pick.sp-sub #cards .card {box-shadow:inset 0 1px 0 #ffffff26,0 10px 22px #04091266}
 #pick.sp-sub #cards .card[aria-pressed=true] {box-shadow:0 0 0 2px #c5ff3e,0 0 22px #c5ff3e47,0 10px 22px #04091280}
 #pick.sp-sub .trait {background:linear-gradient(180deg,#ffffff0f,#ffffff00 46%),#152c4d;border:1px solid #9cc0e829;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff17,0 10px 22px #04091266}

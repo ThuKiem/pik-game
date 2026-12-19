@@ -4,13 +4,13 @@
    Mỗi màu nhấn có một nghĩa và chỉ dùng cho nghĩa đó:
    - vàng cam: hành động chính, sao và phần thưởng
    - chanh: đang chọn, đang bật
-   - mỗi màn một màu nhận diện ở ô biểu tượng đầu màn: Học viện xanh ngọc, Giải đấu vàng, Tài khoản xanh trời,
+   - tiêu đề màn chỉ có chữ, không ô biểu tượng (Trung 19/12); trước đây mỗi màn có màu nhận diện riêng ở ô này,
      Thử thách san hô; các nhóm trong Cài đặt cũng có ô biểu tượng màu riêng.
    Lượt trau chuốt 19/12 theo góp ý Gemini: thẻ có lớp ánh kính phía trên (--mc-sheen), ô đang chọn có quầng chanh,
    rãnh nhập lõm rõ hơn, nhãn thưởng vàng, hộp nổi làm mờ nền phía sau.
    Chỉ đổi hình thức: giữ ID, thứ tự phần tử và hành vi. Mọi quy tắc gói trong ID của màn, không chạm sân 3D hay HUD. */
 
-#prac,#tour,#gn,#acc,#dsh,#settings,#mp,#xh,#locker,#how,#explain,#dsheet,#dres,.lk-sheet.sp-sheet {
+#prac,#tour,#gn,#acc,#dsh,#settings,#mp,#xh,#locker,#setup,#how,#explain,#dsheet,#dres,.lk-sheet.sp-sheet {
  --mc-night:#081428;
  --mc-deep:#0c1d38;
  --mc-card:#152c4d;
@@ -50,12 +50,6 @@
 }
 :is(#prac,#tour,#gn,#acc,#mp,#xh).sp-sub > .col > .top {background:#0a172ecc;border-bottom:1px solid var(--mc-hair)}
 :is(#prac,#tour,#gn,#acc,#mp,#xh) .top .ttl {display:flex;align-items:center;justify-content:center;gap:10px;font:800 italic 22px/1.15 var(--mc-head);letter-spacing:.2px;color:var(--mc-txt)}
-:is(#prac,#tour,#gn,#acc,#mp,#xh) .top .ttl::before {content:"";flex:none;width:34px;height:34px;border-radius:10px;background:var(--mc-id-bg) var(--mc-id-ic) center/20px no-repeat;box-shadow:inset 0 0 0 1px var(--mc-id-ring)}
-#prac {--mc-id-bg:#2fd6c024;--mc-id-ring:#2fd6c066;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232fd6c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9l10-5 10 5-10 5z'/%3E%3Cpath d='M6 11v5c3 2.5 9 2.5 12 0v-5'/%3E%3Cpath d='M22 9v6'/%3E%3C/svg%3E")}
-:is(#tour,#gn) {--mc-id-bg:#ffc83d24;--mc-id-ring:#ffc83d66;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffc83d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4h10v5a5 5 0 0 1-10 0z'/%3E%3Cpath d='M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'/%3E%3Cpath d='M12 14v4M8 21h8M9 18h6'/%3E%3C/svg%3E")}
-#acc {--mc-id-bg:#62b0ff24;--mc-id-ring:#62b0ff66;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362b0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}
-#mp {--mc-id-bg:#58e08e24;--mc-id-ring:#58e08e66;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2358e08e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a15 15 0 0 1 20 0'/%3E%3Cpath d='M5.5 12.5a10 10 0 0 1 13 0'/%3E%3Cpath d='M9 16a5 5 0 0 1 6 0'/%3E%3Ccircle cx='12' cy='19.5' r='1.2'/%3E%3C/svg%3E")}
-#xh {--mc-id-bg:#ff8ac824;--mc-id-ring:#ff8ac866;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8ac8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21V11H4v10zM14 21V5h-4v16zM20 21v-7h-4v7z'/%3E%3C/svg%3E")}
 
 :is(#prac,#tour,#gn,#acc,#mp,#xh) button {background:var(--mc-sheen),var(--mc-card);color:var(--mc-txt);border:1px solid var(--mc-hair);font-family:var(--mc-body);box-shadow:var(--mc-lift)}
 :is(#prac,#tour,#gn,#acc,#mp,#xh) button:disabled {opacity:.5;box-shadow:none}
@@ -206,7 +200,7 @@
 #settings .credit a {color:var(--mc-sky)}
 
 /* ==================== Đợt 2 (Trung 19/12): Online, Xếp hạng, Tủ đồ, Vật phẩm, Hướng dẫn và các hộp nổi trong luyện tập ====================
-   Cùng bảng màu ở trên. Màu nhận diện: Online xanh lá mạ, Xếp hạng hồng. Tủ đồ bỏ bảng trắng, thẻ vật phẩm nền đêm như thẻ Học viện. */
+   Cùng bảng màu ở trên. Tủ đồ bỏ bảng trắng, thẻ vật phẩm nền đêm như thẻ Học viện. */
 
 /* ---------- Online (#mp) ---------- */
 #mp .mpbox {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair);border-radius:16px;box-shadow:var(--mc-lift);color:var(--mc-txt)}
@@ -324,3 +318,127 @@
 #dres .mrow i {background:var(--mc-well);border:1px solid var(--mc-hair-2);color:var(--mc-txt)}
 #locker.sp-sub .it8 i .st {color:#8a4b00}
 #locker.sp-sub .lk-ttl {font-family:var(--mc-head);font-style:italic;font-weight:800;letter-spacing:.6px;color:var(--mc-txt)}
+
+/* ==================== Đợt 3 (Trung 19/12): phần trong trận và khung trận xếp hạng ====================
+   Màn Đang tải, thông báo trên sân (#toast, .pop, .toast8) và khung trận xếp hạng (#xhFrame) dùng cùng font và bảng màu.
+   Giữ màu từng loại cú (.pop.shot[data-shot]) vì người chơi đọc cú bằng màu. */
+#loading {background:radial-gradient(70% 50% at 50% 40%,#173357f2,#081428f7);color:#f3f7ff;font:800 italic 22px/1.35 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:.2px;text-shadow:0 2px 10px #000a}
+#toast.toast {background:linear-gradient(160deg,#ffd84a,#ff9a1f 85%);color:#3d2300;border:0;font-family:"Exo 2","Be Vietnam Pro",sans-serif;font-style:italic;font-weight:800;box-shadow:inset 0 1px 0 #fff9,0 6px 16px #0007}
+#toast.toast.lo {background:#0c1d38e6;color:#f3f7ff;box-shadow:inset 0 0 0 1px #9cc0e847,0 6px 16px #0007}
+.pop {font-family:"Exo 2","Be Vietnam Pro",sans-serif;font-style:italic;font-weight:800;border:0;background:#0c1d38e6;color:#f3f7ff;box-shadow:inset 0 0 0 1px #9cc0e852,0 4px 12px #0008}
+.pop.gr {border:0}
+.pop.gr.ok {background:linear-gradient(160deg,#ffd84a,#ff9a1f 85%);color:#3d2300}
+.pop.gr.early {background:#ffe98a;color:#3d2300}
+.pop.gr.late {background:#9fd3ff;color:#06213f}
+.pop.cheer,.pop.sp {background:none;box-shadow:none}
+.pop.cheer {color:#ffd84a;-webkit-text-stroke:2px #081428}
+.toast8 {font-family:"Be Vietnam Pro",system-ui,sans-serif;background:#1b3860;border:1px solid #c5ff3e99;box-shadow:0 0 14px #c5ff3e26,0 10px 22px #04091280}
+#xhFrame {background:#081428}
+#xhFrame button {background:linear-gradient(180deg,#ffffff0f,#ffffff00 46%),#152c4d;color:#f3f7ff;border:1px solid #9cc0e847;font:700 15px "Be Vietnam Pro",sans-serif;box-shadow:inset 0 1px 0 #ffffff17,0 10px 22px #04091266}
+
+/* ==================== Tùy chỉnh / Thiết lập trận (#setup), làm lại theo Trung 19/12 ====================
+   Bỏ hai nút mũi tên: chọn tay vợt máy và sân bằng vuốt hoặc chạm thẻ hai bên. Thẻ hai bên luôn hiện, hẹp hơn thẻ giữa,
+   để người chơi thấy còn lựa chọn. Ảnh đại diện giữ đúng tỉ lệ vuông (trước đây bị ép méo), tên được xuống dòng thay vì bị cắt. */
+#setup.scr.sp-sub {background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38f2 220px,var(--mc-deep) 300px,var(--mc-night) 100%),url(san/park-sun.webp) center top/max(100%,720px) auto no-repeat,var(--mc-night)}
+#setup.sp-sub .top .ttl {display:flex;align-items:center;justify-content:center;gap:10px;font:800 italic 21px/1.15 var(--mc-head);color:var(--mc-txt)}
+#setup.sp-sub #suItems {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair-2);color:var(--mc-txt);box-shadow:var(--mc-lift)}
+#setup.sp-sub #suItems::after {color:var(--mc-lime)}
+#setup.sp-sub .lbl {color:var(--mc-sub);font:800 11px/1.25 var(--mc-body);letter-spacing:.5px}
+#setup.sp-sub .lbl span {color:var(--mc-mut)}
+
+/* Băng VS */
+#setup.sp-sub .vs {border:1px solid var(--mc-hair-2);border-radius:16px;box-shadow:var(--mc-lift);background:linear-gradient(90deg,#05142df0,#0718338c 50%,#05142df0),var(--court-img,url(san/park-sun.webp)) center 60%/cover}
+#setup.sp-sub .vs .x {font:900 italic 26px var(--mc-head);color:var(--mc-lime);text-shadow:0 0 14px #c5ff3e59}
+#setup.sp-sub .vs :is(.su-me-btn,.su-ai-box) {background:#0c1d3899;border:1px solid var(--mc-hair);border-radius:12px;box-shadow:none}
+#setup.sp-sub .vs .av {aspect-ratio:1;object-fit:cover;object-position:50% 20%;flex:none;border-radius:50%;border:2px solid #ffffffd9;background:#24426b;box-shadow:0 3px 8px #0008}
+#setup.sp-sub .vs :is(.su-me-txt,#vsAiN) {white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:anywhere}
+#setup.sp-sub .vs .su-me-txt b,#setup.sp-sub .vs #vsAiN {font:800 italic 13px/1.2 var(--mc-head);color:var(--mc-txt)}
+#setup.sp-sub .vs .su-me-txt small {color:var(--mc-lime)}
+
+/* Thể thức, luật, vị trí trong đội hình */
+#setup.sp-sub .seg,#setup.sp-sub #suRoles:not([hidden]) {background:var(--mc-well);border:1px solid var(--mc-hair);border-radius:12px;padding:3px;gap:3px;box-shadow:var(--mc-well-in)}
+#setup.sp-sub .seg button,#setup.sp-sub #suRoles button {background:transparent;border:0;color:var(--mc-sub);border-radius:9px;box-shadow:none;font:800 12px/1.15 var(--mc-body)}
+#setup.sp-sub .seg small {color:var(--mc-mut);font-weight:600}
+#setup.sp-sub .seg [aria-checked=true],#setup.sp-sub #suRoles [aria-pressed=true] {background:linear-gradient(180deg,#d8ff6e,var(--mc-lime) 60%);color:var(--mc-on);box-shadow:var(--mc-glow-lime)}
+#setup.sp-sub .seg [aria-checked=true] small {color:#35511a}
+#setup.sp-sub #suRoles button {white-space:normal;overflow:visible;line-height:1.15}
+
+/* Băng chọn tay vợt máy và sân: thẻ trái, thẻ giữa, thẻ phải */
+#setup.sp-sub .su-slide,#setup.sp-sub .su-slide {display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,2.3fr) minmax(0,.85fr);gap:7px;align-items:stretch;touch-action:pan-y}
+#setup.sp-sub .su-slide button[id]:not(#bCourt) {display:flex}
+#setup.sp-sub #suPlayers > button,#setup.sp-sub #suCourts > button:not(#bCourt) {flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:62px;padding:5px 3px;border-radius:12px;font:700 11px/1.15 var(--mc-body);color:var(--mc-sub);white-space:normal;overflow:hidden;opacity:.82}
+#setup.sp-sub #suPlayers > button {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair);box-shadow:var(--mc-lift)}
+#setup.sp-sub #suPlayers > button img {width:34px;height:34px;flex:none;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:50%;margin:0;border:1.5px solid #ffffffb3;background:#24426b}
+#setup.sp-sub #suPlayers > button span {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#setup.sp-sub #suCurrent {display:flex;align-items:center;gap:9px;min-width:0;min-height:62px;padding:6px 10px;border-radius:14px;background:var(--mc-sheen),linear-gradient(115deg,#2d4420,#152c4d 70%);border:1px solid var(--mc-lime);color:var(--mc-txt);box-shadow:0 0 0 1px #c5ff3e40,0 0 16px #c5ff3e26,0 10px 22px #04091266;font:inherit;text-align:left}
+#setup.sp-sub #suCurrent img {width:48px;height:48px;flex:none;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:50%;margin:0;border:2px solid var(--mc-lime);background:#24426b}
+#setup.sp-sub #suCurrent span {min-width:0;font:800 italic 17px/1.15 var(--mc-head);color:var(--mc-lime)}
+#setup.sp-sub #suCurrent small {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;margin-top:2px;font:600 normal 11.5px/1.3 var(--mc-body);color:var(--mc-sub)}
+#setup.sp-sub #suCourts > button:not(#bCourt) {justify-content:flex-end;padding:5px 4px;background:linear-gradient(#0c1d3800 30%,#081428e6),var(--peek) center/cover;border:1px solid var(--mc-hair-2);color:var(--mc-txt);text-shadow:0 1px 3px #000;font-weight:800;overflow-wrap:anywhere;box-shadow:var(--mc-lift)}
+#setup.sp-sub #suCourts #bCourt {min-width:0;border:1px solid var(--mc-lime);border-radius:14px;box-shadow:0 0 0 1px #c5ff3e40,0 0 16px #c5ff3e26,0 10px 22px #04091266;background:linear-gradient(#0c1d3814 20%,#081428e0),var(--court-img) center/cover}
+#setup.sp-sub #suCourts #bCourt b {font:800 italic 18px/1.15 var(--mc-head);color:var(--mc-txt)}
+#setup.sp-sub #suCourts #bCourt span {color:var(--mc-sub);font-size:11px;white-space:normal}
+
+/* Mức độ máy */
+#setup.sp-sub #lvls .lv {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair);color:var(--mc-txt);border-radius:12px;box-shadow:var(--mc-lift)}
+#setup.sp-sub #lvls .lv b {font:800 italic 15px/1.1 var(--mc-head)}
+#setup.sp-sub #lvls .lv[aria-pressed=true] {background:var(--mc-sheen),linear-gradient(145deg,#2d4420,#152c4d 75%);border:1px solid var(--mc-lime);color:var(--mc-lime);box-shadow:0 0 0 1px #c5ff3e40,0 0 16px #c5ff3e26}
+#setup.sp-sub #lvls .lv.lock {opacity:.6}
+#setup.sp-sub #lvls .lv::after {background:repeating-linear-gradient(90deg,var(--mc-lime) 0 6px,transparent 6px 8px)}
+#setup.sp-sub #suLevelHelp {color:var(--mc-sub)}
+#setup.sp-sub #suProLock {color:var(--mc-gold)}
+
+/* Nút vào sân */
+#setup.sp-sub .su-start #bGo {background:var(--mc-cta);color:var(--mc-cta-ink);border:0;border-radius:14px;font:800 italic 20px/1 var(--mc-head);text-transform:none;letter-spacing:.3px;box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #c2580a59,0 8px 20px #ff8a0a47}
+#setup.sp-sub .su-start #bWatch {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair-2);color:var(--mc-txt);border-radius:14px;box-shadow:var(--mc-lift);font:700 14px var(--mc-body)}
+
+/* Màn hẹp và ngang thấp: giữ đủ ba thẻ, thu nhỏ chữ, ảnh vẫn vuông */
+@media (max-width:355px) {
+ #setup.sp-sub .su-slide {grid-template-columns:minmax(0,.7fr) minmax(0,2.4fr) minmax(0,.7fr);gap:5px}
+ #setup.sp-sub #suPlayers > button img {width:28px;height:28px}
+ #setup.sp-sub #suCurrent img {width:40px;height:40px}
+ #setup.sp-sub #suCurrent span {font-size:15px}
+}
+@media (orientation:landscape) and (max-height:540px) {
+ #setup.sp-sub .su-slide {grid-template-columns:minmax(0,.75fr) minmax(0,2.3fr) minmax(0,.75fr);gap:5px}
+ #setup.sp-sub #suPlayers > button,#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCurrent,#setup.sp-sub #suCourts #bCourt {min-height:52px}
+ #setup.sp-sub #suPlayers > button img {width:26px;height:26px}
+ #setup.sp-sub #suCurrent {padding:4px 8px;gap:7px}
+ #setup.sp-sub #suCurrent img {width:38px;height:38px}
+ #setup.sp-sub #suCurrent span {font-size:14px}
+ #setup.sp-sub #suCurrent small {font-size:10.5px;-webkit-line-clamp:1}
+ #setup.sp-sub .vs .av {width:30px;height:30px}
+ #setup.sp-sub .vs .su-me-txt b,#setup.sp-sub .vs #vsAiN {font-size:11.5px}
+ #setup.sp-sub #suCourts #bCourt b {font-size:15px}
+}
+
+/* Sảnh chính: ảnh nhân vật có cây vợt chìa sang trái nên phần thân nằm lệch phải khoảng 15% bề rộng ảnh (đo trên tóc và áo).
+   Dời ảnh sang trái đúng phần đó để thân người đứng giữa màn (Trung 19/12). Vùng bấm #hMe không đổi. */
+#home.sp-home #hBig {translate:-15% 0}
+#home.sp-home #hBig[src*="full/su."] {translate:-18% 0}
+
+/* Ô chọn sân cao gấp đôi để nhìn rõ ảnh sân (Trung 19/12): băng sân ở Tùy chỉnh và danh sách trong hộp Chọn sân đấu. */
+#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:124px}
+#setup.sp-sub #suCourts #bCourt {padding:8px 10px;background-position:center,center 55%}
+@media (max-height:730px) {#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:100px}}
+@media (orientation:landscape) and (max-height:540px) {#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:96px}}
+@media (orientation:landscape) and (max-height:360px) {#setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:72px}#setup.sp-sub #suLevelHelp {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#setup.sp-sub .su-start button {min-height:44px}}
+#courtPick.sp-ov .panel {background:linear-gradient(180deg,#ffffff0f,#ffffff00 46%),linear-gradient(175deg,#173357,#0c1d38 70%);border:1px solid #9cc0e852;border-radius:22px;box-shadow:inset 0 1px 0 #ffffff1f,0 24px 50px #000b}
+#courtPick.sp-ov .dsh {font:800 italic 24px/1.1 "Exo 2","Be Vietnam Pro",sans-serif;color:#f3f7ff}
+#courtPick.sp-ov .cpl {gap:10px}
+#courtPick.sp-ov .cpl button {position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:126px;padding:10px 12px;border:1px solid #9cc0e847;border-radius:14px;background:#0c1d38;box-shadow:inset 0 1px 0 #ffffff17,0 10px 22px #04091266;text-align:left}
+#courtPick.sp-ov .cpl button img {position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:center 55%;border:0;border-radius:0}
+#courtPick.sp-ov .cpl button::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#0c1d3800 35%,#081428e6)}
+#courtPick.sp-ov .cpl button b {font:800 italic 19px/1.15 "Exo 2","Be Vietnam Pro",sans-serif;color:#f3f7ff;text-shadow:0 1px 4px #000}
+#courtPick.sp-ov .cpl button small {color:#d4e2f4;text-shadow:0 1px 3px #000}
+#courtPick.sp-ov .cpl button[aria-pressed=true] {border:1px solid #c5ff3e;box-shadow:0 0 0 1px #c5ff3e59,0 0 16px #c5ff3e26,0 10px 22px #04091266;background:#0c1d38}
+#courtPick.sp-ov .cpl button[aria-pressed=true] b {color:#c5ff3e}
+#courtPick.sp-ov .link {color:#a9bfdc;border:1px solid #9cc0e847;border-radius:14px;text-decoration:none;font-weight:700}
+@media (orientation:landscape) and (max-height:540px) {#courtPick.sp-ov .cpl {display:grid;grid-template-columns:1fr 1fr}#courtPick.sp-ov .cpl button {min-height:110px}}
+
+/* Tùy chỉnh (Trung 19/12): nút Tủ đồ chỉ còn hình ba lô như ở sảnh; nút mức độ chỉ còn tên, bỏ dãy chấm. */
+#setup.sp-sub #suItems {width:44px;min-width:44px}
+#setup.sp-sub #suItems::after {content:"";width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c5ff3e'%3E%3Cpath d='M9 3a3 3 0 0 1 6 0h-1.7a1.3 1.3 0 0 0-2.6 0ZM5 6q.4-2 3-2h8q2.6 0 3 2l1 6h-4a4.3 4.3 0 0 0-8 0H4ZM3 10l-1 7q0 3 2.5 3L4 14h-.8L4 10Zm18 0 1 7q0 3-2.5 3l.5-6h.8L20 10ZM5 13.5h3a4 4 0 0 0 8 0h3l-.5 6q-.2 2-2.5 2H8q-2.3 0-2.5-2Z'/%3E%3Ccircle cx='12' cy='13' r='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
+#setup.sp-sub #lvls .lv::after {content:none;display:none}
+#setup.sp-sub #lvls .lv {gap:0}
+#setup.sp-sub #lvls .lv b {font-size:16px}
