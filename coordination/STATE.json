@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-19T08:51:34.057Z",
+  "as_of": "2026-12-19T09:12:49.732Z",
   "repo": "ThuKiem/pik-game",
   "main": "c30ca019283dea7816a8c1f72dbb82b5e4a925ab",
   "version": "v.140",
@@ -32,7 +32,7 @@
   "merge": "Codex",
   "open_prs": {
     "124": "Claude WT1 504680e chờ kiểm",
-    "139": "Codex WT2 7f7c0c7 đồng bộ main"
+    "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",
@@ -44,7 +44,7 @@
     "plan": "WORLD-TOUR-8.md",
     "ui": "codex/world-tour-ui",
     "logic": "claude/world-tour-logic",
-    "preview": "https://b8b3bec4.pik-game.pages.dev/world-tour-preview",
+    "preview": "https://409dd0bc.pik-game.pages.dev/world-tour-preview",
     "style": "Nhật ký du lịch, biển ngọc, san hô, giấy sáng. Không bắt buộc theo Sport B."
   }
 }

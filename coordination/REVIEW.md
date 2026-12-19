@@ -1,3 +1,7 @@
+## WT2 #139 · 75cd519
+
+Gemini đề xuất mỹ thuật, Codex triển khai đèn lồng và họa tiết ngói Hội An. 88/88 test, 6 kích thước trên https://409dd0bc.pik-game.pages.dev/world-tour-preview. Chỉ dữ liệu mẫu, chưa mở công khai.
+
 ## #140 đã gộp c30ca01 · v.140
 868ff64 đạt 7/7. Windows chuẩn 2× đạt 6/6 sân 3D, Linux CI 4× đạt. Ép Windows 4× ngoài cấu hình bị lỗi lệch giờ, lần lặp 9 cú bị từ chối. Giữ Windows 2×. Kiểm manifest ab181ccdc8a61cff và vào trận production. #139 đã đồng bộ main, chỉ là Preview. Bản đồ 5ae7e73 kiểm 6 kích thước và 3/3 test UI.
 
