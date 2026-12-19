@@ -1,16 +1,4 @@
-/* ==========================================================================
-   PIK! · Sport B cho toàn bộ giao diện phần trận đấu (sport-tran-dau.css)
-   - Đồng bộ ngôn ngữ Sport B: Exo 2 + Be Vietnam Pro, vát chéo thể thao, bảng màu đêm sâu + Volt/Gold.
-   - Mọi nút bấm & cụm điều khiển trong trận BỎ HOÀN TOÀN làm mờ / bán trong suốt
-     (backdrop-filter: none, nền đặc sắc nét, tương phản cao).
-   - Tách 2 cánh Scorebug sang hai mép sân, mở thoáng đỉnh sân, hiển thị trọn tên đôi.
-   - 4 nút tiện ích (>= 44x44px) xếp lưới 2x2 đặc dưới cánh phải, không đè sân hay nút đánh.
-   - Làm lại bảng báo điểm #ptc, thanh luyện tập #dh, thẻ #tcard, nút đồng đội #bMcmd,
-     cụm 5 Nút / 3 Nút / Joystick (ẩn Joystick cảm ứng trên PC chuột-bàn phím),
-     hộp Tạm dừng #pause và màn Kết quả #over (2 cột vừa khít màn ngang 844x390 & 568x320).
-   ========================================================================== */
-
-/* 1. QUY TẮC CỨNG: BỎ LÀM MỜ & BÁN TRONG SUỐT CHO TOÀN BỘ NÚT TRONG TRẬN */
+/* Sport B · Trận đấu */
 body button.camb,
 body #pads button.s5b,
 body #pads button.it,
@@ -67,11 +55,11 @@ body #how button {
  min-width:0;
  width:100%;
  max-width:290px;
- background:linear-gradient(135deg,#152d52 0%,#09172e 100%);
+ background:linear-gradient(135deg,#142d52b8,#071632a8);
  border:1.5px solid #486e99;
  border-radius:8px;
  color:#f4f8ff;
- box-shadow:0 6px 16px #0208168c,inset 0 1px 0 #ffffff1f;
+ box-shadow:none;
  transform:skewX(-10deg);
  overflow:hidden;
 }
@@ -84,7 +72,7 @@ body #how button {
 #hud.sb > .side:first-of-type {
  justify-self:start;
  justify-content:flex-start;
- padding:0 11px 0 9px;
+ padding:0 16px;
  border-left:3.5px solid #c5ff3e;
 }
 
@@ -92,7 +80,7 @@ body #how button {
 #hud.sb > .mid ~ .side {
  justify-self:end;
  justify-content:flex-end;
- padding:0 9px 0 11px;
+ padding:0 16px;
  border-right:3.5px solid #ff8c24;
 }
 
@@ -154,47 +142,16 @@ body #how button {
  margin:0!important;
 }
 
-/* Khối gọi điểm ở khe giữa hai cánh */
-#hud.sb > .mid {
- pointer-events:auto;
- flex:none;
- min-width:64px;
- height:42px;
- margin:0;
- padding:3px 10px;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- gap:1px;
- background:#09162b;
- border:1.5px solid #3f628a;
- border-radius:8px;
- box-shadow:0 6px 14px #02081680,inset 0 1px 0 #ffffff1a;
- transform:skewX(-10deg);
-}
 
-#hud.sb > .mid > * {
- transform:skewX(10deg);
- display:block;
+#hud.sb:has(.mid[hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#hud.sb > .mid:not([hidden]){
+ display:grid;place-items:center;background:none;border:none;box-shadow:none;
+ color:white;transform:none;padding:0;min-width:48px;
+ text-shadow:0 1px 3px #04152e,0 0 4px #04152e;
 }
+#hud.sb .mid small{font:800 10px/1.1 "Be Vietnam Pro",sans-serif;color:white}
+#hud.sb .mid b{font:900 15px/1.2 "Exo 2",sans-serif;color:white}
 
-#hud.sb > .mid small {
- display:block!important;
- font:800 8.5px/1 "Exo 2","Be Vietnam Pro",sans-serif;
- text-transform:uppercase;
- letter-spacing:.55px;
- color:#c5ff3e;
-}
-
-#hud.sb > .mid b {
- font:800 13.5px/1.1 "Exo 2","Be Vietnam Pro",sans-serif;
- font-variant-numeric:tabular-nums;
- color:#f4f8ff;
- white-space:nowrap;
-}
-
-/* Thanh 5 vạch Hứng khởi khớp dưới cánh Scorebug trái */
 #hud.sb #meter.meter {
  position:absolute;
  left:0;
@@ -257,7 +214,7 @@ body #how button {
 /* Màn dọc hẹp: ẩn avatar nhỏ khi đánh Đôi hoặc màn <= 355px để hiển thị trọn tên cặp đấu */
 @media (max-width:430px) {
  body.dbl #hud.sb .hav { display:none; }
- body.dbl #hud.sb > .side { gap:5px; padding-inline:8px; }
+ body.dbl #hud.sb > .side { gap:4px; padding-inline:11px; }
  body.dbl #hud.sb .side .nm { font-size:12px; }
 }
 @media (max-width:359px) {
@@ -285,99 +242,26 @@ body #how button {
  #hud.sb #meter.meter { width:210px; height:13px; }
 }
 
-/* 3. CỤM 4 NÚT TIỆN ÍCH ĐẶC SẮC NÉT (2x2 DƯỚI CÁNH PHẢI, >= 44x44px, KHÔNG MỜ) */
-body button.camb,
-body button.camb:not(.arm) {
- position:absolute;
- left:auto!important;
- bottom:auto!important;
- width:44px!important;
- height:44px!important;
- min-width:44px!important;
- min-height:44px!important;
- padding:0!important;
- display:grid;
- place-items:center;
- border-radius:10px!important;
- background:linear-gradient(160deg,#162f54 0%,#0b1a32 100%)!important;
- border:1.5px solid #4c739e!important;
- color:#f4f8ff!important;
- box-shadow:0 5px 14px #0208168c,inset 0 1px 0 #ffffff24!important;
- transform:skewX(-8deg);
- zoom:1!important;
- transition:transform .1s,border-color .12s,background .12s;
+
+/* Các biểu tượng tự do, giữ vùng chạm 44px và viền bàn phím. */
+body button.camb[id],body button.camb[id]:not(.arm){
+ position:absolute;left:auto!important;bottom:auto!important;
+ width:44px!important;height:44px!important;min-width:44px;min-height:44px;
+ padding:0!important;display:grid;place-items:center;zoom:1!important;
+ background:none!important;border:0!important;box-shadow:none!important;
+ color:white!important;transform:none!important;opacity:1!important;
+ top:calc(56px + var(--st))!important;right:calc(8px + var(--sr))!important;
 }
-
-body button.camb svg {
- width:20px!important;
- height:20px!important;
- stroke:currentColor;
- fill:none;
- transform:skewX(8deg);
-}
-
-body button.camb span {
- display:none!important;
-}
-
-body button.camb:hover,
-body button.camb:focus-visible {
- background:linear-gradient(160deg,#1e3f70 0%,#102544 100%)!important;
- border-color:#c5ff3e!important;
- color:#c5ff3e!important;
-}
-
-body button.camb:active {
- transform:skewX(-8deg) scale(.95);
-}
-
-body button.camb.exb.arm {
- background:linear-gradient(160deg,#ef4444 0%,#b91c1c 100%)!important;
- border-color:#ffffff!important;
- color:#ffffff!important;
- box-shadow:0 6px 16px #7f1d1d99!important;
-}
-
-body button.camb.exb::after {
- transform:skewX(8deg);
- background:#dc2626;
- border:1.5px solid #fecaca;
- box-shadow:0 6px 16px #0009;
- z-index:6;
-}
-
-/* Lưới 2x2 ngay dưới cánh Scorebug phải:
-   Hàng 1: [ Camera (#bCam) ] [ Bánh răng (#bSetM) ]
-   Hàng 2: [ Thoát (#bBackM) ] [ Đổi 3/5 nút (#bKsw) ] */
-body #bSetM.camb  { top:calc(58px + var(--st))!important;  right:calc(8px + var(--sr))!important; }
-body #bCam.camb   { top:calc(58px + var(--st))!important;  right:calc(58px + var(--sr))!important; }
-body #bKsw.camb   { top:calc(108px + var(--st))!important; right:calc(8px + var(--sr))!important; }
-body #bBackM.camb { top:calc(108px + var(--st))!important; right:calc(58px + var(--sr))!important; }
-
-/* Trong Học viện / Bài tập (#bKsw ẩn): nút Thoát nằm gọn dưới Bánh răng */
-body:not(.kswon) #bSetM.camb  { top:calc(58px + var(--st))!important;  right:calc(8px + var(--sr))!important; }
-body:not(.kswon) #bCam.camb   { top:calc(58px + var(--st))!important;  right:calc(58px + var(--sr))!important; }
-body:not(.kswon) #bBackM.camb { top:calc(108px + var(--st))!important; right:calc(8px + var(--sr))!important; }
-
-/* Màn ngang thấp (568x320): kéo cụm 2x2 sát dưới cánh điểm phải (y = 48..140px), cách xa nút Lob bên dưới */
-@media (orientation:landscape) and (max-height:365px) {
- body #bSetM.camb, body:not(.kswon) #bSetM.camb   { top:calc(48px + var(--st))!important; }
- body #bCam.camb,  body:not(.kswon) #bCam.camb    { top:calc(48px + var(--st))!important; }
- body #bKsw.camb                                  { top:calc(96px + var(--st))!important; }
- body #bBackM.camb                                { top:calc(96px + var(--st))!important; }
-}
-
-@media (min-width:1100px) and (min-height:680px) {
- body button.camb, body button.camb:not(.arm) {
-  width:48px!important;
-  height:48px!important;
- }
- body #bSetM.camb, body:not(.kswon) #bSetM.camb   { top:calc(66px + var(--st))!important;  right:calc(10px + var(--sr))!important; }
- body #bCam.camb,  body:not(.kswon) #bCam.camb    { top:calc(66px + var(--st))!important;  right:calc(64px + var(--sr))!important; }
- body #bKsw.camb                                  { top:calc(120px + var(--st))!important; right:calc(10px + var(--sr))!important; }
- body #bBackM.camb                                { top:calc(120px + var(--st))!important; right:calc(64px + var(--sr))!important; }
- body:not(.kswon) #bBackM.camb                    { right:calc(10px + var(--sr))!important; }
-}
+body button.camb[id] svg{width:24px!important;height:24px!important;stroke:currentColor;fill:none;filter:drop-shadow(0 1px 1px #061733) drop-shadow(0 0 2px #061733)}
+body button.camb span{display:none!important}
+body button.camb[id]:is(:hover,:focus-visible,:active){color:#dbff6b!important}
+body button.camb[id]:focus-visible{outline:2px solid white}
+body button#bBackM.camb.arm{color:#ffb294!important}
+body button#bCam.camb[id]{right:calc(54px + var(--sr))!important}
+body button:is(#bKsw,#bRotateM,#bBackM).camb[id]{top:calc(102px + var(--st))!important}
+body button#bRotateM.camb[id]{right:calc(54px + var(--sr))!important}
+body button#bBackM.camb[id]{right:calc(100px + var(--sr))!important}
+body:not(.kswon) button#bBackM.camb[id]{right:calc(8px + var(--sr))!important}
 
 /* 4. HUD HỌC VIỆN / BÀI TẬP (#dh) & THẺ HƯỚNG DẪN (#tcard) — ĐẶC, RÕ CHỮ SPORT B */
 #dh.dh {
@@ -482,7 +366,7 @@ body:not(.kswon) #bBackM.camb { top:calc(108px + var(--st))!important; right:cal
  #tcard.tcard {
   top:calc(58px + var(--st));
   left:calc(8px + var(--sl));
-  right:calc(112px + var(--sr));
+  right:calc(148px + var(--sr));
   width:auto;
   transform:none;
  }
@@ -493,7 +377,7 @@ body:not(.kswon) #bBackM.camb { top:calc(108px + var(--st))!important; right:cal
   left:50%;
   right:auto;
   transform:translateX(-50%);
-  width:min(420px,calc(100% - 236px - var(--sl) - var(--sr)));
+  width:min(420px,calc(100% - 300px - var(--sl) - var(--sr)));
  }
 }
 
@@ -579,7 +463,7 @@ body:not(.kswon) #bBackM.camb { top:calc(108px + var(--st))!important; right:cal
  font:700 12.5px/1.2 "Be Vietnam Pro",sans-serif;
 }
 
-/* Dải nhắc nhở dưới bảng điểm: tránh chạm khối nút 2x2 bên phải trên màn hẹp */
+/* Dành khoảng trống bên phải cho hàng ba biểu tượng. */
 #notes.notes {
  top:calc(70px + var(--st));
  gap:5px;
@@ -703,248 +587,15 @@ body:not(.kswon) #bBackM.camb { top:calc(108px + var(--st))!important; right:cal
  border-top-color:#ff9a1f;
 }
 
-/* 6. CẦN ĐIỀU KHIỂN (#joyzone) & NÚT LỆNH ĐỒNG ĐỘI (#bMcmd) — ĐẶC, SẮC NÉT, KHÔNG MỜ */
-body #joyzone #joybase,
-body #joyzone #joybase.rest {
- opacity:1!important;
- background:radial-gradient(circle,#09172e 0 44%,#122b4f 45% 100%)!important;
- border:2.5px solid #5682b3!important;
- box-shadow:0 8px 20px #0208168c,inset 0 1px 0 #ffffff24!important;
-}
 
-body #joyzone #joybase:not(.rest) {
- border-color:#c5ff3e!important;
- box-shadow:0 0 0 3px #c5ff3e2e,0 8px 20px #02081699!important;
+/* Giữ hình dạng, màu và vị trí điều khiển Sport B gốc. */
+body #joyzone #joybase,body #joyzone #joyknob,
+body #bMcmd,body #bMcmd svg,body #pads button.it,body.s5 #pads button.s5b {
+ box-shadow:none!important;backdrop-filter:none!important;text-shadow:none!important;
 }
-
-body #joyzone #joybase.rest::before {
- background:#7fb0e6!important;
-}
-
-body #joyzone #joybase.rest::after {
- font:800 12.5px/1.1 "Be Vietnam Pro",sans-serif;
- color:#f4f8ff;
- text-shadow:0 2px 4px #020816;
-}
-
-body #joyzone #joyknob {
- background:linear-gradient(160deg,#ffffff 0%,#d7e8ff 100%)!important;
- border:2.5px solid #09182e!important;
- box-shadow:0 4px 10px #02081699!important;
-}
-
-/* Nút lệnh đồng đội đánh Đôi (#bMcmd) */
-body #bMcmd.mcmd {
- left:calc(12px + var(--sl));
- bottom:calc(188px + var(--sb));
- min-height:44px;
- min-width:44px;
- padding:5px 12px 5px 6px;
- border-radius:12px;
- background:linear-gradient(155deg,#152d52 0%,#09182f 100%);
- border:1.5px solid #537ba8;
- box-shadow:0 6px 16px #0208168c,inset 0 1px 0 #ffffff24;
- color:#f4f8ff;
- font:800 13px/1.15 "Be Vietnam Pro",sans-serif;
- gap:7px;
-}
-
-body #bMcmd.mcmd:not(.full) {
- padding:5px 8px 5px 6px;
-}
-
-body #bMcmd.mcmd svg:first-child {
- width:32px;
- height:32px;
- padding:6px;
- border-radius:8px;
- background:#1b3963;
- border:1.5px solid #6c96c4;
- color:#f4f8ff;
- box-shadow:none;
-}
-
-body #bMcmd.mcmd span {
- -webkit-text-stroke:0;
- text-shadow:none;
- color:inherit;
-}
-
-body #bMcmd.mcmd[data-command="net"] {
- border-color:#ff7a59;
- color:#ffd2c7;
-}
-body #bMcmd.mcmd[data-command="net"] svg:first-child {
- background:#d94826;
- border-color:#ffad99;
- color:#ffffff;
-}
-body #bMcmd.mcmd[data-command="net"] .direction {
- color:#ff7a59;
-}
-
-body #bMcmd.mcmd[data-command="back"] {
- border-color:#38bdf8;
- color:#c4ecff;
-}
-body #bMcmd.mcmd[data-command="back"] svg:first-child {
- background:#0369a1;
- border-color:#7dd3fc;
- color:#ffffff;
-}
-body #bMcmd.mcmd[data-command="back"] .direction {
- color:#38bdf8;
-}
-
-@media (orientation:landscape) and (max-height:365px) {
- body #joyzone #joybase.rest {
-  left:calc(68px + var(--sl));
-  bottom:calc(30px + var(--sb));
-  transform:scale(.82);
- }
- body #bMcmd.mcmd {
-  bottom:calc(146px + var(--sb));
-  padding:4px 10px 4px 5px;
-  font-size:12px;
- }
-}
-
-/* Màn máy tính chuột + bàn phím (PC >= 1024px): ẩn cần cảm ứng #joyzone theo Mẫu 5 Sport B */
-@media (hover:hover) and (pointer:fine) and (min-width:1024px) {
- body #joyzone {
-  display:none!important;
- }
- body #bMcmd.mcmd {
-  left:calc(16px + var(--sl));
-  bottom:calc(20px + var(--sb));
- }
-}
-
-/* 7. CỤM NÚT ĐÁNH 5 NÚT (.s5b) & 3 NÚT (.it) — ĐẶC 100%, SẮC NÉT, KHÔNG LÀM MỜ */
-#pads .s5b[data-s=drive] { --c:#e85d0c; --c-hi:#ff8524; --c-rim:#ffd08a; }
-#pads .s5b[data-s=dink]  { --c:#6d28d9; --c-hi:#8b46ff; --c-rim:#d8beff; }
-#pads .s5b[data-s=drop]  { --c:#1d5fd6; --c-hi:#3882ff; --c-rim:#a8cfff; }
-#pads .s5b[data-s=lob]   { --c:#0b7fa0; --c-hi:#14a8cc; --c-rim:#9ceeff; }
-#pads .s5b[data-s=slice] { --c:#0f8554; --c-hi:#19ad70; --c-rim:#9df2c9; }
-
-body.s5 #pads button.s5b,
-body.s5 #pads button.s5b:not(.on,.sel) {
- opacity:1!important;
- background:linear-gradient(160deg,var(--c-hi) 0%,var(--c) 100%)!important;
- border:2.5px solid var(--c-rim)!important;
- box-shadow:inset 0 2px 0 #ffffff42,inset 0 -3px 0 #00000047,0 6px 14px #030b1a8c!important;
- color:#ffffff!important;
- font:800 14.5px/1.05 "Exo 2","Be Vietnam Pro",sans-serif;
- text-shadow:0 1px 2px #00000080;
-}
-
-body.s5 #pads button.s5b.drive,
-body.s5 #pads button.s5b.drive:not(.on,.sel) {
- border-width:2.5px!important;
- border-color:#ffe09e!important;
- box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #7c280073,0 8px 18px #030b1a99!important;
- font-size:17.5px;
-}
-
-body.s5 #pads button.s5b.drive::after {
- content:none!important;
-}
-
-body.s5 #pads button.s5b.slice {
- width:54px;
- height:54px;
- border-radius:50%!important;
-}
-
-body.s5 #pads button.s5b small {
- font:700 9.5px/1.1 "Be Vietnam Pro",sans-serif;
- opacity:1;
- color:#f2f7ff;
-}
-
-/* Khi đang giữ một nút: các nút khác chỉ dịu sáng nhẹ, giữ ĐẶC 100% (không bị trong suốt) */
-body.s5 #pads.act button.s5b:not(.on,.sel,.rec,.teach) {
- opacity:1!important;
- filter:brightness(.74);
-}
-
-body.s5 #pads button.s5b.on,
-body.s5 #pads button.s5b.sel {
- opacity:1!important;
- filter:none;
- background:linear-gradient(160deg,var(--c-hi) 0%,var(--c) 100%)!important;
- border:3.5px solid #ffffff!important;
- box-shadow:0 0 0 3px var(--c-hi),0 8px 20px #020816b3!important;
-}
-
-/* Kiểu 3 Nút ý định (.it) */
-#pads .it.giu { --c:#1d5fd6; --c-hi:#3882ff; --c-rim:#a8cfff; }
-#pads .it.tan { --c:#e85d0c; --c-hi:#ff8524; --c-rim:#ffd08a; }
-#pads .it.bat { --c:#6d28d9; --c-hi:#8b46ff; --c-rim:#d8beff; }
-
-body #pads button.it,
-body #pads button.it:not(.on,.sel) {
- opacity:1!important;
- background:linear-gradient(160deg,var(--c-hi) 0%,var(--c) 100%)!important;
- border:2.5px solid var(--c-rim)!important;
- box-shadow:inset 0 2px 0 #ffffff42,inset 0 -3px 0 #00000047,0 6px 14px #030b1a8c!important;
- color:#ffffff!important;
- font:800 13px/1.05 "Exo 2","Be Vietnam Pro",sans-serif;
- text-shadow:0 1px 2px #00000080;
-}
-
-body #pads .it svg.sk text {
- fill:#f2f7ff;
- font:700 9.5px "Be Vietnam Pro",sans-serif;
-}
-
-body #pads.act button.it:not(.on,.sel,.rec,.teach) {
- opacity:1!important;
- filter:brightness(.74);
-}
-
-body #pads button.it.on,
-body #pads button.it.sel {
- opacity:1!important;
- filter:none;
- background:linear-gradient(160deg,var(--c-hi) 0%,var(--c) 100%)!important;
- border:3.5px solid #ffffff!important;
- box-shadow:0 0 0 3px var(--c-hi),0 8px 20px #020816b3!important;
-}
-
-/* Nút bị khóa trong bước hướng dẫn: màu xám đêm đặc, không làm mờ xuyên thấu */
-body #pads button.it.off,
-body.s5 #pads button.s5b.off {
- opacity:1!important;
- filter:none!important;
- background:#16263d!important;
- border-color:#354f70!important;
- color:#738cab!important;
- box-shadow:none!important;
- text-shadow:none!important;
-}
-body #pads button.it.off svg {
- stroke:#738cab;
-}
-
-/* Co gọn hợp lý trên màn nhỏ 320x568 & ngang thấp 568x320 nhưng mọi nút vẫn >= 46x46px */
-@media (max-width:355px), (orientation:landscape) and (max-height:365px) {
- body.s5 #pads button.s5b { width:50px; height:50px; font-size:13px; zoom:1!important; }
- body.s5 #pads button.s5b.drive { width:64px; height:64px; font-size:15.5px; }
- body.s5 #pads button.s5b.slice { width:48px; height:48px; --x:138px; --y:14px; }
- body.s5 #pads .s5b[data-s=drive] { --x:12px; --y:14px; }
- body.s5 #pads .s5b[data-s=dink]  { --x:82px; --y:12px; }
- body.s5 #pads .s5b[data-s=drop]  { --x:66px; --y:66px; }
- body.s5 #pads .s5b[data-s=lob]   { --x:12px; --y:84px; }
- body.s5 #pads button.s5b small   { font-size:8px; }
-
- body #pads:not(.kids) button.it { width:62px; height:62px; font-size:11.5px; zoom:1!important; }
- body #pads:not(.kids) .it.giu { right:calc(84px + var(--sr)); bottom:calc(12px + var(--sb)); }
- body #pads:not(.kids) .it.tan { right:calc(46px + var(--sr)); bottom:calc(76px + var(--sb)); }
- body #pads:not(.kids) .it.bat { right:calc(10px + var(--sr)); bottom:calc(12px + var(--sb)); }
- body.arc #pads:not(.kids) .it.giu { right:calc(108px + var(--sr)); bottom:calc(12px + var(--sb)); }
- body.arc #pads:not(.kids) .it.tan { right:calc(72px + var(--sr));  bottom:calc(72px + var(--sb)); }
- body.arc #pads:not(.kids) .it.bat { right:calc(12px + var(--sr));  bottom:calc(104px + var(--sb)); }
+body #joyzone #joybase{opacity:1;background-color:#244567!important}
+body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.off){
+ opacity:1!important;background-color:var(--c)!important;
 }
 
 /* 8. HỘP TẠM DỪNG (#pause) & KẾT QUẢ TRẬN ĐẤU (#over) — ĐẶC, ĐỒNG BỘ SPORT B, 2 CỘT MÀN NGANG */
@@ -1318,4 +969,19 @@ body #pads button.it.off svg {
  #over .score .o-team:has(.av2:not([hidden])) .av { width:34px; height:34px; border-radius:9px; }
  #over .score .o-team .av2:not([hidden]) { margin-left:-9px; }
  #over .score:has(.av2:not([hidden])) #oS { font-size:24px; white-space:nowrap; }
+}
+
+#hud.sb > .side:is(:first-of-type,:last-of-type), #hud.sb > .mid ~ .side {padding-inline:clamp(11px,3.7vw,18px)}
+#notes.notes :is(#toast,#hint,#srvc),body #serveHelp.hint,body #ptc.ptc .tx,body #ptc.ptc .tx :is(i,small),body #relc.relc,body .pop {
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+ backdrop-filter:none!important;color:white;text-shadow:0 1px 2px #061528,0 0 4px #061528,0 0 6px #061528;
+}
+#notes.notes #hint{padding:3px 1px}
+
+body button#bBackM.camb.arm::after {
+ background:none;border:0;text-shadow:0 1px 2px #061528,0 0 4px #061528;
+}
+@media (orientation:landscape) and (max-height:360px) {
+ body button.camb[id]:is(#bCam,#bSetM){top:calc(45px + var(--st))!important}
+ body button.camb[id]:is(#bBackM,#bRotateM,#bKsw){top:calc(90px + var(--st))!important}
 }
