@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MatchEngine, AutoPlayer, seededRand } from '../src/index.ts';
-import { REWIND, REACH } from '../src/engine.ts';
+import { REWIND, REACH, MAX_SPEED } from '../src/engine.ts';
 import { COURT, Trajectory, scorePoint, sideSign } from '../src/shared.js';
 import { simMatch, runUntil, toServeLaunch, intercept } from './sim.mjs';
 
@@ -94,7 +94,7 @@ test('báo chạm khi đứng xa bóng bị từ chối', () => {
   const evs = runUntil(e, () => {
     const st = tr.at(e.now - L.t);
     const nb = tr.bouncesBefore(e.now - L.t).filter((b) => b.p.z < 0).length;
-    return nb === 1 && Math.hypot(st.p.x - me.x, st.p.z - me.z) > REACH + 0.3 || e.phase !== 'rally';
+    return nb === 1 && Math.hypot(st.p.x - me.x, st.p.z - me.z) > REACH + LUNGE + 0.3 || e.phase !== 'rally'; // L4: tới REACH + LUNGE vẫn là cú lao
   }, 5);
   assert.equal(e.phase, 'rally', JSON.stringify(evs));
   assert.equal(e.hit(1, { t: e.now, kind: 'drive' }).reason, 'out-of-reach');
@@ -599,4 +599,27 @@ test('L2b-C2 máy chủ: người nhận báo trễ (trong REWIND) đã bước 
   const pts = runPts(e, 3);
   assert.equal(pts.length, 1);
   assert.deepEqual([pts[0].winner, pts[0].reason], [0, 'Trúng người']);
+});
+
+// ---- L4: tầm với lao người và tốc độ trên máy chủ
+import { LUNGE, RUN_L4 } from '../src/shared.js';
+test('L4 máy chủ: chạm cách bóng trong (REACH, REACH + LUNGE] là cú lao hợp lệ; xa hơn bị từ chối; trần tốc độ tăng 10%', () => {
+  assert.equal(MAX_SPEED, 5 * RUN_L4);
+  for (const [extra, ok] of [[-0.1, true], [LUNGE / 2, true], [LUNGE - 0.02, true], [LUNGE + 0.05, false]]) {
+    const g = playUntilIncoming(5, 1, 3);
+    assert.ok(g);
+    const { e, L } = g;
+    const tr = new Trajectory(L.p, L.v, L.w);
+    tr.extend(3);
+    const b = tr.bounces.find((x) => x.p.z < 0);
+    const i = tr.states.findIndex((s, k) => k / 120 > b.dt && s.v.y < 0 && s.p.y < 1);
+    const st = tr.states[i], tHit = L.t + i / 120;
+    const d = REACH + extra, x = st.p.x + (st.p.x > 0 ? -d : d);
+    e['pos'][1] = { x, z: st.p.z }; e['hist'][1] = [{ t: e.now - 1, x, z: st.p.z }];
+    while (e.now < tHit) e.advance(1 / 120);
+    e.drain();
+    const r = e.hit(1, { t: tHit, kind: 'drive', aim: 0, rel: -0.1 });
+    if (ok) assert.ok(r.ok, `cách ${d.toFixed(2)} m: ${r.reason}`);
+    else assert.deepEqual(r, { ok: false, reason: 'out-of-reach' });
+  }
 });
