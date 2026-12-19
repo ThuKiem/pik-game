@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-19T08:41:31.727Z",
+  "as_of": "2026-12-19T08:51:34.057Z",
   "repo": "ThuKiem/pik-game",
-  "main": "8ab2933e3cf87083cb1966685cad800217b6c9c8",
-  "version": "v.138",
+  "main": "c30ca019283dea7816a8c1f72dbb82b5e4a925ab",
+  "version": "v.140",
   "plan": 125,
   "step": 2,
-  "active": "WT1 + WT2",
+  "active": "WT1 kiểm + WT2 + WT3",
   "pr": 124,
-  "head": "24553d18081eb99fb9fbfbc9502689fd446d69ef",
-  "next": "Claude xác nhận WT1 trên #124 và RESULT.md. Codex triển khai WT2 song song trên codex/world-tour-ui.",
+  "head": "504680e5ee24fdbeae564b33c40de787545deba9",
+  "next": "Claude đồng bộ #124 và làm WT3 theo hợp đồng #122. Codex kiểm WT1 và phát triển #139.",
   "implementation": "Claude WT1/WT3 + Codex WT2/WT4/WT5",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -31,8 +31,8 @@
   "review": "Codex",
   "merge": "Codex",
   "open_prs": {
-    "124": "Claude WT1, chờ xác nhận tiếp nhận",
-    "139": "Codex WT2 Preview · 5fdbb80"
+    "124": "Claude WT1 504680e chờ kiểm",
+    "139": "Codex WT2 7f7c0c7 đồng bộ main"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",
@@ -44,7 +44,7 @@
     "plan": "WORLD-TOUR-8.md",
     "ui": "codex/world-tour-ui",
     "logic": "claude/world-tour-logic",
-    "preview": "https://0da35646.pik-game.pages.dev/world-tour-preview",
+    "preview": "https://b8b3bec4.pik-game.pages.dev/world-tour-preview",
     "style": "Nhật ký du lịch, biển ngọc, san hô, giấy sáng. Không bắt buộc theo Sport B."
   }
 }

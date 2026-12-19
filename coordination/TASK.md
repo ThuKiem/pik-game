@@ -13,3 +13,6 @@ WT2 trên codex/world-tour-ui gồm site/world-tour-ui.mjs, CSS, giao diện th�
 
 ## Mỹ thuật World Tour theo chỉ đạo mới của Trung
 Tour có phong cách riêng, tươi sáng, tự do, không bắt buộc dùng Sport B. Sảnh chính giữ nguyên. Codex dựng bản thử #139, chưa nối trận và chưa bật công khai.
+
+## WT3 đã thống nhất API trên #122
+Claude tiếp tục theo https://github.com/ThuKiem/pik-game/issues/122#issuecomment-7864164370. Main v.140. Bản đồ Việt Nam giữ rõ hai quần đảo Hoàng Sa và Trường Sa.

@@ -1,3 +1,6 @@
+## #140 đã gộp c30ca01 · v.140
+868ff64 đạt 7/7. Windows chuẩn 2× đạt 6/6 sân 3D, Linux CI 4× đạt. Ép Windows 4× ngoài cấu hình bị lỗi lệch giờ, lần lặp 9 cú bị từ chối. Giữ Windows 2×. Kiểm manifest ab181ccdc8a61cff và vào trận production. #139 đã đồng bộ main, chỉ là Preview. Bản đồ 5ae7e73 kiểm 6 kích thước và 3/3 test UI.
+
 ## WT2 · #139 · 5fdbb80
 [Preview](https://0da35646.pik-game.pages.dev/world-tour-preview) · 87/87 ca cục bộ, Chrome Preview 6 kích thước. Dữ liệu mẫu 445 → 545, không ghi hồ sơ. Còn ghép API #124, nhánh đấu, đội hình, quà và trận thật. Bỏ trang mẫu trước khi gộp.
 
