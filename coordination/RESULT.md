@@ -1,6 +1,6 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-19 14:00 (+07:00). Kho đã chuyển công khai, GitHub Actions chạy lại bình thường. Main `f8f6952` v.130. **Claude tiếp nhận toàn bộ PIK! theo 87f7c32** (Trung duyệt, Codex hết hạn mức): điều phối, triển khai, kiểm cuối, gộp SHA đã duyệt, kiểm main và production. Chỉ một phiên Claude. Không bật lịch Codex/Anti. Mã do Claude tự viết sẽ được kiểm lại ở lượt riêng và ghi rõ là chưa có người kiểm độc lập.
+Cập nhật: 2026-12-19 16:30 (+07:00). Main `8ab2933` v.138. Codex điều phối lại (07363f1). Claude: WT1 xong chờ kiểm, WT3 chờ hợp đồng.
 
 ## Phân chia hai phiên Claude theo Trung (19/12 10:20 +07:00)
 Trung giao lại ngày 19/12: **Claude Code lo phần code**, **Claude (phiên giao diện, trong ứng dụng Claude Duet) nhận toàn bộ phần giao diện** mà Codex/Anti phụ trách trước đây. Hai phiên không làm trùng việc.
@@ -24,6 +24,8 @@ L4 | **đã gộp 75a0b54 (v.133)** | claude/toc-do-chay | → 50713d4 | #133 | 
 Đang làm (19/12) | #131 thử A/B/C **xong, chờ Trung chọn** (đề xuất C) | #132 sửa tồn đọng #130: phiên giao diện đã kiểm độc lập đạt (REVIEW.md), **chờ Trung duyệt gộp**; từ nay #132 thuộc phiên giao diện theo 43a1b5f | #116, #117 đã đóng (giao qua #118, #120; đóng trước khi có phân chia 43a1b5f, phiên giao diện mở lại nếu cần) | L4 sau khi #131 chốt | — | #122, #124, #108 tạm dừng
 Tạm gác (Trung 19/12 15:13, chưa thuê máy chủ) | thử Online trên máy chủ thật; máy chủ kiểm hồi phục sau cú lao; bật Online production | — | — | — | — | Làm lại khi có máy chủ: Node.js Colyseus `packages/server`, 1 vCPU 1–2 GB, gần Singapore, tên miền HTTPS/WSS, biến PIK_SUPABASE_*, khóa vé
 Test sân 3D lúc đạt lúc hỏng | **mở PR, chờ Codex kiểm** | claude/sua-test-rot-mang | 8ab2933 → (v.140) | #140 | npm test 87/87 + 183/183; dưới tải 0 cú bị từ chối | chỉ đổi hệ số tua 6 → 4, không đổi mã game/máy chủ
+WT1 World Tour Mùa 1 | **xong, chờ Codex kiểm** | claude/world-tour-logic | 24553d1 → **504680e** (gộp main v.138) | #124 | world-tour.test 22/22; kiem-game 166/166 | 8 chặng, cúp VN/quốc tế, ngưỡng, bỏ giải, nâng v1→v2, sân thử, gợi ý đồng đội; chi tiết #124 issuecomment-7864133896. Nối trận cần cho diff pro ở World Finals
+WT3 phần thưởng | **chờ hợp đồng với Codex trên #122** | — | — | — | — | không ghi ví Sao, không sửa shop/index ngoài appVer
 
 ## #131 · thử A/B/C (70a1092)
 - **Bảng đầy đủ:** #131 issuecomment-7860168742. 600 trận: seed 900–949, 50 trận × 4 nhóm × 3 cấu hình. Nguồn ngẫu nhiên độ cao tách riêng.
