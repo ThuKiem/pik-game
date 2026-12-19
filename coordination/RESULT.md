@@ -1,6 +1,6 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-19 (+07:00). Main `07e8009`. Chỉ một phiên Claude.
+Cập nhật: 2026-12-19 09:20 (+07:00). Main `f8f6952` v.130. **Claude tiếp nhận toàn bộ PIK! theo 87f7c32** (Trung duyệt, Codex hết hạn mức): điều phối, triển khai, kiểm cuối, gộp SHA đã duyệt, kiểm main và production. Chỉ một phiên Claude. Không bật lịch Codex/Anti. Mã do Claude tự viết sẽ được kiểm lại ở lượt riêng và ghi rõ là chưa có người kiểm độc lập.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
@@ -11,6 +11,7 @@ L2b trúng người | **đã gộp 07e8009** | claude/luat-trung-nguoi | → 53b
 L3 2–5 cm | **mở PR, chờ Codex và Trung** | claude/vuot-luoi-2-5 | 07e8009 → **ca652dd** | #131 | CI 7/7 (gồm Cloudflare); Preview https://265779c9.pik-game.pages.dev; lõi+game+supabase 82/82; server 181/182 (san-3d-game chập chờn) | **pha ngắn đi**, xem mục L3 2–5 cm
 Kiểm chéo #130 | đã gửi, kiểm lại f9b86c6 | — | 118b34d → f9b86c6 | #130 | đọc mã | 3 đề nghị (issuecomment-7858236477); tại f9b86c6 thanh chọn ở thiết lập đã đổi chỗ đúng, còn mục 1 ở sảnh và mục 2, 3
 L4 | đã duyệt A+B+C, sau L2b và PR độ cao 2–5 cm | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
+Đang làm (19/12) | 1) #131: đồng bộ main f8f6952, tách nguồn ngẫu nhiên độ cao, thử A/B/C ≥50 trận × 4 nhóm × 3 cấu hình | 2) trong lúc chạy: PR sửa tồn đọng #130 (đổi chỗ ở sảnh, giữ luật khi đổi mức, điều kiện Pro, avatar, mô tả) | 3) sau khi Trung chốt #131: L4 trên claude/toc-do-chay | — | — | — | #122, #124, #108 vẫn tạm dừng
 
 ## L3 2–5 cm (#131, ca652dd, v.131)
 - **Cách làm:** `netClr(rand)` đều 2–5 cm cho mọi cú tốt, kể cả giao bóng.
