@@ -1,3 +1,7 @@
+## #130 · f9b86c6 · Đồng bộ sảnh
+
+Áp dụng mẫu dọc cho sảnh ngang, máy tính bảng và máy tính. Giữ bảng chọn sáu nhân vật trên máy tính, ẩn các thanh chỉ số và nút vợt. 144/144 ca cục bộ đạt, kiểm Chrome 12 kích thước và https://f641e280.pik-game.pages.dev. Giữ draft.
+
 ## #130 · 012c3bd · Sảnh dọc
 
 Giảm bo góc nút chơi và Tùy chỉnh. Vùng chạm cách nhau 3–4 px ở 320 và 390 px. 144/144 ca cục bộ đạt, kiểm Chrome 5 kích thước và https://d4155186.pik-game.pages.dev. Giữ draft.
