@@ -135,3 +135,12 @@ body:has(#tourPreview){background:#fff9e9;margin:0}
 @media(prefers-reduced-motion:no-preference){
  .wt-cover[data-tier="3"]:before{animation:wt-lantern 4s ease-in-out infinite alternate}
  @keyframes wt-lantern{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
+/* chơi thật (Claude, tiếp #139): chọn tay vợt, đồng đội, bỏ giải */
+.wt-app .wt-pick-ttl{display:block;margin:12px 0 6px;font-weight:700}
+.wt-app .wt-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.wt-app .wt-pick button{display:grid;justify-items:center;gap:3px;padding:6px 4px;min-height:84px;font-size:12px}
+.wt-app .wt-pick img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e9f4ef}
+.wt-app .wt-note{margin-top:10px;color:var(--sun);font-weight:700}
+.wt-app .wt-quit{width:100%;margin-top:8px;background:transparent;color:var(--sun);border-color:#efc9bb}
+#wtScreen{position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff9e9}
+#wtScreen[hidden]{display:none}

@@ -22,8 +22,9 @@ const errs = []; page.on('pageerror', (e) => errs.push(e.message));
 await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, assist: true, me: 'kens', diff: 'easy', rules: 'rally' })); localStorage.setItem('pik_wallet', '7'); sessionStorage.setItem('seeded', '1'); } });
 await page.goto(URL0);
 await page.waitForFunction(() => document.querySelector('#pcRoster button') && window.__pik && window.__pik.wt, null, { timeout: 120000 });
+await page.waitForFunction(() => !document.getElementById('hTourSlot').disabled, null, { timeout: 15000 }).catch(() => {});
 const before = await page.evaluate(() => ({ slot: document.getElementById('hTourSlot').disabled }));
-check('chưa có màn Tour: nút sảnh vẫn khóa', before.slot === true, before);
+check('màn Tour thật đã đăng ký: nút sảnh sáng ngay khi mở game', before.slot === false, before);
 const pre = await page.evaluate(() => JSON.parse(localStorage.getItem('pik3d')));
 // mở công khai: nút sáng khi màn Tour đăng ký; bấm gọi màn Tour
 await page.evaluate(() => window.__pik.wt.ui(() => { window.__wtOpened = (window.__wtOpened || 0) + 1; }));

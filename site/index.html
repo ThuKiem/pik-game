@@ -4044,6 +4044,25 @@ window.__pik.wt={
  api:wtBridge,play:wtPlay,onBack:f=>{WTX.back=typeof f==='function'?f:null},
  ui:f=>{WTX.ui=typeof f==='function'?f:null;wtRefresh()},refresh:wtRefresh,
  state:()=>({on:WTX.on,pending:WTX.pending,token:WTX.m&&WTX.m.token,deficit:WTX.br?WTX.br.deficit():null})};
+// ---- màn World Tour (#139, Claude tiếp từ bản thử của Codex): mở từ nút sảnh hoặc "Về World Tour" sau trận ----
+let wtUiLib=null,wtUiClose=null;
+function wtHide(){if(wtUiClose){try{wtUiClose()}catch(_){}wtUiClose=null}const el=$('wtScreen');if(el)el.hidden=true}
+async function wtOpenUI(r){
+ if(MPX.on)return;const br=await wtBridge();
+ if(!wtUiLib){const[ui,app]=await Promise.all([import('./world-tour-ui.mjs'),import('./world-tour-app.mjs')]);wtUiLib={ui,app};
+  if(!document.querySelector('link[href="world-tour-ui.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='world-tour-ui.css';document.head.append(l)}}
+ let el=$('wtScreen');if(!el){el=document.createElement('div');el.id='wtScreen';document.body.append(el)}
+ wtHide();el.hidden=false;el.scrollTop=0;
+ const sum=()=>wtUiLib.app.tourModel(br.tour.wtGetSummary());
+ wtUiClose=wtUiLib.ui.mountTour(el,sum(),{
+  chars:Object.keys(CH).map(k=>({key:k,name:CH[k].name})),defaultChar:pick.me,
+  start:(id,ch,mate)=>{const x=br.tour.wtStartEvent(id,ch,mate);return{ok:!!x.ok,why:x.why,summary:sum()}},
+  abandon:id=>{br.tour.wtAbandonEvent(id);return sum()},
+  play:id=>{wtHide();wtPlay(id)},
+  exit:()=>{wtHide();wtRefresh()}},{result:r&&r.eventId?r:null});
+}
+window.__pik.wt.ui(wtOpenUI);
+
 
 // ---- giao diện: CSS, màn sơ đồ giải, nút trang chủ ----
 document.head.insertAdjacentHTML('beforeend',`<style>
