@@ -1,6 +1,6 @@
 ## Cửa hàng #142 · 4a57dfb
 
-Codex đã áp dụng 20261217100000_cua_hang.sql từ main 3bdf9bb lên Supabase pik-game sau lần thử ROLLBACK. Không chạy lại. Ví Sao có sẵn, không triển khai các phần xếp hạng. Sau COMMIT xác nhận 30 món, 5 ưu đãi, authenticated được mua, anon không được mua, người chơi không tự cấp đồ. 9/9 test shop, GitHub 6/6. Chưa phát sinh giao dịch thử trên tài khoản thật. PR #142 vẫn nháp, chờ Trung chốt gộp.
+Codex đã áp dụng 20261217100000_cua_hang.sql từ main 3bdf9bb lên Supabase pik-game sau lần thử ROLLBACK. Không chạy lại. Ví Sao có sẵn, không triển khai các phần xếp hạng. Sau COMMIT xác nhận 30 món, 5 ưu đãi, authenticated được mua, anon không được mua, người chơi không tự cấp đồ. 9/9 test shop, GitHub 6/6. Chưa phát sinh giao dịch thử trên tài khoản thật. Trung duyệt, đã gộp #142 f3ec787. Cloudflare thành công, trang công khai v.142 gắn shopApi không cần #shop.
 
 ## WT2 #139 · 75cd519
 

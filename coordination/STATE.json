@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-19T09:12:49.732Z",
+  "as_of": "2026-12-19T09:25:28.106Z",
   "repo": "ThuKiem/pik-game",
-  "main": "c30ca019283dea7816a8c1f72dbb82b5e4a925ab",
-  "version": "v.140",
+  "main": "f3ec787677e1ac927ce703ad40b6f83d5688d3ea",
+  "version": "v.142",
   "plan": 125,
   "step": 2,
   "active": "WT1 kiểm + WT2 + WT3",
@@ -31,8 +31,10 @@
   "review": "Codex",
   "merge": "Codex",
   "open_prs": {
-    "124": "Claude WT1 504680e chờ kiểm",
-    "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)"
+    "108": "Capacitor 2da3dfc draft",
+    "124": "Claude WT1 378574f",
+    "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)",
+    "143": "Claude WT3 08c81e9"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",
