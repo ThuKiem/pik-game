@@ -3,8 +3,8 @@
 import { MatchEngine, AutoPlayer, seededRand } from '../src/index.ts';
 import { COURT, Trajectory, sideSign } from '../src/shared.js';
 
-export function simMatch({ seed = 5, seeds = [11, 12], lat = 0.075, rules = 'fast', dt = 1 / 60, maxT = 1800, auto = {} } = {}) {
-  const e = new MatchEngine({ seed, rules });
+export function simMatch({ seed = 5, seeds = [11, 12], lat = 0.075, rules = 'fast', dt = 1 / 60, maxT = 1800, auto = {}, engine = {} } = {}) {
+  const e = new MatchEngine({ seed, rules, ...engine });
   const P = [new AutoPlayer({ side: 0, rand: seededRand(seeds[0]), ...auto }), new AutoPlayer({ side: 1, rand: seededRand(seeds[1]), ...auto })];
   const toServer = [], toClient = [[], []];
   const seen = [[], []];

@@ -4,8 +4,8 @@ import { SeatAuto } from '../src/seat-auto.ts';
 import { seededRand } from '../src/engine.ts';
 import { SEATS } from '../src/shared.js';
 
-export function simDoubles({ seed = 5, rules = 'fast', lat = 0.075, dt = 1 / 60, maxT = 2400, firstServer = 0, auto = {}, bots = [], hooks = {}, contest = 0 } = {}) {
-  const e = new DoublesEngine({ seed, rules, firstServer });
+export function simDoubles({ seed = 5, rules = 'fast', lat = 0.075, dt = 1 / 60, maxT = 2400, firstServer = 0, auto = {}, bots = [], hooks = {}, contest = 0, engine = {} } = {}) {
+  const e = new DoublesEngine({ seed, rules, firstServer, ...engine });
   for (const s of bots) e.setController(s, 'bot');
   const P = Object.fromEntries(SEATS.map((s, i) => [s, new SeatAuto(s, { rand: seededRand(seed * 7 + i + 1), ...auto }, contest)]));
   const toServer = [], toClient = Object.fromEntries(SEATS.map((s) => [s, []]));

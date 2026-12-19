@@ -151,13 +151,32 @@ export function flight(from: Vec3, v: Vec3, w: number): Flight {
 }
 
 /**
- * Độ cao vượt lưới tối thiểu của cú tốt (tâm bóng trên mép lưới, m): ngẫu nhiên đều trong [CLR_MIN, CLR_MAX] mỗi cú,
- * thay mức cố định 0,12 m (Trung chốt 18/12/2026 sau thử nghiệm L3). Dưới bán kính bóng (0,037 m) là bóng sượt mép,
- * khoảng 1–2 lần mỗi trận. Chỉ là mức tối thiểu: cú bổng, lốp vẫn cao như cũ. Cú hỏng (netV, miss) không dùng mức này.
+ * Độ cao vượt lưới tối thiểu của cú tốt (tâm bóng trên mép lưới, m). Đang thử ba cấu hình (Trung duyệt thử 19/12/2026, chưa chốt):
+ * - A: 0,12 m mọi cú (như v.130 trở về trước).
+ * - B: ngẫu nhiên đều 2–5 cm mọi cú, cả giao bóng.
+ * - C: theo loại cú: drive, smash 2–5 cm; slice 5–8 cm; dink, drop 12 cm; lob giữ quỹ đạo hiện tại (12 cm).
+ *   Giao bóng và short (cú ngắn chéo) chưa được nêu nên giữ 12 cm.
+ * Dưới bán kính bóng (0,037 m) là bóng sượt mép. Đây chỉ là mức tối thiểu: cú bổng, lốp vẫn cao như cũ.
+ * Cú hỏng (netV, miss) không dùng mức này. Mỗi cú luôn lấy đúng một số từ nguồn ngẫu nhiên riêng (kể cả A) để các cấu hình
+ * dùng chung chuỗi ngẫu nhiên còn lại của trận (độ tản, cú hỏng, máy) và so sánh được với nhau.
  */
 export const CLR_MIN = 0.02;
 export const CLR_MAX = 0.05;
+export type ClrMode = 'A' | 'B' | 'C';
+export const CLR_MODES: readonly ClrMode[] = Object.freeze(['A', 'B', 'C'] as ClrMode[]);
+/** Cấu hình đang dùng khi không chỉ định. Trung chốt trước khi gộp #131. */
+export const CLR_DEFAULT: ClrMode = 'B';
 export function netClr(rand: Rand): number { return CLR_MIN + rand() * (CLR_MAX - CLR_MIN); }
+/** Mức vượt lưới tối thiểu cho cú kind ('serve' khi giao) theo cấu hình mode. Luôn lấy đúng một số từ rand. */
+export function shotClr(kind: string, rand: Rand, mode: ClrMode = CLR_DEFAULT): number {
+  const u = rand();
+  if (mode === 'B') return CLR_MIN + u * (CLR_MAX - CLR_MIN);
+  if (mode === 'C') {
+    if (kind === 'drive' || kind === 'smash') return CLR_MIN + u * (CLR_MAX - CLR_MIN);
+    if (kind === 'slice') return 0.05 + u * 0.03;
+  }
+  return 0.12;
+}
 
 /** Tìm vận tốc đánh để bóng (có cản gió, xoáy) rơi đúng (tx, tz), qua lưới cao hơn clr. */
 export function aimShot(from: Vec3, tx: number, tz: number, T: number, w = 0, clr = 0.12): Vec3 {
@@ -310,6 +329,10 @@ export function serveContact(server: Side, ownScore: number): Vec3 {
 }
 
 export interface ShotInput {
+  /** Nguồn ngẫu nhiên riêng cho độ cao vượt lưới (shotClr); không có thì dùng rand. */
+  clrRand?: Rand;
+  /** Cấu hình độ cao vượt lưới; không có thì CLR_DEFAULT. */
+  clrMode?: ClrMode;
   /** true: cú giao (intent là kiểu giao giu, tan, bat). */
   serve: boolean;
   /** Loại cú (bỏ qua khi giao). Smash ở điểm chạm thấp đổi thành Drive. */
@@ -371,7 +394,7 @@ export function humanShot(q: ShotInput): ShotOutput {
     if (miss) shotMiss(miss, kind, o, F, plan, gr!.aim, rand);
     else shotSafe(plan, o);
   }
-  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, netClr(rand));
+  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, shotClr(kind, q.clrRand ?? rand, q.clrMode));
   return { kind, v: copy(v), w: plan.netV ? 0 : plan.w, miss, plan };
 }
 

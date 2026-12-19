@@ -242,8 +242,19 @@ function flight(from, v, w) {
 }
 const CLR_MIN = 0.02;
 const CLR_MAX = 0.05;
+const CLR_MODES = Object.freeze(["A", "B", "C"]);
+const CLR_DEFAULT = "B";
 function netClr(rand) {
   return CLR_MIN + rand() * (CLR_MAX - CLR_MIN);
+}
+function shotClr(kind, rand, mode = CLR_DEFAULT) {
+  const u = rand();
+  if (mode === "B") return CLR_MIN + u * (CLR_MAX - CLR_MIN);
+  if (mode === "C") {
+    if (kind === "drive" || kind === "smash") return CLR_MIN + u * (CLR_MAX - CLR_MIN);
+    if (kind === "slice") return 0.05 + u * 0.03;
+  }
+  return 0.12;
 }
 function aimShot(from, tx, tz, T, w = 0, clr = 0.12) {
   const { G, BR, NETH } = PHYS;
@@ -420,7 +431,7 @@ function humanShot(q) {
     if (miss) shotMiss(miss, kind, o, F, plan, gr.aim, rand);
     else shotSafe(plan, o);
   }
-  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, netClr(rand));
+  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, shotClr(kind, q.clrRand ?? rand, q.clrMode));
   return { kind, v: copy(v), w: plan.netV ? 0 : plan.w, miss, plan };
 }
 const RALLY_DT = 1 / 120;
@@ -686,8 +697,10 @@ export {
   BODY_H,
   BODY_R,
   BODY_TOL,
+  CLR_DEFAULT,
   CLR_MAX,
   CLR_MIN,
+  CLR_MODES,
   COURT,
   DEFAULT_BUILD,
   FOOT_REACH,
@@ -748,6 +761,7 @@ export {
   serveSpots,
   serverNumber,
   servesFromRight,
+  shotClr,
   shotMiss,
   shotSafe,
   shotTarget,

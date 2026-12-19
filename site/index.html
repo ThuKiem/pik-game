@@ -1042,7 +1042,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,netClr,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
+import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
@@ -1920,6 +1920,9 @@ function flight(from,v,w){const s={p:from.clone(),v:v.clone(),w,netted:true};let
  for(let i=0;i<500&&!hit;i++){const z0=s.p.z;phys(s,1/120,p=>{hit=p;return true});t+=1/120;if(netY===null&&Math.sign(z0)!==Math.sign(s.p.z))netY=s.p.y}
  return{p:hit||s.p,t,netY}}
 // solve the launch velocity so the ball (with drag and spin) lands on the target, clearing the net
+// độ cao vượt lưới: nguồn ngẫu nhiên riêng (mulberry32) để đổi cấu hình không làm lệch Math.random của trận
+function mul32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let CLRM=CLR_DEFAULT,clrRng=mul32(Math.random()*4294967296>>>0);
 function aimShot(from,tx,tz,T,w=0,clr=.12){let v;
  for(let k=0;k<16;k++){v=shotVel(from,new V3(tx,BR,tz),T);let r;
   for(let i=0;i<9;i++){r=flight(from,v,w);const ex=tx-r.p.x,ez=tz-r.p.z;if(Math.hypot(ex,ez)<.04&&Math.abs(r.t-T)<.03)break;v.x+=ex/r.t;v.z+=ez/r.t;v.y+=G*(T-r.t)/2}
@@ -2190,7 +2193,7 @@ function hitBall(A,n){
  else{intent=B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
   if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
  const kind=serve?'serve':dive?'lob':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
- let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=netClr(Math.random),netV=null,miss=null; // vượt lưới 2–5 cm mỗi cú tốt, cùng máy chủ
+ let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=shotClr(kind,clrRng,CLRM),netV=null,miss=null; // vượt lưới tối thiểu theo cấu hình (packages/shared shotClr), cùng máy chủ
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
  if(dive||gr&&gr.g==='weak'){tx=ax*W*.25;tz=o*(K+.5+Math.random()*1.8);T=1.6+Math.random()*.25;w=0} // đỡ vụng: bóng bổng cao, rơi giữa sân
  if(gr&&gr.g==='wild'){const sg=Math.random()<.5?-1:1;tx=sg*(W/2+.9+Math.random()*1.2);tz=o*(L/2-2.5+Math.random()*2);T=.95+Math.random()*.2;w=20} // lệch hướng: bóng bay ra ngoài biên dọc
@@ -2983,7 +2986,8 @@ function stepHudExtras(){sbarUI();
  srvBox.visible=hs;if(hs){srvBox.position.set(-Math.sign(P.serveX)*W/4,.016,-(K+(L/2-K)/2));srvBox.material.opacity=.2+.1*Math.sin(now*5)}
 }
 if(!HASH.startsWith('#test'))show('home');
-window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>stats};
+window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>stats,
+ clr:(m,sd)=>{CLRM=m;clrRng=mul32(sd)}}; // thử A/B/C độ cao vượt lưới: đổi cấu hình và hạt giống nguồn ngẫu nhiên riêng
 
 
 // ---------- special shot effects and the Hứng khởi meter ----------
@@ -5043,7 +5047,7 @@ function mpFix(g){const pd=MPX.pend;MPX.pend=null;
  if(kind==='drive'||kind==='smash')T/=A.T.power;
  tx+=rn()*g.sp*SPM[kind];tz+=o*rn()*g.sp*SPM[kind];let netV=null;
  if(MISS[diff]&&g.g!=='weak'&&g.g!=='wild'){const q={tx,tz,T,w};if(why){shotMiss(why,kind,o,B.p,q,g.aim);netV=q.netV}else shotSafe(q,o);({tx,tz,T,w}=q)}
- MPX.st.fix++;const rem=Math.max(.28,T-(now-pd.t));B.v.copy(netV||aimShot(B.p,tx,tz,rem,w,netClr(Math.random)));B.w=w;if(B.shot)B.shot.kind=kind;
+ MPX.st.fix++;const rem=Math.max(.28,T-(now-pd.t));B.v.copy(netV||aimShot(B.p,tx,tz,rem,w,shotClr(kind,clrRng,CLRM)));B.w=w;if(B.shot)B.shot.kind=kind;
  if(B.shot)delete B.shot.weak;
  if(dbl){const O=assignRecv(A);if(O===P&&!autoP)playerMark();else mark.visible=false}else{P.plan=predict(P);if(!autoP)playerMark()}setHome(A,kind,pd.Bc)}
 function mpHostTick(){const t=performance.now();
