@@ -13,7 +13,7 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
   function texture(x) {
     const map = new T.CanvasTexture(x.canvas);
     map.colorSpace = T.SRGBColorSpace;
-    map.anisotropy = 4;
+    map.anisotropy = 8;
     return map;
   }
   function oval(x, a, b, w, h, color, angle = 0) {
@@ -39,7 +39,7 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
     x.putImageData(data,0,0);
     return texture(x);
   }
-  const court = paint(512,1024,'#356e9a'), grass = paint(768,1024,'#5f9157',true);
+  const court = paint(512,1024,'#73ad3c'), grass = paint(768,1024,'#62953c',true);
   // Bóng đổ trên nền, chừa vùng thi đấu.
   const shade = surface(768,1024);
   shade.setTransform(768/20,0,0,1024/26,384,512);
@@ -117,10 +117,18 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
   // Khán đài gỗ hai tầng. Để trống trục nhìn giữa sân.
   const fans=[], wood=std(0xb78c5c), iron=std(0x304447), dark=std(0x273445),shoe=std(0xe6e4d8);
   const shirts=[0xeadbbc,0x497998,0xb8624a,0x304969,0xf2f1e4,0x709b86,0xe6ad4e,0x995065];
+  const fanMap=new T.TextureLoader().load('san/park-fans.webp');
+  fanMap.colorSpace=T.SRGBColorSpace;fanMap.anisotropy=8;
+  const seats=new T.MeshBasicMaterial({map:fanMap,side:T.DoubleSide,alphaTest:.48,color:0xcedad6});
   function stand(x,z,ry,count){
     const group=new T.Group();group.position.set(x,0,z);group.rotation.y=ry;g.add(group);
     const length=count*.71;
     shadow(x,z,ry?2:length*.76,ry?length*.76:2,.62);
+    const front=new T.Mesh(new T.PlaneGeometry(length,1.68),seats);
+    front.position.set(0,.79,.35);
+    front.rotation.x=-.19;
+    if(x<0)front.scale.x=-1;
+    group.add(front);
     for(let row=0;row<2;row++){
       const y=.48+row*.49;
       box(group,length,.12,.61,wood,0,y,-row*.85);
@@ -128,7 +136,7 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
       for(let i=0;i<count;i++){
         const u=i*.71-length/2+.355;
         if(i%3===0)box(group,.075,y,.42,iron,u,y/2,-row*.85);
-        if(rand()<.17)continue;
+        if(!row||rand()<.27)continue;
         const v=-row*.85+.11;
         fans.push([x+Math.cos(ry)*u+Math.sin(ry)*v,y+.32,z-Math.sin(ry)*u+Math.cos(ry)*v,shirts[Math.floor(rand()*shirts.length)]]);
         for(const d of [-.105,.105]){
@@ -140,8 +148,8 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
     }
   }
   for(const sign of [-1,1]){
-    stand(sign*5.35,-L/2-5.12,0,7);
-    stand(sign*(W/2+6),-4.75,-sign*Math.PI/2,12);
+    stand(sign*4.5,-L/2-5.12,0,8);
+    stand(sign*(W/2+6),-4.6,-sign*Math.PI/2,11);
   }
   crowdInst(g,fans,true);
   // Bảng quảng cáo nghiêng ngoài biên.
@@ -161,8 +169,8 @@ export function parkArt(T, { W, L, box, std, crowdInst }) {
     shadow(x,z,ry?.62:1.8,ry?1.68:.48,.62);
   }
   for(const sign of [-1,1]){
-    for(const z of [-7.8,-4.8,-1.8,1.2])board(sign*5.54,z,-sign*Math.PI/2);
-    board(sign*4.8,-L/2-3.59,0);
+    for(const z of [-8,-4.65,-1.3,2.05])board(sign*6.7,z,-sign*Math.PI/2);
+    board(sign*3.1,-L/2-3.59,0);
   }
   // Làm mềm rìa lớp bóng ở các góc máy cao.
   shade.resetTransform();

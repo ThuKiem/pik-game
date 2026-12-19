@@ -1246,7 +1246,7 @@ function venAnim(v,t,dt){const g=v.g;if(g.userData.crowd&&(venCheer>0||((t*30)|0
 VEN.park=()=>{
  const art=parkArt(THREE,{W,L,box,std,crowdInst});
  chainFence(art.g,'#234639',0x21493f,3);
- return {...art,skyImg:'san/troi-ngay.jpg',sky:[[0,'#3d8fe0'],[.45,'#9fd2f6'],[.52,'#e8f5ff'],[1,'#e8f5ff']],fog:[0xbcded7,32,73],hemi:[0xfffdf0,0x9dbd9e,1.3],sun:[0xfff4df,2.35,7,12,5],ground:0xffffff,surrHide:true,surr:0xffffff,court:0xffffff,kit:0xf3fcff,exp:1.02}};
+ return {...art,skyImg:'san/troi-ngay.jpg',sky:[[0,'#3d8fe0'],[.45,'#9fd2f6'],[.52,'#e8f5ff'],[1,'#e8f5ff']],fog:[0xbcded7,32,73],hemi:[0xfffdf0,0x9dbd9e,1.3],sun:[0xfff4df,2.35,7,12,5],ground:0xffffff,surrHide:true,surr:0xffffff,court:0xffffff,kit:0xf3fff4,exp:1.02}};
 // ---- Nhà thi đấu: sàn gỗ, vách chắn thấp, khán đài hai bên và cuối sân, đèn trần ----
 VEN.hall=()=>{const g=new THREE.Group(),HX=19,HZ=22,WH=9,RISE=6;
  // ---- vòm mái: trần ván gỗ cong, dầm gỗ cong, xà thép, dải đèn LED ----
@@ -1477,7 +1477,7 @@ function setVenue(k){if(!VEN[k])k='park';if(k===venue)return;
   const {width,height}=line.geometry.parameters;
   line.scale.set(park&&width===LW?1.5:1,park&&height===LW?1.45:1,1);
  }
- R.toneMappingExposure=v.exp}
+ R.toneMappingExposure=v.exp;resize()}
 setVenue('park');
 
 
@@ -2492,11 +2492,12 @@ let AC=null;function audioOn(){if(!AC){try{AC=new AudioContext()}catch(e){}}else
 function sfx(pitch=1,vol=.12){if(!AC||AC.state!=='running'||!prefs.sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=520*pitch;g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.1)}
 // ---------- HUD ----------
 function hud(){$('sP').textContent=score[0];$('sA').textContent=score[1];$('srvP').hidden=server!==0;$('srvA').hidden=server!==1;
- const extra=rules!=='std'||dbl;
- $('callL').parentElement.classList.toggle('serve-turn',rules==='std'&&dbl);
- $('callL').parentElement.hidden=!extra;
- $('callL').textContent=rules==='std'?'Lượt giao':'Nhanh';
- $('call').textContent=rules==='std'?(dbl?DB.num:''):'Đến '+TARGET;
+ // Chỉ đôi Chuẩn có lượt giao thứ hai.
+ const turn=$('callL').parentElement;
+ turn.hidden=false;
+ turn.classList.add('serve-turn');
+ $('callL').textContent='Lượt giao';
+ $('call').textContent=String(rules==='std'&&dbl?DB.num:1);
 }
 // big score call in the middle of the screen (about 1 s, no taps, gone before the next serve)
 // kind: me (you scored), op (computer scored), so (side out), win / lose (match over). Comic burst drawn in SVG, text from the game font.
@@ -3175,7 +3176,8 @@ function fitCourt(cm,portrait,dt,snap){
  fitHeight=height+Math.max(0,fitHeight-height)*decay;
  const matchPortrait=portrait&&cm==='back';
  // Chừa chỗ cho bảng điểm và lời nhắc trên đầu sân ngang.
- const top=matchPortrait?.215:portrait?.18:cm==='back'?.216:.155,bottom=matchPortrait?.835:portrait?(cm==='top'?.72:.75):.9;
+ const parkBack=venue==='park'&&cm==='back';
+ const top=matchPortrait?(parkBack?.224:.215):portrait?.18:cm==='back'?(parkBack?.202:.216):.155,bottom=matchPortrait?(parkBack?.807:.835):portrait?(cm==='top'?.72:.75):.9;
  const horizontal=matchPortrait?1.18:portrait?.96:cm==='side'?.63:.85;
  const target=cameraZoom(cameraKey());
  viewZoom=snap?target:viewZoom+(target-viewZoom)*(1-Math.exp(-dt*14));
@@ -3234,7 +3236,15 @@ function stepCam(dt){
  if(vis&&!HASH.includes('rear')&&!HASH.includes('side'))fitCourt(cm,portrait,dt,snap);
  if(shakeT>0){shakeT-=dt;cam.position.x+=(Math.random()-.5)*shakeT*.5;cam.position.y+=(Math.random()-.5)*shakeT*.5}
 }
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+function resize(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!w||!h)return;
+ const native=Math.min(2,devicePixelRatio);
+ // Tăng độ nét ở Công viên trong giới hạn 3,2 triệu điểm ảnh, giữ độ phân giải cũ nếu cao hơn.
+ const ratio=venue==='park'?Math.max(native,Math.min(3,Math.max(1.5,devicePixelRatio),Math.sqrt(3200000/(w*h)))):native;
+ R.setDrawingBufferSize(w,h,ratio);
+ cam.aspect=w/h;cam.updateProjectionMatrix()
+}
 new ResizeObserver(resize).observe(stage);resize();
 
 // ---------- serve timeline ----------
