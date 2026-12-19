@@ -240,6 +240,11 @@ function flight(from, v, w) {
   }
   return { p: hit || s.p, t, netY };
 }
+const CLR_MIN = 0.02;
+const CLR_MAX = 0.05;
+function netClr(rand) {
+  return CLR_MIN + rand() * (CLR_MAX - CLR_MIN);
+}
 function aimShot(from, tx, tz, T, w = 0, clr = 0.12) {
   const { G, BR, NETH } = PHYS;
   let v = v3(0, 0, 0);
@@ -415,7 +420,7 @@ function humanShot(q) {
     if (miss) shotMiss(miss, kind, o, F, plan, gr.aim, rand);
     else shotSafe(plan, o);
   }
-  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, 0.12);
+  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, netClr(rand));
   return { kind, v: copy(v), w: plan.netV ? 0 : plan.w, miss, plan };
 }
 const RALLY_DT = 1 / 120;
@@ -681,6 +686,8 @@ export {
   BODY_H,
   BODY_R,
   BODY_TOL,
+  CLR_MAX,
+  CLR_MIN,
   COURT,
   DEFAULT_BUILD,
   FOOT_REACH,
@@ -724,6 +731,7 @@ export {
   isSeat,
   maySave,
   missWhy,
+  netClr,
   normalizeBuild,
   pathHits,
   pickIntent,

@@ -150,6 +150,15 @@ export function flight(from: Vec3, v: Vec3, w: number): Flight {
   return { p: hit || s.p, t, netY };
 }
 
+/**
+ * Độ cao vượt lưới tối thiểu của cú tốt (tâm bóng trên mép lưới, m): ngẫu nhiên đều trong [CLR_MIN, CLR_MAX] mỗi cú,
+ * thay mức cố định 0,12 m (Trung chốt 18/12/2026 sau thử nghiệm L3). Dưới bán kính bóng (0,037 m) là bóng sượt mép,
+ * khoảng 1–2 lần mỗi trận. Chỉ là mức tối thiểu: cú bổng, lốp vẫn cao như cũ. Cú hỏng (netV, miss) không dùng mức này.
+ */
+export const CLR_MIN = 0.02;
+export const CLR_MAX = 0.05;
+export function netClr(rand: Rand): number { return CLR_MIN + rand() * (CLR_MAX - CLR_MIN); }
+
 /** Tìm vận tốc đánh để bóng (có cản gió, xoáy) rơi đúng (tx, tz), qua lưới cao hơn clr. */
 export function aimShot(from: Vec3, tx: number, tz: number, T: number, w = 0, clr = 0.12): Vec3 {
   const { G, BR, NETH } = PHYS;
@@ -362,7 +371,7 @@ export function humanShot(q: ShotInput): ShotOutput {
     if (miss) shotMiss(miss, kind, o, F, plan, gr!.aim, rand);
     else shotSafe(plan, o);
   }
-  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, 0.12);
+  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, netClr(rand));
   return { kind, v: copy(v), w: plan.netV ? 0 : plan.w, miss, plan };
 }
 
