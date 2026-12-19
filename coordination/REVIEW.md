@@ -1,3 +1,7 @@
+## #130 · 012c3bd · Sảnh dọc
+
+Giảm bo góc nút chơi và Tùy chỉnh. Vùng chạm cách nhau 3–4 px ở 320 và 390 px. 144/144 ca cục bộ đạt, kiểm Chrome 5 kích thước và https://d4155186.pik-game.pages.dev. Giữ draft.
+
 ## #130 · a7bf7b8 · Sảnh dọc
 
 Cặp Đấu với máy và Tùy chỉnh vát cạnh trong, nút Cài đặt chỉ giữ khung bo nhỏ. 144/144 ca cục bộ đạt, kiểm Chrome 5 kích thước và https://7cdd9b45.pik-game.pages.dev. Giữ draft.
