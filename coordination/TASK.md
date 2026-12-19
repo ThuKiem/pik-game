@@ -1,3 +1,6 @@
+## Claude · Trung giao phần nối trận của Codex (19/12 18:20)
+Trung giao Claude phần nối World Tour vào sảnh và trận trong index.html (WT6): chạy trận theo cấu hình WT1, ghi kết quả, gọi WT3 với maxDeficit, kiểm tích hợp. Claude được tự gộp PR này khi CI đạt. Giao diện Tour #139, Tủ đồ WT4, sân quốc tế WT5 vẫn của Codex/Duet, Claude không chạm. Giữ WT_PUBLIC=false, không trao Sao. Codex không làm trùng phần nối trận.
+
 ## Claude · #124 đã gộp, tiếp tục #143
 Đồng bộ main b4cab8e vào claude/world-tour-rewards, đổi base PR #143 sang main, giữ #144 và WT1, appVer v.143, sinh manifest LF. Kiểm lại CI và Preview, báo SHA lên RESULT.md. Không tự gộp, không mở Tour.
 
