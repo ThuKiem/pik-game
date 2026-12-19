@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-19T13:26:28.004Z",
+  "as_of": "2026-12-19T13:39:10.669Z",
   "repo": "ThuKiem/pik-game",
-  "main": "0f2aa4250ca2f15df73a98b6d87c13f787fc3f56",
-  "version": "v.147",
+  "main": "882f2a27c29214bed2f16c8f5b9d5fed62047404",
+  "version": "v.148",
   "plan": 125,
   "step": 2,
   "active": "WT1 kiểm + WT2 + WT3",
@@ -33,8 +33,7 @@
   "open_prs": {
     "108": "Capacitor 2da3dfc draft",
     "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)",
-    "148": "Giữ nút khi vuốt",
-    "149": "Codex tiếp quản giao diện trận từ Anti, 96b728e, draft"
+    "149": "Codex trận đấu 4e11f58 trên #148, chờ Trung duyệt"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",

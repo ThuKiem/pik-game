@@ -1,3 +1,6 @@
+## #149 · 4e11f58
+Đã ghép #148, khôi phục cụm điều khiển cũ, bỏ bóng, nền thông báo và khung tiện ích, thêm xoay màn hình, giữ thông tin giao đôi và đích luật nhanh. 182/182 và kiểm vuốt 3/5 đạt. Preview https://d8239392.pik-game.pages.dev kiểm 5 cỡ. Xoay kiểm qua mô phỏng API, chưa thử máy thật.
+
 ## #149 · 96b728e
 Nhận bản Anti từ v.141 trên main v.147. Kiểm Chrome đơn, đôi, tạm dừng, kết quả và cả 2 kiểu nút ở 5 cỡ. Kiểm ghép cục bộ #148 đạt giữ nút kiểu 3 và 5. Game 182/182 trên ea48c8c. Sau đó chỉnh CSS tỷ số 22–20, kiểm lại Chrome. Chưa thử điện thoại hoặc Online thật.
 
