@@ -6,7 +6,7 @@ const seq=n=>String(n).padStart(2,'0');
 const caption=e=>e.roundName||(!e.unlocked?'Chưa mở':e.titles?'Vô địch':e.best?'Đã đấu':'Có thể đấu');
 const route=[
  [[25,14],[62,41],[69,62],[40,85]],
- [[83,77],[91,36],[46,27],[13,44]]
+ [[81,58],[91,36],[46,27],[13,44]]
 ];
 
 export function mountTour(root,initial,actions){
@@ -44,8 +44,8 @@ export function mountTour(root,initial,actions){
     '<button class="wt-go" data-action="back">Quay lại</button>'):
     '<button class="wt-go" data-action="room">'+(e.unlocked?'Phòng giải':'Xem điều kiện')+' ›</button>';
    return `<article class="wt-card" aria-live="polite">
-    <div class="wt-cover" style="background-image:linear-gradient(0deg,#051328 2%,#05132826 99%),url(${art})">
-     <b>CHẶNG ${seq(e.tier)} · ${esc(e.city)}</b>
+    <div class="wt-cover" style="background-image:linear-gradient(0deg,#092833ed,#10374403 94%),url(${art})">
+     <b>${seq(e.tier)} / 08　·　${esc(e.city)}</b>
      <h2>${esc(e.name)}</h2><span>${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)} · ${2**(e.pointsTable.length-1)} ${e.dbl?'cặp':'tay vợt'}</span>
     </div>
     <div class="wt-detail">
@@ -68,7 +68,7 @@ export function mountTour(root,initial,actions){
    const nav=['map','list','passport'].includes(page);
    root.innerHTML=`<section class="wt-app">
     <header><button data-action="${nav?'exit':'back'}" aria-label="Quay lại">‹</button>
-     <div><small>PIK! / MÙA 01</small><h1>WORLD TOUR</h1></div>
+     <div><small>PIK!  ✦  MÙA 01</small><h1>WORLD <em>TOUR</em></h1></div>
      <div class="wt-score"><strong>${number(model.points)}</strong> điểm<br>${model.titles} danh hiệu</div>
     </header>
     ${nav?`<nav>${tab('map','Bản đồ',page==='map')}${tab('list','Danh sách',page==='list')}${tab('passport','Hộ chiếu',page==='passport')}</nav>`:''}
