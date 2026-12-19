@@ -1,11 +1,11 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 16678613,
- "so_tep": 122,
- "bam_ds": "8f9577e0febb6163",
+ "byte": 16819212,
+ "so_tep": 123,
+ "bam_ds": "d90095fa5cc686f7",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
-  ["./",675790,"7ee3e0880cc44a65"],
+  ["./",681120,"b47172014cd7ea3d"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2169,"4d3b3170cf580642"],
   ["ngoai-tuyen.js",28404,"470094e2e81b2b49"],
@@ -36,7 +36,7 @@
   ["courts/lantern.jpg",16493,"312163d9c6dc6cc6"],
   ["courts/park.jpg",14185,"e40fbe495e575754"],
   ["san/biet-thu-mat-tien.jpg",98518,"23076e2302d4ce7a"],
-  ["san/park-sun.webp",317798,"2fb6013eddc5ad2f"],
+  ["san/park-sun.webp",262356,"95ddfbe8887b2924"],
   ["san/pho-mat-tien.jpg",64431,"1e7a8c90823600cd"],
   ["san/sanh-sport.svg",9815,"1a288b971d582715"],
   ["san/thap-mat-tien.jpg",56263,"d336a1e6da4cd470"],
@@ -79,6 +79,7 @@
   ["fonts/exo-2-vietnamese-wght-normal.woff2",9520,"d9b823830add5551"],
   ["fonts/local.css",2746,"7d7522870cd18ec0"],
   ["full/ian-m.png",71980,"68de4e826a7e9a61"],
+  ["full/ian-sport.webp",183604,"1cd0d9be6cfe39eb"],
   ["full/ian.webp",108330,"f4daee376d409b02"],
   ["full/kens-m.png",103055,"d97bcdf138ee6292"],
   ["full/kens.webp",92268,"d3c334620bdbe400"],
@@ -124,7 +125,7 @@
   ["items/vot-song.png",32520,"f584dc087fda811a"],
   ["items/vot-vang.png",32257,"ea2b2ab797767eb5"],
   ["sanh-sport.css",34663,"9acbd15d2e1ac026"],
-  ["sport-b.css",17236,"ed1384afcf5190ae"],
+  ["sport-b.css",24343,"77c1557c91c9d786"],
   ["sport-ui.css",37528,"7f6f4b5972e321e9"]
  ]
 }

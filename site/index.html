@@ -726,7 +726,19 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    <button role="radio" data-k="fast">Nhanh<small>Mọi pha</small></button>
   </div>
 </div>
-  <div class="su-roster"><div id="mateBox" hidden><div class="lbl">Đồng đội</div><div class="opp" id="mates"></div></div>
+  <div class="su-roster">
+   <div id="suPicker">
+    <div class="lbl">Tay vợt máy <span id="suIndex"></span></div>
+    <div id="suRoles" role="group" aria-label="Vị trí trong đội hình"></div>
+    <div class="su-slide" id="suPlayers">
+     <button data-step="-1" aria-label="Tay vợt trước">‹</button>
+     <button data-step="-1" id="suPrev"></button>
+     <div id="suCurrent" aria-live="polite"></div>
+     <button data-step="1" id="suNext"></button>
+     <button data-step="1" aria-label="Tay vợt sau">›</button>
+    </div>
+   </div>
+   <div id="mateBox" hidden><div class="lbl">Đồng đội</div><div class="opp" id="mates"></div></div>
   <div class="lbl" id="oppL">Đối thủ</div>
   <div class="opp" id="opp"></div>
   </div><div class="su-level"><div class="lbl">Mức độ máy</div>
@@ -738,7 +750,16 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   </div>
   <div id="suLevelHelp" aria-live="polite"></div></div>
   <div class="grid2">
-   <button class="tile" id="bCourt"><span>Sân đấu</span><b id="courtN">Công viên</b><span>Bấm để đổi sân</span></button>
+   <div class="su-courts">
+    <div class="lbl">Sân đấu <span id="suCourtIndex"></span></div>
+    <div class="su-slide" id="suCourts">
+    <button data-step="-1" aria-label="Sân trước">‹</button>
+    <button data-step="-1" id="suPrevCourt"></button>
+    <button class="tile" id="bCourt"><span>Sân đấu</span><b id="courtN">Công viên</b><span id="suCourtSub">Bấm để đổi sân</span></button>
+    <button data-step="1" id="suNextCourt"></button>
+    <button data-step="1" aria-label="Sân sau">›</button>
+    </div>
+   </div>
    <button class="tile" disabled><span>Vật phẩm</span><b>Chưa có</b><span>Đợt 2</span></button>
   </div>
   <div class="su-start">
@@ -2671,10 +2692,69 @@ function renderPick(){const g=$('cards');
  if($('bPickCancel'))$('bPickCancel').hidden=!fromSetup;
  $('bPickNext').textContent=fromSetup?'Xác nhận':'Lưu & Về sảnh'}
 $('nameIn').addEventListener('input',e=>{const v=e.target.value.slice(0,14);if(pickCtx)pickCtx.draftName=v;else{prefs.name=v;savePrefs()}renderPick()});
+let suRole='mate';
+function setupRoles(){
+ return prefs.dbl?['mate','ai','ai2']:['ai'];
+}
+function renderRosterSlider(){
+ const roles=setupRoles();
+ if(!roles.includes(suRole))suRole=roles[0];
+ const rolesEl=$('suRoles');
+ rolesEl.hidden=!prefs.dbl;
+ rolesEl.replaceChildren();
+ roles.forEach((role,i)=>{
+  const b=document.createElement('button');
+  b.type='button';
+  b.textContent=['Đồng đội','Đối thủ 1','Đối thủ 2'][i]+': '+CH[pick[role]].name;
+  b.setAttribute('aria-pressed',role===suRole);
+  b.onclick=()=>{suRole=role;renderRosterSlider();rolesEl.children[i].focus({preventScroll:true})};
+  rolesEl.append(b);
+ });
+ if(prefs.dbl){
+  const random=document.createElement('button');
+  random.type='button';random.textContent='⚄';random.setAttribute('aria-label','Chọn hai đối thủ ngẫu nhiên');
+  random.onclick=()=>$('opp').lastElementChild.click();
+  rolesEl.append(random);
+ }
+ const k=pick[suRole],keys=Object.keys(CH).filter(id=>id!==pick.me);
+ const index=keys.indexOf(k);
+ $('suIndex').textContent=prefs.dbl?(roles.indexOf(suRole)+1)+'/3':(index+1)+'/'+keys.length;
+ for(const [id,delta] of [['suPrev',-1],['suCurrent',0],['suNext',1]]){
+  const key=keys[(index+delta+keys.length)%keys.length],el=$(id);
+  const img=document.createElement('img');img.src=AV(key);img.alt='';
+  const name=document.createElement('span');name.textContent=CH[key].name;
+  if(!delta){const desc=document.createElement('small');desc.textContent=TRAIT[key].note;name.append(desc)}
+  el.replaceChildren(img,name);
+ }
+}
+function stepRoster(delta){
+ const roles=setupRoles(),keys=Object.keys(CH).filter(id=>id!==pick.me);
+ const old=pick[suRole],id=keys[(keys.indexOf(old)+delta+keys.length)%keys.length];
+ const other=roles.find(role=>pick[role]===id);
+ if(other)pick[other]=old;
+ pick[suRole]=id;
+ renderSetup();
+}
+function bindSetupSlider(el,step){
+ let start,swiped=false;
+ el.addEventListener('pointerdown',e=>{start=e.clientX;swiped=false});
+ el.addEventListener('pointercancel',()=>{start=null});
+ el.addEventListener('pointerup',e=>{
+  if(start!=null&&Math.abs(e.clientX-start)>32){swiped=true;step(e.clientX<start?1:-1)}
+  start=null;
+ });
+ el.addEventListener('click',e=>{
+  if(swiped&&e.detail){e.stopPropagation();e.preventDefault();swiped=false;return}
+  const b=e.target.closest('[data-step]');
+  if(b)step(Number(b.dataset.step));
+ },true);
+}
+bindSetupSlider($('suPlayers'),stepRoster);
 function renderSetup(){const D=!!prefs.dbl;if(D)fixDblPick();
  $('vsMate').hidden=$('vsAi2').hidden=!D;
  if(D){$('vsMate').src=AV(pick.mate);$('vsAi2').src=AV(pick.ai2)}
  $('setup').classList.toggle('is-doubles',D);
+ renderRosterSlider();
  $('vsMe').src=AV(pick.me);$('vsMeN').textContent=myName()+(D?' & '+CH[pick.mate].name:'');$('vsAi').src=AV(pick.ai);$('vsAiN').textContent=CH[pick.ai].name+(D?' & '+CH[pick.ai2].name:'');
  $('dblSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===(D?'1':'0')));$('mateBox').hidden=!D;$('oppL').textContent=D?'Đối thủ (chọn 2 người)':'Đối thủ';
  const chip=(k,on,fn)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',on);b.innerHTML=`<img class="av" src="${AV(k)}" width="32" height="32" alt="">${CH[k].name}`;b.onclick=fn;return b};
@@ -2695,7 +2775,7 @@ function renderSetup(){const D=!!prefs.dbl;if(D)fixDblPick();
  $('rulesSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===rules))}
 $('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>{diff=b.dataset.k;rules=diff==='easy'?'fast':'std';renderSetup()});
 $('rulesSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{rules=b.dataset.k;renderSetup()});
-$('dblSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{prefs.dbl=b.dataset.k==='1';savePrefs();renderSetup()});
+$('dblSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{suRole=b.dataset.k==='1'?'mate':'ai';prefs.dbl=b.dataset.k==='1';savePrefs();renderSetup()});
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function savePick(){Object.assign(prefs,{me:pick.me,ai:pick.ai,mate:pick.mate,ai2:pick.ai2,diff,rules});savePrefs()}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(b.id==='pBack'){cancelPick();return}savePick();goBack(b.dataset.back)});
@@ -3000,8 +3080,18 @@ $('bSzS').addEventListener('click',()=>{const k=Object.keys(BSZ),i=k.indexOf(BSZ
 addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
 $('bKsw').addEventListener('pointerdown',e=>e.stopPropagation());$('bKsw').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI();hint('');say('Đã đổi sang '+(prefs.ctl==='shot'?'5 Nút':'3 Nút'),1.4)});
+// Chỉ dùng phần trời và cây của tranh sảnh phía sau hàng rào. Sân và lưới vẫn là hình học 3D.
+const parkHorizon=new THREE.Mesh(new THREE.PlaneGeometry(17,13),new THREE.MeshBasicMaterial({toneMapped:false,fog:false}));
+parkHorizon.position.set(0,6.45,-L/2-4.3);
+parkHorizon.visible=false;
+scene.add(parkHorizon);
+new THREE.TextureLoader().load('san/park-sun.webp',tex=>{
+ tex.colorSpace=THREE.SRGBColorSpace;
+ tex.repeat.set(1,.35);tex.offset.set(0,.65);
+ parkHorizon.material.map=tex;parkHorizon.material.needsUpdate=true;
+});
 const courtViews={
- back:[new V3(0,7.3,14),new V3(0,11,20)],
+ back:[new V3(0,7.3,14),new V3(0,13,28)],
  close:[new V3(0,4.6,13),new V3(0,6,18)],
  top:[new V3(0,23,9),new V3(0,23,9)],
  side:[new V3(12,11,0),new V3(12,11,0)]
@@ -3038,11 +3128,26 @@ function fitCourt(cm,portrait,dt,snap){
  const decay=snap?0:Math.exp(-dt*3);
  fitWidth=width+Math.max(0,fitWidth-width)*decay;
  fitHeight=height+Math.max(0,fitHeight-height)*decay;
- const top=portrait?.18:.155,bottom=portrait?(cm==='top'?.72:.75):.9;
- const horizontal=portrait?.96:cm==='side'?.63:.85;
+ const matchPortrait=portrait&&cm==='back';
+ const top=matchPortrait?.215:portrait?.18:.155,bottom=matchPortrait?.835:portrait?(cm==='top'?.72:.75):.9;
+ const horizontal=matchPortrait?1.18:portrait?.96:cm==='side'?.63:.85;
  const target=cameraZoom(cameraKey());
  viewZoom=snap?target:viewZoom+(target-viewZoom)*(1-Math.exp(-dt*14));
- const scale=Math.min(horizontal*cam.aspect/fitWidth,(bottom-top)/fitHeight)*viewZoom;
+ let scale=Math.min(horizontal*cam.aspect/fitWidth,(bottom-top)/fitHeight)*viewZoom;
+ // Nới khung khi người hoặc bóng tiến ra sát mép dọc.
+ if(matchPortrait){
+  let edge=0;
+  for(const a of ATH){
+   const pos=a.holder.position;
+   viewPoint.set(pos.x,a.H||1.85,pos.z).applyMatrix4(cam.matrixWorldInverse);
+   edge=Math.max(edge,(Math.abs(viewPoint.x)+.55)/Math.max(.1,-viewPoint.z));
+  }
+  if(B.live){
+   viewPoint.copy(B.p).applyMatrix4(cam.matrixWorldInverse);
+   edge=Math.max(edge,(Math.abs(viewPoint.x)+.25)/Math.max(.1,-viewPoint.z));
+  }
+  scale=Math.min(scale,.96*cam.aspect/Math.max(.001,edge)*viewZoom);
+ }
  cam.fov=360/Math.PI*Math.atan(1/scale);
  cam.updateProjectionMatrix();
  const matrix=cam.projectionMatrix.elements;
@@ -3061,6 +3166,7 @@ function fitCourt(cm,portrait,dt,snap){
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*6),portrait=stage.clientHeight>stage.clientWidth;
  const vis=state!=='menu';if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';{const kh=state==='menu'||!document.body.classList.contains('kswon');if($('bKsw').hidden!==kh)$('bKsw').hidden=kh}if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode();if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
+ parkHorizon.visible=!!parkHorizon.material.map&&vis&&portrait&&venue==='park'&&(cm==='back'||cm==='close');
  const snap=vis&&!wasPlaying;
  if(!vis&&wasPlaying){
   cam.fov=38;cam.near=.05;cam.updateProjectionMatrix();
@@ -4803,8 +4909,22 @@ const myCourt=()=>COURTS_INFO[prefs.court]?prefs.court:'park';
 onHook('point',()=>{venCheer=1});window.__cheer=()=>{venCheer=1};
 onHook('start',()=>{let k=myCourt();if(T2.playing){const t=tourOf(T2.lvl);if(t&&TOUR_COURT[t.round])k=TOUR_COURT[t.round]}setVenue(k)});
 {const f=startDrill;startDrill=async id=>{setVenue(myCourt());return f(id)}}
-function courtUI(){const k=myCourt();$('courtN').textContent=COURTS_INFO[k].name;
- $('setup').style.setProperty('--court-img',k==='park'?'url("san/park-sun.webp")':'url("courts/'+k+'.jpg")')}
+const courtKeys=Object.keys(COURTS_INFO);
+bindSetupSlider($('suCourts'),d=>{
+ prefs.court=courtKeys[(courtKeys.indexOf(myCourt())+d+courtKeys.length)%courtKeys.length];
+ savePrefs();courtUI();
+});
+function courtUI(){const k=myCourt();
+ const index=courtKeys.indexOf(k);
+ $('suCourtIndex').textContent=(index+1)+'/'+courtKeys.length;
+ $('suCourtSub').textContent=COURTS_INFO[k].sub;
+ for(const [id,d] of [['suPrevCourt',-1],['suNextCourt',1]]){
+  const key=courtKeys[(index+d+courtKeys.length)%courtKeys.length];
+  $(id).style.setProperty('--peek','url("courts/'+key+'.jpg")');
+  $(id).textContent=COURTS_INFO[key].name;
+ }
+ $('courtN').textContent=COURTS_INFO[k].name;
+ $('setup').style.setProperty('--court-img','url("courts/'+k+'.jpg")')}
 function renderCourtPick(){const L=$('cpL');L.innerHTML='';
  for(const[k,v]of Object.entries(COURTS_INFO)){const b=document.createElement('button');b.setAttribute('aria-pressed',k===myCourt());
   b.innerHTML=`<img alt="" src="courts/${k}.jpg"><span><b>${v.ic} ${v.name}</b><small>${v.sub}</small></span>`;
@@ -6557,7 +6677,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   big.alt=c.name;
   const req=++sportHeroReq,key=pick.me;
   if(big.dataset.k!==key){big.dataset.k=key;big.src=FULL.has(key)?artSrc(key):IMG(key)}
-  if(FULL.has(key))artLook(key,looks[key]).then(u=>{if(req===sportHeroReq&&pick.me===key&&u)big.src=u});
+  if(FULL.has(key))artLook(key,looks[key]).then(u=>{if(req===sportHeroReq&&pick.me===key&&u)big.src=key==="ian"&&u===artSrc(key)?"full/ian-sport.webp":u});
   const st=homeStatsModel(TRAIT[key]?.bar,c.name);
   if($('hStats'))$('hStats').setAttribute('aria-label',st.ariaLabel);
   $('pcHero').textContent=c.name;

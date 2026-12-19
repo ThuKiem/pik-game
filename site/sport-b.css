@@ -275,3 +275,117 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  content:"";display:inline-block;margin-left:7px;width:12px;height:13px;
  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18'%3E%3Crect x='1' y='7' width='14' height='10' rx='2' fill='%23ffd660'/%3E%3Cpath d='M4 7V5a4 4 0 0 1 8 0v2' stroke='%23ffd660' stroke-width='2' fill='none'/%3E%3C/svg%3E");
 }
+
+/* Tỷ lệ từ ảnh dọc 390 × 844 và ngang 844 × 390. */
+#home.sp-home {
+ background:linear-gradient(180deg,transparent 53%,#164a3166 66%,#0c422e 76%,#0a3c28),url(san/park-sun.webp) center top/100% 71% no-repeat;
+}
+#home.sp-home .sp-top {border-radius:10px}
+#home.sp-home #hWal.sp-wardrobe {background:linear-gradient(115deg,#d2ff49,#aaf333);border:0;box-shadow:inset 0 1px #edffac;border-radius:9px}
+#home.sp-home .sp-acc-hint {color:#acd9ee}
+#home.sp-home .sp-cta-ic {width:34px;height:34px;background:#8c550444;color:#ffe461;fill:currentColor;padding:5px;border-radius:7px;box-shadow:inset 0 1px 3px #65380344}
+#home.sp-home .sp-cta-title {color:#492204;letter-spacing:-.4px}
+#home.sp-home .sp-cta::after {display:none}
+#home.sp-home #bVsAI.sp-custom {flex-direction:column;gap:3px;justify-content:center;background:#071931;border:1px solid #689cc68f}
+#home.sp-home #bVsAI.sp-custom svg {stroke:#ffcf46}
+#home.sp-home .sp-card .sp-card-sub {font-weight:500;color:#accee7}
+#home.sp-home .sp-ctx-tour {background-color:#0c1c33}
+#home.sp-home .sp-card .sp-card-ic {width:29px;height:29px;padding:4px}
+#home.sp-home .sp-card .sp-card-ttl {font-size:14px}
+#home.sp-home .sp-logo-ball {filter:drop-shadow(0 0 6px #fff77a)}
+#home.sp-home .sp-ctrls {justify-content:center}
+#home.sp-home .sp-char-ctl {min-width:50%;justify-content:space-between}
+#home.sp-home #hPad {min-width:44px}
+#home.sp-home .sp-stats {background:#081a30bf;backdrop-filter:blur(5px)}
+#home.sp-home .sp-stage #hBig {filter:drop-shadow(5px 4px 4px #11271044)}
+@media(orientation:portrait) and (min-height:740px) {
+ #home.sp-home .sp-actions {padding:10px;gap:8px}
+ #home.sp-home .sp-stage {padding-top:24px}
+ #home.sp-home .sp-brand {top:9px}
+ #home.sp-home .sp-char-ctl,#home.sp-home #hPad {background:#0a2232d9}
+ #home.sp-home .sp-card {min-height:52px;padding:7px}
+ #home.sp-home #hTourSlot {min-height:44px}
+ #home.sp-home .sp-card .sp-card-ic {width:30px;height:30px}
+}
+@media(orientation:portrait) and (max-height:690px) {
+ #home.sp-home {background-size:100% 100%,100% 60%;background-color:#10442d}
+ #home.sp-home .sp-char-ctl {min-width:0}
+ #home.sp-home .sp-cta-ic {width:23px;height:23px;padding:2px}
+ #home.sp-home .sp-card .sp-card-ic {width:22px;height:22px;padding:3px}
+ #home.sp-home .sp-card .sp-card-ttl {font-size:12px}
+}
+@media(orientation:landscape) {
+ #home.sp-home {background:linear-gradient(90deg,transparent 31%,#06152b 52%),url(san/park-sun.webp) left center/52% 100% no-repeat}
+ #home.sp-home .sp-char-ctl {min-width:0;flex:1}
+}
+@media(orientation:landscape) and (max-height:540px) {
+ #home.sp-home .sp-actions {min-height:100%;justify-content:center;gap:7px}
+ #home.sp-home .sp-hero {align-self:stretch}
+ #home.sp-home .sp-card {min-height:52px}
+}
+@media(orientation:landscape) and (max-height:360px) {
+ #home.sp-home .sp-card {min-height:44px}
+ #home.sp-home .sp-actions {gap:5px}
+ #home.sp-home .sp-card .sp-card-ttl {font-size:12px}
+ #home.sp-home .sp-cta-ic {width:23px;height:23px;padding:2px}
+}
+@media(min-width:900px) and (min-height:541px) {
+ #home.sp-home {background:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580),url(san/park-sun.webp) center/100% 100%}
+}
+@media(orientation:portrait) {
+ #hud .mid {margin-inline:4px;background:#0b192fe8}
+ #hud .side {font-size:12px}
+ #hud .mid small {font:700 10px "Be Vietnam Pro",sans-serif}
+ #hud .mid b {font:800 14px "Be Vietnam Pro",sans-serif}
+ .camb:not(.arm) {border-radius:10px!important;background:#102f4299;backdrop-filter:blur(4px)}
+ #pads .s5b:not(.sel,.on) {border-width:2px}
+ #pads .s5b[data-s=drive] {font-size:17px}
+ #pads .s5b small {font:500 10px/1.1 "Be Vietnam Pro",sans-serif}
+}
+#setup.sp-sub .grid2{display:contents}
+#setup.sp-sub #suItems{grid-area:top;justify-self:end;align-self:center;z-index:3;width:55px;min-height:44px;height:44px;padding:0;font-size:12px}
+#setup.sp-sub #suItems>*{display:none}
+#setup #suItems:after{content:"Tủ đồ"}
+#setup .su-courts{grid-area:court;min-width:0}
+#setup .su-roster>:is(#mateBox,#opp,#oppL){display:none!important}
+#setup .su-slide,#setup #suRoles:not([hidden]){display:grid;gap:5px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:5px}
+#setup .su-slide{grid-template-columns:44px 14% minmax(0,1fr) 14% 44px;touch-action:pan-y}
+#setup :is(.su-slide,#suRoles) button,#setup #suCurrent{border:1px solid #52617b;border-radius:11px;background:#13203ab3;color:white;min-height:44px;padding:2px;min-width:0;font:bold 12px system-ui;overflow:hidden;text-overflow:ellipsis}
+#setup .su-slide button:is(:first-child,:last-child){color:#dbffaa;font-size:29px;align-self:center}
+#setup #suRoles [aria-pressed=true],#setup #suCurrent,#setup.sp-sub #bCourt{background-color:#344727;color:#deff92;border:2px solid #dafa93;box-shadow:0 0 12px #c4fa3438}
+#setup .su-slide img{width:30px;height:30px;border-radius:50%;display:block;margin:auto}
+#setup #suCurrent{display:flex;align-items:center;gap:6px;font-size:15px}
+#setup #suCurrent img{width:40px;height:40px;margin:0}
+#setup #suCurrent span{min-width:0}
+#setup #suCurrent small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:white;font-size:11px}
+#setup #suCourts button[id]:not(#bCourt){background:linear-gradient(transparent,#081225),var(--peek) center/cover;white-space:nowrap;padding-top:28px}
+#setup.sp-sub #bCourt{padding:5px;min-height:56px;height:auto}
+#setup .lbl span{float:right}
+#home.sp-home #hTourSlot.is-soon{background-size:100% 100%,min(240px,calc(100% - 152px)) auto,100% 100%!important}
+@media(max-width:355px),(orientation:landscape) and (max-width:715px){
+ #setup .su-slide{grid-template-columns:44px minmax(0,1fr) 44px}
+ #setup .su-slide button[id]:not(#bCourt){display:none}
+ #setup #suRoles button{font-size:11px}
+}
+#setup.sp-sub .top{z-index:1;backdrop-filter:none}
+#setup.sp-sub #suItems{position:relative;z-index:10;display:grid;place-items:center;background:#192e48;color:#dafa93;border:1px solid #627691;border-radius:10px}
+#setup.sp-sub #suItems::after{display:block;position:static;background:none;content:"Tủ đồ";color:#deff92}
+#setup #suCourts #bCourt{background:linear-gradient(#02122622,#021226ca),var(--court-img) center/cover;text-align:left;padding-left:10px}
+#setup #bCourt span:first-child{display:none}
+#setup #suRoles:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr)) 44px}
+#setup #suRoles button:last-child{font-size:20px}
+@media(max-height:590px){
+ #setup.sp-sub .col{row-gap:4px}
+ #setup #suCourts #bCourt{min-height:46px}
+}
+@media(orientation:portrait) and (min-height:790px){
+ #setup.sp-sub .col{min-height:calc(100dvh - 36px);align-content:space-between}
+ #setup.sp-sub .vs .x{font-size:34px}
+ #setup .su-slide{min-height:62px}
+ #setup #suCourts{min-height:79px}
+ #setup.sp-sub .su-start #bGo{font-size:18px}
+ #setup #suCurrent img{width:46px;height:46px}
+}
+#setup.sp-sub .col .top{width:100%;max-width:100%;min-width:0;margin:0;inset:auto}
+#setup #suCourts #bCourt{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-shadow:0 1px 4px #001329}
+#setup #suCourts #bCourt b{color:white;font-size:16px}
