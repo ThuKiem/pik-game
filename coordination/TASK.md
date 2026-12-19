@@ -1,3 +1,6 @@
+## Trung duyệt mở World Tour (19/12 19:21) · chờ #139
+Trung chọn "chờ #139 rồi mở". Main b108e71 (v.146, #146) đã bật WT_PUBLIC=true. Nút sảnh chỉ sáng khi màn Tour đăng ký qua `__pik.wt.ui(mở)`, nên chưa có #139 thì người chơi vẫn thấy khóa. Codex: nối #139 vào `__pik.wt` (summary/event/start/abandon/rewards/play/ui, sự kiện pik:wt-ket-qua), thay dữ liệu mẫu, rồi gộp là Tour mở. Hướng dẫn ở #139 issuecomment-7867170306 và docs/world-tour.md. Không trao Sao.
+
 ## Claude · Trung giao phần nối trận của Codex (19/12 18:20)
 Trung giao Claude phần nối World Tour vào sảnh và trận trong index.html (WT6): chạy trận theo cấu hình WT1, ghi kết quả, gọi WT3 với maxDeficit, kiểm tích hợp. Claude được tự gộp PR này khi CI đạt. Giao diện Tour #139, Tủ đồ WT4, sân quốc tế WT5 vẫn của Codex/Duet, Claude không chạm. Giữ WT_PUBLIC=false, không trao Sao. Codex không làm trùng phần nối trận.
 

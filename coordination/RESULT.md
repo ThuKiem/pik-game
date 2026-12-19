@@ -1,6 +1,6 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-19 16:30 (+07:00). Main `8ab2933` v.138. Codex điều phối lại (07363f1). Claude: WT1 #124, WT3 #143, WT6 #145 đã gộp; main 5ad05d1 v.145. Nút Tour vẫn khóa.
+Cập nhật: 2026-12-19 16:30 (+07:00). Main `8ab2933` v.138. Codex điều phối lại (07363f1). Claude: WT1, WT3, WT6, mở Tour (#146) đã gộp; main b108e71 v.146. Nút Tour sáng khi #139 đăng ký màn Tour.
 
 ## Phân chia hai phiên Claude theo Trung (19/12 10:20 +07:00)
 Trung giao lại ngày 19/12: **Claude Code lo phần code**, **Claude (phiên giao diện, trong ứng dụng Claude Duet) nhận toàn bộ phần giao diện** mà Codex/Anti phụ trách trước đây. Hai phiên không làm trùng việc.
@@ -27,6 +27,7 @@ Test sân 3D lúc đạt lúc hỏng | **mở PR, chờ Codex kiểm** | claude/
 WT1 World Tour Mùa 1 | **đã gộp b4cab8e** | claude/world-tour-logic | 378574f → **424e7b5** (gộp main v.144 0c2e89c, giữ v.124) | #124 | world-tour.test 22/22; kiem-game 166/166; CI 6/6 + Cloudflare, Preview https://6a03d7a1.pik-game.pages.dev | 8 chặng, cúp VN/quốc tế, ngưỡng, bỏ giải, nâng v1→v2, sân thử, gợi ý đồng đội; chi tiết #124 issuecomment-7864133896. Nối trận cần cho diff pro ở World Finals
 WT3 phần thưởng | **đã gộp 8e18b2e (Trung duyệt 19:06)** | claude/world-tour-rewards (base main) | 08c81e9 → **1405747** (gộp main b4cab8e, giữ v.143) | #143 | world-tour-rewards.test 9/9; kiem-game 175/175; CI 6/6 + Cloudflare, Preview https://19631384.pik-game.pages.dev | 42 vật phẩm, slot outfit/paddle/frame/head/wrist/bag; danh mục #122 issuecomment-7864529579; docs/world-tour-rewards.md. Không ghi ví Sao, không tăng chỉ số, không sửa shop/UI/WT1; index chỉ appVer. Lội ngược dòng cần game truyền maxDeficit
 WT6 nối trận | **đã gộp 5ad05d1 (Trung duyệt 19:06), main v.145, Cloudflare production đạt** | claude/world-tour-tran (base main) | a305743 → **9137392** (v.145) | #145 | world-tour-tran.test 7/7; kiem-game 182/182; Chromium thật 14/14; CI 6/6 + Cloudflare, Preview https://8f1bdcb9.pik-game.pages.dev | __pik.wt, hook start/point/over, sân và đôi theo chặng, kết quả + quà, maxDeficit, không Sao (S8.kind=wt). Nút sảnh vẫn khóa. #139 chỉ cần gọi __pik.wt.play(id) và onBack
+Mở World Tour | **đã gộp b108e71 (Trung duyệt 19:21, chờ #139)**, main v.146, Cloudflare production đạt | claude/world-tour-mo | **eab19e6** | #146 | kiem-game 182/182; Chromium Tour 17/17; sảnh 25/25; CI 6/6, Preview https://10d266ef.pik-game.pages.dev | WT_PUBLIC=true; nút sảnh sáng khi #139 gọi __pik.wt.ui; Về World Tour mở lại màn Tour; không Sao
 
 ## #131 · thử A/B/C (70a1092)
 - **Bảng đầy đủ:** #131 issuecomment-7860168742. 600 trận: seed 900–949, 50 trận × 4 nhóm × 3 cấu hình. Nguồn ngẫu nhiên độ cao tách riêng.
