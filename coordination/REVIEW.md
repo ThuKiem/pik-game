@@ -1,3 +1,9 @@
+## #129 đã gộp · 53b3a57 → 07e8009
+C1 đơn và đôi từ chối cú đánh sau lúc bóng chết. C2 né báo muộn cho cùng kết quả khi có và không có cú đánh bị từ chối. 134/134 kiểm thử lõi, game, máy chủ đơn, đôi và mốc 50 trận đạt. 8 trận khác số liệu, không đổi người thắng. CI 7/7, HTML, shared và danh sách Preview khớp. Production đã đối chiếu danh sách tài nguyên. Chưa thử Online trên máy chủ thật. Các mục chặn C1/C2 phía dưới là lịch sử.
+
+## #130 · Sport B · 118b34d
+Tích hợp riêng trong game từ main #129 theo chỉ đạo Trung. Giữ gameplay, sân 3D và World Tour khóa. 5 kích thước Chrome mô phỏng, đường vào trận đôi, Tủ đồ, Hủy chọn và nút điều khiển. Màn kết quả kiểm cục bộ qua hàm showOver. Cần kiểm chéo trước gộp. Bản concept f4be2fb chỉ làm tham chiếu.
+
 ## L2b · #129 · 25d638a · Chưa gộp
 
 Codex kiểm độc lập trên main b42b381. 125 ca shared, game, engine và doubles đạt. Chrome cục bộ 6/6 với đường dẫn Windows, máy chủ loopback. Preview b080c8d8 có tai-nguyen.json tương đương theo JSON, bam_ds 3b8b737b0e301e5a. Chưa thử máy chủ Online thật. Hai lỗi chặn gộp trong packages/server/src/engine.ts và doubles-engine.ts.

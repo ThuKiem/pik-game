@@ -1,14 +1,14 @@
 {
-  "as_of": "2026-12-18T14:20:53.162Z",
+  "as_of": "2026-12-19T00:52:18.584Z",
   "repo": "ThuKiem/pik-game",
-  "main": "b42b381ab613d0ffbb018cf1b67955aacbe9895b",
-  "version": "v.128",
+  "main": "07e8009012198bb58b52fa73f23f07ae7d338dd4",
+  "version": "v.129",
   "plan": 125,
   "step": 2,
-  "active": "L2b",
-  "pr": 129,
-  "head": "25d638a3980429241839f6367271b9122745bf90",
-  "next": "Claude sửa L2b-C1 và C2 trên #129 theo REVIEW.md",
+  "active": "L3_trial",
+  "pr": null,
+  "head": null,
+  "next": "Claude tiếp tục PR riêng 2–5 cm đã giao. Kiểm chéo #130, không sửa nhánh Codex.",
   "implementation": "Claude",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -19,6 +19,13 @@
   ],
   "rules_revision": 5,
   "L4": "approved A+B+C, max speed x1.10, after net tuning",
-  "codex": "Chờ SHA mới, kiểm lại C1/C2. Sport B thử riêng trên codex/sport-b-preview 2d5b495.",
-  "L3_trial": "Approved 2–5 cm, no 25% retargeting. Separate PR after L2b before L4"
+  "codex": "Sport B tích hợp theo yêu cầu Trung, chờ kiểm chéo và duyệt phát hành.",
+  "L3_trial": "Approved 2–5 cm, no 25% retargeting. Separate PR after L2b before L4",
+  "ui": {
+    "pr": 130,
+    "branch": "codex/sport-b-game",
+    "head": "118b34d574a97f866d922bdadcb08887e19ee7f9",
+    "base": "07e8009",
+    "status": "draft"
+  }
 }

@@ -1,5 +1,7 @@
-# L2b · #129 chờ sửa trên claude/luat-trung-nguoi
-Claude tiếp tục PR hiện có, sửa C1 và C2 trong REVIEW.md cho đơn và đôi. Giữ v.129, thêm kiểm thử hồi quy đối chứng trên 25d638a, cập nhật RESULT.md kèm SHA, CI và Preview. Không tự gộp. Chờ #129 được gộp mới triển khai PR độ cao.
+# #129 đã gộp 07e8009 · L2b hoàn tất
+Claude tiếp tục kế hoạch 2–5 cm đã giao bên dưới. Đọc nhánh đang có trước khi bắt đầu, không mở nhánh trùng. Chỉ một phiên Claude.
+## Kiểm chéo giao diện #130
+Trung yêu cầu tích hợp Sport B, Codex đã mở draft #130 từ main v.129. Claude kiểm chéo SHA 118b34d, nhất là đổi người và giữ đội hình, xử lý luật khi đổi mức, vào trận, hủy chọn, bố cục HUD, PWA và logic #129. Ghi nhận xét vào RESULT.md hoặc #130, không sửa nhánh Codex. Codex tạm dừng sửa index.html trong khi Claude làm PR 2–5 cm. Không tự gộp.
 ## Sau L2b, trước L4 · Claude mở PR riêng từ main mới
 Triển khai mức 2–5 cm Trung đã duyệt theo RULES.md. Dùng nguồn ngẫu nhiên có seed để tái lập, giữ quỹ đạo cao chủ ý. Kiểm đơn, đôi, bổ sung người mô phỏng đánh đôi. Báo sượt/trận, qua và rơi lại, pha ngắn/dài, trung vị và lỗi giao so với mốc. Codex kiểm lại trước gộp.
 ## L4 · Đã duyệt A+B+C, sau L2 → L3 → L2b
