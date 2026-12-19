@@ -517,6 +517,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <link rel="stylesheet" href="sanh-sport.css">
 <link rel="stylesheet" href="fonts/local.css">
 <link rel="stylesheet" href="sport-b.css">
+<link rel="stylesheet" href="sport-man-con.css">
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
 <!-- ===TÀI KHOẢN ĐẦU TRANG HẾT=== -->
@@ -692,8 +693,8 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  </div></section>
 
  <!-- practice -->
- <section class="scr" id="prac" hidden><div class="col">
-  <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Luyện tập</div></div>
+ <section class="scr sp-sub" id="prac" hidden><div class="col">
+  <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Học viện</div></div>
   <button class="lesson guide" id="bGuide"><span class="pl" aria-hidden="true">?</span><span><b>Hướng dẫn</b><small>Nút bấm, luật, chế độ, tài khoản</small></span></button>
   <button class="lesson" id="bLearn"><span class="pl" aria-hidden="true">▶</span><span><b>Học chơi · 3 phút</b><small>Chạy, nút, canh nhịp, giao bóng, luật</small></span><i id="learnOk"></i></button>
   <div class="seg3" role="radiogroup" aria-label="Mức độ" id="pLv"><button role="radio" data-k="easy">Dễ</button><button role="radio" data-k="mid">Vừa</button><button role="radio" data-k="hard">Khó</button><button role="radio" data-k="pro">Pro</button></div>
@@ -705,9 +706,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 
  <!-- choose name and character -->
  <section class="scr sp-sub" id="pick" hidden><div class="col">
-  <div class="top"><button class="rnd" id="pBack" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="pTtl">Nhân vật & tên</div></div>
-  <label class="lbl" for="nameIn">Tên hiện trên bảng điểm</label>
-  <div class="namebox"><input id="nameIn" maxlength="14" placeholder="Gõ tên của bạn" autocomplete="off" spellcheck="false"><span id="nameN">0/14</span></div>
+  <div class="top"><button class="rnd" id="pBack" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="pTtl">Chọn nhân vật</div></div>
   <div class="lbl">Chọn nhân vật</div>
   <div class="grid2" id="cards"></div>
   <div class="trait" id="trait"></div>
@@ -892,9 +891,9 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    <details class="menu-group" name="help-dbl">
     <summary>Chế độ và bài tập đôi</summary>
     <div class="group-content">
-     <p class="hnote">Mọi chế độ đều có lựa chọn <b>Đơn | Đôi</b>: Đấu với máy, Đấu nhanh, Đánh giải, Thử thách ngày, Luyện tập, Giải nhóm và Tạo phòng chơi.</p>
-     <p><b>Luyện tập Đôi.</b> 3 bài: <b>Cross Dink</b> dink chéo cùng đồng đội, <b>Middle</b> đánh vào khe giữa hai đối thủ, <b>Call It</b> nghe gọi bóng, bóng của mình thì đánh, bóng của đồng đội thì để yên.</p>
-     <p><b>Đánh giải đôi</b> là giải riêng, 16 cặp, giữ song song với giải đơn. <b>Giải nhóm</b> chọn Đôi lúc tạo giải: mỗi người cặp với 1 đồng đội máy. <b>Tạo phòng chơi</b>: chủ phòng chọn Đơn hoặc Đôi, mỗi người có 1 đồng đội máy.</p>
+     <p class="hnote">Mọi chế độ đều có lựa chọn <b>Đơn | Đôi</b>: Đấu với máy, Đấu nhanh, Giải đấu, Thử thách ngày, Học viện, Giải nhóm và Tạo phòng chơi.</p>
+     <p><b>Học viện Đôi.</b> 3 bài: <b>Cross Dink</b> dink chéo cùng đồng đội, <b>Middle</b> đánh vào khe giữa hai đối thủ, <b>Call It</b> nghe gọi bóng, bóng của mình thì đánh, bóng của đồng đội thì để yên.</p>
+     <p><b>Giải đấu đôi</b> là giải riêng, 16 cặp, giữ song song với giải đơn. <b>Giải nhóm</b> chọn Đôi lúc tạo giải: mỗi người cặp với 1 đồng đội máy. <b>Tạo phòng chơi</b>: chủ phòng chọn Đơn hoặc Đôi, mỗi người có 1 đồng đội máy.</p>
     </div>
    </details>
   </div>
@@ -904,20 +903,20 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="group-content">
      <p><b>Đấu nhanh.</b> Vào trận ngay với nhân vật và mức đã chọn.</p>
      <p><b>Đấu với máy.</b> Chọn nhân vật, đối thủ, mức, luật và sân: Công viên, Nhà thi đấu, Phố đèn lồng, Cipu. Có nút Xem máy đấu máy.</p>
-     <p><b>Mức máy.</b> Dễ, Vừa, Khó, và <b>Pro</b>. Pro mở khi bạn vô địch Đánh giải ở mức Khó.</p>
+     <p><b>Mức máy.</b> Dễ, Vừa, Khó, và <b>Pro</b>. Pro mở khi bạn vô địch Giải đấu ở mức Khó.</p>
     </div>
    </details>
    <details class="menu-group" name="help-mode">
-    <summary>Luyện tập và Học chơi</summary>
+    <summary>Học viện và Học chơi</summary>
     <div class="group-content">
-     <p><b>Luyện tập.</b> Học chơi từng bước cho người mới. Chọn Đơn để tập 9 bài kỹ năng hoặc Đôi để tập 3 bài cùng đồng đội. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
-     <p><b>Luyện tập và Học chơi.</b> Chọn Dễ, Vừa, Khó để tập 5 nút; chọn <b>Pro</b> để tập 3 nút, không có vòng canh nhịp. Trong bài tập không có nút ⇄.</p>
+     <p><b>Học viện.</b> Học chơi từng bước cho người mới. Chọn Đơn để tập 9 bài kỹ năng hoặc Đôi để tập 3 bài cùng đồng đội. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
+     <p><b>Bài tập và Học chơi.</b> Chọn Dễ, Vừa, Khó để tập 5 nút; chọn <b>Pro</b> để tập 3 nút, không có vòng canh nhịp. Trong bài tập không có nút ⇄.</p>
     </div>
    </details>
    <details class="menu-group" name="help-mode">
-    <summary>Đánh giải và Thử thách ngày</summary>
+    <summary>Giải đấu và Thử thách ngày</summary>
     <div class="group-content">
-     <p><b>Đánh giải.</b> 16 tay vợt, 4 bảng đánh vòng tròn. Nhất và nhì bảng vào Tứ kết, rồi Bán kết, Chung kết. Mọi trận chạm 11, máy mạnh dần theo vòng. Vô địch được cúp và sao.</p>
+     <p><b>Giải đấu.</b> 16 tay vợt, 4 bảng đánh vòng tròn. Nhất và nhì bảng vào Tứ kết, rồi Bán kết, Chung kết. Mọi trận chạm 11, máy mạnh dần theo vòng. Vô địch được cúp và sao.</p>
      <p><b>Thử thách ngày.</b> Mỗi ngày một nhiệm vụ mới, làm xong được sao.</p>
     </div>
    </details>
@@ -925,7 +924,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <summary>Chơi cùng bạn</summary>
     <div class="group-content">
      <p><b>Tạo phòng chơi.</b> Đánh với bạn trên hai máy. Một người bấm Tạo phòng rồi gửi link hoặc mã. Người kia mở link, hoặc chọn Vào phòng và gõ mã. Không cần tài khoản. Vào không được thì cho hai máy dùng chung một wifi.</p>
-     <p><b>Giải nhóm.</b> Ở màn Đánh giải, chọn Giải nhóm để tự tạo giải cho nhóm bạn: vòng tròn, loại trực tiếp, hoặc bảng rồi loại. Gửi mã giải 6 ký tự cho bạn. Trận giữa hai người đánh qua phòng chơi, kết quả tự ghi vào giải.</p>
+     <p><b>Giải nhóm.</b> Ở màn Giải đấu, chọn Giải nhóm để tự tạo giải cho nhóm bạn: vòng tròn, loại trực tiếp, hoặc bảng rồi loại. Gửi mã giải 6 ký tự cho bạn. Trận giữa hai người đánh qua phòng chơi, kết quả tự ghi vào giải.</p>
     </div>
    </details>
   </div>
@@ -933,7 +932,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    <details class="menu-group" name="help-me">
     <summary>Sao, vật phẩm và màu đồ</summary>
     <div class="group-content">
-     <p><b>Sao.</b> Kiếm từ Luyện tập, Thử thách ngày, thắng máy (1 đến 3 sao) và vô địch giải. Số sao hiện ở nút Tủ đồ.</p>
+     <p><b>Sao.</b> Kiếm từ Học viện, Thử thách ngày, thắng máy (1 đến 3 sao) và vô địch giải. Số sao hiện ở nút Tủ đồ.</p>
      <p><b>Tủ đồ.</b> Dùng sao lấy vợt và vật phẩm. Mỗi chỉ số cộng tối đa 10%. Có món mở khi đạt mốc. Bật <b>Đấu công bằng</b> để tắt chỉ số vật phẩm, chỉ giữ hình.</p>
      <p><b>Màu đồ.</b> Mỗi nhân vật có màu riêng, đổi cả trên ảnh và trong trận. Màu chỉ đổi hình, không đổi chỉ số.</p>
     </div>
@@ -2698,12 +2697,11 @@ function renderPick(){const g=$('cards');
   b.onclick=()=>{if(pickCtx)pickCtx.draftMe=k;else{pick.me=k;if(pick.ai===k)pick.ai=Object.keys(CH).find(x=>x!==k)}renderPick()};g.append(b)}
  g.querySelectorAll('.card').forEach(b=>{const me=b.dataset.k===curMe;b.setAttribute('aria-pressed',me);b.querySelector('b').textContent=me?dispName:CH[b.dataset.k].name});
  {const T=TRAIT[curMe],lab=['Tầm với','Tốc độ','Lực'];$('trait').innerHTML=`<div class="th">${dispName}<span>${T.note}</span></div><div class="bars">${T.bar.map((v,i)=>`<span>${lab[i]}</span><div class="bar"><i style="width:${v}%"></i></div>`).join('')}</div><p><b>Cú đặc biệt: ${T.spName}.</b> ${T.spDesc}</p>`}
- const n=$('nameIn');if(document.activeElement!==n)n.value=curRawName;$('nameN').textContent=n.value.length+'/14';
  const fromSetup=!!(pickCtx&&pickCtx.from==='setup');
- if($('pTtl'))$('pTtl').textContent=fromSetup?'Đổi nhân vật':'Nhân vật & tên';
+ if($('pTtl'))$('pTtl').textContent=fromSetup?'Đổi nhân vật':'Chọn nhân vật';
  if($('bPickCancel'))$('bPickCancel').hidden=!fromSetup;
  $('bPickNext').textContent=fromSetup?'Xác nhận':'Lưu & Về sảnh'}
-$('nameIn').addEventListener('input',e=>{const v=e.target.value.slice(0,14);if(pickCtx)pickCtx.draftName=v;else{prefs.name=v;savePrefs()}renderPick()});
+// Trung 19/12: tên nhập ở bước tạo tài khoản (Đăng ký) và đổi trong Tài khoản, màn chọn nhân vật không còn ô tên.
 let suRole='mate';
 function setupRoles(){
  return prefs.dbl?['mate','ai','ai2']:['ai'];
@@ -3974,8 +3972,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ttag{position:absolute;right:calc(62px + var(--sr));top:calc(64px + var(--st));z-index:4;background:rgba(29,31,51,.78);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;pointer-events:none}
 .mode.new{position:relative}.mode.new::after{content:"MỚI";position:absolute;top:-8px;right:-4px;background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;border:2px solid var(--ink)}
 </style>`);
-$('home').insertAdjacentHTML('afterend',`<section class="scr" id="tour" hidden><div class="col">
- <div class="top"><button class="rnd" data-back="home" id="tBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Đánh giải</div></div>
+$('home').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="tour" hidden><div class="col">
+ <div class="top"><button class="rnd" data-back="home" id="tBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Giải đấu</div></div>
  <div class="seg3t" role="radiogroup" aria-label="Hạng giải" id="tLv"></div>
  <div class="seg" role="radiogroup" aria-label="Kiểu đánh" id="tDbl"><button role="radio" data-k="0">Giải đơn<small>1 đấu 1</small></button><button role="radio" data-k="1">Giải đôi<small>Cùng đồng đội máy</small></button></div>
  <div class="thead" id="tHead"></div>
@@ -4033,16 +4031,16 @@ window.__pik.tour={target:()=>TARGET,T2,tours:()=>tours,cups:()=>cups,wallet:()=
 // Mỗi ngày (theo giờ trên máy) một nhiệm vụ trong DAILY. Thứ tự: ngày thứ d dùng nhiệm vụ (d*7)%10, đi hết 10 nhiệm vụ trong 10 ngày.
 // Lưu pik_daily: {day, prog, done, streak, last}. Xong được ★3; mỗi 7 ngày liên tiếp thêm 1 vật phẩm.
 const DAILY=[
- {id:'ok5',t:'5 cú Chuẩn liên tiếp',n:5,go:'mid',u:'Chuẩn liên tiếp',note:'Đấu với máy hoặc Đánh giải, mức Vừa hoặc Khó'},
+ {id:'ok5',t:'5 cú Chuẩn liên tiếp',n:5,go:'mid',u:'Chuẩn liên tiếp',note:'Đấu với máy hoặc Giải đấu, mức Vừa hoặc Khó'},
  {id:'win3',t:'Thắng mà máy không quá 3 điểm',n:1,go:'quick',u:'',note:'Trận bất kỳ với máy, kể cả trận giải'},
  {id:'rally12',t:'Một pha bóng 12 chạm',n:12,go:'quick',u:'Chạm trong pha',note:'Trận bất kỳ với máy'},
  {id:'volley3',t:'Thắng 3 pha bằng vô lê',n:3,go:'quick',u:'Pha thắng bằng vô lê',note:'Cú cuối của pha là vô lê của bạn'},
  {id:'dink8',t:'8 cú Dink liên tiếp không hỏng',n:8,go:'quick',u:'Dink liên tiếp',note:'Trong trận: Dink liền nhau, không đánh cú khác xen giữa'},
- {id:'drop2',t:'Đạt 2 sao bài Drop',n:1,go:'drop',u:'',note:'Luyện tập, bài Drop (Thả bóng)'},
+ {id:'drop2',t:'Đạt 2 sao bài Drop',n:1,go:'drop',u:'',note:'Học viện, bài Drop (Thả bóng)'},
  {id:'smash3',t:'Thắng 3 pha bằng Smash',n:3,go:'quick',u:'Pha thắng bằng Smash',note:'Cú cuối của pha là Smash của bạn'},
  {id:'serve5',t:'Giao 5 quả liên tiếp không hỏng',n:5,go:'quick',u:'Giao tốt liên tiếp',note:'Trận bất kỳ với máy'},
  {id:'sp2',t:'Dùng cú đặc biệt 2 lần',n:2,go:'quick',u:'Cú đặc biệt',note:'Đầy thanh Hứng khởi thì cú hợp kế tiếp thành cú đặc biệt'},
- {id:'winmid',t:'Thắng một trận mức Vừa hoặc Khó',n:1,go:'mid',u:'',note:'Đấu với máy hoặc Đánh giải'}];
+ {id:'winmid',t:'Thắng một trận mức Vừa hoặc Khó',n:1,go:'mid',u:'',note:'Đấu với máy hoặc Giải đấu'}];
 const DREWARD=3,STREAK_ITEMS=[{id:'ao-doi',name:'Áo đội'},{id:'bang-tay',name:'Băng tay'},{id:'giay-bam',name:'Giày bám sân'}];
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dayNum=k=>Math.round(new Date(k+'T12:00:00').getTime()/864e5);
@@ -5441,8 +5439,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .gn-tabs{margin-bottom:2px}
 #gnOver{display:flex;flex-direction:column;gap:10px}
 </style>`);
-$('home').insertAdjacentHTML('afterend',`<section class="scr" id="gn" hidden><div class="col">
- <div class="top"><button class="rnd" id="gnBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="gnTtl">Đánh giải</div></div>
+$('home').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="gn" hidden><div class="col">
+ <div class="top"><button class="rnd" id="gnBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="gnTtl">Giải đấu</div></div>
  <div id="gnBody" style="display:flex;flex-direction:column;gap:12px;flex:1"></div>
 </div></section>`);
 SCR.push('gn');
@@ -5468,7 +5466,7 @@ const gnB=()=>$('gnBody');
 function gnAdd(h){gnB().insertAdjacentHTML('beforeend',h);return gnB().lastElementChild}
 function gnBtn(h,fn,cls){const b=gnAdd(`<button class="${cls||''}">${h}</button>`);b.onclick=fn;return b}
 function renderGn(){if($('gn').hidden)return;const B=gnB();B.innerHTML='';
- $('gnTtl').textContent=GRP.view==='list'?'Đánh giải':GRP.view==='new'?'Tạo giải nhóm':GRP.T?GRP.T.name:'Giải nhóm';
+ $('gnTtl').textContent=GRP.view==='list'?'Giải đấu':GRP.view==='new'?'Tạo giải nhóm':GRP.T?GRP.T.name:'Giải nhóm';
  if(GRP.view==='list')gnViewList();else if(GRP.view==='new')gnViewNew();else gnViewTour();
  if(GRP.err)B.insertAdjacentHTML('afterbegin',`<div class="gn-err">${gnEsc(GRP.err)}</div>`)}
 function gnSum(T){const M=gnModel(T),me=gnMe(T),f=GN_FMT[T.cfg.fmt]||GN_FMT.rr,n=T.players.length;
@@ -5881,7 +5879,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @container (max-width:84px){#home .top #hWal small{display:none}}
 #hAcc{position:relative}#hAcc svg{width:22px;height:22px}#hAcc.on::after{content:"";position:absolute;right:2px;top:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
 </style>`);
-$('home').insertAdjacentHTML('afterend',`<section class="scr" id="acc" hidden><div class="col">
+$('home').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="acc" hidden><div class="col">
  <div class="top"><button class="rnd" id="accBk" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Tài khoản</div></div>
  <div id="accBody" style="display:flex;flex-direction:column;gap:12px;flex:1"></div>
 </div></section>`);
@@ -5944,6 +5942,8 @@ function accViewNewPw(){
   accRun(async()=>{await accFetch('/auth/v1/user',{method:'PUT',auth:true,body:{password:pw}});ACC.view='me';await accAfterLogin();ACC.msg='Đã đổi mật khẩu.'})()}}
 function accViewMe(){const s=ACC.s,nm=myName();
  accAdd(`<div class="acc-box"><div class="acc-me"><img src="${AV(pick.me)}" alt=""><div><b>${accEsc(nm)}</b><small>${accEsc(s.email)}${s.prov==='google'?' · Google':''}</small></div></div></div>`);
+ {const f=accAdd(`<form class="acc-box acc-name" novalidate><label class="lbl" for="accNameMe">Tên hiện trên bảng điểm</label><div class="acc-name-row"><input class="acc-in" id="accNameMe" maxlength="14" autocomplete="nickname" placeholder="${accEsc(CH[pick.me].name)}" value="${accEsc(prefs.name||'')}"><button type="submit" ${ACC.busy?'disabled':''}>Lưu tên</button></div></form>`);
+  f.onsubmit=e=>{e.preventDefault();const v=accVal('accNameMe').slice(0,14);if(v===(prefs.name||'').trim())return;prefs.name=v;savePrefs();if(typeof renderHome==='function')renderHome();accRun(async()=>{await accPush();ACC.msg='Đã đổi tên.'})()}}
  const S=ACC.sync,t=S&&S.at?new Date(S.at):null;
  const st=ACC.st||(S&&S.dirty?'Có thay đổi chưa lưu, sẽ tự lưu khi có mạng.':t?'Đã lưu tiến độ lên tài khoản lúc '+t.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+t.toLocaleDateString('vi-VN'):'Đang kiểm tra tiến độ…');
  accAdd(`<div class="acc-st ${!ACC.st&&S&&!S.dirty&&t?'ok':''}">${accEsc(st)}</div>`);
