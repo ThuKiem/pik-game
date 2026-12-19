@@ -184,6 +184,8 @@ Từ đợt B, mỗi trang (client của service worker) mở khi kho có bản 
 
 **Đánh đổi:** bản đã cài mở bằng bản trong kho, nên bản mới có hiệu lực ở lần về trang chủ (hoặc lần mở) sau khi tải nền xong. Bù lại, mở game không chờ mạng. `cai-game.js` vẫn tải lại ở trang chủ khi ETag trang đổi; nếu kho chưa xong, lần tải lại đó vẫn ra bản cũ, nên có thể thêm một lần tải lại ở trang chủ khi kho xong.
 
+**Tab trình duyệt dùng chung kho (19/12):** tab chưa cài nhưng máy đã có kho (từ bản đã cài, cùng bộ nhớ) cũng bị ghim vào bản trong kho, nên tab đó cũng tải bản mới vào kho rồi tải lại ở trang chủ như bản đã cài. Trước đây tab chưa cài chỉ kiểm bản đang có, nên kẹt ở bản cũ tới khi mở bản đã cài. Chưa cài và chưa có kho thì vẫn không tạo kho.
+
 **Còn trộn được:** trang không ghim (người chưa cài và không có kho dùng chung, lần đầu chưa đủ kho, kho tắt, trình duyệt không có `resultingClientId`, ghi ghim lỗi vì thiếu dung lượng) vẫn mạng trước như trước đợt B, nên vẫn có thể trộn khi máy chủ triển khai giữa phiên.
 
 **Quay lui:**
