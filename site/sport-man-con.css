@@ -435,3 +435,10 @@
 #courtPick.sp-ov .cpl button[aria-pressed=true] b {color:#c5ff3e}
 #courtPick.sp-ov .link {color:#a9bfdc;border:1px solid #9cc0e847;border-radius:14px;text-decoration:none;font-weight:700}
 @media (orientation:landscape) and (max-height:540px) {#courtPick.sp-ov .cpl {display:grid;grid-template-columns:1fr 1fr}#courtPick.sp-ov .cpl button {min-height:110px}}
+
+/* Tùy chỉnh (Trung 19/12): nút Tủ đồ chỉ còn hình ba lô như ở sảnh; nút mức độ chỉ còn tên, bỏ dãy chấm. */
+#setup.sp-sub #suItems {width:44px;min-width:44px}
+#setup.sp-sub #suItems::after {content:"";width:24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23c5ff3e'%3E%3Cpath d='M9 3a3 3 0 0 1 6 0h-1.7a1.3 1.3 0 0 0-2.6 0ZM5 6q.4-2 3-2h8q2.6 0 3 2l1 6h-4a4.3 4.3 0 0 0-8 0H4ZM3 10l-1 7q0 3 2.5 3L4 14h-.8L4 10Zm18 0 1 7q0 3-2.5 3l.5-6h.8L20 10ZM5 13.5h3a4 4 0 0 0 8 0h3l-.5 6q-.2 2-2.5 2H8q-2.3 0-2.5-2Z'/%3E%3Ccircle cx='12' cy='13' r='2.4'/%3E%3C/svg%3E") center/contain no-repeat}
+#setup.sp-sub #lvls .lv::after {content:none;display:none}
+#setup.sp-sub #lvls .lv {gap:0}
+#setup.sp-sub #lvls .lv b {font-size:16px}
