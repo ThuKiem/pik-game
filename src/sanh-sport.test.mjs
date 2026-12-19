@@ -219,3 +219,23 @@ test('6. Bảo toàn đội hình khi thử/hủy/xác nhận đổi nhân vật
   const dblToKens = resolveRosterAfterMeChange(origSingle, 'kens', chars, true);
   assert.deepEqual(dblToKens, { me: 'kens', mate: 'moon', ai: 'ian', ai2: 'lyn' });
 });
+
+test('Sport B dùng tài sản ngoại tuyến, mọi kiểu chữ nội bộ đều có trong kho', () => {
+  const manifest = JSON.parse(fs.readFileSync(new URL('../site/tai-nguyen.json', import.meta.url)));
+  const resources = new Set(manifest.tep.map(([path]) => path));
+  const fonts = fs.readFileSync(new URL('../site/fonts/local.css', import.meta.url), 'utf8');
+  const files = [...fonts.matchAll(/url\(([^)]+\.woff2)\)/g)].map(m => 'fonts/' + m[1]);
+  assert.ok(files.some(f => f.includes('vietnamese')));
+  for (const path of ['sport-b.css','san/park-sun.webp','fonts/local.css',...files]) {
+    assert.ok(resources.has(path), path);
+  }
+});
+
+test('Sport B giữ đủ lối vào và dùng một bộ chọn nhân vật cho PC và điện thoại', () => {
+  for (const key of ['pcRoster','hNextCh','hPrevCh','suMeBtn','vsMate','vsAi2','bCourt','suLevelHelp','bGo','bWatch','bResume','bAgain']) {
+    assert.equal(HTML.split('id="'+key+'"').length, 2, key);
+  }
+  assert.ok(HTML.includes('selectSportChar(cycleCharKey('));
+  assert.ok(HTML.includes('b.onclick=()=>selectSportChar(id)'));
+  assert.ok(HTML.includes('worldTourOpen:false'));
+});
