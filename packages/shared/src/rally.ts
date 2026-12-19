@@ -333,7 +333,7 @@ export interface ShotInput {
   clrRand?: Rand;
   /** Cấu hình độ cao vượt lưới; không có thì CLR_DEFAULT. */
   clrMode?: ClrMode;
-  /** L4: cú lao người (ngoài tầm với thường): bóng chậm hơn và lệch hơn. */
+  /** L4: cú lao người (ngoài tầm với thường): thành bóng bổng yếu rơi giữa sân. */
   lunge?: boolean;
   /** true: cú giao (intent là kiểu giao giu, tan, bat). */
   serve: boolean;
@@ -383,13 +383,15 @@ export function humanShot(q: ShotInput): ShotOutput {
     if (kind === 'smash' && !canSmash(F)) kind = 'drive';
     ax = Math.abs(q.aim) > 0.2 ? q.aim : straightAx(F);
   }
+  // L4 (Trung 19/12): cú lao người chỉ cứu thành bóng bổng yếu rơi giữa sân, như lao người cứu bóng trong game
+  if (q.lunge && !q.serve) kind = 'lob';
   const plan = shotTarget(kind, intent, ax, F, s, q.serveX, rand);
+  if (q.lunge && !q.serve) { plan.tx = ax * COURT.W * 0.25; plan.tz = o * (COURT.K + 0.5 + rand() * 1.8); plan.T = 1.6 + rand() * 0.25; plan.w = 0; }
   const gr = q.serve ? null : (q.grade || { g: 'late', sp: 0.3, aim: q.aim });
   const sp = q.serve ? ({ giu: 0.05, tan: 0.12, bat: 0.14 } as Record<string, number>)[intent] ?? 0.05 : gr!.sp;
   const spm = SHOT_SPREAD[kind as ShotKind | 'serve'] ?? 1;
   plan.tx += randNormal(rand) * sp * spm;
   plan.tz += o * randNormal(rand) * sp * spm;
-  if (q.lunge) { plan.T *= LUNGE_SLOWBALL; plan.tx += randNormal(rand) * LUNGE_SPREAD; plan.tz += o * randNormal(rand) * LUNGE_SPREAD; }
   if (gr && gr.g === 'ok' && (kind === 'drive' || kind === 'smash')) plan.T *= 0.93;
   let miss: ShotOutput['miss'] = null;
   if (!q.serve && MISS_RATE[q.level]) {
@@ -486,7 +488,8 @@ export const farOut = (p: Vec3): boolean => Math.abs(p.z) > COURT.L / 2 + 9 || M
  * - RUN_BASE: tốc độ chạy tối đa gốc (m/s) nhân hệ số tốc độ của nhân vật; RUN_L4: +10%.
  * - LUNGE: vươn thêm (m, nhân tầm với của nhân vật) khi lao người đón bóng ngoài tầm với thường.
  * - Sau cú lao: hồi phục LUNGE_REC giây, tốc độ chạy còn LUNGE_SLOW; đang hồi phục thì không lao tiếp.
- * - Cú lao kém hơn cú thường: bóng chậm hơn LUNGE_SLOWBALL lần, lệch thêm LUNGE_SPREAD m (độ lệch chuẩn) quanh điểm nhắm.
+ * - Cú lao (Trung 19/12) chỉ cứu thành bóng bổng yếu rơi giữa sân; không lao để đỡ cú đập. Sau cú vung, nhân vật vẫn tự nhích nốt đoạn ngắn như trước.
+ * - LUNGE_SLOWBALL, LUNGE_SPREAD: không còn dùng (giữ để không đổi giao diện lõi).
  */
 export const RUN_BASE = 3.9;
 export const RUN_L4 = 1.1;

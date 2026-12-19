@@ -34,23 +34,14 @@ test('planContact: không kịp với tầm thường nhưng kịp khi vươn th
   assert.ok(found, 'có chỗ đứng chỉ kịp khi lao');
 });
 
-test('humanShot lao người: bóng chậm hơn (T × LUNGE_SLOWBALL) và lệch hơn; không lao thì như cũ', () => {
+test('humanShot lao người: thành bóng bổng yếu (lob) rơi giữa sân; không lao thì như cũ', () => {
   const F = { x: 1.5, y: 0.6, z: 5.8 };
-  const q = (lunge, sd) => humanShot({ serve: false, kind: 'drive', intent: 'tan', aim: 0, F, side: 0, level: 'easy', rand: seeded(sd), clrRand: seeded(sd + 1), grade: { g: 'ok', sp: 0.05, aim: 0 }, lunge });
-  let slower = 0, n = 0, dev0 = 0, dev1 = 0;
-  for (let sd = 1; sd <= 200; sd++) {
-    const a = q(false, sd), b = q(true, sd);
-    if (a.plan.netV || b.plan.netV) continue;
-    n++;
-    if (fl(b).t > fl(a).t) slower++;
-    dev0 += Math.hypot(fl(a).p.x - a.plan.tx, 0);
-    dev1 += Math.abs(b.plan.tx - a.plan.tx);
+  for (let sd = 1; sd <= 100; sd++) {
+    const s = humanShot({ serve: false, kind: 'drive', intent: 'tan', aim: 0, F, side: 0, level: 'easy', rand: seeded(sd), clrRand: seeded(sd + 1), grade: { g: 'ok', sp: 0.05, aim: 0 }, lunge: true });
+    assert.equal(s.kind, 'lob');
+    if (s.plan.netV) continue;
+    assert.ok(s.plan.T >= 1.6 && Math.abs(s.plan.tz) <= 1.88 + 0.5 + 1.8 + 1, `T ${s.plan.T}, tz ${s.plan.tz}`);
   }
-  function fl(s) { return flight(F, s.v, s.w); }
-  assert.ok(n > 150);
-  assert.ok(slower / n > 0.8, `${slower}/${n}`); // đa số chậm hơn; điểm nhắm lệch nên vài cú gần hơn
-  assert.ok(dev1 / n > 0.2, 'điểm nhắm lệch thêm');
-  // không lao: đúng như lời gọi cũ (không thêm số ngẫu nhiên)
   const r1 = seeded(9), r2 = seeded(9);
   const a = humanShot({ serve: false, kind: 'drive', intent: 'tan', aim: 0, F, side: 0, level: 'easy', rand: r1, grade: { g: 'ok', sp: 0.05, aim: 0 } });
   const b = humanShot({ serve: false, kind: 'drive', intent: 'tan', aim: 0, F, side: 0, level: 'easy', rand: r2, grade: { g: 'ok', sp: 0.05, aim: 0 }, lunge: false });

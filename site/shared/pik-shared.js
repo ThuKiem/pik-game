@@ -418,17 +418,19 @@ function humanShot(q) {
     if (kind === "smash" && !canSmash(F)) kind = "drive";
     ax = Math.abs(q.aim) > 0.2 ? q.aim : straightAx(F);
   }
+  if (q.lunge && !q.serve) kind = "lob";
   const plan = shotTarget(kind, intent, ax, F, s, q.serveX, rand);
+  if (q.lunge && !q.serve) {
+    plan.tx = ax * COURT.W * 0.25;
+    plan.tz = o * (COURT.K + 0.5 + rand() * 1.8);
+    plan.T = 1.6 + rand() * 0.25;
+    plan.w = 0;
+  }
   const gr = q.serve ? null : q.grade || { g: "late", sp: 0.3, aim: q.aim };
   const sp = q.serve ? { giu: 0.05, tan: 0.12, bat: 0.14 }[intent] ?? 0.05 : gr.sp;
   const spm = SHOT_SPREAD[kind] ?? 1;
   plan.tx += randNormal(rand) * sp * spm;
   plan.tz += o * randNormal(rand) * sp * spm;
-  if (q.lunge) {
-    plan.T *= LUNGE_SLOWBALL;
-    plan.tx += randNormal(rand) * LUNGE_SPREAD;
-    plan.tz += o * randNormal(rand) * LUNGE_SPREAD;
-  }
   if (gr && gr.g === "ok" && (kind === "drive" || kind === "smash")) plan.T *= 0.93;
   let miss = null;
   if (!q.serve && MISS_RATE[q.level]) {

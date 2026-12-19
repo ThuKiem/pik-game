@@ -486,7 +486,7 @@ export class MatchEngine {
     const me = this.posAt(side, tc);
     const myDist = Math.hypot(st.p.x - me.x, st.p.z - me.z);
     // L4: xa hơn tầm thường tới LUNGE là cú lao (bóng kém hơn); xa hơn nữa thì không tới
-    if (myDist > REACH + LUNGE || st.p.y > REACH_Y) return this.reject(side, 'out-of-reach');
+    if (myDist > (b.kind === 'smash' ? REACH : REACH + LUNGE) || st.p.y > REACH_Y) return this.reject(side, 'out-of-reach'); // không lao để đỡ cú đập
     const lunge = myDist > REACH;
     const nb = b.tr.bouncesBefore(el).filter((x) => x.p.z * s > 0).length;
     if (nb >= 2) return this.reject(side, 'too-late');
