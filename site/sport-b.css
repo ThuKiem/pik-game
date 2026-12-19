@@ -564,3 +564,42 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home .sp-main{display:grid;grid-template-columns:44fr 56fr;gap:10px}
  #home.sp-home .sp-hero{min-width:0}
 }
+
+/* Chọn nhân vật (#pick): đồng bộ với hàng nhân vật trên sảnh máy tính (Trung 19/12).
+   Ảnh phủ kín ô, chỉ còn tên căn giữa trên nền ảnh (Trung 19/12: bỏ tuổi và chiều cao); nền ảnh chung một sắc xanh
+   thép nhạt ở mép (giữ mặt nhân vật nguyên màu), không tô màu riêng từng người cho đỡ rực. */
+#pick.sp-sub #cards {gap:10px}
+#pick.sp-sub #cards .card {
+ position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;
+ aspect-ratio:4/4.6;min-height:0;padding:10px 11px 9px;border:1px solid #6f8fb48a;border-radius:14px;
+ background:#e9eef5;color:#fff;box-shadow:0 6px 16px #02081a66;text-shadow:0 1px 3px #000c
+}
+#pick.sp-sub #cards .card img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;border-radius:0;background:none;z-index:-2;transform:scale(1.08);transform-origin:50% 0;transition:transform .2s;filter:saturate(.86)}
+#pick.sp-sub #cards .card::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(#fff0 60%,#9aaac0 74%,#0a1426 100%),radial-gradient(120% 85% at 50% 40%,#fff 38%,#aec4df 100%);mix-blend-mode:multiply}
+#pick.sp-sub #cards .card::after {content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff1f}
+#pick.sp-sub #cards .card b {position:relative;margin:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font:800 italic 18px/1.1 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:.2px}
+#pick.sp-sub #cards .card span {display:none}
+#pick.sp-sub #cards .card[aria-pressed=true] {background:#e9eef5;border:1px solid #c5ff3e;box-shadow:0 0 0 2px #c5ff3e,0 0 18px #c5ff3e40,0 8px 18px #02081a80}
+#pick.sp-sub #cards .card[aria-pressed=true] img {transform:scale(1.12)}
+#pick.sp-sub #cards .card[aria-pressed=true] b {color:#c5ff3e}
+#pick.sp-sub #cards .card[aria-pressed=true]::after {box-shadow:inset 0 0 0 2px #c5ff3e}
+@media (orientation:landscape) and (max-height:540px) {#pick.sp-sub #cards .card {aspect-ratio:auto;height:128px}#pick.sp-sub #cards .card img,#pick.sp-sub #cards .card[aria-pressed=true] img {object-fit:contain;object-position:50% 100%;transform:none}}
+@media (prefers-reduced-motion:reduce) {#pick.sp-sub #cards .card img {transition:none}}
+
+/* Lượt trau chuốt 19/12 theo góp ý Gemini: màn Chọn nhân vật dùng cùng nền, thanh đỉnh, ô biểu tượng tiêu đề và
+   thẻ ánh kính như các màn con khác (sport-man-con.css). Màu nhận diện của màn này là tím nhạt; chanh vẫn chỉ cho thẻ đang chọn. */
+#pick.scr.sp-sub {background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38f2 220px,#0c1d38 300px,#081428 100%),url(san/park-sun.webp) center top/max(100%,720px) auto no-repeat,#081428}
+#pick.sp-sub > .col > .top {background:#0a172ecc;border-bottom:1px solid #9cc0e829}
+#pick.sp-sub .top .ttl {display:flex;align-items:center;justify-content:center;gap:10px;font:800 italic 22px/1.15 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:.2px;color:#f3f7ff}
+#pick.sp-sub .top .ttl::before {content:"";flex:none;width:34px;height:34px;border-radius:10px;background:#b79bff24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b79bff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c1-3.6 3.6-5.5 6.5-5.5s5.5 1.9 6.5 5.5'/%3E%3Cpath d='M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.6 5.2'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:inset 0 0 0 1px #b79bff66}
+#pick.sp-sub #cards .card {box-shadow:inset 0 1px 0 #ffffff26,0 10px 22px #04091266}
+#pick.sp-sub #cards .card[aria-pressed=true] {box-shadow:0 0 0 2px #c5ff3e,0 0 22px #c5ff3e47,0 10px 22px #04091280}
+#pick.sp-sub .trait {background:linear-gradient(180deg,#ffffff0f,#ffffff00 46%),#152c4d;border:1px solid #9cc0e829;border-radius:16px;box-shadow:inset 0 1px 0 #ffffff17,0 10px 22px #04091266}
+#pick.sp-sub .trait .th {font:800 italic 17px/1.2 "Exo 2","Be Vietnam Pro",sans-serif}
+#pick.sp-sub .trait .th span {font-style:normal}
+#pick.sp-sub .trait .bars span {color:#a9bfdc}
+#pick.sp-sub .trait .bar {background:#0a1a33;height:9px;box-shadow:inset 0 2px 4px #00000073,inset 0 0 0 1px #9cc0e81f}
+#pick.sp-sub .trait .bar i {background:linear-gradient(90deg,#8fd61f,#c5ff3e 70%,#e2ff8f);box-shadow:0 0 8px #c5ff3e47}
+#pick.sp-sub .sp-pick-act .cta {background:linear-gradient(160deg,#ffd84a,#ff9a1f 85%);color:#3d2300;border-radius:14px;font:800 italic 19px/1 "Exo 2","Be Vietnam Pro",sans-serif;box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #c2580a59,0 8px 20px #ff8a0a47}
+#pick.sp-sub .sp-pick-act .sp-btn-sec {background:linear-gradient(180deg,#ffffff0f,#ffffff00 46%),#152c4d;border:1px solid #9cc0e847;border-radius:14px;box-shadow:inset 0 1px 0 #ffffff17,0 6px 14px #04091259}
