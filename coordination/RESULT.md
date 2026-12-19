@@ -9,7 +9,7 @@ L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** |
 L3 | **đã gộp b42b381** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
 L2b trúng người | **đã gộp 07e8009** | claude/luat-trung-nguoi | → 53b3a57 | #129 | — | chưa thử Online thật
 L3 2–5 cm | **mở PR, chờ Codex và Trung** | claude/vuot-luoi-2-5 | 07e8009 → **ca652dd** | #131 | CI 7/7 (gồm Cloudflare); Preview https://265779c9.pik-game.pages.dev; lõi+game+supabase 82/82; server 181/182 (san-3d-game chập chờn) | **pha ngắn đi**, xem mục L3 2–5 cm
-Kiểm chéo #130 | đã gửi | — | 118b34d | #130 | đọc mã | 3 đề nghị sửa, xem issuecomment-7858236477
+Kiểm chéo #130 | đã gửi, kiểm lại f9b86c6 | — | 118b34d → f9b86c6 | #130 | đọc mã | 3 đề nghị (issuecomment-7858236477); tại f9b86c6 thanh chọn ở thiết lập đã đổi chỗ đúng, còn mục 1 ở sảnh và mục 2, 3
 L4 | đã duyệt A+B+C, sau L2b và PR độ cao 2–5 cm | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
 
 ## L3 2–5 cm (#131, ca652dd, v.131)
