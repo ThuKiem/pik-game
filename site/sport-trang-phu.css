@@ -14,8 +14,8 @@ small,h3 small{color:var(--t-sub)}
 button{background:var(--t-sheen),var(--t-card);color:var(--t-txt);border:1px solid var(--t-hair-2);box-shadow:var(--t-lift);font-family:var(--t-body)}
 button:hover:not(:disabled){background:var(--t-sheen),var(--t-card-hi)}
 button:focus-visible{outline:2.5px solid var(--t-lime);outline-offset:2px}
-#back{border-radius:12px}
-.pill{background:#ffc83d1f;color:var(--t-gold);box-shadow:inset 0 0 0 1px #ffc83d59}
+#back{border-radius:12px;width:44px;height:44px;min-width:44px;padding:0;display:grid;place-items:center;font:600 28px/1 var(--t-body);background:#0a172ecc;border:1px solid var(--t-hair-2)}
+.pill{border-radius:10px;padding:7px 12px;background:var(--t-sheen),var(--t-card);color:var(--t-txt);border:1px solid var(--t-hair-2);box-shadow:var(--t-lift);font:700 13px/1.1 var(--t-body)}
 nav{background:var(--t-well);border:1px solid var(--t-hair);border-radius:14px;padding:3px;gap:3px;box-shadow:var(--t-well-in)}
 nav button{background:transparent;border:0;box-shadow:none;color:var(--t-sub);font-weight:800}
 nav button:hover:not(:disabled){background:#ffffff0d}

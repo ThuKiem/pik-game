@@ -4,7 +4,7 @@
    Mỗi màu nhấn có một nghĩa và chỉ dùng cho nghĩa đó:
    - vàng cam: hành động chính, sao và phần thưởng
    - chanh: đang chọn, đang bật
-   - mỗi màn một màu nhận diện ở ô biểu tượng đầu màn: Học viện xanh ngọc, Giải đấu vàng, Tài khoản xanh trời,
+   - tiêu đề màn chỉ có chữ, không ô biểu tượng (Trung 19/12); trước đây mỗi màn có màu nhận diện riêng ở ô này,
      Thử thách san hô; các nhóm trong Cài đặt cũng có ô biểu tượng màu riêng.
    Lượt trau chuốt 19/12 theo góp ý Gemini: thẻ có lớp ánh kính phía trên (--mc-sheen), ô đang chọn có quầng chanh,
    rãnh nhập lõm rõ hơn, nhãn thưởng vàng, hộp nổi làm mờ nền phía sau.
@@ -50,12 +50,6 @@
 }
 :is(#prac,#tour,#gn,#acc,#mp,#xh).sp-sub > .col > .top {background:#0a172ecc;border-bottom:1px solid var(--mc-hair)}
 :is(#prac,#tour,#gn,#acc,#mp,#xh) .top .ttl {display:flex;align-items:center;justify-content:center;gap:10px;font:800 italic 22px/1.15 var(--mc-head);letter-spacing:.2px;color:var(--mc-txt)}
-:is(#prac,#tour,#gn,#acc,#mp,#xh) .top .ttl::before {content:"";flex:none;width:34px;height:34px;border-radius:10px;background:var(--mc-id-bg) var(--mc-id-ic) center/20px no-repeat;box-shadow:inset 0 0 0 1px var(--mc-id-ring)}
-#prac {--mc-id-bg:#2fd6c024;--mc-id-ring:#2fd6c066;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232fd6c0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9l10-5 10 5-10 5z'/%3E%3Cpath d='M6 11v5c3 2.5 9 2.5 12 0v-5'/%3E%3Cpath d='M22 9v6'/%3E%3C/svg%3E")}
-:is(#tour,#gn) {--mc-id-bg:#ffc83d24;--mc-id-ring:#ffc83d66;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffc83d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4h10v5a5 5 0 0 1-10 0z'/%3E%3Cpath d='M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4'/%3E%3Cpath d='M12 14v4M8 21h8M9 18h6'/%3E%3C/svg%3E")}
-#acc {--mc-id-bg:#62b0ff24;--mc-id-ring:#62b0ff66;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2362b0ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E")}
-#mp {--mc-id-bg:#58e08e24;--mc-id-ring:#58e08e66;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2358e08e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a15 15 0 0 1 20 0'/%3E%3Cpath d='M5.5 12.5a10 10 0 0 1 13 0'/%3E%3Cpath d='M9 16a5 5 0 0 1 6 0'/%3E%3Ccircle cx='12' cy='19.5' r='1.2'/%3E%3C/svg%3E")}
-#xh {--mc-id-bg:#ff8ac824;--mc-id-ring:#ff8ac866;--mc-id-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ff8ac8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21V11H4v10zM14 21V5h-4v16zM20 21v-7h-4v7z'/%3E%3C/svg%3E")}
 
 :is(#prac,#tour,#gn,#acc,#mp,#xh) button {background:var(--mc-sheen),var(--mc-card);color:var(--mc-txt);border:1px solid var(--mc-hair);font-family:var(--mc-body);box-shadow:var(--mc-lift)}
 :is(#prac,#tour,#gn,#acc,#mp,#xh) button:disabled {opacity:.5;box-shadow:none}
@@ -206,7 +200,7 @@
 #settings .credit a {color:var(--mc-sky)}
 
 /* ==================== Đợt 2 (Trung 19/12): Online, Xếp hạng, Tủ đồ, Vật phẩm, Hướng dẫn và các hộp nổi trong luyện tập ====================
-   Cùng bảng màu ở trên. Màu nhận diện: Online xanh lá mạ, Xếp hạng hồng. Tủ đồ bỏ bảng trắng, thẻ vật phẩm nền đêm như thẻ Học viện. */
+   Cùng bảng màu ở trên. Tủ đồ bỏ bảng trắng, thẻ vật phẩm nền đêm như thẻ Học viện. */
 
 /* ---------- Online (#mp) ---------- */
 #mp .mpbox {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair);border-radius:16px;box-shadow:var(--mc-lift);color:var(--mc-txt)}
@@ -347,7 +341,6 @@
    để người chơi thấy còn lựa chọn. Ảnh đại diện giữ đúng tỉ lệ vuông (trước đây bị ép méo), tên được xuống dòng thay vì bị cắt. */
 #setup.scr.sp-sub {background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38f2 220px,var(--mc-deep) 300px,var(--mc-night) 100%),url(san/park-sun.webp) center top/max(100%,720px) auto no-repeat,var(--mc-night)}
 #setup.sp-sub .top .ttl {display:flex;align-items:center;justify-content:center;gap:10px;font:800 italic 21px/1.15 var(--mc-head);color:var(--mc-txt)}
-#setup.sp-sub .top .ttl::before {content:"";flex:none;width:32px;height:32px;border-radius:10px;background:#ffb04d24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffb04d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E") center/19px no-repeat;box-shadow:inset 0 0 0 1px #ffb04d66}
 #setup.sp-sub #suItems {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair-2);color:var(--mc-txt);box-shadow:var(--mc-lift)}
 #setup.sp-sub #suItems::after {color:var(--mc-lime)}
 #setup.sp-sub .lbl {color:var(--mc-sub);font:800 11px/1.25 var(--mc-body);letter-spacing:.5px}
