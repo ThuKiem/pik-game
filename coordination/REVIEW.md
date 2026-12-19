@@ -1,3 +1,7 @@
+## Cửa hàng #142 · 4a57dfb
+
+Codex đã áp dụng 20261217100000_cua_hang.sql từ main 3bdf9bb lên Supabase pik-game sau lần thử ROLLBACK. Không chạy lại. Ví Sao có sẵn, không triển khai các phần xếp hạng. Sau COMMIT xác nhận 30 món, 5 ưu đãi, authenticated được mua, anon không được mua, người chơi không tự cấp đồ. 9/9 test shop, GitHub 6/6. Chưa phát sinh giao dịch thử trên tài khoản thật. PR #142 vẫn nháp, chờ Trung chốt gộp.
+
 ## WT2 #139 · 75cd519
 
 Gemini đề xuất mỹ thuật, Codex triển khai đèn lồng và họa tiết ngói Hội An. 88/88 test, 6 kích thước trên https://409dd0bc.pik-game.pages.dev/world-tour-preview. Chỉ dữ liệu mẫu, chưa mở công khai.
