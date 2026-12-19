@@ -10,6 +10,7 @@ import {
   SEATS, TEAM_SEATS, teamOf, seatMate, startDoubles, receiverOf, doublesSpots, serverNumber, assignBall, assignSlack, maySave,
   type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand, type Seat, type DoublesState,
   type Assignment, type AssignCandidate, type AssignWhy,
+  CLR_DEFAULT, type ClrMode,
 } from './shared.js';
 import { REWIND, FUTURE_SLACK, REACH, REACH_Y, MAX_SPEED, MOVE_SLACK, seededRand, type Pos, type ServeInput, type HitInput } from './engine.ts';
 
@@ -26,6 +27,8 @@ export interface Doubles2Options {
   target?: number;
   level?: AiLevel;
   seed?: number;
+  /** Cấu hình độ cao vượt lưới tối thiểu (shotClr, thử A/B/C). Không có thì CLR_DEFAULT. */
+  clrMode?: ClrMode;
   pointWait?: number;
   serveLimit?: number;
   startDelay?: number;
@@ -116,6 +119,9 @@ export class DoublesEngine {
   readonly serveLimit: number;
   readonly startDelay: number;
   private rand: Rand;
+  /** Nguồn ngẫu nhiên riêng cho độ cao vượt lưới: đổi cấu hình không làm lệch chuỗi rand của trận. */
+  private clrRand: Rand;
+  private clrMode: ClrMode;
   now = 0;
   phase: Phase2 = 'waiting';
   private phaseT = 0;
@@ -168,6 +174,8 @@ export class DoublesEngine {
     this.d = startDoubles(this.servingSide);
     this.receiver = receiverOf(this.d, this.servingSide);
     this.rand = seededRand(o.seed ?? 1);
+    this.clrRand = seededRand(((o.seed ?? 1) ^ 0x5bd1e995) >>> 0);
+    this.clrMode = o.clrMode ?? CLR_DEFAULT;
     const sp = doublesSpots(this.d, this.servingSide).pos;
     this.pos = perSeat((s) => ({ ...sp[s] }));
     this.hist = perSeat(() => []);
@@ -426,7 +434,7 @@ export class DoublesEngine {
     const aim = num(m.aim) ? clamp(m.aim, -1, 1) : 0;
     const F = doublesSpots(this.d, this.servingSide).contact;
     const side = teamOf(s);
-    const shot = humanShot({ serve: true, intent: k, aim, F, side, serveX: this.serveX, level: this.level, rand: this.rand });
+    const shot = humanShot({ serve: true, intent: k, aim, F, side, serveX: this.serveX, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode });
     for (const x of SEATS) this.place(x, this.pos[x]);
     this.setPhase('rally');
     this.launch(s, 1, 'serve', true, F, shot.v, shot.w, this.now);
@@ -511,7 +519,7 @@ export class DoublesEngine {
     if (nb === 0) this.volleyAt[s] = tc;
     const aim = m.aim == null ? 0 : clamp(m.aim, -1, 1);
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
-    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand });
+    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode });
     this.launch(s, b.hits + 1, shot.kind, false, st.p, shot.v, shot.w, tc);
     // cú trả báo trễ thay kết quả đang chờ: pha vẫn sống, nên lần chạm bếp đã ghi trong lúc chờ là lỗi đà ngay
     for (const q of [0, 1] as Side[]) {

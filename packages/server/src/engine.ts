@@ -10,6 +10,7 @@
 import {
   COURT, scorePoint, humanShot, gradeRelease, serveSpots, serveContact, sideSign, callBounce, farOut, touchesKitchen, MOMENTUM_WINDOW, bodyCross, BODY_GRACE, BODY_TOL, RALLY_DT,
   Trajectory, SHOT_KINDS, type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand,
+  CLR_DEFAULT, type ClrMode,
 } from './shared.js';
 
 /** Lùi thời gian tối đa khi xét cú đánh (giây). Master Plan 6.2: khoảng 200 ms. */
@@ -41,6 +42,8 @@ export interface EngineOptions {
   level?: AiLevel;
   /** Hạt giống số ngẫu nhiên của máy chủ (độ tản, cú hỏng). */
   seed?: number;
+  /** Cấu hình độ cao vượt lưới tối thiểu (shotClr, thử A/B/C). Không có thì CLR_DEFAULT. */
+  clrMode?: ClrMode;
   /** Nghỉ giữa hai pha (giây), như pointWait của game. */
   pointWait?: number;
   /** Luật 10 giây giao bóng. */
@@ -142,6 +145,9 @@ export class MatchEngine {
   readonly serveLimit: number;
   readonly startDelay: number;
   private rand: Rand;
+  /** Nguồn ngẫu nhiên riêng cho độ cao vượt lưới: đổi cấu hình không làm lệch chuỗi rand của trận. */
+  private clrRand: Rand;
+  private clrMode: ClrMode;
   now = 0;
   phase: Phase = 'waiting';
   private phaseT = 0;
@@ -185,6 +191,8 @@ export class MatchEngine {
     this.startDelay = o.startDelay ?? 3;
     this.server = o.firstServer ?? 0;
     this.rand = seededRand(o.seed ?? 1);
+    this.clrRand = seededRand(((o.seed ?? 1) ^ 0x5bd1e995) >>> 0);
+    this.clrMode = o.clrMode ?? CLR_DEFAULT;
   }
 
   /** Lấy các sự kiện mới (phòng phát cho mọi máy khách). */
@@ -429,7 +437,7 @@ export class MatchEngine {
     if (k !== 'giu' && k !== 'tan' && k !== 'bat') return this.reject(side, 'bad-input');
     const aim = num(m.aim) ? clamp(m.aim, -1, 1) : 0;
     const F = serveContact(side, this.score[side]);
-    const shot = humanShot({ serve: true, intent: k, aim, F, side, serveX: this.serveX, level: this.level, rand: this.rand });
+    const shot = humanShot({ serve: true, intent: k, aim, F, side, serveX: this.serveX, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode });
     // vị trí lúc giao là mốc mới cho kiểm tốc độ chạy (đứng chờ lâu không được tính thành quãng chạy)
     this.place(0, this.pos[0]);
     this.place(1, this.pos[1]);
@@ -487,7 +495,7 @@ export class MatchEngine {
     if (nb === 0) this.volleyAt[side] = tc;
     const aim = m.aim == null ? 0 : clamp(m.aim, -1, 1);
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
-    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand });
+    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode });
     this.launch(side, b.hits + 1, shot.kind, false, st.p, shot.v, shot.w, tc);
     // cú trả báo trễ thay kết quả đang chờ: pha vẫn sống, nên lần chạm bếp đã ghi trong lúc chờ là lỗi đà ngay
     for (const q of [0, 1] as Side[]) {
