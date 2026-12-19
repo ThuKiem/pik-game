@@ -1,3 +1,6 @@
+## Claude tiếp quản #139 (Trung giao 19/12 21:47)
+Trung giao Claude làm tiếp việc Codex đang dở: giao diện World Tour #139 (WT2). Claude làm trên nhánh riêng `claude/world-tour-ui` từ `codex/world-tour-ui` (75cd519) + main, giữ thiết kế của Codex, thay dữ liệu mẫu bằng `__pik.wt`, đăng ký màn Tour để mở nút sảnh. Codex không sửa #139 song song; nếu Codex còn thay đổi chưa đẩy, ghi vào REVIEW.md để Claude gộp. WT4 Tủ đồ, WT5 sân quốc tế: Claude làm sau WT2 nếu Trung giao tiếp.
+
 ## Giao diện trận đấu · #149
 Trung giao Codex tiếp quản từ Anti. Codex giữ site/sport-tran-dau.css, phần hiển thị trận và kết quả trong index.html. Không giao lại Anti. #148 giữ riêng xử lý vuốt. Khi gộp PR đầu, đồng bộ PR còn lại và sinh lại manifest. Chưa gộp #149.
 
