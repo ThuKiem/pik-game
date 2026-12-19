@@ -1,3 +1,6 @@
+## Giao diện trận đấu · #149
+Trung giao Codex tiếp quản từ Anti. Codex giữ site/sport-tran-dau.css, phần hiển thị trận và kết quả trong index.html. Không giao lại Anti. #148 giữ riêng xử lý vuốt. Khi gộp PR đầu, đồng bộ PR còn lại và sinh lại manifest. Chưa gộp #149.
+
 ## Trung duyệt mở World Tour (19/12 19:21) · chờ #139
 Trung chọn "chờ #139 rồi mở". Main b108e71 (v.146, #146) đã bật WT_PUBLIC=true. Nút sảnh chỉ sáng khi màn Tour đăng ký qua `__pik.wt.ui(mở)`, nên chưa có #139 thì người chơi vẫn thấy khóa. Codex: nối #139 vào `__pik.wt` (summary/event/start/abandon/rewards/play/ui, sự kiện pik:wt-ket-qua), thay dữ liệu mẫu, rồi gộp là Tour mở. Hướng dẫn ở #139 issuecomment-7867170306 và docs/world-tour.md. Không trao Sao.
 

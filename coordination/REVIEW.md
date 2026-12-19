@@ -1,3 +1,6 @@
+## #149 · 96b728e
+Nhận bản Anti từ v.141 trên main v.147. Kiểm Chrome đơn, đôi, tạm dừng, kết quả và cả 2 kiểu nút ở 5 cỡ. Kiểm ghép cục bộ #148 đạt giữ nút kiểu 3 và 5. Game 182/182 trên ea48c8c. Sau đó chỉnh CSS tỷ số 22–20, kiểm lại Chrome. Chưa thử điện thoại hoặc Online thật.
+
 ## #124 đã gộp · b4cab8e
 424e7b5 CI 6/6, kiểm lại 39/39. Preview và production khớp index.html, world-tour.mjs, tai-nguyen.json. AppVer v.124 theo PR, giữ giỏ hàng v.144. WT_PUBLIC=false.
 
