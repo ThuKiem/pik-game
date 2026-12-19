@@ -1,3 +1,7 @@
+## #130 · 0630ff8 · Nút Sport B
+
+Sảnh dọc bỏ khung tên và nút vợt, chạm nhân vật để đổi, hiển thị tổng cúp. Trong trận bỏ nút dừng riêng, dùng bánh răng → Menu trận đấu. Đã kiểm Chrome 5 kích thước, 144/144 ca cục bộ đạt, kiểm tiếp tục và thoát trên https://5b21d5e0.pik-game.pages.dev. Giữ draft.
+
 ## #130 · d25b5bf · Sport B
 
 Theo phản hồi của Trung, Codex cập nhật cảnh sân, Ian mặc định, camera dọc và dải chọn đội hình, sân. 144/144 ca cục bộ đạt. Kiểm Chrome ở 5 kích thước và luồng chơi trên https://1cccd1a5.pik-game.pages.dev. Sân 3D và nhân vật khi thi đấu còn khác ảnh mẫu. Giữ draft chờ kiểm chéo và duyệt.
