@@ -150,3 +150,38 @@ Mỗi chặng có ba mốc độc lập. Hoàn thành trận đầu, kể cả t
 - Vật phẩm đặc biệt không bán bằng Sao, không quay ngẫu nhiên, không tăng chỉ số. Hiệu ứng chỉ ở sảnh, Tủ đồ hoặc kết quả, có bản tĩnh cho người giảm chuyển động. Không che bóng, đổi vùng va chạm hoặc ảnh hưởng độ trễ khi thi đấu.
 - Lưu quyền sở hữu theo hồ sơ, mùa và mã vật phẩm. Tách quyền sở hữu khỏi trạng thái đã xem. Khi mở lại sau sự cố, đối soát thành tích đã lưu để khôi phục quà thiếu. Không cấp trùng. Không gộp khách vào tài khoản. Bản thử dùng dữ liệu tại thiết bị, chưa cam kết đồng bộ nhiều máy.
 - Trước khi làm tài sản, rà hệ thống trang bị hiện tại. Ưu tiên nhãn dán, bưu thiếp, khung, màu vợt và trang phục tương thích. Túi, mũ, phụ kiện, tư thế mới cần thử đủ sáu nhân vật và kiểm dung lượng PWA. Thử trọn luồng nhận quà Cipu trước khi nhân rộng.
+
+## 8. Trang phục đặc biệt · Đề xuất mỹ thuật và mở khóa
+
+Mùa đầu gồm 12 bộ. Bốn bộ đã có trong bảng quà được hoàn thiện thiết kế, tám bộ bổ sung được đánh dấu “Mới”. Một lần mở dùng được cho Ian, Moon, Truu, Kens, Lyn và Su. Các bộ theo địa điểm có thể phối cùng quà ở mục 7. Không thay thế quà cũ và không cấp trùng khi cùng một bộ xuất hiện ở nhiều mục.
+
+### Tám bộ theo hành trình
+
+| Bộ | Thiết kế khi lên sân | Mốc mở |
+|---|---|---|
+| Bình Minh Hồ Tây · Mới | Áo cổ bẻ trắng ngà, mảng xanh hồ chạy từ vai xuống sườn, gấu áo có ba nét sóng. Giày trắng gót xanh | Hoàn thành Cipu Open lần đầu, kể cả thua. Có ngay bộ đầu tiên để thử |
+| Rồng Sông Hàn · Mới | Áo xanh biển đậm, đường vảy đồng uốn chéo qua lưng, viền tay cam và giày gót đồng | Vào chung kết Park Series |
+| Đêm Phố Hội | Hai phiên bản chàm và đỏ son. Họa tiết đèn lồng vàng nhỏ ở vai, hai nửa vầng trăng ghép lại khi cặp đôi đứng cạnh nhau trên thẻ VS | Vô địch Lantern Masters. Mở cả hai màu, mặc riêng được khi đấu đơn |
+| Tuyển Việt Nam | Áo đỏ cổ chữ V viền vàng, sao vàng bên ngực trái, họa tiết trống đồng đỏ sẫm ở lưng, tên nhân vật màu trắng. Phối phụ trắng viền đỏ | Vô địch Vietnam Finals |
+| Ngọc Vịnh · Mới | Áo xanh ngọc chuyển sang xanh đêm, đường cắt bất đối xứng mô phỏng mái vòm, nẹp bạc và giày xanh bạc | Thắng trận đầu tại Singapore Open |
+| Tia Chớp Tokyo | Áo đen tím, tia chớp cyan chạy từ vai đến cổ tay, đường chỉ hồng điện và đế giày tím. Khi đứng yên ở sảnh, ánh sáng chạy dọc đường chỉ một lần | Vô địch Tokyo Masters |
+| Hoàng Hôn Paris · Mới | Áo kem cổ polo, dải hồng đất và tím mận ở thân dưới, hoa văn mắt lưới mảnh phía sau, giày kem | Vào chung kết Paris Invitational |
+| Nhà vô địch thế giới | Bộ thi đấu trắng ngọc, hai viền vàng ở cổ và vai, họa tiết tám ngôi sao trên lưng. Áo khoác lễ phục xanh đêm chỉ mặc khi nâng cúp và ở sảnh | Vô địch World Finals |
+
+### Bốn bộ thành tích đặc biệt
+
+| Bộ | Dấu hiệu nhận diện | Điều kiện |
+|---|---|---|
+| Phượng Hoàng · Mới | Đỏ rượu và đen than, cánh lửa cam đồng trên lưng. Khi xoay nhân vật trong Tủ đồ, hai cánh bắt sáng lần lượt | Thắng ngược 3 trận Tour khác nhau sau khi bị dẫn ít nhất 5 điểm mỗi trận. Trận đầu vẫn nhận huy hiệu Ngược Dòng |
+| Song Kiếm · Mới | Hai áo đối màu xanh băng và cam hổ phách. Hai đường kiếm cách điệu ghép thành chữ X trên thẻ đôi, không có đạo cụ trong trận | Vô địch cả 3 giải đôi với cùng một cặp, không phân biệt thứ tự. Khung Song Hành vẫn mở ở mốc thắng trận |
+| Hộ Chiếu Tám Miền · Mới | Áo khoác thể thao màu cát có tám phù hiệu thêu theo địa điểm. Khi thi đấu chuyển sang áo ngắn tay cùng họa tiết | Hoàn thành ít nhất một trận tại cả 8 sân, không buộc vô địch. Nhận cùng Vợt Bản Đồ Sao |
+| LEGEND · Mới | Áo đen tuyền, đường vàng ánh kim ở vai, tám dấu sân trên cổ tay và biểu tượng vương miện ở ngực. Áo khoác đăng quang có tên nhân vật ở lưng | Vô địch đủ 8 giải khác nhau. Mở cùng danh hiệu và khung LEGEND, một lần duy nhất |
+
+### Cách dùng và kiểm thử
+
+- Trong Tủ đồ, thêm mục Trang phục với bộ lọc Đã có, Chưa có và Theo chặng. Hiển thị thử cả mặt trước và sau, chuyển giữa sáu nhân vật, xem điều kiện và tiến độ thật. Nút “Đến giải” chỉ xuất hiện khi giải đã mở.
+- Giữ dáng, khuôn mặt, tóc và phom thể thao gốc của từng người. Mỗi bộ có phương án áo, quần hoặc váy thể thao và giày phù hợp với mẫu nhân vật. Tên bộ và điều kiện mở giống nhau. Hai màu của một bộ không tính thành hai phần thưởng.
+- Tách quyền sở hữu chung theo hồ sơ khỏi bộ đang mặc riêng từng nhân vật. Không ghi đè màu đồ cũ. Khi tháo bộ, khôi phục phối màu trước đó. Khi hai phía trùng màu, bổ sung dấu đội tương phản không phụ thuộc vào màu áo.
+- Đồng bộ hình sảnh, thẻ VS, mô hình thi đấu và kết quả. Trong trận dùng họa tiết tĩnh, không phát sáng hoặc tạo vệt che bóng. Tắt chuyển động trang trí khi người chơi chọn giảm chuyển động. Không thay đổi chỉ số, tầm với hay va chạm.
+- Lưu tiến độ Phượng Hoàng theo mã trận duy nhất, Song Kiếm theo cặp nhân vật và tập mã giải đã vô địch. Chỉ tính kết quả hợp lệ. Khi thử lại cùng giải hoặc tải lại, không cộng trùng. Không suy đoán thành tích cũ nếu dữ liệu chưa ghi đủ.
+- Đề xuất thử ba bộ Bình Minh Hồ Tây, Tuyển Việt Nam và LEGEND trước. Kiểm cả sáu nhân vật, cử động đánh bóng, cảnh đôi, máy yếu và dung lượng ngoại tuyến trước khi sản xuất đủ bộ. Chưa bán bằng Sao, chưa triển khai hoặc phát hành.
