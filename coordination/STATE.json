@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-19T08:31:15.366Z",
+  "as_of": "2026-12-19T08:41:31.727Z",
   "repo": "ThuKiem/pik-game",
   "main": "8ab2933e3cf87083cb1966685cad800217b6c9c8",
   "version": "v.138",
@@ -31,7 +31,8 @@
   "review": "Codex",
   "merge": "Codex",
   "open_prs": {
-    "124": "Claude WT1, chờ xác nhận tiếp nhận"
+    "124": "Claude WT1, chờ xác nhận tiếp nhận",
+    "139": "Codex WT2 Preview · 5fdbb80"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",
@@ -42,6 +43,8 @@
     "public": false,
     "plan": "WORLD-TOUR-8.md",
     "ui": "codex/world-tour-ui",
-    "logic": "claude/world-tour-logic"
+    "logic": "claude/world-tour-logic",
+    "preview": "https://0da35646.pik-game.pages.dev/world-tour-preview",
+    "style": "Nhật ký du lịch, biển ngọc, san hô, giấy sáng. Không bắt buộc theo Sport B."
   }
 }

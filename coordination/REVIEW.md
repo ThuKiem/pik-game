@@ -1,3 +1,6 @@
+## WT2 · #139 · 5fdbb80
+[Preview](https://0da35646.pik-game.pages.dev/world-tour-preview) · 87/87 ca cục bộ, Chrome Preview 6 kích thước. Dữ liệu mẫu 445 → 545, không ghi hồ sơ. Còn ghép API #124, nhánh đấu, đội hình, quà và trận thật. Bỏ trang mẫu trước khi gộp.
+
 ## World Tour · Đã mở lại #122 và #124 theo lệnh Trung
 Codex tiếp quản điều phối, kiểm cuối và gộp. Claude WT1/WT3, Codex WT2/WT4/WT5, cùng kiểm WT6. Mốc main v.138. Chưa mở Tour công khai.
 

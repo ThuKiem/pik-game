@@ -10,3 +10,6 @@ Kế hoạch #125, #122, WORLD-TOUR-8.md. Thay thế các chỉ thị tạm dừ
 
 ## Codex · WT2, WT4, WT5, WT6
 WT2 trên codex/world-tour-ui gồm site/world-tour-ui.mjs, CSS, giao diện thử độc lập, bản đồ hai cấp, danh sách, hộ chiếu, phòng giải, kết quả. Không nhân bản lõi hay dùng tiến trình thật cho bản mẫu. WT4 Tủ đồ, phối đồ nữ, thử ba bộ theo mục 9. WT5 bốn sân quốc tế. Codex giữ tích hợp sảnh và trận ở index.html sau khi thống nhất API, kiểm độc lập, đồng bộ main sau từng PR và trình Trung duyệt trước phát hành. Giữ #108 và việc cần máy chủ riêng tạm gác.
+
+## Mỹ thuật World Tour theo chỉ đạo mới của Trung
+Tour có phong cách riêng, tươi sáng, tự do, không bắt buộc dùng Sport B. Sảnh chính giữ nguyên. Codex dựng bản thử #139, chưa nối trận và chưa bật công khai.
