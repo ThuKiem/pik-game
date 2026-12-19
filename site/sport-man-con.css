@@ -318,6 +318,18 @@
 #dres .mrow i {background:var(--mc-well);border:1px solid var(--mc-hair-2);color:var(--mc-txt)}
 #locker.sp-sub .it8 i .st {color:#8a4b00}
 #locker.sp-sub .lk-ttl {font-family:var(--mc-head);font-style:italic;font-weight:800;letter-spacing:.6px;color:var(--mc-txt)}
+/* Nút Phần thưởng (bản xem trước #shop/#rewards) trên thanh Tủ đồ: thẻ kính như các ô khác */
+/* Trung 19/12: bỏ hai vạch trắng trên bệ dưới chân nhân vật */
+#locker.sp-sub .lk-pod::before,#locker.sp-sub .lk-pod::after {content:none;display:none}
+#locker.sp-sub .lk-go {display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 10px;border-radius:12px;border:1px solid var(--mc-hair-2);background:var(--mc-sheen),linear-gradient(175deg,var(--mc-card-hi),var(--mc-card));color:var(--mc-txt);font:700 13.5px/1 var(--mc-body);white-space:nowrap;box-shadow:0 4px 12px #0007;cursor:pointer;flex:none}
+#locker.sp-sub .lk-go svg {width:20px;height:20px;fill:none;stroke:var(--mc-gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;filter:drop-shadow(0 0 6px #ffc83d40)}
+#locker.sp-sub .lk-go.lk-rew svg {stroke:var(--mc-lime);filter:drop-shadow(0 0 6px #c5ff3e33)}
+#locker.sp-sub .lk-go:hover {border-color:#ffc83d66}
+#locker.sp-sub .lk-go:active {transform:translateY(1px)}
+#locker.sp-sub .lk-go:focus-visible {outline:2px solid var(--mc-lime);outline-offset:2px}
+#locker.sp-sub .lk-top {gap:8px}
+@media (max-width:420px){#locker.sp-sub .lk-go {width:40px;padding:0;justify-content:center}#locker.sp-sub .lk-go span {display:none}}
+
 
 /* ==================== Đợt 3 (Trung 19/12): phần trong trận và khung trận xếp hạng ====================
    Màn Đang tải, thông báo trên sân (#toast, .pop, .toast8) và khung trận xếp hạng (#xhFrame) dùng cùng font và bảng màu.

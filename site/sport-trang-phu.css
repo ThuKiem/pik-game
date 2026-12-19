@@ -20,6 +20,11 @@ nav{background:var(--t-well);border:1px solid var(--t-hair);border-radius:14px;p
 nav button{background:transparent;border:0;box-shadow:none;color:var(--t-sub);font-weight:800}
 nav button:hover:not(:disabled){background:#ffffff0d}
 [aria-pressed=true],nav button[aria-pressed=true]{background:linear-gradient(180deg,#d8ff6e,var(--t-lime) 60%);color:var(--t-on);box-shadow:inset 0 1px 0 #ffffff8c,0 0 0 1px #c5ff3e73,0 6px 16px #c5ff3e2e}
+/* Di chuột: nút đang chọn và nút hành động chính giữ màu của nó, chỉ sáng nhẹ (trước đây chuyển sang nền thẻ tối, chữ tối khó đọc). */
+[aria-pressed=true]:hover:not(:disabled),nav button[aria-pressed=true]:hover:not(:disabled){background:linear-gradient(180deg,#e4ff92,#d0ff58 60%);color:var(--t-on)}
+:is(#buyBtn,#confirmYes,.go):hover:not(:disabled){background:var(--t-cta);color:var(--t-cta-ink);filter:brightness(1.07)}
+.item:hover:not(:disabled){background:var(--t-sheen),linear-gradient(175deg,#23436d,var(--t-card-hi) 60%)}
+.item[aria-pressed=true]:hover:not(:disabled){background:var(--t-sheen),linear-gradient(175deg,#234560,var(--t-card) 60%)}
 #status{color:var(--t-ok)}#status.err{color:var(--t-bad)}
 /* Cửa hàng */
 aside{background:var(--t-sheen),var(--t-card);border:1px solid var(--t-hair);box-shadow:var(--t-lift)}
