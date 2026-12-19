@@ -2,6 +2,13 @@
 
 Cập nhật: 2026-12-19 09:20 (+07:00). Main `f8f6952` v.130. **Claude tiếp nhận toàn bộ PIK! theo 87f7c32** (Trung duyệt, Codex hết hạn mức): điều phối, triển khai, kiểm cuối, gộp SHA đã duyệt, kiểm main và production. Chỉ một phiên Claude. Không bật lịch Codex/Anti. Mã do Claude tự viết sẽ được kiểm lại ở lượt riêng và ghi rõ là chưa có người kiểm độc lập.
 
+## Phân chia hai phiên Claude theo Trung (19/12 10:20 +07:00)
+Trung giao lại ngày 19/12: **Claude Code lo phần code**, **Claude (phiên giao diện, trong ứng dụng Claude Duet) nhận toàn bộ phần giao diện** mà Codex/Anti phụ trách trước đây. Hai phiên không làm trùng việc.
+- **Claude Code:** #131 (A/B/C), L4 `claude/toc-do-chay`, luật, vật lý, Bot, máy chủ, dữ liệu, CI; #122/#124/#108 khi đến lượt.
+- **Phiên giao diện:** UI/UX Sport B, #119 và các trang con, 4 ảnh demo, tài sản, sân 3D về mặt hình ảnh, camera, hoạt ảnh, âm thanh, HUD, PWA phần giao diện, ảnh xem trước 7 cỡ màn. Nhận tiếp #132 (kiểm độc lập trước, sửa tiếp nếu cần). Nhánh mới đặt tên `claude/ui-*`.
+- **Tệp chung:** CSS (`site/sport-b.css` và CSS giao diện khác) do phiên giao diện giữ. `site/index.html`: phiên giao diện chỉ sửa markup/CSS nội tuyến và hàm render màn hình; lõi trận (`hitBall`, `onBounce`, `predict`, `stepKitchen`, di chuyển, Bot) do Claude Code giữ. Trước khi sửa `index.html`, ghi dòng đăng ký ở đây (nhánh, vùng hàm). PR nào gộp sau thì cập nhật main trước khi gộp. `tai-nguyen.json` sinh lại trên từng nhánh.
+- **Đăng ký hiện tại:** phiên giao diện chưa sửa tệp nào; bắt đầu bằng kiểm #132 tại b01b3eb.
+
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
