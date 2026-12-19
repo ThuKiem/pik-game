@@ -1,3 +1,6 @@
+## Codex · #144, #124, #143
+#144 đã gộp 0c2e89c, CI 6/6 sau khi chạy lại may-chu (rớt mạng 3D lệch giờ 6 cú). Sảnh, CSS, trang shop khớp production. #124 378574f và #143 08c81e9 khớp Cloudflare, 31/31 test. Ghép thử với #139 và #144 trên máy đạt 124/124. Mô phỏng 23 trận thắng, tải lại, lội ngược dòng và gọi lặp đạt 4600 điểm, 42 quà không trùng, chỉ ghi hai khóa Tour. Đây là kiểm mô-đun, chưa nối trận thật.
+
 ## Cửa hàng #142 · 4a57dfb
 
 Codex đã áp dụng 20261217100000_cua_hang.sql từ main 3bdf9bb lên Supabase pik-game sau lần thử ROLLBACK. Không chạy lại. Ví Sao có sẵn, không triển khai các phần xếp hạng. Sau COMMIT xác nhận 30 món, 5 ưu đãi, authenticated được mua, anon không được mua, người chơi không tự cấp đồ. 9/9 test shop, GitHub 6/6. Chưa phát sinh giao dịch thử trên tài khoản thật. Trung duyệt, đã gộp #142 f3ec787. Cloudflare thành công, trang công khai v.142 gắn shopApi không cần #shop.
