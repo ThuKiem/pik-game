@@ -5,10 +5,10 @@
   "version": "v.130",
   "plan": 125,
   "step": 2,
-  "active": "L3_trial",
+  "active": "L3_C",
   "pr": 131,
-  "head": "70a1092",
-  "next": "Trung chọn A/B/C cho #131 (Claude Code đề xuất C). #132 đã kiểm độc lập, chờ Trung duyệt gộp (phiên giao diện). Sau #131: L4 (Claude Code).",
+  "head": "075fae3",
+  "next": "Claude Code: gộp #131 (C) sau CI, rồi L4 trên claude/toc-do-chay. Phiên giao diện: #132 và phần giao diện.",
   "implementation": "Claude",
   "design": "Claude",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -20,7 +20,7 @@
   "rules_revision": 6,
   "L4": "approved A+B+C, max speed x1.10, after net tuning",
   "codex": "Tạm bàn giao toàn bộ cho Claude tới khi Codex có hạn mức và xác nhận tiếp quản lại.",
-  "L3_trial": "Approved A/B/C comparison only. C as specified in TASK.md. At least 50 matches per group per configuration. No final selection yet.",
+  "L3_trial": "Trung chose C on 2026-12-19: drive/smash 2-5 cm, slice 5-8 cm, others 12 cm. CLR_DEFAULT=C in #131.",
   "ui": {
     "pr": 130,
     "branch": "codex/sport-b-game",
@@ -35,8 +35,8 @@
   "open_prs": {
     "131": {
       "branch": "claude/vuot-luoi-2-5",
-      "head": "70a1092",
-      "status": "chờ Trung chọn cấu hình"
+      "head": "075fae3",
+      "status": "C đã chốt, chờ CI rồi gộp"
     },
     "132": {
       "branch": "claude/sua-sanh-130",

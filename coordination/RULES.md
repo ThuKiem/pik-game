@@ -19,8 +19,11 @@ Khi Codex có hạn mức và xác nhận trở lại, Claude ghi mốc bàn gia
 Tăng tốc độ chạy tối đa từng nhân vật 10% so với mốc trước L4, giữ khác biệt giữa nhân vật. Áp dụng cùng giới hạn vật lý cho người và Bot, đồng bộ kiểm tra Online. Bóng nhanh cho phép lao và vươn thêm khoảng 0,5 m với chuyển động chân, thân tự nhiên và thời gian hồi phục. Chỉ tự bước khi bật hỗ trợ chạy và chưa có lệnh hướng. Nhường ngay khi có lệnh, không tự đánh thay. Tắt hỗ trợ thì di chuyển hoàn toàn thủ công.
 Mục tiêu Trung chốt cho L4 là kéo dài các pha giằng co, tăng kịch tính và sức hấp dẫn của trận đấu. Vẫn phải thưởng cho cú đánh hiểm, giữ khác biệt kỹ năng và quyền chủ động của người chơi.
 
-## L3 · Cập nhật mới nhất
-Trung duyệt thử thêm C theo TASK.md. Mức 2–5 cm toàn bộ cú tốt bên dưới là cấu hình B để so sánh. Chờ Trung chọn sau báo cáo.
+## L3 · Trung chốt C ngày 19/12/2026 10:41
+Sau thử 600 trận A/B/C (#131), Trung chọn **C**: drive, smash 2–5 cm; slice 5–8 cm; dink, drop, lob, giao bóng, short 12 cm. Nguồn ngẫu nhiên độ cao tách riêng. Mức B (2–5 cm mọi cú) bên dưới chỉ còn là lịch sử.
+
+## Phân vai từ 19/12/2026 10:41 (Trung)
+Phiên giao diện (Claude Duet) xử lý phần giao diện. Claude Code xử lý toàn bộ phần còn lại: code, luật, vật lý, Bot, máy chủ, dữ liệu, CI, điều phối, kiểm cuối và gộp.
 
 ### L3 · Mốc 18/12/2026
 Áp dụng mức vượt lưới tối thiểu ngẫu nhiên 2–5 cm cho cú tốt theo cấu hình thử nghiệm, thay mức 12 cm. Bỏ phương án chuyển 25% cú hỏng vào mép lưới. Không ép số pha hoặc kết quả va chạm. Giữ đồng bộ người và Bot, game và máy chủ.
