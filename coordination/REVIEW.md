@@ -1,3 +1,7 @@
+## #130 · 3f47878 · Chọn nhân vật trên máy tính
+
+Dùng ảnh vuông có sẵn phủ kín thẻ. Kiểm 6 nhân vật ở 4 kích thước và https://015c98e7.pik-game.pages.dev. 144/144 ca cục bộ đạt. Giữ draft.
+
 ## #130 · f9b86c6 · Đồng bộ sảnh
 
 Áp dụng mẫu dọc cho sảnh ngang, máy tính bảng và máy tính. Giữ bảng chọn sáu nhân vật trên máy tính, ẩn các thanh chỉ số và nút vợt. 144/144 ca cục bộ đạt, kiểm Chrome 12 kích thước và https://f641e280.pik-game.pages.dev. Giữ draft.
