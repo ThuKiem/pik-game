@@ -66,7 +66,7 @@ test('shotClr: A 12 cm; B 2–5 cm mọi cú; C drive/smash 2–5, slice 5–8, 
     }
     assert.equal(calls, 500, `${mode} ${k}: mỗi cú đúng một số`);
   }
-  assert.equal(CLR_DEFAULT, 'B');
+  assert.equal(CLR_DEFAULT, 'C'); // Trung chốt C ngày 19/12/2026
 });
 
 test('humanShot với nguồn ngẫu nhiên riêng clrRand: đổi cấu hình không làm lệch chuỗi rand chính; C giữ dink 12 cm, drive 2–5 cm', () => {

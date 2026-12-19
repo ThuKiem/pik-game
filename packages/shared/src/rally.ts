@@ -151,7 +151,7 @@ export function flight(from: Vec3, v: Vec3, w: number): Flight {
 }
 
 /**
- * Độ cao vượt lưới tối thiểu của cú tốt (tâm bóng trên mép lưới, m). Đang thử ba cấu hình (Trung duyệt thử 19/12/2026, chưa chốt):
+ * Độ cao vượt lưới tối thiểu của cú tốt (tâm bóng trên mép lưới, m). Ba cấu hình đã thử (#131); Trung chốt C ngày 19/12/2026:
  * - A: 0,12 m mọi cú (như v.130 trở về trước).
  * - B: ngẫu nhiên đều 2–5 cm mọi cú, cả giao bóng.
  * - C: theo loại cú: drive, smash 2–5 cm; slice 5–8 cm; dink, drop 12 cm; lob giữ quỹ đạo hiện tại (12 cm).
@@ -164,8 +164,8 @@ export const CLR_MIN = 0.02;
 export const CLR_MAX = 0.05;
 export type ClrMode = 'A' | 'B' | 'C';
 export const CLR_MODES: readonly ClrMode[] = Object.freeze(['A', 'B', 'C'] as ClrMode[]);
-/** Cấu hình đang dùng khi không chỉ định. Trung chốt trước khi gộp #131. */
-export const CLR_DEFAULT: ClrMode = 'B';
+/** Cấu hình đang dùng khi không chỉ định: Trung chốt C ngày 19/12/2026 sau thử 600 trận (#131). */
+export const CLR_DEFAULT: ClrMode = 'C';
 export function netClr(rand: Rand): number { return CLR_MIN + rand() * (CLR_MAX - CLR_MIN); }
 /** Mức vượt lưới tối thiểu cho cú kind ('serve' khi giao) theo cấu hình mode. Luôn lấy đúng một số từ rand. */
 export function shotClr(kind: string, rand: Rand, mode: ClrMode = CLR_DEFAULT): number {

@@ -243,7 +243,7 @@ function flight(from, v, w) {
 const CLR_MIN = 0.02;
 const CLR_MAX = 0.05;
 const CLR_MODES = Object.freeze(["A", "B", "C"]);
-const CLR_DEFAULT = "B";
+const CLR_DEFAULT = "C";
 function netClr(rand) {
   return CLR_MIN + rand() * (CLR_MAX - CLR_MIN);
 }

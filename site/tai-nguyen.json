@@ -2,7 +2,7 @@
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
  "byte": 16835938,
  "so_tep": 123,
- "bam_ds": "1cf6d9a5b36e7f7d",
+ "bam_ds": "c056865fb19a30b6",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["./",683320,"1890aa1aac47ccef"],
@@ -24,7 +24,7 @@
   ["lib/three/0.170.0/examples/jsm/loaders/GLTFLoader.js",110273,"45139faddd5aaf48"],
   ["lib/three/0.170.0/examples/jsm/utils/BufferGeometryUtils.js",31768,"c25b7930e570e9ec"],
   ["sfx/crowd-clap.mp3",74541,"3c5c1f8ee9274c76"],
-  ["shared/pik-shared.js",26393,"f5c612f8594d7129"],
+  ["shared/pik-shared.js",26393,"b94736eac67c0a39"],
   ["ian.vrm",3520040,"f08d394cff8e71d6"],
   ["kens.glb",1582024,"e258c8e1b2197968"],
   ["lyn.glb",1398048,"76376f231e6ff2b9"],
