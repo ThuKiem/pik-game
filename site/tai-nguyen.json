@@ -1,11 +1,11 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 16838405,
- "so_tep": 123,
- "bam_ds": "3cecaad20572b5b9",
+ "byte": 16877813,
+ "so_tep": 124,
+ "bam_ds": "a285b8bac569bfef",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
-  ["./",685085,"a958c9d1723c9ae6"],
+  ["./",686164,"189a2c9696fa4434"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2169,"4d3b3170cf580642"],
   ["ngoai-tuyen.js",28404,"470094e2e81b2b49"],
@@ -49,12 +49,12 @@
   ["av/moon.png",63477,"a760dbda28ebc690"],
   ["av/su.png",57101,"b81a7f7ca2a2775f"],
   ["av/truu.png",56445,"34802ba87f18a53d"],
-  ["cards/ian.jpg",17734,"c5b20e332687ba24"],
-  ["cards/kens.jpg",16292,"f75bc580402e5a7d"],
-  ["cards/lyn.jpg",20233,"50ed9b04c4473afc"],
-  ["cards/moon.jpg",17473,"4cc4e94a632885f1"],
-  ["cards/su.jpg",16568,"2175bafdac3ee0d3"],
-  ["cards/truu.jpg",16020,"53a95eee3a9ef7f4"],
+  ["cards/ian.jpg",19363,"0ac92808470c8571"],
+  ["cards/kens.jpg",15368,"5cd6874b30717dd0"],
+  ["cards/lyn.jpg",22428,"22c64067eb86b90e"],
+  ["cards/moon.jpg",17589,"3c4356b9f13516f9"],
+  ["cards/su.jpg",17976,"b1c7ae6412053e71"],
+  ["cards/truu.jpg",14542,"3e0ce0fed4173468"],
   ["drills/dcall.webp",7630,"ea9b691985bb3ca9"],
   ["drills/ddink.webp",6780,"af68753b6b695b78"],
   ["drills/dink.webp",4412,"91d2b69ed75a31a1"],
@@ -125,7 +125,8 @@
   ["items/vot-song.png",32520,"f584dc087fda811a"],
   ["items/vot-vang.png",32257,"ea2b2ab797767eb5"],
   ["sanh-sport.css",34663,"9acbd15d2e1ac026"],
-  ["sport-b.css",38251,"33c06d3c89094976"],
-  ["sport-ui.css",37528,"7f6f4b5972e321e9"]
+  ["sport-b.css",43427,"33d0016be9e90c4f"],
+  ["sport-man-con.css",30729,"34e6f88406085e7d"],
+  ["sport-ui.css",37006,"eb359cf9bdbb62d4"]
  ]
 }
