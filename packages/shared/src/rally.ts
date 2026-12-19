@@ -76,6 +76,49 @@ export const VOLLEY_STAND = COURT.K + FOOT_REACH + 0.05;
  */
 export const MOMENTUM_WINDOW = 0.8;
 
+/**
+ * Bóng trúng người (USA Pickleball 2026, 10.C.3): bóng còn sống chạm thân người, quần áo hay vật mang theo (trừ vợt
+ * và bàn tay cầm vợt) thì đội của người đó mất pha bóng, dù bóng đang bay ra ngoài, trước hay sau khi nảy.
+ * Thân người là trụ đứng tâm ở vị trí người, bán kính BODY_R, cao BODY_H (m), tỉ lệ theo chiều cao nhân vật.
+ * BODY_R lấy theo nửa bề dày ngực (khoảng 0,24 m): game đặt chỗ chạm vợt cách tâm người 0,19–0,35 m về phía bóng tới,
+ * nên trụ to hơn sẽ bắt nhầm cú đánh thường thành trúng người. Máy chủ không biết nhân vật nên dùng chiều cao mặc định BODY_H.
+ */
+export const BODY_R = 0.12;
+export const BODY_H = 1.7;
+/** Ngay sau cú đánh, bóng còn sát người vừa đánh: không tính trúng chính người đó trong khoảng này (giây). */
+export const BODY_GRACE = 0.25;
+/**
+ * Bóng tới sát thân ngay trước lúc chạm vợt (đang vung, vợt chặn trước người): trong khoảng này (giây) trước lúc chạm vợt
+ * thì tính là chạm vợt, không phải trúng người. Máy chủ: cú đánh của chính người bị trúng, chạm trước BODY_TOL giây sau
+ * lúc trúng, vẫn hợp lệ.
+ */
+export const BODY_TOL = 0.05;
+/**
+ * Bóng đi từ a tới b (một bước mô phỏng) có chạm thân người đứng ở pos, cao h không. Trả tỉ lệ f trong [0, 1]
+ * trên đoạn a→b lúc mép bóng chạm thân (0 nếu đã chạm từ đầu), hoặc -1. Xét theo mép bóng (cộng bán kính bóng).
+ */
+export function bodyCross(a: Vec3, b: Vec3, pos: { x: number; z: number }, h = BODY_H): number {
+  const R = BODY_R * h / BODY_H + PHYS.BR;
+  const ax = a.x - pos.x, az = a.z - pos.z, dx = b.x - a.x, dz = b.z - a.z;
+  const A = dx * dx + dz * dz, Bq = ax * dx + az * dz, C = ax * ax + az * az - R * R;
+  // khoảng [f1, f2] của đoạn nằm trong trụ (theo mặt bằng)
+  let f1: number, f2: number;
+  if (A < 1e-12) { if (C > 0) return -1; f1 = 0; f2 = 1; }
+  else {
+    const disc = Bq * Bq - A * C;
+    if (disc < 0) return -1;
+    const r = Math.sqrt(disc);
+    f1 = Math.max(0, (-Bq - r) / A); f2 = Math.min(1, (-Bq + r) / A);
+    if (f1 > f2) return -1;
+  }
+  // lúc sớm nhất trong khoảng đó mà bóng ở trong chiều cao thân (bóng rơi từ trên đầu xuống cũng tính)
+  const top = h + PHYS.BR, ya = a.y + (b.y - a.y) * f1, yb = a.y + (b.y - a.y) * f2;
+  const ok = (y: number) => y < top && y > -PHYS.BR;
+  if (ok(ya)) return f1;
+  if (!ok(yb) || ya < top) return -1;
+  return f1 + (f2 - f1) * (ya - top) / (ya - yb);
+}
+
 /** Vận tốc bay thẳng (không cản gió) để tới tgt sau T giây. */
 export function shotVel(from: Vec3, tgt: Vec3, T: number): Vec3 {
   const v = v3((tgt.x - from.x) / T, 0, (tgt.z - from.z) / T);
@@ -402,6 +445,32 @@ export function callBounce(p: Vec3, by: Side, bounces: number, hits: number, net
 
 /** Bóng bay quá xa sân: pha bóng kết thúc (như game: quá 9 m ngoài vạch). */
 export const farOut = (p: Vec3): boolean => Math.abs(p.z) > COURT.L / 2 + 9 || Math.abs(p.x) > COURT.W / 2 + 9;
+
+/** Người đứng yên ở pos có bị bóng trên đường bay tr trúng trong khoảng [from, to] (giây từ lúc rời vợt) không. */
+export function pathHits(tr: Trajectory, from: number, to: number, pos: { x: number; z: number }, h = BODY_H): boolean {
+  tr.extend(to);
+  for (let i = Math.max(0, Math.floor(from / RALLY_DT)); i < tr.steps && i * RALLY_DT < to; i++) {
+    if (bodyCross(tr.states[i].p, tr.states[i + 1].p, pos, h) >= 0) return true;
+  }
+  return false;
+}
+
+/**
+ * Chỗ đứng gần want nhất mà bóng không trúng người trong [from, to] (né bóng, 10.C.3): lệch ngang so với hướng bóng bay,
+ * thử từ gần tới xa, không sang sân bên kia. Không né được thì giữ want.
+ */
+export function dodgeSpot(tr: Trajectory, from: number, to: number, want: { x: number; z: number }, h = BODY_H): { x: number; z: number } {
+  if (!pathHits(tr, from, to, want, h)) return want;
+  const st = tr.at(Math.max(from, 0));
+  const vx = st.v.x, vz = st.v.z, n = Math.hypot(vx, vz) || 1;
+  const px = -vz / n, pz = vx / n, s = Math.sign(want.z) || 1;
+  for (const d of [0.35, -0.35, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3]) {
+    const c = { x: want.x + px * d, z: want.z + pz * d };
+    if (c.z * s < 0.1) continue;
+    if (!pathHits(tr, from, to, c, h)) return c;
+  }
+  return want;
+}
 
 /** Chỗ và lúc nên chạm bóng cho người ở phía side (dùng cho máy, bot và nút Tự chạy). */
 export interface ContactPlan {

@@ -1012,7 +1012,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
+import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
@@ -2186,7 +2186,7 @@ function hitBall(A,n){
   // Trung 14/12: người chơi giờ hỏng thật khi lệch nhịp, nên máy (từ mức Vừa) cũng hỏng thêm cho trận cân: tỉ lệ trúng của máy còn khoảng Vừa 92%, Khó 90%, Pro 89%
   if(!serve&&!drill&&Math.random()<(AIMISS[diff]||0)){const q={tx,tz,T,w};shotMiss(['long','net','wide'][Math.floor(Math.random()*3)],kind,o,Bc,q,ax);netV=q.netV;({tx,tz,T,w}=q);dlog('AIMISS',A.idx,kind)}}
  B.v.copy(netV||aimShot(Bc,tx,tz,T,w,clr));B.kick=lcKick(A,kind);if(dive){stats.dive=(stats.dive||0)+1;if(A===P&&NL()===2)pop('Lao người!',A.holder.position.clone().add(new V3(0,A.H+.35,0)),'shot lob')}B.miss=miss;B.shot={kind,from:Bc.toArray().map(v=>+v.toFixed(2)),tx:+tx.toFixed(2),tz:+tz.toFixed(2),T:+T.toFixed(2),v:B.v.toArray().map(v=>+v.toFixed(2))};B.w=w;if(gr&&gr.g==='weak')B.shot.weak=1;B.p.copy(Bc);if(over>0)phys(B,over,null);if(drill)drillHit(A,kind,gr,Bc,w);
- B.live=true;B.last=A.idx;B.lastA=A;B.bounces=0;B.netted=false;B.hits++;if(drill&&A===AI&&drill.cur().feed)B.hits=Math.max(B.hits,3);totalHits++;rallyMax=Math.max(rallyMax,B.hits);
+ B.live=true;B.last=A.idx;B.lastA=A;B.ht=now;B.bounces=0;B.netted=false;B.hits++;if(drill&&A===AI&&drill.cur().feed)B.hits=Math.max(B.hits,3);totalHits++;rallyMax=Math.max(rallyMax,B.hits);
  stats.kinds[kind]=(stats.kinds[kind]||0)+1;if(serve)stats.serves++;if(A===P)stats.by[0]++;else if(A===P2)stats.by[1]++;
  if(dbl)O=assignRecv(A);
  // fill the meter: a Chuẩn for the player; for the computer, a chance by level
@@ -2269,11 +2269,29 @@ const EXPLAIN={'Vô lê trong vùng bếp':'Lỗi vùng bếp: không được �
  'Bóng nảy 2 lần':'Bóng chỉ được nảy một lần bên sân mình. Nảy lần thứ hai là mất pha bóng.',
  'Đánh bóng chưa nảy':'Luật hai lần nảy: quả giao và quả trả giao đều phải nảy một lần rồi mới được đánh. Từ cú thứ ba mới được vô lê.',
  'Đà vào vùng bếp':'Lỗi đà: vừa vô lê xong mà đà chạy đưa chân chạm vùng bếp hay vạch bếp là lỗi, kể cả khi đã đánh xong. Vô lê xong thì dừng lại sau vạch.',
+ 'Trúng người':'Bóng trúng người: bóng chưa chết mà chạm vào người, quần áo (trừ vợt và bàn tay cầm vợt) thì đội của người bị trúng mất pha bóng, kể cả khi bóng đang bay ra ngoài. Bóng bay ra ngoài thì tránh sang bên.',
  'Đỡ giao sai người':'Đánh đôi: chỉ người đứng chéo với người giao được đỡ quả giao. Đồng đội của người nhận đỡ là mất pha bóng.',
  'Quá 10 giây chưa giao':'Luật 10 giây: người giao có 10 giây để giao bóng. Quá 10 giây là lỗi giao: luật Chuẩn thì mất quyền giao, luật Nhanh thì bên kia được 1 điểm.',
  sideout:'Luật chuẩn: chỉ bên giao mới được điểm. Bên nhận thắng pha thì giành quyền giao, điểm không đổi.'};
-const EXTITLE={'Vô lê trong vùng bếp':'Lỗi vùng bếp','Giao hỏng':'Giao hỏng','Ra ngoài':'Bóng ra ngoài','Lỗi':'Bóng không qua lưới','Chạm lưới':'Bóng không qua lưới','Bóng nảy 2 lần':'Bóng nảy 2 lần','Quá 10 giây chưa giao':'Lỗi 10 giây','Đỡ giao sai người':'Đỡ giao sai người','Đánh bóng chưa nảy':'Luật hai lần nảy','Đà vào vùng bếp':'Lỗi đà vào bếp',sideout:'Đổi giao',srv2:'Người giao thứ hai'};
+const EXTITLE={'Trúng người':'Bóng trúng người','Vô lê trong vùng bếp':'Lỗi vùng bếp','Giao hỏng':'Giao hỏng','Ra ngoài':'Bóng ra ngoài','Lỗi':'Bóng không qua lưới','Chạm lưới':'Bóng không qua lưới','Bóng nảy 2 lần':'Bóng nảy 2 lần','Quá 10 giây chưa giao':'Lỗi 10 giây','Đỡ giao sai người':'Đỡ giao sai người','Đánh bóng chưa nảy':'Luật hai lần nảy','Đà vào vùng bếp':'Lỗi đà vào bếp',sideout:'Đổi giao',srv2:'Người giao thứ hai'};
 EXPLAIN.srv2='Luật đôi: mỗi đội có 2 lượt giao. Thua pha thì đồng đội giao tiếp, thua tiếp mới đổi giao sang đội kia. Riêng đầu trận đội giao trước chỉ có 1 lượt (gọi 0-0-2).';
+// bóng trúng người (10.C.3, cùng luật với máy chủ: bodyCross ở packages/shared): bóng còn sống chạm thân ai thì đội người đó
+// mất pha, cả trước và sau khi nảy, cả đồng đội của người vừa đánh. Người vừa đánh không tính trong BODY_GRACE giây đầu;
+// người đang vung mà bóng còn dưới BODY_TOL giây nữa tới chỗ chạm vợt thì tính là chạm vợt (vợt chặn trước thân).
+const _b0=new V3();
+function bodyHit(a){let best=-1,who=null;
+ for(const A of ATH){if(!A.C||(A===B.lastA&&now-B.ht<=BODY_GRACE)||(A.swing&&!A.swing.done&&A.plan&&!A.plan.out&&A.plan.T-now<=BODY_TOL))continue;const f=bodyCross(a,B.p,A.holder.position,A.H||1.62);if(f>=0&&(best<0||f<best)){best=f;who=A}}
+ if(who){dlog('BODY',who.idx,B.hits,B.p.x.toFixed(2),B.p.y.toFixed(2),B.p.z.toFixed(2));B.p.lerpVectors(a,B.p,best);B.v.x*=-.25;B.v.z*=-.25;B.v.y=Math.min(B.v.y,0);point(1-who.idx,'Trúng người')}}
+// né bóng (10.C.3): máy, người có Hỗ trợ chạy và người không phải đánh quả này (đồng đội, bóng ra ngoài) thì chỗ chờ
+// nằm trên đường bóng tới lúc bóng nảy bên mình được dời ngang so với hướng bóng, gần nhất có thể. Tính một lần mỗi cú.
+const _dgS={p:new V3(),v:new V3(),w:0,netted:false};
+function dodgeT(A,T){const k=B.hits+'/'+totalHits;if(A.dg&&A.dg.k===k&&A.dg.t.distanceTo(T)<.3)return A.dg.r===A.dg.t?T:A.dg.r.clone().add(T).sub(A.dg.t);
+ const H=A.H||1.62,pts=[B.p.clone()],s=_dgS;s.p.copy(B.p);s.v.copy(B.v);s.w=B.w;s.netted=B.netted;s.kick=B.kick&&B.kick.slice();let bn=false;
+ for(let i=0;i<240&&!bn;i++){phys(s,1/120,p=>{if(p.z*A.s>0)bn=true;return false});pts.push(s.p.clone())}
+ const hit=c=>{for(let i=1;i<pts.length;i++)if(bodyCross(pts[i-1],pts[i],c,H)>=0)return true;return false};
+ let r=T;if(hit(T)){const n=Math.hypot(B.v.x,B.v.z)||1,px=-B.v.z/n,pz=B.v.x/n;r=T;
+  for(const d of[.35,-.35,.6,-.6,.9,-.9]){const c=new V3(T.x+px*d,0,T.z+pz*d);if(c.z*A.s>=.35&&!hit(c)){r=c;break}}}
+ A.dg={k,t:T.clone(),r:r===T?null:r};if(!A.dg.r)A.dg.r=A.dg.t;return r}
 function recordWinner(w){
  if(w!==0||!B.hits||B.last!==0)return;
  const player=B.lastA===P2?1:0;
@@ -2341,6 +2359,7 @@ function moveAth(A,dt){
    }
    else if(mpRemote(A)){const j=MPX.RIN.j;if(j){want.set(j[0],0,j[1]).multiplyScalar(A.maxSp);if(want.length()>A.maxSp)want.setLength(A.maxSp);target=null}else if(!MPX.RIN.as&&!(A.plan&&A.plan.out))target=null}
   }
+  if(target&&state==='rally'&&B.live&&!drill&&(!A.plan||A.plan.out)&&!(A===P&&!autoP&&!asOn())&&!(mpRemote(A)&&!MPX.RIN.as))target=dodgeT(A,target);
   if(target&&A.plan&&target===A.plan.D&&!GROUND[A.plan.n]&&Math.abs(target.z)<VOLLEY_STAND){target=target.clone();target.z=A.s*VOLLEY_STAND}
   if(state==='point'&&A.walkTo&&stT>.9)target=A.walkTo;
   if(target){const d=target.clone().sub(h);d.y=0;const dist=d.length();const sp=Math.min(state==='point'?2.3:A.maxSp*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),dist*5);if(dist>.03)want.copy(d.setLength(sp))}
@@ -3565,7 +3584,7 @@ function update(dt){
     // người giao: mức Dễ (không phải phòng 2 máy) chờ 6 giây rồi máy giao hộ; còn lại không giao hộ, quá 10 giây là lỗi (luật 10 giây); bài luyện tập thì chờ
     if(ai){if(stT>1.3)doServe(aiServe())}else if(!MPX.on&&diff==='easy'){if(stT>6)doServe('giu')}else if(!drill&&stT>SRV10)point(1-server,'Quá 10 giây chưa giao')}
   }
-  if(B.live)phys(B,dt,onBounce);else if(B.drop)phys(B,dt,null);
+  if(B.live){_b0.copy(B.p);phys(B,dt,onBounce);if(state==='rally'&&B.live&&!drill)bodyHit(_b0)}else if(B.drop)phys(B,dt,null);
   if(drill)drillTick(dt);
   else if(state==='point'){if(FETCH)fetchStep(dt);else if(stT>pointWait&&(ATH.every(A=>!A.walkTo||A.walkTo.distanceTo(A.holder.position)<.3)||stT>pointWait+3.5))setupServe()}
   if(state==='rally'&&B.live&&(Math.abs(B.p.z)>L/2+9||Math.abs(B.p.x)>W/2+9)){point(B.bounces?B.last:1-B.last,'Ra ngoài')}
