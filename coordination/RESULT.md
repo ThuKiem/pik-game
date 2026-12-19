@@ -245,3 +245,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - appVer v.141. Chờ Trung duyệt gộp.
 - 19/12 16:04: Trung duyệt, đã gộp #141 (3bdf9bb). Bản chính PIK! v.141.
 - 19/12 16:15 (Claude giao diện) NHẬN: bật mua hàng thật theo lời Trung "Bật". Chỉ sửa site/index.html (bỏ cổng #shop, luôn gắn shopApi khi mở Cửa hàng), nhánh claude/bat-cua-hang. Không chạy gì trên Supabase thật; việc trên Supabase để Trung tự làm hoặc giao Claude Code.
+- 19/12 16:20 (Claude giao diện): mở #142 bật Cửa hàng phía máy khách. Chờ: migration 20261217100000_cua_hang.sql có trên Supabase thật (Trung hoặc Claude Code), rồi Trung duyệt gộp.
