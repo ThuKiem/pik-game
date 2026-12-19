@@ -984,7 +984,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.130</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.131</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1042,7 +1042,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
+import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
@@ -1915,6 +1915,9 @@ function phys(s,dt,onBounce){ // s:{p,v,w,netted}; tính ở stepBall (packages/
  stepBall(s,dt,onBounce&&(q=>onBounce(new V3(q.x,q.y,q.z))));
 }
 const inCourt=(p,m=0)=>Math.abs(p.x)<=W/2+m&&Math.abs(p.z)<=L/2+m;
+// độ cao vượt lưới: nguồn ngẫu nhiên riêng (mulberry32) để đổi cấu hình không làm lệch Math.random của trận
+function mul32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let CLRM=CLR_DEFAULT,clrRng=mul32(Math.random()*4294967296>>>0);
 function shotVel(from,tgt,T){const v=new V3((tgt.x-from.x)/T,0,(tgt.z-from.z)/T);v.y=(tgt.y-from.y+.5*G*T*T)/T;return v}
 function flight(from,v,w){const s={p:from.clone(),v:v.clone(),w,netted:true};let t=0,netY=null,hit=null;
  for(let i=0;i<500&&!hit;i++){const z0=s.p.z;phys(s,1/120,p=>{hit=p;return true});t+=1/120;if(netY===null&&Math.sign(z0)!==Math.sign(s.p.z))netY=s.p.y}
@@ -2190,7 +2193,7 @@ function hitBall(A,n){
  else{intent=B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
   if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
  const kind=serve?'serve':dive?'lob':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
- let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=.12,netV=null,miss=null;
+ let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=shotClr(kind,clrRng,CLRM),netV=null,miss=null; // vượt lưới tối thiểu theo cấu hình (packages/shared shotClr), cùng máy chủ
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
  if(dive||gr&&gr.g==='weak'){tx=ax*W*.25;tz=o*(K+.5+Math.random()*1.8);T=1.6+Math.random()*.25;w=0} // đỡ vụng: bóng bổng cao, rơi giữa sân
  if(gr&&gr.g==='wild'){const sg=Math.random()<.5?-1:1;tx=sg*(W/2+.9+Math.random()*1.2);tz=o*(L/2-2.5+Math.random()*2);T=.95+Math.random()*.2;w=20} // lệch hướng: bóng bay ra ngoài biên dọc
@@ -2983,7 +2986,8 @@ function stepHudExtras(){sbarUI();
  srvBox.visible=hs;if(hs){srvBox.position.set(-Math.sign(P.serveX)*W/4,.016,-(K+(L/2-K)/2));srvBox.material.opacity=.2+.1*Math.sin(now*5)}
 }
 if(!HASH.startsWith('#test'))show('home');
-window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>stats};
+window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>stats,
+ clr:(m,sd)=>{CLRM=m;clrRng=mul32(sd)}}; // thử A/B/C độ cao vượt lưới: đổi cấu hình và hạt giống nguồn ngẫu nhiên riêng
 
 
 // ---------- special shot effects and the Hứng khởi meter ----------
@@ -5043,7 +5047,7 @@ function mpFix(g){const pd=MPX.pend;MPX.pend=null;
  if(kind==='drive'||kind==='smash')T/=A.T.power;
  tx+=rn()*g.sp*SPM[kind];tz+=o*rn()*g.sp*SPM[kind];let netV=null;
  if(MISS[diff]&&g.g!=='weak'&&g.g!=='wild'){const q={tx,tz,T,w};if(why){shotMiss(why,kind,o,B.p,q,g.aim);netV=q.netV}else shotSafe(q,o);({tx,tz,T,w}=q)}
- MPX.st.fix++;const rem=Math.max(.28,T-(now-pd.t));B.v.copy(netV||aimShot(B.p,tx,tz,rem,w,.12));B.w=w;if(B.shot)B.shot.kind=kind;
+ MPX.st.fix++;const rem=Math.max(.28,T-(now-pd.t));B.v.copy(netV||aimShot(B.p,tx,tz,rem,w,shotClr(kind,clrRng,CLRM)));B.w=w;if(B.shot)B.shot.kind=kind;
  if(B.shot)delete B.shot.weak;
  if(dbl){const O=assignRecv(A);if(O===P&&!autoP)playerMark();else mark.visible=false}else{P.plan=predict(P);if(!autoP)playerMark()}setHome(A,kind,pd.Bc)}
 function mpHostTick(){const t=performance.now();

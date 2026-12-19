@@ -1,11 +1,11 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 16834661,
+ "byte": 16835938,
  "so_tep": 123,
- "bam_ds": "60b05eebbefe7900",
+ "bam_ds": "c056865fb19a30b6",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
-  ["./",682661,"4e195bf31e8ad5f7"],
+  ["./",683320,"1890aa1aac47ccef"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2169,"4d3b3170cf580642"],
   ["ngoai-tuyen.js",28404,"470094e2e81b2b49"],
@@ -24,7 +24,7 @@
   ["lib/three/0.170.0/examples/jsm/loaders/GLTFLoader.js",110273,"45139faddd5aaf48"],
   ["lib/three/0.170.0/examples/jsm/utils/BufferGeometryUtils.js",31768,"c25b7930e570e9ec"],
   ["sfx/crowd-clap.mp3",74541,"3c5c1f8ee9274c76"],
-  ["shared/pik-shared.js",25775,"70f42841f633b07a"],
+  ["shared/pik-shared.js",26393,"b94736eac67c0a39"],
   ["ian.vrm",3520040,"f08d394cff8e71d6"],
   ["kens.glb",1582024,"e258c8e1b2197968"],
   ["lyn.glb",1398048,"76376f231e6ff2b9"],
