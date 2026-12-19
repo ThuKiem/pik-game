@@ -22,8 +22,8 @@ export const SHOT_SPREAD: Readonly<Record<ShotKind | 'serve', number>> = Object.
   drive: 2, dink: 1, drop: 1.3, lob: 1.6, smash: 1.5, short: 1, slice: 1.5, serve: 1.4,
 });
 
-/** Khoảng thả nút được chấm Chuẩn, giây trước lúc chạm (WIN trong game). */
-export const TIMING_WINDOW: Readonly<Record<AiLevel, number>> = Object.freeze({ easy: 0.6, mid: 0.4, hard: 0.28, pro: 0.18 });
+/** Khoảng thả nút được chấm Chuẩn, giây trước lúc chạm (WIN trong game). Trung 19/12/2026: gấp đôi (trước: 0,6 / 0,4 / 0,28 / 0,18). */
+export const TIMING_WINDOW: Readonly<Record<AiLevel, number>> = Object.freeze({ easy: 1.2, mid: 0.8, hard: 0.56, pro: 0.36 });
 
 /** Xác suất hỏng cơ sở của người chơi theo mức (MISS trong game). Mức Dễ không hỏng. */
 export const MISS_RATE: Readonly<Partial<Record<AiLevel, Readonly<{ ok: number; off: number }>>>> = Object.freeze({
@@ -270,6 +270,8 @@ export function gradeRelease(rel: number | null | undefined, level: AiLevel, aim
 export function missWhy(kind: string, gr: Grade | null, lv: string, rand: Rand): 'long' | 'net' | 'wide' | 'edge' | null {
   const M = MISS_RATE[lv as AiLevel];
   if (!M || !gr || !['ok', 'early', 'late'].includes(gr.g)) return null;
+  // Trung 19/12/2026: canh Chuẩn thì cú đánh không thể hỏng (kể cả ngắm quá tay hay sát vạch)
+  if (gr.g === 'ok') return null;
   const a = Math.abs(gr.aim || 0), ov = gr.ov || 0;
   if (ov > 0 && rand() < Math.min(0.95, ov * 1.6 * (lv === 'pro' ? 1.25 : 1))) return 'wide';
   if (gr.g === 'early') return rand() < M.off * clamp(0.7 + (gr.e || 0) / 0.4, 0.6, 1.4) ? 'long' : null;

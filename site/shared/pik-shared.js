@@ -173,7 +173,7 @@ const SHOT_SPREAD = Object.freeze({
   slice: 1.5,
   serve: 1.4
 });
-const TIMING_WINDOW = Object.freeze({ easy: 0.6, mid: 0.4, hard: 0.28, pro: 0.18 });
+const TIMING_WINDOW = Object.freeze({ easy: 1.2, mid: 0.8, hard: 0.56, pro: 0.36 });
 const MISS_RATE = Object.freeze({
   mid: Object.freeze({ ok: 5e-3, off: 0.15 }),
   hard: Object.freeze({ ok: 0.03, off: 0.28 }),
@@ -363,6 +363,7 @@ function gradeRelease(rel, level, aim = 0) {
 function missWhy(kind, gr, lv, rand) {
   const M = MISS_RATE[lv];
   if (!M || !gr || !["ok", "early", "late"].includes(gr.g)) return null;
+  if (gr.g === "ok") return null;
   const a = Math.abs(gr.aim || 0), ov = gr.ov || 0;
   if (ov > 0 && rand() < Math.min(0.95, ov * 1.6 * (lv === "pro" ? 1.25 : 1))) return "wide";
   if (gr.g === "early") return rand() < M.off * clamp(0.7 + (gr.e || 0) / 0.4, 0.6, 1.4) ? "long" : null;

@@ -2011,7 +2011,7 @@ const s5=()=>{let dr=null;try{dr=drill}catch(e){}if(dr)return prefs.pLv!=='pro';
 const kind5=(A,s,F)=>s==='drive'&&canSmash(A,F)?'smash':s;
 const SPM={drive:2,dink:1,drop:1.3,lob:1.6,smash:1.5,short:1,slice:1.5,serve:1.4};
 // khoảng Chuẩn (giây trước lúc chạm). Trung 14/12: nới dài hơn hai lần (cũ: Vừa .14, Khó .09, Pro .08), vòng canh nhịp sáng suốt khoảng này
-const WIN={easy:.6,mid:.40,hard:.28,pro:.18};
+const WIN={easy:1.2,mid:.8,hard:.56,pro:.36}; // Trung 19/12: khoảng canh Chuẩn gấp đôi (trước .6/.4/.28/.18), cùng TIMING_WINDOW ở packages/shared
 // Trung 14/12: lời dặn canh nhịp theo cái người chơi nhìn thấy: vòng quanh bóng (Dễ, Vừa, Khó, khi bật vòng) hay vợt sáng (Pro, tắt vòng, Tự canh nhịp)
 const ringOn=lv=>lv?prefs.ring!==false&&lv!=='pro'&&!prefs.autosw:prefs.ring!==false&&!autoSw()&&diff!=='pro';
 const cue=(t,lv)=>t&&t.replace(/\{lúc\}/g,ringOn(lv)?'lúc vòng quanh bóng sáng vàng':'lúc vợt sáng nhất');
@@ -2111,6 +2111,7 @@ const LOWK={dink:1,drop:1,short:1};
 const AIMISS={mid:.05,hard:.09,pro:.1}; // máy hỏng thêm mỗi cú (ngoài DIFF.err), để bù cho người chơi
 // lý do hỏng: long (thả sớm, bóng cao và dài ra cuối sân), net (giữ muộn, bóng thấp vào lưới), wide (trượt hướng quá tay, ra biên dọc), edge (đúng nhịp nhưng ngắm sát vạch)
 function missWhy(kind,gr,lv=diff){const M=MISS[lv];if(!M||!gr||gr.prov||(drill&&drill.learn)||!['ok','early','late'].includes(gr.g))return null;
+ if(gr.g==='ok')return null; // Trung 19/12: canh Chuẩn thì cú đánh không thể hỏng
  const a=Math.abs(gr.aim||0),ov=gr.ov||0;
  if(ov>0&&Math.random()<Math.min(.95,ov*1.6*(lv==='pro'?1.25:1)))return'wide';
  if(gr.g==='early')return Math.random()<M.off*clamp(.7+(gr.e||0)/.4,.6,1.4)?'long':null;
@@ -2153,7 +2154,7 @@ function gradeHit0(){
  const tE=diff==='easy'&&drill&&drill.id==='timing'; // bài Canh nhịp mức Dễ vẫn chấm theo vòng
  if(diff==='easy'&&!tE){const a=IN.held?IN.aim:IN.aimRel;if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt,sp:.08,aim:a}}
  if(IN.held){IN.consumed=true;return{g:'late',k:IN.k,alt,sp:.3,aim:IN.aim,ov:IN.ov}}
- const dt=IN.rel-now,w=tE?.3:WIN[diff]*P.T.win;
+ const dt=IN.rel-now,w=tE?.6:WIN[diff]*P.T.win;
  if(dt>=-w&&dt<=.02)return{g:'ok',k:IN.k,alt,sp:.05,aim:IN.aimRel,ov:IN.ovRel};
  return{g:'early',k:IN.k,alt,sp:Math.min(.55,.22+(-dt-w)*.6),aim:IN.aimRel,ov:IN.ovRel,e:-dt-w}
 }
@@ -2581,7 +2582,7 @@ const RC_LEAD=.6,RC={T:0,x:0,y:0,rf:0};
 function ringCue(inc){const el=$('tcue'),on=inc&&prefs.ring!==false&&!autoSw()&&diff!=='pro';
  if(on)RC.T=P.plan.T;
  else if(!(RC.T&&now>=RC.T-.02&&now<RC.T+.1)){el.hidden=true;if(now>=RC.T+.1)RC.T=0;return}
- const T=RC.T,w=diff==='easy'?.3:WIN[diff]*P.T.win,tEdge=T-w,rg=el.firstChild,box=$('pops'),Wd=box.clientWidth,Ht=box.clientHeight;
+ const T=RC.T,w=diff==='easy'?.6:WIN[diff]*P.T.win,tEdge=T-w,rg=el.firstChild,box=$('pops'),Wd=box.clientWidth,Ht=box.clientHeight;
  if(on){const v=B.p.clone().project(cam);if(v.z>1){el.hidden=true;return}
   const q=B.p.clone().addScaledVector(new V3().setFromMatrixColumn(cam.matrixWorld,0),BR).project(cam);
   RC.x=(v.x+1)/2*Wd;RC.y=(1-v.y)/2*Ht;RC.rf=Math.max(Math.hypot((q.x-v.x)/2*Wd,(q.y-v.y)/2*Ht)+4,9)}
