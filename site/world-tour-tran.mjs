@@ -1,6 +1,6 @@
 // World Tour · nối trận (WT6). Cầu giữa trận 3D trong index.html với lõi WT1 (world-tour.mjs) và phần thưởng WT3 (world-tour-rewards.mjs).
 // Không chạm DOM. index.html gọi begin() trước trận, track() sau mỗi điểm, finish() khi hết trận.
-// Bản công khai vẫn khóa (WT_PUBLIC=false): chỉ giao diện Tour (#139) hoặc kiểm thử gọi qua window.__pik.wt.
+// Mở công khai (WT_PUBLIC=true, Trung duyệt 19/12): nút sảnh sáng khi giao diện Tour (#139) đăng ký qua window.__pik.wt.ui.
 import { createWorldTour } from './world-tour.mjs';
 import { createTourRewards, CATALOG } from './world-tour-rewards.mjs';
 

@@ -93,13 +93,15 @@ const wt = createWorldTour({ storage: localStorage, owner: acc ? 'u:' + acc.uid 
 
 ## Nối trận (WT6)
 
-Lõi cầu nằm ở `site/world-tour-tran.mjs`. Đoạn nối trong `site/index.html` nằm sau phần Cúp, mở đầu bằng `// ---- World Tour: nối trận`. Nút WORLD TOUR ở sảnh vẫn khóa (`WT_PUBLIC=false`). Giao diện Tour (#139) và kiểm thử gọi qua `window.__pik.wt`:
+Lõi cầu nằm ở `site/world-tour-tran.mjs`. Đoạn nối trong `site/index.html` nằm sau phần Cúp, mở đầu bằng `// ---- World Tour: nối trận`. Trung duyệt mở ngày 19/12 (`WT_PUBLIC=true`). Nút WORLD TOUR ở sảnh chỉ sáng khi màn Tour đã đăng ký qua `__pik.wt.ui(mở)`. Trên main chưa có màn Tour nên nút vẫn khóa. Giao diện Tour (#139) và kiểm thử gọi qua `window.__pik.wt`:
 
 | Hàm | Việc |
 |---|---|
 | `summary()`, `event(id)`, `start(id, ch, mate)`, `abandon(id)`, `rewards(ch)` | Gọi thẳng WT1/WT3 với owner hiện tại (`u:<uid>` hoặc `guest`) |
 | `play(id)` | Lấy trận kế tiếp từ WT1 rồi vào trận 3D |
-| `onBack(fn)` | Đặt hàm chạy khi bấm "Về World Tour" ở màn kết quả. Chưa đặt thì nút là "Về sảnh" |
+| `ui(fn)` | Màn Tour (#139) đăng ký hàm mở. Nút sảnh sáng lên ("Khám phá", hoặc "Tiếp tục · Chặng n · nhân vật" khi đang dở giải), bấm thì gọi `fn()` |
+| `onBack(fn)` | Đặt hàm chạy khi bấm "Về World Tour" ở màn kết quả. Chưa đặt thì gọi hàm của `ui`. Không có cả hai thì nút là "Về sảnh" |
+| `refresh()` | Đọc lại tiến trình cho nút sảnh |
 | `state()` | Trạng thái trận Tour: `on`, `pending`, `token`, `deficit` |
 
 **Trong trận `play(id)` dựng:**

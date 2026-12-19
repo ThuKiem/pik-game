@@ -84,7 +84,7 @@ test('WT6-6 đi trọn mùa qua cầu: 4600 điểm, đủ 8 cúp, quà không t
   assert.equal(s.points, 4600); assert.equal(s.titles, 8); assert.equal(seen.size, 42);
 });
 
-test('WT6-7 index.html: nối qua __pik.wt, vẫn khóa công khai, không ghi ví Sao trong đoạn nối', () => {
+test('WT6-7 index.html: nối qua __pik.wt, nút sảnh chỉ sáng khi màn Tour đăng ký, không ghi ví Sao trong đoạn nối', () => {
   const h = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   const a = h.indexOf('// ---- World Tour: nối trận'), b = h.indexOf('window.__pik.wt={', a);
   assert.ok(a > 0 && b > a);
@@ -92,7 +92,9 @@ test('WT6-7 index.html: nối qua __pik.wt, vẫn khóa công khai, không ghi v
   for (const bad of ['STAR.', 'wallet', 'pik_items', 'items.push']) assert.ok(!seg.includes(bad), bad);
   for (const need of ["import('./world-tour-tran.mjs')", 'br.begin(id)', 'WTX.br.finish(', 'WTX.br.track(', "DBLQ.push(", 'pik:wt-ket-qua']) assert.ok(seg.includes(need), need);
   assert.match(h, /id="hTourSlot" type="button" disabled/);
-  assert.match(fs.readFileSync(new URL('../site/world-tour.mjs', import.meta.url), 'utf8'), /WT_PUBLIC = false/);
+  assert.match(fs.readFileSync(new URL('../site/world-tour.mjs', import.meta.url), 'utf8'), /WT_PUBLIC = true/);
   assert.ok(h.includes('if(WTX.on&&WTX.m&&COURTS_INFO[WTX.m.court])k=WTX.m.court'), 'sân theo chặng');
   assert.ok(h.includes("S8.kind=T2.playing?'tour':WTX.on?'wt':"), 'trận Tour không nhận Sao thắng máy');
+  assert.ok(h.includes('open=!!(S&&S.publicOpen&&WTX.ui)'), 'nút sảnh cần cờ mở và màn Tour');
+  assert.ok(h.includes('worldTourOpen:wh.open,worldTourProgress:wh.progress'));
 });

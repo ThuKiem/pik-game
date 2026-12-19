@@ -979,7 +979,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.145</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.146</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -3957,12 +3957,18 @@ for(const id of['bQuick','bGo','bWatch','bAgain'])(b=>{const f=b.onclick;b.oncli
 // ---- World Tour: nối trận (WT6, #122). Bản công khai vẫn khóa (WT_PUBLIC=false, nút sảnh disabled).
 // Giao diện Tour (#139) gọi window.__pik.wt.play(id) sau khi đã wtStartEvent; kết quả báo qua sự kiện 'pik:wt-ket-qua'.
 // Không ghi ví Sao, không trao vật phẩm cửa hàng: điểm, danh hiệu do WT1 giữ, quà do WT3 giữ (khóa riêng theo tài khoản).
-const WTX={on:false,pending:false,m:null,saved:null,br:null,own:null,back:null};
+const WTX={on:false,pending:false,m:null,saved:null,br:null,own:null,back:null,ui:null,sum:null};
 const wtOwner=()=>typeof ACC!=='undefined'&&ACC.s&&ACC.s.uid?'u:'+ACC.s.uid:'guest';
 let wtLib=null;
 async function wtBridge(){wtLib=wtLib||await import('./world-tour-tran.mjs');const o=wtOwner();
  if(!WTX.br||WTX.own!==o){WTX.br=wtLib.createTourMatch({storage:store,owner:o,chars:Object.keys(CH)});WTX.own=o;try{WTX.br.reconcile()}catch(_){}}
  return WTX.br}
+// sảnh: nút WORLD TOUR sáng khi Tour đã mở (WT_PUBLIC) và màn Tour đã đăng ký; tiến trình lấy từ bản tóm tắt WT1 đã đọc
+async function wtRefresh(){try{WTX.sum=(await wtBridge()).tour.wtGetSummary()}catch(_){WTX.sum=null}const H=window.__pik&&window.__pik.sportHome;if(H&&H.sync)try{H.sync()}catch(_){}}
+function wtHome(){const S=WTX.sum,open=!!(S&&S.publicOpen&&WTX.ui);if(!open)return{open:false,progress:null};
+ const id=S.activeEventId,i=S.events.findIndex(e=>e.id===id),e=S.events[i],ch=e&&e.lockedChar;
+ return{open:true,progress:e&&CH[ch]?{stageNum:i+1,charName:CH[ch].name,charKey:ch}:null}}
+setTimeout(wtRefresh,0);
 function wtOff(){if(!WTX.on&&!WTX.pending&&!WTX.saved)return;WTX.on=false;WTX.pending=false;$('tourTag').hidden=true;
  for(const k of Object.keys(DIFF0))Object.assign(DIFF[k],DIFF0[k]);
  if(WTX.saved){Object.assign(pick,WTX.saved.pick);diff=WTX.saved.diff;rules=WTX.saved.rules;WTX.saved=null}}
@@ -3988,8 +3994,8 @@ onHook('over',w=>{
  const box=$('tourOver'),m=WTX.m;[$('bAgain'),$('bChange')].forEach(b=>b.hidden=true);box.hidden=false;box.innerHTML='';
  const out=WTX.br.finish(w===0,score[0],score[1]),r=out&&out.result;
  const btn=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;box.append(b);return b};
- const home=()=>{$('over').hidden=true;toHome();if(WTX.back)try{WTX.back(r)}catch(_){}};
- if(!r){$('oT').textContent='Trận chưa được ghi';box.insertAdjacentHTML('beforeend','<div class="trw">Kết quả trận này không còn hợp lệ trong World Tour (đã ghi ở thẻ khác hoặc giải đã đổi).</div>');btn('Về sảnh','',home);return}
+ const home=()=>{$('over').hidden=true;toHome();try{if(WTX.back)WTX.back(r);else if(WTX.ui)WTX.ui(r)}catch(_){}};
+ if(!r){$('oT').textContent='Trận chưa được ghi';box.insertAdjacentHTML('beforeend','<div class="trw">Kết quả trận này không còn hợp lệ trong World Tour (đã ghi ở thẻ khác hoặc giải đã đổi).</div>');btn(WTX.back||WTX.ui?'Về World Tour':'Về sảnh','',home);return}
  $('oSub').textContent=r.eventName+' · '+r.roundName+(m&&m.opp?' · '+m.opp.name+(m.dbl?' & '+m.opp.name2:''):'');
  $('oT').textContent=r.status==='vo-dich'?'Vô địch '+r.eventName+'!':r.won?'Thắng '+r.roundName:'Dừng ở '+r.roundName;
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3999,8 +4005,8 @@ onHook('over',w=>{
  if(!out.saveOk)tx+='<br>Máy hết chỗ lưu: kết quả giữ trong lần chơi này.';
  box.insertAdjacentHTML('beforeend','<div class="trw">'+tx+'</div>');
  if(r.status==='tiep')btn('Vòng tiếp: '+r.next.roundName,'ybtn',()=>wtPlay(r.eventId));
- btn(WTX.back?'Về World Tour':'Về sảnh',r.status==='tiep'?'':'ybtn',home);
- try{dispatchEvent(new CustomEvent('pik:wt-ket-qua',{detail:out}))}catch(_){}
+ btn(WTX.back||WTX.ui?'Về World Tour':'Về sảnh',r.status==='tiep'?'':'ybtn',home);
+ try{dispatchEvent(new CustomEvent('pik:wt-ket-qua',{detail:out}))}catch(_){}wtRefresh();
 });
 for(const id of['bQuick','bGo','bWatch'])(b=>{const f=b.onclick;b.onclick=e=>{wtOff();f&&f(e)}})($(id));
 {const f=toHome;toHome=function(){wtOff();f()}}
@@ -4011,6 +4017,7 @@ window.__pik.wt={
  abandon:async id=>(await wtBridge()).tour.wtAbandonEvent(id),
  rewards:async ch=>(await wtBridge()).rewards.wtGetRewards(ch),
  api:wtBridge,play:wtPlay,onBack:f=>{WTX.back=typeof f==='function'?f:null},
+ ui:f=>{WTX.ui=typeof f==='function'?f:null;wtRefresh()},refresh:wtRefresh,
  state:()=>({on:WTX.on,pending:WTX.pending,token:WTX.m&&WTX.m.token,deficit:WTX.br?WTX.br.deficit():null})};
 
 // ---- giao diện: CSS, màn sơ đồ giải, nút trang chủ ----
@@ -6710,9 +6717,10 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   sportCup=activeCup;
   const caiEl=$('hCai');
   const canInstall=!!(caiEl&&!caiEl.hidden);
-  const slot=homeSlotModel({activeCup,learned:!!prefs.learned,canInstall,worldTourOpen:false,worldTourProgress:null});
+  const wh=wtHome(),slot=homeSlotModel({activeCup,learned:!!prefs.learned,canInstall,worldTourOpen:wh.open,worldTourProgress:wh.progress});
   const tEl=$('hTourSlot');
   if(tEl){
+   if(!tEl.dataset.wt){tEl.dataset.wt='1';tEl.addEventListener('click',()=>{if(WTX.ui&&!tEl.disabled)try{WTX.ui()}catch(_){}})}
    tEl.hidden=false;
    tEl.disabled=!slot.open;
    tEl.setAttribute('aria-disabled',String(!slot.open));

@@ -244,10 +244,10 @@ test('WT13 nhánh đấu: dựng lại giống nhau từ hạt giống; đủ tr
   assert.equal(roundName(8, 0), 'Tứ kết'); assert.equal(roundName(16, 0), 'Vòng 1/8'); assert.equal(roundName(4, 1), 'Chung kết');
 });
 
-test('WT14 tách biệt: module không chạm DOM, mạng, ví Sao hay khóa khác; bản công khai vẫn "Sắp mở"', () => {
+test('WT14 tách biệt: module không chạm DOM, mạng, ví Sao hay khóa khác; nút sảnh chờ màn Tour', () => {
   const src = fs.readFileSync(new URL('../site/world-tour.mjs', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '');
   for (const bad of ['document', 'window', 'localStorage', 'fetch(', 'STAR', 'pik_wallet', 'pik_tour', 'pik_cups', 'earn(']) assert.ok(!src.includes(bad), 'không dùng ' + bad);
-  assert.equal(WT_PUBLIC, false);
+  assert.equal(WT_PUBLIC, true); // Trung duyệt mở 19/12; nút sảnh còn chờ màn Tour đăng ký (#139)
   const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   assert.match(html, /id="hTourSlot"[^>]* disabled/); assert.match(html, /worldTourOpen:false/);
   const w = mk(mem()); w.wtStartEvent('cipu-open', 'moon');
