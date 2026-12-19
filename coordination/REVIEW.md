@@ -1,3 +1,7 @@
+## #130 · a7bf7b8 · Sảnh dọc
+
+Cặp Đấu với máy và Tùy chỉnh vát cạnh trong, nút Cài đặt chỉ giữ khung bo nhỏ. 144/144 ca cục bộ đạt, kiểm Chrome 5 kích thước và https://7cdd9b45.pik-game.pages.dev. Giữ draft.
+
 ## #130 · e6a4951 · Sảnh dọc
 
 Trung yêu cầu ẩn chỉ số ở sảnh dọc, bám mẫu Sao và Tủ đồ. Dùng biểu tượng ba lô ở sảnh dọc. 144/144 ca cục bộ đạt, kiểm Chrome 5 kích thước và https://42972d0b.pik-game.pages.dev. Giữ draft.
