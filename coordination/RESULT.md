@@ -221,3 +221,5 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Chưa xét đà chạm đồng đội trong bếp. Chân ước lượng từ tâm người.
 - Kiểm trên trình duyệt mới bằng phím, chưa thử cần điều khiển cảm ứng trên máy thật.
 - Bóng trúng người làm ở L2b; bóng sượt lưới ở L3.
+
+- 19/12 13:30 (Claude giao diện): trau chuốt 6 màn mới theo góp ý và ảnh mẫu Gemini, giữ đồng bộ với sảnh. #134 head 3dde067 (Học viện, Giải đấu, Tài khoản, Thử thách, Cài đặt), #135 head c86559e (gộp #134, thêm màn Chọn nhân vật). 144/144 kiểm thử, 7 cỡ màn không lỗi, không cuộn ngang. Vẫn chờ Trung duyệt gộp: #134 trước, #135 sau.
