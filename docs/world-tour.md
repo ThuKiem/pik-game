@@ -1,4 +1,4 @@
-# World Tour · lõi dữ liệu (Issue #122)
+# World Tour · lõi dữ liệu (Issue #122, Mùa 1)
 
 `site/world-tour.mjs` giữ luật và tiến trình World Tour. Module không chạm DOM, không gọi mạng và không đụng ví Sao. Giao diện (`world-tour-ui.*`, Antigravity) gọi API bên dưới. Phần nối trận Tour vào `index.html` làm ở PR sau. Bản công khai vẫn hiện "World Tour · Sắp mở" (`WT_PUBLIC = false`) tới khi Trung duyệt mở.
 
@@ -7,14 +7,16 @@
 - **Khóa:** `pik_wt_v1:guest` cho khách, `pik_wt_v1:u:<uid>` cho tài khoản (`storageKey(owner)`).
 - **Tách biệt:** module không đọc hay ghi `pik_tour`, `pik_cups`, `pik_wallet` hay xếp hạng.
 - **Đổi tài khoản:** dựng lại `createWorldTour` với `owner` mới. Tiến trình khách không tự gộp vào tài khoản.
-- **Cấu trúc `v:1`:**
+- **Cấu trúc `v:2`** (Mùa 1). Dữ liệu `v:1` của mùa thử 4 chặng (`thu-1`) được nâng tự động: giữ điểm, danh hiệu, hoàn thành, giải dở và thành thạo vì cùng ID chặng.
 
 ```
-{ v:1, season:'thu-1',
+{ v:2, season:'mua-1',
   ev:  { <eventId>: { best, titles, done } },  // best = điểm cao nhất của chặng trong mùa
   run: { <eventId>: { id, eventId, char, mate?, seed, round, res:[{won,sa,sb}], pend:{token,round}|null, n, t } },
   mas: { <charKey>: { m, w, titles, xp } },    // thành thạo riêng từng nhân vật
-  last: Result|null, used:[token…] }           // 64 token gần nhất đã tính
+  last: Result|null, used:[token…],            // 64 token gần nhất đã tính
+  open: [eventId…],                            // chặng đã từng mở: không khóa lại trong mùa
+  mates: { <charKey>: <mateKey> } }            // đồng đội giải đôi gần nhất, để gợi ý lại
 ```
 
 - **Dữ liệu hỏng, khác phiên bản hay khác mùa:** bỏ phần hỏng (giải dở có nhân vật lạ, vòng sai), không ném lỗi.
@@ -28,24 +30,32 @@
 - **Đóng hoặc tải lại giữa trận:** trận chưa tính. Lần sau gặp lại đúng đối thủ đó, token cũ mất hiệu lực.
 - **Điểm chặng:** `pts[k]`, với `k` là số trận đã thắng trong lượt giải. Sau mỗi trận, `best = max(best, pts[k])`. Thi lại mà thấp hơn thì `pointsGained = 0`.
   - Thua: giải dừng.
-  - Bỏ giải: giữ điểm theo vòng đã thắng; bỏ khi đã vào chung kết tính Á quân. Bỏ khi chưa đấu trận nào thì chặng không tính là đã đấu.
+  - Bỏ giải: giữ điểm theo vòng đã thắng; bỏ khi đã vào chung kết tính Á quân. **Mùa 1:** bỏ giải không cấp "hoàn thành" mới (không mở chặng cần đấu xong chặng đó), không xóa hoàn thành đã có. Mùa thử cũ tính bỏ sau một trận là đã đấu; các chặng đã hoàn thành theo cách cũ vẫn giữ.
+  - Hoàn thành: kết thúc một lượt bằng thắng hoặc thua trên sân.
 - **Nhánh đấu:** dựng lại từ `seed` cộng kết quả đã có, nên tải lại không đổi đối thủ. Đối thủ không trùng nhân vật đã khóa. Máy mạnh dần qua các vòng (`ramp`, cùng hệ số với Cúp); mọi trận chạm 11.
 
-## Lịch mùa thử (Trung đã duyệt trên #122)
+## Lịch Mùa 1 (coordination/WORLD-TOUR-8.md, Trung duyệt A–D)
 
-`SEASON` và `MASTERY` là bảng cấu hình, đổi được mà không sửa logic. Trung đã duyệt bảng dưới đây ([#122](https://github.com/ThuKiem/pik-game/issues/122#issuecomment-7825719485)). Chưa bật thưởng Sao hay tăng sức mạnh theo cấp: `rewardsPreview` luôn là `null`.
+`SEASON` và `MASTERY` là bảng cấu hình, đổi được mà không sửa logic. Địa điểm và độ khó đã duyệt; điểm và điều kiện chặng 5–8 là cấu hình thử cân bằng. Chưa bật thưởng Sao hay tăng sức mạnh theo cấp: `rewardsPreview` luôn là `null` (phần thưởng là WT3).
 
-Mốc 235 là á quân hai chặng đầu (70 + 165), nên người chưa có danh hiệu vẫn thử được giải đôi. Arena Finals vẫn cần 500 điểm và ít nhất 1 danh hiệu.
+| # | Chặng (`id`) | Địa điểm | Thể thức · mức | Sân (`court` → sân thử) | Điểm theo số trận thắng | Mở khi |
+|---|---|---|---|---|---|---|
+| 1 | Cipu Open (`cipu-open`) | Hà Nội | Đơn 4 · Vừa | `ciputra` | 40 / 70 / 100 | Mở sẵn |
+| 2 | Park Series (`park-series`) | Đà Nẵng | Đơn 8 · Vừa | `park` | 50 / 110 / 165 / 200 | Hoàn thành Cipu Open |
+| 3 | Lantern Masters (`lantern-masters`) | Hội An | Đôi 8 · Vừa | `lantern` | 80 / 180 / 280 / 350 | ≥ 235 điểm |
+| 4 | Vietnam Finals (`arena-finals`, giữ ID cũ) | TP.HCM | Đơn 8 · Khó | `hall` | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu Tour |
+| 5 | Singapore Open (`singapore-open`) | Singapore | Đôi 8 · Khó | `singapore` → `hall` | 140 / 320 / 480 / 600 | ≥ 900 điểm, hoàn thành Vietnam Finals |
+| 6 | Tokyo Masters (`tokyo-masters`) | Nhật Bản | Đơn 8 · Khó | `tokyo` → `lantern` | 170 / 400 / 600 / 750 | ≥ 1.350 điểm, hoàn thành Singapore Open |
+| 7 | Paris Invitational (`paris-invitational`) | Pháp | Đôi 8 · Khó | `paris` → `park` | 200 / 480 / 720 / 900 | ≥ 1.950 điểm, hoàn thành Tokyo Masters |
+| 8 | World Finals (`world-finals`) | New York | Đơn 8 · Pro | `newyork` → `hall` | 250 / 640 / 960 / 1.200 | ≥ 2.600 điểm, hoàn thành Paris, ≥ 1 cúp quốc tế |
 
-Tổng điểm là tổng thành tích tốt nhất của từng chặng. Đánh lại mà chỉ bằng thành tích cũ thì không cộng thêm. Giao diện nên ghi rõ số điểm còn thiếu (`unlockReason`) và kết quả cần cải thiện (`best`, `pointsTable`).
-
-| Chặng | Thể thức | Điểm theo số trận thắng (`pts`) | Mở khi |
-|---|---|---|---|
-| Cipu Open (`ciputra`) | Đơn · Dễ · 4 người | 40 / 70 / 100 | Mở sẵn |
-| Park Series (`park`) | Đơn · Vừa · 8 người | 50 / 110 / 165 / 200 | Đấu xong Cipu Open |
-| Lantern Masters (`lantern`) | Đôi · Vừa · 8 cặp | 80 / 180 / 280 / 350 | ≥ 235 điểm, không cần danh hiệu |
-| Arena Finals (`hall`) | Đơn · Khó · 8 người | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu |
-
+- **Vô địch liên tiếp:** 23 trận (14 đơn, 9 đôi), tổng 4.600 (`MAX_POINTS`): Việt Nam 1.150, quốc tế 3.450.
+- **Cúp tách** trong nước (`titlesVN`) và quốc tế (`titlesIntl`). Cúp để vào World Finals phải từ chặng 5, 6 hoặc 7.
+- **Sân:** `createWorldTour({ courts })` nhận danh sách sân đang có (mặc định `COURTS_NOW`). Chưa có sân quốc tế (WT5) thì `nextMatch.court` là sân thử, `courtTarget` là sân của chặng.
+- **Pro** chỉ dùng ở World Finals, không cần mở Pro ở Cúp và không tự mở Pro cho chế độ khác: phần nối trận phải cho `diff:'pro'` khi chơi Tour.
+- **Đồng đội:** `wtGetSummary().mates` và `wtGetEvent(id).suggestMate` (giải đôi) giữ đồng đội gần nhất của từng nhân vật để gợi ý lại (Singapore mời lại cặp Hội An).
+- **Điều kiện còn thiếu:** `unlockReason` (chữ) và `missing` (`{ points, done, titles, titlesIntl }`) để giao diện chỉ rõ.
+- **Không khóa lại:** chặng đã mở được ghi vào `open`.
 - **Thành thạo:** thắng +10 XP, thua +3, vô địch thêm +20. Cấp 1–5 ở mốc 0 / 50 / 150 / 300 / 500.
 - **Không khóa hành trình:** test WT8 kiểm mọi chặng mở được chỉ bằng thành tích của các chặng mở trước. Mọi chặng thi lại được không giới hạn.
 

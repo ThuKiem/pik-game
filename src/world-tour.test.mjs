@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createWorldTour, SEASON, MASTERY, WT_PUBLIC, storageKey, roundCount, roundName, masteryLevel } from '../site/world-tour.mjs';
+import { createWorldTour, SEASON, MASTERY, WT_PUBLIC, MAX_POINTS, COURTS_NOW, storageKey, roundCount, roundName, masteryLevel } from '../site/world-tour.mjs';
 
 const CHARS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens'];
 function mem(init = {}) {
@@ -112,7 +112,7 @@ test('WT6 điểm chặng = thành tích cao nhất; thi lại thấp hơn khôn
   w.wtStartEvent('park-series', 'truu'); play(w, 'park-series', true); play(w, 'park-series', true);
   const a = w.wtAbandonEvent('park-series');
   assert.equal(a.status, 'bo'); assert.equal(a.best, 165, 'đã vào chung kết: Á quân'); assert.equal(w.wtGetSummary().points, 265);
-  assert.equal(w.wtGetEvent('park-series').status, 'da-dau');
+  assert.equal(w.wtGetEvent('park-series').status, 'mo', 'Mùa 1: bỏ giải giữ điểm nhưng không tính hoàn thành');
   assert.equal(w.wtAbandonEvent('park-series'), null, 'không còn giải dở');
   // bỏ giải khi chưa đấu trận nào: không tính đã đấu, không điểm
   const w2 = mk(mem()); w2.wtStartEvent('cipu-open', 'moon');
@@ -123,7 +123,7 @@ test('WT6 điểm chặng = thành tích cao nhất; thi lại thấp hơn khôn
 test('WT7 điều kiện mở theo chuỗi và báo chặng vừa mở', () => {
   const w = mk(mem());
   const s0 = w.wtGetSummary();
-  assert.deepEqual(s0.events.map(e => e.status), ['mo', 'khoa', 'khoa', 'khoa']);
+  assert.deepEqual(s0.events.map(e => e.status), ['mo', 'khoa', 'khoa', 'khoa', 'khoa', 'khoa', 'khoa', 'khoa']);
   assert.equal(s0.events[1].unlockReason, 'Đấu xong Cipu Open');
   assert.equal(s0.nextEventId, 'cipu-open');
   w.wtStartEvent('cipu-open', 'moon');
@@ -143,15 +143,15 @@ test('WT7 điều kiện mở theo chuỗi và báo chặng vừa mở', () => {
   assert.equal(r2.points, 235); assert.deepEqual(r2.unlocked, [], 'thua chung kết: không cộng thêm');
   const s = w.wtGetSummary();
   assert.equal(s.events[2].status, 'mo');
-  assert.equal(s.events[3].unlockReason, 'Cần 500 điểm (còn 265) · Cần 1 danh hiệu');
+  assert.equal(s.events[3].unlockReason, 'Cần 500 điểm (còn 265) · Cần 1 danh hiệu Tour');
 });
 
 test('WT8 không bao giờ khóa hành trình: mọi chặng mở được chỉ bằng thành tích tối đa của các chặng mở trước', () => {
-  const best = {}, done = new Set(); let titles = 0, changed = true;
+  const best = {}, done = new Set(); let titles = 0, intl = 0, changed = true;
   const open = e => { const u = e.unlock || {}; const pts = Object.values(best).reduce((a, b) => a + b, 0);
-    return (u.done || []).every(d => done.has(d)) && pts >= (u.points || 0) && titles >= (u.titles || 0); };
+    return (u.done || []).every(d => done.has(d)) && pts >= (u.points || 0) && titles >= (u.titles || 0) && intl >= (u.titlesIntl || 0); };
   while (changed) { changed = false;
-    for (const e of SEASON.events) if (!done.has(e.id) && open(e)) { done.add(e.id); best[e.id] = e.pts[e.pts.length - 1]; titles++; changed = true; } }
+    for (const e of SEASON.events) if (!done.has(e.id) && open(e)) { done.add(e.id); best[e.id] = e.pts[e.pts.length - 1]; titles++; if (e.region === 'intl') intl++; changed = true; } }
   assert.deepEqual([...done].sort(), SEASON.events.map(e => e.id).sort());
   for (const e of SEASON.events) {
     assert.equal(e.pts.length, roundCount(e.size) + 1, e.id + ': mỗi kết cục một mức điểm');
@@ -159,12 +159,12 @@ test('WT8 không bao giờ khóa hành trình: mọi chặng mở được chỉ
   }
   // chạy thật: người chơi thua liên tục vẫn đi hết hành trình nhờ thi lại
   const w = mk(mem());
-  for (let i = 0; i < 40 && w.wtGetSummary().events.some(e => e.status !== 'vo-dich'); i++) {
+  for (let i = 0; i < 60 && w.wtGetSummary().events.some(e => e.status !== 'vo-dich'); i++) {
     const id = w.wtGetSummary().nextEventId, E = SEASON.events.find(e => e.id === id);
     w.wtStartEvent(id, 'su', E.dbl ? 'lyn' : undefined); champ(w, id);
   }
   assert.ok(w.wtGetSummary().events.every(e => e.status === 'vo-dich'));
-  assert.equal(w.wtGetSummary().points, 1150);
+  assert.equal(w.wtGetSummary().points, 4600);
 });
 
 test('WT9 hai giải cùng dở với hai nhân vật khác nhau; giải dở chơi gần nhất là activeEventId', () => {
@@ -249,14 +249,14 @@ test('WT14 tách biệt: module không chạm DOM, mạng, ví Sao hay khóa kh�
   for (const bad of ['document', 'window', 'localStorage', 'fetch(', 'STAR', 'pik_wallet', 'pik_tour', 'pik_cups', 'earn(']) assert.ok(!src.includes(bad), 'không dùng ' + bad);
   assert.equal(WT_PUBLIC, false);
   const html = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
-  assert.match(html, /id="hTourSlot" hidden/); assert.match(html, /worldTourOpen:false/);
+  assert.match(html, /id="hTourSlot"[^>]* disabled/); assert.match(html, /worldTourOpen:false/);
   const w = mk(mem()); w.wtStartEvent('cipu-open', 'moon');
   assert.equal(w.wtGetEvent('cipu-open').rewardsPreview, null, 'chưa có thưởng');
 });
 
-test('WT15 mốc Trung duyệt: 234 còn khóa Lantern Masters, 235 mở không cần danh hiệu; Arena Finals vẫn cần danh hiệu', () => {
-  assert.deepEqual(SEASON.events.map(e => e.unlock), [{}, { done: ['cipu-open'] }, { points: 235 }, { points: 500, titles: 1 }]);
-  assert.deepEqual(SEASON.events.map(e => e.pts), [[40, 70, 100], [50, 110, 165, 200], [80, 180, 280, 350], [120, 270, 410, 500]]);
+test('WT15 mốc Trung duyệt: 234 còn khóa Lantern Masters, 235 mở không cần danh hiệu; Vietnam Finals vẫn cần danh hiệu', () => {
+  assert.deepEqual(SEASON.events.slice(0, 4).map(e => e.unlock), [{}, { done: ['cipu-open'] }, { points: 235 }, { points: 500, titles: 1 }]);
+  assert.deepEqual(SEASON.events.slice(0, 4).map(e => e.pts), [[40, 70, 100], [50, 110, 165, 200], [80, 180, 280, 350], [120, 270, 410, 500]]);
   assert.deepEqual([MASTERY.win, MASTERY.loss, MASTERY.title, MASTERY.levels], [10, 3, 20, [0, 50, 150, 300, 500]]);
   const at = (a, b, titles = 0) => mk(mem({ 'pik_wt_v1:guest': JSON.stringify({ v: 1, season: 'thu-1',
     ev: { 'cipu-open': { best: a, titles, done: 1 }, 'park-series': { best: b, titles: 0, done: 1 } }, run: {}, mas: {}, last: null, used: [] }) }));
@@ -272,7 +272,137 @@ test('WT15 mốc Trung duyệt: 234 còn khóa Lantern Masters, 235 mở không 
   const big = t => mk(mem({ 'pik_wt_v1:guest': JSON.stringify({ v: 1, season: 'thu-1',
     ev: { 'cipu-open': { best: 70, titles: 0, done: 1 }, 'park-series': { best: 165, titles: 0, done: 1 }, 'lantern-masters': { best: t ? 350 : 280, titles: t, done: 1 } }, run: {}, mas: {}, last: null, used: [] }) }));
   assert.equal(big(0).wtGetSummary().points, 515);
-  assert.equal(big(0).wtGetEvent('arena-finals').unlockReason, 'Cần 1 danh hiệu');
+  assert.equal(big(0).wtGetEvent('arena-finals').unlockReason, 'Cần 1 danh hiệu Tour');
   assert.equal(big(0).wtStartEvent('arena-finals', 'moon').why, 'khoa');
   assert.equal(big(1).wtGetEvent('arena-finals').unlocked, true);
+});
+
+// ---------- WT1 Mùa 1: 8 chặng (coordination/WORLD-TOUR-8.md) ----------
+// ghi trạng thái v:2 sẵn để kiểm mốc
+const st2 = (ev, extra = {}) => mem({ 'pik_wt_v1:guest': JSON.stringify({ v: 2, season: 'mua-1', ev, run: {}, mas: {}, last: null, used: [], open: [], mates: {}, ...extra }) });
+const full = id => SEASON.events.find(e => e.id === id).pts.at(-1);
+
+test('WT1-1 lịch Mùa 1: 8 chặng, ID, địa điểm, thể thức, mức Vừa ×3 Khó ×4 Pro, điểm, điều kiện, 23 trận, tổng 4.600', () => {
+  assert.deepEqual(SEASON.events.map(e => e.id), ['cipu-open', 'park-series', 'lantern-masters', 'arena-finals', 'singapore-open', 'tokyo-masters', 'paris-invitational', 'world-finals']);
+  assert.deepEqual(SEASON.events.map(e => e.name), ['Cipu Open', 'Park Series', 'Lantern Masters', 'Vietnam Finals', 'Singapore Open', 'Tokyo Masters', 'Paris Invitational', 'World Finals']);
+  assert.deepEqual(SEASON.events.map(e => e.diff), ['mid', 'mid', 'mid', 'hard', 'hard', 'hard', 'hard', 'pro']);
+  assert.deepEqual(SEASON.events.map(e => e.dbl), [false, false, true, false, true, false, true, false]);
+  assert.deepEqual(SEASON.events.map(e => e.region), ['vn', 'vn', 'vn', 'vn', 'intl', 'intl', 'intl', 'intl']);
+  assert.deepEqual(SEASON.events.slice(4).map(e => e.pts), [[140, 320, 480, 600], [170, 400, 600, 750], [200, 480, 720, 900], [250, 640, 960, 1200]]);
+  assert.deepEqual(SEASON.events.slice(4).map(e => e.unlock), [{ points: 900, done: ['arena-finals'] }, { points: 1350, done: ['singapore-open'] },
+    { points: 1950, done: ['tokyo-masters'] }, { points: 2600, done: ['paris-invitational'], titlesIntl: 1 }]);
+  const games = SEASON.events.map(e => roundCount(e.size));
+  assert.equal(games.reduce((a, b) => a + b, 0), 23);
+  assert.equal(SEASON.events.filter(e => !e.dbl).reduce((n, e) => n + roundCount(e.size), 0), 14);
+  assert.equal(SEASON.events.filter(e => e.dbl).reduce((n, e) => n + roundCount(e.size), 0), 9);
+  assert.equal(MAX_POINTS, 4600);
+  assert.equal(SEASON.events.filter(e => e.region === 'vn').reduce((n, e) => n + e.pts.at(-1), 0), 1150);
+});
+
+test('WT1-2 đi trọn mùa: vô địch liên tiếp 23 trận, tổng 100 → 300 → 650 → 1.150 → 1.750 → 2.500 → 3.400 → 4.600; cúp tách trong nước và quốc tế', () => {
+  const w = mk(mem()), totals = [];
+  for (const E of SEASON.events) {
+    assert.equal(w.wtGetEvent(E.id).unlocked, true, E.id + ' mở đúng lúc');
+    assert.equal(w.wtStartEvent(E.id, 'moon', E.dbl ? 'kens' : undefined).ok, true);
+    let n = 0, r;
+    do { r = play(w, E.id, true); n++; } while (r.status === 'tiep');
+    assert.equal(n, roundCount(E.size)); totals.push(r.points);
+  }
+  assert.deepEqual(totals, [100, 300, 650, 1150, 1750, 2500, 3400, 4600]);
+  const s = w.wtGetSummary();
+  assert.deepEqual([s.titles, s.titlesVN, s.titlesIntl, s.pointsVN, s.pointsIntl, s.maxPoints], [8, 4, 4, 1150, 3450, 4600]);
+  assert.equal(s.mastery.moon.matches, 23);
+});
+
+test('WT1-3 mốc sát ngưỡng: 899/900 Singapore, 1.349/1.350 Tokyo, 1.949/1.950 Paris, 2.599/2.600 World Finals; thiếu "hoàn thành" vẫn khóa', () => {
+  const vn = { 'cipu-open': { best: 100, titles: 1, done: 1 }, 'park-series': { best: 200, titles: 1, done: 1 }, 'lantern-masters': { best: 350, titles: 1, done: 1 } };
+  const cases = [
+    ['singapore-open', { ...vn, 'arena-finals': { best: 249, titles: 0, done: 1 } }, 899, 'Cần 900 điểm (còn 1)'],
+    ['tokyo-masters', { ...vn, 'arena-finals': { best: 500, titles: 1, done: 1 }, 'singapore-open': { best: 199, titles: 0, done: 1 } }, 1349, 'Cần 1350 điểm (còn 1)'],
+    ['paris-invitational', { ...vn, 'arena-finals': { best: 500, titles: 1, done: 1 }, 'singapore-open': { best: 600, titles: 1, done: 1 }, 'tokyo-masters': { best: 199, titles: 0, done: 1 } }, 1949, 'Cần 1950 điểm (còn 1)'],
+  ];
+  for (const [id, ev, pts, why] of cases) {
+    const lo = mk(st2(ev));
+    assert.equal(lo.wtGetSummary().points, pts, id);
+    assert.equal(lo.wtGetEvent(id).unlockReason, why);
+    const key = Object.keys(ev).at(-1), hi = mk(st2({ ...ev, [key]: { ...ev[key], best: ev[key].best + 1 } }));
+    assert.equal(hi.wtGetEvent(id).unlocked, true, id + ' mở đúng ngưỡng');
+    // đủ điểm nhưng chưa hoàn thành chặng trước (chỉ có điểm từ lượt bỏ giải) thì vẫn khóa
+    const nd = mk(st2({ ...ev, [key]: { ...ev[key], best: ev[key].best + 1, done: 0 } }));
+    assert.equal(nd.wtGetEvent(id).unlocked, false, id + ' cần hoàn thành chặng trước');
+    assert.match(nd.wtGetEvent(id).unlockReason, /^Đấu xong /);
+  }
+  // World Finals: đủ 2.600 và hoàn thành Paris nhưng thiếu cúp quốc tế → khóa, chỉ rõ điều còn thiếu
+  const base = { ...vn, 'arena-finals': { best: 410, titles: 0, done: 1 }, 'singapore-open': { best: 480, titles: 0, done: 1 }, 'tokyo-masters': { best: 600, titles: 0, done: 1 }, 'paris-invitational': { best: 720, titles: 0, done: 1 } };
+  const noCup = mk(st2(base));
+  assert.equal(noCup.wtGetSummary().points, 2860);
+  const e = noCup.wtGetEvent('world-finals');
+  assert.equal(e.unlocked, false); assert.equal(e.unlockReason, 'Cần 1 cúp quốc tế (Singapore, Tokyo hoặc Paris)'); assert.deepEqual(e.missing, { titlesIntl: 1 });
+  // cúp trong nước không thay được cúp quốc tế
+  assert.equal(noCup.wtGetSummary().titlesVN, 3);
+  const cup = mk(st2({ ...base, 'tokyo-masters': { best: 750, titles: 1, done: 1 } }));
+  assert.equal(cup.wtGetEvent('world-finals').unlocked, true);
+  const lo = mk(st2({ ...base, 'tokyo-masters': { best: 750, titles: 1, done: 1 }, 'paris-invitational': { best: 200, titles: 0, done: 1 }, 'singapore-open': { best: 140, titles: 0, done: 1 } }));
+  assert.equal(lo.wtGetSummary().points, 2150, 'có cúp quốc tế nhưng thiếu điểm');
+  assert.match(lo.wtGetEvent('world-finals').unlockReason, /^Cần 2600 điểm/);
+});
+
+test('WT1-4 kịch bản cân bằng: á quân ba giải đầu 70 → 235 → 515 thiếu cúp; vô địch lại Cipu chỉ cộng 30 thành 545', () => {
+  const w = mk(mem());
+  const runner = (id, mate) => { w.wtStartEvent(id, 'ian', mate); let r; do r = play(w, id, true); while (r.status === 'tiep' && w.wtGetEvent(id).roundIdx < roundCount(SEASON.events.find(e => e.id === id).size) - 1); return play(w, id, false); };
+  assert.equal(runner('cipu-open').points, 70);
+  assert.equal(runner('park-series').points, 235);
+  assert.equal(runner('lantern-masters', 'su').points, 515);
+  const v = w.wtGetEvent('arena-finals');
+  assert.equal(v.unlocked, false); assert.equal(v.unlockReason, 'Cần 1 danh hiệu Tour');
+  w.wtStartEvent('cipu-open', 'ian'); const c = champ(w, 'cipu-open');
+  assert.equal(c.pointsGained, 30); assert.equal(c.points, 545); assert.deepEqual(c.unlocked, ['arena-finals']);
+});
+
+test('WT1-5 bỏ giải: giữ điểm, không cấp hoàn thành mới, không xóa hoàn thành cũ; đã mở thì không khóa lại', () => {
+  const w = mk(mem());
+  w.wtStartEvent('cipu-open', 'moon'); play(w, 'cipu-open', true);
+  const a = w.wtAbandonEvent('cipu-open');
+  assert.equal(a.best, 70); assert.equal(a.points, 70); assert.deepEqual(a.unlocked, [], 'bỏ Cipu sau một trận không mở Park Series');
+  assert.equal(w.wtGetEvent('park-series').unlocked, false);
+  w.wtStartEvent('cipu-open', 'moon'); play(w, 'cipu-open', false);
+  assert.equal(w.wtGetEvent('park-series').unlocked, true, 'đấu xong (thua) mới mở');
+  // hoàn thành rồi thì bỏ giải lượt sau không xóa
+  w.wtStartEvent('cipu-open', 'lyn'); play(w, 'cipu-open', true); w.wtAbandonEvent('cipu-open');
+  assert.equal(w.wtGetEvent('park-series').unlocked, true);
+  // đã mở một lần thì không khóa lại nếu dữ liệu điểm bị hạ (đổi cấu hình mùa)
+  const S = st2({ 'cipu-open': { best: 70, titles: 0, done: 1 }, 'park-series': { best: 165, titles: 0, done: 1 } });
+  const x = mk(S); assert.equal(x.wtGetEvent('lantern-masters').unlocked, true);
+  x.wtStartEvent('cipu-open', 'moon'); // ghi nhận chặng đã mở
+  const raw = JSON.parse(S.getItem('pik_wt_v1:guest')); raw.ev['park-series'].best = 100; S.setItem('pik_wt_v1:guest', JSON.stringify(raw));
+  assert.equal(mk(S).wtGetEvent('lantern-masters').unlocked, true, 'không khóa lại trong mùa');
+});
+
+test('WT1-6 nâng dữ liệu mùa thử 4 chặng (v:1, thu-1) lên Mùa 1: giữ điểm, cúp, hoàn thành, giải dở, thành thạo', () => {
+  const old = { v: 1, season: 'thu-1', ev: { 'cipu-open': { best: 100, titles: 1, done: 1 }, 'park-series': { best: 165, titles: 0, done: 1 } },
+    run: { 'lantern-masters': { id: 'x', eventId: 'lantern-masters', char: 'moon', mate: 'su', seed: 77, round: 1, res: [{ won: true, sa: 11, sb: 4 }], pend: null, n: 1, t: 5 } },
+    mas: { moon: { m: 6, w: 5, titles: 1, xp: 90 } }, last: null, used: ['x:0:1'] };
+  const S = mem({ 'pik_wt_v1:guest': JSON.stringify(old) });
+  const w = mk(S), s = w.wtGetSummary();
+  assert.equal(s.season, 'mua-1'); assert.equal(s.points, 265); assert.equal(s.titlesVN, 1);
+  assert.equal(s.activeEventId, 'lantern-masters'); assert.equal(s.mastery.moon.xp, 90);
+  assert.equal(w.wtGetEvent('lantern-masters').roundIdx, 1);
+  const r = play(w, 'lantern-masters', true);
+  assert.equal(r.eventId, 'lantern-masters'); assert.equal(JSON.parse(S.getItem('pik_wt_v1:guest')).v, 2);
+});
+
+test('WT1-7 giải đôi gợi ý lại đồng đội cũ; sân quốc tế dùng sân thử khi game chưa có sân đó; World Finals mức Pro', () => {
+  const w = mk(st2({ 'cipu-open': { best: 70, titles: 0, done: 1 }, 'park-series': { best: 165, titles: 0, done: 1 } }));
+  w.wtStartEvent('lantern-masters', 'moon', 'su');
+  assert.deepEqual(w.wtGetSummary().mates, { moon: 'su' });
+  assert.deepEqual(w.wtGetEvent('singapore-open').suggestMate, { moon: 'su' });
+  assert.equal(w.wtGetEvent('tokyo-masters').suggestMate, null, 'giải đơn không gợi ý');
+  const all = mk(st2({}, { open: SEASON.events.map(e => e.id) }));
+  const cfg = id => { all.wtStartEvent(id, 'lyn', SEASON.events.find(e => e.id === id).dbl ? 'kens' : undefined); return all.wtPlayNextMatch(id); };
+  assert.deepEqual(['singapore-open', 'tokyo-masters', 'paris-invitational', 'world-finals'].map(id => { const m = cfg(id); return [m.court, m.courtTarget]; }),
+    [['hall', 'singapore'], ['lantern', 'tokyo'], ['park', 'paris'], ['hall', 'newyork']]);
+  assert.equal(all.wtGetEvent('world-finals').nextMatch.diff, 'pro');
+  assert.ok(COURTS_NOW.includes(all.wtGetEvent('world-finals').court));
+  const wt5 = mk(st2({}, { open: ['tokyo-masters'] }), { courts: [...COURTS_NOW, 'tokyo'] });
+  wt5.wtStartEvent('tokyo-masters', 'su'); assert.equal(wt5.wtPlayNextMatch('tokyo-masters').court, 'tokyo', 'có sân Tokyo (WT5) thì dùng');
 });

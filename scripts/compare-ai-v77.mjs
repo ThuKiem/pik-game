@@ -66,7 +66,7 @@ function report(where, a, b) {
   if (JSON.stringify(o) !== JSON.stringify(n)) report('DIFF', o, n);
   for (const k of Object.keys(o)) for (const f of Object.keys(o[k])) if (!Object.is(o[k][f], n[k][f])) report('DIFF.' + k + '.' + f, o[k][f], n[k][f]);
   n.mid.err = 99;
-  if (shared.AI_LEVELS.mid.err !== 0.13 || load(newHtml, 'mid', false, [], 1).DIFF.mid.err !== 0.13) report('DIFF sửa được', 'độc lập', 'dùng chung');
+  if (load(newHtml, 'mid', false, [], 1).DIFF.mid.err !== shared.AI_LEVELS.mid.err) report('DIFF sửa được', 'độc lập', 'dùng chung');
 }
 
 for (const diff of ['easy', 'mid', 'hard', 'pro']) for (const dbl of [false, true]) {

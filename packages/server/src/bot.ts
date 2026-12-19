@@ -4,7 +4,7 @@
 // Ý định của bot đi qua đúng các bước kiểm của trọng tài như của người thật, nên bot không đánh được cú người không đánh được.
 
 import { AutoPlayer, type Action } from './autoplayer.ts';
-import { AI_LEVELS, COURT, pickIntent, pickKind, pickServe, type AiLevel, type Rand, type Side } from './shared.js';
+import { AI_LEVELS, COURT, RUN_L4, pickIntent, pickKind, pickServe, type AiLevel, type Rand, type Side } from './shared.js';
 import type { EngineEvent, MatchEngine } from './engine.ts';
 
 /** Chiều cao nhân vật dùng cho pickKind (mét). */
@@ -22,7 +22,7 @@ export class BotPlayer {
     const L = AI_LEVELS[level];
     this.auto = new AutoPlayer({
       side, rand,
-      maxSp: 4.2 * L.sp,
+      maxSp: 4.2 * RUN_L4 * L.sp,
       react: L.react,
       // mức dễ bỏ bóng nhiều hơn; Pro gần như không bỏ
       skip: Math.min(0.3, L.err * 0.9),

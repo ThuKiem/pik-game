@@ -243,3 +243,43 @@
  #duo .duoPriv .duoSlot>:nth-child(n+3){grid-column:1/-1}
  #duo .duoPriv .duoBot{font-size:10px;letter-spacing:0}
 }
+
+/* Sport B (Trung 19/12): cùng bảng màu với các màn con khác (sport-man-con.css). Chỉ đổi hình thức. */
+#duo{--d-night:#081428;--d-deep:#0c1d38;--d-card:#152c4d;--d-card-hi:#1b3860;--d-well:#0a1a33;--d-hair:#9cc0e829;--d-hair-2:#9cc0e847;--d-txt:#f3f7ff;--d-sub:#a9bfdc;--d-mut:#7f97b8;--d-lime:#c5ff3e;--d-on:#10210c;--d-gold:#ffc83d;
+ --d-sheen:linear-gradient(180deg,#ffffff0f,#ffffff00 46%);--d-lift:inset 0 1px 0 #ffffff17,0 10px 22px #04091266;--d-cta:linear-gradient(160deg,#ffd84a,#ff9a1f 85%);
+ background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38f2 220px,#0c1d38 300px,#081428 100%),url(../san/park-sun.webp) center top/max(100%,720px) auto no-repeat,#081428;color:var(--d-txt)}
+#duo button{border:1px solid var(--d-hair-2);box-shadow:var(--d-lift);background:var(--d-sheen),var(--d-card);color:var(--d-txt);font:700 16px "Be Vietnam Pro",sans-serif}
+#duo button:not(nav button):active{box-shadow:none}
+#duo h1{font:800 italic clamp(20px,6vw,26px)/1.12 "Exo 2","Be Vietnam Pro",sans-serif;text-transform:none;letter-spacing:.2px;color:var(--d-txt)}
+#duo .rnd{background:var(--d-sheen),var(--d-card)}
+#duo nav{background:var(--d-well);border:1px solid var(--d-hair);border-radius:12px;padding:3px;gap:3px;box-shadow:inset 0 2px 6px #00000059}
+#duo nav button+button{border-left:0}
+#duo nav button{border-radius:9px;color:var(--d-sub);background:transparent;box-shadow:none;font-weight:800}
+#duo nav button[aria-pressed=true],#duo nav button:disabled[aria-pressed=true]{background:linear-gradient(180deg,#d8ff6e,var(--d-lime) 60%);color:var(--d-on);box-shadow:inset 0 1px 0 #ffffff8c,0 0 0 1px #c5ff3e73,0 6px 16px #c5ff3e2e}
+.duoRank{background:var(--d-sheen),var(--d-card);border:1px solid var(--d-hair);box-shadow:var(--d-lift)}
+.duoCard,.duoSlot,.duoPair>div{border:1px solid var(--d-hair);background:var(--d-sheen),linear-gradient(175deg,var(--d-card-hi),var(--d-card) 60%);color:var(--d-txt);box-shadow:var(--d-lift)}
+#duo .duoTeam button,.duoPair>div,.duoSlot.empty,.duoCard.duoEmpty{border:1.5px dashed var(--d-hair-2);background:#0a1a3399;color:var(--d-sub);box-shadow:none}
+#duo img{background:#e9eef5}
+.duoCard strong,.duoSlot strong{font-family:"Exo 2","Be Vietnam Pro",sans-serif;font-style:italic;font-weight:800;color:var(--d-txt)}
+.duoCard span,.duoCard .duoState.on,.duoSlot .duoState.on{color:var(--d-lime)}
+.duoCard .duoState.off,.duoSlot .duoState.off{color:var(--d-mut)}
+#duo p{color:var(--d-sub)}
+#duo small{color:var(--d-mut)}
+#duo footer button{background:var(--d-cta);color:#3d2300;border:0;font:800 italic 20px "Exo 2","Be Vietnam Pro",sans-serif;box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #c2580a59,0 8px 20px #ff8a0a47}
+#duo #duoCopy,#duo #duoEnter{background:linear-gradient(180deg,#d8ff6e,var(--d-lime) 60%);color:var(--d-on)}
+#duo footer .duoLink,#duo .duoLink{background:none;border:0;box-shadow:none;color:var(--d-sub);font:700 14px "Be Vietnam Pro",sans-serif;text-decoration:underline}
+#duo footer button:disabled{background:#22385a;color:var(--d-mut);box-shadow:none}
+.duoTimer{background:var(--d-well);border:1px solid var(--d-hair-2);color:var(--d-gold);font-family:"Exo 2","Be Vietnam Pro",sans-serif;font-style:italic;box-shadow:inset 0 2px 6px #00000059}
+.duoTimer svg{fill:var(--d-gold)}
+.duoVersus i{color:var(--d-lime)}
+#duoCodeIn{background:var(--d-well);color:var(--d-txt);border:1px solid var(--d-hair-2);box-shadow:inset 0 2px 6px #00000059}
+#duoCodeIn::placeholder{color:#3a5274}
+.duoCodeRow div{background:var(--d-well);border-color:var(--d-hair-2);color:var(--d-txt)}
+.duoMmr{color:var(--d-gold)}
+.duoCard .duoState,.duoSlot .duoState{background:var(--d-well);color:var(--d-sub)}
+.duoCard .duoState.on,.duoSlot .duoState.on{background:#c5ff3e1f;color:var(--d-lime)}
+.duoCard .duoState.off,.duoSlot .duoState.off{background:#ff8e8e1f;color:#ff8e8e}
+#duo footer button.duoOn{background:linear-gradient(180deg,#d8ff6e,var(--d-lime) 60%);color:var(--d-on)}
+#duo footer .duoLink,#duo .duoLink{min-height:44px}
+#duo .rnd{color:var(--d-txt)}
+#duo .rnd svg{stroke:var(--d-txt);fill:none}

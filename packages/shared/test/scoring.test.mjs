@@ -57,13 +57,34 @@ test('Đôi: bên giao ghi điểm thì người giao đổi ô với đồng đ
   }
 });
 
-test('Nhanh, đôi: bên nhận ghi điểm thì người đứng đúng ô theo điểm giao (chẵn phải, lẻ trái)', () => {
-  const even = scorePoint(dbl('fast', [3, 4], 1, 1, 'B1', ['A1', 'B1']), 0, mate);
+test('Nhanh, đôi: bên nhận ghi điểm thì đổi ô theo điểm đội, người đứng ô phải giao (USA Pickleball 2026, 14.A.4, 5.B.3)', () => {
+  // A: 3 điểm (lẻ) nên A1 (người giao đầu của A) đứng ô trái; B đang giao. A thắng pha → 4 (chẵn): A1 về ô phải và giao.
+  const even = scorePoint(dbl('fast', [3, 4], 1, 1, 'B1', ['A2', 'B1']), 0, mate);
   assert.deepEqual(even.score, [4, 4]);
   assert.equal(even.server, 0);
   assert.deepEqual(even.doubles, { num: 1, sv: 'A1', right: ['A1', 'B1'] });
-  const odd = scorePoint(dbl('fast', [4, 4], 1, 2, 'B2', ['A1', 'B1']), 0, mate);
-  assert.deepEqual(odd.doubles, { num: 1, sv: 'A2', right: ['A1', 'B1'] });
+  // A: 4 điểm (chẵn), A1 ô phải. A thắng pha → 5 (lẻ): A1 sang ô trái, A2 đứng ô phải và giao từ ô phải.
+  const odd = scorePoint(dbl('fast', [4, 4], 1, 1, 'B1', ['A1', 'B1']), 0, mate);
+  assert.deepEqual(odd.score, [5, 4]);
+  assert.deepEqual(odd.doubles, { num: 1, sv: 'A2', right: ['A2', 'B1'] });
+});
+
+test('Nhanh, đôi: mọi chuỗi pha giữ đúng vị trí theo điểm; đổi giao luôn bắt đầu từ ô phải', () => {
+  // người giao đầu mỗi đội: A1, B1 (ô phải lúc 0–0)
+  const first = ['A1', 'B1'];
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let g = 0; g < 200; g++) {
+    let s = dbl('fast', [0, 0], 0, 2, 'A1', ['A1', 'B1']);
+    for (let i = 0; i < 40; i++) {
+      const w = rnd() < 0.5 ? 0 : 1, r = scorePoint(s, w, mate);
+      for (const t of [0, 1]) assert.equal(r.doubles.right[t] === first[t], r.score[t] % 2 === 0, `đội ${t} ở ${r.score}: người giao đầu đứng ô phải khi điểm chẵn (5.B.3)`);
+      if (w !== s.server) assert.equal(r.doubles.sv, r.doubles.right[w], 'đổi giao: người đứng ô phải giao (14.A.4)');
+      else assert.equal(r.doubles.sv, s.doubles.sv, 'bên giao thắng: cùng người giao tiếp');
+      s = { ...s, score: r.score, server: r.server, doubles: r.doubles };
+      if (r.finished) break;
+    }
+  }
 });
 
 test('Hết trận ở 11 khi hơn 2 điểm; 11–10 chưa hết, có điểm quyết định', () => {

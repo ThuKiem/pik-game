@@ -22,8 +22,8 @@ export const SHOT_SPREAD: Readonly<Record<ShotKind | 'serve', number>> = Object.
   drive: 2, dink: 1, drop: 1.3, lob: 1.6, smash: 1.5, short: 1, slice: 1.5, serve: 1.4,
 });
 
-/** Khoảng thả nút được chấm Chuẩn, giây trước lúc chạm (WIN trong game). */
-export const TIMING_WINDOW: Readonly<Record<AiLevel, number>> = Object.freeze({ easy: 0.6, mid: 0.4, hard: 0.28, pro: 0.18 });
+/** Khoảng thả nút được chấm Chuẩn, giây trước lúc chạm (WIN trong game). Trung 19/12/2026: gấp đôi (trước: 0,6 / 0,4 / 0,28 / 0,18). */
+export const TIMING_WINDOW: Readonly<Record<AiLevel, number>> = Object.freeze({ easy: 1.2, mid: 0.8, hard: 0.56, pro: 0.36 });
 
 /** Xác suất hỏng cơ sở của người chơi theo mức (MISS trong game). Mức Dễ không hỏng. */
 export const MISS_RATE: Readonly<Partial<Record<AiLevel, Readonly<{ ok: number; off: number }>>>> = Object.freeze({
@@ -35,6 +35,89 @@ const LOWK: Partial<Record<string, number>> = { dink: 1, drop: 1, short: 1 };
 
 /** Bóng trong sân (có lề m). */
 export const inCourt = (p: Vec3, m = 0): boolean => Math.abs(p.x) <= COURT.W / 2 + m && Math.abs(p.z) <= COURT.L / 2 + m;
+
+// ---- Phán quyết luật (USA Pickleball 2026). Dùng chung cho game offline, trận 2 máy và máy chủ Online.
+/**
+ * Quy ước biên (dùng chung mọi vạch): bóng **chạm** vạch khi khoảng cách từ tâm bóng tới mép vạch ≤ bán kính bóng;
+ * đúng bằng bán kính là đang chạm. Chân chạm vạch bếp khi khoảng cách từ tâm người tới mép vạch ≤ FOOT_REACH.
+ */
+/** Bóng chạm vạch là trong (3.A.4.f, 8.E): xét mép bóng, tức tâm bóng cách vùng sân không quá bán kính bóng. */
+export const LINE_MARGIN = PHYS.BR;
+/** Lần nảy đầu của bóng (không phải quả giao) có trong sân không. */
+export const ballIn = (p: Vec3): boolean => inCourt(p, LINE_MARGIN);
+/**
+ * Lý do quả giao hỏng, null nếu hợp lệ (7.E, 8.C): 'out' rơi ngoài sân; 'kitchen' chạm vùng bếp hoặc vạch bếp
+ * (vạch bếp thuộc vùng bếp); 'court' sai ô chéo. Vạch giữa thuộc cả hai ô giao nên chạm vạch giữa là trong.
+ * serveX: x của người giao (ô chéo là phía x ngược dấu).
+ */
+export function serveFault(p: Vec3, serveX: number): 'out' | 'kitchen' | 'court' | null {
+  if (!ballIn(p)) return 'out';
+  if (Math.abs(p.z) <= COURT.K + LINE_MARGIN) return 'kitchen';
+  if (p.x * Math.sign(serveX) > LINE_MARGIN) return 'court';
+  return null;
+}
+/** Quả giao hợp lệ. */
+export const serveIn = (p: Vec3, serveX: number): boolean => serveFault(p, serveX) === null;
+/**
+ * Khoảng từ tâm người tới mép bàn chân phía lưới (m). Vị trí người chơi trong game và trên máy chủ là tâm người,
+ * nên chân chạm vùng bếp hoặc vạch bếp (11.A.1) khi tâm cách mép vạch bếp không quá mức này. Xa hơn là cả hai chân
+ * đã ra khỏi bếp, đủ điều kiện vô lê lại (11.A.3).
+ */
+export const FOOT_REACH = 0.15;
+/** Chân đang chạm vùng bếp (gồm vạch bếp). z: tâm người. */
+export const touchesKitchen = (z: number): boolean => Math.abs(z) <= COURT.K + FOOT_REACH;
+/** Chỗ dừng tự động ngoài bếp (game tự chạy người): cách biên chạm bếp 1 cm. */
+export const KITCHEN_STOP = COURT.K + FOOT_REACH + 0.01;
+/** Chỗ đứng gần lưới nhất khi vô lê: ngoài vùng bếp, chừa 5 cm. */
+export const VOLLEY_STAND = COURT.K + FOOT_REACH + 0.05;
+/**
+ * Đà sau vô lê (11.A.2): trong khoảng này (giây) sau cú vô lê, chân người vô lê chạm vùng bếp là lỗi.
+ * Hết khoảng này coi như đã đứng vững. Giới hạn: chỉ xét khi bóng còn sống (chưa xử lỗi sau khi pha đã kết thúc).
+ */
+export const MOMENTUM_WINDOW = 0.8;
+
+/**
+ * Bóng trúng người (USA Pickleball 2026, 10.C.3): bóng còn sống chạm thân người, quần áo hay vật mang theo (trừ vợt
+ * và bàn tay cầm vợt) thì đội của người đó mất pha bóng, dù bóng đang bay ra ngoài, trước hay sau khi nảy.
+ * Thân người là trụ đứng tâm ở vị trí người, bán kính BODY_R, cao BODY_H (m), tỉ lệ theo chiều cao nhân vật.
+ * BODY_R lấy theo nửa bề dày ngực (khoảng 0,24 m): game đặt chỗ chạm vợt cách tâm người 0,19–0,35 m về phía bóng tới,
+ * nên trụ to hơn sẽ bắt nhầm cú đánh thường thành trúng người. Máy chủ không biết nhân vật nên dùng chiều cao mặc định BODY_H.
+ */
+export const BODY_R = 0.12;
+export const BODY_H = 1.7;
+/** Ngay sau cú đánh, bóng còn sát người vừa đánh: không tính trúng chính người đó trong khoảng này (giây). */
+export const BODY_GRACE = 0.25;
+/**
+ * Bóng tới sát thân ngay trước lúc chạm vợt (đang vung, vợt chặn trước người): trong khoảng này (giây) trước lúc chạm vợt
+ * thì tính là chạm vợt, không phải trúng người. Máy chủ: cú đánh của chính người bị trúng, chạm trước BODY_TOL giây sau
+ * lúc trúng, vẫn hợp lệ.
+ */
+export const BODY_TOL = 0.05;
+/**
+ * Bóng đi từ a tới b (một bước mô phỏng) có chạm thân người đứng ở pos, cao h không. Trả tỉ lệ f trong [0, 1]
+ * trên đoạn a→b lúc mép bóng chạm thân (0 nếu đã chạm từ đầu), hoặc -1. Xét theo mép bóng (cộng bán kính bóng).
+ */
+export function bodyCross(a: Vec3, b: Vec3, pos: { x: number; z: number }, h = BODY_H): number {
+  const R = BODY_R * h / BODY_H + PHYS.BR;
+  const ax = a.x - pos.x, az = a.z - pos.z, dx = b.x - a.x, dz = b.z - a.z;
+  const A = dx * dx + dz * dz, Bq = ax * dx + az * dz, C = ax * ax + az * az - R * R;
+  // khoảng [f1, f2] của đoạn nằm trong trụ (theo mặt bằng)
+  let f1: number, f2: number;
+  if (A < 1e-12) { if (C > 0) return -1; f1 = 0; f2 = 1; }
+  else {
+    const disc = Bq * Bq - A * C;
+    if (disc < 0) return -1;
+    const r = Math.sqrt(disc);
+    f1 = Math.max(0, (-Bq - r) / A); f2 = Math.min(1, (-Bq + r) / A);
+    if (f1 > f2) return -1;
+  }
+  // lúc sớm nhất trong khoảng đó mà bóng ở trong chiều cao thân (bóng rơi từ trên đầu xuống cũng tính)
+  const top = h + PHYS.BR, ya = a.y + (b.y - a.y) * f1, yb = a.y + (b.y - a.y) * f2;
+  const ok = (y: number) => y < top && y > -PHYS.BR;
+  if (ok(ya)) return f1;
+  if (!ok(yb) || ya < top) return -1;
+  return f1 + (f2 - f1) * (ya - top) / (ya - yb);
+}
 
 /** Vận tốc bay thẳng (không cản gió) để tới tgt sau T giây. */
 export function shotVel(from: Vec3, tgt: Vec3, T: number): Vec3 {
@@ -65,6 +148,34 @@ export function flight(from: Vec3, v: Vec3, w: number): Flight {
     if (netY === null && Math.sign(z0) !== Math.sign(s.p.z)) netY = s.p.y;
   }
   return { p: hit || s.p, t, netY };
+}
+
+/**
+ * Độ cao vượt lưới tối thiểu của cú tốt (tâm bóng trên mép lưới, m). Ba cấu hình đã thử (#131); Trung chốt C ngày 19/12/2026:
+ * - A: 0,12 m mọi cú (như v.130 trở về trước).
+ * - B: ngẫu nhiên đều 2–5 cm mọi cú, cả giao bóng.
+ * - C: theo loại cú: drive, smash 2–5 cm; slice 5–8 cm; dink, drop 12 cm; lob giữ quỹ đạo hiện tại (12 cm).
+ *   Giao bóng và short (cú ngắn chéo) chưa được nêu nên giữ 12 cm.
+ * Dưới bán kính bóng (0,037 m) là bóng sượt mép. Đây chỉ là mức tối thiểu: cú bổng, lốp vẫn cao như cũ.
+ * Cú hỏng (netV, miss) không dùng mức này. Mỗi cú luôn lấy đúng một số từ nguồn ngẫu nhiên riêng (kể cả A) để các cấu hình
+ * dùng chung chuỗi ngẫu nhiên còn lại của trận (độ tản, cú hỏng, máy) và so sánh được với nhau.
+ */
+export const CLR_MIN = 0.02;
+export const CLR_MAX = 0.05;
+export type ClrMode = 'A' | 'B' | 'C';
+export const CLR_MODES: readonly ClrMode[] = Object.freeze(['A', 'B', 'C'] as ClrMode[]);
+/** Cấu hình đang dùng khi không chỉ định: Trung chốt C ngày 19/12/2026 sau thử 600 trận (#131). */
+export const CLR_DEFAULT: ClrMode = 'C';
+export function netClr(rand: Rand): number { return CLR_MIN + rand() * (CLR_MAX - CLR_MIN); }
+/** Mức vượt lưới tối thiểu cho cú kind ('serve' khi giao) theo cấu hình mode. Luôn lấy đúng một số từ rand. */
+export function shotClr(kind: string, rand: Rand, mode: ClrMode = CLR_DEFAULT): number {
+  const u = rand();
+  if (mode === 'B') return CLR_MIN + u * (CLR_MAX - CLR_MIN);
+  if (mode === 'C') {
+    if (kind === 'drive' || kind === 'smash') return CLR_MIN + u * (CLR_MAX - CLR_MIN);
+    if (kind === 'slice') return 0.05 + u * 0.03;
+  }
+  return 0.12;
 }
 
 /** Tìm vận tốc đánh để bóng (có cản gió, xoáy) rơi đúng (tx, tz), qua lưới cao hơn clr. */
@@ -159,6 +270,8 @@ export function gradeRelease(rel: number | null | undefined, level: AiLevel, aim
 export function missWhy(kind: string, gr: Grade | null, lv: string, rand: Rand): 'long' | 'net' | 'wide' | 'edge' | null {
   const M = MISS_RATE[lv as AiLevel];
   if (!M || !gr || !['ok', 'early', 'late'].includes(gr.g)) return null;
+  // Trung 19/12/2026: canh Chuẩn thì cú đánh không thể hỏng (kể cả ngắm quá tay hay sát vạch)
+  if (gr.g === 'ok') return null;
   const a = Math.abs(gr.aim || 0), ov = gr.ov || 0;
   if (ov > 0 && rand() < Math.min(0.95, ov * 1.6 * (lv === 'pro' ? 1.25 : 1))) return 'wide';
   if (gr.g === 'early') return rand() < M.off * clamp(0.7 + (gr.e || 0) / 0.4, 0.6, 1.4) ? 'long' : null;
@@ -218,6 +331,12 @@ export function serveContact(server: Side, ownScore: number): Vec3 {
 }
 
 export interface ShotInput {
+  /** Nguồn ngẫu nhiên riêng cho độ cao vượt lưới (shotClr); không có thì dùng rand. */
+  clrRand?: Rand;
+  /** Cấu hình độ cao vượt lưới; không có thì CLR_DEFAULT. */
+  clrMode?: ClrMode;
+  /** L4: cú lao người (ngoài tầm với thường): thành bóng bổng yếu rơi giữa sân. */
+  lunge?: boolean;
   /** true: cú giao (intent là kiểu giao giu, tan, bat). */
   serve: boolean;
   /** Loại cú (bỏ qua khi giao). Smash ở điểm chạm thấp đổi thành Drive. */
@@ -266,7 +385,10 @@ export function humanShot(q: ShotInput): ShotOutput {
     if (kind === 'smash' && !canSmash(F)) kind = 'drive';
     ax = Math.abs(q.aim) > 0.2 ? q.aim : straightAx(F);
   }
+  // L4 (Trung 19/12): cú lao người chỉ cứu thành bóng bổng yếu rơi giữa sân, như lao người cứu bóng trong game
+  if (q.lunge && !q.serve) kind = 'lob';
   const plan = shotTarget(kind, intent, ax, F, s, q.serveX, rand);
+  if (q.lunge && !q.serve) { plan.tx = ax * COURT.W * 0.25; plan.tz = o * (COURT.K + 0.5 + rand() * 1.8); plan.T = 1.6 + rand() * 0.25; plan.w = 0; }
   const gr = q.serve ? null : (q.grade || { g: 'late', sp: 0.3, aim: q.aim });
   const sp = q.serve ? ({ giu: 0.05, tan: 0.12, bat: 0.14 } as Record<string, number>)[intent] ?? 0.05 : gr!.sp;
   const spm = SHOT_SPREAD[kind as ShotKind | 'serve'] ?? 1;
@@ -279,7 +401,7 @@ export function humanShot(q: ShotInput): ShotOutput {
     if (miss) shotMiss(miss, kind, o, F, plan, gr!.aim, rand);
     else shotSafe(plan, o);
   }
-  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, 0.12);
+  const v = plan.netV || aimShot(F, plan.tx, plan.tz, plan.T, plan.w, shotClr(kind, q.clrRand ?? rand, q.clrMode));
   return { kind, v: copy(v), w: plan.netV ? 0 : plan.w, miss, plan };
 }
 
@@ -353,8 +475,7 @@ export function callBounce(p: Vec3, by: Side, bounces: number, hits: number, net
   const other: Side = (1 - by) as Side;
   if (side === by) return { winner: other, reason: netted ? 'Chạm lưới' : 'Lỗi' };
   if (bounces === 0) {
-    let ok = inCourt(p, 0.02);
-    if (ok && hits === 1) ok = Math.abs(p.z) > COURT.K && Math.sign(p.x) !== Math.sign(serveX);
+    const ok = hits === 1 ? serveIn(p, serveX) : ballIn(p);
     if (!ok) return { winner: side, reason: hits === 1 ? 'Giao hỏng' : 'Ra ngoài' };
     return null;
   }
@@ -364,6 +485,48 @@ export function callBounce(p: Vec3, by: Side, bounces: number, hits: number, net
 /** Bóng bay quá xa sân: pha bóng kết thúc (như game: quá 9 m ngoài vạch). */
 export const farOut = (p: Vec3): boolean => Math.abs(p.z) > COURT.L / 2 + 9 || Math.abs(p.x) > COURT.W / 2 + 9;
 
+/**
+ * L4 (Trung duyệt A+B+C ngày 18/12/2026): tốc độ chạy và lao người, cùng giới hạn cho người và Bot, game và máy chủ.
+ * - RUN_BASE: tốc độ chạy tối đa gốc (m/s) nhân hệ số tốc độ của nhân vật; RUN_L4: +10%.
+ * - LUNGE: vươn thêm (m, nhân tầm với của nhân vật) khi lao người đón bóng ngoài tầm với thường.
+ * - Sau cú lao: hồi phục LUNGE_REC giây, tốc độ chạy còn LUNGE_SLOW; đang hồi phục thì không lao tiếp.
+ * - Cú lao (Trung 19/12) chỉ cứu thành bóng bổng yếu rơi giữa sân; không lao để đỡ cú đập. Sau cú vung, nhân vật vẫn tự nhích nốt đoạn ngắn như trước.
+ * - LUNGE_SLOWBALL, LUNGE_SPREAD: không còn dùng (giữ để không đổi giao diện lõi).
+ */
+export const RUN_BASE = 3.9;
+export const RUN_L4 = 1.1;
+export const LUNGE = 0.5;
+export const LUNGE_REC = 0.45;
+export const LUNGE_SLOW = 0.5;
+export const LUNGE_SLOWBALL = 1.08;
+export const LUNGE_SPREAD = 0.35;
+
+/** Người đứng yên ở pos có bị bóng trên đường bay tr trúng trong khoảng [from, to] (giây từ lúc rời vợt) không. */
+export function pathHits(tr: Trajectory, from: number, to: number, pos: { x: number; z: number }, h = BODY_H): boolean {
+  tr.extend(to);
+  for (let i = Math.max(0, Math.floor(from / RALLY_DT)); i < tr.steps && i * RALLY_DT < to; i++) {
+    if (bodyCross(tr.states[i].p, tr.states[i + 1].p, pos, h) >= 0) return true;
+  }
+  return false;
+}
+
+/**
+ * Chỗ đứng gần want nhất mà bóng không trúng người trong [from, to] (né bóng, 10.C.3): lệch ngang so với hướng bóng bay,
+ * thử từ gần tới xa, không sang sân bên kia. Không né được thì giữ want.
+ */
+export function dodgeSpot(tr: Trajectory, from: number, to: number, want: { x: number; z: number }, h = BODY_H): { x: number; z: number } {
+  if (!pathHits(tr, from, to, want, h)) return want;
+  const st = tr.at(Math.max(from, 0));
+  const vx = st.v.x, vz = st.v.z, n = Math.hypot(vx, vz) || 1;
+  const px = -vz / n, pz = vx / n, s = Math.sign(want.z) || 1;
+  for (const d of [0.35, -0.35, 0.6, -0.6, 0.9, -0.9, 1.3, -1.3]) {
+    const c = { x: want.x + px * d, z: want.z + pz * d };
+    if (c.z * s < 0.1) continue;
+    if (!pathHits(tr, from, to, c, h)) return c;
+  }
+  return want;
+}
+
 /** Chỗ và lúc nên chạm bóng cho người ở phía side (dùng cho máy, bot và nút Tự chạy). */
 export interface ContactPlan {
   /** Thời điểm chạm, tính từ lúc bóng rời vợt (giây). */
@@ -372,6 +535,8 @@ export interface ContactPlan {
   P: Vec3;
   /** Đánh bóng chưa nảy (vô lê). */
   volley: boolean;
+  /** L4: phải lao người (vươn thêm LUNGE) mới tới. */
+  lunge?: boolean;
 }
 
 /**
@@ -380,13 +545,14 @@ export interface ContactPlan {
  * from: thời điểm bắt đầu xét (giây từ lúc rời vợt). pos: vị trí người, maxSp: tốc độ chạy, react: thời gian phản xạ.
  * Trả null khi bóng sẽ ra ngoài hoặc không qua lưới (để bóng đi là hơn).
  */
-export function planContact(tr: Trajectory, side: Side, hits: number, pos: { x: number; z: number }, maxSp: number, react = 0, from = 0, allowVolley = true): ContactPlan | null {
+export function planContact(tr: Trajectory, side: Side, hits: number, pos: { x: number; z: number }, maxSp: number, react = 0, from = 0, allowVolley = true, lunge = 0): ContactPlan | null {
   const s = sideSign(side);
   tr.extend(4);
   let firstBounce: Bounce | null = null;
   for (const b of tr.bounces) { if (b.p.z * s > 0) { firstBounce = b; break; } if (b.p.z * s <= 0) return null; }
   if (firstBounce && !inCourt(firstBounce.p, 0.02)) return null;
-  const reach = (P: Vec3, dt: number) => Math.max(0, Math.hypot(P.x - pos.x, P.z - pos.z) - 0.9) / maxSp + react <= dt - from;
+  const reachW = (P: Vec3, dt: number, extra: number) => Math.max(0, Math.hypot(P.x - pos.x, P.z - pos.z) - 0.9 - extra) / maxSp + react <= dt - from;
+  const reach = (P: Vec3, dt: number) => reachW(P, dt, 0);
   const cands: ContactPlan[] = [];
   for (let i = Math.ceil(from / RALLY_DT); i <= tr.steps; i++) {
     const st = tr.states[i], dt = i * RALLY_DT, P = st.p;
@@ -397,5 +563,10 @@ export function planContact(tr: Trajectory, side: Side, hits: number, pos: { x: 
     if (bounced && st.v.y < 0 && P.y >= 0.3 && P.y <= 1.1) cands.push({ dt, P: copy(P), volley: false });
     if (firstBounce && tr.bounces.some((b) => b.dt > firstBounce!.dt && b.dt <= dt)) break;
   }
-  return cands.find((c) => reach(c.P, c.dt)) || cands.find((c) => !c.volley) || null;
+  // L4: không kịp với tầm thường thì lao (vươn thêm lunge m) nếu kịp
+  const normal = cands.find((c) => reach(c.P, c.dt));
+  if (normal) return normal;
+  const lg = lunge > 0 ? cands.find((c) => reachW(c.P, c.dt, lunge)) : undefined;
+  if (lg) return { ...lg, lunge: true };
+  return cands.find((c) => !c.volley) || null;
 }

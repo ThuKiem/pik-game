@@ -988,3 +988,435 @@
     transition: none;
   }
 }
+
+/* ==================== ĐỒNG BỘ SPORT CHO CHỌN NHÂN VẬT (#pick.sp-sub) & THIẾT LẬP TRẬN (#setup.sp-sub) ==================== */
+.scr.sp-sub .top .ttl {
+  flex: 1;
+  text-align: center;
+  padding-right: var(--sp-tap);
+  font: 800 22px/1.05 var(--sp-font-head);
+  color: var(--sp-white);
+  letter-spacing: .5px;
+  text-shadow: 0 2px 8px rgba(7, 13, 28, .45);
+}
+.scr.sp-sub .lbl {
+  color: var(--sp-white-muted);
+  font: 700 12px/1.2 var(--sp-font-body);
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.scr.sp-sub .cta {
+  width: 100%;
+  min-height: 52px;
+  border: 0;
+  border-radius: var(--sp-rad);
+  background: var(--sp-cta-bg);
+  color: var(--sp-ink);
+  font: 800 16px/1.1 var(--sp-font-body);
+  box-shadow: var(--sp-sh-cta);
+}
+.scr.sp-sub .cta:hover:not(:disabled) {
+  background: var(--sp-cta-hover);
+}
+.scr.sp-sub .link {
+  background: transparent;
+  border: 1.5px solid var(--sp-border);
+  color: var(--sp-white-soft);
+  border-radius: var(--sp-rad);
+  min-height: var(--sp-tap);
+  font: 700 14px/1.1 var(--sp-font-body);
+  box-shadow: none;
+}
+.scr.sp-sub .link:hover {
+  background: rgba(255, 255, 255, .08);
+  border-color: var(--sp-border-strong);
+}
+
+/* --- #pick.sp-sub --- */
+#pick.sp-sub > .col {
+  gap: 10px;
+}
+#pick.sp-sub #cards {
+  gap: 8px;
+}
+#pick.sp-sub #cards .card {
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  box-shadow: var(--sp-sh-sm);
+  color: var(--sp-white);
+  padding: 6px 6px 8px;
+}
+#pick.sp-sub #cards .card img {
+  border-radius: 9px;
+}
+#pick.sp-sub #cards .card b {
+  color: var(--sp-white);
+  font: 800 14px/1.15 var(--sp-font-body);
+}
+#pick.sp-sub #cards .card span {
+  color: var(--sp-white-muted);
+  font: 600 11px/1.2 var(--sp-font-body);
+}
+#pick.sp-sub #cards .card[aria-pressed=true] {
+  background: linear-gradient(180deg, rgba(30, 51, 97, .96) 0%, rgba(16, 28, 56, .98) 100%);
+  border: 2px solid var(--sp-lime);
+  box-shadow: 0 0 0 2px rgba(216, 248, 56, .22), var(--sp-sh-md);
+}
+#pick.sp-sub #cards .card[aria-pressed=true] b {
+  color: var(--sp-lime);
+}
+#pick.sp-sub .trait {
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  padding: 12px;
+  color: var(--sp-white);
+  box-shadow: var(--sp-sh-sm);
+}
+#pick.sp-sub .trait .th {
+  color: var(--sp-white);
+  font: 800 15px/1.2 var(--sp-font-body);
+}
+#pick.sp-sub .trait .th span {
+  color: var(--sp-lime);
+  font: 600 12px/1.2 var(--sp-font-body);
+}
+#pick.sp-sub .trait .bars span {
+  color: var(--sp-white-soft);
+  font: 700 12px/1.2 var(--sp-font-body);
+}
+#pick.sp-sub .trait .bar {
+  background: rgba(255, 255, 255, .16);
+  border: 0;
+  height: 8px;
+  border-radius: 999px;
+}
+#pick.sp-sub .trait .bar i {
+  background: linear-gradient(90deg, var(--sp-lime) 0%, var(--sp-lime-hi) 100%);
+  border-radius: 999px;
+}
+#pick.sp-sub .trait p {
+  color: var(--sp-white-soft);
+  font: 500 12.5px/1.45 var(--sp-font-body);
+}
+#pick.sp-sub .trait p b {
+  color: var(--sp-gold);
+}
+#pick.sp-sub .sp-pick-act {
+  display: flex;
+  gap: 8px;
+}
+#pick.sp-sub .sp-pick-act .sp-btn-sec {
+  flex: 0 0 auto;
+  min-width: 96px;
+  min-height: 52px;
+  padding: 0 16px;
+  border-radius: var(--sp-rad);
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border-strong);
+  color: var(--sp-white);
+  font: 700 15px/1 var(--sp-font-body);
+  box-shadow: var(--sp-sh-sm);
+}
+#pick.sp-sub .sp-pick-act .sp-btn-sec[hidden] {
+  display: none;
+}
+#pick.sp-sub .sp-pick-act .cta {
+  flex: 1 1 auto;
+}
+
+/* --- #setup.sp-sub --- */
+#setup.sp-sub > .col {
+  gap: 10px;
+}
+#setup.sp-sub .vs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad-lg);
+  box-shadow: var(--sp-sh-sm);
+}
+#setup.sp-sub .su-me-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 0;
+  flex: 1 1 0;
+  padding: 4px 8px 4px 4px;
+  border-radius: var(--sp-rad-sm);
+  background: rgba(255, 255, 255, .07);
+  border: 1.5px solid rgba(216, 248, 56, .42);
+  color: var(--sp-white);
+  text-align: left;
+  box-shadow: none;
+}
+#setup.sp-sub .su-me-btn:hover {
+  background: rgba(255, 255, 255, .13);
+  border-color: var(--sp-lime);
+}
+#setup.sp-sub .su-me-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+#setup.sp-sub .su-me-txt b {
+  font: 800 13.5px/1.15 var(--sp-font-body);
+  color: var(--sp-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#setup.sp-sub .su-me-txt small {
+  font: 700 11px/1.1 var(--sp-font-body);
+  color: var(--sp-lime);
+  white-space: nowrap;
+}
+#setup.sp-sub .vs .x {
+  flex: none;
+  color: var(--sp-white-muted);
+  font: 700 11px/1 var(--sp-font-body);
+  text-transform: uppercase;
+}
+#setup.sp-sub .su-ai-box {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 0;
+  text-align: right;
+}
+#setup.sp-sub .su-ai-box b {
+  font: 800 13.5px/1.15 var(--sp-font-body);
+  color: var(--sp-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#setup.sp-sub .vs .av {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid var(--sp-white);
+  flex: none;
+  object-fit: cover;
+}
+#setup.sp-sub .seg {
+  background: var(--sp-navy-2);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  padding: 4px;
+  gap: 4px;
+}
+#setup.sp-sub .seg button {
+  background: transparent;
+  border: 0;
+  border-radius: var(--sp-rad-sm);
+  color: var(--sp-white-soft);
+  box-shadow: none;
+  min-height: 48px;
+  font: 700 14px/1.15 var(--sp-font-body);
+}
+#setup.sp-sub .seg button small {
+  color: var(--sp-white-muted);
+  font-weight: 600;
+}
+#setup.sp-sub .seg button[aria-checked=true] {
+  background: linear-gradient(180deg, var(--sp-lime-hi) 0%, var(--sp-lime) 100%);
+  color: var(--sp-ink);
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(216, 248, 56, .22);
+}
+#setup.sp-sub .seg button[aria-checked=true] small {
+  color: rgba(15, 26, 51, .76);
+}
+#setup.sp-sub .opp {
+  gap: 6px;
+}
+#setup.sp-sub .opp button {
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad-sm);
+  color: var(--sp-white);
+  min-height: var(--sp-tap);
+  padding: 4px 10px 4px 6px;
+  font: 700 13px/1 var(--sp-font-body);
+  box-shadow: none;
+}
+#setup.sp-sub .opp button[aria-pressed=true] {
+  background: var(--sp-lime);
+  border-color: var(--sp-ink);
+  color: var(--sp-ink);
+  font-weight: 800;
+}
+#setup.sp-sub .lv {
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white-soft);
+  box-shadow: var(--sp-sh-sm);
+  font: 500 12.5px/1.4 var(--sp-font-body);
+  padding: 10px 12px;
+}
+#setup.sp-sub .lv b {
+  color: var(--sp-white);
+  font: 800 15px/1.2 var(--sp-font-body);
+}
+#setup.sp-sub .lv[aria-pressed=true] {
+  background: linear-gradient(180deg, rgba(30, 51, 97, .96) 0%, rgba(16, 28, 56, .98) 100%);
+  border: 2px solid var(--sp-lime);
+  box-shadow: 0 0 0 2px rgba(216, 248, 56, .18), var(--sp-sh-md);
+}
+#setup.sp-sub .lv[aria-pressed=true] b {
+  color: var(--sp-lime);
+}
+#setup.sp-sub .lv.lock {
+  opacity: .72;
+  background: rgba(14, 23, 46, .55);
+}
+#setup.sp-sub .lv.lock small {
+  color: var(--sp-gold);
+}
+#setup.sp-sub .lv.lock svg {
+  stroke: var(--sp-white-muted);
+}
+#setup.sp-sub .tile {
+  background: var(--sp-navy-glass);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  box-shadow: var(--sp-sh-sm);
+  min-height: 76px;
+  padding: 10px 12px;
+}
+#setup.sp-sub .tile:hover:not(:disabled) {
+  background: var(--sp-navy-3);
+  border-color: var(--sp-lime);
+}
+#setup.sp-sub .tile span {
+  color: var(--sp-white-muted);
+  font: 600 11.5px/1.2 var(--sp-font-body);
+}
+#setup.sp-sub .tile b {
+  color: var(--sp-lime);
+  font: 800 15px/1.2 var(--sp-font-body);
+}
+
+/* --- Hộp chọn sân #courtPick.sp-ov --- */
+.ov.sp-ov {
+  background: rgba(6, 12, 26, .72);
+  backdrop-filter: blur(4px);
+}
+.ov.sp-ov .panel {
+  background: var(--sp-navy);
+  color: var(--sp-white);
+  border: 1.5px solid var(--sp-border-strong);
+  border-radius: var(--sp-rad-xl);
+  box-shadow: var(--sp-sh-md);
+}
+.ov.sp-ov .dsh {
+  color: var(--sp-white);
+  font: 800 20px/1.1 var(--sp-font-head);
+}
+.ov.sp-ov .px svg {
+  stroke: var(--sp-white);
+}
+.ov.sp-ov .cpl button {
+  background: var(--sp-navy-2);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  color: var(--sp-white);
+  min-height: 60px;
+}
+.ov.sp-ov .cpl button b {
+  color: var(--sp-white);
+}
+.ov.sp-ov .cpl button small {
+  color: var(--sp-white-muted);
+}
+.ov.sp-ov .cpl button[aria-pressed=true] {
+  background: linear-gradient(180deg, rgba(30, 51, 97, .96) 0%, rgba(16, 28, 56, .98) 100%);
+  border: 2px solid var(--sp-lime);
+}
+.ov.sp-ov .cpl button[aria-pressed=true] b {
+  color: var(--sp-lime);
+}
+.ov.sp-ov .link {
+  color: var(--sp-white-soft);
+  border: 1.5px solid var(--sp-border);
+  border-radius: var(--sp-rad);
+  min-height: var(--sp-tap);
+  background: transparent;
+}
+
+/* Responsive #pick.sp-sub & #setup.sp-sub cho màn nhỏ 320px, ngang thấp & PC */
+@media (max-width: 359px) {
+  #pick.sp-sub,
+  #setup.sp-sub {
+    padding-left: calc(8px + var(--sl, env(safe-area-inset-left, 0px)));
+    padding-right: calc(8px + var(--sr, env(safe-area-inset-right, 0px)));
+  }
+  #pick.sp-sub > .col > .top,
+  #setup.sp-sub > .col > .top {
+    margin-left: -8px;
+    margin-right: -8px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  #setup.sp-sub .vs {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  #setup.sp-sub .vs .av {
+    width: 34px;
+    height: 34px;
+  }
+  #setup.sp-sub .su-me-txt b,
+  #setup.sp-sub .su-ai-box b {
+    font-size: 12.5px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #pick.sp-sub > .col,
+  #setup.sp-sub > .col {
+    max-width: 820px;
+  }
+  #pick.sp-sub > .col > .top,
+  #setup.sp-sub > .col > .top {
+    margin: 0;
+    top: 0;
+    padding: 6px 10px;
+    border: 1.5px solid var(--sp-border);
+    border-radius: var(--sp-rad);
+  }
+  #pick.sp-sub #cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) and (min-height: 541px) {
+  #pick.sp-sub > .col,
+  #setup.sp-sub > .col {
+    max-width: 780px;
+  }
+  #pick.sp-sub > .col > .top,
+  #setup.sp-sub > .col > .top {
+    margin: 0;
+    top: 0;
+    padding: 8px 14px;
+    border: 1.5px solid var(--sp-border);
+    border-radius: var(--sp-rad-lg);
+  }
+  #pick.sp-sub #cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

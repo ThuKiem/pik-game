@@ -1,22 +1,32 @@
-// World Tour: lõi dữ liệu và luật (Issue #122). Không chạm DOM, không gọi mạng, không đụng ví Sao.
+// World Tour: lõi dữ liệu và luật (Issue #122, Mùa 1 theo coordination/WORLD-TOUR-8.md). Không chạm DOM, không gọi mạng, không đụng ví Sao.
 // Giao diện (world-tour-ui.*, Antigravity) gọi API của createWorldTour; phần nối trận vào index.html làm ở PR sau.
 // Hợp đồng dữ liệu: https://github.com/ThuKiem/pik-game/issues/122 (bình luận "Claude nhận phần logic"), docs/world-tour.md.
 
 export const WT_PUBLIC = false; // bản công khai giữ "World Tour · Sắp mở" tới khi Trung duyệt mở
 
-// ---- Lịch mùa thử: Trung đã duyệt (#122, 18/12/2026). Lantern Masters mở ở 235 = á quân hai chặng đầu (70 + 165),
-// không cần danh hiệu. Thưởng Sao và tăng sức mạnh theo cấp: chưa bật.
+// ---- Mùa 1 (WORLD-TOUR-8.md, Trung duyệt A–D 19/12/2026): 4 chặng Việt Nam, 4 chặng quốc tế, Vừa → Khó → Pro.
+// Địa điểm và độ khó đã duyệt; điểm và điều kiện chặng 5–8 là cấu hình thử cân bằng.
 // pts[k] = điểm chặng khi giải kết thúc sau k trận thắng (k = 0..số vòng); pts.length = số vòng + 1.
+// court: sân của chặng; courtTest: sân hiện có dùng thử khi chưa có sân quốc tế (WT5) — game chọn theo danh sách sân có thật.
+// unlock: points (tổng điểm), done (đã hoàn thành chặng: kết thúc một lượt bằng thắng hoặc thua trên sân),
+//         titles (danh hiệu Tour bất kỳ), titlesIntl (danh hiệu ở chặng quốc tế).
+// Chặng 4 giữ ID arena-finals của lõi cũ, đổi tên Vietnam Finals. Pro chỉ dùng ở World Finals, không cần mở Pro ở Cúp.
 export const SEASON = {
-  id: 'thu-1',
-  name: 'Mùa thử',
+  id: 'mua-1',
+  name: 'Mùa 1 · Từ sân nhà ra thế giới',
   events: [
-    { id: 'cipu-open', name: 'Cipu Open', tier: 1, court: 'ciputra', dbl: false, diff: 'easy', size: 4, pts: [40, 70, 100], unlock: {} },
-    { id: 'park-series', name: 'Park Series', tier: 2, court: 'park', dbl: false, diff: 'mid', size: 8, pts: [50, 110, 165, 200], unlock: { done: ['cipu-open'] } },
-    { id: 'lantern-masters', name: 'Lantern Masters', tier: 3, court: 'lantern', dbl: true, diff: 'mid', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
-    { id: 'arena-finals', name: 'Arena Finals', tier: 4, court: 'hall', dbl: false, diff: 'hard', size: 8, pts: [120, 270, 410, 500], unlock: { points: 500, titles: 1 } },
+    { id: 'cipu-open', name: 'Cipu Open', place: 'Hà Nội', region: 'vn', tier: 1, court: 'ciputra', dbl: false, diff: 'mid', size: 4, pts: [40, 70, 100], unlock: {} },
+    { id: 'park-series', name: 'Park Series', place: 'Đà Nẵng', region: 'vn', tier: 2, court: 'park', dbl: false, diff: 'mid', size: 8, pts: [50, 110, 165, 200], unlock: { done: ['cipu-open'] } },
+    { id: 'lantern-masters', name: 'Lantern Masters', place: 'Hội An', region: 'vn', tier: 3, court: 'lantern', dbl: true, diff: 'mid', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
+    { id: 'arena-finals', name: 'Vietnam Finals', place: 'TP.HCM', region: 'vn', tier: 4, court: 'hall', dbl: false, diff: 'hard', size: 8, pts: [120, 270, 410, 500], unlock: { points: 500, titles: 1 } },
+    { id: 'singapore-open', name: 'Singapore Open', place: 'Singapore', region: 'intl', tier: 5, court: 'singapore', courtTest: 'hall', dbl: true, diff: 'hard', size: 8, pts: [140, 320, 480, 600], unlock: { points: 900, done: ['arena-finals'] } },
+    { id: 'tokyo-masters', name: 'Tokyo Masters', place: 'Nhật Bản', region: 'intl', tier: 6, court: 'tokyo', courtTest: 'lantern', dbl: false, diff: 'hard', size: 8, pts: [170, 400, 600, 750], unlock: { points: 1350, done: ['singapore-open'] } },
+    { id: 'paris-invitational', name: 'Paris Invitational', place: 'Pháp', region: 'intl', tier: 7, court: 'paris', courtTest: 'park', dbl: true, diff: 'hard', size: 8, pts: [200, 480, 720, 900], unlock: { points: 1950, done: ['tokyo-masters'] } },
+    { id: 'world-finals', name: 'World Finals', place: 'New York, Hoa Kỳ', region: 'intl', tier: 8, court: 'newyork', courtTest: 'hall', dbl: false, diff: 'pro', size: 8, pts: [250, 640, 960, 1200], unlock: { points: 2600, done: ['paris-invitational'], titlesIntl: 1 } },
   ],
 };
+export const MAX_POINTS = SEASON.events.reduce((n, e) => n + e.pts[e.pts.length - 1], 0); // 4.600
+export const COURTS_NOW = ['park', 'hall', 'lantern', 'ciputra']; // sân đang có trong game (COURTS_INFO)
 // Thành thạo nhân vật (đề xuất): XP mỗi trận và mốc cấp 1..5
 export const MASTERY = { win: 10, loss: 3, title: 20, levels: [0, 50, 150, 300, 500] };
 // Máy mạnh dần qua các vòng (cùng hệ số với Cúp: Tứ kết, Bán kết, Chung kết); vòng sớm hơn Tứ kết dùng mức Tứ kết
@@ -51,12 +61,15 @@ const pickOf = (R, a) => a[Math.floor(R() * a.length)];
 function shuffled(R, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 // ---- trạng thái lưu
-function fresh() { return { v: 1, season: SEASON.id, ev: {}, run: {}, mas: {}, last: null, used: [] }; }
+function fresh() { return { v: 2, season: SEASON.id, ev: {}, run: {}, mas: {}, last: null, used: [], open: [], mates: {} }; }
+// mùa thử 4 chặng (v:1, thu-1) nâng lên Mùa 1: giữ điểm, danh hiệu, hoàn thành, giải dở, thành thạo (cùng ID chặng)
+function upgrade(s) { return isObj(s) && s.v === 1 && s.season === 'thu-1' ? { ...s, v: 2, season: SEASON.id, open: [], mates: {} } : s; }
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = x => (Number.isFinite(x) && x >= 0 ? x : 0);
 // dữ liệu hỏng hay khác phiên bản: bỏ phần hỏng, không ném lỗi
 function clean(s, chars) {
-  if (!isObj(s) || s.v !== 1 || s.season !== SEASON.id) return fresh();
+  s = upgrade(s);
+  if (!isObj(s) || s.v !== 2 || s.season !== SEASON.id) return fresh();
   const o = fresh(), ids = new Set(SEASON.events.map(e => e.id));
   for (const [id, e] of Object.entries(isObj(s.ev) ? s.ev : {})) if (ids.has(id) && isObj(e)) o.ev[id] = { best: num(e.best), titles: num(e.titles), done: num(e.done) };
   for (const [id, r] of Object.entries(isObj(s.run) ? s.run : {})) {
@@ -68,6 +81,8 @@ function clean(s, chars) {
   for (const [k, m] of Object.entries(isObj(s.mas) ? s.mas : {})) if (chars.includes(k) && isObj(m)) o.mas[k] = { m: num(m.m), w: num(m.w), titles: num(m.titles), xp: num(m.xp) };
   o.last = isObj(s.last) && evById(s.last.eventId) ? s.last : null;
   o.used = Array.isArray(s.used) ? s.used.filter(x => typeof x === 'string').slice(-USED_MAX) : [];
+  o.open = Array.isArray(s.open) ? s.open.filter(id => ids.has(id)) : [];
+  for (const [k, m] of Object.entries(isObj(s.mates) ? s.mates : {})) if (chars.includes(k) && chars.includes(m) && m !== k) o.mates[k] = m;
   return o;
 }
 const evById = id => SEASON.events.find(e => e.id === id) || null;
@@ -109,7 +124,7 @@ function oppOf(E, run, chars) {
   return i < 0 ? null : S[cur[i ^ 1]];
 }
 
-export function createWorldTour({ storage, owner = 'guest', chars, now = () => Date.now(), random = Math.random } = {}) {
+export function createWorldTour({ storage, owner = 'guest', chars, now = () => Date.now(), random = Math.random, courts = COURTS_NOW } = {}) {
   if (!Array.isArray(chars) || !chars.length) throw new Error('world-tour: cần danh sách nhân vật');
   const key = storageKey(owner);
   let mem = null, saveOk = true;
@@ -129,14 +144,20 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
   }
   const evState = (s, id) => s.ev[id] || (s.ev[id] = { best: 0, titles: 0, done: 0 });
   const points = s => SEASON.events.reduce((n, e) => n + (s.ev[e.id] ? s.ev[e.id].best : 0), 0);
-  const titles = s => SEASON.events.reduce((n, e) => n + (s.ev[e.id] ? s.ev[e.id].titles : 0), 0);
+  const titles = (s, region) => SEASON.events.reduce((n, e) => n + (s.ev[e.id] && (!region || e.region === region) ? s.ev[e.id].titles : 0), 0);
+  const pointsOf = (s, region) => SEASON.events.reduce((n, e) => n + (s.ev[e.id] && e.region === region ? s.ev[e.id].best : 0), 0);
+  // điều kiện còn thiếu; đã mở một lần thì không khóa lại trong mùa (s.open)
   function lockInfo(s, E) {
-    const u = E.unlock || {}, why = [];
-    for (const d of u.done || []) if (!(s.ev[d] && s.ev[d].done)) why.push('Đấu xong ' + evById(d).name);
-    if (u.points && points(s) < u.points) why.push('Cần ' + u.points + ' điểm (còn ' + (u.points - points(s)) + ')');
-    if (u.titles && titles(s) < u.titles) why.push('Cần ' + u.titles + ' danh hiệu');
-    return { unlocked: !why.length, unlockReason: why.join(' · ') };
+    const u = E.unlock || {}, why = [], missing = {};
+    for (const d of u.done || []) if (!(s.ev[d] && s.ev[d].done)) { why.push('Đấu xong ' + evById(d).name); (missing.done ||= []).push(d); }
+    if (u.points && points(s) < u.points) { why.push('Cần ' + u.points + ' điểm (còn ' + (u.points - points(s)) + ')'); missing.points = u.points - points(s); }
+    if (u.titles && titles(s) < u.titles) { why.push('Cần ' + u.titles + ' danh hiệu Tour'); missing.titles = u.titles - titles(s); }
+    if (u.titlesIntl && titles(s, 'intl') < u.titlesIntl) { why.push('Cần ' + u.titlesIntl + ' cúp quốc tế (Singapore, Tokyo hoặc Paris)'); missing.titlesIntl = u.titlesIntl - titles(s, 'intl'); }
+    if (s.open.includes(E.id)) return { unlocked: true, unlockReason: '', missing: {} };
+    return { unlocked: !why.length, unlockReason: why.join(' · '), missing };
   }
+  // ghi nhận chặng vừa đủ điều kiện để không khóa lại nếu cấu hình mùa đổi
+  const markOpen = s => { for (const E of SEASON.events) if (!s.open.includes(E.id) && lockInfo(s, E).unlocked) s.open.push(E.id); };
   // chặng đang mở; sau khi tính trận so lại để báo chặng vừa mở khóa
   const openSet = s => new Set(SEASON.events.filter(e => lockInfo(s, e).unlocked).map(e => e.id));
   const newlyOpen = (s, was) => SEASON.events.filter(e => !was.has(e.id) && lockInfo(s, e).unlocked).map(e => e.id);
@@ -148,17 +169,19 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     const open = SEASON.events.filter(e => lockInfo(s, e).unlocked);
     return (open.find(e => !(s.ev[e.id] && s.ev[e.id].titles)) || open[open.length - 1] || SEASON.events[0]).id;
   }
+  const courtOf = E => (courts.includes(E.court) ? E.court : E.courtTest || E.court);
   function matchCfg(E, run) {
     const opp = oppOf(E, run, chars), rn = roundName(E.size, run.round);
-    return { court: E.court, diff: E.diff, to: TO, dbl: E.dbl, roundIdx: run.round, roundName: rn, ramp: RAMP[rn] || RAMP['Tứ kết'],
+    return { court: courtOf(E), courtTarget: E.court, diff: E.diff, to: TO, dbl: E.dbl, roundIdx: run.round, roundName: rn, ramp: RAMP[rn] || RAMP['Tứ kết'],
       me: run.char, mate: E.dbl ? run.mate : undefined,
       opp: opp && { name: opp.name, ch: opp.ch, ...(E.dbl ? { name2: opp.name2, ch2: opp.ch2 } : {}) } };
   }
 
   function wtGetSummary() {
     const s = load();
-    return { season: SEASON.id, seasonName: SEASON.name, points: points(s), titles: titles(s), activeEventId: activeId(s), nextEventId: nextId(s),
-      events: SEASON.events.map(E => ({ id: E.id, name: E.name, tier: E.tier, court: E.court, dbl: E.dbl, status: status(s, E), best: s.ev[E.id] ? s.ev[E.id].best : 0, max: E.pts[E.pts.length - 1], ...lockInfo(s, E),
+    return { season: SEASON.id, seasonName: SEASON.name, points: points(s), maxPoints: MAX_POINTS, pointsVN: pointsOf(s, 'vn'), pointsIntl: pointsOf(s, 'intl'),
+      titles: titles(s), titlesVN: titles(s, 'vn'), titlesIntl: titles(s, 'intl'), activeEventId: activeId(s), nextEventId: nextId(s), mates: { ...s.mates },
+      events: SEASON.events.map(E => ({ id: E.id, name: E.name, place: E.place, region: E.region, tier: E.tier, court: courtOf(E), courtTarget: E.court, dbl: E.dbl, diff: E.diff, status: status(s, E), titles: s.ev[E.id] ? s.ev[E.id].titles : 0, best: s.ev[E.id] ? s.ev[E.id].best : 0, max: E.pts[E.pts.length - 1], ...lockInfo(s, E),
         lockedChar: s.run[E.id] ? s.run[E.id].char : null, lockedMate: s.run[E.id] && E.dbl ? s.run[E.id].mate : null, roundName: s.run[E.id] ? roundName(E.size, s.run[E.id].round) : null })),
       mastery: masView(s), saveOk, publicOpen: WT_PUBLIC };
   }
@@ -173,7 +196,8 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
       bracket = b.ko.map((slots, r) => ({ name: roundName(E.size, r), matches: (b.games[r] || []).map(g => ({ a: view(g.a), b: view(g.b), ...(g.w !== undefined ? { winner: g.w === g.a ? 'a' : 'b', sa: g.sa, sb: g.sb } : {}) })) }));
       nextMatch = matchCfg(E, run);
     }
-    return { id: E.id, name: E.name, tier: E.tier, court: E.court, dbl: E.dbl, diff: E.diff, size: E.size, rounds, roundNames: Array.from({ length: rounds }, (_, r) => roundName(E.size, r)),
+    return { id: E.id, name: E.name, place: E.place, region: E.region, tier: E.tier, court: courtOf(E), courtTarget: E.court, dbl: E.dbl, diff: E.diff, size: E.size, rounds,
+      suggestMate: E.dbl ? { ...s.mates } : null, roundNames: Array.from({ length: rounds }, (_, r) => roundName(E.size, r)),
       ...lockInfo(s, E), status: status(s, E), best: s.ev[id] ? s.ev[id].best : 0, titles: s.ev[id] ? s.ev[id].titles : 0,
       lockedChar: run ? run.char : null, lockedMate: run && E.dbl ? run.mate : null, roundIdx: run ? run.round : null,
       bracket, nextMatch, pointsTable: E.pts.slice(), rewardsPreview: null };
@@ -187,6 +211,8 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (!chars.includes(char) || (E.dbl && (!chars.includes(mate) || mate === char))) return { ok: false, why: 'nhan-vat' };
     s.run[id] = { id: id + '-' + now().toString(36) + '-' + Math.floor(random() * 1e6).toString(36), eventId: id, char, ...(E.dbl ? { mate } : {}),
       seed: Math.floor(random() * 2 ** 31), round: 0, res: [], pend: null, n: 0, t: now() };
+    if (E.dbl) s.mates[char] = mate; // gợi ý đồng đội cũ ở giải đôi sau (Singapore mời lại cặp Hội An)
+    markOpen(s);
     save(s);
     return { ok: true, resumed: false };
   }
@@ -221,6 +247,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (champ) ev.titles++;
     if (ended) { ev.done = 1; delete s.run[id]; } else { run.round++; run.t = now(); }
     const unlocked = newlyOpen(s, was);
+    markOpen(s);
     const res = { eventId: id, eventName: E.name, won, sa, sb, roundName: rn, status: champ ? 'vo-dich' : won ? 'tiep' : 'dung',
       pointsGained: ev.best - oldBest, best: ev.best, points: points(s),
       mastery: { char: run.char, xpGained: xp, ...masteryLevel(mas.xp), levelUp: masteryLevel(mas.xp).level > lv0 },
@@ -233,10 +260,11 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
   function wtAbandonEvent(id) {
     const s = load(), E = evById(id), run = s.run[id];
     if (!E || !run) return null;
-    const was = openSet(s), played = run.res.filter(Boolean).length, ev = evState(s, id);
-    if (played) ev.done = 1;
+    // Mùa 1: bỏ giải giữ điểm đã đạt, không cấp hoàn thành mới (không mở chặng cần 'đấu xong'), không xóa hoàn thành đã có
+    const was = openSet(s), ev = evState(s, id);
     delete s.run[id];
     const unlocked = newlyOpen(s, was);
+    markOpen(s);
     const res = { eventId: id, eventName: E.name, won: false, roundName: roundName(E.size, run.round), status: 'bo', pointsGained: 0, best: ev.best, points: points(s),
       mastery: { char: run.char, xpGained: 0, ...masteryLevel((s.mas[run.char] || { xp: 0 }).xp), levelUp: false }, unlocked, next: { eventId: nextId(s) } };
     s.last = res;

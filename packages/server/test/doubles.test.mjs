@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   COURT, scorePoint, seatMate, startDoubles, receiverOf, doublesSpots, serverNumber, assignBall, maySave, ASSIGN,
-  Trajectory, sideSign, teamOf,
+  Trajectory, sideSign, teamOf, pathHits,
 } from '../src/shared.js';
 import { DoublesEngine } from '../src/doubles-engine.ts';
 import { simDoubles } from './sim2.mjs';
@@ -67,9 +67,17 @@ test('luật Nhanh: bên giao ghi điểm thì người giao đổi ô; bên nh�
   assert.deepEqual(st.doubles.right, ['A2', 'B1']);
   assert.equal(doublesSpots(st.doubles, 0).fromRight, false, 'điểm lẻ: A1 giao từ ô trái');
   assert.equal(receiverOf(st.doubles, 0), 'B2');
-  st = play(st, 1); // B ghi điểm 1 (lẻ): người đứng ô trái của B giao
+  st = play(st, 1); // B ghi điểm 1 (lẻ): B1 sang ô trái, B2 đứng ô phải và giao từ ô phải (14.A.4, 5.B.3)
   assert.deepEqual(st.score, [1, 1]);
   assert.equal(st.doubles.sv, 'B2');
+  assert.deepEqual(st.doubles.right, ['A2', 'B2']);
+  assert.equal(doublesSpots(st.doubles, 1).fromRight, true, 'đổi giao: giao từ ô phải');
+  assert.equal(receiverOf(st.doubles, 1), 'A2', 'người nhận chéo: ô phải của A (A2, vì A có 1 điểm nên A1 đứng trái)');
+  st = play(st, 0); // A ghi điểm 2 (chẵn): A1 về ô phải và giao
+  assert.deepEqual(st.score, [2, 1]);
+  assert.deepEqual(st.doubles.right, ['A1', 'B2']);
+  assert.equal(st.doubles.sv, 'A1');
+  assert.equal(doublesSpots(st.doubles, 0).fromRight, true);
 });
 
 test('chỗ đứng khi giao giống serveSpots2 offline', () => {
@@ -131,7 +139,9 @@ function reachBall(e, seat, launch, { volley = false, escort = null } = {}) {
     const nb = tr.bouncesBefore(dt).filter((b) => b.p.z * s > 0).length;
     const ok = volley ? nb === 0 && st.p.z * s > K + 0.3 && st.p.y > 0.4 && st.p.y < 1.5 : nb === 1 && st.v.y < 0 && st.p.y < 1.0 && st.p.y > 0.3;
     if (!ok) continue;
-    const stand = { x: st.p.x - 0.5, z: st.p.z };
+    // đứng lệch 0,5 m về phía bóng tới vợt mà không trúng người (10.C.3)
+    const side = -1, stand = { x: st.p.x - 0.5, z: st.p.z };
+    if (pathHits(tr, from, dt - 1 / 120, stand)) continue;
     const start = e.position(seat);
     if (Math.hypot(stand.x - start.x, stand.z - start.z) / 4.5 > dt - from - 0.05) continue;
     const tHit = launch.t + dt;
@@ -144,9 +154,10 @@ function reachBall(e, seat, launch, { volley = false, escort = null } = {}) {
       pos = dd <= mv ? { ...stand } : { x: pos.x + dx / dd * mv, z: pos.z + dz / dd * mv };
       assert.ok(e.move(seat, { x: pos.x, z: pos.z, t: e.now }).ok);
       if (escort) {
-        // người đi kèm chạy tới đứng sát bóng hơn (cách 0,1 m)
-        const gx = st.p.x + 0.1 - ep.x, gz = st.p.z - ep.z, gd = Math.hypot(gx, gz);
-        ep = gd <= mv ? { x: st.p.x + 0.1, z: st.p.z } : { x: ep.x + gx / gd * mv, z: ep.z + gz / gd * mv };
+        // người đi kèm chạy tới đứng sát bóng hơn (cách 0,3 m, phía bên kia, ngoài đường bóng)
+        const ex = st.p.x - side * 0.3;
+        const gx = ex - ep.x, gz = st.p.z - ep.z, gd = Math.hypot(gx, gz);
+        ep = gd <= mv ? { x: ex, z: st.p.z } : { x: ep.x + gx / gd * mv, z: ep.z + gz / gd * mv };
         assert.ok(e.move(escort, { x: ep.x, z: ep.z, t: e.now }).ok);
       }
     }
@@ -190,7 +201,11 @@ test('đồng đội gần bóng hơn ít nhất 0,8 m thì được cứu bóng
   const l2 = evs.find((x) => x.type === 'launch');
   const as = evs.find((x) => x.type === 'assign');
   const mate = seatMate(as.seat);
-  // người phụ trách ở cách bóng khoảng 1,5 m: đồng đội đứng cách 0,5 m (gần hơn ≥ 0,8 m) được cứu
+  // người phụ trách đứng xa đường bóng (bước ngang 1,4 m ra phía xa chỗ bóng nảy; cũng tránh trúng người 10.C.3),
+  // đồng đội đứng cách bóng 0,5 m (gần hơn ≥ 0,8 m) thì được cứu. Không phụ thuộc cú trả bóng ngẫu nhiên của seed.
+  { const p = e.position(as.seat), T = new Trajectory(l2.p, l2.v, l2.w); T.extend(3);
+    const bx = T.bounces[0]?.p.x ?? l2.p.x, x = p.x + (p.x >= bx ? 1.4 : -1.4);
+    e['pos'][as.seat] = { x, z: p.z }; e['hist'][as.seat].push({ t: e.now, x, z: p.z }); }
   const c2 = reachBall(e, mate, l2);
   assert.ok(c2, 'đồng đội tới được bóng');
   const ap = e.position(as.seat);
@@ -258,3 +273,235 @@ test('trận đôi tự động: 4 máy cùng chuỗi sự kiện, tỷ số kh�
     assert.deepEqual(simDoubles({ seed: 21, rules }).result, r);
   }
 });
+
+test('USA Pickleball 2026 11.A.2, đôi: vô lê hợp lệ ở cú thứ 4 rồi đà đưa chân vào bếp thì mất điểm, lỗi ghi cho người vô lê', () => {
+  let done = false;
+  for (let seed = 1; seed < 60 && !done; seed++) {
+    const e = new DoublesEngine({ seed });
+    const { launch, assign } = toServe(e);
+    const c1 = reachBall(e, assign.seat, launch);
+    if (!c1 || !e.hit(assign.seat, { t: c1.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    let evs = e.drain();
+    const l2 = evs.find((x) => x.type === 'launch'), a2 = evs.find((x) => x.type === 'assign');
+    if (!l2 || !a2) continue;
+    // đội vừa trả giao tiến lên gần lưới (|z| = K + 1) trong 0,5 giây, tốc độ hợp lệ
+    const ret = teamOf(assign.seat), sr = sideSign(ret), seats = ret === 0 ? ['A1', 'A2'] : ['B1', 'B2'];
+    const pf = Object.fromEntries(seats.map((q) => [q, e.position(q)]));
+    for (let i = 1; i <= 60; i++) {
+      e.advance(1 / 120);
+      for (const q of seats) {
+        const tz = sr * (K + 1), dz = tz - pf[q].z, step = Math.sign(dz) * Math.min(Math.abs(dz), 4 * i / 120);
+        e.move(q, { x: pf[q].x, z: pf[q].z + step, t: e.now });
+      }
+    }
+    e.drain();
+    const c2 = reachBall(e, a2.seat, l2);
+    if (!c2 || !e.hit(a2.seat, { t: c2.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    evs = e.drain();
+    const l3 = evs.find((x) => x.type === 'launch'), a3 = evs.find((x) => x.type === 'assign');
+    if (!l3 || !a3 || e.phase !== 'rally') continue;
+    const c3 = reachBall(e, a3.seat, l3, { volley: true });
+    if (!c3 || !e.hit(a3.seat, { t: c3.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    evs = e.drain();
+    if (!evs.some((x) => x.type === 'launch' && x.seat === a3.seat) && !evs.some((x) => x.type === 'launch')) continue;
+    if (evs.some((x) => x.type === 'point')) continue;
+    // đà: 0,25 giây sau cú vô lê, bước vào trong vạch bếp
+    const s = sideSign(teamOf(a3.seat)), p0 = e.position(a3.seat);
+    let pt = null;
+    for (let i = 1; i <= 30 && e.phase === 'rally'; i++) {
+      e.advance(1 / 120);
+      e.move(a3.seat, { x: p0.x, z: p0.z + (s * (K - 0.2) - p0.z) * (i / 30), t: e.now });
+      pt = pt || e.drain().find((x) => x.type === 'point');
+    }
+    assert.ok(pt, 'phải có lỗi đà');
+    assert.deepEqual([pt.reason, pt.winner, pt.fault], ['Đà vào vùng bếp', 1 - teamOf(a3.seat), a3.seat]);
+    done = true;
+  }
+  assert.ok(done, 'không dựng được pha vô lê cú thứ 4');
+});
+
+// dựng pha đôi tới cú vô lê hợp lệ thứ 4 (cùng cách với ca trên)
+function volley4(skip = 0) {
+  let found = 0;
+  for (let seed = 1; seed < 60; seed++) {
+    const e = new DoublesEngine({ seed });
+    const { launch, assign } = toServe(e);
+    const c1 = reachBall(e, assign.seat, launch);
+    if (!c1 || !e.hit(assign.seat, { t: c1.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    let evs = e.drain();
+    const l2 = evs.find((x) => x.type === 'launch'), a2 = evs.find((x) => x.type === 'assign');
+    if (!l2 || !a2) continue;
+    // đội vừa trả giao tiến lên gần lưới (|z| = K + 1) trong 0,5 giây, tốc độ hợp lệ
+    const ret = teamOf(assign.seat), sr = sideSign(ret), seats = ret === 0 ? ['A1', 'A2'] : ['B1', 'B2'];
+    const pf = Object.fromEntries(seats.map((q) => [q, e.position(q)]));
+    for (let i = 1; i <= 60; i++) {
+      e.advance(1 / 120);
+      for (const q of seats) {
+        const tz = sr * (K + 1), dz = tz - pf[q].z, step = Math.sign(dz) * Math.min(Math.abs(dz), 4 * i / 120);
+        e.move(q, { x: pf[q].x, z: pf[q].z + step, t: e.now });
+      }
+    }
+    e.drain();
+    const c2 = reachBall(e, a2.seat, l2);
+    if (!c2 || !e.hit(a2.seat, { t: c2.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    evs = e.drain();
+    const l3 = evs.find((x) => x.type === 'launch'), a3 = evs.find((x) => x.type === 'assign');
+    if (!l3 || !a3 || e.phase !== 'rally') continue;
+    const c3 = reachBall(e, a3.seat, l3, { volley: true });
+    if (!c3 || !e.hit(a3.seat, { t: c3.t, kind: 'drive', aim: 0, rel: -0.1 }).ok) continue;
+    evs = e.drain();
+    if (!evs.some((x) => x.type === 'launch' && x.seat === a3.seat) && !evs.some((x) => x.type === 'launch')) continue;
+    if (evs.some((x) => x.type === 'point')) continue;
+    if (found++ < skip) continue;
+    return { e, seat: a3.seat, va: c3.t };
+  }
+  return null;
+}
+
+for (const stepIn of [false, true]) {
+  test(`11.A.2 đôi, sau khi bóng chết: ${stepIn ? 'người vô lê bước vào bếp trong khoảng đà thì đội kia được điểm' : 'đứng yên thì giữ kết quả'}, chỉ ghi điểm một lần`, () => {
+    const g = volley4();
+    assert.ok(g, 'không dựng được pha');
+    const { e, seat, va } = g, team = teamOf(seat), s = sideSign(team), p0 = e.position(seat);
+    e.advance(0.1);
+    e['award'](team, 'Bóng nảy 2 lần', null, 4, e.now); // đội vừa vô lê thắng pha khi còn trong khoảng đà
+    const pts = e.drain().filter((x) => x.type === 'point');
+    assert.equal(pts.length, 0, 'đang giữ kết quả');
+    for (let i = 0; i < 240; i++) {
+      e.advance(1 / 120);
+      const z = stepIn && e.now <= va + 0.75 ? s * (K - 0.2) : p0.z;
+      e.move(seat, { x: p0.x, z, t: e.now });
+      pts.push(...e.drain().filter((x) => x.type === 'point'));
+    }
+    assert.equal(pts.length, 1, 'chỉ một lần ghi điểm');
+    if (stepIn) assert.deepEqual([pts[0].winner, pts[0].reason, pts[0].fault], [1 - team, 'Đà vào vùng bếp', seat]);
+    else assert.deepEqual([pts[0].winner, pts[0].reason], [team, 'Bóng nảy 2 lần']);
+  });
+}
+
+// ---- Codex REVIEW #127 (0cc97f3), đôi: chạm bếp trong 200 ms chờ xác nhận bóng chết phải được tính
+function pendingSetup2(skip = 0) {
+  const g = volley4(skip);
+  if (!g) return null;
+  const { e, seat } = g, team = teamOf(seat), s = sideSign(team), va = e.now;
+  e['volleyAt'] = { [seat]: va };
+  e['pos'][seat] = { x: 0, z: s * 2.31 }; e['hist'][seat] = [{ t: va, x: 0, z: s * 2.31 }];
+  return { e, seat, team, s, va, b: e['ball'] };
+}
+function runMoves2(e, seat, plan, until) {
+  const pts = [];
+  while (e.now < until) {
+    e.advance(0.01);
+    const z = plan(e.now);
+    if (z != null) e.move(seat, { x: 0, z, t: e.now });
+    pts.push(...e.drain().filter((x) => x.type === 'point'));
+  }
+  return pts;
+}
+for (const d of [0.35, 0.45, 0.55, null]) {
+  test(`đôi, REWIND: bóng chết lúc +0,30; ${d == null ? 'đứng yên thì đội vô lê giữ điểm' : `vào bếp lúc +${d} rồi lùi ra thì đội kia được điểm`}, ghi một lần`, () => {
+    const g = pendingSetup2();
+    assert.ok(g);
+    const { e, seat, team, s, va, b } = g;
+    b.pending = { at: va + 0.3, call: { winner: team, reason: 'Bóng nảy 2 lần' } };
+    const pts = runMoves2(e, seat, (t) => s * (d == null ? 2.31 : t >= va + d && t < va + d + 0.04 ? 2.26 : t >= va + d + 0.04 ? 2.4 : 2.31), va + 2);
+    assert.equal(pts.length, 1, 'ghi điểm một lần');
+    if (d == null) assert.deepEqual([pts[0].winner, pts[0].reason], [team, 'Bóng nảy 2 lần']);
+    else assert.deepEqual([pts[0].winner, pts[0].reason, pts[0].fault], [1 - team, 'Đà vào vùng bếp', seat]);
+  });
+}
+for (const touch of [true, false]) {
+  test(`đôi, REWIND: cú trả hợp lệ báo trễ thay kết quả đang chờ; ${touch ? 'người vô lê đã chạm bếp trong lúc chờ thì lỗi đà' : 'không chạm thì pha tiếp tục'}`, () => {
+    let done = false;
+    for (let skip = 0; skip < 8 && !done; skip++) {
+      const g = pendingSetup2(skip);
+      if (!g) break;
+      const { e, seat, team, s, b } = g;
+      const other = 1 - team, so = sideSign(other), as = b.assign && b.assign.seat;
+      if (!as || teamOf(as) !== other) continue;
+      let tc = null, P = null;
+      for (let k = Math.ceil((e.now - b.t0) * 120) + 8; k < (e.now - b.t0 + 0.5) * 120; k++) {
+        const st = b.tr.at(k / 120), nb = b.tr.bouncesBefore(k / 120).filter((x) => x.p.z * so > 0).length;
+        if (st.p.z * so > K + 0.4 && st.p.y > 0.3 && st.p.y < 1.6 && nb < 2) { tc = b.t0 + k / 120; P = st.p; break; }
+      }
+      if (tc == null) continue;
+      for (const q of [as, seatMate(as)]) { const off = q === as ? 0.55 * (P.x > 0 ? -1 : 1) : 2.5; /* đứng lệch, không trúng người (10.C.3) */ e['pos'][q] = { x: P.x + off, z: P.z }; e['hist'][q] = [{ t: e.now, x: P.x + off, z: P.z }]; }
+      b.pending = { at: tc + 0.05, call: { winner: team, reason: 'Bóng nảy 2 lần' } };
+      const pts = runMoves2(e, seat, (t) => s * (touch && t >= tc + 0.07 && t < tc + 0.11 ? 2.26 : t >= tc + 0.11 ? 2.4 : 2.31), tc + 0.14);
+      assert.equal(pts.length, 0, 'chưa chốt trước khi cú trả tới');
+      const r = e.hit(as, { t: tc, kind: 'drive', aim: 0, rel: -0.1 });
+      if (!r.ok) continue;
+      const after = e.drain().filter((x) => x.type === 'point');
+      if (touch) { assert.equal(after.length, 1); assert.deepEqual([after[0].winner, after[0].reason, after[0].fault], [other, 'Đà vào vùng bếp', seat]); }
+      else assert.equal(after.length, 0, 'cú trả hợp lệ, pha tiếp tục');
+      done = true;
+    }
+    assert.ok(done, 'không dựng được cú trả báo trễ');
+  });
+}
+
+// ---- L2b (10.C.3): bóng trúng người, trận đôi. Trúng ai thì đội người đó mất pha, kể cả đồng đội của người vừa đánh; fault là người bị trúng.
+for (const [victim, want] of [['A2', 1], ['B2', 0]]) {
+  test(`10.C.3 đôi: bóng của A1 trúng ${victim === 'A2' ? 'đồng đội A2 đứng chắn phía trước' : 'người không được phân công B2'} thì đội ${want} được điểm, fault ${victim}, ghi một lần`, () => {
+    const e = new DoublesEngine({ seed: 3 });
+    toServe(e);
+    e.drain();
+    const p = { x: 0.5, y: 1, z: 6 }, v = { x: 0, y: 2.5, z: -17 };
+    const tr = new Trajectory(p, v, 0);
+    tr.extend(3);
+    const want_z = victim === 'A2' ? 3 : -4.5;
+    const st = tr.states.find((x) => (victim === 'A2' ? x.p.z < want_z : x.p.z < want_z) && x.p.y < 1.5);
+    assert.ok(st);
+    const far = { A1: { x: -2, z: 6.2 }, A2: { x: -2.5, z: 3 }, B1: { x: -2.5, z: -6 }, B2: { x: 2.5, z: -6 } };
+    far[victim] = { x: st.p.x, z: st.p.z };
+    for (const q of ['A1', 'A2', 'B1', 'B2']) { e['pos'][q] = { ...far[q] }; e['hist'][q] = [{ t: e.now - 1, ...far[q] }]; }
+    e['launch']('A1', 5, 'drive', false, p, v, 0, e.now);
+    const pts = [];
+    for (let i = 0; i < 360; i++) { e.advance(1 / 120); pts.push(...e.drain().filter((x) => x.type === 'point')); }
+    assert.equal(pts.length, 1, 'ghi một lần');
+    assert.deepEqual([pts[0].winner, pts[0].reason, pts[0].fault], [want, 'Trúng người', victim]);
+  });
+}
+
+// ---- Codex REVIEW #129 (25d638a): L2b-C1 và C2, trận đôi
+import { BODY_TOL } from '../src/shared.js';
+function body2(v, pick) {
+  const e = new DoublesEngine({ seed: 3 });
+  toServe(e);
+  e.drain();
+  const p = { x: 0.3, y: 1, z: 5.5 };
+  const tr = new Trajectory(p, v, 0);
+  tr.extend(3);
+  const st = tr.states.find((x) => pick(x, tr));
+  const pos = { A1: { x: -2, z: 6.2 }, A2: { x: -2.5, z: 3 }, B1: { x: st.p.x, z: st.p.z }, B2: { x: 2.5, z: -6 } };
+  for (const q of ['A1', 'A2', 'B1', 'B2']) { e['pos'][q] = { ...pos[q] }; e['hist'][q] = [{ t: e.now - 1, ...pos[q] }]; }
+  const t0 = e.now;
+  e['launch']('A1', 5, 'drive', false, p, v, 0, t0);
+  let tb = null;
+  for (let i = 0; i < tr.steps && tb == null; i++) { const a = tr.states[i].p; if (Math.hypot(a.x - st.p.x, a.z - st.p.z) <= 0.157) tb = t0 + i / 120; }
+  return { e, tr, t0, tb, spot: pos.B1 };
+}
+const run2 = (e, secs) => { const pts = [...e.drain().filter((x) => x.type === 'point')]; for (let i = 0; i < secs * 120; i++) { e.advance(1 / 120); pts.push(...e.drain().filter((x) => x.type === 'point')); } return pts; };
+
+test('L2b-C1 đôi: bóng chạm thân B1 rồi nảy ra ngoài; B1 báo chạm vợt sau lúc bóng chết thì bị từ chối, Trúng người fault B1 một lần', () => {
+  const { e, tr, t0, tb } = body2({ x: 0, y: 2.5, z: -24 }, (x, T) => x.p.z <= T.bounces[0].p.z + 0.2);
+  const T = t0 + tr.bounces[0].dt;
+  assert.ok(tb < T && T + 0.015 < tb + BODY_TOL);
+  while (e.now < T + 0.025) e.advance(1 / 120);
+  assert.deepEqual(e.hit('B1', { t: T + 0.015, kind: 'drive', aim: 0, rel: -0.1 }), { ok: false, reason: 'too-late' });
+  const pts = run2(e, 2);
+  assert.equal(pts.length, 1);
+  assert.deepEqual([pts[0].winner, pts[0].reason, pts[0].fault], [0, 'Trúng người', 'B1']);
+});
+
+for (const tryHit of [false, true]) {
+  test(`L2b-C2 đôi: ${tryHit ? 'có' : 'không có'} cú bị từ chối trước đó, B1 báo trễ đã né thì vẫn Ra ngoài một lần`, () => {
+    const { e, tb, spot } = body2({ x: 0, y: 3.5, z: -18 }, (x) => x.p.z < -5 && x.p.y > 0.4 && x.p.y < 1.4);
+    while (e.now < tb + 0.085) e.advance(1 / 120);
+    if (tryHit) assert.deepEqual(e.hit('B1', { t: tb + 0.08, kind: 'drive', aim: 0, rel: -0.1 }), { ok: false, reason: 'too-late' });
+    assert.ok(e.move('B1', { x: spot.x + 0.9, z: spot.z, t: tb - 0.09 }).ok);
+    const pts = run2(e, 3);
+    assert.equal(pts.length, 1);
+    assert.deepEqual([pts[0].winner, pts[0].reason], [1, 'Ra ngoài']);
+  });
+}

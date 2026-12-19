@@ -4,12 +4,14 @@ import fs from 'node:fs';
 import {
   formatStars,
   homeTopModel,
+  homeStatsModel,
   findActiveCup,
   homeSlotModel,
   homePlayModel,
   homeModesModel,
   cycleCharKey,
   paddleLabel,
+  resolveRosterAfterMeChange,
 } from '../site/sanh-sport.mjs';
 
 const HTML = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
@@ -45,7 +47,7 @@ test('1. Thanh trên: phân tách tên người chơi với nhân vật, khách 
   assert.equal(formatStars(100000), '100.000');
 });
 
-test('2. Thanh ngang: ẩn World Tour mặc định và giữ đúng thứ tự ưu tiên Cúp > Học 3 phút > Cài PIK! > Trống', () => {
+test('2. Thanh ngang & 3 chỉ số: luôn hiển thị WORLD TOUR · Sắp mở (tách cờ mở) và 3 chỉ số theo TRAIT.bar', () => {
   const rounds = [
     { name: 'Vòng bảng 1' },
     { name: 'Vòng bảng 2' },
@@ -63,11 +65,34 @@ test('2. Thanh ngang: ẩn World Tour mặc định và giữ đúng thứ tự 
   assert.equal(cup.lvl, 'mid');
   assert.equal(cup.roundName, 'Tứ kết');
 
-  assert.equal(homeSlotModel({ activeCup: cup, learned: false, canInstall: true }).kind, 'cup');
-  assert.equal(homeSlotModel({ activeCup: cup, learned: true, canInstall: true }).text, 'Tiếp tục Cúp · Tứ kết');
-  assert.equal(homeSlotModel({ activeCup: null, learned: false, canInstall: true }).kind, 'learn');
-  assert.equal(homeSlotModel({ activeCup: null, learned: true, canInstall: true }).kind, 'install');
-  assert.equal(homeSlotModel({ activeCup: null, learned: true, canInstall: false }).kind, 'empty');
+  const soon = homeSlotModel({ activeCup: cup, learned: false, canInstall: true, worldTourOpen: false });
+  assert.equal(soon.kind, 'tour-soon');
+  assert.equal(soon.open, false);
+  assert.equal(soon.label, 'WORLD TOUR');
+  assert.equal(soon.actionText, '');
+  assert.equal(soon.badge, '');
+  assert.equal(soon.showChevron, false);
+  assert.equal(soon.progressText, '');
+  assert.equal(soon.avatarKey, '');
+  assert.equal(soon.ariaLabel, 'WORLD TOUR');
+
+  const opened = homeSlotModel({
+    activeCup: null,
+    learned: true,
+    canInstall: false,
+    worldTourOpen: true,
+    worldTourProgress: { stageNum: 2, charName: 'Kens', charKey: 'kens' },
+  });
+  assert.equal(opened.kind, 'tour');
+  assert.equal(opened.open, true);
+  assert.equal(opened.actionText, 'Tiếp tục');
+  assert.equal(opened.showChevron, true);
+  assert.equal(opened.progressText, 'Chặng 2 · Kens');
+  assert.equal(opened.avatarKey, 'kens');
+
+  const st = homeStatsModel([58, 84, 55], 'Ian');
+  assert.deepEqual(st.items.map(i => [i.label, i.value]), [['Tầm với', 58], ['Tốc độ', 84], ['Lực', 55]]);
+  assert.match(st.ariaLabel, /Ian.*Tầm với 58.*Tốc độ 84.*Lực 55/);
 });
 
 test('3. Hàng chơi chính & lưới 2x2: giữ tên chuẩn và dòng phụ phản ánh trạng thái thật', () => {
@@ -89,16 +114,18 @@ test('3. Hàng chơi chính & lưới 2x2: giữ tên chuẩn và dòng phụ ph
   assert.equal(mNormal.online.title, 'Online');
   assert.equal(mNormal.online.sub, 'Tạo / Nhập mã');
   assert.equal(mNormal.tour.title, 'Giải đấu');
-  assert.equal(mNormal.tour.sub, 'Cúp · Giải nhóm');
-  assert.equal(mNormal.tour.badge, false);
+  assert.equal(mNormal.tour.sub, '▶ Tiếp tục · Tứ kết');
+  assert.equal(mNormal.tour.badge, true);
   assert.equal(mNormal.academy.title, 'Học viện');
   assert.equal(mNormal.academy.sub, 'Học chơi · 12 bài');
   assert.equal(mNormal.daily.title, 'Thử thách');
   assert.equal(mNormal.daily.sub, 'Hôm nay · 2/5');
 
-  const mDone = homeModesModel({ dailyState: { done: true, prog: 1 }, dailyTask: { n: 1 } });
-  assert.equal(mDone.daily.sub, '✓ Xong hôm nay');
-  assert.equal(mDone.daily.done, true);
+  const mNoCup = homeModesModel({ activeCup: null, dailyState: { done: true, prog: 1 }, dailyTask: { n: 1 } });
+  assert.equal(mNoCup.tour.sub, 'Cúp · Giải nhóm');
+  assert.equal(mNoCup.tour.badge, false);
+  assert.equal(mNoCup.daily.sub, '✓ Xong hôm nay');
+  assert.equal(mNoCup.daily.done, true);
 });
 
 test('4. Đổi nhân vật đủ 6 người và đọc đúng tên vợt đang trang bị', () => {
@@ -120,24 +147,31 @@ test('4. Đổi nhân vật đủ 6 người và đọc đúng tên vợt đang 
   assert.equal(paddleLabel('vot-carbon', items), 'Vợt Carbon');
 });
 
-test('5. Hồi quy HTML/CSS sảnh Sport: đủ ID điều hướng, ẩn World Tour & Online thử, đúng 4 tên menu, không style inline', () => {
+test('5. Hồi quy HTML/CSS sảnh Sport & luồng Tùy chỉnh: đủ ID điều hướng, 3 chỉ số, WORLD TOUR Sắp mở, Setup/Pick Sport', () => {
   const m = HTML.match(/<section class="scr home sp-home" id="home"[\s\S]*?<\/section>/);
   assert.ok(m, 'Phải có section #home.sp-home');
   const homeHtml = m[0];
 
   for (const id of [
     'hAcc', 'hMeImg', 'hMeName', 'hAccHint', 'hStar', 'hStarVal', 'hWal', 'hSet',
-    'hCups', 'hCharHit', 'hBig', 'hPrevCh', 'hMe', 'hHero', 'hNextCh', 'hPad', 'hPadName',
+    'hCups', 'hCharHit', 'hBig', 'hStats', 'hStReach', 'hStSpeed', 'hStPower',
+    'hPrevCh', 'hMe', 'hHero', 'hNextCh', 'hPad', 'hPadName',
     'hSlot', 'hTourSlot', 'hCupResume', 'bNew', 'bQuick', 'qSub', 'bVsAI',
     'bMp0', 'bTour', 'bPrac', 'bDaily', 'bOnl',
   ]) {
     assert.ok(homeHtml.includes(`id="${id}"`), `Thiếu ID điều hướng #${id} trong #home`);
   }
 
-  assert.match(homeHtml, /id="hTourSlot"\s+hidden/, 'World Tour phải mặc định ẩn');
+  assert.ok(homeHtml.includes('id="hTourSlot"') && homeHtml.includes('aria-disabled="true"') && homeHtml.includes('aria-label="WORLD TOUR"'), 'Thanh WORLD TOUR phải luôn hiển thị ở trạng thái chưa khả dụng với tên truy cập WORLD TOUR');
+  assert.ok(!/Sắp mở/i.test(homeHtml), 'Không được có chữ Sắp mở trên thanh WORLD TOUR ở trang chủ');
   assert.match(homeHtml, /id="bOnl"\s+disabled\s+hidden/, 'Nút Online Xếp hạng thử nghiệm phải mặc định ẩn');
-  assert.ok(!/Sắp mở/i.test(homeHtml), 'Không được có nhãn Sắp mở trên trang chủ');
   assert.ok(!/\sstyle="/i.test(homeHtml), 'Không viết style= inline trong #home.sp-home');
+
+  assert.ok(HTML.includes('<section class="scr sp-sub" id="pick" hidden>'), '#pick phải gắn class sp-sub');
+  assert.ok(HTML.includes('<section class="scr sp-sub" id="setup" hidden>'), '#setup phải gắn class sp-sub');
+  assert.ok(HTML.includes('id="suBack" data-back="home"'), '#setup phải quay lại thẳng #home');
+  assert.ok(HTML.includes('id="suMeBtn"'), '#setup phải có nút đổi nhân vật #suMeBtn');
+  assert.ok(HTML.includes("$('bVsAI').onclick=()=>show('setup')"), 'Tùy chỉnh (#bVsAI) phải mở thẳng #setup');
 
   const gridIdx = [
     homeHtml.indexOf('>Online<'),
@@ -155,4 +189,53 @@ test('5. Hồi quy HTML/CSS sảnh Sport: đủ ID điều hướng, ẩn World 
   assert.ok(walRule, 'Phải có quy tắc #home.sp-home #hWal.sp-wardrobe');
   assert.ok(!/clip-path\s*:/i.test(walRule[0]), 'Nút Tủ đồ #hWal không được dùng clip-path cắt góc làm đứt viền');
   assert.ok(walRule[0].includes('border-radius: var(--sp-rad)'), 'Nút Tủ đồ #hWal phải bo đều 4 góc đồng bộ cụm Sao/Cài đặt');
+});
+
+test('6. Bảo toàn đội hình khi thử/hủy/xác nhận đổi nhân vật (Đơn & Đôi, mở từ sảnh và Thiết lập trận)', () => {
+  const chars = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens'];
+  const origSingle = { me: 'moon', ai: 'ian', mate: 'kens', ai2: 'lyn' };
+
+  // Thử qua Ian nhưng cuối cùng xác nhận Lyn -> đối thủ Ian KHÔNG bị mất (Lyn đấu Ian)
+  const singleToLyn = resolveRosterAfterMeChange(origSingle, 'lyn', chars, false);
+  assert.equal(singleToLyn.me, 'lyn');
+  assert.equal(singleToLyn.ai, 'ian');
+
+  // Chọn đúng nhân vật đang là đối thủ (Ian) -> hoán đổi đối thủ về Moon (Ian đấu Moon)
+  const singleToIan = resolveRosterAfterMeChange(origSingle, 'ian', chars, false);
+  assert.equal(singleToIan.me, 'ian');
+  assert.equal(singleToIan.ai, 'moon');
+
+  // Chế độ Đôi: Moon & Kens đấu Ian & Lyn
+  // Chọn Su (không trùng ai) -> giữ nguyên Kens, Ian, Lyn
+  const dblToSu = resolveRosterAfterMeChange(origSingle, 'su', chars, true);
+  assert.deepEqual(dblToSu, { me: 'su', mate: 'kens', ai: 'ian', ai2: 'lyn' });
+
+  // Chế độ Đôi: chọn Ian (trùng ai) -> mate Kens & ai2 Lyn giữ nguyên, chỉ ai đổi sang Moon, 4 người đôi một khác nhau
+  const dblToIan = resolveRosterAfterMeChange(origSingle, 'ian', chars, true);
+  assert.deepEqual(dblToIan, { me: 'ian', mate: 'kens', ai: 'moon', ai2: 'lyn' });
+  assert.equal(new Set([dblToIan.me, dblToIan.mate, dblToIan.ai, dblToIan.ai2]).size, 4);
+
+  // Chế độ Đôi: chọn Kens (trùng đồng đội mate) -> ai Ian & ai2 Lyn giữ nguyên, chỉ mate đổi sang Moon
+  const dblToKens = resolveRosterAfterMeChange(origSingle, 'kens', chars, true);
+  assert.deepEqual(dblToKens, { me: 'kens', mate: 'moon', ai: 'ian', ai2: 'lyn' });
+});
+
+test('Sport B dùng tài sản ngoại tuyến, mọi kiểu chữ nội bộ đều có trong kho', () => {
+  const manifest = JSON.parse(fs.readFileSync(new URL('../site/tai-nguyen.json', import.meta.url)));
+  const resources = new Set(manifest.tep.map(([path]) => path));
+  const fonts = fs.readFileSync(new URL('../site/fonts/local.css', import.meta.url), 'utf8');
+  const files = [...fonts.matchAll(/url\(([^)]+\.woff2)\)/g)].map(m => 'fonts/' + m[1]);
+  assert.ok(files.some(f => f.includes('vietnamese')));
+  for (const path of ['sport-b.css','san/park-sun.webp','fonts/local.css',...files]) {
+    assert.ok(resources.has(path), path);
+  }
+});
+
+test('Sport B giữ đủ lối vào và dùng một bộ chọn nhân vật cho PC và điện thoại', () => {
+  for (const key of ['pcRoster','hNextCh','hPrevCh','suMeBtn','vsMate','vsAi2','bCourt','suLevelHelp','bGo','bWatch','bResume','bAgain']) {
+    assert.equal(HTML.split('id="'+key+'"').length, 2, key);
+  }
+  assert.ok(HTML.includes('selectSportChar(cycleCharKey('));
+  assert.ok(HTML.includes('b.onclick=()=>selectSportChar(id)'));
+  assert.ok(HTML.includes('worldTourOpen:false'));
 });

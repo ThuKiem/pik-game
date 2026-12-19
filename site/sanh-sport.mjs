@@ -73,38 +73,98 @@ export function findActiveCup(tours, preferredLvl = 'mid', preferredDbl = false,
   return null;
 }
 
+export function homeStatsModel(bar, charName = '') {
+  const arr = Array.isArray(bar) ? bar : [50, 50, 50];
+  const clamp = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  const items = [
+    { key: 'reach', label: 'Tầm với', value: clamp(arr[0]) },
+    { key: 'speed', label: 'Tốc độ', value: clamp(arr[1]) },
+    { key: 'power', label: 'Lực', value: clamp(arr[2]) },
+  ];
+  const prefix = charName ? `Chỉ số ${charName}: ` : 'Chỉ số nhân vật: ';
+  const ariaLabel = prefix + items.map(it => `${it.label} ${it.value} trên 100`).join(', ');
+  return { items, ariaLabel };
+}
+
 export function homeSlotModel({
   activeCup = null,
   learned = false,
   canInstall = false,
   worldTourOpen = false,
+  worldTourProgress = null,
 } = {}) {
-  // World Tour mặc định ẩn ở đợt triển khai này; chỉ bật khi có cờ worldTourOpen thật.
-  if (worldTourOpen) return { kind: 'tour', label: 'WORLD TOUR' };
-  if (activeCup) {
+  // Luôn hiển thị thanh WORLD TOUR ngay trên hàng Đấu với máy; tách trạng thái hiển thị khỏi cờ mở tính năng.
+  if (worldTourOpen) {
+    const hasProg = !!(worldTourProgress && worldTourProgress.stageNum && worldTourProgress.charName);
+    const progText = hasProg
+      ? `Chặng ${worldTourProgress.stageNum} · ${worldTourProgress.charName}`
+      : '';
     return {
-      kind: 'cup',
-      prefix: 'Tiếp tục',
-      highlight: 'Cúp · ' + activeCup.roundName,
-      text: 'Tiếp tục Cúp · ' + activeCup.roundName,
-      cup: activeCup,
+      kind: 'tour',
+      open: true,
+      label: 'WORLD TOUR',
+      actionText: hasProg ? 'Tiếp tục' : 'Khám phá',
+      showChevron: true,
+      progressText: progText,
+      avatarKey: hasProg ? (worldTourProgress.charKey || '') : '',
+      ariaLabel: hasProg
+        ? `World Tour · ${progText} · Tiếp tục`
+        : 'World Tour · Khám phá',
     };
   }
-  if (!learned) {
+  return {
+    kind: 'tour-soon',
+    open: false,
+    label: 'WORLD TOUR',
+    actionText: '',
+    badge: '',
+    showChevron: false,
+    progressText: '',
+    avatarKey: '',
+    ariaLabel: 'WORLD TOUR',
+    activeCup,
+    learned: !!learned,
+    canInstall: !!canInstall,
+  };
+}
+
+export function resolveRosterAfterMeChange(orig = {}, nextMe = DEFAULT_CHAR, charKeys = [], isDoubles = false) {
+  const keys = Array.isArray(charKeys) && charKeys.length
+    ? charKeys
+    : ['moon', 'truu', 'lyn', 'su', 'ian', 'kens'];
+  const me = keys.includes(nextMe) ? nextMe : (orig.me || keys[0]);
+  const fallbackPool = [];
+  if (orig.me && orig.me !== me && keys.includes(orig.me)) fallbackPool.push(orig.me);
+  for (const k of keys) {
+    if (k !== me && !fallbackPool.includes(k)) fallbackPool.push(k);
+  }
+
+  if (!isDoubles) {
+    const ai = orig.ai && orig.ai !== me && keys.includes(orig.ai)
+      ? orig.ai
+      : (fallbackPool[0] || me);
     return {
-      kind: 'learn',
-      prefix: 'Lần đầu chơi?',
-      highlight: 'Học chơi trong 3 phút',
-      text: 'Lần đầu chơi? Học chơi trong 3 phút',
+      me,
+      ai,
+      mate: orig.mate || fallbackPool[1] || ai,
+      ai2: orig.ai2 || fallbackPool[2] || ai,
     };
   }
-  if (canInstall) {
-    return {
-      kind: 'install',
-      text: 'Cài PIK!',
-    };
-  }
-  return { kind: 'empty', text: '' };
+
+  const used = new Set([me]);
+  const pickSlot = prev => {
+    if (prev && !used.has(prev) && keys.includes(prev)) {
+      used.add(prev);
+      return prev;
+    }
+    const rep = fallbackPool.find(k => !used.has(k)) || keys.find(k => !used.has(k)) || me;
+    used.add(rep);
+    return rep;
+  };
+  const mate = pickSlot(orig.mate);
+  const ai = pickSlot(orig.ai);
+  const ai2 = pickSlot(orig.ai2);
+  return { me, mate, ai, ai2 };
 }
 
 export function homePlayModel({
@@ -138,7 +198,7 @@ export function homeModesModel({
     dailySub = `Hôm nay · ${dailyState.prog}/${dailyTask.n}`;
   }
 
-  const cupBadge = !!(worldTourOpen && activeCup);
+  const cupBadge = !!activeCup;
   const tourSub = cupBadge
     ? '▶ Tiếp tục · ' + activeCup.roundName
     : 'Cúp · Giải nhóm';

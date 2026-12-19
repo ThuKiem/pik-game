@@ -6,17 +6,18 @@
 // Không phụ thuộc Colyseus. Đồng hồ là thời gian mô phỏng (giây), chỉ chạy khi phòng gọi advance().
 
 import {
-  COURT, scorePoint, humanShot, gradeRelease, sideSign, callBounce, farOut, planContact, Trajectory, SHOT_KINDS,
+  COURT, scorePoint, humanShot, gradeRelease, sideSign, callBounce, farOut, planContact, Trajectory, SHOT_KINDS, touchesKitchen, MOMENTUM_WINDOW, bodyCross, BODY_GRACE, BODY_TOL, RALLY_DT,
   SEATS, TEAM_SEATS, teamOf, seatMate, startDoubles, receiverOf, doublesSpots, serverNumber, assignBall, assignSlack, maySave,
   type Rules, type Side, type Vec3, type AiLevel, type Intent, type BounceCall, type Rand, type Seat, type DoublesState,
   type Assignment, type AssignCandidate, type AssignWhy,
+  CLR_DEFAULT, type ClrMode, LUNGE, RUN_L4,
 } from './shared.js';
 import { REWIND, FUTURE_SLACK, REACH, REACH_Y, MAX_SPEED, MOVE_SLACK, seededRand, type Pos, type ServeInput, type HitInput } from './engine.ts';
 
 const HISTORY = 1.5;
 const SHOT_INTENT: Record<string, Intent> = { dink: 'giu', drop: 'giu', drive: 'tan', smash: 'tan', lob: 'bat', short: 'bat', slice: 'bat' };
 /** Tốc độ chạy dùng khi máy chủ dự báo ai kịp tới bóng (m/s), như AutoPlayer mặc định. */
-export const ASSIGN_SPEED = 4.2;
+export const ASSIGN_SPEED = 4.2 * RUN_L4;
 
 export type Phase2 = 'waiting' | 'countdown' | 'serve' | 'rally' | 'point' | 'paused' | 'ended';
 export type Controller = 'human' | 'bot';
@@ -26,6 +27,8 @@ export interface Doubles2Options {
   target?: number;
   level?: AiLevel;
   seed?: number;
+  /** Cấu hình độ cao vượt lưới tối thiểu (shotClr, thử A/B/C). Không có thì CLR_DEFAULT. */
+  clrMode?: ClrMode;
   pointWait?: number;
   serveLimit?: number;
   startDelay?: number;
@@ -100,6 +103,10 @@ interface Ball2 {
   kind: string;
   judged: number;
   farChecked: number;
+  /** Đã xét trúng người tới bước này của đường bay. */
+  bodyChecked: number;
+  /** Lần bóng chạm thân người đã chốt (xét tới now - REWIND), tách khỏi kết quả nảy/ra ngoài đang chờ. */
+  body: { at: number; who: Seat } | null;
   pending: { at: number; call: BounceCall } | null;
   assign: Assignment | null;
 }
@@ -112,6 +119,9 @@ export class DoublesEngine {
   readonly serveLimit: number;
   readonly startDelay: number;
   private rand: Rand;
+  /** Nguồn ngẫu nhiên riêng cho độ cao vượt lưới: đổi cấu hình không làm lệch chuỗi rand của trận. */
+  private clrRand: Rand;
+  private clrMode: ClrMode;
   now = 0;
   phase: Phase2 = 'waiting';
   private phaseT = 0;
@@ -131,6 +141,10 @@ export class DoublesEngine {
   private shotNo = 0;
   private pos: SeatPos;
   private hist: Record<Seat, { t: number; x: number; z: number }[]>;
+  /** Lúc vô lê gần nhất của mỗi ghế trong pha đang chơi (đà sau vô lê, 11.A.2). */
+  private volleyAt: Partial<Record<Seat, number>> = {};
+  /** Kết quả pha đang giữ chờ xét đà sau vô lê của đội thắng (11.A.2 tính cả khi bóng đã chết). */
+  private hold: { w: Side; reason: string; fault: Seat | null; hits: number; at: number; until: number } | null = null;
   readonly controller: Record<Seat, Controller> = perSeat(() => 'human' as Controller);
   private paused = new Set<Seat>();
   private beforePause: Phase2 = 'waiting';
@@ -160,6 +174,8 @@ export class DoublesEngine {
     this.d = startDoubles(this.servingSide);
     this.receiver = receiverOf(this.d, this.servingSide);
     this.rand = seededRand(o.seed ?? 1);
+    this.clrRand = seededRand(((o.seed ?? 1) ^ 0x5bd1e995) >>> 0);
+    this.clrMode = o.clrMode ?? CLR_DEFAULT;
     const sp = doublesSpots(this.d, this.servingSide).pos;
     this.pos = perSeat((s) => ({ ...sp[s] }));
     this.hist = perSeat(() => []);
@@ -187,6 +203,8 @@ export class DoublesEngine {
   private setPhase(p: Phase2) { this.phase = p; this.phaseT = this.now; }
 
   private setupServe(replay = false) {
+    this.hold = null;
+    this.volleyAt = {};
     this.ball = null;
     this.rallyId++;
     this.rallyActive.clear();
@@ -221,7 +239,11 @@ export class DoublesEngine {
       if (this.now >= this.serveDeadline) this.award((1 - this.servingSide) as Side, 'Quá 10 giây chưa giao', this.serverSeat, 0, this.serveDeadline);
       return;
     }
-    if (this.phase === 'rally') { this.judgeFlight(); return; }
+    if (this.phase === 'rally') {
+      // hết khoảng đà (cộng REWIND cho vị trí báo trễ) mà không chạm bếp: chốt kết quả đang giữ
+      if (this.hold) { if (this.now >= this.hold.until + REWIND) { const h = this.hold; this.hold = null; this.award(h.w, h.reason, h.fault, h.hits, h.at, true); } return; }
+      this.judgeFlight(); return;
+    }
     if (this.phase === 'point' && this.now >= this.phaseT + this.pointWait) {
       if (this.finished) this.end(this.winner, 'Hết trận', false);
       else this.setupServe();
@@ -252,7 +274,11 @@ export class DoublesEngine {
       }
       if (!b.pending && el > 15) b.pending = { at: this.now, call: { winner: b.team, reason: 'Bóng nảy 2 lần' } };
     }
-    if (b.pending && this.now >= b.pending.at + REWIND) {
+    // trúng người xét sau REWIND giây, khi vị trí người chơi lúc đó đã báo đủ; chờ thêm BODY_TOL cho cú vợt chặn trước thân
+    this.scanBody(this.now - REWIND);
+    if (b.body && (!b.pending || b.body.at < b.pending.at)) {
+      if (this.now >= b.body.at + REWIND + BODY_TOL) this.award((1 - teamOf(b.body.who)) as Side, 'Trúng người', b.body.who, b.hits, b.body.at);
+    } else if (b.pending && this.now >= b.pending.at + REWIND) {
       const c = b.pending.call;
       // lỗi của bên đánh: người vừa đánh; bên nhận để bóng nảy 2 lần: người được phân công
       const fault = c.winner === b.team ? (b.assign?.seat ?? null) : b.by;
@@ -260,7 +286,72 @@ export class DoublesEngine {
     }
   }
 
-  private award(w: Side, reason: string, fault: Seat | null, hits: number, at: number) {
+  /**
+   * Bóng trúng người (10.C.3) tới thời điểm upTo, cả bốn người, kể cả đồng đội của người vừa đánh (xem engine.ts).
+   * Trúng trước khi bóng chết thì thay kết quả: đội kia được điểm.
+   */
+  private scanBody(upTo: number) {
+    const b = this.ball;
+    if (!b || b.body) return;
+    const r = this.findBody(b, upTo);
+    if (r.hit) b.body = r.hit;
+    b.bodyChecked = r.next;
+  }
+
+  /**
+   * Tìm lần bóng chạm thân đầu tiên từ bước b.bodyChecked tới upTo (không quá lúc bóng chết theo kết quả đang chờ),
+   * theo lịch sử vị trí hiện có. Không ghi gì vào bóng: cú đánh bị từ chối không được làm đổi phán quyết về sau.
+   */
+  private findBody(b: Ball2, upTo: number): { hit: { at: number; who: Seat } | null; next: number } {
+    const lim = Math.min(upTo, b.pending ? b.pending.at : Infinity) - b.t0;
+    b.tr.extend(lim);
+    let i = b.bodyChecked;
+    for (; i < b.tr.steps && (i + 1) * RALLY_DT <= lim + 1e-9; i++) {
+      const a = b.tr.states[i].p, c = b.tr.states[i + 1].p;
+      let best = -1, who: Seat | null = null;
+      for (const q of SEATS) {
+        if (q === b.by && (i + 1) * RALLY_DT <= BODY_GRACE) continue;
+        const f = bodyCross(a, c, this.posAt(q, b.t0 + (i + 1) * RALLY_DT));
+        if (f >= 0 && (best < 0 || f < best)) { best = f; who = q; }
+      }
+      if (best >= 0 && who !== null) {
+        const at = b.t0 + (i + best) * RALLY_DT;
+        if (!b.pending || at < b.pending.at) return { hit: { at, who }, next: i + 1 };
+      }
+    }
+    return { hit: null, next: i };
+  }
+
+  /** Lúc bóng chết: lần nảy/ra ngoài đang chờ hoặc lần trúng người đã chốt, cái nào sớm hơn. */
+  private deadAt(b: Ball2): number {
+    return Math.min(b.pending ? b.pending.at : Infinity, b.body ? b.body.at : Infinity);
+  }
+
+
+  /** Lần đầu chân một người vô lê của đội chạm bếp trong khoảng đà, theo lịch sử vị trí (xem engine.ts), hoặc null. */
+  private momentumTouch(team: Side): { t: number; seat: Seat } | null {
+    let best: { t: number; seat: Seat } | null = null;
+    for (const q of TEAM_SEATS[team]) {
+      const va = this.volleyAt[q];
+      if (va === undefined) continue;
+      for (const p of this.hist[q]) if (p.t >= va && p.t - va <= MOMENTUM_WINDOW && touchesKitchen(p.z)) { if (!best || p.t < best.t) best = { t: p.t, seat: q }; break; }
+    }
+    return best;
+  }
+
+  private award(w: Side, reason: string, fault: Seat | null, hits: number, at: number, final = false) {
+    if (!final && reason !== 'Đà vào vùng bếp') {
+      // người vô lê của đội thắng đã chạm bếp trong khoảng đà (kể cả lúc chờ xác nhận bóng chết): đội kia được điểm
+      const mt = this.momentumTouch(w);
+      if (mt) { this.award((1 - w) as Side, 'Đà vào vùng bếp', mt.seat, hits, mt.t, true); return; }
+    }
+    // đội thắng có người vừa vô lê còn trong khoảng đà: giữ kết quả, chưa ghi điểm (chỉ ghi một lần)
+    if (!final && reason !== 'Đà vào vùng bếp') {
+      const va = Math.max(-1, ...TEAM_SEATS[w].map((q) => this.volleyAt[q] ?? -1));
+      if (va >= 0 && at - va <= MOMENTUM_WINDOW) { this.hold = { w, reason, fault, hits, at, until: va + MOMENTUM_WINDOW }; this.ball = null; return; }
+    }
+    this.hold = null;
+    this.volleyAt = {};
     const r = scorePoint({ rules: this.rules, target: this.target, score: this.score, server: this.servingSide, doubles: this.d }, w, seatMate);
     this.score = r.score;
     this.servingSide = r.server;
@@ -323,6 +414,14 @@ export class DoublesEngine {
     if (last && last.t === ts) h[h.length - 1] = { t: ts, x, z };
     else h.push({ t: ts, x, z });
     while (h.length > 2 && h[1].t < this.now - HISTORY) h.shift();
+    // đà sau vô lê (USA Pickleball 2026, 11.A.2): trong MOMENTUM_WINDOW giây sau cú vô lê, chân chạm vùng bếp là lỗi
+    const va = this.volleyAt[s], b = this.ball, held = this.hold && this.hold.w === teamOf(s) ? this.hold : null;
+    const live = this.phase === 'rally' && ((b && ts < this.deadAt(b)) || held);
+    if (va !== undefined && live && ts >= va && ts - va <= MOMENTUM_WINDOW && touchesKitchen(z)) {
+      const hits = b ? b.hits : held!.hits;
+      this.hold = null;
+      this.award((1 - teamOf(s)) as Side, 'Đà vào vùng bếp', s, hits, ts);
+    }
     return res;
   }
 
@@ -335,7 +434,7 @@ export class DoublesEngine {
     const aim = num(m.aim) ? clamp(m.aim, -1, 1) : 0;
     const F = doublesSpots(this.d, this.servingSide).contact;
     const side = teamOf(s);
-    const shot = humanShot({ serve: true, intent: k, aim, F, side, serveX: this.serveX, level: this.level, rand: this.rand });
+    const shot = humanShot({ serve: true, intent: k, aim, F, side, serveX: this.serveX, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode });
     for (const x of SEATS) this.place(x, this.pos[x]);
     this.setPhase('rally');
     this.launch(s, 1, 'serve', true, F, shot.v, shot.w, this.now);
@@ -348,7 +447,7 @@ export class DoublesEngine {
     const st = this.stats[by];
     if (this.controller[by] === 'bot') st.botHits++;
     else { st.hits++; if (!serve) { st.strokes++; this.rallyActive.add(by); } }
-    this.ball = { tr: new Trajectory(p, v, w), t0, by, team, hits, shot, kind, judged: 0, farChecked: 0, pending: null, assign: null };
+    this.ball = { tr: new Trajectory(p, v, w), t0, by, team, hits, shot, kind, judged: 0, farChecked: 0, bodyChecked: 0, body: null, pending: null, assign: null };
     const ev: Event2 = { type: 'launch', t: t0, rallyId: this.rallyId, shot, by, team, hits, kind, serve, p: { ...p }, v: { ...v }, w };
     this.lastLaunch = ev;
     this.events.push(ev);
@@ -390,15 +489,22 @@ export class DoublesEngine {
     if (t > this.now + FUTURE_SLACK) return this.reject(s, 'future');
     if (t < this.now - REWIND) return this.reject(s, 'stale');
     if (t < b.t0 + 0.05) return this.reject(s, 'too-early');
+    // bóng đã chết theo nảy hoặc ra ngoài: không còn ưu tiên vợt
     if (b.pending && t >= b.pending.at) return this.reject(s, 'too-late');
     const tc = Math.min(t, this.now);
+    // bóng đã trúng người trước lúc chạm vợt thì pha đã kết thúc, trừ khi chính người này chạm vợt trong BODY_TOL
+    // (vợt chặn trước thân). Chỉ xét thử, không ghi: cú bị từ chối không làm đổi kết quả khi vị trí báo trễ tới sau.
+    const bd = b.body ?? this.findBody(b, tc).hit;
+    if (bd && t >= bd.at && !(bd.who === s && t < bd.at + BODY_TOL)) return this.reject(s, 'too-late');
     const el = tc - b.t0;
     const st = b.tr.at(el);
     const sg = sideSign(side);
     if (st.p.z * sg <= 0) return this.reject(s, 'ball-not-your-side');
     const me = this.posAt(s, tc);
     const myDist = Math.hypot(st.p.x - me.x, st.p.z - me.z);
-    if (myDist > REACH || st.p.y > REACH_Y) return this.reject(s, 'out-of-reach');
+    // L4: xa hơn tầm thường tới LUNGE là cú lao (bóng kém hơn)
+    if (myDist > (b.kind === 'smash' ? REACH : REACH + LUNGE) || st.p.y > REACH_Y) return this.reject(s, 'out-of-reach'); // không lao để đỡ cú đập
+    const lunge = myDist > REACH;
     const nb = b.tr.bouncesBefore(el).filter((x) => x.p.z * sg > 0).length;
     if (nb >= 2) return this.reject(s, 'too-late');
     const other = (1 - side) as Side;
@@ -410,11 +516,18 @@ export class DoublesEngine {
       if (!maySave(s, a, myDist, Math.hypot(st.p.x - ap.x, st.p.z - ap.z))) return this.reject(s, 'not-assigned');
     }
     if (nb === 0 && b.hits <= 2) { this.award(other, 'Đánh bóng chưa nảy', s, b.hits + 1, tc); return { ok: true }; }
-    if (nb === 0 && Math.abs(me.z) < COURT.K) { this.award(other, 'Vô lê trong vùng bếp', s, b.hits + 1, tc); return { ok: true }; }
+    // lỗi vùng bếp (11.A.1, 11.A.3): vô lê khi chân còn chạm vùng bếp hoặc vạch bếp
+    if (nb === 0 && touchesKitchen(me.z)) { this.award(other, 'Vô lê trong vùng bếp', s, b.hits + 1, tc); return { ok: true }; }
+    if (nb === 0) this.volleyAt[s] = tc;
     const aim = m.aim == null ? 0 : clamp(m.aim, -1, 1);
     const grade = gradeRelease(m.rel ?? null, this.level, aim);
-    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand });
+    const shot = humanShot({ serve: false, kind: m.kind, intent: SHOT_INTENT[m.kind] || 'tan', aim, F: st.p, side, serveX: this.serveX, grade, level: this.level, rand: this.rand, clrRand: this.clrRand, clrMode: this.clrMode, lunge });
     this.launch(s, b.hits + 1, shot.kind, false, st.p, shot.v, shot.w, tc);
+    // cú trả báo trễ thay kết quả đang chờ: pha vẫn sống, nên lần chạm bếp đã ghi trong lúc chờ là lỗi đà ngay
+    for (const q of [0, 1] as Side[]) {
+      const mt = this.momentumTouch(q);
+      if (mt) { this.award((1 - q) as Side, 'Đà vào vùng bếp', mt.seat, b.hits + 1, mt.t, true); break; }
+    }
     return { ok: true };
   }
 

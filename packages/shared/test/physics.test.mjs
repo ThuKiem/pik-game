@@ -6,7 +6,8 @@ import { COURT, PHYS, stepBall } from '../../../site/shared/pik-shared.js';
 const ball = (p, v, extra = {}) => ({ p: { ...p }, v: { ...v }, ...extra });
 
 test('hệ số và kích thước sân giữ đúng v77', () => {
-  assert.deepEqual({ ...PHYS }, { G: 9.8, BR: 0.037, NETH: 0.89, KD: 0.035, KM: 0.0018, SUB: 1 / 240 });
+  // hệ số v77 giữ nguyên; L3 thêm hệ số mép lưới (USA Pickleball 2026, 13.A)
+  assert.deepEqual({ ...PHYS }, { G: 9.8, BR: 0.037, NETH: 0.89, KD: 0.035, KM: 0.0018, SUB: 1 / 240, CORD_E: 0.35, CORD_T: 0.7, CORD_X: 0.8 });
   assert.deepEqual({ ...COURT }, { W: 6.1, L: 13.41, K: 2.13 });
   assert.ok(Object.isFrozen(PHYS) && Object.isFrozen(COURT));
 });

@@ -96,8 +96,10 @@ export function scorePoint<P>(s: ScoreState<P>, w: Side, mate: (p: P | null) => 
         right[w] = mate(right[w]);
         doubles = { num: doubles.num, sv: doubles.sv, right };
       } else {
-        // luật Nhanh, bên nhận ghi điểm: người đứng đúng ô theo điểm (chẵn phải, lẻ trái) giao
-        doubles = { num: 1, sv: score[w] % 2 === 0 ? right[w] : mate(right[w]), right };
+        // luật Nhanh, bên nhận ghi điểm (USA Pickleball 2026, 14.A.4 và 5.B.3): điểm của đội đổi chẵn/lẻ nên hai người
+        // đổi ô để người giao đầu của đội vẫn đứng ô phải khi điểm chẵn, ô trái khi lẻ; sau đổi giao, người đứng ô phải giao.
+        right[w] = mate(right[w]);
+        doubles = { num: 1, sv: right[w], right };
       }
     }
     server = w;

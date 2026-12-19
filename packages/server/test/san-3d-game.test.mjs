@@ -144,7 +144,8 @@ test('lõi sân 3D: hai máy chơi hết trận trong phòng 1v1, mỗi máy th�
     // kết quả nhìn từ hai phía: người thắng của bên này là người thua của bên kia, tỷ số đảo chiều
     assert.equal(a.st.end.winner, 1 - b.st.end.winner);
     assert.deepEqual(a.st.end.score, [...b.st.end.score].reverse());
-    assert.equal(Math.max(...a.st.end.score), a.core.target);
+    // thắng cách 2 điểm: điểm cao nhất có thể quá target (ví dụ 12-10)
+    { const sc = a.st.end.score; assert.ok(Math.max(...sc) >= a.core.target && Math.abs(sc[0] - sc[1]) >= 2, JSON.stringify(sc)); }
     // điểm từng pha cũng đảo chiều và khớp
     assert.equal(a.st.points.length, b.st.points.length);
     a.st.points.forEach((e, i) => {
