@@ -979,7 +979,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.136</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.133</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1037,7 +1037,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
+import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,RUN_BASE,RUN_L4,LUNGE,LUNGE_REC,LUNGE_SLOW,LUNGE_SLOWBALL,LUNGE_SPREAD,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
@@ -1672,7 +1672,7 @@ async function setAthChar(A,key){
  const character=duplicate?(A.duoCopy?.key===key?A.duoCopy:(A.duoCopy=await buildChar(key))):await loadCharacter(key);
  if(A.C)A.holder.remove(A.C.wrap);A.C=character;A.holder.add(A.C.wrap);applyLook(A.C);
  measure(A);play(A,'ready',0);
- A.T=TRAIT[key];A.maxSp=3.9*A.T.speed;A.runSp=data.clips.run.speed/100*A.C.k;A.H=CH[key].h;A.meter=0;A.spReady=false;
+ A.T=TRAIT[key];A.maxSp=RUN_BASE*RUN_L4*A.T.speed;A.runSp=data.clips.run.speed/100*A.C.k;A.H=CH[key].h;A.meter=0;A.spReady=false;
 }
 // character traits (plan: reach, run speed, power, and one special shot each)
 const TRAIT={
@@ -1928,8 +1928,10 @@ const VZONE=2.6,VARM=.4; // volleys: from the kitchen line back to the transitio
 // ---------- prediction: where & when the receiver should meet the ball ----------
 function predict(A,noV,X){ // X: đoán trước một cú chưa đánh {st:trạng thái bóng lúc chạm vợt, t0:thời gian còn tới lúc chạm, hits}
  const spM=isBotA(A)?DIFF[diff].sp:1,rx=(isBotA(A)||autoP)?DIFF[diff].react:0;
- const need=(n,pt)=>Math.max(0,standFor(A,n,pt).distanceTo(A.holder.position)-(n==='volley'?VARM*A.T.reach:0))/(A.maxSp*spM)+rx*(n==='volley'?.5*(A.T.vreflex||1):1)+({volley:.12*(A.T.vreflex||1),smash:.3,forehand:.45}[n]);
- const t0=X?X.t0:0,reach=(n,pt,t)=>need(n,pt)<t+t0;
+ // L4: lg = lao người, vươn thêm LUNGE*tầm với; đang hồi phục sau cú lao thì chạy chậm (tính thêm thời gian mất) và không lao tiếp
+ const rec=Math.max(0,(A.rec||0)-now)*(1-LUNGE_SLOW);
+ const need=(n,pt,lg)=>Math.max(0,standFor(A,n,pt).distanceTo(A.holder.position)-(n==='volley'?VARM*A.T.reach:0)-(lg?LUNGE*A.T.reach:0))/(A.maxSp*spM)+rec+rx*(n==='volley'?.5*(A.T.vreflex||1):1)+({volley:.12*(A.T.vreflex||1),smash:.3,forehand:.45}[n]);
+ const t0=X?X.t0:0,reach=(n,pt,t)=>need(n,pt)<t+t0,reachL=(n,pt,t)=>!(now<(A.rec||0))&&!(B.shot&&B.shot.kind==='smash')&&need(n,pt,true)<t+t0;
  const iq=botIQ(A),cs=[],vc=[]; // máy khôn (Khó trở lên): xét mọi điểm sau khi nảy, kể cả lúc bóng đang bật lên, để đón sớm cú Drive sâu
  const early=iq>=.8||(A===P&&!autoP)||mpRemote(A); // Trung 14/12 (Sửa đủ): người chơi cũng được đón sớm lúc bóng bật lên, không phải lùi đuổi bóng sâu ra tận sau vạch cuối
  if(!X&&(!B.live||B.last===A.idx))return null;
@@ -1956,13 +1958,15 @@ function predict(A,noV,X){ // X: đoán trước một cú chưa đánh {st:tr�
    if(early&&s.p.y>=.3&&s.p.y<=hf+.2&&i%2===0)cs.push({n:'forehand',P:s.p.clone(),t});
   }
   if(c1&&(bc>=2||(desc&&s.p.y<.3)||i===359)){res=reach('forehand',c1.P,c1.t)||!c2?c1:c2;
-   if(cs.length&&!reach('forehand',res.P,res.t)){res=cs.find(c=>reach('forehand',c.P,c.t))||cs.concat(vc).reduce((a,c)=>need(c.n,c.P)-c.t<need(a.n,a.P)-a.t?c:a)} // không kịp chỗ nào: chạy tới chỗ thiếu ít thời gian nhất, có thể là chặn vô lê
+   if(cs.length&&!reach('forehand',res.P,res.t)){res=cs.find(c=>reach('forehand',c.P,c.t))||cs.find(c=>reachL('forehand',c.P,c.t))||cs.concat(vc).reduce((a,c)=>need(c.n,c.P)-c.t<need(a.n,a.P)-a.t?c:a)} // không kịp chỗ nào: lao người nếu kịp (L4), không thì chạy tới chỗ thiếu ít thời gian nhất, có thể là chặn vô lê
    break}
   if(bc>=2)return null;
   prevY=s.p.y;prevZ=s.p.z;
  }
  if(!res||res.none)return null;
+ const lunge=res.n==='forehand'&&!reach(res.n,res.P,res.t)&&reachL(res.n,res.P,res.t); // L4: chỉ kịp khi lao người
  res.n=pickStroke(A,res.n,res.P);res.D=standFor(A,res.n,res.P);res.T=now+t0+res.t;
+ if(lunge)res.lunge=true; // chạy theo chỗ đánh thường; tới lúc vung còn cách quá tầm thì lao (moveAth)
  return res;
 }
 // trí khôn của máy theo mức (0 = như cũ): đón bóng sớm, đứng chỗ hợp lý, đuổi bóng không bỏ cuộc
@@ -2168,14 +2172,16 @@ function setHome(A,kind,F){let z;
 function hitBall(A,n){
  const F=new V3();A.C.padG.userData.face.getWorldPosition(F);
  const serve=n==='serve',d=DIFF[diff];let O=foe(A);const human=A===P&&!autoP||mpRemote(A); // mpRemote: người ở máy kia (trận 2 máy)
- const Bc=B.p.clone();let over=0,dive=false; // dive: Vua bao sân tự lao người cứu bóng góc chết
+ const Bc=B.p.clone();let over=0,dive=false,lunge=false; // dive: Vua bao sân tự lao người cứu bóng góc chết; lunge: lao người vươn thêm (L4)
  if(!serve){
   if(!B.live||B.last===A.idx)return false;
   over=A.plan?clamp(now-A.plan.T,0,.05):0;Bc.addScaledVector(B.v,-over);
   const res=F.distanceTo(Bc);stats.res.push(+res.toFixed(2));
   const lim=(human?(!(A===P?IN.k:MPX.RIN.k)&&diff==='easy'&&!drill?.5:diff==='easy'||asOn()?.6:.45):.55*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach*(A.T.volley!==1&&(n==='volley'||n==='bvolley')?A.T.volley:1); // không bấm thì với kém hơn; volley: Nhanh tay của lối chơi
   dlog('HIT',A.idx,n,'y',Bc.y.toFixed(2),'alt',IN.altRel,'res',res.toFixed(2),'D',A.plan?A.plan.D.distanceTo(A.holder.position).toFixed(2):'-','reach',A.reach?A.reach.d.length().toFixed(2):'-','dy',(F.y-Bc.y).toFixed(2),'yaw',(A.holder.rotation.y-A.face).toFixed(2),'over',over.toFixed(3));
-  if(res>lim){if(lcDive(A,res-lim,Bc))dive=true;else{stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}}
+  if(res>lim){if(res<=lim+LUNGE*A.T.reach&&!(now<(A.rec||0))&&!(B.shot&&B.shot.kind==='smash'))lunge=true; // L4: lao người vươn thêm, sau đó hồi phục
+   else if(lcDive(A,res-lim,Bc))dive=true;else{stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}}
+  if(!lunge&&A.swing&&A.swing.lunge){A.rec=now+LUNGE_REC;stats.lunge=(stats.lunge||0)+1} // đã lao (L4) nhưng khép được khoảng cách: bóng thường, vẫn phải hồi phục
   if(dbl&&B.hits===1&&A!==RCV()){B.live=false;point(1-A.idx,'Đỡ giao sai người');return true}
   if(B.bounces===0&&B.hits<=2){B.live=false;point(1-A.idx,'Đánh bóng chưa nảy');return true} // luật hai lần nảy (10.A): quả giao và quả trả giao phải nảy rồi mới được đánh
   if(B.bounces===0&&touchesKitchen(A.holder.position.z)){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true} // chân chạm bếp hoặc vạch bếp khi vô lê (11.A.1, 11.A.3)
@@ -2187,14 +2193,15 @@ function hitBall(A,n){
  else if(human){gr=A===P?gradeHit():mpGrade(A);intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:diff==='easy'||(drill&&drill.learn)?autoAim(A,true):straightAx(Bc);if(A===P)stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
  else{intent=B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
   if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
- const kind=serve?'serve':dive?'lob':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
+ const kind=serve?'serve':dive||lunge?'lob':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
  let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=shotClr(kind,clrRng,CLRM),netV=null,miss=null; // vượt lưới tối thiểu theo cấu hình (packages/shared shotClr), cùng máy chủ
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
- if(dive||gr&&gr.g==='weak'){tx=ax*W*.25;tz=o*(K+.5+Math.random()*1.8);T=1.6+Math.random()*.25;w=0} // đỡ vụng: bóng bổng cao, rơi giữa sân
+ if(dive||lunge||gr&&gr.g==='weak'){tx=ax*W*.25;tz=o*(K+.5+Math.random()*1.8);T=1.6+Math.random()*.25;w=0} // đỡ vụng: bóng bổng cao, rơi giữa sân
  if(gr&&gr.g==='wild'){const sg=Math.random()<.5?-1:1;tx=sg*(W/2+.9+Math.random()*1.2);tz=o*(L/2-2.5+Math.random()*2);T=.95+Math.random()*.2;w=20} // lệch hướng: bóng bay ra ngoài biên dọc
  if(kind==='drive'||kind==='smash'||(serve&&intent==='tan'))T/=A.T.power*(!human&&botIQ(A)?DIFF[diff].pw||1:1);
  if(kind==='dink'&&A.T.sp==='lowdink'){T*=.94;w=-28}
- if(A.T.passive&&!dive)({tx,tz,w,clr}=lcShot(A,kind,{tx,tz,w,clr},o)); // phong cách chơi + lõi vợt: xoáy, Dink của Tay đập
+ if(A.T.passive&&!dive&&!lunge)({tx,tz,w,clr}=lcShot(A,kind,{tx,tz,w,clr},o)); // phong cách chơi + lõi vợt: xoáy, Dink của Tay đập
+ if(lunge){A.rec=now+LUNGE_REC;stats.lunge=(stats.lunge||0)+1} // L4: cú lao chỉ cứu thành bóng bổng yếu rơi giữa sân (như lao người cứu bóng), rồi hồi phục
  // Hứng khởi: a full meter turns the next fitting shot into the character's special
  let special=null;
  if(A.spReady&&!serve&&!drill){const sp=A.T.sp,ox=Math.sign(awayX(A))||-1;
@@ -2204,7 +2211,7 @@ function hitBall(A,n){
   else if(sp==='speedup'&&(kind==='drive'||kind==='smash')&&Math.abs(Bc.z)<K+1.5){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);T=Math.max(.3,T*.86);w=30}
   else if(sp==='rocket'&&kind==='drive'){special=sp;tz=o*(L/2-.45);T*=.74;w=110}
   else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}}
- if(special||dive||(drill&&A===AI)){}
+ if(special||dive||lunge||(drill&&A===AI)){}
  else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93;
   if(serve&&A===P&&A.srv.g){const why=serveMissWhy(A.srv.g,intent);if(why){const q={tx,tz,T,w};shotMiss(why,kind,o,Bc,q,A.srv.aim);netV=q.netV;({tx,tz,T,w}=q);miss={why,g:A.srv.g.g,e:A.srv.g.e,dt:A.srv.g.dt,t:now};dlog('SMISS',why,A.srv.g.g)}}
   if(!serve&&MISS[diff]&&!(drill&&drill.learn)&&!['weak','wild','auto'].includes(gr.g)){const why=missWhy(kind,gr),q={tx,tz,T,w};
@@ -2373,6 +2380,7 @@ function dHome(A){_dh.copy(A.home);if(B.live)_dh.x+=clamp(B.p.x*.15,-.35,.35);
  _dh.x=clamp(_dh.x,-W/2-.3,W/2+.3);return _dh}
 function moveAth(A,dt){
  const h=A.holder.position;let want=new V3();
+ const MS=A.maxSp*(now<(A.rec||0)?LUNGE_SLOW:1); // L4: đang hồi phục sau cú lao thì chạy chậm lại
  const swinging=!!(A.swing&&!A.swing.done);
  if(state==='rally'||state==='serve'||state==='point'){
   let target=null;
@@ -2382,20 +2390,21 @@ function moveAth(A,dt){
    else if(A.read&&B.live)target=A.read; // máy đã đọc trước hướng bóng: chạy luôn, không đứng chờ
    else if(!A.plan||A.plan.out){target=dbl?dHome(A):A.home}
    if(human){
-    if(joy.on||keyVec()){const kv=keyVec()||stickV();if(camMode()==='side')want.set(kv.y,0,-kv.x);else want.set(kv.x,0,kv.y);want.multiplyScalar(A.maxSp);if(want.length()>A.maxSp)want.setLength(A.maxSp);target=null}
+    if(joy.on||keyVec()){const kv=keyVec()||stickV();if(camMode()==='side')want.set(kv.y,0,-kv.x);else want.set(kv.x,0,kv.y);want.multiplyScalar(MS);if(want.length()>MS)want.setLength(MS);target=null}
     else if(!asOn()&&!(A.plan&&A.plan.out))target=null;
    }
-   else if(mpRemote(A)){const j=MPX.RIN.j;if(j){want.set(j[0],0,j[1]).multiplyScalar(A.maxSp);if(want.length()>A.maxSp)want.setLength(A.maxSp);target=null}else if(!MPX.RIN.as&&!(A.plan&&A.plan.out))target=null}
+   else if(mpRemote(A)){const j=MPX.RIN.j;if(j){want.set(j[0],0,j[1]).multiplyScalar(MS);if(want.length()>MS)want.setLength(MS);target=null}else if(!MPX.RIN.as&&!(A.plan&&A.plan.out))target=null}
   }
   if(target&&state==='rally'&&B.live&&!drill&&(!A.plan||A.plan.out)&&!(A===P&&!autoP&&!asOn())&&!(mpRemote(A)&&!MPX.RIN.as))target=dodgeT(A,target);
   if(target&&A.plan&&target===A.plan.D&&!GROUND[A.plan.n]&&Math.abs(target.z)<VOLLEY_STAND){target=target.clone();target.z=A.s*VOLLEY_STAND}
   if(state==='point'&&A.walkTo&&stT>.9)target=A.walkTo;
-  if(target){const d=target.clone().sub(h);d.y=0;const dist=d.length();const sp=Math.min(state==='point'?2.3:A.maxSp*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),dist*5);if(dist>.03)want.copy(d.setLength(sp))}
+  if(target){const d=target.clone().sub(h);d.y=0;const dist=d.length();const sp=Math.min(state==='point'?2.3:MS*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),dist*5);if(dist>.03)want.copy(d.setLength(sp))}
  }
  if(swinging){ // lunge: close the last gap so the paddle meets the ball where it really is
+  // Trung 19/12: lúc vung vẫn tự nhích nốt đoạn ngắn như trước, kể cả khi tắt Hỗ trợ chạy
   want.set(0,0,0);
   if(A.plan&&A.plan.D){const tz=!GROUND[A.plan.n]&&Math.abs(A.plan.D.z)<VOLLEY_STAND?A.s*VOLLEY_STAND:A.plan.D.z;
-   const d=new V3(A.plan.D.x-h.x,0,tz-h.z),left=Math.max(.06,A.plan.T-now),sp=Math.min(A.maxSp*1.4*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),d.length()/left);if(d.length()>.01)want.copy(d.setLength(sp))}
+   const d=new V3(A.plan.D.x-h.x,0,tz-h.z),left=Math.max(.06,A.plan.T-now),sp=Math.min(MS*1.4*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),d.length()/left);if(d.length()>.01)want.copy(d.setLength(sp))}
   if(A.reach&&!A.reach.frozen&&A.plan){const exp=A.contact[A.swing.n].p.clone().applyAxisAngle(UP,A.face).add(h);A.reach.d.copy(A.plan.P).sub(exp);const rd=A.reach.d;rd.y=clamp(rd.y,-.85,.4);const hz=Math.hypot(rd.x,rd.z),hm=.5*A.T.reach;if(hz>hm){rd.x*=hm/hz;rd.z*=hm/hz}A.reach.Tc=A.plan.T}
  }
  if(A.srv&&A.srv.started&&(!A.srv.hit||A.srv.t<A.srv.tc+.6))want.set(0,0,0); // finish the follow-through before moving
@@ -2424,7 +2433,9 @@ function moveAth(A,dt){
   const left=A.plan.T-now,lead=LEAD[A.plan.n];
   if(left<=lead){const lim=((A===P&&!autoP)?(asOn()?1.5:REACH_MAN):mpRemote(A)?(MPX.RIN.as?1.5:REACH_MAN):1.45*(botIQ(A)?DIFF[diff].arm||1:1))*A.T.reach;const dd=A.plan.D.distanceTo(h);
    if(A===P&&!autoP&&!(drill&&drill.learn)&&!IN.k&&!MPX.on){} // mọi mức, mọi kiểu nút, cả bài luyện tập (trừ Học chơi): không bấm thì không vung vợt
-   else if(dd<lim)startSwing(A,A.plan.n);else{stats.far++;A.farN=A.farT===totalHits?(A.farN||0)+1:1;A.farT=totalHits;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]||(botIQ(A)>=.5&&A.farN<=3)?predict(A,true):null}}
+   else if(dd<lim)startSwing(A,A.plan.n);
+   else if(dd<lim+LUNGE*A.T.reach&&!(now<(A.rec||0))&&!(B.shot&&B.shot.kind==='smash')){startSwing(A,A.plan.n);A.swing.lunge=true} // L4: còn thiếu không quá một bước lao thì lao người
+   else{stats.far++;A.farN=A.farT===totalHits?(A.farN||0)+1:1;A.farT=totalHits;A.farHit=B.hits;dlog('FAR',A.idx,A.plan.n,dd.toFixed(2));A.plan=!GROUND[A.plan.n]||(botIQ(A)>=.5&&A.farN<=3)?predict(A,true):null}}
  }
  if(A.swing&&!A.swing.done&&A.cur&&A.curName===A.swing.n&&A.cur.time>=data.clips[A.swing.n].hit){A.swing.done=true;hitBall(A,A.swing.n);A.swing=null}
 }
@@ -4336,7 +4347,7 @@ function applyItems(A){
  const ids=A===P?eqIds():(A===AI?(S8.aiIds=aiLoadout()):[]),s=S8.fair?{}:statsOf(ids);
  // chỉ số gốc nhân vật × (1 + lối chơi + đồ), nhân một lần (packages/shared/src/playstyle.ts); lối chơi chỉ cho bạn
  const T=applyBuild(TRAIT[A.C.key],A===P&&lcLocal()?lcBuild():null,s);
- A.T=T;A.maxSp=3.9*T.speed;dress(A.C,ids);if(A===P)ballLook(ids.includes('bong-sang'))}
+ A.T=T;A.maxSp=RUN_BASE*RUN_L4*T.speed;dress(A.C,ids);if(A===P)ballLook(ids.includes('bong-sang'))}
 // ---- Lối chơi (Ngày 4): phong cách chơi + lõi vợt, số liệu ở packages/shared/src/playstyle.ts (docs/loi-choi.md).
 // Lưu ở pik_build {playstyle,paddle}, đi theo tài khoản như pik_equip. Hồ sơ cũ thiếu khóa này là Toàn diện + Cân bằng.
 // Chỉ áp cho bạn, chốt lúc dựng nhân vật vào trận (đổi trong Tủ đồ có hiệu lực từ trận sau). Máy và đồng đội máy giữ chuẩn.
