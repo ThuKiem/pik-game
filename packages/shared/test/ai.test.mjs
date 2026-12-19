@@ -10,17 +10,17 @@ function seq(...xs) {
   return f;
 }
 
-test('bảng độ khó giữ đúng v77, đóng băng, bản sao sửa được', () => {
+test('bảng độ khó (Trung 19/12: Khó cũ thành Vừa, Khó và Pro mạnh hơn), đóng băng, bản sao sửa được', () => {
   assert.deepEqual(Object.keys(AI_LEVELS), ['easy', 'mid', 'hard', 'pro']);
   assert.deepEqual({ ...AI_LEVELS.easy }, { name: 'Dễ', sp: .78, err: .26, react: .42, deep: .55, iq: .25, read: .1 });
-  assert.deepEqual({ ...AI_LEVELS.mid }, { name: 'Vừa', sp: .93, err: .13, react: .24, deep: .75, iq: .55, read: .35 });
-  assert.deepEqual({ ...AI_LEVELS.hard }, { name: 'Khó', sp: 1.06, err: .05, react: .1, deep: .9, iq: 1, read: .8 });
-  assert.deepEqual({ ...AI_LEVELS.pro }, { name: 'Pro', sp: 1.12, err: .03, react: .06, deep: .95, iq: 1.15, read: .95, arm: 1.12, pw: 1.08 });
+  assert.deepEqual({ ...AI_LEVELS.mid }, { name: 'Vừa', sp: 1.06, err: .05, react: .1, deep: .9, iq: 1, read: .8 });
+  assert.deepEqual({ ...AI_LEVELS.hard }, { name: 'Khó', sp: 1.18, err: .015, react: .05, deep: .96, iq: 1.3, read: .97, arm: 1.14, pw: 1.1 });
+  assert.deepEqual({ ...AI_LEVELS.pro }, { name: 'Pro', sp: 1.24, err: .005, react: .03, deep: .98, iq: 1.45, read: .98, arm: 1.22, pw: 1.16 });
   assert.ok(Object.isFrozen(AI_LEVELS) && Object.values(AI_LEVELS).every(Object.isFrozen));
   const d = aiLevels();
   d.hard.err = 1; // Đánh giải đổi số theo vòng
-  assert.equal(AI_LEVELS.hard.err, .05);
-  assert.equal(aiLevels().hard.err, .05);
+  assert.equal(AI_LEVELS.hard.err, .015);
+  assert.equal(aiLevels().hard.err, .015);
   assert.equal(JSON.stringify(aiLevels()), JSON.stringify(AI_LEVELS));
 });
 

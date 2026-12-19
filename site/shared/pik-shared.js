@@ -122,9 +122,12 @@ function stepBall(s, dt, onBounce) {
 }
 const AI_LEVELS = Object.freeze({
   easy: Object.freeze({ name: "Dễ", sp: 0.78, err: 0.26, react: 0.42, deep: 0.55, iq: 0.25, read: 0.1 }),
-  mid: Object.freeze({ name: "Vừa", sp: 0.93, err: 0.13, react: 0.24, deep: 0.75, iq: 0.55, read: 0.35 }),
-  hard: Object.freeze({ name: "Khó", sp: 1.06, err: 0.05, react: 0.1, deep: 0.9, iq: 1, read: 0.8 }),
-  pro: Object.freeze({ name: "Pro", sp: 1.12, err: 0.03, react: 0.06, deep: 0.95, iq: 1.15, read: 0.95, arm: 1.12, pw: 1.08 })
+  // Trung 19/12/2026: máy mức Khó cũ thành mức Vừa; Khó và Pro làm lại mạnh hơn (người mới vẫn vô địch được giải Khó ngay lần đầu).
+  // Trước đó: Vừa { sp .93, err .13, react .24, deep .75, iq .55, read .35 }; Khó { sp 1.06, err .05, react .1, deep .9, iq 1, read .8 };
+  // Pro { sp 1.12, err .03, react .06, deep .95, iq 1.15, read .95, arm 1.12, pw 1.08 }.
+  mid: Object.freeze({ name: "Vừa", sp: 1.06, err: 0.05, react: 0.1, deep: 0.9, iq: 1, read: 0.8 }),
+  hard: Object.freeze({ name: "Khó", sp: 1.18, err: 0.015, react: 0.05, deep: 0.96, iq: 1.3, read: 0.97, arm: 1.14, pw: 1.1 }),
+  pro: Object.freeze({ name: "Pro", sp: 1.24, err: 5e-3, react: 0.03, deep: 0.98, iq: 1.45, read: 0.98, arm: 1.22, pw: 1.16 })
 });
 function aiLevels() {
   const out = {};
@@ -170,7 +173,7 @@ const SHOT_SPREAD = Object.freeze({
   slice: 1.5,
   serve: 1.4
 });
-const TIMING_WINDOW = Object.freeze({ easy: 0.6, mid: 0.4, hard: 0.28, pro: 0.18 });
+const TIMING_WINDOW = Object.freeze({ easy: 1.2, mid: 0.8, hard: 0.56, pro: 0.36 });
 const MISS_RATE = Object.freeze({
   mid: Object.freeze({ ok: 5e-3, off: 0.15 }),
   hard: Object.freeze({ ok: 0.03, off: 0.28 }),
@@ -360,6 +363,7 @@ function gradeRelease(rel, level, aim = 0) {
 function missWhy(kind, gr, lv, rand) {
   const M = MISS_RATE[lv];
   if (!M || !gr || !["ok", "early", "late"].includes(gr.g)) return null;
+  if (gr.g === "ok") return null;
   const a = Math.abs(gr.aim || 0), ov = gr.ov || 0;
   if (ov > 0 && rand() < Math.min(0.95, ov * 1.6 * (lv === "pro" ? 1.25 : 1))) return "wide";
   if (gr.g === "early") return rand() < M.off * clamp(0.7 + (gr.e || 0) / 0.4, 0.6, 1.4) ? "long" : null;
