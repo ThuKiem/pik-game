@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 16697652,
+ "byte": 16698174,
  "so_tep": 122,
- "bam_ds": "32e3f2addc4a7538",
+ "bam_ds": "70941f576b707fd9",
  "tep": [
   ["cai-game.js",23215,"a2504fca44ece049"],
   ["./",682437,"2ef6556e662babb3"],
@@ -70,14 +70,14 @@
   ["fonts/be-vietnam-pro-latin-500-normal.woff2",21892,"b621f77d35f77702"],
   ["fonts/be-vietnam-pro-latin-700-normal.woff2",22152,"a193dd87699bd2e1"],
   ["fonts/be-vietnam-pro-latin-800-normal.woff2",22320,"7c5d0871188c0933"],
-  ["fonts/be-vietnam-pro-LICENSE.txt",6476,"0bd4db1cda123af9"],
+  ["fonts/be-vietnam-pro-LICENSE.txt",6569,"9d1b98e6548d01ba"],
   ["fonts/be-vietnam-pro-vietnamese-500-normal.woff2",12172,"86341610cbe907ee"],
   ["fonts/be-vietnam-pro-vietnamese-700-normal.woff2",12468,"4f58af2d1c3e28a9"],
   ["fonts/be-vietnam-pro-vietnamese-800-normal.woff2",12404,"26b241d1d5f489c8"],
   ["fonts/exo-2-latin-wght-normal.woff2",40896,"4a259dde317e08aa"],
-  ["fonts/exo-2-LICENSE.txt",4489,"7644b74e07215f62"],
+  ["fonts/exo-2-LICENSE.txt",4582,"d9f90596e38beb33"],
   ["fonts/exo-2-vietnamese-wght-normal.woff2",9520,"d9b823830add5551"],
-  ["fonts/local.css",2746,"7d7522870cd18ec0"],
+  ["fonts/local.css",2810,"5e0c2097a4b6586e"],
   ["full/ian-m.png",71980,"68de4e826a7e9a61"],
   ["full/ian.webp",108330,"f4daee376d409b02"],
   ["full/kens-m.png",103055,"d97bcdf138ee6292"],
@@ -124,7 +124,7 @@
   ["items/vot-song.png",32520,"f584dc087fda811a"],
   ["items/vot-vang.png",32257,"ea2b2ab797767eb5"],
   ["sanh-sport.css",36116,"d71c5c95d4e24ff1"],
-  ["sport-b.css",17249,"5284ba83b3f1282d"],
+  ["sport-b.css",17521,"14be24f17512b87a"],
   ["sport-ui.css",38970,"3f171fea8dae7f10"]
  ]
 }
