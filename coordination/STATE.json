@@ -8,7 +8,7 @@
   "active": null,
   "pr": null,
   "head": null,
-  "next": "Trung chơi thử bản chính v.137 (L4, độ khó, canh Chuẩn). Claude Code chờ góp ý; #122, #124, #108 vẫn tạm dừng.",
+  "next": "Trung chơi thử v.137. Việc cần máy chủ riêng tạm gác (Trung chưa thuê máy chủ, 19/12 15:13). #122, #124, #108 tạm dừng.",
   "implementation": "Claude",
   "design": "Claude",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
@@ -32,5 +32,10 @@
   "coordination": "Claude",
   "review": "Claude",
   "merge": "Claude",
-  "open_prs": {}
+  "open_prs": {},
+  "deferred_no_server": [
+    "Thử Online trên máy chủ thật",
+    "Máy chủ kiểm thời gian hồi phục sau cú lao (chỉ có ý nghĩa khi Online)",
+    "Bật Online production"
+  ]
 }

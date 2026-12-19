@@ -22,6 +22,7 @@ Kiểm chéo #130 | đã gửi, kiểm lại f9b86c6 | — | 118b34d → f9b86c6
 L4 | **đã gộp 75a0b54 (v.133)** | claude/toc-do-chay | → 50713d4 | #133 | CI 7/7 | Trung duyệt gộp 14:17
 Độ khó + canh Chuẩn | **đã gộp 51562fd (v.137)** | claude/do-kho | → a011f03 | #137 | CI 7/7 | Trung duyệt gộp 14:17; cần Trung chơi thử giải Khó trên bản chính
 Đang làm (19/12) | #131 thử A/B/C **xong, chờ Trung chọn** (đề xuất C) | #132 sửa tồn đọng #130: phiên giao diện đã kiểm độc lập đạt (REVIEW.md), **chờ Trung duyệt gộp**; từ nay #132 thuộc phiên giao diện theo 43a1b5f | #116, #117 đã đóng (giao qua #118, #120; đóng trước khi có phân chia 43a1b5f, phiên giao diện mở lại nếu cần) | L4 sau khi #131 chốt | — | #122, #124, #108 tạm dừng
+Tạm gác (Trung 19/12 15:13, chưa thuê máy chủ) | thử Online trên máy chủ thật; máy chủ kiểm hồi phục sau cú lao; bật Online production | — | — | — | — | Làm lại khi có máy chủ: Node.js Colyseus `packages/server`, 1 vCPU 1–2 GB, gần Singapore, tên miền HTTPS/WSS, biến PIK_SUPABASE_*, khóa vé
 
 ## #131 · thử A/B/C (70a1092)
 - **Bảng đầy đủ:** #131 issuecomment-7860168742. 600 trận: seed 900–949, 50 trận × 4 nhóm × 3 cấu hình. Nguồn ngẫu nhiên độ cao tách riêng.
