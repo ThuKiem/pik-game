@@ -706,9 +706,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 
  <!-- choose name and character -->
  <section class="scr sp-sub" id="pick" hidden><div class="col">
-  <div class="top"><button class="rnd" id="pBack" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="pTtl">Nhân vật & tên</div></div>
-  <label class="lbl" for="nameIn">Tên hiện trên bảng điểm</label>
-  <div class="namebox"><input id="nameIn" maxlength="14" placeholder="Gõ tên của bạn" autocomplete="off" spellcheck="false"><span id="nameN">0/14</span></div>
+  <div class="top"><button class="rnd" id="pBack" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="pTtl">Chọn nhân vật</div></div>
   <div class="lbl">Chọn nhân vật</div>
   <div class="grid2" id="cards"></div>
   <div class="trait" id="trait"></div>
@@ -2696,12 +2694,11 @@ function renderPick(){const g=$('cards');
   b.onclick=()=>{if(pickCtx)pickCtx.draftMe=k;else{pick.me=k;if(pick.ai===k)pick.ai=Object.keys(CH).find(x=>x!==k)}renderPick()};g.append(b)}
  g.querySelectorAll('.card').forEach(b=>{const me=b.dataset.k===curMe;b.setAttribute('aria-pressed',me);b.querySelector('b').textContent=me?dispName:CH[b.dataset.k].name});
  {const T=TRAIT[curMe],lab=['Tầm với','Tốc độ','Lực'];$('trait').innerHTML=`<div class="th">${dispName}<span>${T.note}</span></div><div class="bars">${T.bar.map((v,i)=>`<span>${lab[i]}</span><div class="bar"><i style="width:${v}%"></i></div>`).join('')}</div><p><b>Cú đặc biệt: ${T.spName}.</b> ${T.spDesc}</p>`}
- const n=$('nameIn');if(document.activeElement!==n)n.value=curRawName;$('nameN').textContent=n.value.length+'/14';
  const fromSetup=!!(pickCtx&&pickCtx.from==='setup');
- if($('pTtl'))$('pTtl').textContent=fromSetup?'Đổi nhân vật':'Nhân vật & tên';
+ if($('pTtl'))$('pTtl').textContent=fromSetup?'Đổi nhân vật':'Chọn nhân vật';
  if($('bPickCancel'))$('bPickCancel').hidden=!fromSetup;
  $('bPickNext').textContent=fromSetup?'Xác nhận':'Lưu & Về sảnh'}
-$('nameIn').addEventListener('input',e=>{const v=e.target.value.slice(0,14);if(pickCtx)pickCtx.draftName=v;else{prefs.name=v;savePrefs()}renderPick()});
+// Trung 19/12: tên nhập ở bước tạo tài khoản (Đăng ký) và đổi trong Tài khoản, màn chọn nhân vật không còn ô tên.
 let suRole='mate';
 function setupRoles(){
  return prefs.dbl?['mate','ai','ai2']:['ai'];
@@ -5941,6 +5938,8 @@ function accViewNewPw(){
   accRun(async()=>{await accFetch('/auth/v1/user',{method:'PUT',auth:true,body:{password:pw}});ACC.view='me';await accAfterLogin();ACC.msg='Đã đổi mật khẩu.'})()}}
 function accViewMe(){const s=ACC.s,nm=myName();
  accAdd(`<div class="acc-box"><div class="acc-me"><img src="${AV(pick.me)}" alt=""><div><b>${accEsc(nm)}</b><small>${accEsc(s.email)}${s.prov==='google'?' · Google':''}</small></div></div></div>`);
+ {const f=accAdd(`<form class="acc-box acc-name" novalidate><label class="lbl" for="accNameMe">Tên hiện trên bảng điểm</label><div class="acc-name-row"><input class="acc-in" id="accNameMe" maxlength="14" autocomplete="nickname" placeholder="${accEsc(CH[pick.me].name)}" value="${accEsc(prefs.name||'')}"><button type="submit" ${ACC.busy?'disabled':''}>Lưu tên</button></div></form>`);
+  f.onsubmit=e=>{e.preventDefault();const v=accVal('accNameMe').slice(0,14);if(v===(prefs.name||'').trim())return;prefs.name=v;savePrefs();if(typeof renderHome==='function')renderHome();accRun(async()=>{await accPush();ACC.msg='Đã đổi tên.'})()}}
  const S=ACC.sync,t=S&&S.at?new Date(S.at):null;
  const st=ACC.st||(S&&S.dirty?'Có thay đổi chưa lưu, sẽ tự lưu khi có mạng.':t?'Đã lưu tiến độ lên tài khoản lúc '+t.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+t.toLocaleDateString('vi-VN'):'Đang kiểm tra tiến độ…');
  accAdd(`<div class="acc-st ${!ACC.st&&S&&!S.dirty&&t?'ok':''}">${accEsc(st)}</div>`);

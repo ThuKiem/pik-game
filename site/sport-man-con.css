@@ -149,3 +149,18 @@
 #settings .credit a {color:#9fd0ff}
 #settings .group-content button:not(.tg) {display:flex;align-items:center;justify-content:space-between;gap:10px}
 #settings .group-content button:not(.tg)::after {content:"›";font:700 20px/1 var(--mc-body);color:var(--mc-sub);flex:none}
+
+/* Tài khoản: đổi tên khi đã đăng nhập (tên không còn nhập ở màn chọn nhân vật) */
+#acc .acc-name .acc-name-row {display:flex;gap:8px;align-items:stretch}
+#acc .acc-name .acc-name-row .acc-in {flex:1;min-width:0}
+#acc .acc-name .acc-name-row button {flex:none;background:var(--mc-lime);color:var(--mc-on);border:0;border-radius:12px;font-weight:800;padding:0 14px}
+#acc .acc-me b {color:var(--mc-txt)}
+#acc .acc-me small {color:var(--mc-sub)}
+#acc .acc-st {color:var(--mc-sub)}
+#acc :is(.acc-st.ok,.acc-msg) {color:var(--mc-ok)}
+#acc .acc-me img {border:2px solid #a9c8ea7a;background:#24426b}
+#acc .acc-me b {font-family:var(--mc-head)}
+#acc .acc-or {color:var(--mc-sub)}
+#acc .acc-or::before,#acc .acc-or::after {background:#8fb4dc3d}
+#acc .acc-g {background:#fff;color:#1d1f33}
+#acc .acc-err {color:var(--mc-bad)}
