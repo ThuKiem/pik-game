@@ -227,3 +227,5 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 19/12 13:05 (Claude giao diện): Trung bảo "gộp". Đã gộp #134 (fc1eece) rồi #135 (ec4e829) vào main bằng merge commit. main = PIK! v.135, tai-nguyen.json khớp, 144/144 kiểm thử. CI GitHub Actions không chạy được vì lỗi thanh toán tài khoản (job not started), Trung cần xử lý Billing.
 
 - 19/12 13:35 (Claude giao diện): #132 đã gộp main (c6599e3, giữ v.132), kiểm sảnh 25/25, 144/144, chờ Trung duyệt gộp. Mở #136 (claude/ui-man-con-2, v.136): Sport B cho Online, Xếp hạng, Tủ đồ, vật phẩm, Hướng dẫn, Giải thích luật, Thẻ bài tập, Kết quả bài; 144/144, 7 cỡ không lỗi. CI Actions vẫn không chạy (lỗi thanh toán); Trung định để repo công khai, đang chờ Trung tự đổi trong cài đặt GitHub.
+
+- 19/12 13:35 (Claude giao diện): Trung duyệt. Đã gộp #132 (ffe16d2) và #136 (278e8f6). main = PIK! v.136, 144/144, kiểm sảnh 25/25. Còn giao diện cũ: Cửa hàng và Phần thưởng (xem thử #shop, #rewards), Phòng đấu đôi xếp hạng (doi/preview.css), màn Đang tải, khung trận xếp hạng (#xhFrame), toast/pop trong trận. Chờ Trung chọn.
