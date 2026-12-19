@@ -121,6 +121,8 @@
 #setup #lvls [data-k=hard]::after {clip-path:inset(0 25% 0 0)}
 #setup.sp-sub #lvls .lv[aria-pressed=true] {background:linear-gradient(145deg,#40592b,#142939);border:1px solid #c9fa73;color:#ceff67;box-shadow:0 0 12px #c9ff412c}
 #setup #suLevelHelp {color:#bfd6ed;font:500 11px/1.4 var(--sp-font-body);margin-top:6px}
+#setup #suProLock {display:block;color:#ffd874;font:600 10px/1.3 var(--sp-font-body);margin-top:3px}
+#setup #suProLock[hidden] {display:none}
 #setup.sp-sub .tile {padding:7px 4px;min-height:63px;background:#162943;color:white;border:var(--line)}
 #setup #bCourt {background:linear-gradient(#02122666,#021226db),var(--court-img,url(san/park-sun.webp)) center/cover;border-color:#bffa47}
 #setup .tile span {font-size:10px;color:#d2e7ff}
