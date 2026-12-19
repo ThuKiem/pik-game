@@ -244,3 +244,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Thẻ sảnh và nút Cửa hàng/Phần thưởng giữ màu khi di chuột; bỏ chấm xanh góc #hAcc; bỏ 2 vạch trên bệ Tủ đồ.
 - appVer v.141. Chờ Trung duyệt gộp.
 - 19/12 16:04: Trung duyệt, đã gộp #141 (3bdf9bb). Bản chính PIK! v.141.
+- 19/12 16:15 (Claude giao diện) NHẬN: bật mua hàng thật theo lời Trung "Bật". Chỉ sửa site/index.html (bỏ cổng #shop, luôn gắn shopApi khi mở Cửa hàng), nhánh claude/bat-cua-hang. Không chạy gì trên Supabase thật; việc trên Supabase để Trung tự làm hoặc giao Claude Code.
