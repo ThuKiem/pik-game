@@ -1,14 +1,39 @@
 # Claude · RESULT
 
-Cập nhật: 2026-12-18 (+07:00), sau khi sửa C1/C2 trên #129. Main `b42b381`. Chỉ một phiên Claude.
+Cập nhật: 2026-12-19 (+07:00). Main `07e8009`. Chỉ một phiên Claude.
 
 Mã việc | trạng thái | nhánh | SHA gốc → SHA mới | PR | test | giới hạn hoặc yêu cầu kiểm
 ---|---|---|---|---|---|---
 L1 | đã gộp | claude/luat-rally-doi | be6bd0f → 7e93e99 | #126 | — | chưa kiểm Online đôi trên máy chủ thật
 L2 | **đã gộp 3109e2c** | claude/luat-phan-quyet | 0cc97f3 → **6d006cf** | #127 | CI 6/6 + Cloudflare; Preview https://f840e145.pik-game.pages.dev; shared+game 59/59; kiem-game 142/142; server 162/162 | xem mục REWIND
 L3 | **đã gộp b42b381** | claude/luat-luoi | 6f43037 → **da899e2** | #128 | CI 6/6 + Cloudflare; Preview https://b426bbc6.pik-game.pages.dev; shared+game 64/64, kiem-game 142/142, server 163/164 (san-3d-game chập chờn khi chạy cả bộ, 3/3 khi chạy riêng); trình duyệt 10/10 | xem mục L3
-L2b trúng người | **đã sửa C1/C2, chờ Codex kiểm lại** | claude/luat-trung-nguoi | 25d638a → **53b3a57** | #129 | CI 7/7 (gồm Cloudflare); Preview https://1109b024.pik-game.pages.dev; lõi+game+supabase 79/79; server 180/182 khi chạy cả bộ (moc đã ghi lại; san-3d-game chập chờn, chạy riêng 2/2 đạt) | xem mục L2b-C1/C2
+L2b trúng người | **đã gộp 07e8009** | claude/luat-trung-nguoi | → 53b3a57 | #129 | — | chưa thử Online thật
+L3 2–5 cm | **mở PR, chờ Codex và Trung** | claude/vuot-luoi-2-5 | 07e8009 → **ca652dd** | #131 | CI 7/7 (gồm Cloudflare); Preview https://265779c9.pik-game.pages.dev; lõi+game+supabase 82/82; server 181/182 (san-3d-game chập chờn) | **pha ngắn đi**, xem mục L3 2–5 cm
+Kiểm chéo #130 | đã gửi | — | 118b34d | #130 | đọc mã | 3 đề nghị sửa, xem issuecomment-7858236477
 L4 | đã duyệt A+B+C, sau L2b và PR độ cao 2–5 cm | claude/toc-do-chay (chưa tạo) | mốc 009df4c, hạt giống 900–923 | — | đo trước: #125 issuecomment-7833172743 | Codex làm hoạt ảnh lao và hồi phục
+
+## L3 2–5 cm (#131, ca652dd, v.131)
+- **Cách làm:** `netClr(rand)` đều 2–5 cm cho mọi cú tốt, kể cả giao bóng.
+  - Máy chủ: `humanShot` dùng nguồn ngẫu nhiên có seed của trận.
+  - Game: `hitBall` và cú sửa lại P2P dùng `Math.random`; bộ chạy thử đặt seed.
+  - Giữ cú hỏng, Net Dink 3,5 cm, dink lỏng 20 cm, dự đoán và đường ngắm 12 cm.
+- **Số liệu, seed 900–923, so với main 07e8009** (pha / 1–3 / ≥10 / trung vị / sượt mỗi trận qua·rơi lại / giao hỏng):
+  - Người mô phỏng đơn: 442/24%/31%/6/0/2 → 430/29%/23%/5/1,63 (34·5)/2
+  - Người mô phỏng đôi: 455/24%/42%/8/0/3 → 425/24%/38%/7/2,71 (62·3)/6
+  - Bot đơn: 443/50%/26%/4/0 → 439/51%/22%/3/1,33 (32·0)
+  - Bot đôi: 452/49%/23%/4/0 → 452/52%/21%/3/1,21 (29·0)
+- **Cần quyết:** sượt mép đạt mục tiêu, nhưng pha ngắn đi ở mọi nhóm. Trận đơn người mô phỏng giảm pha ≥10 cú từ 31% xuống 23%, khoảng 2,5 độ lệch chuẩn. Thử nghiệm 12 trận trước đây còn nhiễu.
+  - Phương án cần Trung duyệt: chỉ áp 2–5 cm cho drive/smash, giữ 12 cm cho dink, drop, lốp. Hoặc để L4 bù.
+  - PR không tự đổi.
+- **Test:** `vuot-luoi.test.mjs`. Test cứu bóng đôi nay không phụ thuộc cú trả ngẫu nhiên. Mốc 1v1 ghi lại: 50/50 trận khác, 9 trận đổi người thắng, do chuỗi ngẫu nhiên lệch.
+
+## Kiểm chéo #130 (118b34d)
+Không chạm logic #129, chỉ đổi giao diện. Ba đề nghị sửa (chi tiết trên #130):
+1. `selectSportChar`: chọn người đang là đối thủ hoặc đồng đội thì đội hình bị xáo (đối thủ thành người đầu danh sách, trận đôi rút ngẫu nhiên). Đề nghị đổi chỗ với người cũ.
+2. Đổi mức độ đặt lại luật mà không báo: Nhanh rồi Khó thì luật quay về Chuẩn. Hàng Luật nay nằm trên Mức độ nên dễ gây nhầm.
+3. CSS ẩn dòng điều kiện mở khóa Pro, điện thoại không còn chỗ xem.
+
+Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính chữ.
 
 ## L2b-C1/C2 · sửa theo REVIEW (53b3a57, giữ v.129)
 - **C1:** ưu tiên vợt (`BODY_TOL`) không còn vượt lúc bóng chết. Có kết quả nảy hoặc ra ngoài đang chờ và t ≥ lúc đó thì cú đánh luôn `too-late`. Ca Codex (v=(0,2.5,-24), người nhận tại bo.z+0,2, đánh lúc T+0,015) nay bị từ chối và chốt một lần "Trúng người" cho bên 0; trận đôi `fault` B1.
