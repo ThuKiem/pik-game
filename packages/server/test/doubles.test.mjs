@@ -201,9 +201,11 @@ test('đồng đội gần bóng hơn ít nhất 0,8 m thì được cứu bóng
   const l2 = evs.find((x) => x.type === 'launch');
   const as = evs.find((x) => x.type === 'assign');
   const mate = seatMate(as.seat);
-  // người phụ trách ở cách bóng khoảng 1,5 m: đồng đội đứng cách 0,5 m (gần hơn ≥ 0,8 m) được cứu.
-  // Người phụ trách đứng ngay trên đường bóng thì bị trúng người (10.C.3): cho bước ngang ra 0,6 m.
-  { const p = e.position(as.seat), x = p.x - 0.6; e['pos'][as.seat] = { x, z: p.z }; e['hist'][as.seat].push({ t: e.now, x, z: p.z }); }
+  // người phụ trách đứng xa đường bóng (bước ngang 1,4 m ra phía xa chỗ bóng nảy; cũng tránh trúng người 10.C.3),
+  // đồng đội đứng cách bóng 0,5 m (gần hơn ≥ 0,8 m) thì được cứu. Không phụ thuộc cú trả bóng ngẫu nhiên của seed.
+  { const p = e.position(as.seat), T = new Trajectory(l2.p, l2.v, l2.w); T.extend(3);
+    const bx = T.bounces[0]?.p.x ?? l2.p.x, x = p.x + (p.x >= bx ? 1.4 : -1.4);
+    e['pos'][as.seat] = { x, z: p.z }; e['hist'][as.seat].push({ t: e.now, x, z: p.z }); }
   const c2 = reachBall(e, mate, l2);
   assert.ok(c2, 'đồng đội tới được bóng');
   const ap = e.position(as.seat);
