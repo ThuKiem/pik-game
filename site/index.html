@@ -981,7 +981,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.152</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.154</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -3989,7 +3989,7 @@ async function wtBridge(){wtLib=wtLib||await import('./world-tour-tran.mjs');con
  if(!WTX.br||WTX.own!==o){WTX.br=wtLib.createTourMatch({storage:store,owner:o,chars:Object.keys(CH)});WTX.own=o;try{WTX.br.reconcile()}catch(_){}}
  return WTX.br}
 // sảnh: nút WORLD TOUR sáng khi Tour đã mở (WT_PUBLIC) và màn Tour đã đăng ký; tiến trình lấy từ bản tóm tắt WT1 đã đọc
-async function wtRefresh(){try{WTX.sum=(await wtBridge()).tour.wtGetSummary()}catch(_){WTX.sum=null}const H=window.__pik&&window.__pik.sportHome;if(H&&H.sync)try{H.sync()}catch(_){}}
+async function wtRefresh(){try{WTX.sum=(await wtBridge()).tour.wtGetSummary()}catch(_){WTX.sum=null}try{renderTourHome()}catch(_){}const H=window.__pik&&window.__pik.sportHome;if(H&&H.sync)try{H.sync()}catch(_){}}
 function wtHome(){const S=WTX.sum,open=!!(S&&S.publicOpen&&WTX.ui);if(!open)return{open:false,progress:null};
  const id=S.activeEventId,i=S.events.findIndex(e=>e.id===id),e=S.events[i],ch=e&&e.lockedChar;
  return{open:true,progress:e&&CH[ch]?{stageNum:i+1,charName:CH[ch].name,charKey:ch}:null}}
@@ -4112,7 +4112,9 @@ SCR.push('tour');
 if(!$('hCups'))$('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
 {const f=show;show=function(id){f(id);if(id==='tour'&&!$('tour').hidden)renderTour();if(id==='tour')for(const x of SCR)if(x!=='tour')$(x).hidden=true;if(id==='home')renderTourHome()}}
 function renderTourHome(){
- $('hTitles').textContent=['easy','mid','hard'].reduce((n,k)=>n+(Number(cups[k])||0),0).toLocaleString('vi-VN');
+ // Trung 20/12: Danh hiệu ở sảnh = cúp chế độ Giải đấu + danh hiệu World Tour (WTX.sum do wtRefresh đọc)
+ {const nc=['easy','mid','hard'].reduce((n,k)=>n+(Number(cups[k])||0),0),nw=typeof WTX!=='undefined'&&WTX.sum&&Number(WTX.sum.titles)||0,el=$('hTitles');
+  el.textContent=(nc+nw).toLocaleString('vi-VN');if(el.parentElement)el.parentElement.title='Cúp Giải đấu '+nc+' · World Tour '+nw}
  $('hCups').innerHTML=['easy','mid','hard'].filter(k=>cups[k]).map(k=>`<span title="${TOUR_LV[k].cup}">${TOUR_LV[k].ic}${cups[k]>1?'<i>'+cups[k]+'</i>':''}</span>`).join('');
  const sub=$('bTourSub');if(sub)sub.textContent='Cúp · Giải nhóm';
  else{const t=tours[tKey(T2.lvl,T2.dbl)];$('bTour').innerHTML='Đánh giải<small>'+(t&&t.groups&&t.state==='play'&&(t.round>0||t.retry<1)?TOUR_ROUNDS[t.round].name+' · '+TOUR_LV[t.lvl].name:'Vòng bảng + 3 vòng · giành cúp')+'</small>'}}
