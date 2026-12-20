@@ -253,3 +253,9 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 19/12 16:15 (Claude giao diện) NHẬN: bật mua hàng thật theo lời Trung "Bật". Chỉ sửa site/index.html (bỏ cổng #shop, luôn gắn shopApi khi mở Cửa hàng), nhánh claude/bat-cua-hang. Không chạy gì trên Supabase thật; việc trên Supabase để Trung tự làm hoặc giao Claude Code.
 - 19/12 16:20 (Claude giao diện): mở #142 bật Cửa hàng phía máy khách. Chờ: migration 20261217100000_cua_hang.sql có trên Supabase thật (Trung hoặc Claude Code), rồi Trung duyệt gộp.
 - 19/12 16:24: tài khoản ThuKiem gộp #142 (f3ec787) sau CI 6/6. main = PIK! v.142, Cửa hàng mua thật cho người đăng nhập. Còn mở: xác nhận migration cua_hang đã có trên Supabase thật.
+
+## 20/12 21:15 · Phân chia mới: Cửa hàng giao Codex (Trung yêu cầu)
+- Codex: giao diện Cửa hàng (site/shop/, phần Cửa hàng trong site/sport-trang-phu.css, ảnh món). Không đổi shop-api.mjs, shop-catalog.mjs, supabase/, cách nối shopApi trong index.html.
+- Claude giao diện: các màn khác, giữ nút #hShop ở sảnh; không sửa giao diện Cửa hàng từ giờ.
+- Claude Code: luật, máy chủ, Supabase, dữ liệu, CI.
+- Bản hướng dẫn gửi Codex: pik-2v2/gui-codex-cua-hang-20-12.md (main 65ecbcb v.152, coordination bfd1caa).
