@@ -259,3 +259,5 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Claude giao diện: các màn khác, giữ nút #hShop ở sảnh; không sửa giao diện Cửa hàng từ giờ.
 - Claude Code: luật, máy chủ, Supabase, dữ liệu, CI.
 - Bản hướng dẫn gửi Codex: pik-2v2/gui-codex-cua-hang-20-12.md (main 65ecbcb v.152, coordination bfd1caa).
+
+- Codex nhận: giao diện Cửa hàng, nhánh codex/cua-hang-ui (từ main 65ecbcb).
