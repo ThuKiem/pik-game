@@ -5,7 +5,7 @@
   --shop-tap: 44px;
   --shop-art-ratio: 1.32;
   --shop-cream: #fdf8ea;
-  --shop-stage: linear-gradient(transparent 55%, #0a38242b 75%, #061729ad), url(../san/park-sun.webp) center / cover no-repeat;
+  --shop-stage: radial-gradient(ellipse at center, #376c9c, var(--t-card-hi) 60%, var(--t-well));
 }
 * { box-sizing: border-box; }
 /* Giữ thao tác cuộn trên cửa sổ thấp và màn hình cảm ứng. */
