@@ -56,7 +56,7 @@ aside {
   box-shadow: var(--t-lift);
   padding: var(--shop-pad);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   align-content: start;
   align-items: center;
   gap: var(--shop-gap);
@@ -98,7 +98,7 @@ aside {
   font-size: 10px;
   font-weight: 800;
 }
-#viewer { width: 100%; height: clamp(140px, 23vw, 216px); background: none; box-shadow: none; }
+#viewer { width: 100%; height: clamp(164px, 42vw, 232px); background: none; box-shadow: none; }
 #viewer img {
   display: block;
   width: 100%;
@@ -117,10 +117,10 @@ aside {
   border-radius: calc(var(--shop-radius) - 4px);
   box-shadow: inset 0 0 0 1px #00000014;
 }
-.shop-detail { min-width: 0; }
+.shop-detail { min-width: 0; text-align: center; }
 #kind { color: var(--t-sub); font-size: 11px; font-weight: 700; }
-h2 { margin: 4px 0 8px; font-size: clamp(19px, 2.6vw, 28px); overflow-wrap: anywhere; }
-#info, #prog, #status { font-size: 12px; line-height: 1.45; }
+h2 { margin: 3px 0 4px; font-size: clamp(16px, 1.8vw, 21px); overflow-wrap: anywhere; }
+#info, #prog, #status { font-size: 11px; line-height: 1.38; }
 #prog { color: var(--t-ok); margin-bottom: 5px; }
 #prog.warn { color: var(--t-gold); }
 #prog.exp { color: var(--t-bad); }
@@ -143,7 +143,7 @@ h2 { margin: 4px 0 8px; font-size: clamp(19px, 2.6vw, 28px); overflow-wrap: anyw
   flex-direction: column;
   align-items: stretch;
   gap: 6px;
-  text-align: left;
+  text-align: center;
   padding: 6px;
   background: var(--t-sheen), var(--t-card);
   border-color: var(--t-hair);
@@ -159,7 +159,7 @@ h2 { margin: 4px 0 8px; font-size: clamp(19px, 2.6vw, 28px); overflow-wrap: anyw
 .item:hover:not(:disabled) { background: var(--t-sheen), var(--t-card); }
 .item[aria-pressed=true]:hover:not(:disabled) { background: var(--t-sheen), var(--t-card-hi); }
 .price { margin-top: auto; color: var(--t-gold); font-variant-numeric: tabular-nums; }
-.item-meta { display: flex; flex-wrap: wrap; gap: 4px; }
+.item-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
 .badge, .sale { padding: 2px 5px; border-radius: 5px; font-size: 10px; }
 .badge { background: var(--t-well); color: var(--t-ok); }
 .badge.warn, .sale { background: var(--t-well); color: var(--t-gold); }
@@ -170,7 +170,7 @@ h2 { margin: 4px 0 8px; font-size: clamp(19px, 2.6vw, 28px); overflow-wrap: anyw
   main { height: 100dvh; grid-template-rows: auto auto minmax(0, 1fr); }
   section { grid-template-columns: minmax(230px, 36%) minmax(0, 1fr); }
   aside { display: grid; grid-template-columns: minmax(0, 1fr); overflow: auto; }
-  #viewer { height: clamp(162px, 35dvh, 310px); }
+  #viewer { height: clamp(180px, 43dvh, 360px); }
   #grid { overflow: auto; overscroll-behavior: contain; padding: 1px 4px 6px 1px; }
 }
 @media (max-width: 479px) {
@@ -190,10 +190,10 @@ h2 { margin: 4px 0 8px; font-size: clamp(19px, 2.6vw, 28px); overflow-wrap: anyw
   nav button { font-size: 11px; }
   section { grid-column: 1 / -1; }
   section { grid-template-columns: minmax(260px, 45%) minmax(0, 1fr); }
-  aside { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  aside { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .preview-stage { min-height: 84px; }
-  #viewer { height: max(84px, 28dvh); }
-  h2 { font-size: 17px; margin-bottom: 4px; }
+  #viewer { height: max(112px, 36dvh); }
+  h2 { font-size: 16px; margin-bottom: 3px; }
   #info, #prog { font-size: 11px; line-height: 1.32; }
   #grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 115px), 1fr)); }
 }
