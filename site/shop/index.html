@@ -68,9 +68,13 @@ function art(e,item){
  if(n<0)return;
  const first=n<6,idx=first?n:n<18?n-6:n-18;
  const file=first?'02-trang-phuc':n<18?'03-vot-giay':'04-hieu-ung';
- const x=first?[265,684,1105][idx%3]:n<18?[250,527,809,1090][idx%4]:[168,504,840,1176][idx%4];
- const y=first?[194,553][Math.floor(idx/3)]:n<18?[164,391,610][Math.floor(idx/4)]:[126,378,630][Math.floor(idx/4)];
- const w=first?418:n<18?277:322,h=w/1.32;
+ const x=first?[266,687,1107][idx%3]:n<18?[251,532,813,1094][idx%4]:[168,504,840,1176][idx%4];
+ // Căn theo cả vật phẩm và bệ. Hàng vợt thứ hai cao hơn giày cùng hàng.
+ const gearY=[163,163,163,163,403,403,425,425,630,630,633,647];
+ const gearHeight=[232,232,232,232,228,228,214,214,210,210,210,210];
+ const y=first?[202,553][Math.floor(idx/3)]:n<18?gearY[idx]:[125,378,630][Math.floor(idx/4)];
+ const h=first?310:n<18?gearHeight[idx]:244;
+ const w=h*1.32;
  e.style.backgroundImage='url('+file+'.png)';
  e.style.backgroundSize=134400/w+'% auto';
  e.style.backgroundPosition=(x-w/2)/(1344-w)*100+'% '+(y-h/2)/(756-h)*100+'%';
