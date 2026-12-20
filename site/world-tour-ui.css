@@ -1,146 +1,215 @@
-body:has(#tourPreview){background:#fff9e9;margin:0}
-.wt-app{--lime:#08776d;--ice:#44646a;--edge:1px solid #c7ded7;--sun:#ac4126;--coral:#ff6847;--ink:#103847;background:radial-gradient(ellipse at top right,#dcfaf0,transparent 46%),linear-gradient(#fffbed,#fff6e1);color:var(--ink);font:500 14px/1.4 "Be Vietnam Pro",sans-serif;min-height:100dvh;padding:12px max(12px,calc(50% - 505px),env(safe-area-inset-left),env(safe-area-inset-right));box-sizing:border-box}
+/* World Tour · Trung 20/12: vẽ lại theo bộ mẫu "tem thư".
+   Đầu trang xanh đậm tràn ngang, nền giấy kem, viền thư máy bay đỏ xanh, nhãn và nút kiểu vé có khía hai bên.
+   Màu: xanh đậm #1b2a47 (đầu trang, tab đang chọn), đỏ cam #c8401f (hành động chính, số), vàng #f6c84c (tem ngày, vô địch),
+   xanh ngọc #2b7c6d (có thể đấu, đang đấu), giấy #f7f0e1. */
+body:has(#tourPreview){background:#f4ecda;margin:0}
+.wt-app{--navy:#1b2a47;--navy2:#26395c;--paper:#f7f0e1;--card:#fffaf0;--line:#e3d4b5;--line2:#cdb88f;--ink:#1f2a3d;--sub:#5e6878;
+ --red:#c8401f;--red2:#e0582b;--gold:#f6c84c;--teal:#2b7c6d;--mint:#d7f0e4;
+ --air:repeating-linear-gradient(135deg,#c8402f 0 10px,transparent 10px 20px,#2f5d9e 20px 30px,transparent 30px 40px);
+ background:radial-gradient(ellipse at 85% 30%,#efe3c766,transparent 40%),radial-gradient(ellipse at 10% 80%,#efe3c766,transparent 40%),var(--paper);
+ color:var(--ink);font:500 14px/1.4 "Be Vietnam Pro",sans-serif;min-height:100dvh;box-sizing:border-box;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 .wt-app *{box-sizing:border-box}
-.wt-app :is(h1,h2,h3,p){margin:0}
-.wt-app button{border:var(--edge);border-radius:9px;cursor:pointer;min-height:44px;background:#fffefa;color:var(--ink);font:700 13px "Be Vietnam Pro",sans-serif}
-.wt-app button:focus-visible{outline:3px solid #b54127;outline-offset:1px}
-.wt-app :is(header,nav,footer,.wt-switch,.wt-crew,.wt-between){display:flex;align-items:center;gap:7px}
-.wt-app header{margin:5px 0 15px}
-.wt-app header button{width:44px;font-size:26px}
-.wt-app :is(p,small,footer){color:var(--ice);font-size:12px}
-.wt-app header small,.wt-cover b{color:var(--sun);letter-spacing:1px;font-size:11px}
-.wt-app :is(h1,h2){font:900 italic clamp(21px,5.6vw,34px)/1.1 "Exo 2",sans-serif}
-.wt-score{margin-left:auto;text-align:right;font-size:12px}
-.wt-score strong{color:var(--lime);font-size:18px}
-.wt-app nav{margin-bottom:12px}
-.wt-app nav button,.wt-switch button{flex:1}
-.wt-app button[aria-pressed=true]:not(.pin){background:#d4f7e6;color:#005e59;border-color:#128476}
-.wt-app nav button[aria-pressed=true]:not(.pin){background:#103847;color:#fffbee}
-.wt-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:start}
-.wt-app :is(.wt-board,.wt-card,.wt-pass,.wt-finish){background:#fffefa;border:1px solid #e5ddc9;border-radius:19px;box-shadow:0 5px 14px #79551b14;overflow:hidden}
-.wt-app .wt-board{padding:6px;background:#fffefa}
-.wt-map{position:relative;height:clamp(265px,48vh,460px);background:url(san/world-tour-sea.svg) center/100% 100%;border-radius:14px;overflow:hidden}
+.wt-app :is(h1,h2,h3,p,ul){margin:0}
+.wt-app button{border:1px solid var(--line2);border-radius:8px;cursor:pointer;min-height:44px;background:var(--card);color:var(--ink);font:700 14px "Be Vietnam Pro",sans-serif}
+.wt-app button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wt-app button:active{filter:brightness(.94)}
+.wt-app svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* đầu trang */
+.wt-app>header{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#1f2f50,var(--navy));color:#f9ecd2;
+ padding:calc(12px + env(safe-area-inset-top)) max(16px,calc(50% - 580px)) 14px;border-bottom:3px solid #c9a86a;box-shadow:inset 0 -6px 0 #15213a,0 4px 10px #1b2a4733}
+.wt-app .wt-back{width:46px;height:46px;min-height:46px;display:grid;place-items:center;background:#fbf3e1;border:2px solid #d8c49c;border-radius:9px;color:var(--navy);box-shadow:inset 0 0 0 2px #fff8e9,0 2px 0 #0d1626}
+.wt-app .wt-back svg{width:24px;height:24px;stroke-width:2.6}
+.wt-app>header small{display:block;color:var(--gold);font:800 12px/1 "Be Vietnam Pro",sans-serif;letter-spacing:.6px;margin-bottom:4px}
+.wt-app h1{font:900 italic clamp(24px,7vw,38px)/1 "Exo 2",sans-serif;color:#fbecd0;letter-spacing:.3px;text-shadow:2px 2px 0 var(--red),3px 3px 0 #7a2511}
+.wt-app h1 em{font-style:inherit;color:inherit}
+.wt-score{margin-left:auto;flex:none;text-align:center;color:var(--ink);font:600 12px/1.25 "Be Vietnam Pro",sans-serif;padding:11px 14px;min-width:100px;
+ background:linear-gradient(#fbf3df,#fbf3df) center/calc(100% - 8px) calc(100% - 8px) no-repeat,radial-gradient(circle,#0000 2.6px,#fbf3df 3px) -4px -4px/8px 8px;
+ outline:1.5px dashed #b89c6a;outline-offset:-8px;filter:drop-shadow(0 2px 2px #0006)}
+.wt-score strong{font:900 20px/1 "Exo 2",sans-serif;color:var(--navy)}
+
+.wt-body{max-width:1180px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-left)) 0}
+
+/* tab kiểu vé: khía nửa tròn hai bên */
+.wt-app nav{display:flex;gap:10px;margin-bottom:16px}
+.wt-app nav button,.wt-app .wt-go,.wt-app .wt-quit{-webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 7px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.wt-app nav button{flex:1;position:relative;background:#f6ecd5;border:1.5px solid var(--line2);box-shadow:inset 0 0 0 3px #f6ecd5,inset 0 0 0 4px #e2cfa8;font-size:16px;min-height:48px;color:var(--navy)}
+.wt-app nav button[aria-pressed=true]{background:var(--navy);color:#fbecd0;border-color:#0f1a30;box-shadow:inset 0 0 0 3px var(--navy),inset 0 0 0 4px #c9a86a}
+.wt-app nav button[aria-pressed=true]::after{content:"✦";position:absolute;right:16px;top:50%;translate:0 -55%;color:var(--gold);font-size:13px}
+
+.wt-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;align-items:start}
+
+/* khung bản đồ: viền thư máy bay */
+.wt-app :is(.wt-board,.wt-card,.wt-pass,.wt-finish){background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 16px #6b4f2222}
+.wt-app .wt-board{padding:12px;border:10px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--air) border-box;border-radius:16px}
+.wt-switch{display:flex;margin-bottom:10px;background:#f4ead3;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.wt-switch button{flex:1;border:0;border-radius:0;background:transparent;color:var(--navy);font-size:15px}
+.wt-switch button+button{border-left:1px solid var(--line2)}
+.wt-switch button[aria-pressed=true]{background:var(--mint);color:#174a3f}
+
+.wt-map{position:relative;height:clamp(265px,48vh,460px);background:url(san/world-tour-sea.svg) center/100% 100%;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff66}
 .wt-map:before{content:"";position:absolute;inset:0}
-.wt-map.world:before{background:url(san/world-tour-dots.svg) center/100% 100% no-repeat;clip-path:none;opacity:1}
-.wt-map svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#155372;stroke-width:.64;stroke-dasharray:2 2}
-.wt-map path.lit{stroke:#fff9dd;stroke-dasharray:2 1}
-.wt-map button.pin{position:absolute;transform:translate(-50%,-50%);width:44px;background:transparent;border:0;padding:0;display:grid;place-items:center}
-.wt-app i{display:grid;place-items:center;border:2px solid white;color:white;background:#35617a;font:800 14px "Exo 2",sans-serif;width:32px;height:32px;border-radius:50%}
-.wt-map .open i,.wt-pass .stamped i{color:#412704;background:#ffdb56;border-color:#fff9e8}
-.wt-map .pin span{position:absolute;left:95%;white-space:nowrap;background:#fffdf1f5;border-radius:7px;color:var(--ink);box-shadow:0 2px 6px #12423324;padding:4px 6px;font-size:12px}
-.wt-map .west span{left:auto;right:95%}
-.wt-map .pin[aria-pressed=true] i{color:white;background:#ec4927;border-color:white;box-shadow:0 0 0 5px #ffecb988,0 3px 9px #a8430766}
-.wt-map .pin[aria-pressed=true] span{background:#123747;color:white}.wt-between b{color:var(--lime)}
-.wt-app>.wt-card,.wt-finish,.wt-pass{max-width:700px;margin:auto}
-.wt-cover{color:white;display:grid;align-content:end;gap:4px;min-height:clamp(150px,30vh,280px);padding:18px;background-size:cover;background-position:center 46%;text-shadow:0 1px 4px #061125}
-.wt-detail{display:grid;gap:16px;padding:18px}
-.wt-between{justify-content:space-between;font-size:13px}
-.wt-crew strong{text-transform:capitalize}
-.wt-crew img{width:35px;height:35px;border-radius:50%}
-.wt-crew img+img{margin-left:-16px}
-.wt-crew small{margin-left:auto}
-.wt-app .wt-go{width:100%;color:white;font-weight:800;background:linear-gradient(115deg,#c42a43,#d44219 64%,#bb4304);border:1px solid #f7834f;border-radius:999px;box-shadow:inset 0 2px #ffffff38,0 3px #99321a,0 5px 12px #f77f0055;min-height:50px;font-size:16px}
-.wt-rows{display:grid;gap:6px}
-.wt-rows button{display:flex;gap:9px;align-items:center;text-align:left;padding:10px}
-.wt-rows small,.wt-table small,.wt-pass small{display:block;font-weight:500}
-.wt-rows strong{margin-left:auto;font-size:11px}
-.wt-table,.wt-pass>div{display:grid;grid-auto-flow:column;gap:6px;text-align:center}
-.wt-table>div{padding:9px 2px;background:#fff0d7;color:var(--sun);border-radius:7px;font-weight:800}
-.wt-pass,.wt-finish{padding:21px;text-align:center}
-.wt-pass>div{grid-auto-flow:row;grid-template-columns:repeat(4,1fr);margin-top:18px}
-.wt-pass button{display:grid;justify-items:center;gap:7px;padding:13px 2px}
-.wt-pass .stamped{border:1px dashed var(--sun)}
-.wt-app .wt-finish{display:grid;gap:15px;background:radial-gradient(ellipse at 50% 0,#ffe18b,transparent 68%),#fffefa}
-.wt-finish h2{color:var(--sun);font-size:60px}
-.wt-app footer{justify-content:center;margin-top:9px}
-.wt-app footer button{background:none;border:none;color:var(--lime)}
-@media(max-width:720px) and (orientation:portrait){
- .wt-grid{grid-template-columns:1fr}
- .wt-map{height:clamp(190px,30vh,300px)}
- .wt-cover{min-height:112px;padding:12px}
- .wt-detail{gap:12px;padding:12px}
- .wt-rows+.wt-card{display:none}
- .wt-pass>div{grid-template-columns:repeat(2,1fr)}
- .wt-crew small{font-size:10px}
-}
-@media(max-height:560px) and (orientation:landscape){
- .wt-app header,.wt-app nav{margin:0 auto 6px}
- .wt-app header small{display:none}
- .wt-grid{grid-template-columns:1fr 1fr;gap:7px}
- .wt-map{height:clamp(160px,50vh,220px)}
- .wt-detail{padding:8px;gap:8px}
- .wt-cover{min-height:95px;padding:8px}
- .wt-crew small{display:none}
- .wt-between{font-size:11px}
- .wt-cover h2{font-size:21px}
- .wt-app .wt-go{min-height:44px}
-}
-@media(max-width:360px){.wt-app nav button,.wt-between,.wt-table small{font-size:11px}.wt-score{font-size:10px}.wt-crew small{display:none}}
-@media(max-height:410px) and (orientation:landscape){
- .wt-app{padding-block:5px}
- .wt-app:has(nav) header{width:44%}
- .wt-app:has(nav) h1{font-size:19px}
- .wt-app nav{position:absolute;right:12px;top:5px;width:51%;gap:4px}
- .wt-app nav button{font-size:11px;padding-inline:3px}
- .wt-cover{min-height:76px;gap:1px}
- .wt-app footer{margin:0}
- .wt-board{padding:5px}
-}
-@media(max-height:410px) and (orientation:landscape){
- .wt-app:has(nav) header{width:44%;margin-left:0;gap:4px}
- .wt-app:has(nav) h1{font-size:clamp(14px,2.8vw,19px)}
- .wt-app:has(nav) .wt-score{font-size:10px}
- .wt-app:has(nav) .wt-score strong{font-size:14px}
-}
-
-.wt-app h1 em{color:#e34b2a}
-.wt-app .wt-score{border-left:2px dashed #82baac;padding-left:9px}
-.wt-switch{gap:0;margin-bottom:5px}
-.wt-switch button{border:0;background:transparent}
-.wt-cover{margin:6px 6px 0;border-radius:14px}
-.wt-cover b{text-shadow:none;color:#143640;background:#ffdf62;border-radius:5px;width:fit-content;padding:4px 8px;transform:rotate(-2deg);margin-bottom:4px}
-.wt-detail{padding-top:12px}
-.wt-crew{border-top:2px dashed #dbdcce;padding-top:10px}
-.wt-pass .stamped{background:#fff6d2;border:2px dashed #e5a131}
-.wt-pass .stamped i{transform:rotate(-10deg)}
-.wt-app button:active{filter:brightness(.92)}
-@media(max-height:410px) and (orientation:landscape){.wt-detail{padding:6px;gap:5px}.wt-crew{padding-top:4px}.wt-cover{gap:2px}.wt-cover b{font-size:9px;margin:0}}
-
-.wt-map.world{background:linear-gradient(135deg,#68ddd2,#39b8d2)}
-.wt-app .wt-pass h2{margin-bottom:7px}
-.wt-app .wt-cover b{width:fit-content;transform:none}
-
-.wt-map.vn{height:auto;aspect-ratio:400/340;max-width:480px;margin:auto}
+.wt-map.world:before{background:url(san/world-tour-dots.svg) center/100% 100% no-repeat}
+.wt-map svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#1d3557;stroke-width:.6;stroke-dasharray:2 1.6}
+.wt-map path.lit{stroke:#fff6dd}
+.wt-map button.pin{position:absolute;transform:translate(-50%,-50%);width:44px;min-height:44px;background:transparent;border:0;padding:0;display:grid;place-items:center}
+.wt-app .pin i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#3d5675;color:#fff;border:2px solid #fff;font:800 13px "Exo 2",sans-serif;font-style:normal;box-shadow:0 2px 4px #0b1a3055}
+.wt-map .pin.win i{background:var(--gold);color:#4a3000;border-color:#fff7d6}
+.wt-map .pin span{position:absolute;left:92%;white-space:nowrap;background:#fffaf0;border:1px solid #d7c49d;border-radius:5px;color:var(--navy);box-shadow:0 2px 5px #0b1a3033;padding:4px 8px;font:700 13px "Be Vietnam Pro",sans-serif}
+.wt-map .west span{left:auto;right:92%}
+.wt-map .pin[aria-pressed=true] i{background:var(--red);border-color:#fff;box-shadow:0 0 0 5px #f7c8a666,0 3px 9px #8a2c0f66}
+.wt-map .pin[aria-pressed=true] span{background:var(--navy);color:#fff;border-color:var(--navy)}
+.wt-map.vn{height:auto;aspect-ratio:400/340;max-width:560px;margin:auto;overflow:visible}
 .wt-map.vn:before{background:url(san/world-tour-vn.svg) center/contain no-repeat}
-.wt-map.vn button.pin{width:44px}
-.wt-map.vn .pin span{font-size:clamp(10px,2.95vw,13px);right:85%;padding:4px;letter-spacing:-.3px}
-.wt-map.vn i{width:26px;height:26px;font-size:12px}
-.wt-map.vn:after{content:"✦";position:absolute;right:10%;top:12%;color:#fffbe9;font-size:21px;text-shadow:0 0 9px #ffde6c,-14px 13px 1px #fff9,12px -8px 4px #fffa;pointer-events:none}
-.wt-cover{position:relative}
-.wt-cover:after{content:"✦";position:absolute;right:6%;top:7%;font-size:22px;color:#fff8c6;text-shadow:0 0 10px #ffdc48,12px 13px 2px #fff9,-16px -4px 3px #ffec9799}
+.wt-map.vn .pin span{font-size:clamp(11px,3vw,13px);right:85%}
+.wt-map.vn:after{content:"☀";position:absolute;right:9%;top:8%;color:#ffd75a;font-size:34px;text-shadow:0 0 14px #fff3b0;pointer-events:none}
+.wt-map.world{background:linear-gradient(160deg,#7fc6c7,#4da2b8)}
 
-.wt-pass button:nth-child(3n+1){background:linear-gradient(145deg,#fff9de,#ffedbc)}
-.wt-pass button:nth-child(3n+2){background:linear-gradient(145deg,#f0fff7,#c7f1e6)}
-.wt-pass button:nth-child(3n){background:linear-gradient(145deg,#fff7f3,#ffdfd8)}
-@media(max-width:360px){.wt-map.vn .pin span{font-size:10px;right:82%}}
-@media(orientation:landscape) and (max-height:450px){.wt-map.vn{max-width:300px}.wt-map.vn .pin span{font-size:10px;right:82%}}
-
-.wt-app .wt-card{background:#fff8e7;border-radius:24px;box-shadow:0 9px 22px #0077b620}
-.wt-cover{border-radius:18px}
-.wt-card:has([data-tier="3"]) .wt-detail{
- background-image:radial-gradient(circle at 50% 0,transparent 45%,#cb842619 47% 50%,transparent 52%),
- radial-gradient(circle at 50% 0,transparent 45%,#cb842619 47% 50%,transparent 52%);
- background-position:0 0,12px 8px;background-size:24px 16px}
+/* thẻ chặng */
+.wt-app .wt-card{padding:10px;overflow:hidden}
+.wt-cover{position:relative;color:#fff;display:grid;align-content:end;gap:3px;min-height:clamp(170px,30vh,300px);padding:16px;border-radius:12px;background-size:cover;background-position:center 46%;text-shadow:0 1px 4px #061125aa}
+.wt-cover b{width:fit-content;color:#3b2a00;background:var(--gold);border:1px solid #fff0b3;border-radius:4px;padding:4px 9px;font:800 13px "Be Vietnam Pro",sans-serif;text-shadow:none;margin-bottom:6px;box-shadow:0 2px 0 #b88d1f}
+.wt-cover b em{font-style:normal;margin:0 6px;opacity:.7}
+.wt-cover h2{font:900 italic clamp(26px,6.4vw,38px)/1.05 "Exo 2",sans-serif;letter-spacing:.2px;text-shadow:0 2px 6px #061125cc}
+.wt-cover span{font-size:14px;opacity:.95}
+.wt-cover:after{content:"✦";position:absolute;right:5%;top:6%;font-size:22px;color:#fff8c6;text-shadow:0 0 10px #ffdc48}
 .wt-cover[data-tier="3"]:before{content:"";position:absolute;right:2%;top:0;width:28%;height:67%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop stop-color='%23fff69c'/%3E%3Cstop offset='1' stop-color='%23ff4926'/%3E%3C/radialGradient%3E%3Cg id='l' stroke='%23ffd470' stroke-width='1.3'%3E%3Cpath d='M0 0V18M0 54v15m-2-12v9m4-9v9M-5 16H5M-5 55H5'/%3E%3Cpath fill='url(%23g)' d='M-6 18H6L15 32L12 44L5 53H-5L-12 44L-15 32Z'/%3E%3Cpath fill='none' d='M-2 18Q-13 33-2 53M2 18Q13 33 2 53'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23l' x='43'/%3E%3Cuse href='%23l' transform='translate(77) scale(.67)'/%3E%3Cpath fill='%23fff8c6' d='M15 22q0 8 7 9-7 1-7 9-1-8-7-9 6-1 7-9M70 51l2 5 5 2-5 1-2 6-1-6-5-1 5-2Z'/%3E%3C/svg%3E") center top/contain no-repeat;filter:drop-shadow(0 1px 6px #ff982d99);transform-origin:50% 0}
+.wt-detail{display:grid;gap:12px;padding:12px 4px 4px}
+.wt-between{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px}
+.wt-between strong{font:900 17px "Exo 2",sans-serif}
+.wt-between>span,.wt-chip{white-space:nowrap}
+.wt-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;font:800 13px "Be Vietnam Pro",sans-serif;color:#fff;background:var(--teal);border:1px solid #1f5f53;
+ box-shadow:inset 0 0 0 2px var(--teal),inset 0 0 0 3px #a7dccb;
+ -webkit-mask:radial-gradient(circle 4px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 4px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 4px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.wt-chip svg{width:13px;height:13px}
+.wt-chip.lock{background:#e9dfcb;color:#5b5446;border-color:#c9b896;box-shadow:inset 0 0 0 2px #e9dfcb,inset 0 0 0 3px #fff8e8}
+.wt-chip.win{background:linear-gradient(180deg,#ffe07a,#f0b52b);color:#4a3000;border-color:#c48b12;box-shadow:inset 0 0 0 2px #f6c84c,inset 0 0 0 3px #fff3b8}
+.wt-chip.run{background:#e9f6f0;color:#1f5f53;border-color:var(--teal);box-shadow:inset 0 0 0 2px #e9f6f0,inset 0 0 0 3px #9ccfbf}
+.wt-why{color:var(--sub);font-size:13px}
+.wt-crew{display:flex;align-items:center;gap:8px;border-top:2px dashed #e2d5ba;padding-top:12px}
+.wt-crew strong{font-size:16px;text-transform:capitalize}
+.wt-crew img{width:40px;height:40px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d7c49d;background:#f4ead3}
+.wt-crew img+img{margin-left:-14px}
+.wt-crew small{margin-left:auto;display:inline-flex;align-items:center;gap:5px;color:var(--sub);font-size:12px}
+.wt-crew small svg{width:13px;height:13px}
+.wt-app .wt-go{width:100%;min-height:54px;color:#fff;font:800 18px "Be Vietnam Pro",sans-serif;background:linear-gradient(180deg,var(--red2),var(--red) 70%);border:0;border-radius:6px;
+ box-shadow:inset 0 0 0 3px #d24d26,inset 0 0 0 4px #f4a181,0 3px 0 #8b2a12;text-shadow:0 1px 1px #6d1e0a}
+.wt-app .wt-quit{width:100%;min-height:48px;background:#fffaf0;color:var(--red);border:1.5px solid #e4b4a2;border-radius:6px;box-shadow:inset 0 0 0 3px #fffaf0,inset 0 0 0 4px #f0d5c9}
+.wt-app .wt-quit.sure{background:linear-gradient(180deg,#d83a2a,#b52417);color:#fff;border-color:#8d1a10;box-shadow:inset 0 0 0 3px #c02c1d,inset 0 0 0 4px #f19a8c}
+.wt-table{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;text-align:center}
+.wt-table>div{padding:9px 2px;background:#fdf3df;color:var(--red);border:1.5px dashed #d9bf8f;border-radius:6px;font:900 20px/1.1 "Exo 2",sans-serif;box-shadow:inset 0 0 0 3px #fdf3df,inset 0 0 0 4px #f0e1c2}
+.wt-table>div.got{background:#fff3c4;border-color:#e2b23d}
+.wt-table small{display:block;color:var(--sub);font:600 12px "Be Vietnam Pro",sans-serif;margin-bottom:3px}
+.wt-notes{list-style:none;padding:0;display:grid;gap:4px;color:var(--sub);font-size:13px;border-top:1px solid #eadfc6;padding-top:10px}
+.wt-notes li::before{content:"✦ ";color:#c9a86a}
+.wt-app .wt-pick-ttl{display:block;margin:4px 0 -2px;font:800 15px "Be Vietnam Pro",sans-serif;color:var(--ink)}
+.wt-app .wt-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+@media(min-width:640px){.wt-app .wt-pick{grid-template-columns:repeat(6,1fr)}}
+.wt-app .wt-pick button{position:relative;display:grid;justify-items:center;gap:4px;padding:8px 4px;min-height:92px;font-size:13px;background:#fbf3e1;border:1.5px solid #dcc9a1;border-radius:6px;box-shadow:inset 0 0 0 3px #fbf3e1,inset 0 0 0 4px #efe2c5}
+.wt-app .wt-pick img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid #fff;box-shadow:0 0 0 1px #d7c49d}
+.wt-app .wt-pick button[aria-pressed=true]{background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;border-color:#8b2a12;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4px #f4a181}
+.wt-app .wt-pick button[aria-pressed=true]::after{content:"★";position:absolute;right:6px;top:3px;color:var(--gold);font-size:14px}
+.wt-app .wt-note{color:var(--red);font-weight:700}
+
+/* danh sách: vé */
+.wt-rows{display:grid;gap:8px}
+.wt-rows button{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;min-height:64px;background:#fbf3e1;border:1.5px solid #dcc9a1;border-radius:6px;box-shadow:inset 0 0 0 3px #fbf3e1,inset 0 0 0 4px #efe2c5}
+.wt-rows button span{font:800 16px/1.25 "Be Vietnam Pro",sans-serif;color:var(--ink)}
+.wt-rows small{display:block;font:500 13px "Be Vietnam Pro",sans-serif;color:var(--sub)}
+.wt-rows i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#3d5675;color:#fff;font:800 14px "Exo 2",sans-serif;font-style:normal;border:2px solid #fff;box-shadow:0 0 0 1.5px #3d5675}
+.wt-rows button.ok i,.wt-rows button.run i{background:var(--teal);box-shadow:0 0 0 1.5px var(--teal)}
+.wt-rows button.win i{background:#a88a54;box-shadow:0 0 0 1.5px #a88a54}
+.wt-rows button[aria-pressed=true]{border:5px solid transparent;background:linear-gradient(#fff3c9,#fff3c9) padding-box,var(--air) border-box;box-shadow:0 3px 8px #b8862e33;padding:6px 8px}
+.wt-mark{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-left:2px dashed #d7c49d;font:800 12px "Be Vietnam Pro",sans-serif;color:#9a8b6e;min-width:96px;justify-content:center}
+.wt-mark svg{width:13px;height:13px}
+.wt-mark.ok{color:var(--teal)}
+.wt-mark.win{color:#9b6e10}
+.wt-mark.run{color:var(--red)}
+
+/* hộ chiếu */
+.wt-app>.wt-body>.wt-card,.wt-finish,.wt-pass{max-width:820px;margin-inline:auto}
+.wt-app .wt-pass{padding:22px 20px 24px;text-align:center;border:12px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--air) border-box}
+.wt-pass h2{font:700 italic clamp(26px,6vw,38px)/1.1 Georgia,"Times New Roman",serif;color:var(--navy)}
+.wt-pass h2::before,.wt-pass h2::after{content:"~";color:#c9a86a;margin:0 10px;font-style:normal}
+.wt-pass>p{color:var(--sub);margin:4px 0 16px}
+.wt-pass>div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.wt-pass button{position:relative;display:grid;justify-items:center;align-content:center;gap:6px;padding:16px 4px;min-height:132px;font:800 16px "Be Vietnam Pro",sans-serif;color:var(--ink);border:2px dashed #d8c08d;border-radius:8px;overflow:hidden}
+.wt-pass button:nth-child(3n+1){background:#fdf1cf}
+.wt-pass button:nth-child(3n+2){background:#dcf1e8;border-color:#9fcbb8}
+.wt-pass button:nth-child(3n){background:#fbe1dc;border-color:#e6aea2}
+.wt-pass i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:2px solid #c9a86a;color:#a0804a;font:800 15px "Exo 2",sans-serif;font-style:normal;background:#fffaf0aa}
+.wt-pass small{font:500 13px "Be Vietnam Pro",sans-serif;color:var(--sub)}
+.wt-pass button.stamped::before{content:"";position:absolute;left:50%;top:50%;width:min(124px,84%);aspect-ratio:1;translate:-50% -50%;rotate:-9deg;border-radius:50%;border:4px double #b8321c;box-shadow:inset 0 0 0 5px #b8321c22;pointer-events:none}
+.wt-pass button.stamped:not(.win)::before{border-radius:10px;aspect-ratio:auto;height:72%;border-color:var(--teal);box-shadow:none;rotate:-5deg}
+.wt-pass button.stamped.win{color:#9e2a16}
+.wt-pass button.stamped.win i{border-color:#b8321c;color:#b8321c}
+.wt-pass button.stamped.win small{color:#9e2a16;font-weight:800}
+.wt-pass button.stamped:not(.win){color:#1f5f53}
+.wt-pass button.stamped:not(.win) i{border-color:var(--teal);color:var(--teal)}
+.wt-pass button.stamped:not(.win) small{color:var(--teal);font-weight:800}
+
+/* kết quả */
+.wt-app .wt-finish{display:grid;gap:14px;justify-items:center;text-align:center;padding:30px 22px;border:12px solid transparent;
+ background:radial-gradient(ellipse at 50% 30%,#fff4cf,transparent 60%) padding-box,linear-gradient(var(--card),var(--card)) padding-box,var(--air) border-box}
+.wt-finish>b{font:700 21px Georgia,"Times New Roman",serif;color:var(--navy)}
+.wt-finish h2{font:900 clamp(64px,18vw,112px)/1 "Exo 2",sans-serif;color:var(--red);text-shadow:3px 3px 0 #7a2511,0 6px 12px #7a251133;letter-spacing:-1px}
+.wt-finish h3{position:relative;color:#fff;background:var(--teal);font:800 italic 24px "Exo 2",sans-serif;padding:8px 42px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);text-shadow:0 1px 2px #0f3b33}
+.wt-finish h3.lost{background:#7a8597}
+.wt-finish p{font-weight:700;color:var(--ink)}
+.wt-finish>button:not(.wt-go){background:#fff3c9;border-color:#e2b23d}
+.wt-finish .wt-go{max-width:520px}
+
+.wt-app footer{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;color:var(--sub);font-size:12px}
+.wt-app footer button{background:none;border:none;color:var(--teal);min-height:0}
+
+/* điện thoại dọc */
+@media(max-width:720px) and (orientation:portrait){
+ .wt-app>header{gap:10px;padding-inline:14px}
+ .wt-score{min-width:84px;padding:6px 8px;font-size:11px}
+ .wt-score strong{font-size:18px}
+ .wt-app nav{gap:6px}
+ .wt-app nav button{font-size:15px;min-height:46px}
+ .wt-app nav button[aria-pressed=true]::after{display:none}
+ .wt-grid{grid-template-columns:1fr;gap:14px}
+ .wt-rows+.wt-card{display:none}
+ .wt-cover{min-height:150px;padding:12px}
+ .wt-pass>div{grid-template-columns:repeat(2,1fr)}
+ .wt-app .wt-board,.wt-app .wt-pass{border-width:8px}
+ .wt-map.vn .pin span{right:80%}
+}
+@media(max-width:380px){.wt-app nav button{font-size:13px}.wt-mark{min-width:78px;font-size:11px}.wt-rows button span{font-size:14px}.wt-table>div{font-size:17px}.wt-crew small{display:none}}
+
+/* ngang thấp (điện thoại xoay ngang) */
+@media(max-height:560px) and (orientation:landscape){
+ .wt-app>header{padding-block:6px;gap:10px}
+ .wt-app>header small{display:none}
+ .wt-app h1{font-size:22px}
+ .wt-app .wt-back{width:42px;height:42px;min-height:42px}
+ .wt-score{padding:4px 8px}.wt-score strong{font-size:16px}
+ .wt-body{padding-top:8px}
+ .wt-app nav{margin-bottom:8px}.wt-app nav button{min-height:44px;font-size:14px}
+ .wt-grid{gap:10px}
+ .wt-map{height:clamp(150px,52vh,230px)}
+ .wt-map.vn{max-width:min(300px,calc(54vh * 1.18))}
+ .wt-cover{min-height:100px;padding:10px}
+ .wt-cover h2{font-size:22px}
+ .wt-detail{gap:8px;padding-top:8px}
+ .wt-app .wt-go{min-height:46px;font-size:16px}
+ .wt-pass button{min-height:96px;padding:8px 4px}
+}
+@media(max-height:410px) and (orientation:landscape){
+ .wt-app>header{padding-block:4px}
+ .wt-app h1{font-size:19px}
+ .wt-cover{min-height:80px}
+ .wt-cover b{margin-bottom:2px;font-size:11px}
+ .wt-between{font-size:12px}.wt-between strong{font-size:14px}.wt-chip{font-size:11px;padding:3px 8px}
+ .wt-map{height:clamp(140px,50vh,190px)}
+ .wt-map.vn{max-width:min(260px,calc(50vh * 1.18))}
+}
 @media(prefers-reduced-motion:no-preference){
  .wt-cover[data-tier="3"]:before{animation:wt-lantern 4s ease-in-out infinite alternate}
  @keyframes wt-lantern{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}}
-/* chơi thật (Claude, tiếp #139): chọn tay vợt, đồng đội, bỏ giải */
-.wt-app .wt-pick-ttl{display:block;margin:12px 0 6px;font-weight:700}
-.wt-app .wt-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
-.wt-app .wt-pick button{display:grid;justify-items:center;gap:3px;padding:6px 4px;min-height:84px;font-size:12px}
-.wt-app .wt-pick img{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e9f4ef}
-.wt-app .wt-note{margin-top:10px;color:var(--sun);font-weight:700}
-.wt-app .wt-quit{width:100%;margin-top:8px;background:transparent;color:var(--sun);border-color:#efc9bb}
-#wtScreen{position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff9e9}
+#wtScreen{position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#f7f0e1}
 #wtScreen[hidden]{display:none}

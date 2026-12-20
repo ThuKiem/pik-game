@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" preserveAspectRatio="none">
  <defs>
-  <linearGradient id="land" x2=".2" y2="1"><stop stop-color="#f4ec9e"/><stop offset="1" stop-color="#7fd69a"/></linearGradient>
+  <linearGradient id="land" x2=".2" y2="1"><stop stop-color="#f6e6b6"/><stop offset="1" stop-color="#e6cf91"/></linearGradient>
  </defs>
- <g fill="url(#land)" stroke="#f7fccc" stroke-width="2" stroke-linejoin="round">
+ <g fill="url(#land)" stroke="#fbf3d6" stroke-width="2" stroke-linejoin="round">
   <path d="M8 59L30 39 77 27 92 36 85 52 109 42 115 68 142 74 126 96 99 111 73 139 67 158 82 171 64 169 41 142 34 112 26 88 6 81Z"/>
   <path d="M90 170L111 157 139 175 153 176 169 195 153 216 140 237 124 245 121 264 107 284 102 256 107 225 88 207 82 187Z"/>
   <path d="M132 24L182 19 194 29 169 58 148 67 143 43Z"/>
