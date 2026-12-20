@@ -270,3 +270,5 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 20/12 · Trung duyệt gộp. Codex đã gộp #153 (head 560a891, CI 6/6, Node 149/149) vào main tại c557ae8, PIK! v.153. Ảnh toàn thân trên nền xanh đêm, tên Bộ Cổ điển, Bộ Neon và Bộ Đèn lồng. Đã kiểm 6 nhân vật ở 7 cỡ màn.
 - Codex nhận: giao diện Cửa hàng, nhánh codex/cua-hang-tieu-de, căn giữa tiêu đề từ main c557ae8.
 - Trung duyệt, Codex đã gộp #157 (eaf4553) vào main tại 9c3cdb8, PIK! v.157. Căn giữa tiêu đề Cửa hàng, 7 cỡ màn đạt, Node 149/149, kiểm sảnh đạt, CI 6/6 xanh.
+- 20/12 22:25: Trung bảo gộp. Đã gộp #155 (e5e540b) rồi #156 sau khi gộp main vào nhánh và CI 6/6 xanh. main = PIK! v.156.
+- 20/12 22:26 (Claude giao diện) NHẬN: làm lại giao diện World Tour theo 31 ảnh mẫu của Trung (chỉ world-tour-ui.mjs/css và phần hiển thị), nhánh claude/world-tour-mau. Không đổi luật điểm, mở khóa chặng (world-tour.mjs, world-tour-rewards.mjs).
