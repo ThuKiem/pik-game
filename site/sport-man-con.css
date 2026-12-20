@@ -454,3 +454,25 @@
 #setup.sp-sub #lvls .lv::after {content:none;display:none}
 #setup.sp-sub #lvls .lv {gap:0}
 #setup.sp-sub #lvls .lv b {font-size:16px}
+
+/* Trung 20/12: Thiết lập trận khi xoay ngang, cân đối hai cột.
+   Trái là đối thủ (VS, tay vợt máy, mức độ máy), phải là trận (thể thức, luật, sân, hai nút).
+   Thẻ sân giãn cho đáy hai cột thẳng hàng; khung tay vợt máy giữ cỡ cũ; hai nút cao bằng nhau. */
+@media (orientation:landscape) {
+ #setup.sp-sub .col {max-width:1180px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-areas:"top top top top" "vs vs fmt rules" "team team court court" "lvl lvl court court" "lvl lvl start start";align-items:start;gap:12px 16px}
+ #setup.sp-sub .vs {min-height:0;height:100%;align-self:stretch}
+ #setup.sp-sub :is(.su-format,.su-rules) {align-self:end}
+ #setup.sp-sub .su-courts {align-self:stretch;display:flex;flex-direction:column}
+ #setup.sp-sub #suCourts {flex:1;align-items:stretch}
+ #setup.sp-sub #suCourts > * {align-self:stretch;max-height:none}
+ #setup.sp-sub .su-start {align-self:end;grid-template-columns:1.7fr 1fr;gap:8px}
+ #setup.sp-sub .su-start button {min-height:52px;height:100%}
+}
+@media (orientation:landscape) and (max-height:540px) {
+ #setup.sp-sub .col {grid-template-areas:"top top vs vs" "team team court court" "fmt rules court court" "lvl lvl start start";gap:7px 12px}
+ #setup.sp-sub .su-start {grid-template-columns:1fr;gap:5px}
+ #setup.sp-sub .su-start button {min-height:44px}
+ #setup.sp-sub.is-doubles #suPicker > .lbl {display:none}
+ #setup.sp-sub.is-doubles .col {row-gap:5px}
+}
+@media (orientation:landscape) and (max-height:360px) {#setup.sp-sub .col {gap:5px 10px}#setup.sp-sub .lbl {margin-bottom:2px}#setup.sp-sub #suLevelHelp {font-size:10px;margin-top:2px;-webkit-line-clamp:1}#setup.sp-sub #suProLock {display:none}#setup.sp-sub #suRoles:not([hidden]) {margin-top:2px}#setup.sp-sub .su-start {grid-template-columns:1.4fr 1fr}#setup.sp-sub .su-start #bWatch {font-size:12px;white-space:nowrap;padding:4px}#setup.sp-sub.is-doubles #suPicker > .lbl {display:none}#setup.sp-sub.is-doubles #suLevelHelp {display:none}#setup.sp-sub.is-doubles .vs :is(.su-me-txt,#vsAiN) {display:none}#setup.sp-sub.is-doubles .col {row-gap:4px}#setup.sp-sub.is-doubles :is(.top,.vs) {height:46px;min-height:0;align-self:center}#setup.sp-sub.is-doubles .seg button {min-height:44px}}
