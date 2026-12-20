@@ -1036,7 +1036,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
 
 /* Mốc thiết kế 672 × 1454 và 1344 × 756. Các tọa độ tính từ mép gần nhất
    để sân vẫn co giãn khi thanh trình duyệt đổi chiều cao. */
-#bRotateM .rotate-tall{display:none}
+#bRotateM :is(.rotate-tall,.rotate-flat){display:none}
 @media screen {
  #bRotateM .rotate-wide{display:none}
  #bRotateM .rotate-tall{display:block}
@@ -1213,3 +1213,9 @@ body.s5 #pads button.s5b:not(.on,.sel,.off){
  box-shadow:0 2px 2px #071c2940!important;
 }
 body.s5 #pads button.s5b.drive:after{content:none}
+
+/* Trung 20/12: nút xoay trong trận. Màn dọc là điện thoại dọc, bấm thì xoay ngang và biểu tượng nằm ngang; bấm lần nữa thì về dọc. */
+@media screen and (orientation:landscape){
+ #bRotateM .rotate-tall{display:none}
+ #bRotateM .rotate-flat{display:block}
+}
