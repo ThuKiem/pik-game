@@ -19,11 +19,12 @@ const check = (name, ok, info) => { out[name] = ok ? 'ĐẠT' : { 'KHÔNG ĐẠT
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await page.route(/peerjs|supabase\.co|accounts\.google|fonts\.googleapis/, (r) => r.abort());
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, assist: true, me: 'kens', diff: 'easy', rules: 'rally' })); localStorage.setItem('pik_wallet', '7'); sessionStorage.setItem('seeded', '1'); } });
+await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, assist: true, me: 'kens', diff: 'easy', rules: 'rally' })); localStorage.setItem('pik_wallet', '7'); const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');localStorage.setItem('pik_daily',JSON.stringify({day:k,prog:1,done:true,streak:1,last:k})); /* thử thách hằng ngày đã xong: ví chỉ đổi nếu Tour trao Sao */  sessionStorage.setItem('seeded', '1'); } });
 await page.goto(URL0);
 await page.waitForFunction(() => document.querySelector('#pcRoster button') && window.__pik && window.__pik.wt, null, { timeout: 120000 });
+await page.waitForFunction(() => !document.getElementById('hTourSlot').disabled, null, { timeout: 15000 }).catch(() => {});
 const before = await page.evaluate(() => ({ slot: document.getElementById('hTourSlot').disabled }));
-check('chưa có màn Tour: nút sảnh vẫn khóa', before.slot === true, before);
+check('màn Tour thật đã đăng ký: nút sảnh sáng ngay khi mở game', before.slot === false, before);
 const pre = await page.evaluate(() => JSON.parse(localStorage.getItem('pik3d')));
 // mở công khai: nút sáng khi màn Tour đăng ký; bấm gọi màn Tour
 await page.evaluate(() => window.__pik.wt.ui(() => { window.__wtOpened = (window.__wtOpened || 0) + 1; }));
