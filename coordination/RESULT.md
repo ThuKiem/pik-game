@@ -265,3 +265,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 20/12 21:50 (Claude giao diện) NHẬN: nút xoay màn hình trong trận (#bRotateM). Sửa biểu tượng và xử lý bấm trong site/index.html (khối bRotateM) và site/sport-tran-dau.css (#bRotateM). Không đụng luật hay vật lý trận. Nhánh claude/nut-xoay-man.
 
 - 20/12 · Codex hoàn tất giao diện Cửa hàng trên codex/cua-hang-ui, PR #153, head 41dd5a0, PIK! v.153. Khung nhân vật 2D dùng ảnh sảnh, tên và giá căn giữa, ảnh 30 món đã căn lại, ẩn thanh cuộn và gỡ nhãn trong khung ảnh. Kiểm Node 149/149, kiểm sảnh 25/25, 7 cỡ có ảnh Before/After, thử xác nhận thuê bằng API giả lập. CI 6/6 xanh. Preview https://f52db224.pik-game.pages.dev/shop/. Chờ Trung duyệt gộp.
+- 20/12 22:00 (Claude giao diện): mở #156 nút xoay trong trận (biểu tượng dọc/ngang, nhãn, câu báo máy tính). Chờ Trung duyệt. #155 cũng đang chờ.
