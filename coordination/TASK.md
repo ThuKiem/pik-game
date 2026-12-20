@@ -1,3 +1,6 @@
+## World Tour mở công khai (20/12 21:05)
+#152 (65ecbcb, v.152) gộp: màn Tour chơi thật, nút sảnh sáng. #139 chờ Codex đóng (hoặc ghi thay đổi còn lại vào REVIEW.md). Việc Tour còn lại chưa giao: WT4 Tủ đồ (mặc quà Tour), WT5 sân quốc tế (Singapore, Tokyo, Paris, New York đang dùng sân thử).
+
 ## Claude tiếp quản #139 (Trung giao 19/12 21:47)
 Trung giao Claude làm tiếp việc Codex đang dở: giao diện World Tour #139 (WT2). Claude làm trên nhánh riêng `claude/world-tour-ui` từ `codex/world-tour-ui` (75cd519) + main, giữ thiết kế của Codex, thay dữ liệu mẫu bằng `__pik.wt`, đăng ký màn Tour để mở nút sảnh. Codex không sửa #139 song song; nếu Codex còn thay đổi chưa đẩy, ghi vào REVIEW.md để Claude gộp. WT4 Tủ đồ, WT5 sân quốc tế: Claude làm sau WT2 nếu Trung giao tiếp.
 
