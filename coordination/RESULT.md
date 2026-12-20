@@ -261,3 +261,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Bản hướng dẫn gửi Codex: pik-2v2/gui-codex-cua-hang-20-12.md (main 65ecbcb v.152, coordination bfd1caa).
 
 - Codex nhận: giao diện Cửa hàng, nhánh codex/cua-hang-ui (từ main 65ecbcb).
+- 20/12 21:40 (Claude giao diện): mở #155 bố cục Thiết lập trận khi xoay ngang (chỉ CSS ngang trong sport-man-con.css), chờ Trung duyệt. Tiếp theo: nút xoay màn hình trong trận (PR riêng).
