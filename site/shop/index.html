@@ -58,8 +58,13 @@ let pendingQuote=null,quoting=false,statusMsg='',statusErr=false;
 function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
 function getCatalog(){return shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog}
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
+const displayNames=new Map([
+ ['bo-san-co-co-dien','Bộ Cổ điển'],
+ ['bo-neon-dem','Bộ Neon'],
+ ['bo-pho-den-long','Bộ Đèn lồng'],
+]);
 function itemName(item){
- return item.id==='bo-san-co-co-dien'?'Bộ Cổ điển':item.name;
+ return displayNames.get(item.id)??item.name;
 }
 function getList(){
  const inv=shop.state.inventory,deals=getDeals();
