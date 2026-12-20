@@ -9,6 +9,9 @@
     linear-gradient(150deg, var(--t-card-hi), var(--t-well));
 }
 * { box-sizing: border-box; }
+/* Giữ thao tác cuộn trên cửa sổ thấp và màn hình cảm ứng. */
+html, aside, #grid { scrollbar-width: none; }
+:is(html, aside, #grid)::-webkit-scrollbar { display: none; }
 [hidden] { display: none !important; }
 body { margin: 0; font-size: 14px; }
 main {
@@ -85,18 +88,6 @@ aside {
     linear-gradient(transparent 40%, var(--t-hair-2) 40% 41%, transparent 41%),
     var(--t-deep);
   transform: perspective(180px) rotateX(44deg);
-}
-.stage-label {
-  position: absolute;
-  z-index: 1;
-  top: 6px;
-  left: 6px;
-  padding: 4px 7px;
-  border-radius: 6px;
-  background: var(--t-well);
-  color: var(--t-txt);
-  font-size: 10px;
-  font-weight: 800;
 }
 #viewer { width: 100%; height: clamp(164px, 42vw, 232px); background: none; box-shadow: none; }
 #viewer img {

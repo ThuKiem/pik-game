@@ -10,7 +10,6 @@
  <section>
   <aside>
    <div class="preview-stage">
-    <span class="stage-label">Thử đồ</span>
     <div id="viewer"><img id="tryOn" src="../full/moon.webp" alt="Moon thử trang phục"></div>
     <button id="rotate" hidden disabled>Xoay</button>
     <div class="art" id="hero" hidden aria-hidden="true"></div>
@@ -253,7 +252,6 @@ function preview(item){
  const palette=colors[i] || (shoes[i-12] ? [null,null,shoes[i-12]] : null);
  el('#viewer').hidden=!palette;
  el('#hero').hidden=!!palette;
- el('.stage-label').textContent=palette?'Thử đồ':'Xem vật phẩm';
  if(palette){
   tryOn(palette);
  }else{
