@@ -210,6 +210,10 @@ function work(canDl){
   return caches.has(KHO_BAN)}).then(function(co){
   // chưa cài và chưa có kho: không tạo kho, không tải gì
   if(!canDl&&!co)throw err('chua-du','chua-cai');
+  // chưa cài nhưng đã có kho (dùng chung với bản đã cài): sw.js ghim trang vào bản trong kho, nên tab này phải giữ kho
+  // theo bản mới như bản đã cài, không thì tab kẹt ở bản cũ tới khi mở bản đã cài (Trung 19/12: tab Chrome hiện v.148
+  // sau khi main lên v.150). Chỉ tải phần đổi: tệp trùng mã băm lấy lại từ kho và pik-v2.
+  if(co)canDl=true;
   return Promise.all([caches.open(KHO_BAN),caches.open(KHO_TEP)])})
  .then(function(c){ban=c[0];tep=c[1];return readJSON(ban,kPtr())})
  .then(function(p){ptr=p;

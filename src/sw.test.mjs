@@ -654,6 +654,19 @@ test('Kho: chưa cài không tạo kho; dung lượng thực tế khi chuyển b
   const v2=w.deploy(2,F2);(await w.launch(v2)).page.close();w.W.tua+=61000;await w.launch(v2);
   assert.equal(w.kho().tep,6,'bản 1 hết dùng thì nội dung riêng của nó bị xóa');
 });
+test('Kho: tab trình duyệt (chưa cài) dùng chung kho với bản đã cài → vẫn cập nhật kho khi máy chủ lên bản mới, rồi tải lại sang bản mới',async()=>{
+  // Trung 19/12: Chrome mở tab thường sau khi #150 lên main vẫn hiện v.148 (trang ghim bản cũ trong kho, ngoai-tuyen.js thấy chưa cài nên không tải)
+  const w=world();w.installSw(SRC);await w.activate();
+  const v1=w.deploy(1,F1);(await w.launch(v1)).page.close();w.W.tua+=61000; // bản đã cài chạy bản 1: kho có bản 1
+  const v2=w.deploy(2,F2);w.W.reloads.length=0;
+  const k=await w.launch(v2,{installed:false});
+  assert.equal(k.page.html.match(/PIK! v\.\d+/)[0],'PIK! v.1','mở tab: trang ghim bản đang có trong kho (không chờ mạng)');
+  assert.equal(k.trang_thai,'san-sang');assert.equal(k.ban,JSON.parse(w.W.files.get('/tai-nguyen.json').body).bam_ds,'kho đã chuẩn bị bản 2');
+  assert.equal(w.ptr().id,k.ban,'con trỏ chuyển sang bản 2');
+  assert.deepEqual(w.W.reloads,[k.page.id],'ở trang chủ: tải lại một lần sang bản 2');
+  const k2=await w.launch(v2,{installed:false});
+  assert.equal(k2.page.html.match(/PIK! v\.\d+/)[0],'PIK! v.2','lần mở sau ra bản 2');
+});
 test('Kho: trang mới mà sw v.114 còn điều khiển → không bỏ bản trùng trong pik-v2 (sw cũ không đọc kho)',async()=>{
   const w=world();w.installSw(SW_V114);await w.activate();
   const v1=w.deploy(1,F1);await w.viaSw('/',{},'navigate');for(const p of Object.keys(F1))await w.viaSw(p);

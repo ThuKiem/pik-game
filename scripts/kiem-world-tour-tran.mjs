@@ -19,7 +19,7 @@ const check = (name, ok, info) => { out[name] = ok ? 'ĐẠT' : { 'KHÔNG ĐẠT
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 await page.route(/peerjs|supabase\.co|accounts\.google|fonts\.googleapis/, (r) => r.abort());
 const errs = []; page.on('pageerror', (e) => errs.push(e.message));
-await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, assist: true, me: 'kens', diff: 'easy', rules: 'rally' })); localStorage.setItem('pik_wallet', '7'); sessionStorage.setItem('seeded', '1'); } });
+await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, assist: true, me: 'kens', diff: 'easy', rules: 'rally' })); localStorage.setItem('pik_wallet', '7'); const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');localStorage.setItem('pik_daily',JSON.stringify({day:k,prog:1,done:true,streak:1,last:k})); /* thử thách hằng ngày đã xong: ví chỉ đổi nếu Tour trao Sao */  sessionStorage.setItem('seeded', '1'); } });
 await page.goto(URL0);
 await page.waitForFunction(() => document.querySelector('#pcRoster button') && window.__pik && window.__pik.wt, null, { timeout: 120000 });
 await page.waitForFunction(() => !document.getElementById('hTourSlot').disabled, null, { timeout: 15000 }).catch(() => {});
