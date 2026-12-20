@@ -35,7 +35,7 @@
  </section>
 </main>
 <script type="module">
-import {catalog as baseCatalog, tabs, dailyIds, quote} from '../shop-catalog.mjs';
+import {catalog as baseCatalog, dailyIds, quote} from '../shop-catalog.mjs';
 import {createTryOn} from './try-on.mjs';
 import {createShopClient, entryStatus, formatShopError} from '../shop-api.mjs';
 
@@ -52,6 +52,7 @@ const shop=createShopClient({
 });
 window.__shopClient=shop;
 
+const tabLabels=['Thời trang','Hiệu ứng & Biểu cảm','Giảm giá'];
 let tab=0,term='week',selectedId=baseCatalog[1].id;
 let pendingQuote=null,quoting=false,statusMsg='',statusErr=false;
 
@@ -88,7 +89,7 @@ function render(){
  if(selected)selectedId=selected.id;
 
  for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
- tabs.forEach((name,i)=>btn('nav',name+(i===2?' −'+(shop.state.deals?.pct||20)+'%':''),tab===i,()=>{tab=i;clearConfirm();setStatus('');el('#grid').scrollTop=0;render()}));
+ tabLabels.forEach((name,i)=>btn('nav',name,tab===i,()=>{tab=i;clearConfirm();setStatus('');el('#grid').scrollTop=0;render()}));
 
  if(!items.length){
   el('#grid').innerHTML='<div class="empty">Bạn đã sở hữu vĩnh viễn toàn bộ món trong mục này.</div>';
