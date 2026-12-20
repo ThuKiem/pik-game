@@ -262,3 +262,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 
 - Codex nhận: giao diện Cửa hàng, nhánh codex/cua-hang-ui (từ main 65ecbcb).
 - 20/12 21:40 (Claude giao diện): mở #155 bố cục Thiết lập trận khi xoay ngang (chỉ CSS ngang trong sport-man-con.css), chờ Trung duyệt. Tiếp theo: nút xoay màn hình trong trận (PR riêng).
+- 20/12 21:50 (Claude giao diện) NHẬN: nút xoay màn hình trong trận (#bRotateM). Sửa biểu tượng và xử lý bấm trong site/index.html (khối bRotateM) và site/sport-tran-dau.css (#bRotateM). Không đụng luật hay vật lý trận. Nhánh claude/nut-xoay-man.
