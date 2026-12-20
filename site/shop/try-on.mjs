@@ -16,6 +16,9 @@ export function createTryOn(image, character, name) {
   const cache = new Map();
   let source;
   let request = 0;
+  // Căn thân người vào giữa vì vợt nằm về bên trái trong ảnh sảnh.
+  const offset = { moon: -15, truu: -17, ian: -16, su: -20, lyn: -15, kens: -17 };
+  image.style.setProperty('--portrait-offset', offset[key] + '%');
   image.src = portrait;
   image.alt = (characters.has(character) && name ? name : 'Moon') + ' thử trang phục';
 

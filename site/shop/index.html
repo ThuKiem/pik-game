@@ -58,6 +58,9 @@ let pendingQuote=null,quoting=false,statusMsg='',statusErr=false;
 function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
 function getCatalog(){return shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog}
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
+function itemName(item){
+ return item.id==='bo-san-co-co-dien'?'Bộ Cổ điển':item.name;
+}
 function getList(){
  const inv=shop.state.inventory,deals=getDeals();
  return getCatalog().filter(item=>(tab===2?deals.includes(item.id):item.tab===tab)&&!inv[item.id]?.permanent);
@@ -107,7 +110,7 @@ function render(){
  const isDeal=deals.includes(selected.id);
 
  el('#kind').textContent=selected.group+(isDeal?' · Giảm '+(shop.state.deals?.pct||20)+'%':'');
- el('h2').textContent=selected.name;
+ el('h2').textContent=itemName(selected);
  el('.preview-stage').hidden=false;
  preview(selected);
 
@@ -168,7 +171,7 @@ function render(){
   const termName=term==='buy'||pq.permanent?'sở hữu vĩnh viễn':term==='week'?'thuê 7 ngày':'thuê 30 ngày';
   const discTxt=pq.discount?' (đã giảm '+pq.discount+'%)':'';
   const retryKey=shop.getPendingKey(selected.id,term);
-  el('#confirmText').textContent='Xác nhận '+termName+' '+selected.name+' với giá máy chủ '+fmt(pq.cost)+discTxt+'?'+(retryKey?' (Thử lại giao dịch trước, không trừ trùng)':'');
+  el('#confirmText').textContent='Xác nhận '+termName+' '+itemName(selected)+' với giá máy chủ '+fmt(pq.cost)+discTxt+'?'+(retryKey?' (Thử lại giao dịch trước, không trừ trùng)':'');
   el('#confirmYes').disabled=shop.state.buying;
   el('#confirmNo').disabled=shop.state.buying;
   el('#confirmYes').textContent=shop.state.buying?'Đang mua…':(retryKey?'Thử lại':'Xác nhận mua');
@@ -183,7 +186,7 @@ function render(){
   const p=quote(i,term,now,deals,e||{});
   const badge=est.kind==='active'?'<span class="badge'+(est.warn?' warn':'')+'">'+est.label+'</span>':
    est.kind==='expired'?'<span class="badge exp">Hết hạn</span>':'';
-  const b=btn('#grid','<span class="art"></span>'+i.name+'<span class="price">'+(p?fmt(p.cost):'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;clearConfirm();setStatus('');render()});
+  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(p?fmt(p.cost):'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;clearConfirm();setStatus('');render()});
   b.className='item';b.dataset.id=i.id;art(b.firstChild,i);
  }
  el('#status').textContent=statusMsg;
@@ -217,8 +220,8 @@ async function confirmBuy(item,chosenTerm,maxCost){
  if(r.ok){
   clearConfirm();
   const msg=r.dup?'Giao dịch đã được xử lý trước đó (không trừ lần hai).':
-   r.permanent?'Đã sở hữu vĩnh viễn '+item.name+'!':
-   'Đã '+((chosenTerm==='week'?'thuê 7 ngày ':'thuê 30 ngày ')+item.name)+' ('+fmt(r.cost)+').';
+   r.permanent?'Đã sở hữu vĩnh viễn '+itemName(item)+'!':
+   'Đã '+((chosenTerm==='week'?'thuê 7 ngày ':'thuê 30 ngày ')+itemName(item))+' ('+fmt(r.cost)+').';
   setStatus(msg,false);
   render();return;
  }

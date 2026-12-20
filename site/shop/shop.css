@@ -5,8 +5,7 @@
   --shop-tap: 44px;
   --shop-art-ratio: 1.32;
   --shop-cream: #fdf8ea;
-  --shop-stage: radial-gradient(ellipse at 50% 45%, #376c9c, transparent 68%),
-    linear-gradient(150deg, var(--t-card-hi), var(--t-well));
+  --shop-stage: linear-gradient(transparent 55%, #0a38242b 75%, #061729ad), url(../san/park-sun.webp) center / cover no-repeat;
 }
 * { box-sizing: border-box; }
 /* Giữ thao tác cuộn trên cửa sổ thấp và màn hình cảm ứng. */
@@ -77,27 +76,16 @@ aside {
   background: var(--shop-stage);
   box-shadow: var(--t-well-in);
 }
-.preview-stage::before {
-  content: '';
-  position: absolute;
-  inset: 52% -27% -36%;
-  z-index: -1;
-  border: 1px solid var(--t-hair-2);
-  background:
-    linear-gradient(90deg, transparent 49.5%, var(--t-hair-2) 49.5% 50.5%, transparent 50.5%),
-    linear-gradient(transparent 40%, var(--t-hair-2) 40% 41%, transparent 41%),
-    var(--t-deep);
-  transform: perspective(180px) rotateX(44deg);
-}
-#viewer { width: 100%; height: clamp(164px, 42vw, 232px); background: none; box-shadow: none; }
+.preview-stage:has(#viewer[hidden]) { background: var(--t-well); }
+#viewer { display: flex; justify-content: center; width: 100%; height: clamp(164px, 42vw, 232px); background: none; box-shadow: none; }
 #viewer img {
-  display: block;
-  width: 100%;
   height: 100%;
-  padding-top: 12px;
+  width: auto;
+  max-width: 70%;
+  padding-block: 6px;
   object-fit: contain;
-  object-position: center bottom;
-  filter: drop-shadow(0 9px 8px #04091299);
+  transform: translateX(var(--portrait-offset));
+  filter: drop-shadow(5px 4px 4px #11271044);
 }
 #hero { width: calc(100% - 16px); max-width: 290px; }
 .art {
