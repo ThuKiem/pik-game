@@ -272,3 +272,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Trung duyệt, Codex đã gộp #157 (eaf4553) vào main tại 9c3cdb8, PIK! v.157. Căn giữa tiêu đề Cửa hàng, 7 cỡ màn đạt, Node 149/149, kiểm sảnh đạt, CI 6/6 xanh.
 - 20/12 22:25: Trung bảo gộp. Đã gộp #155 (e5e540b) rồi #156 sau khi gộp main vào nhánh và CI 6/6 xanh. main = PIK! v.156.
 - 20/12 22:26 (Claude giao diện) NHẬN: làm lại giao diện World Tour theo 31 ảnh mẫu của Trung (chỉ world-tour-ui.mjs/css và phần hiển thị), nhánh claude/world-tour-mau. Không đổi luật điểm, mở khóa chặng (world-tour.mjs, world-tour-rewards.mjs).
+- 20/12 23:05 (Claude giao diện): mở #158 World Tour vẽ lại theo 31 ảnh mẫu (world-tour-ui.css/mjs, màu đất 2 svg bản đồ). Không đổi world-tour.mjs / rewards / app. Chờ Trung duyệt. Còn thiếu: ảnh sân Singapore/Tokyo/Paris/New York, bản đồ giấy cổ.
