@@ -982,7 +982,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.164</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.169</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1043,6 +1043,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 import * as THREE from 'three';
 import {parkArt} from './park-art.mjs';
 import {hanoiArt} from './san-ha-noi.mjs';
+import {danangArt} from './san-da-nang.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -1086,7 +1087,8 @@ const COURTS_INFO={
  hall:{name:'Nhà thi đấu',ic:'🏟️',sub:'Trong nhà, có khán đài'},
  lantern:{name:'Phố đèn lồng',ic:'🏮',sub:'Buổi tối, phố cổ'},
  ciputra:{name:'Cipu',ic:'🏡',sub:'Khu đô thị, biệt thự'},
- hanoi:{name:'Hà Nội',ic:'🏯',sub:'Hồ Gươm, nắng sớm'}};
+ hanoi:{name:'Hà Nội',ic:'🏯',sub:'Hồ Gươm, nắng sớm'},
+ danang:{name:'Đà Nẵng',ic:'🌴',sub:'Biển Mỹ Khê, cầu Rồng'}};
 {
 const box=(g,w,h,d,m,x,y,z,ry=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;g.add(b);return b};
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,230,170,1)');gr.addColorStop(.35,'rgba(255,170,80,.45)');gr.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
@@ -1438,6 +1440,8 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#2f86e0'],[.44,'#a8d8f8'],[.52,'#f1f8ff'],[1,'#f1f8ff']],fog:[0xe4f0fa,45,150],hemi:[0xffffff,0x6f9a6a,1.15],sun:[0xfff1d8,2.7,-7,15,8],ground:0xffffff,gtex:'grass',surr:0x3c8655,court:0x5656b4,kit:0x8b8bd8,exp:1.05}};
 // ---- Hà Nội (World Tour chặng 1, 21/12): dựng trong san-ha-noi.mjs theo ảnh Gemini ----
 VEN.hanoi=()=>hanoiArt(THREE,{W,L,box,std,plane,rbox,cTex,leafyTree,crowdInst,refChair,courtside});
+// ---- Đà Nẵng (World Tour chặng 2): dựng trong san-da-nang.mjs theo ảnh mẫu ----
+VEN.danang=()=>danangArt(THREE,{W,L,box,std,plane,cTex,leafyTree,crowdInst,courtside});
 }
 
 // gộp các khối đứng yên cùng chất liệu thành một lưới để điện thoại vẽ ít lần hơn (đèn lồng, cờ, mây, người, khán giả vẫn tách riêng để chuyển động)
