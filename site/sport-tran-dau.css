@@ -983,11 +983,34 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
 }
 
 #hud.sb > .side:is(:first-of-type,:last-of-type), #hud.sb > .mid ~ .side {padding-inline:clamp(11px,3.7vw,18px)}
-#notes.notes :is(#toast,#hint,#srvc),body #serveHelp.hint,body #ptc.ptc .tx,body #ptc.ptc .tx :is(i,small),body #relc.relc,body .pop {
+#notes.notes :is(#toast,#hint,#srvc),body #serveHelp.hint,body #ptc.ptc .tx,body #ptc.ptc .tx :is(i,small),body #relc.relc {
  background:transparent!important;border-color:transparent!important;box-shadow:none!important;
  backdrop-filter:none!important;color:white;text-shadow:0 1px 2px #061528,0 0 4px #061528,0 0 6px #061528;
 }
 #notes.notes #hint{padding:3px 1px}
+
+/* Nền sáng giữ chữ rõ khi nhãn cú đánh đi qua cả sân và khán đài. */
+#pops .pop {
+ --pop-bg:#f3f7ff;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ padding:4px 11px;
+ border-radius:10px!important;
+ font-family:"Exo 2","Be Vietnam Pro",sans-serif;
+ font-style:italic;
+ font-weight:800;
+ line-height:1.15;
+ background:var(--pop-bg)!important;
+ color:#081428;
+ text-shadow:none;
+ -webkit-text-stroke:0;
+ box-shadow:inset 0 0 0 1px #08142870,0 2px 5px #08142866;
+}
+#pops .shot[data-shot] { --pop-bg:color-mix(in srgb,var(--c,#9cc0e8) 20%,white); }
+#pops .gr.ok, #pops .cheer, #pops .sp { --pop-bg:#ffe071; }
+#pops .gr.early { --pop-bg:#ffcfad; }
+#pops .gr.late { --pop-bg:#bde5ff; }
 
 body button#bBackM.camb.arm::after {
  background:none;border:0;text-shadow:0 1px 2px #061528,0 0 4px #061528;
@@ -1036,7 +1059,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
 
 /* Mốc thiết kế 672 × 1454 và 1344 × 756. Các tọa độ tính từ mép gần nhất
    để sân vẫn co giãn khi thanh trình duyệt đổi chiều cao. */
-#bRotateM .rotate-tall{display:none}
+#bRotateM :is(.rotate-tall,.rotate-flat){display:none}
 @media screen {
  #bRotateM .rotate-wide{display:none}
  #bRotateM .rotate-tall{display:block}
@@ -1213,3 +1236,9 @@ body.s5 #pads button.s5b:not(.on,.sel,.off){
  box-shadow:0 2px 2px #071c2940!important;
 }
 body.s5 #pads button.s5b.drive:after{content:none}
+
+/* Trung 20/12: nút xoay trong trận. Màn dọc là điện thoại dọc, bấm thì xoay ngang và biểu tượng nằm ngang; bấm lần nữa thì về dọc. */
+@media screen and (orientation:landscape){
+ #bRotateM .rotate-tall{display:none}
+ #bRotateM .rotate-flat{display:block}
+}
