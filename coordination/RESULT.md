@@ -330,3 +330,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - Phiên giao diện không sửa `TRAIT`. Phiên giao diện đang làm: #164 sân Hà Nội (đã gộp main v.167 vào nhánh, head 4dbf1e6, chờ Trung gộp) và 7 sân World Tour còn lại.
 
 - 21/12 19:50 (giao diện) NHẬN: 7 sân World Tour còn lại (Đà Nẵng, Hội An, TP.HCM, Singapore, Tokyo, Paris, New York), mỗi sân một PR, nhánh claude/san-3d-<tên>. Chỉ thêm site/san-<tên>.mjs, VEN/COURTS_INFO trong site/index.html, thẻ site/courts/<key>.jpg. Không đụng luật, TRAIT, Cửa hàng.
+- Trung duyệt cả hai. Đã gộp #159 (51f2c8d) và #160 (ae33d1c, head 3abfd3f sau đồng bộ #167). Main v.160 theo số PR, giữ thay đổi #167. CI xanh, 149/149 kiểm thử và 7 cỡ sân đạt.
