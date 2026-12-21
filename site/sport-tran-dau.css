@@ -992,6 +992,15 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
 /* Nền sáng giữ chữ rõ khi nhãn cú đánh đi qua cả sân và khán đài. */
 #pops .pop {
  --pop-bg:#f3f7ff;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ padding:4px 11px;
+ border-radius:10px!important;
+ font-family:"Exo 2","Be Vietnam Pro",sans-serif;
+ font-style:italic;
+ font-weight:800;
+ line-height:1.15;
  background:var(--pop-bg)!important;
  color:#081428;
  text-shadow:none;
@@ -1227,6 +1236,26 @@ body.s5 #pads button.s5b:not(.on,.sel,.off){
  box-shadow:0 2px 2px #071c2940!important;
 }
 body.s5 #pads button.s5b.drive:after{content:none}
+/* Chừa khoảng trống giữa hai góc nút Drop và Drive. */
+body.s5 #pads button.s5b[data-s=drop] { bottom:calc(var(--y) + var(--sb) + 14px); }
+body #pads button.it,body.s5 #pads button.s5b[data-s] {
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:0;
+ border-radius:14px!important;
+ font-family:"Exo 2","Be Vietnam Pro",sans-serif;
+ font-style:italic;
+ font-weight:800;
+ line-height:1.12;
+}
+body.s5 #pads button.s5b small {
+ margin:0;
+ font-family:"Be Vietnam Pro",sans-serif;
+ font-style:normal;
+ font-weight:700;
+ line-height:1.2;
+}
 
 /* Trung 20/12: nút xoay trong trận. Màn dọc là điện thoại dọc, bấm thì xoay ngang và biểu tượng nằm ngang; bấm lần nữa thì về dọc. */
 @media screen and (orientation:landscape){
