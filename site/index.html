@@ -982,7 +982,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.163</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.165</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2184,7 +2184,7 @@ function hitBall(A,n){
  if(serve){intent=A.srv.k;ax=human&&Math.abs(A.srv.aim)>.2?A.srv.aim:0}
  else if(human){gr=A===P?gradeHit():mpGrade(A);intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:diff==='easy'||(drill&&drill.learn)?autoAim(A,true):straightAx(Bc);if(A===P)stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
  else{intent=B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
-  if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
+  if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if((sp==='ironwall'||sp==='ernie')&&Math.abs(A.holder.position.z)<K+1.2&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
  const kind=serve?'serve':dive||lunge?'lob':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
  let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=shotClr(kind,clrRng,CLRM),netV=null,miss=null; // vượt lưới tối thiểu theo cấu hình (packages/shared shotClr), cùng máy chủ
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
@@ -2202,7 +2202,11 @@ function hitBall(A,n){
   else if(sp==='flash'&&(n==='volley'||n==='bvolley'||Math.abs(Bc.z)<K+1.2)){special=sp;tx=(Math.random()<.5?-1:1)*W*.44;tz=o*(K+.6+Math.random()*1.2);T=Math.max(.32,T*.7);w=40}
   else if(sp==='speedup'&&(kind==='drive'||kind==='smash')&&Math.abs(Bc.z)<K+1.5){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);T=Math.max(.3,T*.86);w=30}
   else if(sp==='rocket'&&kind==='drive'){special=sp;tz=o*(L/2-.45);T*=.74;w=110}
-  else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}}
+  else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}
+  // Iron Wall (Minh): volley chặn gần lưới, đẩy sâu về cuối sân đối thủ, luôn cùng phía với hướng đánh trống
+  else if(sp==='ironwall'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);tz=o*(L/2-.5);T=Math.max(.9,T);w=60}
+  // Ernie (Lan): volley sát lưới cắm thẳng góc sân nếu kịp lách ra biên (lệch ≤ 1,1 m); không kịp thì thành volley chéo sân
+  else if(sp==='ernie'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;const side=ox*W*.44,kip=Math.abs(A.holder.position.x-side)<=1.1;tx=kip?side:-side;tz=o*(K+.6+Math.random()*.6);T=Math.max(.32,T*.7);w=20}}
  if(special||dive||lunge||(drill&&A===AI)){}
  else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93;
   if(serve&&A===P&&A.srv.g){const why=serveMissWhy(A.srv.g,intent);if(why){const q={tx,tz,T,w};shotMiss(why,kind,o,Bc,q,A.srv.aim);netV=q.netV;({tx,tz,T,w}=q);miss={why,g:A.srv.g.g,e:A.srv.g.e,dt:A.srv.g.dt,t:now};dlog('SMISS',why,A.srv.g.g)}}
@@ -3025,7 +3029,7 @@ window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>sta
 // ---------- special shot effects and the Hứng khởi meter ----------
 let shakeT=0;
 function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
-const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d};
+const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d,ironwall:0xc9d6e8,ernie:0xffd27f};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
  el.classList.toggle('full',!!P.spReady);el.setAttribute('aria-valuenow',P.meter);el.querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<P.meter));el.title=P.T.spName}

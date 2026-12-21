@@ -1,11 +1,11 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 23882697,
+ "byte": 23890695,
  "so_tep": 183,
- "bam_ds": "f81409682d49d25a",
+ "bam_ds": "ef37877645f36b9f",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
-  ["./",692535,"40a7f43bf7250391"],
+  ["./",693347,"958184c3ade4aa53"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2169,"4d3b3170cf580642"],
   ["ngoai-tuyen.js",28829,"01c9886dd6a89636"],
@@ -79,7 +79,7 @@
   ["san/wt-thang-kens.png",135313,"eb990e86d9d8990e"],
   ["san/wt-thang-lan.png",89367,"725278b3b8d9f31e"],
   ["san/wt-thang-lyn.png",141726,"3f3781233e2e5d1b"],
-  ["san/wt-thang-minh.png",93894,"f6cf5603802fed7b"],
+  ["san/wt-thang-minh.png",101080,"4a142974e0759a3c"],
   ["san/wt-thang-moon.png",138420,"dd3ab572575c7979"],
   ["san/wt-thang-su.png",135087,"981caf1910d67f68"],
   ["san/wt-thang-truu.png",131929,"14bf910aa0ad83a7"],
