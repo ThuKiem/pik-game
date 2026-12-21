@@ -31,7 +31,7 @@ for (const vp of [{ width: 390, height: 844, n: 'dọc' }, { width: 1280, height
   await page.waitForTimeout(300);
   if (SHOT) await page.screenshot({ path: `${SHOT}/${vp.width}-2-phong-giai.png`, fullPage: true });
   const room = await page.evaluate(() => ({ chars: document.querySelectorAll('#wtScreen [data-char]').length, sel: document.querySelector('#wtScreen [data-char][aria-pressed=true]')?.dataset.char, go: document.querySelector('#wtScreen [data-action=start]')?.textContent }));
-  check(vp.n + ': phòng giải: 6 tay vợt, chọn sẵn nhân vật ở sảnh, nút Bắt đầu', room.chars === 6 && room.sel === 'kens' && /Bắt đầu/.test(room.go || ''), room);
+  check(vp.n + ': phòng giải: 8 tay vợt, chọn sẵn nhân vật ở sảnh, nút Bắt đầu', room.chars === 8 && room.sel === 'kens' && /Bắt đầu/.test(room.go || ''), room);
   await page.click('#wtScreen [data-char="moon"]');
   await page.click('#wtScreen [data-action="start"]');
   await page.waitForFunction(() => window.__pik.wt.state().on && document.getElementById('loading').hidden && !document.getElementById('hud').hidden, null, { timeout: 120000 });
