@@ -1041,6 +1041,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 </div>
 <script type="module">
 import * as THREE from 'three';
+import {paintOutfit} from './outfit.mjs';
 import {parkArt} from './park-art.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
@@ -4949,26 +4950,22 @@ let pv=null;
 const FULL_OK=['moon','truu','lyn','su','ian','kens','minh','lan'];
 // đổi màu áo, quần, giày ngay trên ảnh vẽ. full/<key>-m.png (tạo bằng src/tach_vung_ao.py):
 // R = vùng (85 áo, 170 quần/váy, 255 giày), G = độ phủ (mép mịn), B = 128 + độ đậm nhạt so với màu gốc. Giữ nếp vải, đổi sắc theo màu chọn.
-const artImg={},artOut={};
+const artImg={},artOut=new Map();
 function loadI(u){return artImg[u]||(artImg[u]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete artImg[u];r(null)};i.src=u}))}
-function hex2hsl(h){const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,c=mx-mn;
- let hh=0;if(c){hh=mx===r?((g-b)/c+6)%6:mx===g?(b-r)/c+2:(r-g)/c+4;hh/=6}const s=c?c/(1-Math.abs(2*l-1)):0;return[hh,s,l]}
 const artSrc=k=>'full/'+k+'.webp';
 async function artLook(key,lk){const ks=lk?['shirt','bottom','shoes'].map(z=>lk[z]||''):['','',''],id=key+ks.join();
- if(!ks.some(Boolean))return artSrc(key);if(artOut[id])return artOut[id];
+ if(!ks.some(Boolean))return artSrc(key);if(artOut.has(id))return artOut.get(id);
  const [im,mk]=await Promise.all([loadI(artSrc(key)),loadI('full/'+key+'-m.png')]);if(!im||!mk)return artSrc(key);
- const w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});
- x.drawImage(mk,0,0);const M=x.getImageData(0,0,w,h).data;x.clearRect(0,0,w,h);x.drawImage(im,0,0);const D=x.getImageData(0,0,w,h),P=D.data;
- const T=ks.map(c=>c?hex2hsl(c):null),hue=(p,q,t)=>{t=(t%1+1)%1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
- for(let i=0;i<P.length;i+=4){const z=Math.round(M[i]/85)-1;if(z<0||!T[z]||!M[i+1])continue;
-  const c=M[i+1]/255,dl=(M[i+2]-128)/127,[th,ts,tl]=T[z],nl=Math.min(1,Math.max(0,tl+dl*.55)),q=nl<.5?nl*(1+ts):nl+ts-nl*ts,p=2*nl-q;
-  P[i]=P[i]*(1-c)+hue(p,q,th+1/3)*255*c;P[i+1]=P[i+1]*(1-c)+hue(p,q,th)*255*c;P[i+2]=P[i+2]*(1-c)+hue(p,q,th-1/3)*255*c}
- x.putImageData(D,0,0);return artOut[id]=cv.toDataURL('image/webp',.92)}
+ // Hạn chế số ảnh PNG giữ trên máy khi thử nhiều bộ liên tiếp.
+ const result=paintOutfit(im,mk,ks);
+ if(artOut.size>=8)artOut.delete(artOut.keys().next().value);
+ artOut.set(id,result);return result}
 // ảnh toàn thân vẽ bằng Gemini (site/full/<key>.png): hiện mặc định; nút 3D hoặc tab Màu đồ cho xem nhân vật 3D mặc đúng đồ
 const FULL=new Set(FULL_OK),ART_FX={moon:-15,truu:-14,lyn:-15,su:-14,ian:-16,kens:-12,minh:-13,lan:-14};
-async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key)&&!/v3d/.test(HASH); // anh Trung 13/12: chỉ hiện ảnh vẽ, bỏ xem 3D (#v3d: xem 3D để kiểm tra màu trong trận)
+let lookRequest=0;
+async function lookPreview(){const request=++lookRequest,key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key)&&!/v3d/.test(HASH); // anh Trung 13/12: chỉ hiện ảnh vẽ, bỏ xem 3D (#v3d: xem 3D để kiểm tra màu trong trận)
  if(tg)tg.hidden=true;
- img.classList.toggle('art',art);img.style.setProperty('--fx',art?(ART_FX[key]||0)+'%':'0%');if(art){img.dataset.k='';const u=await artLook(key,looks[key]);if(pick.me===key)img.src=u;return}
+ img.classList.toggle('art',art);img.style.setProperty('--fx',art?(ART_FX[key]||0)+'%':'0%');if(art){img.dataset.k='';const u=await artLook(key,looks[key]);if(request===lookRequest&&pick.me===key)img.src=u;return}
  if(img.dataset.k!==key){img.src=IMG(key);img.dataset.k=key}
  const c=await loadCharacter(key);dress(c,eqIds());
  initPreview8();
