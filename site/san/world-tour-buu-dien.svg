@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120">
+<!-- Dấu bưu điện mờ trên nền giấy World Tour -->
+<g opacity=".2">
+<g fill="none" stroke="#7a6a4a" stroke-width="1.6">
+<circle cx="58" cy="60" r="44"/><circle cx="58" cy="60" r="34"/>
+<path d="M110 30q12-7 24 0t24 0t24 0t24 0M110 46q12-7 24 0t24 0t24 0t24 0M110 62q12-7 24 0t24 0t24 0t24 0M110 78q12-7 24 0t24 0t24 0t24 0M110 94q12-7 24 0t24 0t24 0t24 0"/>
+</g>
+<g fill="#7a6a4a" font-family="Georgia,serif" text-anchor="middle"><text x="58" y="57" font-size="11" font-weight="700">PIK! TOUR</text><text x="58" y="72" font-size="9">MÙA 01</text></g>
+<path id="arc" d="M24 60a34 34 0 0 1 68 0" fill="none"/>
+<text font-family="Georgia,serif" font-size="7.5" fill="#7a6a4a" letter-spacing="1.5"><textPath href="#arc" startOffset="50%" text-anchor="middle">✦ WORLD TOUR ✦</textPath></text>
+</g>
+</svg>
