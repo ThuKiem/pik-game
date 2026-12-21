@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 20965980,
+ "byte": 20960966,
  "so_tep": 170,
- "bam_ds": "93f714c63b436ebe",
+ "bam_ds": "b8718010c5e50554",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["./",691474,"90635ccfb44c18ee"],
@@ -59,7 +59,7 @@
   ["san/wt-bg-ho-chieu.jpg",170136,"0115ae8093f5d6fe"],
   ["san/wt-bg-hoi-an.jpg",183405,"6a8246bb36d44418"],
   ["san/wt-bg-new-york.jpg",142172,"16ebd0553a0be3d2"],
-  ["san/wt-bg-paris.jpg",117203,"b31d2dbf4e22b0cc"],
+  ["san/wt-bg-paris.jpg",117981,"b515e6607f8f466a"],
   ["san/wt-bg-singapore.jpg",124286,"7d4f65fc9488c330"],
   ["san/wt-bg-the-gioi.jpg",144098,"3842f1ec7eadc2af"],
   ["san/wt-bg-tokyo.jpg",123824,"fe63712ad1732485"],
@@ -68,7 +68,7 @@
   ["san/wt-san-ha-noi.jpg",147476,"1378115759fe34bf"],
   ["san/wt-san-hoi-an.jpg",144957,"0cab2f66429d4d55"],
   ["san/wt-san-new-york.jpg",185356,"944dc7e41f71b629"],
-  ["san/wt-san-paris.jpg",145777,"db87a19f1bacb679"],
+  ["san/wt-san-paris.jpg",139985,"e0a0ea6b2a4cdada"],
   ["san/wt-san-singapore.jpg",154218,"dc041339b93927c5"],
   ["san/wt-san-tokyo.jpg",150378,"88485df87808db70"],
   ["san/wt-san-tp-hcm.jpg",157824,"596c8aba8fc96b6b"],
