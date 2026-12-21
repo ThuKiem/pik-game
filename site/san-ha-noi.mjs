@@ -92,12 +92,12 @@ export function hanoiArt(T, h) {
     for (let i = 0; i < 260; i++) { const a = (i * 7919) % w, b = (i * 104729) % hh; x.fillStyle = i % 3 ? 'rgba(255,255,255,.22)' : 'rgba(40,110,90,.25)'; x.fillRect(a, b, 10 + (i % 4) * 6, 2); }
   }, [10, 6]);
   const lake = new T.Mesh(new T.PlaneGeometry(160, 60), new T.MeshStandardMaterial({ map: waterT, roughness: .25, metalness: .15 }));
-  lake.rotation.x = -Math.PI / 2; lake.position.set(0, -.05, RZ - 30.2); g.add(lake);
+  lake.rotation.x = -Math.PI / 2; lake.position.set(0, .012, RZ - 30.2); g.add(lake);
 
   // ---- Tháp Rùa trên đảo cỏ ----
   {
-    const TX = -5, TZ = -27, o = new T.Group(); o.position.set(TX, 0, TZ); o.scale.setScalar(1.55); g.add(o);
-    const isl = new T.Mesh(new T.CylinderGeometry(6.5, 7.2, .5, 28), std(0x5ea64e, 1)); isl.scale.set(1.25, 1, .7); isl.position.y = .05; o.add(isl);
+    const TX = -12.5, TZ = -23, o = new T.Group(); o.position.set(TX, 0, TZ); o.scale.setScalar(1.3); g.add(o);
+    const isl = new T.Mesh(new T.CylinderGeometry(3.4, 3.9, .5, 28), std(0x5ea64e, 1)); isl.scale.set(1.35, 1, .8); isl.position.y = .05; o.add(isl);
     const wallT = cTex(128, 128, (x, w, hh) => {
       x.fillStyle = '#d9d4c8'; x.fillRect(0, 0, w, hh); x.fillStyle = 'rgba(90,85,75,.18)'; for (let i = 0; i < 40; i++) x.fillRect((i * 37) % w, (i * 53) % hh, 18, 3);
       x.fillStyle = '#4a4a46'; x.beginPath(); x.moveTo(40, 120); x.lineTo(40, 64); x.arc(64, 64, 24, Math.PI, 0); x.lineTo(88, 120); x.fill();
@@ -115,7 +115,7 @@ export function hanoiArt(T, h) {
     box(o, .24, .8, .24, trim, 0, y + 1.3, 0);
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const t = new T.Mesh(new T.ConeGeometry(.12, .5, 5), roofM); t.position.set(a * 1.05, y + .2, b * .95); t.rotation.z = -a * .7; o.add(t); }
     // cây nhỏ trên đảo
-    leafyTree(o, 4.2, .6, .5, 2); leafyTree(o, -4.4, -.8, .45, 5);
+    leafyTree(o, 3.4, -.9, .42, 2); leafyTree(o, -3.6, -1, .38, 5);
   }
 
   // ---- cầu Thê Húc đỏ cong dẫn tới đền Ngọc Sơn ----
@@ -192,7 +192,7 @@ export function hanoiArt(T, h) {
   };
   for (const z of [-4, 4]) leafyTree(g, -(side + 11), z, 1.25, z > 0 ? 3 : 7);
   leafyTree(g, -(side + 13), -12, 1.4, 1); leafyTree(g, -(side + 14.5), 11, 1.2, 4);
-  willow(-(side + 9), RZ + 1.4, 1.05); willow(-20, RZ + 1, 1.1); willow(-29, RZ + 1.6, 1);
+  willow(-(side + 15), RZ + 1.4, 1.05); willow(-27, RZ + 1, 1.1); willow(-35, RZ + 1.6, 1);
   for (const z of [-11, -2, 7]) flame(side + 12, z, 1.2, (z + 20) | 0);
   flame(side + 14, 14, 1.1, 3); flame(30, RZ + 1.8, 1.05, 6);
 
