@@ -1672,8 +1672,8 @@ const TRAIT={
  su:{reach:.92,speed:1.16,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi thì cú Giữ bóng kế tiếp là quả Dink sát lưới, nảy rất thấp.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
  ian:{reach:.97,speed:1.04,power:.96,win:1.15,bar:[58,84,55],sp:'speedup',spName:'Speed Up',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp ở gần lưới là quả tăng tốc bất ngờ vào khoảng trống bên kia, rất khó chặn.',note:'Nhanh, khéo, hay tăng tốc bất ngờ'},
  kens:{reach:1.08,speed:1.07,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp là quả Drive xoáy lên rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'},
- // Minh, Lan (Trung duyệt 21/12): chỉ số tạm theo kế hoạch, phần chiêu đặc biệt ironwall/ernie chờ Claude Code viết luật (chưa có hiệu ứng)
- minh:{reach:1.06,speed:.99,power:.99,win:1.1,bar:[78,58,62],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi thì cú chặn bóng kế tiếp ở gần lưới đẩy bóng sâu về cuối sân đối thủ, rất khó đánh trả.',note:'Phòng thủ chắc, chặn lưới vững'},
+ // Minh, Lan (Trung duyệt 21/12): chỉ số chốt sau mô phỏng scripts/mo-phong-nhan-vat.mjs (Khó, đấu hai chiều với 6 nhân vật cũ): Minh 51% điểm, Lan 50%
+ minh:{reach:1.07,speed:1.0,power:1.0,win:1.15,bar:[80,60,64],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi thì cú chặn bóng kế tiếp ở gần lưới đẩy bóng sâu về cuối sân đối thủ, rất khó đánh trả.',note:'Phòng thủ chắc, chặn lưới vững'},
  lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi thì cú Volley kế tiếp sát lưới cắm thẳng góc sân. Không kịp lách ra biên thì thành cú Volley chéo sân.',note:'Khéo léo, đánh góc từ lưới'}};
 const P=makeAthlete(0),AI=makeAthlete(1),ATH=[P,AI];
 // ---- Đánh đôi (Trung 14/12): P2 là đồng đội máy của bạn, AI2 là người thứ hai bên kia lưới. idx vẫn là phía sân (0 gần, 1 xa).
