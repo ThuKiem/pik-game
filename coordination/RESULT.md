@@ -340,3 +340,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - Mô phỏng `scripts/mo-phong-nhan-vat.mjs` (mới): Khó, Chuẩn/Nhanh, hai chiều, Minh/Lan với 6 nhân vật cũ, mỗi đợt < 30 phút (Trung yêu cầu). Đợt 1 tạm: Minh 48,3% điểm (thắng 38,9%), Lan 50,5%. Đợt 2: Minh 51,0% (52,8%), Lan 49,8%. Iron Wall và Ernie có kích hoạt.
 - `node --test src/*.test.*` 206/206. Giới hạn: mẫu 36–72 trận mỗi nhân vật, chưa vòng tròn đủ 8, chưa đánh đôi.
 - Chờ Trung duyệt gộp.
+- 21/12 20:52 Trung nhắn "gộp". Đã gộp #172 vào main (9516369, PIK! v.172) sau CI 6/6.
