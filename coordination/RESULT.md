@@ -297,3 +297,19 @@ Luật chung: chỉ gộp khi Trung nhắn "gộp" hoặc "Duyệt"; mỗi PR đ
 2. **Cửa hàng: migration trên Supabase thật.**
    - Kiểm `supabase/migrations/20261217100000_cua_hang.sql` đã có trên Supabase thật chưa (chỉ đọc), rồi báo lại trong RESULT.md.
    - Không tự chạy migration trên Supabase thật khi Trung chưa duyệt.
+
+## 21/12 18:35 · Claude Code · NHẬN và TRẢ: luật Iron Wall, Ernie; kiểm migration cua_hang
+- **Việc 1 (Minh, Lan):** viết luật `sp:'ironwall'` và `sp:'ernie'` trong nhánh chiêu đặc biệt của `hitBall` (`site/index.html`), thêm màu bóng và intent cho Bot. Không sửa ảnh, CSS hay màn hình.
+  - Nhánh `claude/luat-ironwall-ernie` từ `claude/nhan-vat-minh-lan` 0e6a8f4, commit f0c41c4, PR **#165** (base `claude/nhan-vat-minh-lan`, để diff chỉ có phần luật), appVer v.165, `tai-nguyen.json` sinh lại.
+  - Iron Wall: volley/bvolley gần lưới đẩy sâu về cuối sân đối thủ, T ≥ 0,9 s, xoáy 60.
+  - Ernie: nếu lệch ≤ 1,1 m thì cắm góc sân, không kịp thì volley chéo sân.
+  - **Chỉ số tạm giữ nguyên** (Minh 78/58/62, Lan 72/62/68). Coordination chưa có mục tiêu chốt. Cần Trung quyết.
+  - Test: `node --test src/*.test.*` 203/203. Chưa có test trình duyệt riêng cho hai chiêu, chưa đánh thử trên máy thật.
+  - CI trên f0c41c4: kiem, game, loi-chung, vi-sao, Cloudflare Pages xanh; may-chu còn đang chạy lúc ghi.
+  - Giới hạn: chiêu chỉ có ở phía client như các chiêu hiện có, máy chủ không mô phỏng. Ngưỡng 1,1 m và T là số đề xuất, chưa đo.
+  - Quay lui: revert f0c41c4.
+- **Việc 2 (kiểm migration cua_hang):**
+  - File `supabase/migrations/20261217100000_cua_hang.sql` có trên main dfa5889.
+  - REVIEW.md ghi Codex đã áp dụng lên Supabase pik-game sau một lần thử ROLLBACK, không chạy lại, xác nhận 30 món và 5 ưu đãi.
+  - Phiên Claude Code này **không truy cập Supabase thật, không chạy gì trên đó**. Xác nhận trực tiếp chưa làm. Trung hoặc Codex đối chiếu lịch sử migration trên Supabase khi tiện.
+- Trạng thái: PR #165 mở, chưa gộp. Chờ Trung nhắn "gộp" hoặc "Duyệt".
