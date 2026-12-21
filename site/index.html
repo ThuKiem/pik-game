@@ -1441,7 +1441,7 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  
  return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#2f86e0'],[.44,'#a8d8f8'],[.52,'#f1f8ff'],[1,'#f1f8ff']],fog:[0xe4f0fa,45,150],hemi:[0xffffff,0x6f9a6a,1.15],sun:[0xfff1d8,2.7,-7,15,8],ground:0xffffff,gtex:'grass',surr:0x3c8655,court:0x5656b4,kit:0x8b8bd8,exp:1.05}};
 // ---- Hà Nội (World Tour chặng 1, 21/12): dựng trong san-ha-noi.mjs theo ảnh Gemini ----
-VEN.hanoi=()=>hanoiArt(THREE);
+VEN.hanoi=()=>hanoiArt(THREE,{W,L,box,std,cTex,cheer:()=>venCheer});
 // ---- Đà Nẵng (World Tour chặng 2): dựng trong san-da-nang.mjs theo ảnh mẫu ----
 VEN.danang=()=>danangArt(THREE,{W,L,box,std,plane,cTex,crowdInst});
 }
