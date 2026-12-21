@@ -29,11 +29,11 @@ export function hanoiArt(T) {
   P.wall(ZB, 70);
   for (const s of [-1, 1]) {
     // hàng băng rôn dọc hai bên sân, hơi loe ra phía camera
-    quad(V(s * 4.3, 0, ZB), V(s * 4.8, 0, 4.6), V(s * 4.8, .8, 4.6), V(s * 4.3, .8, ZB), 20, 2);
-    // khán đài nghiêng phía sau băng rôn và tường sau cùng (người đứng, cây)
-    quad(V(s * 4.4, .8, ZB), V(s * 4.9, .8, 4.6), V(s * 10, 3.4, 4.6), V(s * 9.6, 3.4, ZB), 40, 16);
-    quad(V(s * 9.6, 3.4, ZB), V(s * 10, 3.4, 4.6), V(s * 10, 9, 4.6), V(s * 9.6, 9, ZB), 40, 12);
+    quad(V(s * 4.3, 0, ZB), V(s * 4.8, 0, 9), V(s * 4.8, .62, 9), V(s * 4.3, .62, ZB), 24, 2, false, P.matR);
+    // khán đài bậc thang sau băng rôn, trên cùng là tường người đứng và cây
+    P.stands(s, ZB, 9, 4.32, .62, 6, .85, .42, 9);
   }
+
 
   return {
     g, skyImg: 'san/troi-ngay.jpg', sky: [[0, '#2f86e0'], [.44, '#a8d8f8'], [.52, '#f1f8ff'], [1, '#f1f8ff']],

@@ -12,7 +12,7 @@ export function paintedScene(T, g, { src, cam, fade = .1, masks = [], groundMask
   // mặt đất dùng bản riêng: che thêm băng rôn, khán giả (là vật đứng, nằm trên mặt đất sẽ bị kéo dài) bằng màu cỏ
   const cvG = document.createElement('canvas'); cvG.width = 1600; cvG.height = 900;
   const mk = (c, wrap) => { const x = new T.CanvasTexture(c); x.colorSpace = T.SRGBColorSpace; x.anisotropy = 8; x.wrapS = wrap; return x; };
-  const tex = mk(cv, T.MirroredRepeatWrapping), texC = mk(cv, T.ClampToEdgeWrapping), texG = mk(cvG, T.MirroredRepeatWrapping);
+  const tex = mk(cv, T.MirroredRepeatWrapping), texC = mk(cv, T.ClampToEdgeWrapping), texG = mk(cvG, T.MirroredRepeatWrapping), texR = mk(cv, T.RepeatWrapping);
   const paint = (x, list) => { for (const m of list) {
       if (m.grad) { const [y0, c0, y1, c1] = m.grad, gg = x.createLinearGradient(0, y0, 0, y1); gg.addColorStop(0, c0); gg.addColorStop(1, c1); x.fillStyle = gg; } else x.fillStyle = m.color;
       x.beginPath();
@@ -28,12 +28,14 @@ export function paintedScene(T, g, { src, cam, fade = .1, masks = [], groundMask
     x.globalCompositeOperation = 'destination-in';
     const gr = x.createLinearGradient(0, 0, 0, 900); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(fade, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
     x.fillStyle = gr; x.fillRect(0, 0, 1600, 900);
-    tex.needsUpdate = true; texC.needsUpdate = true; texG.needsUpdate = true;
+    tex.needsUpdate = true; texC.needsUpdate = true; texG.needsUpdate = true; texR.needsUpdate = true;
   };
   img.src = src;
   const mat = new T.MeshBasicMaterial({ map: tex, transparent: true, fog: false, toneMapped: false, side: T.DoubleSide });
   const matC = new T.MeshBasicMaterial({ map: texC, transparent: true, fog: false, toneMapped: false, side: T.DoubleSide });
   const matG = new T.MeshBasicMaterial({ map: texG, fog: false, toneMapped: false, side: T.DoubleSide });
+  // mặt đứng hai bên kéo dài ra ngoài mép ảnh: lặp thẳng (không đối xứng) để chữ trên băng rôn không bị ngược
+  const matR = new T.MeshBasicMaterial({ map: texR, transparent: true, fog: false, toneMapped: false, side: T.DoubleSide });
   const d = new T.Vector3();
   // điểm ảnh (sx, sy) của một điểm 3D khi nhìn từ camera ảnh mẫu
   const px = p => { d.copy(p).sub(C); const f = d.dot(F); return [800 + d.x / f / t * 450, 450 - d.dot(U) / f / t * 450]; };
@@ -58,7 +60,19 @@ export function paintedScene(T, g, { src, cam, fade = .1, masks = [], groundMask
   }
   const V = (x, y, z) => new T.Vector3(x, y, z);
   return {
-    quad, V, px, ray,
+    quad, V, px, ray, matR,
+    // khán đài bậc thang dọc một bên sân (s = -1 trái, 1 phải): mặt đứng các bậc giữ người trong ảnh luôn thẳng đứng
+    // x0: mép trong (ngay sau băng rôn) ở z0, flare: loe ra thêm ở z1; n bậc mỗi bậc sâu dx cao dy; trên cùng là tường cao topH
+    stands(s, z0, z1, x0, y0, n, dx, dy, topH, flare = .5) {
+      const X = (x, z) => s * (x + flare * (z - z0) / (z1 - z0)), nz = Math.round((z1 - z0) * 2);
+      for (let k = 0; k < n; k++) {
+        const xa = x0 + k * dx, xb = xa + dx, y = y0 + k * dy;
+        quad(V(X(xa, z0), y, z0), V(X(xa, z1), y, z1), V(X(xa, z1), y + dy, z1), V(X(xa, z0), y + dy, z0), nz, 2, false, matR);
+        quad(V(X(xa, z0), y + dy, z0), V(X(xa, z1), y + dy, z1), V(X(xb, z1), y + dy, z1), V(X(xb, z0), y + dy, z0), nz, 2, false, matR);
+      }
+      const xt = x0 + n * dx, yt = y0 + n * dy;
+      quad(V(X(xt, z0), yt, z0), V(X(xt, z1), yt, z1), V(X(xt, z1), topH, z1), V(X(xt, z0), topH, z0), nz, 8, false, matR);
+    },
     // mặt đất từ z0 (gần) tới z1 (xa), rộng ±xw
     // mặt đất (ngoài mép ảnh lặp đối xứng; băng rôn và khán giả đã được che bằng màu cỏ trong bản riêng của mặt đất)
     ground(z0, z1, xw, y = .003) { return quad(V(-xw, y, z1), V(xw, y, z1), V(xw, y, z0), V(-xw, y, z0), Math.round(xw * 2), Math.round(z0 - z1), false, matG); },
