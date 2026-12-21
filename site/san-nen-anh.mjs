@@ -78,6 +78,31 @@ export function paintedScene(T, g, { src, cam, size = [1600, 900], tex: texSize 
     // mặt đất từ z0 (gần) tới z1 (xa), rộng ±xw
     // mặt đất (ngoài mép ảnh lặp đối xứng; băng rôn và khán giả đã được che bằng màu cỏ trong bản riêng của mặt đất)
     ground(z0, z1, xw, y = .003) { return quad(V(-xw, y, z1), V(xw, y, z1), V(xw, y, z0), V(-xw, y, z0), Math.round(xw * 2), Math.round(z0 - z1), false, matG); },
+    // vòng nền quanh camera ảnh (trụ bán kính R, tâm ở chỗ đứng của camera ảnh): phía trước là đúng ảnh chiếu từ camera ảnh,
+    // hai bên ngoài mép ảnh lặp đối xứng, phía sau camera lấy ảnh đối xứng qua camera, nên camera xoay vòng ở sảnh vẫn thấy cảnh liền.
+    // baseRow: hàng ảnh nằm ở chân trụ (ví dụ hàng rào ven hồ); cả ảnh dời lên xuống một chút cho khớp.
+    ring(R, baseRow = null, nSeg = 128) {
+      const z0 = C.z - R, dy = baseRow == null ? 0 : baseRow - px(V(0, 0, z0))[1];
+      const r0 = ray(cx, -dy), top = C.y + r0.y * (R / -r0.z) + 1;
+      const pos = [], uv = [], idx = [], p = new T.Vector3(), nv = 16;
+      // phía trước (|góc| ≤ PM): chiếu đúng từ camera ảnh; xa hơn: u chạy đều theo góc, v lấy như ở góc PM,
+      // độ dốc chọn để tới sau lưng (góc 180°) hai nửa gặp nhau đúng chỗ (ảnh lặp đối xứng nên u = 0,5 + số nguyên)
+      const PM = .9, at = (ph, y) => { p.set(Math.sin(ph) * R, y, C.z - Math.cos(ph) * R); return px(p); };
+      const uM = at(PM, C.y)[0] / IW, N = Math.round(uM + .5 * Math.PI), kU = (N + .5 - uM) / (Math.PI - PM);
+      for (let i = 0; i <= nSeg; i++) {
+        const ph = -Math.PI + i / nSeg * Math.PI * 2, X = Math.sin(ph) * R, Z = C.z - Math.cos(ph) * R, sg = Math.sign(ph) || 1;
+        for (let j = 0; j <= nv; j++) {
+          const y = top * j / nv; pos.push(X, y, Z);
+          let u, sy;
+          if (Math.abs(ph) <= PM) { const q = at(ph, y); u = q[0] / IW; sy = q[1]; }
+          else { const q = at(sg * PM, y); sy = q[1]; u = sg > 0 ? uM + (ph - PM) * kU : 1 - uM - (-ph - PM) * kU; }
+          uv.push(u, Math.min(1, Math.max(0, 1 - (sy + dy) / IH)));
+        }
+      }
+      for (let i = 0; i < nSeg; i++) for (let j = 0; j < nv; j++) { const k = i * (nv + 1) + j, k2 = k + nv + 1; idx.push(k, k2, k2 + 1, k, k2 + 1, k + 1); }
+      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+      const m = new T.Mesh(geo, mat); g.add(m); return m;
+    },
     // tấm đứng ở z = zb, cao tới hàng 0 của ảnh (mép trên), rộng ±xw
     // baseRow: hàng ảnh đặt ở chân tấm (chân hàng băng rôn cuối sân trong ảnh); cả ảnh dời lên xuống một chút cho khớp
     wall(zb, xw, baseRow = null) {
