@@ -1042,6 +1042,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <script type="module">
 import * as THREE from 'three';
 import {parkArt} from './park-art.mjs';
+import {hanoiArt} from './san-ha-noi.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -1084,7 +1085,8 @@ const COURTS_INFO={
  park:{name:'Công viên',ic:'🌳',sub:'Ngoài trời, nắng nhẹ'},
  hall:{name:'Nhà thi đấu',ic:'🏟️',sub:'Trong nhà, có khán đài'},
  lantern:{name:'Phố đèn lồng',ic:'🏮',sub:'Buổi tối, phố cổ'},
- ciputra:{name:'Cipu',ic:'🏡',sub:'Khu đô thị, biệt thự'}};
+ ciputra:{name:'Cipu',ic:'🏡',sub:'Khu đô thị, biệt thự'},
+ hanoi:{name:'Hà Nội',ic:'🏯',sub:'Hồ Gươm, nắng sớm'}};
 {
 const box=(g,w,h,d,m,x,y,z,ry=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;g.add(b);return b};
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,230,170,1)');gr.addColorStop(.35,'rgba(255,170,80,.45)');gr.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
@@ -1434,6 +1436,8 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  // đèn đường sáng
  
  return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#2f86e0'],[.44,'#a8d8f8'],[.52,'#f1f8ff'],[1,'#f1f8ff']],fog:[0xe4f0fa,45,150],hemi:[0xffffff,0x6f9a6a,1.15],sun:[0xfff1d8,2.7,-7,15,8],ground:0xffffff,gtex:'grass',surr:0x3c8655,court:0x5656b4,kit:0x8b8bd8,exp:1.05}};
+// ---- Hà Nội (World Tour chặng 1, 21/12): dựng trong san-ha-noi.mjs theo ảnh Gemini ----
+VEN.hanoi=()=>hanoiArt(THREE,{W,L,box,std,plane,rbox,cTex,leafyTree,crowdInst,refChair,courtside});
 }
 
 // gộp các khối đứng yên cùng chất liệu thành một lưới để điện thoại vẽ ít lần hơn (đèn lồng, cờ, mây, người, khán giả vẫn tách riêng để chuyển động)
