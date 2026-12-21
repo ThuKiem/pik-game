@@ -639,3 +639,62 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home #hWal.sp-wardrobe,#home.sp-home #hShop.sp-shop{min-width:40px;padding-inline:6px}
  #home.sp-home #hStar{min-width:52px}
 }
+
+/* Trung 21/12: nút WORLD TOUR cùng phong cách màn World Tour mới (phương án 2).
+   Tranh băng ngang vẽ bằng Gemini (san/wt-nut-sanh.jpg): trời sáng, biển ngọc, các công trình của 8 chặng, máy bay và đường bay.
+   Chữ WORLD TOUR vàng cam viền nâu đỏ như tiêu đề màn World Tour; Khám phá / Tiếp tục là viên cam đỏ; bo 12px, không bóng đúp. */
+#home.sp-home #hTourSlot,
+#home.sp-home #hTourSlot:not(.is-soon),
+#home.sp-home #hTourSlot.is-soon {
+  --sp-wt-art: url('san/wt-nut-sanh.jpg');
+  min-height: 52px !important;
+  border: 1.5px solid #ffffffd9 !important;
+  border-radius: 12px;
+  background-color: #6cc3e8 !important;
+  background-image:
+    linear-gradient(90deg, rgba(17, 58, 110, .55) 0%, rgba(17, 58, 110, .22) 34%, rgba(17, 58, 110, 0) 52%),
+    var(--sp-wt-art) !important;
+  background-size: 100% 100%, cover !important;
+  background-position: center, 66% 72% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 0 1px #ffd25a66, 0 6px 16px rgba(18, 64, 120, .35) !important;
+}
+#home.sp-home #hTourSlot:not(:disabled):hover,
+#home.sp-home #hTourSlot:not(:disabled):focus-visible {
+  border-color: #ffd25a !important;
+  box-shadow: 0 0 0 2px #ffd25a, 0 8px 18px rgba(18, 64, 120, .4) !important;
+}
+#home.sp-home .sp-tour-ttl {
+  font: 900 italic 19px/1 "Exo 2", var(--sp-font-head);
+  letter-spacing: .2px;
+  background: linear-gradient(180deg, #fff4b0 0, #ffc93a 45%, #ff8a1f 78%, #f2531f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: .9px #9a2a0e;
+  text-shadow: none;
+  filter: drop-shadow(0 1.5px 0 #7a1f0a) drop-shadow(0 2px 4px rgba(15, 42, 92, .55));
+}
+#home.sp-home .sp-tour-prog {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(15, 42, 92, .9);
+}
+#home.sp-home .sp-tour-r {
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #ffc6a4;
+  background: linear-gradient(180deg, #ff9a5a 0, #ff6a3a 45%, #ec3b2a 100%);
+  box-shadow: inset 0 1px 0 #fff9, 0 3px 8px rgba(236, 59, 42, .35);
+}
+#home.sp-home .sp-tour-act,
+#home.sp-home .sp-tour-chev {
+  color: #fff;
+  text-shadow: 0 1px 2px #a0200a;
+}
+#home.sp-home #hTourSlot:disabled .sp-tour-r {
+  display: none;
+}
+#home.sp-home #hTourSlot::after {
+  display: none;
+}
