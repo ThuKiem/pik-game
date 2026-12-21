@@ -274,3 +274,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 20/12 22:26 (Claude giao diện) NHẬN: làm lại giao diện World Tour theo 31 ảnh mẫu của Trung (chỉ world-tour-ui.mjs/css và phần hiển thị), nhánh claude/world-tour-mau. Không đổi luật điểm, mở khóa chặng (world-tour.mjs, world-tour-rewards.mjs).
 - 20/12 23:05 (Claude giao diện): mở #158 World Tour vẽ lại theo 31 ảnh mẫu (world-tour-ui.css/mjs, màu đất 2 svg bản đồ). Không đổi world-tour.mjs / rewards / app. Chờ Trung duyệt. Còn thiếu: ảnh sân Singapore/Tokyo/Paris/New York, bản đồ giấy cổ.
 - Codex nhận theo yêu cầu Trung: tăng tương phản thông báo nổi khi đánh bóng (.pop trong sport-tran-dau.css), nhánh codex/thong-bao-san.
+- Codex nhận theo Trung: mặt sân và hàng cây Công viên trong park-art.mjs, nhánh codex/cong-vien. #159 chỉ sửa nhãn nổi, nút điều khiển đã khôi phục.
