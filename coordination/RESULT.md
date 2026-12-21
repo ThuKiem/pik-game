@@ -348,3 +348,9 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 21/12 21:26 Trung "duyệt hết":
   - Gộp **#154** vào main (3f99ed5, PIK! v.154) sau CI 6/6.
   - **Migration cua_hang đã có trên Supabase thật**: kiểm chỉ đọc qua trình duyệt trên máy Trung, khóa công khai, chỉ GET. `pik_shop_catalog` có 30 món đang bán; `pik_reward_catalog`, `pik_shop_rotation` có bảng, đang trống (migration không chèn dữ liệu vào hai bảng này); `pik_shop_deals('2026-12-21')` trả 5 món, giảm 20%. Không ghi gì lên Supabase. Đóng mục "xác nhận migration cua_hang".
+
+## 21/12 22:10 · Claude Code · Kiểm hình ảnh Minh, Lan trong sân (Trung yêu cầu)
+- Cách kiểm: main 3f99ed5, Chromium headless (SwiftShader), trận máy tự đánh, dừng đúng lúc P chạm bóng ở 10 thời điểm (forehand, backhand, volley, bvolley, smash, dink, lob, split, walk, giao bóng). Mỗi thời điểm chụp cận 3 góc (trước, bên, sau), đo góc khuỷu, gối, cổ. So với Kens (Hưng) và Lyn. Bản sao site có thêm `window.__T` chỉ để đặt máy quay, không commit.
+- Kết quả: không thấy chuyển động bất thường. Tư thế, góc khuỷu, gối của Minh và Lan trong cùng khoảng với Kens, Lyn; cầm vợt đúng tay, không thấy xoắn cổ tay, gối gập ngược hay xuyên lưới.
+- Chi tiết nhỏ (không phải lỗi chuyển động): cú smash ngửa đầu nên nhìn từ sau mũ của Minh thành khối đen tròn (Kens, Lyn cũng ngửa đầu như vậy); áo Lan mặt sau tím, mặt trước hồng cam, đúng ảnh gốc nhưng ranh giới ở hông khá rõ.
+- Giới hạn: chỉ khung lúc chạm bóng, không xem chuyển động liên tục; một hạt giống; chưa thử máy thật, đánh đôi, đổi màu đồ.
