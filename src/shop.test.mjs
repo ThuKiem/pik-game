@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { tintPixels, paintOutfit } from '../site/outfit.mjs';
 import { createTryOn } from '../site/shop/try-on.mjs';
 import { catalog, listShop, dailyIds, quote, DAY } from '../site/shop-catalog.mjs';
 
@@ -62,4 +63,21 @@ test('Thử đồ giữ nhân vật ở sảnh và chỉ dùng Moon khi mã khô
     assert.equal(image.alt, (key === 'constructor' ? 'Moon' : key) + ' thử trang phục');
     assert.match(image.style.offset, /^-\d+%$/);
   }
+});
+
+test('Đổi màu đúng vùng, giữ nguyên nền, vùng không chọn và độ trong suốt', () => {
+  const pixel = [12, 34, 56, 200];
+  const data = new Uint8ClampedArray([...pixel, ...pixel, ...pixel, ...pixel, 12, 34, 56, 0]);
+  const mask = [0,255,128,255, 85,255,128,255, 170,255,128,255, 255,255,128,255, 85,255,128,255];
+  tintPixels(data, mask, ['#2468ac', null, '#ff0022']);
+  assert.deepEqual([...data], [...pixel, 36,104,172,200, ...pixel, 255,0,34,200, 12,34,56,0]);
+});
+
+test('Giữ nếp sáng tối, viền bán trong và không tô nếu mặt nạ sai cỡ', () => {
+  const data = new Uint8ClampedArray(16).fill(255);
+  tintPixels(data, [85,255,64,255, 85,255,128,255, 85,255,192,255, 85,128,128,255], ['#808080']);
+  assert.ok(data[0] < data[4] && data[4] < data[8]);
+  assert.equal(data[12], 191);
+  const art = { naturalWidth: 552, naturalHeight: 1280, src: 'minh.webp' };
+  assert.equal(paintOutfit(art, {...art,naturalHeight:1200}, []), art.src);
 });
