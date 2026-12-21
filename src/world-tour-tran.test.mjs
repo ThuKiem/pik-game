@@ -97,4 +97,5 @@ test('WT6-7 index.html: nối qua __pik.wt, nút sảnh chỉ sáng khi màn Tou
   assert.ok(h.includes("S8.kind=T2.playing?'tour':WTX.on?'wt':"), 'trận Tour không nhận Sao thắng máy');
   assert.ok(h.includes('open=!!(S&&S.publicOpen&&WTX.ui)'), 'nút sảnh cần cờ mở và màn Tour');
   assert.ok(h.includes('worldTourOpen:wh.open,worldTourProgress:wh.progress'));
+  assert.ok(h.includes('nw=typeof WTX!==\'undefined\'&&WTX.sum&&Number(WTX.sum.titles)||0') && h.includes('(nc+nw).toLocaleString'), 'Danh hiệu ở sảnh cộng danh hiệu Tour');
 });
