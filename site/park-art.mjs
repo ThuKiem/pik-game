@@ -33,13 +33,15 @@ export function parkArt(T, { W, L, box, std, cheer }) {
     }
     const data = x.getImageData(0,0,w,h), pixels = data.data;
     for (let i = 0; i < pixels.length; i += 4) {
-      const lum = (rand() + rand() - 1) * (green ? 24 : 17);
+      const lum = (rand() + rand() - 1) * (green ? 19 : 11);
       for (let j = 0; j < 3; j++) pixels[i+j] += lum;
     }
     x.putImageData(data,0,0);
     return texture(x);
   }
-  const court = paint(512,1024,'#427b96'), grass = paint(768,1024,'#648660',true);
+  const court = paint(768, 1536, '#285c98');
+  const kit = paint(768, 512, '#39969e');
+  const grass = paint(768, 1024, '#508468', true);
   // Bóng đổ trên nền, chừa vùng thi đấu.
   const shade = surface(768,1024);
   shade.setTransform(768/20,0,0,1024/26,384,512);
@@ -66,22 +68,53 @@ export function parkArt(T, { W, L, box, std, cheer }) {
   for(let i=0;i<650;i++) oval(shade,rand()*14-7,8.4+rand()*3,.12+rand()*.36,.08+rand()*.22,'#0a2f4412',rand()*3);
   // Tán nhiều tầng: các chùm lá có viền sáng ở đỉnh và phía đón nắng.
   function foliage(palette) {
-    const x=surface(512,384);
-    for(let i=0;i<95;i++){
-      const t=rand()*6.283, r=Math.sqrt(rand()), a=256+Math.cos(t)*r*188,b=200+Math.sin(t)*r*119;
-      const size=32+rand()*30;
-      const light=Math.max(0,Math.min(2,Math.floor((330-b)/120+rand()*.75)));
-      for(let j=0;j<68;j++){
-        const p=rand()*6.28,q=Math.sqrt(rand()),dx=Math.cos(p)*q,dy=Math.sin(p)*q;
-        const tone=Math.max(0,Math.min(4,Math.floor(light-dy*.94-dx*.5+rand()*1.35)));
-        oval(x,a+dx*size,b+dy*size*.84,5+rand()*10,3+rand()*7,palette[tone],p);
+    const x = surface(1024, 768);
+    x.scale(2, 2);
+    // Cành chia nhánh bên dưới lớp lá, dùng chung một ảnh cho nhiều cây.
+    x.lineCap = 'round';
+    function fork(ax, ay, length, angle, depth) {
+      const bx = ax + length * Math.cos(angle);
+      const by = ay + length * Math.sin(angle);
+      x.strokeStyle = depth > 2 ? '#493e2c' : '#544c32';
+      x.lineWidth = depth * 1.25;
+      x.beginPath();
+      x.moveTo(ax, ay);
+      x.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 7, bx, by);
+      x.stroke();
+      if (depth > 1) {
+        for (const side of [-1, 1]) {
+          fork(bx, by, length * .68, angle + side * (.28 + rand() * .38), depth - 1);
+        }
+      }
+    }
+    for (const angle of [-2.55, -1.6, -.64]) fork(256, 302, 94, angle, 4);
+
+    // Các chùm gần phía trên bắt nắng, lá ở mép nhỏ và thưa hơn.
+    for (let i = 0; i < 125; i++) {
+      const angle = rand() * Math.PI * 2;
+      const radius = Math.sqrt(rand());
+      const cx = 256 + Math.cos(angle) * radius * 191;
+      const cy = 192 + Math.sin(angle) * radius * 119;
+      const size = 24 + rand() * 33;
+      const light = (320 - cy) / 115 + rand() * .85;
+      oval(x, cx, cy, size * .66, size * .5, palette[Math.floor(light * .6)]);
+      for (let j = 0; j < 150; j++) {
+        const direction = rand() * Math.PI * 2;
+        const distance = Math.sqrt(rand());
+        const dx = Math.cos(direction) * distance;
+        const dy = Math.sin(direction) * distance;
+        const tone = Math.floor(light - dy * 1.55 + dx * .45 + rand() * 1.2);
+        const tint = palette[Math.max(0, Math.min(4, tone))];
+        const length = 3 + rand() * 6;
+        oval(x, cx + dx * size, cy + dy * size * .84,
+          length, length * .47, tint, direction + rand() * .8);
       }
     }
     return new T.MeshBasicMaterial({map:texture(x),alphaTest:.42,side:T.DoubleSide});
   }
   const leaves=[
-    foliage(['#153e36','#235c46','#35815a','#659968','#a1cc65']),
-    foliage(['#224b3a','#377246','#619545','#98ad6c','#cdd89b'])
+    foliage(['#103a36','#185644','#287955','#54a05e','#9aca62']),
+    foliage(['#194333','#2f6440','#49883f','#84b74c','#d2dc73'])
   ];
   const bark=std(0x634831),twig=std(0x71573d);
   function branch(a,b,r,d,m){
@@ -192,5 +225,5 @@ export function parkArt(T, { W, L, box, std, cheer }) {
   overlay.rotation.x=-Math.PI/2;overlay.position.y=.016;g.add(overlay);
   grass.wrapS=grass.wrapT=T.RepeatWrapping;
   grass.repeat.set(16,12);
-  return {g,gmap:grass,maps:{court,kit:court}};
+  return {g,gmap:grass,maps:{court,kit}};
 }
