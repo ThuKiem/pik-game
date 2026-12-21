@@ -284,3 +284,16 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 21/12 #162 đã gộp (6e0677e). PR #163 (claude/wt-ten-thanh-pho, giao diện): chặng quốc tế chỉ ghi tên thành phố, sửa site/world-tour-app.mjs. Chờ Trung gộp.
 - 21/12 #163 đã gộp (dfa5889).
 - 21/12 16:35 (giao diện) BÀN GIAO sang tài khoản khác theo yêu cầu Trung: xem coordination/BAN-GIAO-GIAO-DIEN.md. Mở: #164 sân Hà Nội (chờ gộp), nhánh claude/nhan-vat-minh-lan 047e1cd (Minh, Lan vào game, chưa PR; TRAIT tạm, chờ Claude Code viết chiêu ironwall/ernie), 7 sân World Tour còn lại.
+
+## 21/12 18:40 · GIAO VIỆC cho Claude Code (Trung yêu cầu, phiên giao diện ghi)
+Luật chung: chỉ gộp khi Trung nhắn "gộp" hoặc "Duyệt"; mỗi PR đặt `PIK! v.N` trong `#appVer` (site/index.html) bằng số PR rồi chạy `node scripts/tai-nguyen.mjs`; CI phải xanh. Không đụng production, không ghi Supabase thật khi Trung chưa duyệt. Ghi NHẬN và kết quả vào RESULT.md.
+
+1. **Minh và Lan: chiêu đặc biệt và chỉ số.**
+   - Nhánh riêng tách từ `claude/nhan-vat-minh-lan` (head 0e6a8f4 hoặc mới hơn). Chỉ sửa luật, Bot, bảng `TRAIT`; không sửa ảnh, CSS hay màn hình.
+   - `sp:'ironwall'` (Minh): Iron Wall, chặn bóng gần lưới và đẩy bóng sâu về cuối sân đối phương.
+   - `sp:'ernie'` (Lan): Ernie, Volley sát lưới cắm góc; nếu không kịp vào vị trí thì Volley chéo sân.
+   - Chỉnh chỉ số đang để tạm: Minh 78/58/62, Lan 72/62/68. Giữ khác biệt với 6 nhân vật cũ, đồng bộ người và Bot, game và máy chủ.
+   - PR giao diện đưa Minh, Lan vào game sắp mở từ nhánh trên; phiên giao diện sẽ ghi số PR vào đây. PR chiêu đặc biệt gộp sau PR giao diện.
+2. **Cửa hàng: migration trên Supabase thật.**
+   - Kiểm `supabase/migrations/20261217100000_cua_hang.sql` đã có trên Supabase thật chưa (chỉ đọc), rồi báo lại trong RESULT.md.
+   - Không tự chạy migration trên Supabase thật khi Trung chưa duyệt.
