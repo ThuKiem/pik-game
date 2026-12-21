@@ -56,6 +56,12 @@ for (const vp of [{ width: 390, height: 844, n: 'dọc' }, { width: 1280, height
   await page.waitForTimeout(400);
   const home = await page.evaluate(() => ({ tour: document.getElementById('wtScreen').hidden, home: !document.getElementById('home').hidden, act: document.getElementById('hTourAct').textContent, prog: document.getElementById('hTourProgTxt').textContent, wallet: localStorage.getItem('pik_wallet'), me: JSON.parse(localStorage.getItem('pik3d')).me }));
   check(vp.n + ': thoát về sảnh: Tiếp tục · Chặng 1, không đổi ví, nhân vật sảnh giữ nguyên', home.tour && home.home && home.act === 'Tiếp tục' && /Chặng 1/.test(home.prog) && home.wallet === '7' && home.me === 'kens', home);
+  // Trung 20/12: Danh hiệu ở sảnh cộng cả danh hiệu World Tour
+  const t0 = await page.evaluate(() => Number(document.getElementById('hTitles').textContent));
+  await page.evaluate(async () => { const br = await window.__pik.wt.api(); let r; do { br.begin('cipu-open'); r = br.finish(true, 11, 3).result } while (r.status === 'tiep'); await window.__pik.wt.refresh(); });
+  await page.waitForTimeout(200);
+  const t1 = await page.evaluate(() => ({ n: Number(document.getElementById('hTitles').textContent), tip: document.getElementById('hTitles').parentElement.title }));
+  check(vp.n + ': Danh hiệu ở sảnh cộng danh hiệu World Tour', t1.n === t0 + 1 && /World Tour 1/.test(t1.tip), { t0, t1 });
   check(vp.n + ': không lỗi trang', !errs.length, errs);
   await page.close();
 }
