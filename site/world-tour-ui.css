@@ -385,3 +385,10 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 #wtScreen{position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#bfe3f6}
 #wtScreen[hidden]{display:none}
 @media(max-width:360px){.wt-finish h3{font-size:32px;padding-inline:14px}}
+
+/* Trung 21/12: nút đồng bộ với giao diện cũ (sport-man-con.css .ybtn): bo 12px, không bóng đúp đặc bên dưới, chỉ bóng mềm */
+.wt-app :is(.wt-go,.wt-quit,.wt-back,nav button,.wt-switch button,.wt-rows button,.wt-pick button,.wt-pass button,.wt-finish>button){border-radius:12px}
+.wt-app :is(nav,.wt-switch){border-radius:14px}
+.wt-app .wt-go{box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #b8331e59,0 6px 16px #ec3b2a40}
+.wt-app .wt-quit.sure{box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 0 #8f141059,0 6px 16px #c91f1b40}
+.wt-app .wt-go.locked{box-shadow:inset 0 1px 0 #fff,0 3px 8px #23578f22}
