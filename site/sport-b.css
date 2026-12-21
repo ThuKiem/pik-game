@@ -249,6 +249,8 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home .pc-roster [data-char=su]{--tint:#ffd5af}
  #home .pc-roster [data-char=ian]{--tint:#eadbff}
  #home .pc-roster [data-char=kens]{--tint:#c1e2ff}
+ #home .pc-roster [data-char=minh]{--tint:#cdeec0}
+ #home .pc-roster [data-char=lan]{--tint:#ffd0dc}
  #home .pc-roster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;border-radius:0;z-index:-2;transform:scale(1.19);transform-origin:50% 4%}
  #home .pc-roster button::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 55%,#05112050 68%,#031027f5 100%),linear-gradient(90deg,var(--tint),transparent 42% 58%,var(--tint));mix-blend-mode:multiply}
  #home .pc-roster button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
