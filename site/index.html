@@ -983,7 +983,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.154</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.174</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1853,7 +1853,9 @@ function postIK(A){
    if(A.swing){const op=FACE_OPEN[A.swing.n]??.2,nd=dirW(A,new V3(0,Math.sin(op),Math.cos(op)));nd.addScaledVector(uj,-nd.dot(uj));
     if(nd.lengthSq()>1e-4){nd.normalize();const nc=new V3(1,0,0).applyQuaternion(A.C.padG.getWorldQuaternion(new Q4())).applyQuaternion(new Q4().setFromUnitVectors(u,uj));nc.addScaledVector(uj,-nc.dot(uj)).normalize();
      if(nc.dot(nd)<0)nd.negate();const tw=new Q4().setFromUnitVectors(nc,nd);hq2.premultiply(new Q4().slerp(tw,w*GRIP.square))}}
-   ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,wj,E,1,hq2);
+   // chạm sát người (khuỷu gập mạnh, vd. vô lê bóng vào người): kéo khuỷu xuống và ra ngoài, không giữ khuỷu của mocap (có lúc nhấc ngang vai)
+   const nb=clamp((.95-wj.distanceTo(Sh)/aR)/.2,0,1)*w,pole=nb>0?E.clone().lerp(Sh.clone().addScaledVector(dirW(A,new V3(-.45,-.85,-.1)),aR),nb):E;
+   ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,wj,pole,1,hq2);
   }
  }
  // keep the wrist natural, then move the arm so the paddle face is still where the stroke put it
