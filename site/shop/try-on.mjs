@@ -1,4 +1,5 @@
-const characters = new Set(['moon', 'truu', 'lyn', 'su', 'ian', 'kens']);
+// Căn thân người vào giữa vì vợt nằm về bên trái trong ảnh sảnh.
+const offset = { moon: -15, truu: -17, ian: -16, su: -20, lyn: -15, kens: -17, minh: -13, lan: -14 };
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -11,16 +12,15 @@ function loadImage(url) {
 
 // Mặt nạ của ảnh sảnh mã hóa vùng áo/quần/giày, độ phủ và độ sáng trong R/G/B.
 export function createTryOn(image, character, name) {
-  const key = characters.has(character) ? character : 'moon';
+  const supported = Object.hasOwn(offset, character);
+  const key = supported ? character : 'moon';
   const portrait = '../full/' + key + '.webp';
   const cache = new Map();
   let source;
   let request = 0;
-  // Căn thân người vào giữa vì vợt nằm về bên trái trong ảnh sảnh.
-  const offset = { moon: -15, truu: -17, ian: -16, su: -20, lyn: -15, kens: -17 };
   image.style.setProperty('--portrait-offset', offset[key] + '%');
   image.src = portrait;
-  image.alt = (characters.has(character) && name ? name : 'Moon') + ' thử trang phục';
+  image.alt = (supported && name ? name : 'Moon') + ' thử trang phục';
 
   return async function tryOn(palette) {
     const current = ++request;
