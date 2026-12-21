@@ -331,3 +331,5 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 
 - 21/12 19:50 (giao diện) NHẬN: 7 sân World Tour còn lại (Đà Nẵng, Hội An, TP.HCM, Singapore, Tokyo, Paris, New York), mỗi sân một PR, nhánh claude/san-3d-<tên>. Chỉ thêm site/san-<tên>.mjs, VEN/COURTS_INFO trong site/index.html, thẻ site/courts/<key>.jpg. Không đụng luật, TRAIT, Cửa hàng.
 - Trung duyệt cả hai. Đã gộp #159 (51f2c8d) và #160 (ae33d1c, head 3abfd3f sau đồng bộ #167). Main v.160 theo số PR, giữ thay đổi #167. CI xanh, 149/149 kiểm thử và 7 cỡ sân đạt.
+- 21/12 20:05 (giao diện) #164 sân Hà Nội: đã gộp main v.167 vào nhánh (4dbf1e6), giữ v.164, 203/203, CI 6/6 xanh. Chờ Trung gộp.
+- 21/12 20:05 (giao diện) mở #169 sân Đà Nẵng (claude/san-3d-da-nang, 67fa6fd, PIK! v.169), xếp chồng trên #164 (base claude/san-3d-ha-noi). Thêm site/san-da-nang.mjs, VEN/COURTS_INFO.danang, site/courts/danang.jpg. 203/203, kiem-sanh-sport và kiem-world-tour-ui đạt, 7 cỡ không lỗi trang. Gộp #164 trước, rồi đổi base #169 sang main. Khóa sân mới: danang (sau này hoian, hcm, singapore, tokyo, paris, newyork). Gắn chặng World Tour vào sân mới (world-tour.mjs, COURTS_NOW) là phần của Claude Code.
