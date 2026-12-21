@@ -982,7 +982,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.163</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.166</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1484,7 +1484,7 @@ const MAP=[['Hips','Hips'],['Chest','Spine2'],['Neck','Neck'],['Head','Head']];
 for(const s of['Left','Right'])MAP.push([s+'Shoulder',s+'Arm',s+'ForeArm'],[s+'Elbow',s+'ForeArm',s+'Hand'],[s+'Wrist',s+'Hand',s+'HandMiddle1'],[s+'Hip',s+'UpLeg',s+'Leg'],[s+'Knee',s+'Leg',s+'Foot'],[s+'Ankle',s+'Foot',s+'ToeBase']);
 
 // ---------- anime characters (Tripo GLB, Mixamo rig) ----------
-const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Truu',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Lyn',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},ian:{name:'Ian',age:'15 tuổi',h:1.60,file:'ian.vrm'},kens:{name:'Kens',age:'17 tuổi',h:1.70,file:'kens.glb'}};
+const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Truu',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Lyn',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},ian:{name:'Ian',age:'15 tuổi',h:1.60,file:'ian.vrm'},kens:{name:'Kens',age:'17 tuổi',h:1.70,file:'kens.glb'},minh:{name:'Minh',age:'34 tuổi',h:1.72,file:'minh.glb'},lan:{name:'Lan',age:'35 tuổi',h:1.64,file:'lan.glb'}};
 const loader=new GLTFLoader();
 // nhân vật VRoid (.vrm): xương người theo chuẩn VRM -> tên kiểu Mixamo dùng trong game
 loader.register(p=>new VRMLoaderPlugin(p,{autoUpdateHumanBones:false}));
@@ -1669,7 +1669,10 @@ const TRAIT={
  lyn:{reach:.90,speed:1.05,power:.93,win:1,vreflex:.75,bar:[54,92,45],sp:'flash',spName:'Flash Volley',spDesc:'Phản xạ Volley nhanh ở lưới. Đầy Hứng khởi thì cú đánh kế tiếp ở gần lưới cắm chéo góc rất nhanh.',note:'Chạy rất nhanh, vô lê giỏi'},
  su:{reach:.92,speed:1.16,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi thì cú Giữ bóng kế tiếp là quả Dink sát lưới, nảy rất thấp.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
  ian:{reach:.97,speed:1.04,power:.96,win:1.15,bar:[58,84,55],sp:'speedup',spName:'Speed Up',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp ở gần lưới là quả tăng tốc bất ngờ vào khoảng trống bên kia, rất khó chặn.',note:'Nhanh, khéo, hay tăng tốc bất ngờ'},
- kens:{reach:1.08,speed:1.07,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp là quả Drive xoáy lên rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'}};
+ kens:{reach:1.08,speed:1.07,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp là quả Drive xoáy lên rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'},
+ // Minh, Lan (Trung duyệt 21/12): chỉ số tạm theo kế hoạch, phần chiêu đặc biệt ironwall/ernie chờ Claude Code viết luật (chưa có hiệu ứng)
+ minh:{reach:1.06,speed:.99,power:.99,win:1.1,bar:[78,58,62],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi thì cú chặn bóng kế tiếp ở gần lưới đẩy bóng sâu về cuối sân đối thủ, rất khó đánh trả.',note:'Phòng thủ chắc, chặn lưới vững'},
+ lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi thì cú Volley kế tiếp sát lưới cắm thẳng góc sân. Không kịp lách ra biên thì thành cú Volley chéo sân.',note:'Khéo léo, đánh góc từ lưới'}};
 const P=makeAthlete(0),AI=makeAthlete(1),ATH=[P,AI];
 // ---- Đánh đôi (Trung 14/12): P2 là đồng đội máy của bạn, AI2 là người thứ hai bên kia lưới. idx vẫn là phía sân (0 gần, 1 xa).
 // Trận đơn ATH = [P, AI]; trận đôi ATH = [P, AI, P2, AI2]. Bạn điều khiển cố định P; P2, AI, AI2 do máy đánh theo mức máy.
@@ -2181,7 +2184,7 @@ function hitBall(A,n){
  if(serve){intent=A.srv.k;ax=human&&Math.abs(A.srv.aim)>.2?A.srv.aim:0}
  else if(human){gr=A===P?gradeHit():mpGrade(A);intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:diff==='easy'||(drill&&drill.learn)?autoAim(A,true):straightAx(Bc);if(A===P)stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
  else{intent=B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
-  if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
+  if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if((sp==='ironwall'||sp==='ernie')&&Math.abs(A.holder.position.z)<K+1.2&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
  const kind=serve?'serve':dive||lunge?'lob':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
  let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=shotClr(kind,clrRng,CLRM),netV=null,miss=null; // vượt lưới tối thiểu theo cấu hình (packages/shared shotClr), cùng máy chủ
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
@@ -2199,7 +2202,11 @@ function hitBall(A,n){
   else if(sp==='flash'&&(n==='volley'||n==='bvolley'||Math.abs(Bc.z)<K+1.2)){special=sp;tx=(Math.random()<.5?-1:1)*W*.44;tz=o*(K+.6+Math.random()*1.2);T=Math.max(.32,T*.7);w=40}
   else if(sp==='speedup'&&(kind==='drive'||kind==='smash')&&Math.abs(Bc.z)<K+1.5){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);T=Math.max(.3,T*.86);w=30}
   else if(sp==='rocket'&&kind==='drive'){special=sp;tz=o*(L/2-.45);T*=.74;w=110}
-  else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}}
+  else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}
+  // Iron Wall (Minh): volley chặn gần lưới, đẩy sâu về cuối sân đối thủ, luôn cùng phía với hướng đánh trống
+  else if(sp==='ironwall'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);tz=o*(L/2-.5);T=Math.max(.9,T);w=60}
+  // Ernie (Lan): volley sát lưới cắm thẳng góc sân nếu kịp lách ra biên (lệch ≤ 1,1 m); không kịp thì thành volley chéo sân
+  else if(sp==='ernie'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;const side=ox*W*.44,kip=Math.abs(A.holder.position.x-side)<=1.1;tx=kip?side:-side;tz=o*(K+.6+Math.random()*.6);T=Math.max(.32,T*.7);w=20}}
  if(special||dive||lunge||(drill&&A===AI)){}
  else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93;
   if(serve&&A===P&&A.srv.g){const why=serveMissWhy(A.srv.g,intent);if(why){const q={tx,tz,T,w};shotMiss(why,kind,o,Bc,q,A.srv.aim);netV=q.netV;({tx,tz,T,w}=q);miss={why,g:A.srv.g.g,e:A.srv.g.e,dt:A.srv.g.dt,t:now};dlog('SMISS',why,A.srv.g.g)}}
@@ -3022,7 +3029,7 @@ window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>sta
 // ---------- special shot effects and the Hứng khởi meter ----------
 let shakeT=0;
 function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
-const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d};
+const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d,ironwall:0xc9d6e8,ernie:0xffd27f};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
  el.classList.toggle('full',!!P.spReady);el.setAttribute('aria-valuenow',P.meter);el.querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<P.meter));el.title=P.T.spName}
@@ -4676,7 +4683,7 @@ function palOpen(p){if(p.how==='free')return true;const d=LS.get('pik_daily',{})
  return {win10:wins>=10,cup:(cups.easy+cups.mid+cups.hard)>0,drill10:ds>=10,streak7:(d.streak||0)>=7}[p.m]}
 const ZREF={hand:['LeftHand','RightHand'],head:['Head','Neck']};
 // ranh giới vùng theo chiều cao từng nhân vật (đo trên mô hình đứng thẳng): eo, gấu quần/váy, cổ giày
-const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.545,hem:.45,sh:.072},kens:{w:.49,hem:.32,sh:.085}};
+const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.545,hem:.45,sh:.072},kens:{w:.49,hem:.32,sh:.085},minh:{w:.528,hem:.372,sh:.092},lan:{w:.555,hem:.444,sh:.089}};
 const ZB={shoes:['LeftFoot','RightFoot','LeftToeBase','RightToeBase','LeftToe_End','RightToe_End'],bottom:['Hips','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'],shirt:['Spine','Spine1','Spine2','LeftShoulder','RightShoulder','LeftArm','RightArm']};
 const rgb2hsl=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]};
 const hue2=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
@@ -4939,7 +4946,7 @@ function tapColor(c,z){S8.msg='';if(colOwned(c)){setLook(z,c.hex);return}
    STAR.own('color',c.id);setLook(z,c.hex)})}};document.body.append(d)}
 // xem trước: dựng nhân vật vào một cảnh nhỏ, chụp ra ảnh
 let pv=null;
-const FULL_OK=['moon','truu','lyn','su','ian','kens'];
+const FULL_OK=['moon','truu','lyn','su','ian','kens','minh','lan'];
 // đổi màu áo, quần, giày ngay trên ảnh vẽ. full/<key>-m.png (tạo bằng src/tach_vung_ao.py):
 // R = vùng (85 áo, 170 quần/váy, 255 giày), G = độ phủ (mép mịn), B = 128 + độ đậm nhạt so với màu gốc. Giữ nếp vải, đổi sắc theo màu chọn.
 const artImg={},artOut={};
@@ -4958,7 +4965,7 @@ async function artLook(key,lk){const ks=lk?['shirt','bottom','shoes'].map(z=>lk[
   P[i]=P[i]*(1-c)+hue(p,q,th+1/3)*255*c;P[i+1]=P[i+1]*(1-c)+hue(p,q,th)*255*c;P[i+2]=P[i+2]*(1-c)+hue(p,q,th-1/3)*255*c}
  x.putImageData(D,0,0);return artOut[id]=cv.toDataURL('image/webp',.92)}
 // ảnh toàn thân vẽ bằng Gemini (site/full/<key>.png): hiện mặc định; nút 3D hoặc tab Màu đồ cho xem nhân vật 3D mặc đúng đồ
-const FULL=new Set(FULL_OK),ART_FX={moon:-15,truu:-14,lyn:-15,su:-14,ian:-16,kens:-12};
+const FULL=new Set(FULL_OK),ART_FX={moon:-15,truu:-14,lyn:-15,su:-14,ian:-16,kens:-12,minh:-13,lan:-14};
 async function lookPreview(){const key=pick.me,img=$('lkImg'),tg=$('lk3d'),art=FULL.has(key)&&!/v3d/.test(HASH); // anh Trung 13/12: chỉ hiện ảnh vẽ, bỏ xem 3D (#v3d: xem 3D để kiểm tra màu trong trận)
  if(tg)tg.hidden=true;
  img.classList.toggle('art',art);img.style.setProperty('--fx',art?(ART_FX[key]||0)+'%':'0%');if(art){img.dataset.k='';const u=await artLook(key,looks[key]);if(pick.me===key)img.src=u;return}
