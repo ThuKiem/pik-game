@@ -1,6 +1,7 @@
 // Giao diện nhận dữ liệu và thao tác từ bên gọi.
 // actions.example: bản thử (dữ liệu mẫu). actions.play/start/abandon: chơi thật qua window.__pik.wt (index.html, world-tour-app.mjs).
-// Trung 20/12: vẽ lại theo bộ mẫu "tem thư" (31 ảnh): đầu trang xanh đậm, nền giấy kem, nút đỏ cam kiểu vé, hộ chiếu đóng dấu.
+// Trung 21/12: phương án 2 (31 ảnh mẫu): nền phong cảnh theo thành phố, thẻ kính mờ, tab viên thuốc xanh đậm có sao,
+// nút cam đỏ, hộ chiếu ô màu với con dấu vàng, màn "Chiến thắng!". Ảnh nền và ảnh sân vẽ bằng Gemini (san/wt-*.jpg).
 const kit=['Bình Minh Hồ Tây','Rồng Sông Hàn','Đêm Phố Hội','Tuyển Việt Nam','Ngọc Vịnh','Tia Chớp Tokyo','Hoàng Hôn Paris','Nhà vô địch thế giới'];
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const number=n=>Number(n).toLocaleString('vi-VN');
@@ -9,6 +10,9 @@ const caption=e=>e.roundName||(!e.unlocked?'Chưa mở':e.titles?'Vô địch':e
 // sắc của nhãn trạng thái: chưa mở xám, vô địch vàng, đang đấu một vòng viền xanh, có thể đấu xanh đậm
 const tone=e=>e.roundName?'run':!e.unlocked?'lock':e.titles?'win':'ok';
 const lockIc='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+// ảnh nền theo thành phố của chặng (tier 1..8); bản đồ Việt Nam, bản đồ quốc tế và hộ chiếu có ảnh riêng
+const BG=['ha-noi','da-nang','hoi-an','tp-hcm','singapore','tokyo','paris','new-york'];
+const starIc='<svg class="wt-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17l-6 3.3 1.3-6.6-4.9-4.6 6.7-.8z"/></svg>';
 const backIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const route=[
  [[27,17.35],[27,38.53],[27,54.71],[27,77.06]],
@@ -28,7 +32,7 @@ export function mountTour(root,initial,actions,opts={}){
  }
  reset(initial);
  if(opts.result&&model.events.some(e=>e.id===opts.result.eventId)){result=opts.result;chosen=result.eventId;region=current().tier>4?1:0;page='result'}
- const tab=(id,label,active)=>`<button data-action="${id}" aria-pressed="${active}">${label}</button>`;
+ const tab=(id,label,active,star)=>`<button data-action="${id}" aria-pressed="${active}">${star&&active?starIc:''}${label}</button>`;
  const chip=e=>`<b class="wt-chip ${tone(e)}">${tone(e)==='lock'?lockIc:''}${esc(caption(e))}</b>`;
  function board(){
    const stages=model.events.slice(region*4,region*4+4);
@@ -43,6 +47,7 @@ export function mountTour(root,initial,actions,opts={}){
     <div class="wt-switch">${tab('vn','Việt Nam',!region)}${tab('world','Quốc tế',!!region)}</div>
     <div aria-label="${region?'Các chặng quốc tế':'Việt Nam, Quần đảo Hoàng Sa và Quần đảo Trường Sa'}" role="group" class="wt-map ${region?'world':'vn'}">
      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>${plane}
+     ${region&&!stages.some(e=>e.unlocked)?`<div class="wt-lockmap"><b>${lockIc}</b><strong>✦ CHƯA MỞ ✦</strong><span>${esc(stages[0].unlockReason)}</span></div>`:''}
      ${stages.map((e,i)=>`<button data-event="${esc(e.id)}" class="pin ${!region||coords[i][0]>50?'west':''} ${e.unlocked?'open':''} ${e.titles?'win':''}" style="left:${coords[i][0]}%;top:${coords[i][1]}%" aria-pressed="${chosen===e.id}" aria-label="${esc(e.city+' · '+caption(e))}"><i>${seq(e.tier)}</i><span>${esc(e.city)}</span></button>`).join('')}
     </div></div>`;
  }
@@ -58,17 +63,17 @@ export function mountTour(root,initial,actions,opts={}){
    const buttons=room&&live?liveButtons(e,running):room?(actions.example&&e.id===model.activeEventId&&!result?
     '<button class="wt-go" data-action="sample">Xem kết quả mẫu ›</button>':
     '<button class="wt-go" data-action="back">Quay lại</button>'):
-    '<button class="wt-go" data-action="room">'+(e.unlocked?'Phòng giải':'Xem điều kiện')+' ›</button>';
+    (e.unlocked?'<button class="wt-go" data-action="room">Phòng giải ›</button>':'<button class="wt-go locked" data-action="room" aria-label="Chưa mở · Xem điều kiện">'+lockIc+'Chưa mở</button>');
    const rounds=['Tứ kết','Bán kết','Á quân','Vô địch'].slice(-e.pointsTable.length);
    return `<article class="wt-card${room?' room':''}" aria-live="polite">
-    <div class="wt-cover" data-tier="${e.tier}" style="background-image:linear-gradient(0deg,#0b1a30e6,#0b1a3000 62%),url(${art})">
+    <div class="wt-cover" data-tier="${e.tier}" style="--art:url(${art})">${!e.unlocked?`<i class="wt-cover-lock">${lockIc}</i>`:''}
      <b>${seq(e.tier)} / 08 <em>·</em> ${esc(e.city)}</b>
      <h2>${esc(e.name)}</h2><span>${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)} · ${2**(e.pointsTable.length-1)} ${e.dbl?'cặp':'tay vợt'}</span>
     </div>
-    <div class="wt-detail">
-     <div class="wt-between">${chip(e)}<span>Kỷ lục <strong>${number(e.best)} / ${number(e.max)}</strong></span></div>
+    <div class="wt-detail" data-name="${esc(e.name)}">
+     <div class="wt-between">${chip(e)}<span><em aria-hidden="true">✦</em> Kỷ lục <strong>${number(e.best)} / ${number(e.max)}</strong></span></div>
      ${!e.unlocked?`<p class="wt-why">${esc(e.unlockReason)}</p>`:''}
-     ${crew.length?`<div class="wt-crew">${crew.map(k=>`<img alt="" src="av/${encodeURIComponent(k)}.png">`).join('')}<strong>${esc(crew.map(nameOf).join(' & '))}</strong><small>${lockIc}Đã chốt đội hình</small></div>`:''}
+     ${crew.length?`<div class="wt-crew">${crew.map(k=>`<img alt="" src="cards/${encodeURIComponent(k)}.jpg">`).join('')}<strong>${esc(crew.map(nameOf).join(' & '))}</strong><small>Đã chốt đội hình${lockIc}</small></div>`:''}
      ${room?`<div class="wt-table">${e.pointsTable.map((p,i)=>`<div class="${e.best>=p?'got':''}"><small>${rounds[i]}</small>${number(p)}</div>`).join('')}</div><ul class="wt-notes"><li>Điểm mùa chỉ tính kỷ lục cao nhất ở mỗi chặng.</li><li>Trang phục dự kiến · ${kit[e.tier-1]}</li></ul>`:''}
      ${room&&live&&e.unlocked&&!running?picker(e):''}
      ${note&&room?`<p class="wt-note" role="status">${esc(note)}</p>`:''}
@@ -82,7 +87,7 @@ export function mountTour(root,initial,actions,opts={}){
  }
  function picker(e){
    choose(e);
-   const row=(attr,sel,skip)=>`<div class="wt-pick">${chars.filter(c=>c.key!==skip).map(c=>`<button data-${attr}="${esc(c.key)}" aria-pressed="${sel===c.key}"><img alt="" src="av/${encodeURIComponent(c.key)}.png"><span>${esc(c.name)}</span></button>`).join('')}</div>`;
+   const row=(attr,sel,skip)=>`<div class="wt-pick">${chars.filter(c=>c.key!==skip).map(c=>`<button data-${attr}="${esc(c.key)}" aria-pressed="${sel===c.key}"><img alt="" src="cards/${encodeURIComponent(c.key)}.jpg"><span>${esc(c.name)}</span></button>`).join('')}</div>`;
    return `<small class="wt-pick-ttl">Chọn tay vợt · chốt cho cả giải</small>${row('char',pick.char)}${e.dbl?`<small class="wt-pick-ttl">Chọn đồng đội</small>${row('mate',pick.mate,pick.char)}`:''}`;
  }
  function liveButtons(e,running){
@@ -90,33 +95,44 @@ export function mountTour(root,initial,actions,opts={}){
    if(running)return `<button class="wt-go" data-action="play">Vào trận · ${esc(e.roundName||'')} ›</button><button class="wt-quit${sure?' sure':''}" data-action="abandon">${sure?'Bấm lần nữa để bỏ giải này':'Bỏ giải'}</button>`;
    return `<button class="wt-go" data-action="start">Bắt đầu giải ›</button>`;
  }
- // con dấu hộ chiếu: mực đỏ khi vô địch (bốn kiểu viền thay nhau), mực xanh ngọc hình chữ nhật khi mới tham dự
- function stamp(e){
-   const cap=esc(String(e.city).toUpperCase()),n=seq(e.tier);
-   if(!e.titles)return `<svg class="wt-stamp" viewBox="0 0 120 84" aria-hidden="true"><rect x="5" y="5" width="110" height="74" rx="8"/><rect x="10" y="10" width="100" height="64" rx="5" class="thin"/><text x="60" y="31" class="big">${cap}</text><text x="60" y="48" class="mid">${n}</text><path d="M88 61h16l-3.5 3.5h-12.5zM95 57l4.5 4h-5.5z" class="fill"/><text x="50" y="66" class="sm">${esc(e.city)}</text></svg>`;
-   const k=e.tier%4,id='wt-arc'+e.tier;
-   const ring=k===2?`<path class="edge" d="${Array.from({length:36},(_,i)=>{const a=i*Math.PI/18,r=i%2?45:49;return (i?'L':'M')+(60+r*Math.cos(a)).toFixed(1)+' '+(60+r*Math.sin(a)).toFixed(1)}).join('')}Z"/>`:k===0?'<rect class="edge" x="8" y="22" width="104" height="76" rx="14"/><rect class="thin" x="14" y="28" width="92" height="64" rx="10"/>':'<circle class="edge" cx="60" cy="60" r="48"/>';
-   const arc=k===0?'':`<circle class="thin" cx="60" cy="60" r="${k===2?38:41}"/><circle class="thin" cx="60" cy="60" r="27"/><path id="${id}" d="M27 60a33 33 0 0 1 66 0" fill="none" stroke="none"/><text class="arc"${cap.length>7?' style="font-size:7.5px;letter-spacing:0"':''}><textPath href="#${id}" startOffset="50%">VÔ ĐỊCH · ${cap}</textPath></text>`;
-   const side=k===1?'<path class="fill" d="M14 66l6-4 2 7zM106 66l-6-4-2 7z"/>':k===3?'<path class="thin" d="M17 52q-6 10 2 22M103 52q6 10-2 22"/>':'';
-   return `<svg class="wt-stamp win" viewBox="0 0 120 120" aria-hidden="true">${ring}${arc}${side}${k===0?`<text x="60" y="47" class="arc">VÔ ĐỊCH · ${cap}</text>`:''}<text x="60" y="${k===0?71:69}" class="big">${n}</text><text x="60" y="${k===0?87:82}" class="sm">${esc(e.city)}</text></svg>`;
+ // con dấu hộ chiếu: dấu tròn vàng "Vô địch" khi có cúp, dấu xanh ngọc "Đã tham dự" khi đã đấu
+ function seal(win){
+   const c=win?'gold':'teal';
+   const ticks=Array.from({length:24},(_,i)=>{const t=i*Math.PI/12;return `M${(50+44*Math.cos(t)).toFixed(1)} ${(50+44*Math.sin(t)).toFixed(1)}L${(50+47.5*Math.cos(t)).toFixed(1)} ${(50+47.5*Math.sin(t)).toFixed(1)}`}).join('');
+   return `<svg class="wt-seal ${c}" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="ring"/><path d="${ticks}" class="ring"/><circle cx="50" cy="50" r="34" class="thin"/>
+    <path class="star" d="M50 20l2 4.2 4.6.6-3.3 3.2.8 4.6-4.1-2.2-4.1 2.2.8-4.6-3.3-3.2 4.6-.6zM36 25l1.2 2.4 2.7.4-2 1.9.5 2.6-2.4-1.3-2.4 1.3.5-2.6-2-1.9 2.7-.4zM64 25l1.2 2.4 2.7.4-2 1.9.5 2.6-2.4-1.3-2.4 1.3.5-2.6-2-1.9 2.7-.4z"/>
+    <path class="band" d="M8 44h84l-5 7 5 7H8l5-7z"/><text x="50" y="55">${win?'Vô địch':'Đã tham dự'}</text>
+    <path class="star" d="M42 70l1.2 2.4 2.7.4-2 1.9.5 2.6-2.4-1.3-2.4 1.3.5-2.6-2-1.9 2.7-.4zM58 70l1.2 2.4 2.7.4-2 1.9.5 2.6-2.4-1.3-2.4 1.3.5-2.6-2-1.9 2.7-.4z"/></svg>`;
  }
  function passport(){
-   return `<div class="wt-pass"><h2>Hộ chiếu mùa 1</h2><p>${model.events.filter(e=>e.best>0).length} / 8 sân đã thi đấu</p><div>${model.events.map(e=>`<button data-event="${esc(e.id)}" class="${e.titles?'stamped win':e.best?'stamped':''}" aria-label="${esc(e.city+' · '+(e.titles?'Vô địch':e.best?'Đã tham dự':'Chưa có dấu'))}">${e.best?stamp(e):`<i>${seq(e.tier)}</i>${esc(e.city)}`}<small>${e.titles?'★ Vô địch':e.best?'Đã tham dự':'Chưa có dấu'}</small></button>`).join('')}</div></div>`;
+   const any=model.events.some(e=>e.best>0);
+   return `<div class="wt-pass"><span class="wt-wings" aria-hidden="true">${starIc}</span><h2>Hộ chiếu mùa 1</h2><p>${model.events.filter(e=>e.best>0).length} / 8 sân đã thi đấu</p><div>${model.events.map(e=>`<button data-event="${esc(e.id)}" class="t${e.tier} ${e.titles?'stamped win':e.best?'stamped':''}" aria-label="${esc(e.city+' · '+(e.titles?'Vô địch':e.best?'Đã tham dự':'Chưa có dấu'))}"><i>${seq(e.tier)}</i><b>${esc(e.city)}</b>${e.best?seal(!!e.titles):any?'':'<span class="wt-frame" aria-hidden="true"></span>'}${e.best?'':'<small>Chưa có dấu</small>'}</button>`).join('')}</div></div>`;
  }
  function finish(){
-   return `<article class="wt-finish"><b>${esc(result.roundName)} · ${esc(current().name)}</b><h2>${result.sa} – ${result.sb}</h2><h3 class="${result.won?'':'lost'}">${result.won?'Chiến thắng':'Kết thúc trận'}</h3><p>+${result.pointsGained} điểm mùa${result.mastery?` · +${result.mastery.xpGained} XP`:''}</p>
+   const e=current(),champ=result.status==='vo-dich',who=result.mastery?.char||e.lockedChar||actions.defaultChar||'moon';
+   const best=result.best??e.best,gain=champ?'Vô địch':result.won?'Thắng '+result.roundName:result.roundName;
+   return `<article class="wt-finish${result.won?'':' lost'}">
+    <h3 class="${result.won?'':'lost'}" aria-label="${result.won?'Chiến thắng':'Kết thúc trận'}"><span aria-hidden="true">${result.won?'Chiến thắng!':'Kết thúc trận'}</span></h3>
+    <div class="wt-hero" aria-hidden="true"><img alt="" src="cards/${encodeURIComponent(who)}.jpg">${result.won?'<i>🏆</i>':''}</div>
+    <div class="wt-res"><b>${esc(e.name)} · ${esc(result.roundName)}</b>${champ?'<em class="wt-badge" aria-hidden="true">VÔ ĐỊCH</em>':''}
+     <span class="wt-gain">+ ${esc(gain)} +${result.pointsGained} điểm</span>
+     ${result.pointsGained>0?`<span class="wt-best">★ Kỷ lục mới: ${number(best)} / ${number(e.max)} ★</span>`:''}
+     <div class="wt-line"><span class="who">${esc(nameOf(who))}</span><h2>${result.sa} – ${result.sb}</h2><span>Đối thủ</span></div>
+     <p>+${result.pointsGained} điểm mùa${result.mastery?` · +${result.mastery.xpGained} XP`:''}</p></div>
     ${result.unlocked.map(id=>`<button data-event="${esc(id)}">Đã mở · ${esc(model.events.find(e=>e.id===id)?.name)} ›</button>`).join('')}
-    <button class="wt-go" data-action="room">${result.status==='tiep'?'Xem vòng tiếp theo ›':'Về phòng giải ›'}</button></article>`;
+    <button class="wt-go" data-action="room">${result.status==='tiep'?'Xem vòng tiếp theo ›':'Tiếp tục ›'}</button></article>`;
  }
  function draw(){
    const nav=['map','list','passport'].includes(page);
-   root.innerHTML=`<section class="wt-app wt-p-${page}">
+   const bg=page==='passport'?'ho-chieu':page==='map'&&region?'the-gioi':BG[current().tier-1]||'ha-noi';
+   const night=['hoi-an','singapore','tokyo','paris','new-york'].includes(bg);
+   root.innerHTML=`<section class="wt-app wt-p-${page}${night?' night':''}" style="--bg:url(san/wt-bg-${bg}.jpg)">
     <header><button class="wt-back" data-action="${nav?'exit':'back'}" aria-label="Quay lại">${backIc}</button>
-     <div><small>PIK! ✦ MÙA 01</small><h1>WORLD <em>TOUR</em></h1></div>
-     <div class="wt-score"><strong>${number(model.points)}</strong> điểm<br>${model.titles} danh hiệu</div>
+     <div class="wt-title"><small><b>PIK!</b> ✦ MÙA 01 <i aria-hidden="true">✦</i></small><h1>WORLD <em>TOUR</em></h1></div>
+     <div class="wt-score">${starIc}<span><b><strong>${number(model.points)}</strong> điểm</b><small>${model.titles} danh hiệu</small></span></div>
     </header>
     <div class="wt-body">
-    ${nav?`<nav>${tab('map','Bản đồ',page==='map')}${tab('list','Danh sách',page==='list')}${tab('passport','Hộ chiếu',page==='passport')}</nav>`:''}
+    ${nav?`<nav>${tab('map','Bản đồ',page==='map',1)}${tab('list','Danh sách',page==='list',1)}${tab('passport','Hộ chiếu',page==='passport',1)}</nav>`:''}
     ${page==='passport'?passport():page==='result'?finish():page==='room'?card(current(),true):`<div class="wt-grid">${page==='map'?board():rows()}${card(current(),false)}</div>`}
     ${actions.example?`<footer>Bản thử · Dữ liệu mẫu <button data-action="reset">Đặt lại</button></footer>`:''}
     </div>

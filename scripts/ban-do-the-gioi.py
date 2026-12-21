@@ -53,23 +53,23 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" >
 <title>Bản đồ thế giới</title>
 <!-- Natural Earth 1:110m (gói world-atlas 2.0.2), phạm vi công cộng. Phép chiếu Miller. Tạo bằng scripts/ban-do-the-gioi.py. -->
 <defs>
-<linearGradient id="sea" x2=".3" y2="1"><stop stop-color="#a9d0cf"/><stop offset=".55" stop-color="#8dbfc2"/><stop offset="1" stop-color="#78aeb6"/></linearGradient>
-<linearGradient id="land" x2=".4" y2="1"><stop stop-color="#e9e4bd"/><stop offset=".5" stop-color="#dfe0b0"/><stop offset="1" stop-color="#d4d6a0"/></linearGradient>
-<radialGradient id="age" cx=".5" cy=".5" r=".72"><stop offset=".62" stop-color="#f6ead0" stop-opacity="0"/><stop offset="1" stop-color="#c9b48a" stop-opacity=".55"/></radialGradient>
-<pattern id="wave" width="230" height="170" patternUnits="userSpaceOnUse"><path d="M20 30q5-4 10 0t10 0t10 0M140 110q5-4 10 0t10 0t10 0M95 150q4-3 8 0t8 0" fill="none" stroke="#f4fbf7" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></pattern>
+<linearGradient id="sea" x2=".3" y2="1"><stop stop-color="#8fe0ec"/><stop offset=".55" stop-color="#58c3dc"/><stop offset="1" stop-color="#3aa4cf"/></linearGradient>
+<linearGradient id="land" x2=".4" y2="1"><stop stop-color="#cfe58c"/><stop offset=".5" stop-color="#a7d36a"/><stop offset="1" stop-color="#e8cf7a"/></linearGradient>
+<radialGradient id="age" cx=".5" cy=".5" r=".72"><stop offset=".7" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e8fbff" stop-opacity=".35"/></radialGradient>
+<pattern id="wave" width="230" height="170" patternUnits="userSpaceOnUse"><path d="M20 30q5-4 10 0t10 0t10 0M140 110q5-4 10 0t10 0t10 0M95 150q4-3 8 0t8 0" fill="none" stroke="#f4fbff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/></pattern>
 </defs>
 <rect width="{W}" height="{H}" fill="url(#sea)"/>
 <rect width="{W}" height="{H}" fill="url(#wave)"/>
-<path d="{grid}" fill="none" stroke="#e8f4ee" stroke-opacity=".6" stroke-width="1.2"/>
-<path fill="url(#land)" stroke="#8d8a5e" stroke-width=".9" stroke-linejoin="round" d="{''.join(land)}"/>
+<path d="{grid}" fill="none" stroke="#e8f8ff" stroke-opacity=".35" stroke-width="1.2"/>
+<path fill="url(#land)" stroke="#f8f4d8" stroke-width="1.4" stroke-linejoin="round" d="{''.join(land)}"/>
 <rect width="{W}" height="{H}" fill="url(#age)"/>
-<g opacity=".5" fill="none" stroke="#4d6b6b" stroke-width="2"><circle cx="905" cy="78" r="40"/><circle cx="905" cy="78" r="31"/></g>
-<text x="905" y="83" font-family="Georgia,serif" font-size="13" font-weight="700" text-anchor="middle" fill="#4d6b6b" opacity=".55">PIK! TOUR</text>
-<path d="M820 60q10-6 20 0t20 0t20 0M820 74q10-6 20 0t20 0t20 0M820 88q10-6 20 0t20 0t20 0M820 102q10-6 20 0t20 0t20 0" fill="none" stroke="#4d6b6b" stroke-opacity=".45" stroke-width="2"/>
+
+
+<path d="M820 60q10-6 20 0t20 0t20 0M820 74q10-6 20 0t20 0t20 0M820 88q10-6 20 0t20 0t20 0M820 102q10-6 20 0t20 0t20 0" fill="none" stroke="#fff" stroke-opacity="0" stroke-width="2"/>
 <g fill="none" stroke="#2e4a56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".75"><path d="M150 520q8-8 16 0q8-8 16 0"/><path d="M180 545q6-6 12 0q6-6 12 0"/><path d="M640 520q8-8 16 0q8-8 16 0"/><path d="M455 120q6-6 12 0q6-6 12 0"/></g>
 <g transform="translate(92 600)"><circle r="46" fill="#f2e8cc" fill-opacity=".55" stroke="#4d5a52" stroke-width="1.5"/><circle r="36" fill="none" stroke="#4d5a52" stroke-width="1" stroke-dasharray="2 3"/><path d="M0-42L7 0 0 42-7 0z" fill="#304b5a"/><path d="M0-42L7 0H-7z" fill="#b8452a"/><path d="M-42 0L0-7 42 0 0 7z" fill="#5b6b63"/><path d="M-24-24L3-3 24 24-3 3z" fill="#7d8b82" opacity=".8"/><path d="M24-24L3 3-24 24-3-3z" fill="#7d8b82" opacity=".8"/><circle r="4" fill="#f2e8cc" stroke="#304b5a"/>
 <g font-family="Georgia,serif" font-size="13" fill="#304b5a" text-anchor="middle"><text y="-51">N</text><text y="62">S</text><text x="56" y="5">E</text><text x="-56" y="5">W</text></g></g>
-<rect x="9" y="9" width="982" height="672" fill="none" stroke="#f4ead2" stroke-width="2.5" stroke-dasharray="10 7" opacity=".85"/>
+
 </svg>'''
 open(out,'w').write(svg)
 print(len(svg))
