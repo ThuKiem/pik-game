@@ -746,6 +746,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
      <div id="suCurrent" aria-live="polite"></div>
      <button data-step="1" id="suNext"></button>
     </div>
+    <div id="suTrait" aria-live="polite"></div>
    </div>
    <div id="mateBox" hidden><div class="lbl">Đồng đội</div><div class="opp" id="mates"></div></div>
   <div class="lbl" id="oppL">Đối thủ</div>
@@ -2737,9 +2738,9 @@ function renderRosterSlider(){
  $('suIndex').textContent=prefs.dbl?(roles.indexOf(suRole)+1)+'/3':(index+1)+'/'+keys.length;
  for(const [id,delta] of [['suPrev',-1],['suCurrent',0],['suNext',1]]){
   const key=keys[(index+delta+keys.length)%keys.length],el=$(id);
-  const img=document.createElement('img');img.src=AV(key);img.alt='';
+  const img=document.createElement('img');img.src=IMG(key);img.alt='';
   const name=document.createElement('span');name.textContent=CH[key].name;
-  if(!delta){const desc=document.createElement('small');desc.textContent=TRAIT[key].note;name.append(desc)}
+  if(!delta)$('suTrait').textContent=TRAIT[key].note;
   el.replaceChildren(img,name);
  }
 }

@@ -134,11 +134,11 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-notes li::before{content:"✦ ";color:#f5b21e}
 .wt-app .wt-pick-ttl{display:block;margin:2px 0 -4px;font:800 15px "Be Vietnam Pro",sans-serif;color:var(--ink)}
 .wt-app .wt-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wt-app .wt-pick button{position:relative;display:grid;justify-items:center;gap:3px;padding:5px 4px 6px;min-height:96px;font-size:13px;border:2px solid #fff;border-radius:14px;
- background:linear-gradient(180deg,#ffffffd9,#e2f0fcd9);box-shadow:0 3px 8px #23578f22}
-.wt-app .wt-pick img{width:100%;max-width:74px;aspect-ratio:1;border-radius:10px;object-fit:cover;object-position:50% 18%;background:#dff1ff}
+.wt-app .wt-pick button{position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0;width:100%;aspect-ratio:1/1.04;min-height:82px;padding:0;font-size:clamp(13px,1.4vw,18px);border:2px solid #fff;border-radius:14px;background:#e9eef5;box-shadow:0 3px 8px #23578f22}
+.wt-app .wt-pick img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover;object-position:50% 8%}
+.wt-app .wt-pick button span{position:relative;width:100%;padding:16px 2px 5px;line-height:1.2;color:white;text-shadow:0 1px 3px #031330;background:linear-gradient(transparent,#071c40e6 78%);border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 .wt-app .wt-pick button[aria-pressed=true]{border-color:#ffc23a;background:linear-gradient(180deg,#fff6d6,#ffe6a6);box-shadow:0 0 0 2px #ffdd7a,0 4px 12px #f5a51e55}
-.wt-app .wt-pick button[aria-pressed=true]::after{content:"★";position:absolute;right:-5px;top:-7px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(180deg,#ffb12e,#f06a1c);color:#fff;font-size:13px;border:1.5px solid #fff}
+.wt-app .wt-pick button[aria-pressed=true]::after{content:"★";position:absolute;right:2px;top:2px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:linear-gradient(180deg,#ffb12e,#f06a1c);color:#fff;font-size:13px;border:1.5px solid #fff}
 .wt-app .wt-note{color:#c92a12;font-weight:800}
 
 /* danh sách */
@@ -249,7 +249,6 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-app.night .wt-crew small{background:#ffffff1f;border-color:#9fc3ff99;color:#cfe2ff}
 .wt-app.night .wt-p-room .wt-cover h2,.wt-app.night.wt-p-room .wt-card .wt-cover h2{color:#fff}
 .wt-app.night.wt-p-room .wt-card .wt-cover span{color:#cfdcf5}
-.wt-app .wt-pick~.wt-pick{grid-template-columns:repeat(5,1fr)}
 
 /* điện thoại dọc */
 @media(max-width:720px) and (orientation:portrait){
@@ -305,8 +304,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-table small{font-size:12px}
  .wt-notes{font-size:12px}
  .wt-app .wt-pick{gap:6px}
- .wt-app .wt-pick button{min-height:78px;padding:4px 3px 5px;font-size:12px}
- .wt-app .wt-pick img{max-width:56px}
+ .wt-app .wt-pick button{min-height:74px;font-size:12px}
  .wt-crew img{width:46px;height:46px}
  .wt-crew strong{font-size:16px}
  .wt-p-room .wt-card .wt-cover{min-height:170px}
@@ -345,7 +343,6 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-p-room .wt-card .wt-cover{min-height:170px;background:linear-gradient(90deg,#0b2347e0 0,#0b234799 38%,#0b234700 62%),var(--art) center 50%/cover no-repeat;align-content:center;padding-left:18px}
  .wt-p-room .wt-card .wt-cover b{position:static;margin-bottom:4px}
  .wt-p-room .wt-card .wt-cover h2{font-size:30px}
- .wt-p-room .wt-pick{grid-template-columns:repeat(6,1fr)}
 
  .wt-pass>div{gap:14px}
  .wt-pass button{min-height:150px}
