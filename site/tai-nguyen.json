@@ -1,11 +1,11 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 23952088,
+ "byte": 23952211,
  "so_tep": 184,
- "bam_ds": "353a777e797f7f1e",
+ "bam_ds": "de917b678bba9853",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
-  ["./",692557,"23913623fb89d0b5"],
+  ["./",692552,"ba651b7d57592563"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2169,"4d3b3170cf580642"],
   ["ngoai-tuyen.js",28829,"01c9886dd6a89636"],
@@ -16,7 +16,7 @@
   ["world-tour-preview.mjs",2102,"e180ad5fd5cd48c7"],
   ["world-tour-rewards.mjs",15600,"6a94cfeda27fe0b1"],
   ["world-tour-tran.mjs",3114,"b183c5b1c1613cd0"],
-  ["world-tour-ui.mjs",15601,"816d43e3ed89a390"],
+  ["world-tour-ui.mjs",15603,"553b983a73c9f4e3"],
   ["world-tour.mjs",21080,"924f1a167fc6b97d"],
   ["clips.json",429451,"363f72e972e5dfb1"],
   ["doi/calls.mjs",1082,"2c82503d42f0b8bd"],
@@ -181,12 +181,12 @@
   ["items/vot-song.png",32520,"f584dc087fda811a"],
   ["items/vot-vang.png",32257,"ea2b2ab797767eb5"],
   ["sanh-sport.css",34664,"dfb6ca1d85e9084e"],
-  ["sport-b.css",52781,"0052107815b93fb1"],
-  ["sport-man-con.css",45963,"79273f831aec79ea"],
+  ["sport-b.css",52968,"e8eb4190ea0bab7e"],
+  ["sport-man-con.css",45793,"878a21e984fd28df"],
   ["sport-tran-dau.css",37777,"3ae3a04befdcaa65"],
   ["sport-trang-phu.css",6209,"55b87f47a27a4a1e"],
   ["sport-ui.css",37006,"eb359cf9bdbb62d4"],
   ["world-tour-preview.html",449,"0df3dcadf5b51ca2"],
-  ["world-tour-ui.css",36821,"6d0ae6dc57d4e58c"]
+  ["world-tour-ui.css",36930,"c9039a2bcee0ada1"]
  ]
 }

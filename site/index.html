@@ -746,6 +746,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
      <div id="suCurrent" aria-live="polite"></div>
      <button data-step="1" id="suNext"></button>
     </div>
+    <div id="suTrait" aria-live="polite"></div>
    </div>
    <div id="mateBox" hidden><div class="lbl">Đồng đội</div><div class="opp" id="mates"></div></div>
   <div class="lbl" id="oppL">Đối thủ</div>
@@ -982,7 +983,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.172</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.173</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2737,9 +2738,9 @@ function renderRosterSlider(){
  $('suIndex').textContent=prefs.dbl?(roles.indexOf(suRole)+1)+'/3':(index+1)+'/'+keys.length;
  for(const [id,delta] of [['suPrev',-1],['suCurrent',0],['suNext',1]]){
   const key=keys[(index+delta+keys.length)%keys.length],el=$(id);
-  const img=document.createElement('img');img.src=AV(key);img.alt='';
+  const img=document.createElement('img');img.src=IMG(key);img.alt='';
   const name=document.createElement('span');name.textContent=CH[key].name;
-  if(!delta){const desc=document.createElement('small');desc.textContent=TRAIT[key].note;name.append(desc)}
+  if(!delta)$('suTrait').textContent=TRAIT[key].note;
   el.replaceChildren(img,name);
  }
 }
