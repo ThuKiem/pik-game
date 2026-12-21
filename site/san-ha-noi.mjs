@@ -27,29 +27,36 @@ export function hanoiArt(T, h) {
     const face = plane(o, len, .72, banM, 0, .46, .06); face.rotation.x = -.24;
     box(o, len, .72, .04, banBack, 0, .46, 0).rotation.x = -.24;
     box(o, len, .06, .5, banBack, 0, .03, -.14);
+    return o;
   }
-  for (const s of [-1, 1]) for (const z of [-6.4, -3.6, -.8, 2, 4.8]) banner(s * (side + 3.4), z, -s * Math.PI / 2);
-  for (const x of [-5.4, -2.7, 0, 2.7, 5.4]) banner(x, -(half + 3.3), 0);
+  // hàng rào băng rôn sát hai đường biên dọc và ba tấm ngay sau vạch cuối sân bên kia (như ảnh mẫu)
+  for (const s of [-1, 1]) for (let k = 0; k < 9; k++) { const z = -10.4 + k * 1.95; banner(s * (side + 1.6 + (z + 10.4) * .035), z, -s * (Math.PI / 2 - .5), 1.9).scale.setScalar(.85); }
+  for (const x of [-2.3, 0, 2.3]) banner(x, -(half + 1), 0, 2.2).scale.setScalar(.75);
 
   // ---- khán đài ghế gỗ ba bậc hai bên, khán giả cổ vũ ----
   const wood = std(0x9a6b3f, .8), woodD = std(0x5e3d22, .85), legM = std(0x2f5d3a, .6, .3);
   const shirt = [0xe4572e, 0x2f6fb8, 0xf5b301, 0x22a06b, 0xffffff, 0xf472b6, 0x7dd3fc, 0xfde68a, 0xa3e635], fans = [];
   for (const s of [-1, 1]) {
     for (let r = 0; r < 4; r++) {
-      const x = s * (side + 5.2 + r * 1.05), y = .45 + r * .38, len = L + 1.5;
-      // bục đứng của hàng (bê tông nhạt) và băng ghế gỗ có lưng
-      box(g, 1.05, y - .25, len, std(0xc9c2b4, .9), x, (y - .25) / 2, -.6);
-      box(g, .42, .07, len, wood, x - s * .18, y, -.6);
-      box(g, .06, .32, len, woodD, x + s * .02, y + .2, -.6);
-      for (let z = -half; z <= half; z += 2.4) box(g, .38, .26, .06, legM, x - s * .18, y - .12, z);
-      for (let k = 0; k < 18; k++) {
-        if ((k * 7 + r * 5 + (s > 0 ? 3 : 0)) % 10 > 6) continue;
-        const z = -half + .3 + k * (len - .6) / 17 - .6;
-        fans.push([x - s * .18, y + .42, z, shirt[(k * 5 + r * 3 + (s > 0 ? 2 : 0)) % shirt.length]]);
+      const x = s * (side + 2.3 + r * .72), y = .32 + r * .24, len = 17;
+      // bục đứng của hàng (bê tông nhạt) và băng ghế gỗ có lưng; khán đài chạy từ sau vạch cuối bên kia tới gần camera
+      const ZC = -3.6;
+      box(g, .74, y - .2, len, std(0xc9c2b4, .9), x, (y - .2) / 2, ZC);
+      box(g, .34, .06, len, wood, x - s * .14, y, ZC);
+      box(g, .05, .24, len, woodD, x + s * .04, y + .15, ZC);
+      for (let z = ZC - len / 2; z <= ZC + len / 2; z += 2.4) box(g, .3, .2, .05, legM, x - s * .14, y - .1, z);
+      for (let k = 0; k < 22; k++) {
+        if ((k * 7 + r * 5 + (s > 0 ? 3 : 0)) % 10 > 7) continue;
+        const z = ZC - len / 2 + .3 + k * (len - .6) / 21;
+        fans.push([x - s * .14, y + .29, z, shirt[(k * 5 + r * 3 + (s > 0 ? 2 : 0)) % shirt.length]]);
       }
     }
+    // người đứng cổ vũ phía sau khán đài
+    for (let k = 0; k < 14; k++) if (k % 3 !== 1) fans.push([s * (side + 5.6), 1.05, -11 + k * 1.15, shirt[(k * 3 + (s > 0 ? 1 : 0)) % shirt.length]]);
   }
-  crowdInst(g, fans);
+  // khán giả nhỏ hơn cỡ thật một chút như ảnh mẫu (nhóm thu nhỏ, vẫn nhún và giơ tay khi có điểm)
+  const CS = .7, cg = new T.Group(); cg.scale.setScalar(CS); g.add(cg);
+  crowdInst(cg, fans.map(f => [f[0] / CS, f[1] / CS, f[2] / CS, f[3]])); g.userData.crowd = cg.userData.crowd;
 
   // ---- bảng điểm HANOI TOUR 0 - 0 ở góc xa bên phải ----
   {
@@ -59,13 +66,11 @@ export function hanoiArt(T, h) {
       x.fillStyle = '#fff6e4'; x.font = '900 30px "Exo 2",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('HANOI TOUR', w / 2, 24);
       x.fillStyle = '#ffd34d'; x.font = '900 64px "Exo 2",sans-serif'; x.fillText('0 - 0', w / 2, 106);
     });
-    const o = new T.Group(); o.position.set(side + 2.6, 0, -(half + 2.6)); o.rotation.y = -.35; g.add(o);
+    const o = new T.Group(); o.position.set(side + 1.7, 0, -(half + 2.4)); o.rotation.y = -.2; o.scale.setScalar(.55); g.add(o);
     box(o, 2.1, 1.35, .16, std(0x1c2530, .6, .3), 0, 1.65, 0);
     plane(o, 2, 1.25, new T.MeshBasicMaterial({ map: sT }), 0, 1.65, .09);
     for (const u of [-.7, .7]) box(o, .1, 1.1, .1, std(0x2a3038, .5, .4), u, .55, 0);
   }
-  refChair(g, -(side + 1.6), .6, Math.PI / 2, { fr: 0x2f5d3a, met: .3, seat: 0xc8322b, cap: 0x7a1f1a });
-  courtside(g, side + 2.2, 2.4, -Math.PI / 2);
 
   // ---- lối đi lát gạch sau sân, lan can sắt xanh đậm bên hồ, cột đèn ----
   const pave = cTex(128, 128, (x, w, hh) => {
@@ -73,9 +78,9 @@ export function hanoiArt(T, h) {
     for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * 32); x.lineTo(w, i * 32); x.stroke(); }
     for (let j = 0; j < 4; j++) for (let i = 0; i <= 4; i++) { const a = i * 32 + (j % 2) * 16; x.beginPath(); x.moveTo(a, j * 32); x.lineTo(a, j * 32 + 32); x.stroke(); }
   }, [40, 3]);
-  const walk = new T.Mesh(new T.PlaneGeometry(140, 7), new T.MeshStandardMaterial({ map: pave, roughness: .95 }));
-  walk.rotation.x = -Math.PI / 2; walk.position.set(0, .006, -(half + 7.2)); g.add(walk);
-  const iron = std(0x1f3d33, .5, .4), RZ = -(half + 10.4);
+  const walk = new T.Mesh(new T.PlaneGeometry(140, 6.2), new T.MeshStandardMaterial({ map: pave, roughness: .95 }));
+  walk.rotation.x = -Math.PI / 2; walk.position.set(0, .006, -(half + 4.2)); g.add(walk);
+  const iron = std(0x1f3d33, .5, .4), RZ = -(half + 7.3);
   box(g, 140, .08, .08, iron, 0, 1.05, RZ); box(g, 140, .06, .06, iron, 0, .55, RZ); box(g, 140, .5, .5, std(0x8f8a80, .9), 0, .1, RZ + .2);
   for (let x = -70; x <= 70; x += .9) box(g, .04, 1.05, .04, iron, x, .55, RZ);
   for (let x = -70; x <= 70; x += .9) { const r = new T.Mesh(new T.TorusGeometry(.14, .02, 4, 10), iron); r.position.set(x + .45, .8, RZ); g.add(r); }
@@ -91,12 +96,12 @@ export function hanoiArt(T, h) {
     const gr = x.createLinearGradient(0, 0, 0, hh); gr.addColorStop(0, '#8cc7b4'); gr.addColorStop(1, '#5fa58e'); x.fillStyle = gr; x.fillRect(0, 0, w, hh);
     for (let i = 0; i < 260; i++) { const a = (i * 7919) % w, b = (i * 104729) % hh; x.fillStyle = i % 3 ? 'rgba(255,255,255,.22)' : 'rgba(40,110,90,.25)'; x.fillRect(a, b, 10 + (i % 4) * 6, 2); }
   }, [10, 6]);
-  const lake = new T.Mesh(new T.PlaneGeometry(160, 60), new T.MeshStandardMaterial({ map: waterT, roughness: .25, metalness: .15 }));
-  lake.rotation.x = -Math.PI / 2; lake.position.set(0, .012, RZ - 30.2); g.add(lake);
+  const lake = new T.Mesh(new T.PlaneGeometry(200, 100), new T.MeshStandardMaterial({ map: waterT, roughness: .25, metalness: .15 }));
+  lake.rotation.x = -Math.PI / 2; lake.position.set(0, .012, RZ - 50.2); g.add(lake);
 
   // ---- Tháp Rùa trên đảo cỏ ----
   {
-    const TX = -12.5, TZ = -23, o = new T.Group(); o.position.set(TX, 0, TZ); o.scale.setScalar(1.3); g.add(o);
+    const TX = -4.2, TZ = -28, o = new T.Group(); o.position.set(TX, 0, TZ); o.scale.setScalar(.5); g.add(o);
     const isl = new T.Mesh(new T.CylinderGeometry(3.4, 3.9, .5, 28), std(0x5ea64e, 1)); isl.scale.set(1.35, 1, .8); isl.position.y = .05; o.add(isl);
     const wallT = cTex(128, 128, (x, w, hh) => {
       x.fillStyle = '#d9d4c8'; x.fillRect(0, 0, w, hh); x.fillStyle = 'rgba(90,85,75,.18)'; for (let i = 0; i < 40; i++) x.fillRect((i * 37) % w, (i * 53) % hh, 18, 3);
@@ -121,8 +126,8 @@ export function hanoiArt(T, h) {
   // ---- cầu Thê Húc đỏ cong dẫn tới đền Ngọc Sơn ----
   {
     const red = std(0xc23a2b, .6), redD = std(0x8f251c, .7), deck = std(0xa4523a, .8);
-    const A = new T.Vector3(10, 0, RZ - .4), B = new T.Vector3(16.5, 0, -27.5), n = 18;
-    const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, p = A.clone().lerp(B, t); p.y = .9 + Math.sin(t * Math.PI) * 2.2; pts.push(p); }
+    const A = new T.Vector3(15.5, 0, -24), B = new T.Vector3(8.2, 0, -45), n = 18;
+    const pts = []; for (let i = 0; i <= n; i++) { const t = i / n, p = A.clone().lerp(B, t); p.y = .7 + Math.sin(t * Math.PI) * 1.6; pts.push(p); }
     for (let i = 0; i < n; i++) {
       const a = pts[i], b = pts[i + 1], m = a.clone().add(b).multiplyScalar(.5), len = a.distanceTo(b);
       const seg = new T.Mesh(new T.BoxGeometry(2.6, .22, len + .05), deck); seg.position.copy(m); seg.lookAt(b); g.add(seg);
@@ -135,7 +140,7 @@ export function hanoiArt(T, h) {
       if (i % 4 === 2) { const leg = new T.Mesh(new T.BoxGeometry(2.2, m.y, .3), redD); leg.position.set(m.x, m.y / 2 - .1, m.z); leg.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); g.add(leg); }
     }
     // đền Ngọc Sơn: nền đá, cột đỏ, mái ngói hai tầng đầu đao
-    const o = new T.Group(); o.position.set(19.5, 0, -31.5); o.rotation.y = -.45; g.add(o);
+    const o = new T.Group(); o.position.set(7.2, 0, -49); o.rotation.y = -.1; o.scale.setScalar(.45); g.add(o);
     box(o, 9, .9, 7, std(0x9a958a, .9), 0, .45, 0);
     for (const x of [-3.2, -1.1, 1.1, 3.2]) for (const z of [-2, 2]) { const c = new T.Mesh(new T.CylinderGeometry(.2, .2, 3, 10), red); c.position.set(x, 2.4, z); o.add(c); }
     box(o, 7.4, .3, 5, redD, 0, 3.95, 0);
@@ -168,8 +173,8 @@ export function hanoiArt(T, h) {
       plane(o, w, hh, t, 0, hh / 2, d / 2 + .02);
       const r = new T.Mesh(new T.CylinderGeometry(.01, (w / 2 + .3) * Math.SQRT2, 2.6, 4, 1), roofR); r.rotation.y = Math.PI / 4; r.scale.set(1, 1, (d / 2 + .3) / (w / 2 + .3)); r.position.y = hh + 1.3; o.add(r);
     };
-    house(-24, -50, 16, 13, 9); house(-5, -54, 13, 15, 9); house(12, -52, 14, 12, 9); house(32, -50, 13, 16, 9); house(-42, -47, 12, 11, 9, .3);
-    for (const x of [-34, -15, 3, 22, 42]) leafyTree(g, x, -44, 1.5, (x / 7) | 0);
+    house(-26, -112, 12, 8, 6); house(-7, -116, 14, 9, 6); house(22, -112, 12, 7.5, 6); house(40, -110, 11, 8, 6); house(-44, -108, 11, 7, 6, .2); house(6, -124, 9, 6, 6);
+    for (const x of [-36, -16, 3, 14, 31, 50]) leafyTree(g, x, -103, 1.6, (x / 7) | 0); for (const x of [-30, -10, 22, 40]) leafyTree(g, x, -96, 1.2, (x / 5) | 0);
   }
 
   // ---- cây đa, liễu rủ bên hồ, phượng đỏ bên phải ----
@@ -190,16 +195,15 @@ export function hanoiArt(T, h) {
     const cols = [0xff6a2b, 0xf24d1f, 0xff8b3d, 0x5fb04a].map(c => std(c, 1));
     let k = 0; t.traverse(m => { if (m.isMesh && m.geometry.type === 'IcosahedronGeometry') m.material = cols[(k++) % 4]; });
   };
-  for (const z of [-4, 4]) leafyTree(g, -(side + 11), z, 1.25, z > 0 ? 3 : 7);
-  leafyTree(g, -(side + 13), -12, 1.4, 1); leafyTree(g, -(side + 14.5), 11, 1.2, 4);
-  willow(-(side + 15), RZ + 1.4, 1.05); willow(-27, RZ + 1, 1.1); willow(-35, RZ + 1.6, 1);
-  for (const z of [-11, -2, 7]) flame(side + 12, z, 1.2, (z + 20) | 0);
-  flame(side + 14, 14, 1.1, 3); flame(30, RZ + 1.8, 1.05, 6);
+  // cây đa lớn che góc trái, liễu rủ bên hồ, phượng đỏ che góc phải (như ảnh mẫu)
+  leafyTree(g, -11.3, -17.8, 2.3, 1); leafyTree(g, -14, -8, 1.8, 5); leafyTree(g, -(side + 9), 3, 1.6, 3);
+  leafyTree(g, -9, -27, 1.1, 2); leafyTree(g, -17, -26, 1.3, 6);
+  flame(10.5, -13, 2.1, 6); flame(12, -4, 1.7, 2); flame(11.2, -27, 1.3, 4); flame(side + 9, 5, 1.5, 3);
 
   // nắng sáng, trời xanh có mây (ảnh trời chung troi-ngay.jpg)
   return {
     g, skyImg: 'san/troi-ngay.jpg', sky: [[0, '#2f86e0'], [.44, '#a8d8f8'], [.52, '#f1f8ff'], [1, '#f1f8ff']],
-    fog: [0xdcecf2, 50, 160], hemi: [0xffffff, 0x7fa07a, 1.15], sun: [0xfff1d8, 2.6, -6, 15, 8],
+    fog: [0xdcecf2, 120, 320], hemi: [0xffffff, 0x7fa07a, 1.15], sun: [0xfff1d8, 2.6, -6, 15, 8],
     ground: 0xd3cbb9, surr: 0x4caa58, court: 0x3b8fd8, kit: 0x5cbc62, exp: 1.04
   };
 }
