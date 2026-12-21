@@ -1,5 +1,5 @@
 // Khán giả dạng thẻ hình (21/12, anh Trung chọn "tranh xa, 3D gần"): mỗi người là một tấm hình cắt từ dải khán giả vẽ tay
-// (nền xanh đã bỏ, xem scripts/cat-khan-gia.py), đứng thẳng trên bậc khán đài 3D và luôn xoay mặt về phía camera quanh trục đứng,
+// (nền xanh đã bỏ, xem scripts/cat-khan-gia-luoi.py), đứng thẳng trên bậc khán đài 3D và luôn xoay mặt về phía camera quanh trục đứng,
 // nên nhìn góc nào cũng không méo. Thân trên nhún nhẹ liên tục và bật lên khi có điểm (cheer từ 0 tới 1), ghế giữ nguyên.
 // Tất cả thẻ của một tấm atlas gộp thành một mesh, xoay và nhún trong shader nên rất nhẹ.
 //

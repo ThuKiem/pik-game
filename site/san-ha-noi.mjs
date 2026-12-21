@@ -4,14 +4,15 @@
 // - Cảnh xa sau vạch cuối sân (Hồ Gươm, Tháp Rùa, cầu Thê Húc, đền Ngọc Sơn, nhà Pháp, cây, trời, hàng băng rôn cuối sân):
 //   ảnh mẫu bản rộng 21:9 (Gemini nới hai bên), dán lên tấm nền đứng ở z ≈ -11 đặt đúng góc nhìn của ảnh (san-nen-anh.mjs).
 //   Camera ảnh khớp bằng vạch sân (scripts/khop-camera-anh.py) gần trùng camera trong trận nên cảnh xa, cây đa, phượng gần như không lệch.
-// - Phía gần dựng 3D theo bố cục ảnh: mặt cỏ, hàng băng rôn hai bên dán hình băng rôn cắt từ ảnh (san/bang-ron-ha-noi.png),
-//   bậc khán đài, lối lát gạch. Khán giả là người vẽ tay cắt từ hai dải nền xanh (san/khan-gia-ha-noi.webp, khan-gia-the.mjs),
+// - Phía gần dựng 3D theo bố cục ảnh: mặt cỏ, biển quảng cáo chữ A hai bên vẽ lại theo ảnh (đỏ HANOI TOUR, kem hoa văn, đỏ cờ đuôi nheo),
+//   bậc khán đài, lối lát gạch. Khán giả là 24 người Gemini vẽ riêng từng người, đủ tay chân, nền xanh (san/khan-gia-ha-noi.webp, khan-gia-the.mjs),
 //   ngồi ghế gỗ khung xanh như ảnh, luôn quay mặt về camera nên không méo, nhún khi có điểm.
 import { paintedScene } from './san-nen-anh.mjs';
 import { cardCrowd } from './khan-gia-the.mjs';
 
-// 24 người cắt từ hai dải khán giả (scripts/cat-khan-gia.py): [x, y, rộng, cao trong atlas, rộng m, cao m, neo]
-const FANS = { src: 'san/khan-gia-ha-noi.webp', w: 2048, h: 649, cells: [[0,0,175,326,0.719,1.341,0.49],[177,0,160,309,0.656,1.272,0.458],[339,0,149,289,0.611,1.188,0.586],[490,0,136,316,0.558,1.3,0.427],[628,0,150,329,0.616,1.353,0.486],[780,0,139,304,0.57,1.252,0.537],[921,0,166,332,0.683,1.364,0.577],[1089,0,131,313,0.539,1.288,0.478],[1222,0,118,269,0.486,1.105,0.535],[1342,0,143,322,0.589,1.323,0.538],[1487,0,114,307,0.469,1.264,0.467],[1603,0,210,327,0.864,1.344,0.566],[1815,0,183,309,0.753,1.269,0.467],[0,334,123,290,0.506,1.191,0.535],[125,334,141,260,0.581,1.069,0.554],[268,334,133,293,0.547,1.205,0.596],[403,334,151,308,0.622,1.266,0.466],[556,334,142,315,0.586,1.295,0.516],[700,334,171,310,0.703,1.277,0.542],[873,334,136,297,0.561,1.222,0.464],[1011,334,127,239,0.522,0.983,0.551],[1140,334,168,306,0.691,1.256,0.534],[1310,334,134,293,0.55,1.206,0.477],[1446,334,170,315,0.7,1.295,0.529]] };
+// 24 người Gemini vẽ riêng từng người trên ghế băng riêng, nền xanh (4 tấm lưới 3x2, scripts/cat-khan-gia-luoi.py):
+// [x, y, rộng, cao trong atlas, rộng m, cao m, neo]
+const FANS = { src: 'san/khan-gia-ha-noi.webp', w: 2048, h: 1252, cells: [[0,0,236,312,0.982,1.299,0.5],[238,0,235,270,0.98,1.127,0.5],[475,0,236,300,0.982,1.251,0.5],[713,0,236,298,0.982,1.243,0.5],[951,0,235,253,0.98,1.052,0.5],[1188,0,236,312,0.982,1.299,0.5],[1426,0,259,308,1.081,1.283,0.5],[1687,0,260,297,1.083,1.239,0.5],[0,314,259,311,1.081,1.295,0.5],[261,314,260,299,1.083,1.247,0.5],[523,314,260,300,1.083,1.249,0.5],[785,314,260,308,1.083,1.282,0.5],[1047,314,259,299,1.081,1.247,0.5],[1308,314,260,293,1.083,1.22,0.5],[1570,314,259,301,1.081,1.253,0.5],[0,627,260,300,1.083,1.251,0.5],[262,627,260,300,1.085,1.249,0.5],[524,627,260,308,1.083,1.283,0.5],[786,627,259,310,1.081,1.293,0.5],[1047,627,260,290,1.083,1.207,0.5],[1309,627,259,310,1.081,1.293,0.5],[1570,627,259,271,1.081,1.129,0.5],[0,939,259,313,1.081,1.303,0.5],[261,939,259,242,1.081,1.01,0.5]] };
 
 export function hanoiArt(T, h) {
   const { W, L, box, std, cTex, cheer = () => 0 } = h;
@@ -33,18 +34,66 @@ export function hanoiArt(T, h) {
   const paveM = new T.MeshStandardMaterial({ map: paveT, roughness: .95 });
   for (const s of [-1, 1]) { const p = new T.Mesh(new T.PlaneGeometry(9, 28), paveM); p.rotation.x = -Math.PI / 2; p.position.set(s * (side + 6.2), .004, -1); p.receiveShadow = true; g.add(p); }
 
-  // ---- hàng băng rôn hai bên: hình băng rôn cắt từ ảnh mẫu (đỏ HANOI TOUR, kem hoa văn, đỏ cờ đuôi nheo) ----
-  const banT = new T.TextureLoader().load('san/bang-ron-ha-noi.png'); banT.colorSpace = T.SRGBColorSpace; banT.anisotropy = 4; banT.wrapS = T.RepeatWrapping;
-  const banBack = std(0x7a2a22, .85);
-  const PANEL = 6.6; // ba tấm (đỏ, kem, đỏ cờ) dài 6,6 m
-  for (const s of [-1, 1]) {
-    const len = 20.4, cz = -.9, x = s * (side + 1.4);
-    const o = new T.Group(); o.position.set(x, 0, cz); o.rotation.y = -s * Math.PI / 2; g.add(o);
-    const t = banT.clone(); t.needsUpdate = true; t.repeat.set(len / PANEL, 1);
-    const f = new T.Mesh(new T.PlaneGeometry(len, .66), new T.MeshBasicMaterial({ map: t, toneMapped: false }));
-    f.position.set(0, .36, .04); f.rotation.x = -.12; o.add(f);
-    box(o, len, .66, .05, banBack, 0, .36, 0).rotation.x = -.12;
-    box(o, len, .05, .45, banBack, 0, .025, -.16);
+  // ---- biển quảng cáo chữ A hai bên (như ảnh mẫu): mỗi bên hai cụm ba tấm, tấm nghiêng ra sau, hai đầu là tam giác đỏ sẫm ----
+  // cụm gần (từ camera ra): đỏ cờ đuôi nheo, kem hoa văn, đỏ HANOI TOUR; cụm xa (sau lưới): đỏ HANOI TOUR, kem hoa văn, đỏ HANOI TOUR.
+  // Vị trí đo từ ảnh rộng (scripts/diem-anh-ra-san.py): chân mặt trước ở x ≈ ±4,75; cụm gần z 6,35 → 0,2; cụm xa z -1,9 → -9,3.
+  const RED = '#cc5240', CREAM = '#efdca8', INK = '#c0392b';
+  const signTex = kind => {
+    const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 300; const x = cv.getContext('2d'), w = 1024, hh = 300;
+    const bg = kind === 'cream' ? CREAM : RED, fg = kind === 'cream' ? INK : CREAM;
+    x.fillStyle = bg; x.fillRect(0, 0, w, hh);
+    // hoa văn góc kiểu chữ triện (đường vuông xoắn)
+    x.strokeStyle = fg; x.lineWidth = 5; x.lineCap = 'square';
+    const key = (cx, cy, sx, sy) => { x.beginPath(); x.moveTo(cx, cy + sy * 54); x.lineTo(cx, cy); x.lineTo(cx + sx * 54, cy);
+      x.moveTo(cx + sx * 14, cy + sy * 40); x.lineTo(cx + sx * 14, cy + sy * 14); x.lineTo(cx + sx * 40, cy + sy * 14); x.lineTo(cx + sx * 40, cy + sy * 28); x.lineTo(cx + sx * 26, cy + sy * 28); x.stroke(); };
+    key(16, 16, 1, 1); key(w - 16, 16, -1, 1); key(16, hh - 16, 1, -1); key(w - 16, hh - 16, -1, -1);
+    x.strokeStyle = 'rgba(0,0,0,.18)'; x.lineWidth = 6; x.strokeRect(3, 3, w - 6, hh - 6);
+    if (kind === 'tour') {
+      x.fillStyle = fg; x.font = '900 150px "Arial Narrow", Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.save(); x.translate(w / 2, hh / 2 + 6); x.scale(.86, 1); x.fillText('HANOI TOUR', 0, 0); x.restore();
+    } else if (kind === 'cream') {
+      x.strokeStyle = INK; x.fillStyle = INK;
+      const dia = cx => { for (const [r, lw] of [[78, 14], [42, 10]]) { x.lineWidth = lw; x.beginPath(); x.moveTo(cx, 150 - r); x.lineTo(cx + r * .8, 150); x.lineTo(cx, 150 + r); x.lineTo(cx - r * .8, 150); x.closePath(); x.stroke(); } };
+      dia(250); dia(w - 250);
+      // chữ hình mái đình ở giữa
+      const cx = w / 2; x.lineWidth = 16; x.lineJoin = 'round'; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(cx - 92, 92); x.quadraticCurveTo(cx - 40, 78, cx, 52); x.quadraticCurveTo(cx + 40, 78, cx + 92, 92); x.stroke();
+      x.beginPath(); x.moveTo(cx - 70, 126); x.lineTo(cx + 70, 126); x.moveTo(cx - 84, 166); x.lineTo(cx + 84, 166); x.stroke();
+      x.beginPath(); x.moveTo(cx - 34, 166); x.lineTo(cx - 38, 220); x.quadraticCurveTo(cx - 44, 246, cx - 72, 252);
+      x.moveTo(cx + 34, 166); x.lineTo(cx + 36, 238); x.quadraticCurveTo(cx + 40, 254, cx + 68, 250); x.stroke();
+      x.fillRect(cx - 8, 100, 16, 26);
+    } else {
+      // dây cờ đuôi nheo võng giữa tấm
+      const y0 = 40, sag = 46, n = 9;
+      const yAt = t => y0 + sag * 4 * t * (1 - t);
+      x.strokeStyle = CREAM; x.lineWidth = 5; x.beginPath();
+      for (let i = 0; i <= 40; i++) { const t = i / 40; x.lineTo(40 + t * (w - 80), yAt(t)); } x.stroke();
+      for (let i = 0; i < n; i++) {
+        const t0 = (i + .12) / n, t1 = (i + .88) / n, tm = (i + .5) / n, X = t => 40 + t * (w - 80);
+        x.fillStyle = i % 2 ? '#f2a46e' : CREAM; x.beginPath(); x.moveTo(X(t0), yAt(t0)); x.lineTo(X(t1), yAt(t1)); x.lineTo(X(tm), yAt(tm) + 92); x.closePath(); x.fill();
+      }
+    }
+    const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
+  };
+  const faceM = {}; for (const k of ['tour', 'cream', 'flags']) faceM[k] = new T.MeshBasicMaterial({ map: signTex(k), toneMapped: false });
+  const backM = new T.MeshBasicMaterial({ color: 0xa8402f, toneMapped: false }), capM = new T.MeshBasicMaterial({ color: 0x9a3528, toneMapped: false, side: T.DoubleSide });
+  const SH = .62, SD = .3; // cao 0,62 m, chân mặt trước cách chân mặt sau 0,6 m (mỗi mặt nghiêng ra 0,3 m)
+  const aFrame = (s, za, zb, kind) => {
+    // s = -1 trái, 1 phải; mặt trước quay vào sân; za gần camera, zb xa
+    const xf = s * 4.75, xt = xf + s * SD, xb = xf + s * 2 * SD;
+    const quadG = (p) => { const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+      geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); geo.setIndex([0, 1, 2, 0, 2, 3]); geo.computeVertexNormals(); return geo; };
+    // mặt trước: u chạy từ đầu gần tới đầu xa (bên trái nhìn từ sân là đầu xa với khán đài trái) để chữ không bị ngược
+    const [z0, z1] = s < 0 ? [za, zb] : [zb, za];
+    const front = new T.Mesh(quadG([xf, 0, z0, xf, 0, z1, xt, SH, z1, xt, SH, z0]), faceM[kind]);
+    front.material.side = T.DoubleSide; g.add(front);
+    g.add(new T.Mesh(quadG([xb, 0, z1, xb, 0, z0, xt, SH, z0, xt, SH, z1]), backM));
+    for (const z of [za, zb]) { const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute([xf, 0, z, xb, 0, z, xt, SH, z], 3)); geo.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, .5, 1], 2)); geo.computeVertexNormals(); g.add(new T.Mesh(geo, capM)); }
+  };
+  const groups = [[6.35, .2, ['flags', 'cream', 'tour']], [-1.9, -9.3, ['tour', 'cream', 'tour']]];
+  for (const s of [-1, 1]) for (const [za, zb, kinds] of groups) {
+    const step = (zb - za) / 3, gap = .05 * Math.sign(step);
+    kinds.forEach((k, i) => aFrame(s, za + i * step, za + (i + 1) * step - gap, k));
   }
 
   // ---- khán đài bốn hàng hai bên (như ảnh: hàng đầu ngồi sát lối lát gạch, các hàng sau cao dần), khán giả vẽ tay ngồi ghế gỗ khung xanh ----
@@ -61,7 +110,7 @@ export function hanoiArt(T, h) {
     }
     rows.push({ x, y, z0: Z1 - r * .3, z1: Z0 + .2, flip: s > 0, start: (r * 7 + (s > 0 ? 5 : 0)) % 24 });
   }
-  const fans = cardCrowd(T, g, FANS, rows, { scale: .78, gap: 1.2, skip: .12 });
+  const fans = cardCrowd(T, g, FANS, rows, { scale: .8, gap: 1.06, skip: .08 });
   g.userData.crowd = t => fans.update(t, cheer());
 
   return {
