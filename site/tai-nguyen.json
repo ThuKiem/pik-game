@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 19206566,
+ "byte": 19206657,
  "so_tep": 160,
- "bam_ds": "8d12eb5038aa9c9f",
+ "bam_ds": "a4159a48bb29627c",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["./",691474,"90635ccfb44c18ee"],
@@ -163,6 +163,6 @@
   ["sport-trang-phu.css",6209,"55b87f47a27a4a1e"],
   ["sport-ui.css",37006,"eb359cf9bdbb62d4"],
   ["world-tour-preview.html",449,"0df3dcadf5b51ca2"],
-  ["world-tour-ui.css",35550,"7794140e79d0e990"]
+  ["world-tour-ui.css",35641,"4a11ac9bc68f1b5a"]
  ]
 }
