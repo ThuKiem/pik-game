@@ -112,7 +112,7 @@ export function mountTour(root,initial,actions,opts={}){
    const best=result.best??e.best,gain=champ?'Vô địch':result.won?'Thắng '+result.roundName:result.roundName;
    return `<article class="wt-finish${result.won?'':' lost'}">
     <h3 class="${result.won?'':'lost'}" aria-label="${result.won?'Chiến thắng':'Kết thúc trận'}"><span aria-hidden="true">${result.won?'Chiến thắng!':'Kết thúc trận'}</span></h3>
-    <div class="wt-hero" aria-hidden="true"><img alt="" src="cards/${encodeURIComponent(who)}.jpg">${result.won?'<i>🏆</i>':''}</div>
+    <div class="wt-hero${result.won?' cup':''}" aria-hidden="true">${result.won?`<img alt="" class="cup" src="san/wt-thang-${encodeURIComponent(who)}.png" onerror="this.parentNode.classList.remove('cup');this.className='';this.src='cards/${encodeURIComponent(who)}.jpg'">`:`<img alt="" src="cards/${encodeURIComponent(who)}.jpg">`}</div>
     <div class="wt-res"><b>${esc(e.name)} · ${esc(result.roundName)}</b>${champ?'<em class="wt-badge" aria-hidden="true">VÔ ĐỊCH</em>':''}
      <span class="wt-gain">+ ${esc(gain)} +${result.pointsGained} điểm</span>
      ${result.pointsGained>0?`<span class="wt-best">★ Kỷ lục mới: ${number(best)} / ${number(e.max)} ★</span>`:''}
