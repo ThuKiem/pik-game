@@ -444,7 +444,7 @@
   transition: width 220ms cubic-bezier(.2, .8, .2, 1);
 }
 
-/* Hàng 2 nút tách biệt dưới chân nhân vật: < Ian > và Vợt Chuẩn > */
+/* Hàng 2 nút tách biệt dưới chân nhân vật: < Lynh > và Vợt Chuẩn > */
 #home.sp-home .sp-ctrls {
   flex: none;
   width: 100%;

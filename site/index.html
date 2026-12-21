@@ -17,7 +17,7 @@
 <script src="cai-game.js"></script>
 <script src="may-app.js"></script>
 <script src="ngoai-tuyen.js"></script>
-<meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Truu, Lyn, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
+<meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Trung, Hân, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -828,7 +828,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    <details class="menu-group" name="help-timing">
     <summary>Thả nút đúng lúc</summary>
     <div class="group-content">
-     <p><b>Canh nhịp.</b> Bóng bay tới thì có vòng trắng quanh bóng co dần. Vòng chạm mép bóng thì sáng vàng: thả nút lúc này được chữ "Chuẩn!". Thả trước là Sớm, giữ tới khi vòng tắt là Muộn. Khoảng Chuẩn cơ bản là 0,40 giây ở mức Vừa, 0,28 giây ở Khó và 0,18 giây ở Pro. Moon được thêm 40%, Ian được thêm 15%. Mức Pro không có vòng, chỉ có vợt sáng. Tắt vòng ở Cài đặt.</p>
+     <p><b>Canh nhịp.</b> Bóng bay tới thì có vòng trắng quanh bóng co dần. Vòng chạm mép bóng thì sáng vàng: thả nút lúc này được chữ "Chuẩn!". Thả trước là Sớm, giữ tới khi vòng tắt là Muộn. Khoảng Chuẩn cơ bản là 0,40 giây ở mức Vừa, 0,28 giây ở Khó và 0,18 giây ở Pro. Moon được thêm 40%, Lynh được thêm 15%. Mức Pro không có vòng, chỉ có vợt sáng. Tắt vòng ở Cài đặt.</p>
      <p><b>Tự canh nhịp</b> (Cài đặt, chỉ kiểu 5 nút, mức Dễ, Vừa, Khó; mức Pro không dùng). Chỉ cần chạm chọn cú, nhân vật tự vung đúng lúc.</p>
     </div>
    </details>
@@ -982,7 +982,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.166</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.167</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1484,7 +1484,7 @@ const MAP=[['Hips','Hips'],['Chest','Spine2'],['Neck','Neck'],['Head','Head']];
 for(const s of['Left','Right'])MAP.push([s+'Shoulder',s+'Arm',s+'ForeArm'],[s+'Elbow',s+'ForeArm',s+'Hand'],[s+'Wrist',s+'Hand',s+'HandMiddle1'],[s+'Hip',s+'UpLeg',s+'Leg'],[s+'Knee',s+'Leg',s+'Foot'],[s+'Ankle',s+'Foot',s+'ToeBase']);
 
 // ---------- anime characters (Tripo GLB, Mixamo rig) ----------
-const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Truu',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Lyn',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},ian:{name:'Ian',age:'15 tuổi',h:1.60,file:'ian.vrm'},kens:{name:'Kens',age:'17 tuổi',h:1.70,file:'kens.glb'},minh:{name:'Minh',age:'34 tuổi',h:1.72,file:'minh.glb'},lan:{name:'Lan',age:'35 tuổi',h:1.64,file:'lan.glb'}};
+const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},truu:{name:'Trung',age:'25 tuổi',h:1.75,file:'truu.glb'},lyn:{name:'Hân',age:'10 tuổi',h:1.38,file:'lyn.glb'},su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},ian:{name:'Lynh',age:'15 tuổi',h:1.60,file:'ian.vrm'},kens:{name:'Hưng',age:'17 tuổi',h:1.70,file:'kens.glb'},minh:{name:'Minh',age:'34 tuổi',h:1.72,file:'minh.glb'},lan:{name:'Lan',age:'35 tuổi',h:1.64,file:'lan.glb'}};
 const loader=new GLTFLoader();
 // nhân vật VRoid (.vrm): xương người theo chuẩn VRM -> tên kiểu Mixamo dùng trong game
 loader.register(p=>new VRMLoaderPlugin(p,{autoUpdateHumanBones:false}));
@@ -4718,7 +4718,7 @@ function lookPrep(c){if(c.look8)return c.look8;
   const srt=[...cnt].sort((a,b)=>b[1]-a[1]),mk=k=>{const mem=hist[z].filter(([h,s,l])=>(chr(s,l)<.1?'n'+Math.round(l*5):'c'+Math.round(h*18)%18)===k);
    const ls=mem.map(m=>m[2]).sort((a,b)=>a-b),hs=mem.map(m=>m[0]).sort((a,b)=>a-b);return{neutral:!!k&&k[0]==='n',h:hs[hs.length>>1]||0,l:ls[ls.length>>1]||.5,key:k,n:mem.length}};
   base[z]=mk(srt[0]&&srt[0][0]);
-  // vải hai màu chính (áo Kens trắng chuyển xanh): giữ cả màu thứ hai nếu đủ nhiều và khác hẳn
+  // vải hai màu chính (áo Hưng trắng chuyển xanh): giữ cả màu thứ hai nếu đủ nhiều và khác hẳn
   if(srt[1]&&srt[1][1]>srt[0][1]*.3&&srt[1][0][0]!==srt[0][0][0])base[z].alt=mk(srt[1][0])}
  base.skin=[...skinK];base.hair=[...hairK];
  let sh=null;const smp=c.vrm&&mat.shadeMultiplyTexture;if(smp&&smp.image){const si=smp.image,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const cx2=cv2.getContext('2d',{willReadFrequently:true});cx2.drawImage(si,0,0,W,H);sh={cv:cv2,cx:cx2,src:cx2.getImageData(0,0,W,H),map:smp,tex:null}}

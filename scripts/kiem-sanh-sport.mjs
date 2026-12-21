@@ -31,7 +31,7 @@ const prefsOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('p
 { const { page, errs } = await open({ me: 'ian', ai: 'moon', dbl: false });
   await page.click('#pcRoster button[data-char=moon]');
   const p = await prefsOf(page);
-  check('sảnh đơn: chọn đối thủ Moon thì Ian thành đối thủ', p.me === 'moon' && p.ai === 'ian', p);
+  check('sảnh đơn: chọn đối thủ Moon thì Lynh thành đối thủ', p.me === 'moon' && p.ai === 'ian', p);
   await page.click('#pcRoster button[data-char=lyn]');
   const q = await prefsOf(page);
   check('sảnh đơn: chọn người ngoài đội hình thì giữ đối thủ', q.me === 'lyn' && q.ai === 'ian', q);
@@ -42,13 +42,13 @@ const prefsOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('p
 { const { page, errs } = await open({ me: 'ian', mate: 'moon', ai: 'lyn', ai2: 'su', dbl: true });
   await page.click('#pcRoster button[data-char=moon]');
   const p = await prefsOf(page);
-  check('sảnh đôi: chọn đồng đội Moon thì Ian thành đồng đội, đối thủ giữ nguyên', p.me === 'moon' && p.mate === 'ian' && p.ai === 'lyn' && p.ai2 === 'su', p);
+  check('sảnh đôi: chọn đồng đội Moon thì Lynh thành đồng đội, đối thủ giữ nguyên', p.me === 'moon' && p.mate === 'ian' && p.ai === 'lyn' && p.ai2 === 'su', p);
   await page.click('#pcRoster button[data-char=su]');
   const q = await prefsOf(page);
   check('sảnh đôi: chọn đối thủ 2 Su thì Moon thành đối thủ 2', q.me === 'su' && q.mate === 'ian' && q.ai === 'lyn' && q.ai2 === 'moon', q);
   await page.click('#pcRoster button[data-char=lyn]');
   const r = await prefsOf(page);
-  check('sảnh đôi: chọn đối thủ 1 Lyn thì Su thành đối thủ 1', r.me === 'lyn' && r.mate === 'ian' && r.ai === 'su' && r.ai2 === 'moon', r);
+  check('sảnh đôi: chọn đối thủ 1 Hân thì Su thành đối thủ 1', r.me === 'lyn' && r.mate === 'ian' && r.ai === 'su' && r.ai2 === 'moon', r);
   check('sảnh đôi: không lỗi trang', !errs.length, errs);
   await page.close(); }
 
@@ -83,10 +83,10 @@ for (const [dbl, vp] of [[false, { width: 1280, height: 800 }], [true, { width: 
 { const { page, errs } = await open({ me: 'truu', mate: 'moon', ai: 'lyn', ai2: 'su', dbl: true });
   await page.evaluate(() => document.getElementById('hMe').click());
   await page.waitForTimeout(500);
-  await page.evaluate(() => { const c = [...document.querySelectorAll('#cards button, #cards [data-k]')].find((x) => /Lyn/i.test(x.textContent)); c && c.click(); });
+  await page.evaluate(() => { const c = [...document.querySelectorAll('#cards button, #cards [data-k]')].find((x) => /Hân/i.test(x.textContent)); c && c.click(); });
   await page.evaluate(() => document.getElementById('pBack').click());
   const p = await prefsOf(page);
-  check('chọn Lyn rồi Hủy: đội hình đôi giữ nguyên', p.me === 'truu' && p.mate === 'moon' && p.ai === 'lyn' && p.ai2 === 'su', p);
+  check('chọn Hân rồi Hủy: đội hình đôi giữ nguyên', p.me === 'truu' && p.mate === 'moon' && p.ai === 'lyn' && p.ai2 === 'su', p);
   check('Hủy: không lỗi trang', !errs.length, errs);
   await page.close(); }
 
