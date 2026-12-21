@@ -6,13 +6,13 @@
 //   Camera ảnh khớp bằng vạch sân (scripts/khop-camera-anh.py) gần trùng camera trong trận nên cảnh xa, cây đa, phượng gần như không lệch.
 // - Phía gần dựng 3D theo bố cục ảnh: mặt cỏ, biển quảng cáo chữ A hai bên vẽ lại theo ảnh (đỏ HANOI TOUR, kem hoa văn, đỏ cờ đuôi nheo),
 //   bậc khán đài, lối lát gạch. Khán giả là 24 người Gemini vẽ riêng từng người, đủ tay chân, nền xanh (san/khan-gia-ha-noi.webp, khan-gia-the.mjs),
-//   ngồi ghế gỗ khung xanh như ảnh, luôn quay mặt về camera nên không méo, nhún khi có điểm.
+//   ngồi trên hàng ghế băng 3D gỗ khung xanh như ảnh, luôn quay mặt về camera nên không méo, nhún khi có điểm.
 import { paintedScene } from './san-nen-anh.mjs';
 import { cardCrowd } from './khan-gia-the.mjs';
 
-// 24 người Gemini vẽ riêng từng người trên ghế băng riêng, nền xanh (4 tấm lưới 3x2, scripts/cat-khan-gia-luoi.py):
-// [x, y, rộng, cao trong atlas, rộng m, cao m, neo]
-const FANS = { src: 'san/khan-gia-ha-noi.webp', w: 2048, h: 1252, cells: [[0,0,236,312,0.982,1.299,0.5],[238,0,235,270,0.98,1.127,0.5],[475,0,236,300,0.982,1.251,0.5],[713,0,236,298,0.982,1.243,0.5],[951,0,235,253,0.98,1.052,0.5],[1188,0,236,312,0.982,1.299,0.5],[1426,0,259,308,1.081,1.283,0.5],[1687,0,260,297,1.083,1.239,0.5],[0,314,259,311,1.081,1.295,0.5],[261,314,260,299,1.083,1.247,0.5],[523,314,260,300,1.083,1.249,0.5],[785,314,260,308,1.083,1.282,0.5],[1047,314,259,299,1.081,1.247,0.5],[1308,314,260,293,1.083,1.22,0.5],[1570,314,259,301,1.081,1.253,0.5],[0,627,260,300,1.083,1.251,0.5],[262,627,260,300,1.085,1.249,0.5],[524,627,260,308,1.083,1.283,0.5],[786,627,259,310,1.081,1.293,0.5],[1047,627,260,290,1.083,1.207,0.5],[1309,627,259,310,1.081,1.293,0.5],[1570,627,259,271,1.081,1.129,0.5],[0,939,259,313,1.081,1.303,0.5],[261,939,259,242,1.081,1.01,0.5]] };
+// 24 người Gemini vẽ riêng từng người ngồi trên ghế vô hình (không vẽ ghế), nền xanh, 4 tấm lưới 3x2 (scripts/cat-khan-gia-luoi.py);
+// người ngồi lên hàng ghế băng 3D. [x, y, rộng, cao trong atlas, rộng m, cao m, neo giữa hông]
+const FANS = { src: 'san/khan-gia-ha-noi.webp', w: 2048, h: 625, cells: [[0,0,147,307,0.613,1.277,0.516],[149,0,139,246,0.579,1.023,0.566],[290,0,125,296,0.521,1.232,0.523],[417,0,106,294,0.442,1.225,0.577],[525,0,126,218,0.525,0.909,0.553],[653,0,140,307,0.583,1.281,0.497],[795,0,155,305,0.645,1.27,0.465],[952,0,196,304,0.818,1.268,0.431],[1150,0,174,296,0.726,1.234,0.623],[1326,0,157,312,0.653,1.3,0.543],[1485,0,180,248,0.751,1.033,0.647],[1667,0,140,310,0.583,1.292,0.487],[1809,0,182,302,0.76,1.26,0.611],[0,314,136,298,0.568,1.24,0.629],[138,314,142,295,0.593,1.228,0.531],[282,314,149,304,0.619,1.268,0.494],[433,314,180,248,0.749,1.033,0.648],[615,314,140,311,0.583,1.294,0.488],[757,314,147,307,0.613,1.277,0.516],[906,314,125,288,0.519,1.198,0.568],[1033,314,149,302,0.619,1.26,0.58],[1184,314,131,241,0.546,1.003,0.583],[1317,314,149,303,0.619,1.262,0.496],[1468,314,108,208,0.45,0.867,0.538]] };
 
 export function hanoiArt(T, h) {
   const { W, L, box, std, cTex, cheer = () => 0 } = h;
@@ -123,18 +123,23 @@ export function hanoiArt(T, h) {
   // ---- khán đài bốn hàng hai bên (như ảnh: hàng đầu ngồi sát lối lát gạch, các hàng sau cao dần), khán giả vẽ tay ngồi ghế gỗ khung xanh ----
   // vị trí đo từ ảnh rộng bằng camera ảnh (scripts/diem-anh-ra-san.py): chân hàng đầu ở x ≈ ±6, từ z ≈ 5,6 (gần camera) tới cuối sân
   const Z0 = -10.4, Z1 = 5.6, SL = Z1 - Z0, SZ = (Z0 + Z1) / 2, rows = [];
-  const plank = std(0xa77b4f, .8), frame = std(0x2f6b45, .6, .2);
+  const plank = std(0xa77b4f, .8), frame = std(0x2f6b45, .6, .2), SEAT = .42;
   for (const s of [-1, 1]) for (let r = 0; r < 4; r++) {
-    const x = s * (side + 2.9 + r * .7), y = r * .34;
-    // hàng sau đứng trên sàn ván gỗ khung sắt xanh để hở như khán đài trong ảnh
-    if (r) {
-      box(g, .72, .05, SL, plank, x, y - .025, SZ);
-      box(g, .04, .06, SL, frame, x + s * .34, y - .08, SZ);
-      for (let z = Z0; z <= Z1 + .01; z += SL / 10) for (const e of [-.32, .32]) box(g, .05, y - .05, .05, frame, x + e, (y - .05) / 2, z);
+    const x = s * (side + 2.9 + r * .7), y = r * .42, zA = Z1 - r * .3, zB = Z0 + .2, len = zA - zB, zc = (zA + zB) / 2;
+    // hàng ghế băng liền như ảnh: mặt ghế ván gỗ cao 0,42 m trên chỗ để chân, khung sắt xanh; hàng sau có sàn ván để chân
+    box(g, .3, .05, len, plank, x + s * .12, y + SEAT, zc);
+    box(g, .04, .07, len, frame, x + s * .12 - s * .13, y + SEAT - .06, zc);
+    for (let z = zB; z <= zA + .01; z += len / 9) {
+      for (const e of [-.11, .11]) box(g, .04, SEAT - .03, .04, frame, x + s * .12 + e, y + (SEAT - .03) / 2, z);
+      box(g, .26, .04, .04, frame, x + s * .12, y + .12, z);
     }
-    rows.push({ x, y, z0: Z1 - r * .3, z1: Z0 + .2, flip: s > 0, start: (r * 7 + (s > 0 ? 5 : 0)) % 24 });
+    if (r) {
+      box(g, .72, .05, len, plank, x, y - .025, zc);
+      for (let z = zB; z <= zA + .01; z += len / 9) for (const e of [-.32, .32]) box(g, .05, y - .05, .05, frame, x + e, (y - .05) / 2, z);
+    }
+    rows.push({ x, y, z0: zA, z1: zB, flip: s > 0, start: (r * 7 + (s > 0 ? 5 : 0)) % 24 });
   }
-  const fans = cardCrowd(T, g, FANS, rows, { scale: .8, gap: 1.06, skip: .08 });
+  const fans = cardCrowd(T, g, FANS, rows, { scale: .86, gap: 1.35, skip: .1, pull: .3 });
   g.userData.crowd = t => fans.update(t, cheer());
 
   return {
