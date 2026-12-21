@@ -275,3 +275,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 20/12 23:05 (Claude giao diện): mở #158 World Tour vẽ lại theo 31 ảnh mẫu (world-tour-ui.css/mjs, màu đất 2 svg bản đồ). Không đổi world-tour.mjs / rewards / app. Chờ Trung duyệt. Còn thiếu: ảnh sân Singapore/Tokyo/Paris/New York, bản đồ giấy cổ.
 - Codex nhận theo yêu cầu Trung: tăng tương phản thông báo nổi khi đánh bóng (.pop trong sport-tran-dau.css), nhánh codex/thong-bao-san.
 - Codex nhận theo Trung: mặt sân và hàng cây Công viên trong park-art.mjs, nhánh codex/cong-vien. #159 chỉ sửa nhãn nổi, nút điều khiển đã khôi phục.
+- 21/12 07:45 (giao diện) #158 030e303: bản đồ thế giới từ Natural Earth (world-atlas, Trung đồng ý), font Playfair Display, ảnh 4 sân quốc tế site/san/wt-*.jpg, scripts/ban-do-the-gioi.py (script mới, chỉ sinh SVG). Không chạm luật/điểm.
