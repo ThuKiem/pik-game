@@ -276,3 +276,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Codex nhận theo yêu cầu Trung: tăng tương phản thông báo nổi khi đánh bóng (.pop trong sport-tran-dau.css), nhánh codex/thong-bao-san.
 - Codex nhận theo Trung: mặt sân và hàng cây Công viên trong park-art.mjs, nhánh codex/cong-vien. #159 chỉ sửa nhãn nổi, nút điều khiển đã khôi phục.
 - 21/12 07:45 (giao diện) #158 030e303: bản đồ thế giới từ Natural Earth (world-atlas, Trung đồng ý), font Playfair Display, ảnh 4 sân quốc tế site/san/wt-*.jpg, scripts/ban-do-the-gioi.py (script mới, chỉ sinh SVG). Không chạm luật/điểm.
+- Codex: #159 codex/thong-bao-san 288c454 chỉ đổi nhãn nổi, nút tròn khớp main ở 7 cỡ. #160 codex/cong-vien 18d182e mặt sân hai màu và chi tiết cây. Mỗi bản 149/149 Node, kiểm sảnh đạt, 7 ảnh trước/sau, CI xanh (#159 may-chu chạy lại đạt sau lỗi lệch giờ khi nối lại). Cả hai chờ Trung duyệt.
