@@ -6,8 +6,9 @@
 // atlas: { src, w, h, cells } với mỗi ô [x, y, w, h (điểm ảnh trong atlas), rộng m, cao m, neo] (neo: vị trí giữa ghế, tỉ lệ theo bề rộng)
 // rows: [{ x, y, z0, z1, flip, start }]: một hàng ghế dọc trục z từ z0 (gần camera) tới z1 (xa), chân thẻ ở độ cao y;
 //   flip lật ngang hình (khán đài bên phải nhìn sang trái), start: ô bắt đầu (các hàng khác nhau cho đỡ lặp).
+// pull: kéo thẻ về phía camera (mét) để người luôn nằm trước ghế 3D mình ngồi; dx: dời thẻ ra phía sân (hàng trái +x).
 // Trả về { mesh, update(t, cheer) }.
-export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0 } = {}) {
+export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0, pull = 0, dx = 0 } = {}) {
   const tex = new T.TextureLoader().load(atlas.src);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   const ctr = [], crn = [], uv = [], ph = [], pos = [], idx = [];
@@ -25,7 +26,7 @@ export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0 } 
         let u0 = ax / atlas.w, u1 = (ax + aw) / atlas.w; if (r.flip) [u0, u1] = [u1, u0];
         const v0 = 1 - (ay + ah) / atlas.h, v1 = 1 - ay / atlas.h, p = rand() * 6.283;
         for (const [cx, cy, uu, vv] of [[x0, 0, u0, v0], [x1, 0, u1, v0], [x1, h, u1, v1], [x0, h, u0, v1]]) {
-          ctr.push(r.x, r.y, z); crn.push(cx, cy, h); uv.push(uu, vv); ph.push(p); pos.push(r.x, r.y + cy, z);
+          ctr.push(r.x + (r.flip ? -dx : dx), r.y, z); crn.push(cx, cy, h); uv.push(uu, vv); ph.push(p); pos.push(r.x, r.y + cy, z);
         }
         idx.push(q, q + 1, q + 2, q, q + 2, q + 3); q += 4;
       }
@@ -39,11 +40,11 @@ export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0 } 
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   geo.setAttribute('ph', new T.Float32BufferAttribute(ph, 1));
   geo.setIndex(idx);
-  const U = { map: { value: tex }, uT: { value: 0 }, uCheer: { value: 0 } };
+  const U = { map: { value: tex }, uT: { value: 0 }, uCheer: { value: 0 }, uPull: { value: pull } };
   const mat = new T.ShaderMaterial({
     uniforms: U,
     vertexShader: `
-      uniform float uT, uCheer; attribute vec3 ctr, crn; attribute float ph; varying vec2 vUv;
+      uniform float uT, uCheer, uPull; attribute vec3 ctr, crn; attribute float ph; varying vec2 vUv;
       void main() {
         vUv = uv;
         vec3 wc = (modelMatrix * vec4(ctr, 1.0)).xyz, d = cameraPosition - wc; d.y = 0.0;
@@ -52,6 +53,8 @@ export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0 } 
         float up = smoothstep(0.36, 0.62, crn.y / crn.z);
         float bob = sin(uT * 1.6 + ph) * 0.012 + uCheer * abs(sin(uT * 8.0 + ph)) * 0.13;
         vec3 p = wc + rt * crn.x + vec3(0.0, crn.y + bob * up, 0.0);
+        // kéo cả thẻ về phía camera uPull mét rồi thu nhỏ đúng tỉ lệ: trên màn hình không đổi, nhưng thẻ nằm trước mặt ghế 3D của chính nó
+        float D = length(wc - cameraPosition); p = cameraPosition + (p - cameraPosition) * max(0.05, (D - uPull) / D);
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: `
