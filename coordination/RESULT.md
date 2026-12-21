@@ -279,3 +279,5 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - Codex: #159 codex/thong-bao-san 288c454 chỉ đổi nhãn nổi, nút tròn khớp main ở 7 cỡ. #160 codex/cong-vien 18d182e mặt sân hai màu và chi tiết cây. Mỗi bản 149/149 Node, kiểm sảnh đạt, 7 ảnh trước/sau, CI xanh (#159 may-chu chạy lại đạt sau lỗi lệch giờ khi nối lại). Cả hai chờ Trung duyệt.
 - 21/12 08:20 (giao diện) mở #161 World Tour phương án 2 (nhánh claude/world-tour-pa2 từ #158). Chỉ world-tour-ui.mjs/.css, site/san/wt-bg-*.jpg. Không chạm luật/điểm.
 - 21/12 10:48 (giao diện) gộp #161 World Tour phương án 2 vào main (36289a9) theo lệnh 'gộp' của Trung. #158 (phương án 1) vẫn mở.
+
+- 21/12 PR #162 (claude/nut-world-tour-sanh, giao diện): nút WORLD TOUR ở sảnh theo phong cách World Tour mới. Sửa site/sport-b.css (khối cuối, #hTourSlot), thêm site/san/wt-nut-sanh.jpg. Chờ Trung gộp.
