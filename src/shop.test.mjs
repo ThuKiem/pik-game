@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createTryOn } from '../site/shop/try-on.mjs';
 import { catalog, listShop, dailyIds, quote, DAY } from '../site/shop-catalog.mjs';
 
 const now = Date.parse('2026-12-16T00:00:00+07:00');
@@ -50,4 +51,15 @@ test('chặn quá 60 ngày, đủ tiền thì chuyển vĩnh viễn', () => {
   assert.equal(q.permanent,true);
   assert.equal(q.expiresAt,null);
   assert.throws(()=>quote(neon,'bad',now,[]));
+});
+
+test('Thử đồ giữ nhân vật ở sảnh và chỉ dùng Moon khi mã không hợp lệ', () => {
+  for (const key of ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'constructor']) {
+    const image = { style: { setProperty(_, value) { this.offset = value; } } };
+    createTryOn(image, key, key);
+    const expected = key === 'constructor' ? 'moon' : key;
+    assert.equal(image.src, '../full/' + expected + '.webp');
+    assert.equal(image.alt, (key === 'constructor' ? 'Moon' : key) + ' thử trang phục');
+    assert.match(image.style.offset, /^-\d+%$/);
+  }
 });
