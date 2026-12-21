@@ -283,3 +283,4 @@ Nhỏ: ảnh đồng đội thiếu width/height; mô tả nút Pro bị dính c
 - 21/12 PR #162 (claude/nut-world-tour-sanh, giao diện): nút WORLD TOUR ở sảnh theo phong cách World Tour mới. Sửa site/sport-b.css (khối cuối, #hTourSlot), thêm site/san/wt-nut-sanh.jpg. Chờ Trung gộp.
 - 21/12 #162 đã gộp (6e0677e). PR #163 (claude/wt-ten-thanh-pho, giao diện): chặng quốc tế chỉ ghi tên thành phố, sửa site/world-tour-app.mjs. Chờ Trung gộp.
 - 21/12 #163 đã gộp (dfa5889).
+- 21/12 16:35 (giao diện) BÀN GIAO sang tài khoản khác theo yêu cầu Trung: xem coordination/BAN-GIAO-GIAO-DIEN.md. Mở: #164 sân Hà Nội (chờ gộp), nhánh claude/nhan-vat-minh-lan 047e1cd (Minh, Lan vào game, chưa PR; TRAIT tạm, chờ Claude Code viết chiêu ironwall/ernie), 7 sân World Tour còn lại.
