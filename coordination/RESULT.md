@@ -345,3 +345,6 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 ## 21/12 21:40 · Claude Code · #154 cập nhật main; kiểm migration cua_hang
 - **#154** (claude/danh-hieu-tour): gộp main aa13a4f (v.173), giữ appVer v.154, sinh lại tai-nguyen.json. Head 0575394. `node --test` 206/206; Chromium kiem-world-tour-ui 20/20; CI 6/6 xanh, không xung đột. Chờ Trung duyệt gộp.
 - **Migration 20261217100000_cua_hang.sql:** Trung cho phép kiểm chỉ đọc. Máy làm việc không vào được supabase.co (proxy chặn). Thử đọc bằng trình duyệt trên máy Trung (GET bảng catalog bằng khóa công khai) bị chế độ tự động chặn, nên chưa chạy truy vấn nào. Vẫn chưa xác nhận trực tiếp; chỉ có ghi chép của Codex trong REVIEW.md.
+- 21/12 21:26 Trung "duyệt hết":
+  - Gộp **#154** vào main (3f99ed5, PIK! v.154) sau CI 6/6.
+  - **Migration cua_hang đã có trên Supabase thật**: kiểm chỉ đọc qua trình duyệt trên máy Trung, khóa công khai, chỉ GET. `pik_shop_catalog` có 30 món đang bán; `pik_reward_catalog`, `pik_shop_rotation` có bảng, đang trống (migration không chèn dữ liệu vào hai bảng này); `pik_shop_deals('2026-12-21')` trả 5 món, giảm 20%. Không ghi gì lên Supabase. Đóng mục "xác nhận migration cua_hang".
