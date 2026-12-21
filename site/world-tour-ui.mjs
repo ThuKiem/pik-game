@@ -55,9 +55,8 @@ export function mountTour(root,initial,actions,opts={}){
    return `<div class="wt-rows">${model.events.map(e=>`<button data-event="${esc(e.id)}" aria-pressed="${e.id===chosen}" class="${tone(e)}"><i>${seq(e.tier)}</i><span>${esc(e.name)}<small>${esc(e.city)} · ${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)}</small></span><strong class="wt-mark ${tone(e)}">${tone(e)==='lock'?lockIc:''}${esc(caption(e))}</strong></button>`).join('')}</div>`;
  }
  function card(e,room){
-   // ảnh bìa: sân Việt Nam dùng ảnh sân thật; bốn chặng quốc tế dùng tranh riêng (Singapore theo mẫu, ba sân còn lại vẽ cùng kiểu)
-   const intl=['singapore','tokyo','paris','newyork'].find(k=>k===e.courtTarget)||({'singapore-open':'singapore','tokyo-masters':'tokyo','paris-invitational':'paris','world-finals':'newyork'})[e.id];
-   const art=intl?'san/wt-'+intl+'.jpg':['ciputra','park','lantern','hall'].includes(e.court)?'courts/'+e.court+'.jpg':'san/troi-dem.jpg';
+   // ảnh bìa: tranh sân của từng chặng (Trung vẽ bằng Gemini, 21/12), cùng thứ tự với ảnh nền
+   const art='san/wt-san-'+(BG[e.tier-1]||'ha-noi')+'.jpg';
    const crew=[e.lockedChar,e.lockedMate].filter(Boolean);
    const running=e.status==='dang-dau'&&e.lockedChar;
    const buttons=room&&live?liveButtons(e,running):room?(actions.example&&e.id===model.activeEventId&&!result?

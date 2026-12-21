@@ -91,7 +91,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-cover h2{font:900 italic clamp(26px,6.6vw,36px)/1.05 "Be Vietnam Pro",sans-serif;letter-spacing:-.3px}
 .wt-cover span{font-size:15px;font-weight:600}
 .wt-cover:after{content:"✦";position:absolute;right:14px;top:10px;font-size:22px;color:#fffbd6;text-shadow:0 0 10px #fff3a0}
-.wt-cover-lock{position:absolute;left:50%;top:44%;translate:-50% -50%;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,#ffe58a,#f2a91f);color:#7a3a00;box-shadow:0 4px 10px #00000055}
+.wt-cover-lock{position:absolute;left:50%;top:34%;translate:-50% -50%;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,#ffe58a,#f2a91f);color:#7a3a00;box-shadow:0 4px 10px #00000055}
 .wt-cover-lock svg{width:30px;height:30px;stroke-width:2.2}
 .wt-detail{display:grid;gap:12px;padding:12px 4px 4px}
 .wt-between{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;color:var(--ink)}
