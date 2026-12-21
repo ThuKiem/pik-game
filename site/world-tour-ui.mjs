@@ -13,7 +13,7 @@ const lockIc='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" widt
 // ảnh nền theo thành phố của chặng (tier 1..8); bản đồ Việt Nam, bản đồ quốc tế và hộ chiếu có ảnh riêng
 const BG=['ha-noi','da-nang','hoi-an','tp-hcm','singapore','tokyo','paris','new-york'];
 const starIc='<svg class="wt-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l2.9 6.1 6.7.8-4.9 4.6 1.3 6.6L12 17l-6 3.3 1.3-6.6-4.9-4.6 6.7-.8z"/></svg>';
-const backIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const backIc='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5l-7 7 7 7"/></svg>';
 const route=[
  [[27,17.35],[27,38.53],[27,54.71],[27,77.06]],
  // Singapore, Tokyo, Paris, New York: tọa độ thật trên bản đồ Miller (san/world-tour-world.svg)
