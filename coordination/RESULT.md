@@ -313,3 +313,6 @@ Luật chung: chỉ gộp khi Trung nhắn "gộp" hoặc "Duyệt"; mỗi PR đ
   - REVIEW.md ghi Codex đã áp dụng lên Supabase pik-game sau một lần thử ROLLBACK, không chạy lại, xác nhận 30 món và 5 ưu đãi.
   - Phiên Claude Code này **không truy cập Supabase thật, không chạy gì trên đó**. Xác nhận trực tiếp chưa làm. Trung hoặc Codex đối chiếu lịch sử migration trên Supabase khi tiện.
 - Trạng thái: PR #165 mở, chưa gộp. Chờ Trung nhắn "gộp" hoặc "Duyệt".
+
+- 21/12 18:55 (giao diện) mở #166 Minh và Lan vào game (claude/nhan-vat-minh-lan, head 0b61631, PIK! v.166). Ảnh Minh cầm cúp bản Gemini không râu (Trung chạy), nền 480x480. 203/203, kiem-sanh-sport và kiem-world-tour-ui đạt (script World Tour nay đếm 8 tay vợt), 5 màn x 7 cỡ không lỗi trang, không cuộn ngang, tư thế đánh mô phỏng đúng. Chưa đánh tay trên máy thật. Thứ tự gộp khi Trung cho phép: #166 trước, #165 (Claude Code, luật Iron Wall/Ernie, base claude/nhan-vat-minh-lan) sau; khi #166 gộp, #165 cần đổi base sang main và appVer giữ 165. Chỉ số TRAIT Minh/Lan vẫn tạm, chờ Trung chốt.
+- Lưu ý Codex: `site/shop/try-on.mjs` mới có 6 nhân vật; thêm Minh, Lan nếu Cửa hàng cần thử đồ cho hai người này (ảnh `full/minh|lan.webp`, mặt nạ `-m.png` đã có trên #166).
