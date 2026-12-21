@@ -19,11 +19,12 @@ export function hanoiArt(T, h) {
   const g = new T.Group();
   const half = L / 2, side = W / 2;
 
-  // ---- cảnh xa: ảnh mẫu bản rộng 2986x1280 (camera ảnh: cao 3,39 m, z 14,61, cúi 7,62°, góc nhìn dọc 36,7°) ----
-  const P = paintedScene(T, g, { src: 'san/nen-ha-noi.jpg', size: [2986, 1280], tex: [2048, 878], fade: .03,
+  // ---- cảnh xa: tranh Hồ Gươm không có sân (Gemini vẽ lại từ ảnh mẫu rộng, cùng góc nhìn) dán lên vòng trụ bán kính 28 m quanh chỗ
+  // camera ảnh mẫu (cao 3,39 m, z 14,61, cúi 7,62°, góc nhìn dọc 36,7°). Chân vòng là mép lối đi ven hồ trong tranh (hàng 655),
+  // nên trong trận thấy đúng tranh, còn ở sảnh camera xoay vòng vẫn thấy cảnh liền quanh sân.
+  const P = paintedScene(T, g, { src: 'san/nen-ha-noi.jpg', size: [2992, 1280], tex: [2048, 876], fade: .03,
     cam: { h: 3.39, z: 14.61, pitch: 7.62, fov: 36.69 } });
-  const ZB = -11.2; // sau hàng băng rôn cuối sân (bóng chết dừng ở z ≈ -10,7); chân tấm là chân hàng băng rôn trong ảnh (hàng 654)
-  P.wall(ZB, 90, 654);
+  P.ring(28, 655);
 
   // ---- lối lát gạch dưới khán đài hai bên ----
   const paveT = cTex(128, 128, (x, w, hh) => {
@@ -40,7 +41,7 @@ export function hanoiArt(T, h) {
   const RED = '#cc5240', CREAM = '#efdca8', INK = '#c0392b';
   const signTex = kind => {
     const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 300; const x = cv.getContext('2d'), w = 1024, hh = 300;
-    const bg = kind === 'cream' ? CREAM : RED, fg = kind === 'cream' ? INK : CREAM;
+    const light = kind === 'cream' || kind === 'flagsCream', bg = light ? CREAM : RED, fg = light ? INK : CREAM;
     x.fillStyle = bg; x.fillRect(0, 0, w, hh);
     // hoa văn góc kiểu chữ triện (đường vuông xoắn)
     x.strokeStyle = fg; x.lineWidth = 5; x.lineCap = 'square';
@@ -66,16 +67,16 @@ export function hanoiArt(T, h) {
       // dây cờ đuôi nheo võng giữa tấm
       const y0 = 40, sag = 46, n = 9;
       const yAt = t => y0 + sag * 4 * t * (1 - t);
-      x.strokeStyle = CREAM; x.lineWidth = 5; x.beginPath();
+      x.strokeStyle = light ? INK : CREAM; x.lineWidth = 5; x.beginPath();
       for (let i = 0; i <= 40; i++) { const t = i / 40; x.lineTo(40 + t * (w - 80), yAt(t)); } x.stroke();
       for (let i = 0; i < n; i++) {
         const t0 = (i + .12) / n, t1 = (i + .88) / n, tm = (i + .5) / n, X = t => 40 + t * (w - 80);
-        x.fillStyle = i % 2 ? '#f2a46e' : CREAM; x.beginPath(); x.moveTo(X(t0), yAt(t0)); x.lineTo(X(t1), yAt(t1)); x.lineTo(X(tm), yAt(tm) + 92); x.closePath(); x.fill();
+        x.fillStyle = light ? (i % 2 ? '#e8743b' : RED) : (i % 2 ? '#f2a46e' : CREAM); x.beginPath(); x.moveTo(X(t0), yAt(t0)); x.lineTo(X(t1), yAt(t1)); x.lineTo(X(tm), yAt(tm) + 92); x.closePath(); x.fill();
       }
     }
     const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t;
   };
-  const faceM = {}; for (const k of ['tour', 'cream', 'flags']) faceM[k] = new T.MeshBasicMaterial({ map: signTex(k), toneMapped: false });
+  const faceM = {}; for (const k of ['tour', 'cream', 'flags', 'flagsCream']) faceM[k] = new T.MeshBasicMaterial({ map: signTex(k), toneMapped: false });
   const backM = new T.MeshBasicMaterial({ color: 0xa8402f, toneMapped: false }), capM = new T.MeshBasicMaterial({ color: 0x9a3528, toneMapped: false, side: T.DoubleSide });
   const SH = .62, SD = .3; // cao 0,62 m, chân mặt trước cách chân mặt sau 0,6 m (mỗi mặt nghiêng ra 0,3 m)
   const aFrame = (s, za, zb, kind) => {
@@ -94,6 +95,29 @@ export function hanoiArt(T, h) {
   for (const s of [-1, 1]) for (const [za, zb, kinds] of groups) {
     const step = (zb - za) / 3, gap = .05 * Math.sign(step);
     kinds.forEach((k, i) => aFrame(s, za + i * step, za + (i + 1) * step - gap, k));
+  }
+
+  // ---- hàng biển đứng cuối sân (như ảnh: đỏ HANOI TOUR xen kem cờ đuôi nheo) và bảng điểm khung tối góc phải ----
+  {
+    const ZE = -half - 3.1, kinds = ['tour', 'flagsCream', 'tour', 'flagsCream', 'tour'], PW = 1.86, H0 = .1, BH = .6;
+    const post = std(0x5b2a20, .8);
+    kinds.forEach((k, i) => {
+      const cx = (i - 2) * (PW + .04);
+      const f = new T.Mesh(new T.PlaneGeometry(PW, BH), faceM[k]); f.position.set(cx, H0 + BH / 2, ZE + .03); g.add(f);
+      box(g, PW, BH, .05, backM, cx, H0 + BH / 2, ZE);
+      for (const e of [-.8, .8]) box(g, .06, H0 + BH, .06, post, cx + e, (H0 + BH) / 2, ZE - .05);
+    });
+    // bảng điểm: khung xanh đen trên hai cột, dòng HANOI TOUR và tỉ số 0 - 0 (như ảnh mẫu)
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 384; const x = cv.getContext('2d');
+    x.fillStyle = '#1d2a2a'; x.fillRect(0, 0, 512, 384); x.strokeStyle = '#3c4b4a'; x.lineWidth = 16; x.strokeRect(8, 8, 496, 368);
+    x.fillStyle = '#c94a3a'; x.fillRect(40, 34, 432, 92); x.fillStyle = '#f6e7c8'; x.font = '900 70px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('HANOI TOUR', 256, 82);
+    x.fillStyle = '#f4f1e6'; x.font = '900 150px Arial, sans-serif'; x.fillText('0', 150, 250); x.fillText('0', 362, 250); x.fillRect(236, 244, 40, 14);
+    const sbT = new T.CanvasTexture(cv); sbT.colorSpace = T.SRGBColorSpace; sbT.anisotropy = 4;
+    const sb = new T.Group(); sb.position.set(side + 1.3, 0, ZE - .6); sb.rotation.y = -.25; sb.scale.setScalar(.8); g.add(sb);
+    const face = new T.Mesh(new T.PlaneGeometry(1.2, .9), new T.MeshBasicMaterial({ map: sbT, toneMapped: false })); face.position.set(0, 1.55, .045); sb.add(face);
+    box(sb, 1.26, .96, .08, std(0x1d2a2a, .7), 0, 1.55, 0);
+    for (const e of [-.42, .42]) box(sb, .07, 1.1, .07, std(0x2a3434, .6, .3), e, .55, 0);
   }
 
   // ---- khán đài bốn hàng hai bên (như ảnh: hàng đầu ngồi sát lối lát gạch, các hàng sau cao dần), khán giả vẽ tay ngồi ghế gỗ khung xanh ----
