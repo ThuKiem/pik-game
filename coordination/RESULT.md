@@ -341,3 +341,7 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - `node --test src/*.test.*` 206/206. Giới hạn: mẫu 36–72 trận mỗi nhân vật, chưa vòng tròn đủ 8, chưa đánh đôi.
 - Chờ Trung duyệt gộp.
 - 21/12 20:52 Trung nhắn "gộp". Đã gộp #172 vào main (9516369, PIK! v.172) sau CI 6/6.
+
+## 21/12 21:40 · Claude Code · #154 cập nhật main; kiểm migration cua_hang
+- **#154** (claude/danh-hieu-tour): gộp main aa13a4f (v.173), giữ appVer v.154, sinh lại tai-nguyen.json. Head 0575394. `node --test` 206/206; Chromium kiem-world-tour-ui 20/20; CI 6/6 xanh, không xung đột. Chờ Trung duyệt gộp.
+- **Migration 20261217100000_cua_hang.sql:** Trung cho phép kiểm chỉ đọc. Máy làm việc không vào được supabase.co (proxy chặn). Thử đọc bằng trình duyệt trên máy Trung (GET bảng catalog bằng khóa công khai) bị chế độ tự động chặn, nên chưa chạy truy vấn nào. Vẫn chưa xác nhận trực tiếp; chỉ có ghi chép của Codex trong REVIEW.md.
