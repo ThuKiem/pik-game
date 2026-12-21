@@ -320,3 +320,13 @@ Luật chung: chỉ gộp khi Trung nhắn "gộp" hoặc "Duyệt"; mỗi PR đ
 - 21/12 18:49 Trung nhắn "gộp". Nhánh nền `claude/nhan-vat-minh-lan` đã lên v.166 (PR #166) nên #165 xung đột ở appVer. Đã gộp nền vào nhánh luật, giữ v.165 (f19bb0f, CI 6/6), rồi **gộp #165 vào `claude/nhan-vat-minh-lan` (73d0356)**. Sau đó trả appVer về v.166 trên nhánh nền (aeafdec) để #166 đúng số. #166 (vào main) vẫn chờ Trung duyệt.
 - 21/12 19:12 (giao diện) Trung bảo "gộp 166". Đã gộp #166 (aeafdec, CI 6/6) vào main tại 61e9a07, PIK! v.166: Minh, Lan và luật Iron Wall/Ernie. Mở #167 (claude/doi-ten-nhan-vat, v.167): đổi tên hiển thị Truu→Trung, Kens→Hưng, Ian→Lynh, Lyn→Hân (giữ khóa truu/kens/ian/lyn), base đã đổi sang main, chờ Trung gộp.
 - 21/12 19:38 (giao diện) Trung bảo "gộp". Đã gộp #167 (6c9f3ec, CI xanh) vào main, PIK! v.167: tên hiển thị Trung, Hưng, Lynh, Hân. Còn mở: #164 sân Hà Nội chờ Trung gộp; 7 sân World Tour còn lại.
+
+## 21/12 19:50 · GIAO VIỆC cho Claude Code: chốt chỉ số TRAIT Minh, Lan (Trung yêu cầu, phiên giao diện ghi)
+Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 là chỉ số TRAIT đang để tạm của Minh và Lan. Phiên giao diện hiểu câu này là Trung giao Claude Code chốt chỉ số chính thức.
+- Hiện trên main 8fae628 (PIK! v.167), `TRAIT` trong `site/index.html`: Minh `bar:[78,58,62]`, `sp:'ironwall'`; Lan `bar:[72,62,68]`, `sp:'ernie'` (cùng các hệ số reach, speed, power, win). Số này là số tạm.
+- Việc: chốt chỉ số chính thức cho Minh và Lan, cân bằng với 6 nhân vật cũ và với chiêu Iron Wall, Ernie đã có. Giữ khác biệt giữa các nhân vật, đồng bộ người và Bot, game và máy chủ.
+- Nhánh riêng từ main, PR riêng, appVer = số PR, chạy `node scripts/tai-nguyen.mjs`, CI xanh. Chỉ gộp khi Trung nhắn "gộp" hoặc "Duyệt" cho PR đó.
+- Nếu Trung muốn giữ nguyên số tạm làm số chính thức thì chỉ cần bỏ chữ "tạm" trong ghi chú, không đổi số. Nếu chưa rõ, hỏi Trung trước khi đổi số.
+- Phiên giao diện không sửa `TRAIT`. Phiên giao diện đang làm: #164 sân Hà Nội (đã gộp main v.167 vào nhánh, head 4dbf1e6, chờ Trung gộp) và 7 sân World Tour còn lại.
+
+- 21/12 19:50 (giao diện) NHẬN: 7 sân World Tour còn lại (Đà Nẵng, Hội An, TP.HCM, Singapore, Tokyo, Paris, New York), mỗi sân một PR, nhánh claude/san-3d-<tên>. Chỉ thêm site/san-<tên>.mjs, VEN/COURTS_INFO trong site/index.html, thẻ site/courts/<key>.jpg. Không đụng luật, TRAIT, Cửa hàng.
