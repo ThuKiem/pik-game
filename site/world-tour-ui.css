@@ -21,7 +21,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 /* đầu trang */
 .wt-app>header{display:flex;align-items:center;gap:12px;margin:calc(10px + env(safe-area-inset-top)) max(12px,calc(50% - 590px)) 0;padding:10px 12px;
  background:linear-gradient(180deg,#f4fbffb0,#cfe9fb8c);border:1.5px solid var(--edge);border-radius:22px;box-shadow:0 8px 22px #2f6aa033,inset 0 1px 0 #fff}
-.wt-app .wt-back{width:48px;height:48px;min-height:48px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(180deg,#ffffffe6,#dceffcd9);color:var(--navy);box-shadow:0 3px 8px #2f6aa033}
+.wt-app .wt-back{padding:0;width:48px;height:48px;min-height:48px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(180deg,#ffffffe6,#dceffcd9);color:var(--navy);box-shadow:0 3px 8px #2f6aa033}
 .wt-app .wt-back svg{width:24px;height:24px;stroke-width:2.8}
 .wt-title{min-width:0}
 .wt-title small{display:flex;align-items:center;gap:5px;font:900 italic 13px/1 "Exo 2",sans-serif;color:#fff;letter-spacing:.3px;text-shadow:0 1px 2px #1f4f9a99;margin-bottom:2px}
