@@ -639,3 +639,129 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home #hWal.sp-wardrobe,#home.sp-home #hShop.sp-shop{min-width:40px;padding-inline:6px}
  #home.sp-home #hStar{min-width:52px}
 }
+
+/* Trung 21/12: nút WORLD TOUR cùng phong cách màn World Tour mới (phương án 2).
+   Tranh băng ngang vẽ bằng Gemini (san/wt-nut-sanh.jpg): trời sáng, biển ngọc, các công trình của 8 chặng, máy bay và đường bay.
+   Chữ WORLD TOUR vàng cam viền nâu đỏ như tiêu đề màn World Tour; Khám phá / Tiếp tục là viên cam đỏ; bo 12px, không bóng đúp. */
+#home.sp-home #hTourSlot,
+#home.sp-home #hTourSlot:not(.is-soon),
+#home.sp-home #hTourSlot.is-soon {
+  --sp-wt-art: url('san/wt-nut-sanh.jpg');
+  min-height: 52px !important;
+  border: 0 !important;
+  border-radius: 12px;
+  background-color: #6cc3e8 !important;
+  background-image:
+    linear-gradient(90deg, rgba(17, 58, 110, .55) 0%, rgba(17, 58, 110, .22) 34%, rgba(17, 58, 110, 0) 52%),
+    var(--sp-wt-art) !important;
+  background-size: 100% 100%, cover !important;
+  background-position: center, 38% 62% !important;
+  background-repeat: no-repeat !important;
+  box-shadow: 0 0 0 1px #ffd25a66, 0 6px 16px rgba(18, 64, 120, .35) !important;
+}
+#home.sp-home #hTourSlot:not(:disabled):hover,
+#home.sp-home #hTourSlot:not(:disabled):focus-visible {
+  border-color: #ffd25a !important;
+  box-shadow: 0 0 0 2px #ffd25a, 0 8px 18px rgba(18, 64, 120, .4) !important;
+}
+#home.sp-home .sp-tour-ttl {
+  font: 900 italic 19px/1 "Exo 2", var(--sp-font-head);
+  letter-spacing: .2px;
+  background: linear-gradient(180deg, #fff4b0 0, #ffc93a 45%, #ff8a1f 78%, #f2531f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: .9px #9a2a0e;
+  text-shadow: none;
+  filter: drop-shadow(0 1.5px 0 #7a1f0a) drop-shadow(0 2px 4px rgba(15, 42, 92, .55));
+}
+#home.sp-home .sp-tour-prog {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(15, 42, 92, .9);
+}
+/* Trung 21/12: bỏ hẳn ô Khám phá / mũi tên; bấm cả nút là vào. */
+#home.sp-home #hTourSlot .sp-tour-r {
+  display: none !important;
+}
+/* WORLD trắng, TOUR giữ vàng cam; chung viền nâu đỏ và bóng để hai màu liền một khối. */
+#home.sp-home .sp-tour-w {
+  background: linear-gradient(180deg, #fff 0, #fff 55%, #fff1cf 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#home.sp-home #hTourSlot:disabled .sp-tour-r {
+  display: none;
+}
+/* Trung 21/12: viền long lanh. Vòng viền vàng kem nhiều điểm sáng, một vệt sáng chạy chậm quanh nút và hai ngôi sao nhỏ ở góc. */
+#home.sp-home #hTourSlot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  padding: 2.5px;
+  background:
+    linear-gradient(100deg, transparent 0 38%, #fffef5 46%, #fff 50%, #fffef5 54%, transparent 62% 100%) 0 0 / 250% 100% no-repeat,
+    linear-gradient(115deg, #fff3c4 0%, #ffd34d 14%, #fffdf2 26%, #ffc53a 40%, #fff7d9 52%, #ffd65a 66%, #ffffff 78%, #ffc93f 90%, #fff3c4 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  animation: sp-wt-glint 3.6s ease-in-out infinite;
+}
+#home.sp-home #hTourSlot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M10 0c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10C5.2 9.4 9.4 5.2 10 0z'/%3E%3C/svg%3E") left 3px top -2px / 14px 14px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M10 0c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10C5.2 9.4 9.4 5.2 10 0z'/%3E%3C/svg%3E") right 64px top -3px / 10px 10px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M10 0c.6 5.2 4.8 9.4 10 10-5.2.6-9.4 4.8-10 10-.6-5.2-4.8-9.4-10-10C5.2 9.4 9.4 5.2 10 0z'/%3E%3C/svg%3E") right 30% bottom -3px / 12px 12px no-repeat;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #ffd84a);
+  animation: sp-wt-twinkle 2.4s ease-in-out infinite;
+}
+#home.sp-home #hTourSlot:not(:disabled):hover,
+#home.sp-home #hTourSlot:not(:disabled):focus-visible {
+  box-shadow: 0 0 0 1px #ffd25a, 0 0 14px #ffe07a99, 0 8px 18px rgba(18, 64, 120, .4) !important;
+}
+@keyframes sp-wt-glint {
+  0%, 30% { background-position: 130% 0, 0 0; }
+  80%, 100% { background-position: -30% 0, 0 0; }
+}
+@keyframes sp-wt-twinkle {
+  0%, 100% { opacity: .55; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home.sp-home #hTourSlot::after,
+  #home.sp-home #hTourSlot::before {
+    animation: none;
+  }
+}
+/* Trung 21/12: rắc ánh sao trên trời của nút, nhấp nháy lệch nhịp với các sao ở viền. */
+#home.sp-home #hTourSlot .sp-tour-sao {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M10 0c.[REDACTED-PAN]C5.2 9.4 9.4 5.2 10 0z'/%3E%3C/svg%3E") 45% 16% / 12px 12px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M10 0c.[REDACTED-PAN]C5.2 9.4 9.4 5.2 10 0z'/%3E%3C/svg%3E") 76% 10% / 14px 14px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M10 0c.[REDACTED-PAN]C5.2 9.4 9.4 5.2 10 0z'/%3E%3C/svg%3E") 94% 26% / 12px 12px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M10 0c.[REDACTED-PAN]C5.2 9.4 9.4 5.2 10 0z'/%3E%3C/svg%3E") 60% 6% / 9px 9px no-repeat,
+    radial-gradient(circle, #fff 0 1.4px, #fffc 2px, transparent 3.2px) 40% 30% / 6px 6px no-repeat,
+    radial-gradient(circle, #fff 0 1.4px, #fffc 2px, transparent 3.2px) 56% 22% / 6px 6px no-repeat,
+    radial-gradient(circle, #fff 0 1.4px, #fffc 2px, transparent 3.2px) 84% 14% / 6px 6px no-repeat,
+    radial-gradient(circle, #fff 0 1.4px, #fffc 2px, transparent 3.2px) 97% 62% / 6px 6px no-repeat;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ffe27a);
+  animation: sp-wt-twinkle 1.9s ease-in-out .9s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #home.sp-home #hTourSlot .sp-tour-sao {
+    animation: none;
+  }
+}
