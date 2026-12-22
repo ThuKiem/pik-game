@@ -62,7 +62,7 @@ class May:
                 ra.append(a + (b - a) * (gan - a[2]) / (b[2] - a[2]))
         if len(ra) < 3:
             return None
-        return np.array([[int(np.clip(v, -30000, 30000)) for v in self.anh(q)] for q in ra], np.int32)
+        return np.array([[int(np.clip(v, -1000000, 1000000)) for v in self.anh(q)] for q in ra], np.int32)
 
 
 def ve(ten, ra, san):
@@ -79,7 +79,7 @@ def ve(ten, ra, san):
 
     dat = lambda x0, x1, z0, z1, mau: to([(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], mau)
     hop = lambda q, mau: mat.append((np.linalg.norm(np.mean(np.array(q, float), 0) - m.p), q, mau))
-    m.to = to  # vẽ ngay mảng đất không vuông góc
+    m.to = to  # vẽ ngay (vật nằm sau mặt nền, ví dụ thành phố dưới sân thượng)
     BO_CUC[san](m, dat, hop, mat)
     a, b = W / 2, L / 2
     san_ngoai, san_giua = MAU_SAN.get(san, ((165, 95, 40), (150, 150, 60)))
@@ -450,9 +450,50 @@ def da_nang(m, dat, hop, mat):
         cay(m, hop, mat, x, zz, 3.2, 1.6)
 
 
+def tp_hcm(m, dat, hop, mat):
+    """Sân thượng nhìn ra sông Sài Gòn. Thành phố vẽ trước, mặt sân thượng đè lên sau nên che đúng chân nhà."""
+    D, NUOC = -8, (190, 150, 150)
+    m.to([(-300, D, -500), (300, D, -500), (300, D, 200), (-300, D, 200)], (130, 140, 160))
+    m.to([(-300, D, -122), (300, D, -122), (300, D, -70), (-300, D, -82)], NUOC)     # sông sau sân
+    m.to([(48, D, -122), (95, D, -122), (75, D, 120), (42, D, 120)], NUOC)           # khúc uốn bên phải
+    rng, nha = np.random.default_rng(81), []
+    for x in np.arange(-190, 190, 9):                              # bờ bên kia sông
+        for z in (-190, -160, -134):
+            nha.append((x + rng.uniform(-3, 3), z, rng.uniform(5, 9), rng.uniform(-3, 2.5), (int(rng.integers(130, 180)), int(rng.integers(140, 185)), 200), None))
+    for z in np.arange(-60, 60, 12):                               # khu phố bờ này, thấp hơn sân thượng (trái: cao hơn chút)
+        for x in (-28, -40, -54, -70):
+            nha.append((x, z + rng.uniform(-3, 3), 8, rng.uniform(-3, 1 + (-x - 28) * .12), (int(rng.integers(140, 185)), int(rng.integers(150, 190)), 205), None))
+        nha.append((31, z, 8, rng.uniform(-5, -2), (165, 170, 200), None))
+    # tháp cao điểm nhấn bên kia sông; đỉnh vừa trên chân trời để lọt cả góc ngang và dọc
+    nha += [(-17, -128, 9, 7, (190, 150, 95), 4), (17, -130, 10, 0, (200, 165, 110), 8), (17, -129.8, 6, 5, (210, 175, 118), 4),
+            (17, -129.6, 2.2, 9, (215, 180, 125), .3), (-44, -128, 10, 4.5, (120, 140, 175), None)]
+    if m.p[0] > 5:  # góc Ngang sân nhìn xiên xuống: nhà gần thành tấm nghiêng, nên bỏ, để Gemini tự vẽ mái nhà và vườn cây
+        nha = [n for n in nha if n[0] < -95]
+        for z in range(-170, 175, 11):
+            nha.append((-150, z, 9, -4 + abs(z * 7 % 5), (150, 160, 200), None))
+    for x, z, w, y1, mau, w1 in sorted(nha, key=lambda t: -np.hypot(t[0] - m.p[0], t[1] - m.p[2])):
+        dung(m, lambda q, c: m.to(q, c, 2), x, z, w, D, y1, mau, w1)
+    X, Z0, Z1 = 16.5, -15.5, 17
+    dat(-X, X, Z0, Z1, (175, 185, 195))                            # mặt sân thượng lát đá
+    dat(-BX, BX, -BZ, BZ, (182, 180, 188))                         # nền sân xám nhạt
+    LAM = (110, 60, 30)
+    vong_bien(hop, (LAM, KEM)); khan_dai(hop, 3)
+    ghe_nghi_trong_tai(m, hop)
+    for x in np.arange(-X, X, 3.3):                                # tường bao thấp, bồn cây ở trên
+        for z in (Z0, Z1):
+            hop([(x, 0, z), (x + 3.3, 0, z), (x + 3.3, 1, z), (x, 1, z)], (185, 195, 205))
+            hop([(x + .2, 1, z), (x + 3.1, 1, z), (x + 3.1, 1.5, z), (x + .2, 1.5, z)], (80, 145, 80))
+    for z in np.arange(Z0, Z1, 3.25):
+        for x in (-X, X):
+            hop([(x, 0, z), (x, 0, z + 3.25), (x, 1, z + 3.25), (x, 1, z)], (185, 195, 205))
+            hop([(x, 1, z + .2), (x, 1, z + 3.05), (x, 1.5, z + 3.05), (x, 1.5, z + .2)], (80, 145, 80))
+    for x, z in ((-14.5, -13.5), (14.5, -13.5), (-14.6, 0), (14.6, 0), (-14.5, 13.5), (14.5, 13.5)):  # chậu cây nhiệt đới
+        cay(m, hop, mat, x, z, 1.4, 1.3)
+
+
 # màu sân khi khác xanh lam và xanh ngọc: (hai ô phát bóng, vùng giữa), thứ tự lam, lục, đỏ
-MAU_SAN = {'da-nang': ((118, 108, 24), (192, 218, 140)), 'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
-BO_CUC = {'da-nang': da_nang, 'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
+MAU_SAN = {'tp-hcm': ((124, 60, 68), (44, 105, 240)), 'da-nang': ((118, 108, 24), (192, 218, 140)), 'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
+BO_CUC = {'tp-hcm': tp_hcm, 'da-nang': da_nang, 'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
