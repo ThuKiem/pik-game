@@ -2,7 +2,7 @@
 
 Camera trong trận đứng yên ở mỗi góc máy, nên vẽ đè lên khung này thì tranh khớp đúng sân, người và lưới 3D.
 Chạy: python3 scripts/khung-tranh.py <thư mục ra> [góc...]   → khung-<góc>.jpg (góc: back-ngang, back-doc, close-ngang...)
-Các bước:
+Quy trình đầy đủ: docs/san-tranh.md. Tóm tắt:
   1. Đưa khung cho Gemini (gói Pro, 2K, đúng tỷ lệ in ra), dặn giữ nguyên vị trí mọi khối, không đổi chiều cao camera,
      không vẽ lưới, người chơi, bóng. Kèm một tranh đã xong để giữ cùng nét vẽ.
   2. Thay chủ đề từng khối: biển xanh = biển quảng cáo, bậc nâu = khán đài, dải be = lối đi, khối xanh lam = điểm nhấn.

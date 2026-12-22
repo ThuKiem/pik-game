@@ -1,7 +1,7 @@
 """Mặt nạ chuyển động cho nền tranh của sân (site/san-tranh.mjs): đỏ = lá, lục = mặt nước, lam = khán giả.
 
-Chạy: python3 scripts/tranh-mat-na.py <tranh.png> <mat-na.png> <vung.json>
-vung.json (điểm ảnh của tranh): {"la_duoi": hàng thấp nhất của tán lá, "la": [đa giác thêm...], "nuoc": [đa giác...], "khan_gia": [đa giác...]}
+Chạy: python3 scripts/tranh-mat-na.py <tranh.png> <mat-na.png> <vung.json> <góc>
+vung.json (mẫu: scripts/vung-tranh/cong-vien.json) có một mục cho mỗi góc, tính theo điểm ảnh của tranh: {"la_duoi": hàng thấp nhất của tán lá, "la": [đa giác thêm...], "nuoc": [đa giác...], "khan_gia": [đa giác...]}
 Trong mỗi vùng, màu quyết định điểm nào được động: lá xanh; nước xanh lam; khán giả là phần không phải gỗ, cỏ hay biển.
 Cần: pip install opencv-python-headless numpy
 """
@@ -9,8 +9,8 @@ import json, sys
 import cv2
 import numpy as np
 
-src, out, cfg = sys.argv[1:4]
-cfg = json.load(open(cfg))
+src, out, cfg, goc = sys.argv[1:5]
+cfg = json.load(open(cfg))[goc]
 im = cv2.imread(src)
 h, w = im.shape[:2]
 hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
