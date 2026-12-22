@@ -37,8 +37,8 @@ export function nenTranh(T, scene, tranh) {
     const X = new T.Vector3().crossVectors(F, up).normalize(), Y = new T.Vector3().crossVectors(X, F), s = D / k.f;
     const map = loader.load(tranh[kieu].src, () => { o.ok = true; });
     map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; map.wrapS = map.wrapT = T.MirroredRepeatWrapping;
-    // Giữ một hàng rào khi thu nhỏ hết cỡ ở sân Cipu.
-    const uVienLa = { value: tranh[kieu].src.includes('cipu-back-ngang') ? 0.038 : 0 };
+    // Giữ một hàng rào khi thu nhỏ hết cỡ ở sân Cipu và Phố đèn lồng.
+    const uVienLa = { value: tranh[kieu].src.includes('cipu-back-ngang') ? 0.038 : tranh[kieu].src.includes('lantern-back-ngang') ? 0.032 : 0 };
     const uMask = { value: den };
     if (tranh[kieu].mask) loader.load(tranh[kieu].mask, t => { t.wrapS = t.wrapT = T.MirroredRepeatWrapping; uMask.value = t; });
     const mat = new T.MeshBasicMaterial({ map, toneMapped: false, fog: false, depthTest: false, depthWrite: false });
