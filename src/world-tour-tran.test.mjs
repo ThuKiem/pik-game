@@ -13,7 +13,7 @@ test('WT6-1 trận Tour: begin → track → finish ghi WT1 và WT3 một lần;
   const S = mem(), br = createTourMatch({ storage: S, chars: CHARS, now });
   br.tour.wtStartEvent('cipu-open', 'moon');
   const m = br.begin('cipu-open');
-  assert.equal(m.eventId, 'cipu-open'); assert.equal(m.to, 11); assert.equal(m.court, 'ciputra'); assert.ok(m.opp && CHARS.includes(m.opp.ch));
+  assert.equal(m.eventId, 'cipu-open'); assert.equal(m.to, 11); assert.equal(m.court, 'hanoi'); assert.ok(m.opp && CHARS.includes(m.opp.ch));
   const out = br.finish(true, 11, 7);
   assert.equal(out.result.status, 'tiep'); assert.equal(out.result.pointsGained, 70);
   assert.deepEqual(out.newIds.sort(), ['ao-binh-minh-ho-tay', 'bang-co-tay-la-sau', 'nhan-ho-guom']);

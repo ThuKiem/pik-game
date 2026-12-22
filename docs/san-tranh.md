@@ -150,13 +150,14 @@ Tạo `site/san/<tên>-<góc>.webp` (WebP 60) và `<tên>-<góc>-dong.png`. Mộ
 Trong `site/index.html`:
 1. `COURTS_INFO.<khóa>`: tên, biểu tượng, mô tả.
 2. `VEN.<khóa>`: cảnh 3D dự phòng, trả về cùng dạng như `VEN.park`. Cảnh này hiện ở nền trước khi tranh tải xong. Làm đơn giản, không cần giống tranh. `sun` quyết định hướng bóng đổ của người lên tranh nên phải cùng hướng nắng trong tranh.
-3. `TRANH.<khóa>`: `nenTranh(THREE,scene,anhTranh('<tên>',[…8 góc…]))`. Có thể khai báo ít góc hơn; góc thiếu sẽ dùng cảnh 3D.
+3. `TRANH_SAN`: thêm `<khóa>:'<tên tệp tranh>'` (Hà Nội: `hanoi:'ha-noi'`). Từ đó game tự nạp đủ 8 góc và tự dùng nét vạch, lưới, độ nét của sân tranh. `VEN.<khóa>` phải nằm trong khối `{…}` chung với các sân khác, vì `textTex`, `box`… chỉ có trong khối đó.
 4. Hai chỗ đang viết riêng cho `park`, sân mới cần thêm vào: nét vạch và lưới trong `setVenue` (`const park=k==='park'`, vạch dày 1,5 lần cho khớp tranh), và độ nét trong `resize` (`venue==='park'`).
 
 Ngoài ra:
 - Ảnh thẻ chọn sân `site/courts/<khóa>.jpg`, 320×180, cắt từ tranh `back-ngang`.
 - Nếu là sân của World Tour: thêm khóa vào `COURTS_NOW` trong `site/world-tour.mjs`, khớp trường `court` của chặng.
-- **Nâng `MAX` trong `site/sw.js` (đang 200)** và các số 200 trong `src/sw.test.mjs`. Danh sách offline đã có 199 tệp, mỗi sân thêm khoảng 17.
+- `MAX` trong `site/sw.js` là 400 (nâng ở #179). Danh sách offline có 216 tệp, mỗi sân thêm khoảng 17. Sân thứ mười trở đi mới cần nâng tiếp.
+- Mặt nạ: cây hoa đỏ (phượng) khai ở `la_do`; khán giả ngồi trước nền đá sáng thì đặt `bo_da: true`. Mẫu: `scripts/vung-tranh/ha-noi.json`.
 - Chạy `node scripts/tai-nguyen.mjs` sau mọi thay đổi trong `site/`.
 
 ### Bước 9. Kiểm

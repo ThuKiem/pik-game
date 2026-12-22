@@ -10,7 +10,7 @@
    Đổi CACHE: khi service worker mới chạy, chép các mục còn được phép lưu sang CACHE mới rồi mới xóa bản cũ,
    để mất mạng ngay sau khi cập nhật vẫn mở được. Chép lỗi thì chỉ giữ trang chính hợp lệ của bản cũ. */
 const CACHE='pik-v2';
-const MAX=200;
+const MAX=400; // danh sách offline mỗi sân nền tranh thêm khoảng 17 tệp
 const FREE=20; // số mục cũ xóa để nhường chỗ khi ghi bị hết hạn mức
 const HOSTS=['cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com'];
 self.addEventListener('install',()=>self.skipWaiting());
