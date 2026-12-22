@@ -372,3 +372,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 22/12 (Codex) Trung duyệt gộp riêng Phố đèn lồng. Đã gộp #182 vào main (bd30b86, PIK! v.182), CI 6/6, kiểm 20 tệp và mở trận trên production. Giữ Singapore. Nhà thi đấu chưa gộp. Chưa thử điện thoại thật.
 - 22/12 (giao diện) Mở **#184** (claude/san-tokyo-tranh, đã ghép #182 và #183, chờ Trung chơi thử và gộp): sân **Tokyo** nền tranh 8 góc theo ảnh mẫu Trung duyệt, khóa `tokyo`, dùng cho chặng Tokyo Masters. Ai dựng sân mới xem ảnh mẫu ở `ban-giao/giao-dien-21-12/san/` trước. Tiếp theo: Paris, New York.
 - 22/12 (Codex) Trung duyệt gộp Nhà thi đấu sàn xám mờ, 8 góc. Đã gộp #183 vào main (7bc9f64, PIK! v.183), CI 6/6, đối chiếu 20 tệp và mở trận trong Chrome trên production. Chưa thử điện thoại thật.
+- 22/12 (giao diện) Trung "gộp". Đã gộp **#184** vào main (ac10028, PIK! v.184) sau CI xanh: sân Tokyo. Đang làm tiếp sân Paris (khóa `paris`) theo ảnh mẫu.
