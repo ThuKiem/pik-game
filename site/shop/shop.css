@@ -131,7 +131,7 @@ h2 { margin: 6px 0 4px; font: 800 italic clamp(17px, 2vw, 22px)/1.2 var(--t-head
 .banner .art { aspect-ratio: 1; background-color: transparent; box-shadow: none; background-repeat: no-repeat; filter: drop-shadow(0 4px 6px #0007); }
 
 @media (min-width: 720px), (orientation: landscape) and (min-width: 540px) {
-  section { grid-template-columns: minmax(250px, 36%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  section { grid-template-columns: minmax(270px, 37%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   aside { grid-template-columns: minmax(0, 1fr); }
   #viewer { height: clamp(170px, 40dvh, 340px); }
   #hero { width: min(100%, 300px); }
@@ -149,6 +149,14 @@ h2 { margin: 6px 0 4px; font: 800 italic clamp(17px, 2vw, 22px)/1.2 var(--t-head
   .banner .art:last-child { display: none; }
   h2 { font-size: 17px; }
   #desc { font-size: 12px; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  #desc, .banner span { display: none; }
+  #hero { width: min(100%, 120px); }
+  #viewer { height: 128px; }
+  .preview-stage { min-height: 100px; }
+  .banner { padding-block: 6px; }
+  .banner b { font-size: 15px; }
 }
 @media (max-width: 359px) {
   #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
