@@ -46,7 +46,7 @@
 | 4 | Vietnam Finals (`arena-finals`, giữ ID cũ) | TP.HCM | Đơn 8 · Khó | `hall` | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu Tour |
 | 5 | Singapore Open (`singapore-open`) | Singapore | Đôi 8 · Khó | `singapore` | 140 / 320 / 480 / 600 | ≥ 900 điểm, hoàn thành Vietnam Finals |
 | 6 | Tokyo Masters (`tokyo-masters`) | Nhật Bản | Đơn 8 · Khó | `tokyo` | 170 / 400 / 600 / 750 | ≥ 1.350 điểm, hoàn thành Singapore Open |
-| 7 | Paris Invitational (`paris-invitational`) | Pháp | Đôi 8 · Khó | `paris` → `park` | 200 / 480 / 720 / 900 | ≥ 1.950 điểm, hoàn thành Tokyo Masters |
+| 7 | Paris Invitational (`paris-invitational`) | Pháp | Đôi 8 · Khó | `paris` | 200 / 480 / 720 / 900 | ≥ 1.950 điểm, hoàn thành Tokyo Masters |
 | 8 | World Finals (`world-finals`) | New York | Đơn 8 · Pro | `newyork` → `hall` | 250 / 640 / 960 / 1.200 | ≥ 2.600 điểm, hoàn thành Paris, ≥ 1 cúp quốc tế |
 
 - **Vô địch liên tiếp:** 23 trận (14 đơn, 9 đôi), tổng 4.600 (`MAX_POINTS`): Việt Nam 1.150, quốc tế 3.450.
