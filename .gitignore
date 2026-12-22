@@ -1,2 +1,3 @@
 site/pj/
 node_modules/
+__pycache__/
