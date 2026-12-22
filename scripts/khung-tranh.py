@@ -134,19 +134,19 @@ DO, KEM = (45, 45, 190), (190, 225, 240)
 BX, BZ, BH, CUA = 8.05, 10.7, .9, 1.4  # hàng biển đứng đúng ranh giới bóng chết (fence() trong game); CUA: nửa bề rộng lối vào
 
 
-def vong_bien(hop):
+def vong_bien(hop, mau=(DO, KEM)):
     """Biển quây kín bốn phía, chừa lối vào ở hai đầu lưới."""
     k = 0
     for z in (-BZ, BZ):
         for i in range(7):
             x = -BX + i * 2.3
-            hop([(x, 0, z), (x + 2.3, 0, z), (x + 2.3, BH, z), (x, BH, z)], (DO, KEM)[i % 2])
+            hop([(x, 0, z), (x + 2.3, 0, z), (x + 2.3, BH, z), (x, BH, z)], mau[i % 2])
     n = (BZ - CUA) / 4
     for x in (-BX, BX):
         for d in (-1, 1):
             for i in range(4):
                 z0, z1 = d * (CUA + i * n), d * (CUA + (i + 1) * n)
-                hop([(x, 0, z0), (x, 0, z1), (x, BH, z1), (x, BH, z0)], (DO, KEM)[i % 2])
+                hop([(x, 0, z0), (x, 0, z1), (x, BH, z1), (x, BH, z0)], mau[i % 2])
 
 
 def khan_dai(hop, bac=4):
@@ -224,7 +224,43 @@ def cipu(m, dat, hop, mat):
                 hop([(x-.04,0,z),(x+.04,0,z),(x+.04,1.45,z),(x-.04,1.45,z)], (50,80,45))
 
 
-BO_CUC = {'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi}
+def singapore(m, dat, hop, mat):
+    """Vịnh xanh ngọc: sàn gỗ ven nước, đình hoa sen, cầu dạo, vườn cây khổng lồ. Vòng biển và khán đài như Hà Nội."""
+    dat(-90, 90, -140, 60, (95, 150, 100))         # bờ xa
+    dat(-90, 90, -92, -20, (165, 160, 70))         # vịnh
+    dat(-90, 90, -20, -14.5, (110, 150, 185))      # sàn gỗ ven nước
+    dat(-90, 90, -14.5, 60, (185, 195, 200))       # quảng trường
+    dat(-BX, BX, -BZ, BZ, (135, 120, 105))         # nền sân
+    for s in (-1, 1):
+        dat(*sorted((s * BX, s * 9.4)), -CUA, CUA, (110, 150, 185))
+    vong_bien(hop, ((105, 110, 20), KEM)); khan_dai(hop)
+    def dung(x, z, w, y0, y1, mau, dinh=None):     # mặt đứng xoay về camera; dinh: bề rộng ở đỉnh
+        n = np.array((m.X[0], 0, m.X[2])) / 2
+        c0, c1, t = np.array((x, y0, z), float), np.array((x, y1, z), float), w if dinh is None else dinh
+        hop([c0 - n * w, c0 + n * w, c1 + n * t, c1 - n * t], mau)
+    for i in range(7):                             # đình hoa sen thấp trên vịnh, cánh xòe
+        dung(-15.5 + (i - 3) * 1.1, -40 + abs(i - 3) * .3, 1.1, .4, 3.4 - abs(i - 3) * .45, (235, 235, 245), 2.0)
+    dat(-21, -10, -44, -37, (200, 205, 210))
+    A, B = np.array((27., -21.)), np.array((8., -52.))  # cầu dạo lượn sóng
+    for i in range(12):
+        p, q = A + (B - A) * i / 12, A + (B - A) * (i + 1) / 12
+        h = lambda t: .7 + .9 * np.sin(2 * np.pi * t) ** 2
+        hop([(p[0], h(i / 12), p[1]), (q[0], h((i + 1) / 12), q[1]), (q[0], h((i + 1) / 12) + 1, q[1]), (p[0], h(i / 12) + 1, p[1])], (225, 230, 235))
+    for x, z, c in [(-30, -96, 24), (-19, -99, 32), (-7, -97, 20), (5, -100, 36), (15, -96, 26), (27, -99, 30), (39, -96, 22), (-43, -98, 27)]:
+        dung(x, z, 8, 0, c, (205, 190, 170))       # nhà cao tầng bờ xa
+    for x, z, c in [(-24, -11, 11), (-29, -3, 13), (-25, 6, 10), (25, -9, 11), (30, 1, 13), (26, 10, 10)]:
+        dung(x, z, 1.1, 0, c, (120, 70, 130), .8); dung(x, z, 1, c, c + 2.2, (110, 140, 90), 7)  # cây khổng lồ, tán xòe
+    for x, c in [(-6, 5.5), (0, 7.5), (6, 6)]:     # cụm cây khổng lồ bên kia vịnh, thấy trọn ở góc Sau lưng
+        dung(x, -86, 1.2, 0, c, (120, 70, 130), .9); dung(x, -85.9, 1.2, c, c + 2, (110, 140, 90), 6)
+    for z in (-3.6, 3.6):                          # ghế vận động viên
+        hop([(-7.6, .45, z - 1), (-7.1, .45, z - 1), (-7.1, .45, z + 1), (-7.6, .45, z + 1)], (200, 200, 200))
+        hop([(-7.6, .45, z - 1), (-7.6, .45, z + 1), (-7.6, .9, z + 1), (-7.6, .9, z - 1)], (170, 170, 170))
+    dung(6.3, 0, .7, 0, 1.7, (150, 110, 60))       # trọng tài
+    for x, z in [(-17, -15.5), (17.5, -15.5), (-17.5, 0), (18, 0), (-18, 12.5), (18.5, 12.5)]:
+        cay(m, hop, mat, x, z)
+
+
+BO_CUC = {'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
