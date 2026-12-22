@@ -203,7 +203,28 @@ def ha_noi(m, dat, hop, mat):
         cay(m, hop, mat, x, z)
 
 
-BO_CUC = {'cong-vien': cong_vien, 'ha-noi': ha_noi}
+def cipu(m, dat, hop, mat):
+    dat(-70, 70, -70, 60, (95, 160, 115))
+    dat(-5.45, 5.45, -10, 10, (110, 133, 55))
+    # Lát đá tới mép ngoài hai trụ. Chừa lối đi không có cửa.
+    dat(-7, -5.49, -.85, .85, (175, 205, 220))
+    for x in (-6, 3, 11):
+        cay(m, hop, mat, x, -20)
+    for s in (-1, 1):
+        dat(s*7, s*9, -14, 14, (175, 205, 220))
+        dat(-18, 18, s*12, s*14, (175, 205, 220))
+        for z in (-15, -5, 5, 15):
+            cay(m, hop, mat, s*13, z)
+        for a,b in [((s*5.45,-10),(s*5.45,10)),((-5.45,s*10),(5.45,s*10))]:
+            ticks = np.linspace(0, 1, 9)
+            if a[0] == b[0] == -5.45:
+                ticks = [*ticks[:4], .4575, .5425, *ticks[5:]]
+            for t in ticks:
+                x,z = np.array(a)*(1-t)+np.array(b)*t
+                hop([(x-.04,0,z),(x+.04,0,z),(x+.04,1.45,z),(x-.04,1.45,z)], (50,80,45))
+
+
+BO_CUC = {'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),

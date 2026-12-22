@@ -37,19 +37,23 @@ export function nenTranh(T, scene, tranh) {
     const X = new T.Vector3().crossVectors(F, up).normalize(), Y = new T.Vector3().crossVectors(X, F), s = D / k.f;
     const map = loader.load(tranh[kieu].src, () => { o.ok = true; });
     map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; map.wrapS = map.wrapT = T.MirroredRepeatWrapping;
+    // Giữ một hàng rào khi thu nhỏ hết cỡ ở sân Cipu.
+    const uVienLa = { value: tranh[kieu].src.includes('cipu-back-ngang') ? 0.038 : 0 };
     const uMask = { value: den };
     if (tranh[kieu].mask) loader.load(tranh[kieu].mask, t => { t.wrapS = t.wrapT = T.MirroredRepeatWrapping; uMask.value = t; });
     const mat = new T.MeshBasicMaterial({ map, toneMapped: false, fog: false, depthTest: false, depthWrite: false });
     const uCo = { value: new T.Vector2(1 / (x1 - x0), 1 / (y1 - y0)) };
     mat.onBeforeCompile = sh => {
-      Object.assign(sh.uniforms, uni, { uMask, uCo });
-      sh.fragmentShader = 'uniform float uT,uVu;uniform sampler2D uMask;uniform vec2 uCo;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      Object.assign(sh.uniforms, uni, { uMask, uCo, uVienLa });
+      sh.fragmentShader = 'uniform float uT,uVu,uVienLa;uniform sampler2D uMask;uniform vec2 uCo;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
         vec3 mk = texture2D(uMask, vMapUv).rgb;
         vec2 q = vMapUv / uCo, d = vec2(0.);
         d += mk.r * vec2(sin(uT*1.1 + q.x*.011 + q.y*.017)*2.6, sin(uT*1.4 + q.x*.019)*1.3);
         d += mk.g * vec2(sin(uT*1.7 + q.y*.16)*1.6, 0.);
         d.y -= mk.b * (uVu*8.*(.55 + .45*sin(uT*9. + q.x*.045 + q.y*.02)) + .8*sin(uT*1.5 + q.x*.03));
-        diffuseColor *= texture2D(map, vMapUv + d*uCo);`);
+        vec2 uvNen = vMapUv + d*uCo;
+        if (uVienLa > 0. && uvNen.y < 0.) uvNen.y = uVienLa - abs(mod(uvNen.y, 2. * uVienLa) - uVienLa);
+        diffuseColor *= texture2D(map, uvNen);`);
     };
     // Tấm rộng gấp đôi vùng tranh, phần dôi ra lặp gương: khi khung nới theo bóng hay người chạy xa thì không hở mép.
     const g = new T.PlaneGeometry((x1 - x0) * s * 2, (y1 - y0) * s * 2), uv = g.attributes.uv;
