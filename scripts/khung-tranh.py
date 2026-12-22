@@ -325,9 +325,51 @@ def lantern(m, dat, hop, mat):
                 hop([(x-.04,0,z),(x+.04,0,z),(x+.04,1.45,z),(x-.04,1.45,z)], (50,80,45))
 
 
+def paris(m, dat, hop, mat):
+    """Paris chiều nắng dịu theo ảnh mẫu Trung duyệt: sông Seine và cầu đá bên trái, vườn hàng cây tiêu huyền, tháp Eiffel, nhà cổ bên phải. Vòng biển và khán đài như Hà Nội."""
+    dat(-160, 160, -140, 300, (150, 195, 215))     # đất vườn màu cát
+    for z in range(-140, 160, 4):                  # chia ô nhỏ: mảng dài chạy qua camera bị cắt sai hình
+        dat(-58, -40, z, z + 4.1, (165, 150, 85)); dat(-40, -23, z, z + 4.1, (165, 150, 85))  # sông Seine
+        dat(-23, -20.5, z, z + 4.1, (165, 180, 190))  # bờ kè đá
+    dat(-20.5, 26, -16, 60, (190, 205, 215))       # quảng trường lát đá
+    dat(-BX, BX, -BZ, BZ, (110, 155, 110))         # nền sân
+    vong_bien(hop, (KEM, (95, 55, 35))); khan_dai(hop)
+    def dung(x, z, w, y0, y1, mau, dinh=None):     # mặt đứng xoay về camera; dinh: bề rộng ở đỉnh
+        n = np.array((m.X[0], 0, m.X[2])) / 2
+        c0, c1, t = np.array((x, y0, z), float), np.array((x, y1, z), float), w if dinh is None else dinh
+        hop([c0 - n * w, c0 + n * w, c1 + n * t, c1 - n * t], mau)
+    for s in (-1, 1):                              # vườn cây cắt xén hai bên lối đi giữa
+        for z0, z1 in ((-19, -26), (-31, -42)):
+            x0, x1 = sorted((s * 4.5, s * 17))
+            hop([(x0, 0, z0), (x1, 0, z0), (x1, .9, z0), (x0, .9, z0)], (60, 120, 80))
+            hop([(x0, .9, z0), (x1, .9, z0), (x1, .9, z1), (x0, .9, z1)], (80, 155, 110))
+        for z in (-16.5, -29):                     # cột đèn
+            dung(s * 3.8, z, .25, 0, 3.4, (60, 80, 40)); dung(s * 3.8, z, .7, 3.4, 4.2, (170, 225, 245))
+    if m.F[1] > -.8:                               # nhìn gần thẳng xuống thì không thấy cảnh xa
+        for x0, z0, x1, z1, c in [(26, -20, 26, -2, 12), (26, -48, 26, -24, 13), (26, -78, 26, -52, 13)]:  # nhà cổ bên phải
+            hop([(x0, 0, z0), (x1, 0, z1), (x1, c, z1), (x0, c, z0)], (165, 205, 230))
+            hop([(x0, c, z0), (x1, c, z1), (x1 + 2, c + 3, z1), (x0 + 2, c + 3, z0)], (140, 115, 100))
+        for i in range(24):                        # nhà cổ bờ sông bên kia
+            z = -130 + i * 9
+            hop([(-60, 0, z), (-60, 0, z + 8.8), (-60, 8 + i % 2, z + 8.8), (-60, 8 + i % 2, z)], (165, 205, 230))
+            hop([(-60, 8 + i % 2, z), (-60, 8 + i % 2, z + 8.8), (-62, 10.5 + i % 2, z + 8.8), (-62, 10.5 + i % 2, z)], (140, 115, 100))
+        for i in range(12):                        # cầu đá cong qua sông
+            x0, x1 = -23 - i * 3, -26 - i * 3
+            h = lambda x: 1.4 + 1.5 * np.sin(np.pi * (-23 - x) / 36)
+            hop([(x0, h(x0) - .9, -46), (x1, h(x1) - .9, -46), (x1, h(x1) + .7, -46), (x0, h(x0) + .7, -46)], (170, 190, 205))
+        for a0, b0, y0, y1 in ((15, 8, 0, 7), (8, 4, 7, 14), (4, 1.6, 14, 28), (1.6, .3, 28, 36)):  # tháp Eiffel
+            dung(12, -122, a0, y0, y1, (75, 110, 150), b0)
+    for z in (-3.6, 3.6):                          # ghế vận động viên
+        hop([(-7.6, .45, z - 1), (-7.1, .45, z - 1), (-7.1, .45, z + 1), (-7.6, .45, z + 1)], (200, 200, 200))
+        hop([(-7.6, .45, z - 1), (-7.6, .45, z + 1), (-7.6, .9, z + 1), (-7.6, .9, z - 1)], (170, 170, 170))
+    dung(6.3, 0, .7, 0, 1.7, (150, 110, 60))       # trọng tài
+    for x, z in [(-16.5, -15), (17.5, -14.5), (-17.5, 0), (18, 0), (-18, 12.5), (18.5, 12.5)] + [(s * 18.5, z) for s in (-1, 1) for z in (-27, -38, -50, -63)]:
+        cay(m, hop, mat, x, z)
+
+
 # màu sân khi khác xanh lam và xanh ngọc: (hai ô phát bóng, vùng giữa), thứ tự lam, lục, đỏ
-MAU_SAN = {'tokyo': ((75, 75, 200), (170, 215, 240))}
-BO_CUC = {'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo}
+MAU_SAN = {'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
+BO_CUC = {'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
