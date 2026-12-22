@@ -44,6 +44,18 @@ Mỗi sân có 4 góc máy, mỗi góc một tranh ngang và một tranh dọc. 
 
 `vung` trong `KHUNG` là vùng nhìn thấy khi thu nhỏ hết cỡ (70%) trên các cỡ màn đã đo, từ 320×640 tới 1024×768. Ra ngoài nữa thì tranh tự lặp gương.
 
+## Yêu cầu của Trung cho sân giải (22/12/2026)
+
+- Biển quảng cáo **quây kín bốn phía**, cùng chiều cao, đặt đúng ranh giới bóng chết (x = ±8,05, z = ±10,7). Chỉ chừa lối vào ở hai đầu lưới. Hà Nội: biển đỏ HANOI TOUR xen biển kem PIK!.
+- **Có trọng tài ngồi trên ghế cao** cạnh lưới, bên phải, mặt quay vào sân. Vẽ sẵn trong cả 8 tranh.
+- Khán đài hợp cảnh nơi đó, **không dùng khung sắt, giàn giáo, lan can**. Hà Nội: bậc đá thấp xen cỏ, mặt ngồi gỗ, viền bụi cây và hoa.
+- Nền quanh sân màu dịu, không chói. Hà Nội: xanh rêu xám. Mặt sân giữ xanh lam và xanh ngọc.
+- Bố cục thực tế: ghế nghỉ vận động viên, lối đi, cây và công trình đặt đúng chỗ hợp lý.
+
+Bố cục khối: hàm `ha_noi` trong `scripts/khung-tranh.py`, chạy với `--san=ha-noi`.
+
+Mẹo sửa tranh: đổi mảng lớn thì đưa cả tranh và ghi "change ONLY …". Sửa chi tiết nhỏ (trọng tài, mặt người, chữ) thì cắt ô vuông quanh chỗ đó, nhờ sửa, rồi dán lại với mép mờ; phần còn lại không bị vẽ lại. Luôn soát xem Gemini có vẽ thừa hai dải lề kiểu sân tennis không.
+
 ## 4. Từng bước
 
 ### Bước 1. Xuất khung
