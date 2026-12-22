@@ -43,7 +43,7 @@
 | 1 | Cipu Open (`cipu-open`) | Hà Nội | Đơn 4 · Vừa | `hanoi` | 40 / 70 / 100 | Mở sẵn |
 | 2 | Park Series (`park-series`) | Đà Nẵng | Đơn 8 · Vừa | `park` | 50 / 110 / 165 / 200 | Hoàn thành Cipu Open |
 | 3 | Lantern Masters (`lantern-masters`) | Hội An | Đôi 8 · Vừa | `lantern` | 80 / 180 / 280 / 350 | ≥ 235 điểm |
-| 4 | Vietnam Finals (`arena-finals`, giữ ID cũ) | TP.HCM | Đơn 8 · Khó | `hall` | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu Tour |
+| 4 | Vietnam Finals (`arena-finals`, giữ ID cũ) | TP.HCM | Đơn 8 · Khó | `hcm` | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu Tour |
 | 5 | Singapore Open (`singapore-open`) | Singapore | Đôi 8 · Khó | `singapore` | 140 / 320 / 480 / 600 | ≥ 900 điểm, hoàn thành Vietnam Finals |
 | 6 | Tokyo Masters (`tokyo-masters`) | Nhật Bản | Đơn 8 · Khó | `tokyo` | 170 / 400 / 600 / 750 | ≥ 1.350 điểm, hoàn thành Singapore Open |
 | 7 | Paris Invitational (`paris-invitational`) | Pháp | Đôi 8 · Khó | `paris` | 200 / 480 / 720 / 900 | ≥ 1.950 điểm, hoàn thành Tokyo Masters |

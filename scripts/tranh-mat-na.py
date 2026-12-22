@@ -35,6 +35,7 @@ y = np.arange(h)[:, None]
 xanh = (H > 28) & (H < 90) & (S > 60)
 la = xanh & (y < cfg['la_duoi'])
 nuoc = vung(cfg.get('nuoc', [])) & (H > 60) & (H < 125) & (S > 40)
+nuoc |= vung(cfg.get('nuoc_moi_mau', [])) & ~xanh & (V > 90)  # nước phản chiếu hoàng hôn: không lọc theo màu xanh
 go = (H < 26) & (S > 60) & (V < 226)
 nen = (H > 33) & (H < 100) & (S > 60)
 # biển quảng cáo xanh ngọc cùng chữ trên biển thì đứng yên
