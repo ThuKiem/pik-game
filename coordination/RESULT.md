@@ -376,4 +376,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 22/12 (Codex) Trung duyệt sửa khán giả Nhà thi đấu ở 7 góc. Đã gộp #185 vào main (ff02a98, PIK! v.185), CI 6/6, đối chiếu 20 tệp và mở góc cận trong Chrome trên production. Chưa thử điện thoại thật.
 - 22/12 (giao diện) Mở **#188** (claude/san-paris-tranh, đã ghép #185 và #186, chờ Trung chơi thử và gộp): sân **Paris** nền tranh 8 góc theo ảnh mẫu, khóa `paris`, dùng cho chặng Paris Invitational. Còn lại: New York.
 - 22/12 (Codex) Trung duyệt gộp nút kính màu cho cả 5 và 3 nút. Đã gộp #187 vào main (fa091d4, PIK! v.187), giữ #186. CI 6/6, xác minh 3 tệp và thử Drive, Tấn công trên production bằng Chrome ngang/dọc. Chưa thử điện thoại thật.
-- 22/12 (giao diện) Trung "gộp". Đã gộp **#188** vào main (e36c4f8, PIK! v.188) sau CI xanh: sân Paris. Đang làm tiếp sân New York (khóa `newyork`) theo ảnh mẫu.
+- 22/12 (giao diện) Trung "gộp". Đã gộp **#188** vào main (e36c4f8, PIK! v.188) sau CI xanh: sân Paris. Sân New York (khóa `newyork`) để sau theo ý Trung, chưa bắt đầu.
