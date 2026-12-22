@@ -3223,12 +3223,15 @@ function fitCourt(cm,portrait,dt,snap){
  }
  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
 }
-// Nền tranh (san-tranh.mjs): góc "Sau lưng" của sân có tranh vẽ đúng từ chỗ đứng camera. Tải sẵn từ sảnh; ảnh chưa xong hay góc máy khác thì vẫn dùng cảnh 3D.
-const TRANH={park:nenTranh(THREE,scene,{ngang:{src:'san/cong-vien-ngang.webp',mask:'san/cong-vien-ngang-dong.png'},doc:{src:'san/cong-vien-doc.webp',mask:'san/cong-vien-doc-dong.png'}})};
+// Nền tranh (san-tranh.mjs): mỗi góc máy, mỗi hướng màn một tranh vẽ đúng từ chỗ đứng camera. Tải khi cần; ảnh chưa xong thì vẫn dùng cảnh 3D.
+const anhTranh=(ten,gocs)=>Object.fromEntries(gocs.map(k=>[k,{src:`san/${ten}-${k}.webp`,mask:`san/${ten}-${k}-dong.png`}]));
+const TRANH={park:nenTranh(THREE,scene,anhTranh('cong-vien',['back-ngang','back-doc','close-ngang','close-doc','top-ngang','top-doc','side-ngang','side-doc']))};
 let tranhOn='';
 function stepTranh(vis,portrait,cm){
- const tr=TRANH[venue],kieu=portrait?'doc':'ngang',on=cm==='back'&&!!tr&&tr.ready(kieu)&&vis,key=on?venue+kieu:'';
- if(on)tr.tick(now,venCheer);
+ const tr=TRANH[venue],kieu=cm+(portrait?'-doc':'-ngang'),on=!!tr&&tr.ready(kieu)&&vis,key=on?venue+kieu:'';
+ if(on){tr.tick(now,venCheer);
+  // tải sẵn tranh của góc kế tiếp để bấm nút camera không chớp cảnh cũ
+  const g=Object.keys(CAMS).filter(k=>k!=='side'||sideOk());tr.ready(g[(g.indexOf(cm)+1)%g.length]+(portrait?'-doc':'-ngang'))}
  if(key===tranhOn)return false;
  const was=tranhOn;tranhOn=key;
  for(const k in TRANH)TRANH[k].show(on&&k===venue?kieu:null);

@@ -1,7 +1,7 @@
 """Mặt nạ chuyển động cho nền tranh của sân (site/san-tranh.mjs): đỏ = lá, lục = mặt nước, lam = khán giả.
 
 Chạy: python3 scripts/tranh-mat-na.py <tranh.png> <mat-na.png> <vung.json>
-vung.json (điểm ảnh của tranh): {"la_duoi": hàng thấp nhất của tán lá, "nuoc": [đa giác...], "khan_gia": [đa giác...]}
+vung.json (điểm ảnh của tranh): {"la_duoi": hàng thấp nhất của tán lá, "la": [đa giác thêm...], "nuoc": [đa giác...], "khan_gia": [đa giác...]}
 Trong mỗi vùng, màu quyết định điểm nào được động: lá xanh; nước xanh lam; khán giả là phần không phải gỗ, cỏ hay biển.
 Cần: pip install opencv-python-headless numpy
 """
@@ -32,12 +32,17 @@ def mem(m, dong, no, nhoe):
 
 
 y = np.arange(h)[:, None]
-la = (H > 28) & (H < 90) & (S > 60) & (y < cfg['la_duoi'])
+xanh = (H > 28) & (H < 90) & (S > 60)
+la = xanh & (y < cfg['la_duoi'])
 nuoc = vung(cfg.get('nuoc', [])) & (H > 60) & (H < 125) & (S > 40)
-go = (H < 26) & (S > 55) & (V < 190)
+go = (H < 26) & (S > 60) & (V < 226)
 nen = (H > 33) & (H < 100) & (S > 60)
-nguoi = vung(cfg.get('khan_gia', [])) & ~go & ~nen
+# biển quảng cáo xanh ngọc cùng chữ trên biển thì đứng yên
+bien = cv2.morphologyEx(((H > 80) & (H < 100) & (S > 110)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+bien = cv2.morphologyEx(bien, cv2.MORPH_OPEN, np.ones((23, 23), np.uint8)) > 0
+nguoi = vung(cfg.get('khan_gia', [])) & ~go & ~nen & ~bien
 R = mem(la, 15, 9, 10).astype(float)
 R *= np.clip((cfg['la_duoi'] - y) / 60, 0, 1)
-m = np.dstack([mem(nguoi, 21, 13, 6), mem(nuoc, 9, 3, 4), R.astype(np.uint8)])
+R = np.maximum(R, mem(xanh & vung(cfg.get('la', [])), 15, 3, 10))
+m = np.dstack([mem(nguoi, 13, 11, 5), mem(nuoc, 9, 3, 4), R.astype(np.uint8)])
 cv2.imwrite(out, cv2.resize(m, (w // 4, h // 4), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9])

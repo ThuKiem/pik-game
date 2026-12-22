@@ -1,79 +1,132 @@
 """Khung khối 3D để nhờ Gemini vẽ nền sân (dùng với site/san-tranh.mjs).
 
 Camera trong trận đứng yên ở mỗi góc máy, nên vẽ đè lên khung này thì tranh khớp đúng sân, người và lưới 3D.
-Chạy: python3 scripts/khung-tranh.py <thư mục ra>   → khung-ngang.jpg (21:9), khung-doc.jpg (3:4)
+Chạy: python3 scripts/khung-tranh.py <thư mục ra> [góc...]   → khung-<góc>.jpg (góc: back-ngang, back-doc, close-ngang...)
 Các bước:
-  1. Đưa khung cho Gemini (gói Pro, 2K, đúng tỷ lệ), dặn giữ nguyên vị trí mọi khối, không đổi chiều cao camera,
-     không vẽ lưới, người chơi, bóng.
+  1. Đưa khung cho Gemini (gói Pro, 2K, đúng tỷ lệ in ra), dặn giữ nguyên vị trí mọi khối, không đổi chiều cao camera,
+     không vẽ lưới, người chơi, bóng. Kèm một tranh đã xong để giữ cùng nét vẽ.
   2. Thay chủ đề từng khối: biển xanh = biển quảng cáo, bậc nâu = khán đài, dải be = lối đi, khối xanh lam = điểm nhấn.
-  3. Kiểm vạch sân trong tranh lệch không quá 6 điểm ảnh ảo, lưu webp, làm mặt nạ bằng scripts/tranh-mat-na.py.
-Số liệu camera phải trùng KHUNG trong site/san-tranh.mjs và courtViews.back trong site/index.html.
-Cần: pip install opencv-python-headless numpy
+  3. Nắn và kiểm vạch sân bằng scripts/nan-tranh.py, làm mặt nạ bằng scripts/tranh-mat-na.py.
+Số liệu camera đọc thẳng từ KHUNG trong site/san-tranh.mjs.
+Cần: node, pip install opencv-python-headless numpy
 """
-import os, sys
+import json, os, subprocess, sys
 import cv2
 import numpy as np
 
 W, L, K = 6.10, 13.41, 2.13
-NHIN = (0, .7, 0)
-KHUNG = {
-    'ngang': dict(pos=(0, 5.7, 18), f=2050, cx=960, cy=484, vung=(-720, -290, 2640, 1150)),
-    'doc': dict(pos=(0, 13, 28), f=4350, cx=540, cy=1060, vung=(-691, -583, 1771, 2700)),
-}
+GOC = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+
+
+def doc_khung():
+    ma = "import('./site/san-tranh.mjs').then(m=>console.log(JSON.stringify([m.KHUNG,m.NHIN])))"
+    return json.loads(subprocess.check_output(['node', '-e', ma], cwd=GOC))
+
+
+KHUNG, NHIN = doc_khung()
+
+
+class May:
+    """Camera của một góc: chiếu điểm 3D ra điểm ảnh ảo tính từ góc trên trái của vùng tranh."""
+
+    def __init__(self, ten):
+        k = KHUNG[ten]
+        self.x0, self.y0, x1, y1 = k['vung']
+        self.w, self.h = x1 - self.x0, y1 - self.y0
+        self.f, self.cx, self.cy = k['f'], k['cx'] - self.x0, k['cy'] - self.y0
+        self.p = np.array(k['pos'], float)
+        F = np.array(NHIN, float) - self.p
+        self.F = F / np.linalg.norm(F)
+        X = np.cross(self.F, [0, 1, 0])
+        self.X = X / np.linalg.norm(X)
+        self.Y = np.cross(self.X, self.F)
+
+    def cam(self, q):
+        d = np.array(q, float) - self.p
+        return np.array([d @ self.X, d @ self.Y, d @ self.F])
+
+    def anh(self, c):
+        return self.cx + self.f * c[0] / c[2], self.cy - self.f * c[1] / c[2]
+
+    def chieu(self, q):
+        return self.anh(self.cam(q))
+
+    def da_giac(self, qs, gan=.4):
+        """Cắt phần nằm sau camera rồi chiếu; None nếu không còn gì."""
+        c, ra = [self.cam(q) for q in qs], []
+        for a, b in zip(c, c[1:] + c[:1]):
+            if a[2] >= gan:
+                ra.append(a)
+            if (a[2] >= gan) != (b[2] >= gan):
+                ra.append(a + (b - a) * (gan - a[2]) / (b[2] - a[2]))
+        if len(ra) < 3:
+            return None
+        return np.array([[int(np.clip(v, -30000, 30000)) for v in self.anh(q)] for q in ra], np.int32)
 
 
 def ve(ten, ra):
-    k = KHUNG[ten]
-    x0, y0, x1, y1 = k['vung']
-    w, h = x1 - x0, y1 - y0
-    p = np.array(k['pos'], float)
-    F = np.array(NHIN, float) - p; F /= np.linalg.norm(F)
-    X = np.cross(F, [0, 1, 0]); X /= np.linalg.norm(X)
-    Y = np.cross(X, F)
+    m = May(ten)
+    im = np.full((m.h, m.w, 3), (235, 215, 190), np.uint8)
 
-    def pr(q):
-        d = np.array(q, float) - p; z = d @ F
-        return k['cx'] - x0 + k['f'] * (d @ X) / z, k['cy'] - y0 - k['f'] * (d @ Y) / z
+    def to(q, mau, vien=0):
+        p = m.da_giac(q)
+        if p is not None:
+            cv2.fillPoly(im, [p], mau, cv2.LINE_AA)
+            if vien:
+                cv2.polylines(im, [p], True, (40, 40, 40), vien, cv2.LINE_AA)
 
-    im = np.full((h, w, 3), (235, 215, 190), np.uint8)
-    P = lambda q: np.array([[int(np.clip(a, -9e4, 9e4)) for a in pr(v)] for v in q], np.int32)
-
-    def khoi(q, mau, vien=True):
-        cv2.fillPoly(im, [P(q)], mau, cv2.LINE_AA)
-        if vien:
-            cv2.polylines(im, [P(q)], True, (40, 40, 40), 2, cv2.LINE_AA)
-
-    nen = lambda a, z0, z1, mau, b=None: khoi([(a, 0, z0), (b if b is not None else -a, 0, z0), (b if b is not None else -a, 0, z1), (a, 0, z1)], mau, False)
-    a, b, gan = W / 2, L / 2, p[2] - 4
-    nen(-60, -60, gan, (110, 150, 95))
-    nen(-6.3, -b - 3.6, min(b + 6, gan), (100, 135, 70))
-    khoi([(-40, 0, -15.5), (40, 0, -15.5), (40, 0, -12.2), (-40, 0, -12.2)], (170, 200, 215))
-    khoi([(3, 0, -24), (16, 0, -24), (18, 0, -17), (4, 0, -17)], (200, 150, 90))
-    het = min(p[2] - 7, 9)
+    dat = lambda x0, x1, z0, z1, mau: to([(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], mau)
+    a, b = W / 2, L / 2
+    dat(-70, 70, -70, 60, (110, 150, 95))
+    dat(-6.6, 6.6, -10.6, 13, (100, 135, 70))
+    for z in (-15.5, 13):
+        dat(-40, 40, z, z + 3.3, (170, 200, 215))
+    dat(4, 17, -24, -17, (200, 150, 90))
+    dat(-a, a, -b, b, (165, 95, 40)); dat(-a, a, -K, K, (150, 150, 60))
+    for (x0, z0), (x1, z1) in VACH:
+        p0, p1 = m.cam((x0, 0, z0)), m.cam((x1, 0, z1))
+        cv2.line(im, tuple(int(v) for v in m.anh(p0)), tuple(int(v) for v in m.anh(p1)), (255, 255, 255), 6, cv2.LINE_AA)
+    # khối đứng: vẽ từ xa tới gần
+    mat = []
+    hop = lambda q, mau: mat.append((np.linalg.norm(np.mean(np.array(q, float), 0) - m.p), q, mau))
     for s in (-1, 1):
-        for bac in (2, 1, 0):
+        for bac in range(3):
             u, v, y = 8 + bac * .95, 8.95 + bac * .95, .45 + .42 * bac
-            for z in np.arange(-9.5, het, 2.4):
-                khoi([(s * u, y, z), (s * v, y, z), (s * v, y, z + 2.3), (s * u, y, z + 2.3)], (90, 140, 190))
-                khoi([(s * u, y - .42, z), (s * u, y - .42, z + 2.3), (s * u, y, z + 2.3), (s * u, y, z)], (60, 95, 130))
-        for z in np.arange(-9.5, het, 2.4):
-            khoi([(s * 6.6, 0, z), (s * 6.6, 0, z + 2.2), (s * 6.6, .75, z + 2.2), (s * 6.6, .75, z)], (150, 150, 20))
+            for z in np.arange(-9.5, 8.9, 2.4):
+                e = z + 2.3
+                hop([(s * u, y, z), (s * v, y, z), (s * v, y, e), (s * u, y, e)], (90, 140, 190))
+                hop([(s * u, y - .42, z), (s * u, y - .42, e), (s * u, y, e), (s * u, y, z)], (60, 95, 130))
+        for z in np.arange(-9.5, 8.9, 2.4):
+            hop([(s * 6.6, 0, z), (s * 6.6, 0, z + 2.2), (s * 6.6, .75, z + 2.2), (s * 6.6, .75, z)], (150, 150, 20))
     for x in np.arange(-6.1, 6, 2.45):
-        khoi([(x, 0, -10.6), (x + 2.3, 0, -10.6), (x + 2.3, .75, -10.6), (x, .75, -10.6)], (150, 150, 20))
-    for x, z in [(-15, -14), (-9, -19), (-3, -26), (2, -27), (10, -26), (16, -16)]:
-        khoi([(x - .35, 0, z), (x + .35, 0, z), (x + .3, 5, z), (x - .3, 5, z)], (45, 70, 100))
-    nen(-a, -b, b, (165, 95, 40)); nen(-a, -K, K, (150, 150, 60))
-    for q in [((-a, -b), (a, -b)), ((-a, b), (a, b)), ((-a, -b), (-a, b)), ((a, -b), (a, b)), ((-a, K), (a, K)),
-              ((-a, -K), (a, -K)), ((0, K), (0, b)), ((0, -K), (0, -b))]:
-        d = P([(q[0][0], 0, q[0][1]), (q[1][0], 0, q[1][1])])
-        cv2.line(im, tuple(map(int, d[0])), tuple(map(int, d[1])), (255, 255, 255), 5, cv2.LINE_AA)
+        hop([(x, 0, -10.6), (x + 2.3, 0, -10.6), (x + 2.3, .75, -10.6), (x, .75, -10.6)], (150, 150, 20))
+    for x, z in CAY:
+        n = m.X * .35
+        chan, dinh = np.array((x, 0, z)), np.array((x, 5, z))
+        if min(m.cam(chan)[2], m.cam(dinh)[2]) > 3:
+            if m.F[1] > -.8:  # nhìn gần thẳng xuống thì bỏ thân, kẻo Gemini vẽ thành thanh gỗ nằm trên cỏ
+                hop([chan - n, chan + n, dinh + n, dinh - n], (45, 70, 100))
+            mat.append((np.linalg.norm(dinh + (0, 2, 0) - m.p), dinh + (0, 2, 0), None))
+    for _, q, mau in sorted(mat, key=lambda t: -t[0]):
+        if mau is None:  # tán cây
+            c = m.cam(q)
+            if c[2] > 6:
+                cv2.circle(im, tuple(int(v) for v in m.anh(c)), int(m.f * 3.2 / c[2]), (70, 150, 80), -1, cv2.LINE_AA)
+                cv2.circle(im, tuple(int(v) for v in m.anh(c)), int(m.f * 3.2 / c[2]), (40, 90, 50), 3, cv2.LINE_AA)
+        else:
+            to(q, mau, 2)
     tep = os.path.join(ra, f'khung-{ten}.jpg')
     cv2.imwrite(tep, cv2.resize(im, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 92])
-    print(tep, f'{w}x{h}')
+    print(tep, f'{m.w}x{m.h}', round(m.w / m.h, 3))
 
+
+_a, _b = W / 2, L / 2
+VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
+        ((-_a, K), (_a, K)), ((-_a, -K), (_a, -K)), ((0, K), (0, _b)), ((0, -K), (0, -_b))]
+CAY = [(-15, -14), (-9, -19), (-3, -26), (2, -27), (10, -26), (18, -15), (-15.5, -5), (-16, 4), (-15, 13), (16, -5), (16.5, 4), (15, 13), (-24, -9), (-25, 1), (-24, 10)]
 
 if __name__ == '__main__':
     ra = sys.argv[1] if len(sys.argv) > 1 else '.'
     os.makedirs(ra, exist_ok=True)
-    for t in KHUNG:
+    for t in sys.argv[2:] or KHUNG:
         ve(t, ra)

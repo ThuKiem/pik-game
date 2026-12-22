@@ -4,15 +4,23 @@
 // cx, cy = điểm nhìn thẳng của camera, trong hệ điểm ảnh ảo. vung = [trái, trên, phải, dưới] của tranh trong hệ đó.
 // Dựng khung cho sân mới: scripts/khung-tranh.py. Sân mới chỉ cần ảnh khác và mặt nạ khác.
 export const NHIN = [0, .7, 0];
+// Khóa là <góc camera>-<hướng màn>: back Sau lưng, close Sát người, top Toàn sân, side Ngang sân.
+// vung đủ cho mọi cỡ màn ở mức thu nhỏ hết cỡ (70%); ra ngoài nữa thì tranh lặp gương.
 export const KHUNG = {
-  ngang: { pos: [0, 5.7, 18], f: 2050, cx: 960, cy: 484, vung: [-720, -290, 2640, 1150] },
-  doc: { pos: [0, 13, 28], f: 4350, cx: 540, cy: 1060, vung: [-691, -583, 1771, 2700] },
+  'back-ngang': { pos: [0, 5.7, 18], f: 2050, cx: 960, cy: 484, vung: [-720, -290, 2640, 1150] },
+  'back-doc': { pos: [0, 13, 28], f: 4350, cx: 540, cy: 1060, vung: [-691, -583, 1771, 2700] },
+  'close-ngang': { pos: [0, 4.6, 13], f: 1300, cx: 0, cy: 0, vung: [-1690, -819, 1690, 1082] },
+  'close-doc': { pos: [0, 6, 18], f: 2200, cx: 0, cy: 0, vung: [-1221, -1892, 1221, 2449] },
+  'top-ngang': { pos: [0, 23, 9], f: 1200, cx: 0, cy: 0, vung: [-1715, -750, 1715, 720] },
+  'top-doc': { pos: [0, 23, 9], f: 1950, cx: 0, cy: 0, vung: [-1240, -1450, 1240, 1857] },
+  'side-ngang': { pos: [12, 11, 0], f: 1200, cx: 0, cy: 0, vung: [-1710, -1344, 1710, 1221] },
+  'side-doc': { pos: [12, 11, 0], f: 1100, cx: 0, cy: 0, vung: [-1240, -2044, 1240, 2365] },
 };
 
 /**
- * tranh: { ngang: { src, mask? }, doc: { src, mask? }, bong? } (bong: độ đậm bóng đổ của người lên tranh)
+ * tranh: { <khóa của KHUNG>: { src, mask? }, ..., bong? } (bong: độ đậm bóng đổ của người lên tranh)
  * mask: ảnh nhỏ cùng khung, kênh đỏ = lá đung đưa, lục = mặt nước, lam = khán giả nhún khi có điểm.
- * Trả về { show(kieu | null), tick(t, coVu), ready(kieu) }. Ảnh chỉ tải khi cần tới hướng màn đó.
+ * Trả về { show(kieu | null), tick(t, coVu), ready(kieu) }. Ảnh chỉ tải khi cần tới góc đó; góc không có tranh thì ready là false.
  */
 export function nenTranh(T, scene, tranh) {
   const D = 80, up = new T.Vector3(0, 1, 0), tam = {};
@@ -28,9 +36,9 @@ export function nenTranh(T, scene, tranh) {
     const C = new T.Vector3(...k.pos), F = new T.Vector3(...NHIN).sub(C).normalize();
     const X = new T.Vector3().crossVectors(F, up).normalize(), Y = new T.Vector3().crossVectors(X, F), s = D / k.f;
     const map = loader.load(tranh[kieu].src, () => { o.ok = true; });
-    map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+    map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; map.wrapS = map.wrapT = T.MirroredRepeatWrapping;
     const uMask = { value: den };
-    if (tranh[kieu].mask) loader.load(tranh[kieu].mask, t => { uMask.value = t; });
+    if (tranh[kieu].mask) loader.load(tranh[kieu].mask, t => { t.wrapS = t.wrapT = T.MirroredRepeatWrapping; uMask.value = t; });
     const mat = new T.MeshBasicMaterial({ map, toneMapped: false, fog: false, depthTest: false, depthWrite: false });
     const uCo = { value: new T.Vector2(1 / (x1 - x0), 1 / (y1 - y0)) };
     mat.onBeforeCompile = sh => {
@@ -43,14 +51,23 @@ export function nenTranh(T, scene, tranh) {
         d.y -= mk.b * (uVu*8.*(.55 + .45*sin(uT*9. + q.x*.045 + q.y*.02)) + .8*sin(uT*1.5 + q.x*.03));
         diffuseColor *= texture2D(map, vMapUv + d*uCo);`);
     };
-    const m = o.mesh = new T.Mesh(new T.PlaneGeometry((x1 - x0) * s, (y1 - y0) * s), mat);
+    // Tấm rộng gấp đôi vùng tranh, phần dôi ra lặp gương: khi khung nới theo bóng hay người chạy xa thì không hở mép.
+    const g = new T.PlaneGeometry((x1 - x0) * s * 2, (y1 - y0) * s * 2), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 - .5, uv.getY(i) * 2 - .5);
+    const m = o.mesh = new T.Mesh(g, mat);
     m.position.copy(C).addScaledVector(F, D).addScaledVector(X, ((x0 + x1) / 2 - k.cx) * s).addScaledVector(Y, (k.cy - (y0 + y1) / 2) * s);
     m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(X, Y, F.clone().negate()));
     m.renderOrder = -10; m.frustumCulled = false; m.visible = false; scene.add(m);
   }
   return {
-    ready(kieu) { if (!tam[kieu]) dung(kieu); return tam[kieu].ok; },
-    show(kieu) { for (const k in tam) tam[k].mesh.visible = k === kieu; bong.visible = !!kieu; },
+    ready(kieu) { if (!tranh[kieu]) return false; if (!tam[kieu]) dung(kieu); return tam[kieu].ok; },
+    show(kieu) {
+      for (const k in tam) {
+        const m = tam[k].mesh; m.visible = k === kieu;
+        if (!m.visible) m.material.map.dispose(); // trả bộ nhớ đồ họa của góc không dùng; hiện lại thì three nạp lại từ ảnh đã tải
+      }
+      bong.visible = !!kieu;
+    },
     tick(t, coVu) { uni.uT.value = t % 3600; uni.uVu.value = coVu; },
   };
 }

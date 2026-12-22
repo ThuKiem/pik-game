@@ -8,10 +8,13 @@ import { KHUNG, NHIN } from '../site/san-tranh.mjs';
 const site = new URL('../site/', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', site), 'utf8');
 
-test('chỗ đứng camera của tranh trùng camera trong trận', () => {
-  const m = html.match(/ back:\[new V3\(([^)]+)\),new V3\(([^)]+)\)\]/);
-  assert.deepEqual(m[1].split(',').map(Number), KHUNG.ngang.pos);
-  assert.deepEqual(m[2].split(',').map(Number), KHUNG.doc.pos);
+test('chỗ đứng camera của tranh trùng camera trong trận, đủ 4 góc', () => {
+  const V = '\\[new V3\\(([^)]+)\\),new V3\\(([^)]+)\\)\\]';
+  for (const goc of ['back', 'close', 'top', 'side']) {
+    const m = html.match(new RegExp(' ' + goc + ':' + V));
+    assert.deepEqual(m[1].split(',').map(Number), KHUNG[goc + '-ngang'].pos, goc);
+    assert.deepEqual(m[2].split(',').map(Number), KHUNG[goc + '-doc'].pos, goc);
+  }
   assert.deepEqual(html.match(/courtCenter=new V3\(([^)]+)\)/)[1].split(',').map(Number), NHIN);
 });
 
@@ -20,9 +23,10 @@ test('tranh, mặt nạ có đủ tệp và đúng tỷ lệ vùng vẽ', () => 
     assert.equal(b.toString('latin1', 12, 16), 'VP8 ');
     return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
   };
-  const list = [...html.matchAll(/(ngang|doc):\{src:'([^']+)',mask:'([^']+)'\}/g)];
-  assert.ok(list.length >= 2);
-  for (const [, kieu, src, mask] of list) {
+  const san = [...html.matchAll(/anhTranh\('([^']+)',\[([^\]]+)\]\)/g)];
+  assert.ok(san.length >= 1);
+  for (const [, ten, ds] of san) for (const kieu of ds.match(/[a-z]+-[a-z]+/g)) {
+    const src = `san/${ten}-${kieu}.webp`, mask = `san/${ten}-${kieu}-dong.png`;
     const [w, h] = webp(fs.readFileSync(new URL(src, site)));
     const [x0, y0, x1, y1] = KHUNG[kieu].vung;
     assert.ok(Math.abs(w / h / ((x1 - x0) / (y1 - y0)) - 1) < .004, src);
