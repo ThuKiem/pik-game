@@ -1,3 +1,7 @@
+## 22/12 · Codex nhận làm lại sân Cipu theo yêu cầu Trung
+
+Nhánh `codex/san-cipu-tranh` từ main 6bcdb3a. Theo hướng dẫn #178 (8bb7149), giữ khóa `ciputra` và camera trận. Làm khung khu biệt thự, hàng cây và cao ốc xa. Trình Trung duyệt tranh Sau lưng ngang trước khi vẽ 7 bản còn lại. Phạm vi chỉ sân Cipu. Phối hợp trước khi sửa tệp chung.
+
 ## World Tour mở công khai (20/12 21:05)
 #152 (65ecbcb, v.152) gộp: màn Tour chơi thật, nút sảnh sáng. #139 chờ Codex đóng (hoặc ghi thay đổi còn lại vào REVIEW.md). Việc Tour còn lại chưa giao: WT4 Tủ đồ (mặc quà Tour), WT5 sân quốc tế (Singapore, Tokyo, Paris, New York đang dùng sân thử).
 
