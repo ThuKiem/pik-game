@@ -82,7 +82,9 @@ function getList(){
  const all=getCatalog().filter(item=>!inv[item.id]?.permanent);
  if(tab==='deal')return all.filter(i=>deals.includes(i.id));
  if(tab==='hot')return all.filter(i=>info[i.id]?.rarity==='huyen-thoai'||info[i.id]?.isNew&&info[i.id]?.rarity!=='thuong').sort(sortRank);
- return all.filter(i=>i.tab===tab);
+ // Gom theo nhóm (thứ tự nhóm xuất hiện trong danh mục), trong nhóm từ thường đến hiếm.
+ const groups=[...new Set(baseCatalog.filter(i=>i.tab===tab).map(i=>i.group))];
+ return all.filter(i=>i.tab===tab).sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group)||-sortRank(a,b));
 }
 // Ảnh: mỗi tab một tấm mon-<tab>.webp, ô 256 px, 4 cột, theo thứ tự danh mục.
 function art(e,item,tile=true){
