@@ -1,7 +1,7 @@
 # Cắt khán giả từ các tấm Gemini vẽ dạng lưới (mỗi người một ghế riêng, cách nhau bằng nền xanh #00FF00), ghép vào một atlas.
 # Mỗi người là một khối liền tách khỏi người khác bằng khoảng xanh, nên cắt nguyên người, đủ tay chân và ghế.
 # python3 -I scripts/cat-khan-gia-luoi.py atlas.webp xem-thu.png tam1.png tam2.png ...  -> in danh sách ô (JSON)
-# Ô: [x, y, rộng, cao trong atlas, rộng m, cao m, neo (giữa hông theo bề ngang)]; cỡ mét tính theo PX_M điểm ảnh gốc mỗi mét (người ngồi cao ~1,25 m).
+# Ô: [x, y, rộng, cao trong atlas, rộng m, cao m, neo (giữa hông theo bề ngang), mặt ghế (tỉ lệ chiều cao tính từ đáy)]; cỡ mét tính theo PX_M điểm ảnh gốc mỗi mét (người ngồi cao ~1,25 m).
 import sys, json, numpy as np
 from PIL import Image, ImageDraw
 out, prev, sheets = sys.argv[1], sys.argv[2], sys.argv[3:]
@@ -40,17 +40,20 @@ for fn in sheets:
             rgba = np.dstack([rgb[t:bt, x0:x1], al * 255]).clip(0, 255).astype(np.uint8)
             hh = bt - t; band2 = al[int(hh * .55):int(hh * .85)]; cols = band2.sum(0)
             anc = float((cols * np.arange(cols.size)).sum() / max(cols.sum(), 1e-6) / cols.size)  # giữa hông, đùi (không tính cờ, tay giơ)
-            cards.append((Image.fromarray(rgba, 'RGBA'), round(anc, 3)))
+            # hàng mặt ghế: đáy đùi, tức hàng thấp nhất (trong 45%..90% chiều cao) còn rộng ít nhất 80% chỗ rộng nhất của đùi
+            wid = (al > .5).sum(1); lo, hi = int(hh * .45), int(hh * .9); wm = wid[lo:hi].max()
+            seat = max(i for i in range(lo, hi) if wid[i] >= .8 * wm)
+            cards.append((Image.fromarray(rgba, 'RGBA'), round(anc, 3), round((hh - seat) / hh, 3)))
     p = Image.fromarray((rgb * a[..., None] + 255 * (1 - a[..., None])).clip(0, 255).astype(np.uint8))
     pv.append(p.resize((W // 3, H // 3)))
 # chiều cao người thật: ngồi trên ghế, đỉnh đầu ~1,25 m (người lớn); trẻ em thấp hơn, giữ tỉ lệ theo tấm
-hs = [c.height for c, _ in cards]; ref = float(np.median(hs))
+hs = [c.height for c, _, _ in cards]; ref = float(np.median(hs))
 atlas = Image.new('RGBA', (AW, 4096)); x = y = 0; sh = 0; meta = []
-for c, anc in cards:
+for c, anc, st in cards:
     sc = H_TARGET / ref; w, h = round(c.width * sc), round(c.height * sc)
     if x + w > AW: x = 0; y += sh + 2; sh = 0
     atlas.paste(c.resize((w, h), Image.LANCZOS), (x, y))
-    meta.append([x, y, w, h, round(c.width / ref * 1.25, 3), round(c.height / ref * 1.25, 3), anc])
+    meta.append([x, y, w, h, round(c.width / ref * 1.25, 3), round(c.height / ref * 1.25, 3), anc, st])
     x += w + 2; sh = max(sh, h)
 atlas = atlas.crop((0, 0, AW, y + sh))
 atlas.save(out, 'WEBP', quality=88, method=6)

@@ -6,9 +6,10 @@
 // atlas: { src, w, h, cells } với mỗi ô [x, y, w, h (điểm ảnh trong atlas), rộng m, cao m, neo] (neo: vị trí giữa ghế, tỉ lệ theo bề rộng)
 // rows: [{ x, y, z0, z1, flip, start }]: một hàng ghế dọc trục z từ z0 (gần camera) tới z1 (xa), chân thẻ ở độ cao y;
 //   flip lật ngang hình (khán đài bên phải nhìn sang trái), start: ô bắt đầu (các hàng khác nhau cho đỡ lặp).
+// seat: độ cao mặt ghế so với chân hàng (m); ô có tỉ lệ mặt ghế (phần tử thứ 8) thì người ngồi đúng lên ghế.
 // pull: kéo thẻ về phía camera (mét) để người luôn nằm trước ghế 3D mình ngồi; dx: dời thẻ ra phía sân (hàng trái +x).
 // Trả về { mesh, update(t, cheer) }.
-export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0, pull = 0, dx = 0 } = {}) {
+export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0, pull = 0, dx = 0, seat = null } = {}) {
   const tex = new T.TextureLoader().load(atlas.src);
   tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
   const ctr = [], crn = [], uv = [], ph = [], pos = [], idx = [];
@@ -19,14 +20,16 @@ export function cardCrowd(T, g, atlas, rows, { scale = 1, gap = .92, skip = 0, p
     const dir = Math.sign(r.z1 - r.z0);
     let k = r.start || 0, z = r.z0;
     while ((r.z1 - z) * dir > 0) {
-      const [ax, ay, aw, ah, wm, hm, an] = C[k % n]; k++;
+      const [ax, ay, aw, ah, wm, hm, an, st] = C[k % n]; k++;
       const w = wm * scale, h = hm * scale, a = r.flip ? 1 - an : an;
+      // có mặt ghế: đặt đáy đùi đúng lên mặt ghế (trẻ em thả chân lơ lửng); không có thì chân chạm sàn
+      const y0 = seat != null && st != null ? r.y + seat - st * h : r.y;
       if (rand() >= skip) {
         const x0 = -a * w, x1 = (1 - a) * w;
         let u0 = ax / atlas.w, u1 = (ax + aw) / atlas.w; if (r.flip) [u0, u1] = [u1, u0];
         const v0 = 1 - (ay + ah) / atlas.h, v1 = 1 - ay / atlas.h, p = rand() * 6.283;
         for (const [cx, cy, uu, vv] of [[x0, 0, u0, v0], [x1, 0, u1, v0], [x1, h, u1, v1], [x0, h, u0, v1]]) {
-          ctr.push(r.x + (r.flip ? -dx : dx), r.y, z); crn.push(cx, cy, h); uv.push(uu, vv); ph.push(p); pos.push(r.x, r.y + cy, z);
+          ctr.push(r.x + (r.flip ? -dx : dx), y0, z); crn.push(cx, cy, h); uv.push(uu, vv); ph.push(p); pos.push(r.x, y0 + cy, z);
         }
         idx.push(q, q + 1, q + 2, q, q + 2, q + 3); q += 4;
       }
