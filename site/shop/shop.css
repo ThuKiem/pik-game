@@ -185,6 +185,6 @@ h2 { margin: 6px 0 4px; font: 800 italic clamp(17px, 2vw, 22px)/1.2 var(--t-head
   aside { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); }
   #viewer { height: 76px; } #hero { width: 76px; } .preview-stage { min-height: 76px; }
   #info, #kind { font-size: 11px; line-height: 1.25; }
-  .terms button { min-height: 38px; } #buyBtn { min-height: 40px; font-size: 14px; }
+  .terms button { min-height: 38px; font-size: 11px; white-space: nowrap; } #buyBtn { min-height: 40px; font-size: 14px; }
   .shop-actions { gap: 4px; }
 }
