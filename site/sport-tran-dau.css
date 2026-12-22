@@ -1242,3 +1242,41 @@ body.s5 #pads button.s5b.drive:after{content:none}
  #bRotateM .rotate-tall{display:none}
  #bRotateM .rotate-flat{display:block}
 }
+
+/* Kính màu cho cả hai kiểu nút. Lớp riêng ưu tiên trước các !important của giao diện cũ. */
+@layer shotGlass {
+ #pads .giu{--tint:46,148,245}
+ #pads .tan{--tint:255,118,25}
+ #pads .bat{--tint:163,93,239}
+ #pads .drop{--tint:84,127,245}
+ #pads .lob{--tint:14,184,206}
+ #pads .dink{--tint:209,74,199}
+ #pads .slice{--tint:17,183,116}
+ #pads :is(.it,.s5b){
+  --light:.48;--rim:.72;--halo:0 2px 4px #071a364a;
+  border:2px solid rgba(var(--tint),.94)!important;
+  background:
+   radial-gradient(ellipse 36% 11% at 38% 9%,#ffffffac,transparent 95%),
+   radial-gradient(circle at 50% 42%,transparent 47%,rgba(var(--tint),.54) 83%),
+   linear-gradient(155deg,#ffffff5e,transparent 35%,#07133542 76%,#ffffff55),
+   linear-gradient(rgba(var(--tint),var(--light)),rgba(var(--tint),var(--light))),#08152e40!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,var(--rim)),inset 1px 3px 6px #ffffff45,inset 0 -3px 5px #ffffff36,0 0 0 1px #101e364d,var(--halo)!important;
+  color:white!important;text-shadow:0 1px 2px #061329,0 0 4px #07193399!important;
+ }
+ #pads .s5b{font-size:14px!important;gap:0}
+ #pads .drive{font-size:18px!important}
+ #pads .s5b small{font-size:9.5px!important;margin-top:1px;text-shadow:inherit!important}
+ #pads .s5b svg{display:block!important;width:23px;height:16px;fill:none;stroke:white;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+ #pads .drive svg{height:21px;width:29px}
+ #pads .tan svg:not(.sk){fill:white}
+ #pads :is(.s5b,.it) svg:not(.sk){pointer-events:none;filter:drop-shadow(0 1px 1px #041534b3)}
+ #pads :is(.s5b,.it):not(.off):is(.on,.sel,:active,:focus-visible){
+  --light:.88;--rim:1;--halo:0 0 0 2px rgb(var(--tint)),0 0 14px 4px rgba(var(--tint),.9);outline:1px solid white;outline-offset:2px;
+  border-color:#fff!important;
+ }
+ #pads :is(.s5b,.it):not(.off):is(.on,:active)::after{
+  content:""!important;position:absolute;inset:0 6% auto auto!important;transform:none!important;opacity:1!important;width:22%!important;height:22%!important;pointer-events:none;
+  background:white;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);
+ }
+ #pads :is(.s5b,.it):is(.rec,.teach){outline:3px solid #ffda48;outline-offset:2px}
+}
