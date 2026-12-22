@@ -14,6 +14,7 @@ const BO = [
   /^_headers$/, /^_routes\.json$/, /^_worker\.js$/, /^sw\.js$/, /^tai-nguyen\.json$/,
   /^shop\//, /^rewards\//, /^(shop-api|shop-catalog|rewards-api)\.mjs$/,
   /(^|\/)(LICENSE|NGUON\.md)$/, /\.(md|py|map)$/,
+  /^world-tour-preview\.(html|mjs)$/, // trang xem thử màn Tour, game không dùng
   /^ian\.glb$/, // game nạp ian.vrm (bản có xương VRM); ian.glb không được dùng
 ];
 // Thứ tự tải: phần cần để mở game và vào trận trước, mô hình nhân vật sau, ảnh cuối.
