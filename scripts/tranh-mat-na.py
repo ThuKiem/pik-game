@@ -42,6 +42,7 @@ nen = (H > 33) & (H < 100) & (S > 60)
 bien = cv2.morphologyEx(((H > 80) & (H < 100) & (S > 110)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
 bien = cv2.morphologyEx(bien, cv2.MORPH_OPEN, np.ones((23, 23), np.uint8)) > 0
 nguoi = vung(cfg.get('khan_gia', [])) & ~go & ~nen & ~bien
+nguoi &= ~vung(cfg.get('dung_yen', []))  # vùng không bao giờ chuyển động: biển, hầm, trời
 if cfg.get('bo_da'):  # khán giả ngồi trước nền đá sáng: đá đứng yên
     nguoi &= ~((H > 6) & (H < 34) & (S > 14) & (S < 75) & (V > 115))
 R = mem(la, 15, 9, 10).astype(float)

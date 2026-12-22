@@ -13,7 +13,7 @@ khung = importlib.util.module_from_spec(_s); _s.loader.exec_module(khung)
 W, L, K, VIEN = khung.W, khung.L, khung.K, .75
 MAU = {'da-nang': dict(san=(119, 109, 22), bep=(196, 222, 140), vien=(98, 134, 244)),
        'tp-hcm': dict(san=(110, 47, 58), bep=(40, 112, 238), vien=None),
-       'new-york': dict(san=(112, 62, 30), bep=(150, 182, 112), vien=None)}
+       'new-york': dict(san=(136, 98, 57), bep=(145, 182, 107), vien=None)}
 
 
 def ke(tep, goc, dich, ten):
