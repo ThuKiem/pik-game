@@ -576,8 +576,9 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <button class="sp-wardrobe" id="hWal" aria-label="Tủ đồ">
      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.2 5.2a1.9 1.9 0 1 1 3.5.9c-.3.5-.9.9-1.7 1.3V9"/><path fill="currentColor" stroke="none" d="M8.6 8.6L4.2 11l1.8 3.2 2-.9V20h8v-6.7l2 .9 1.8-3.2-4.4-2.4-1.3 1.4a2.8 2.8 0 0 1-4.2 0L8.6 8.6z"/></svg>
      <svg class="portrait-bag" viewBox="0 0 24 24" aria-hidden="true" fill="#102513" stroke="none">
-      <path d="M9 3a3 3 0 0 1 6 0h-1.7a1.3 1.3 0 0 0-2.6 0ZM5 6q.4-2 3-2h8q2.6 0 3 2l1 6h-4a4.3 4.3 0 0 0-8 0H4ZM3 10l-1 7q0 3 2.5 3L4 14h-.8L4 10Zm18 0 1 7q0 3-2.5 3l.5-6h.8L20 10ZM5 13.5h3a4 4 0 0 0 8 0h3l-.5 6q-.2 2-2.5 2H8q-2.3 0-2.5-2Z"/>
-      <circle cx="12" cy="13" r="2.4"/>
+      <path d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M5 12H3v7h2m14-7h2v7h-2"/>
+      <rect x="5" y="5" width="14" height="17" rx="4"/>
+      <path d="M8 18v-4h8v4M10 9h4"/>
      </svg>
      <span>Tủ đồ</span>
     </button>
@@ -638,6 +639,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     <div class="sp-slot has-prio" id="hSlot">
      <!-- Thanh World Tour khung rộng: bản đồ chấm mờ, 3 ghim & 2 đường bay trải sang phải; bản công khai chỉ hiện tiêu đề WORLD TOUR (disabled) -->
      <button class="sp-ctx sp-ctx-tour is-soon" id="hTourSlot" type="button" disabled aria-disabled="true" aria-label="WORLD TOUR">
+      <img class="tour-banner" alt="" src="san/wt-sunset.webp" onerror="if(this.dataset.retry){this.hidden=true}else{this.dataset.retry=1;this.src='san/wt-flight.webp'}">
       <span class="sp-tour-l">
        <strong class="sp-tour-ttl"><span class="sp-tour-w">WORLD</span> TOUR</strong>
        <span class="sp-tour-prog" id="hTourProg" hidden><span id="hTourProgTxt"></span><img class="sp-tour-av" id="hTourAv" width="20" height="20" alt="" hidden></span>
@@ -983,7 +985,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.193</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.194</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
