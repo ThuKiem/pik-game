@@ -82,6 +82,8 @@ def ve(ten, ra, san):
     BO_CUC[san](m, dat, hop, mat)
     a, b = W / 2, L / 2
     san_ngoai, san_giua = MAU_SAN.get(san, ((165, 95, 40), (150, 150, 60)))
+    if hasattr(m, 'vien'):
+        dat(-a - .75, a + .75, -b - .75, b + .75, m.vien)
     dat(-a, a, -b, b, san_ngoai); dat(-a, a, -K, K, san_giua)
     for (x0, z0), (x1, z1) in VACH:
         p0, p1 = m.cam((x0, 0, z0)), m.cam((x1, 0, z1))
@@ -367,9 +369,80 @@ def paris(m, dat, hop, mat):
         cay(m, hop, mat, x, z)
 
 
+def dung(m, ve_mat, x, z, w, y0, y1, mau, w1=None):
+    """Mặt đứng xoay về camera: tâm (x, z), rộng w ở chân, w1 ở đỉnh."""
+    n = np.array((m.X[0], 0, m.X[2])) / 2
+    c0, c1 = np.array((x, y0, z), float), np.array((x, y1, z), float)
+    a, b = n * w, n * (w if w1 is None else w1)
+    ve_mat([c0 - a, c0 + a, c1 + b, c1 - b], mau)
+
+
+def ghe_nghi_trong_tai(m, hop):
+    """Ghế vận động viên bên trái, ghế trọng tài bên phải, trong hàng biển, ngoài tầm chạy của người chơi."""
+    for z in (-3.6, 3.6):
+        hop([(-7.6, .45, z - 1), (-7.1, .45, z - 1), (-7.1, .45, z + 1), (-7.6, .45, z + 1)], (200, 200, 200))
+        hop([(-7.6, .45, z - 1), (-7.6, .45, z + 1), (-7.6, .9, z + 1), (-7.6, .9, z - 1)], (170, 170, 170))
+    dung(m, hop, 6.3, 0, .7, 0, 1.7, (150, 110, 60))
+
+
+def cau_cung(hop, x0, x1, z, cao, mau, y=1.6):
+    """Một nhịp vòm vàng của cầu Rồng."""
+    t = np.linspace(0, 1, 11)
+    for a, b in zip(t, t[1:]):
+        q = lambda v, d: (x0 + (x1 - x0) * v, y + (cao - d) * np.sin(np.pi * v) + (0 if d else .7), z + .02 * a)
+        hop([q(a, .3), q(b, .3), q(b, 0), q(a, 0)], mau)
+
+
+def o_la(m, hop, mat):
+    """Ô lá che khán giả: 3 ô sau khán đài xa, 2 ô sau khán đài gần, mỗi bên."""
+    for s in (-1, 1):
+        for z in (-9.2, -6.6, -4.0, 4.2, 7.8):
+            x, r = s * 12.4, 1.25
+            dung(m, hop, x, z, .12, 0, 3.9, (45, 70, 100))
+            vong = [np.array((x + r * np.cos(t), 3.7, z + r * np.sin(t))) for t in np.linspace(0, 2 * np.pi, 13)]
+            for a, b in zip(vong, vong[1:]):
+                hop([a, b, np.array((x, 4.6, z))], (110, 190, 225))
+
+
+def da_nang(m, dat, hop, mat):
+    dat(-160, 160, -220, 60, (175, 160, 120))                      # núi mờ, đất xa
+    dat(-14, 160, -150, -27, (185, 165, 60))                       # biển phía sau
+    dat(24, 160, -150, 60, (185, 165, 60))                         # biển bên phải
+    dat(-14, 24, -27, -21, (165, 215, 240))                        # bãi cát
+    dat(19.5, 24, -27, 60, (165, 215, 240))
+    dat(-80, 19.5, -21, 60, (110, 165, 110))                       # vườn dừa, cỏ
+    dat(-80, 19.5, -16.5, -12, (190, 210, 222))                    # lối dạo ven biển
+    dat(-17, 17, -12, 16, (190, 210, 222))
+    dat(-BX, BX, -BZ, BZ, (182, 214, 231))                         # nền lát gạch như lối đi
+    m.vien = (98, 134, 240)                                        # viền san hô quanh vạch
+    CAM = (70, 120, 225)
+    vong_bien(hop, (CAM, KEM)); khan_dai(hop, 3)
+    ghe_nghi_trong_tai(m, hop); o_la(m, hop, mat)
+    # cầu Rồng: mặt cầu, trụ, hai nhịp vòm và đầu rồng. Thấp dưới tầm mắt camera Sau lưng để thấy trọn
+    z = -58
+    hop([(0, .9, z), (60, .9, z), (60, 1.6, z), (0, 1.6, z)], (215, 215, 215))
+    for x in range(3, 60, 10):
+        hop([(x, 0, z), (x + 1, 0, z), (x + 1, .9, z), (x, .9, z)], (190, 190, 190))
+    V = (40, 190, 245)
+    for x0, x1, c in ((5, 14, 3.2), (14, 26, 4.6), (26, 36, 3.2)):
+        cau_cung(hop, x0, x1, z + .5, c, V)
+    dung(m, hop, 3, z + .6, 3.6, 2, 4.6, V)
+    # Ngũ Hành Sơn, bán đảo và khách sạn ven biển bên trái
+    dung(m, hop, -17, -80, 13, 0, 7, (110, 140, 110), 5)
+    for x, zz, w, h in ((-30, -62, 5, 6.5), (-37, -60, 6, 5), (-45, -58, 5, 7.5), (-54, -55, 7, 5)):
+        dung(m, hop, x, zz, w, 0, h, (225, 220, 215))
+    for i in range(7):                                             # khách sạn bên trái (góc Ngang sân)
+        hop([(-42, 0, -26 + i * 9), (-42, 0, -20 + i * 9), (-42, 8 + i * 3 % 5, -20 + i * 9), (-42, 8 + i * 3 % 5, -26 + i * 9)], (225, 220, 215))
+    for x, zz in ((-6, -23.5), (0, -24.5), (8, -23.5), (15, -24.5)):  # dù bãi biển
+        mat.append((np.linalg.norm(np.array((x, 1.6, zz)) - m.p), np.array((x, 1.6, zz), float), ('tan', 1.1, (70, 150, 80))))
+    for x, zz in [(-15.5, -14), (15.5, -15), (-9.5, -18.5), (-19, -23), (21, -20), (-15.2, -5), (16, -4), (-15.4, 5), (16, 6),
+                  (-15, 14.5), (15.5, 14.5), (-22, -9), (-22.5, 1), (-22, 10), (-28, -14), (-30, -3), (-29, 7), (-24, -19)]:
+        cay(m, hop, mat, x, zz, 4.2, 1.9)
+
+
 # màu sân khi khác xanh lam và xanh ngọc: (hai ô phát bóng, vùng giữa), thứ tự lam, lục, đỏ
-MAU_SAN = {'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
-BO_CUC = {'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
+MAU_SAN = {'da-nang': ((118, 108, 24), (192, 218, 140)), 'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
+BO_CUC = {'da-nang': da_nang, 'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
