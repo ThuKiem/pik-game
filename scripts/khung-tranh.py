@@ -1,7 +1,7 @@
 """Khung khối 3D để nhờ Gemini vẽ nền sân (dùng với site/san-tranh.mjs).
 
 Camera trong trận đứng yên ở mỗi góc máy, nên vẽ đè lên khung này thì tranh khớp đúng sân, người và lưới 3D.
-Chạy: python3 scripts/khung-tranh.py <thư mục ra> [góc...]   → khung-<góc>.jpg (góc: back-ngang, back-doc, close-ngang...)
+Chạy: python3 scripts/khung-tranh.py <thư mục ra> [góc...] --san=<bố cục trong BO_CUC>   → khung-<góc>.jpg (góc: back-ngang, back-doc, close-ngang...)
 Quy trình đầy đủ: docs/san-tranh.md. Tóm tắt:
   1. Đưa khung cho Gemini (gói Pro, 2K, đúng tỷ lệ in ra), dặn giữ nguyên vị trí mọi khối, không đổi chiều cao camera,
      không vẽ lưới, người chơi, bóng. Kèm một tranh đã xong để giữ cùng nét vẽ.
@@ -65,9 +65,10 @@ class May:
         return np.array([[int(np.clip(v, -30000, 30000)) for v in self.anh(q)] for q in ra], np.int32)
 
 
-def ve(ten, ra):
+def ve(ten, ra, san):
     m = May(ten)
     im = np.full((m.h, m.w, 3), (235, 215, 190), np.uint8)
+    mat = []  # khối đứng, vẽ từ xa tới gần
 
     def to(q, mau, vien=0):
         p = m.da_giac(q)
@@ -77,37 +78,13 @@ def ve(ten, ra):
                 cv2.polylines(im, [p], True, (40, 40, 40), vien, cv2.LINE_AA)
 
     dat = lambda x0, x1, z0, z1, mau: to([(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], mau)
+    hop = lambda q, mau: mat.append((np.linalg.norm(np.mean(np.array(q, float), 0) - m.p), q, mau))
+    BO_CUC[san](m, dat, hop, mat)
     a, b = W / 2, L / 2
-    dat(-70, 70, -70, 60, (110, 150, 95))
-    dat(-6.6, 6.6, -10.6, 13, (100, 135, 70))
-    for z in (-15.5, 13):
-        dat(-40, 40, z, z + 3.3, (170, 200, 215))
-    dat(4, 17, -24, -17, (200, 150, 90))
     dat(-a, a, -b, b, (165, 95, 40)); dat(-a, a, -K, K, (150, 150, 60))
     for (x0, z0), (x1, z1) in VACH:
         p0, p1 = m.cam((x0, 0, z0)), m.cam((x1, 0, z1))
         cv2.line(im, tuple(int(v) for v in m.anh(p0)), tuple(int(v) for v in m.anh(p1)), (255, 255, 255), 6, cv2.LINE_AA)
-    # khối đứng: vẽ từ xa tới gần
-    mat = []
-    hop = lambda q, mau: mat.append((np.linalg.norm(np.mean(np.array(q, float), 0) - m.p), q, mau))
-    for s in (-1, 1):
-        for bac in range(3):
-            u, v, y = 8 + bac * .95, 8.95 + bac * .95, .45 + .42 * bac
-            for z in np.arange(-9.5, 8.9, 2.4):
-                e = z + 2.3
-                hop([(s * u, y, z), (s * v, y, z), (s * v, y, e), (s * u, y, e)], (90, 140, 190))
-                hop([(s * u, y - .42, z), (s * u, y - .42, e), (s * u, y, e), (s * u, y, z)], (60, 95, 130))
-        for z in np.arange(-9.5, 8.9, 2.4):
-            hop([(s * 6.6, 0, z), (s * 6.6, 0, z + 2.2), (s * 6.6, .75, z + 2.2), (s * 6.6, .75, z)], (150, 150, 20))
-    for x in np.arange(-6.1, 6, 2.45):
-        hop([(x, 0, -10.6), (x + 2.3, 0, -10.6), (x + 2.3, .75, -10.6), (x, .75, -10.6)], (150, 150, 20))
-    for x, z in CAY:
-        n = m.X * .35
-        chan, dinh = np.array((x, 0, z)), np.array((x, 5, z))
-        if min(m.cam(chan)[2], m.cam(dinh)[2]) > 3:
-            if m.F[1] > -.8:  # nhìn gần thẳng xuống thì bỏ thân, kẻo Gemini vẽ thành thanh gỗ nằm trên cỏ
-                hop([chan - n, chan + n, dinh + n, dinh - n], (45, 70, 100))
-            mat.append((np.linalg.norm(dinh + (0, 2, 0) - m.p), dinh + (0, 2, 0), None))
     for _, q, mau in sorted(mat, key=lambda t: -t[0]):
         if mau is None:  # tán cây
             c = m.cam(q)
@@ -121,13 +98,121 @@ def ve(ten, ra):
     print(tep, f'{m.w}x{m.h}', round(m.w / m.h, 3))
 
 
+def cay(m, hop, mat, x, z, cao=5, r=3.2):
+    """Cây: thân xoay mặt về camera, tán tròn (r: bán kính tán)."""
+    chan, dinh = np.array((x, 0, z)), np.array((x, cao, z))
+    if min(m.cam(chan)[2], m.cam(dinh)[2]) > 3:
+        if m.F[1] > -.8:  # nhìn gần thẳng xuống thì bỏ thân, kẻo Gemini vẽ thành thanh gỗ nằm trên cỏ
+            n = m.X * .35
+            hop([chan - n, chan + n, dinh + n, dinh - n], (45, 70, 100))
+        mat.append((np.linalg.norm(dinh + (0, 2, 0) - m.p), dinh + (0, 2, 0), None))
+
+
+def cong_vien(m, dat, hop, mat):
+    dat(-70, 70, -70, 60, (110, 150, 95))
+    dat(-6.6, 6.6, -10.6, 13, (100, 135, 70))
+    for z in (-15.5, 13):
+        dat(-40, 40, z, z + 3.3, (170, 200, 215))
+    dat(4, 17, -24, -17, (200, 150, 90))
+    for s in (-1, 1):
+        for bac in range(3):
+            u, v, y = 8 + bac * .95, 8.95 + bac * .95, .45 + .42 * bac
+            for z in np.arange(-9.5, 8.9, 2.4):
+                e = z + 2.3
+                hop([(s * u, y, z), (s * v, y, z), (s * v, y, e), (s * u, y, e)], (90, 140, 190))
+                hop([(s * u, y - .42, z), (s * u, y - .42, e), (s * u, y, e), (s * u, y, z)], (60, 95, 130))
+        for z in np.arange(-9.5, 8.9, 2.4):
+            hop([(s * 6.6, 0, z), (s * 6.6, 0, z + 2.2), (s * 6.6, .75, z + 2.2), (s * 6.6, .75, z)], (150, 150, 20))
+    for x in np.arange(-6.1, 6, 2.45):
+        hop([(x, 0, -10.6), (x + 2.3, 0, -10.6), (x + 2.3, .75, -10.6), (x, .75, -10.6)], (150, 150, 20))
+    for x, z in [(-15, -14), (-9, -19), (-3, -26), (2, -27), (10, -26), (18, -15), (-15.5, -5), (-16, 4), (-15, 13),
+                 (16, -5), (16.5, 4), (15, 13), (-24, -9), (-25, 1), (-24, 10)]:
+        cay(m, hop, mat, x, z)
+
+
+DO, KEM = (45, 45, 190), (190, 225, 240)
+BX, BZ, BH, CUA = 8.05, 10.7, .9, 1.4  # hàng biển đứng đúng ranh giới bóng chết (fence() trong game); CUA: nửa bề rộng lối vào
+
+
+def vong_bien(hop):
+    """Biển quây kín bốn phía, chừa lối vào ở hai đầu lưới."""
+    k = 0
+    for z in (-BZ, BZ):
+        for i in range(7):
+            x = -BX + i * 2.3
+            hop([(x, 0, z), (x + 2.3, 0, z), (x + 2.3, BH, z), (x, BH, z)], (DO, KEM)[i % 2])
+    n = (BZ - CUA) / 4
+    for x in (-BX, BX):
+        for d in (-1, 1):
+            for i in range(4):
+                z0, z1 = d * (CUA + i * n), d * (CUA + (i + 1) * n)
+                hop([(x, 0, z0), (x, 0, z1), (x, BH, z1), (x, BH, z0)], (DO, KEM)[i % 2])
+
+
+def khan_dai(hop, bac=4):
+    """Hai bên, mỗi bên hai khối, giữa là lối đi thẳng vào cửa."""
+    for s in (-1, 1):
+        for z0, z1 in ((-10.2, -2.2), (2.2, 10.2)):
+            for i in range(bac):
+                u, v, y = 9.5 + i * .85, 10.35 + i * .85, .45 + .4 * i
+                hop([(s * u, y, z0), (s * v, y, z0), (s * v, y, z1), (s * u, y, z1)], (90, 140, 190))
+                hop([(s * u, y - .42, z0), (s * u, y - .42, z1), (s * u, y, z1), (s * u, y, z0)], (60, 95, 130))
+            v = 9.5 + bac * .85
+            for z in (z0, z1):  # hai đầu khối
+                hop([(s * 9.5, 0, z), (s * v, 0, z), (s * v, .45 + .4 * (bac - 1), z), (s * 9.5, .45, z)], (50, 80, 60))
+
+
+def ha_noi(m, dat, hop, mat):
+    dat(-80, 80, -130, 60, (95, 140, 90))          # bờ xa, cây
+    dat(-80, 80, -78, -17.5, (150, 150, 85))       # hồ
+    dat(-80, 80, -17.5, 60, (175, 190, 200))       # quảng trường lát đá
+    dat(-BX, BX, -BZ, BZ, (100, 150, 75))          # nền sân
+    for s in (-1, 1):                              # lối vào lát đá
+        dat(*sorted((s * BX, s * 9.4)), -CUA, CUA, (150, 170, 185))
+    vong_bien(hop); khan_dai(hop)
+    # mặt đứng xoay về camera: tâm (x, z), rộng w, từ y0 tới y1
+    def dung(x, z, w, y0, y1, mau):
+        n = np.array((m.X[0], 0, m.X[2])) * w / 2
+        c0, c1 = np.array((x, y0, z), float), np.array((x, y1, z), float)
+        hop([c0 - n, c0 + n, c1 + n, c1 - n], mau)
+    for x in np.arange(-40, 40, 2.5):              # lan can ven hồ
+        hop([(x, 0, -17.5), (x + 2.4, 0, -17.5), (x + 2.4, 1, -17.5), (x, 1, -17.5)], (110, 130, 110))
+    # Tháp Rùa trên gò cỏ, thu thấp dưới tầm mắt camera Sau lưng để không bị cắt ngọn
+    dat(-20, -11, -39, -34, (80, 170, 110))
+    for w, y0, y1 in ((4.2, .2, 1.9), (3.2, 1.9, 3.3), (2.0, 3.3, 4.3)):
+        dung(-15.5, -36.5 + y0 * .01, w, y0, y1, (185, 195, 200))
+    # cầu Thê Húc cong, từ bờ phải ra đảo đền Ngọc Sơn
+    A, B = np.array((25., -19.)), np.array((15.5, -42.))
+    for i in range(10):
+        p, q = A + (B - A) * i / 10, A + (B - A) * (i + 1) / 10
+        h = lambda t: .6 + 1.5 * np.sin(np.pi * t)
+        hop([(p[0], h(i / 10), p[1]), (q[0], h((i + 1) / 10), q[1]), (q[0], h((i + 1) / 10) + 1, q[1]), (p[0], h(i / 10) + 1, p[1])], (40, 40, 200))
+    dat(9, 20, -50, -42, (80, 170, 110))
+    dung(14, -45, 4, 0, 3.6, (60, 90, 170))
+    for i in range(9):                             # dãy nhà vàng bờ xa
+        dung(-56 + i * 14, -84, 10, 0, 7, (120, 205, 235))
+    for i in range(8):                             # phố cổ bên trái (thấy ở góc Ngang sân)
+        z = -14 + i * 5
+        hop([(-27, 0, z), (-27, 0, z + 4.8), (-27, 8 + i % 3, z + 4.8), (-27, 8 + i % 3, z)], (120, 205, 235))
+    # ghế vận động viên bên trái, ghế trọng tài bên phải, trong hàng biển, ngoài tầm chạy của người chơi
+    for z in (-3.6, 3.6):
+        hop([(-7.6, .45, z - 1), (-7.1, .45, z - 1), (-7.1, .45, z + 1), (-7.6, .45, z + 1)], (200, 200, 200))
+        hop([(-7.6, .45, z - 1), (-7.6, .45, z + 1), (-7.6, .9, z + 1), (-7.6, .9, z - 1)], (170, 170, 170))
+    dung(6.3, 0, .7, 0, 1.7, (150, 110, 60))
+    for x, z in [(-16.5, -14), (17, -14), (-17, -4), (17.5, -3), (-17.5, 6), (18, 7), (-17, 14.5), (17, 14.5), (-24, -15.5), (26, -10), (26, 3)]:
+        cay(m, hop, mat, x, z)
+
+
+BO_CUC = {'cong-vien': cong_vien, 'ha-noi': ha_noi}
+
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
         ((-_a, K), (_a, K)), ((-_a, -K), (_a, -K)), ((0, K), (0, _b)), ((0, -K), (0, -_b))]
-CAY = [(-15, -14), (-9, -19), (-3, -26), (2, -27), (10, -26), (18, -15), (-15.5, -5), (-16, 4), (-15, 13), (16, -5), (16.5, 4), (15, 13), (-24, -9), (-25, 1), (-24, 10)]
 
 if __name__ == '__main__':
-    ra = sys.argv[1] if len(sys.argv) > 1 else '.'
+    san = next((v[6:] for v in sys.argv if v.startswith('--san=')), 'cong-vien')
+    tham = [v for v in sys.argv[1:] if not v.startswith('--')]
+    ra = tham[0] if tham else '.'
     os.makedirs(ra, exist_ok=True)
-    for t in sys.argv[2:] or KHUNG:
-        ve(t, ra)
+    for t in tham[1:] or KHUNG:
+        ve(t, ra, san)
