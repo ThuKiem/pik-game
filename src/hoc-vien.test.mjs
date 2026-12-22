@@ -117,3 +117,9 @@ test('thi tốt nghiệp: thắng 2 trong 3 trận',()=>{
 test('bài lẻ cũ từ 2 sao được tính Đã học, không hạ huy chương đang có',()=>{
  let d=H.ghiLuot(H.rong(),'dink-1','mid',true,9,'2026-12-22').data;d=H.chuyenCu(d,{dink:3,lob:2,smash:1});assert.equal(d.b['dink-1'].h,2);assert.equal(d.b['lob-1'].h,1);assert.equal(d.b['smash-1'],undefined);
  assert.equal(H.canOn(d,'dink-1','2026-12-30'),false);assert.equal(H.canOn(d,'dink-1','2027-01-20'),true)});
+
+test('thử thách tuần: cùng tuần cùng chuỗi bóng, đổi tuần đổi chủ đề, giữ kỷ lục theo mức',()=>{
+ const day=ng=>{const s=H.taoLuot(H.baiTuan(ng).id,'hard',H.gieoTuan(ng,'hard')),o=[];while(!s.xong){o.push(s.ke.lenh,s.dua(0).tx);s.hong('x')}return JSON.stringify(o)};
+ assert.equal(day('2026-12-21'),day('2026-12-27'));assert.notEqual(day('2026-12-21'),day('2026-12-28'));assert.notEqual(H.baiTuan('2026-12-22').id,H.baiTuan('2026-12-29').id);
+ assert.equal(H.diemChuoi([1,1,0,1]),32);assert.equal(H.diemChuoi(Array(20).fill(true)),370);
+ let g=H.ghiTuan(H.rong(),'2026-12-22','mid',120);assert.ok(g.moi);g=H.ghiTuan(g.data,'2026-12-25','mid',90);assert.equal(g.moi,false);assert.equal(H.kyLuc(g.data,'2026-12-27','mid'),120);assert.equal(H.kyLuc(g.data,'2026-12-27','hard'),0);assert.equal(H.kyLuc(g.data,'2026-12-28','mid'),0)});
