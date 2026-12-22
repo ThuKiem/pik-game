@@ -1,6 +1,6 @@
 # Học viện mới
 
-Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1: khoa Dink và lõi cho HLV đánh trả. Đợt 2: Drop, Drive, Slice, Lob. Đợt 3: Serve, Return, Volley, Smash, kiểm tra đầu vào, thi lên cấp 2 đến 4, khóa bài theo cấp. Học viện cũ (12 bài lẻ, sao, Sao trong ví) giữ nguyên tới khi đợt 4 xong.
+Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1: khoa Dink và lõi cho HLV đánh trả. Đợt 2: Drop, Drive, Slice, Lob. Đợt 3: Serve, Return, Volley, Smash, kiểm tra đầu vào, thi lên cấp 2 đến 4, khóa bài theo cấp. Đợt 4: khoa Đôi, thi lên Cấp 5, thi tốt nghiệp, Tập hôm nay, Sổ tay. Học viện cũ (12 bài lẻ, sao, Sao trong ví) vẫn còn ở cuối màn vì đang trao Sao; bỏ hay giữ chờ Trung quyết cùng phần thưởng ở đợt 5.
 
 ## Tệp
 
@@ -42,13 +42,19 @@ Trường dùng chung khác: `giao:0` bạn giao thật, `giao:1` HLV giao thậ
 ## Cấp
 
 - Bài 1 và 2 mở từ Cấp 1, bài 3 Cấp 2, bài 4 và 5 Cấp 3, bài 6 Cấp 4 (`CAPBAI`). Bài đã có huy chương luôn mở.
-- Điều kiện thi (`DKTHI`): lên Cấp 2 cần 8 Đồng, Cấp 3 cần 18 Đồng, Cấp 4 cần 30 Đồng trong đó 12 Bạc.
+- Điều kiện thi (`DKTHI`): lên Cấp 2 cần 8 Đồng, Cấp 3 cần 18 Đồng, Cấp 4 cần 30 Đồng trong đó 12 Bạc, Cấp 5 cần 30 Bạc, tốt nghiệp cần 45 Bạc trong đó 10 Vàng.
 - Bài thi nằm trong `THI`, ghép thành phần trong `KYTHI`. Trượt không mất gì, thi lại tự do.
 - Kiểm tra đầu vào `xep`: 15 bóng ở mức Vừa, đúng 9 vào Cấp 2, đúng 13 vào Cấp 3. Không bao giờ hạ cấp.
 
+Bài đôi: `dbl:true`, `p2` và `a2` là chỗ đứng của đồng đội và HLV thứ hai, `lech` là độ lệch bóng so với người chơi, biến thể `nhuong:true` là bóng của đồng đội (`s.nhuong(bam)`). `tran:2` là thắng 2 trong 3 trận.
+
+## Tập hôm nay
+
+`giaoAn(data, ngay)` gồm ba phần: `ngay-kd` (8 bóng), một bài của khoa nhiều lỗi nhất 3 ngày gần đây, `ngay-th` (5 pha ghép). Lỗi ghi từ bài tập (`ghiSo`) và từ trận với máy (hook `point`, `ghiLoi`). Phần nào xong cũng tính, đạt hay không. Trong ngày không đổi bài.
+
 ## Lưu
 
-Dữ liệu: `{v:1, cap, xep?, b:{[bài]:{...}}}`. Dữ liệu cũ không có `cap` được coi là Cấp 1.
+Dữ liệu: `{v:1, cap, xep?, tn?, b:{[bài]:{...}}, loi (7 ngày), so (12 tuần), ngay, nx}`. Bài lẻ cũ từ 2 sao được tính là Đã học (`chuyenCu`). Dữ liệu cũ không có `cap` được coi là Cấp 1.
 
 `localStorage.pik_hoc_vien`, nằm trong `ACC_KEYS` nên đi theo tài khoản. Không trao Sao, không đổi Supabase. Hook `hocvien(id, muc, qua, huy)` bắn khi xong một lượt, `hocvienCap(cap, id, qua)` khi xong một phần thi.
 
