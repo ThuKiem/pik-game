@@ -266,7 +266,22 @@ def singapore(m, dat, hop, mat):
         cay(m, hop, mat, x, z)
 
 
-BO_CUC = {'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore}
+def lantern(m, dat, hop, mat):
+    dat(-70, 70, -70, 60, (102, 134, 177))
+    dat(-5.45, 5.45, -10, 10, (60, 68, 164))
+    # Lát đá tới mép ngoài hai trụ. Chừa lối đi không có cửa.
+    dat(-7, -5.49, -.85, .85, (175, 205, 220))
+    for s in (-1, 1):
+        for a,b in [((s*5.45,-10),(s*5.45,10)),((-5.45,s*10),(5.45,s*10))]:
+            ticks = np.linspace(0, 1, 9)
+            if a[0] == b[0] == -5.45:
+                ticks = [*ticks[:4], .4575, .5425, *ticks[5:]]
+            for t in ticks:
+                x,z = np.array(a)*(1-t)+np.array(b)*t
+                hop([(x-.04,0,z),(x+.04,0,z),(x+.04,1.45,z),(x-.04,1.45,z)], (50,80,45))
+
+
+BO_CUC = {'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
