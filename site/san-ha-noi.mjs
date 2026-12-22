@@ -145,6 +145,6 @@ export function hanoiArt(T, h) {
   return {
     g, skyImg: 'san/troi-ngay.jpg', sky: [[0, '#2f86e0'], [.44, '#a8d8f8'], [.52, '#f1f8ff'], [1, '#f1f8ff']],
     fog: [0xdcecf2, 120, 320], hemi: [0xffffff, 0x7fa07a, 1.15], sun: [0xfff1d8, 2.6, -6, 15, 8],
-    ground: 0x6aa85c, surr: 0x5fa456, court: 0x3b8fd8, kit: 0x5cbc62, exp: 1.04
+    ground: 0x4d8a4e, surr: 0x3f7a45, court: 0x3b8fd8, kit: 0x5cbc62, exp: 1.04
   };
 }
