@@ -142,7 +142,7 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, 1.8vw, 21px); overflow-wrap: anyw
   box-shadow: inset 0 0 0 1px var(--t-lime);
 }
 .item:hover:not(:disabled) { background: var(--t-sheen), var(--t-card); }
-.item[aria-pressed=true]:hover:not(:disabled) { background: var(--t-sheen), var(--t-card-hi); }
+.item[aria-pressed=true]:hover:not(:disabled) { color: var(--t-txt); background: var(--t-sheen), var(--t-card-hi); }
 .price { margin-top: auto; color: var(--t-gold); font-variant-numeric: tabular-nums; }
 .item-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
 .badge, .sale { padding: 2px 5px; border-radius: 5px; font-size: 10px; }
