@@ -59,6 +59,7 @@ function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
 function getCatalog(){return shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog}
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
 const displayNames=new Map([
+ ['bo-mua-nhiet-doi','Bộ Nhiệt đới'],
  ['bo-san-co-co-dien','Bộ Cổ điển'],
  ['bo-neon-dem','Bộ Neon'],
  ['bo-pho-den-long','Bộ Đèn lồng'],

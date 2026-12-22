@@ -2,7 +2,7 @@
 export const DAY = 86400000;
 export const tabs = ['Thời trang', 'Hiệu ứng và biểu cảm', 'Hôm nay'];
 const groups = [
-  [0, 'Trang phục', 350, 1000, ['Bộ Sân cỏ cổ điển', 'Bộ Neon đêm', 'Bộ Phố đèn lồng', 'Bộ Cipu', 'Bộ Retro 80', 'Bộ Nhiệt đới']],
+  [0, 'Trang phục', 350, 1000, ['Bộ Sân cỏ cổ điển', 'Bộ Neon đêm', 'Bộ Phố đèn lồng', 'Bộ Cipu', 'Bộ Retro 80', 'Bộ Mưa nhiệt đới']],
   [0, 'Vợt', 250, 700, ['Vợt Gạch bông', 'Vợt Đèn lồng', 'Vợt Lá dừa', 'Vợt Gương bạc', 'Vợt Sóng điện', 'Vợt Dải ngân hà']],
   [0, 'Giày', 200, 600, ['Giày Trắng tinh', 'Giày Đế neon', 'Giày Gạch bông', 'Giày Mây trắng']],
   [0, 'Phụ kiện', 120, 350, ['Mũ lưỡi trai', 'Kính thể thao', 'Băng đô sọc', 'Mũ bucket']],
