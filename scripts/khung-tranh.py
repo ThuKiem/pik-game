@@ -7,6 +7,7 @@ Các bước:
      không vẽ lưới, người chơi, bóng. Kèm một tranh đã xong để giữ cùng nét vẽ.
   2. Thay chủ đề từng khối: biển xanh = biển quảng cáo, bậc nâu = khán đài, dải be = lối đi, khối xanh lam = điểm nhấn.
   3. Nắn và kiểm vạch sân bằng scripts/nan-tranh.py, làm mặt nạ bằng scripts/tranh-mat-na.py.
+  4. Lưu tranh vào site/san/<tên>-<góc>.webp, WebP chất lượng 60 (nhẹ hơn 82 khoảng 37%, nhìn trong trận như nhau).
 Số liệu camera đọc thẳng từ KHUNG trong site/san-tranh.mjs.
 Cần: node, pip install opencv-python-headless numpy
 """
