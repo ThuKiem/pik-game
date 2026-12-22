@@ -14,7 +14,7 @@ const FILES = [
   'supabase/test/gia-supabase.sql', 'supabase/tai-khoan.sql',
   'supabase/migrations/20261215100000_vi_sao_may_chu.sql', 'supabase/migrations/20261215120000_xep_hang_mmr.sql',
   'supabase/migrations/20261215140000_ve_vao_tran.sql', 'supabase/migrations/20261216100000_mua_xep_hang_sao.sql',
-  'supabase/migrations/20261217100000_cua_hang.sql',
+  'supabase/migrations/20261217100000_cua_hang.sql', 'supabase/migrations/20261222100000_cua_hang_mo_rong.sql',
 ];
 const DB = 'pik_cua_hang_test_' + process.pid;
 const skip = !process.env.PGHOST && 'đặt PGHOST để chạy kiểm thử cơ sở dữ liệu';
@@ -80,17 +80,17 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
   const neon = plain.find(x => x.group === 'Trang phục');
   const racket = plain.find(x => x.group === 'Vợt');
   const shoe = plain.find(x => x.group === 'Giày');
-  const hat = plain.find(x => x.group === 'Phụ kiện');
+  const hat = plain.find(x => x.group === 'Mũ và kính');
   const deal = catalog.find(x => x.id === today.ids[0]);
 
-  await t.test('đúng 30 món, mã và giá như shop-catalog.mjs, không có cột chỉ số', async () => {
+  await t.test('đúng 69 món, mã và giá như shop-catalog.mjs, không có cột chỉ số', async () => {
     const rows = J(await owner(`select json_agg(json_build_object('id', item_id, 'name', name, 'group', grp, 'tab', tab,
       'week', price_7d, 'month', price_30d, 'buy', price_buy) order by ord)::text from pik_shop_catalog where active;`));
     assert.deepEqual(rows, catalog);
     const cols = (await owner(`select string_agg(column_name, ',') from information_schema.columns where table_name='pik_shop_catalog';`)).split(',');
     for (const col of cols) assert.doesNotMatch(col, /stat|power|speed|reach|luc|toc/);
     const s = await state(probe);
-    assert.equal(s.catalog.length, 30);
+    assert.equal(s.catalog.length, catalog.length);
     assert.deepEqual(s.catalog, catalog.map(({ id, name, group, tab, week, month, buy }) => ({ id, name, group, tab, week, month, buy })));
     assert.deepEqual(s.renew, { pct: 10, beforeDays: 3, afterDays: 7 });
     assert.equal(s.maxDays, 60);
@@ -429,7 +429,7 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
     await bad('authenticated', u, `select public.pik_inventory_active('${u}', '${neon.id}');`, /permission denied/);
     await bad('authenticated', u, `update pik_wallet set inv_rev = 0 where user_id='${u}';`, /permission denied/);
     // khách chưa đăng nhập: đọc danh mục, không mua, không đọc trạng thái
-    assert.equal(await ok('anon', null, `select count(*) from pik_shop_catalog;`), '30');
+    assert.equal(await ok('anon', null, `select count(*) from pik_shop_catalog;`), String(catalog.length));
     await bad('anon', null, `select public.pik_shop_state();`, /permission denied/);
     await bad('anon', null, `select public.pik_shop_buy('${neon.id}', 'week', '${key()}');`, /permission denied/);
     await bad('anon', null, `select * from pik_inventory;`, /permission denied/);

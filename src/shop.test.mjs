@@ -2,36 +2,58 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tintPixels, paintOutfit } from '../site/outfit.mjs';
 import { createTryOn } from '../site/shop/try-on.mjs';
-import { catalog, listShop, dailyIds, quote, DAY } from '../site/shop-catalog.mjs';
+import { catalog, info, rarities, listShop, dailyIds, quote, DAY } from '../site/shop-catalog.mjs';
 
 const now = Date.parse('2026-12-16T00:00:00+07:00');
 const neon = catalog.find(x => x.id === 'bo-neon-dem');
 const deal = [neon.id];
 
-test('30 món, 7 loại, mã riêng, không tăng chỉ số', () => {
-  assert.equal(new Set(catalog.map(x => x.id)).size, 30);
-  assert.equal(new Set(catalog.map(x => x.group)).size, 7);
-  assert.deepEqual([0,1].map(t => listShop(t, []).length), [20,10]);
+test('69 món, 6 tab, mã riêng, 4 độ hiếm, không tăng chỉ số', () => {
+  assert.equal(new Set(catalog.map(x => x.id)).size, 69);
+  assert.notEqual(catalog.length % 7, 0);
+  assert.deepEqual([0,1,2,3,4,5].map(t => listShop(t, []).length), [12,12,8,13,14,10]);
   for (const x of catalog) {
     assert.equal(x.buy, 3 * x.month);
     assert.equal(x.stats, undefined);
     assert.match(x.id, /^[a-z0-9-]+$/);
+    assert.deepEqual(Object.keys(x), ['id','name','tab','group','week','month','buy']);
+    assert.ok(Object.hasOwn(rarities, info[x.id].rarity));
+    assert.ok(info[x.id].desc.length > 5);
   }
 });
-test('90 ngày xoay vòng, mỗi món 15 lần, ngày mới lúc 0h Việt Nam', () => {
+test('30 món cũ giữ mã, tên, thứ tự và giá', () => {
+  const old = catalog.slice(0, 30);
+  assert.equal(old.filter(x => info[x.id].isNew).length, 0);
+  assert.deepEqual(old.slice(0, 6).map(x => [x.id, x.week, x.month]), [
+    ['bo-san-co-co-dien',350,1000],['bo-neon-dem',350,1000],['bo-pho-den-long',350,1000],
+    ['bo-cipu',350,1000],['bo-retro-80',350,1000],['bo-mua-nhiet-doi',350,1000]]);
+  assert.equal(old[29].id, 'sticker-cau-cua-mieng-san-pickleball');
+  assert.equal(catalog.slice(30).every(x => info[x.id].isNew), true);
+});
+test('Mỗi món có ô ảnh trong tấm ảnh của tab', async () => {
+  const { readFileSync } = await import('node:fs');
+  for (let t = 0; t < 6; t++) {
+    const webp = readFileSync(new URL('../site/shop/mon-' + t + '.webp', import.meta.url));
+    assert.equal(webp.toString('ascii', 8, 12), 'WEBP');
+    const w = 1 + (webp.readUIntLE(24, 3)), h = 1 + (webp.readUIntLE(27, 3));
+    assert.equal(w, 1024);
+    assert.equal(h, 256 * Math.ceil(listShop(t, []).length / 4));
+  }
+});
+test('Xoay vòng ưu đãi: 5 món khác nhau mỗi ngày, đủ một vòng thì mỗi món 5 lần, ngày mới lúc 0h Việt Nam', () => {
   const ids = [];
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < catalog.length; i++) {
     const at = now + i * DAY, daily = dailyIds(at);
     assert.equal(new Set(daily).size, 5);
     assert.deepEqual(dailyIds(at+DAY-1), daily);
     assert.ok(daily.every(id => !dailyIds(at-1).includes(id)));
     ids.push(...daily);
   }
-  for (const x of catalog) assert.equal(ids.filter(id => id === x.id).length, 15);
+  for (const x of catalog) assert.equal(ids.filter(id => id === x.id).length, 5);
 });
 test('đã sở hữu thì ẩn, hết hạn vẫn giữ tiền đã trả', () => {
   const inv = { [neon.id]: { permanent:true } };
-  for (const tab of [0,2]) assert.ok(!listShop(tab, deal, inv).includes(neon));
+  for (const tab of [0,'deal']) assert.ok(!listShop(tab, deal, inv).includes(neon));
   assert.equal(quote(neon,'buy',now,[],inv[neon.id]), null);
   assert.equal(quote(neon,'buy',now,[],{rentPaid:1000,expiresAt:now-9*DAY}).cost,2000);
 });
