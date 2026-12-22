@@ -774,3 +774,18 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
     animation: none;
   }
 }
+
+/* World Tour: ảnh đã gồm tiêu đề và viền. Giữ nhãn chữ khi cả hai ảnh lỗi. */
+#home.sp-home #hTourSlot .tour-banner {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+}
+#home.sp-home #hTourSlot .tour-banner:not([hidden]) ~ .sp-tour-l .sp-tour-ttl,
+#home.sp-home #hTourSlot .sp-tour-sao,
+#home.sp-home #hTourSlot::after, #home.sp-home #hTourSlot::before {display:none}
+#home.sp-home #hTourSlot .tour-banner:not([hidden]) ~ .sp-tour-l {
+  position:absolute; inset:0 2% 0 54%; justify-content:center; align-items:center;
+}
+#home.sp-home #hTourSlot .sp-tour-prog:not([hidden]) {
+  background:#101a39de; padding:3px 7px; border-radius:8px;
+  white-space:normal; line-height:1.18; text-align:center;
+}
