@@ -158,7 +158,7 @@ Trong `site/index.html`:
 Ngoài ra:
 - Ảnh thẻ chọn sân `site/courts/<khóa>.jpg`, 320×180, cắt từ tranh `back-ngang`.
 - Nếu là sân của World Tour: thêm khóa vào `COURTS_NOW` trong `site/world-tour.mjs`, khớp trường `court` của chặng.
-- `MAX` trong `site/sw.js` là 400 (nâng ở #179). Danh sách offline có 349 tệp, mỗi sân thêm khoảng 17. Khi gần chạm 400 thì nâng tiếp.
+- `MAX` trong `site/sw.js` là 400 (nâng ở #179). Danh sách offline có 366 tệp, mỗi sân thêm khoảng 17. Khi gần chạm 400 thì nâng tiếp.
 - Mặt nạ: cây hoa đỏ (phượng) khai ở `la_do`; hoa hồng nhạt (anh đào) khai ở `la_hong` (mẫu: `scripts/vung-tranh/tokyo.json`); khán giả ngồi trước nền đá sáng thì đặt `bo_da: true`. Mẫu: `scripts/vung-tranh/ha-noi.json`.
 - Chạy `node scripts/tai-nguyen.mjs` sau mọi thay đổi trong `site/`.
 

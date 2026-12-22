@@ -400,7 +400,7 @@ test('WT1-7 giải đôi gợi ý lại đồng đội cũ; sân quốc tế dù
   const all = mk(st2({}, { open: SEASON.events.map(e => e.id) }));
   const cfg = id => { all.wtStartEvent(id, 'lyn', SEASON.events.find(e => e.id === id).dbl ? 'kens' : undefined); return all.wtPlayNextMatch(id); };
   assert.deepEqual(['singapore-open', 'tokyo-masters', 'paris-invitational', 'world-finals'].map(id => { const m = cfg(id); return [m.court, m.courtTarget]; }),
-    [['singapore', 'singapore'], ['tokyo', 'tokyo'], ['paris', 'paris'], ['hall', 'newyork']]);
+    [['singapore', 'singapore'], ['tokyo', 'tokyo'], ['paris', 'paris'], ['newyork', 'newyork']]);
   assert.equal(all.wtGetEvent('world-finals').nextMatch.diff, 'pro');
   assert.ok(COURTS_NOW.includes(all.wtGetEvent('world-finals').court));
   const wt5 = mk(st2({}, { open: ['tokyo-masters'] }), { courts: [...COURTS_NOW, 'tokyo'] });
