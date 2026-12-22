@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 53057129,
+ "byte": 53055151,
  "so_tep": 366,
- "bam_ds": "212067462bd2d7f1",
+ "bam_ds": "b65d4e709a355c62",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["./",698550,"6bb95312f1dce18b"],
@@ -152,7 +152,7 @@
   ["san/new-york-back-doc-dong.png",17720,"0709c83882973c8b"],
   ["san/new-york-back-doc.webp",276020,"5257fcfa7776bca6"],
   ["san/new-york-back-ngang-dong.png",15991,"3a2b3cf513ea0ed5"],
-  ["san/new-york-back-ngang.webp",282644,"d23607ed18bc7456"],
+  ["san/new-york-back-ngang.webp",280666,"30163420adbdfc68"],
   ["san/new-york-close-doc-dong.png",16285,"a3573c80836be8ae"],
   ["san/new-york-close-doc.webp",221860,"0cb14164f834d25a"],
   ["san/new-york-close-ngang-dong.png",10297,"8919134a45b7118c"],
