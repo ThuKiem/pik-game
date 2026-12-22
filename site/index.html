@@ -1084,7 +1084,7 @@ const LW=.05;for(const[w,h,x,z]of[[W,LW,0,L/2],[W,LW,0,-L/2],[LW,L,-W/2,0],[LW,L
 // Tên hiển thị "Cipu" (13/12, anh Trung đổi từ Ciputra vì Ciputra là tên thương hiệu thật). Mã nội bộ vẫn là 'ciputra' để giữ lựa chọn đã lưu.
 const VEN={},groundTex={};let venCheer=0;let venue='';
 // Sân có nền tranh trong trận: khóa sân → tên tệp tranh ở site/san/ (docs/san-tranh.md)
-const TRANH_SAN={hall:'hall',lantern:'lantern',park:'cong-vien',ciputra:'cipu',hanoi:'ha-noi',singapore:'singapore',tokyo:'tokyo'};
+const TRANH_SAN={hall:'hall',lantern:'lantern',park:'cong-vien',ciputra:'cipu',hanoi:'ha-noi',singapore:'singapore',tokyo:'tokyo',paris:'paris'};
 const COURTS_INFO={
  park:{name:'Công viên',ic:'🌳',sub:'Ngoài trời, nắng nhẹ'},
  hall:{name:'Nhà thi đấu',ic:'🏟️',sub:'Trong nhà, có khán đài'},
@@ -1092,7 +1092,8 @@ const COURTS_INFO={
  ciputra:{name:'Cipu',ic:'🏡',sub:'Khu đô thị, biệt thự'},
  hanoi:{name:'Hà Nội',ic:'🏯',sub:'Hồ Gươm, có trọng tài'},
  singapore:{name:'Singapore',ic:'🪷',sub:'Ven vịnh, có trọng tài'},
- tokyo:{name:'Tokyo',ic:'🌸',sub:'Hoa anh đào, có trọng tài'}};
+ tokyo:{name:'Tokyo',ic:'🌸',sub:'Hoa anh đào, có trọng tài'},
+ paris:{name:'Paris',ic:'🗼',sub:'Bờ sông Seine, có trọng tài'}};
 {
 const box=(g,w,h,d,m,x,y,z,ry=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;g.add(b);return b};
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,230,170,1)');gr.addColorStop(.35,'rgba(255,170,80,.45)');gr.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
@@ -1459,6 +1460,7 @@ const sanGiai=({ten,nen,chu,logo,ho,xa,caoXa=5,da=0xb9b3a4},mau)=>{const g=new T
 VEN.hanoi=()=>sanGiai({ten:'HANOI TOUR',nen:'#b3262b',chu:'#fff6e8',logo:'#b3262b',ho:0x4f9088,xa:0x5f8f4c});
 VEN.singapore=()=>sanGiai({ten:'SINGAPORE TOUR',nen:'#1b6a56',chu:'#fff6e8',logo:'#1b6a56',ho:0x49a5ab,xa:0x9fb6c6,caoXa:26},{surr:0x75848f,court:0x3069ad});
 VEN.tokyo=()=>sanGiai({ten:'TOKYO TOUR',nen:'#d9616b',chu:'#fff6e8',logo:'#c5373f',xa:0xefb9cd,caoXa:6},{surr:0xb0776b,court:0xc7544a,kit:0xe9d2a0});
+VEN.paris=()=>sanGiai({ten:'PARIS TOUR',nen:'#24406e',chu:'#fff6e8',logo:'#24406e',xa:0xe3cfa8,caoXa:14,da:0xcfc6b2},{surr:0x96a87f,court:0x2a62a8,kit:0xc9673f});
 }
 
 // gộp các khối đứng yên cùng chất liệu thành một lưới để điện thoại vẽ ít lần hơn (đèn lồng, cờ, mây, người, khán giả vẫn tách riêng để chuyển động)

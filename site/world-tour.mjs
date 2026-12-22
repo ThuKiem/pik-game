@@ -26,7 +26,7 @@ export const SEASON = {
   ],
 };
 export const MAX_POINTS = SEASON.events.reduce((n, e) => n + e.pts[e.pts.length - 1], 0); // 4.600
-export const COURTS_NOW = ['park', 'hall', 'lantern', 'ciputra', 'hanoi', 'singapore', 'tokyo']; // sân đang có trong game (COURTS_INFO)
+export const COURTS_NOW = ['park', 'hall', 'lantern', 'ciputra', 'hanoi', 'singapore', 'tokyo', 'paris']; // sân đang có trong game (COURTS_INFO)
 // Thành thạo nhân vật (đề xuất): XP mỗi trận và mốc cấp 1..5
 export const MASTERY = { win: 10, loss: 3, title: 20, levels: [0, 50, 150, 300, 500] };
 // Máy mạnh dần qua các vòng (cùng hệ số với Cúp: Tứ kết, Bán kết, Chung kết); vòng sớm hơn Tứ kết dùng mức Tứ kết
