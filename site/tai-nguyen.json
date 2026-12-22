@@ -2,7 +2,7 @@
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
  "byte": 24767282,
  "so_tep": 190,
- "bam_ds": "c4c3c019de1e4dc6",
+ "bam_ds": "e8663c6d92e2fd9d",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["./",693172,"0392af6fbc30ed49"],
@@ -12,7 +12,7 @@
   ["ngoai-tuyen.js",28829,"01c9886dd6a89636"],
   ["outfit.mjs",1612,"f7324a65b3a38b2f"],
   ["park-art.mjs",10135,"43f8fe775a2cec25"],
-  ["san-ha-noi.mjs",13891,"f011098e2a417e58"],
+  ["san-ha-noi.mjs",13891,"f49e5f23b8733d82"],
   ["san-nen-anh.mjs",10107,"1b7725c560019744"],
   ["sanh-sport.mjs",7555,"f51e777c4881bf11"],
   ["world-tour-app.mjs",1042,"79ac72a5e9648589"],
