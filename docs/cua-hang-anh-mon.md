@@ -2,7 +2,7 @@
 
 Mỗi tab một tờ `site/shop/mon-<tab>.webp`: rộng 1024 px, 4 cột ô 256 x 256 px, cao 256 x số hàng. Nền trong suốt, món nằm giữa ô, chừa lề khoảng 10%. Thứ tự ô theo bảng dưới (trái sang phải, trên xuống dưới), khớp `site/shop-catalog.mjs`. Kiểm bằng `node --test src/shop.test.mjs`.
 
-Hướng vẽ (Trung 22/12/2026): kiểu 3D dễ thương giống tờ trang phục mon-0 (bộ đồ kèm giày, không người), màu sáng tươi, thanh lịch, mang tính thời trang, tham khảo đồ pickleball và tennis cao cấp ngoài đời; hợp nam nữ và cả 8 nhân vật; không chữ, không logo hãng thật. Tờ mon-0 (11 bộ đầu) lấy từ mẫu Trung gửi; ô 12 (Bộ Trắng ngà) và các tờ mon-1 đến mon-5 còn cần vẽ lại.
+Hướng vẽ (Trung 22/12/2026): kiểu 3D dễ thương giống tờ trang phục mon-0 (áo quần không kèm giày, giày là món riêng, không người), màu sáng tươi, thanh lịch, mang tính thời trang, tham khảo đồ pickleball và tennis cao cấp ngoài đời; hợp nam nữ và cả 8 nhân vật; không chữ, không logo hãng thật. Đã vẽ bằng Gemini theo mẫu Trung: mon-0 (12 bộ, không kèm giày) và mon-2 (8 đôi giày). Các tờ mon-1, mon-3, mon-4, mon-5 còn cần vẽ lại.
 
 ## mon-0.webp: Trang phục (12 món, 3 hàng)
 
@@ -43,13 +43,13 @@ Hướng vẽ (Trung 22/12/2026): kiểu 3D dễ thương giống tờ trang ph�
 | Ô | Mã | Tên | Bậc | Mô tả |
 |---|---|---|---|---|
 | 1 | giay-trang-tinh | Giày Trắng tinh | Tuyển chọn | Giày sân da trơn trắng toàn bộ, đế trắng. |
-| 2 | giay-de-neon | Giày Xám đá | Tuyển chọn | Xám đá, đế trắng ngà, điểm chỉ xanh rêu. |
-| 3 | giay-gach-bong | Giày Gạch bông | Tuyển chọn | Thân kem in gạch bông xanh sương nhạt. |
-| 4 | giay-may-trang | Giày Xanh sương | Tuyển chọn | Da lộn xanh sương nhạt, dây trắng. |
-| 5 | giay-xo-thom | Giày Xô thơm | Cơ bản | Da lộn xanh xô thơm, dây kem, đế cao su nâu. |
-| 6 | giay-hong-dat | Giày Hồng đất | Tuyển chọn | Hồng đất phối kem, đế trắng. |
-| 7 | giay-than-chi | Giày Than chì | Cao cấp | Da lộn màu than chì, đế xám khói. |
-| 8 | giay-da-nga | Giày Da ngà | Giới hạn | Da trơn màu ngà, đế crếp màu mật ong, đường may tay. |
+| 2 | giay-de-neon | Giày Xanh rêu | Tuyển chọn | Thân kem phối xanh rêu, đế trắng. |
+| 3 | giay-gach-bong | Giày Xanh navy | Tuyển chọn | Thân trắng phối xanh navy, đế trắng. |
+| 4 | giay-may-trang | Giày Xanh coban | Tuyển chọn | Thân trắng phối xanh coban, đế trắng. |
+| 5 | giay-bac-ha | Giày Bạc hà | Cơ bản | Thân kem phối xanh bạc hà, đế trắng. |
+| 6 | giay-san-ho | Giày San hô | Tuyển chọn | Thân trắng phối hồng san hô, đế trắng. |
+| 7 | giay-navy-cam | Giày Navy cam | Cao cấp | Thân xanh navy phối cam, đế trắng. |
+| 8 | giay-da-nga | Giày Da ngà | Giới hạn | Da trơn màu ngà, chi tiết be champagne, đế cao su màu mật ong. |
 
 ## mon-3.webp: Phụ kiện (13 món, 4 hàng)
 
