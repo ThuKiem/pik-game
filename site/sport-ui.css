@@ -604,6 +604,7 @@
   border: 2px solid var(--sp-lime-deep);
 }
 #locker.sp-sub .pal b {
+  color: #10233c;
   border: 1.5px solid var(--sp-ink);
   font: 800 12.5px/1.2 var(--sp-font-body);
 }
