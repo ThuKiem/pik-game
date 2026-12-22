@@ -1,0 +1,125 @@
+/* PIK! · Học viện mới: thẻ vào khoa (#prac), màn khoa (#khoa), kết quả lượt tập (#hvres). Dùng biến --mc-* như sport-man-con.css. */
+#khoa,#hvres {
+ --mc-night:#081428;--mc-deep:#0c1d38;--mc-card:#152c4d;--mc-card-hi:#1b3860;--mc-well:#0a1a33;--mc-hair:#9cc0e829;--mc-hair-2:#9cc0e847;
+ --mc-txt:#f3f7ff;--mc-sub:#a9bfdc;--mc-lime:#c5ff3e;--mc-on:#10210c;--mc-teal:#2fd6c0;--mc-dong:#eab083;
+ --mc-cta:linear-gradient(160deg,#ffd84a,#ff9a1f 85%);--mc-cta-ink:#3d2300;
+ --mc-head:"Exo 2","Be Vietnam Pro",sans-serif;--mc-body:"Be Vietnam Pro",system-ui,sans-serif;
+ color:var(--mc-txt);font-family:var(--mc-body);
+}
+#khoa.scr {background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38f2 220px,var(--mc-deep) 300px,var(--mc-night) 100%),url(san/park-sun.webp) center top/max(100%,720px) auto no-repeat,var(--mc-night)}
+#khoa > .col > .top {background:#0a172ecc;border-bottom:1px solid var(--mc-hair)}
+#khoa .top .ttl {text-align:center;font:800 italic 22px/1.15 var(--mc-head);color:var(--mc-txt)}
+#khoa .top .rnd {background:var(--mc-card);color:var(--mc-txt);border:1px solid var(--mc-hair);box-shadow:none}
+#khoa p,#hvres p {margin:0}
+
+#prac .hv-card {border-color:#c5ff3e80}
+#prac .hv-card img {width:48px;height:48px;border-radius:10px;flex:none}
+#prac .hv-card i {margin-left:auto;font:700 12px var(--mc-body);background:#c5ff3e1f;color:#c5ff3e;border-color:#c5ff3e80}
+
+.kh-l {display:flex;flex-direction:column;gap:10px}
+.kh-top {display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1px solid var(--mc-hair-2);background:linear-gradient(175deg,var(--mc-card-hi),var(--mc-card) 65%)}
+.kh-top img {width:70px;height:70px;border-radius:13px;flex:none}
+.kh-top p {flex:1;font-size:13px;font-weight:600;line-height:1.45;color:#d6e3f5}
+.kh-top div {display:flex;flex-direction:column;align-items:center}
+.kh-top div b {font:800 italic 34px/1 var(--mc-head);color:var(--mc-lime)}
+.kh-top div small {font-size:12px;font-weight:600;color:var(--mc-sub);margin-top:3px}
+#khLv {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--mc-well);border:1px solid var(--mc-hair);border-radius:12px;padding:3px;gap:3px;box-shadow:none}
+#khLv button {min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--mc-sub);box-shadow:none;font:800 15px var(--mc-body)}
+#khLv button[aria-checked=true] {background:linear-gradient(180deg,#d8ff6e,var(--mc-lime) 60%);color:var(--mc-on)}
+.kh-bai {list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.kh-bai button {width:100%;min-height:62px;display:flex;align-items:center;gap:12px;padding:9px 12px;text-align:left;border-radius:14px;border:1px solid var(--mc-hair);background:var(--mc-card);color:var(--mc-txt);box-shadow:none;font-family:var(--mc-body)}
+.kh-bai button.on {background:linear-gradient(115deg,#0e4a49,#12395a 60%,var(--mc-card));border-color:var(--mc-teal)}
+.kh-bai .so {width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--mc-card-hi);box-shadow:inset 0 0 0 1px #ffffff40;font:800 italic 19px/1 var(--mc-head)}
+.kh-bai .on .so {background:var(--mc-teal);color:#06302b}
+.kh-bai .tx {display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.kh-bai .tx b {font:800 italic 17px/1.15 var(--mc-head)}
+.kh-bai .tx small {font-size:12.5px;font-weight:600;line-height:1.35;color:var(--mc-sub)}
+.kh-bai i {font-style:normal;font-size:12.5px;font-weight:700;color:#d6e3f5;white-space:nowrap}
+.kh-bai .on i {color:#7ff0df}
+.hv-md {width:42px;height:42px;flex:none}
+.kh-coach {display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:var(--mc-well);border:1px solid var(--mc-hair)}
+.kh-coach img {width:44px;height:44px;border-radius:50%;background:var(--mc-card-hi);flex:none}
+.kh-coach p {font-size:13px;font-weight:600;line-height:1.45;color:#d6e3f5}
+.kh-coach b {color:var(--mc-txt)}
+#khoa .cta {min-height:56px;border:0;border-radius:15px;background:var(--mc-cta);color:var(--mc-cta-ink);font:800 italic 20px/1.1 var(--mc-head);box-shadow:inset 0 1px 0 #fff9,0 8px 20px #ff8a0a47}
+@media (orientation:portrait) {
+ #khoa .kh-l {display:contents}
+ #khoa .kh-bai {order:2}#khoa .kh-coach {order:3}#khoa .cta {order:4}
+}
+@media (orientation:landscape) {
+ #khoa > .col {display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:10px 12px;max-width:980px;align-items:start}
+ #khoa > .col > .top {grid-column:1/-1}
+ .kh-top img {width:58px;height:58px}
+ .kh-top p {font-size:12.5px}
+}
+
+#hvres {background:#030a18d9}
+#hvres .panel {background:linear-gradient(175deg,#173357,var(--mc-deep) 70%);border:1px solid #9cc0e852;border-radius:22px;color:var(--mc-txt);display:flex;flex-direction:column;gap:10px;padding:14px;width:min(100%,420px);max-width:420px}
+.hv-a,.hv-b {display:flex;flex-direction:column;gap:10px;min-width:0}
+.hv-top {display:flex;align-items:center;gap:13px}
+.hv-md.big {width:78px;height:78px}
+.hv-md.big.ic {border-radius:14px}
+.hv-top div {display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
+.hv-top small {font-size:12.5px;font-weight:700;color:#d6e3f5}
+.hv-top b {font:800 italic 26px/1.1 var(--mc-head)}
+.hv-top i {font-style:normal;font-size:13.5px;font-weight:700;color:var(--mc-lime)}
+.hv-box {border-radius:14px;border:1px solid var(--mc-hair-2);background:var(--mc-card);padding:10px}
+.hv-box h3 {margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;font:800 italic 17px/1.2 var(--mc-head)}
+.hv-box h3 small {font:600 12px var(--mc-body);color:var(--mc-sub)}
+.hv-map {display:block;width:100%;height:auto;max-height:190px}
+.hv-num {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hv-num div {display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;padding:9px 6px;border-radius:13px;border:1px solid var(--mc-hair);background:var(--mc-card)}
+.hv-num b {font:800 italic 21px/1.1 var(--mc-head)}
+.hv-num small {font-size:12px;font-weight:600;line-height:1.3;color:var(--mc-sub)}
+.hv-coach {display:flex;gap:11px;align-items:flex-start;text-align:left;padding:11px;border-radius:14px;background:var(--mc-well);border:1px solid #2fd6c08c}
+.hv-coach img {width:48px;height:48px;border-radius:50%;background:var(--mc-card-hi);flex:none}
+.hv-coach b {font:800 italic 16px/1.2 var(--mc-head);color:#7ff0df}
+.hv-coach p {font-size:14px;line-height:1.45;margin-top:3px;color:#e6eefb}
+.hv-next {padding:10px 12px;border-radius:14px;background:var(--mc-card);border:1px solid var(--mc-hair);text-align:left}
+.hv-next b {display:flex;justify-content:space-between;align-items:baseline;font:800 italic 16px/1.2 var(--mc-head)}
+.hv-next small {font:700 12.5px var(--mc-body);color:var(--mc-sub)}
+.hv-next p {font-size:13px;line-height:1.4;margin-top:3px;color:#d6e3f5}
+#hvres .ybtn {background:var(--mc-cta);color:var(--mc-cta-ink);border:0;border-radius:14px;font:800 italic 20px var(--mc-head);min-height:54px;box-shadow:inset 0 1px 0 #fff9,0 8px 20px #ff8a0a47}
+#hvres .grid2 button {background:var(--mc-card);color:var(--mc-txt);border:1px solid var(--mc-hair-2);border-radius:13px;min-height:46px;box-shadow:none;font:700 14px var(--mc-body)}
+#hvres .grid2 button[hidden] + button {grid-column:1/-1}
+@media (orientation:landscape) and (max-height:560px) {
+ #hvres .panel {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;width:min(100%,860px);max-width:860px;padding:12px}
+ .hv-b {gap:8px}
+ .hv-md.big {width:62px;height:62px}
+ .hv-top b {font-size:23px}
+ .hv-num div {padding:6px 4px}
+ .hv-coach img {width:38px;height:38px}
+ .hv-coach p {font-size:13px}
+ #hvres .ybtn {min-height:46px}
+}
+
+/* Hướng dẫn đồng bộ với Học viện: khung rộng, mục Cú đánh */
+#how .panel {width:min(100%,460px);max-width:460px}
+#how .htabs {grid-template-columns:repeat(4,minmax(0,1fr))}
+#how .htabs button {font-size:12.5px}
+#how .group-content p,#how .hpg p {font-size:14px;line-height:1.5}
+#how #how-shot {gap:7px}
+#how .hs {display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:14px;border:1px solid var(--mc-hair);background:var(--mc-card)}
+#how .hs img {width:48px;height:48px;border-radius:10px;flex:none}
+#how .hs div {flex:1;min-width:0;text-align:left}
+#how .hs b {font:800 italic 16px/1.15 var(--mc-head);color:var(--mc-txt)}
+#how .hs p {margin:2px 0 0;font-size:13px;line-height:1.4;color:#d6e3f5}
+#how .hs button {min-width:58px;min-height:44px;border-radius:12px;border:1px solid #c5ff3e80;background:transparent;color:var(--mc-lime);box-shadow:none;font:800 14px var(--mc-body)}
+@media (orientation:landscape) and (min-width:700px) {
+ #how .panel {width:min(100%,860px);max-width:860px}
+ #how .htabs {grid-template-columns:repeat(7,minmax(0,1fr))}
+ #how .htabs button {font-size:12.5px}
+ #how #how-shot:not([hidden]) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+#dsheet .ybtn {position:sticky;bottom:0;z-index:1}
+@media (orientation:landscape) and (max-height:460px) {
+ #khoa .kh-coach {display:none}
+ #khoa .kh-bai button {padding:7px 10px;min-height:56px}
+}
+
+@media (orientation:landscape) and (min-width:760px) {
+ .kh-bai {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kh-bai button {height:100%}
+}
+@media (orientation:landscape) and (max-width:759px) {#khoa > .col {grid-template-columns:240px minmax(0,1fr)}.kh-top p {display:none}.kh-top {justify-content:space-between}}
