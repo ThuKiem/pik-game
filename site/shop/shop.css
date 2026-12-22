@@ -141,11 +141,18 @@ h2 { margin: 6px 0 4px; font: 800 italic clamp(17px, 2vw, 22px)/1.2 var(--t-head
 @media (max-width: 479px) {
   #bal { font-size: 11px; padding-inline: 7px; }
   main nav button { font-size: 13px; padding-inline: 11px; }
-  #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .item { padding: 4px 4px 6px; font-size: 12px; }
+  .item .rar { font-size: 9px; }
+  .price small { display: none; }
   .banner { grid-template-columns: minmax(0, 1fr) repeat(2, 56px); }
   .banner .art:last-child { display: none; }
   h2 { font-size: 17px; }
   #desc { font-size: 12px; }
+}
+@media (max-width: 359px) {
+  #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .price small { display: inline; }
 }
 @media (max-height: 540px) and (orientation: landscape) and (min-width: 540px) {
   main { --shop-gap: 5px; --shop-pad: 6px; }
