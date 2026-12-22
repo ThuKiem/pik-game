@@ -1272,10 +1272,8 @@ body.s5 #pads button.s5b.drive:after{content:none}
  #pads .s5b{font-size:14px!important;gap:0}
  #pads .drive{font-size:18px!important}
  #pads .s5b small{font-size:9.5px!important;margin-top:1px;text-shadow:inherit!important}
- #pads .s5b svg{display:block!important;width:23px;height:16px;fill:none;stroke:white;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
- #pads .drive svg{height:21px;width:29px}
- #pads .tan svg:not(.sk){fill:white}
- #pads :is(.s5b,.it) svg:not(.sk){pointer-events:none;filter:drop-shadow(0 1px 1px #041534b3)}
+ #pads :is(.s5b,.it){justify-content:center;text-align:center}
+ body.nosk #pads .it{padding-block:0!important}
  #pads :is(.s5b,.it):not(.off):is(.on,.sel,:active,:focus-visible){
   --light:.88;--rim:1;--halo:0 0 0 2px rgb(var(--tint)),0 0 14px 4px rgba(var(--tint),.9);outline:1px solid white;outline-offset:2px;
   border-color:#fff!important;
