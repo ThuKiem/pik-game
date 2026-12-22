@@ -83,6 +83,8 @@ def ve(ten, ra, san):
     BO_CUC[san](m, dat, hop, mat)
     a, b = W / 2, L / 2
     san_ngoai, san_giua = MAU_SAN.get(san, ((165, 95, 40), (150, 150, 60)))
+    if hasattr(m, 'vien'):
+        dat(-a - .75, a + .75, -b - .75, b + .75, m.vien)
     dat(-a, a, -b, b, san_ngoai); dat(-a, a, -K, K, san_giua)
     for (x0, z0), (x1, z1) in VACH:
         p0, p1 = m.cam((x0, 0, z0)), m.cam((x1, 0, z1))
@@ -384,6 +386,70 @@ def ghe_nghi_trong_tai(m, hop):
     dung(m, hop, 6.3, 0, .7, 0, 1.7, (150, 110, 60))
 
 
+def cau_cung(hop, x0, x1, z, cao, mau, y=1.6):
+    """Một nhịp vòm vàng của cầu Rồng."""
+    t = np.linspace(0, 1, 11)
+    for a, b in zip(t, t[1:]):
+        q = lambda v, d: (x0 + (x1 - x0) * v, y + (cao - d) * np.sin(np.pi * v) + (0 if d else .7), z + .02 * a)
+        hop([q(a, .3), q(b, .3), q(b, 0), q(a, 0)], mau)
+
+
+def o_la(m, hop, mat):
+    """Ô lá bản rộng che khán giả: 2 ô mỗi khối khán đài."""
+    for s in (-1, 1):
+        for z in (-8.3, -4.1, 4.1, 8.3):
+            x, r = s * 12.2, 2.05
+            if s > 0 and abs(z) < 5 and m.p[0] > 5:                # góc Ngang sân: ô sát ống kính che mất khán đài gần
+                continue
+            dung(m, hop, x, z, .16, 0, 4, (45, 70, 100))
+            vong = [np.array((x + r * np.cos(t), 3.8, z + r * np.sin(t))) for t in np.linspace(0, 2 * np.pi, 13)]
+            for a, b in zip(vong, vong[1:]):
+                hop([a, b, np.array((x, 5, z))], (110, 190, 225))
+
+
+def da_nang(m, dat, hop, mat):
+    """Theo ảnh mẫu da-nang.jpg: vườn dừa bên trái, lối dạo chạy thẳng ra xa, biển cong bên phải, Ngũ Hành Sơn cuối lối, cầu Rồng xa góc phải."""
+    BIEN, CAT, CO, DA = (185, 165, 60), (165, 215, 240), (110, 165, 110), (190, 210, 222)
+    dat(-160, 160, -220, 60, CO)                                   # vườn, cỏ
+    bo = lambda z: 27 if z > -20 else 27 - 23 * min(1, (-20 - z) / 130) ** 1.3   # mép nước cong dần vào giữa
+    ke = lambda z: 17.5 if z > -20 else 17.5 - 14.5 * min(1, (-20 - z) / 130) ** 1.1  # mép ngoài bãi cát
+    for z in range(-150, 60, 5):
+        m.to([(ke(z), 0, z), (160, 0, z), (160, 0, z + 5.1), (ke(z + 5), 0, z + 5.1)], CAT)
+        m.to([(bo(z), 0, z), (160, 0, z), (160, 0, z + 5.1), (bo(z + 5), 0, z + 5.1)], BIEN)
+    dat(-160, 160, -220, -150, (150, 160, 130)); dat(6, 160, -150.5, -140, BIEN)
+    dat(-80, 16.5, -21, -15, DA)                                   # lối ngang sau sân
+    dat(-3, 4.5, -150, -21, DA); dat(-22, -15, -150, -21, DA)      # lối dạo giữa hai vườn dừa, lối phụ bên trái
+    dat(-80, 17, -15, 60, CO); dat(-BX, BX, -BZ, BZ, (87, 169, 134))  # thảm cỏ ôm sân như ảnh mẫu
+    m.vien = (92, 128, 228)                                        # viền đỏ cam quanh vạch
+    CAM = (70, 120, 225)
+    vong_bien(hop, (CAM, KEM)); khan_dai(hop, 3)
+    ghe_nghi_trong_tai(m, hop); o_la(m, hop, mat)
+    if m.F[1] > -.8:                                               # nhìn gần thẳng xuống thì không thấy cảnh xa
+        z, V = -118, (40, 190, 245)                                # cầu Rồng: đầu rồng, ba nhịp vòm, mặt cầu
+        hop([(14, 2.4, z), (90, 2.4, z), (90, 3.8, z), (14, 3.8, z)], (215, 215, 215))
+        for x in range(20, 90, 13):
+            hop([(x, 0, z), (x + 1.5, 0, z), (x + 1.5, 2.4, z), (x, 2.4, z)], (190, 190, 190))
+        for x0, x1, c in ((21, 33, 5), (33, 51, 7.5), (51, 63, 5)):
+            cau_cung(hop, x0, x1, z + .5, c, V, 3.8)
+        dung(m, hop, 17, z + .6, 5, 4, 8.5, V)
+        dung(m, hop, 1, -165, 17, 0, 15, (110, 140, 110), 9)       # Ngũ Hành Sơn
+        for x, zz, w, h in ((-25, -160, 7, 24), (-13, -158, 9, 11), (-36, -160, 8, 9), (-48, -160, 8, 13)):
+            dung(m, hop, x, zz, w, 0, h, (225, 220, 215))          # nhà cao tầng sau vườn dừa
+        for x, zz in ((19.5, -27), (17.5, -36), (21, -44), (15.5, -53)):  # dù bãi biển
+            mat.append((np.linalg.norm(np.array((x, 1.4, zz)) - m.p), np.array((x, 1.4, zz), float), ('tan', 1.1, (120, 200, 225))))
+    for a, b in [(z, z + 6) for z in range(-60, 40, 6)]:           # tường đá thấp giữa lối đi và bãi cát
+        hop([(ke(a), 0, a), (ke(b), 0, b), (ke(b), .7, b), (ke(a), .7, a)], (185, 195, 205))
+    dua = [(x + .5 * (k % 2), z) for x in (-4.6, -8.2, -12) for k, z in enumerate((-24, -29, -35, -42, -50, -60, -72, -88))]  # vườn dừa trái lối dạo
+    dua += [(x, z) for x in (6.2, 9.2) for z in (-24, -30, -37, -45, -55, -67, -82) if x < ke(z) - 1.5]                 # vườn dừa phải lối dạo
+    dua += [(-25 - 6 * (k % 3), -23 - 5 * k) for k in range(9)] + [(-17, -13), (-22, -10), (-28, -12), (-16.5, -4), (-23, -2), (-30, -4),
+            (-17, 5), (-24, 7), (-31, 5), (-16.5, 14), (-23, 15), (-37, -9), (-37, 3)]                                       # vườn dừa bên trái sân
+    for x, zz in dua:
+        cay(m, hop, mat, x, zz, 4.8, 2)
+    dua = [(15.4, -13), (16.2, -7.5), (15.8, -1), (16.3, 5), (15.8, 11), (-10.5, -13.2)]                                     # dừa thấp dọc bãi biển, sau khán đài
+    for x, zz in dua:
+        cay(m, hop, mat, x, zz, 3.2, 1.6)
+
+
 def tp_hcm(m, dat, hop, mat):
     """Sân thượng nhìn ra sông Sài Gòn. Thành phố vẽ trước, mặt sân thượng đè lên sau nên che đúng chân nhà."""
     D, NUOC = -8, (190, 150, 150)
@@ -426,8 +492,8 @@ def tp_hcm(m, dat, hop, mat):
 
 
 # màu sân khi khác xanh lam và xanh ngọc: (hai ô phát bóng, vùng giữa), thứ tự lam, lục, đỏ
-MAU_SAN = {'tp-hcm': ((124, 60, 68), (44, 105, 240)), 'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
-BO_CUC = {'tp-hcm': tp_hcm, 'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
+MAU_SAN = {'tp-hcm': ((124, 60, 68), (44, 105, 240)), 'da-nang': ((118, 108, 24), (192, 218, 140)), 'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
+BO_CUC = {'tp-hcm': tp_hcm, 'da-nang': da_nang, 'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),

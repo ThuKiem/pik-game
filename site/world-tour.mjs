@@ -16,7 +16,7 @@ export const SEASON = {
   name: 'Mùa 1 · Từ sân nhà ra thế giới',
   events: [
     { id: 'cipu-open', name: 'Cipu Open', place: 'Hà Nội', region: 'vn', tier: 1, court: 'hanoi', courtTest: 'ciputra', dbl: false, diff: 'mid', size: 4, pts: [40, 70, 100], unlock: {} },
-    { id: 'park-series', name: 'Park Series', place: 'Đà Nẵng', region: 'vn', tier: 2, court: 'park', dbl: false, diff: 'mid', size: 8, pts: [50, 110, 165, 200], unlock: { done: ['cipu-open'] } },
+    { id: 'park-series', name: 'Park Series', place: 'Đà Nẵng', region: 'vn', tier: 2, court: 'danang', courtTest: 'park', dbl: false, diff: 'mid', size: 8, pts: [50, 110, 165, 200], unlock: { done: ['cipu-open'] } },
     { id: 'lantern-masters', name: 'Lantern Masters', place: 'Hội An', region: 'vn', tier: 3, court: 'lantern', dbl: true, diff: 'mid', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
     { id: 'arena-finals', name: 'Vietnam Finals', place: 'TP.HCM', region: 'vn', tier: 4, court: 'hcm', courtTest: 'hall', dbl: false, diff: 'hard', size: 8, pts: [120, 270, 410, 500], unlock: { points: 500, titles: 1 } },
     { id: 'singapore-open', name: 'Singapore Open', place: 'Singapore', region: 'intl', tier: 5, court: 'singapore', courtTest: 'hall', dbl: true, diff: 'hard', size: 8, pts: [140, 320, 480, 600], unlock: { points: 900, done: ['arena-finals'] } },
@@ -26,7 +26,7 @@ export const SEASON = {
   ],
 };
 export const MAX_POINTS = SEASON.events.reduce((n, e) => n + e.pts[e.pts.length - 1], 0); // 4.600
-export const COURTS_NOW = ['park', 'hall', 'lantern', 'ciputra', 'hanoi', 'singapore', 'tokyo', 'paris', 'hcm']; // sân đang có trong game (COURTS_INFO)
+export const COURTS_NOW = ['park', 'hall', 'lantern', 'ciputra', 'hanoi', 'singapore', 'tokyo', 'paris', 'danang', 'hcm']; // sân đang có trong game (COURTS_INFO)
 // Thành thạo nhân vật (đề xuất): XP mỗi trận và mốc cấp 1..5
 export const MASTERY = { win: 10, loss: 3, title: 20, levels: [0, 50, 150, 300, 500] };
 // Máy mạnh dần qua các vòng (cùng hệ số với Cúp: Tứ kết, Bán kết, Chung kết); vòng sớm hơn Tứ kết dùng mức Tứ kết

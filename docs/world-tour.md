@@ -41,7 +41,7 @@
 | # | Chặng (`id`) | Địa điểm | Thể thức · mức | Sân (`court` → sân thử) | Điểm theo số trận thắng | Mở khi |
 |---|---|---|---|---|---|---|
 | 1 | Cipu Open (`cipu-open`) | Hà Nội | Đơn 4 · Vừa | `hanoi` | 40 / 70 / 100 | Mở sẵn |
-| 2 | Park Series (`park-series`) | Đà Nẵng | Đơn 8 · Vừa | `park` | 50 / 110 / 165 / 200 | Hoàn thành Cipu Open |
+| 2 | Park Series (`park-series`) | Đà Nẵng | Đơn 8 · Vừa | `danang` | 50 / 110 / 165 / 200 | Hoàn thành Cipu Open |
 | 3 | Lantern Masters (`lantern-masters`) | Hội An | Đôi 8 · Vừa | `lantern` | 80 / 180 / 280 / 350 | ≥ 235 điểm |
 | 4 | Vietnam Finals (`arena-finals`, giữ ID cũ) | TP.HCM | Đơn 8 · Khó | `hcm` | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu Tour |
 | 5 | Singapore Open (`singapore-open`) | Singapore | Đôi 8 · Khó | `singapore` | 140 / 320 / 480 / 600 | ≥ 900 điểm, hoàn thành Vietnam Finals |
