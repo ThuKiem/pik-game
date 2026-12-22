@@ -983,7 +983,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.179</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.181</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1084,13 +1084,14 @@ const LW=.05;for(const[w,h,x,z]of[[W,LW,0,L/2],[W,LW,0,-L/2],[LW,L,-W/2,0],[LW,L
 // Tên hiển thị "Cipu" (13/12, anh Trung đổi từ Ciputra vì Ciputra là tên thương hiệu thật). Mã nội bộ vẫn là 'ciputra' để giữ lựa chọn đã lưu.
 const VEN={},groundTex={};let venCheer=0;let venue='';
 // Sân có nền tranh trong trận: khóa sân → tên tệp tranh ở site/san/ (docs/san-tranh.md)
-const TRANH_SAN={park:'cong-vien',ciputra:'cipu',hanoi:'ha-noi'};
+const TRANH_SAN={park:'cong-vien',ciputra:'cipu',hanoi:'ha-noi',singapore:'singapore'};
 const COURTS_INFO={
  park:{name:'Công viên',ic:'🌳',sub:'Ngoài trời, nắng nhẹ'},
  hall:{name:'Nhà thi đấu',ic:'🏟️',sub:'Trong nhà, có khán đài'},
  lantern:{name:'Phố đèn lồng',ic:'🏮',sub:'Buổi tối, phố cổ'},
  ciputra:{name:'Cipu',ic:'🏡',sub:'Khu đô thị, biệt thự'},
- hanoi:{name:'Hà Nội',ic:'🏯',sub:'Hồ Gươm, có trọng tài'}};
+ hanoi:{name:'Hà Nội',ic:'🏯',sub:'Hồ Gươm, có trọng tài'},
+ singapore:{name:'Singapore',ic:'🪷',sub:'Ven vịnh, có trọng tài'}};
 {
 const box=(g,w,h,d,m,x,y,z,ry=0)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.rotation.y=ry;g.add(b);return b};
 const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,230,170,1)');gr.addColorStop(.35,'rgba(255,170,80,.45)');gr.addColorStop(1,'rgba(255,140,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
@@ -1440,19 +1441,22 @@ VEN.ciputra=()=>{const g=new THREE.Group();
  // đèn đường sáng
  
  return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#2f86e0'],[.44,'#a8d8f8'],[.52,'#f1f8ff'],[1,'#f1f8ff']],fog:[0xe4f0fa,45,150],hemi:[0xffffff,0x6f9a6a,1.15],sun:[0xfff1d8,2.7,-7,15,8],ground:0xffffff,gtex:'grass',surr:0x3c8655,court:0x5656b4,kit:0x8b8bd8,exp:1.05}};
-// ---- Hà Nội: trong trận dùng nền tranh (TRANH.hanoi). Cảnh 3D này chỉ hiện ở sảnh và lúc tranh đang tải nên làm gọn:
-// biển quây kín bốn phía chừa lối vào ở hai đầu lưới, bậc đá, lan can, mặt hồ, cây, ghế trọng tài. Bố cục khớp scripts/khung-tranh.py (ha_noi).
-VEN.hanoi=()=>{const g=new THREE.Group(),BX=8.05,BZ=10.7,CUA=1.4,da=std(0xb9b3a4,.95),go=std(0x9a6a40,.8),la=std(0x5f8f4c,1);
- const bien=[new THREE.MeshBasicMaterial({map:textTex('HANOI TOUR','#b3262b','#fff6e8',256,96,'800 38px "Baloo 2",sans-serif'),side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({map:textTex('PIK!','#f1e3c0','#b3262b',256,96,'italic 900 62px Arial,sans-serif'),side:THREE.DoubleSide})];
+// ---- Sân giải World Tour dùng nền tranh (TRANH_SAN). Cảnh 3D này chỉ hiện ở sảnh và lúc tranh đang tải nên làm gọn, các sân dùng chung:
+// biển quây kín bốn phía chừa lối vào ở hai đầu lưới, khán đài bậc thấp, mặt nước, cây, ghế trọng tài. Bố cục khớp scripts/khung-tranh.py.
+// ten, nen, chu: chữ và màu biển tên giải; logo: màu chữ PIK! trên biển kem; ho: màu nước (bỏ trống thì không có nước); xa: màu khối cảnh xa, caoXa: chiều cao.
+const sanGiai=({ten,nen,chu,logo,ho,xa,caoXa=5,da=0xb9b3a4},mau)=>{const g=new THREE.Group(),BX=8.05,BZ=10.7,CUA=1.4,daM=std(da,.95),go=std(0x9a6a40,.8),xaM=std(xa,1);
+ const bien=[new THREE.MeshBasicMaterial({map:textTex(ten,nen,chu,256,96,`800 ${ten.length>11?26:38}px "Baloo 2",sans-serif`),side:THREE.DoubleSide}),new THREE.MeshBasicMaterial({map:textTex('PIK!','#f1e3c0',logo,256,96,'italic 900 62px Arial,sans-serif'),side:THREE.DoubleSide})];
  for(const z of[-BZ,BZ])for(let i=0;i<7;i++)plane(g,2.28,.9,bien[i%2],-BX+(i+.5)*2.3,.47,z,z>0?Math.PI:0);
  const n=(BZ-CUA)/4;for(const s of[-1,1])for(const d of[-1,1])for(let i=0;i<4;i++)plane(g,n-.02,.9,bien[i%2],s*BX,.47,d*(CUA+(i+.5)*n),-s*Math.PI/2);
- for(const s of[-1,1])for(const z of[-6.2,6.2])for(let i=0;i<4;i++){const h=.45+.4*i,x=s*(9.92+i*.85);box(g,.85,h,8,da,x,h/2,z);box(g,.4,.05,7.4,go,x,h+.025,z)}
- const ho=new THREE.Mesh(new THREE.PlaneGeometry(160,60),std(0x4f9088,.35));ho.rotation.x=-Math.PI/2;ho.position.set(0,.02,-47.5);g.add(ho);
- box(g,80,.07,.07,std(0x39453f,.6),0,1,-17.5);for(let x=-40;x<=40;x+=2.5)box(g,.09,1,.09,std(0x39453f,.6),x,.5,-17.5);
+ for(const s of[-1,1])for(const z of[-6.2,6.2])for(let i=0;i<4;i++){const h=.45+.4*i,x=s*(9.92+i*.85);box(g,.85,h,8,daM,x,h/2,z);box(g,.4,.05,7.4,go,x,h+.025,z)}
+ if(ho){const m=new THREE.Mesh(new THREE.PlaneGeometry(160,60),std(ho,.35));m.rotation.x=-Math.PI/2;m.position.set(0,.02,-47.5);g.add(m);
+  box(g,80,.07,.07,std(0x39453f,.6),0,1,-17.5);for(let x=-40;x<=40;x+=2.5)box(g,.09,1,.09,std(0x39453f,.6),x,.5,-17.5)}
  [[-16.5,-14],[17,-14],[-17,-3],[17.5,-3],[-17.5,7],[18,8],[-24,-10],[26,-6]].forEach(([x,z],i)=>leafyTree(g,x,z,1.25,i));
- for(let x=-36;x<=36;x+=6)box(g,6,5,4,la,x,2.5,-82);
+ for(let x=-36,i=0;x<=36;x+=6,i++){const h=caoXa*(caoXa>5?.7+(i*7%5)*.12:1);box(g,caoXa>5?4.4:6,h,4,xaM,x,h/2,-82)}
  refChair(g,6.3,0,-Math.PI/2,{fr:0x2f5f9e,met:.1,seat:0x2f6fb8,ump:0x1f2f55,cap:0xffffff});
- return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#3d8fe0'],[.45,'#9fd2f6'],[.52,'#e8f5ff'],[1,'#e8f5ff']],fog:[0xd3e6e2,40,120],hemi:[0xfffdf0,0x9dbd9e,1.25],sun:[0xfff4df,2.35,7,12,5],ground:0xb5ae9f,surr:0x7a927b,court:0x3a6fb0,kit:0x3f9a94,exp:1.02}};
+ return{g,skyImg:'san/troi-ngay.jpg',sky:[[0,'#3d8fe0'],[.45,'#9fd2f6'],[.52,'#e8f5ff'],[1,'#e8f5ff']],fog:[0xd3e6e2,40,120],hemi:[0xfffdf0,0x9dbd9e,1.25],sun:[0xfff4df,2.35,7,12,5],ground:0xb5ae9f,surr:0x7a927b,court:0x3a6fb0,kit:0x3f9a94,exp:1.02,...mau}};
+VEN.hanoi=()=>sanGiai({ten:'HANOI TOUR',nen:'#b3262b',chu:'#fff6e8',logo:'#b3262b',ho:0x4f9088,xa:0x5f8f4c});
+VEN.singapore=()=>sanGiai({ten:'SINGAPORE TOUR',nen:'#1b6a56',chu:'#fff6e8',logo:'#1b6a56',ho:0x49a5ab,xa:0x9fb6c6,caoXa:26},{surr:0x75848f,court:0x3069ad});
 }
 
 // gộp các khối đứng yên cùng chất liệu thành một lưới để điện thoại vẽ ít lần hơn (đèn lồng, cờ, mây, người, khán giả vẫn tách riêng để chuyển động)
