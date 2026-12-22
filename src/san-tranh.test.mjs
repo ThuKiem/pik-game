@@ -23,9 +23,12 @@ test('tranh, mặt nạ có đủ tệp và đúng tỷ lệ vùng vẽ', () => 
     assert.equal(b.toString('latin1', 12, 16), 'VP8 ');
     return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
   };
-  const san = [...html.matchAll(/anhTranh\('([^']+)',\[([^\]]+)\]\)/g)];
-  assert.ok(san.length >= 1);
-  for (const [, ten, ds] of san) for (const kieu of ds.match(/[a-z]+-[a-z]+/g)) {
+  const goc = html.match(/const GOC_TRANH=\[([^\]]+)\]/)[1].match(/[a-z]+-[a-z]+/g);
+  assert.deepEqual([...goc].sort(), Object.keys(KHUNG).sort());
+  const san = [...html.match(/const TRANH_SAN=\{([^}]+)\}/)[1].matchAll(/(\w+):'([^']+)'/g)];
+  assert.ok(san.length >= 2);
+  for (const [, khoa, ten] of san) assert.ok(html.includes(`VEN.${khoa}=`) && fs.existsSync(new URL(`courts/${khoa}.jpg`, site)), khoa);
+  for (const [, , ten] of san) for (const kieu of goc) {
     const src = `san/${ten}-${kieu}.webp`, mask = `san/${ten}-${kieu}-dong.png`;
     const [w, h] = webp(fs.readFileSync(new URL(src, site)));
     const [x0, y0, x1, y1] = KHUNG[kieu].vung;
