@@ -983,7 +983,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.177</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.180</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1083,6 +1083,7 @@ const LW=.05;for(const[w,h,x,z]of[[W,LW,0,L/2],[W,LW,0,-L/2],[LW,L,-W/2,0],[LW,L
 // Hàng rào / vách chắn luôn đặt ở x=±(W/2+5), z=-(L/2+4) vì bóng chết dừng ở đó (hàm fence()).
 // Tên hiển thị "Cipu" (13/12, anh Trung đổi từ Ciputra vì Ciputra là tên thương hiệu thật). Mã nội bộ vẫn là 'ciputra' để giữ lựa chọn đã lưu.
 const VEN={},groundTex={};let venCheer=0;let venue='';
+const TRANH_SAN={park:'cong-vien',ciputra:'cipu'};
 const COURTS_INFO={
  park:{name:'Công viên',ic:'🌳',sub:'Ngoài trời, nắng nhẹ'},
  hall:{name:'Nhà thi đấu',ic:'🏟️',sub:'Trong nhà, có khán đài'},
@@ -1469,7 +1470,7 @@ function setVenue(k){if(!VEN[k])k='park';if(k===venue)return;
   const map=v.maps?.[key]||null;
   if(mesh.material.map!==map){mesh.material.map=map;mesh.material.needsUpdate=true}
  }
- const park=k==='park';
+ const park=k in TRANH_SAN;
  meshNet.material.map.repeat.set(park?21:40,park?3:6);
  meshNet.material.alphaTest=park?.05:.3;
  for(const line of courtLines){
@@ -3225,7 +3226,8 @@ function fitCourt(cm,portrait,dt,snap){
 }
 // Nền tranh (san-tranh.mjs): mỗi góc máy, mỗi hướng màn một tranh vẽ đúng từ chỗ đứng camera. Tải khi cần; ảnh chưa xong thì vẫn dùng cảnh 3D.
 const anhTranh=(ten,gocs)=>Object.fromEntries(gocs.map(k=>[k,{src:`san/${ten}-${k}.webp`,mask:`san/${ten}-${k}-dong.png`}]));
-const TRANH={park:nenTranh(THREE,scene,anhTranh('cong-vien',['back-ngang','back-doc','close-ngang','close-doc','top-ngang','top-doc','side-ngang','side-doc']))};
+const GOC_TRANH=['back-ngang','back-doc','close-ngang','close-doc','top-ngang','top-doc','side-ngang','side-doc'];
+const TRANH=Object.fromEntries(Object.entries(TRANH_SAN).map(([k,ten])=>[k,nenTranh(THREE,scene,anhTranh(ten,GOC_TRANH))]));
 let tranhOn='';
 function stepTranh(vis,portrait,cm){
  const tr=TRANH[venue],kieu=cm+(portrait?'-doc':'-ngang'),on=!!tr&&tr.ready(kieu)&&vis,key=on?venue+kieu:'';
@@ -3272,8 +3274,8 @@ function resize(){
  const w=stage.clientWidth,h=stage.clientHeight;
  if(!w||!h)return;
  const native=Math.min(2,devicePixelRatio);
- // Tăng độ nét ở Công viên trong giới hạn 3,2 triệu điểm ảnh, giữ độ phân giải cũ nếu cao hơn.
- const ratio=venue==='park'?Math.max(native,Math.min(3,Math.max(1.5,devicePixelRatio),Math.sqrt(3200000/(w*h)))):native;
+ // Tăng độ nét ở sân có nền tranh trong giới hạn 3,2 triệu điểm ảnh, giữ độ phân giải cũ nếu cao hơn.
+ const ratio=venue in TRANH_SAN?Math.max(native,Math.min(3,Math.max(1.5,devicePixelRatio),Math.sqrt(3200000/(w*h)))):native;
  R.setDrawingBufferSize(w,h,ratio);
  cam.aspect=w/h;cam.updateProjectionMatrix()
 }
