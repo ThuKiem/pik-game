@@ -491,9 +491,89 @@ def tp_hcm(m, dat, hop, mat):
         cay(m, hop, mat, x, z, 1.4, 1.3)
 
 
+def khan_dai_vong(hop, bac=6, x0=9.5, z0=12.2):
+    """Khán đài liền bốn phía, nối kín bốn góc. Hai đầu lưới là cửa hầm khoét dưới bậc trên."""
+    G, MAT, DUNG = 1.4, (90, 140, 190), (60, 95, 130)
+    chia = lambda a, b: list(zip(np.linspace(a, b, 9)[:-1], np.linspace(a, b, 9)[1:]))
+    for i in range(bac + 1):
+        a, c, y = x0 + i * .85, z0 + i * .85, .45 + .4 * i         # mép trong của bậc i
+        d = .85 if i < bac else 0
+        for s in (-1, 1):
+            duoi, tren = (y - (.45 if i == 0 else .4), y) if i < bac else (0, y - .4)   # i = bac: tường ngoài
+            mau = DUNG if i < bac else (75, 45, 30)
+            for u, v in chia(-1, 1):                               # hai cạnh ngắn (sau lưng hai người chơi)
+                hop([(u * a, duoi, s * c), (v * a, duoi, s * c), (v * a, tren, s * c), (u * a, tren, s * c)], mau)
+                if d:
+                    hop([(u * a, y, s * c), (v * a, y, s * c), (v * (a + d), y, s * (c + d)), (u * (a + d), y, s * (c + d))], MAT)
+            doan = chia(-1, 1) if i >= 4 else [(u, v) for u, v in chia(-1, -G / c)] + chia(G / c, 1)
+            for u, v in doan:                                      # hai cạnh dài
+                hop([(s * a, duoi, u * c), (s * a, duoi, v * c), (s * a, tren, v * c), (s * a, tren, u * c)], mau)
+                if d:
+                    w = lambda t: t * (c + d) if i >= 4 or abs(abs(t) - G / c) > 1e-6 else t * c
+                    hop([(s * a, y, u * c), (s * a, y, v * c), (s * (a + d), y, w(v)), (s * (a + d), y, w(u))], MAT)
+            if i < 4:                                              # vách hầm
+                for z in (-G, G):
+                    hop([(s * a, 0, z), (s * (a + d), 0, z), (s * (a + d), y, z), (s * a, y, z)], (75, 45, 30))
+            elif i == 4:                                           # miệng hầm
+                hop([(s * a, 0, -G), (s * a, 0, G), (s * a, y - .4, G), (s * a, y - .4, -G)], (35, 25, 20))
+
+
+def new_york(m, dat, hop, mat):
+    """New York ban đêm theo ảnh mẫu new-york.jpg: sân trên bến cảng, tượng Nữ thần Tự do bên trái, Manhattan sáng đèn bên kia sông, cầu Brooklyn bên phải.
+    Mặt sông thấp hơn sân 8 m và cảnh xa kéo gần, để ở mức phóng thường vẫn thấy chân phố."""
+    D, SONG = -8, (95, 60, 35)
+    m.to([(-300, D, -500), (300, D, -500), (300, D, 300), (-300, D, 300)], SONG)
+    nha = lambda x, z, w, y1, mau, w1=None, y0=D: dung(m, lambda q, c: m.to(q, c, 2), x, z, w, y0, y1, mau, w1)
+    if m.p[0] > 5:                                                 # góc Ngang sân: nhà dựng thẳng theo mặt tranh, kẻo Gemini vẽ nghiêng
+        def nha(x, z, w, y1, mau, w1=None, y0=D):
+            c = np.array((x, y0, z), float); u, v = m.X * w / 2, m.Y * (y1 - y0)
+            m.to([c - u, c + u, c + u + v, c - u + v], mau, 2)
+    rng = np.random.default_rng(12)
+    mau = lambda: (int(rng.integers(95, 140)), int(rng.integers(75, 115)), int(rng.integers(60, 110)))
+    if m.p[0] > 5:                                                 # góc Ngang sân: bờ bên kia sông ở phía trái sân
+        m.to([(-300, D, -300), (-88, D, -300), (-88, D, 300), (-300, D, 300)], (60, 75, 60))
+        for z in range(-170, 175, 9):
+            nha(-112, z, 8.5, float(rng.uniform(-1, 9)), mau())
+        for z in range(-170, 175, 9):
+            nha(-96, z + 4, 7.5, float(rng.uniform(-4, 2)), mau())
+    elif m.F[1] > -.8:                                             # nhìn gần thẳng xuống thì không thấy cảnh xa
+        m.to([(-300, D, -400), (300, D, -400), (300, D, -76), (-300, D, -76)], (60, 75, 60))
+        for x in range(-150, 151, 8):
+            nha(x, -130, 7.5, float(rng.uniform(-3, 2)), mau())
+        for x in range(-12, 45, 5):                                # cụm Manhattan
+            nha(x, -92, 4.8, float(rng.uniform(0, 5)), mau())
+        for x in range(-14, 48, 5):
+            nha(x + 2, -82, 4.6, float(rng.uniform(-3, 3)), mau())
+        nha(-6, -86, 6, 9, (175, 135, 90), 3.4); nha(-6, -85.9, .6, 17, (200, 170, 130), .1, 9)      # One World Trade Center
+        nha(21, -86, 5, 6.5, (120, 160, 175), 3.4); nha(21, -85.9, .5, 11, (150, 190, 210), .1, 6.5)  # tháp Empire State
+        m.to([(-24, D, -68), (-8, D, -68), (-9, D, -60), (-23, D, -60)], (60, 95, 60))           # đảo Liberty; tượng cao hơn thật để vượt khán đài
+        nha(-16, -64, 6, -2.5, (120, 145, 165)); nha(-16, -63.9, 3.2, .5, (130, 155, 175), 2.6, -2.5)   # bệ
+        nha(-16, -63.8, 2.2, 6, (150, 185, 120), 1.4, .5); nha(-16.9, -63.7, .6, 8.4, (150, 185, 120), .5, 5.4); nha(-16.9, -63.6, 1, 9.4, (80, 200, 250), .6, 8.4)
+        for x in (39, 57):                                         # cầu Brooklyn
+            nha(x, -72, 3, 1.5, (95, 115, 140))
+        m.to([(30, -5, -72), (90, -5, -72), (90, -4.2, -72), (30, -4.2, -72)], (120, 130, 145), 2)
+    B, ZB = 24, -21
+    for x in (-B, B):                                              # tường bến cảng
+        m.to([(x, D, ZB), (x, D, 40), (x, 0, 40), (x, 0, ZB)], (70, 75, 85), 2)
+    m.to([(-B, D, ZB), (B, D, ZB), (B, 0, ZB), (-B, 0, ZB)], (70, 75, 85), 2)
+    dat(-B, B, ZB, 40, (120, 115, 112))                            # mặt bến lát đá
+    dat(-BX, BX, -BZ, BZ, (92, 122, 88))                           # nền sân xanh lá xám
+    vong_bien(hop, ((105, 55, 25), KEM)); khan_dai_vong(hop, 6)
+    ghe_nghi_trong_tai(m, hop)
+    for s in (-1, 1):
+        if m.p[0] < 5:                                             # góc Ngang sân nhìn màn hình thành tấm nghiêng nên bỏ
+            x0, x1 = s * 9.6, s * 16.2                                 # màn hình LED lớn sau hai góc khán đài
+            hop([(x0, 0, -19), (x1, 0, -19), (x1, 3.6, -19), (x0, 3.6, -19)], (75, 45, 30))
+            hop([(x0, 3.6, -19), (x1, 3.6, -19), (x1, 7.4, -19), (x0, 7.4, -19)], (235, 190, 90))
+        for z in (-20, 20):                                        # tháp đèn: cột trơn, dàn đèn lớn
+            dung(m, hop, s * 19.5, z, .8, 0, 10, (100, 80, 65)); dung(m, hop, s * 19.5, z + .1, 5, 9.5, 12.5, (215, 245, 255))
+        for z in (-12, 0, 12):                                     # bồn cây ngoài khán đài
+            cay(m, hop, mat, s * 20, z, 1.5, 1.4)
+
+
 # màu sân khi khác xanh lam và xanh ngọc: (hai ô phát bóng, vùng giữa), thứ tự lam, lục, đỏ
-MAU_SAN = {'tp-hcm': ((124, 60, 68), (44, 105, 240)), 'da-nang': ((118, 108, 24), (192, 218, 140)), 'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
-BO_CUC = {'tp-hcm': tp_hcm, 'da-nang': da_nang, 'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
+MAU_SAN = {'new-york': ((112, 62, 30), (150, 182, 112)), 'tp-hcm': ((124, 60, 68), (44, 105, 240)), 'da-nang': ((118, 108, 24), (192, 218, 140)), 'paris': ((165, 95, 40), (60, 100, 200)), 'tokyo': ((75, 75, 200), (170, 215, 240))}
+BO_CUC = {'new-york': new_york, 'tp-hcm': tp_hcm, 'da-nang': da_nang, 'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo, 'paris': paris}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
