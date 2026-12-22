@@ -55,7 +55,7 @@ window.__shopClient=shop;
 // Tab: 'hot' nổi bật, 0–5 theo danh mục, 'deal' giảm giá hôm nay.
 const tabList=[['hot','Nổi bật'],...catTabs.map((n,i)=>[i,n]),['deal','Giảm giá']];
 const rankOf={'huyen-thoai':0,'su-thi':1,hiem:2,thuong:3};
-let tab='hot',term='week',selectedId='vot-rong-vang';
+let tab='hot',term='week',selectedId='vot-su-trang';
 let pendingQuote=null,quoting=false,statusMsg='',statusErr=false;
 
 function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
@@ -68,10 +68,7 @@ function getCatalog(){
 }
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
 const displayNames=new Map([
- ['bo-mua-nhiet-doi','Bộ Nhiệt đới'],
  ['bo-san-co-co-dien','Bộ Cổ điển'],
- ['bo-neon-dem','Bộ Neon'],
- ['bo-pho-den-long','Bộ Đèn lồng'],
 ]);
 function itemName(item){
  return displayNames.get(item.id)??item.name;
@@ -210,13 +207,13 @@ function render(){
  if(tab==='hot'){
   const g=el('#grid');
   const ban=document.createElement('div');ban.className='banner';
-  ban.innerHTML='<div><b>Bộ sưu tập Huyền thoại</b><span>Rồng vàng, Vàng kim và Nhà vô địch vừa về cửa hàng.</span></div><i class="art"></i><i class="art"></i><i class="art"></i>';
-  ['vot-rong-vang','giay-vang-kim','bo-nha-vo-dich'].forEach((id,n)=>art(ban.querySelectorAll('.art')[n],{id},false));
+  ban.innerHTML='<div><b>Bộ sưu tập Giới hạn</b><span>Sứ trắng, Da ngà và Trắng ngà: tông trung tính, đường nét tối giản.</span></div><i class="art"></i><i class="art"></i><i class="art"></i>';
+  ['vot-su-trang','giay-da-nga','bo-trang-nga'].forEach((id,n)=>art(ban.querySelectorAll('.art')[n],{id},false));
   g.append(ban);
  }
  let lastGroup=null;
  for(const i of items){
-  const head=tab==='hot'?(info[i.id]?.rarity==='huyen-thoai'?'Huyền thoại':'Mới về'):tab==='deal'?null:i.group;
+  const head=tab==='hot'?(info[i.id]?.rarity==='huyen-thoai'?'Giới hạn':'Mới về'):tab==='deal'?null:i.group;
   if(head&&head!==lastGroup&&(tab==='hot'||new Set(items.map(x=>x.group)).size>1)){
    const h=document.createElement('h3');h.className='group';h.textContent=head;el('#grid').append(h);
   }
@@ -291,13 +288,13 @@ const tryOn=createTryOn(el('#tryOn'),meKey,lobbyArt?.alt);
 const tryOn2=createTryOn(el('#tryOn2'),mateKey,mateKey==='minh'?'Minh':'Lan');
 // [áo, quần/váy, giày]
 const palettes={
- 'bo-san-co-co-dien':['#faf9ef','#eeeedd'],'bo-neon-dem':['#10294a','#132441'],'bo-pho-den-long':['#cf2624','#8c1022'],
- 'bo-cipu':['#3886de','#254a9d'],'bo-retro-80':['#f0706a','#6d4bc0'],'bo-mua-nhiet-doi':['#60c790','#308465'],
- 'bo-bo-vang':['#f6d77f','#f2cf6c'],'bo-ke-ca-ro':['#a8cdf3','#cfe2f7'],'bo-xo-thom':['#8fb48c','#7da57a'],
- 'bo-hoang-hon':['#f7905f','#ee6a5a'],'bo-ao-gio-duong-pho':['#1d2127','#1d2127'],'bo-nha-vo-dich':['#fbfaf2','#f5efda'],
- 'giay-trang-tinh':[null,null,'#ffffff'],'giay-de-neon':[null,null,'#b4e123'],'giay-gach-bong':[null,null,'#d5b489'],
- 'giay-may-trang':[null,null,'#88bde4'],'giay-xo-thom':[null,null,'#8fb48c'],'giay-hoang-hon':[null,null,'#f7905f'],
- 'giay-carbon-den':[null,null,'#24272d'],'giay-vang-kim':[null,null,'#e6c25a'],
+ 'bo-san-co-co-dien':['#efe6cf','#24593a'],'bo-neon-dem':['#1f2c5c','#1f2c5c'],'bo-pho-den-long':['#155e66','#ece4d2'],
+ 'bo-cipu':['#f1eee6','#2448b8'],'bo-retro-80':['#f07d6e','#f07d6e'],'bo-mua-nhiet-doi':['#2a52c9','#2a52c9'],
+ 'bo-bo-vang':['#f6dc84','#f6dc84'],'bo-tim-oai-huong':['#b9a2e6','#f4f1ea'],'bo-bac-ha':['#8fd3b6','#efe6cf'],
+ 'bo-do-ruou':['#8e1f36','#f0a9a9'],'bo-ao-khoac-varsity':['#ee7a22','#22305e'],'bo-trang-nga':['#f6f1e6','#eee6d4'],
+ 'giay-trang-tinh':[null,null,'#ffffff'],'giay-de-neon':[null,null,'#9a9c99'],'giay-gach-bong':[null,null,'#d9cdb4'],
+ 'giay-may-trang':[null,null,'#b9cde0'],'giay-xo-thom':[null,null,'#9fb59a'],'giay-hong-dat':[null,null,'#cf9c8c'],
+ 'giay-than-chi':[null,null,'#33363b'],'giay-da-nga':[null,null,'#efe6d2'],
 };
 let previous;
 function preview(item){
