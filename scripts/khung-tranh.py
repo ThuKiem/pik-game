@@ -81,16 +81,18 @@ def ve(ten, ra, san):
     hop = lambda q, mau: mat.append((np.linalg.norm(np.mean(np.array(q, float), 0) - m.p), q, mau))
     BO_CUC[san](m, dat, hop, mat)
     a, b = W / 2, L / 2
-    dat(-a, a, -b, b, (165, 95, 40)); dat(-a, a, -K, K, (150, 150, 60))
+    san_ngoai, san_giua = MAU_SAN.get(san, ((165, 95, 40), (150, 150, 60)))
+    dat(-a, a, -b, b, san_ngoai); dat(-a, a, -K, K, san_giua)
     for (x0, z0), (x1, z1) in VACH:
         p0, p1 = m.cam((x0, 0, z0)), m.cam((x1, 0, z1))
         cv2.line(im, tuple(int(v) for v in m.anh(p0)), tuple(int(v) for v in m.anh(p1)), (255, 255, 255), 6, cv2.LINE_AA)
     for _, q, mau in sorted(mat, key=lambda t: -t[0]):
-        if mau is None:  # tán cây
+        if mau[0] == 'tan':  # tán cây: ('tan', bán kính, màu)
+            _, r, mau = mau
             c = m.cam(q)
             if c[2] > 6:
-                cv2.circle(im, tuple(int(v) for v in m.anh(c)), int(m.f * 3.2 / c[2]), (70, 150, 80), -1, cv2.LINE_AA)
-                cv2.circle(im, tuple(int(v) for v in m.anh(c)), int(m.f * 3.2 / c[2]), (40, 90, 50), 3, cv2.LINE_AA)
+                cv2.circle(im, tuple(int(v) for v in m.anh(c)), int(m.f * r / c[2]), mau, -1, cv2.LINE_AA)
+                cv2.circle(im, tuple(int(v) for v in m.anh(c)), int(m.f * r / c[2]), (40, 90, 50) if mau[0] < 100 else tuple(int(v * .6) for v in mau), 3, cv2.LINE_AA)
         else:
             to(q, mau, 2)
     tep = os.path.join(ra, f'khung-{ten}.jpg')
@@ -98,14 +100,14 @@ def ve(ten, ra, san):
     print(tep, f'{m.w}x{m.h}', round(m.w / m.h, 3))
 
 
-def cay(m, hop, mat, x, z, cao=5, r=3.2):
+def cay(m, hop, mat, x, z, cao=5, r=3.2, mau=(70, 150, 80)):
     """Cây: thân xoay mặt về camera, tán tròn (r: bán kính tán)."""
     chan, dinh = np.array((x, 0, z)), np.array((x, cao, z))
     if min(m.cam(chan)[2], m.cam(dinh)[2]) > 3:
         if m.F[1] > -.8:  # nhìn gần thẳng xuống thì bỏ thân, kẻo Gemini vẽ thành thanh gỗ nằm trên cỏ
             n = m.X * .35
             hop([chan - n, chan + n, dinh + n, dinh - n], (45, 70, 100))
-        mat.append((np.linalg.norm(dinh + (0, 2, 0) - m.p), dinh + (0, 2, 0), None))
+        mat.append((np.linalg.norm(dinh + (0, 2, 0) - m.p), dinh + (0, r * .625, 0), ('tan', r, mau)))
 
 
 def cong_vien(m, dat, hop, mat):
@@ -266,6 +268,48 @@ def singapore(m, dat, hop, mat):
         cay(m, hop, mat, x, z)
 
 
+def tokyo(m, dat, hop, mat):
+    """Tokyo ban ngày theo ảnh mẫu Trung duyệt: vườn anh đào, cây tùng, đèn đá, bồn cây viền đá, tháp Tokyo phía xa. Vòng biển và khán đài như Hà Nội."""
+    dat(-160, 160, -140, 300, (120, 175, 130))     # vườn, cỏ
+    dat(-26, 26, -24, 60, (185, 195, 200))         # quảng trường lát đá
+    dat(-5, 5, -75, -24, (185, 195, 200))          # lối đi giữa vườn
+    dat(-BX, BX, -BZ, BZ, (105, 115, 175))         # nền sân
+    vong_bien(hop, ((125, 115, 225), KEM)); khan_dai(hop)
+    def dung(x, z, w, y0, y1, mau, dinh=None):     # mặt đứng xoay về camera; dinh: bề rộng ở đỉnh
+        n = np.array((m.X[0], 0, m.X[2])) / 2
+        c0, c1, t = np.array((x, y0, z), float), np.array((x, y1, z), float), w if dinh is None else dinh
+        hop([c0 - n * w, c0 + n * w, c1 + n * t, c1 - n * t], mau)
+    for s in (-1, 1):                              # bồn cây viền đá hai bên lối đi
+        x0, x1 = sorted((s * 5.5, s * 24))
+        hop([(x0, 0, -20), (x1, 0, -20), (x1, .7, -20), (x0, .7, -20)], (150, 160, 165))
+        hop([(x0, .7, -20), (x1, .7, -20), (x1, 1.5, -21), (x0, 1.5, -21)], (70, 140, 95))
+        for z in (-17.5,):                         # đèn đá
+            dung(s * 6.3, z, .5, 0, 1.3, (165, 170, 170)); dung(s * 6.3, z, 1.1, 1.3, 2.1, (150, 155, 155), .5)
+    if m.F[1] > -.8:                               # nhìn gần thẳng xuống thì không thấy cảnh xa
+        for x, c in [(-60, 15), (-47, 20), (-34, 13), (-24, 18), (-13, 11), (33, 19), (46, 14), (60, 17)]:
+            dung(x, -125, 9, 0, c, (205, 195, 180))
+        dung(13, -118, 13, 0, 9, (60, 80, 215), 6); dung(13, -118, 6, 9, 22, (60, 80, 215), 2.6)  # tháp Tokyo
+        dung(13, -118, 5, 13, 15, (225, 230, 235)); dung(13, -118, 2.4, 22, 33, (60, 80, 215), .4)
+        for i in range(13):                        # hàng anh đào cuối vườn
+            x = -48 + i * 8
+            if abs(x) > 5:
+                dung(x, -62 - (i % 2) * 6, 9, 1.6, 6.5, (215, 185, 250), 6)
+    for z in (-3.6, 3.6):                          # ghế vận động viên
+        hop([(-7.6, .45, z - 1), (-7.1, .45, z - 1), (-7.1, .45, z + 1), (-7.6, .45, z + 1)], (200, 200, 200))
+        hop([(-7.6, .45, z - 1), (-7.6, .45, z + 1), (-7.6, .9, z + 1), (-7.6, .9, z - 1)], (170, 170, 170))
+    dung(6.3, 0, .7, 0, 1.7, (150, 110, 60))       # trọng tài
+    for x, z in [(-16.5, -15), (17.5, -14.5), (-17.5, 0), (18, 0), (-18, 12.5), (18.5, 12.5), (-13, -30), (14, -30), (-25, -26), (26, -26)]:
+        cay(m, hop, mat, x, z, mau=(215, 185, 250))
+    if abs(m.F[0]) > .4:                           # chỉ góc Ngang sân thấy: hai dãy anh đào, nhà trà mái ngói
+        for i in range(16):
+            cay(m, hop, mat, -33 - (i % 2) * 7, -30 + i * 6.5, r=4, mau=(215, 185, 250))
+        for z in (-11, 13):
+            hop([(-29, 0, z), (-29, 0, z + 9), (-29, 3, z + 9), (-29, 3, z)], (150, 175, 205))
+            hop([(-28, 3, z - 1), (-28, 3, z + 10), (-31, 5.2, z + 8.5), (-31, 5.2, z + .5)], (95, 85, 80))
+    for x, z in [(-10.5, -21.5), (10.8, -21.5)]:   # cây tùng
+        cay(m, hop, mat, x, z, cao=1.6, r=1.3)
+
+
 def lantern(m, dat, hop, mat):
     dat(-70, 70, -70, 60, (102, 134, 177))
     dat(-5.45, 5.45, -10, 10, (60, 68, 164))
@@ -281,7 +325,9 @@ def lantern(m, dat, hop, mat):
                 hop([(x-.04,0,z),(x+.04,0,z),(x+.04,1.45,z),(x-.04,1.45,z)], (50,80,45))
 
 
-BO_CUC = {'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore}
+# màu sân khi khác xanh lam và xanh ngọc: (hai ô phát bóng, vùng giữa), thứ tự lam, lục, đỏ
+MAU_SAN = {'tokyo': ((75, 75, 200), (170, 215, 240))}
+BO_CUC = {'lantern': lantern, 'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi, 'singapore': singapore, 'tokyo': tokyo}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),
