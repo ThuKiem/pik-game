@@ -381,3 +381,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 22/12 (sân Đà Nẵng) Trung yêu cầu làm lại theo ảnh mẫu và duyệt tranh góc chính. **#189** đã cập nhật cả 8 góc: thảm cỏ, viền đỏ cam, hai vườn dừa, bục tre, ô lá rộng. 208/208, ba bộ kiểm trình duyệt đạt. Vẫn chờ Trung chơi thử và gộp. Chưa thử điện thoại thật.
 - 22/12 (sân Đà Nẵng, TP.HCM) Trung "đồng ý". Đã gộp **#189** (f5a25d4, v.189) và **#190** (837e8d5, PIK! v.190) vào main sau CI xanh. Đóng #169 (sân 3D Đà Nẵng cũ), nhánh giữ nguyên. Danh sách offline 349/400 tệp. Chưa thử điện thoại thật.
 - 22/12 (sân New York) Trung giao làm tiếp sân **New York** (khóa `newyork`, chặng World Finals), nhánh claude/san-new-york-tranh. Đang vẽ tranh góc chính.
+- 22/12 (Codex) Trung duyệt gộp Cửa hàng #191 (aacee43, PIK! v.191), 6/6 CI. Đã kiểm tra tên hiển thị Bộ Nhiệt đới, bỏ viền danh mục, đổi thời hạn trên production bằng Chrome 5 kích thước. Chưa giao dịch thật.
