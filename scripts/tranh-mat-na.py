@@ -1,7 +1,7 @@
 """Mặt nạ chuyển động cho nền tranh của sân (site/san-tranh.mjs): đỏ = lá, lục = mặt nước, lam = khán giả.
 
-Chạy: python3 scripts/tranh-mat-na.py <tranh.png> <mat-na.png> <vung.json>
-vung.json (điểm ảnh của tranh): {"la_duoi": hàng thấp nhất của tán lá, "la": [đa giác thêm...], "nuoc": [đa giác...], "khan_gia": [đa giác...]}
+Chạy: python3 scripts/tranh-mat-na.py <tranh.png> <mat-na.png> <vung.json> <góc>
+vung.json (mẫu: scripts/vung-tranh/cong-vien.json) có một mục cho mỗi góc, tính theo điểm ảnh của tranh: {"la_duoi": hàng thấp nhất của tán lá, "la": [đa giác thêm...], "la_do": [đa giác hoa đỏ như phượng], "nuoc": [đa giác...], "khan_gia": [đa giác...], "bo_da": true nếu sau lưng khán giả là nền đá}
 Trong mỗi vùng, màu quyết định điểm nào được động: lá xanh; nước xanh lam; khán giả là phần không phải gỗ, cỏ hay biển.
 Cần: pip install opencv-python-headless numpy
 """
@@ -9,8 +9,8 @@ import json, sys
 import cv2
 import numpy as np
 
-src, out, cfg = sys.argv[1:4]
-cfg = json.load(open(cfg))
+src, out, cfg, goc = sys.argv[1:5]
+cfg = json.load(open(cfg))[goc]
 im = cv2.imread(src)
 h, w = im.shape[:2]
 hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
@@ -41,8 +41,13 @@ nen = (H > 33) & (H < 100) & (S > 60)
 bien = cv2.morphologyEx(((H > 80) & (H < 100) & (S > 110)).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
 bien = cv2.morphologyEx(bien, cv2.MORPH_OPEN, np.ones((23, 23), np.uint8)) > 0
 nguoi = vung(cfg.get('khan_gia', [])) & ~go & ~nen & ~bien
+if cfg.get('bo_da'):  # khán giả ngồi trước nền đá sáng: đá đứng yên
+    nguoi &= ~((H > 6) & (H < 34) & (S > 14) & (S < 75) & (V > 115))
 R = mem(la, 15, 9, 10).astype(float)
 R *= np.clip((cfg['la_duoi'] - y) / 60, 0, 1)
 R = np.maximum(R, mem(xanh & vung(cfg.get('la', [])), 15, 3, 10))
+do = ((H < 14) | (H > 170)) & (S > 130)
+if cfg.get('la_do'):
+    R = np.maximum(R, mem((xanh | do) & vung(cfg['la_do']), 15, 3, 10))
 m = np.dstack([mem(nguoi, 13, 11, 5), mem(nuoc, 9, 3, 4), R.astype(np.uint8)])
 cv2.imwrite(out, cv2.resize(m, (w // 4, h // 4), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9])

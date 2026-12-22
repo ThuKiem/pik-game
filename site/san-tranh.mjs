@@ -2,7 +2,7 @@
 // từ chỗ đứng đó luôn khớp với người, bóng, lưới 3D ở mọi cỡ màn và mọi mức zoom.
 // KHUNG là "khung ảo" lúc đưa Gemini vẽ: pos = chỗ đứng camera (trùng courtViews trong index.html), f = tiêu cự (điểm ảnh ảo),
 // cx, cy = điểm nhìn thẳng của camera, trong hệ điểm ảnh ảo. vung = [trái, trên, phải, dưới] của tranh trong hệ đó.
-// Dựng khung cho sân mới: scripts/khung-tranh.py. Sân mới chỉ cần ảnh khác và mặt nạ khác.
+// Cách làm sân mới: docs/san-tranh.md. Sân mới chỉ cần ảnh khác và mặt nạ khác.
 export const NHIN = [0, .7, 0];
 // Khóa là <góc camera>-<hướng màn>: back Sau lưng, close Sát người, top Toàn sân, side Ngang sân.
 // vung đủ cho mọi cỡ màn ở mức thu nhỏ hết cỡ (70%); ra ngoài nữa thì tranh lặp gương.

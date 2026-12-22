@@ -75,7 +75,7 @@ function live(seed,prep){
 test('Dữ liệu thật: tên thành phố, mức, bảng điểm, ảnh sân theo chặng',()=>{
   const s=tourModel(createWorldTour({storage:null,chars:CHARS}).wtGetSummary());
   const [hn,,ha,,sg]=s.events;
-  assert.equal(hn.city,'Hà Nội');assert.equal(hn.level,'Vừa');assert.deepEqual(hn.pointsTable,[40,70,100]);assert.equal(hn.court,'ciputra');
+  assert.equal(hn.city,'Hà Nội');assert.equal(hn.level,'Vừa');assert.deepEqual(hn.pointsTable,[40,70,100]);assert.equal(hn.court,'hanoi');
   assert.equal(ha.dbl,true);assert.equal(sg.level,'Khó');assert.equal(sg.court,'singapore');
 });
 test('Chơi thật: chọn tay vợt, bắt đầu rồi vào trận; không có nút kết quả mẫu',()=>{

@@ -2,7 +2,7 @@
 
 Camera trong trận đứng yên ở mỗi góc máy, nên vẽ đè lên khung này thì tranh khớp đúng sân, người và lưới 3D.
 Chạy: python3 scripts/khung-tranh.py <thư mục ra> [góc...] --san=<bố cục trong BO_CUC>   → khung-<góc>.jpg (góc: back-ngang, back-doc, close-ngang...)
-Các bước:
+Quy trình đầy đủ: docs/san-tranh.md. Tóm tắt:
   1. Đưa khung cho Gemini (gói Pro, 2K, đúng tỷ lệ in ra), dặn giữ nguyên vị trí mọi khối, không đổi chiều cao camera,
      không vẽ lưới, người chơi, bóng. Kèm một tranh đã xong để giữ cùng nét vẽ.
   2. Thay chủ đề từng khối: biển xanh = biển quảng cáo, bậc nâu = khán đài, dải be = lối đi, khối xanh lam = điểm nhấn.
@@ -130,6 +130,79 @@ def cong_vien(m, dat, hop, mat):
         cay(m, hop, mat, x, z)
 
 
+DO, KEM = (45, 45, 190), (190, 225, 240)
+BX, BZ, BH, CUA = 8.05, 10.7, .9, 1.4  # hàng biển đứng đúng ranh giới bóng chết (fence() trong game); CUA: nửa bề rộng lối vào
+
+
+def vong_bien(hop):
+    """Biển quây kín bốn phía, chừa lối vào ở hai đầu lưới."""
+    k = 0
+    for z in (-BZ, BZ):
+        for i in range(7):
+            x = -BX + i * 2.3
+            hop([(x, 0, z), (x + 2.3, 0, z), (x + 2.3, BH, z), (x, BH, z)], (DO, KEM)[i % 2])
+    n = (BZ - CUA) / 4
+    for x in (-BX, BX):
+        for d in (-1, 1):
+            for i in range(4):
+                z0, z1 = d * (CUA + i * n), d * (CUA + (i + 1) * n)
+                hop([(x, 0, z0), (x, 0, z1), (x, BH, z1), (x, BH, z0)], (DO, KEM)[i % 2])
+
+
+def khan_dai(hop, bac=4):
+    """Hai bên, mỗi bên hai khối, giữa là lối đi thẳng vào cửa."""
+    for s in (-1, 1):
+        for z0, z1 in ((-10.2, -2.2), (2.2, 10.2)):
+            for i in range(bac):
+                u, v, y = 9.5 + i * .85, 10.35 + i * .85, .45 + .4 * i
+                hop([(s * u, y, z0), (s * v, y, z0), (s * v, y, z1), (s * u, y, z1)], (90, 140, 190))
+                hop([(s * u, y - .42, z0), (s * u, y - .42, z1), (s * u, y, z1), (s * u, y, z0)], (60, 95, 130))
+            v = 9.5 + bac * .85
+            for z in (z0, z1):  # hai đầu khối
+                hop([(s * 9.5, 0, z), (s * v, 0, z), (s * v, .45 + .4 * (bac - 1), z), (s * 9.5, .45, z)], (50, 80, 60))
+
+
+def ha_noi(m, dat, hop, mat):
+    dat(-80, 80, -130, 60, (95, 140, 90))          # bờ xa, cây
+    dat(-80, 80, -78, -17.5, (150, 150, 85))       # hồ
+    dat(-80, 80, -17.5, 60, (175, 190, 200))       # quảng trường lát đá
+    dat(-BX, BX, -BZ, BZ, (100, 150, 75))          # nền sân
+    for s in (-1, 1):                              # lối vào lát đá
+        dat(*sorted((s * BX, s * 9.4)), -CUA, CUA, (150, 170, 185))
+    vong_bien(hop); khan_dai(hop)
+    # mặt đứng xoay về camera: tâm (x, z), rộng w, từ y0 tới y1
+    def dung(x, z, w, y0, y1, mau):
+        n = np.array((m.X[0], 0, m.X[2])) * w / 2
+        c0, c1 = np.array((x, y0, z), float), np.array((x, y1, z), float)
+        hop([c0 - n, c0 + n, c1 + n, c1 - n], mau)
+    for x in np.arange(-40, 40, 2.5):              # lan can ven hồ
+        hop([(x, 0, -17.5), (x + 2.4, 0, -17.5), (x + 2.4, 1, -17.5), (x, 1, -17.5)], (110, 130, 110))
+    # Tháp Rùa trên gò cỏ, thu thấp dưới tầm mắt camera Sau lưng để không bị cắt ngọn
+    dat(-20, -11, -39, -34, (80, 170, 110))
+    for w, y0, y1 in ((4.2, .2, 1.9), (3.2, 1.9, 3.3), (2.0, 3.3, 4.3)):
+        dung(-15.5, -36.5 + y0 * .01, w, y0, y1, (185, 195, 200))
+    # cầu Thê Húc cong, từ bờ phải ra đảo đền Ngọc Sơn
+    A, B = np.array((25., -19.)), np.array((15.5, -42.))
+    for i in range(10):
+        p, q = A + (B - A) * i / 10, A + (B - A) * (i + 1) / 10
+        h = lambda t: .6 + 1.5 * np.sin(np.pi * t)
+        hop([(p[0], h(i / 10), p[1]), (q[0], h((i + 1) / 10), q[1]), (q[0], h((i + 1) / 10) + 1, q[1]), (p[0], h(i / 10) + 1, p[1])], (40, 40, 200))
+    dat(9, 20, -50, -42, (80, 170, 110))
+    dung(14, -45, 4, 0, 3.6, (60, 90, 170))
+    for i in range(9):                             # dãy nhà vàng bờ xa
+        dung(-56 + i * 14, -84, 10, 0, 7, (120, 205, 235))
+    for i in range(8):                             # phố cổ bên trái (thấy ở góc Ngang sân)
+        z = -14 + i * 5
+        hop([(-27, 0, z), (-27, 0, z + 4.8), (-27, 8 + i % 3, z + 4.8), (-27, 8 + i % 3, z)], (120, 205, 235))
+    # ghế vận động viên bên trái, ghế trọng tài bên phải, trong hàng biển, ngoài tầm chạy của người chơi
+    for z in (-3.6, 3.6):
+        hop([(-7.6, .45, z - 1), (-7.1, .45, z - 1), (-7.1, .45, z + 1), (-7.6, .45, z + 1)], (200, 200, 200))
+        hop([(-7.6, .45, z - 1), (-7.6, .45, z + 1), (-7.6, .9, z + 1), (-7.6, .9, z - 1)], (170, 170, 170))
+    dung(6.3, 0, .7, 0, 1.7, (150, 110, 60))
+    for x, z in [(-16.5, -14), (17, -14), (-17, -4), (17.5, -3), (-17.5, 6), (18, 7), (-17, 14.5), (17, 14.5), (-24, -15.5), (26, -10), (26, 3)]:
+        cay(m, hop, mat, x, z)
+
+
 def cipu(m, dat, hop, mat):
     dat(-70, 70, -70, 60, (95, 160, 115))
     dat(-5.45, 5.45, -10, 10, (110, 133, 55))
@@ -151,7 +224,7 @@ def cipu(m, dat, hop, mat):
                 hop([(x-.04,0,z),(x+.04,0,z),(x+.04,1.45,z),(x-.04,1.45,z)], (50,80,45))
 
 
-BO_CUC = {'cipu': cipu, 'cong-vien': cong_vien}
+BO_CUC = {'cong-vien': cong_vien, 'cipu': cipu, 'ha-noi': ha_noi}
 
 _a, _b = W / 2, L / 2
 VACH = [((-_a, -_b), (_a, -_b)), ((-_a, _b), (_a, _b)), ((-_a, -_b), (-_a, _b)), ((_a, -_b), (_a, _b)),

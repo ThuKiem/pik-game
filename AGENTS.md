@@ -4,6 +4,8 @@
 
 Khi phát triển tính năng mới hoặc sửa phần bắt buộc, tuân theo [nguyên tắc kiến trúc](docs/kien-truc.md): tách gameplay khỏi hiển thị, dùng CSS variables, dùng ID ổn định, APK và PWA chung nguồn giao diện. Không refactor hàng loạt mã cũ và không thiết kế lại giao diện trong giai đoạn này.
 
+Khi làm hoặc sửa sân đấu, đọc [cách làm sân bằng nền tranh](docs/san-tranh.md) trước.
+
 ## Ranh giới công việc
 
 - Claude Code phụ trách tính năng, tách lõi và công cụ dựng. Xem [giao việc Claude](docs/day1/claude.md).

@@ -82,15 +82,15 @@ test('không lưu phản hồi riêng tư, no-store, Vary *, lỗi', async()=>{
   assert.deepEqual(await s.keys(),['/d']);
 });
 
-test('giữ tối đa 215 mục, xóa mục lâu chưa dùng nhất', async()=>{
+test('giữ tối đa 400 mục, xóa mục lâu chưa dùng nhất', async()=>{
   const s=load(async()=>basic('x'));
-  for(let i=0;i<220;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  for(let i=0;i<405;i++)await s.go(ORIGIN+'/f'+i+'.png');
   let k=await s.keys();
-  assert.equal(k.length,215);assert.equal(k[0],'/f5.png');
+  assert.equal(k.length,400);assert.equal(k[0],'/f5.png');
   await s.go(ORIGIN+'/f5.png'); // dùng lại: lên cuối
   await s.go(ORIGIN+'/moi.png'); // đầy: xóa mục lâu chưa dùng nhất là f6, không phải f5
   k=await s.keys();
-  assert.equal(k.length,215);
+  assert.equal(k.length,400);
   assert.ok(!k.includes('/f6.png')&&k.includes('/f5.png')&&k.at(-1)==='/moi.png');
 });
 
@@ -139,16 +139,16 @@ test('lỗi ghi khác (không phải hạn mức) không xóa mục nào', async
   assert.deepEqual(await s.keys(),['/f0.png','/f1.png','/f2.png','/f3.png','/f4.png']);
 });
 
-test('đầy 215 mục rồi ghi lỗi: không vượt 215, không mất mục đang ghi', async()=>{
+test('đầy 400 mục rồi ghi lỗi: không vượt 400, không mất mục đang ghi', async()=>{
   const s=load(async()=>basic('x'));
-  for(let i=0;i<215;i++)await s.go(ORIGIN+'/f'+i+'.png');
-  s.caches.ctl.fail=u=>u.endsWith('/f214.png')||u.endsWith('/moi.png')?quota():null;
-  await s.go(ORIGIN+'/f214.png');await s.go(ORIGIN+'/moi.png');
+  for(let i=0;i<400;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  s.caches.ctl.fail=u=>u.endsWith('/f399.png')||u.endsWith('/moi.png')?quota():null;
+  await s.go(ORIGIN+'/f399.png');await s.go(ORIGIN+'/moi.png');
   let k=await s.keys();
-  assert.ok(k.length<=215&&k.includes('/f214.png')&&!k.includes('/moi.png'));
+  assert.ok(k.length<=400&&k.includes('/f399.png')&&!k.includes('/moi.png'));
   s.caches.ctl.fail=()=>null;
   for(let i=0;i<50;i++)await s.go(ORIGIN+'/g'+i+'.png');
-  k=await s.keys();assert.equal(k.length,215);assert.equal(k.at(-1),'/g49.png');
+  k=await s.keys();assert.equal(k.length,400);assert.equal(k.at(-1),'/g49.png');
 });
 
 test('kích hoạt: chép mục hợp lệ của bản cũ rồi xóa bản cũ; mở lại offline sau cập nhật', async()=>{
@@ -172,14 +172,14 @@ test('kích hoạt: chép mục hợp lệ của bản cũ rồi xóa bản cũ;
   await assert.rejects(s.go(ORIGIN+'/rieng.json'),/offline/);
 });
 
-test('kích hoạt: chép tối đa 215 mục, có trang chính', async()=>{
+test('kích hoạt: chép tối đa 400 mục, có trang chính', async()=>{
   const s=load(async()=>basic('x'));
   const v1=await s.caches.open('pik-v1');
   await v1.put(new Request(ORIGIN+'/'),basic('x'));
-  for(let i=0;i<250;i++)await v1.put(new Request(ORIGIN+'/f'+i+'.png'),basic('x'));
+  for(let i=0;i<450;i++)await v1.put(new Request(ORIGIN+'/f'+i+'.png'),basic('x'));
   let p;s.on.activate({waitUntil:x=>p=x});await p;
   const k=await s.keys();
-  assert.equal(k.length,215);assert.ok(k.includes('/'));assert.equal(k.at(-1),'/f249.png','giữ mục mới dùng gần nhất');
+  assert.equal(k.length,400);assert.ok(k.includes('/'));assert.equal(k.at(-1),'/f449.png','giữ mục mới dùng gần nhất');
   assert.deepEqual(await s.caches.keys(),['pik-v2']);
 });
 
@@ -226,12 +226,12 @@ test('hồi quy Codex 1b: migrate hết hạn mức một lần ở trang chủ 
   assert.deepEqual(await s.caches.keys(),['pik-v2']);
 });
 
-test('hồi quy Codex 2: bản cũ có 215 mục đứng trước trang chủ vẫn chép trang chủ; không chép private/no-store/Authorization/API', async()=>{
+test('hồi quy Codex 2: bản cũ có 400 mục đứng trước trang chủ vẫn chép trang chủ; không chép private/no-store/Authorization/API', async()=>{
   const s=load(async()=>{throw new TypeError('offline')});
-  await seedV1(s,215);
+  await seedV1(s,400);
   await activate(s);
   const k=await s.keys();
-  assert.equal(k.length,215);
+  assert.equal(k.length,400);
   assert.ok(k.includes('/')&&k.includes('/a.js'));
   for(const u of ['/rieng.json','/ns.json','/api/me','/auth.js'])assert.ok(!k.includes(u),u);
   assert.deepEqual(await s.caches.keys(),['pik-v2']);
@@ -242,9 +242,9 @@ test('hồi quy Codex 3: trim khi ghi thành công không xóa trang chủ dù l
   let online=true;
   const s=load(async r=>{if(!online)throw new TypeError('offline');return basic('v:'+new URL(r.url).pathname)});
   await s.go(ORIGIN+'/',{},'navigate');
-  for(let i=0;i<250;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  for(let i=0;i<450;i++)await s.go(ORIGIN+'/f'+i+'.png');
   const k=await s.keys();
-  assert.equal(k.length,215);assert.equal(k[0],'/');assert.equal(k[1],'/f36.png');assert.equal(k.at(-1),'/f249.png');
+  assert.equal(k.length,400);assert.equal(k[0],'/');assert.equal(k[1],'/f51.png');assert.equal(k.at(-1),'/f449.png');
   online=false;
   assert.equal(await (await s.go(ORIGIN+'/?cai=1',{},'navigate')).res.text(),'v:/');
 });
@@ -325,14 +325,14 @@ test('Hết dung lượng: nhường chỗ không xóa bộ tài nguyên offline
   await s.go(ORIGIN+'/moi.png');
   assert.deepEqual((await s.keys()).sort(),k.sort());
 });
-test('Quá 215 mục: xóa mục ngoài bộ tài nguyên offline trước, dù bộ đó cũ hơn',async()=>{
+test('Quá 400 mục: xóa mục ngoài bộ tài nguyên offline trước, dù bộ đó cũ hơn',async()=>{
   const s=load(async()=>basic('x'));
   await withList(s);
-  for(let i=0;i<220;i++)await s.go(ORIGIN+'/f'+i+'.png');
+  for(let i=0;i<420;i++)await s.go(ORIGIN+'/f'+i+'.png');
   const k=await s.keys();
-  assert.equal(k.length,215);
+  assert.equal(k.length,400);
   for(const p of listed)assert.ok(k.includes('/'+p),p);
-  assert.equal(k.at(-1),'/f219.png');
+  assert.equal(k.at(-1),'/f419.png');
 });
 test('Hỏi lại bằng ETag: 304 trả nguyên cho trang, không ghi đè bản đã lưu',async()=>{
   let net=async r=>r.headers.get('if-none-match')==='"v1"'?new Response(null,{status:304}):basic('v2',{etag:'"v2"'});
