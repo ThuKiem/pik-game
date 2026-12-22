@@ -383,3 +383,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 22/12 (sân New York) Trung giao làm tiếp sân **New York** (khóa `newyork`, chặng World Finals), nhánh claude/san-new-york-tranh. Đang vẽ tranh góc chính.
 - 22/12 (Codex) Trung duyệt gộp Cửa hàng #191 (aacee43, PIK! v.191), 6/6 CI. Đã kiểm tra tên hiển thị Bộ Nhiệt đới, bỏ viền danh mục, đổi thời hạn trên production bằng Chrome 5 kích thước. Chưa giao dịch thật.
 - 22/12 (Codex) Trung duyệt gộp #192 vào main (cb63afb, PIK! v.192). Đồng bộ ảnh đại diện, bỏ chữ Đổi nhân vật, nút chỉ chữ, đổi vị trí Tấn công và Bất ngờ. CI 6/6, kiểm 11 tệp và thử trên Chrome ngang/dọc, chưa thử điện thoại thật.
+- 22/12 (sân New York) Mở **#193** (claude/san-new-york-tranh, đã ghép #191, #192, chờ Trung chơi thử và gộp): sân **New York** nền tranh 8 góc, khán đài liền bốn phía, khóa `newyork`, chặng World Finals. World Tour đủ sân cho 8 chặng. Offline 366/400 tệp. Chưa thử điện thoại thật.
