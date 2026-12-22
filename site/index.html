@@ -96,8 +96,8 @@ body.drilling .toast{font-size:20px;padding:2px 16px;border-width:3px}
 .it{position:absolute;width:78px;height:78px;min-height:0;border-radius:50%;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;border:3px solid var(--ink);font:800 12px/1 "Baloo 2";pointer-events:auto;touch-action:none;transition:transform .08s,opacity .1s}
 .it svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .it.giu{background:var(--giu);right:calc(100px + var(--sr));bottom:calc(14px + var(--sb))}
-.it.tan{background:var(--tan);right:calc(56px + var(--sr));bottom:calc(98px + var(--sb))}
-.it.bat{background:var(--bat);right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
+.it.tan{background:var(--tan);right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
+.it.bat{background:var(--bat);right:calc(56px + var(--sr));bottom:calc(98px + var(--sb))}
 .camb{position:absolute;right:calc(12px + var(--sr));top:calc(80px + var(--st));display:flex;align-items:center;gap:6px;height:36px;min-height:0;padding:0 12px 0 9px;border-radius:999px;background:rgba(29,31,51,.72);color:#fff;border:2px solid rgba(255,255,255,.7);font:700 12px "Be Vietnam Pro";z-index:4}
 .camb svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 body.drilling .camb{top:calc(96px + var(--st))}
@@ -113,7 +113,7 @@ body.drilling .camb{top:calc(96px + var(--st))}
 .it.sel{border:4px solid #fff}
 .pads.kids .it{width:104px;height:104px;font-size:16px;bottom:calc(32px + var(--sb))}
 .pads.kids .it svg{width:40px;height:40px}
-.pads.kids .it.giu{right:auto;left:calc(50% - 172px)}.pads.kids .it.tan{right:auto;left:calc(50% - 52px)}.pads.kids .it.bat{right:auto;left:calc(50% + 68px)}
+.pads.kids .it.giu{right:auto;left:calc(50% - 172px)}.pads.kids .it.bat{right:auto;left:calc(50% - 52px)}.pads.kids .it.tan{right:auto;left:calc(50% + 68px)}
 .fantitle{position:absolute;right:calc(14px + var(--sr));bottom:calc(188px + var(--sb));background:var(--y);border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font:700 13px "Be Vietnam Pro";z-index:3;pointer-events:none}
 .pads.kids~.fantitle{right:auto;left:50%;transform:translateX(-50%);bottom:calc(196px + var(--sb))}
 .pops{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
@@ -179,11 +179,11 @@ body.drilling .notes{top:calc(96px + var(--st))}
 .bigst{text-align:center;font-size:44px;letter-spacing:4px;color:#cfd3dd;line-height:1}.bigst .f{color:#f5b301}
 /* round-arc button layout (Cài đặt > Xếp nút) */
 body.arc .pads:not(.kids) .it.giu{right:calc(118px + var(--sr));bottom:calc(14px + var(--sb))}
-body.arc .pads:not(.kids) .it.tan{right:calc(76px + var(--sr));bottom:calc(88px + var(--sb))}
-body.arc .pads:not(.kids) .it.bat{right:calc(10px + var(--sr));bottom:calc(128px + var(--sb))}
+body.arc .pads:not(.kids) .it.bat{right:calc(76px + var(--sr));bottom:calc(88px + var(--sb))}
+body.arc .pads:not(.kids) .it.tan{right:calc(10px + var(--sr));bottom:calc(128px + var(--sb))}
 body.arc .fantitle{bottom:calc(214px + var(--sb))}
-@media (orientation:portrait) and (max-width:430px){body.arc .pads:not(.kids) .it.giu{right:calc(108px + var(--sr))}body.arc .pads:not(.kids) .it.tan{right:calc(68px + var(--sr));bottom:calc(80px + var(--sb))}body.arc .pads:not(.kids) .it.bat{right:calc(8px + var(--sr));bottom:calc(116px + var(--sb))}body.arc .fantitle{bottom:calc(196px + var(--sb))}}
-@media (orientation:landscape){body.arc .pads:not(.kids) .it.giu{right:calc(122px + var(--sr));bottom:calc(16px + var(--sb))}body.arc .pads:not(.kids) .it.tan{right:calc(80px + var(--sr));bottom:calc(86px + var(--sb))}body.arc .pads:not(.kids) .it.bat{right:calc(16px + var(--sr));bottom:calc(126px + var(--sb))}body.arc .fantitle{bottom:calc(212px + var(--sb))}}
+@media (orientation:portrait) and (max-width:430px){body.arc .pads:not(.kids) .it.giu{right:calc(108px + var(--sr))}body.arc .pads:not(.kids) .it.bat{right:calc(68px + var(--sr));bottom:calc(80px + var(--sb))}body.arc .pads:not(.kids) .it.tan{right:calc(8px + var(--sr));bottom:calc(116px + var(--sb))}body.arc .fantitle{bottom:calc(196px + var(--sb))}}
+@media (orientation:landscape){body.arc .pads:not(.kids) .it.giu{right:calc(122px + var(--sr));bottom:calc(16px + var(--sb))}body.arc .pads:not(.kids) .it.bat{right:calc(80px + var(--sr));bottom:calc(86px + var(--sb))}body.arc .pads:not(.kids) .it.tan{right:calc(16px + var(--sr));bottom:calc(126px + var(--sb))}body.arc .fantitle{bottom:calc(212px + var(--sb))}}
 /* guided "Học chơi": demo hand, release cue, teaching card */
 .hand{position:absolute;left:0;top:0;width:54px;height:66px;margin:-6px 0 0 -14px;z-index:6;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
 .hand svg{width:100%;height:100%}
@@ -212,8 +212,8 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
  .joybase.rest{left:calc(62px + var(--sl));bottom:calc(70px + var(--sb));transform:scale(.85);transform-origin:50% 50%}
  .it{width:70px;height:70px}.it svg{width:24px;height:24px}
  .it.giu{right:calc(92px + var(--sr));bottom:calc(14px + var(--sb))}
- .it.tan{right:calc(52px + var(--sr));bottom:calc(90px + var(--sb))}
- .it.bat{right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
+ .it.bat{right:calc(52px + var(--sr));bottom:calc(90px + var(--sb))}
+ .it.tan{right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
  .fantitle{bottom:calc(172px + var(--sb))}
 }
 /* landscape: reference 844x390 */
@@ -226,13 +226,13 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
  .joybase.rest{left:calc(90px + var(--sl));bottom:calc(44px + var(--sb))}
  .it{width:74px;height:74px}
  .it.giu{right:calc(106px + var(--sr));bottom:calc(18px + var(--sb))}
- .it.tan{right:calc(62px + var(--sr));bottom:calc(98px + var(--sb))}
- .it.bat{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}
+ .it.bat{right:calc(62px + var(--sr));bottom:calc(98px + var(--sb))}
+ .it.tan{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}
  .fantitle{right:calc(24px + var(--sr));bottom:calc(184px + var(--sb))}
  .camb{top:calc(14px + var(--st));right:calc(14px + var(--sr))}
  body.drilling .camb{top:calc(14px + var(--st))}
  .pads.kids .it{width:96px;height:96px;bottom:calc(24px + var(--sb))}
- .pads.kids .it.giu{left:auto;right:calc(250px + var(--sr))}.pads.kids .it.tan{left:auto;right:calc(140px + var(--sr))}.pads.kids .it.bat{left:auto;right:calc(30px + var(--sr))}
+ .pads.kids .it.giu{left:auto;right:calc(250px + var(--sr))}.pads.kids .it.bat{left:auto;right:calc(140px + var(--sr))}.pads.kids .it.tan{left:auto;right:calc(30px + var(--sr))}
  .pads.kids~.fantitle{left:auto;transform:none;right:calc(40px + var(--sr));bottom:calc(176px + var(--sb))}
 }
 /* ---------- screens ---------- */
@@ -340,34 +340,34 @@ html.thA #how .htabs button[aria-selected=true]{background:var(--ink);color:#1b2
 }
 /* balanced button layouts (equal gaps) and icon-only camera button in the corner */
 .it.giu{right:calc(104px + var(--sr));bottom:calc(14px + var(--sb))}
-.it.tan{right:calc(58px + var(--sr));bottom:calc(94px + var(--sb))}
-.it.bat{right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
+.it.bat{right:calc(58px + var(--sr));bottom:calc(94px + var(--sb))}
+.it.tan{right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
 .fantitle{bottom:calc(184px + var(--sb))}
 body.arc .pads:not(.kids) .it.giu{right:calc(130px + var(--sr));bottom:calc(14px + var(--sb))}
-body.arc .pads:not(.kids) .it.tan{right:calc(89px + var(--sr));bottom:calc(89px + var(--sb))}
-body.arc .pads:not(.kids) .it.bat{right:calc(14px + var(--sr));bottom:calc(130px + var(--sb))}
+body.arc .pads:not(.kids) .it.bat{right:calc(89px + var(--sr));bottom:calc(89px + var(--sb))}
+body.arc .pads:not(.kids) .it.tan{right:calc(14px + var(--sr));bottom:calc(130px + var(--sb))}
 body.arc .fantitle{bottom:calc(216px + var(--sb))}
 .camb{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;top:calc(78px + var(--st));right:calc(12px + var(--sr));left:auto;bottom:auto}
 .camb span{display:none}.camb svg{width:20px;height:20px}
 @media (orientation:portrait){body.drilling .camb{top:calc(106px + var(--st));right:calc(12px + var(--sr));left:auto;bottom:auto}body.drilling .notes{max-width:min(340px,calc(100% - 120px))}}
 @media (orientation:portrait) and (max-width:430px){
  .it.giu{right:calc(96px + var(--sr));bottom:calc(14px + var(--sb))}
- .it.tan{right:calc(54px + var(--sr));bottom:calc(87px + var(--sb))}
- .it.bat{right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
+ .it.bat{right:calc(54px + var(--sr));bottom:calc(87px + var(--sb))}
+ .it.tan{right:calc(12px + var(--sr));bottom:calc(14px + var(--sb))}
  .fantitle{bottom:calc(168px + var(--sb))}
  body.arc .pads:not(.kids) .it.giu{right:calc(122px + var(--sr));bottom:calc(14px + var(--sb))}
- body.arc .pads:not(.kids) .it.tan{right:calc(84px + var(--sr));bottom:calc(84px + var(--sb))}
- body.arc .pads:not(.kids) .it.bat{right:calc(14px + var(--sr));bottom:calc(122px + var(--sb))}
+ body.arc .pads:not(.kids) .it.bat{right:calc(84px + var(--sr));bottom:calc(84px + var(--sb))}
+ body.arc .pads:not(.kids) .it.tan{right:calc(14px + var(--sr));bottom:calc(122px + var(--sb))}
  body.arc .fantitle{bottom:calc(200px + var(--sb))}
 }
 @media (orientation:landscape){
  .it.giu{right:calc(106px + var(--sr));bottom:calc(18px + var(--sb))}
- .it.tan{right:calc(62px + var(--sr));bottom:calc(94px + var(--sb))}
- .it.bat{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}
+ .it.bat{right:calc(62px + var(--sr));bottom:calc(94px + var(--sb))}
+ .it.tan{right:calc(18px + var(--sr));bottom:calc(18px + var(--sb))}
  .fantitle{bottom:calc(180px + var(--sb))}
  body.arc .pads:not(.kids) .it.giu{right:calc(127px + var(--sr));bottom:calc(15px + var(--sb))}
- body.arc .pads:not(.kids) .it.tan{right:calc(88px + var(--sr));bottom:calc(88px + var(--sb))}
- body.arc .pads:not(.kids) .it.bat{right:calc(15px + var(--sr));bottom:calc(127px + var(--sb))}
+ body.arc .pads:not(.kids) .it.bat{right:calc(88px + var(--sr));bottom:calc(88px + var(--sb))}
+ body.arc .pads:not(.kids) .it.tan{right:calc(15px + var(--sr));bottom:calc(127px + var(--sb))}
  body.arc .fantitle{bottom:calc(208px + var(--sb))}
  .camb,body.drilling .camb{top:calc(14px + var(--st));right:calc(14px + var(--sr))}
 }
@@ -549,10 +549,10 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <div class="pops" id="pops"></div>
  <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
  <div class="pads" id="pads" hidden>
-  <button class="it giu" data-k="giu" aria-label="Giữ bóng: bỏ nhỏ hoặc thả bóng an toàn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 Q12 1 21 19 M21 19 l-3 -1 M21 19 l0 -3"/></svg>Giữ bóng<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpgiu" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Dink · Drop</textPath></text><text class="s"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Deep serve</textPath></text></svg></button>
-  <button class="it tan" data-k="tan" aria-label="Tấn công: đánh mạnh hoặc đập bóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z"/></svg>Tấn công<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skptan" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Drive · Smash</textPath></text><text class="s"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Power serve</textPath></text></svg></button>
-  <button class="it bat" data-k="bat" aria-label="Bất ngờ: đánh bổng hoặc bỏ ngắn sang góc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L14 10 L22 12 L14 14 L12 22 L10 14 L2 12 L10 10 Z"/></svg>Bất ngờ<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpbat" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle · Lob</textPath></text><text class="s"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle serve</textPath></text></svg></button>
-  <button class="s5b giu dink" data-s="dink" aria-label="Dink: bỏ nhỏ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 Q8 8 13 15 L15 17"/><circle cx="18" cy="17" r="2.2"/></svg>Dink<small class="r">bỏ nhỏ</small><small class="s">giao sâu</small></button><button class="s5b giu drop" data-s="drop" aria-label="Drop: thả bóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16 Q9 2 16 12 L18 19"/><path d="M15 17 l3 2 l1-3.5"/></svg>Drop<small class="r">thả bóng</small><small class="s">giao sâu</small></button><button class="s5b tan drive" data-s="drive" aria-label="Drive: đánh mạnh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12 H21"/><path d="M16 7 l5 5 -5 5"/><path d="M3 7 h5 M3 17 h5"/></svg>Drive<small class="r">đánh mạnh</small><small class="s">giao mạnh</small></button><button class="s5b bat slice" data-s="slice" aria-label="Slice: cắt xoáy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6 L20 18"/><path d="M15 18 h5 v-5"/><path d="M5 11 Q5 16 11 18"/></svg>Slice<small class="r">cắt xoáy</small><small class="s">giao góc</small></button><button class="s5b bat lob" data-s="lob" aria-label="Lob: bổng sâu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 Q12 -4 21 20"/><path d="M18 17.5 l3 2.5 l.6-3.8"/></svg>Lob<small class="r">bổng sâu</small><small class="s">giao góc</small></button>
+  <button class="it giu" data-k="giu" aria-label="Giữ bóng: bỏ nhỏ hoặc thả bóng an toàn">Giữ bóng<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpgiu" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Dink · Drop</textPath></text><text class="s"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Deep serve</textPath></text></svg></button>
+  <button class="it tan" data-k="tan" aria-label="Tấn công: đánh mạnh hoặc đập bóng">Tấn công<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skptan" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Drive · Smash</textPath></text><text class="s"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Power serve</textPath></text></svg></button>
+  <button class="it bat" data-k="bat" aria-label="Bất ngờ: đánh bổng hoặc bỏ ngắn sang góc">Bất ngờ<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpbat" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle · Lob</textPath></text><text class="s"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle serve</textPath></text></svg></button>
+  <button class="s5b giu dink" data-s="dink" aria-label="Dink: bỏ nhỏ">Dink<small class="r">bỏ nhỏ</small><small class="s">giao sâu</small></button><button class="s5b giu drop" data-s="drop" aria-label="Drop: thả bóng">Drop<small class="r">thả bóng</small><small class="s">giao sâu</small></button><button class="s5b tan drive" data-s="drive" aria-label="Drive: đánh mạnh">Drive<small class="r">đánh mạnh</small><small class="s">giao mạnh</small></button><button class="s5b bat slice" data-s="slice" aria-label="Slice: cắt xoáy">Slice<small class="r">cắt xoáy</small><small class="s">giao góc</small></button><button class="s5b bat lob" data-s="lob" aria-label="Lob: bổng sâu">Lob<small class="r">bổng sâu</small><small class="s">giao góc</small></button>
   <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
  </div>
  <div class="fantitle" id="fanT" hidden>Chọn kiểu giao</div>
