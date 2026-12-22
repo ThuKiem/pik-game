@@ -988,6 +988,12 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
  backdrop-filter:none!important;color:white;text-shadow:0 1px 2px #061528,0 0 4px #061528,0 0 6px #061528;
 }
 #notes.notes #hint{padding:3px 1px}
+/* Trung 22/12: nhãn trên số điểm (Đổi giao, Điểm!, Máy ghi điểm, Điểm quyết định!, Thắng trận!) đã mất nền màu ở trên,
+   nên chữ tối màu nhoè vào sân. Dùng màu nhấn sáng của từng loại, cùng viền tối như số điểm, để đọc rõ trên mọi sân. */
+body #ptc.ptc .tx i{
+ color:color-mix(in srgb,var(--ptc-acc) 50%,white)!important;font-size:14px;letter-spacing:1px;padding:0 4px;
+ text-shadow:0 1px 1px #061528,0 0 3px #061528,0 0 5px #061528cc;
+}
 
 /* Nền sáng giữ chữ rõ khi nhãn cú đánh đi qua cả sân và khán đài. */
 #pops .pop {
