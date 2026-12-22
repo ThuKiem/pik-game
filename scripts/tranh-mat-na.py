@@ -1,7 +1,7 @@
 """Mặt nạ chuyển động cho nền tranh của sân (site/san-tranh.mjs): đỏ = lá, lục = mặt nước, lam = khán giả.
 
 Chạy: python3 scripts/tranh-mat-na.py <tranh.png> <mat-na.png> <vung.json> <góc>
-vung.json (mẫu: scripts/vung-tranh/cong-vien.json) có một mục cho mỗi góc, tính theo điểm ảnh của tranh: {"la_duoi": hàng thấp nhất của tán lá, "la": [đa giác thêm...], "la_do": [đa giác hoa đỏ như phượng], "nuoc": [đa giác...], "khan_gia": [đa giác...], "bo_da": true nếu sau lưng khán giả là nền đá}
+vung.json (mẫu: scripts/vung-tranh/cong-vien.json) có một mục cho mỗi góc, tính theo điểm ảnh của tranh: {"la_duoi": hàng thấp nhất của tán lá, "la": [đa giác thêm...], "la_do": [đa giác hoa đỏ như phượng], "la_hong": [đa giác hoa hồng nhạt như anh đào], "nuoc": [đa giác...], "khan_gia": [đa giác...], "bo_da": true nếu sau lưng khán giả là nền đá}
 Trong mỗi vùng, màu quyết định điểm nào được động: lá xanh; nước xanh lam; khán giả là phần không phải gỗ, cỏ hay biển.
 Cần: pip install opencv-python-headless numpy
 """
@@ -49,5 +49,8 @@ R = np.maximum(R, mem(xanh & vung(cfg.get('la', [])), 15, 3, 10))
 do = ((H < 14) | (H > 170)) & (S > 130)
 if cfg.get('la_do'):
     R = np.maximum(R, mem((xanh | do) & vung(cfg['la_do']), 15, 3, 10))
+if cfg.get('la_hong'):  # tán hoa anh đào: hồng nhạt, sáng
+    hong = ((H > 150) | (H < 10)) & (S > 14) & (S < 125) & (V > 165)
+    R = np.maximum(R, mem((xanh | hong) & vung(cfg['la_hong']), 21, 3, 10))
 m = np.dstack([mem(nguoi, 13, 11, 5), mem(nuoc, 9, 3, 4), R.astype(np.uint8)])
 cv2.imwrite(out, cv2.resize(m, (w // 4, h // 4), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_PNG_COMPRESSION, 9])
