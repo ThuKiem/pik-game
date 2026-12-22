@@ -369,3 +369,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 22/12 (giao diện) Trung giao làm bốn sân nền tranh **Singapore, Tokyo, Paris, New York**, từng sân một. Đang làm Singapore (khóa `singapore`). Đà Nẵng và Hồ Chí Minh do tài khoản Claude khác làm, không trùng.
 - 22/12 (giao diện) Mở **#181** (claude/san-singapore-tranh, chờ Trung chơi thử và gộp): sân **Singapore** nền tranh 8 góc, khóa `singapore`, dùng cho chặng Singapore Open. Cảnh dự phòng của sân giải nay khai bằng `sanGiai({...})`, sân mới chỉ cần một dòng. Tiếp theo: Tokyo, Paris, New York.
 - 22/12 (giao diện) Trung "gộp". Đã gộp **#181** vào main (8cee614, PIK! v.181) sau CI xanh: sân Singapore. Đang làm tiếp sân Tokyo (khóa `tokyo`).
+- 22/12 (Codex) Trung duyệt gộp riêng Phố đèn lồng. Đã gộp #182 vào main (bd30b86, PIK! v.182), CI 6/6, kiểm 20 tệp và mở trận trên production. Giữ Singapore. Nhà thi đấu chưa gộp. Chưa thử điện thoại thật.
