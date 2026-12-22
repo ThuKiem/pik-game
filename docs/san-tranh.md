@@ -65,6 +65,8 @@ python3 scripts/khung-tranh.py /tmp/khung            # cả 8 góc
 python3 scripts/khung-tranh.py /tmp/khung back-ngang # một góc
 ```
 
+**Trước khi dựng khung, xem ảnh mẫu Trung đã duyệt**: nhánh `coordination`, `coordination/ban-giao/giao-dien-21-12/san/<thành phố>.jpg`. Bám theo giờ trong ngày, cảnh, màu sân và màu biển của ảnh; biển quây kín và trọng tài thì theo mục yêu cầu ở trên. Màu sân khác xanh lam khai ở `MAU_SAN`.
+
 Màu khối: xanh ngọc là biển, nâu là khán đài, be là lối đi, xanh lam là hồ, tròn xanh lá là tán cây. Muốn bố cục khác (ví dụ Tháp Rùa giữa hồ) thì sửa phần vẽ khối trong `ve()`. Giữ nguyên camera, sân, vạch và khoảng trống quanh sân.
 
 ### Bước 2. Vẽ tranh Sau lưng ngang, gửi Trung duyệt
@@ -156,8 +158,8 @@ Trong `site/index.html`:
 Ngoài ra:
 - Ảnh thẻ chọn sân `site/courts/<khóa>.jpg`, 320×180, cắt từ tranh `back-ngang`.
 - Nếu là sân của World Tour: thêm khóa vào `COURTS_NOW` trong `site/world-tour.mjs`, khớp trường `court` của chặng.
-- `MAX` trong `site/sw.js` là 400 (nâng ở #179). Danh sách offline có 249 tệp, mỗi sân thêm khoảng 17. Khi gần chạm 400 thì nâng tiếp.
-- Mặt nạ: cây hoa đỏ (phượng) khai ở `la_do`; khán giả ngồi trước nền đá sáng thì đặt `bo_da: true`. Mẫu: `scripts/vung-tranh/ha-noi.json`.
+- `MAX` trong `site/sw.js` là 400 (nâng ở #179). Danh sách offline có 282 tệp, mỗi sân thêm khoảng 17. Khi gần chạm 400 thì nâng tiếp.
+- Mặt nạ: cây hoa đỏ (phượng) khai ở `la_do`; hoa hồng nhạt (anh đào) khai ở `la_hong` (mẫu: `scripts/vung-tranh/tokyo.json`); khán giả ngồi trước nền đá sáng thì đặt `bo_da: true`. Mẫu: `scripts/vung-tranh/ha-noi.json`.
 - Chạy `node scripts/tai-nguyen.mjs` sau mọi thay đổi trong `site/`.
 
 ### Bước 9. Kiểm
