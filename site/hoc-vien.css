@@ -133,3 +133,24 @@
  .kh-bai button {height:100%}
 }
 @media (orientation:landscape) and (max-width:759px) {#khoa > .col {grid-template-columns:240px minmax(0,1fr)}.kh-top p {display:none}.kh-top {justify-content:space-between}}
+
+/* Cấp học viên ở trang chính, bài khóa theo cấp */
+#prac .hv-cap {display:flex;flex-direction:column;gap:11px;padding:13px;border-radius:16px;border:1px solid var(--mc-hair-2);background:linear-gradient(175deg,var(--mc-card-hi),var(--mc-card) 65%)}
+.cap-t {display:flex;justify-content:space-between;align-items:flex-end}
+.cap-t > div {display:flex;flex-direction:column;gap:2px}
+.cap-t small {font-size:13px;font-weight:700;color:var(--mc-sub)}
+.cap-t b {font:800 italic 25px/1.05 var(--mc-head)}
+.cap-t .cap-d {flex-direction:row;align-items:baseline;gap:6px}
+.cap-t .cap-d b {font-size:33px;color:var(--mc-lime)}
+.cap-v {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.cap-v span {display:flex;flex-direction:column;gap:5px;font-size:11px;font-weight:700;text-align:center;color:var(--mc-sub);white-space:nowrap}
+.cap-v u {height:8px;border-radius:4px;background:var(--mc-well)}
+.cap-v .xong {color:var(--mc-txt)}.cap-v .xong u {background:var(--mc-lime)}
+.cap-v .nay {color:var(--mc-lime)}.cap-v .nay u {background:linear-gradient(90deg,var(--mc-lime) 50%,var(--mc-well) 50%)}
+#prac .hv-cap p {margin:0;font-size:13px;font-weight:600;line-height:1.45;color:#d6e3f5;text-align:left}
+#prac .hv-cap .cta {min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#prac .hv-cap .link {background:none;border:0;box-shadow:none;min-height:44px;font-size:13.5px;font-weight:700;color:var(--mc-lime);text-decoration:underline}
+.kh-bai button.khoa {background:#0f213d;color:#c3d2e6}
+.kh-bai button.khoa .so,.kh-bai button.khoa i {color:var(--mc-sub)}
+.cap-so {width:78px;height:78px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#d8ff6e,#9be01f);color:#10210c;font:800 italic 42px/1 var(--mc-head)}
+@media (orientation:landscape) and (min-width:700px) {#prac .hv-cap .cta {min-height:48px}#prac .lesson {min-height:0}}

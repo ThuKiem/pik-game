@@ -5,7 +5,7 @@ const pw=await import(process.env.PLAYWRIGHT?join(process.env.PLAYWRIGHT,'index.
 const SITE=fileURLToPath(new URL('../site',import.meta.url)),M={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css'};
 const srv=createServer(async(q,r)=>{try{const p=join(SITE,decodeURIComponent(new URL(q.url,'http://x').pathname)),b=await readFile(p);r.writeHead(200,{'content-type':M[extname(p)]||'application/octet-stream'});r.end(b)}catch{r.writeHead(404);r.end()}});
 await new Promise(k=>srv.listen(0,k));
-const N=+process.argv[2]||10,LV=(process.argv[3]||'easy,mid,hard,pro').split(','),BAI=(process.argv[4]||['dink','drop','drive','slice','lob'].flatMap(k=>[1,2,3,4,5,6].map(i=>k+'-'+i)).join(',')).split(',');
+const N=+process.argv[2]||10,LV=(process.argv[3]||'easy,mid,hard,pro').split(','),BAI=(process.argv[4]||['dink','drop','drive','slice','lob','serve','ret','volley','smash'].flatMap(k=>[1,2,3,4,5,6].map(i=>k+'-'+i)).join(',')).split(',');
 const TAY={moi:{s:.17,bo:.06,ngam:.35,doc:.72,keo:.2},kha:{s:.1,bo:.02,ngam:.2,doc:.88,keo:.5},gioi:{s:.055,bo:.005,ngam:.1,doc:.97,keo:.85}};
 if(process.env.TAY)for(const k in TAY)if(!process.env.TAY.split(',').includes(k))delete TAY[k];
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
