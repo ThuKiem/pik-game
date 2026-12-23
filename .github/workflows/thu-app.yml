@@ -91,6 +91,7 @@ jobs:
           S
           swift "$RUNNER_TEMP/doc.swift" anh-ios/*.png | tee anh-ios/chu.txt
           /usr/libexec/PlistBuddy -c 'Print CFBundleVersion' -c 'Print CFBundleShortVersionString' -c 'Print MinimumOSVersion' "$APP/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print MinimumOSVersion' "$APP/Info.plist")" = 16.4
           xcrun simctl spawn "$MAY" launchctl list | grep dev.pages.pikgame
           head -60 anh-ios/console.txt
       - uses: actions/upload-artifact@v4

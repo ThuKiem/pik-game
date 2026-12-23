@@ -468,4 +468,17 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     await bad('anon', null, `select public.pik_first_win_claim();`, /permission denied/);
     assert.equal(await ok('anon', null, `select count(*) from pik_starter_gift;`), '7');
   });
+
+  await t.test('tạm bỏ nhiệm vụ xếp hạng khi Online tắt: 60 ngày không gặp lần nào, vẫn đủ 3 mỗi ngày và 2 mỗi tuần; bật lại được', async () => {
+    const TAT = 'supabase/migrations/20261223170000_tam_tat_nhiem_vu_hang.sql';
+    for (let i = 0; i < 2; i++) { const r = await psql(['-d', DB, '-f', TAT]); assert.equal(r.code, 0, r.err); }
+    const ds = J(await owner(`select json_agg(json_build_object('d', (select json_agg(id) from public.pik_quests_of('day', d::date)),
+      'w', (select json_agg(id) from public.pik_quests_of('week', public.pik_vn_week(d::date))))) ::text from generate_series(date '2026-12-23', date '2027-02-20', interval '1 day') d;`));
+    for (const x of ds) { assert.equal(new Set(x.d).size, 3); assert.equal(new Set(x.w).size, 2); }
+    const gap = new Set(ds.flatMap(x => [...x.d, ...x.w]));
+    assert.equal(gap.size, 8); assert.ok(!gap.has('d_ranked_2') && !gap.has('w_ranked_10'));
+    const u = await user(); assert.ok((await state(u)).quests.every(q => !/xếp hạng/.test(q.title)));
+    await owner(`update public.pik_quest_def set active = true where id in ('d_ranked_2', 'w_ranked_10');`);
+    assert.equal(Number(await owner(`select count(*) from pik_quest_def where active;`)), 10);
+  });
 });

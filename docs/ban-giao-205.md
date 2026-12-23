@@ -29,7 +29,7 @@ Việc tồn:
 
 ## Ghép với bản chính
 
-Nhánh đã có bản chính v.222. Lần ghép sau, nếu xung đột `site/tai-nguyen.json` thì chạy lại `node scripts/tai-nguyen.mjs`. Khi mở PR, đổi `appVer` trong `site/index.html` thành số PR. Chờ Trung quyết định gộp.
+Nhánh đã có bản chính v.224, kiểm lại sau khi ghép: 307/307 bài mã, 32/32, 35/35 và bộ kiểm sảnh đều đạt. PR #228 cũng sửa `park-sun.webp` và nền sảnh thành sân pickleball có lưới, ngược với nền cỏ Trung duyệt ở đây. Hỏi Trung chọn trước khi gộp cả hai. Lần ghép sau, nếu xung đột `site/tai-nguyen.json` thì chạy lại `node scripts/tai-nguyen.mjs`. Khi mở PR, đổi `appVer` trong `site/index.html` thành số PR. Chờ Trung quyết định gộp.
 
 ## Xem nhanh hai màn không cần WebGL
 
