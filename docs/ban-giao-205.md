@@ -9,7 +9,20 @@ Cập nhật 23/12/2026, tối. Trung yêu cầu chuyển toàn bộ việc này
 git -c core.autocrlf=false clone --branch claude/giao-dien-tu-do-cua-hang-j2yoyp https://github.com/ThuKiem/pik-game.git pik-205
 ```
 
-## Tủ đồ một phương án (23/12, đêm) · PR #233, chưa gộp
+## Giày, nút chuyển màn, nút Sao (24/12) · PR #235, chưa gộp
+
+Trung yêu cầu, cùng nhánh `claude/giao-dien-tu-do-cua-hang-j2yoyp`, dựng từ bản chính v.234.
+
+- **Giày trên nhân vật khớp ảnh món:** trước đây cả đôi bị nhuộm một màu. Nay `scripts/tach-phan-giay.py` (numpy, pillow) tách giày của tám tranh toàn thân thành thân, cổ, lưỡi, dây, đế giữa, đế ngoài, gót, vòm, ghi `site/full/<nhân vật>-g.png` (R là phần, G là độ sáng, B là chân). `site/portrait-shoe.mjs` có bảng màu và họa tiết cho tám đôi (bốn đôi đang bán, bốn đôi ẩn), `paintShoe` tô, `mauGiay` là một màu dự phòng khi thiếu tệp phần. Đổi tranh toàn thân của nhân vật nào thì chạy lại script và chép bảng `O` nó in ra. Giày Vật phẩm và màu cũ đã phối vẫn vẽ như trước. Giày trong trận (`cosmetics-3d.mjs`) vốn nhiều màu, không đổi.
+- **Nút theo sảnh:** `site/nut-sanh.css` giữ một bộ biến màu, `sport-b.css` ngoài sảnh đọc cùng biến. Dùng `class="nut-sanh tudo | shop | sao"`. Nút Cửa hàng ở Tủ đồ và Tủ đồ ở Cửa hàng dùng kiểu này: màn ngang có chữ, màn dọc chỉ biểu tượng.
+- **Nút Sao:** cùng khung xiên, viền xanh dương đậm (Trung chọn), ở năm chỗ: sảnh `#hStar`, Tủ đồ `#lkWal`, Cửa hàng `#bal`, Phần thưởng `#bal`, hồ sơ Xếp hạng `.xhBalance`. Màn mới hiện số Sao thì dùng lại `nut-sanh sao` và `data-sao`.
+- **Tiêu đề** Tủ đồ và Cửa hàng: đã thử căn giữa, Trung chọn lại căn trái như cũ.
+- **Chữ ô lọc:** "Chọn loại" ở Tủ đồ và Cửa hàng, "Trạng thái" ở Tủ đồ. Chọn lại dòng này là bỏ lọc. Ô trạng thái ở Cửa hàng vẫn ghi "Tất cả".
+- **Xem thử:** `scripts/tu-do/xem-dam-may/` thêm màn sanh, thuong, xh, `&sao=123456`, `mon_<id>` và trang `giay.html` so ảnh món với giày trên nhân vật.
+- **Thấy mà chưa sửa:** thẻ hồ sơ ở Xếp hạng (thử) chữ trắng trên nền kem, khó đọc. Có từ trước.
+- **Đã kiểm:** bài mã, bài ví Sao phía máy khách; nhìn bằng mắt 320×568, 360×640, 390×844, 740×360, 780×390, số Sao sáu chữ số ở máy hẹp. **Chưa kiểm:** ba bài trình duyệt trong `scripts/tu-do`, điện thoại thật.
+
+## Tủ đồ một phương án (23/12, đêm) · đã gộp ở PR #233, bản chính v.233
 
 Trung nhờ rà soát Tủ đồ và gộp về một phương án giao diện. Nhánh `claude/giao-dien-tu-do-cua-hang-j2yoyp`, dựng từ bản chính v.232 (68c83b5). Ngày 24/12 đã ghép thêm bản chính 6a41add (PR #225, đầu Lan).
 
@@ -23,7 +36,7 @@ Trước đó Tủ đồ có hai kiểu: Ngoại hình kiểu mới, bốn thẻ
 - **Bỏ phần phối màu** (Trung yêu cầu): không còn chọn bộ màu hay đổi màu lẻ bằng ★. `pik_looks`, `pik_colors` và cách vẽ màu giữ nguyên, nên màu ai đã phối vẫn hiện. Chưa mặc món nào mà còn màu cũ thì thanh dưới nhân vật có Về màu gốc và Hoàn tác. `PALS` còn dùng cho đối thủ trong giải. Ảnh `site/items/pal-*.png` (388 KB) không còn chỗ dùng, chưa xóa.
 - **Mã:** khối dùng chung ở `site/tu-do-chung.mjs`, kiểu dáng ở cuối `site/fitting.css`. Luật cũ của Tủ đồ trong `sport-ui.css`, `sport-man-con.css`, `man-hinh.css` đã dọn. Giá, ID, quyền, chỉ số không đổi.
 - **Đã kiểm:** 318/318 bài mã, 15/15 bài ví Sao phía máy khách. Nhìn bằng mắt trên trang dựng thử với kho đồ giả ở 320×568, 360×640, 390×844, 414×896, 768×844, 568×320, 844×390, 1366×768; các trạng thái đang thử, đang xem, xác nhận đổi ★, bộ đã lưu, khách, màu cũ.
-- **Chưa kiểm:** `kiem-giao-dien.mjs`, `kiem-kho.mjs` (phần `phoi-mau` vừa viết lại), `scripts/qa/chup.mjs` vì máy này không có trình duyệt; vào trận; điện thoại thật. Kiểm tra tự động của PR #233 chỉ chạy `chup.mjs` (bố cục 7 cỡ, trận, Dink); `kiem-giao-dien.mjs`, `kiem-kho.mjs`, `kiem-thu-do.mjs` phải chạy tay trên máy có Chromium trước khi gộp. Trung cho mở PR ngày 24/12, chưa cho gộp.
+- **Chưa kiểm:** `kiem-giao-dien.mjs`, `kiem-kho.mjs` (phần `phoi-mau` vừa viết lại), `scripts/qa/chup.mjs` vì máy này không có trình duyệt; vào trận; điện thoại thật. Kiểm tra tự động của PR #233 chỉ chạy `chup.mjs` (bố cục 7 cỡ, trận, Dink); `kiem-giao-dien.mjs`, `kiem-kho.mjs`, `kiem-thu-do.mjs` phải chạy tay trên máy có Chromium, lúc gộp vẫn chưa chạy. Trung cho gộp ngày 24/12.
 
 ## Bố cục Trung đã duyệt (23/12, lần 9)
 
