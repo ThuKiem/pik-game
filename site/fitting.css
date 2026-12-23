@@ -91,7 +91,11 @@ main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
  main:has(#fitArt){grid-template-columns:minmax(0,48%) minmax(0,1fr);padding:5px;gap:5px}
  main:has(#fitArt) aside{grid-template-columns:minmax(0,44%) minmax(0,1fr);grid-template-rows:100%}
  main:has(#fitArt) .fit-detail{padding:6px}
- main:has(#fitArt) nav button{font-size:11px;padding:3px;min-height:36px;flex:1 0 22%}
+ main:has(#fitArt) nav button{font-size:11px;padding:3px;min-height:40px;flex:1 0 22%}
+ main:has(#fitArt) #tools :is(input,select){min-height:40px}
+ #locker.sp-sub .lk-mau .pals{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
+ #locker.sp-sub .lk-mau .pal{padding:5px 4px}
+ #locker.sp-sub .lk-mau .pal img{height:64px;width:auto;max-width:100%;object-fit:contain}
  main:has(#fitArt) #grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  main:has(#fitArt) .item{font-size:11px;padding:3px}
 }
@@ -315,7 +319,8 @@ main:has(#fitArt) #confirmText{text-wrap:balance}
 /* Khung nhân vật rộng hết bề ngang. Tên món chỉ cho trình đọc màn hình, mắt đọc trên thẻ đang chọn. */
 main:has(#fitArt) aside{grid-template-columns:minmax(0,1fr)!important}
 main:has(#fitArt) .preview-stage{grid-area:1/1;border-radius:16px 16px 0 0}
-main:has(#fitArt) .shop-detail{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+main:has(#fitArt) .shop-detail{position:absolute;padding:0}
+main:has(#fitArt) .shop-detail h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 main:has(#fitArt) aside{position:relative}
 @media(orientation:portrait){
  main:has(#fitArt) :is(#info,#prog){font-size:12px;line-height:1.35;margin:0}
@@ -340,6 +345,8 @@ main:has(#fitArt) #info{text-wrap:balance}
  main:has(#fitArt) .terms button b{font-size:13px}
  main:has(#fitArt) :is(#buyBtn,#confirmYes,#confirmNo){min-height:44px;font-size:14px}
  #locker .wd .wd-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #locker.sp-sub .wd .wd-grid .wd-art{width:66%;margin-inline:auto}
+ #locker.sp-sub .lk-mau .pal b{font-size:11px;padding-inline:5px;white-space:nowrap}
  #locker .wd-bar .wd-rent{padding-inline:9px}
  #locker:has(.lk-mau) .lk-hero .wd-bar{padding-left:8px;gap:4px;font-size:12px}
 }
