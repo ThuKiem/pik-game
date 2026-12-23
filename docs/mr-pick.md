@@ -30,3 +30,18 @@ Script tự bỏ qua khóa stage/v/level/seed/me đã lưu. Không chạy hai ti
 - Chạy thăm dò 4 trận A cùng seed 20000–20001 với đủ hoạt ảnh cho tỷ số khác chế độ nhanh. Không cộng các trận thăm dò vào bộ chính. Cần đối chiếu thêm sau khi chọn ứng viên.
 - A xong 320 trận. Tắt đạt 60/160, bật đạt 78/160. Đợi B và C trước khi chốt ứng viên. CHECK=1 cùng FULL=1, PICK và OUT riêng cho 16 trận đối chiếu đủ hoạt ảnh trong tập xác nhận.
 - B xong 320 trận. Tắt đạt 63/160, bật 75/160, riêng mức 30 đạt 28/54. Đang chạy C. Báo cáo cuối nhận đối số đầu là tệp chính và đối số thứ hai là tệp đối chiếu đủ 16 trận.
+- Đủ 1.296 trận. C đạt 66/160 khi tắt, 72/160 khi bật chung ba mức. Chọn C-20 cho vòng sau vì thắng 27/54 trận, 50,2% pha và chỉ số gốc tốt nhất khi tắt. Đang chạy 704 trận thêm và 16 trận đủ hoạt ảnh riêng. Nếu bị gián đoạn, từ PowerShell mới sau khi thiết lập CHROME và PLAYWRIGHT, chạy các lệnh sau.
+
+```powershell
+$env:PICK='C-20'
+$env:OUT='docs/mr-pick.jsonl'
+$env:WORKERS=7
+node scripts/mr-pick.mjs
+$env:FULL=1
+$env:CHECK=1
+$env:OUT='docs/mr-pick-full.jsonl'
+$env:WORKERS=3
+node scripts/mr-pick.mjs
+node scripts/mr-pick-report.mjs docs/mr-pick.jsonl docs/mr-pick-full.jsonl | Set-Content -Encoding utf8 docs/mr-pick-report.md
+node --test src/game.test.cjs
+```
