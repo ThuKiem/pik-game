@@ -7,8 +7,10 @@ android {
         applicationId "dev.pages.pikgame"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        // số bản lấy từ dòng "PIK! v.N" của gói web (npm run sync chép vào app/www): N luôn tăng nên cài đè được
+        def soBan = System.getenv('PIK_VERSION_CODE') ?: ((file('../../www/index.html').exists() ? file('../../www/index.html').getText('UTF-8') : '') =~ /id="appVer">PIK! v\.(\d+)/).with { it.find() ? it.group(1) : '1' }
+        versionCode soBan as Integer
+        versionName "1.0.${soBan}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

@@ -248,14 +248,20 @@ async function timLai(h,key,r,e){
   try{return await thu(await fetch(r))}catch(_){return null}
 }
 // báo trang: bản đã ghim thiếu tệp (trang hỏi lại 'ban?' rồi sửa kho hay chuyển bản ở trang chủ)
-function baoHong(cid,e){
-  e.waitUntil((async()=>{const c=cid&&await self.clients.get(cid);if(c)c.postMessage({pik:'hong'})})().catch(()=>{}));
+function baoHong(cid,e,tuy){
+  if(!tuy)e.waitUntil((async()=>{const c=cid&&await self.clients.get(cid);if(c)c.postMessage({pik:'hong'})})().catch(()=>{}));
   return new Response('',{status:503,statusText:'PIK: thieu tep cua ban da ghim',headers:{'x-pik-loi':'thieu-tep'}});
 }
 // bản đã ghim có đủ bảng và nội dung trong kho không
+// Tranh sân "tùy" (tải sân từng phần, ngoai-tuyen.js, mặc định tắt) được phép thiếu: có mạng thì timLai tải đúng mã băm.
+const SAN_TUY=/^san\/[a-z-]+-(back|close|top|side)-(doc|ngang)(-dong)?\.(webp|png)$/;
+async function banTuy(id){
+  try{const m=await (await caches.open(KHO_BAN)).match(new Request(self.location.origin+'/__kho/ban/'+id)),j=m&&await m.json();
+    return new Set(j&&Array.isArray(j.tuy)?j.tuy.filter(p=>SAN_TUY.test(p)):[])}catch(_){return new Set()}
+}
 async function banDu(id){
-  const m=await banMap(id,true);if(!m)return false;
-  try{const ks=new Set((await (await caches.open(KHO_TEP)).keys()).map(q=>q.url));return [...m.values()].every(h=>ks.has(kTep(h).url))}catch(_){return false}
+  const m=await banMap(id,true);if(!m)return false;const tuy=await banTuy(id);
+  try{const ks=new Set((await (await caches.open(KHO_TEP)).keys()).map(q=>q.url));return [...m].every(([p,h])=>ks.has(kTep(h).url)||tuy.has(p))}catch(_){return false}
 }
 // trang đã đóng (không còn trong clients.matchAll) quá 60 giây: ghim thành "bỏ"; ghim bỏ quá 24 giờ thì xóa
 async function boGhimCu(){
@@ -310,7 +316,7 @@ self.addEventListener('fetch',e=>{
           const p=khoPath(u),m=await banMap(g.id);
           if(m){
             const h=m.get(p);
-            if(h)return (await tepBam(h))||(await timLai(h,key,r,e))||baoHong(e.clientId,e);
+            if(h)return (await tepBam(h))||(await timLai(h,key,r,e))||baoHong(e.clientId,e,SAN_TUY.test(p)&&(await banTuy(g.id)).has(p));
             // ngoài danh sách của bản đã ghim: như cũ (mạng trước)
           }else if(a.map.has(p))return baoHong(e.clientId,e); // bảng đã bị dọn: không biết mã băm, không trả bản khác
         }

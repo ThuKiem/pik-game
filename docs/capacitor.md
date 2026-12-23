@@ -7,7 +7,7 @@ Trạng thái: chuẩn bị. Chưa ký ứng dụng, chưa đưa lên cửa hàn
 ## 1. Cấu trúc
 
 - `app/`: dự án Capacitor 8.7.1, có `package.json` và `package-lock.json` riêng. Thư mục này không nằm trong npm workspaces nên không ảnh hưởng CI của game.
-- `app/capacitor.config.json`: `appId` `dev.pages.pikgame` (Trung cần chốt trước khi đưa lên cửa hàng, vì sau đó không đổi được), tên `PIK!`, `webDir` `../site`.
+- `app/capacitor.config.json`: `appId` `dev.pages.pikgame` (Trung cần chốt trước khi đưa lên cửa hàng, vì sau đó không đổi được), tên `PIK!`, `webDir` `www`.
 - `app/android/`, `app/ios/`: dự án gốc do `cap add` tạo ra. iOS dùng Swift Package Manager, không cần CocoaPods.
 - Plugin chính thức: `@capacitor/app` (nút Quay lại, chuyển nền), `@capacitor/haptics` (rung). `SystemBars` có sẵn trong lõi.
 - `app/scripts/tao-anh.py`: tạo biểu tượng và màn chờ từ `site/icons`.
@@ -44,7 +44,7 @@ Cần Node 22.12 trở lên.
 cd app
 npm ci
 python3 scripts/tao-anh.py   # chỉ khi đổi biểu tượng
-npx cap sync                 # chép site/ vào android/ và ios/
+npm run sync                 # lọc site/ sang app/www/ (scripts/dong-goi.mjs) rồi chép vào android/ và ios/
 ```
 
 Android (cần Android Studio, JDK 21, Android SDK 36; ứng dụng chạy từ Android 7, minSdk 24):
@@ -57,7 +57,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 iOS (cần macOS và Xcode bản mới; dự án đang đặt iOS 15, nhưng xem mục 5 về iOS 16.4): mở bằng `npx cap open ios`, chọn máy hoặc máy giả lập, rồi bấm Run. Muốn chạy trên iPhone thật thì phải chọn Team, tức là ký ứng dụng. Việc này chưa làm.
 
-Mỗi lần đổi `site/` thì chạy lại `npx cap sync`.
+Mỗi lần đổi `site/` thì chạy lại `npm run sync`. Không chạy `npx cap sync` một mình: `app/www/` có thể đang cũ.
 
 ## 5. Đã kiểm và chưa kiểm (PR #112, main v.111)
 
@@ -80,6 +80,7 @@ Cần quyết trước khi phát hành:
 - **Khóa ký APK cố định:** APK mới chỉ cài đè được APK cũ khi cùng khóa ký. Nếu đổi khóa, người chơi phải gỡ bản cũ và mất dữ liệu lưu trong ứng dụng. Cần tạo và giữ một khóa ký ngay từ bản đầu tiên phát cho người chơi; chưa làm vì chưa được ký.
 - **Dữ liệu APK và PWA tách nhau:** ứng dụng chạy ở `https://localhost`, còn PWA ở `pik-game.pages.dev`, nên `localStorage` không chung. Người chơi chuyển từ PWA sang APK (hoặc ngược lại) sẽ không thấy tiến độ cũ, trừ khi đồng bộ qua tài khoản.
 - **iOS 16.4 trở lên (khi làm lại iOS native):** game nạp three.js bằng `importmap`, mà WebKit chỉ hỗ trợ từ iOS 16.4. Dự án đang đặt iOS 15.0 (`IPHONEOS_DEPLOYMENT_TARGET`, `Package.swift`), nên trên iOS 15.0–16.3 ứng dụng cài được nhưng sân 3D không khởi động. Hướng xử lý: nâng lên 16.4 (bỏ các máy đó), hoặc thêm cách nạp không cần importmap. Bản web hiện cũng có giới hạn này.
+- **Cập nhật 23/12:** máy cũ nay hiện lời nhắn thay vì đứng yên. Bảng so sánh và đề xuất ở `docs/phat-hanh/ho-so-phat-hanh.md`.
 - **Android:** `importmap` cần WebView Chromium 89 trở lên. Android 7 trở lên cập nhật WebView qua Play, nhưng máy không cập nhật vẫn có thể gặp lỗi.
 - **Bản ứng dụng có thể cũ hơn máy chủ:** mỗi lần cập nhật cửa hàng mới có mã mới. Trước khi bật Online cho ứng dụng, cần kiểm phiên bản giữa máy khách và máy chủ. Link mời Online 2v2 (`site/doi/party.mjs`, `room.mjs`) vẫn dùng `location.origin`; ứng dụng không vào được Online nên chưa ảnh hưởng, nhưng phải đổi sang địa chỉ web thật khi bật Online.
 - **Gói web chứa cả tệp chỉ dành cho máy chủ web** (`_worker.js`, `_headers`, `sw.js`). Không gây lỗi, tốn chưa tới 30 KB; có thể loại ra khi dựng bản phát hành.

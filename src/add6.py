@@ -1,5 +1,7 @@
 import sys
-p=sys.argv[1];s=open(p).read()
+p=sys.argv[1]
+from khoa_ban_cu import chan;chan(p)
+s=open(p).read()
 def rep(a,b,cnt=1):
     global s
     assert s.count(a)==cnt,(a[:60],s.count(a));s=s.replace(a,b)

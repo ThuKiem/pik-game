@@ -1,0 +1,44 @@
+{
+ "ghiChu": "Lỗi giao diện đã có, CI bỏ qua. Sửa xong lỗi nào thì xóa dòng đó (chạy lại với --ghi-ngoai-le). Không thêm dòng để che lỗi mới.",
+ "loi": {
+  "caidat 320x640": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\""
+  ],
+  "caidat 390x844": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\""
+  ],
+  "caidat 430x932": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\""
+  ],
+  "caidat 768x1024": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\""
+  ],
+  "caidat 568x320": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\""
+  ],
+  "caidat 844x390": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\""
+  ],
+  "caidat 1366x768": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\""
+  ],
+  "tran-giao 320x640": [
+   "CHU-CAT #nP"
+  ],
+  "tran-giao 568x320": [
+   "CHU-CAT #nP"
+  ],
+  "tran-giuapha 320x640": [
+   "CHU-CAT #nP"
+  ],
+  "tran-giuapha 568x320": [
+   "CHU-CAT #nP"
+  ],
+  "cuahang 568x320": [
+   "CHAM-NHO #locker \"Mở Tủ đồ\""
+  ],
+  "cuahang 844x390": [
+   "CHAM-NHO #locker \"Mở Tủ đồ\""
+  ]
+ }
+}

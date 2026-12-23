@@ -45,3 +45,6 @@ jobs:
         run: node --test supabase/test/ve-vao-tran.test.mjs
       - name: Kiểm trận đôi 2v2 (MMR đôi, ghi bốn ghế, Sao, bỏ trận, khóa hàng) trên cơ sở dữ liệu mới và nâng cấp
         run: node --test supabase/test/danh-doi.test.mjs
+      - run: npm ci
+      - name: Kết quả trận khớp MMR, Sao, nhiệm vụ, XP Pass; tệp đối soát (O1, O2)
+        run: node --test --test-timeout=300000 supabase/test/tich-hop-tran.test.mjs

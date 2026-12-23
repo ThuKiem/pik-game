@@ -46,6 +46,7 @@ var KHO_TEP='kho-pik-tep',KHO_BAN='kho-pik-ban',BASE='';
 function kTep(h){return BASE+'__kho/'+h}
 function kBan(id){return BASE+'__kho/ban/'+id}
 function kPtr(){return BASE+'__kho/hien-tai'}
+NT.chay=function(){run()};NT.san=[];
 function set(k,why){NT.trang_thai=k;NT.ly_do=why||'';show()}
 function err(k,why){var e=new Error(k);e.nt=k;e.why=why||'';return e}
 function each(list,f){return list.reduce(function(p,x){return p.then(function(){return f(x)})},Promise.resolve())}
@@ -96,13 +97,23 @@ function storeBytes(tep,it,buf,headers){
  var et=headers&&headers.get('etag');if(et)h.etag=et;
  return tep.put(kTep(it.h),new Response(buf,{status:200,headers:h})).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e});
 }
-// bảng phiên bản hiện dùng có đủ mọi nội dung trong kho không
+// ---- Tải sân từng phần (H3, FIX-197). Mặc định TẮT: tải đủ 11 sân như trước. Bật bằng localStorage
+// pik_san_goi = {"che":"chon","san":["cong-vien","cipu"]} (index.html ghi, chỉ hiện nút khi mở với ?thu=san).
+// Khi bật: tranh của sân không chọn là "tùy": bảng phiên bản vẫn ghi đủ đường dẫn và mã băm, thêm .tuy = các đường dẫn được
+// phép thiếu. Có mạng mà cần tới thì sw.js tự tải đúng mã băm rồi cất vào kho. Mọi tệp khác vẫn bắt buộc đủ mới chuyển bản.
+var SAN=/^san\/([a-z-]+)-(?:back|close|top|side)-(?:doc|ngang)(?:-dong)?\.(?:webp|png)$/;
+function sanCua(p){var m=SAN.exec(p);return m?m[1]:''}
+function chonSan(){try{var j=JSON.parse(localStorage.getItem('pik_san_goi')||'null');
+ if(j&&j.che==='chon'&&Array.isArray(j.san)){var o={'cong-vien':1};j.san.forEach(function(x){if(typeof x==='string')o[x]=1});return o}}catch(_){}
+ return null}
+// bảng phiên bản hiện dùng có đủ mọi nội dung bắt buộc trong kho không
 function complete(ban,tep,id){
  if(!id)return Promise.resolve(false);
  return Promise.all([readJSON(ban,kBan(id)),tep.keys()]).then(function(r){
   if(!r[0]||!r[0].tep)return false;
   var k={};r[1].forEach(function(q){k[q.url]=1});
-  return r[0].tep.every(function(e){return k[kTep(e[1])]});
+  var tuy={};(r[0].tuy||[]).forEach(function(p){if(sanCua(p))tuy[p]=1});
+  return r[0].tep.every(function(e){return k[kTep(e[1])]||tuy[e[0]]});
  });
 }
 // Công tắc quay lui ("kho": false trong tai-nguyen.json): chép phiên bản đang dùng trở lại pik-v2 theo đường dẫn
@@ -202,7 +213,10 @@ function run(force){
 function work(canDl){
  BASE=new URL('./',D.baseURI||location.href).href;
  var ban,tep,ptr,list,idx,items=[],id='';
- function prog(){NT.xong=0;NT.byte_xong=0;NT.can_them=0;items.forEach(function(it){if(it.ok){NT.xong++;NT.byte_xong+=it.b}else NT.can_them+=it.b});show()}
+ function prog(){var sn={};NT.xong=NT.tong=NT.byte_tong=NT.byte_xong=NT.can_them=0;items.forEach(function(it){
+  if(it.s){var x=sn[it.s]||(sn[it.s]={ten:it.s,byte:0,co:true,chon:!it.tuy});x.byte+=it.b;if(!it.ok)x.co=false}
+  if(it.tuy)return;NT.tong++;NT.byte_tong+=it.b;if(it.ok){NT.xong++;NT.byte_xong+=it.b}else NT.can_them+=it.b});
+  NT.san=Object.keys(sn).map(function(k){return sn[k]});show()}
  // mất mạng (hoặc chưa lấy được danh sách): chỉ kiểm phiên bản đang dùng
  function offline(){return complete(ban,tep,ptr&&!ptr.tat&&ptr.id).then(function(ok){
   if(ok){set('san-sang');return}throw err('mat-mang')})}
@@ -230,7 +244,7 @@ function work(canDl){
   // danh sách không hợp lệ: không ghi kho, không chuyển con trỏ, không dọn; bản đang dùng giữ nguyên
   return validList(list).then(function(x){
    id=x;NT.ban=id;
-   items=list.tep.map(function(e){return{p:e[0],b:e[1],h:e[2],url:new URL(e[0],BASE).href}});
+   items=list.tep.map(function(e){return{p:e[0],b:e[1],h:e[2],url:new URL(e[0],BASE).href,s:sanCua(e[0]),tuy:false}});
    NT.tong=items.length;NT.byte_tong=items.reduce(function(s,it){return s+it.b},0);
    // trang chính lấy thẳng từ mạng và phải đúng mã băm trong danh sách (trang và tài nguyên cùng một bản)
    return fetch('./',{cache:'no-cache',headers:MANG}).then(function(r){
@@ -244,15 +258,26 @@ function work(canDl){
   var cur=ptr&&!ptr.tat&&ptr.id===id;
   return tep.keys().then(function(ks){
    var k={};ks.forEach(function(q){k[q.url]=1});
-   items.forEach(function(it){it.ok=!!k[kTep(it.h)]});prog();
+   items.forEach(function(it){it.ok=!!k[kTep(it.h)]});
+   return tuyChon(k);
+  }).then(function(){prog();
    return complete(ban,tep,ptr&&!ptr.tat&&ptr.id);
   }).then(function(oldOk){
    NT.co_ban=!!oldOk&&!cur;
-   var pend=items.filter(function(it){return!it.ok});
+   var pend=items.filter(function(it){return!it.ok&&!it.tuy});
    if(!pend.length&&cur)return finish();
    // ghi bảng phiên bản trước khi chép/tải, để bước dọn của tab khác không xóa nội dung đang chuẩn bị
-   return putJSON(ban,kBan(id),{id:id,tep:items.map(function(it){return[it.p,it.h,it.b]}),t:Date.now()}).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e})
-   .then(function(){return copy(pend)}).then(function(){return download(items.filter(function(it){return!it.ok}))}).then(finish);
+   return putJSON(ban,kBan(id),{id:id,tep:items.map(function(it){return[it.p,it.h,it.b]}),tuy:items.filter(function(it){return it.tuy}).map(function(it){return it.p}),t:Date.now()}).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e})
+   .then(function(){return copy(pend)}).then(function(){return download(items.filter(function(it){return!it.ok&&!it.tuy}))}).then(finish);
+  });
+ }
+ // đánh dấu tranh sân không chọn. Sân mà bản đang dùng đã có trọn thì vẫn tính là đã chọn, để cập nhật không làm mất sân đã tải.
+ function tuyChon(k){
+  var chon=chonSan();if(!chon)return;
+  return readJSON(ban,kBan(ptr&&ptr.id||'-')).then(function(m){
+   var thieu={},co={};(m&&m.tep||[]).forEach(function(e){var x=sanCua(e[0]);if(x){co[x]=1;if(!k[kTep(e[1])])thieu[x]=1}});
+   for(var x in co)if(!thieu[x])chon[x]=1;
+   items.forEach(function(it){it.tuy=!!it.s&&!chon[it.s]});
   });
  }
  // chép phần đã có: trang chính vừa tải, và các tệp đúng mã băm đang nằm trong pik-v2 (không tốn mạng)
@@ -311,7 +336,7 @@ function work(canDl){
 function text(){
  var k=NT.trang_thai,why=NT.ly_do,p=NT.byte_tong?Math.floor(NT.byte_xong*100/NT.byte_tong):0,
   part=p+'% ('+mb(NT.byte_xong)+'/'+mb(NT.byte_tong)+' MB)';
- if(k==='san-sang')return'Sẵn sàng chơi offline.';
+ if(k==='san-sang'){var n=NT.san.filter(function(x){return x.co}).length;return n&&n<NT.san.length?'Sẵn sàng chơi offline với '+n+' trên '+NT.san.length+' sân.':'Sẵn sàng chơi offline.'}
  if(k==='dang-tai')return(NT.co_ban?'Đang tải bản mới để chơi offline: ':'Đang tải để chơi offline: ')+part+'. '+(why==='tam-dung'?'Tạm dừng trong trận, về trang chủ sẽ tải tiếp.':NT.co_ban?'Bản hiện có vẫn chơi offline được.':'Vẫn chơi được trong lúc tải.');
  if(k==='mat-mang')return NT.co_ban?'Mất mạng khi đang tải bản mới ('+p+'%). Bản hiện có vẫn chơi offline được; có mạng lại sẽ tải tiếp.':'Mất mạng khi chưa tải đủ để chơi offline ('+p+'%). Có mạng lại sẽ tải tiếp.';
  if(k==='loi')return why==='thieu-dung-luong'?'Máy không đủ dung lượng để tải đủ (cần thêm khoảng '+mb(NT.can_them)+' MB). Phần đã tải vẫn chơi được.':
