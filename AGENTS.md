@@ -24,3 +24,7 @@ Khi làm hoặc sửa sân đấu, đọc [cách làm sân bằng nền tranh](d
 ## Việc cần chốt trước khi bật thưởng
 
 Thống nhất nguồn thưởng P2P và Giải nhóm, mức trần Sao, quyền của khách, chuyển ví cũ, chỉ số trong đấu hạng và nơi xác nhận trận AI. Không tự thay đổi quyền lợi hiện tại khi tách mã.
+
+## Riêng #205 trên codex/205-ch4
+
+Đọc docs/ban-giao-205.md trước khi làm. Theo yêu cầu Trung, sau mỗi đợt cập nhật bàn giao cùng mã trên GitHub ở nhánh thử này và kiểm tra mã commit từ xa. Không đẩy ép, gộp hay phát hành.
