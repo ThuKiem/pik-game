@@ -8,7 +8,7 @@ const root=fileURLToPath(new URL('../site/',import.meta.url)), env=process.env;
 const req=createRequire(env.PLAYWRIGHT?resolve(env.PLAYWRIGHT,'x.js'):import.meta.url);
 const {chromium}=req('playwright-core');
 const ids='moon truu lyn su ian kens minh lan'.split(' ');
-const variants={A:[1.06,.96,.96,1.25],B:[1.04,.99,.94,1.30],C:[1.08,.93,.98,1.35]};
+const variants={A:[1.06,.96,.96,1.25],B:[1.04,.99,.94,1.30],C:[1.08,.93,.98,1.35],D:[1.08,1,1,1.35]};
 const jobs=[];
 function pair(stage,v,level,a,b,i,seed,dbl=false){
  const others=ids.filter(x=>x!==a&&x!==b), j=(i*2)%others.length;
@@ -17,7 +17,7 @@ function pair(stage,v,level,a,b,i,seed,dbl=false){
 }
 for(const [x,a] of ids.entries())for(const [y,b] of ids.entries())if(x<y)
  for(let i=0;i<6;i++)pair('base','B',0,a,b,i,10000+100*x+10*y+i);
-for(const v of Object.keys(variants))for(const [x,b] of ids.entries())for(let i=0;i<10;i++){
+for(const v of 'ABC')for(const [x,b] of ids.entries())for(let i=0;i<10;i++){
  const seed=20000+x*100+i;
  pair('off',v,0,'mrpick',b,i,seed);
  pair('on',v,20+10*((i+x)%3),'mrpick',b,i,seed);
@@ -26,6 +26,11 @@ if(env.PICK){
  const [v,l]=env.PICK.split('-');if(!variants[v]||![20,30,40].includes(+l))throw Error('PICK=B-30');
  for(const [x,b] of ids.entries())for(let i=0;i<44;i++)
  pair(i<20?'double':'verify',v,+l,'mrpick',b,i,30000+x*100+i,i<20);
+}
+if(env.PICK?.startsWith('D-')){
+ if(!env.OUT||env.OUT.endsWith('mr-pick.jsonl'))throw Error('D cần OUT riêng');
+ const extra=jobs.filter(j=>j.v==='D');
+ jobs.splice(0,jobs.length,...extra);
 }
 if(env.CHECK){
  if(!env.FULL||!env.PICK||!env.OUT||env.OUT.includes('docs/mr-pick.jsonl'))throw Error('CHECK cần FULL, PICK và OUT riêng');

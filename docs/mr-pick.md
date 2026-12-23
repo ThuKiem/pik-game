@@ -46,3 +46,11 @@ node scripts/mr-pick-report.mjs docs/mr-pick.jsonl docs/mr-pick-full.jsonl | Set
 node --test src/game.test.cjs
 ```
 - Đã hoàn tất 16/16 trận đối chiếu đủ hoạt ảnh (7 trận thắng, 47,3% pha). Còn chạy nốt bộ chính. Khi tiếp tục chỉ cần chạy phần đầu với PICK=C-20 và OUT=docs/mr-pick.jsonl, sau đó tạo báo cáo, kiểm tra và đẩy kết quả.
+- Sau 240 trận đơn xác nhận, C-20 thắng 102/240, trong đó 15/48 trước Hân. Thêm D-20 với reach 1,08, speed 1,00, power 1,00, win 1,35. Không đổi chiêu. Cùng 704 lịch đấu đơn và đôi để so sánh, không gộp vào 2.000. Chạy từ PowerShell mới có CHROME và PLAYWRIGHT, không đặt FULL, CHECK hay STAGE.
+```powershell
+$env:PICK='D-20'
+$env:OUT='docs/mr-pick-d.jsonl'
+$env:WORKERS=7
+node scripts/mr-pick.mjs
+node scripts/mr-pick-report.mjs docs/mr-pick-d.jsonl | Set-Content -Encoding utf8 docs/mr-pick-d.md
+```
