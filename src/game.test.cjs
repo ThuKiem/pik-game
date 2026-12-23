@@ -4,18 +4,6 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const html = fs.readFileSync('site/index.html', 'utf8');
 
-test('Call It cần cả đánh và nhường, các bài khác giữ ngưỡng cũ', () => {
-  const ctx={};
-  vm.runInNewContext(section('const starsOf=', 'function practiceProgress('),ctx);
-  const grade=(returns,leaves)=>ctx.drillStars({id:'dcall',returns,leaves,ok:returns+leaves});
-  assert.equal(grade(0,5),0);
-  assert.equal(grade(5,0),0);
-  assert.equal(grade(3,2),1);
-  assert.equal(grade(4,3),2);
-  assert.equal(grade(5,4),3);
-  assert.equal(ctx.drillStars({id:'dmid',ok:5}),1);
-});
-
 test('Tải nhân vật một lần khi có hai yêu cầu và thử lại sau lỗi', async () => {
   let calls=0;
   const ctx={cache:{},async buildChar(key){
@@ -29,17 +17,6 @@ test('Tải nhân vật một lần khi có hai yêu cầu và thử lại sau l
   assert.equal(a,b);
   assert.equal(await ctx.loadCharacter('moon'),a);
   assert.equal(calls,2);
-});
-
-test('Kỷ lục riêng từng bài và mức, so sánh với lượt gần nhất', () => {
-  const ctx={prefs:{},DIFF:{mid:{name:'Vừa'},hard:{name:'Khó'}}};
-  vm.runInNewContext(section('function practiceProgress(', 'function drillFinish('),ctx);
-  const track=ctx.practiceProgress;
-  assert.match(track('ddink','mid',8),/8\/10/);
-  assert.match(track('ddink','mid',3),/8\/10 · -5/);
-  assert.match(track('ddink','mid',5),/8\/10 · \+2/);
-  assert.match(track('ddink','hard',1),/1\/10/);
-  assert.match(track('dmid','mid',0),/0\/10/);
 });
 
 test('Cần tăng liên tục từ vùng chết và đạt hết tốc ở nửa cần', () => {
@@ -129,9 +106,11 @@ test('Pha thắng khi nhận giao chỉ thành điểm ở Luật Nhanh', () => 
   assert.deepEqual(stats.winners,[0,3]);
 });
 
-test('Ngưỡng sao của mọi bài tập', () => {
-  const stars = vm.runInNewContext(section('const starsOf=', 'function drillFinish')+'starsOf');
-  assert.deepEqual([0,4,5,6,7,8,9,10].map(stars),[0,0,1,1,2,2,3,3]);
+test('Học viện không thưởng Sao, 12 bài lẻ cũ đã bỏ nhưng Học chơi vẫn có khung dink và serve', () => {
+  assert.ok(!/STAR\.earn\('drill'/.test(html));
+  assert.ok(!/const D?DRILLS=|id="drills"|prefs\.pLv/.test(html));
+  assert.match(html,/const KHUNG=\{serve:/);
+  for(const [,ten] of html.matchAll(/\.\.\.KHUNG\.(\w+)/g))assert.ok(['dink','serve'].includes(ten),ten);
 });
 
 test('Tạm dừng, tiếp tục và tập lại khi chỉ thanh luyện tập đang hiện',()=>{

@@ -70,23 +70,6 @@
 :is(#prac,#tour,#gn,#acc,#dsh) .seg3 button {font-size:15px}
 
 /* ---------- Học viện (xanh ngọc) ---------- */
-#prac .lesson {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair);border-radius:14px;color:var(--mc-txt);padding:10px 12px;box-shadow:var(--mc-lift)}
-#prac .lesson b {font:800 italic 18px/1.15 var(--mc-head)}
-#prac .lesson small {color:var(--mc-sub)}
-#prac .lesson .pl {background:#2fd6c01f;color:var(--mc-teal);box-shadow:inset 0 0 0 1px #2fd6c066;font-family:var(--mc-head)}
-#prac #bLearn {background:var(--mc-sheen),radial-gradient(120% 140% at 0 0,#2fd6c033,transparent 55%),linear-gradient(115deg,#0e4a49,#12395a 60%,#152c4d);border:1px solid #2fd6c08c;box-shadow:inset 0 1px 0 #ffffff1f,0 0 0 3px #2fd6c014,0 10px 22px #0a3a3a73}
-#prac #bLearn .pl {background:var(--mc-teal);color:#06302b;box-shadow:0 0 0 4px #2fd6c02e}
-#prac .lesson i {background:#06302b;color:var(--mc-teal);border:1px solid #2fd6c080;font-family:var(--mc-body)}
-#prac .drills {gap:8px}
-#prac .dr {background:var(--mc-sheen),linear-gradient(175deg,var(--mc-card-hi),var(--mc-card) 60%);border:1px solid var(--mc-hair);border-radius:14px;color:var(--mc-txt);box-shadow:var(--mc-lift)}
-#prac .dr .ic {border-radius:10px;filter:drop-shadow(0 4px 8px #0008);box-shadow:0 0 0 1px #9cc0e833}
-#prac .dr b {font:800 italic 15px/1.1 var(--mc-head)}
-#prac .dr small {color:var(--mc-sub)}
-#prac .dr .st {color:#3a5274}
-#prac .dr .st .f {color:var(--mc-gold);text-shadow:0 0 6px #ffc83d66}
-#prac .dr:disabled {opacity:.45}
-#prac .ptot {font:800 italic 18px var(--mc-head);color:var(--mc-gold);text-shadow:0 0 12px #ffc83d4d}
-#prac > .col > .muted {text-align:left;font-size:12.5px;background:#0a1a33b3;border:1px solid var(--mc-hair);border-left:3px solid var(--mc-teal);border-radius:12px;padding:10px 12px}
 
 /* ---------- Giải đấu (vàng) ---------- */
 #tour .thead {position:relative;padding-top:6px}
@@ -129,7 +112,7 @@
 #gn [style*="background:#fff"],#gn [style*="background: #fff"] {background:var(--mc-card)!important;color:var(--mc-txt)!important}
 
 /* ---------- Tài khoản (xanh trời) ---------- */
-#acc #accBody > .muted:first-child {text-align:left;background:#0a1a33b3;border:1px solid var(--mc-hair);border-left:3px solid var(--mc-sky);border-radius:12px;padding:10px 12px}
+#acc #accBody > .muted:first-child {text-align:left;background:#0a1a33b3;border:1px solid var(--mc-hair);border-radius:12px;padding:10px 12px}
 #acc .acc-box {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair);border-radius:16px;box-shadow:var(--mc-lift)}
 #acc .acc-box .lbl {font-size:13px;letter-spacing:0}
 #acc .acc-in {background:var(--mc-well);color:var(--mc-txt);border:1px solid var(--mc-hair-2);border-radius:12px;box-shadow:var(--mc-well-in)}
@@ -160,7 +143,6 @@
 :is(#dsh,#settings,#how,#explain,#dsheet,#dres) .px:active {background:#ffffff26}
 :is(#dsh,#settings,#how,#explain,#dsheet,#dres) .muted {color:var(--mc-sub)}
 
-#dsh .panel {border-top:3px solid var(--mc-coral)}
 #dsh .dhd {color:var(--mc-coral)}
 #dsh .dtt {font:800 italic 23px/1.15 var(--mc-head);color:var(--mc-txt)}
 #dsh .dbar {background:var(--mc-well);border:1px solid var(--mc-hair-2);box-shadow:var(--mc-well-in)}
@@ -225,7 +207,7 @@
 #xh #xhProfile:not([hidden]) {background:var(--mc-sheen),var(--mc-card);border:1px solid var(--mc-hair);border-radius:16px;box-shadow:var(--mc-lift);padding:12px}
 #xh .xhSmall {color:var(--mc-mut)}
 #xh .xhSeason {border-top-color:var(--mc-hair)}
-#xh .xhNotice {background:#ffc83d14;border:1px solid #ffc83d40;border-left:3px solid var(--mc-gold);color:#ffe7a3;border-radius:12px;padding:9px 12px}
+#xh .xhNotice {background:#ffc83d14;border:1px solid #ffc83d66;color:#ffe7a3;border-radius:12px;padding:9px 12px}
 #xh #xhBody button.xhQuick {background:var(--mc-sheen),linear-gradient(115deg,#0e4a49,#12395a 60%,#152c4d);color:var(--mc-txt);border:1px solid #2fd6c08c}
 #xh #xhBody .xhQuick small {color:var(--mc-sub)}
 #xh #xhBody > .muted {color:var(--mc-sub)}
@@ -294,10 +276,8 @@
 #how .group-content {border-top-color:var(--mc-hair);color:var(--mc-sub)}
 #how .help p,#how .hpg p {color:var(--mc-sub)}
 #how .help b,#how .hpg b {color:var(--mc-txt)}
-#how .hpg .hnote {border-inline-start-color:var(--mc-gold)}
 #how .hon {background:var(--mc-lime);color:var(--mc-on)}
 
-#explain .panel {border-top:3px solid var(--mc-coral)}
 #explain .exh span {background:linear-gradient(180deg,#ff8e7a,#e5533c);box-shadow:0 0 0 4px #ff7f6626;font:800 italic 24px var(--mc-head)}
 #explain .exh b {font:800 italic 24px/1.1 var(--mc-head);color:var(--mc-txt)}
 #explain #exD {color:var(--mc-txt)}
@@ -306,12 +286,7 @@
 #dsheet svg {border-radius:14px;box-shadow:0 0 0 1px var(--mc-hair-2),0 10px 22px #04091266}
 #dsheet .kv dt {color:var(--mc-mut)}
 #dsheet .kv dd {color:var(--mc-txt)}
-#dsheet .goal div {background:var(--mc-well);border:1px solid var(--mc-hair);color:var(--mc-sub);font:800 italic 15px/1.1 var(--mc-head);box-shadow:var(--mc-well-in)}
-#dsheet .goal div span {color:#3a5274}
-#dsheet .goal div.got {background:#ffc83d1a;border-color:#ffc83d73;color:var(--mc-gold);box-shadow:0 0 12px #ffc83d1f}
-#dsheet .goal div.got span {color:var(--mc-gold)}
 
-#dres .bigst {font:800 italic 52px/1 var(--mc-head);color:var(--mc-gold);text-shadow:0 0 18px #ffc83d40;letter-spacing:2px}
 #dres .dots i {background:var(--mc-well);border:1px solid var(--mc-hair)}
 #dres .dots i.ok {background:var(--mc-ok);border-color:#2fa864;box-shadow:0 0 6px #58e08e4d}
 #dres .dots i.no {background:var(--mc-bad);border-color:#c95454}

@@ -1,6 +1,6 @@
 # Học viện mới
 
-Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1: khoa Dink và lõi cho HLV đánh trả. Đợt 2: Drop, Drive, Slice, Lob. Đợt 3: Serve, Return, Volley, Smash, kiểm tra đầu vào, thi lên cấp 2 đến 4, khóa bài theo cấp. Đợt 4: khoa Đôi, thi lên Cấp 5, thi tốt nghiệp, Tập hôm nay, Sổ tay. Học viện cũ (12 bài lẻ, sao, Sao trong ví) vẫn còn ở cuối màn vì đang trao Sao; bỏ hay giữ chờ Trung quyết cùng phần thưởng ở đợt 5.
+Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1: khoa Dink và lõi cho HLV đánh trả. Đợt 2: Drop, Drive, Slice, Lob. Đợt 3: Serve, Return, Volley, Smash, kiểm tra đầu vào, thi lên cấp 2 đến 4, khóa bài theo cấp. Đợt 4: khoa Đôi, thi lên Cấp 5, thi tốt nghiệp, Tập hôm nay, Sổ tay. Đợt 5 (phần không thưởng): Thử thách tuần. 12 bài lẻ cũ đã bỏ ngày 23/12; Học viện không thưởng Sao (Trung quyết). Sao cũ, màu Đại dương đã mở và `pik_drill_paid` của người chơi được giữ nguyên. Màu Đại dương nay mở khi có 10 huy chương từ Đồng (hoặc đã đủ 10 sao cũ). Thử thách ngày `drop2` đổi thành đạt 1 bài khoa Drop từ mức Vừa. `KHUNG` trong `index.html` chỉ còn hai khung dink, serve cho Học chơi.
 
 ## Tệp
 
@@ -51,6 +51,10 @@ Bài đôi: `dbl:true`, `p2` và `a2` là chỗ đứng của đồng đội và
 ## Tập hôm nay
 
 `giaoAn(data, ngay)` gồm ba phần: `ngay-kd` (8 bóng), một bài của khoa nhiều lỗi nhất 3 ngày gần đây, `ngay-th` (5 pha ghép). Lỗi ghi từ bài tập (`ghiSo`) và từ trận với máy (hook `point`, `ghiLoi`). Phần nào xong cũng tính, đạt hay không. Trong ngày không đổi bài.
+
+## Thử thách tuần
+
+5 chủ đề trong `TUAN` xoay vòng theo tuần (thứ Hai). `gieoTuan(ngay, muc)` cho chuỗi bóng giống nhau ở mọi máy. Điểm: 10 mỗi quả đúng, đúng liên tiếp thêm 2 mỗi quả, tối đa thêm 10. Chỉ lưu kỷ lục riêng ở `data.tt` (8 tuần), chưa có xếp hạng chung và chưa có thưởng.
 
 ## Lưu
 
