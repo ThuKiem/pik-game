@@ -1,3 +1,6 @@
 site/pj/
 node_modules/
 __pycache__/
+
+# Ảnh, nhật ký và PostgreSQL cục bộ của kịch bản #205
+/evidence/
