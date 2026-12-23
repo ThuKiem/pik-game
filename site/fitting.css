@@ -484,9 +484,9 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker .lc-g b{font:700 13px/1.25 "Be Vietnam Pro",sans-serif}
 #locker .lc-core{color:#b7cee8}
 #locker .lc-c-st{display:flex;flex-direction:column;font-weight:700}
-#locker .lc-g small{margin-top:auto;border-radius:7px;padding:1px 6px;color:#b7cee8;font:600 11.5px/1.35 "Be Vietnam Pro",sans-serif}
-#locker .lc-g .on small{background:#c5fc42;color:#10223b;font-weight:800}
-#locker .lc-g .trying small{background:#6fe3ff;color:#08263b;font-weight:800}
+#locker.sp-sub .lk-panel .lc-g small{margin-top:auto;border-radius:7px;padding:1px 6px;color:#b7cee8;font:600 11.5px/1.35 "Be Vietnam Pro",sans-serif}
+#locker.sp-sub .lk-panel .lc-g .on small{background:#c5fc42;color:#10223b;font-weight:800}
+#locker.sp-sub .lk-panel .lc-g .trying small{background:#6fe3ff;color:#08263b;font-weight:800}
 #locker .lc-pv{display:flex;flex-direction:column;gap:8px}
 #locker .lc-row{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;align-items:center;gap:8px;font:600 12.5px/1.2 "Be Vietnam Pro",sans-serif}
 #locker .lc-row em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -511,12 +511,12 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 /* Hai hàng ô đồ hai bên nhân vật. Hàng đứng trên nền cỏ, ô cùng kiểu thẻ món: hình trên nền kem, tên dưới. */
 #locker.sp-sub .lk-hero .lk-o{
  position:absolute;z-index:2;top:5px;bottom:57px;display:flex;flex-direction:column;justify-content:space-between;gap:3px;
- width:clamp(54px,17cqw,104px)
+ width:clamp(64px,18cqw,108px)
 }
 #locker .lk-o.trai{left:6px}
 #locker .lk-o.phai{right:6px}
 #locker.sp-sub .lk-hero .lk-o button{
- flex:1 1 0;min-height:40px;max-height:112px;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;
+ flex:1 1 0;min-height:40px;max-height:112px;width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;
  border:1.5px solid #ffffff40;border-radius:11px;background:#0b1c36d6;color:#fff;box-shadow:none
 }
 #locker .lk-o .wd-art{flex:1 1 0;min-height:0;width:100%;max-width:none;border-radius:7px;background-color:#fdf8ea;background-repeat:no-repeat;aspect-ratio:auto}
@@ -530,7 +530,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker.sp-sub .lk-hero .lk-o button.trying{border:2px dashed #6fe3ff;background:#0f4460}
 #locker.sp-sub .lk-hero .lk-o button:focus-visible{outline:3px solid #80e6eb;outline-offset:1px}
 /* Nhân vật nằm giữa hai hàng, không bị ô che */
-#locker.sp-sub .lk-hero .fit-art{width:calc(100% - 2*clamp(54px,17cqw,104px) - 14px);transform:none}
+#locker.sp-sub .lk-hero .fit-art{width:calc(100% - 2*clamp(64px,18cqw,108px) - 14px);transform:none}
 /* Khung cao hơn để bốn ô mỗi hàng đủ lớn để bấm */
-#locker.sp-sub>.col{grid-template-rows:auto clamp(232px,33%,440px) minmax(0,1fr)}
+#locker.sp-sub>.col{grid-template-rows:auto clamp(232px,37%,470px) minmax(0,1fr)}
 @media(orientation:landscape),(min-width:900px){#locker.sp-sub>.col{grid-template-rows:auto minmax(0,1fr)}}

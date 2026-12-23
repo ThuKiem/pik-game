@@ -54,5 +54,5 @@ export function fillSlots(hero, list) {
   };
   const giu = hero.contains(document.activeElement) && document.activeElement.dataset.f;
   [...cot].forEach((c, i) => c.replaceChildren(...list.slice(i * 4, i * 4 + 4).map(nut)));
-  if (giu?.startsWith('o-')) hero.querySelector(`[data-f="${giu}"]`)?.focus({ preventScroll: true });
+  if (giu && giu.startsWith('o-')) hero.querySelector(`[data-f="${giu}"]`)?.focus({ preventScroll: true });
 }
