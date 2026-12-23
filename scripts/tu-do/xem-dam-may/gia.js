@@ -23,7 +23,7 @@
  localStorage.setItem('pik_items',JSON.stringify(['vot-song','vot-nham','giay-bam','bang-tay','bong-sang']));
  localStorage.setItem('pik_equip',JSON.stringify({vot:'vot-nham',bong:null,giay:'giay-bam',ao:null,pk:['bang-tay'],...(q.has('khongbo')?{cosmetics:{owner:'thu-a',v:1,byCharacter:{[me]:{vot:'vot-la-dua'}}}}:{outfits:{owner:'thu-a',byCharacter:{[me]:'bo-san-co-co-dien'}},cosmetics:{owner:'thu-a',v:1,byCharacter:{[me]:{vot:'vot-la-dua',giay:'giay-trang-tinh'}},sets:{[me]:[{name:'Đi biển',items:{bo:'bo-san-co-co-dien',vot:'vot-la-dua'}},null,null]}}})}));
  if(q.has('maucu'))localStorage.setItem('pik_looks',JSON.stringify({[me]:{shirt:'#2b59c3',bottom:'#f27a1f',shoes:'#ffffff'}}));
- const real=window.fetch.bind(window);let stars=1250,rev=1,cat;
+ const real=window.fetch.bind(window);let stars=+q.get('sao')||1250,rev=1,cat;
  window.fetch=async(u,o={})=>{
   const url=new URL(typeof u==='string'?u:u.url||u,location.origin+'/');
   if(url.origin===location.origin)return real(u,o);
