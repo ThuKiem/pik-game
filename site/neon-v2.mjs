@@ -11,7 +11,7 @@ export const fits={
  su:{cuff:[.689,.56],title:'Áo thun · Short rộng',cut:[.482,.79,.321,.487]}
 };
 const cache=new WeakMap(), edges=new WeakMap(), inputs={};
-const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi'].map((id,i)=>[id,i]));
+const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-bo-vang','bo-ke-ca-ro','bo-xo-thom','bo-hoang-hon','bo-ao-gio-duong-pho','bo-nha-vo-dich'].map((id,i)=>[id,i]));
 const uniforms=new WeakMap();
 let sharedLogo;
 export async function prepare(key,src){
@@ -120,7 +120,7 @@ vec3 kit(vec3 base, vec2 uv){
      top=mix(top,vec3(.82,.047,.195),band(wave+.147,.048));
      bottom=mix(plum,coral,smoothstep(-.002,.002,piping));
      bottom=mix(bottom,gold,band(h-.17,.019));
-   }else{
+   }else if(collection<5.5){
      // Tropical: mirrored palm fronds and a deep jade waistband.
      trim=ivory; ink=vec3(.004,.078,.067);
      float leaf=t+.32*side;
@@ -131,6 +131,29 @@ vec3 kit(vec3 base, vec2 uv){
      bottom=mix(vec3(.008,.17,.115),pine,smoothstep(.05,.76,h));
      bottom=mix(bottom,vec3(.275,.847,.522),band(h-.18-.09*side,.047));
      bottom=mix(bottom,ink,smoothstep(.80,.85,h));
+   }else{
+     trim=ivory; ink=pine;
+     if(collection<6.5){
+       top=vec3(1.,.81,.32); bottom=vec3(.93,.67,.21);
+     }else if(collection<7.5){
+       float grid=mod(floor(u*6.)+floor(t*10.),2.);
+       top=mix(ivory,vec3(.28,.69,.74),grid);
+       bottom=mix(ivory,vec3(.25,.54,.72),mod(floor(u*6.)+floor(h*7.),2.));
+     }else if(collection<8.5){
+       top=mix(vec3(.31,.54,.38),ivory,smoothstep(.86,.91,t));
+       bottom=vec3(.16,.35,.23);
+     }else if(collection<9.5){
+       top=mix(coral,gold,smoothstep(.0,.95,t)); bottom=coral;
+     }else if(collection<10.5){
+       trim=vec3(.68,1.,.03); ink=trim;
+       top=mix(vec3(.015),trim,max(band(t-.54+.21*side,.065),band(u,.012)));
+       bottom=mix(vec3(.021),trim,band(h-.12,.023));
+     }else{
+       trim=gold; ink=gold;
+       top=mix(ivory,gold,band(t-.35-.28*side,.022));
+       bottom=mix(ivory,gold,band(h-.15,.037));
+     }
+     top=mix(top,trim,band(t-.11,.019));
    }
    top=mix(top,trim,junior*smoothstep(.092,.103,a)*band(cuff,.004));
    top=mix(top,ink,mix(backLogo,emblem,front));
