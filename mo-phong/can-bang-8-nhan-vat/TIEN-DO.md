@@ -41,8 +41,8 @@ Nhánh làm việc: `claude/project-thread-5sonw9` (tách từ main acfc6a6, v.1
 | 0 | ket-qua/kho-chuan-nhanh-dot-dau.jsonl | Khó, xen kẽ Chuẩn/Nhanh, chỉ các cặp có Trung (truu) | Dừng ở 122 trận vì quá chậm |
 | 1 | ket-qua/kho-nhanh.jsonl | Khó, luật Nhanh, đơn, 10 trận mỗi chiều mỗi cặp (560 trận), SEED 11000 | Xong |
 | 1b | ket-qua/tach-su-*.jsonl | Khó, Nhanh, chỉ cặp có Su, 4 trận mỗi chiều (56 trận mỗi bản), SEED 21000, bản chẩn đoán: goc (nguyên bản), susp (Su tốc độ 1,0), suh (Su cao 1,62 m), sudk (bỏ Dink thấp luôn bật của Su) | Đang chạy |
-| 2 | ket-qua/vua-nhanh.jsonl | Vừa, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 7000 | Chưa chạy |
-| 3 | ket-qua/pro-nhanh.jsonl | Pro, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 8000 | Chưa chạy |
+| 2 | ket-qua/vua-nhanh.jsonl | Vừa, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 7000 | Xong |
+| 3 | ket-qua/pro-nhanh.jsonl | Pro, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 8000 | Đang chạy |
 | 4 | ket-qua/doi-kho-nhanh.jsonl | Khó, Nhanh, đánh đôi, 2 trận mỗi chiều (112 trận), SEED 9000 | Chưa chạy |
 
 Bảng tạm mới nhất: `bang-tam.md`.
@@ -59,7 +59,22 @@ Bảng tạm mới nhất: `bang-tam.md`.
 - Đánh dấu cú đặc biệt (dấu * trong `won`): 32,7% điểm Su ăn là cú Net Dink đặc biệt không bị đỡ, thêm 8,1% là Drop đặc biệt.
   Net Dink thành điểm ngay 65% số lần dùng; chiêu của người khác: Thunder 6%, Perfect 4%, Flash 28%, Speed Up 29%.
   Net Dink hiện: `tz=K*(.35..0.6)`, `T*=.9`, xoáy `w=-45`, qua lưới chỉ 3,5 cm (`clr=.035`) nên gần như không đỡ được.
-- Đang thử: Su không có chiêu (sunosp), Net Dink giảm A (tz K*.4..0.7, giữ tốc, w -30, clr .07), giảm B (tz K*.45..0.75, w -25, clr .09).
+- Cơ chế: hàm tính điểm chạm bóng của người nhận chỉ tìm cú đánh sau nảy khi bóng nảy lên tới ≥ 0,25–0,3 m
+  (`c1`/`c2` trong khối "groundstroke: first chance..."). Net Dink xoáy -45 nảy thấp hơn mức đó nên người nhận không có điểm chạm và đứng nhìn.
+  Đây là ngưỡng cứng nên chỉnh thông số cho kết quả kiểu bật/tắt.
+- Thử trên cặp có Su (Khó, Nhanh; tệp tach-su-*.jsonl, đọc bằng ty-le-chieu-su.py):
+  | Bản | Su thắng | Điểm Su | Net Dink thành điểm ngay |
+  |---|---|---|---|
+  | nguyên bản | 82% | 60,2% | 64% |
+  | không có chiêu (sunosp) | 32% | 45,7% | – |
+  | A: clr .07, w -30, rơi xa hơn | 29% | 44,1% | 0% |
+  | C: chỉ clr .05 | 89% | 60,6% | 62% |
+  | D: chỉ w -35 | 39% | 48,2% | 0% |
+  | E: chỉ rơi xa hơn (K*.45..0.7) | 89% | 60,2% | 69% |
+  | F: chỉ w -40 | 86% | 59,1% | 62% |
+  | P: w -45 40% số lần, còn lại -30 | 71% | 55,2% | 22% |
+- Đang thử: P20 (w -45 chỉ 20% số lần) và S (w -35 kèm Su tầm với .98, lực .92).
+- Vừa (224 trận): Su 77%, còn lại 36–55% (Hưng 36%, Trung 41%).
 
 ## Còn lại
 
