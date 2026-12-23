@@ -22,29 +22,29 @@ Bảng cặp (tỉ lệ thắng % của hàng trước cột):
 | Minh | 60 | 30 | 40 | 10 | 30 | 55 | — | 45 |
 | Lan | 40 | 50 | 50 | 30 | 55 | 40 | 55 | — |
 
-## mo-phong/can-bang-8-nhan-vat/ket-qua/pro-nhanh.jsonl: 99 trận, 0 trận không xong, người giả lập thắng 1/99
+## mo-phong/can-bang-8-nhan-vat/ket-qua/pro-nhanh.jsonl: 224 trận, 0 trận không xong, người giả lập thắng 1/224
 | Nhân vật | Trận | Thắng % | ±95% | Điểm % | Thắng khi ở ghế người | Thắng khi ở ghế máy |
 |---|---|---|---|---|---|---|
-| Moon | 51 | 53 | 14 | 51.7 | 4 | 100 |
-| Su | 16 | 50 | 24 | 49.1 | 0 | 100 |
-| Minh | 14 | 50 | 26 | 51.1 | 0 | 100 |
-| Hân | 16 | 50 | 24 | 49.0 | 0 | 100 |
-| Hưng | 16 | 50 | 24 | 50.9 | 0 | 100 |
-| Lynh | 16 | 50 | 24 | 51.0 | 0 | 100 |
+| Moon | 56 | 52 | 13 | 50.9 | 4 | 100 |
+| Su | 56 | 50 | 13 | 49.4 | 0 | 100 |
+| Minh | 56 | 50 | 13 | 50.9 | 0 | 100 |
+| Hân | 56 | 50 | 13 | 49.4 | 0 | 100 |
+| Lan | 56 | 50 | 13 | 48.9 | 0 | 100 |
+| Hưng | 56 | 50 | 13 | 51.0 | 0 | 100 |
+| Lynh | 56 | 50 | 13 | 50.1 | 0 | 100 |
 | Trung | 56 | 48 | 13 | 49.3 | 0 | 96 |
-| Lan | 13 | 46 | 27 | 45.3 | 0 | 100 |
 
 Bảng cặp (tỉ lệ thắng % của hàng trước cột):
 | | Trung | Moon | Hân | Su | Lynh | Hưng | Minh | Lan |
 |---|---|---|---|---|---|---|---|---|
 | Trung | — | 38 | 50 | 50 | 50 | 50 | 50 | 50 |
-| Moon | 62 | — | 50 | 50 | 50 | 50 | 50 | 60 |
-| Hân | 50 | 50 | — |  |  |  |  |  |
-| Su | 50 | 50 |  | — |  |  |  |  |
-| Lynh | 50 | 50 |  |  | — |  |  |  |
-| Hưng | 50 | 50 |  |  |  | — |  |  |
-| Minh | 50 | 50 |  |  |  |  | — |  |
-| Lan | 50 | 40 |  |  |  |  |  | — |
+| Moon | 62 | — | 50 | 50 | 50 | 50 | 50 | 50 |
+| Hân | 50 | 50 | — | 50 | 50 | 50 | 50 | 50 |
+| Su | 50 | 50 | 50 | — | 50 | 50 | 50 | 50 |
+| Lynh | 50 | 50 | 50 | 50 | — | 50 | 50 | 50 |
+| Hưng | 50 | 50 | 50 | 50 | 50 | — | 50 | 50 |
+| Minh | 50 | 50 | 50 | 50 | 50 | 50 | — | 50 |
+| Lan | 50 | 50 | 50 | 50 | 50 | 50 | 50 | — |
 
 ## mo-phong/can-bang-8-nhan-vat/ket-qua/vua-nhanh.jsonl: 224 trận, 0 trận không xong, người giả lập thắng 159/224
 | Nhân vật | Trận | Thắng % | ±95% | Điểm % | Thắng khi ở ghế người | Thắng khi ở ghế máy |
