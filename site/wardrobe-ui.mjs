@@ -1,3 +1,4 @@
+import {portrait} from './portrait-205.mjs';
 // Phần "Ngoại hình" trong Tủ đồ: lọc theo ô và trạng thái, mặc/tháo, hoàn tác, 3 bộ đã lưu.
 // Dùng ảnh vẽ gốc; hình 3D chỉ đổi khi vào trận. Quyền lấy từ máy chủ qua wardrobe.mjs.
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
@@ -55,24 +56,30 @@ const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const btn = (text, onclick, cls) => { const b = mk('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
 const view = { slot: 'all', state: 'all', set: -1, focus: null, sure: false };
 
-// ctx: w (wardrobe), key, name, owner, active(), goShop(id?), siblings() — phần Màu đồ bên dưới, ẩn khi đang mặc bộ
+// ctx: w (wardrobe), key, name, art, colors, guest, active(), siblings() — phần Màu đồ bên dưới, ẩn khi đang mặc bộ
 export function focusItem(id) { view.focus = id; view.slot = id && slotOf(id) || 'all'; view.state = 'all'; }
 export function renderWardrobe(panel, ctx) {
   if (!document.getElementById('wdCss')) { const c = mk('style', '', CSS); c.id = 'wdCss'; document.head.append(c); }
   const { w, key } = ctx; panel.className = 'wd';
   const names = new Map(wearables.map(i => [i.id, i.name]));
-  let msg = '', bad = false;
+  let msg = '', bad = false, trying={};
   function draw(refocus) {
     if (!ctx.active()) return;
     const on = w.active(key), saved = w.wearing(key), scroll = panel.querySelector('.wd-slots')?.scrollLeft || 0;
-    const head = mk('h4', '', 'Ngoại hình · ' + ctx.name); head.append(btn('Cửa hàng', () => ctx.goShop()));
-    const note = mk('div', 'wd-note' + (bad ? ' err' : ''), msg || 'Chọn món để mặc khi vào trận, chọn lại để tháo. Không đổi chỉ số.'); note.setAttribute('role', 'status');
-    const act = mk('div', 'wd-row'), undo = btn('Hoàn tác', () => change(() => w.undo(key), 'Đã hoàn tác.')), reset = btn('Về mặc định', () => change(() => w.clear(key), 'Đã tháo hết đồ ngoại hình. Bấm Hoàn tác để lấy lại.'));
-    undo.dataset.f = 'undo'; reset.dataset.f = 'reset'; undo.disabled = !w.canUndo(key); reset.disabled = !Object.keys(saved).length;
+    const scroller=panel.closest('#lkGrid'),top=scroller?.scrollTop||0;
+    if(ctx.art)portrait(ctx.art,key,{...on,...trying},ctx.colors);
+    panel.dataset.trial=Object.values(trying).at(-1)||'';
+    const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);
+    const note = mk('div', 'wd-note' + (bad ? ' err' : ''), msg); note.setAttribute('role', 'status');
+    const act = mk('div', 'wd-row'), undo = btn('Hoàn tác', () => change(() => w.undo(key), 'Đã hoàn tác.')), reset = btn(Object.keys(trying).length?'Bỏ thử':'Về mặc định', () => {
+      if(Object.keys(trying).length){trying={};msg='Đã bỏ thử.';draw('reset');return}
+      change(() => w.clear(key), 'Đã tháo hết đồ ngoại hình. Bấm Hoàn tác để lấy lại.');
+    });
+    undo.dataset.f = 'undo'; reset.dataset.f = 'reset'; undo.disabled = !w.canUndo(key); reset.disabled = !Object.keys(saved).some(k=>!['dau','mat'].includes(k)) && !Object.keys(trying).length;
     const state = mk('select'); state.dataset.f = 'state'; state.setAttribute('aria-label', 'Lọc theo trạng thái');
     for (const [k, n] of STATES) state.append(new Option(n, k, false, k === view.state));
     state.onchange = () => { view.state = state.value; msg = ''; draw('state'); };
-    act.append(undo, reset, state);
+    act.append(undo, reset, state);if(ctx.guest)undo.hidden=true;
 
     const sets = mk('div', 'wd-row wd-sets'), list = w.sets(key);
     list.forEach((s, i) => { const b = btn(s ? s.name : 'Bộ ' + (i + 1) + ' (trống)', () => { view.set = view.set === i ? -1 : i; view.sure = false; msg = ''; draw('set' + i); }); b.dataset.f = 'set' + i; b.setAttribute('aria-pressed', String(view.set === i)); b.setAttribute('aria-expanded', String(view.set === i)); sets.append(b); });
@@ -86,26 +93,35 @@ export function renderWardrobe(panel, ctx) {
     for (const { id, name } of items) {
       const slot = slotOf(id), st = w.status(id), kind = kindOf(st), worn = on[slot] === id, waiting = !worn && saved[slot] === id;
       const b = btn('', () => {
-        if (!st.allowed) return ctx.goShop(id);
+        if(!st.allowed){
+          const remove=trying[slot]===id;delete trying[slot];if(!remove)trying[slot]=id;
+          msg=trying[slot]?'Đang thử '+name+'. Chưa lưu.':'Đã bỏ thử '+name+'.';
+          bad=false;draw('i-'+id);return;
+        }
+        delete trying[slot];
         change(() => w.put(key, slot, worn ? null : id), (worn ? 'Đã tháo ' : 'Đã mặc ') + name + '.', 'i-' + id);
-      }, [worn && 'on', id === view.focus && 'focus', !st.allowed && 'off', matches('soon', st) && 'soon', kind === 'exp' && 'exp'].filter(Boolean).join(' '));
+      }, [trying[slot]===id && 'trying',worn && 'on', id === view.focus && 'focus', !st.allowed && 'off', matches('soon', st) && 'soon', kind === 'exp' && 'exp'].filter(Boolean).join(' '));
       b.dataset.f = 'i-' + id; b.dataset.id = id; b.setAttribute('aria-pressed', String(worn));
       const art = mk('span', 'wd-art'); paintArt(art, id);
-      b.append(art, name, mk('small', '', worn ? 'Đang dùng · ' + st.label : kind === 'exp' ? (waiting ? 'Hết hạn · đang chờ thuê lại' : 'Hết hạn · thuê lại') : kind === 'none' ? 'Xem ở Cửa hàng' : st.label));
+      b.append(art, name, mk('small', '', worn ? 'Đang dùng · ' + st.label : kind === 'exp' ? (waiting ? 'Hết hạn · đang chờ thuê lại' : 'Hết hạn · thuê lại') : kind === 'none' ? (trying[slot]===id?'Đang thử':'Thử đồ') : st.label));
       grid.append(b);
     }
     if (!items.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot-all'); })); grid.append(e); }
     gridKeys(grid); gridKeys(chips); gridKeys(sets);
-    panel.replaceChildren(head, note, act, sets, ...(open ? [open] : []), chips, grid);
+    panel.replaceChildren(head, act, note, chips, grid, sets, ...(open ? [open] : []));
+    if(ctx.guest)sets.hidden=true;
+    if(scroller)scroller.scrollTop=refocus?.startsWith('slot-')||refocus==='state'?0:top;
     chips.scrollLeft = scroll;
     for (const s of ctx.siblings()) s.hidden = !!on.bo;
     const f = refocus && panel.querySelector(`[data-f="${refocus}"]`);
     if (f && !f.disabled) f.focus({ preventScroll: true });
-    if (view.focus && !refocus) panel.querySelector('.focus')?.scrollIntoView({ block: 'center' });
+    if (refocus?.startsWith('set') && open)open.scrollIntoView({block:'nearest'});
+    if (view.focus && !refocus && w.status(view.focus).allowed) panel.querySelector('.focus')?.scrollIntoView({ block: 'center' });
     if (refocus) view.focus = null;
   }
   function change(run, ok, refocus) {
     if (!ctx.active()) return;
+    if(!refocus || refocus.startsWith('set'))trying={};
     const done = run(); bad = !done; msg = done ? ok : 'Không đổi được: quyền dùng món này đã thay đổi. Hãy tải lại Tủ đồ.';
     draw(refocus || 'undo'); ctx.changed?.();
   }
@@ -125,14 +141,14 @@ export function renderWardrobe(panel, ctx) {
     }
     return box;
   }
-  function message(text, ...more) { const head = mk('h4', '', 'Ngoại hình · ' + ctx.name); head.append(btn('Cửa hàng', () => ctx.goShop())); const n = mk('div', 'wd-note', text); n.setAttribute('role', 'status'); n.append(...more); panel.replaceChildren(head, n); }
+  function message(text, ...more) { const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);  const n = mk('div', 'wd-note', text); n.setAttribute('role', 'status'); n.append(...more); panel.replaceChildren(head, n); }
   async function load() {
     message('Đang kiểm tra tủ đồ…');
-    const ok = await w.refresh(true).catch(() => false);
+    const ok = ctx.guest || await w.refresh(true).catch(() => false);
     if (!ctx.active()) return;
     if (!ok) return message('Chưa tải được tủ đồ nên chưa đổi được ngoại hình. Lựa chọn đã lưu vẫn còn. ', btn('Thử lại', load));
     // Chỉ thu về một ô khi món mang sang dùng được; mở Tủ đồ chung thì thấy đủ đồ.
-    if (view.focus && !w.status(view.focus).allowed) { view.focus = null; view.slot = 'all'; }
+    if (view.focus && !w.status(view.focus).allowed) { view.focus=null;view.slot='all'; }
     draw();
   }
   return load();

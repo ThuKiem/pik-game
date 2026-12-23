@@ -1,12 +1,18 @@
 # PIK! #205 · Nghiệm thu nhánh thử ngày 23/12/2026
 
+## Cập nhật sau nghiệm thu ban đầu
+
+Trung đã bỏ hiển thị túi lúc ra sân. Cả ba túi chỉ dùng trong ảnh thử. Kết quả cũ về lưới túi trong trận dưới đây chỉ để đối chiếu lịch sử. Xem noBag.log cho kiểm tra mới. Hai màn dùng nền sân, biểu tượng và màu từ sảnh. Ảnh thử dùng mặt nạ của tranh gốc cùng lớp phụ kiện. Động tác và hiệu ứng được minh họa bằng hình tĩnh. Không thay hình học cơ thể hoặc kiểu cắt may trong ảnh.
+
+Lượt mới đạt 50/50 trên giao diện danh mục cũ, 21/21 trên bảy cỡ danh mục thử và 41/41 kho giả. Dùng scripts/tu-do/kiem-thu-do.mjs với PIK69=1 để kiểm tra vị trí ảnh, thao tác phối nhiều món và nút tiêu đề ở tám nhân vật. Các kết quả trận dài và hiệu năng bên dưới thuộc lượt trước thiết kế mới.
+
 **Kết luận** · Đã kiểm bằng máy trên nhánh codex/205-ch4, tách từ claude/wardrobe-205-next tại b38bf51. Chưa đủ bằng chứng nghiệm thu phát hành. Không mở bán, không thay đổi kinh tế, không gộp, không đẩy nhánh. Mọi tài khoản và giao dịch trong báo cáo là giả lập.
 
 ## Phạm vi
 
 - Giữ 69 ID và giá đối chiếu từ c1b60b6. Chỉ máy chủ thử với PIK69=1 cung cấp 69 dòng. Bản mặc định vẫn dùng 30. Chặn giao dịch 39 ID mới ở giao diện thử và RPC giả. Không đưa SQL mở rộng vào thư mục migration của nhánh này.
-- Trung chọn mặc ngay có Hoàn tác, túi chỉ lúc ra sân 3D, đối thủ thấy sticker và hiệu ứng. Bỏ cả mũ, băng đô, visor và kính. Còn 26 món cũ và 36 món mới hiển thị. Giữ quyền, mã và lựa chọn đã lưu của bảy món ẩn. Băng trán cũ có chỉ số vẫn nằm ở phần lối chơi, chỉ ẩn hình trên người. Giữ tóc và mũ vốn thuộc mẫu nhân vật.
-- Tranh gốc ở hai màn. Trong trận dùng vật liệu và lưới trang trí, không số lưng. Không chỉnh mã vật lý, vùng va chạm, chỉ số, ví hoặc giá. Ba mẫu túi, hoạt ảnh, họa tiết và vệt là diễn giải 3D giản lược. Hai bộ sticker mới mỗi bộ có một hình từ bảng tranh.
+- Trung chọn mặc ngay có Hoàn tác, túi chỉ trên ảnh thử, đối thủ thấy sticker và hiệu ứng. Bỏ cả mũ, băng đô, visor và kính. Còn 26 món cũ và 36 món mới hiển thị. Giữ quyền, mã và lựa chọn đã lưu của bảy món ẩn. Băng trán cũ có chỉ số vẫn nằm ở phần lối chơi, chỉ ẩn hình trên người. Giữ tóc và mũ vốn thuộc mẫu nhân vật.
+- Tranh gốc ở hai màn. Trong trận dùng vật liệu và lưới trang trí, không số lưng. Không chỉnh mã vật lý, vùng va chạm, chỉ số, ví hoặc giá. Hoạt ảnh, họa tiết và vệt là diễn giải 3D giản lược. Hai bộ sticker mới mỗi bộ có một hình từ bảng tranh.
 
 ## Kiểm tra
 

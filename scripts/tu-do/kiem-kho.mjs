@@ -24,16 +24,16 @@ const PARTS = {
     // Bấm Xác nhận liên tiếp: chỉ một giao dịch
     await f.locator('#buyBtn').click(); await f.locator('#confirmYes').waitFor();
     await f.locator('#confirmYes').evaluate(b => { b.click(); b.click(); b.click(); });
-    await f.locator('#lockerItem').waitFor(); let u = srv.user(uid); const cost = 5000 - u.stars;
+    await f.locator('#locker[data-hot]').waitFor(); let u = srv.user(uid); const cost = 5000 - u.stars;
     R.check('bấm Xác nhận ba lần chỉ trừ Sao một lần', buys(srv).length === 1 && u.inv['vot-la-dua'].rentPaid === cost, { lan: buys(srv).length, cost });
     // Mất phản hồi: máy chủ đã ghi, thử lại dùng đúng khóa cũ
     await choose(f, 'giay trang tinh', 'giay-trang-tinh'); const before = u.stars, n0 = buys(srv).length; srv.drop = 1;
     await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); await page.waitForTimeout(1500);
-    if (!await f.locator('#lockerItem').isVisible() || buys(srv).length === n0 + 1) { if (!await f.locator('#confirmYes').isVisible()) await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); }
+    if (!await f.locator('#locker[data-hot]').isVisible() || buys(srv).length === n0 + 1) { if (!await f.locator('#confirmYes').isVisible()) await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); }
     await page.waitForTimeout(1200); const tries = buys(srv).slice(n0);
     R.check('mất phản hồi rồi thử lại: cùng khóa, chỉ trừ một lần', tries.length >= 2 && new Set(tries.map(t => t[2].p_key)).size === 1 && before - u.stars === u.inv['giay-trang-tinh'].rentPaid, { lan: tries.length, tru: before - u.stars, thue: u.inv['giay-trang-tinh'].rentPaid });
     // Món vừa mua mở đúng trong Tủ đồ, mặc được ngay (kho chung)
-    await f.locator('#lockerItem').click(); await page.locator('.wd-grid button[data-id="giay-trang-tinh"]').waitFor();
+    await f.locator('#locker[data-hot]').click(); await page.locator('.wd-grid button[data-id="giay-trang-tinh"]').waitFor();
     R.check('món vừa thuê có ngay trong Tủ đồ', /Còn \d+ ngày/.test(await page.locator('.wd-grid button[data-id="giay-trang-tinh"]').innerText()));
     await page.locator('.wd-grid button[data-id="giay-trang-tinh"]').click();
     // Hai máy cùng mua một món

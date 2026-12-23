@@ -57,7 +57,7 @@ async function chucNang() {
   await f.locator('#kindSel').selectOption('Giày'); await openLocker(page, f);
   await page.locator('.wd [data-f=slot-all]').click();
   R.check('thẻ Ngoại hình 26 món, bỏ nhóm đầu', await page.locator('.wd-grid button[data-id]').count() === 26,[errs,await page.locator('.wd-grid').innerText()]);
-  await page.locator('.wd h4 button').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
+  await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);
   await page.locator('.wd [data-f=slot-all]').click();
@@ -83,10 +83,10 @@ async function chucNang() {
   await page.reload(); await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick);
   R.check('tải lại trang vẫn còn đồ và bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && await page.evaluate(() => JSON.parse(localStorage.getItem('pik_equip')).cosmetics.sets.moon[0].name) === 'Đi biển');
   // Món chưa có: từ Tủ đồ sang đúng món ở Cửa hàng
-  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot-all]').click(); await it('vot-song-dien').click(); f = page.frameLocator('#shopPreview');
+  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot-all]').click(); await it('vot-song-dien').click(); R.check('thử tại chỗ, không ghi thiết bị',await it('vot-song-dien').evaluate(e=>e.classList.contains('trying')) && (await saved(page)).vot==='vot-la-dua'); await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview');
   await f.locator('#grid .item[aria-pressed=true]').waitFor(); R.check('món chưa có mở đúng món ở Cửa hàng', await f.locator('#grid .item[aria-pressed=true]').getAttribute('data-id') === 'vot-song-dien');
   // Lỗi mạng
-  await openLocker(page, f); srv.down = true; await page.locator('.wd h4 button').click(); f = page.frameLocator('#shopPreview');
+  await openLocker(page, f); srv.down = true; await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview');
   await f.locator('#status button', { hasText: 'Tải lại' }).waitFor({ timeout: 20000 }); R.check('Cửa hàng mất mạng có nút Tải lại, khóa mua, không hiện ví 0 Sao', await f.locator('#buyBtn').isDisabled() && !/0/.test(await f.locator('#bal').innerText())); await page.screenshot({ path: join(dir, 'cua-hang-mat-mang.png') });
   await f.locator('#locker').click(); await page.locator('.wd button', { hasText: 'Thử lại' }).waitFor({ timeout: 20000 });
   R.check('Tủ đồ mất mạng có nút Thử lại, lựa chọn còn', (await saved(page)).vot === 'vot-la-dua'); await page.screenshot({ path: join(dir, 'tu-do-mat-mang.png') });

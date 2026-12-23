@@ -41,7 +41,7 @@ const queue = keys.map((k, i) => [k, i]);
 await Promise.all([1, 2].map(async () => { for (let q; (q = queue.shift());) {
   const [k, i] = q, [a, b, c] = await Promise.all([play(k, i, 0), play(k, i, 1), play(k, i, 0, 1)]);
   R.check(`${k}: phép thử lặp lại được (hai lần không mặc gì trùng nhau)`, a.hash === c.hash && a.r === c.r, [a.r, c.r]);
-  R.check(`${k}: trận mặc đồ thật sự có đồ`, Object.keys(b.worn).length === (process.env.O ? process.env.O.split(',').filter(s => s !== 'bo').length : Object.keys(FULL[i%2]).length-1) && !Object.keys(a.worn).length, [a.worn, b.worn]);
+  R.check(`${k}: trận mặc đồ thật sự có đồ`, Object.keys(b.worn).length === (process.env.O ? process.env.O.split(',').filter(s => s !== 'bo').length : Object.keys(FULL[i%2]).filter(k=>k!=='bo'&&k!=='tui').length) && !Object.keys(a.worn).length, [a.worn, b.worn]);
   R.check(`${k}${KEYS.indexOf(k) % 4 === 3 ? ' (đánh đôi)' : ''}: ${a.frames} khung hình và kết quả trùng tuyệt đối`, a.frames > 200 && a.hash === b.hash && a.r === b.r, [a, b]);
   R.check(`${k}: không lỗi trang`, !a.errs.length && !b.errs.length, [...a.errs, ...b.errs]);
 } }));

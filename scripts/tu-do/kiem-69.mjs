@@ -41,7 +41,7 @@ try{
    await shop.locator('#locker').click();
    await page.locator('.wd [data-f=slot-all]').click();
    assert.equal(await page.locator('.wd-grid button[data-id]').count(),62);
-   await page.locator('.wd h4 button').click();
+   await page.locator('#lkToShop').click();
    await shop.locator('#grid .item').first().waitFor();
    if([1,10,20].includes(n)){
     await cdp.send('HeapProfiler.collectGarbage');
@@ -63,7 +63,7 @@ try{
     return {fps:n*1000/(end-t),heap:performance.memory?.usedJSHeapSize,worn:window.__pik.wear.now(),bag:window.__pik.items.three().P.C.entryBag?.visible};
    });
    console.log({equipped,ms,stats});
-   if(equipped){assert.equal(stats.bag,false);assert.deepEqual(stats.worn,wear)}
+   if(equipped){assert.equal(stats.bag,undefined);const {tui,...inMatch}=wear;assert.deepEqual(stats.worn,inMatch)}
    assert.deepEqual(run.errs,[]);await run.context.close();
  }
 } finally {await env.close()}

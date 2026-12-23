@@ -218,41 +218,6 @@ export function createDresser({ grad, base, heights, look }) {
       band.position.copy(c.B[side+'Hand'].position).multiplyScalar(.79);
       band.quaternion.setFromUnitVectors(new V(0,1,0),dir);
     }
-    if(items.tui){
-      const [w,h,color,zip]={
-        'tui-deo-cheo':[.15,.105,0x1eaeaa,0xff7358],
-        'balo-vot':[.18,.23,0x192957,0xcbef36],
-        'tui-giai-dau':[.29,.145,0xfefefe,0x26538f],
-      }[items.tui];
-      function pocket(width,height,depth){
-        const x=width/2,y=height/2,r=Math.min(.024,x*.65,y*.65),s=new T.Shape();
-        s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);
-        s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);
-        s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);
-        s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);
-        return new T.ExtrudeGeometry(s,{depth,bevelSize:.004,bevelThickness:.004,bevelSegments:2,curveSegments:4}).translate(0,0,-depth/2);
-      }
-      const b=c.B.Spine, bag=attach(b,pocket(w,h,.083),color,new V(0,.12,-.13));
-      bag.quaternion.copy(b.userData.restW).invert();
-      bag.position.applyQuaternion(bag.quaternion);
-      function detail(geometry,tint,x,y,z){
-        const mesh=new T.Mesh(geometry,new T.MeshToonMaterial({color:tint,gradientMap:grad}));
-        mesh.position.set(x,y,z);bag.add(mesh);
-        undo.push(()=>{geometry.dispose();mesh.material.dispose()});
-        return mesh;
-      }
-      const sling=items.tui==='tui-deo-cheo';
-      if(sling)bag.rotateZ(.45);
-      detail(pocket(w*.81,h*.47,.018),sling?zip:color,0,-h*.16,-.051);
-      detail(new T.BoxGeometry(w*.74,.007,.008),sling?color:zip,0,h*.012,-.066);
-      detail(new T.BoxGeometry(.009,.023,.01),0xffdc71,w*.25,-.008,-.073);
-      for(const side of [-1,1]){
-        const loop=new T.TorusGeometry(.037,.006,8,20);
-        detail(loop,zip,side*w*.24,h*.36,0).scale.y=h*5;
-      }
-      bag.visible=false;c.entryBag=bag;
-      undo.push(()=>{delete c.entryBag});
-    }
     if (SHOES[items.giay]) {
       const L = look.prep(c); c.shoes8 = (o, dim) => paintShoes(c, L, items.giay, H, o, dim); undo.push(() => { c.shoes8 = null; look.repaint(c); }); look.repaint(c);
       // đang mặc bộ: vật liệu riêng của bộ dùng ảnh gốc, nên cần một ảnh gốc có giày mới

@@ -4,17 +4,21 @@
 <link rel="stylesheet" href="../fonts/local.css">
 <link rel="stylesheet" href="../sport-trang-phu.css">
 <link rel="stylesheet" href="shop.css">
+<link rel="stylesheet" href="../fitting.css">
 <main>
- <header><button id="back" aria-label="Quay lại">‹</button><h1>Cửa hàng</h1><div class="hdr-end"><button id="locker" type="button" aria-label="Mở Tủ đồ" hidden>Tủ đồ</button><span class="pill" id="bal">Thử đồ</span></div></header>
+ <header><button id="back" aria-label="Quay lại">‹</button><h1>Cửa hàng</h1><div class="hdr-end"><button id="locker" type="button" aria-label="Mở Tủ đồ" hidden><svg class="portrait-bag" viewBox="0 0 24 24" aria-hidden="true" fill="#102513" stroke="none">
+      <path d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M5 12H3v7h2m14-7h2v7h-2"/>
+      <rect x="5" y="5" width="14" height="17" rx="4"/>
+      <path d="M8 18v-4h8v4M10 9h4"/>
+     </svg><span>Tủ đồ</span></button><span class="pill" id="bal">Thử đồ</span></div></header>
  <nav aria-label="Danh mục Cửa hàng"></nav>
  <section>
   <aside>
    <div class="preview-stage">
-    <div id="viewer"><img id="tryOn" src="../full/moon.webp" alt="Moon thử trang phục"><img id="kitPortrait" alt="" hidden></div>
-    <button id="rotate" hidden disabled>Xoay</button>
-    <div class="art" id="hero" hidden aria-hidden="true"></div>
+    <canvas id="fitArt" role="img"></canvas>
+    <button id="untry" type="button" aria-label="Bỏ thử" title="Bỏ thử">↶</button>
    </div>
-   <div class="shop-detail">
+   <div class="fit-detail"><div class="shop-detail">
     <div id="kind"></div>
     <h2></h2>
     <div id="prog" hidden></div>
@@ -27,8 +31,9 @@
      <div id="confirmText"></div>
      <div class="crow"><button id="confirmNo" type="button">Hủy</button><button id="confirmYes" type="button">Xác nhận</button></div>
     </div>
-    <button id="lockerItem" type="button" hidden></button>
+
     <div id="status" role="status" aria-live="polite"></div>
+   </div>
    </div>
   </aside>
   <div id="list">
@@ -42,9 +47,9 @@
  </section>
 </main>
 <script type="module">
-import {hiddenHead} from '../wardrobe.mjs';
+import {hiddenHead,slotOf} from '../wardrobe.mjs';
 import {catalog as baseCatalog, dailyIds, quote} from '../shop-catalog.mjs';
-import {createTryOn} from './try-on.mjs';
+import {portrait} from '../portrait-205.mjs';
 import {paintArt, plain, gridKeys} from '../shop-art.mjs';
 import {createShopClient, entryStatus, formatShopError} from '../shop-api.mjs';
 
@@ -132,19 +137,8 @@ function openLocker(){
  if(!wardrobe?.open)return;
  try{wardrobe.open(lockerTarget())}catch(e){setStatus('Không mở được Tủ đồ.',true)}
 }
-function renderLocker(selected,st){
- const head=el('#locker'),ctx=el('#lockerItem');
- head.hidden=!wardrobe;ctx.hidden=true;
- if(!wardrobe)return;
- head.onclick=openLocker;ctx.onclick=openLocker;
- let label='';
- if(justBought){
-  const it=getCatalog().find(x=>x.id===justBought);
-  label=it?'Mở trong Tủ đồ · '+itemName(it):'Mở Tủ đồ';
- }else if(selected&&(st?.kind==='active'||st?.kind==='permanent')){
-  label='Mở trong Tủ đồ · '+itemName(selected);
- }
- if(label){ctx.hidden=false;ctx.textContent=label}
+function renderLocker(){
+ const head=el('#locker');head.hidden=!wardrobe;head.onclick=openLocker;
  head.toggleAttribute('data-hot',!!justBought);
 }
 
@@ -167,14 +161,14 @@ function render(){
   const e=document.createElement('div'),b=document.createElement('button');e.className='empty';e.textContent='Không có món nào khớp bộ lọc. ';
   b.type='button';b.textContent='Bỏ lọc';b.onclick=clearFilters;e.append(b);el('#grid').append(e);
   el('#kind').textContent='';el('h2').textContent='Không tìm thấy món';el('#prog').hidden=true;el('#info').textContent='Đổi từ khóa hoặc bỏ lọc để xem lại các món.';
-  el('#buyBtn').hidden=true;el('.preview-stage').hidden=true;return;
+  el('#buyBtn').hidden=true;return;
  }
  if(!items.length){
   renderLocker(null,null);
   el('#grid').innerHTML='<div class="empty">Bạn đã sở hữu vĩnh viễn toàn bộ món trong mục này.</div>';
   el('#kind').textContent='';el('h2').textContent='Đã đủ bộ!';el('#prog').hidden=true;
   el('#info').textContent='Mọi món trong mục này đã nằm vĩnh viễn trong tủ đồ của bạn.';
-  el('#buyBtn').hidden=true;el('.preview-stage').hidden=true;clearConfirm();return;
+  el('#buyBtn').hidden=true;clearConfirm();return;
  }
 
  const entry=inv[selected.id]||null;
@@ -187,7 +181,7 @@ function render(){
  el('h2').textContent=itemName(selected);
  el('.preview-stage').hidden=false;
  preview(selected);
- el('#viewer').title=selected.group==='Trang phục'?'Trang phục chỉ hiện trong trận':'';
+
 
  // Hiển thị hạn thuê & tiến độ sở hữu theo giờ máy chủ
  const prog=el('#prog');
@@ -212,14 +206,15 @@ function render(){
 
  for(const [k,label] of [['week','7 ngày'],['month','30 ngày'],['buy','Mua đứt']]){
   const qk=quote(selected,k,now,deals,entry||{});
-  const b=btn('.terms',(k==='buy'?label:'Thuê '+label)+'<b>'+(qk?fmt(qk.cost):'Đã có')+'</b>',k===term,()=>{term=k;clearConfirm();setStatus('');render()});
+  const b=btn('.terms',label+'<b>'+(qk?fmt(qk.cost):'Đã có')+'</b>',k===term,()=>{term=k;clearConfirm();setStatus('');render()});
   if(!qk||qk.blocked)b.disabled=true;
  }
 
  const buyBtn=el('#buyBtn');
  buyBtn.hidden=false;
  if(trial && baseCatalog.slice(30).some(i=>i.id===selected.id)){
-  buyBtn.disabled=true;buyBtn.onclick=null;buyBtn.textContent='Chỉ xem thử · Chưa mở bán';clearConfirm();
+  el('#info').textContent=slotOf(selected.id)==='tui'?'Túi chỉ hiện trên ảnh thử.':'Xem trên nhân vật, không thay đổi đồ đang mặc.';
+  buyBtn.disabled=true;buyBtn.onclick=null;buyBtn.textContent='Chưa mở bán';clearConfirm();
  }else if(!logged){
   buyBtn.disabled=false;
   buyBtn.textContent='Đăng nhập để thuê hoặc mua';
@@ -269,7 +264,7 @@ function render(){
   const badge=est.kind==='active'?'<span class="badge'+(est.warn?' warn':'')+'">'+est.label+'</span>':
    est.kind==='expired'?'<span class="badge exp">Hết hạn</span>':'';
   const period=!p?'':p.permanent||term==='buy'?'Mua đứt':term==='week'?'7 ngày':'30 ngày';
-  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(p?fmt(p.cost)+' <small>'+period+'</small>':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;justBought=null;clearConfirm();setStatus('');render()});
+  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(p?fmt(p.cost)+' <small>'+period+'</small>':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;tried[slotOf(i.id)]=i.id;justBought=null;clearConfirm();setStatus('');render()});
   b.className='item';b.dataset.id=i.id;art(b.firstChild,i);
  }
  el('#grid').scrollTop=scroll;
@@ -326,55 +321,19 @@ async function confirmBuy(item,chosenTerm,maxCost){
 
 el('#back').onclick=()=>host?.closeShop?.();
 const lobbyArt=host?.ownerDocument.getElementById('hBig');
-const tryOn=createTryOn(el('#tryOn'),lobbyArt?.dataset.k,lobbyArt?.alt);
-const colors=[
- ['#faf9ef','#eeeedd'],['#10294a','#132441'],['#cf2624','#8c1022'],
- ['#3886de','#254a9d'],['#ff8348','#fc964f'],['#60c790','#308465'],
-];
-const shoes=['#ffffff','#b4e123','#d5b489','#88bde4'];
-let previous;
 const wardrobe=host?.wardrobe;
-const portrait=el('#kitPortrait');
-const portraitOffsets={moon:-15,truu:-17,ian:-16,su:-20,lyn:-15,kens:-17,minh:-13,lan:-14};
-function wardrobeKey(){
- let k=null;try{k=wardrobe.current()}catch(e){}
- return typeof k==='string'&&Object.hasOwn(portraitOffsets,k)?k:(lobbyArt?.dataset.k in portraitOffsets?lobbyArt.dataset.k:'moon');
+const key=wardrobe?.current?.()||lobbyArt?.dataset.k||'moon';
+let worn={},tried={},current=null;
+function showFit(){
+ const items={...worn,...tried};
+ if(current)items[slotOf(current.id)]=current.id;
+ portrait(el('#fitArt'),key,items,wardrobe?.colors?.());
+ el('#untry').hidden=!current&&!Object.keys(tried).length;
 }
-function wardrobeName(){
- let n='';try{n=wardrobe.name()}catch(e){}
- return typeof n==='string'&&n?n:(lobbyArt?.alt||'');
-}
-function showPortrait(){
- const key=wardrobeKey();
- const src='../full/'+key+'.webp';
- if(portrait.getAttribute('src')!==src)portrait.src=src;
- portrait.alt=(wardrobeName()+' · minh hoạ gốc').trim();
- portrait.style.setProperty('--portrait-offset',(portraitOffsets[key]??-15)+'%');
-}
-function preview(item){
- const outfit=!!wardrobe&&item.group==='Trang phục';
- // Nhân vật có thể đổi trong Tủ đồ: luôn làm mới chân dung gốc, không tô màu, không 3D.
- if(outfit&&wardrobe&&previous===item.id){showPortrait();return}
- if(previous===item.id)return;
- previous=item.id;
- portrait.hidden=!outfit;
- el('#tryOn').hidden=outfit;
- if(outfit){
-  el('#viewer').hidden=false;
-  el('#hero').hidden=true;
-  showPortrait();
-  return;
- }
- const i=baseCatalog.findIndex(x=>x.id===item.id);
- const palette=colors[i] || (shoes[i-12] ? [null,null,shoes[i-12]] : null);
- el('#viewer').hidden=!palette;
- el('#hero').hidden=!!palette;
- if(palette){
-  tryOn(palette);
- }else{
-  art(el('#hero'),item);
- }
-}
+function preview(item){current=item;showFit()}
+el('#untry').onclick=()=>{current=null;tried={};showFit()};
+showFit();
+wardrobe?.active?.().then(items=>{worn=items;showFit()}).catch(()=>{});
 gridKeys(el('#grid'),'.item');gridKeys(el('nav'));
 el('#tools').onsubmit=e=>{e.preventDefault();el('#grid .item')?.focus()};
 el('#q').oninput=()=>{find=el('#q').value;clearConfirm();render()};

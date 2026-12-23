@@ -119,7 +119,7 @@ export function createFx(g) {
   }
   function set(items) {
     if(!g.remote){paintBall(null);buildBall(items.bong)}
-    restore(); on = { ...items }; lastHits = 0; lastState = ''; prev = null; from = null; mung = null; pockT = 9; intro = on.intro || on.tui ? 1 : 0; sayT = coolT = 0;
+    restore(); on = { ...items }; lastHits = 0; lastState = ''; prev = null; from = null; mung = null; pockT = 9; intro = on.intro ? 1 : 0; sayT = coolT = 0;
     // Three.js lấy Math.random khi tạo vật thể: dựng sẵn ở đây, không tạo giữa pha bóng
     if ((g.remote || TRAILS[on.vet]) && !pool) { pool = trailPool(); g.scene.add(pool.o); } if ((g.remote || on.cham === 'pock') && !pock) { pock = pockSprite(); g.scene.add(pock); }
     if (pool) { pool.list.length = 0; pool.o.visible = false; } if (pock) pock.visible = false;
@@ -189,7 +189,6 @@ export function createFx(g) {
     const S = on.giao && s.state === 'serve' && s.serving && A.srv;
     if (S && S.started && !S.released && S.tc) { const u = clamp(S.t / (S.tc - S.drop), 0, 1), y = 4 * u * (1 - u); g.ball.position.y += y * (quiet() ? .25 : .75) * g.hs(A); const B = A.C.B, h = B.LeftHand.getWorldPosition(new V()); h.y += .2 * y * g.hs(A); g.ik2(B.LeftArm, B.LeftForeArm, B.LeftHand, h, B.LeftArm.getWorldPosition(new V()).add(g.dirW(A, new V(.4, -.5, .05))), 1, null); }
     // bước ra sân: chỉ dời phần nhìn thấy, người chơi giao lúc nào cũng được
-    if(A.C.entryBag) A.C.entryBag.visible=!!on.tui && s.state==='serve' && !A.srv?.started && (intro===1 || intro===2 && introT<1.45);
     if (intro === 1 && s.state === 'serve') intro = 2, introT = 0;
     if (intro === 2) {
       introT += dt; const len = 1.5; if (s.state !== 'serve' || A.srv?.started) introT = Math.max(introT, len - .2) ; if (introT >= len) { intro = 0; return; }

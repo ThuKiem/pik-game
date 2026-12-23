@@ -4,14 +4,12 @@ import {startMatch} from './phong-chup.mjs';
 const env=await launch(),srv=fakeServer();
 try{
  for(const id of ['tui-deo-cheo','balo-vot','tui-giai-dau']){
-  const uid=id,wear={tui:id};
+  const uid=id,wear={tui:id,bong:"bong-keo-hong"};srv.give(uid,wear.bong);
   srv.give(uid,id);
   const {page,context,errs}=await openGame(env,srv,{uid,seed:{pik_equip:{vot:'vot-go',pk:[],cosmetics:{owner:uid,v:1,byCharacter:{moon:wear},sets:{}}}}});
   await startMatch(page);
-  await page.waitForFunction(()=>window.__pik.items.three().P.C.entryBag?.visible,null,{timeout:5000});
-  await page.screenshot({path:'evidence/'+id+'.png'});
-  await page.waitForFunction(()=>window.__pik.items.three().P.C.entryBag?.visible===false,null,{timeout:5000});
-  console.log(id,'hiện rồi tự ẩn, không cần trang bị intro');
+  assert.ok(await page.evaluate(()=>!window.__pik.wear.now().tui&&!window.__pik.items.three().P.C.entryBag&&!window.__pik.wear.fx()?.items().tui));
+  console.log(id,'không dựng túi trong trận');
   if(id==='balo-vot'){
     const pics=await page.evaluate(async ids=>{
       const fx=window.__pik.wear.fx(),{ball}=window.__pik.items.three();
