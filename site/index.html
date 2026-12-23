@@ -1010,7 +1010,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.238</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.239</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4819,7 +4819,7 @@ let looks=LS.get('pik_looks',{}),wins=LS.get('pik_wins',0),ownC=LS.get('pik_colo
 onHook('over',w=>{if(S8.kind==='match'&&w===0){wins++;LS.set('pik_wins',wins)}});
 const ZREF={hand:['LeftHand','RightHand'],head:['Head','Neck']};
 // ranh giới vùng theo chiều cao từng nhân vật (đo trên mô hình đứng thẳng): eo, gấu quần/váy, cổ giày
-const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.545,hem:.45,sh:.072},kens:{w:.49,hem:.32,sh:.085},minh:{w:.528,hem:.372,sh:.092},lan:{w:.555,hem:.444,sh:.089}};
+const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.562,hem:.446,sh:.072},kens:{w:.49,hem:.32,sh:.085},minh:{w:.528,hem:.372,sh:.092},lan:{w:.555,hem:.444,sh:.089}};
 const ZB={shoes:['LeftFoot','RightFoot','LeftToeBase','RightToeBase','LeftToe_End','RightToe_End'],bottom:['Hips','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'],shirt:['Spine','Spine1','Spine2','LeftShoulder','RightShoulder','LeftArm','RightArm']};
 const rgb2hsl=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]};
 const hue2=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};

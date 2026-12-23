@@ -4,7 +4,7 @@ export const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},
  truu:{name:'Trung',age:'25 tuổi',h:1.75,file:'truu.glb'},
  lyn:{name:'Hân',age:'10 tuổi',h:1.38,file:'lyn.glb'},
  su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},
- ian:{name:'Lynh',age:'15 tuổi',h:1.60,file:'ian.vrm'},
+ ian:{name:'Lynh',age:'15 tuổi',h:1.60,file:'ian.glb'},
  kens:{name:'Hưng',age:'17 tuổi',h:1.70,file:'kens.glb'},
  minh:{name:'Minh',age:'34 tuổi',h:1.72,file:'minh.glb'},
  lan:{name:'Lan',age:'35 tuổi',h:1.64,file:'lan.glb'}};

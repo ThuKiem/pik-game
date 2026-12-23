@@ -10,7 +10,6 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SI
 export const LOAI = [
   [/^_(headers|routes\.json|worker\.js)$/, 'cấu hình Cloudflare Pages'],
   [/^sw\.js$/, 'service worker, ứng dụng không đăng ký'],
-  [/^ian\.glb$/, 'mô hình Lynh cũ, game nạp ian.vrm'],
   [/^world-tour-preview\.(html|mjs)$/, 'trang xem thử'],
   [/^do-may\.js$/, 'chế độ đo ?do=1'],
   [/(^|\/)NGUON\.md$|\.(py|map)$/, 'giấy tờ, công cụ'],
