@@ -27,7 +27,7 @@ async function chay(ra, tu, den, luong) {
     appendFileSync(ra, JSON.stringify({ ...x, ...r, loi: p.loi.slice(0, 3) }) + '\n'); } }));
   await br.close(); sv.close();
 }
-const ph = (a, n) => { if (!n) return '–'; const p = a / n, z = 1.96, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, w = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d, f = x => (x * 100).toFixed(0); return `${f(p)}% (${fMath.max(0, c - w)}–${f(Math.min(1, c + w))})`; };
+const ph = (a, n) => { if (!n) return '–'; const p = a / n, z = 1.96, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, w = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d, f = x => (x * 100).toFixed(0); return `${f(p)}% (${f(Math.max(0, c - w))}–${f(Math.min(1, c + w))})`; };
 export function baoCao(ds) {
   const T = [], tb = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0, hang = (ten, l) => { const h = l.filter(x => x.over), th = h.filter(x => x.score[0] > x.score[1]).length, d = l.flatMap(x => x.dai || []), pt = h.reduce((s, x) => [s[0] + x.score[0], s[1] + x.score[1]], [0, 0]); return `| ${ten} | ${l.length} | ${ph(th, h.length)} | ${ph(pt[0], pt[0] + pt[1])} | ${(tb(h.map(x => x.giay)) / 60).toFixed(1)} | ${tb(d).toFixed(1)} | ${Math.max(0, ...d)} |`; };
   const dau = c => [`| ${c} | Trận | Bên gần thắng | Điểm bên gần | Phút mỗi trận | Cú mỗi pha | Pha dài nhất |`, '|---|---|---|---|---|---|---|'], t = ds.filter(x => x.nhom === 'thuong');
