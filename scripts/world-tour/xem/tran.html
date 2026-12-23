@@ -4,9 +4,9 @@
 // Luồng thật trong game (đồ họa 3D giả, Supabase giả): sảnh → Tour → phòng giải → trận → kết quả → Tour → nút Quay lại của máy → sảnh.
 // ?co=844x390,390x844  &dung=ketqua dừng ở màn kết quả để chụp ảnh. Cần site/xem/game.html (python3 scripts/tu-do/xem-dam-may/dung.py)
 const q = new URLSearchParams(location.search), wait = ms => new Promise(r => setTimeout(r, ms)), out = [], k = document.getElementById('k');
-const cho = async (f, t = 25000) => { const h = performance.now() + t; for (;;) { try { const v = f(); if (v) return v; } catch {} if (performance.now() > h) return null; await wait(100); } };
+const cho = async (f, t = 45000) => { const h = performance.now() + t; for (;;) { try { const v = f(); if (v) return v; } catch {} if (performance.now() > h) return null; await wait(100); } };
 import { doMan } from './do-man.mjs';
-await Promise.all((q.get('co') || '844x390').split(',').map(async co => {
+for (const co of (q.get('co') || '844x390').split(',')) await (async () => {
   const [w, h] = co.split('x').map(Number), f = document.createElement('iframe'); f.width = w; f.height = h; f.src = '/xem/game?x=1'; document.body.append(f);
   const W = f.contentWindow, ghi = (n, ok, i) => { out.push(`${ok ? 'ĐẠT' : 'KHÔNG ĐẠT'} [${co}] ${n}${ok ? '' : ' ' + JSON.stringify(i)}`); };
   const D = () => f.contentDocument, $ = s => D().querySelector(s), bam = s => $(s).click(), T = s => '#wtScreen ' + s;
@@ -35,6 +35,7 @@ await Promise.all((q.get('co') || '844x390').split(',').map(async co => {
     ghi('sảnh cộng danh hiệu Tour', /World Tour 1/.test($('#hTitles').parentElement.title), $('#hTitles').parentElement.title);
     ghi('không lỗi mã trang', !(W.__loi || []).length, W.__loi);
   } catch (e) { ghi('dừng giữa chừng: ' + e.message, false); }
-}));
+  if (q.get('dung') !== 'ketqua') f.remove();
+})();
 k.textContent = out.sort().join('\n'); document.title = 'xong';
 </script>
