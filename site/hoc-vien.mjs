@@ -162,16 +162,34 @@ KHOA.smash={id:'smash',ten:'Smash',vi:'Đập bóng',hlv:'truu',icon:'smash',gio
  {id:'smash-6',so:6,ten:'Thi khoa',thi:true,...LE,can:[6,7,8,9],vt:TRUOC,hv:HLUOI,naps:['cao','cao','cao','caosau','cao','caosau','caosau','cao','caosau','caosau'],nut:['drive'],kind:'smash',vungs:[SAN,[-W/2,-.6,-L/2,0],[.6,W/2,-L/2,0]],ngan:'{can} trong 10 quả bổng khó dần',
   may:'Đưa bóng bổng, càng về sau càng sâu.',ban:'Lùi khi cần, đập vào ô vàng {lúc}.',dat:'{can} trong 10 quả đập vào ô vàng.',noi:'Đập vào ô vàng.'}]};
 
+// Đánh đôi: hai HLV bên kia, đồng đội máy cạnh bạn. p2, a2: chỗ đồng đội và HLV thứ hai; bóng HLV đưa nằm trong phần sân của bạn.
+const D4={dbl:true,vt:[1.35,K+.35],p2:[-1.35,K+.35],hv:[-1.3,-(K+.35)],a2:[1.3,-(K+.35)]},NUTDU=['dink','drop','drive','slice','lob'];
+KHOA.doi={id:'doi',ten:'Đôi',vi:'Đánh đôi',hlv:'moon',icon:'dmid',gioi:'Hai người một hàng: biết quả nào của mình, quả nào nhường.',loi:'Đứng ngang hàng với đồng đội, khe giữa sẽ kín.',bai:[
+ {id:'doi-1',so:1,ten:'Dink chéo cặp',...LE,...D4,can:[7,8,8,9],nap:'dink',nut:['dink'],vung:()=>[-W/2,0,-K,0],ngan:'{can} trong 10 quả dink chéo góc',
+  may:'HLV chéo góc dink sang chỗ bạn.',ban:'Dink, trượt ngón sang trái, thả {lúc}.',dat:'{can} trong 10 quả rơi vào nửa bếp chéo góc.',noi:'Dink chéo sang trái.'},
+ {id:'doi-2',so:2,ten:'Khe giữa',...LE,...D4,can:[5,6,7,8],vt:[1.35,K+2.2],p2:[-1.35,K+2.2],nap:'nong',nut:['drive','drop','dink'],vung:()=>[-1.1,1.1,-L/2,0],ngan:'{can} trong 10 quả vào giữa hai HLV',
+  may:'Hai HLV đứng sát bếp.',ban:'Trượt ngón về giữa sân để bóng đi giữa hai người.',dat:'{can} trong 10 quả rơi vào dải vàng giữa sân.',noi:'Đánh vào khe giữa.'},
+ {id:'doi-3',so:3,ten:'Ai đánh?',kieu:'chon',tong:12,can:[8,9,10,11],...D4,hv:[0,-(L/2-1.5)],nut:['dink','drop','drive','lob'],bien:[{nap:'nong',nut:NUTDU,vung:()=>SAN,sai:'Bóng của bạn'},{nap:'nong',nhuong:true,nut:NUTDU,vung:()=>SAN,sai:'Bóng của đồng đội, đừng bấm'}],ngan:'{can} trong 12 quả đánh hay nhường đúng',
+  may:'Đưa bóng lúc bên bạn, lúc bên đồng đội.',ban:'Đồng đội gọi “Của anh!” thì đánh, “Để em!” thì đừng bấm.',dat:'{can} trong 12 quả đánh đúng hoặc nhường đúng.',noi:'Nghe đồng đội gọi rồi mới bấm.'},
+ {id:'doi-4',so:4,ten:'Cùng lên, cùng lùi',kieu:'phoi',tong:8,can:[4,5,5,6],...D4,vt:[1.35,L/2-.55],p2:[-1.35,L/2-.55],nap:'sau',buoc:[{nut:['drop'],vung:()=>BEP,noi:'Drop rồi cùng lên'},{nap:'dink',nut:['dink'],vung:()=>BEP,noi:'Dink ở bếp'},{nap:'caosau',nut:['drive','lob'],vung:()=>SAN,noi:'Bóng bổng, cùng lùi!'}],ngan:'{can} trong 8 lượt lên rồi lùi',
+  may:'Trả vào bếp, rồi Lob qua đầu hai bạn.',ban:'Drop, tiến lên cùng đồng đội, Dink, rồi lùi lại đập hoặc Lob {lúc}.',dat:'{can} trong 8 lượt đủ ba cú.',noi:'Lên cùng nhau, lùi cùng nhau.'},
+ {id:'doi-5',so:5,ten:'Che sân cho đồng đội',...LE,...D4,can:[6,7,8,9],vt:[1.2,K+1.6],p2:[-2.6,K+.9],nap:'nong',lech:-1.35,nut:NUTDU.filter(k=>k!=='slice'),vung:()=>SAN,ngan:'{can} trong 10 quả che khoảng trống',
+  may:'Kéo đồng đội ra biên rồi đánh vào khoảng trống.',ban:'Chạy sang trái che khoảng trống, trả bóng vào sân {lúc}.',dat:'{can} trong 10 quả trả vào sân.',noi:'Đồng đội bị kéo ra biên, che khoảng trống.'},
+ {id:'doi-6',so:6,ten:'Thi khoa',thi:true,kieu:'dau',can:[5,7,7,7],...D4,nap:'dink',tra:'tuCho',nut:NUTDU,vung:()=>SAN,ngan:'Thắng cặp HLV, chạm {can}',
+  may:'Hai HLV đứng lưới, dồn bóng về phía bạn.',ban:'Dink kiên nhẫn, đánh vào khe giữa, bóng bổng thì đập.',dat:'Được {can} điểm trước cặp HLV.',noi:'Đấu thật với cặp HLV.'}]};
+
 // ---------- 5 cấp, kỳ thi lên cấp, kiểm tra đầu vào ----------
 export const CAP=[null,{ten:'Tập sự',vi:'2.0–2.5'},{ten:'Cơ bản',vi:'2.5–3.0'},{ten:'Trung cấp',vi:'3.0–3.5'},{ten:'Nâng cao',vi:'3.5–4.5'},{ten:'Chuyên nghiệp',vi:'4.5–5.5'}];
 export const CAPBAI=[0,1,1,2,3,3,4]; // bài số 1..6 của mỗi khoa mở từ cấp nào
-export const DKTHI={1:{dong:8},2:{dong:18},3:{dong:30,bac:12}}; // số huy chương cần có để được thi
-export const KYTHI={1:{lv:'mid',phan:['cap-1a']},2:{lv:'mid',phan:['cap-2a','cap-2b']},3:{lv:'hard',phan:['cap-3a','cap-3b']}};
+export const DKTHI={1:{dong:8},2:{dong:18},3:{dong:30,bac:12},4:{bac:30},5:{bac:45,vang:10}}; // số huy chương cần có để được thi
+export const KYTHI={1:{lv:'mid',phan:['cap-1a']},2:{lv:'mid',phan:['cap-2a','cap-2b']},3:{lv:'hard',phan:['cap-3a','cap-3b']},4:{lv:'hard',phan:['cap-4a','cap-4b']},5:{lv:'pro',phan:['cap-5a','cap-5b']}};
 const B_DINK={vt:SATLUOI,hv:HLUOI,nap:'dink',nut:['dink'],vung:()=>BEP,lenh:'DINK',sai:'Lệnh là Dink'},B_DROP={vt:CUOI,hv:HLUOI,nap:'sau',nut:['drop'],vung:()=>BEP,lenh:'DROP',sai:'Lệnh là Drop'},B_DRIVE={vt:GIUA,hv:HCUOI,nap:'giua',nut:['drive'],vung:()=>SAN,lenh:'DRIVE',sai:'Lệnh là Drive'},
  B_SLICE={vt:GIUA,hv:HCUOI,nap:'giua',nut:['slice'],vung:()=>SAN,lenh:'SLICE',sai:'Lệnh là Slice'},B_LOB={vt:SATLUOI,hv:HLUOI,nap:'dink',nut:['lob'],vung:()=>LOBSAU,lenh:'LOB',sai:'Lệnh là Lob'},B_SMASH={vt:TRUOC,hv:HCUOI,nap:'cao',nut:['drive'],kind:'smash',vung:()=>SAN,lenh:'SMASH: Drive',sai:'Bóng cao, nhấn Drive'};
 const CH_DROP={vt:CUOI,hv:HLUOI,nap:'sau',buoc:[{nut:['drop'],vung:()=>BEP,noi:'Drop vào bếp'},{nap:'dink',nut:['dink'],vung:()=>BEP,noi:'Dink!'},{nap:'cao',nut:['drive'],vung:()=>SAN,noi:'Bóng cao, Smash!'}]},
  CH_DRIVE={vt:GIUA,hv:HLUOI,nap:'giua',buoc:[{nut:['drive'],vung:()=>SAN,noi:'Drive!'},{nap:'cao',nut:['drive'],vung:()=>SAN,noi:'Bóng cao, Smash!'}]},
  CH_LOB={vt:SATLUOI,hv:HLUOI,nap:'dink',buoc:[{nut:['dink'],vung:()=>BEP,noi:'Dink trước'},{nap:'dink',nut:['lob'],vung:()=>LOBSAU,noi:'Lob!'},{nap:'cao',nut:['drive'],vung:()=>SAN,noi:'Bóng cao, Smash!'}]};
+const CH_SLICE={vt:GIUA,hv:HCUOI,nap:'thap',buoc:[{nut:['slice'],vung:()=>SAN,noi:'Slice bóng thấp'},{nap:'nong',nut:['drop','dink'],vung:()=>BEP,noi:'Drop vào bếp'},{nap:'cao',nut:['drive'],vung:()=>SAN,noi:'Bóng cao, Smash!'}]},
+ CH_CHAN={vt:SAUBEP,hv:HLUOI,nap:'than',buoc:[{nut:['drive','dink'],vole:true,vung:()=>SAN,noi:'Chặn!'},{nap:'than',nut:['drive','dink'],vole:true,vung:()=>SAN,noi:'Chặn tiếp!'},{nap:'cao',nut:['drive'],vung:()=>SAN,noi:'Bóng cao, Smash!'}]};
 const DAUHLV={kieu:'dau',vt:GIUA,hv:HLUOI,nap:'giua',tra:'tuCho',nut:['dink','drop','drive','slice','lob'],vung:()=>SAN,nam:true,may:'Đánh trả mọi quả vào tầm.',ban:'Dùng mọi cú đã học. Lên lưới khi có thể, đổi hướng để ép lỗi.',noi:'Đấu thật với HLV trưởng.'};
 export const THI=[
  {id:'xep',ten:'Kiểm tra đầu vào',kieu:'chon',tong:15,can:[9,9,9,9],nam:true,nut:['dink','drop','drive','slice','lob'],bien:[B_DINK,B_DROP,B_DRIVE,B_SLICE,B_LOB,B_SMASH],ngan:'15 bóng để xếp cấp',may:'Gọi tên cú trước mỗi quả.',ban:'Đánh đúng cú HLV gọi {lúc}.',dat:'Đúng từ 9 quả vào Cấp 2, từ 13 quả vào Cấp 3.',noi:'Đánh đúng cú HLV gọi.'},
@@ -179,9 +197,17 @@ export const THI=[
  {id:'cap-2a',ten:'Thi lên Cấp 3',kieu:'chon',tong:20,can:[14,14,14,14],nam:true,nut:['dink','drop','drive','slice','lob'],bien:[B_DINK,B_DROP,B_DRIVE,B_SLICE,B_LOB,B_SMASH],ngan:'{can} trong 20 bóng, trộn 6 cú',may:'Gọi một trong sáu cú.',ban:'Đánh đúng cú HLV gọi {lúc}.',dat:'{can} trong 20 quả đúng cú và đúng chỗ.',noi:'Đánh đúng cú HLV gọi.'},
  {...DAUHLV,id:'cap-2b',ten:'Thi lên Cấp 3',can:[5,5,5,5],ngan:'Thắng HLV trưởng, chạm {can}',dat:'Được {can} điểm trước HLV trưởng.'},
  {id:'cap-3a',ten:'Thi lên Cấp 4',kieu:'phoi',tong:9,can:[6,6,6,6],bien:[CH_DROP,CH_DRIVE,CH_LOB],nut:['dink','drop','drive','lob'],ngan:'{can} trong 9 lượt, 3 tình huống',may:'Đổi tình huống sau mỗi lượt.',ban:'Làm theo chữ hiện trên màn: Drop, Drive hoặc Dink rồi Lob, sau đó dứt điểm.',dat:'{can} trong 9 lượt đánh đủ chuỗi cú.',noi:'Làm theo chữ hiện trên màn.'},
- {...DAUHLV,id:'cap-3b',ten:'Thi lên Cấp 4',can:[7,7,7,7],ngan:'Thắng HLV trưởng, chạm {can}',dat:'Được {can} điểm trước HLV trưởng.'}];
+ {...DAUHLV,id:'cap-3b',ten:'Thi lên Cấp 4',can:[7,7,7,7],ngan:'Thắng HLV trưởng, chạm {can}',dat:'Được {can} điểm trước HLV trưởng.'},
+ {id:'cap-4a',ten:'Thi lên Cấp 5',kieu:'phoi',tong:12,can:[8,8,8,8],nam:true,bien:[CH_DROP,CH_DRIVE,CH_LOB,CH_SLICE],nut:['dink','drop','drive','slice','lob'],ngan:'{can} trong 12 lượt, 4 tình huống',may:'Đổi tình huống sau mỗi lượt.',ban:'Làm theo chữ hiện trên màn, đánh đủ chuỗi cú.',dat:'{can} trong 12 lượt đánh đủ chuỗi cú.',noi:'Làm theo chữ hiện trên màn.'},
+ {...DAUHLV,id:'cap-4b',ten:'Thi lên Cấp 5',can:[11,11,11,11],ngan:'Thắng HLV trưởng, chạm {can}',dat:'Được {can} điểm trước HLV trưởng.'},
+ {id:'cap-5a',ten:'Thi tốt nghiệp',kieu:'phoi',tong:15,can:[10,10,10,10],nam:true,bien:[CH_DROP,CH_DRIVE,CH_LOB,CH_SLICE,CH_CHAN],nut:['dink','drop','drive','slice','lob'],ngan:'{can} trong 15 lượt, 5 tình huống',may:'Đổi tình huống sau mỗi lượt.',ban:'Làm theo chữ hiện trên màn, đánh đủ chuỗi cú.',dat:'{can} trong 15 lượt đánh đủ chuỗi cú.',noi:'Làm theo chữ hiện trên màn.'},
+ {...DAUHLV,id:'cap-5b',ten:'Thi tốt nghiệp',can:[5,5,5,5],tran:2,ngan:'Thắng 2 trong 3 trận chạm {can}',dat:'Thắng 2 trong 3 trận, mỗi trận chạm {can}.'}];
+// giáo án ngày: khởi động, sửa điểm yếu (một bài của khoa), tình huống
+export const NGAY=[
+ {id:'ngay-kd',ten:'Khởi động',kieu:'le',tong:8,can:[5,5,5,5],vt:SATLUOI,hv:HLUOI,nap:'dink',nut:['dink','drop','drive','lob'],vung:()=>SAN,ngan:'8 bóng canh nhịp',may:'Dink đều sang chỗ bạn.',ban:'Đánh cú nào cũng được, chỉ cần đúng nhịp.',dat:'{can} trong 8 quả vào sân.',noi:'Khởi động: canh cho đúng nhịp.'},
+ {id:'ngay-th',ten:'Tình huống',kieu:'phoi',tong:5,can:[2,3,3,3],nam:true,bien:[CH_DROP,CH_DRIVE,CH_LOB,CH_SLICE,CH_CHAN],nut:['dink','drop','drive','slice','lob'],ngan:'{can} trong 5 pha bóng ghép',may:'Đổi tình huống sau mỗi lượt.',ban:'Làm theo chữ hiện trên màn, đánh đủ chuỗi cú.',dat:'{can} trong 5 lượt đánh đủ chuỗi cú.',noi:'Làm theo chữ hiện trên màn.'}];
 
-export const BAI=Object.fromEntries(Object.values(KHOA).flatMap(k=>k.bai.map(b=>[b.id,{...b,khoa:k.id,nam:!!(k.nam||b.nam)}])).concat(THI.map(b=>[b.id,{...b,khoa:'cap',so:0}])));
+export const BAI=Object.fromEntries(Object.values(KHOA).flatMap(k=>k.bai.map(b=>[b.id,{...b,khoa:k.id,nam:!!(k.nam||b.nam)}])).concat(THI.map(b=>[b.id,{...b,khoa:'cap',so:0}]),NGAY.map(b=>[b.id,{...b,khoa:'ngay',so:0}])));
 
 // mục tiêu tăng theo mức: can và luot là mảng [Dễ, Vừa, Khó, Pro]; chu() điền số vào câu mô tả
 export const muc=(b,lv,k='can')=>b[k]&&b[k][Math.max(0,MUC.indexOf(lv))];
@@ -193,8 +219,8 @@ export const chu=(b,k,lv)=>b[k].replace('{can}',muc(b,lv)).replace('{luot}',muc(
 // hong(why): người chơi mất bóng; hlvHong(): HLV mất bóng. Trả {ok,why}
 export function taoLuot(bai,lv='mid',rng=Math.random){
  const b=typeof bai==='string'?BAI[bai]:bai,H=HLV[lv]||HLV.mid,r=()=>rng()*2-1;
- const s={bai:b,can:muc(b,lv),luotCan:muc(b,lv,'luot'),lv,n:0,dat:0,chuoi:0,dai:0,luot:0,ta:0,hlv:0,cham:[],ket:[],log:[],xong:false,qua:false,phia:rng()<.5?-1:1,nhip:0,cao:0,laCao:false};
- const iM=Math.max(0,MUC.indexOf(lv)),bong=(loai,xa,px=0)=>{s.loai=loai;const q=BONG[loai]||BONG.sau,m=q.quanh?px+r()*q.quanh:xa?(rng()<.5?-1:1)*(.75+.25*rng())*Math.min(2.3,H.rong*q.x+.6):H.than&&loai==='dink'&&rng()<H.than?px:r()*H.rong*q.x;
+ const s={bai:b,can:muc(b,lv),luotCan:muc(b,lv,'luot'),lv,n:0,dat:0,chuoi:0,dai:0,luot:0,ta:0,hlv:0,cham:[],ket:[],log:[],xong:false,qua:false,phia:rng()<.5?-1:1,nhip:0,cao:0,laCao:false,tr:[0,0]};
+ const iM=Math.max(0,MUC.indexOf(lv)),bong=(loai,xa,px=0)=>{s.loai=loai;const q=BONG[loai]||BONG.sau,m=q.quanh?px+r()*q.quanh:b.dbl?(s.ke&&s.ke.nhuong?b.p2[0]:px+(b.lech||0))+r()*(loai==='nong'?.4:.55):xa?(rng()<.5?-1:1)*(.75+.25*rng())*Math.min(2.3,H.rong*q.x+.6):H.than&&loai==='dink'&&rng()<H.than?px:r()*H.rong*q.x;
   return{tx:m,tz:q.z[0]+(q.z[1]-q.z[0])*rng(),T:q.T[iM]*(.96+.08*rng()),w:q.w,cao:loai==='cao'||loai==='caosau'}};
  // tình huống của quả kế tiếp: ô vàng (vungs) hoặc biến thể (bien), không lặp quá hai lần liền
  let tr=-1,lap=0;const chonKe=n=>{let i=Math.floor(rng()*n);if(i===tr&&++lap>=2)i=(i+1+Math.floor(rng()*(n-1)))%n;if(i!==tr)lap=0;tr=i;return i};
@@ -208,7 +234,7 @@ export function taoLuot(bai,lv='mid',rng=Math.random){
  const het=()=>{
   if(['le','huong','cho','chon','phoi'].includes(b.kieu)){if(s.n>=b.tong){s.xong=true;s.qua=s.dat>=s.can}}
   else if(b.kieu==='giang'||b.kieu==='chuoi'){if(s.dai>=s.can)s.xong=s.qua=true;else if(s.luot>=s.luotCan)s.xong=true}
-  else if(s.ta>=s.can||s.hlv>=s.can){s.xong=true;s.qua=s.ta>s.hlv}};
+  else if(s.ta>=s.can||s.hlv>=s.can){if(b.tran){s.tr[s.ta>s.hlv?0:1]++;if(Math.max(...s.tr)<b.tran){s.ta=s.hlv=0;return}s.qua=s.tr[0]>s.tr[1]}else s.qua=s.ta>s.hlv;s.xong=true}};
  const dem=ok=>{s.n++;if(ok)s.dat++;s.ket.push(ok);chuanBi()};
  chuanBi();
  s.nut=()=>moi?(buoc().nut&&b.kieu==='phoi'?buoc().nut:b.nut):b.kieu==='cho'?['dink','drive']:['dink'];
@@ -233,13 +259,14 @@ export function taoLuot(bai,lv='mid',rng=Math.random){
   if(b.kieu==='cho'){if(--s.cao<=0){s.laCao=true;if(b.lob)return{...dink(r()*.8),bao:'HLV áp lưới!',ap:true};return{bao:'Bóng cao!',tx:r()*.9,tz:K+1.5+rng()*.8,T:({easy:1.75,mid:1.6,hard:1.5,pro:1.42})[lv]||1.6,w:0,cao:true}}return dink(rong(px))}
   if(b.kieu==='thi'&&rng()<H.loi+Math.max(0,xa-.8)*H.met)return rng()<.55?{hong:'dai',tx:r()*1.2,tz:K+.55+rng()*.9,T:H.T*1.12,w:0}:{hong:'luoi'};
   if(b.kieu==='phoi'){const q=bong(buoc().nap||b.nap,false,px);return{...q,bao:buoc().noi}}
-  if(b.kieu==='dau'){if(rng()<H.loi*.8+Math.max(0,xa-.8)*H.met)return rng()<.5?{hong:'dai',tx:r()*1.2,tz:L/2+.5+rng()*.8,T:1.5,w:0}:{hong:'luoi'};const T=b.tra==='tuCho'?(pz<K+1.5?['dink','dink','dink','nong']:['giua','sau']):b.tra;return bong(T[Math.floor(rng()*T.length)],false,px)}
+  if(b.kieu==='dau'){if(rng()<H.loi*(b.dbl?1.7:.8)+Math.max(0,xa-.8)*H.met)return rng()<.5?{hong:'dai',tx:r()*1.2,tz:L/2+.5+rng()*.8,T:1.5,w:0}:{hong:'luoi'};const T=b.tra==='tuCho'?(pz<K+1.5?['dink','dink','dink','nong']:['giua','sau']):b.tra;return bong(T[Math.floor(rng()*T.length)],false,px)}
   return dink(rong(px))};
  s.cu=c=>{
   const ghi=(ok,why,tiep)=>{s.log.push({...c,ok,why});return{ok,why,tiep}};
   const bep=c.trong&&Math.abs(c.z)<=K+.03,ngoai=!c.trong?'Ra ngoài':'Dài quá vùng bếp';
   if(c.trong)s.cham.push({x:c.x,z:c.z,ok:true});
   const saiO=()=>{if(c.trong&&s.cham.length)s.cham.at(-1).ok=false};
+  if(s.ke&&s.ke.nhuong){const why=s.ke.sai;saiO();dem(false);het();return ghi(false,why,false)}
   if(moi&&b.kieu!=='cho'){const q=buoc(),nhom={dink:'n',drop:'n',drive:'m',smash:'m'},nut=q.nut||b.nut,vl=vole(),dung=(vl==null||c.vole==null||vl===c.vole)&&(!q.kind||c.kind===q.kind)&&nut.some(k=>k===c.kind||(lv==='easy'?nhom[k]&&nhom[k]===nhom[c.kind]:k==='drive'&&c.kind==='smash')),v=s.oVang?o(s.oVang):o(q.vung||b.vung),giao=b.giao===0&&s.b===0;
    const thap=b.cao==null||c.kind==='smash'||c.net==null||c.net<=LUOI+b.cao,trungO=trong(c,v),ok=dung&&c.trong&&trungO&&thap;
    const why=ok?'':giao&&!trong(c,hop(s))?'Giao hỏng':vl&&c.vole===false?'Bóng đã nảy, phải chặn trước':vl===false&&c.vole?'Phải chờ bóng nảy':!dung?(q.sai||(q.kind==='smash'?'Chưa phải cú Smash':'Chưa đúng cú')):!c.trong?'Ra ngoài':!trungO?(v===BEP?'Dài quá vùng bếp':'Chưa vào ô vàng'):'Bóng cao quá';if(!ok)saiO();
@@ -267,13 +294,16 @@ export function taoLuot(bai,lv='mid',rng=Math.random){
  s.hong=(why,g)=>{s.log.push({ok:false,why,grade:g,mat:true});
   if(b.kieu==='giang'||b.kieu==='chuoi'){s.luot++;s.chuoi=0}else if(b.kieu==='thi'||b.kieu==='dau'){s.hlv++;s.ket.push(false)}else{dem(false);if(b.id==='dink-2'||b.kieu==='huong')doiPhia()}
   het();return{ok:false,why}};
+ // bóng của đồng đội: không bấm là đúng
+ s.nhuong=bam=>{const ok=!bam,why=ok?'':s.ke.sai;s.log.push({ok,why});dem(ok);het();return{ok,why}};
+ s.choVole=()=>vole()===true;
  s.hlvHong=()=>{if(b.kieu==='phoi'&&s.b>0){dem(true);het();return{ok:true,why:'HLV không đỡ được'}}
   if(b.kieu==='thi'||b.kieu==='dau'){s.ta++;s.ket.push(true);het();return{ok:true,why:'HLV đánh hỏng'}}return{ok:null,why:'HLV đánh hỏng'}};
  s.dong=()=>{ // chữ và dãy chấm trên khung bài
   if(b.kieu==='giang'||b.kieu==='chuoi')return{dem:'Lượt '+Math.min(s.luot+1,s.luotCan)+'/'+s.luotCan,phu:'Chuỗi '+s.chuoi+' · dài nhất '+s.dai,cham:Array.from({length:s.can},(_,i)=>i<s.chuoi?'ok':i===s.chuoi?'now':'')};
-  if(b.kieu==='thi'||b.kieu==='dau')return{dem:s.ta+' – '+s.hlv,phu:'Chạm '+s.can+' trước là đạt',cham:Array.from({length:s.can},(_,i)=>i<s.ta?'ok':i<s.hlv?'no':'')};
+  if(b.kieu==='thi'||b.kieu==='dau')return{dem:s.ta+' – '+s.hlv,phu:b.tran?'Trận '+(s.tr[0]+s.tr[1]+(s.xong?0:1))+' · trận thắng '+s.tr[0]+' – '+s.tr[1]:'Chạm '+s.can+' trước là đạt',cham:Array.from({length:s.can},(_,i)=>i<s.ta?'ok':i<s.hlv?'no':'')};
   return{dem:(b.kieu==='huong'?'Cú ':b.kieu==='phoi'?'Lượt ':'Bóng ')+Math.min(s.n+1,b.tong)+'/'+b.tong,phu:'Đúng '+s.dat+' · cần '+s.can,cham:Array.from({length:b.tong},(_,i)=>i<s.ket.length?(s.ket[i]?'ok':'no'):i===s.n?'now':'')}};
- s.diem=()=>b.kieu==='giang'||b.kieu==='chuoi'?s.dai:b.kieu==='thi'||b.kieu==='dau'?s.ta:s.dat;
+ s.diem=()=>b.kieu==='giang'||b.kieu==='chuoi'?s.dai:b.tran?s.tr[0]:b.kieu==='thi'||b.kieu==='dau'?s.ta:s.dat;
  return s}
 
 // ---------- tiến độ và huy chương ----------
@@ -281,14 +311,18 @@ export function taoLuot(bai,lv='mid',rng=Math.random){
 export const rong=()=>({v:1,cap:1,b:{}});
 const BAIKHOA=()=>Object.values(KHOA).flatMap(k=>k.bai);
 export function chuanHoa(d){const o=rong();if(!d||typeof d!=='object'||!d.b||typeof d.b!=='object')return o;
- o.cap=Math.min(5,Math.max(1,Math.floor(+d.cap||1)));if(d.xep)o.xep=1;
+ o.cap=Math.min(5,Math.max(1,Math.floor(+d.cap||1)));if(d.xep)o.xep=1;if(d.tn)o.tn=1;
+ const sn=v=>Math.max(0,Math.floor(+v||0)),dem=(x,n)=>Object.fromEntries(Object.entries(x&&typeof x==='object'?x:{}).filter(([,v])=>+v>0).slice(0,n).map(([k,v])=>[String(k).slice(0,40),sn(v)])),NG=/^\d{4}-\d\d-\d\d$/;
+ if(d.loi&&typeof d.loi==='object')o.loi=Object.fromEntries(Object.keys(d.loi).filter(k=>NG.test(k)).sort().slice(-7).map(k=>[k,Object.fromEntries(Object.entries(dem(d.loi[k],12)).filter(([a])=>KHOA[a]))]));
+ if(d.so&&typeof d.so==='object')o.so=Object.fromEntries(Object.keys(d.so).filter(k=>NG.test(k)&&d.so[k]).sort().slice(-12).map(k=>{const x=d.so[k];return[k,{cu:sn(x.cu),dung:sn(x.dung),nhip:sn(x.nhip),chuan:sn(x.chuan),som:sn(x.som),muon:sn(x.muon),cm:sn(x.cm),nc:sn(x.nc),loi:dem(x.loi,14)}]}));
+ if(d.ngay&&NG.test(d.ngay.d)&&BAI[d.ngay.bai]?.so)o.ngay={d:d.ngay.d,bai:d.ngay.bai,p:Math.min(3,sn(d.ngay.p))};if(sn(d.nx))o.nx=sn(d.nx);
  for(const{id}of BAIKHOA()){const x=d.b[id];if(!x||typeof x!=='object')continue;const so=v=>Math.max(0,Math.floor(+v||0));
-  o.b[id]={h:Math.min(4,so(x.h)),d:{mid:so(x.d?.mid),hard:so(x.d?.hard),pro:so(x.d?.pro)},ng:(Array.isArray(x.ng)?x.ng:[]).map(String).slice(0,3),tot:Object.fromEntries(MUC.filter(m=>x.tot?.[m]!=null).map(m=>[m,so(x.tot[m])])),n:so(x.n)}}
+  o.b[id]={h:Math.min(4,so(x.h)),d:{mid:so(x.d?.mid),hard:so(x.d?.hard),pro:so(x.d?.pro)},ng:(Array.isArray(x.ng)?x.ng:[]).map(String).slice(0,3),tot:Object.fromEntries(MUC.filter(m=>x.tot?.[m]!=null).map(m=>[m,so(x.tot[m])])),n:so(x.n),...(NG.test(x.l)?{l:x.l}:{})}}
  return o}
 // Đạt ở mức cao thì tính luôn cho các mức thấp hơn. Vàng cần 3 lượt, có ít nhất 2 ngày khác nhau.
 export function ghiLuot(data,id,lv,qua,diem,ngay){
  const o=chuanHoa(data),x=o.b[id]||(o.b[id]={h:0,d:{mid:0,hard:0,pro:0},ng:[],tot:{},n:0}),truoc=x.h,m=MUC.indexOf(lv);
- x.n++;x.tot[lv]=Math.max(x.tot[lv]||0,diem);
+ x.n++;if(ngay)x.l=ngay;x.tot[lv]=Math.max(x.tot[lv]||0,diem);
  if(qua){for(const k of['mid','hard','pro'])if(MUC.indexOf(k)<=m)x.d[k]++;
   if(lv==='pro'&&!x.ng.includes(ngay))x.ng=[...x.ng,ngay].slice(-3);
   const h=x.d.pro>=CAN[4]&&x.ng.length>=2?4:x.d.hard>=CAN[3]?3:x.d.mid>=CAN[2]?2:1;x.h=Math.max(x.h,h)}
@@ -301,11 +335,11 @@ export function buocToi(data,id){const x=chuanHoa(data).b[id]||{h:0,d:{mid:0,har
 const NANG=[0,.12,.38,.68,1];
 export function trinhDo(data,khoa){const b=KHOA[khoa].bai,o=chuanHoa(data);return Math.round((2+3.5*b.reduce((a,x)=>a+NANG[o.b[x.id]?.h||0],0)/b.length)*10)/10}
 // bài mở theo cấp; bài đã có huy chương thì luôn mở
-export const moBai=(data,id)=>{const o=chuanHoa(data),b=BAI[id];return b.khoa==='cap'||o.cap>=CAPBAI[b.so]||(o.b[id]?.h||0)>0};
+export const moBai=(data,id)=>{const o=chuanHoa(data),b=BAI[id];return !KHOA[b.khoa]||o.cap>=CAPBAI[b.so]||(o.b[id]?.h||0)>0};
 export const demHuy=(data,h)=>Object.values(chuanHoa(data).b).filter(x=>x.h>=h).length;
 // điều kiện thi lên cấp: {cap, can:[{ten, co, can}], du}
-export function duThi(data){const c=chuanHoa(data).cap,k=DKTHI[c];if(!k)return null;
- const can=[k.dong&&{ten:'Đồng',co:demHuy(data,2),can:k.dong},k.bac&&{ten:'Bạc',co:demHuy(data,3),can:k.bac}].filter(Boolean);return{cap:c,can,du:can.every(x=>x.co>=x.can)}}
+export function duThi(data){const c=chuanHoa(data).cap,k=DKTHI[c];if(!k||c===5&&chuanHoa(data).tn)return null;
+ const can=[k.dong&&{ten:'Đồng',co:demHuy(data,2),can:k.dong},k.bac&&{ten:'Bạc',co:demHuy(data,3),can:k.bac},k.vang&&{ten:'Vàng',co:demHuy(data,4),can:k.vang}].filter(Boolean);return{cap:c,can,du:can.every(x=>x.co>=x.can)}}
 export const xepCap=dung=>dung>=13?3:dung>=9?2:1;
 export const lenCap=(data,cap,xep)=>{const o=chuanHoa(data);o.cap=Math.max(o.cap,Math.min(5,cap));if(xep)o.xep=1;return o};
 export const khoaYeu=data=>Object.keys(KHOA).sort((a,b)=>trinhDo(data,a)-trinhDo(data,b))[0];
@@ -313,11 +347,33 @@ export const khoaYeu=data=>Object.keys(KHOA).sort((a,b)=>trinhDo(data,a)-trinhDo
 export function hocTiep(data){const o=chuanHoa(data),ds=Object.keys(KHOA);for(const h of[2,3,4]){const x=ds.map((k,i)=>({k,i,b:KHOA[k].bai.find(y=>moBai(o,y.id)&&(o.b[y.id]?.h||0)<h)})).filter(x=>x.b).sort((a,b)=>a.b.so-b.b.so||a.i-b.i)[0];if(x)return x.b.id}return'dink-1'}
 export const baiKe=(data,khoa)=>{const o=chuanHoa(data),b=KHOA[khoa].bai.filter(x=>moBai(o,x.id));for(const h of[2,3,4]){const x=b.find(y=>(o.b[y.id]?.h||0)<h);if(x)return x.id}return b[0].id};
 
+// ---------- giáo án ngày và sổ tay ----------
+// data.loi {ngày:{khoa:số lỗi}} giữ 7 ngày, data.so {thứ Hai đầu tuần:{...}} giữ 12 tuần, data.ngay {d, bai, p: số phần đã xong}, data.nx số ngày tập đủ
+const luiNgay=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')-n*864e5).toISOString().slice(0,10);
+export const dauTuan=d=>luiNgay(d,(new Date(d+'T00:00:00Z').getUTCDay()+6)%7);
+export function ghiLoi(data,ngay,khoa,n=1){const o=chuanHoa(data);if(!KHOA[khoa]||!(n>0))return o;o.loi=o.loi||{};const x=o.loi[ngay]=o.loi[ngay]||{};x[khoa]=(x[khoa]||0)+n;return chuanHoa(o)}
+export function ghiSo(data,ngay,luot){const w=dauTuan(ngay),k=luot.bai.khoa,sai=luot.log.filter(c=>!c.ok);let o=chuanHoa(data);if(KHOA[k])o=ghiLoi(o,ngay,k,sai.length);
+ o.so=o.so||{};const x=o.so[w]=o.so[w]||{cu:0,dung:0,nhip:0,chuan:0,som:0,muon:0,cm:0,nc:0,loi:{}};
+ for(const c of luot.log){x.cu++;if(c.ok)x.dung++;else if(c.why)x.loi[c.why]=(x.loi[c.why]||0)+1;if(c.grade){x.nhip++;if(c.grade==='ok')x.chuan++;else if(c.grade==='early')x.som++;else if(c.grade==='late')x.muon++}if(c.net!=null){x.cm+=Math.round(Math.max(0,c.net-LUOI)*100);x.nc++}}
+ x.loi=Object.fromEntries(Object.entries(x.loi).sort((a,b)=>b[1]-a[1]).slice(0,14));return chuanHoa(o)}
+// khoa có nhiều lỗi nhất trong 3 ngày gần đây (cả bài tập lẫn trận với máy); chưa đủ dữ liệu thì null
+export function khoaLoi(data,ngay){const o=chuanHoa(data),t={};for(let i=0;i<3;i++)for(const[k,n]of Object.entries(o.loi?.[luiNgay(ngay,i)]||{}))t[k]=(t[k]||0)+n;const a=Object.entries(t).sort((x,y)=>y[1]-x[1])[0];return a&&a[1]>=3?{khoa:a[0],n:a[1]}:null}
+export function giaoAn(data,ngay){const o=chuanHoa(data);if(o.ngay&&o.ngay.d===ngay)return o.ngay;const y=khoaLoi(o,ngay);return{d:ngay,bai:y?baiKe(o,y.khoa):hocTiep(o),p:0}}
+export const phanNgay=g=>g.p>=3?null:['ngay-kd',g.bai,'ngay-th'][g.p];
+// xong một phần giáo án: đúng phần đang chờ thì sang phần kế, đạt hay không đều tính
+export function xongPhan(data,ngay,id){const o=chuanHoa(data),g=giaoAn(o,ngay);if(phanNgay(g)!==id)return o;o.ngay={...g,p:g.p+1};if(o.ngay.p===3)o.nx=(o.nx||0)+1;return o}
+export const canOn=(data,id,ngay)=>{const x=chuanHoa(data).b[id];return!!(x&&x.h&&x.h<4&&x.l&&x.l<luiNgay(ngay,14))};
+export const baiOn=data=>Object.keys(KHOA).sort((a,b)=>trinhDo(data,a)-trinhDo(data,b)).slice(0,2).map(k=>baiKe(data,k));
+export const totNghiep=data=>{const o=chuanHoa(data);o.tn=1;return o};
+// bài lẻ của Học viện cũ đạt từ 2 sao được tính là Đã học
+const CU={dink:'dink-1',drop:'drop-1',drive:'drive-1',lob:'lob-1',smash:'smash-1',volley:'volley-1',serve:'serve-1',ret:'ret-1',ddink:'doi-1',dmid:'doi-2',dcall:'doi-3'};
+export function chuyenCu(data,sao){const o=chuanHoa(data);for(const k in CU)if((sao?.[k]||0)>=2&&!(o.b[CU[k]]?.h>0))o.b[CU[k]]={h:1,d:{mid:0,hard:0,pro:0},ng:[],tot:{},n:0,...o.b[CU[k]],h:1};return chuanHoa(o)}
+
 // ---------- HLV nhận xét: chọn lỗi rõ nhất của lượt ----------
 export function nhanXet(s){
  const cu=s.log,n=cu.length;if(!n)return'Chưa có cú nào để nhận xét. Thử lại nhé.';
  const dem=f=>cu.filter(f).length,som=dem(c=>c.grade==='early'),muon=dem(c=>c.grade==='late'),cao=dem(c=>c.why==='Bóng cao quá'),dai=dem(c=>c.why==='Dài quá vùng bếp'||c.why==='Ra ngoài'),
-  khong=dem(c=>c.why==='Chưa bấm'),voi=dem(c=>c.why==='Tấn công quá sớm'),lo=dem(c=>c.why==='Bỏ lỡ bóng cao'),sai=dem(c=>['Sai bên','Chưa sát biên','Chưa vào ô vàng'].includes(c.why)),chon=dem(c=>/nên (Lob|Dink|Drive|Drop)|^Lệnh là|^Chưa đúng cú/.test(c.why||'')),lobSom=dem(c=>c.why==='Lob quá sớm'),lobLo=dem(c=>c.why==='Lỡ dịp Lob'),giaoH=dem(c=>c.why==='Giao hỏng'),nayR=dem(c=>c.why==='Bóng đã nảy, phải chặn trước'),xaBong=dem(c=>c.why==='Chưa đánh tới bóng'),dink=/^dink/.test(s.bai.id),
+  khong=dem(c=>c.why==='Chưa bấm'),voi=dem(c=>c.why==='Tấn công quá sớm'),lo=dem(c=>c.why==='Bỏ lỡ bóng cao'),sai=dem(c=>['Sai bên','Chưa sát biên','Chưa vào ô vàng'].includes(c.why)),nhg=dem(c=>/^Bóng của đồng đội/.test(c.why||'')),chon=dem(c=>/nên (Lob|Dink|Drive|Drop)|^Lệnh là|^Chưa đúng cú/.test(c.why||'')),lobSom=dem(c=>c.why==='Lob quá sớm'),lobLo=dem(c=>c.why==='Lỡ dịp Lob'),giaoH=dem(c=>c.why==='Giao hỏng'),nayR=dem(c=>c.why==='Bóng đã nảy, phải chặn trước'),xaBong=dem(c=>c.why==='Chưa đánh tới bóng'),dink=/^dink/.test(s.bai.id),
   roi=s.cham,phai=roi.filter(p=>p.x>.3).length,trai=roi.filter(p=>p.x<-.3).length;
  const y=[
   [khong*3,`Có ${khong} quả bạn chưa bấm. Bóng qua lưới là chuẩn bị nút ngay.`],
@@ -325,6 +381,7 @@ export function nhanXet(s){
   [lo*2.5,`${lo} lần có bóng cao mà bạn vẫn dink. Thấy bóng bổng thì nhấn Drive.`],
   [sai*2,`${sai} cú chưa vào ô vàng. Trượt ngón xa hơn một chút về phía ô.`],
   [chon*2.5,`${chon} lần chọn chưa đúng cú. Nhìn bóng và HLV trước, rồi mới nhấn nút.`],
+  [nhg*2.5,`${nhg} lần bạn bấm vào bóng của đồng đội. Nghe tiếng gọi rồi mới nhấn nút.`],
   [lobSom*2.5,`${lobSom} lần Lob quá sớm. Cứ Dink tới khi HLV áp lưới.`],
   [lobLo*2.5,`${lobLo} lần HLV áp lưới mà bạn chưa Lob. Đó là lúc sau lưng HLV trống nhất.`],
   [giaoH*2.5,`${giaoH} quả giao ra ngoài ô. Trượt ngón ngắn lại, hoặc dùng Dink để giao chắc.`],
@@ -339,4 +396,4 @@ export function nhanXet(s){
  return s.qua?(dink?'Nhịp đều, bóng gọn trong bếp. Thử mức khó hơn xem sao.':'Nhịp đều, bóng vào đúng chỗ. Thử mức khó hơn xem sao.'):'Gần được rồi. Giữ nhịp này và tập thêm một lượt.'}
 export function soLieu(s){const c=s.log.filter(x=>x.net!=null),nhip=s.log.filter(x=>x.grade),dung=nhip.filter(x=>x.grade==='ok').length;
  const tb=c.length?Math.round(c.reduce((a,x)=>a+Math.max(0,x.net-LUOI),0)/c.length*100):null,b=s.bai;
- return[{v:b.kieu==='giang'||b.kieu==='chuoi'?String(s.dai):b.kieu==='thi'||b.kieu==='dau'?s.ta+' – '+s.hlv:s.dat+' / '+b.tong,t:b.kieu==='giang'||b.kieu==='chuoi'?'cú liên tiếp, dài nhất':b.kieu==='thi'||b.kieu==='dau'?'bạn – HLV':'lần đúng'},{v:tb==null?'–':tb+' cm',t:'cao qua lưới, trung bình'},{v:dung+' / '+nhip.length,t:'cú đúng nhịp'}]}
+ return[{v:b.kieu==='giang'||b.kieu==='chuoi'?String(s.dai):b.tran?s.tr[0]+' – '+s.tr[1]:b.kieu==='thi'||b.kieu==='dau'?s.ta+' – '+s.hlv:s.dat+' / '+b.tong,t:b.kieu==='giang'||b.kieu==='chuoi'?'cú liên tiếp, dài nhất':b.kieu==='thi'||b.kieu==='dau'?(b.tran?'trận thắng, bạn – HLV':'bạn – HLV'):'lần đúng'},{v:tb==null?'–':tb+' cm',t:'cao qua lưới, trung bình'},{v:dung+' / '+nhip.length,t:'cú đúng nhịp'}]}
