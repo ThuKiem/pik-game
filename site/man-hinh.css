@@ -35,24 +35,7 @@ body #explain .panel>#bExOk{position:sticky;bottom:0;flex:none;margin-bottom:14p
 @media (orientation:landscape) and (max-height:560px){body #explain .panel{max-width:640px}}
 
 /* G5 · Tủ đồ: tên món đủ hai dòng, ô trống có chữ Chọn */
-body #locker.sp-sub .lk-col{position:relative;z-index:2}
-body #locker.sp-sub .lk-col .slot{font-size:11px;letter-spacing:0;text-transform:none;line-height:1.1}
-body #locker.sp-sub .lk-col .slot .lb{white-space:nowrap}
-body #locker.sp-sub .lk-col .slot small{font-size:11px;line-height:1.12;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;padding:0;text-wrap:balance}
-#locker .lk-col .slot small.ch{color:#d8f838}
-@media (orientation:portrait){
- body #locker.sp-sub .lk-hero{grid-template-columns:78px minmax(0,1fr) 78px}
- body #locker.sp-sub .lk-col .slot{height:80px}
- body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:28px;height:28px}
- body #locker.sp-sub .lk-col .slot.empty .e{width:24px;height:24px}
-}
-@media (orientation:portrait) and (max-width:380px){body #locker.sp-sub .lk-hero{grid-template-columns:72px minmax(0,1fr) 72px}body #locker.sp-sub .lk-col .slot{height:76px;padding:3px 1px}}
-@media (orientation:landscape) and (max-height:500px){
- body #locker.sp-sub .lk-hero{grid-template-columns:70px minmax(0,1fr) 70px}
- body #locker.sp-sub .lk-col .slot small{display:-webkit-box}
- body #locker.sp-sub .lk-col .slot:not(.empty) .lb,body #locker.sp-sub .lk-col .slot.empty .e{display:none}
- body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:20px;height:20px}
-}
+
 body #locker.sp-sub #lkGrid :is(span,em,i,small){font-size:11px}
 
 /* G7 · bảng điểm và nút đánh */
@@ -77,7 +60,7 @@ body #setup.sp-sub #suProLock{font-size:11px}
 /* sảnh, chọn nhân vật, kết quả, Học viện, World Tour, Cửa hàng: chữ phụ từ 11 px */
 body #home.sp-home .sp-acc-hint,body #home.sp-home .sp-card .sp-card-sub,body #home.sp-home #qSub{font-size:max(11px,1em)}
 body #over #oStats>div{font-size:11px}
-@media (orientation:landscape) and (max-height:360px){body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:15px;height:15px}body #locker.sp-sub .lk-col .slot{gap:1px;padding:0 1px}}
+
 body #home.sp-home #hTitles,body #home.sp-home .sport-titles{font-size:max(11px,1em)}
 body #home.sp-home .sport-titles{font-size:clamp(11px,calc(1.55*var(--vw,1vw)),16px)}
 body #home.sp-home .sp-card .sp-card-sub{font-size:clamp(11px,3.15cqi,14px)}
@@ -94,7 +77,7 @@ body .wt-app .wt-score small{font-size:11px}
 body #pause #tgsP .tg{min-height:40px}
 @media (max-width:345px){body #prac .cap-v span{letter-spacing:-.06em}}
 @media (max-width:359px){body #home.sp-home .sp-top-r{gap:2px}body #home.sp-home .sp-acc-hint{letter-spacing:-.45px}body #home.sp-home .sp-acc{padding-right:2px;gap:4px}body #home.sp-home .sp-acc :is(.sp-acc-avwrap,#hMeImg){width:26px;height:26px}body #home.sp-home .sp-acc #hMeName{font-size:11px}}
-@media (min-width:900px) and (min-height:541px){body #locker.sp-sub .lk-col .slot{height:84px}body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:32px;height:32px}}
+
 /* bảng xếp hạng giải ở màn 320: tên người chơi được xuống dòng */
 @media (max-width:480px){body #tour .gtab .gr b{white-space:normal;line-height:1.15;font-size:14px}body #tour .gtab .gr b small{margin-left:0;margin-right:4px;display:block}}
 @media (max-width:600px){body #hud.sb .side .nm{letter-spacing:-.5px}}

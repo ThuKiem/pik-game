@@ -1,0 +1,43 @@
+// Phần dùng chung của mọi thẻ trong Tủ đồ: thanh dưới nhân vật, hai ô lọc, thẻ món.
+// Bốn thẻ (Ngoại hình, Màu, Vật phẩm, Lối chơi) đều dựng từ đây để cùng một kiểu. Kiểu dáng nằm trong fitting.css.
+export const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+export const btn = (text, onclick, cls) => { const b = mk('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
+export const stars = n => '★\u00a0' + Number(n).toLocaleString('vi-VN');
+
+const ICONS = {
+  bo: '<path d="M6 6l12 12M18 6L6 18"/>', lui: '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  lai: '<path d="M4 4v6h6M4.6 10a8 8 0 1 1-.6 4"/>', hoi: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.2v.1"/>',
+};
+// Nút có biểu tượng: khung hẹp chỉ còn biểu tượng, tên vẫn đọc được.
+export const iconBtn = (icon, text, f, onclick, cls) => { const b = btn('', onclick, cls); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[icon] + '</svg>'; b.append(mk('span', '', text)); b.setAttribute('aria-label', text); b.title = text; b.dataset.f = f; return b; };
+export const mainBtn = (text, label, f, onclick) => { const b = btn(text, onclick, 'wd-rent'); b.dataset.f = f; b.setAttribute('aria-label', label); return b; };
+
+// Thanh dưới nhân vật: một câu nói đang mặc, đang xem gì, và việc làm được ngay. say = { ten, gia, loi } hoặc chuỗi.
+export function fillBar(bar, say, ...buttons) {
+  const text = mk('div', 'wd-say'); text.setAttribute('role', 'status');
+  if (typeof say === 'string') text.textContent = say;
+  else {
+    if (say.loi) text.classList.add('err');
+    if (say.ten) text.append(mk('b', say.xem ? 'xem' : '', say.ten));
+    if (say.gia) text.append(mk('span', 'wd-cost', say.gia));
+    if (say.phu) text.append(mk('span', 'wd-phu', say.phu));
+  }
+  bar.replaceChildren(text, ...buttons.filter(Boolean));
+}
+
+// Ô chọn lọc. Đang lọc thì có viền chanh.
+export function pickBox(f, label, options, value, set) {
+  const e = mk('select', value === 'all' ? '' : 'set'); e.dataset.f = f; e.setAttribute('aria-label', label);
+  for (const [k, n] of options) e.append(new Option(n, k, false, k === value));
+  e.onchange = () => set(e.value); return e;
+}
+
+// Thẻ món: hình, tên, dòng phụ (chỉ số), trạng thái. cls: on (đang dùng), trying (đang xem), off (chưa có).
+export function card({ f, id, cls, art, name, phu, state, onclick }) {
+  const b = btn('', onclick, cls); b.dataset.f = f; if (id) b.dataset.id = id;
+  b.setAttribute('aria-pressed', String(/\bon\b/.test(cls || '')));
+  b.append(art, name); if (phu) b.append(mk('em', 'wd-so', phu));
+  if (state != null) b.append(typeof state === 'string' ? mk('small', '', state) : state);
+  return b;
+}
+export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img'); i.src = src; i.alt = ''; i.draggable = false; a.append(i); return a; }
