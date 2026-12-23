@@ -21,6 +21,15 @@ Khi làm hoặc sửa sân đấu, đọc [cách làm sân bằng nền tranh](d
 4. Mô tả PR bằng tiếng Việt gồm thay đổi, kiểm thử, giới hạn và cách quay lui. Chờ Trung quyết định gộp. Giữ v77 làm mốc cố định.
 5. Trong 7 ngày chỉ kiểm bằng máy. Chạy khoảng 1.000 trận cân bằng cho bản tích hợp theo mục 9.2, dùng nhóm ngắn khi sửa lỗi. Chỉ thử thực địa sau khi hoàn tất phạm vi ra mắt. Cuối ngày 7 báo cáo cả phần chưa đạt.
 
+## Bàn giao sau mỗi đợt làm việc
+
+Theo yêu cầu của Trung ngày 23/12/2026, áp dụng cho mọi việc của PIK! để AI khác tiếp quản được.
+
+- Trước khi làm tiếp một việc đang dở, đọc bản bàn giao của việc đó trên nhánh đang làm.
+- Sau mỗi đợt, cập nhật bản bàn giao và đẩy cùng mã lên nhánh đang làm. Ghi mã commit, kết quả đã chạy thật và việc còn lại.
+- Dùng tiếp bản bàn giao đang có. Việc điều phối qua nhánh coordination ghi theo coordination/RULES.md trên nhánh đó. Việc chưa có bản bàn giao thì tạo docs/ban-giao-TÊN-VIỆC.md trên nhánh đang làm.
+- Đẩy bình thường, không đẩy ép. Đẩy xong, đối chiếu HEAD với `git ls-remote origin refs/heads/TÊN-NHÁNH`. Nếu không khớp hoặc không đẩy được thì báo Trung.
+
 ## Việc cần chốt trước khi bật thưởng
 
 Thống nhất nguồn thưởng P2P và Giải nhóm, mức trần Sao, quyền của khách, chuyển ví cũ, chỉ số trong đấu hạng và nơi xác nhận trận AI. Không tự thay đổi quyền lợi hiện tại khi tách mã.
