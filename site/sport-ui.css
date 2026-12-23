@@ -202,7 +202,7 @@
 
 /* Thanh chỉ số tổng */
 
-/* 5 Tab chính (Lối chơi · Vợt · Bóng · Phụ kiện · Màu đồ) */
+/* Các thẻ chính của Tủ đồ */
 #locker.sp-sub .lk-tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -256,28 +256,6 @@
 /* Lưới vật phẩm .it8 */
 
 /* ==================== TAB LỐI CHƠI TRONG TỦ ĐỒ SPORT ==================== */
-
-/* ==================== TAB MÀU ĐỒ TRONG TỦ ĐỒ SPORT ==================== */
-
-#locker.sp-sub .sw {
-  gap: 8px;
-}
-#locker.sp-sub .sw button {
-  width: var(--sp-tap);
-  height: var(--sp-tap);
-  min-width: var(--sp-tap);
-  min-height: var(--sp-tap);
-  border: 2.5px solid var(--sp-ink);
-  border-radius: 50%;
-}
-#locker.sp-sub .sw button[aria-pressed=true] {
-  box-shadow: 0 0 0 3px var(--sp-lime), 0 0 0 5px var(--sp-ink);
-}
-#locker.sp-sub .sw button i {
-  background: var(--sp-navy);
-  color: var(--sp-gold);
-  border: 1px solid rgba(255, 255, 255, .28);
-}
 
 /* ==================== CHÂN MÀN: ĐẤU CÔNG BẰNG & GIẢI THÍCH ==================== */
 

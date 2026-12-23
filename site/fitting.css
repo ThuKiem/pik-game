@@ -408,7 +408,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  main:has(#fitArt) .shop-actions{grid-template-columns:minmax(0,1fr)}
 }
 
-/* ===== Tủ đồ một phương án: Ngoại hình, Màu, Vật phẩm, Lối chơi cùng khung, cùng thẻ món, cùng thanh việc cần làm. ===== */
+/* ===== Tủ đồ một phương án: Ngoại hình, Vật phẩm, Lối chơi cùng khung, cùng thẻ món, cùng thanh việc cần làm. ===== */
 #locker .wd-say b{color:#fff;font-weight:800;line-height:1.15}
 #locker .wd-say b.xem{color:#8ceaff}
 #locker .wd-say.err{color:#ffb4a8}
@@ -422,12 +422,9 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker .wd .wd-art.hinh img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4%;box-sizing:border-box}
 #locker .wd .wd-so{font:600 11.5px/1.3 "Be Vietnam Pro",sans-serif;color:#8ff0c0;text-wrap:balance}
 #locker .wd .wd-so.thuong{color:#b7cee8}
-#locker .wd .wd-bao{margin:2px 0 8px;padding:8px 12px;border:1px solid #6fe3ff66;border-radius:12px;background:#0f4460;color:#e3f6ff;font:600 12.5px/1.4 "Be Vietnam Pro",sans-serif}
 #locker.sp-sub .wd .wd-grid .gia:not(.on,.trying) small{color:#ffd65c;font-weight:800}
 #locker .wd .wd-grid button.rare{position:relative}
 #locker .wd .wd-grid button.rare::after{content:"HIẾM";position:absolute;top:6px;right:6px;border-radius:6px;padding:2px 6px;background:#ab354c;color:#fff;font:800 11px/1.2 "Be Vietnam Pro",sans-serif}
-#locker .wd small.cham{display:flex;gap:4px;align-items:center;min-height:17px}
-#locker .wd small.cham i{width:13px;height:13px;border-radius:50%;box-shadow:0 0 0 1px #ffffff59}
 /* Đấu công bằng */
 #locker.sp-sub .wd .wd-cong{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:8px 12px;text-align:left;border:1px solid var(--nut-vien);border-radius:14px;background:var(--nut);color:#b7cee8;font:600 12px/1.35 "Be Vietnam Pro",sans-serif}
 #locker .wd .wd-cong span{flex:1;min-width:0}
@@ -437,13 +434,6 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker .wd .wd-cong[aria-checked=true]{border-color:var(--nut-chanh)}
 #locker .wd .wd-cong[aria-checked=true] i{background:var(--nut-chanh)}
 #locker .wd .wd-cong[aria-checked=true] i::after{left:24px;background:#10210c}
-/* Màu lẻ */
-#locker .wd .wd-muc{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-top:8px;color:#fff;font:700 14px/1.2 "Be Vietnam Pro",sans-serif}
-#locker.sp-sub .wd .wd-muc button{border:1px solid var(--nut-vien);border-radius:22px;background:var(--nut);color:var(--nut-chu);padding:4px 14px;font:600 13px/1.2 "Be Vietnam Pro",sans-serif}
-#locker.sp-sub .wd .sw{display:grid;grid-template-columns:repeat(auto-fill,44px);gap:8px;justify-content:space-between;padding:4px}
-#locker.sp-sub .wd .sw button{padding:0;border:2px solid #ffffff4d;border-radius:50%}
-#locker.sp-sub .wd .sw button[aria-pressed=true]{border-color:#0b1c35;box-shadow:0 0 0 3px var(--nut-chanh)}
-#locker.sp-sub .wd .sw button i{right:-6px;bottom:-5px;padding:1px 4px;border:0;border-radius:7px;background:#0b1c36;color:#ffd65c;font:700 11px/1.2 "Be Vietnam Pro",sans-serif}
 #locker .wd .wd-empty button{display:block;margin-top:10px;padding-inline:16px;border:1px solid var(--nut-vien);border-radius:14px;background:var(--nut);color:#fff}
 /* Lối chơi: vòng bốn phong cách giữ hình, đổi màu cho đọc được trên nền tối */
 #locker .lc{display:flex;flex-direction:column;gap:10px;padding-top:4px}
@@ -511,7 +501,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 /* Hai hàng ô đồ hai bên nhân vật. Hàng đứng trên nền cỏ, ô cùng kiểu thẻ món: hình trên nền kem, tên dưới. */
 #locker.sp-sub .lk-hero .lk-o{
  position:absolute;z-index:2;top:5px;bottom:57px;display:flex;flex-direction:column;justify-content:space-between;gap:3px;
- width:clamp(64px,18cqw,108px)
+ width:clamp(68px,18cqw,108px)
 }
 #locker .lk-o.trai{left:6px}
 #locker .lk-o.phai{right:6px}
@@ -520,7 +510,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  border:1.5px solid #ffffff40;border-radius:11px;background:#0b1c36d6;color:#fff;box-shadow:none
 }
 #locker .lk-o .wd-art{flex:1 1 0;min-height:0;width:100%;max-width:none;border-radius:7px;background-color:#fdf8ea;background-repeat:no-repeat;aspect-ratio:auto}
-#locker .lk-o .wd-art:not(.hinh,.cong){flex:0 1 auto;height:calc(100% - 15px);width:auto;aspect-ratio:1.32}
+#locker .lk-o .wd-art:not(.cong){flex:0 1 auto;height:calc(100% - 15px);width:auto;aspect-ratio:1.32}
 #locker .lk-o .wd-art.hinh{position:relative;overflow:hidden}
 #locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box}
 #locker .lk-o .ten{flex:none;max-width:100%;font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;white-space:nowrap}
@@ -530,7 +520,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker.sp-sub .lk-hero .lk-o button.trying{border:2px dashed #6fe3ff;background:#0f4460}
 #locker.sp-sub .lk-hero .lk-o button:focus-visible{outline:3px solid #80e6eb;outline-offset:1px}
 /* Nhân vật nằm giữa hai hàng, không bị ô che */
-#locker.sp-sub .lk-hero .fit-art{width:calc(100% - 2*clamp(64px,18cqw,108px) - 14px);transform:none}
+#locker.sp-sub .lk-hero .fit-art{width:calc(100% - 2*clamp(68px,18cqw,108px) - 14px);transform:none}
 /* Khung cao hơn để bốn ô mỗi hàng đủ lớn để bấm */
 #locker.sp-sub>.col{grid-template-rows:auto clamp(232px,37%,470px) minmax(0,1fr)}
 @media(orientation:landscape),(min-width:900px){#locker.sp-sub>.col{grid-template-rows:auto minmax(0,1fr)}}

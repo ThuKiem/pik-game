@@ -2,7 +2,7 @@
 <style>body{margin:0;background:#777;display:flex;gap:8px;align-items:flex-start}iframe{border:0;flex:none;background:#fff}#k{position:fixed;right:0;bottom:0;font:11px monospace;background:#fff;max-width:60vw}</style><body><div id="k"></div>
 <script>
 // ?o=shop-390x844,tu-390x844:thu  &nv=moon &khach   (sau dấu : là thao tác có sẵn bên dưới, the1..the5 mở thẻ thứ mấy của Tủ đồ)
-const q=new URLSearchParams(location.search),extra=(q.has('khach')?'&khach':'')+(q.has('khongbo')?'&khongbo':'')+(q.get('nv')?'&nv='+encodeURIComponent(q.get('nv')):''),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const q=new URLSearchParams(location.search),extra=(q.has('khach')?'&khach':'')+(q.has('khongbo')?'&khongbo':'')+(q.has('maucu')?'&maucu':'')+(q.get('nv')?'&nv='+encodeURIComponent(q.get('nv')):''),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const LAM={
  mua:d=>d.querySelector('#buyBtn').click(),
  hieuung:d=>d.querySelectorAll('nav button')[1].click(),
@@ -11,7 +11,9 @@ const LAM={
  bo:d=>d.querySelector('[data-f=set0]').click(),
  cuoi:d=>{const g=d.querySelector('#lkGrid')||d.querySelector('#grid');g.scrollTop=g.scrollHeight},
  khac:d=>[...d.querySelectorAll('.lc-q')].find(e=>e.getAttribute('aria-checked')!=='true')?.dispatchEvent(new MouseEvent('click',{bubbles:true})),
- mau:d=>(d.querySelector('[data-f=p-clb]')||d.querySelectorAll('.pal')[3]).click(),
+ goc:d=>d.querySelector('.wd-bar [data-f=reset]').click(),
+ lui:d=>d.querySelector('.wd-bar [data-f=undo]').click(),
+ o2:d=>d.querySelectorAll('.lk-o button')[1].click(),
  xem:d=>d.querySelector('[data-f=i-vot-carbon]').click(),
  doi:d=>d.querySelector('.wd-rent').click(),
  khoa:d=>d.querySelector('[data-f=i-vot-vang]').click(),

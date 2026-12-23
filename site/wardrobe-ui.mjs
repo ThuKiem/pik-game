@@ -31,18 +31,17 @@ const view = { slot: 'all', state: 'all', set: -1, focus: null, sure: false };
 export function focusItem(id) { view.focus = id; view.slot = id && slotOf(id) || 'all'; view.state = 'all'; }
 // Tám ô ngoại hình hay xem nhất cho hai hàng bên nhân vật. Loại còn lại chọn ở ô lọc.
 const SIDE = [['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['sticker', 'Sticker'], ['vet', 'Vệt bóng'], ['cham', 'Chạm bóng'], ['mung', 'Ăn mừng'], ['intro', 'Ra sân']];
-export function lookSlots(on, trying, slot, pick) {
+function lookSlots(on, trying, slot, pick) {
   return SIDE.map(([k, ten]) => {
     const id = trying[k] || on[k], mon = id && wearables.find(i => i.id === id); let art = null;
     if (mon) { art = mk('span', 'wd-art'); paintArt(art, id); }
     return { ten, f: k, art, mon: mon && itemName(mon), xem: !!trying[k], chon: slot === k, bam: () => pick(k) };
   });
 }
-export function pickSlot(k) { view.slot = k; view.state = 'all'; view.focus = null; }
 export function renderWardrobe(panel, ctx) {
   const { w, key } = ctx; panel.className = 'wd';
   const names = new Map(wearables.map(i => [i.id, itemName(i)]));
-  let msg = '', bad = false, trying={};
+  let msg = '', bad = false, trying={}, mauCu = null;
   // Thanh dưới nhân vật luôn giữ chỗ, để ảnh và lưới không nhảy khi thử món.
   const hero = ctx.art?.parentElement, bar = mk('div', 'wd-bar');
   if (ctx.active()) { hero?.querySelector('.wd-bar')?.remove(); hero?.append(bar); }
@@ -108,15 +107,18 @@ export function renderWardrobe(panel, ctx) {
         p && mainBtn(p.permanent ? 'Mua' : 'Thuê', (p.permanent ? 'Mua ' : 'Thuê ') + name + ' ở Cửa hàng', 'rent', () => ctx.openShop?.()));
       return;
     }
-    const n = Object.keys(on).length;
+    const n = Object.keys(on).length, coMau = Object.keys(ctx.colors || {}).length > 0;
+    // Đã về mặc định mà áo quần còn màu phối từ trước thì cho về màu gốc, lui lại được.
+    const datMau = (mau, ok) => () => { mauCu = mau ? null : ctx.colors; ctx.colors = mau; ctx.datMau?.(mau); msg = ok; bad = false; draw('reset'); };
     fillBar(bar, !bad && msg || (n ? 'Đang mặc ' + n + ' món' : 'Chọn món để mặc hoặc thử'),
-      !ctx.guest && w.canUndo(key) && iconBtn('lui', 'Hoàn tác', 'undo', () => change(() => w.undo(key), 'Đã hoàn tác.')),
-      Object.keys(saved).some(k => !['dau', 'mat'].includes(k)) && iconBtn('lai', 'Về mặc định', 'reset', () => change(() => w.clear(key), 'Đã tháo hết đồ ngoại hình.')));
+      mauCu ? iconBtn('lui', 'Hoàn tác', 'undo', datMau(mauCu, 'Đã lấy lại màu cũ.')) : !ctx.guest && w.canUndo(key) && iconBtn('lui', 'Hoàn tác', 'undo', () => change(() => w.undo(key), 'Đã hoàn tác.')),
+      Object.keys(saved).some(k => !['dau', 'mat'].includes(k)) && iconBtn('lai', 'Về mặc định', 'reset', () => change(() => w.clear(key), 'Đã tháo hết đồ ngoại hình.'))
+        || coMau && iconBtn('lai', 'Về màu gốc', 'reset', datMau(undefined, 'Đã về màu gốc.')));
   }
   function change(run, ok, refocus) {
     if (!ctx.active()) return;
     if(!refocus || refocus.startsWith('set'))trying={};
-    const done = run(); bad = !done; msg = done ? ok : 'Không đổi được: quyền dùng món này đã thay đổi. Hãy tải lại Tủ đồ.';
+    mauCu = null; const done = run(); bad = !done; msg = done ? ok : 'Không đổi được: quyền dùng món này đã thay đổi. Hãy tải lại Tủ đồ.';
     draw(refocus || 'undo'); ctx.changed?.();
   }
   function setBox(i, s) {
