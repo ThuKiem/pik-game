@@ -1,5 +1,6 @@
 # Mr.Pick • bàn giao cân bằng trước khi dựng 3D
 
+**Cập nhật mới nhất** — [832 trận xác nhận D-20](mr-pick-fresh.md) đã xong. Đơn 190/384 (49,5%), đôi 233/448 (52,009%), tổng 423/832 (50,8%). Đôi gặp Lynh 32/56, Lan 28/56. Đã kiểm 416 cặp đảo vai, lịch đồng đội, 12/12 kiểm thử nền và chạy lại báo còn 0 trận. Giữ D-20 làm mốc dựng thử 3D, chưa phát hành. Mốc tiếp theo là thay bản sao Minh bằng mô hình Mr.Pick và kiểm tra lại tiếp xúc vợt với hoạt ảnh đầy đủ. Các mục bên dưới ghi lịch sử đợt trước. Khi chạy lại lịch cũ hãy dùng PowerShell mới, không đặt FRESH.
 **Đã xong 2.000 trận chính, 704 trận bổ sung và 32 lượt đối chiếu đủ hoạt ảnh. Đề xuất D-20 cho bản thử. Chưa khóa chỉ số.** Nhánh codex/mr-pick, gốc 10a6367. Không sửa site, chưa phát hành. [Mẫu 09 đã duyệt](mr-pick.png) • [Kết quả chính](mr-pick-report.md) • [So sánh D với C](mr-pick-d.md).
 
 | Cấu hình | Đơn | Đôi | Pha thắng đơn / đôi |
@@ -60,7 +61,7 @@ Mỗi dòng JSONL là một trận đã xong. Bỏ qua khóa stage/v/level/seed/
 
 ## Xác nhận độc lập D-20 sau mốc 81928ac
 
-Đang chạy 832 trận với seed 60000–60751, 384 đơn và 448 đôi. Mỗi đối thủ chính có 28 cặp đôi đổi vai và 24 cặp đơn. Giữ mức Khó, chế độ nhanh và mô hình tạm. Từ PowerShell mới có CHROME và PLAYWRIGHT theo hướng dẫn bên dưới, chạy tiếp rồi tạo báo cáo. Không dùng chung OUT với lịch cũ.
+Đã hoàn tất 832 trận với seed 60000–60751, 384 đơn và 448 đôi. Mỗi đối thủ chính có 28 cặp đôi đổi vai và 24 cặp đơn. Giữ mức Khó, chế độ nhanh và mô hình tạm. Từ PowerShell mới có CHROME và PLAYWRIGHT theo hướng dẫn ở trên, chạy tiếp rồi tạo báo cáo. Không dùng chung OUT với lịch cũ.
 
 ```powershell
 $env:FRESH=1
@@ -70,4 +71,5 @@ $env:WORKERS=7
 node scripts/mr-pick.mjs
 node scripts/mr-pick-report.mjs docs/mr-pick-fresh.jsonl | Set-Content -Encoding utf8 docs/mr-pick-fresh.md
 ```
+
 
