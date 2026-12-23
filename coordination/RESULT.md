@@ -391,3 +391,4 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 23/12 08:55 (Claude Code) NHẬN **FIX-197** (#202) theo lệnh Trung lúc 08:49. Gốc main 49af7f5 (v.203, đã gộp #198–#201 Học viện và #203 nhiệm vụ ngày). Bắt đầu đợt 01 (T1, M1), nhánh `claude/fix-t1-m1-ban-dung`. Bảng theo dõi: `docs/qa/theo-doi-fix-pik.md` trong PR đợt 01. Mỗi đợt một PR, không tự gộp, không đụng Supabase thật và nhánh claude/cua-hang-moi.
 
 - 23/12/2026 · Claude Code · #202 FIX-197: đủ 15 đợt, PR #204, #206–#218, #222 đang mở, chưa gộp. Đã ghép main v.220. Báo cáo: `docs/qa/dot-15-bao-cao-tong.md` ở #222. Su: #221. Nút "Mở Tủ đồ" thấp ở màn ngang: thuộc #205.
+- 23/12/2026 · Claude Code · Trung duyệt gộp FIX-197: #204, #206–#218, #222 đã vào main (6ebfdca, v.222). Bước sau: PR iOS 16.4 và tạm bỏ nhiệm vụ xếp hạng chờ Trung gộp; tệp SQL chưa chạy trên Supabase.
