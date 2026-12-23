@@ -111,7 +111,13 @@ export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], 
   }, [uid, prefs, seed]);
   if (init) await page.addInitScript(init);
   await page.goto(env.base + '/index.html' + hash);
-  await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick, null, { timeout: 60000 });
+  const san = () => page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick, null, { timeout: 60000 });
+  await san();
+  // Từ v.227, máy vừa đăng nhập mở lịch sử của tài khoản rồi tải lại trang một lần (accReload sau 350 ms). Chờ xong mới thao tác.
+  if (uid && !server.down) {
+    await page.waitForFunction(u => { try { return JSON.parse(localStorage.getItem('pik_luu_cua')) === u; } catch { return false; } }, uid, { timeout: 10000 });
+    await page.waitForTimeout(900); await san();
+  }
   return { page, context, errs };
 }
 

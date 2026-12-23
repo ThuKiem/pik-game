@@ -293,7 +293,7 @@
   filter: drop-shadow(0 4px 8px rgba(10, 18, 38, .32));
 }
 #home.sp-home .sp-logo-word {
-  font: 800 clamp(34px, 9.5vw, 48px)/.88 var(--sp-font-head);
+  font: 800 clamp(34px, calc(9.5*var(--vw,1vw)), 48px)/.88 var(--sp-font-head);
   font-style: italic;
   letter-spacing: -1.2px;
   color: var(--sp-white);
@@ -303,8 +303,8 @@
   padding-right: 2px;
 }
 #home.sp-home .sp-logo-ball {
-  width: clamp(30px, 8.2vw, 42px);
-  height: clamp(30px, 8.2vw, 42px);
+  width: clamp(30px, calc(8.2*var(--vw,1vw)), 42px);
+  height: clamp(30px, calc(8.2*var(--vw,1vw)), 42px);
   flex: none;
   display: block;
 }
@@ -1162,12 +1162,12 @@
     font-size: 9.5px;
   }
   #home.sp-home .sp-logo-word {
-    font-size: clamp(26px, 4.5vw, 38px);
+    font-size: clamp(26px, calc(4.5*var(--vw,1vw)), 38px);
     -webkit-text-stroke-width: 3px;
   }
   #home.sp-home .sp-logo-ball {
-    width: clamp(24px, 4vw, 34px);
-    height: clamp(24px, 4vw, 34px);
+    width: clamp(24px, calc(4*var(--vw,1vw)), 34px);
+    height: clamp(24px, calc(4*var(--vw,1vw)), 34px);
   }
   #home.sp-home .sp-ctrls {
     gap: 4px;

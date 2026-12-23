@@ -54,6 +54,9 @@ import {createShopClient, entryStatus, formatShopError} from '../shop-api.mjs';
 
 const el=s=>document.querySelector(s),fmt=n=>'★\u00a0'+Number(n||0).toLocaleString('vi-VN');
 const host=window.frameElement;
+// Thu phóng cùng tỉ lệ với game (--tls, --vw, --vh do index.html tính)
+if(host){const cha=getComputedStyle(host.ownerDocument.documentElement),R=document.documentElement.style,theo=()=>['--tls','--vw','--vh'].forEach(t=>{const v=cha.getPropertyValue(t);if(v)R.setProperty(t,v)});
+ theo();addEventListener('resize',()=>requestAnimationFrame(theo))}
 const api=host?.shopApi||null;
 
 const shop=createShopClient({

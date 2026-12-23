@@ -26,11 +26,11 @@ Việc tồn:
 - Hai chỗ cùng tên "Vợt" trong Tủ đồ (vợt có chỉ số và hình vợt). Trung chưa chọn sửa.
 - Bộ đồ trên nhân vật chỉ đổi màu áo quần, không đổi kiểu cắt may như ảnh món. Muốn khác phải vẽ thêm tranh.
 
-CI của PR còn chạy `node scripts/qa/chup.mjs` (12 màn, trận và Dink ở 7 cỡ). Chạy nhanh hai màn này bằng `--man=tudo,cuahang`. Công cụ ghi đè ảnh trong `qa-ra/`, xong thì `git checkout -- qa-ra`.
+CI của PR còn chạy `node scripts/qa/chup.mjs` (12 màn, trận và Dink ở 7 cỡ). Chạy nhanh hai màn này bằng `--man=tudo,cuahang`.
 
 ## Ghép với bản chính
 
-Nhánh đã có bản chính v.224, kiểm lại sau khi ghép: 307/307 bài mã, 32/32, 35/35 và bộ kiểm sảnh đều đạt.
+Nhánh đã có bản chính v.228 (gồm #226, #227, #228). Khi ghép, `accHas` giữ cả hai ý: nhiệm vụ ngày rỗng không tính là tiến độ, World Tour thì có.
 
 ## Xem nhanh hai màn không cần WebGL
 

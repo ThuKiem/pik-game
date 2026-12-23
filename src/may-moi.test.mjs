@@ -10,4 +10,5 @@ test('Máy mới chưa chơi không bị coi là có tiến độ riêng', () =>
   assert.equal(accHas({ pik_daily: { day: '2026-12-23', prog: 1, done: false, streak: 0, last: '' } }), true);
   assert.equal(accHas({ pik_daily: { prog: 0, streak: 4, last: '2026-12-22' } }), true);
   assert.equal(accHas({ pik3d: { learned: true } }), true);
+  assert.equal(accHas({ pik_wt: { ev: { a: 1 } } }), true);
 });
