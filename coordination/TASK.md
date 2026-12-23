@@ -1,3 +1,15 @@
+## 23/12/2026 · Neon đêm V2 · Phân công mới theo quyết định của Trung
+
+Thay phần phân công CH0–CH5 trước đây. [#205](https://github.com/ThuKiem/pik-game/issues/205) là đầu mối chung. [#219](https://github.com/ThuKiem/pik-game/issues/219) giao Claude Code kỹ thuật. [#202](https://github.com/ThuKiem/pik-game/issues/202) tiếp tục theo kế hoạch, không làm trùng các PR FIX-197.
+
+| Phụ trách | Công việc và đầu ra |
+|---|---|
+| Codex | Điều phối thứ tự và phụ thuộc PR, rà quyền tài sản, thiết kế và chỉnh hình nhân vật, trang phục, phụ kiện, vợt, bản đồ vùng vải cuối, bố cục và trải nghiệm Cửa hàng, Tủ đồ. Duyệt ảnh, kiểm tích hợp và trình Trung. |
+| Claude Code | Phân tích mã và dữ liệu lớn, công cụ xử lý lưới, UV, gắn xương, vật liệu toon, sửa động tác, đo máy, kiểm 48 điểm chạm, tự động chụp ảnh và chạy hồi quy. Sau duyệt mới triển khai phần kho, giao dịch thử, đồng bộ và đóng gói. |
+| Trung | Duyệt mẫu trước khi nhân rộng, quyết định gộp và phát hành. |
+
+**Mốc đầu chỉ Moon và Su.** Claude gửi sơ đồ vùng, UV, ảnh gốc và số đo. Codex trả mặt nạ đã chỉnh, màu và bố cục họa tiết. Claude chạy so sánh cùng góc và ánh sáng. Codex kiểm trực quan và trình Trung. Các giá trị chưa đo thật phải ghi rõ. Giữ bảy GLB, dự kiến thay Lynh sau khi xác minh nguồn và duyệt mẫu. Chưa làm hàng loạt, chưa dùng ví thật hoặc phát hành.
+
 ## 23/12/2026 · Codex nhận điều phối PIK! và nâng cấp Tủ đồ, Cửa hàng
 
 Theo phân công của Trung, Codex tiếp quản điều phối tại [#125](https://github.com/ThuKiem/pik-game/issues/125), theo dõi PR và kiểm tích hợp. Codex phụ trách CH0–CH5 tại [#205](https://github.com/ThuKiem/pik-game/issues/205). Đã đối chiếu danh mục main 49af7f5 và claude/cua-hang-moi c1b60b6 với 69 dòng CSV. Giữ nguyên nhánh này. Claude Code tiếp tục #202, gồm G5 và lỗi giao dịch hiện hữu. Đối chiếu kết quả sửa trước khi tích hợp nâng cấp. Chờ Trung duyệt gộp và phát hành.
