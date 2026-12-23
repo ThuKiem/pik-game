@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Giày: ảnh món và nhân vật</title>
+<style>body{margin:0;padding:10px;background:#0b1c35;color:#fff;font:700 15px/1.2 "Be Vietnam Pro",sans-serif}section{display:flex;gap:8px;align-items:center;margin-bottom:8px}figure{margin:0;flex:none;text-align:center}section .mon{flex:none;width:256px;height:194px;background:#fdf8ea no-repeat;border-radius:12px;display:block}.n{width:var(--w,250px);height:194px;background:#6aa84f;border-radius:12px;display:block}</style>
+<link rel="stylesheet" href="../fonts/local.css"><body><script type="module">
+// Ảnh món cạnh giày trên nhân vật, vẽ bằng đúng mã của game. ?nv=moon,minh&giay=giay-de-neon
+import {portrait} from '../portrait-205.mjs';
+import {paintArt} from '../shop-art.mjs';
+const q=new URLSearchParams(location.search),nv=(q.get('nv')||'moon,minh,truu,kens').split(','),giay=(q.get('giay')||'giay-de-neon,giay-gach-bong,giay-may-trang,giay-trang-tinh').split(',');
+document.body.style.setProperty('--w',Math.floor((innerWidth-290)/nv.length-8)+'px');
+for(const g of giay){const s=document.createElement('section'),i=document.createElement('i');i.className='mon';paintArt(i,g);s.append(i);document.body.append(s);
+ for(const k of nv){const c=document.createElement('canvas');await portrait(c,k,{giay:g},{});
+  const x=c.getContext('2d',{willReadFrequently:true}),{width:w,height:h}=c,d=x.getImageData(0,0,w,h).data,co=(X,Y)=>d[(Y*w+X)*4+3]>40;let y1=h-1;while(y1&&!Array.from({length:w},(_,X)=>co(X,y1)).some(Boolean))y1--;
+  const y0=Math.round(y1-h*.115),ho=y1-y0+8,cot=Array.from({length:w},(_,X)=>{for(let Y=Math.round(y1-h*.07);Y<=y1;Y++)if(co(X,Y))return 1;return 0}),doan=[];
+  for(let X=0;X<w;X++)if(cot[X]){const e=doan.at(-1);if(e&&X-e[1]<6)e[1]=X;else doan.push([X,X])}
+  const hai=doan.filter(e=>e[1]-e[0]>w*.05).slice(0,2),rong=hai.reduce((t,e)=>t+e[1]-e[0]+8,0);
+  const o=document.createElement('canvas');o.className='n';s.append(o);const W=o.width=o.clientWidth*2,H=o.height=o.clientHeight*2,z=Math.min(W/rong,H/ho),t=o.getContext('2d');t.imageSmoothingQuality='high';
+  let L=(W-rong*z)/2;for(const [A,B] of hai){const m=B-A+8;t.drawImage(c,A-4,y0,m,ho,L,H-ho*z,m*z,ho*z);L+=m*z}}}
+document.title='xong';
+</script>

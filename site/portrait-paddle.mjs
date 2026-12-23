@@ -16,8 +16,8 @@ const edges=['#4a75a6','#dba83f','#2f8a5f','#c3cbd6','#5ec8f0','#6a62bd','#f3dfb
 const turn=-17*Math.PI/180; // tranh món dựng 118°, vợt trong tay 135°; giữ họa tiết đứng
 const at=(list,angle)=>{const n=list.length,t=((angle/(2*Math.PI))%1+1)%1*n,i=Math.floor(t)%n;return list[i]+(list[(i+1)%n]-list[i])*(t-Math.floor(t))};
 
-export function paintPaddle(c,key,sheet,n){
- const [a,b,e,d,f,g,dark,mid]=fit[key],det=a*f-b*d,w=c.canvas.width,h=c.canvas.height;
+export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
+ const [a,b,e,d,f,g,dark,mid]=fit[key],det=a*f-b*d,h=c.canvas.height;
  const cx=(-e*f+b*g)/det,cy=(-a*g+d*e)/det,r=250/Math.sqrt(det);
  const x0=Math.max(0,Math.floor(cx-r)),y0=Math.max(0,Math.floor(cy-r)),W=Math.min(w,Math.ceil(cx+r))-x0,H=Math.min(h,Math.ceil(cy+r))-y0;
  const src=document.createElement('canvas');src.width=src.height=256;

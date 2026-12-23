@@ -188,9 +188,7 @@ main:has(#fitArt) nav button[aria-pressed=true]{
 }
 
 #locker.sp-sub .lk-hero,main:has(#fitArt) .preview-stage{container-type:size}
-#locker.sp-sub .lk-hero .fit-art,#fitArt{
- transform:translate(clamp(-5cqh,23cqh - 47cqw,0px),-.5%);height:92%
-}
+#locker.sp-sub .lk-hero .fit-art,#fitArt{transform:translateY(-.5%);height:92%}
 #locker.sp-sub .wd .wd-grid button{scroll-margin-top:4px}
 .fit-detail .terms button b{white-space:nowrap;font-size:clamp(10px,2.8vw,13px)}
 .fit-detail .terms button{line-height:1.35}
