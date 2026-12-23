@@ -32,6 +32,12 @@ CI của PR còn chạy `node scripts/qa/chup.mjs` (12 màn, trận và Dink ở
 
 Nhánh đã có bản chính v.230 (gồm #226, #227, #228, #230). Khi ghép, `accHas` giữ cả hai ý: nhiệm vụ ngày rỗng không tính là tiến độ, World Tour thì có.
 
+Ảnh thử (Trung báo lỗi 23/12):
+- Vợt: `site/portrait-paddle.mjs` phủ khít mặt vợt theo số đo riêng của từng nhân vật, viền nhuộm theo món.
+- Áo của 12 bộ: `site/portrait-kit.mjs` vẽ theo mẫu trong trận (`neon-v2.mjs`), giữ nếp vải. Đổi mẫu trong trận thì đổi cả tệp này.
+- Giày: `scripts/sua-mat-na-giay.py` sửa vùng giày trong `site/full/*-m.png`, màu không còn tràn lên tất. Sảnh dùng chung mặt nạ này.
+- Sticker: một hình trong bong bóng cạnh đầu nhân vật, không hiện cả tờ.
+
 ## Xem nhanh hai màn không cần WebGL
 
 `python3 scripts/tu-do/xem-dam-may/dung.py` dựng `site/xem` với kho đồ và ví Sao giả. Mở `/xem/?o=tu-390x844,shop-390x844`. Thêm `:thu`, `:mua`, `:bo`, `:cuoi`, `:hieuung`, `:giam` sau cỡ màn để chụp sẵn thao tác, `&nv=lan` để đổi nhân vật. Giao diện trước khi sửa: <https://3a272231.pik-game.pages.dev/xem/>. Xóa `site/xem` trước khi mở PR. Trang này chỉ để nhìn, không thay các bài kiểm tra bên dưới.

@@ -1,4 +1,6 @@
 import {tintPixels} from './outfit.mjs';
+import {coverWhite,kitFabric} from './portrait-kit.mjs';
+import {paintPaddle} from './portrait-paddle.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {itemName} from './shop-art.mjs';
 
@@ -29,6 +31,23 @@ function image(path){
 const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-song-dien','vot-dai-ngan-ha','vot-kem-cam','vot-hong-hac','vot-carbon-tho','vot-kevlar-da-lop','vot-kham-xa-cu','vot-rong-vang'];
 const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
 const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
+// Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.
+// Ô cắt trong mon-5.webp: x, y, cạnh.
+const stickers={'sticker-bieu-cam-6-nhan-vat':[39,336,54],'sticker-meo-pickle':[16,524,228],'sticker-tet':[270,522,228]};
+function sticker(c,w,h,sheet,id){
+ c.save();c.setTransform(1,0,0,1,0,0);
+ const r=w*.115,x=w*.17,y=h*.085,say=id==='sticker-cau-cua-mieng-san-pickleball';
+ c.beginPath();
+ if(say)c.roundRect(x-r*1.35,y-r*.62,r*2.7,r*1.24,r*.5);else c.arc(x,y,r,0,7);
+ const k=say?1.2:.86;c.moveTo(x+r*k*.75,y+r*.05);c.lineTo(x+r*(say?1.75:1.5),y+r*.62);c.lineTo(x+r*k*.4,y+r*.5);c.closePath();
+ c.shadowColor='#0a2a1c66';c.shadowBlur=w*.016;c.shadowOffsetY=w*.006;c.fillStyle=say?'#2f9be0':'#fff';c.fill();c.shadowColor='transparent';
+ if(say){c.fillStyle='#fff';c.font=`800 ${r*.62}px "Be Vietnam Pro",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('Của tôi!',x,y+r*.04)}
+ else{
+  const [sx,sy,size]=stickers[id],d=r*1.66;
+  c.beginPath();c.arc(x,y,r*.9,0,7);c.clip();c.drawImage(sheet,sx,sy,size,size,x-d/2,y-d/2,d,d);
+ }
+ c.restore();
+}
 export async function portrait(canvas,key,items={},base={}){
  if(!Object.hasOwn(anchors,key))key='moon';
  const signature=JSON.stringify([key,items,base]);
@@ -45,22 +64,13 @@ export async function portrait(canvas,key,items={},base={}){
  if(mask&&palette.some(Boolean)){
   c.drawImage(mask,0,0,w,h);const m=c.getImageData(0,0,w,h).data;
   c.clearRect(0,0,w,h);c.drawImage(art,0,0);
-  const pixels=c.getImageData(0,0,w,h);tintPixels(pixels.data,m,palette);
-  if(kit){
-   const accent=kit[2].slice(1).match(/../g).map(s=>parseInt(s,16));
-   const chest=anchors[key][7];
-   for(let i=0;i<m.length;i+=4){
-    if(m[i]!==85||!m[i+1])continue;
-    const x=(i/4%w)*250/w,y=Math.floor(i/4/w)*320/h-chest;
-    let a=Math.abs(y-25+x*.09)<2?.88:0;
-    if(items.bo==='bo-ke-ca-ro')a=((x%22<10)+(y%12<5))*.27;
-    if(items.bo==='bo-hoang-hon')a=Math.max(0,Math.min(.85,.8-y/55));
-    if(items.bo==='bo-mua-nhiet-doi')a=Math.sin(x*.21+Math.abs(y%16-8))>.65?.46:0;
-    for(let j=0;j<3;j++)pixels.data[i+j]+=(accent[j]-pixels.data[i+j])*a*m[i+1]/255;
-   }
-  }
+  const pixels=c.getImageData(0,0,w,h);
+  if(kit){if(key==='minh')coverWhite(m,pixels.data,w,h);palette[0]=kitFabric(items.bo,m,w,h)}
+  tintPixels(pixels.data,m,palette);
   c.putImageData(pixels,0,0);
  }else c.drawImage(art,0,0);
+ const n=paddles.indexOf(items.vot);
+ if(pad&&n>=0)paintPaddle(c,key,pad,n);
  c.scale(w/250,h/320);
  const [px,py,lx,ly,rx,ry,cx,cy]=anchors[key];
  function cell(sheet,n,x,y,size){
@@ -68,12 +78,6 @@ export async function portrait(canvas,key,items={},base={}){
  }
  function line(x,y,x1,y1,color,width){
   c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.strokeStyle=color;c.lineWidth=width;c.stroke();
- }
- const n=paddles.indexOf(items.vot);
- if(pad&&n>=0){
-  c.save();c.translate(px,py);c.scale(1.7,1);c.rotate(.67);
-  c.beginPath();c.roundRect(-18,-23,36,46,9);c.clip();
-  c.rotate(-.54);c.scale(.345,.345);c.drawImage(pad,-(n%4*256+140),-(Math.floor(n/4)*256+90));c.restore();
  }
  if(items.can){
   const colors=items.can==='quan-can-chanh'?['#d4ff32']:['#ff5460','#ffa738','#ffe533','#4ed875','#46d4ff','#7958fa'];
@@ -88,7 +92,8 @@ export async function portrait(canvas,key,items={},base={}){
  cell(fx,effects.indexOf(items.vet),1,py-85,48);
  cell(fx,effects.indexOf(items.bong),9,py-44,25);
  cell(fx,effects.indexOf(items.cham),3,py+29,39);
- for(const [slot,y] of [['sticker',8],['mung',60],['giao',107],['intro',244]])cell(pose,poses.indexOf(items[slot]),3,y,44);
+ for(const [slot,y] of [['mung',60],['giao',107],['intro',244]])cell(pose,poses.indexOf(items[slot]),3,y,44);
+ if(pose&&items.sticker)sticker(c,w,h,pose,items.sticker);
  canvas.dataset.ready=key;
  canvas.setAttribute('aria-label',[key,...Object.values(items).map(id=>{const i=catalog.find(i=>i.id===id);return i&&itemName(i)})].filter(Boolean).join(' · '));
 }

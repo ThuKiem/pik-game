@@ -1,0 +1,45 @@
+// Vợt thử trên tranh toàn thân: mặt vợt của món phủ khít mặt vợt có sẵn trong tranh, viền nhuộm theo màu viền của món.
+// Mỗi nhân vật cầm vợt một góc và một cỡ nên dùng phép đổi tọa độ riêng, đo từ site/full/*.webp.
+
+// Khoảng cách từ tâm tới mép mặt vợt, mép ngoài khung (vợt trong tranh) và mép mặt vợt trong mon-1.webp, 48 hướng.
+const face=[158,150,142,135,130,128,128,130,134,142,154,168,182,193,198,198,191,186,184,185,187,186,182,175,166,155,144,136,130,128,128,130,134,141,152,162,172,178,182,185,196,222,219,192,178,172,168,163];
+const rim=[173,166,158,152,146,144,144,146,152,160,172,187,200,210,216,219,216,211,208,210,213,214,212,206,198,188,175,166,159,156,155,158,163,171,181,188,195,198,200,204,222,224,222,212,194,187,183,179];
+const print=[62,58,54,51,51,52,54,57,60,62,63,64,65,65,65,65,65,65,65,66,67,68,68,66,62,58,56,54,53,53,54,57,60,64,68,69,70,69,68,67,67,69,71,72,72,70,67,65];
+// Tranh gốc → hệ chung quanh tâm mặt vợt (a b c, d e f), rồi độ sáng nét viền và độ sáng khung.
+const fit={
+ ian:[2.2769,0,-227.45,0,2.2769,-1710.6,41,82],moon:[2.208,.2138,-379.2,-.2326,2.1325,-1571.18,27,82],
+ truu:[2.2825,.2356,-389.3,-.2989,2.2118,-1570.7,40,205],lyn:[2.0103,.06,-260.54,-.1032,2.0329,-1508.68,35,88],
+ su:[1.8155,.0136,-226.55,-.0369,1.8212,-1528.06,30,75],kens:[2.3013,.0071,-221.39,.009,2.2336,-1716.19,30,75],
+ minh:[2.3419,-.2687,-15.53,.2975,2.2428,-1807.69,69,176],lan:[2.3593,-.0356,-207.87,.0484,2.2339,-1742.39,53,83]
+};
+const edges=['#4a75a6','#dba83f','#2f8a5f','#c3cbd6','#5ec8f0','#6a62bd','#f3dfb0','#f4f4f8','#3a3d46','#4a4443','#dca544','#dca840'];
+const turn=-17*Math.PI/180; // tranh món dựng 118°, vợt trong tay 135°; giữ họa tiết đứng
+const at=(list,angle)=>{const n=list.length,t=((angle/(2*Math.PI))%1+1)%1*n,i=Math.floor(t)%n;return list[i]+(list[(i+1)%n]-list[i])*(t-Math.floor(t))};
+
+export function paintPaddle(c,key,sheet,n){
+ const [a,b,e,d,f,g,dark,mid]=fit[key],det=a*f-b*d,w=c.canvas.width,h=c.canvas.height;
+ const cx=(-e*f+b*g)/det,cy=(-a*g+d*e)/det,r=250/Math.sqrt(det);
+ const x0=Math.max(0,Math.floor(cx-r)),y0=Math.max(0,Math.floor(cy-r)),W=Math.min(w,Math.ceil(cx+r))-x0,H=Math.min(h,Math.ceil(cy+r))-y0;
+ const src=document.createElement('canvas');src.width=src.height=256;
+ const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(sheet,n%4*256,Math.floor(n/4)*256,256,256,0,0,256,256);
+ const tex=s.getImageData(0,0,256,256).data,out=c.getImageData(x0,y0,W,H),q=out.data;
+ const edge=edges[n].slice(1).match(/../g).map(v=>parseInt(v,16)),soft=Math.sqrt(det)*.8;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=(y*W+x)*4;if(!q[i+3])continue;
+  const X=x+x0+.5,Y=y+y0+.5,u=a*X+b*Y+e,v=d*X+f*Y+g,R=Math.hypot(u,v);if(R>226)continue;
+  const angle=Math.atan2(v,u),out1=at(rim,angle);if(R>out1)continue;
+  const inn=at(face,angle),light=(q[i]+q[i+1]+q[i+2])/3;
+  const k=Math.max(0,Math.min(1.3,(light-dark)/(mid-dark))),cover=Math.min(1,Math.max(0,(inn-R)/soft+.5));
+  // Thu tranh món theo một tỉ lệ để nét thẳng vẫn thẳng, chỉ ép nhẹ sát mép cho không lấy nhầm viền.
+  const t=angle+turn,edge0=at(print,t)-3,knee=edge0*.93,rest=edge0-knee;let m=R*.365;
+  if(m>knee)m=knee+rest*(1-Math.exp((knee-m)/rest));
+  const px=140+m*Math.cos(t)-.5,py=90+m*Math.sin(t)-.5;
+  const ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,j=(iy*256+ix)*4;
+  for(let z=0;z<3;z++){
+   const pic=(tex[j+z]*(1-fx)+tex[j+4+z]*fx)*(1-fy)+(tex[j+1024+z]*(1-fx)+tex[j+1028+z]*fx)*fy;
+   const ink=18+(edge[z]-18)*Math.min(1,k),frame=ink+(255-ink)*Math.max(0,k-1)*.8;
+   q[i+z]=pic*cover+frame*(1-cover);
+  }
+ }
+ c.putImageData(out,x0,y0);
+}
