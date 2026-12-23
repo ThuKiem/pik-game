@@ -162,11 +162,16 @@ vec3 kit(vec3 base, vec2 uv){
  float amount=smoothstep(.12,.68,coverage.x+coverage.y);
  return mix(base,mix(top,bottom,smoothstep(.25,.75,coverage.y))*surface,amount);
 }`;
+// Chiều cao cả người ở tư thế gốc. Lan, Su có đầu là lưới riêng nên không lấy chiều cao của riêng lưới thân, nếu không hoa văn tụt xuống hông.
+export function bindHeight(c){
+ let height=0;
+ for(const m of c.meshes){m.geometry.computeBoundingBox();height=Math.max(height,m.geometry.boundingBox.max.y);}
+ return height;
+}
 function materialFor(c,body){
  const key=c.key, source=[].concat(body.userData.toon)[0];
  const mat=source.clone(), {mask,logo}=inputs[key];
- body.geometry.computeBoundingBox();
- const height=body.geometry.boundingBox.max.y;
+ const height=bindHeight(c);
  const collection={value:0};
  uniforms.set(mat,collection);
  const setup=mat.onBeforeCompile.bind(mat);
@@ -198,6 +203,7 @@ export function neon(c,on,id='bo-neon-dem'){
  const body=c.meshes.reduce((a,b)=>a.geometry.attributes.position.count>b.geometry.attributes.position.count?a:b);
  // Retain the silhouette but reduce the inverted hull over the jersey folds.
  for(const edge of c.outlines){
+   if(edge.geometry.attributes._vien)continue; // đầu mới có viền riêng, giữ nguyên
    if(on&&!edges.has(edge)){
      const ink=edge.material.clone();
      ink.customProgramCacheKey=()=> 'pik-neon-ink-v2';
