@@ -9,7 +9,12 @@ Cập nhật 23/12/2026, tối. Trung yêu cầu chuyển toàn bộ việc này
 git -c core.autocrlf=false clone --branch claude/giao-dien-tu-do-cua-hang-j2yoyp https://github.com/ThuKiem/pik-game.git pik-205
 ```
 
-## Giày, nút chuyển màn, nút Sao (24/12) · đã gộp ở PR #235, viền Sao ở PR #237 chưa gộp
+## Nhân vật vào giữa, ô đồ đồng nhất (24/12) · PR #238, chưa gộp
+
+- **Nhân vật giữa khung** ở Tủ đồ và Cửa hàng: tranh gốc có vợt chìa trái nên thân lệch phải. `truc` trong `portrait-205.mjs` ghi trục thân của tám nhân vật, khung vẽ nới bên phải để trục nằm đúng giữa. Đổi tranh toàn thân thì đo lại (trung bình đầu, eo, hai chân). `paintPaddle` nhận thêm bề ngang tranh vì khung vẽ rộng hơn tranh.
+- **Ô đồ hai bên** cùng kiểu ở Ngoại hình, Vật phẩm, Lối chơi: ô trống nền đặc, viền dày bằng ô có đồ, chữ cùng hàng. Vợt luôn ở ô thứ hai, Giày ở ô thứ ba bên trái (Vật phẩm và Lối chơi đổi chỗ Bóng với Giày).
+
+## Giày, nút chuyển màn, nút Sao (24/12) · đã gộp ở PR #235 và #237, bản chính v.237
 
 Trung yêu cầu, cùng nhánh `claude/giao-dien-tu-do-cua-hang-j2yoyp`, dựng từ bản chính v.234.
 
