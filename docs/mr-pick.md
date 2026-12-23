@@ -45,3 +45,4 @@ node scripts/mr-pick.mjs
 node scripts/mr-pick-report.mjs docs/mr-pick.jsonl docs/mr-pick-full.jsonl | Set-Content -Encoding utf8 docs/mr-pick-report.md
 node --test src/game.test.cjs
 ```
+- Đã hoàn tất 16/16 trận đối chiếu đủ hoạt ảnh (7 trận thắng, 47,3% pha). Còn chạy nốt bộ chính. Khi tiếp tục chỉ cần chạy phần đầu với PICK=C-20 và OUT=docs/mr-pick.jsonl, sau đó tạo báo cáo, kiểm tra và đẩy kết quả.
