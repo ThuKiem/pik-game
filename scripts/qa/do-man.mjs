@@ -74,7 +74,8 @@ export function doMan(goc) {
   }
   const chuR = coChu.map(e => ({ e, d: dinh(e), ...khungChu(e) })).filter(q => q.r - q.l > 2 && q.b - q.t > 2);
   for (let i = 0; i < chuR.length; i++) for (let j = i + 1; j < chuR.length; j++) {
-    const a = chuR[i], b = chuR[j]; if (a.d !== b.d || a.e.contains(b.e) || b.e.contains(a.e)) continue; // thanh dính: nội dung cuộn qua dưới là bình thường
+    const a = chuR[i], b = chuR[j]; if (a.e.parentElement === b.e.parentElement && getComputedStyle(a.e).display === 'inline' && getComputedStyle(b.e).display === 'inline') continue; // hai cụm chữ đậm trong cùng một câu
+    if (a.d !== b.d || a.e.contains(b.e) || b.e.contains(a.e)) continue; // thanh dính: nội dung cuộn qua dưới là bình thường
     const x = Math.min(a.r, b.r) - Math.max(a.l, b.l), y = Math.min(a.b, b.b) - Math.max(a.t, b.t);
     if (x > 3 && y > 5) ghi('CHU-DE', a.e, 'với ' + ten(b.e) + ' ' + Math.round(x) + 'x' + Math.round(y));
   }

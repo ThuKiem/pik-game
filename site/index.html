@@ -18,7 +18,8 @@
 <script src="cai-game.js"></script>
 <script src="may-app.js"></script>
 <script src="ngoai-tuyen.js"></script>
-<meta name="claude:search" content="Bản chơi thử game pickleball 3D PIK!: chọn một trong bốn nhân vật anime (Moon, Trung, Hân, Su), nhập tên, đấu đơn với máy ở ba mức Dễ, Vừa, Khó, luật chuẩn hoặc luật nhanh. Toàn màn hình, chơi dọc hoặc xoay ngang. Ba nút ý định Giữ bóng, Tấn công, Bất ngờ: nhấn giữ, trượt để ngắm, thả lúc vợt sáng. Giao bóng kiểu thả bóng bằng tay trái, bóng có lực cản và xoáy. Chuyển động bằng dữ liệu motion capture thật.">
+<meta name="description" content="PIK! là game pickleball 3D chơi trên điện thoại và máy tính: đánh đơn, đánh đôi với máy ở bốn mức, World Tour, giải đấu và Học viện 60 bài.">
+<meta name="claude:search" content="Game pickleball 3D PIK!: chọn một trong tám nhân vật (Moon, Trung, Hân, Su, Lynh, Hưng, Minh, Lan), nhập tên, đánh đơn hoặc đánh đôi với máy ở bốn mức Dễ, Vừa, Khó, Pro, luật chuẩn hoặc luật nhanh. World Tour 8 chặng, giải đấu, Học viện 10 khoa 60 bài. Toàn màn hình, chơi dọc hoặc xoay ngang, điều khiển 3 nút hoặc 5 nút, có phím tắt trên máy tính. Chơi được khi không có mạng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -535,9 +536,9 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <div class="pops" id="pops"></div>
  <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
  <div class="pads" id="pads" hidden>
-  <button class="it giu" data-k="giu" aria-label="Giữ bóng: bỏ nhỏ hoặc thả bóng an toàn">Giữ bóng<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpgiu" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Dink · Drop</textPath></text><text class="s"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Deep serve</textPath></text></svg></button>
-  <button class="it tan" data-k="tan" aria-label="Tấn công: đánh mạnh hoặc đập bóng">Tấn công<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skptan" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Drive · Smash</textPath></text><text class="s"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Power serve</textPath></text></svg></button>
-  <button class="it bat" data-k="bat" aria-label="Bất ngờ: đánh bổng hoặc bỏ ngắn sang góc">Bất ngờ<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpbat" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle · Lob</textPath></text><text class="s"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle serve</textPath></text></svg></button>
+  <button class="it giu" data-k="giu" aria-label="Giữ bóng: bỏ nhỏ hoặc thả bóng an toàn">Giữ bóng<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpgiu" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Dink · Drop</textPath></text><text class="s"><textPath href="#skpgiu" startOffset="50%" text-anchor="middle">Giao sâu</textPath></text></svg></button>
+  <button class="it tan" data-k="tan" aria-label="Tấn công: đánh mạnh hoặc đập bóng">Tấn công<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skptan" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Drive · Smash</textPath></text><text class="s"><textPath href="#skptan" startOffset="50%" text-anchor="middle">Giao mạnh</textPath></text></svg></button>
+  <button class="it bat" data-k="bat" aria-label="Bất ngờ: đánh bổng hoặc bỏ ngắn sang góc">Bất ngờ<svg class="sk" viewBox="0 0 100 100" aria-hidden="true"><path id="skpbat" d="M15.4,70 A40,40 0 0,0 84.6,70" fill="none"/><text class="r"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Angle · Lob</textPath></text><text class="s"><textPath href="#skpbat" startOffset="50%" text-anchor="middle">Giao góc</textPath></text></svg></button>
   <button class="s5b giu dink" data-s="dink" aria-label="Dink: bỏ nhỏ">Dink<small class="r">bỏ nhỏ</small><small class="s">giao sâu</small></button><button class="s5b giu drop" data-s="drop" aria-label="Drop: thả bóng">Drop<small class="r">thả bóng</small><small class="s">giao sâu</small></button><button class="s5b tan drive" data-s="drive" aria-label="Drive: đánh mạnh">Drive<small class="r">đánh mạnh</small><small class="s">giao mạnh</small></button><button class="s5b bat slice" data-s="slice" aria-label="Slice: cắt xoáy">Slice<small class="r">cắt xoáy</small><small class="s">giao góc</small></button><button class="s5b bat lob" data-s="lob" aria-label="Lob: bổng sâu">Lob<small class="r">bổng sâu</small><small class="s">giao góc</small></button>
   <div class="pk" id="pk" hidden></div><div class="recb" id="rec" hidden></div>
  </div>
@@ -971,7 +972,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <b class="h">Cài đặt</b>
   <div class="st-nd">
    <details class="menu-group" name="settings">
-    <summary>Điều khiển</summary>
+    <summary><span>Điều khiển<small id="stV1"></small></span></summary>
     <div class="group-content">
      <button id="bCtlS">Kiểu nút: 3 Nút</button>
      <button id="bLayS">Xếp nút: Tam giác</button>
@@ -980,7 +981,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
    <details class="menu-group" name="settings">
-    <summary>Camera và hiển thị</summary>
+    <summary><span>Camera và hiển thị<small id="stV2"></small></span></summary>
     <div class="group-content">
      <button id="bCamS">Góc camera: Sau lưng</button>
      <button id="bThS">Giao diện: Xanh trời</button>
@@ -989,13 +990,13 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
     </div>
    </details>
    <details class="menu-group" name="settings">
-    <summary>Âm thanh và rung</summary>
+    <summary><span>Âm thanh và rung<small id="stV3"></small></span></summary>
     <div class="group-content">
      <div class="tgs" id="soundSwitches"></div>
     </div>
    </details>
    <details class="menu-group" name="settings" id="accountSettings">
-    <summary>Tài khoản</summary>
+    <summary><span>Tài khoản<small id="stV4"></small></span></summary>
     <div class="group-content">
      <button id="bAccS">Tài khoản: chưa đăng nhập</button>
     </div>
@@ -1004,7 +1005,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.210</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.211</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1714,15 +1715,15 @@ async function setAthChar(A,key){
 }
 // character traits (plan: reach, run speed, power, and one special shot each)
 const TRAIT={
- truu:{reach:1.12,speed:1.0,power:1.12,win:1,bar:[90,60,90],sp:'thunder',spName:'Thunder Smash',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp nhanh hơn 30%.',note:'Tay dài, đánh mạnh nhất'},
- moon:{reach:1.0,speed:1.03,power:1.0,win:1.4,bar:[65,72,65],sp:'perfect',spName:'Perfect Shot',spDesc:'Vòng nhịp rộng hơn, dễ Chuẩn. Đầy Hứng khởi thì cú Tấn công hoặc cú Lob kế tiếp rơi đúng góc xa.',note:'Nhanh, dễ Chuẩn'},
- lyn:{reach:.90,speed:1.05,power:.93,win:1,vreflex:.75,bar:[54,92,45],sp:'flash',spName:'Flash Volley',spDesc:'Phản xạ Volley nhanh ở lưới. Đầy Hứng khởi thì cú đánh kế tiếp ở gần lưới cắm chéo góc rất nhanh.',note:'Chạy rất nhanh, vô lê giỏi'},
- su:{reach:.92,speed:1.16,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi thì cú Giữ bóng kế tiếp là quả Dink sát lưới, nảy rất thấp.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
- ian:{reach:.97,speed:1.04,power:.96,win:1.15,bar:[58,84,55],sp:'speedup',spName:'Speed Up',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp ở gần lưới là quả tăng tốc bất ngờ vào khoảng trống bên kia, rất khó chặn.',note:'Nhanh, khéo, hay tăng tốc bất ngờ'},
- kens:{reach:1.08,speed:1.07,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi thì cú Tấn công kế tiếp là quả Drive xoáy lên rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'},
+ truu:{reach:1.12,speed:1.0,power:1.12,win:1,bar:[90,60,90],sp:'thunder',spName:'Thunder Smash',spDesc:'Đầy Hứng khởi: cú Tấn công kế tiếp nhanh hơn 30%.',note:'Tay dài, đánh mạnh nhất'},
+ moon:{reach:1.0,speed:1.03,power:1.0,win:1.4,bar:[65,72,65],sp:'perfect',spName:'Perfect Shot',spDesc:'Dễ Chuẩn hơn. Đầy Hứng khởi: Tấn công hoặc Lob rơi đúng góc xa.',note:'Nhanh, dễ Chuẩn'},
+ lyn:{reach:.90,speed:1.05,power:.93,win:1,vreflex:.75,bar:[54,92,45],sp:'flash',spName:'Flash Volley',spDesc:'Phản xạ lưới nhanh. Đầy Hứng khởi: cú gần lưới cắm chéo góc.',note:'Chạy rất nhanh, vô lê giỏi'},
+ su:{reach:.92,speed:1.16,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi: cú Dink kế tiếp sát lưới, nảy rất thấp.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
+ ian:{reach:.97,speed:1.04,power:.96,win:1.15,bar:[58,84,55],sp:'speedup',spName:'Speed Up',spDesc:'Đầy Hứng khởi: Tấn công gần lưới tăng tốc vào chỗ trống.',note:'Nhanh, khéo, hay tăng tốc bất ngờ'},
+ kens:{reach:1.08,speed:1.07,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi: cú Drive kế tiếp rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'},
  // Minh, Lan (Trung duyệt 21/12): chỉ số chốt sau mô phỏng scripts/mo-phong-nhan-vat.mjs (Khó, đấu hai chiều với 6 nhân vật cũ): Minh 51% điểm, Lan 50%
- minh:{reach:1.07,speed:1.0,power:1.0,win:1.15,bar:[80,60,64],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi thì cú chặn bóng kế tiếp ở gần lưới đẩy bóng sâu về cuối sân đối thủ, rất khó đánh trả.',note:'Phòng thủ chắc, chặn lưới vững'},
- lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi thì cú Volley kế tiếp sát lưới cắm thẳng góc sân. Không kịp lách ra biên thì thành cú Volley chéo sân.',note:'Khéo léo, đánh góc từ lưới'}};
+ minh:{reach:1.07,speed:1.0,power:1.0,win:1.15,bar:[80,60,64],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi: cú chặn gần lưới đẩy bóng sâu cuối sân.',note:'Phòng thủ chắc, chặn lưới vững'},
+ lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi: Volley sát lưới cắm góc, không kịp thì chéo sân.',note:'Khéo léo, đánh góc từ lưới'}};
 const P=makeAthlete(0),AI=makeAthlete(1),ATH=[P,AI];
 // ---- Đánh đôi (Trung 14/12): P2 là đồng đội máy của bạn, AI2 là người thứ hai bên kia lưới. idx vẫn là phía sân (0 gần, 1 xa).
 // Trận đơn ATH = [P, AI]; trận đôi ATH = [P, AI, P2, AI2]. Bạn điều khiển cố định P; P2, AI, AI2 do máy đánh theo mức máy.
@@ -2039,7 +2040,7 @@ const HOOKS={},onHook=(e,f)=>(HOOKS[e]=HOOKS[e]||[]).push(f),fire=(e,...a)=>duoA
 // three intents: the game picks the actual shot from the situation and names it
 const INTENT={giu:{name:'Giữ bóng',col:0x1d4ed8,css:'#1d4ed8'},tan:{name:'Tấn công',col:0xc2410c,css:'#c2410c'},bat:{name:'Bất ngờ',col:0x7e22ce,css:'#7e22ce'}};
 const SHOTNAME={dink:'Dink',drop:'Drop',drive:'Drive',lob:'Lob',smash:'Smash',short:'Angle',slice:'Slice',serve:'Serve'};
-const SERVENAME={giu:'Deep serve',tan:'Power serve',bat:'Angle serve'};
+const SERVENAME={giu:'Giao sâu',tan:'Giao mạnh',bat:'Giao góc'};
 const PAIR={giu:['dink','drop'],tan:['drive','smash'],bat:['short','lob']};
 const SHOTINT={dink:'giu',drop:'giu',drive:'tan',smash:'tan',lob:'bat',short:'bat',slice:'bat'};
 // kiểu 5 nút: mỗi nút một cú cố định; nút nào cũng thuộc một nhóm màu và một kiểu giao
@@ -2506,6 +2507,10 @@ function padsUI(){$('pads').classList.toggle('act',!!IN.k);document.querySelecto
 function s5UI(){document.body.classList.toggle('s5',s5());{let dr=false;try{dr=!!drill}catch(e){}document.body.classList.toggle('kswon',!dr)}if($('bKsw'))$('bKsw').setAttribute('aria-label',prefs.ctl==='shot'?'Đổi sang 3 Nút':'Đổi sang 5 Nút');const b=$('bCtlS'),t='Kiểu nút: '+(prefs.ctl==='shot'?'5 Nút':'3 Nút');if(b)b.textContent=t;if($('bCtlP'))$('bCtlP').textContent=t}
 const joy={on:false,x:0,y:0,id:null,ox:0,oy:0};
 const keys=new Set(),KEYI={j:'giu',k:'tan',l:'bat'},KEY5={j:'dink',i:'drop',k:'drive',o:'slice',l:'lob'};
+// G12 (FIX-197): hiện phím tắt trên nút khi đang dùng bàn phím; chạm màn hình thì ẩn, bấm phím thì hiện lại (máy lai)
+{const M=Object.entries(KEY5).concat(Object.entries(KEYI));for(const[k,v]of M)for(const b of document.querySelectorAll(`#pads .s5b[data-s="${v}"],#pads .it[data-k="${v}"]`))b.insertAdjacentHTML('beforeend',`<kbd aria-hidden="true">${k.toUpperCase()}</kbd>`);
+ const bat=v=>document.body.classList.toggle('phim',v);bat(!navigator.maxTouchPoints&&matchMedia('(hover:hover) and (pointer:fine)').matches);
+ addEventListener('keydown',e=>{if(!e.target.closest||!e.target.closest('input,textarea'))bat(true)},true);addEventListener('pointerdown',e=>{if(e.pointerType==='touch')bat(false)},true)}
 addEventListener('keydown',e=>{const kk=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(kk)&&state!=='menu')e.preventDefault();keys.add(kk);
  if(e.repeat)return;if(kk==='escape'&&inMatch()){paused?resume():pauseGame();return}if(paused)return;if(kk===' '&&state==='serve'&&SV()===P){if(serveTimed())press('giu',0);else doServe('giu')}if(s5()){if(KEY5[kk])press5(KEY5[kk],0);return}if(KEYI[kk])press(KEYI[kk],0)});
 addEventListener('keyup',e=>{const kk=e.key.toLowerCase();keys.delete(kk);lateUp();if(kk===' '&&IN.held&&state==='serve'){release();return}if(s5()?KEY5[kk]&&IN.held&&IN.shot===KEY5[kk]:KEYI[kk]&&IN.held&&IN.k===KEYI[kk]){const kv=keyVec();IN.aim=kv?Math.sign(kv.x):0;release()}});
@@ -2854,14 +2859,19 @@ $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
 $('bWatch').onclick=()=>{savePick();autoP=true;startMatch()};
 // switches (same values in pause and settings)
-const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)'],['ring','Vòng canh nhịp quanh bóng']];
+const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)'],['ring','Vòng canh nhịp quanh bóng'],['gan','Màn ngang nhìn gần hơn (thử)']];
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false)}skUI();
 function syncToggles(){document.querySelectorAll('.tg').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-checked',k==='assist'?asOn():!!prefs[k]);
  if(k==='assist')b.firstChild.textContent='Hỗ trợ chạy (mức '+DIFF[diff].name+')';else if(k==='autosw')b.firstChild.textContent=diff==='pro'?'Tự canh nhịp (không dùng ở Pro)':'Tự canh nhịp (kiểu 5 nút)'})}
-const switchGroup={sound:'soundSwitches',vib:'soundSwitches',skl:'displaySwitches',ring:'displaySwitches'};
-for(const[k,t]of TOG)for(const el of[$('tgsP'),$(switchGroup[k]||'tgsS')]){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
+const switchGroup={sound:'soundSwitches',vib:'soundSwitches',skl:'displaySwitches',ring:'displaySwitches',gan:'displaySwitches'};
+for(const[k,t]of TOG)for(const el of k==='gan'?[$('displaySwitches')]:[$('tgsP'),$(switchGroup[k]||'tgsS')]){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
  b.onclick=()=>{if(k==='assist'){prefs.asst=Object.assign({},prefs.asst,{[diff]:!asOn()})}else prefs[k]=!prefs[k];if(k==='sound'&&prefs.sound)audioOn();savePrefs();syncToggles();skUI()};el.append(b)}
 syncToggles();
+// lựa chọn đang dùng, ghi ngay dưới tên nhóm để khỏi mở ra xem
+function stVals(){const v=id=>($(id).textContent.split(': ')[1]||'').trim();
+ $('stV1').textContent=v('bCtlS')+' · cỡ '+v('bSzS').toLowerCase();$('stV2').textContent=v('bCamS')+' · báo '+v('bNtS').toLowerCase();
+ $('stV3').textContent='Âm thanh '+(prefs.sound?'bật':'tắt')+' · rung '+(prefs.vib?'bật':'tắt');$('stV4').textContent=(v('bAccS')||'chưa đăng nhập').replace(/^./,c=>c.toUpperCase())}
+$('settings').addEventListener('click',()=>setTimeout(stVals));
 function openSettings(fromMatch){
  $('matchMenu').hidden=!fromMatch;
  const panel=$('settings');
@@ -2870,7 +2880,7 @@ function openSettings(fromMatch){
  if($('bCaiS'))$('bCaiS').hidden=fromMatch||!(window.PIK_INSTALL&&window.PIK_INSTALL.can());
  for(const group of panel.querySelectorAll('details[open]'))group.open=false;
  syncToggles();
- panel.hidden=false;
+ stVals();panel.hidden=false;
  panel.scrollTop=0;panel.querySelector('.st-nd').scrollTop=0;
 }
 $('matchMenu').onclick=()=>{if(!setFromMatch)return;$('settings').hidden=true;setFromMatch=false;pauseGame()};
@@ -3246,8 +3256,9 @@ function fitCourt(cm,portrait,dt,snap){
  const matchPortrait=portrait&&cm==='back';
  // Chừa chỗ cho bảng điểm và lời nhắc trên đầu sân ngang.
  const parkBack=venue==='park'&&cm==='back';
- const top=matchPortrait?(parkBack?.224:.215):portrait?.18:cm==='back'?(parkBack?.202:.216):.155,bottom=matchPortrait?(parkBack?.807:.835):portrait?(cm==='top'?.72:.75):.9;
- const horizontal=matchPortrait?1.18:portrait?.96:cm==='side'?.63:.85;
+ const gan=!portrait&&cm==='back'&&!!prefs.gan; // U1 (FIX-197): vẫn đo đủ biên sân, người và bóng, chỉ bớt lề
+ const top=gan?.15:matchPortrait?(parkBack?.224:.215):portrait?.18:cm==='back'?(parkBack?.202:.216):.155,bottom=matchPortrait?(parkBack?.807:.835):portrait?(cm==='top'?.72:.75):gan?.985:.9;
+ const horizontal=matchPortrait?1.18:portrait?.96:cm==='side'?.63:gan?.97:.85;
  const target=cameraZoom(cameraKey());
  viewZoom=snap?target:viewZoom+(target-viewZoom)*(1-Math.exp(-dt*14));
  let scale=Math.min(horizontal*cam.aspect/fitWidth,(bottom-top)/fitHeight)*viewZoom;
@@ -3394,7 +3405,7 @@ const LEARN=[
  {card:true,t:'Sớm, Muộn, ra biên',d:'Thả trước {lúc} là Sớm: bóng bay dài ra cuối sân. Giữ quá lâu là Muộn: bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Trong trận từ mức Vừa, các cú này có thể hỏng thật, lý do hiện ngay dưới tỉ số.'},
  {...KHUNG.dink,use:['giu'],slow:true,cue:true,need:1,hand:'swipe',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa vuốt lên để chọn Drop':inC(p),say:'Giữ Giữ bóng rồi vuốt lên: tên cú đổi từ Dink sang Drop. Thả {lúc}.'},
  {...KHUNG.dink,use:['giu','tan','bat'],slow:true,need:1,hand:'rec',zone:()=>ZFULL,judge:inC,say:'Nút có viền vàng là cú game gợi ý nên đánh. Thử đánh theo gợi ý.'},
- {...KHUNG.serve,use:['giu','tan','bat'],need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Giữ bóng là Deep serve (an toàn), Tấn công là Power serve (mạnh và sâu), Bất ngờ là Angle serve (chéo góc).'},
+ {...KHUNG.serve,use:['giu','tan','bat'],need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Giữ bóng là Giao sâu (an toàn), Tấn công là Giao mạnh, Bất ngờ là Giao góc.'},
  {card:true,t:'Giao trong 10 giây',d:'Trong trận, mức Dễ chờ 6 giây thì máy giao hộ. Từ mức Vừa, bạn có 10 giây để giao, quá giờ là lỗi giao. Từ mức Khó, giữ nút rồi thả khi chấm đen chạy vào ô vàng trên dải nhịp.'},
  {kitchen:true,say:'Vùng bếp đỏ sát lưới: đứng trong đó thì không được đánh bóng khi bóng chưa nảy (vô lê).'},
  {card:true,t:'Luật nảy hai lần',d:'Bóng giao phải nảy một lần rồi mới được trả. Bóng trả giao cũng phải nảy một lần. Sau hai lần nảy đó, hai bên mới được vô lê.'},
@@ -4239,13 +4250,13 @@ function renderTourHome(){
 // thẻ một trận của người chơi: tên đối thủ và nhân vật cùng cỡ chữ, cách nhau dấu chấm
 function tRow(t,r,res,cls,right){
  const R=TOUR_ROUNDS[r],o=res?res.b:oppSlot(t,r),known=o!=null&&(r<=t.round||t.state!=='play');
- const who=known?`<b>${slotName(t,o)}</b><span>·</span><b class="ch">${CH[slotCh(t,o)].name}</b>`:'<b class="ch">Chưa rõ</b>';
+ const who=known?`<b>${slotName(t,o)}</b><small class="nv">nhân vật ${CH[slotCh(t,o)].name}</small>`:'<b class="ch">Chưa rõ</b>';
  const img=known?`<img src="${AV(slotCh(t,o))}" alt="">`:'<img alt="" style="background:#dbe3f0">';
  return `<div class="trow ${cls}">${img}<div class="l"><div class="r">${R.name} · ${R.to} điểm</div><div class="o">${who}</div><div class="c">Sân ${COURTS[TOUR_COURT[r]]}</div></div><div class="s">${right}</div></div>`}
 function rowState(t,r,res){if(res&&res.w===0)return['done','✓ '+res.sa+'–'+res.sb];if(res)return['lost','✗ '+res.sa+'–'+res.sb];if(r===t.round&&t.state==='play')return['cur','▶'];return['lock','🔒']}
 function gTable(t,g){
  const st=standings(t,g),played=t.gres.some(m=>grpOf(m.a)===g);
- return `<div class="gtab"><div class="gh"><span>Bảng ${GN[g]}</span><span>T–B</span><span>HS</span></div>${st.map((o,i)=>{const d=o.pf-o.pa;return `<div class="gr${i<2&&played?' up':''}${t.slots[o.s].me?' you':''}"><i>${played?i+1:''}</i><img src="${AV(slotCh(t,o.s))}" alt=""><b>${slotName(t,o.s)}<small>${CH[slotCh(t,o.s)].name}</small></b><span>${o.w}–${o.l}</span><span>${d>0?'+':''}${d}</span></div>`}).join('')}</div>`}
+ return `<div class="gtab"><div class="gh"><span>Bảng ${GN[g]}</span><span>T–B</span><span>HS</span></div>${st.map((o,i)=>{const d=o.pf-o.pa;return `<div class="gr${i<2&&played?' up':''}${t.slots[o.s].me?' you':''}"><i>${played?i+1:''}</i><img src="${AV(slotCh(t,o.s))}" alt=""><b>${slotName(t,o.s)}<small>nhân vật ${CH[slotCh(t,o.s)].name}</small></b><span>${o.w}–${o.l}</span><span>${d>0?'+':''}${d}</span></div>`}).join('')}</div>`}
 function renderTour(){
  const t=tourOf(T2.lvl),L=TOUR_LV[t.lvl];
  $('tLv').innerHTML='';
@@ -4253,9 +4264,10 @@ function renderTour(){
   b.innerHTML=`${DIFF[k].name}<small>${TOUR_LV[k].cup}${cups[k]?' ✓':''}</small>`;b.onclick=()=>{T2.lvl=k;LS.set('pik_tour_lvl',k);renderTour()};$('tLv').append(b)}
  $('tDbl').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.k===(T2.dbl?'1':'0'));b.onclick=()=>{T2.dbl=b.dataset.k==='1';LS.set('pik_tour_dbl',T2.dbl);renderTour()}});
  $('tHead').innerHTML=`<div class="ic">${L.ic}</div><b>${L.name}${t.dbl?' · Đôi':''}</b><span>Luật chuẩn · ${t.dbl?'16 cặp · bạn và '+CH[t.mate].name:'16 tay vợt'} · 4 bảng · nhất, nhì bảng vào Tứ kết</span>`;
- const p=$('tPath');p.innerHTML='<div class="tsec">Vòng bảng · sân '+COURTS[TOUR_COURT[0]]+'</div>'+gTable(t,0);
+ const p=$('tPath');p.innerHTML='<div class="tsec">Vòng bảng · sân '+COURTS[TOUR_COURT[0]]+'</div><div class="seg gbt" role="radiogroup" aria-label="Chọn bảng">'+GN.slice(0,4).map((n,g)=>`<button role="radio" data-g="${g}" aria-checked="${g===(T2.bang||0)}">Bảng ${n}</button>`).join('')+'</div><div id="tBang">'+gTable(t,T2.bang||0)+'</div>';
+ p.querySelectorAll('.gbt button').forEach(b=>b.onclick=()=>{T2.bang=+b.dataset.g;p.querySelectorAll('.gbt button').forEach(x=>x.setAttribute('aria-checked',x===b));$('tBang').innerHTML=gTable(t,T2.bang)});
  for(let r=0;r<NG;r++){const res=t.gres.find(m=>m.a===0&&m.d===r),[cls,right]=rowState(t,r,res);p.insertAdjacentHTML('beforeend',tRow(t,r,res,cls,right))}
- p.insertAdjacentHTML('beforeend',`<details class="gmore"><summary>Xem bảng B, C, D</summary>${[1,2,3].map(g=>gTable(t,g)).join('')}</details><div class="tsec">Loại trực tiếp</div>`);
+ p.insertAdjacentHTML('beforeend','<div class="tsec">Loại trực tiếp</div>');
  for(let k=0;k<3;k++){const r=NG+k,res=t.res[k].find(m=>m.a===0),[cls,right]=rowState(t,r,res);
   p.insertAdjacentHTML('beforeend',tRow(t,r,res,cls,right));
   const others=t.res[k].filter(m=>m.a!==0);
@@ -4500,6 +4512,7 @@ function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.crea
 function mpNet(){const net=$('mpNet');if(!net)return;const o=mpOther();
  if(o&&MP.rtt!=null){net.className='mpnet '+(MP.rtt<150?'good':MP.rtt<300?'mid':'bad');net.querySelector('span').textContent='Kết nối '+(MP.rtt<150?'tốt':MP.rtt<300?'tạm':'chậm')+' · '+MP.rtt+' ms (đi và về)'}
  else{net.className='mpnet';net.querySelector('span').textContent=o?'Đang đo kết nối…':'Chưa có ai để đo kết nối'}}
+const mpSteps=(add,l)=>add('<ol class="mpol">'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>');
 function renderMp(){if($('mp').hidden)return;
  // chỉ vẽ lại khi có gì đổi, để nút không bị thay giữa lúc đang bấm
  const sig=JSON.stringify([MP.tab,MP.code,MP.role,MP.ready,MP.status,!!MP.room,MP.peers.map(p=>[p.isMe,p.presence.role,p.presence.name,p.presence.ch,p.presence.ready]),!!mpOther()]);
@@ -4508,12 +4521,12 @@ function renderMp(){if($('mp').hidden)return;
  const B=$('mpBody');B.innerHTML='';const add=h=>{B.insertAdjacentHTML('beforeend',h);return B.lastElementChild};
  if(MP.status)add('<div class="mpst"></div>').textContent=MP.status;
  if(!MP.room){
-  if(MP.tab==='host'){add('<div class="muted" style="text-align:center">Tạo phòng để nhận mã 4 số và link mời gửi qua Zalo.</div>');
-   const b=add('<button class="cta">Tạo phòng</button>');b.onclick=()=>mpJoin(String(1000+Math.floor(Math.random()*9000)),'host')}
+  if(MP.tab==='host'){const b=add('<button class="cta">Tạo phòng</button>');b.onclick=()=>mpJoin(String(1000+Math.floor(Math.random()*9000)),'host');
+   mpSteps(add,['Bấm <b>Tạo phòng</b> để nhận mã 4 số.','Bấm <b>Gửi link mời</b> rồi dán vào Zalo, hoặc đọc mã cho bạn.','Khi bạn của bạn bấm <b>Sẵn sàng</b>, bấm <b>Bắt đầu trận</b>.'])}
   else{add('<div class="lbl" style="text-align:center">Nhập mã phòng</div>');const w=add('<div class="mpin"><input id="mpCodeIn" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="____"></div>');
    const inp=w.querySelector('input');inp.value=MP.typed||'';inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4);MP.typed=inp.value;go.disabled=!mpCodeOk(inp.value)};
    const go=add('<button class="cta">Vào phòng</button>');go.disabled=!mpCodeOk(inp.value);go.onclick=()=>{if(mpCodeOk(inp.value))mpJoin(inp.value,'guest')};
-   add('<div class="muted" style="text-align:center;font-size:13px">Bấm link mời thì vào thẳng phòng, không cần gõ mã.</div>')}
+   mpSteps(add,['Có link mời thì bấm link, vào thẳng phòng, không cần gõ mã.','Chỉ có mã thì gõ đủ 4 số rồi bấm <b>Vào phòng</b>.','Trong phòng, bấm <b>Sẵn sàng</b> và chờ chủ phòng bắt đầu.'])}
   return}
  const link=mpLink(MP.code);
  const bx=add(`<div class="mpbox"><div class="lbl">Mã phòng</div><div class="mpcode"></div><div class="mplink"></div></div>`);bx.querySelector('.mpcode').textContent=MP.code;bx.querySelector('.mplink').textContent=link;
