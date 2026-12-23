@@ -1005,7 +1005,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.215</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.216</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -6489,6 +6489,8 @@ function svxCore(room,opt={}){
  c.now=()=>c.off==null?0:ms()/1000*c.scale+c.off;
  c.synced=()=>c.off!=null;
  function ping(){try{room.send('ping',{c:ms()})}catch(e){}}
+ // máy chủ đứng đồng hồ khi tạm dừng hoặc chờ người: lúc chạy lại phải lấy giờ mới ngay, nếu không cú đánh bị từ chối vì "future"
+ function chinhGio(t){if(typeof t!=='number')return;c.off=t+(c.rtt||0)/2000*c.scale-ms()/1000*c.scale;c.best=Infinity;for(let i=0;i<3;i++)setTimeout(ping,i*60)}
  function onWelcome(m){c.side=m.side;c.f=m.side===1?-1:1;c.rules=m.rules;c.target=m.target;c.scale=m.scale||1;c.phase=m.phase;c.score=pair(m.score||[0,0]);c.server=loc(m.server||0);
   if(m.lastServe)onServe(m.lastServe,true);if(m.lastLaunch&&m.phase==='rally')onLaunch(m.lastLaunch,true);
   emit('welcome',{side:c.side,rules:c.rules,target:c.target,phase:c.phase,score:c.score.slice(),server:c.server,reconnectSeconds:m.reconnectSeconds})}
@@ -6499,14 +6501,15 @@ function svxCore(room,opt={}){
   c.tr=new Trajectory(c.launch.p,c.launch.v,e.w);if(!quiet)emit('launch',c.launch)}
  room.onMessage('welcome',onWelcome);
  room.onMessage('pong',m=>{const t=ms(),rtt=t-m.c;if(m.scale)c.scale=m.scale;c.rtt=rtt;if(m.phase)c.phase=m.phase;
-  if(rtt>c.best*1.5&&c.off!=null)return;c.best=Math.min(c.best,rtt);c.off=m.t+rtt/2000*c.scale-t/1000*c.scale});
- room.onMessage('countdown',e=>{c.phase='countdown';c.countdown={t:e.t,until:e.until};emit('countdown',c.countdown)});
+  if(rtt>c.best*1.5&&c.off!=null){c.best*=1.15;return} // mạng chậm hẳn đi thì vài mẫu sau lại nhận
+  c.best=Math.min(c.best,rtt);c.off=m.t+rtt/2000*c.scale-t/1000*c.scale});
+ room.onMessage('countdown',e=>{chinhGio(e.t);c.phase='countdown';c.countdown={t:e.t,until:e.until};emit('countdown',c.countdown)});
  room.onMessage('serve',e=>{c.phase='serve';onServe(e)});
  room.onMessage('launch',e=>{c.phase='rally';onLaunch(e)});
  room.onMessage('point',e=>{c.phase='point';c.score=pair(e.score);c.server=loc(e.server);
   emit('point',{t:e.t,winner:loc(e.winner),reason:e.reason,kind:e.kind,score:c.score.slice(),server:c.server,finished:!!e.finished,gamePoint:!!e.gamePoint,hits:e.hits})});
  room.onMessage('pause',e=>{c.phase='paused';c.tr=null;c.launch=null;emit('pause',{side:e&&e.side!=null?loc(e.side):null})});
- room.onMessage('resume',e=>emit('resume',{replay:!!(e&&e.replay)}));
+ room.onMessage('resume',e=>{chinhGio(e&&e.t);emit('resume',{replay:!!(e&&e.replay)})});
  room.onMessage('end',e=>{c.phase='ended';c.tr=null;c.score=pair(e.score);c.ended={winner:loc(e.winner),score:c.score.slice(),reason:e.reason,forfeit:!!e.forfeit};emit('end',c.ended)});
  room.onMessage('reject',e=>{c.rejects.push(e);emit('reject',e)});
  room.onMessage('rating',m=>{c.rating={stars:m.stars,starsWant:m.starsWant,starsReason:m.starsReason,wallet:m.wallet,season:m.season,vsBot:!!m.vsBot,before:+m.before,after:+m.after,delta:+m.delta,tier:String(m.tier||'')};emit('rating',c.rating)});

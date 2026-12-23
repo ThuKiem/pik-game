@@ -40,8 +40,8 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | B1 | P1 | 960 + 40 trận mô phỏng | Chưa làm | Khóa luật |  |  |  |
 | B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chờ kiểm |  | [Đợt 11](dot-11-dink-kinh-te.md) | Bài 5 khó lệch, chờ duyệt chỉnh | Revert PR |
 | B3 | P2 | Giá, trần Sao, lịch nội dung | Chờ quyết định |  | [Đợt 11](dot-11-dink-kinh-te.md) | Thưởng và giá lệch thang, chờ Trung chọn | Revert PR |
-| O1 | P1 | 1v1 xếp hạng trên môi trường thử | Chưa làm |  |  | Chưa có máy chủ thật |  |
-| O2 | P1 | Đôi 4 máy, đội, nhiệm vụ, Pickle Pass | Chưa làm |  | #203 thay nhiệm vụ `d_drill_2` | Chưa có máy chủ thật |  |
+| O1 | P1 | 1v1 xếp hạng trên môi trường thử | Chờ kiểm |  | [Đợt 12](dot-12-online.md) | Đạt trên máy thử, chưa có máy chủ thật và điện thoại | Revert PR |
+| O2 | P1 | Đôi 4 máy, đội, nhiệm vụ, Pickle Pass | Chờ kiểm | #203 thay nhiệm vụ `d_drill_2` | [Đợt 12](dot-12-online.md) | Nhiệm vụ xếp hạng không làm được khi Online tắt, chờ Trung chọn | Revert PR |
 | D1 | P1 | APK thử: cài mới, nâng cấp | Chưa làm |  |  | Cần 2 máy Android |  |
 | D2 | P1 | Mã ứng dụng, tài khoản, khóa ký | Chưa làm |  |  | Việc của Trung |  |
 | D3 | P1 | iOS thấp nhất: importmap, WebGL | Chưa làm |  |  | Cần iPhone và máy Mac |  |
