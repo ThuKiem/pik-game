@@ -11,7 +11,7 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
 **Thứ tự**
 
 1. Dọn nền. Xong: chuỗi FIX-197, #224, #226–#232 đã vào bản chính, v.232. Còn [#223](https://github.com/ThuKiem/pik-game/pull/223) chờ Trung gộp.
-2. Nhân vật. Lan mới đã vào bản chính: Trung nhắn "gộp" lúc 00:06 ngày 24/12, gộp [#225](https://github.com/ThuKiem/pik-game/pull/225) (6a41add), số hiển thị v.225. Tiếp theo là Su: đã có ảnh đầu ba góc, chờ Trung chọn gói Tripo rồi mới dựng 3D.
+2. Nhân vật. Lan mới đã vào bản chính qua [#225](https://github.com/ThuKiem/pik-game/pull/225) (6a41add). Su mới ở [#234](https://github.com/ThuKiem/pik-game/pull/234), chờ Trung duyệt và gộp. Trung đã nâng Tripo lên Pro ngày 24/12, mẫu Su để Private. Sau Su là Moon, Hân, Hưng, Trung, Minh. #233 (Tủ đồ) là của phiên khác, chỉ trùng số phiên bản và danh sách ngoại tuyến.
 3. Sáu nhân vật còn lại, Su trước. Giảm nhẹ Lynh sau khi có tệp xuất lại đúng quyền.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
