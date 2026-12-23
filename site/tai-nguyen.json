@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 54672488,
+ "byte": 54672544,
  "so_tep": 419,
- "bam_ds": "87bec6ab1e51a3db",
+ "bam_ds": "1c4430c4b667fb1f",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["cosmetics-3d.mjs",19435,"678ed9d953cfd1de"],
@@ -414,7 +414,7 @@
   ["neon/moon.mask.png",10927,"47c55c43a24ac74c"],
   ["neon/su.mask.png",18899,"d1350fe72b707a95"],
   ["neon/truu.mask.png",14270,"de31f5644570e38f"],
-  ["nut-sanh.css",3567,"8497380bbb380e4d"],
+  ["nut-sanh.css",3623,"cb7975add3dc4ebf"],
   ["quyen-rieng-tu.html",3627,"0a18d16104bad2cd"],
   ["sanh-sport.css",34772,"8915d7c591ffbe05"],
   ["sport-b.css",55047,"acfe17f65fdbceb0"],
