@@ -172,7 +172,7 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, 1.8vw, 21px); overflow-wrap: anyw
   }
   nav { padding-block: 0; }
   h1 { font-size: 18px; white-space: nowrap; }
-  #bal { font-size: 10px; padding-inline: 5px; }
+  #bal { font-size: 11px; padding-inline: 5px; }
   nav button { font-size: 11px; }
 
   section { grid-template-columns: minmax(260px, 45%) minmax(0, 1fr); }

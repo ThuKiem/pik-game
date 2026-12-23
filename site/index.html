@@ -501,6 +501,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <link rel="stylesheet" href="sport-man-con.css">
 <link rel="stylesheet" href="hoc-vien.css">
 <link rel="stylesheet" href="sport-tran-dau.css">
+<link rel="stylesheet" href="man-hinh.css">
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
 <!-- ===TÀI KHOẢN ĐẦU TRANG HẾT=== -->
@@ -968,6 +969,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <!-- settings from home -->
  <div class="ov" id="settings" hidden><div class="panel hx"><button class="px" data-c="bSetOk" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <b class="h">Cài đặt</b>
+  <div class="st-nd">
    <details class="menu-group" name="settings">
     <summary>Điều khiển</summary>
     <div class="group-content">
@@ -998,10 +1000,12 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
      <button id="bAccS">Tài khoản: chưa đăng nhập</button>
     </div>
    </details>
+  </div>
+  <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
   <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.209</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
- </div></div>
+ </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
  <div class="ov" id="explain" hidden><div class="panel">
@@ -2867,7 +2871,7 @@ function openSettings(fromMatch){
  for(const group of panel.querySelectorAll('details[open]'))group.open=false;
  syncToggles();
  panel.hidden=false;
- panel.scrollTop=0;
+ panel.scrollTop=0;panel.querySelector('.st-nd').scrollTop=0;
 }
 $('matchMenu').onclick=()=>{if(!setFromMatch)return;$('settings').hidden=true;setFromMatch=false;pauseGame()};
 let setFromMatch=false;$('hSet').onclick=()=>openSettings(false);$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
@@ -4724,7 +4728,7 @@ $('lkFair').onclick=()=>{S8.fair=!S8.fair;LS.set('pik_fair',S8.fair);renderLocke
 function renderWal(){if($('hStarVal')){const m=homeTopModel({prefsName:prefs.name,acc:null,charKey:pick.me,wallet,pend:STAR.pend});$('hStarVal').textContent=m.starsText;$('hStarPend').textContent=m.pendText;$('hStar').setAttribute('aria-label','Số Sao: '+m.starsText+(m.pendText?' ('+m.pendText+' chờ)':''));return}$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
 function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().filter(id=>id!=='vot-go'),s=statsOf(eqIds());
  tl.innerHTML=`<span>Vật phẩm</span><b>${ids.length?ids.length+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
-function slotHtml(lbl,id,tab){const i=id&&IT(id);return`<button class="slot${i?'':' empty'}" data-tab="${tab}">${i?icoOf(i):'<div class="e"></div>'}${lbl}${i?'<small>'+i.name+'</small>':''}</button>`}
+function slotHtml(lbl,id,tab){const i=id&&IT(id);return`<button class="slot${i?'':' empty'}" data-tab="${tab}">${i?icoOf(i):'<div class="e"></div>'}<span class="lb">${lbl}</span>${i?'<small>'+i.name+'</small>':'<small class="ch">Chọn</small>'}</button>`}
 const STI={power:'💪',win:'🎯',speed:'👟',reach:'🏓',vreflex:'⚡',hype:'🔥'};
 function renderLocker(){
  $('lkWal').innerHTML='<span class="st">★</span> '+formatStars(wallet);const e=S8.equip;
@@ -4882,7 +4886,7 @@ function lcTxt(sh){const t=lcItems(sh);return t.length?t.join(' · '):'Không đ
 function lcHtml(sh){const t=lcItems(sh);return t.length?t.map(x=>'<span class="nw">'+x+'</span>').join(' · '):'Không đổi chỉ số'}
 function lcStatLine(sh,zero){const ks=Object.keys(LCN).filter(k=>sh[k]);if(!ks.length)return`<span class="lc-v z">${zero||'Giữ nguyên chỉ số gốc'}</span>`;return ks.map(k=>`<span class="lc-v ${sh[k]>0?'up':'dn'}">${LCN[k]} ${lcPct(sh[k])}</span>`).join('')}
 const lcSame=(a,b)=>a.playstyle===b.playstyle&&a.paddle===b.paddle;
-function lcSlot(){const b=lcBuild(),ps=PLAYSTYLES[b.playstyle];return`<button class="slot lc-slot" data-tab="loi">${lcIco(b.playstyle,LCI[b.playstyle])}Lối chơi<small>${ps.name}</small></button>`}
+function lcSlot(){const b=lcBuild(),ps=PLAYSTYLES[b.playstyle];return`<button class="slot lc-slot" data-tab="loi">${lcIco(b.playstyle,LCI[b.playstyle])}<span class="lb">Lối chơi</span><small>${ps.name}</small></button>`}
 document.head.insertAdjacentHTML('beforeend',`<style>
 .lc{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
 .lc-hd{margin:0;font:800 15.5px/1.15 "Baloo 2";display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--ink)}

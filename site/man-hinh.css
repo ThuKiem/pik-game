@@ -1,0 +1,103 @@
+/* FIX-197: chỉnh theo cỡ màn, nạp sau cùng. Chữ hiện ra từ 11 px, nút chính luôn nằm trong màn. */
+
+/* G4 · Cài đặt: danh sách cuộn bên trong, Hướng dẫn, Xong và số phiên bản luôn thấy */
+body #settings:not([hidden]){overflow:hidden;align-items:center;padding:calc(10px + var(--st)) calc(12px + var(--sr)) calc(10px + var(--sb)) calc(12px + var(--sl))}
+body #settings .panel{margin:0;max-height:100%;overflow:hidden;padding:14px 16px}
+#settings .st-nd{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#settings .st-ch{display:flex;flex-direction:column;gap:8px;flex:none}
+#settings .st-nd details{flex:none}
+body #settings .credit small{font-size:11px!important}
+@media (orientation:portrait) and (max-height:760px){#settings .panel:has(details[open]) :is(#bCaiS,.credit small){display:none}}
+#settings .credit a{display:inline-block}
+@media (orientation:landscape) and (max-height:560px){
+ body #settings .panel{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(210px,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px 14px;max-width:820px}
+ body #settings .panel>.h{grid-column:1/-1;padding-block:4px;font-size:22px}
+ #settings .st-nd{grid-area:2/1;align-self:stretch}
+ #settings .st-ch{grid-area:2/2;min-height:0;overflow-y:auto}
+ body #settings .grid2 button{font-size:14px;padding-inline:4px;white-space:nowrap}
+ body #settings details.menu-group summary{min-height:46px}
+}
+/* G3, G4 · Thử thách ngày ở màn ngang thấp: việc cần làm bên trái, Chơi ngay và Đóng bên phải */
+@media (orientation:landscape) and (max-height:560px){
+ body #dsh:not([hidden]){align-items:center;padding:calc(10px + var(--st)) calc(12px + var(--sr)) calc(10px + var(--sb)) calc(12px + var(--sl))}
+ body #dsh .panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto repeat(5,auto);gap:8px 18px;margin:0;max-width:800px;padding:14px 16px}
+ #dsh .panel>*{grid-column:1}
+ #dsh .panel>.px{grid-column:2}
+ #dsh .panel>.dhd{grid-column:1/-1}
+ #dsh .panel>.seg{grid-area:2/2/4/3;align-self:end}
+ #dsh .panel>#dshGo{grid-area:4/2/6/3;align-self:center;min-height:52px}
+ #dsh .panel>#dshX{grid-area:6/2/7/3;align-self:start}
+}
+/* G3 · hộp giải thích lỗi: nút Đã hiểu ghim dưới */
+body #explain:not([hidden]){overflow:hidden;align-items:center;padding:calc(12px + var(--st)) calc(14px + var(--sr)) calc(12px + var(--sb)) calc(14px + var(--sl))}
+body #explain .panel{margin:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0}
+body #explain .panel>#bExOk{position:sticky;bottom:0;flex:none;margin-bottom:14px;box-shadow:0 14px 0 #0d1f3b,0 -6px 0 #0d1f3b}
+@media (orientation:landscape) and (max-height:560px){body #explain .panel{max-width:640px}}
+
+/* G5 · Tủ đồ: tên món đủ hai dòng, ô trống có chữ Chọn */
+body #locker.sp-sub .lk-col{position:relative;z-index:2}
+body #locker.sp-sub .lk-col .slot{font-size:11px;letter-spacing:0;text-transform:none;line-height:1.1}
+body #locker.sp-sub .lk-col .slot .lb{white-space:nowrap}
+body #locker.sp-sub .lk-col .slot small{font-size:11px;line-height:1.12;white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:normal;padding:0;text-wrap:balance}
+#locker .lk-col .slot small.ch{color:#d8f838}
+@media (orientation:portrait){
+ body #locker.sp-sub .lk-hero{grid-template-columns:78px minmax(0,1fr) 78px}
+ body #locker.sp-sub .lk-col .slot{height:80px}
+ body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:28px;height:28px}
+ body #locker.sp-sub .lk-col .slot.empty .e{width:24px;height:24px}
+}
+@media (orientation:portrait) and (max-width:380px){body #locker.sp-sub .lk-hero{grid-template-columns:72px minmax(0,1fr) 72px}body #locker.sp-sub .lk-col .slot{height:76px;padding:3px 1px}}
+@media (orientation:landscape) and (max-height:500px){
+ body #locker.sp-sub .lk-hero{grid-template-columns:70px minmax(0,1fr) 70px}
+ body #locker.sp-sub .lk-col .slot small{display:-webkit-box}
+ body #locker.sp-sub .lk-col .slot:not(.empty) .lb,body #locker.sp-sub .lk-col .slot.empty .e{display:none}
+ body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:20px;height:20px}
+}
+body #locker.sp-sub #lkGrid :is(span,em,i,small){font-size:11px}
+
+/* G7 · bảng điểm và nút đánh */
+body #hud.sb .side .nm,body.dbl #hud.sb .side .nm{font-size:max(11px,calc(20 * var(--unit)));white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.32em;overflow:hidden;overflow-wrap:break-word;letter-spacing:-.3px;line-height:1.14}
+body #hud.sb .mid small{font-size:max(11px,calc(14 * var(--unit)));text-transform:none;letter-spacing:-.2px;white-space:nowrap}
+body #hud.sb .serve-turn small::after{content:none}
+
+/* G8 · Thiết lập trận */
+body #setup.sp-sub .seg small{font-size:11px}
+body #setup.sp-sub #suLevelHelp{font-size:11px;line-height:1.25}
+body #setup.sp-sub #suProLock{font-size:11px}
+@media (orientation:landscape) and (max-height:360px){
+ body #setup.sp-sub:not(.is-doubles) .col{grid-template-areas:"top top vs vs" "team team court court" "fmt rules court court" "lvl lvl start start" "help help help help";row-gap:4px}
+ body #setup.sp-sub:not(.is-doubles) .su-level{display:contents}
+ body #setup.sp-sub:not(.is-doubles) .su-level>.lbl{display:none}
+ #setup.sp-sub:not(.is-doubles) #lvls{grid-area:lvl}
+ body #setup.sp-sub:not(.is-doubles) #suLevelHelp{grid-area:help;display:block;margin:0;-webkit-line-clamp:none;overflow:visible;text-align:center}
+ body #setup.sp-sub:not(.is-doubles) #suPlayers>*{max-height:46px;min-height:44px}
+ body #setup.sp-sub:not(.is-doubles) #suPlayers img{object-position:50% 12%}
+}
+
+/* sảnh, chọn nhân vật, kết quả, Học viện, World Tour, Cửa hàng: chữ phụ từ 11 px */
+body #home.sp-home .sp-acc-hint,body #home.sp-home .sp-card .sp-card-sub,body #home.sp-home #qSub{font-size:max(11px,1em)}
+body #over #oStats>div{font-size:11px}
+@media (orientation:landscape) and (max-height:360px){body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:15px;height:15px}body #locker.sp-sub .lk-col .slot{gap:1px;padding:0 1px}}
+body #home.sp-home #hTitles,body #home.sp-home .sport-titles{font-size:max(11px,1em)}
+body #home.sp-home .sport-titles{font-size:clamp(11px,1.55vw,16px)}
+body #home.sp-home .sp-card .sp-card-sub{font-size:clamp(11px,3.15cqi,14px)}
+body #home.sp-home .sp-acc-hint{font-size:11px;letter-spacing:-.2px}
+body #home.sp-home #bQuick #qSub{font-size:clamp(11px,3.7cqi,16px)}
+@media (orientation:portrait){body #home.sp-home #bQuick #qSub{font-size:clamp(11px,3.3vw,16px)}}
+@media (orientation:portrait) and (max-width:599px){
+ body #home.sp-home .sp-acc #hMeName{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:12px;line-height:1.08;letter-spacing:-.2px}
+}
+body #pick.sp-sub #cards .card b{white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:clamp(14px,2.4vw,18px);text-wrap:balance}
+body #prac .cap-v span{font-size:11px}
+body .wt-app .wt-score small{font-size:11px}
+/* vùng chạm từ 40 px */
+#tour .gmore summary{min-height:44px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+#tour .gmore summary::after{content:"›";margin-left:auto;font-size:20px;rotate:90deg}
+#tour .gmore[open] summary::after{rotate:-90deg}
+body #pause #tgsP .tg{min-height:40px}
+@media (max-width:345px){body #prac .cap-v span{letter-spacing:-.06em}}
+@media (max-width:359px){body #home.sp-home .sp-top-r{gap:2px}body #home.sp-home .sp-acc-hint{letter-spacing:-.45px}body #home.sp-home .sp-acc{padding-right:2px;gap:4px}body #home.sp-home .sp-acc :is(.sp-acc-avwrap,#hMeImg){width:26px;height:26px}body #home.sp-home .sp-acc #hMeName{font-size:11px}}
+@media (min-width:900px) and (min-height:541px){body #locker.sp-sub .lk-col .slot{height:84px}body #locker.sp-sub .lk-col .slot :is(svg,.ic8){width:32px;height:32px}}
+/* bảng xếp hạng giải ở màn 320: tên người chơi được xuống dòng */
+@media (max-width:359px){body #tour .gtab .gr b{white-space:normal;line-height:1.15;font-size:14px}body #tour .gtab .gr b small{margin-left:4px;display:inline-block}}
+@media (max-width:600px){body #hud.sb .side .nm{letter-spacing:-.5px}}

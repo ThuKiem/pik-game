@@ -1266,7 +1266,7 @@ body.s5 #pads button.s5b.drive:after{content:none}
  }
  #pads .s5b{font-size:14px!important;gap:0}
  #pads .drive{font-size:18px!important}
- #pads .s5b small{font-size:9.5px!important;margin-top:1px;text-shadow:inherit!important}
+ #pads .s5b small{font-size:11px!important;margin-top:1px;text-shadow:inherit!important}
  #pads :is(.s5b,.it){justify-content:center;text-align:center}
  body.nosk #pads .it{padding-block:0!important}
  #pads :is(.s5b,.it):not(.off):is(.on,.sel,:active,:focus-visible){

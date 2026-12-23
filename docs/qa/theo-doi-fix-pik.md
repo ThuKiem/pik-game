@@ -15,12 +15,12 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | M4 | P1 | Bộ QA 84 lượt màn, CI lưu ảnh khi sai | Chờ kiểm | T1 | `scripts/qa/chup.mjs`, `kiem-giao-dien.yml`; [đợt 04](dot-04-qa.md) | Chưa kiểm vùng khuyết màn hình, điện thoại thật | Revert PR |
 | G1 | P1 | World Tour ngang thấp hiện đủ 4 thành phố, chọn đủ 8 chặng | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
 | G2 | P1 | World Tour 320×640 không chồng logo, điểm, tab | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
-| G3 | P1 | Ghim hàng nút hộp thoại ở màn ngang thấp | Chưa làm |  | Học viện và Hướng dẫn đã chỉnh ở #201, còn các hộp thoại khác |  |  |
-| G4 | P1 | Cài đặt và Thử thách: nút, phiên bản đọc và bấm được ngay | Chưa làm |  |  |  |  |
-| G5 | P1 | Tủ đồ: tên dài hai dòng, nhãn ô trống | Chưa làm |  |  |  |  |
+| G3 | P1 | Ghim hàng nút hộp thoại ở màn ngang thấp | Chờ kiểm |  | [Đợt 06](dot-06-hop-thoai-chu.md) | Chưa thử điện thoại thật | Revert PR |
+| G4 | P1 | Cài đặt và Thử thách: nút, phiên bản đọc và bấm được ngay | Chờ kiểm |  | [Đợt 06](dot-06-hop-thoai-chu.md) | Chưa thử điện thoại thật | Revert PR |
+| G5 | P1 | Tủ đồ: tên dài hai dòng, nhãn ô trống | Chờ kiểm |  | [Đợt 06](dot-06-hop-thoai-chu.md) | Chưa thử điện thoại thật | Revert PR |
 | G6 | P2 | Bố cục 768×1024 | Chưa làm |  | Học viện xong ở #201, còn chọn người, thiết lập, giải, tài khoản |  |  |
-| G7 | P1 | Nhãn giao, tên, cú đánh từ 11 px | Chưa làm |  | Tái hiện trên v.201: "Lượt giao" 8 px |  |  |
-| G8 | P1 | Mô tả thiết lập từ 11 px | Chưa làm |  |  |  |  |
+| G7 | P1 | Nhãn giao, tên, cú đánh từ 11 px | Chờ kiểm |  | [Đợt 06](dot-06-hop-thoai-chu.md) | Chưa thử điện thoại thật | Revert PR |
+| G8 | P1 | Mô tả thiết lập từ 11 px | Chờ kiểm |  | [Đợt 06](dot-06-hop-thoai-chu.md) | Chưa thử điện thoại thật | Revert PR |
 | G9 | P2 | Sảnh dọc hiện tên và mũi tên rõ | Chưa làm |  |  |  |  |
 | G10 | P2 | Phòng: hướng dẫn tạo, gửi, nhập mã | Chưa làm |  |  |  |  |
 | G11 | P2 | Màu trình duyệt khớp nền | Chưa làm |  |  | Chờ chọn nền xanh hay giữ |  |
