@@ -1,15 +1,15 @@
 {
-  "as_of": "2026-12-19T14:39:09.598Z",
+  "as_of": "2026-12-23T00:48:11.020Z",
   "repo": "ThuKiem/pik-game",
-  "main": "882f2a27c29214bed2f16c8f5b9d5fed62047404",
-  "version": "v.148",
+  "main": "acfc6a65d000d9f5bc6b8d8434967de8cfb00044",
+  "version": "v.197",
   "plan": 125,
-  "step": 2,
-  "active": "WT1 kiểm + WT2 + WT3",
-  "pr": 124,
-  "head": "504680e5ee24fdbeae564b33c40de787545deba9",
-  "next": "Claude đồng bộ #124 và làm WT3 theo hợp đồng #122. Codex kiểm WT1 và phát triển #139.",
-  "implementation": "Claude WT1/WT3 + Codex WT2/WT4/WT5",
+  "step": "FIX-197",
+  "active": "FIX-197 · Claude Code · #202",
+  "pr": null,
+  "head": null,
+  "next": "Claude Code xác nhận trong RESULT.md và thực hiện T1/M1 theo TASK.md. Đối chiếu #198–#201 khi sửa Học viện.",
+  "implementation": "Claude Code",
   "design": "Codex",
   "design_ref": "e2921471901705f43eba349074d4b52e55b4fc78",
   "paused": [
@@ -31,10 +31,11 @@
   "review": "Codex",
   "merge": "Codex",
   "open_prs": {
-    "108": "Capacitor 2da3dfc draft",
-    "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)",
-    "149": "Codex · 903b4f3 · mẫu dọc 672×1454 và ngang 1344×756, chờ duyệt",
-    "150": "Codex · b868b24 · Công viên lam dịu, khán giả và cụm điều khiển, chờ Trung duyệt"
+    "108": "Capacitor · tạm gác",
+    "198": "Học viện · Drop Drive Slice Lob",
+    "199": "Học viện · Serve Return Volley Smash",
+    "200": "Học viện · Đôi",
+    "201": "Học viện · Thử thách tuần"
   },
   "deferred_no_server": [
     "Thử Online trên máy chủ thật",
@@ -51,5 +52,22 @@
     "flag": true,
     "pending": "Chờ #139 đăng ký màn Tour"
   },
-  "match_design": "Hai mẫu trận đôi Trung gửi. HUD dọc 672×1454 và ngang 1344×756. Cụm kính 2–2–1, ảnh đôi, lượt giao, thanh nhắc, nút đồng đội, joystick và 5 nút viền kép."
+  "match_design": "Hai mẫu trận đôi Trung gửi. HUD dọc 672×1454 và ngang 1344×756. Cụm kính 2–2–1, ảnh đôi, lượt giao, thanh nhắc, nút đồng đội, joystick và 5 nút viền kép.",
+  "issue": 202,
+  "brief": "coordination/fix-v197/00-GIAO-VIEC-CLAUDE-CODE.md",
+  "shop_plan": "coordination/fix-v197/02-nang-cap-cua-hang-tu-do.md",
+  "inventory": "coordination/fix-v197/03-kiem-tra-69-mon.csv",
+  "previous_snapshot": {
+    "as_of": "2026-12-19T14:39:09.598Z",
+    "active": "WT1 kiểm + WT2 + WT3",
+    "pr": 124,
+    "head": "504680e5ee24fdbeae564b33c40de787545deba9",
+    "step": 2,
+    "open_prs": {
+      "108": "Capacitor 2da3dfc draft",
+      "139": "Codex WT2 75cd519 - Gemini / Hội An (draft)",
+      "149": "Codex · 903b4f3 · mẫu dọc 672×1454 và ngang 1344×756, chờ duyệt",
+      "150": "Codex · b868b24 · Công viên lam dịu, khán giả và cụm điều khiển, chờ Trung duyệt"
+    }
+  }
 }
