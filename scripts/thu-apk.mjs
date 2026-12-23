@@ -48,7 +48,8 @@ else {
   ghi('Nhận đúng là ứng dụng', await js('PIK_APP.platform') === 'android');
   await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik3d',JSON.stringify({...p,name:'ThuNangCap',learned:true,sound:false}));localStorage.setItem('pik_cups','{"easy":2}');localStorage.setItem('pik_wt_v1:guest_thu','1');location.reload()})()`).catch(() => {});
   await ngu(4000); await noi(); await cho(SANH);
-  await js(`addEventListener('pik:nen',()=>{window.__nen=(window.__nen||0)+1})`); await cham('#bQuick'); const vao = await cho(`!document.querySelector('#hud').hidden`, 240000); await ngu(5000); ghi('Chạm nút Đấu với máy thì vào trận', vao, vao ? '' : await tt()); anh('2-tran');
+  await js(`addEventListener('pik:nen',()=>{window.__nen=(window.__nen||0)+1})`); let vao = false, lanCham = 0; while (!vao && lanCham < 3) { lanCham++; await cham('#bQuick'); vao = await cho(`document.querySelector('#home').hidden`, 15000); if (!vao) { anh('cham-hong-' + lanCham); console.log('chạm lần', lanCham, 'chưa ăn, cửa sổ đang nhận:', (/mCurrentFocus=.*/.exec(sh('dumpsys', 'window')) || [''])[0]); } } // máy ảo đôi khi hiện bảng "không phản hồi" của hệ thống che mất lần chạm
+  if (vao) vao = await cho(`!document.querySelector('#hud').hidden`, 240000); await ngu(5000); ghi('Chạm nút Đấu với máy thì vào trận', vao, vao ? (lanCham > 1 ? 'chạm lần ' + lanCham : '') : await tt()); anh('2-tran');
   sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); await ngu(5000);
   ghi('Xoay ngang trong trận', await js('innerWidth>innerHeight'), await js('innerWidth+"×"+innerHeight')); anh('3-ngang'); sh('settings', 'put', 'system', 'user_rotation', '0'); await ngu(4000);
   ghi('Xoay dọc lại', await js('innerWidth<innerHeight'));
