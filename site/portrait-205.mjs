@@ -1,5 +1,5 @@
 import {tintPixels} from './outfit.mjs';
-import {coverWhite,kitFabric} from './portrait-kit.mjs';
+import {wholeShirt,kitFabric} from './portrait-kit.mjs';
 import {paintPaddle} from './portrait-paddle.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {itemName} from './shop-art.mjs';
@@ -65,7 +65,7 @@ export async function portrait(canvas,key,items={},base={}){
   c.drawImage(mask,0,0,w,h);const m=c.getImageData(0,0,w,h).data;
   c.clearRect(0,0,w,h);c.drawImage(art,0,0);
   const pixels=c.getImageData(0,0,w,h);
-  if(kit){if(key==='minh')coverWhite(m,pixels.data,w,h);palette[0]=kitFabric(items.bo,m,w,h)}
+  if(kit){wholeShirt(m,w,key==='minh');palette[0]=kitFabric(items.bo,m,w,h)}
   tintPixels(pixels.data,m,palette);
   c.putImageData(pixels,0,0);
  }else c.drawImage(art,0,0);

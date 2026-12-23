@@ -36,6 +36,9 @@ Nhánh đã có bản chính v.230 (gồm #226, #227, #228, #230). Khi ghép, `a
 - Vợt: `site/portrait-paddle.mjs` phủ khít mặt vợt theo số đo riêng của từng nhân vật, viền nhuộm theo món.
 - Áo của 12 bộ: `site/portrait-kit.mjs` vẽ theo mẫu trong trận (`neon-v2.mjs`), giữ nếp vải. Đổi mẫu trong trận thì đổi cả tệp này.
 - Giày: `scripts/sua-mat-na-giay.py` sửa vùng giày trong `site/full/*-m.png`, màu không còn tràn lên tất. Sảnh dùng chung mặt nạ này.
+- Vùng áo, quần, váy: `scripts/don-mat-na-ao.py` dựng lại theo màu vải rồi loang tới giữa nét viền, vùng giày giữ nguyên. Trong mặt nạ, R = 20 là vải khác màu của tranh gốc (tay áo Lyn, mảng trắng áo Minh): đổi màu lẻ thì giữ nguyên, mặc bộ thì đổi theo bộ. R = 42 là sọc trắng trên áo và mép của nó: G là độ sáng của sọc, B là phần trắng, còn lại lấy màu áo.
+- Tranh toàn thân: `scripts/xoa-nen-sot.py` xóa nền trắng sót (kẽ tóc, kẽ tay), lấp khe giữa da và nét viền, vẽ bù mép váy Lan từng bị tẩy nhầm. Có tranh mới thì chạy theo thứ tự xóa nền, sửa giày, dọn áo; không chạy lại trên tranh đã dọn. Cần numpy, scipy, pillow, scikit-image, opencv-python-headless.
+- Chưa tạo ảnh riêng cho từng bộ. Chỉ cần khi bộ có kiểu dáng khác hẳn (cổ tàu, khóa kéo).
 - Lọc trong Tủ đồ: hai ô chọn Loại và Trạng thái như Cửa hàng, thay hàng nút phải vuốt ngang. Dấu ✓ sau tên loại là đang mặc món loại đó.
 - Sticker: một hình trong bong bóng cạnh đầu nhân vật, không hiện cả tờ.
 

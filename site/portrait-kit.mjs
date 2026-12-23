@@ -61,19 +61,14 @@ function measure(mask,w,h){
  return {bottom,size,center:(left+right)/2,half:(right-left)/2*1.04};
 }
 
-// Áo gốc của Minh có mảng trắng ngoài mặt nạ. Khi mặc bộ, mảng đó cũng là vải của bộ.
-export function coverWhite(mask,art,w,h){
- let top=h,bottom=0;const near=new Uint8Array(w*h);
- for(let i=0;i<w*h;i++)if(mask[i*4]===85&&mask[i*4+1]>127){near[i]=1;const y=Math.floor(i/w);if(y<top)top=y;if(y>bottom)bottom=y}
- for(let y=top;y<=bottom;y++){
-  let a=0;while(a<w&&!near[y*w+a])a++;let b=w-1;while(b>a&&!near[y*w+b])b--;
-  for(let x=Math.max(0,a-45);x<Math.min(w,b+45);x++){
-   const j=(y*w+x)*4,r=art[j],g=art[j+1],l=art[j+2],light=(r+g+l)/3;
-   if(mask[j]===85&&mask[j+1]>200||art[j+3]<128||light<120||r-l>26)continue; // da ngả đỏ, nét viền tối
-   mask[j]=85;mask[j+1]=255;mask[j+2]=Math.max(0,Math.min(255,128+(light-236)*.9));
-  }
- }
-}
+// Mặt nạ đánh dấu 20 ở vải khác màu trong tranh gốc (tay áo Lyn, mảng trắng áo Minh): mặc bộ thì cũng là vải của bộ.
+// Mép 42 giáp mảng trắng đó lấy bóng trung bình của vải quanh nó, để không còn vệt nối. Sọc 42 trên áo khác thì giữ trắng.
+export function wholeShirt(mask,w,seams){
+ if(seams){const src=mask.slice(),h=mask.length/4/w;
+  for(let i=0;i<src.length;i+=4){if(src[i]!==42)continue;const x=(i>>2)%w,y=(i>>2)/w|0;let sum=0,n=0;
+   for(let b=Math.max(0,y-4);b<=Math.min(h-1,y+4);b++)for(let a=Math.max(0,x-4);a<=Math.min(w-1,x+4);a++){const j=(b*w+a)*4;if(src[j]===20||src[j]===85&&src[j+1]){sum+=src[j+2];n++}}
+   mask[i]=85;mask[i+1]=255;mask[i+2]=n?sum/n:128}}
+ for(let i=0;i<mask.length;i+=4)if(mask[i]===20)mask[i]=85}
 
 export function kitFabric(id,mask,w,h){
  const draw=cloth[id],{bottom,size,center,half}=measure(mask,w,h),aa=1.1/size;
