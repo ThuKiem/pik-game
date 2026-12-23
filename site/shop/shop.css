@@ -34,7 +34,11 @@ header {
   gap: var(--shop-gap);
 }
 h1 { margin: 0; font-size: clamp(20px, 3vw, 32px); }
-#bal { justify-self: end; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.hdr-end { justify-self: end; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+#locker { flex: none; padding: 4px 12px; font-size: 13px; line-height: 1.2; }
+#locker[data-hot] { box-shadow: 0 0 0 2px var(--t-lime); }
+#lockerItem { width: 100%; font-size: 13px; line-height: 1.3; padding: 6px 10px; overflow-wrap: anywhere; }
+#bal { justify-self: end; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
 #bal[data-wallet] { color: var(--t-gold); }
 button {
   min-width: var(--shop-tap);
@@ -232,7 +236,19 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
  #hero{max-width:clamp(100px,calc((100dvh - 238px)*1.32),220px)}
  #viewer{height:clamp(80px,100dvh - 250px,170px)}
 }
+@media(max-width:479px){
+ header:has(#locker:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto}
+ header:has(#locker:not([hidden])) h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .hdr-end{gap:4px}
+ #locker{padding:2px 9px;font-size:12px}
+ #lockerItem{font-size:12px;padding:4px 8px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #locker{min-height:34px;padding:2px 9px;font-size:12px}
+ #lockerItem{min-height:36px;font-size:12px;padding:3px 8px}
+}
 @media(orientation:landscape) and (min-width:540px) and (max-height:360px){
+ #locker,#lockerItem{min-height:30px}
  aside{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
  h2{font-size:14px;margin:2px 0}
  #info,#kind{font-size:11px;line-height:1.25}
