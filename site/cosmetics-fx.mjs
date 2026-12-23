@@ -12,6 +12,11 @@ const hex = (...a) => a.map(c => { const k = new T.Color(c); return [k.r, k.g, k
 const MAX = 220;
 // step = số mét bay giữa hai hạt; mỗi hạt: màu, cỡ (mét), đời (giây), độ tản, lực dâng, kiểu (0 tròn mờ, 1 ngôi sao)
 export const TRAILS = {
+  'vet-cau-vong': {step:.025,cols:hex('#ff3861','#ffb325','#fff562','#49ff7d','#46caff','#9655ff'),size:.095,life:.42,wide:.023,rise:.05,star:.06},
+  'vet-bang-tuyet': {step:.04,cols:hex('#fffaff','#5bdfff','#a0e5ff'),size:.09,life:.53,wide:.04,rise:-.7,star:.72},
+  'vet-sam-set': {step:.018,cols:hex('#fff842','#fafaff','#8b65ff'),size:.07,life:.22,wide:.033,rise:.12,star:.27},
+  'vet-hoa-dao': {step:.035,cols:hex('#ffa4b6','#ff4371','#ffd7db'),size:.11,life:.65,wide:.055,rise:-.9,star:.35},
+  'vet-rong-lua': {step:.023,cols:hex('#ffa212','#ff3a0b','#d62031'),size:.165,life:.48,wide:.043,rise:1.2,star:.13},
   'vet-sao-bang': { step: .045, cols: hex('#e9fbff', '#8fdcff', '#4aa8ff'), size: .1, life: .42, wide: .018, rise: 0, star: .1 },
   'vet-lua': { step: .035, cols: hex('#fff2a8', '#ffb02e', '#ff6a1f', '#d92c12'), size: .13, life: .38, wide: .03, rise: .9, star: 0 },
   'vet-phao-hoa': { step: .06, cols: hex('#ffe06b', '#ff7fb6', '#ffb347'), size: .085, life: .36, wide: .03, rise: 0, star: .12,
@@ -48,6 +53,8 @@ function pockSprite() {
 // ================= STICKER =================
 // Ảnh cắt từ tranh gốc 04-hieu-ung.png (tâm mặt cười, theo điểm ảnh của tranh 1344 × 756)
 export const STICKERS = {
+  'sticker-meo-pickle': [{name:'Mèo Pickle',cell:0}],
+  'sticker-tet': [{name:'Lì xì',cell:1}],
   'sticker-bieu-cam-6-nhan-vat': [['Cười lớn', 778, 590], ['Quyết tâm', 835, 587], ['Bất ngờ', 892, 577], ['Khóc', 785, 653], ['Nháy mắt', 843, 648], ['Vui quá', 901, 640]].map(([name, x, y]) => ({ name, x, y })),
   'sticker-cau-cua-mieng-san-pickleball': [['Của tôi!', '#2f9be0'], ['Hay!', '#f2b632'], ['Đẹp!', '#ec4f8b']].map(([text, col]) => ({ name: text, text, col })),
 };
@@ -63,13 +70,17 @@ const CSS = `
 #stk button:focus-visible{outline:3px solid #c5fc42;outline-offset:2px}
 .stkF{display:block;border-radius:50%;background:url(./shop/04-hieu-ung.png) no-repeat;overflow:hidden}
 .stkT{display:block;padding:4px 12px;border-radius:14px;border:3px solid #fff;color:#fff;font:800 17px/1.2 "Baloo 2",sans-serif;white-space:nowrap;text-shadow:0 1px 2px #0007}
-#stkB{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);animation:stkIn .18s ease-out;filter:drop-shadow(0 3px 5px #0006)}
+.stkBubble{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);animation:stkIn .18s ease-out;filter:drop-shadow(0 3px 5px #0006)}
 @keyframes stkIn{from{opacity:0;transform:translate(-50%,-70%) scale(.7)}}
 @media (max-height:420px){#stk [role=menu]{top:-40px}}
-@media (prefers-reduced-motion:reduce){#stkB{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.stkBubble{animation:none}}`;
 function stickerFace(s, d) {
   const e = document.createElement('span');
   if (s.text) { e.className = 'stkT'; e.textContent = s.text; e.style.background = s.col; return e; }
+  if(s.cell!==undefined){
+    e.style.cssText='display:block;width:'+d+'px;height:'+d+'px;background:url(./shop/mon-5.webp) '+(s.cell*100/3)+'% 100% / 400% 300% no-repeat';
+    return e;
+  }
   const k = d / 54; e.className = 'stkF'; e.style.cssText = `width:${d}px;height:${d}px;background-size:${1344 * k}px auto;background-position:${-(s.x - 27) * k}px ${-(s.y - 27) * k}px`; return e;
 }
 
@@ -79,12 +90,40 @@ export function createFx(g) {
   let on = {}, prev = null, introT = 0, pool, pock, pockT = 9, lastHits = 0, lastState = '', from = null, burstT = 0, mung = null, intro = 0, undo = [], sayT = 0, coolT = 0, bubble, stk;
   const v = new V(), w = new V(), eye = new V(), quiet = () => calm.matches;
 
+    if (!document.getElementById('stkCss')) { const c = document.createElement('style'); c.id = 'stkCss'; c.textContent = CSS; document.head.append(c); }
+  const material=g.ball.material,original=material.color.clone(),baseMap=material.map;
+  const maps=new Map();
+  function buildBall(id){
+    if(!id || maps.has(id))return;
+    const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
+    const x=canvas.getContext('2d'),melon=id==='bong-dua-hau',pink=id==='bong-keo-hong';
+    const colors=melon?['#29954d','#98dd39']:pink?['#ff68a6','#ffe6ee']:
+      id==='bong-cau-vong'?['#ff4848','#ff9c29','#ffed42','#55ee67','#44caff','#5569ef','#b557ff']:
+      id==='bong-da-quang'?['#75ffb6']:['#d6ff24'];
+    for(let y=0;y<128;y++)for(let i=0;i<256;i++){
+      const u=melon?i/32+.06*Math.sin(y*.24):pink?i/64+.22*Math.sin(y*.06):(y+i*.5)/128;
+      x.fillStyle=colors[Math.floor(u*colors.length+colors.length)%colors.length];x.fillRect(i,y,1,1);
+    }
+    x.fillStyle=melon?'#fa414c':'#152a504f';
+    for(let j=1;j<6;j++)for(let i=0;i<8;i++){
+      x.beginPath();x.ellipse(8+i*32+16*(j%2),j*21,6,5,0,0,Math.PI*2);x.fill();
+    }
+    const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;maps.set(id,map);
+  }
+  function paintBall(id){
+    const map=maps.get(id)||baseMap;
+    if(material.map===map)return;
+    material.map=map;material.color.copy(original);
+    if(map!==baseMap)material.color.setHex(0xffffff);
+    material.needsUpdate=true;
+  }
   function set(items) {
-    restore(); on = { ...items }; lastHits = 0; lastState = ''; prev = null; from = null; mung = null; pockT = 9; intro = on.intro ? 1 : 0; sayT = coolT = 0;
+    if(!g.remote){paintBall(null);buildBall(items.bong)}
+    restore(); on = { ...items }; lastHits = 0; lastState = ''; prev = null; from = null; mung = null; pockT = 9; intro = on.intro || on.tui ? 1 : 0; sayT = coolT = 0;
     // Three.js lấy Math.random khi tạo vật thể: dựng sẵn ở đây, không tạo giữa pha bóng
-    if (TRAILS[on.vet] && !pool) { pool = trailPool(); g.scene.add(pool.o); } if (on.cham === 'pock' && !pock) { pock = pockSprite(); g.scene.add(pock); }
+    if ((g.remote || TRAILS[on.vet]) && !pool) { pool = trailPool(); g.scene.add(pool.o); } if ((g.remote || on.cham === 'pock') && !pock) { pock = pockSprite(); g.scene.add(pock); }
     if (pool) { pool.list.length = 0; pool.o.visible = false; } if (pock) pock.visible = false;
-    bubble?.remove(); bubble = null; buildStickers();
+    bubble?.remove(); bubble = null; if(!g.remote)buildStickers();
   }
   // ---------- vệt ----------
   const add = (p, vel, col, size, life, star = 0, rise = 0) => { const l = pool.list; if (l.length >= MAX) l.shift(); l.push({ x: p.x, y: p.y, z: p.z, vx: vel.x, vy: vel.y, vz: vel.z, col, size, life, t: 0, star, rise }); };
@@ -122,6 +161,17 @@ export function createFx(g) {
   function arm(A, side, to, k) { const B = A.C.B, h = g.hs(A), s = side === 'Right' ? -1 : 1, sh = B[side + 'Arm'].getWorldPosition(new V()); g.ik2(B[side + 'Arm'], B[side + 'ForeArm'], B[side + 'Hand'], g.ptW(A, to.multiplyScalar(h)), sh.add(g.dirW(A, new V(s * .6, -.3, -.2))), k, null); }
   const X = new V(1, 0, 0);
   const MUNG = {
+    'an-mung-cui-chao': {len:1.45,pose(A,t,k){
+      turnW(A,A.C.B.Spine,X,.72*k*Math.sin(Math.PI*t/1.45));
+    }},
+    'an-mung-nhay-sap': {len:1.8,pose(A,t,k){
+      const beat=Math.sin(11*t), amp=k*(quiet()?.25:1);
+      lift(A.C,.065*amp*Math.abs(beat),.09*amp*beat);
+      for(const side of ['Left','Right']){
+        const step=Math.max(0,side==='Left'?beat:-beat)*amp;
+        turnW(A,A.C.B[side+'UpLeg'],X,-.65*step);turnW(A,A.C.B[side+'Leg'],X,.95*step);
+      }
+    }},
     'an-mung-xoay-vot': { len: 1.35, pose(A, t, k) {
       arm(A, 'Right', new V(-.34, 1.62, .22), k); arm(A, 'Left', new V(.42, 1.12 + .05 * Math.sin(t * 14), .3), k);
       const p = A.C.padG, q = p.quaternion.clone(); undo.push(() => p.quaternion.copy(q)); p.quaternion.multiply(new Q().setFromAxisAngle(new V(0, 1, 0), ease(t / 1.2) * TAU * (quiet() ? 1 : 3)));
@@ -139,10 +189,12 @@ export function createFx(g) {
     const S = on.giao && s.state === 'serve' && s.serving && A.srv;
     if (S && S.started && !S.released && S.tc) { const u = clamp(S.t / (S.tc - S.drop), 0, 1), y = 4 * u * (1 - u); g.ball.position.y += y * (quiet() ? .25 : .75) * g.hs(A); const B = A.C.B, h = B.LeftHand.getWorldPosition(new V()); h.y += .2 * y * g.hs(A); g.ik2(B.LeftArm, B.LeftForeArm, B.LeftHand, h, B.LeftArm.getWorldPosition(new V()).add(g.dirW(A, new V(.4, -.5, .05))), 1, null); }
     // bước ra sân: chỉ dời phần nhìn thấy, người chơi giao lúc nào cũng được
+    if(A.C.entryBag) A.C.entryBag.visible=!!on.tui && s.state==='serve' && !A.srv?.started && (intro===1 || intro===2 && introT<1.45);
     if (intro === 1 && s.state === 'serve') intro = 2, introT = 0;
     if (intro === 2) {
       introT += dt; const len = 1.5; if (s.state !== 'serve' || A.srv?.started) introT = Math.max(introT, len - .2) ; if (introT >= len) { intro = 0; return; }
       // đi từ mép sân bên trái vào chỗ đứng, quay người về hướng đi rồi xoay ra lưới; bóng đang cầm đi theo tay
+      if (!on.intro) return;
       const u = 1 - ease(introT / len), off = 2.3 * u * g.hs(A), k = Math.min(1, u * 3) * (quiet() ? .4 : 1), a = Math.sin(introT * 9.5), B = A.C.B, yaw = new Q().setFromAxisAngle(new V(0, 1, 0), -1.35 * ease(u * 2.2));
       const W = A.C.wrap, q0 = W.quaternion.clone(); undo.push(() => W.quaternion.copy(q0)); W.quaternion.premultiply(yaw); lift(A.C, .02 * Math.abs(a) * k, off);
       if (s.held) { A.holder.worldToLocal(v.copy(g.ball.position)).applyQuaternion(yaw); v.x += off; A.holder.localToWorld(v); g.ball.position.copy(v); g.blob.position.x = v.x; g.blob.position.z = v.z; }
@@ -155,7 +207,7 @@ export function createFx(g) {
   // ---------- sticker ----------
   function buildStickers() {
     stk?.remove(); stk = null; const list = STICKERS[on.sticker]; if (!list) return;
-    if (!document.getElementById('stkCss')) { const c = document.createElement('style'); c.id = 'stkCss'; c.textContent = CSS; document.head.append(c); }
+
     stk = document.createElement('div'); stk.id = 'stk'; const b = document.createElement('button'), m = document.createElement('div');
     b.type = 'button'; b.setAttribute('aria-label', 'Sticker'); b.setAttribute('aria-haspopup', 'menu'); b.setAttribute('aria-expanded', 'false'); b.append(stickerFace(STICKERS['sticker-bieu-cam-6-nhan-vat'][0], 30));
     m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Chọn sticker'); m.hidden = true;
@@ -174,7 +226,9 @@ export function createFx(g) {
     if ((placeT -= dt) > 0) return; placeT = .5; const c = g.near[0].getBoundingClientRect(), b = g.near[1].getBoundingClientRect(), o = stk.offsetParent || stk.parentNode, h = o.getBoundingClientRect(); if (!c.width || !b.width) { placeT = 0; stk.style.visibility = 'hidden'; return; }
     const z = o.offsetWidth ? h.width / o.offsetWidth : 1, /* tỉ lệ lấy từ khung cha: lấy từ chính nút thì số làm tròn làm nút rung 1 px */ st = stk.style; st.visibility = ''; st.right = 'auto'; st.left = (c.left - h.left) / z - o.clientLeft + 'px'; st.top = (b.top - h.top) / z - o.clientTop + 'px'; stk.btn.style.width = c.width / z + 'px'; stk.btn.style.height = c.height / z + 'px';
   }
-  function say(s) { if (coolT > 0) return; bubble?.remove(); bubble = document.createElement('div'); bubble.id = 'stkB'; bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-label', s.name); bubble.append(stickerFace(s, 64)); g.layer.append(bubble); sayT = 2.2; coolT = 4; }
+  function say(s) { if (coolT > 0) return;
+    if(!g.remote)g.send?.(on.sticker,STICKERS[on.sticker].indexOf(s));
+     bubble?.remove(); bubble = document.createElement('div'); bubble.id = g.remote?'stkOther':'stkB';bubble.className='stkBubble'; bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-label', s.name); bubble.append(stickerFace(s, 64)); g.layer.append(bubble); sayT = 2.2; coolT = 4; }
   function stepStickers(dt, s) {
     coolT = Math.max(0, coolT - dt); if (stk) { const show = s.state !== 'menu' && !s.auto; if (stk.hidden === show) stk.hidden = !show; if (show) place(dt); if (stk.btn.disabled !== coolT > 0) stk.btn.disabled = coolT > 0; }
     if (!bubble) return; sayT -= dt; if (sayT <= 0 || s.state === 'menu') { bubble.remove(); bubble = null; return; }
@@ -182,7 +236,11 @@ export function createFx(g) {
   }
 
   return {
-    set, say, restore, items: () => on, any: () => Object.keys(on).length > 0,
+    set, say, restore, buildBall, resetBall:()=>paintBall(null),
+    receive(pack,index){
+      if(!g.remote || !Object.hasOwn(STICKERS,pack) || !Number.isInteger(index))return;
+      const s=STICKERS[pack][index];if(s)say(s);
+    }, items: () => on, any: () => Object.keys(on).length > 0,
     info: () => ({ mung: mung && mung.t, intro, hat: pool?.list.length || 0, pock: !!pock?.visible, ball: g.ball.position.toArray() }),
     // s: state, P, ball (vị trí thật), live, mine (cú cuối của mình), hits, special, score, server, serving, held, busy, auto
     after(dt, s) {
@@ -192,6 +250,7 @@ export function createFx(g) {
         lastState = s.state;
       }
       if (s.state === 'rally' || s.state === 'serve') prev = { s0: s.score[0], s1: s.score[1], server: s.server };
+      if(!g.remote)paintBall(s.special ? null : s.peerBall || on.bong);
       stepTrail(dt, s); stepPock(dt, s, hit); stepPoses(dt, s); stepStickers(dt, s);
     },
   };

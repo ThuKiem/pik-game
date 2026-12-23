@@ -4627,7 +4627,7 @@ function dress(c,ids){
  if(c.vrm)return;
  // băng trán quanh đầu
  if(!c.dress8.tran)c.dress8.tran=headBand(c);
- c.dress8.tran.visible=ids.includes('bang-tran');
+ c.dress8.tran.visible=false; // Giữ vật phẩm và chỉ số cũ, ẩn riêng hình băng trán.
  // băng tay ở cổ tay trái (tay phải cầm vợt)
  if(!c.dress8.tay){c.dress8.tay=wristBand(c);c.dress8.tay.material.side=THREE.DoubleSide}
  c.dress8.tay.visible=ids.includes('bang-tay');
@@ -5252,7 +5252,8 @@ async function mpBegin(cfg,host){
  pick.ai=host?cfg.gc:cfg.hc;MPX.names=host?[cfg.hn,cfg.gn]:[cfg.gn,cfg.hn];
  $('mp').hidden=true;$('mpLost').hidden=true;
  await startMatch();
- if(!MPX.on)return;
+ if(!MPX.on||MPX.cfg!==cfg)return;
+ await MPX.startFx?.(cfg);
  if(!host)hint('');
  $('nA').textContent=MPX.names[1]+(dbl?' & '+CH[pick.ai2].name:'');$('nP').textContent=MPX.names[0]+(dbl?' & '+CH[pick.mate].name:'');$('mpNetT').hidden=false;
  for(const id of['bAgain','bChange'])$(id).dataset.t0=$(id).dataset.t0||$(id).innerHTML}
@@ -5260,7 +5261,7 @@ onHook('start',()=>{if(!MPX.on)return;S8.kind='mp';if(!MPX.host)setVenue(MPX.cfg
 // kết thúc chế độ 2 máy, về phòng chờ (phòng vẫn mở)
 function mpEnd(msg){if(!MPX.on||MPX.ending)return;MPX.ending=true;
  const s=MPX.saved;if(s){pick.ai=s.ai;pick.ai2=s.ai2;pick.mate=s.mate;diff=s.diff;rules=s.rules}MPX.saved=null;
- MPX.on=false;paused=false;$('mpLost').hidden=true;$('mpNetT').hidden=true;
+ MPX.stopFx?.();MPX.on=false;paused=false;$('mpLost').hidden=true;$('mpNetT').hidden=true;
  for(const id of['bAgain','bChange']){const b=$(id);b.hidden=false;if(b.dataset.t0)b.innerHTML=b.dataset.t0}
  toHome();MPX.ending=false;
  if(MP.room){MP.status=msg||'';MP.sig='';show('mp');renderMp()}}
@@ -5270,6 +5271,10 @@ function mpBind(){if(!MP.room||!MP.room.onMsg||MPX.bound===MP.room)return;MPX.bo
 setInterval(mpBind,300); // người vào bằng link mời đã vào phòng trước khi khối này chạy
 {const f=mpLeave;mpLeave=async()=>{MPX.bound=null;return f()}}
 function mpOnMsg(d){if(!d||typeof d!=='object')return;
+ if(d.t==='look205'){
+  if(MPX.on&&d.id===MPX.cfg.id)MPX.receiveFx?.(d);
+  return;
+ }
  if(d.t==='go'&&MP.role==='guest'&&d.cfg&&CH[d.cfg.hc]&&CH[d.cfg.gc]){if(!(MPX.on&&MPX.cfg&&MPX.cfg.id===d.cfg.id))mpBegin(d.cfg,false);return}
  if(!MPX.on)return;
  MPX.lastRx=performance.now();
@@ -5888,7 +5893,7 @@ onHook('start',()=>{const p=GRP.pending?GRP.play:(typeof MPX!=='undefined'&&MPX.
  note.textContent='Đang ghi kết quả vào giải…';
  (async()=>{try{const t=T||await gnLoad(p.code);await gnReport(t,{k:p.k,a:p.a,b:p.b},sa,sb,'play');note.textContent='✓ Đã ghi vào '+p.name+'.'}
   catch(e){note.textContent=GRP.pend.length?'Đã lưu trên máy. Sẽ gửi lại khi mở giải.':'Không ghi được: '+e.message}})()}}
-function gnMpQuiet(){const s=MPX.saved;if(s){pick.ai=s.ai;diff=s.diff;rules=s.rules}MPX.on=false;$('mpLost').hidden=true;$('mpNetT').hidden=true}
+function gnMpQuiet(){const s=MPX.saved;if(s){pick.ai=s.ai;diff=s.diff;rules=s.rules}MPX.stopFx?.();MPX.on=false;$('mpLost').hidden=true;$('mpNetT').hidden=true}
 // rời trận giữa chừng (về trang chủ) thì thôi chế độ giải nhóm
 {const f=toHome;toHome=function(){if(GRP.play&&!GRP.play.mp){GRP.play=null;gnRestore()}f()}}
 for(const id of['bQuick','bGo','bWatch'])(b=>{if(!b)return;const f=b.onclick;b.onclick=e=>{GRP.play=null;GRP.pending=false;gnRestore();f&&f(e)}})($(id));
@@ -7076,20 +7081,56 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   }).catch(fail);
  };
  window.__pik.wear={now:()=>worn,dresser:()=>dresser,fx:()=>fx};
- const FXS=['vet','cham','mung','giao','intro','sticker'];
+ const FXS=['vet','cham','mung','giao','intro','sticker','tui','bong'];
+ let remoteFx,remoteReady=false;
+ function sendLook(data){
+  if(MPX.on)mpSend({t:'look205',id:MPX.cfg.id,...data});
+ }
+ const fxOptions=()=>({scene,cam,canvas:R.domElement,layer:$('pops'),near:[$('bCam'),$('bBackM')],ball,blob,line:trail,ik2,setWorldQ,ptW,dirW,hs});
+ MPX.stopFx=()=>{fx?.resetBall();remoteReady=false;remoteFx?.set({});MPX.receiveFx=null};
+ MPX.startFx=async cfg=>{
+  MPX.stopFx();
+  try{
+   const [{createFx},{slotOf,wearables}]=await Promise.all([import('./cosmetics-fx.mjs'),import('./wardrobe.mjs')]);
+   if(!MPX.on||MPX.cfg!==cfg)return;
+   fx??=createFx({...fxOptions(),send:(pack,index)=>sendLook({pack,index})});
+   for(const {id} of wearables)if(slotOf(id)==='bong')fx.buildBall(id);
+   remoteFx??=createFx({...fxOptions(),remote:true});
+   remoteFx.set({});
+   const announce=ask=>sendLook({ask,sticker:worn.sticker,bong:worn.bong,vet:worn.vet,cham:worn.cham,mung:worn.mung});
+   MPX.receiveFx=d=>{
+    if(d.pack!==undefined){
+     if(typeof d.pack==='string'&&remoteFx.items().sticker===d.pack)remoteFx.receive(d.pack,d.index);
+     return;
+    }
+    if(!remoteReady){
+     const show={};
+     for(const k of ['vet','cham','mung','bong','sticker'])if(typeof d[k]==='string'&&slotOf(d[k])===k)show[k]=d[k];
+     remoteFx.set(show);remoteReady=true;
+    }
+    if(d.ask===true)announce(false);
+   };
+   announce(true);
+  }catch{MPX.stopFx()}
+ };
+
  // Hiệu ứng vẽ sau bước vật lý, trả lại tư thế trước bước kế tiếp (cosmetics-fx.mjs).
  {const f=update;update=dt=>{
-  const on=fx?.any()&&!(paused&&!SVX.on);
-  if(on)fx.restore();
+  const peer=MPX.on&&remoteFx&&MPX.receiveFx;
+  const on=(fx?.any()||peer)&&!(paused&&!SVX.on);
+  if(peer)remoteFx.restore();
+  if(on)fx?.restore();
   f(dt);
   if(window.__pik.trace&&P.C)window.__pik.trace([...B.p,...B.v,B.w,...score,stT,...ATH.flatMap(A=>[...A.holder.position,...A.C.padG.userData.face.getWorldPosition(new V3())])]); // chỉ dùng khi thử
   if(!on)return;
   const mine=B.last===P.idx&&(!dbl||B.lastA===P);
-  fx.after(dt,{state:drill?'menu':state,P,ball:B.p,live:B.live,mine,hits:B.hits,special:B.special,score,server,serving:SV()===P,held:B.held===P||!!P.drib,busy:!!FETCH&&FETCH.C===P,auto:autoP});
+  if(peer)remoteFx.after(dt,{state,P:AI,ball:B.p,live:B.live,mine:B.last===AI.idx&&(!dbl||B.lastA===AI),hits:B.hits,special:B.special,score:[score[1],score[0]],server:1-server,busy:!!FETCH&&FETCH.C===AI,auto:false});
+  fx?.after(dt,{peerBall:peer&&B.last===AI.idx?remoteFx.items().bong:null,state:drill?'menu':state,P,ball:B.p,live:B.live,mine,hits:B.hits,special:B.special,score,server,serving:SV()===P,held:B.held===P||!!P.drib,busy:!!FETCH&&FETCH.C===P,auto:autoP});
  }}
  const originalChar=setAthChar;
  setAthChar=async function(A,key){
   // Trả tư thế và lưới về gốc TRƯỚC khi game đo điểm chạm (measure): chơi lại giữa lúc ăn mừng không được làm lệch trận sau.
+  if(A===AI)remoteFx?.restore();
   if(A===P)fx?.restore();
   dresser?.strip(A.C);
   await originalChar(A,key);
@@ -7106,7 +7147,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
     if(!Object.keys(rest).length)return;
     const show=Object.fromEntries(FXS.filter(k=>rest[k]).map(k=>[k,rest[k]]));
     if(Object.keys(show).length&&!drill){
-     fx??=(await import('./cosmetics-fx.mjs')).createFx({scene,cam,canvas:R.domElement,layer:$('pops'),near:[$('bCam'),$('bBackM')],ball,blob,line:trail,ik2,setWorldQ,ptW,dirW,hs});
+     fx??=(await import('./cosmetics-fx.mjs')).createFx({...fxOptions(),send:(pack,index)=>sendLook({pack,index})});
      if(A.C===c&&owner===walUid())fx.set(show);
     }
     dresser??=(await import('./cosmetics-3d.mjs')).createDresser({grad,base:M,heights:Object.fromEntries(Object.entries(CH).map(([k,v])=>[k,v.h])),

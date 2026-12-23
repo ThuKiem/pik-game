@@ -11,10 +11,10 @@ const slotOf = id => itemSlot(wearables.find(i=>i.id===id));
 const [dir, group = 'tat-ca', only] = process.argv.slice(2);
 mkdirSync(dir, { recursive: true });
 const VIEWS = {
-  ...(process.env.PIK69==='1'?{bo:[{part:'body',yaw:0}],tay:[{part:'body',yaw:0}],can:[{part:'pad',yaw:100,dist:.9}],tui:[{part:'body',yaw:160}]}:{}),
+  ...(process.env.PIK69==='1'?{bo:[{part:'body',yaw:0}],tay:[{part:'body',yaw:0}],can:[{part:'grip',dist:.42}],tui:[{part:'body',yaw:160}]}:{}),
   vot: [{ part: 'pad', yaw: 100, dist: .62 }], giay: [{ part: 'feet', yaw: 50 }, { part: 'feet', yaw: 180, dist: 1 }],
 };
-const env = await launch(), srv = fakeServer(), keys = only ? only.split(',') : [...KEYS], groups = group === 'tat-ca' ? Object.keys(VIEWS) : [group];
+const env = await launch(), srv = fakeServer(), keys = only ? only.split(',') : [...KEYS], groups = group === 'tat-ca' ? Object.keys(VIEWS) : group.split(',');
 for (const { id } of wearables) srv.give('thu-a', id);
 const rows = {}, queue = [...keys]; let bad = 0;
 await Promise.all([1, 2, 3, 4].map(async () => {
@@ -33,7 +33,7 @@ await Promise.all([1, 2, 3, 4].map(async () => {
             const m=await import('/neon-v2.mjs');await m.prepare(c.key,'/neon/'+c.key+'.mask.png');m.neon(c,true,id);
           }else if(g==='tui')c.entryBag.visible=true; return performance.now() - t0; } catch (e) { return e.stack; } }, [g, id]);
         if (typeof err === 'string') { bad++; console.log(k, id, err); continue; }
-        rows[g][k].shots.push(...await shoot(page, VIEWS[g], { rest: g !== 'vot' }));
+        rows[g][k].shots.push(...await shoot(page, VIEWS[g], { rest: !['vot','can'].includes(g) }));
       }
     }
     if (errs.length) { bad++; console.log(k, errs); }

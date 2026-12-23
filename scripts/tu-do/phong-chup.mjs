@@ -19,11 +19,18 @@ export function shoot(page, views, { w = 300, h = 300, who = 'P', rest = false }
     A.holder.updateMatrixWorld(true);
     const at = n => A.C.B[n].getWorldPosition(new T.Vector3()), H = A.H;
     for (const v of views) {
-      const c = v.part === 'head' ? at('Head').add(new T.Vector3(0, H * .07, 0)) : v.part === 'feet' ? at('LeftFoot').add(at('RightFoot')).multiplyScalar(.5).setY(H * .05)
+      const face=A.C.padG.userData.face, handle=face.parent.children.find(o=>o.isMesh);
+      const c = v.part==='grip'?handle.getWorldPosition(new T.Vector3()):v.part === 'head' ? at('Head').add(new T.Vector3(0, H * .07, 0)) : v.part === 'feet' ? at('LeftFoot').add(at('RightFoot')).multiplyScalar(.5).setY(H * .05)
         : v.part === 'pad' ? A.C.padG.userData.face.getWorldPosition(new T.Vector3()) : A.holder.position.clone().setY(H * .52);
       const d = v.dist ?? { head: H * .85, feet: H * .8, pad: H * .75, body: H * 2.3 }[v.part];
       const a = (v.yaw || 0) * Math.PI / 180 + A.holder.rotation.y;
-      cam.position.set(c.x + Math.sin(a) * d, c.y + (v.up ?? .12) * d, c.z + Math.cos(a) * d); cam.lookAt(c); cam.updateMatrixWorld(true);
+      cam.position.set(c.x + Math.sin(a) * d, c.y + (v.up ?? .12) * d, c.z + Math.cos(a) * d); if(v.part==='pad'||v.part==='grip'){
+        const normal=new T.Vector3(0,0,1).applyQuaternion(face.getWorldQuaternion(new T.Quaternion()));
+        if(normal.dot(c.clone().sub(A.holder.position))<0)normal.negate();
+        cam.position.copy(c).addScaledVector(normal,d);
+        cam.up.copy(face.getWorldPosition(new T.Vector3()).sub(handle.getWorldPosition(new T.Vector3())).normalize());
+      }
+      cam.lookAt(c); cam.updateMatrixWorld(true);cam.up.set(0,1,0);
       S.render(sc, cam); out.push(S.domElement.toDataURL('image/jpeg', .9));
     }
     for (const o of hide) o.visible = true; sc.background = bg;

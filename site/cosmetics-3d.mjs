@@ -88,10 +88,25 @@ export const PADDLES = {
     x.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { x.beginPath(); x.arc(rnd() * S, rnd() * S, 1 + rnd() * 2.6, 0, TAU); x.fill(); } } },
 };
 const paddleMats = new Map();
+// Lấy mặt vợt từ tranh gốc. Dùng nét vẽ dự phòng nếu tải ảnh thất bại.
+const faceCell = {'vot-kem-cam':6,'vot-hong-hac':7,'vot-carbon-tho':8,'vot-kevlar-da-lop':9,'vot-kham-xa-cu':10,'vot-rong-vang':11};
+let faceSheet;
 function paddleLook(id) {
   if (paddleMats.has(id)) return paddleMats.get(id);
   const p = PADDLES[id], cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'); p.draw(x);
   const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; map.center.set(.5, .5); map.rotation = -Math.PI / 2; // đầu vợt là phía trên của hình
+  const cell=faceCell[id];
+  if(cell!==undefined){
+    if(!faceSheet){
+      faceSheet=new Image();
+      faceSheet.src=new URL('./shop/mon-1.webp',import.meta.url).href;
+    }
+    faceSheet.decode().then(()=>{
+      x.save();x.translate(256,256);x.scale(512/108,512/137);x.rotate(-.54);
+      x.drawImage(faceSheet,-(cell%4*256+140),-(Math.floor(cell/4)*256+90));
+      x.restore();map.needsUpdate=true;
+    }).catch(()=>{ /* giữ nét vẽ dự phòng */ });
+  }
   const mk = (color, glow) => new T.MeshStandardMaterial({ color, roughness: .5, emissive: glow ? color : 0, emissiveIntensity: glow || 0 });
   const face = new T.MeshStandardMaterial({ map, roughness: p.rough ?? .45, metalness: p.metal || 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: p.glow || .3 }); // tự sáng nhẹ để họa tiết đọc được khi mặt vợt khuất đèn
   const rim = mk(p.rim, p.rimGlow), out = { face: [rim, face, face], rim, grip: mk(p.grip) };
@@ -112,21 +127,16 @@ export function restCloud(c) {
   c.B.Hips.position.copy(c.hipsRest).applyMatrix4(c.hipsParentInv);
   c.wrap.updateMatrixWorld(true);
   const toChar = new T.Matrix4().makeScale(...c.wrap.scale.toArray()).multiply(c.wrap.matrixWorld.clone().invert());
-  const headKids = new Set(); c.B.Head.traverse(o => headKids.add(o));
   const meshes = c.meshes.map(sk => {
-    const n = sk.geometry.attributes.position.count, p = new Float32Array(n * 3), main = new Int16Array(n), v = new V(), SI = sk.geometry.attributes.skinIndex, SW = sk.geometry.attributes.skinWeight;
+    const n = sk.geometry.attributes.position.count, p = new Float32Array(n * 3), v = new V();
     const M = toChar.clone().multiply(sk.matrixWorld);
     for (let i = 0; i < n; i++) {
       sk.getVertexPosition(i, v).applyMatrix4(M); v.toArray(p, i * 3);
-      let best = 0, w = -1; for (let k = 0; k < 4; k++) if (SW.getComponent(i, k) > w) { w = SW.getComponent(i, k); best = SI.getComponent(i, k); } main[i] = best;
     }
-    // ma trận đưa một điểm đã dựng về lại tọa độ gốc của lưới, theo xương chính
-    const back = sk.skeleton.bones.map((b, i) => new T.Matrix4().multiplyMatrices(toChar.clone().multiply(b.matrixWorld), sk.skeleton.boneInverses[i]).multiply(sk.bindMatrix).invert());
-    return { sk, p, main, back, head: sk.skeleton.bones.map(b => headKids.has(b)) };
+    return { sk, p };
   });
-  const joint = c.B.Head.getWorldPosition(new V()).applyMatrix4(toChar);
   c.order.forEach((b, i) => b.quaternion.copy(keep[i])); c.B.Hips.position.copy(hips); c.wrap.updateMatrixWorld(true);
-  const out = { meshes, joint }; measured.set(c, out); return out;
+  const out = { meshes }; measured.set(c, out); return out;
 }
 
 // ================= GIÀY: tô lại điểm ảnh vùng giày theo vị trí 3D trên bàn chân =================
@@ -152,7 +162,7 @@ function footTexels(c, L, H) {
   if (footData.has(c)) return footData.get(c);
   const m = restCloud(c).meshes.find(x => x.sk === L.sk), g = L.sk.geometry, uv = g.attributes.uv, ix = g.index, F = FEET[c.key], W = L.W, HH = L.H, p = m.p;
   const top = Math.max(F.heel, F.toe) * H * 1.15, box = { 1: [9, -9, 9, -9], '-1': [9, -9, 9, -9] };
-  for (let i = 0; i < m.main.length; i++) if (p[i * 3 + 1] < F.sole * H) { const s = p[i * 3] > 0 ? 1 : -1, b = box[s]; b[0] = Math.min(b[0], p[i * 3]); b[1] = Math.max(b[1], p[i * 3]); b[2] = Math.min(b[2], p[i * 3 + 2]); b[3] = Math.max(b[3], p[i * 3 + 2]); }
+  for (let i = 0; i < p.length / 3; i++) if (p[i * 3 + 1] < F.sole * H) { const s = p[i * 3] > 0 ? 1 : -1, b = box[s]; b[0] = Math.min(b[0], p[i * 3]); b[1] = Math.max(b[1], p[i * 3]); b[2] = Math.min(b[2], p[i * 3 + 2]); b[3] = Math.max(b[3], p[i * 3 + 2]); }
   const seen = new Uint8Array(W * HH), out = [], n = ix ? ix.count : uv.count, wrap = v => v - Math.floor(v);
   for (let t = 0; t < n; t += 3) {
     const q = [0, 1, 2].map(k => ix ? ix.getX(t + k) : t + k); if (q.every(i => p[i * 3 + 1] > top)) continue;
@@ -214,12 +224,34 @@ export function createDresser({ grad, base, heights, look }) {
         'balo-vot':[.18,.23,0x192957,0xcbef36],
         'tui-giai-dau':[.29,.145,0xfefefe,0x26538f],
       }[items.tui];
-      const b=c.B.Spine, bag=attach(b,new T.BoxGeometry(w,h,.10),color,new V(0,.12,-.13));
+      function pocket(width,height,depth){
+        const x=width/2,y=height/2,r=Math.min(.024,x*.65,y*.65),s=new T.Shape();
+        s.moveTo(-x+r,-y);s.lineTo(x-r,-y);s.quadraticCurveTo(x,-y,x,-y+r);
+        s.lineTo(x,y-r);s.quadraticCurveTo(x,y,x-r,y);
+        s.lineTo(-x+r,y);s.quadraticCurveTo(-x,y,-x,y-r);
+        s.lineTo(-x,-y+r);s.quadraticCurveTo(-x,-y,-x+r,-y);
+        return new T.ExtrudeGeometry(s,{depth,bevelSize:.004,bevelThickness:.004,bevelSegments:2,curveSegments:4}).translate(0,0,-depth/2);
+      }
+      const b=c.B.Spine, bag=attach(b,pocket(w,h,.083),color,new V(0,.12,-.13));
       bag.quaternion.copy(b.userData.restW).invert();
       bag.position.applyQuaternion(bag.quaternion);
-      const stripe=new T.Mesh(new T.BoxGeometry(w,.018,.105),new T.MeshBasicMaterial({color:zip}));
-      stripe.position.y=h*.22;bag.add(stripe);bag.visible=false;c.entryBag=bag;
-      undo.push(()=>{stripe.geometry.dispose();stripe.material.dispose();delete c.entryBag});
+      function detail(geometry,tint,x,y,z){
+        const mesh=new T.Mesh(geometry,new T.MeshToonMaterial({color:tint,gradientMap:grad}));
+        mesh.position.set(x,y,z);bag.add(mesh);
+        undo.push(()=>{geometry.dispose();mesh.material.dispose()});
+        return mesh;
+      }
+      const sling=items.tui==='tui-deo-cheo';
+      if(sling)bag.rotateZ(.45);
+      detail(pocket(w*.81,h*.47,.018),sling?zip:color,0,-h*.16,-.051);
+      detail(new T.BoxGeometry(w*.74,.007,.008),sling?color:zip,0,h*.012,-.066);
+      detail(new T.BoxGeometry(.009,.023,.01),0xffdc71,w*.25,-.008,-.073);
+      for(const side of [-1,1]){
+        const loop=new T.TorusGeometry(.037,.006,8,20);
+        detail(loop,zip,side*w*.24,h*.36,0).scale.y=h*5;
+      }
+      bag.visible=false;c.entryBag=bag;
+      undo.push(()=>{delete c.entryBag});
     }
     if (SHOES[items.giay]) {
       const L = look.prep(c); c.shoes8 = (o, dim) => paintShoes(c, L, items.giay, H, o, dim); undo.push(() => { c.shoes8 = null; look.repaint(c); }); look.repaint(c);

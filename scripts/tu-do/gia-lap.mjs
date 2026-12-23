@@ -62,6 +62,12 @@ export async function launch() {
     try {
       const p = join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname));
       const b = trial && p === join(SITE, 'shop-catalog.mjs') ? await readFile(new URL('./catalog69.mjs', import.meta.url)) : await readFile(p.endsWith('\\') || p.endsWith('/') ? join(p, 'index.html') : p);
+      // Chỉ máy chủ kiểm tra cục bộ có cầu nối hai trang giả.
+      if(process.env.PIK_PAIR==='1' && p===join(SITE,'index.html')){
+        r.writeHead(200,{'content-type':'text/html'});
+        r.end(b.toString().replace('window.__pik.mpx=MPX;', 'window.__pik.mpx=MPX;window.pair205={mpOnMsg,mpBegin,myCourt};').replace('remoteFx.set(show);','window.seen205=show;remoteFx.set(show);'));
+        return;
+      }
       r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); r.end(b);
     } catch { r.writeHead(404); r.end(); }
   });

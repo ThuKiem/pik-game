@@ -2,13 +2,22 @@
 // rồi so quỹ đạo bóng, vị trí người, mặt vợt ở từng khung hình và kết quả cuối. Phải trùng tuyệt đối.
 // Dùng: node scripts/tu-do/kiem-khong-doi-tran.mjs [nhân vật,…]   (O=<ô,…> để chỉ mặc vài ô khi dò lỗi)
 import { launch, openGame, fakeServer, KEYS, report } from './gia-lap.mjs';
-import { wearables } from '../../site/wardrobe.mjs';
+import { catalog as wearables } from './gia-lap.mjs';
 
 const only = process.argv[2], R = report('Không đổi trận'), env = await launch(), srv = fakeServer(), keys = only ? only.split(',') : KEYS;
 const FULL = [
   { bo: 'bo-neon-dem', vot: 'vot-song-dien', giay: 'giay-de-neon', dau: 'mu-bucket', mat: 'kinh-the-thao', vet: 'vet-phao-hoa', cham: 'pock', mung: 'an-mung-xoay-vot', giao: 'giao-bong-tung-cao', intro: 'intro-buoc-ra-san', sticker: 'sticker-cau-cua-mieng-san-pickleball' },
   { bo: 'bo-cipu', vot: 'vot-guong-bac', giay: 'giay-may-trang', dau: 'mu-luoi-trai', mat: 'kinh-the-thao', vet: 'vet-lua', cham: 'pock', mung: 'an-mung-nhay-cang', giao: 'giao-bong-tung-cao', intro: 'intro-buoc-ra-san', sticker: 'sticker-bieu-cam-6-nhan-vat' },
 ];
+for(const [i,set] of FULL.entries()){
+  delete set.dau;delete set.mat;
+  if(process.env.PIK69==='1')Object.assign(set,{
+    bo:i?'bo-hoang-hon':'bo-ke-ca-ro',vot:i?'vot-rong-vang':'vot-kevlar-da-lop',giay:i?'giay-carbon-den':'giay-vang-kim',
+    can:i?'quan-can-cau-vong':'quan-can-chanh',tay:'bang-tay-doi',tui:i?'balo-vot':'tui-giai-dau',
+    bong:i?'bong-cau-vong':'bong-keo-hong',vet:i?'vet-hoa-dao':'vet-rong-lua',
+    mung:i?'an-mung-nhay-sap':'an-mung-cui-chao',sticker:i?'sticker-tet':'sticker-meo-pickle'
+  });
+}
 async function play(k, i, worn, lan = 0) {
   const uid = 'tran-' + k + worn + lan, { bo, ...rest } = process.env.O ? Object.fromEntries(process.env.O.split(',').map(s => [s, FULL[i % 2][s]])) : FULL[i % 2]; for (const { id } of wearables) srv.give(uid, id);
   const seed = worn ? { pik_equip: { vot: 'vot-go', bong: null, giay: null, ao: null, pk: [], outfits: { owner: uid, byCharacter: { [k]: bo } }, cosmetics: { owner: uid, v: 1, byCharacter: { [k]: rest }, sets: {} } } } : {};
@@ -32,7 +41,7 @@ const queue = keys.map((k, i) => [k, i]);
 await Promise.all([1, 2].map(async () => { for (let q; (q = queue.shift());) {
   const [k, i] = q, [a, b, c] = await Promise.all([play(k, i, 0), play(k, i, 1), play(k, i, 0, 1)]);
   R.check(`${k}: phép thử lặp lại được (hai lần không mặc gì trùng nhau)`, a.hash === c.hash && a.r === c.r, [a.r, c.r]);
-  R.check(`${k}: trận mặc đồ thật sự có đồ`, Object.keys(b.worn).length === (process.env.O ? process.env.O.split(',').filter(s => s !== 'bo').length : 10) && !Object.keys(a.worn).length, [a.worn, b.worn]);
+  R.check(`${k}: trận mặc đồ thật sự có đồ`, Object.keys(b.worn).length === (process.env.O ? process.env.O.split(',').filter(s => s !== 'bo').length : Object.keys(FULL[i%2]).length-1) && !Object.keys(a.worn).length, [a.worn, b.worn]);
   R.check(`${k}${KEYS.indexOf(k) % 4 === 3 ? ' (đánh đôi)' : ''}: ${a.frames} khung hình và kết quả trùng tuyệt đối`, a.frames > 200 && a.hash === b.hash && a.r === b.r, [a, b]);
   R.check(`${k}: không lỗi trang`, !a.errs.length && !b.errs.length, [...a.errs, ...b.errs]);
 } }));

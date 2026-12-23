@@ -219,9 +219,8 @@ function render(){
  const buyBtn=el('#buyBtn');
  buyBtn.hidden=false;
  if(trial && baseCatalog.slice(30).some(i=>i.id===selected.id)){
-  buyBtn.disabled=true;buyBtn.onclick=null;buyBtn.textContent='Chỉ xem thử · Chưa mở bán';clearConfirm();return;
- }
- if(!logged){
+  buyBtn.disabled=true;buyBtn.onclick=null;buyBtn.textContent='Chỉ xem thử · Chưa mở bán';clearConfirm();
+ }else if(!logged){
   buyBtn.disabled=false;
   buyBtn.textContent='Đăng nhập để thuê hoặc mua';
   buyBtn.onclick=()=>api?.openLogin?.();

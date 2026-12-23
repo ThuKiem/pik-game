@@ -26,8 +26,9 @@ main {
   gap: var(--shop-gap);
   background: linear-gradient(150deg, var(--t-deep), var(--t-night) 62%);
 }
-nav:has(button:nth-child(7)) {overflow-x:auto}
-nav:has(button:nth-child(7)) button {flex:0 0 auto;min-height:40px}
+nav:has(button:nth-child(7)) {flex-wrap:wrap}
+nav:has(button:nth-child(7)) button {flex:1 0 auto;min-height:40px}
+@media(max-width:480px){nav:has(button:nth-child(7)) button{flex-basis:22%;padding-inline:2px;white-space:normal;font-size:11px}}
 nav, .terms, .crow { display: flex; align-items: center; gap: var(--shop-gap); }
 header {
   display: grid;

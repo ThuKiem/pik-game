@@ -8,7 +8,7 @@ import { DAY } from '../../site/shop-catalog.mjs';
 const [dir, part = 'tat-ca'] = process.argv.slice(2); mkdirSync(dir, { recursive: true });
 const env = await launch(), R = report('Giao diện ' + part), now = Date.now();
 function stock(srv, uid) {
-  srv.give(uid, 'vot-la-dua'); srv.give(uid, 'giay-trang-tinh'); srv.give(uid, 'giay-may-trang');
+  srv.give(uid, 'vot-la-dua'); srv.give(uid, 'giay-trang-tinh'); srv.give(uid, 'vet-lua');
   srv.give(uid, 'giay-de-neon', { expiresAt: now + 2 * DAY, rentPaid: 10 });
   srv.give(uid, 'vet-lua', { expiresAt: now + 20 * DAY, rentPaid: 10 });
   srv.give(uid, 'pock', { expiresAt: now - DAY, rentPaid: 10 });
@@ -55,10 +55,12 @@ async function chucNang() {
   R.check('Escape đóng xác nhận mà không mua', !await f.locator('#confirmYes').isVisible() && !srv.log.some(l => l[0] === 'pik_shop_buy'));
   // Giữ bộ lọc khi sang Tủ đồ rồi quay lại
   await f.locator('#kindSel').selectOption('Giày'); await openLocker(page, f);
-  R.check('thẻ Ngoại hình 26 món, bỏ nhóm đầu', await page.locator('.wd-grid button[data-id]').count() === 26);
+  await page.locator('.wd [data-f=slot-all]').click();
+  R.check('thẻ Ngoại hình 26 món, bỏ nhóm đầu', await page.locator('.wd-grid button[data-id]').count() === 26,[errs,await page.locator('.wd-grid').innerText()]);
   await page.locator('.wd h4 button').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);
+  await page.locator('.wd [data-f=slot-all]').click();
   // Tủ đồ: mặc, tháo, hoàn tác
   const it = id => page.locator(`.wd-grid button[data-id="${id}"]`), wdNote = () => page.locator('.wd > .wd-note').innerText();
   await it('vot-la-dua').click(); await it('giay-trang-tinh').click();
@@ -81,7 +83,7 @@ async function chucNang() {
   await page.reload(); await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick);
   R.check('tải lại trang vẫn còn đồ và bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && await page.evaluate(() => JSON.parse(localStorage.getItem('pik_equip')).cosmetics.sets.moon[0].name) === 'Đi biển');
   // Món chưa có: từ Tủ đồ sang đúng món ở Cửa hàng
-  f = await openShop(page); await openLocker(page, f); await it('vot-song-dien').click(); f = page.frameLocator('#shopPreview');
+  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot-all]').click(); await it('vot-song-dien').click(); f = page.frameLocator('#shopPreview');
   await f.locator('#grid .item[aria-pressed=true]').waitFor(); R.check('món chưa có mở đúng món ở Cửa hàng', await f.locator('#grid .item[aria-pressed=true]').getAttribute('data-id') === 'vot-song-dien');
   // Lỗi mạng
   await openLocker(page, f); srv.down = true; await page.locator('.wd h4 button').click(); f = page.frameLocator('#shopPreview');
