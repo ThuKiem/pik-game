@@ -38,8 +38,8 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | H7 | P1 | Đo lại sau 15 phút: nóng, pin, bộ nhớ | Bị chặn |  | [Đợt 08](dot-08-do-hoa.md) | Kịch bản và chế độ đo đã có, cần điện thoại thật | Revert PR |
 | M2 | P2 | Tách mô-đun tại màn đang sửa | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Mới tách một mô-đun | Revert PR |
 | B1 | P1 | 960 + 40 trận mô phỏng | Chưa làm | Khóa luật |  |  |  |
-| B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chưa làm |  | #197–#201 có kiểm thử huy chương, không hạ huy chương; 12 bài đơn/đôi cũ đã bỏ theo Trung 23/12 |  |  |
-| B3 | P2 | Giá, trần Sao, lịch nội dung | Chưa làm |  |  | Quà thuê chờ Trung duyệt; Học viện đã đủ 10 khoa, không thưởng Sao |  |
+| B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chờ kiểm |  | [Đợt 11](dot-11-dink-kinh-te.md) | Bài 5 khó lệch, chờ duyệt chỉnh | Revert PR |
+| B3 | P2 | Giá, trần Sao, lịch nội dung | Chờ quyết định |  | [Đợt 11](dot-11-dink-kinh-te.md) | Thưởng và giá lệch thang, chờ Trung chọn | Revert PR |
 | O1 | P1 | 1v1 xếp hạng trên môi trường thử | Chưa làm |  |  | Chưa có máy chủ thật |  |
 | O2 | P1 | Đôi 4 máy, đội, nhiệm vụ, Pickle Pass | Chưa làm |  | #203 thay nhiệm vụ `d_drill_2` | Chưa có máy chủ thật |  |
 | D1 | P1 | APK thử: cài mới, nâng cấp | Chưa làm |  |  | Cần 2 máy Android |  |
