@@ -58,3 +58,16 @@ Mỗi dòng JSONL là một trận đã xong. Bỏ qua khóa stage/v/level/seed/
 - Chế độ nhanh giữ bước 60 Hz, bỏ camera, hiệu ứng giao diện và chỉ đồng bộ tư thế ở gần thời điểm nhả bóng và chạm vợt. Dùng để sàng lọc. Seed giúp đối chiếu, không bảo đảm tái lập tuyệt đối do trạng thái trang dùng chung. Đổi mô hình thật phải đo lại.
 - points là số pha thắng mỗi bên. resetWins/resetRallies tính mỗi pha có kích hoạt một lần. saved/underPressure là số pha thắng khi đối thủ từng Drive/Smash, không phải tỷ lệ đỡ từng cú. Trong đôi là kết quả cả đội. Trường áp lực không dùng cho nhóm base.
 
+## Xác nhận độc lập D-20 sau mốc 81928ac
+
+Đang chạy 832 trận với seed 60000–60751, 384 đơn và 448 đôi. Mỗi đối thủ chính có 28 cặp đôi đổi vai và 24 cặp đơn. Giữ mức Khó, chế độ nhanh và mô hình tạm. Từ PowerShell mới có CHROME và PLAYWRIGHT theo hướng dẫn bên dưới, chạy tiếp rồi tạo báo cáo. Không dùng chung OUT với lịch cũ.
+
+```powershell
+$env:FRESH=1
+$env:PICK='D-20'
+$env:OUT='docs/mr-pick-fresh.jsonl'
+$env:WORKERS=7
+node scripts/mr-pick.mjs
+node scripts/mr-pick-report.mjs docs/mr-pick-fresh.jsonl | Set-Content -Encoding utf8 docs/mr-pick-fresh.md
+```
+

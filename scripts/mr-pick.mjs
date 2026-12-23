@@ -32,6 +32,12 @@ if(env.PICK?.startsWith('D-')){
  const extra=jobs.filter(j=>j.v==='D');
  jobs.splice(0,jobs.length,...extra);
 }
+if(env.FRESH){
+ if(env.PICK!=='D-20'||!env.OUT?.endsWith('mr-pick-fresh.jsonl')||env.CHECK||env.FULL)throw Error('FRESH cần D-20 và mr-pick-fresh.jsonl');
+ jobs.length=0;
+ for(const [x,b] of ids.entries())for(let i=0;i<52;i++)
+  pair(i<28?'double':'verify','D',20,'mrpick',b,i,60000+x*100+i,i<28);
+}
 if(env.CHECK){
  if(!env.FULL||!env.PICK||!env.OUT||env.OUT.includes('docs/mr-pick.jsonl'))throw Error('CHECK cần FULL, PICK và OUT riêng');
  const subset=jobs.filter(j=>j.stage==='verify'&&j.seed%100===20+ids.indexOf(j.me==='mrpick'?j.ai:j.me)%4);

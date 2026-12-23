@@ -58,7 +58,24 @@ for(const s of ['double','verify']){
  line('Ghế gần',a.filter(r=>r.me==='mrpick'));line('Ghế xa',a.filter(r=>r.ai==='mrpick'));
  console.log('\nTổng '+a.reduce((n,r)=>n+r.activations,0)+' lần kích hoạt trong '+a.reduce((n,r)=>n+r.resetRallies,0)+' pha.');
 }
-if(rows.length===2000||rows.length===704){
+const fresh=rows.length===832&&rows.every(r=>r.seed>=60000);
+if(fresh){
+ assert.equal(missing,0);
+ assert.equal(new Set(rows.map(r=>r.seed)).size,416);
+ assert(rows.every(r=>r.v==='D'&&r.level===20));
+ for(const id of Object.keys(names))for(const stage of ['verify','double']){
+  const a=group('stage',stage).filter(r=>[r.me,r.ai].includes(id));
+  assert.equal(a.length,stage==='verify'?48:56);
+  for(const rule of ['std','fast'])for(const first of [0,1]){
+   const part=a.filter(r=>r.rules===rule&&r.giao===first);
+   assert.equal(part.length,a.length/4);
+   if(stage==='double')for(const partner of Object.keys(names).filter(t=>t!==id))
+    assert.equal(part.filter(r=>(r.me==='mrpick'?r.mate:r.ai2)===partner).length,2);
+  }
+ }
+ console.log('\nĐã kiểm 416 cặp đổi vai. Với từng đối thủ chính, mỗi đồng đội của Mr.Pick xuất hiện 2 lần trong mỗi tổ hợp luật và bên giao trước.');
+}
+if(rows.length===2000||rows.length===704||fresh){
  console.log('\n## Độ bất định\n\nKhoảng Wilson 95% tham khảo cho tỷ lệ thắng trận. Các trận đổi ghế dùng chung seed nên giả định độc lập chỉ gần đúng.\n');
  for(const stage of ['verify','double']){
  const a=group('stage',stage),n=a.length,z=1.96,p=a.filter(r=>(r.me==='mrpick')===(r.score[0]>r.score[1])).length/n;
