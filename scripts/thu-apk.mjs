@@ -40,7 +40,8 @@ try { adb('uninstall', GOI); } catch {}
 adb('logcat', '-c'); sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); // tắt bảng nhắc toàn màn hình của Android, nó ăn mất lần chạm đầu
  ghi('Cài mới bản cũ', /Success/.test(adb('install', cu)), 'mã bản ' + phien());
 sh('svc', 'wifi', 'disable'); sh('svc', 'data', 'disable'); await ngu(2000);
-mo(); await noi(); const cuMay = await js('!!window.PIK_MAY_CU'), wv = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]');
+mo(); await noi(); await cho(`!!document.querySelector('#load')`, 120000); // cờ máy cũ đặt trong <head>: máy ảo chậm nối được trước khi trang đọc tới đó, phải chờ thân trang có mặt
+const cuMay = await js('!!window.PIK_MAY_CU'), wv = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]');
 kq.unshift(`Android ${sh('getprop', 'ro.build.version.release')} (API ${sh('getprop', 'ro.build.version.sdk')}), WebView ${wv}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
 if (cuMay) { const t = await js(`document.querySelector('#load').textContent`); anh('webview-cu'); ghi('WebView quá cũ: hiện lời nhắn cập nhật', /WebView/.test(t), t); }
 else {
