@@ -11,7 +11,24 @@
 
 ## Số lỗi đã có trên bản này
 
-@BANG@
+| Màn | Chữ nhỏ | Chữ cắt, tràn | Đè, bị che | Vùng chạm nhỏ | Tổng |
+|---|---|---|---|---|---|
+| Sảnh | 19 | 4 | 0 | 0 | 23 |
+| Chọn nhân vật | 0 | 4 | 0 | 0 | 4 |
+| Thiết lập trận | 30 | 1 | 0 | 0 | 31 |
+| Cài đặt | 14 | 0 | 0 | 7 | 21 |
+| Tủ đồ | 82 | 3 | 3 | 0 | 88 |
+| Cửa hàng | 2 | 0 | 0 | 0 | 2 |
+| Giải đấu | 0 | 2 | 0 | 7 | 9 |
+| Học viện | 10 | 0 | 0 | 0 | 10 |
+| World Tour | 5 | 9 | 6 | 0 | 20 |
+| Trận, giao bóng | 18 | 6 | 0 | 0 | 24 |
+| Trận, giữa pha | 18 | 6 | 0 | 0 | 24 |
+| Tạm dừng | 0 | 0 | 0 | 2 | 2 |
+| Kết quả | 2 | 0 | 0 | 0 | 2 |
+| Học chơi | 7 | 0 | 0 | 0 | 7 |
+
+Tổng 267, đếm theo từng cỡ. Thử thách, Online, Tài khoản và 6 bài Dink không có lỗi.
 
 Chữ dưới 11 px chiếm phần lớn, nhiều nhất ở Tủ đồ.
 

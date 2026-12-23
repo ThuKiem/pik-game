@@ -25,7 +25,7 @@ export function doMan(goc) {
     if (e.closest('[data-qa-bo]')) continue;
     const cs = getComputedStyle(e), chu = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
     if (chu.length) {
-      const f = parseFloat(cs.fontSize); if (f < 1 || /, 0\)$/.test(cs.color)) continue; let z = 1; for (let p = e; p; p = p.parentElement) z *= +getComputedStyle(p).zoom || 1;
+      const f = parseFloat(cs.fontSize); if (f < 1 || (/, 0\)$/.test(cs.color) && cs.webkitBackgroundClip !== "text")) continue; let z = 1; for (let p = e; p; p = p.parentElement) z *= +getComputedStyle(p).zoom || 1;
       if (f * (e.currentCSSZoom ? 1 : z) < 10.95) ghi('CHU-NHO', e, +f.toFixed(1));
       const rg = document.createRange(); rg.selectNodeContents(e); const q = rg.getBoundingClientRect();
       if (!cuon(e) && (q.left < -1 || q.right > W + 1)) ghi('TRAN-NGANG', e, Math.round(q.left) + '..' + Math.round(q.right));
