@@ -9,7 +9,7 @@ Cập nhật 23/12/2026, tối. Trung yêu cầu chuyển toàn bộ việc này
 git -c core.autocrlf=false clone --branch claude/giao-dien-tu-do-cua-hang-j2yoyp https://github.com/ThuKiem/pik-game.git pik-205
 ```
 
-## Tủ đồ một phương án (23/12, đêm) · CHỜ TRUNG DUYỆT ẢNH, chưa mở PR, chưa gộp
+## Tủ đồ một phương án (23/12, đêm) · PR #233, chưa gộp
 
 Trung nhờ rà soát Tủ đồ và gộp về một phương án giao diện. Nhánh `claude/giao-dien-tu-do-cua-hang-j2yoyp`, dựng từ bản chính v.232 (68c83b5). Ngày 24/12 đã ghép thêm bản chính 6a41add (PR #225, đầu Lan).
 
@@ -23,7 +23,7 @@ Trước đó Tủ đồ có hai kiểu: Ngoại hình kiểu mới, bốn thẻ
 - **Bỏ phần phối màu** (Trung yêu cầu): không còn chọn bộ màu hay đổi màu lẻ bằng ★. `pik_looks`, `pik_colors` và cách vẽ màu giữ nguyên, nên màu ai đã phối vẫn hiện. Chưa mặc món nào mà còn màu cũ thì thanh dưới nhân vật có Về màu gốc và Hoàn tác. `PALS` còn dùng cho đối thủ trong giải. Ảnh `site/items/pal-*.png` (388 KB) không còn chỗ dùng, chưa xóa.
 - **Mã:** khối dùng chung ở `site/tu-do-chung.mjs`, kiểu dáng ở cuối `site/fitting.css`. Luật cũ của Tủ đồ trong `sport-ui.css`, `sport-man-con.css`, `man-hinh.css` đã dọn. Giá, ID, quyền, chỉ số không đổi.
 - **Đã kiểm:** 318/318 bài mã. Nhìn bằng mắt trên trang dựng thử với kho đồ giả ở 320×568, 360×640, 390×844, 414×896, 768×844, 568×320, 844×390, 1366×768; các trạng thái đang thử, đang xem, xác nhận đổi ★, bộ đã lưu, khách, màu cũ.
-- **Chưa kiểm:** `kiem-giao-dien.mjs`, `kiem-kho.mjs` (phần `phoi-mau` vừa viết lại), `scripts/qa/chup.mjs` vì máy này không có trình duyệt; vào trận; điện thoại thật. Chạy các bài này trước khi gộp.
+- **Chưa kiểm:** `kiem-giao-dien.mjs`, `kiem-kho.mjs` (phần `phoi-mau` vừa viết lại), `scripts/qa/chup.mjs` vì máy này không có trình duyệt; vào trận; điện thoại thật. Kiểm tra tự động của PR #233 chỉ chạy `chup.mjs` (bố cục 7 cỡ, trận, Dink); `kiem-giao-dien.mjs`, `kiem-kho.mjs`, `kiem-thu-do.mjs` phải chạy tay trên máy có Chromium trước khi gộp. Trung cho mở PR ngày 24/12, chưa cho gộp.
 
 ## Bố cục Trung đã duyệt (23/12, lần 9)
 
