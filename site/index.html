@@ -1638,6 +1638,7 @@ async function buildChar(key){
  model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(left,up2,fwd)).invert();
  model.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(model,true),sz=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
+ {const k=model.userData.khung;if(k){ctr.set(k[0],0,k[2]);box.min.y=k[1];sz.y=k[3]}} // đầu mới đổi khung bao: giữ tâm thân và chiều cao như mô hình gốc
  model.position.set(-ctr.x,-box.min.y,-ctr.z);const s=CH[key].h/sz.y;wrap.scale.setScalar(s);wrap.updateMatrixWorld(true);
  const order=[];B.Hips.traverse(o=>{if(o.isBone){if(isDauBone(o))return;order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
  const hp=B.Hips.parent;hp.updateMatrixWorld(true);
@@ -6872,7 +6873,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   big.alt=c.name;
   const req=++sportHeroReq,key=pick.me;
   if(big.dataset.k!==key){big.dataset.k=key;big.src=FULL.has(key)?artSrc(key):IMG(key)}
-  if(FULL.has(key))artLook(key,looks[key]).then(u=>{if(req===sportHeroReq&&pick.me===key&&u)big.src=key==="ian"&&u===artSrc(key)?"full/ian-sport.webp":u});
+  if(FULL.has(key))artLook(key,looks[key]).then(u=>{if(req===sportHeroReq&&pick.me===key&&u)big.src=u});
   const st=homeStatsModel(TRAIT[key]?.bar,c.name);
   if($('hStats'))$('hStats').setAttribute('aria-label',st.ariaLabel);
   $('pcHero').textContent=c.name;
