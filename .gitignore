@@ -3,3 +3,6 @@ node_modules/
 __pycache__/
 qa-ra/
 app/www/
+
+# Ảnh, nhật ký và PostgreSQL cục bộ của kịch bản #205
+/evidence/

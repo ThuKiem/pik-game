@@ -340,7 +340,7 @@
   font: 700 clamp(11.5px, 3.1vw, 14px)/1.1 var(--sp-font-body);
   padding: 4px 2px;
   box-shadow: none;
-  white-space: nowrap;
+  white-space: normal; /* tên hai chữ xuống dòng thay vì bị cắt */
   overflow: hidden;
   text-overflow: ellipsis;
 }
