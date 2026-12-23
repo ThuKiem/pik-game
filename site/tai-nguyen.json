@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 53478399,
+ "byte": 53478306,
  "so_tep": 385,
- "bam_ds": "67567405d2ff8f3b",
+ "bam_ds": "bedc610a6063469f",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
@@ -30,7 +30,7 @@
   ["doi/preview.mjs",31253,"9fccf8c15b72b825"],
   ["doi/queue.mjs",2051,"c3025391f90b5c2a"],
   ["doi/room.mjs",3706,"68bfd4ec421391d1"],
-  ["lib/three-vrm.module.min.js",164166,"461425635022d4aa"],
+  ["lib/three-vrm.module.min.js",164073,"5f969cb914b28fb3"],
   ["lib/three/0.170.0/build/three.module.min.js",691648,"08fd7545d13d2c7f"],
   ["lib/three/0.170.0/examples/jsm/loaders/GLTFLoader.js",110273,"45139faddd5aaf48"],
   ["lib/three/0.170.0/examples/jsm/utils/BufferGeometryUtils.js",31768,"c25b7930e570e9ec"],
