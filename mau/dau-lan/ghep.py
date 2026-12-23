@@ -92,10 +92,23 @@ rb_=np.hypot(V1[:,0]-c0[0],V1[:,2]-c0[1]);nco(V1,ss((V1[:,1]-.782)/.02)*(1-ss((r
 # ---- gộp đầu
 used=np.unique(FH);m=-np.ones(len(Q),int);m[used]=np.arange(len(used));VA=np.concatenate([VS,Vh[used]]);FA=np.concatenate([FS,m[FH]+len(VS)]);nS=len(VS)
 u=np.unique(FA);m=-np.ones(len(VA),int);m[u]=np.arange(len(u));skinV=(np.arange(len(VA))<nS)[u];VA=VA[u];FA=m[FA]
+# ---- pháp tuyến hình học làm mịn
+def pt_min(V,F,lap,chi=None):
+    q=np.round(V[:,:3]*2e4).astype(int);_,iv=np.unique(q,axis=0,return_inverse=True);iv=iv.reshape(-1);n_=np.zeros((iv.max()+1,3));fn=np.cross(V[F[:,1],:3]-V[F[:,0],:3],V[F[:,2],:3]-V[F[:,0],:3])
+    f=iv[F]
+    for i in range(3):np.add.at(n_,f[:,i],fn)
+    n_/=np.linalg.norm(n_,axis=1,keepdims=True).clip(1e-12)
+    ed=np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]])
+    if chi is not None:
+        ok_=np.zeros(iv.max()+1,bool);ok_[iv]=chi;ed=ed[ok_[ed].all(1)]
+    for _ in range(lap):
+        m=n_.copy();np.add.at(m,ed[:,0],n_[ed[:,1]]);np.add.at(m,ed[:,1],n_[ed[:,0]]);n_=m/np.linalg.norm(m,axis=1,keepdims=True).clip(1e-12)
+    return n_[iv]
+gs=pt_min(VA,FA,7,skinV);rn0=np.hypot(VA[:,0]-c0[0],VA[:,2]-c0[1]);nk=(1-ss((VA[:,1]-.842)/.02))*(1-ss((rn0-.0285)/.005));kk=(skinV*(1-nk))[:,None];VA[:,3:6]=VA[:,3:6]*(1-kk)+gs*kk;VA[:,3:6]/=np.linalg.norm(VA[:,3:6],axis=1,keepdims=True).clip(1e-9)
 # ---- trọng số
 W2=np.zeros((len(VA),nj));W2[:,iH]=1
 ocol=samp(OT,UV);ok=(ocol.sum(1)>330)&(abs(P[:,0])<.035)&(P[:,1]>.79)&(P[:,1]<.87);tr=cKDTree(P[ok]);d,ix=tr.query(VA[:,:3],k=8);w=1/(d+1e-4);w/=w.sum(1,keepdims=True)
-WT=(WD[ok][ix]*w[:,:,None]).sum(1);b=(skinV*(1-ss((VA[:,1]-.822)/.02)))[:,None]
+WT=(WD[ok][ix]*w[:,:,None]).sum(1);rnA=np.hypot(VA[:,0]-c0[0],VA[:,2]-c0[1]);b=(skinV*(1-ss((VA[:,1]-.822)/.02))*(1-ss((rnA-.0262)/.006)))[:,None]
 # sát vòng cắt thì lấy đúng trọng số của vòng thân
 _,ni=rt.query(VA[:,:3]);cl=ss(1-(VA[:,1]-Yc)/.008)[:,None];WT=WT*(1-cl)+ring[ni][:,8:]*cl
 W2=W2*(1-b)+WT*b;W2/=W2.sum(1,keepdims=True)
@@ -107,7 +120,7 @@ K=1024;Tn=np.asarray(Image.fromarray(T2).resize((K,K),Image.LANCZOS)).astype(np.
 FL=np.array([246,194,152.])
 # ================= MẶT, TÓC, MŨ, KÍNH =================
 # pháp tuyến mặt: tròn đều như mặt vẽ, để bóng toon không loang
-fy,fc=VA[:,1],np.array([0,.872,-.018]);d0=VA[:,:3]-fc;front=ss((VA[:,2]-.004)/.018)*skinV*ss((fy-.816)/.004)*((VA[:,4]>-.62)|(fy>.832))*(abs(VA[:,0])<.055)
+fy,fc=VA[:,1],np.array([0,.872,-.018]);d0=VA[:,:3]-fc;front=ss((VA[:,2]-.004)/.018)*skinV*ss((fy-.816)/.006)*np.maximum(ss((VA[:,4]+.85)/.5),ss((fy-.830)/.006))*(abs(VA[:,0])<.055)
 nf=np.stack([d0[:,0]*.75,d0[:,1]*.22+.010,np.full(len(VA),.075)],1);nf/=np.linalg.norm(nf,axis=1,keepdims=True)
 VA[:,3:6]=VA[:,3:6]*(1-front[:,None])+nf*front[:,None];VA[:,3:6]/=np.linalg.norm(VA[:,3:6],axis=1,keepdims=True)
 # pháp tuyến tóc: pha hướng tỏa từ tâm đầu cho mảng sáng liền
@@ -135,6 +148,7 @@ def hair(pt,c):
 covS=bake(FA[skinV[FA].all(1)],None);covH=bake(FA[~skinV[FA].any(1)],hair)
 def mat(pt,c):
     c=c*FL/np.array([251,201,157.]);m=(abs(pt[:,0])<.040)&(pt[:,1]>.868)&(pt[:,1]<.906)&(pt[:,2]>.018);l=c.sum(1);k=(1-ss((l-230)/330))*m
+    mm=(abs(pt[:,0])<.0235)&(pt[:,1]>.834)&(pt[:,1]<.850)&(pt[:,2]>.02);km=(ss((560-c.sum(1))/110)*mm)[:,None];c=c*(1-km)+np.array([92,44,46.])*km
     kc=((1-ss((pt[:,1]-.834)/.012))*(1-ss((np.hypot(pt[:,0],pt[:,2]+.019)-.030)/.006)))[:,None];return (c*(1-.45*k[:,None]))*(1-kc)+FL*kc
 _seen=FA[skinV[FA].all(1)];_o=Tn.copy();_t=Tn;Tn=_o;_cv=np.zeros((K,K),bool)
 _src=_t.copy();bake(_seen,lambda pt,c:c*0-1);_m=(Tn<0).all(2);Tn[:]=_src
@@ -205,20 +219,20 @@ def lens(sx):
 lens(1);lens(-1)
 rr=(R0+R1).max()/2;zb=-.018+np.interp(0,an,(R1+R0)/2)+.0078
 bx=np.array([[-.005,0.0475,0],[.005,.0475,0],[.005,.0440,0],[-.005,.0440,0]])+[0,.9,zb+.0008];add(bx,[[0,3,1],[1,3,2]],'gong')
-XV=np.concatenate(XV);XF=np.concatenate(XF);print('mũ và kính',len(XF),'tam giác')
+kbat=sum(len(v) for v in XV[:4]);XV=np.concatenate(XV);XF=np.concatenate(XF);print('mũ và kính',len(XF),'tam giác')
 FA=np.concatenate([FA,XF+len(VA)]);VA=np.concatenate([VA,XV]);wx=np.zeros((len(XV),nj));wx[:,iH]=1;W2=np.concatenate([W2,wx]);skinV=np.concatenate([skinV,np.zeros(len(XV),bool)])
 buf=io.BytesIO();Image.fromarray(Tn.clip(0,255).astype(np.uint8)).save(buf,'WEBP',quality=88,method=6)
 # ================= GHI GLB =================
 
-KB=OT.shape[0];OB=OT.astype(np.float32).copy();MK=np.asarray(Image.open('site/neon/lan.mask.png').convert('RGB').resize((KB,KB),Image.BILINEAR)).max(2);WM=np.zeros((KB,KB),np.float32)
+KB=OT.shape[0];OB=OT.astype(np.float32).copy();MK=np.asarray(Image.open('site/neon/lan.mask.png').convert('RGB').resize((KB,KB),Image.BILINEAR)).max(2);WM=np.zeros((KB,KB),np.float32);YM=np.zeros((KB,KB),np.float32)
 for t3 in F1:
     if V1[t3,1].max()<.60:continue
     uv=V1[t3][:,6:8]*KB;x0,y0=np.floor(uv.min(0)-3).astype(int);x1,y1=np.ceil(uv.max(0)+3).astype(int);X,Y=np.meshgrid(np.arange(max(x0,0),min(x1+1,KB)),np.arange(max(y0,0),min(y1+1,KB)));M=np.array([uv[1]-uv[0],uv[2]-uv[0]]).T;De_=abs(np.linalg.det(M))
     if De_<1e-6 or not X.size:continue
     l1,l2=np.linalg.solve(M,np.stack([X.ravel()+.5-uv[0,0],Y.ravel()+.5-uv[0,1]]));l0=1-l1-l2;e_=2*np.linalg.norm(uv.max(0)-uv.min(0))/De_;q=(l0>-e_)&(l1>-e_)&(l2>-e_)
     if not q.any():continue
-    yy=(l0*V1[t3[0],1]+l1*V1[t3[1],1]+l2*V1[t3[2],1])[q];I=(Y.ravel()[q],X.ravel()[q]);WM[I]=np.maximum(WM[I],ss((yy-.63)/.09))
-c_=OB;su=c_.sum(2);sk_=(MK<40)&(c_[:,:,0]>=c_[:,:,1])&(c_[:,:,1]>=c_[:,:,2]-6)&(c_[:,:,0]-c_[:,:,2]>12)&((c_[:,:,1]>.5*c_[:,:,0])|(su<300));wk=cv2.GaussianBlur((WM*sk_).astype(np.float32),(0,0),1.2)*sk_
+    yy=(l0*V1[t3[0],1]+l1*V1[t3[1],1]+l2*V1[t3[2],1])[q];I=(Y.ravel()[q],X.ravel()[q]);WM[I]=np.maximum(WM[I],ss((yy-.63)/.09));YM[I]=np.maximum(YM[I],yy)
+c_=OB;su=c_.sum(2);sk_=(MK<40)&(c_[:,:,0]>=c_[:,:,1])&(c_[:,:,1]>=c_[:,:,2]-6)&(c_[:,:,0]-c_[:,:,2]>12)&((c_[:,:,1]>.5*c_[:,:,0])|(su<300));nau=(YM>.770)&(c_[:,:,0]>c_[:,:,1]+14)&(c_[:,:,1]>=c_[:,:,2]-10)&(su<470)&(c_[:,:,0]-c_[:,:,2]>16);nau=cv2.dilate(nau.astype(np.uint8),np.ones((5,5),np.uint8))>0;nau&=(YM>.768)&(su<560)&(c_[:,:,2]<c_[:,:,0]+6);nau|=(YM>.745)&(YM<=.772)&(c_[:,:,0]>c_[:,:,1]+14)&(c_[:,:,1]>=c_[:,:,2]-10)&(su<345);print('điểm nâu',nau.sum());sk_=sk_|nau;wk=cv2.GaussianBlur((WM*sk_).astype(np.float32),(0,0),1.2)*sk_
 rt_=su/FL.sum();dt=np.where(rt_>.86,np.clip(.80+.20*rt_,0,1),1)[:,:,None];OB=c_*(1-wk[:,:,None])+FL*dt*wk[:,:,None]
 NM=np.asarray(img(j,B,j['materials'][0]['normalTexture']['index'])).astype(np.float32);wn=cv2.resize(wk,(NM.shape[1],NM.shape[0]),interpolation=cv2.INTER_AREA)[:,:,None];NM=NM*(1-wn)+np.array([128,128,255.])*wn
 def web(a,q):
@@ -263,11 +277,23 @@ def ACC(x,ct,ty,target=34962,norm=False,mm=False):
     if mm:a['min']=x.min(0).tolist();a['max']=x.max(0).tolist()
     ac.append(a);return len(ac)-1
 def prim(V,F,Wd,mat):
+    ex=V[:,8:11] if mat==1 else None
     u=np.unique(F);m=-np.ones(len(V),int);m[u]=np.arange(len(u));F=m[F];V=V[u];Wd=Wd[u];o=np.argsort(-Wd,1)[:,:4];w=np.take_along_axis(Wd,o,1);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1);o=np.where(w8>0,o,0)
     n=V[:,3:6]/np.linalg.norm(V[:,3:6],axis=1,keepdims=True).clip(1e-9);i8=np.zeros((len(V),4),np.int8);i8[:,:3]=np.round(n*127)
-    v=put(i8.tobytes(),34962);bv[v]['byteStride']=4;ac.append({'bufferView':v,'componentType':5120,'normalized':True,'count':len(V),'type':'VEC3'});na=len(ac)-1
-    return {'attributes':{'POSITION':ACC(V[:,:3].astype(np.float32),5126,'VEC3',mm=True),'NORMAL':na,'TEXCOORD_0':ACC(V[:,6:8].astype(np.float32),5126,'VEC2'),'JOINTS_0':ACC(o.astype(np.uint8),5121,'VEC4'),'WEIGHTS_0':ACC(w8.astype(np.uint8),5121,'VEC4',norm=True)},'indices':ACC(F.astype(np.uint16).reshape(-1),5123,'SCALAR',34963),'material':mat}
-prims=[prim(V1,F1,V1[:,8:],0),prim(VA,FA,W2,1)]
+    v=put(i8.tobytes(),34962);bv[v]['byteStride']=4;ac.append({'bufferView':v,'componentType':5120,'normalized':True,'count':len(V),'type':'VEC3'});na=len(ac)-1;XT={}
+    if ex is not None:
+        e8=np.zeros((len(V),4),np.int8);e8[:,:3]=np.round(ex[u].clip(-1,1)*127);v=put(e8.tobytes(),34962);bv[v]['byteStride']=4;ac.append({'bufferView':v,'componentType':5120,'normalized':True,'count':len(V),'type':'VEC3'});XT={'_VIEN':len(ac)-1}
+    return {'attributes':{**XT,'POSITION':ACC(V[:,:3].astype(np.float32),5126,'VEC3',mm=True),'NORMAL':na,'TEXCOORD_0':ACC(V[:,6:8].astype(np.float32),5126,'VEC2'),'JOINTS_0':ACC(o.astype(np.uint8),5121,'VEC4'),'WEIGHTS_0':ACC(w8.astype(np.uint8),5121,'VEC4',norm=True)},'indices':ACC(F.astype(np.uint16).reshape(-1),5123,'SCALAR',34963),'material':mat}
+nAll=len(VA);nSk=nh;gv=pt_min(VA,FA,1);th_=np.full(nAll,.85);X,Y,Z=VA[:,0],VA[:,1],VA[:,2]
+isk=np.zeros(nAll,bool);isk[:nh]=skinV[:nh];th_[isk]=.8
+gan=lambda cx,cy,rx,ry:np.exp(-(((X-cx)/rx)**2+((Y-cy)/ry)**2)**2)
+mt=isk&(Z>.012)
+th_=np.where(mt,(th_-(th_+.45)*gan(0,.8425,.0255,.0085))*(1-.55*gan(0,.8585,.012,.010))*(1-gan(.0257,.8832,.022,.013))*(1-gan(-.0257,.8832,.022,.013)),th_)
+tv=np.zeros(nAll,bool);tv[:nh]=~skinV[:nh];tv[nh:nh+kbat]=1;gv[tv]=VA[tv,3:6];th_[tv]=.95
+k_=isk*(1-ss((Y-Yc)/.012));gv=gv*(1-k_[:,None])+VA[:,3:6]*k_[:,None];gv/=np.linalg.norm(gv,axis=1,keepdims=True).clip(1e-9);th_=th_*(1-k_)+k_
+th_[nh:nh+kbat]=.8;th_[nh+kbat:nh+len(XV)]=.45;th_[nh+len(XV):]=0
+VI=gv*th_[:,None]
+prims=[prim(V1,F1,V1[:,8:],0),prim(np.concatenate([VA,VI],1),FA,W2,1)]
 imgs=[]
 for ii,im in enumerate(j['images']):
     v=j['bufferViews'][im['bufferView']];o=v.get('byteOffset',0);imgs.append({'mimeType':im['mimeType'],'bufferView':put(RE.get(ii) or B[o:o+v['byteLength']])})

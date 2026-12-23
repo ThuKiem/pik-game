@@ -1570,6 +1570,9 @@ function dauTick(A,dt){const C=A.C,D=C.dau,hd=C.B.Head;hd.updateWorldMatrix(true
 const grad=(()=>{const t=new THREE.DataTexture(new Uint8Array([105,180,255]),3,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const outlineMat=new THREE.MeshBasicMaterial({color:0x2b2030,side:THREE.BackSide});
 outlineMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*.0035;')};
+// đầu rời có hướng viền và độ dày viền riêng (_vien): mặt, mũi, miệng viền mảnh, không gãy nét
+const outlineDau=new THREE.MeshBasicMaterial({color:0x2b2030,side:THREE.BackSide});
+outlineDau.onBeforeCompile=sh=>{sh.vertexShader='attribute vec3 _vien;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=_vien*.0035;')};
 const M={pad:std(0xffd23f,.45),grip:std(0x1d1f33,.6)};
 function makePaddle(){const padG=new THREE.Group();const inner=new THREE.Group();inner.position.set(0,-6,0);padG.add(inner);
  const h=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,13,12),M.grip);h.position.y=-5;h.castShadow=true;inner.add(h);
@@ -1660,7 +1663,7 @@ async function buildChar(key){
  if(vrm){model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});for(const o of meshes){o.userData.pbr=o.userData.toon=o.material;for(const m of[].concat(o.material))if(!m.isOutline)m.side=THREE.DoubleSide}meshes.length&&vrm.springBoneManager&&vrm.springBoneManager.setInitState()}
  else for(const o of meshes){o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
   o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
-  const ol=new THREE.SkinnedMesh(o.geometry,outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
+  const ol=new THREE.SkinnedMesh(o.geometry,o.geometry.attributes._vien?outlineDau:outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}
  // paddle in the right hand, held like a handshake (eastern grip): the handle crosses the palm diagonally from the heel of the hand
  // to the base of the index finger, the fingers wrap round it, and the paddle face is parallel to the palm
