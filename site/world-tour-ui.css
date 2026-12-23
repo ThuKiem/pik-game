@@ -308,7 +308,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-ve,.wt-act{gap:0}.wt-act{gap:var(--g)}
 }
 @media (orientation:portrait) and (max-width:430px){.wt-app .wt-score .wt-star{display:none}}
-@media (orientation:portrait) and (max-width:350px){.wt-app{--logo:16px}.wt-app header{gap:5px;padding:6px}.wt-score{padding:5px 6px}.wt-score strong{font-size:15px}.wt-score b{font-size:12px}.wt-crew small{display:none}.wt-app nav button svg{display:none}.wt-map .pin span{font-size:12px;padding:3px 4px}}
+@media (orientation:portrait) and (max-width:350px){.wt-app{--logo:16px}.wt-app header{gap:5px;padding:6px}.wt-score{padding:5px 6px}.wt-score strong{font-size:15px}.wt-score b{font-size:12px}.wt-crew small{display:none}.wt-app nav button svg{display:none}.wt-app .wt-pass{padding:12px 10px}.wt-o{gap:4px}.wt-pass button b{font-size:11.5px}.wt-map .pin span{font-size:12px;padding:3px 4px}}
 
 /* 2 · máy tính bảng dọc, cửa sổ đứng */
 @media (orientation:portrait) and (min-width:600px){
