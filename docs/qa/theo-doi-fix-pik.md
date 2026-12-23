@@ -13,8 +13,8 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | M5 | P1 | Bảng nguồn và quyền tài sản | Chờ quyết định |  | `docs/tai-san.json`, `scripts/kiem-tai-san.mjs`; [đợt 03](dot-03-quyen-108.md) | 9 trên 11 nhóm thiếu bằng chứng từ Trung; kho đang công khai | Revert PR |
 | M6 | P1 | So #108, #112 và main theo tệp | Chờ quyết định |  | [Đợt 03](dot-03-quyen-108.md): không còn phần nào của #108 cần lấy | Trung quyết định đóng #108 | Không cần |
 | M4 | P1 | Bộ QA 84 lượt màn, CI lưu ảnh khi sai | Chờ kiểm | T1 | `scripts/qa/chup.mjs`, `kiem-giao-dien.yml`; [đợt 04](dot-04-qa.md) | Chưa kiểm vùng khuyết màn hình, điện thoại thật | Revert PR |
-| G1 | P1 | World Tour ngang thấp hiện đủ 4 thành phố, chọn đủ 8 chặng | Chưa làm |  | Tái hiện trên v.203: 568×320 cắt tên, TP.HCM khuất |  |  |
-| G2 | P1 | World Tour 320×640 không chồng logo, điểm, tab | Chưa làm |  | Tái hiện trên v.203: ô điểm đè logo |  |  |
+| G1 | P1 | World Tour ngang thấp hiện đủ 4 thành phố, chọn đủ 8 chặng | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
+| G2 | P1 | World Tour 320×640 không chồng logo, điểm, tab | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
 | G3 | P1 | Ghim hàng nút hộp thoại ở màn ngang thấp | Chưa làm |  | Học viện và Hướng dẫn đã chỉnh ở #201, còn các hộp thoại khác |  |  |
 | G4 | P1 | Cài đặt và Thử thách: nút, phiên bản đọc và bấm được ngay | Chưa làm |  |  |  |  |
 | G5 | P1 | Tủ đồ: tên dài hai dòng, nhãn ô trống | Chưa làm |  |  |  |  |
@@ -25,8 +25,8 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | G10 | P2 | Phòng: hướng dẫn tạo, gửi, nhập mã | Chưa làm |  |  |  |  |
 | G11 | P2 | Màu trình duyệt khớp nền | Chưa làm |  |  | Chờ chọn nền xanh hay giữ |  |
 | G12 | P2 | Phím tắt khi dùng bàn phím, nút khi chạm | Chưa làm |  |  |  |  |
-| G13 | P1 | Báo điểm không che người và bóng | Chưa làm |  |  |  |  |
-| G14 | P1 | Nền cho lời dặn Học chơi | Chưa làm |  |  |  |  |
+| G13 | P1 | Báo điểm không che người và bóng | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
+| G14 | P1 | Nền cho lời dặn Học chơi | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
 | U1 | P2 | Góc nhìn ngang gần hơn, sau công tắc | Chưa làm |  |  |  |  |
 | U2 | P2 | Lời dẫn, tên gọi, metadata, bảng mã tên | Chưa làm |  |  | Giữ Gợi ý lần sau tới khi Trung chốt |  |
 | H1 | P1 | Đếm và giảm số lần vẽ sảnh tĩnh | Chưa làm |  |  | Cần điện thoại thật để kết luận |  |
