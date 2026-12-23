@@ -117,9 +117,17 @@ body #pause #tgsP .tg{min-height:40px}
  body #setup.sp-sub .lbl{font-size:14px}
 }
 /* G9 · sảnh: tên nhân vật và hai mũi tên rõ */
-body #home.sp-home .sp-char-ctl #hHero{display:block!important;position:absolute;left:50%;bottom:0;translate:-50% 0;pointer-events:none;padding:5px 16px;border-radius:999px;background:#0a1b33d9;border:1px solid #9cc0e866;color:#fff;font:800 italic 16px/1.2 "Exo 2","Be Vietnam Pro",sans-serif;white-space:nowrap}
+body #home.sp-home .sp-char-ctl #hHero{display:block!important;position:absolute;left:50%;bottom:0;translate:-50% 0;pointer-events:none;padding:0;background:none;border:0;color:#fff;font:900 italic 24px/1.2 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:.3px;text-shadow:0 0 5px #0a2a1c,0 2px 3px #0a2a1c,0 0 14px #0a2a1ccc;white-space:nowrap} /* Trung 23/12: chỉ tên, không khung */
 body #home.sp-home .sp-char-ctl .sp-arrow{width:44px;height:44px;border-radius:50%;background:#0a1b33d9;border:1px solid #9cc0e866;color:#c5ff3e;filter:none;display:grid;place-items:center;z-index:3}
 body #home.sp-home .sp-char-ctl .sp-arrow svg{width:22px;height:22px;stroke:currentColor;stroke-width:3}
+/* Sảnh: nền cắt đôi ở chỗ đứng (84% ảnh park-sun, ngay trước vạch cuối sân). --chan là vị trí chân nhân vật, index.html đo lại mỗi khi cửa sổ đổi cỡ.
+   Phần xa (trời, rào, lưới) luôn kết thúc ở chân, phần cỏ bắt đầu từ chân, nên không cỡ nào nhân vật đứng trên lưới hay hàng rào. */
+body #home.sp-home{--chan:62%;--rong:100%;--phu:linear-gradient(180deg,transparent var(--chan),#0c422ebf 88%,#0a3c28 100%);
+ background:var(--phu),radial-gradient(closest-side,#0a2a1c99,#0a2a1c55 55%,transparent) var(--bx,50%) calc(var(--chan) - var(--bh,20px)/2)/var(--bw,0px) var(--bh,20px) no-repeat,url(san/sanh-xa.webp) left top/var(--rong) var(--chan) no-repeat,url(san/sanh-co.webp) left var(--chan)/var(--rong) 100% no-repeat,#06152b}
+body #home.sp-home .sp-stage::before,body #home.sp-home .sp-stage::after{display:none} /* bóng cũ canh theo khung, lệch khỏi chân; bóng mới vẽ ở trên theo --chan */
+@media(orientation:landscape){body #home.sp-home{--rong:52%;--phu:linear-gradient(90deg,transparent 31%,#06152b 52%)}}
+@media(orientation:landscape) and (min-height:541px) and (max-width:899px){body #home.sp-home{--rong:65%;--phu:linear-gradient(90deg,transparent 40%,#06152b 64%)}}
+@media(min-width:900px) and (min-height:541px){body #home.sp-home{--rong:100%;--phu:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580)}}
 /* G10 · phòng chơi: ba bước */
 .mpol{list-style:none;counter-reset:b;margin:4px 0 0;padding:4px 14px;border-radius:14px;background:#0a172e8c;border:1px solid #9cc0e829;color:#d4e2f4;font:500 14px/1.4 "Be Vietnam Pro",sans-serif}
 .mpol li{counter-increment:b;position:relative;padding:11px 0 11px 40px;min-height:28px}
