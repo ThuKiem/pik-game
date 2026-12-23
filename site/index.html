@@ -510,7 +510,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <script>/* Máy quá cũ (iOS dưới 16.4, Chromium hay Android WebView dưới 89) không nạp được sân 3D: nói rõ cách sửa thay vì đứng ở "Đang tải…" (D3) */
 (function(){var H=window.HTMLScriptElement,U=navigator.userAgent,m=/Chrom(?:e|ium)\/(\d+)/.exec(U);if(H&&H.supports?H.supports('importmap'):m&&+m[1]>=89)return;
 window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('load');if(e)e.textContent=/iPhone|iPad|iPod/.test(U)?'PIK! cần iOS 16.4 trở lên. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại game.':window.PIK_APP?'Máy cần cập nhật để chơi PIK!. Mở CH Play, tìm "Android System WebView", bấm Cập nhật rồi mở lại game.':'Trình duyệt này quá cũ để chơi PIK!. Cập nhật trình duyệt hoặc mở bằng Chrome bản mới.'})})()</script>
-<script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="fitting.css">
 </head>
 <body>
@@ -1010,7 +1010,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.239</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.244</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1071,7 +1071,6 @@ import {nenTranh} from './san-tranh.mjs';
 import * as HVL from './hoc-vien.mjs';
 import {CH,TRAIT} from './nhan-vat.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {VRMLoaderPlugin} from '@pixiv/three-vrm';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,RUN_BASE,RUN_L4,LUNGE,LUNGE_REC,LUNGE_SLOW,LUNGE_SLOWBALL,LUNGE_SPREAD,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
@@ -1544,18 +1543,6 @@ for(const s of['Left','Right'])MAP.push([s+'Shoulder',s+'Arm',s+'ForeArm'],[s+'E
 
 // ---------- anime characters (Tripo GLB, Mixamo rig) ----------
 const loader=new GLTFLoader();
-// nhân vật VRoid (.vrm): xương người theo chuẩn VRM -> tên kiểu Mixamo dùng trong game
-loader.register(p=>new VRMLoaderPlugin(p,{autoUpdateHumanBones:false}));
-const VRMB={hips:'Hips',spine:'Spine',chest:'Spine1',upperChest:'Spine2',neck:'Neck',head:'Head'};
-for(const s of['left','right']){const S=s[0].toUpperCase()+s.slice(1);
- Object.assign(VRMB,{[s+'Shoulder']:S+'Shoulder',[s+'UpperArm']:S+'Arm',[s+'LowerArm']:S+'ForeArm',[s+'Hand']:S+'Hand',[s+'UpperLeg']:S+'UpLeg',[s+'LowerLeg']:S+'Leg',[s+'Foot']:S+'Foot',[s+'Toes']:S+'ToeBase',
-  [s+'ThumbMetacarpal']:S+'HandThumb1',[s+'ThumbProximal']:S+'HandThumb2',[s+'ThumbDistal']:S+'HandThumb3'});
- for(const[f,F]of[['Index','Index'],['Middle','Middle'],['Ring','Ring'],['Little','Pinky']])Object.assign(VRMB,{[s+f+'Proximal']:S+'Hand'+F+'1',[s+f+'Intermediate']:S+'Hand'+F+'2',[s+f+'Distal']:S+'Hand'+F+'3'})}
-// tóc, váy (xương lò xo) và chớp mắt; nhảy chỗ xa (đổi điểm) thì đặt lại lò xo cho khỏi văng
-function vrmTick(A,dt){const C=A.C,v=C.vrm,h=A.holder.position;
- if((!C.lastP||C.lastP.distanceToSquared(h)>.36)&&v.springBoneManager){A.holder.updateMatrixWorld(true);v.springBoneManager.reset()}(C.lastP=C.lastP||new THREE.Vector3()).copy(h);
- const e=v.expressionManager;if(e){C.blink=(C.blink??2+Math.random()*3)-dt;const t=-C.blink;e.setValue('blink',t>0?Math.max(0,1-Math.abs(t-.07)/.07):0);if(t>.14)C.blink=2+Math.random()*4}
- v.update(dt)}
 // đầu rời (.glb, chất liệu tên 'dau'): xương toc0..n cho tóc đung đưa, mi0/mi1 cho mí mắt. Các xương này nằm ngoài C.order nên đấu mạng vẫn khớp số xương.
 const isDauBone=o=>/^(toc|mi)\d+$/.test(o.name),DAU={k:190,c:15,len:.055,max:.45};
 function dauPrep(C){const toc=[],mi=[];C.model.traverse(o=>{if(isDauBone(o))(o.name[0]==='t'?toc:mi).push({b:o,q0:o.quaternion.clone(),s0:o.scale.x,x:new THREE.Vector3(),v:new THREE.Vector3(),ok:false})});return toc.length||mi.length?{toc,mi}:null}
@@ -1642,9 +1629,8 @@ async function loadCharacter(key){
 }
 async function buildChar(key){
  const g=await loader.loadAsync(CH[key].file),model=g.scene,wrap=new THREE.Group();wrap.add(model);
- const vrm=g.userData.vrm,B={},nm=new Map();
- if(vrm){for(const k in VRMB){const o=vrm.humanoid.getRawBoneNode(k);if(o){B[VRMB[k]]=o;nm.set(o,VRMB[k])}}}
- else model.traverse(o=>{if(o.isBone){const n=o.name.replace(/^mixamorig[:_]?/,'');B[n]=o;nm.set(o,n)}});
+ const B={},nm=new Map();
+ model.traverse(o=>{if(o.isBone){const n=o.name.replace(/^mixamorig[:_]?/,'');B[n]=o;nm.set(o,n)}});
  const wp=n=>B[n].getWorldPosition(new THREE.Vector3());
  model.updateMatrixWorld(true);
  const left=wp('LeftUpLeg').sub(wp('RightUpLeg')).normalize(),up=wp('Head').sub(wp('Hips')).normalize();
@@ -1653,7 +1639,7 @@ async function buildChar(key){
  model.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(model,true),sz=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
  model.position.set(-ctr.x,-box.min.y,-ctr.z);const s=CH[key].h/sz.y;wrap.scale.setScalar(s);wrap.updateMatrixWorld(true);
- const order=[];B.Hips.traverse(o=>{if(o.isBone||nm.has(o)){if(isDauBone(o))return;if(!vrm||nm.has(o))order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
+ const order=[];B.Hips.traverse(o=>{if(o.isBone){if(isDauBone(o))return;order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
  const hp=B.Hips.parent;hp.updateMatrixWorld(true);
  const hipsParentW=hp.getWorldQuaternion(new THREE.Quaternion()),hipsParentInv=hp.matrixWorld.clone().invert(),hipsRest=wp('Hips');
  const k=hipsRest.y/SRC_HIP;
@@ -1663,8 +1649,7 @@ async function buildChar(key){
   corr[t]={src:sj,CR:q.multiply(b.userData.restW)}}
  const meshes=[],outlines=[];
  model.traverse(o=>{if(o.isSkinnedMesh){meshes.push(o)}});
- if(vrm){model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});for(const o of meshes){o.userData.pbr=o.userData.toon=o.material;for(const m of[].concat(o.material))if(!m.isOutline)m.side=THREE.DoubleSide}meshes.length&&vrm.springBoneManager&&vrm.springBoneManager.setInitState()}
- else for(const o of meshes){o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
+ for(const o of meshes){o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
   o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
   const ol=new THREE.SkinnedMesh(o.geometry,o.geometry.attributes._vien?outlineDau:outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}
@@ -1674,7 +1659,7 @@ async function buildChar(key){
  const hs=B.RightHand.getWorldScale(new THREE.Vector3()).x;padG.scale.setScalar(.01*Math.max(.8,Math.min(1,k))/hs);
  const dev=gripHand(B,padG,.01*Math.max(.8,Math.min(1,k)));if(dev)corr.RightHand.CR.multiply(dev);
  const helper=new THREE.SkeletonHelper(model);helper.visible=false;scene.add(helper);
- return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,vrm,dau:vrm?null:dauPrep({model})};
+ return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,dau:dauPrep({model})};
 }
 
 // ================= MATCH =================
@@ -3882,7 +3867,7 @@ function update(dt){
  now+=dt;stT+=dt;
  const inGame=state!=='menu'&&P.C&&AI.C&&(!dbl||(P2.C&&AI2.C));
  if(inGame){if(TESTBOT&&!autoP)testBot();for(const A of ATH){stepServe(A,dt);if(A.drib)dribStep(A,dt)}}
- for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.vrm)vrmTick(A,dt);else if(A.C.dau)dauTick(A,dt)}
+ for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.dau)dauTick(A,dt)}
  if(window.__film){const S=SV();if(S&&S.C&&S.srv&&S.srv.started&&S.srv.t<1.5){const c=bodyClear(S);console.log('CLR',S.srv.t.toFixed(2),c.d.toFixed(3),c.pn,c.cn,String(window.__dbgS),S.C.B.RightHand.getWorldPosition(new V3()).distanceTo(S.C.B.RightArm.getWorldPosition(new V3())).toFixed(2));
   const f=Math.round(S.srv.t*100);if(f%10===0&&f!==window.__lastF){window.__lastF=f;const h=S.holder.position,fw=dirW(S,new V3(0,0,1)),rt=dirW(S,new V3(-1,0,0));
    for(const[nm,o]of[['front',fw.clone().multiplyScalar(2.6).addScaledVector(rt,1.2)],['right',rt.clone().multiplyScalar(2.6).addScaledVector(fw,.3)]]){cam.position.copy(h).add(o);cam.position.y=1.2*hs(S);cam.lookAt(h.x,.8*hs(S),h.z);cam.fov=45;cam.updateProjectionMatrix();R.render(scene,cam);console.log('IMG',nm,f,R.domElement.toDataURL('image/jpeg',.8))}}}}
@@ -4675,7 +4660,6 @@ function dress(c,ids){
  const v=IT(ids.find(id=>IT(id)&&IT(id).t==='vot')||'vot-go');const face=c.padG.userData.face.children[0]||c.padG.userData.face;
  if(!c.dress8.pm){c.dress8.pm=new THREE.MeshStandardMaterial({roughness:.45});c.padG.userData.face.traverse(o=>{if(o.isMesh&&o.material===M.pad)o.material=c.dress8.pm})}
  c.dress8.pm.color.set(v.col);c.dress8.pm.metalness=v.rare?.55:0;c.dress8.pm.roughness=v.rare?.3:.45;c.dress8.pm.emissive.set(v.rare?0x3a2a00:0);
- if(c.vrm)return;
  // băng trán quanh đầu
  if(!c.dress8.tran)c.dress8.tran=headBand(c);
  c.dress8.tran.visible=false; // Giữ vật phẩm và chỉ số cũ, ẩn riêng hình băng trán.
@@ -4828,8 +4812,7 @@ const hsl2rgb=(h,s,l)=>{if(!s)return[l,l,l];const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q
 const isSkin=(h,s,l)=>h>.01&&h<.12&&s>.12&&s<.75&&l>.45&&l<.88;
 // chuẩn bị một lần cho mỗi nhân vật: bản đồ vùng + màu chính của từng vùng
 function lookPrep(c){if(c.look8)return c.look8;
- // VRoid (.vrm): lưới thân (Body) là lưới lớn nhất, gồm cả tóc; chất liệu MToon có thêm ảnh màu bóng đổ (shadeMultiplyTexture) cần tô cùng
- const sk=c.vrm?c.meshes.reduce((a,m)=>m.geometry.attributes.position.count>a.geometry.attributes.position.count?m:a):c.meshes[0],mat=[].concat(sk.material)[0],mp=mat.map||sk.userData.pbr.map,img=mp.image,W=img.width,H=img.height;
+ const sk=c.meshes[0],mat=[].concat(sk.material)[0],mp=mat.map||sk.userData.pbr.map,img=mp.image,W=img.width,H=img.height;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);const src=cx.getImageData(0,0,W,H);
  const S=512,zc=document.createElement('canvas');zc.width=zc.height=S;const zx=zc.getContext('2d');zx.fillStyle='#000';zx.fillRect(0,0,S,S);
  const g=sk.geometry,uv=g.attributes.uv,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight,ix=g.index,bones=sk.skeleton.bones;
@@ -4839,7 +4822,7 @@ function lookPrep(c){if(c.look8)return c.look8;
  const ps=g.attributes.position;let ax=1,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const p2 of [ps,lDau(c)?.geometry.attributes.position])if(p2)for(let i=0;i<p2.count;i++)for(let a=0;a<3;a++){const v=p2.getComponent(i,a);if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
  {let e=0;for(let a=0;a<3;a++)if(mx[a]-mn[a]>e){e=mx[a]-mn[a];ax=a}}const hOf=i=>(ps.getComponent(i,ax)-mn[ax])/(mx[ax]-mn[ax]),HZ=HZ8[c.key]||{w:.53,hem:.38,sh:.09};
  const armI=new Set(),foreI=new Set();bones.forEach((b,i)=>{const n=c.nm.get(b)||'';if(/^(Left|Right)(Arm|Shoulder)$/.test(n))armI.add(i);else if(/ForeArm/.test(n))foreI.add(i)});
- const vz=i=>{const bi=vb(i),z0=zOf[bi];if(c.vrm){const bn=bones[bi]?bones[bi].name:'';if(/Hair/.test(bn))return'head';if(/Skirt/.test(bn))return'bottom';if(/Tops|Bust/.test(bn))return'shirt'}if(z0==='hand'||z0==='head')return z0;if(foreI.has(bi))return null;if(armI.has(bi))return'shirt';const h=hOf(i);return h<HZ.sh?'shoes':h<HZ.hem?null:h<HZ.w?'bottom':'shirt'};
+ const vz=i=>{const bi=vb(i),z0=zOf[bi];if(z0==='hand'||z0==='head')return z0;if(foreI.has(bi))return null;if(armI.has(bi))return'shirt';const h=hOf(i);return h<HZ.sh?'shoes':h<HZ.hem?null:h<HZ.w?'bottom':'shirt'};
  const n=ix?ix.count:uv.count;
  for(let t=0;t<n;t+=3){const a=ix?ix.getX(t):t,b=ix?ix.getX(t+1):t+1,d=ix?ix.getX(t+2):t+2;const za=vz(a),zb=vz(b),zd=vz(d);const z=za===zb||za===zd?za:zb===zd?zb:za;if(!z)continue;
   zx.fillStyle=ZCOL[z];zx.beginPath();zx.moveTo(uv.getX(a)*S,uv.getY(a)*S);zx.lineTo(uv.getX(b)*S,uv.getY(b)*S);zx.lineTo(uv.getX(d)*S,uv.getY(d)*S);zx.closePath();zx.fill();zx.strokeStyle=ZCOL[z];zx.lineWidth=1.5;zx.stroke()}
@@ -4858,23 +4841,17 @@ function lookPrep(c){if(c.look8)return c.look8;
   // vải hai màu chính (áo Hưng trắng chuyển xanh): giữ cả màu thứ hai nếu đủ nhiều và khác hẳn
   if(srt[1]&&srt[1][1]>srt[0][1]*.3&&srt[1][0][0]!==srt[0][0][0])base[z].alt=mk(srt[1][0])}
  base.skin=[...skinK];base.hair=[...hairK];
- let sh=null;const smp=c.vrm&&mat.shadeMultiplyTexture;if(smp&&smp.image){const si=smp.image,cv2=document.createElement('canvas');cv2.width=W;cv2.height=H;const cx2=cv2.getContext('2d',{willReadFrequently:true});cx2.drawImage(si,0,0,W,H);sh={cv:cv2,cx:cx2,src:cx2.getImageData(0,0,W,H),map:smp,tex:null}}
- return c.look8={W,H,cv,cx,src,zone,base,tex:null,sk,mat,mp,sh}}
+ return c.look8={W,H,cv,cx,src,zone,base,tex:null,sk,mat,mp}}
 const chr=(s,l)=>(1-Math.abs(2*l-1))*s;
 function inBase(b,h,s,l){const C=chr(s,l);if(b.neutral)return C<.14&&Math.abs(l-b.l)<(b.l>.6?.5:.3);if(C<.08)return false;let d=Math.abs(h-b.h);d=Math.min(d,1-d);return d<.095}
 function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W,L.H),o=out.data,s=L.src.data;o.set(s);
- const SH=L.sh,so=SH&&L.cx.createImageData(L.W,L.H),sd=SH&&SH.src.data;if(SH)so.data.set(sd);
  const tgt={};for(const[z]of ZN)if(lk&&lk[z])tgt[z]=rgb2hsl(...[1,3,5].map(i=>parseInt(lk[z].substr(i,2),16)/255));
  if(Object.keys(tgt).length){const ZK=['','shirt','bottom','shoes'];
   for(let i=0;i<L.zone.length;i++){const zi=L.zone[i];if(!zi)continue;let z=ZK[zi];const p=i*4,hs=rgb2hsl(s[p]/255,s[p+1]/255,s[p+2]/255);
    let b=L.base[z];if(!inBase(b,...hs)){if(b.alt&&inBase(b.alt,...hs))b=b.alt;else continue}
-   const t=tgt[z];if(!t)continue;const nl=Math.min(.97,Math.max(.03,t[2]+(hs[2]-b.l)*.55));const r=hsl2rgb(t[0],t[1],nl);o[p]=r[0]*255;o[p+1]=r[1]*255;o[p+2]=r[2]*255;
-   if(SH){const q=so.data,hq=rgb2hsl(sd[p]/255,sd[p+1]/255,sd[p+2]/255),r2=hsl2rgb(t[0],t[1],Math.min(.97,Math.max(.03,t[2]+(hq[2]-b.l)*.55)));q[p]=r2[0]*255;q[p+1]=r2[1]*255;q[p+2]=r2[2]*255}}}
- if(c.shoes8){c.shoes8(o,1);if(SH)c.shoes8(so.data,.86)}
- L.cx.putImageData(out,0,0);if(SH)SH.cx.putImageData(so,0,0);
- if(c.vrm){const mk=(cv,m0)=>{const t=new THREE.CanvasTexture(cv);t.flipY=m0.flipY;t.colorSpace=m0.colorSpace;t.wrapS=m0.wrapS;t.wrapT=m0.wrapT;t.anisotropy=4;return t};
-  if(!L.tex){L.tex=mk(L.cv,L.mp);L.mat.map=L.tex;if(SH){SH.tex=mk(SH.cv,SH.map);L.mat.shadeMultiplyTexture=SH.tex}L.mat.needsUpdate=true}else{L.tex.needsUpdate=true;if(SH)SH.tex.needsUpdate=true}
-  return}
+   const t=tgt[z];if(!t)continue;const nl=Math.min(.97,Math.max(.03,t[2]+(hs[2]-b.l)*.55));const r=hsl2rgb(t[0],t[1],nl);o[p]=r[0]*255;o[p+1]=r[1]*255;o[p+2]=r[2]*255;}}
+ if(c.shoes8)c.shoes8(o,1);
+ L.cx.putImageData(out,0,0);
  if(!L.tex){L.tex=new THREE.CanvasTexture(L.cv);const m0=c.meshes[0].userData.pbr.map;L.tex.flipY=m0.flipY;L.tex.colorSpace=m0.colorSpace;L.tex.wrapS=m0.wrapS;L.tex.wrapT=m0.wrapT;L.tex.anisotropy=4;
   for(const o2 of c.meshes){if(o2===lDau(c))continue;o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
  L.tex.needsUpdate=true}
@@ -5270,7 +5247,7 @@ function mpApplyAth(A,a,b,al,dt){if(!A.C||A.C.key!==a.c||!a.Q)return;const o=A.C
  const jump=Math.hypot(bb.x-a.x,bb.z-a.z)>1.5;
  A.holder.position.set(-(jump?bb.x:L(a.x,bb.x)),0,-(jump?bb.z:L(a.z,bb.z)));
  let dy=bb.y-a.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));A.holder.rotation.y=a.y+dy*al+Math.PI;
- A.holder.visible=true;if(A.C.vrm)vrmTick(A,dt);else if(A.C.dau)dauTick(A,dt)}
+ A.holder.visible=true;if(A.C.dau)dauTick(A,dt)}
 const MV=(x,y,z)=>new V3(-x,y,-z);
 function mpEvent(e){const k=e[1];
  if(k==='say')say(e[2],e[3]);

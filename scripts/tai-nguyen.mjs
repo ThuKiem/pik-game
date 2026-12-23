@@ -21,7 +21,7 @@ const BO = [
 const NHOM = [
   p => p === 'index.html' || /^[^/]+\.(js|mjs|webmanifest)$/.test(p),
   p => p.startsWith('lib/') || p.startsWith('shared/') || p.startsWith('doi/') || p === 'clips.json' || p.startsWith('sfx/'),
-  p => /\.(glb|vrm)$/.test(p),
+  p => p.endsWith('.glb'),
   p => p.startsWith('san/') || p.startsWith('courts/'),
   () => true,
 ];

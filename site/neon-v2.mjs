@@ -182,13 +182,6 @@ function materialFor(c,body){
     collection,printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
     adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},bindHeight:{value:height}
    });
-   if(c.vrm){
-     shader.vertexShader=shader.vertexShader.replace('void main() {','uniform float bindHeight; varying vec3 bindPoint;\nvoid main() {bindPoint=position/bindHeight;');
-     shader.fragmentShader=shader.fragmentShader.replace('void main() {',pattern+'\nvoid main() {')
-       .replace('diffuseColor *= sampledDiffuseColor;', 'diffuseColor *= sampledDiffuseColor; diffuseColor.rgb=kit(diffuseColor.rgb,mapUv);')
-       .replace('material.shadeColor *= texture2D( shadeMultiplyTexture, shadeMultiplyTextureUv ).rgb;', 'material.shadeColor *= kit(texture2D(shadeMultiplyTexture,shadeMultiplyTextureUv).rgb,shadeMultiplyTextureUv);');
-     return;
-   }
    shader.vertexShader='uniform float bindHeight; varying vec3 bindPoint;\n'+shader.vertexShader.replace(
     '#include <begin_vertex>','#include <begin_vertex>\n bindPoint=position/bindHeight;');
    shader.fragmentShader=shader.fragmentShader.replace('void main() {',pattern+'\nvoid main() {')
@@ -223,7 +216,6 @@ export function neon(c,on,id='bo-neon-dem'){
  if(on){
    uniforms.get(mat).value=styles.get(id);
    mat.map=c.look8?.mp || [].concat(body.userData.toon)[0].map;
-   if(c.vrm && c.look8?.sh)mat.shadeMultiplyTexture=c.look8.sh.map;
    body.material=Array.isArray(body.userData.toon)?[mat,...body.userData.toon.slice(1)]:mat;
  }else if([].concat(body.material)[0]===mat)body.material=body.userData.toon;
 }
