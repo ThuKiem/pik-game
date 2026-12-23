@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 54622708,
+ "byte": 54483132,
  "so_tep": 408,
- "bam_ds": "b0ed4be03458c57c",
+ "bam_ds": "12551697cc313f35",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["cosmetics-3d.mjs",19435,"678ed9d953cfd1de"],
@@ -51,7 +51,7 @@
   ["lyn.glb",1398048,"76376f231e6ff2b9"],
   ["minh.glb",1066812,"f8cbc1302100401c"],
   ["moon.glb",1408064,"b22763a53a368fc3"],
-  ["su.glb",1421288,"78d6cd152a8134a8"],
+  ["su.glb",1281712,"8f1e616cdeb0daef"],
   ["truu.glb",1297872,"4cbd1dd4fa29fc04"],
   ["courts/ciputra.jpg",29518,"e92fb3b8735816a2"],
   ["courts/danang.jpg",20757,"5adccac337c0067e"],
