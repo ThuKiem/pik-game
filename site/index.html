@@ -1005,7 +1005,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.211</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.212</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1074,6 +1074,7 @@ const stage=$('stage');
 let data;
 try{data=await (await fetch('clips.json')).json()}catch(e){$('load').textContent='Không tải được dữ liệu chuyển động.';throw e}
 // ---------- renderer & scene ----------
+const VE={khung:0,ve:0,thuc:0,cam:'',tran:0},danhThuc=()=>{VE.thuc=performance.now()};
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
 stage.prepend(R.domElement);$('load').remove();
@@ -3337,13 +3338,23 @@ function stepCam(dt){
   cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
  }else if(shakeT>0){shakeT-=dt;cam.position.x+=(Math.random()-.5)*shakeT*.5;cam.position.y+=(Math.random()-.5)*shakeT*.5}
 }
+// H1 (FIX-197): chỉ bỏ bước vẽ, không bỏ cập nhật trận. Ở sảnh và các màn kín, sân 3D bị che hết nên không vẽ.
+// Đang tạm dừng thì ảnh cũ còn trên màn: chỉ vẽ khi góc máy đổi hoặc trong 1 giây sau khi chạm, bấm phím, xoay màn, quay lại game.
+for(const t of['resize','focus','pageshow','pointerdown','keydown'])addEventListener(t,danhThuc,true);
+document.addEventListener('visibilitychange',danhThuc);R.domElement.addEventListener('webglcontextrestored',danhThuc);
+function canVe(){
+ if(state==='menu'){const wt=$('wtScreen');return !(SCR.some(id=>!$(id).hidden)||(wt&&!wt.hidden))}
+ if(!paused||duoActive||MPX.on||SVX.on)return true;
+ const m=cam.matrixWorld.elements,k=venue+m[12].toFixed(3)+m[13].toFixed(3)+m[14].toFixed(3)+cam.fov.toFixed(2)+R.domElement.width;
+ if(k!==VE.cam){VE.cam=k;danhThuc()}
+ return performance.now()-VE.thuc<1000}
 function resize(){
- const w=stage.clientWidth,h=stage.clientHeight;
+ const w=stage.clientWidth,h=stage.clientHeight;danhThuc();
  if(!w||!h)return;
  const native=Math.min(2,devicePixelRatio);
  // Tăng độ nét ở sân có nền tranh trong giới hạn 3,2 triệu điểm ảnh, giữ độ phân giải cũ nếu cao hơn.
  const ratio=venue in TRANH_SAN?Math.max(native,Math.min(3,Math.max(1.5,devicePixelRatio),Math.sqrt(3200000/(w*h)))):native;
- R.setDrawingBufferSize(w,h,ratio);
+ R.setDrawingBufferSize(w,h,VE.tran?Math.min(ratio,VE.tran):ratio); // VE.tran: chỉ trang đo (do-may.js) đặt
  cam.aspect=w/h;cam.updateProjectionMatrix()
 }
 new ResizeObserver(resize).observe(stage);resize();
@@ -4547,7 +4558,8 @@ function renderMp(){if($('mp').hidden)return;
 }
 // mở link có #pik-1234 thì vào thẳng phòng
 {const m=(location.hash||'').match(/pik-(\d{4})/);if(m&&!HASH.startsWith('#test')){MP.tab='join';MP.sig='';show('mp');mpJoin(m[1],HASH.includes('mphost')?'host':'guest')}}
-window.__pik.mp=MP;
+window.__pik.mp=MP;window.__pik.may={R,VE,resize};
+if(/[?&]do=1/.test(location.search))import('./do-may.js').then(m=>m.batDau(window.__pik.may)).catch(e=>loiGhi('do-may',e));
 
 // ================= ĐỢT 2 · BƯỚC 8: VẬT PHẨM, SAO, TỦ ĐỒ ==========// Danh mục là bảng dữ liệu: thêm món chỉ cần thêm một dòng. t: vot | bong | pk (phụ kiện). st: chỉ số cộng (0.05 = +5%).
 // Món tăng chỉ số chỉ nhận bằng sao hoặc mốc; xu (đợt 3) chỉ mua đồ trang trí.
@@ -7053,7 +7065,8 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  window.__pik.sportHome={sync:syncSportHome,stepChar:stepSportChar};
 }
 // ===TRANG CHỦ SPORT HẾT===
-if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
+if(!HASH.startsWith('#test')){(function frame(){requestAnimationFrame(frame); // đặt trước: một khung hỏng không làm đứng cả game
+ const dt=Math.min(.05,clock.getDelta());VE.khung++;update(dt*TS);stepCam(dt);if(canVe()){VE.ve++;R.render(scene,cam)}})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
 // người giả lập cho Học viện: o = {bai, lv, tay:{s: lệch nhịp (giây), bo: tỉ lệ quên bấm, ngam: lệch hướng, doc: tỉ lệ đọc đúng bóng cao, keo: tỉ lệ chủ động kéo HLV}}
 window.__pik.hvSim=async o=>{const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()),K1=o.tay;prefs.ctl='shot';prefs.asst={pro:true};endDrillUI();diff='mid';await startDrill(o.bai,o.lv);

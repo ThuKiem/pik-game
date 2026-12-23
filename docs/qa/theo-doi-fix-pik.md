@@ -29,13 +29,13 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | G14 | P1 | Nền cho lời dặn Học chơi | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
 | U1 | P2 | Góc nhìn ngang gần hơn, sau công tắc | Chờ kiểm |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chưa thử máy thật | Revert PR |
 | U2 | P2 | Lời dẫn, tên gọi, metadata, bảng mã tên | Chờ kiểm |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chờ chốt Gợi ý lần sau | Revert PR |
-| H1 | P1 | Đếm và giảm số lần vẽ sảnh tĩnh | Chưa làm |  |  | Cần điện thoại thật để kết luận |  |
-| H2 | P1 | Trần độ phân giải, đo trước khi đổi | Chưa làm |  |  | Cần điện thoại thật để kết luận |  |
+| H1 | P1 | Đếm và giảm số lần vẽ sảnh tĩnh | Chờ kiểm |  | [Đợt 08](dot-08-do-hoa.md) | Chưa đo điện thoại thật | Revert PR |
+| H2 | P1 | Trần độ phân giải, đo trước khi đổi | Bị chặn |  | [Đợt 08](dot-08-do-hoa.md) | Chế độ đo đã có, cần số đo điện thoại thật để đổi mặc định | Revert PR |
 | H3 | P1 | Tải sân từng phần sau công tắc | Chưa làm |  |  | Chờ Trung chốt cam kết offline |  |
 | H4 | P1 | Danh sách loại khỏi gói phân phối | Chưa làm | T1 |  |  |  |
 | H5 | P2 | Đo dung lượng truyền và thời gian vào chơi | Chưa làm |  |  |  |  |
 | H6 | P2 | Thử nén một sân, so chất lượng | Chưa làm |  |  |  |  |
-| H7 | P1 | Đo lại sau 15 phút: nóng, pin, bộ nhớ | Chưa làm |  |  | Cần điện thoại thật |  |
+| H7 | P1 | Đo lại sau 15 phút: nóng, pin, bộ nhớ | Bị chặn |  | [Đợt 08](dot-08-do-hoa.md) | Kịch bản và chế độ đo đã có, cần điện thoại thật | Revert PR |
 | M2 | P2 | Tách mô-đun tại màn đang sửa | Chưa làm |  |  |  |  |
 | B1 | P1 | 960 + 40 trận mô phỏng | Chưa làm | Khóa luật |  |  |  |
 | B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chưa làm |  | #197–#201 có kiểm thử huy chương, không hạ huy chương; 12 bài đơn/đôi cũ đã bỏ theo Trung 23/12 |  |  |
