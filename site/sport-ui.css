@@ -158,26 +158,6 @@
   letter-spacing: .8px;
 }
 
-/* Chip số Sao trên đầu Tủ đồ — đồng bộ chip #hStar trên sảnh */
-#locker.sp-sub #lkWal.wal {
-  min-height: var(--sp-tap);
-  height: var(--sp-tap);
-  padding: 0 12px;
-  border-radius: var(--sp-rad);
-  background: var(--sp-navy-glass);
-  border: 1.5px solid var(--sp-border);
-  box-shadow: var(--sp-sh-sm);
-  color: var(--sp-white);
-  font: 800 16px/1 var(--sp-font-head);
-  gap: 5px;
-  flex: none;
-}
-#locker.sp-sub #lkWal.wal .st {
-  color: var(--sp-gold);
-  -webkit-text-stroke: 0;
-  font-size: 16px;
-}
-
 /* Nút thử nghiệm #openShop / #openRewards khi bật cờ #shop hoặc #rewards */
 #locker.sp-sub #openShop,
 #locker.sp-sub #openRewards {

@@ -1,8 +1,9 @@
 <!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>PIK! xem thử</title>
-<style>body{margin:0;background:#777;display:flex;gap:8px;align-items:flex-start}iframe{border:0;flex:none;background:#fff}#k{position:fixed;right:0;bottom:0;font:11px monospace;background:#fff;max-width:60vw}</style><body><div id="k"></div>
+<style>body{margin:0;background:#777;display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}iframe{border:0;flex:none;background:#fff}#k{position:fixed;right:0;bottom:0;font:11px monospace;background:#fff;max-width:60vw}</style><body><div id="k"></div>
 <script>
-// ?o=shop-390x844,tu-390x844:thu  &nv=moon &khach   (sau dấu : là thao tác có sẵn bên dưới, the1..the5 mở thẻ thứ mấy của Tủ đồ)
-const q=new URLSearchParams(location.search),extra=(q.has('khach')?'&khach':'')+(q.has('khongbo')?'&khongbo':'')+(q.has('maucu')?'&maucu':'')+(q.get('nv')?'&nv='+encodeURIComponent(q.get('nv')):''),wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Màn: sanh, tu, shop, thuong (Phần thưởng), xh (hồ sơ Xếp hạng). Thêm &sao=123456 để thử số Sao dài.
+// ?o=shop-390x844,tu-390x844:thu  &nv=moon &khach   (sau dấu : là thao tác có sẵn bên dưới, mon_giay-de-neon chọn món ở Cửa hàng, the1..the5 mở thẻ thứ mấy của Tủ đồ)
+const q=new URLSearchParams(location.search),extra=(q.has('khach')?'&khach':'')+(q.has('khongbo')?'&khongbo':'')+(q.has('maucu')?'&maucu':'')+(q.get('sao')?'&sao='+(+q.get('sao')):'')+(q.get('nv')?'&nv='+encodeURIComponent(q.get('nv')):''),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const LAM={
  mua:d=>d.querySelector('#buyBtn').click(),
  hieuung:d=>d.querySelectorAll('nav button')[1].click(),
@@ -21,12 +22,12 @@ const LAM={
  do2:d=>d.querySelector('[data-f=i-bong-sang]').click(),
 };
 (async()=>{for(const s of (q.get('o')||'shop-390x844,tu-390x844').split(',')){
- const [dau,...lam]=s.split(':'),[man,co]=dau.split('-'),[w,h]=co.split('x').map(Number),f=document.createElement('iframe');f.width=w;f.height=h;f.title=dau;f.inert=true;f.src='game?x=1'+extra;document.body.append(f);
+ const [dau,...lam]=s.split(':'),[man,co]=dau.split('-'),[w,h]=co.split('x').map(Number),f=document.createElement('iframe');f.width=w;f.height=h;f.title=dau;f.inert=true;f.src='game?x=1'+extra+(man==='xh'?'#xhlocal':man==='thuong'?'#rewards':'');document.body.append(f);
  let t=0;while(t++<150&&!(f.contentWindow.__pik&&f.contentDocument.querySelector('#hShop')?.onclick&&f.contentDocument.querySelector('#lkToShop')))await wait(200);
- try{f.contentDocument.querySelector(man==='shop'?'#hShop':'#hWal').click();await wait(1500);
-  for(const a of lam)if(Object.hasOwn(LAM,a)||/^the\d$/.test(a)){(LAM[a]||(d=>d.querySelectorAll('#lkTabs button')[a[3]-1].click()))(man==='shop'?f.contentDocument.querySelector('#shopPreview').contentDocument:f.contentDocument);await wait(700)}
+ try{if(man!=='sanh')f.contentDocument.querySelector({shop:'#hShop',xh:'#bOnl',thuong:'#hWal'}[man]||'#hWal').click();if(man==='thuong')f.contentDocument.querySelector('#openRewards').click();await wait(1500);
+  for(const a of lam)if(Object.hasOwn(LAM,a)||/^the\d$|^mon_/.test(a)){(LAM[a]||(a.startsWith('mon_')&&(d=>d.querySelector('[data-id="'+CSS.escape(a.slice(4))+'"]').click()))||(d=>d.querySelectorAll('#lkTabs button')[a[3]-1].click()))(man==='shop'?f.contentDocument.querySelector('#shopPreview').contentDocument:f.contentDocument);await wait(700)}
  }catch(e){k.textContent+=e}
- if(q.has('do'))try{const {doMan}=await import('./do-man.mjs');const D=new f.contentWindow.Function('g','return ('+doMan+')(g)')(man==='shop'?'body':'#locker');k.textContent+='['+s+'] '+(D.map(x=>x.loai+' '+x.ai+' '+JSON.stringify(x.so)).slice(0,12).join(' ; ')||'đạt')+' ';}catch(e){k.textContent+=dau+' '+e}
+ if(q.has('do'))try{const {doMan}=await import('./do-man.mjs');const D=new f.contentWindow.Function('g','return ('+doMan+')(g)')({shop:'body',sanh:'#home',xh:'#xh'}[man]||'#locker');k.textContent+='['+s+'] '+(D.map(x=>x.loai+' '+x.ai+' '+JSON.stringify(x.so)).slice(0,12).join(' ; ')||'đạt')+' ';}catch(e){k.textContent+=dau+' '+e}
  const L=f.contentWindow.__loi||['chưa chạy'];if(L.length)k.textContent+=dau+': '+L.slice(0,3).join(' | ')+' ';
 }if(!k.textContent)k.style.display='none';document.title='xong'})();
 </script>

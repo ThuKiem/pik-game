@@ -29,19 +29,6 @@
 
 /* Hai màn dùng chung chân dung. Chỉ danh sách và thông tin món cuộn. */
 #locker .fit-art{display:none}
-header #locker:not([hidden]),#locker #lkToShop{
- display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:44px;min-height:44px;
- color:#dcff72;background:#1b3450;border:1px solid #466282;border-radius:13px;
- padding:0 12px;font:800 14px/1.1 "Be Vietnam Pro",sans-serif;white-space:nowrap
-}
-header #locker svg,#locker #lkToShop svg{width:23px;height:23px;flex:none}
-#locker #lkToShop svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-header #locker .portrait-bag{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media(orientation:portrait){
- header #locker span,#locker #lkToShop span{display:none}
- header #locker .portrait-bag{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
- header #locker:not([hidden]),#locker #lkToShop{padding:0}
-}
 body:has(#fitArt){overflow:hidden}
 main:has(#fitArt){
  height:calc(100*var(--vh,1dvh));min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr);
@@ -128,7 +115,6 @@ main:has(#fitArt) .preview-stage::before,#locker.sp-sub .lk-hero::before{
 #locker .lk-top .lk-ttl{white-space:nowrap}
 @media(max-width:375px){
  #locker .lk-top .lk-ttl{font-size:17px}
- #locker .lk-top #lkWal{font-size:12px;padding-inline:6px}
  #locker.sp-sub>.col{padding:4px;gap:4px}
  .fit-detail #info{font-size:11px}
  .fit-detail .shop-detail{margin-bottom:4px}
@@ -164,20 +150,6 @@ main:has(#fitArt) #back,#locker.sp-sub #lkBack{
  width:44px;height:44px;border:1px solid #6f91bf42;border-radius:10px;background:#0b1c36;box-shadow:none
 }
 main:has(#fitArt) .hdr-end{gap:5px}
-main:has(#fitArt) #bal,#locker.sp-sub #lkWal{
- flex:none;order:0;background:none!important;box-shadow:none!important;
- border:none!important;border-radius:6px;font:800 clamp(12px,1.9vmin,16px)/1 "Be Vietnam Pro",sans-serif;
- min-height:30px;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:#ffc83d;padding:0 10px
-}
-main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{
- position:relative;isolation:isolate;order:1;background:none;box-shadow:none;border:none;
- color:#fff3d8;min-width:48px;min-height:44px;padding:0 10px;gap:5px;
- font:800 clamp(13px,2.1vmin,16px)/1 "Be Vietnam Pro",sans-serif
-}
-main:has(#fitArt) #locker svg{color:#bbfd40;stroke:#bbfd40}
-main:has(#fitArt) #locker span{color:#ebffca}
-#locker #lkToShop svg{stroke:#ffc83d}
-#locker #lkToShop svg circle{fill:#ffc83d}
 main:has(#fitArt) .preview-stage,#locker.sp-sub .lk-hero{
  background:linear-gradient(180deg,#132e5305 50%,#08263b14 82%,#04183352),url(san/co-ngang.webp) center/cover no-repeat;
  box-shadow:inset 0 0 0 1px #b8e9ff35,inset 0 -10px 30px #02142624;
@@ -196,12 +168,8 @@ main:has(#fitArt) nav button[aria-pressed=true]{
 }
 #locker .wd .wd-sets[hidden]{display:none}
 #locker .wd .wd-grid button.trying{background:#0f4460}
-@media(orientation:portrait){
- main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{padding:0 6px}
-}
 @media(max-width:365px){
  main:has(#fitArt) h1,#locker.sp-sub .lk-ttl{font-size:16px}
- main:has(#fitArt) #bal,#locker.sp-sub #lkWal{padding:0 6px;font-size:11px}
  main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{gap:4px;padding-right:7px}
 }
 @media(orientation:landscape) and (max-height:610px){
@@ -223,7 +191,6 @@ main:has(#fitArt) nav button[aria-pressed=true]{
 #locker.sp-sub .lk-hero .fit-art,#fitArt{
  transform:translate(clamp(-5cqh,23cqh - 47cqw,0px),-.5%);height:92%
 }
-#locker.sp-sub #lkWal{color:#ffda53!important;font-weight:800}
 #locker.sp-sub .wd .wd-grid button{scroll-margin-top:4px}
 .fit-detail .terms button b{white-space:nowrap;font-size:clamp(10px,2.8vw,13px)}
 .fit-detail .terms button{line-height:1.35}
@@ -232,7 +199,6 @@ main:has(#fitArt) #untry{z-index:1}
  .fit-detail .terms button b{font-size:10px;letter-spacing:-.3px}
 }
 
-header #locker span,#locker #lkToShop span{display:none}
 main:has(#fitArt) aside{grid-template-columns:62% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
 main:has(#fitArt) .fit-detail{display:contents}
 main:has(#fitArt) .shop-detail{
@@ -390,17 +356,7 @@ main:has(#fitArt) #info b{color:#ffd65c;font-weight:800}
 /* Sao và biểu tượng chuyển màn: hai màn cùng cỡ, cùng khoảng cách, cùng tâm. */
 main:has(#fitArt) .hdr-end,#locker.sp-sub>.col>.lk-top{align-items:center}
 main:has(#fitArt) .hdr-end{gap:8px}
-main:has(#fitArt) #bal,#locker.sp-sub.scr>.col>.lk-top #lkWal{
- display:inline-flex;align-items:center;gap:6px;height:44px;min-height:44px;padding:0;margin:0;letter-spacing:0;
- font:800 16px/1 "Be Vietnam Pro",sans-serif!important;color:#ffc83d!important
-}
-main:has(#fitArt) #bal[data-wallet]::before,#locker.sp-sub #lkWal::before{
- content:"";width:20px;height:20px;flex:none;background:#ffc83d;
- clip-path:polygon(50% 3%,64.7% 34%,98% 38.5%,73.5% 61.5%,79.7% 95%,50% 78.5%,20.3% 95%,26.5% 61.5%,2% 38.5%,35.3% 34%)
-}
 #locker.sp-sub #lkWal .st{display:none}
-main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0}
-main:has(#fitArt) #locker svg,#locker #lkToShop svg{width:24px;height:24px;stroke-width:2}
 main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 @media(max-width:365px){main:has(#fitArt) .hdr-end{gap:4px}}
 /* Máy tính bảng dọc lớn: cột trái hẹp, ba thẻ giá một hàng, nút thuê hàng dưới. */
@@ -528,11 +484,18 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker.sp-sub>.col{grid-template-rows:auto clamp(232px,37%,470px) minmax(0,1fr)}
 @media(orientation:landscape),(min-width:900px){#locker.sp-sub>.col{grid-template-rows:auto minmax(0,1fr)}}
 
-/* Nút chuyển màn (Trung 24/12): màn ngang hiện cả biểu tượng và tên, màn dọc chỉ biểu tượng. */
-@media(orientation:landscape),(min-width:900px){
- main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{
-  width:auto;padding:0 14px 0 10px;gap:7px;border:1px solid var(--nut-vien);border-radius:12px;background:var(--nut);
-  font:700 14px/1 "Be Vietnam Pro",sans-serif
- }
- header #locker span,#locker #lkToShop span{display:inline;color:#fff}
+/* Nút chuyển màn và số Sao dùng nút của sảnh (Trung 24/12, kiểu dáng ở nut-sanh.css): màn ngang có chữ, màn dọc chỉ biểu tượng như sảnh. */
+.hdr-end button.nut-sanh{order:1}
+@media(orientation:portrait) and (max-width:899px){.hdr-end .nut-sanh.nut-sanh.nut-sanh.sao{padding:0 9px;gap:4px;font-size:14px!important}}
+main:has(#fitArt) .hdr-end,#locker.sp-sub .lk-top .hdr-end{gap:5px!important}
+@media(orientation:portrait) and (max-width:899px){
+ .hdr-end .nut-sanh span:not(.st){display:none}
+ .hdr-end button.nut-sanh.nut-sanh.nut-sanh{width:clamp(44px,calc(12.5*var(--vw,1vw)),52px);padding:0}
+}
+#locker.sp-sub .lk-top .hdr-end{flex:none;display:flex;align-items:center}
+@media(max-width:365px){
+ #locker.sp-sub .lk-top .hdr-end{gap:4px}
+ .hdr-end .nut-sanh.nut-sanh.nut-sanh.sao{padding:0 9px;font-size:13px!important;gap:3px}
+ .hdr-end .nut-sanh.nut-sanh.nut-sanh.sao[data-sao]::before{width:15px;height:15px}
+ .hdr-end button.nut-sanh.nut-sanh.nut-sanh{width:40px}
 }

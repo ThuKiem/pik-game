@@ -5,7 +5,7 @@
 import pathlib, shutil
 here, out = pathlib.Path(__file__).parent, pathlib.Path('site/xem')
 out.mkdir(exist_ok=True)
-for f in ('gia.js', 'index.html'): shutil.copy(here / f, out / f)
+for f in ('gia.js', 'index.html', 'giay.html'): shutil.copy(here / f, out / f)
 shutil.copy('scripts/qa/do-man.mjs', out / 'do-man.mjs')  # &do: đo lỗi như bộ QA của CI
 s = pathlib.Path('site/index.html').read_text(encoding='utf-8')
 i = s.index('<meta charset="utf-8">') + len('<meta charset="utf-8">')

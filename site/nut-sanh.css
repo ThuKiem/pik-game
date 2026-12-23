@@ -1,0 +1,34 @@
+/* Kiểu nút của sảnh, dùng chung mọi màn (Trung 24/12): khung xiên viền màu quanh biểu tượng và chữ.
+   Màu ở đây là màu của hai nút Tủ đồ, Cửa hàng ngoài sảnh (sport-b.css đọc cùng biến), nút Sao cùng kiểu, viền xanh dương đậm (Trung 24/12).
+   Dùng: class="nut-sanh tudo | shop | sao". Khung vẽ ở ::after, hình sao ở ::before. */
+:root{
+ --ns-tudo-nen:linear-gradient(125deg,#263f13,#111f1b 70%);--ns-tudo-vien:#aff331;--ns-tudo-sang:#d2ff4955;--ns-tudo-hinh:#bbfd40;--ns-tudo-chu:#ebffca;
+ --ns-tudo-nen2:linear-gradient(125deg,#39561a,#192b1e 70%);--ns-tudo-vien2:#d2ff49;
+ --ns-shop-nen:linear-gradient(125deg,#3a2c0c,#1b1a1c 70%);--ns-shop-vien:#e9ad2c;--ns-shop-sang:#ffd76a55;--ns-shop-hinh:#ffc83d;--ns-shop-chu:#fff1c4;
+ --ns-shop-nen2:linear-gradient(125deg,#4b3910,#25221f 70%);--ns-shop-vien2:#ffd25a;
+ --ns-sao-nen:linear-gradient(125deg,#0f2c5c,#0e1b30 70%);--ns-sao-vien:#1f63c8;--ns-sao-sang:#6fa8ff40;--ns-sao-chu:#ffd729;
+ --ns-sao-nen2:linear-gradient(125deg,#173b77,#132542 70%);--ns-sao-vien2:#3f82e6;
+ --ns-sao-hinh:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fffddd'/%3E%3Cstop offset='.55' stop-color='%23fff7a3'/%3E%3Cstop offset='1' stop-color='%23ffbe2e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='m12 2 3.15 6.3 7 1-5.1 5 .95 7-6-3.2-6.2 3.2 1.1-7-5-5 7-1Z' fill='url(%23g)' stroke='%23eca525' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E")
+}
+.nut-sanh{--n:var(--ns-shop-nen);--v:var(--ns-shop-vien);--s:var(--ns-shop-sang);--c:var(--ns-shop-chu)}
+.nut-sanh.tudo{--n:var(--ns-tudo-nen);--v:var(--ns-tudo-vien);--s:var(--ns-tudo-sang);--c:var(--ns-tudo-chu)}
+.nut-sanh.sao{--n:var(--ns-sao-nen);--v:var(--ns-sao-vien);--s:var(--ns-sao-sang);--c:var(--ns-sao-chu)}
+button.nut-sanh:hover{--n:var(--ns-shop-nen2);--v:var(--ns-shop-vien2)}
+button.nut-sanh.tudo:hover{--n:var(--ns-tudo-nen2);--v:var(--ns-tudo-vien2)}
+.nut-sanh.nut-sanh.nut-sanh{
+ position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;box-sizing:border-box;
+ min-height:44px;padding:0 12px;margin:0;border:0!important;background:none!important;box-shadow:none!important;color:var(--c)!important;
+ font:800 15px/1 "Be Vietnam Pro",sans-serif!important;letter-spacing:0;white-space:nowrap
+}
+.nut-sanh.nut-sanh.nut-sanh::after{
+ content:"";position:absolute;inset:50% 3px auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,calc(7.2*var(--vw,1vw)),37px);box-sizing:border-box;
+ background:var(--n);border:1.5px solid var(--v);border-radius:5px;box-shadow:inset 0 1px var(--s);z-index:-1;pointer-events:none
+}
+.nut-sanh[hidden]{display:none!important}
+button.nut-sanh:active{transform:translateY(1px)}
+button.nut-sanh.nut-sanh.nut-sanh:focus-visible{outline:2px solid var(--v);outline-offset:1px}
+.nut-sanh.nut-sanh.nut-sanh svg{display:block;flex:none;width:21px;height:21px;fill:none;stroke:var(--ns-shop-hinh);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.nut-sanh.nut-sanh.nut-sanh.tudo svg{stroke:var(--ns-tudo-hinh)}
+.nut-sanh.shop svg circle{fill:var(--ns-shop-hinh)}
+.nut-sanh.nut-sanh.nut-sanh.sao[data-sao]::before{content:"";flex:none;width:19px;height:19px;background:var(--ns-sao-hinh) center/contain no-repeat;clip-path:none;filter:drop-shadow(0 1px 1px #a96700)}
+@media(orientation:landscape){.nut-sanh.nut-sanh.nut-sanh::after{height:clamp(28px,calc(4*var(--vh,1vh)),36px)}}
