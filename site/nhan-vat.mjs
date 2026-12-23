@@ -13,7 +13,7 @@ export const TRAIT={
  truu:{reach:1.12,speed:1.0,power:1.12,win:1,bar:[90,60,90],sp:'thunder',spName:'Thunder Smash',spDesc:'Đầy Hứng khởi: cú Tấn công kế tiếp nhanh hơn 30%.',note:'Tay dài, đánh mạnh nhất'},
  moon:{reach:1.0,speed:1.03,power:1.0,win:1.4,bar:[65,72,65],sp:'perfect',spName:'Perfect Shot',spDesc:'Dễ Chuẩn hơn. Đầy Hứng khởi: Tấn công hoặc Lob rơi đúng góc xa.',note:'Nhanh, dễ Chuẩn'},
  lyn:{reach:.90,speed:1.05,power:.93,win:1,vreflex:.75,bar:[54,92,45],sp:'flash',spName:'Flash Volley',spDesc:'Phản xạ lưới nhanh. Đầy Hứng khởi: cú gần lưới cắm chéo góc.',note:'Chạy rất nhanh, vô lê giỏi'},
- su:{reach:.92,speed:1.16,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi: cú Dink kế tiếp sát lưới, nảy rất thấp.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
+ su:{reach:.92,speed:1.16,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi: cú Dink sát lưới, nảy thấp, đôi khi không đỡ nổi.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
  ian:{reach:.97,speed:1.04,power:.96,win:1.15,bar:[58,84,55],sp:'speedup',spName:'Speed Up',spDesc:'Đầy Hứng khởi: Tấn công gần lưới tăng tốc vào chỗ trống.',note:'Nhanh, khéo, hay tăng tốc bất ngờ'},
  kens:{reach:1.08,speed:1.07,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi: cú Drive kế tiếp rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'},
  // Minh, Lan (Trung duyệt 21/12): chỉ số chốt sau mô phỏng scripts/mo-phong-nhan-vat.mjs (Khó, đấu hai chiều với 6 nhân vật cũ): Minh 51% điểm, Lan 50%
