@@ -72,8 +72,10 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .vn .wt-san{--r:min(100cqw - 14px,100cqh*1.1765);width:var(--r);aspect-ratio:400/340;top:50%;left:calc(14px + (100cqw - 14px - var(--r))*.6);translate:0 -50%}
 .vn .wt-san::before,.vn .wt-san::after{content:"";position:absolute;inset:0;background:url(san/world-tour-vn.svg) center/100% 100% no-repeat}
 .vn .wt-san::after{z-index:1;background-image:url(san/world-tour-deco-vn.svg);pointer-events:none}
-/* thế giới: phủ kín khung, cắt bớt mép trống (hai cực, hai bên), không bao giờ cắt tới bốn thành phố */
-.world .wt-san{--r:min(max(100cqw,100cqh*1.449),100cqh*2.3,100cqw*1.14);width:var(--r);aspect-ratio:1000/690;left:50%;top:50%;translate:-50% -50%;background:url(san/world-tour-world.svg) center/100% 100%}
+/* thế giới: phủ kín khung, cắt bớt mép trống (hai cực, hai bên), mỗi bên nhiều nhất 3% nên la bàn và nhãn Tokyo còn nguyên */
+.world .wt-san{--r:min(max(100cqw,100cqh*1.449),100cqh*2.3,100cqw*1.06);width:var(--r);aspect-ratio:1000/690;left:50%;top:50%;translate:-50% -50%}
+/* mép trên, dưới mờ dần vào màu biển để máy dọc không lộ vệt ngang */
+.world .wt-san::before{content:"";position:absolute;inset:0;background:url(san/world-tour-world.svg) center/100% 100%;-webkit-mask:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 /* trình duyệt cũ chưa có đơn vị cqh: giãn bản đồ theo khung */
 @supports not (width:1cqh){.wt-map .wt-san{inset:0;width:auto;height:100%;aspect-ratio:auto;translate:none}}
 .wt-san>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f4a43a;stroke-width:.7;stroke-dasharray:1.6 1.4}
@@ -280,7 +282,8 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-hero.cup img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 10px #7a4a0033)}
 .wt-res{z-index:2}
 
-#wtScreen{zoom:var(--tls,1);position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#bfe3f6}
+#wtScreen{zoom:var(--tls,1);position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#bfe3f6;scrollbar-width:none}
+#wtScreen::-webkit-scrollbar{display:none} /* thanh cuộn PC chiếm 15px bên phải làm khung lệch trái */
 #wtScreen[hidden]{display:none}
 
 /* ===== KHUÔN MÀN =====
@@ -308,7 +311,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-ve,.wt-act{gap:0}.wt-act{gap:var(--g)}
 }
 @media (orientation:portrait) and (max-width:430px){.wt-app .wt-score .wt-star{display:none}}
-@media (orientation:portrait) and (max-width:350px){.wt-app{--logo:16px}.wt-app header{gap:5px;padding:6px}.wt-score{padding:5px 6px}.wt-score strong{font-size:15px}.wt-score b{font-size:12px}.wt-crew small{display:none}.wt-app nav button svg{display:none}.wt-map .pin span{font-size:12px;padding:3px 4px}}
+@media (orientation:portrait) and (max-width:350px){.wt-app{--logo:16px}.wt-app header{gap:5px;padding:6px}.wt-score{padding:5px 6px}.wt-score strong{font-size:15px}.wt-score b{font-size:12px}.wt-crew small{display:none}.wt-app nav button svg{display:none}.wt-app .wt-pass{padding:12px 10px}.wt-o{gap:4px}.wt-pass button b{font-size:11.5px}.wt-map .pin span{font-size:12px;padding:3px 4px}}
 
 /* 2 · máy tính bảng dọc, cửa sổ đứng */
 @media (orientation:portrait) and (min-width:600px){

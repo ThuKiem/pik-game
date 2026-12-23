@@ -17,12 +17,20 @@ function doWT(tai) {
   for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const [a, p] = B[i], [b, s] = B[j]; if (a.contains(b) || b.contains(a) || a.parentElement === b.parentElement && a.matches('.wt-crew img')) continue;
     const x = Math.min(p.right, s.right) - Math.max(p.left, s.left), y = Math.min(p.bottom, s.bottom) - Math.max(p.top, s.top); if (x > 2 && y > 2) R.push('DE ' + t(a) + '×' + t(b) + ' ' + Math.round(x) + 'x' + Math.round(y)); }
   for (const c of S.querySelectorAll('.wt-cover,.wt-card,.wt-map,.wt-board')) { const k = c.getBoundingClientRect(); for (const [e, r] of B) if (c.contains(e) && !(c.matches('.wt-cover') && getComputedStyle(c).overflow === 'visible') && (r.left < k.left - 1 || r.right > k.right + 1 || r.top < k.top - 1 || r.bottom > k.bottom + 1)) R.push('CAT ' + t(e) + ' ở ' + t(c)); }
+  // phần tử và từng dòng chữ phải nằm trọn trong MỌI khung bao nó, không chỉ trong màn hình
+  const KH = 'header,.wt-top,nav,.wt-switch,.wt-board,.wt-map,.wt-card,.wt-pic,.wt-pass,.wt-rows,.wt-res,.wt-score,.wt-table>div,.wt-chip,.wt-lockmap,button', bo = e => e.matches('.wt-badge,.wt-finish h3,.pin,.pin *,.wt-san') || e.closest('.wt-badge,h3,svg');
+  const chuR = e => { const g = document.createRange(), o = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 }; for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { g.selectNodeContents(n); const r = g.getBoundingClientRect(); for (const k of ['left', 'top']) o[k] = Math.min(o[k], r[k]); for (const k of ['right', 'bottom']) o[k] = Math.max(o[k], r[k]); } return o; };
+  const trong = (e, r, ten, lot) => { for (let p = e.parentElement; p && p !== S; p = p.parentElement) { if (!p.matches(KH) || p.matches('.pin')) continue; const k = p.getBoundingClientRect(); if (k.width < 2) continue; const d = Math.max(k.left + lot - r.left, r.right - k.right + lot); if (d > .5) { R.push(ten + ' ' + t(e) + ' ra khỏi ' + t(p) + ' ' + d.toFixed(1)); return; } } };
+  for (const e of S.querySelectorAll('*')) { if (!vis(e)) continue; const pin = e.closest('.pin'); if (pin ? !e.matches('.pin span,.pin i') : bo(e)) continue; if (!pin && e.matches('div,span,p,strong,small,b,i,button,img,h1,h2,em,li')) trong(e, e.getBoundingClientRect(), 'KHUNG', 0); if (pin) trong(e, e.getBoundingClientRect(), 'NHAN', 3); const c = chuR(e); if (c.right > c.left && !pin) trong(e, c, 'CHU', e.closest('.wt-table,.wt-pick,.wt-o') ? 0 : 2); }
+  const kd = S.querySelector('header,.wt-top'), sc = S.querySelector('.wt-score'), bk = S.querySelector('.wt-back'), tp = kd && kd.getBoundingClientRect().width > 2 ? kd : S.querySelector('.wt-top'), a1 = tp.getBoundingClientRect(); if (Math.abs((bk.getBoundingClientRect().left - a1.left) - (a1.right - sc.getBoundingClientRect().right)) > 3) R.push('LE-LECH đầu trang ' + (bk.getBoundingClientRect().left - a1.left).toFixed(1) + ' và ' + (a1.right - sc.getBoundingClientRect().right).toFixed(1));
+  if (S.offsetWidth - S.clientWidth > 1) R.push('THANH-CUON chiếm ' + (S.offsetWidth - S.clientWidth) + ' bên phải');
+  const ws = S.querySelector('.world .wt-san'); if (ws) { const w = ws.getBoundingClientRect(), m = ws.parentElement.getBoundingClientRect(); if (w.left + w.width * .047 < m.left + 2) R.push('LA-BAN bị cắt ' + (m.left - w.left - w.width * .047).toFixed(1)); }
   const go = S.querySelector('.wt-go'); return { R: [...new Set(R)], cuon: +(S.scrollHeight / S.clientHeight).toFixed(2), nut: go ? +(go.getBoundingClientRect().bottom / H).toFixed(2) : 0 };
 }
 const mot = async s => {
   const [dau, ...co] = s.split(':'), i = dau.lastIndexOf('-'), [ten, cu] = dau.slice(0, i).split('~'), [w, h] = dau.slice(i + 1).split('x').map(Number), tai = co.includes('tai'), cuon = (co.find(x => /^cuon\d+$/.test(x)) || 'cuon0').slice(4);
   const o = document.createElement('div'), f = document.createElement('iframe'), n = document.createElement('small'); o.className = 'o'; o.style.cssText = `width:${w * z}px;height:${h * z + 16}px`; n.textContent = s; f.width = w; f.height = h; f.style.transform = `scale(${z})`; f.title = s; o.setAttribute("aria-hidden", "true");
-  f.src = `/xem-wt/${cu ? 'cu' : 'moi'}?man=${ten}&cuon=${cuon}${tai ? '&tai' : ''}`; o.append(n, f); document.body.append(o);
+  f.src = `/xem-wt/${cu ? 'cu' : 'moi'}?man=${ten}&cuon=${cuon}${tai ? '&tai' : ''}${q.has('dai') ? '&dai' : ''}`; o.append(n, f); document.body.append(o);
   if (tai) { const d = document.createElement('i'); d.className = 'tai'; d.style.cssText += w > h ? `left:${11 * z}px;top:${16 + (h / 2 - 62) * z}px;width:${37 * z}px;height:${124 * z}px` : `left:${(w / 2 - 62) * z}px;top:${16 + 11 * z}px;width:${124 * z}px;height:${37 * z}px`; o.append(d); }
   for (let t = 0; t < 100 && !f.contentWindow.__xong; t++) await wait(100); await wait(80);
   const L = f.contentWindow.__loi || ['chưa chạy']; let d = '';
@@ -30,7 +38,7 @@ const mot = async s => {
   if (d || L.length) P.textContent += `[${s}] ${d} ${L.join(' | ')}\n`;
   if (q.has('chido')) o.remove();
 };
-if (q.has('chido')) { const hang = ds.slice(); await Promise.all(Array.from({ length: 8 }, async () => { while (hang.length) await mot(hang.shift()); })); const L = P.textContent.split('\n').filter(Boolean), dat = L.filter(x => / ĐẠT/.test(x)); P.textContent = `${L.length} lượt, đạt ${dat.length}\n` + L.filter(x => !/ ĐẠT/.test(x)).sort().join('\n') + (q.has('ds') ? '\n' + dat.sort().join('\n') : ''); }
+if (q.has('chido')) { const hang = ds.slice(); await Promise.all(Array.from({ length: 8 }, async () => { while (hang.length) await mot(hang.shift()); })); const L = P.textContent.split('\n').filter(Boolean), dat = L.filter(x => / ĐẠT/.test(x)); P.textContent = `${L.length} lượt, đạt ${dat.length}\n` + L.filter(x => !/ ĐẠT/.test(x)).sort().slice(0, 40).join('\n') + (q.has('ds') ? '\n' + dat.sort().join('\n') : ''); }
 else for (const s of ds) await mot(s);
 if (P.textContent) document.body.append(P); document.title = 'xong';
 </script>
