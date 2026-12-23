@@ -1,0 +1,114 @@
+// Môi trường thử cho Cửa hàng và Tủ đồ: phục vụ site/ tại máy, giả máy chủ Supabase bằng dữ liệu trong bộ nhớ.
+// Không có yêu cầu nào ra máy chủ thật: mọi địa chỉ ngoài localhost đều bị chặn hoặc trả lời giả.
+// Dùng: PLAYWRIGHT=<thư mục gói playwright> CHROME=<đường dẫn Chrome> node scripts/tu-do/<kịch bản>.mjs
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { catalog, dailyIds, quote, DAY } from '../../site/shop-catalog.mjs';
+
+const SITE = fileURLToPath(new URL('../../site', import.meta.url));
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
+export const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan'];
+// 7 cỡ màn của kế hoạch nâng cấp
+export const SIZES = [[320, 568], [360, 640], [390, 844], [568, 320], [844, 390], [768, 1024], [1366, 768]];
+
+// Máy chủ giả: cùng công thức giá với shop-catalog.mjs, chống trừ lặp theo khóa giao dịch như SQL thật.
+export function fakeServer({ stars = 100000, now = Date.now } = {}) {
+  const users = new Map(), log = [];
+  const user = uid => {
+    if (!users.has(uid)) users.set(uid, { stars, rev: 1, invRev: 1, inv: {}, done: new Map(), profile: null, at: null });
+    return users.get(uid);
+  };
+  const row = (id, e) => ({ id, permanent: !!e.permanent, expiresAt: e.permanent ? null : e.expiresAt, active: !!e.permanent || e.expiresAt > now(),
+    rentPaid: e.rentPaid || 0, left: Math.max(0, catalog.find(x => x.id === id).buy - (e.rentPaid || 0)) });
+  const S = {
+    users, user, log, drop: 0, down: false,
+    give(uid, id, entry = { permanent: true }) { const u = user(uid); u.inv[id] = { rentPaid: 0, ...entry }; u.invRev++; },
+    rpc(uid, fn, b = {}) {
+      const u = user(uid), deals = dailyIds(now()), wallet = () => ({ stars: u.stars, rev: u.rev });
+      log.push([fn, uid, b]);
+      if (fn === 'pik_shop_state') return { now: now(), deals: { ids: deals, pct: 20, endsAt: now() + DAY }, catalog, wallet: wallet(),
+        inventory: Object.entries(u.inv).map(([id, e]) => row(id, e)), inv_rev: u.invRev, legacy: { item: [], color: [] } };
+      if (fn === 'pik_wallet_open') return { ...wallet(), owned: { item: [], color: [] } };
+      const item = catalog.find(x => x.id === b.p_item);
+      if (fn === 'pik_shop_quote') return { item: item.id, term: b.p_term, ...(quote(item, b.p_term, now(), deals, u.inv[item.id]) || { owned: true }) };
+      if (fn === 'pik_shop_buy') {
+        if (u.done.has(b.p_key)) return { ...u.done.get(b.p_key), dup: true, wallet: wallet() };
+        const q = quote(item, b.p_term, now(), deals, u.inv[item.id]);
+        if (!q) return { ok: false, reason: 'owned', wallet: wallet() };
+        if (b.p_max_cost != null && q.cost > b.p_max_cost) return { ok: false, reason: 'price_changed', quote: { item: item.id, term: b.p_term, ...q }, wallet: wallet() };
+        if (q.blocked) return { ok: false, reason: 'too_long', wallet: wallet() };
+        if (u.stars < q.cost) return { ok: false, reason: 'short', need: q.cost - u.stars, wallet: wallet() };
+        u.stars -= q.cost; u.rev++; u.invRev++;
+        u.inv[item.id] = { permanent: q.permanent, expiresAt: q.expiresAt, rentPaid: (u.inv[item.id]?.rentPaid || 0) + q.cost };
+        const r = { ok: true, cost: q.cost, permanent: q.permanent, entry: row(item.id, u.inv[item.id]), inv_rev: u.invRev };
+        u.done.set(b.p_key, r);
+        return { ...r, wallet: wallet() };
+      }
+      return {};
+    },
+  };
+  return S;
+}
+
+export async function launch() {
+  const dir = process.env.PLAYWRIGHT;
+  const { chromium } = await import(dir ? pathToFileURL(join(dir, 'index.mjs')).href : 'playwright');
+  const srv = createServer(async (q, r) => {
+    try {
+      const p = join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+      const b = await readFile(p.endsWith('\\') || p.endsWith('/') ? join(p, 'index.html') : p);
+      r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); r.end(b);
+    } catch { r.writeHead(404); r.end(); }
+  });
+  await new Promise(done => srv.listen(0, done));
+  const gpu = process.env.GPU === '1' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: gpu });
+  const base = `http://localhost:${srv.address().port}`;
+  return { browser, base, close: async () => { await browser.close(); srv.close(); } };
+}
+
+// Mở một "máy" mới (bộ nhớ riêng). uid = null: khách.
+export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], prefs = {}, seed = {}, hash = '' } = {}) {
+  const context = await env.browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: 'block' });
+  const page = await context.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  await page.route(u => !u.href.startsWith(env.base) && /^https?:/.test(u.protocol), async route => {
+    const q = route.request(), u = new URL(q.url());
+    if (!/supabase\.co$/.test(u.hostname) || server.down) return route.abort();
+    const h = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'content-type': 'application/json' };
+    if (q.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: h });
+    const who = (q.headers().authorization || '').replace('Bearer thu:', ''), body = q.postData() ? JSON.parse(q.postData()) : {};
+    const fn = u.pathname.match(/\/rpc\/(\w+)/)?.[1];
+    if (fn) {
+      const out = server.rpc(who, fn, body);
+      if (fn === 'pik_shop_buy' && server.drop > 0) { server.drop--; return route.abort(); } // máy chủ đã ghi, phản hồi bị mất
+      return route.fulfill({ status: 200, headers: h, body: JSON.stringify(out) });
+    }
+    if (u.pathname.endsWith('/pik_profile')) {
+      const me = server.user(who);
+      if (q.method() === 'POST') { me.profile = body.data; me.at = new Date().toISOString(); }
+      return route.fulfill({ status: 200, headers: h, body: JSON.stringify(me.profile ? [{ data: me.profile, updated_at: me.at, name: 'Thử' }] : []) });
+    }
+    return route.fulfill({ status: 200, headers: h, body: '{}' });
+  });
+  await page.addInitScript(([uid, prefs, seed]) => {
+    if (sessionStorage.getItem('thu')) return;
+    sessionStorage.setItem('thu', '1');
+    localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, assist: true, learned: true, me: 'moon', ai: 'truu', ...prefs }));
+    for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v));
+    if (uid) localStorage.setItem('pik_acc', JSON.stringify({ at: 'thu:' + uid, rt: 'thu', exp: 4e9, uid, email: 'thu@pik.test', prov: 'email', meta: {} }));
+  }, [uid, prefs, seed]);
+  await page.goto(env.base + '/index.html' + hash);
+  await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick, null, { timeout: 60000 });
+  return { page, context, errs };
+}
+
+export function report(name) {
+  const rows = []; let fail = 0;
+  return {
+    check(label, ok, info) { rows.push(label); if (!ok) { fail++; console.log('KHÔNG ĐẠT  ' + label, info === undefined ? '' : JSON.stringify(info)); } else console.log('đạt        ' + label); },
+    end() { console.log(`${name}: ${rows.length - fail}/${rows.length} đạt`); process.exitCode = fail ? 1 : 0; },
+  };
+}

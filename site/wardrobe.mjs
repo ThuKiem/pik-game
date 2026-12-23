@@ -1,7 +1,24 @@
 import {catalog} from './shop-catalog.mjs';
 
 export const outfits = catalog.filter(item => item.group === 'Trang phục');
-const known = id => outfits.some(item => item.id === id);
+// Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
+export const SLOTS = [
+  ['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['dau', 'Đầu'], ['mat', 'Mắt'],
+  ['vet', 'Vệt bóng'], ['cham', 'Chạm bóng'], ['mung', 'Ăn mừng'], ['giao', 'Giao bóng'],
+  ['intro', 'Ra sân'], ['sticker', 'Sticker'],
+];
+const BY_GROUP = { 'Trang phục': 'bo', 'Vợt': 'vot', 'Giày': 'giay', 'Sticker': 'sticker' };
+const BY_ID = {
+  'mu-luoi-trai': 'dau', 'bang-do-soc': 'dau', 'mu-bucket': 'dau', 'kinh-the-thao': 'mat',
+  'vet-sao-bang': 'vet', 'vet-lua': 'vet', 'vet-phao-hoa': 'vet', pock: 'cham',
+  'an-mung-xoay-vot': 'mung', 'an-mung-nhay-cang': 'mung', 'giao-bong-tung-cao': 'giao', 'intro-buoc-ra-san': 'intro',
+};
+const slots = new Map(catalog.map(i => [i.id, BY_ID[i.id] || BY_GROUP[i.group]]).filter(([, s]) => s));
+export const slotOf = id => slots.get(id) || null;
+export const wearables = catalog.filter(i => slots.has(i.id));
+export const SETS = 3;
+const known = id => slots.has(id);
+const isOutfit = id => slots.get(id) === 'bo';
 
 // Only preferences go into pik_equip. Rights never come from the profile.
 export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
@@ -41,11 +58,12 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
   function selected(key) {
     const pref = equipment().outfits;
     const id = uid() && pref?.owner === uid() && pref.byCharacter?.[key];
-    return known(id) ? id : null;
+    return isOutfit(id) ? id : null;
   }
   function equip(key, id) {
     const owner = uid();
-    if (!owner || (id !== null && !status(id).allowed)) return false;
+    if (!owner || (id !== null && !(isOutfit(id) && status(id).allowed))) return false;
+    remember(key);
     const eq = equipment(), old = eq.outfits;
     const byCharacter = old?.owner === owner ? {...old.byCharacter} : {};
     if (id) byCharacter[key] = id;
@@ -59,5 +77,90 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     if (!id || !await refresh() || owner !== uid() || selected(key) !== id) return null;
     return status(id).allowed ? id : null;
   }
-  return {refresh, invalidate, status, selected, equip, match};
+  // ---- Các ô còn lại, hoàn tác và bộ đã lưu: pik_equip.cosmetics = {owner, v, byCharacter, sets} ----
+  const history = [];
+  function store() {
+    const c = equipment().cosmetics;
+    return uid() && c?.owner === uid() ? c : null;
+  }
+  // Hồ sơ có thể hỏng hoặc đến từ bản khác: chỉ giữ mã đúng ô.
+  function clean(items) {
+    const out = {};
+    for (const [slot] of SLOTS) if (slotOf(items?.[slot]) === slot) out[slot] = items[slot];
+    return out;
+  }
+  // Lựa chọn đã lưu của nhân vật, kể cả món đã hết hạn (để thuê lại là dùng tiếp).
+  function wearing(key) {
+    const out = clean(store()?.byCharacter?.[key]), kit = selected(key);
+    delete out.bo;
+    if (kit) out.bo = kit;
+    return out;
+  }
+  const usable = items => Object.fromEntries(Object.entries(items).filter(([, id]) => status(id).allowed));
+  const active = key => usable(wearing(key));
+  function write(key, items) {
+    const owner = uid(), eq = equipment(), old = store(), kits = eq.outfits?.owner === owner ? {...eq.outfits.byCharacter} : {};
+    const {bo, ...rest} = clean(items);
+    if (bo) kits[key] = bo; else delete kits[key];
+    eq.outfits = {owner, byCharacter: kits};
+    eq.cosmetics = {owner, v: 1, byCharacter: {...old?.byCharacter, [key]: rest}, sets: {...old?.sets}};
+    save();
+  }
+  function remember(key) {
+    history.push({owner: uid(), key, items: wearing(key)});
+    if (history.length > 20) history.shift();
+  }
+  function put(key, slot, id) {
+    if (!uid() || (id !== null && (slotOf(id) !== slot || !status(id).allowed))) return false;
+    remember(key);
+    const items = wearing(key);
+    if (id) items[slot] = id; else delete items[slot];
+    write(key, items);
+    return true;
+  }
+  const canUndo = key => history.some(h => h.owner === uid() && h.key === key);
+  function undo(key) {
+    const i = history.findLastIndex(h => h.owner === uid() && h.key === key);
+    if (!uid() || i < 0) return false;
+    write(key, history.splice(i, 1)[0].items);
+    return true;
+  }
+  function clear(key) {
+    if (!uid()) return false;
+    remember(key);
+    write(key, {});
+    return true;
+  }
+  function sets(key) {
+    const list = store()?.sets?.[key];
+    return Array.from({length: SETS}, (_, i) => {
+      const s = Array.isArray(list) ? list[i] : null;
+      return s && typeof s === 'object' ? {name: String(s.name || 'Bộ ' + (i + 1)).slice(0, 20), items: clean(s.items)} : null;
+    });
+  }
+  function saveSet(key, i, name, items = wearing(key)) {
+    if (!uid() || !(i >= 0 && i < SETS)) return false;
+    const list = sets(key);
+    list[i] = items && {name: String(name || '').trim().slice(0, 20) || 'Bộ ' + (i + 1), items: clean(items)};
+    write(key, wearing(key));
+    equipment().cosmetics.sets[key] = list;
+    save();
+    return true;
+  }
+  // Mặc một bộ đã lưu: món không còn quyền được bỏ qua và báo lại, không chặn các món khác.
+  function applySet(key, i) {
+    const s = sets(key)[i];
+    if (!uid() || !s) return {ok: false, missing: []};
+    const items = usable(s.items);
+    remember(key);
+    write(key, items);
+    return {ok: true, missing: Object.values(s.items).filter(id => !Object.values(items).includes(id))};
+  }
+  // Dùng lúc vào trận: luôn hỏi lại quyền từ máy chủ, không xác minh được thì trả về rỗng.
+  async function matchAll(key) {
+    const owner = uid();
+    if (!Object.keys(wearing(key)).length || !await refresh() || owner !== uid()) return {};
+    return active(key);
+  }
+  return {refresh, invalidate, status, selected, equip, match, wearing, active, put, undo, canUndo, clear, sets, saveSet, applySet, matchAll};
 }

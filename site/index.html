@@ -4843,6 +4843,7 @@ function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W
    let b=L.base[z];if(!inBase(b,...hs)){if(b.alt&&inBase(b.alt,...hs))b=b.alt;else continue}
    const t=tgt[z];if(!t)continue;const nl=Math.min(.97,Math.max(.03,t[2]+(hs[2]-b.l)*.55));const r=hsl2rgb(t[0],t[1],nl);o[p]=r[0]*255;o[p+1]=r[1]*255;o[p+2]=r[2]*255;
    if(SH){const q=so.data,hq=rgb2hsl(sd[p]/255,sd[p+1]/255,sd[p+2]/255),r2=hsl2rgb(t[0],t[1],Math.min(.97,Math.max(.03,t[2]+(hq[2]-b.l)*.55)));q[p]=r2[0]*255;q[p+1]=r2[1]*255;q[p+2]=r2[2]*255}}}
+ if(c.shoes8){c.shoes8(o,1);if(SH)c.shoes8(so.data,.86)}
  L.cx.putImageData(out,0,0);if(SH)SH.cx.putImageData(so,0,0);
  if(c.vrm){const mk=(cv,m0)=>{const t=new THREE.CanvasTexture(cv);t.flipY=m0.flipY;t.colorSpace=m0.colorSpace;t.wrapS=m0.wrapS;t.wrapT=m0.wrapT;t.anisotropy=4;return t};
   if(!L.tex){L.tex=mk(L.cv,L.mp);L.mat.map=L.tex;if(SH){SH.tex=mk(SH.cv,SH.map);L.mat.shadeMultiplyTexture=SH.tex}L.mat.needsUpdate=true}else{L.tex.needsUpdate=true;if(SH)SH.tex.needsUpdate=true}
@@ -7028,7 +7029,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
 // Six cosmetic kits. The character illustration remains unchanged outside play.
 {
  const pane=$('shopPreview'), masks=new Map();
- let wardrobe, shader, focusKit=null;
+ let wardrobe, shader, dresser, worn={}, focusKit=null;
  const loadWardrobe=()=>wardrobe??=import('./wardrobe.mjs').then(({outfits,createWardrobe})=>({
   outfits,...createWardrobe({
    uid:walUid,equipment:()=>S8.equip,save:saveEq,
@@ -7103,20 +7104,34 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
    }
   }).catch(retry);
  };
+ window.__pik.wear={now:()=>worn,dresser:()=>dresser};
  const originalChar=setAthChar;
  setAthChar=async function(A,key){
+  dresser?.strip(A.C);
   await originalChar(A,key);
   const c=A.C;
+  dresser?.strip(c);
   if(shader)shader.neon(c,false);
-  const owner=walUid();
-  if(A!==P||!owner||S8.equip.outfits?.owner!==owner||!S8.equip.outfits.byCharacter?.[key])return;
+  if(A===P)worn={};
+  const owner=walUid(),mine=x=>x?.owner===owner&&Object.keys(x.byCharacter?.[key]||{}).length;
+  if(A!==P||!owner||!mine(S8.equip.outfits)&&!mine(S8.equip.cosmetics))return;
   try{
-   const w=await loadWardrobe(),id=await w.match(key);
-   if(!id)return;
+   const w=await loadWardrobe(),got=await w.matchAll(key),{bo:id,...rest}=got;
+   // Mỗi phần tự lùi về mặc định nếu lỗi, không kéo theo phần khác.
+   const extras=async()=>{
+    if(!Object.keys(rest).length)return;
+    dresser??=(await import('./cosmetics-3d.mjs')).createDresser({grad,base:M,heights:Object.fromEntries(Object.entries(CH).map(([k,v])=>[k,v.h])),
+     look:{prep:lookPrep,repaint:c=>applyLook8(c,c===P.C?looks[c.key]||null:null)}});
+    if(A.C===c&&owner===walUid()){worn=rest;dresser.dress(c,rest)}
+   };
+   if(!id)return await extras();
+   try{
    shader??=await import('./neon-v2.mjs');
    if(!masks.has(key))masks.set(key,shader.prepare(key,'./neon/'+key+'.mask.png').catch(e=>{masks.delete(key);throw e}));
    await masks.get(key);
    if(A.C===c&&owner===walUid()&&w.selected(key)===id&&w.status(id).allowed)shader.neon(c,true,id);
+   }catch{ /* giữ áo quần gốc, vẫn dùng các món khác */ }
+   await extras();
   }catch{ /* Keep the original outfit if cosmetics are unavailable. */ }
  };
 }

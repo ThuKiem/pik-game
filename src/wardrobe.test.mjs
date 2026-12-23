@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWardrobe,outfits} from '../site/wardrobe.mjs';
+import {createWardrobe,outfits,wearables,slotOf,SLOTS} from '../site/wardrobe.mjs';
 import {readFileSync} from 'node:fs';
 
 function fixture(read){
@@ -56,4 +56,48 @@ test('Bỏ phản hồi cũ sau khi mở cửa hàng, khi mất mạng dùng đ�
  const old=w.refresh();await Promise.resolve();w.invalidate();await w.refresh();
  finish({now:0,inventory:[]});assert.equal(await old,false);assert.ok(w.equip('moon',first));
  assert.equal(await w.refresh(true),false);assert.equal(await w.match('moon'),null);
+});
+
+const all=wearables.map(({id})=>({id,permanent:true}));
+test('Mỗi món trong 30 món có đúng một ô, ô lạ bị từ chối',async()=>{
+ const {w,state}=fixture();state.rows=all;await w.refresh();
+ assert.equal(wearables.length,30);
+ for(const {id} of wearables)assert.ok(w.put('moon',slotOf(id),id),id);
+ assert.equal(Object.keys(w.active('moon')).length,SLOTS.length);
+ assert.equal(w.put('moon','dau','vot-la-dua'),false);
+ assert.equal(w.put('moon','la','x'),false);
+ assert.equal(w.equip('moon','vot-la-dua'),false);
+ assert.equal(state.eq.ao,'ao-doi');
+});
+test('Kho chung, lựa chọn riêng từng nhân vật; hết hạn chỉ trả ô đó về mặc định',async()=>{
+ const {w,state}=fixture();
+ state.rows=[{id:'vot-la-dua',active:true,expiresAt:1500},{id:'mu-bucket',permanent:true}];await w.refresh();
+ w.put('moon','vot','vot-la-dua');w.put('moon','dau','mu-bucket');w.put('su','vot','vot-la-dua');
+ assert.deepEqual(await w.matchAll('moon'),{vot:'vot-la-dua',dau:'mu-bucket'});
+ assert.deepEqual(await w.matchAll('su'),{vot:'vot-la-dua'});
+ state.time+=600;
+ assert.deepEqual(await w.matchAll('moon'),{dau:'mu-bucket'});
+ assert.equal(w.wearing('moon').vot,'vot-la-dua');
+ state.rows[0].expiresAt=9000;await w.refresh(true);
+ assert.equal((await w.matchAll('moon')).vot,'vot-la-dua');
+});
+test('Hoàn tác, bộ đã lưu và món thiếu quyền trong bộ',async()=>{
+ const {w,state}=fixture();state.rows=all;await w.refresh();
+ w.equip('moon',first);w.put('moon','vot','vot-la-dua');
+ assert.ok(w.saveSet('moon',0,'  Đi biển  '));
+ assert.equal(w.sets('moon')[0].name,'Đi biển');assert.equal(w.saveSet('moon',3,'x'),false);
+ w.clear('moon');assert.deepEqual(w.wearing('moon'),{});
+ assert.ok(w.undo('moon'));assert.deepEqual(w.wearing('moon'),{vot:'vot-la-dua',bo:first});
+ assert.equal(w.canUndo('su'),false);
+ state.rows=all.filter(r=>r.id!==first);await w.refresh(true);
+ assert.deepEqual(w.applySet('moon',0),{ok:true,missing:[first]});
+ assert.deepEqual(w.wearing('moon'),{vot:'vot-la-dua'});
+ assert.equal(w.applySet('moon',2).ok,false);
+});
+test('Hồ sơ hỏng, tài khoản khác hoặc khách không dùng được đồ',async()=>{
+ const {w,state}=fixture();state.rows=all;await w.refresh();
+ state.eq.cosmetics={owner:'a',byCharacter:{moon:{vot:'mu-bucket',dau:{},giay:'__proto__',vet:'vet-lua'}},sets:{moon:'x'}};
+ assert.deepEqual(w.wearing('moon'),{vet:'vet-lua'});assert.deepEqual(w.sets('moon'),[null,null,null]);
+ state.user='b';assert.deepEqual(w.wearing('moon'),{});assert.deepEqual(await w.matchAll('moon'),{});
+ state.user=null;assert.equal(w.put('moon','vot','vot-la-dua'),false);assert.equal(w.clear('moon'),false);assert.equal(w.saveSet('moon',0,'x'),false);
 });
