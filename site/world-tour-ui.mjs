@@ -112,8 +112,8 @@ export function mountTour(root,initial,actions,opts={}){
    const best=result.best??e.best,gain=champ?'Vô địch':result.won?'Thắng '+result.roundName:result.roundName;
    return `<article class="wt-finish${result.won?'':' lost'}">
     <h3 class="${result.won?'':'lost'}" aria-label="${result.won?'Chiến thắng':'Kết thúc trận'}"><span aria-hidden="true">${result.won?'Chiến thắng!':'Kết thúc trận'}</span></h3>
-    <div class="wt-hero${result.won?' cup':''}" aria-hidden="true">${result.won?`<img alt="" class="cup" src="san/wt-thang-${encodeURIComponent(who)}.png" onerror="this.parentNode.classList.remove('cup');this.className='';this.src='cards/${encodeURIComponent(who)}.jpg'">`:`<img alt="" src="cards/${encodeURIComponent(who)}.jpg">`}</div>
-    <div class="wt-res"><b>${esc(e.name)} · ${esc(result.roundName)}</b>${champ?'<em class="wt-badge" aria-hidden="true">VÔ ĐỊCH</em>':''}
+    <div class="wt-hero${result.won?' cup':''}" aria-hidden="true">${result.won?`<img alt="" class="cup" src="san/wt-thang-${encodeURIComponent(who)}.png" onerror="this.parentNode.classList.remove('cup');this.className='';this.src='cards/${encodeURIComponent(who)}.jpg'">`:`<img alt="" src="cards/${encodeURIComponent(who)}.jpg">`}${champ?'<em class="wt-badge">VÔ ĐỊCH</em>':''}</div>
+    <div class="wt-res"><b>${esc(e.name)} · ${esc(result.roundName)}</b>
      <span class="wt-gain">+ ${esc(gain)} +${result.pointsGained} điểm</span>
      ${result.pointsGained>0?`<span class="wt-best">★ Kỷ lục mới: ${number(best)} / ${number(e.max)} ★</span>`:''}
      <div class="wt-line"><span class="who">${esc(nameOf(who))}</span><h2>${result.sa} – ${result.sb}</h2><span>Đối thủ</span></div>

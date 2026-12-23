@@ -80,8 +80,9 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-app .pin i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#3a6db8,#1d3f7a);color:#fff;border:2.5px solid #ffd55c;font:900 13px "Exo 2",sans-serif;font-style:normal;box-shadow:0 3px 6px #0b2a5566}
 .wt-map .pin.win i{background:linear-gradient(180deg,#ffe58a,#f4b22a);color:#7a3a00;border-color:#fff3c2}
 .wt-map .pin span{position:absolute;right:88%;white-space:nowrap;padding:4px 10px;border-radius:9px;background:linear-gradient(180deg,#fff,#e8f4ff);color:var(--ink);border:1px solid #fff;box-shadow:0 2px 6px #0b2a5540;font:700 13px "Be Vietnam Pro",sans-serif}
-.wt-map.world .pin span{right:auto;left:50%;top:84%;translate:-50% 0;font-size:12px;padding:2px 8px;background:#ffffffe6}
+.wt-map.world .pin span{right:auto;left:50%;top:94%;translate:-50% 0;font-size:12px;padding:2px 8px;background:#ffffffe6}
 .wt-map.world .pin[data-event=singapore-open] span{left:auto;right:92%;top:50%;translate:0 -50%}
+.wt-map.world .pin:is([data-event=tokyo-masters],[data-event=paris-invitational]) span{top:auto;bottom:94%}
 .wt-map .pin[aria-pressed=true] i{width:40px;height:40px;border-radius:0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.2 11 12 1.4-8.9 8.3 2.4 11.9L20 28.7 9.3 34.6l2.4-11.9L2.8 14.4l12-1.4z' fill='%23f2462a' stroke='%23ffd55c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px #7a1a0a66);padding-top:3px}
 .wt-map .pin[aria-pressed=true] span{background:linear-gradient(180deg,#fff3e4,#ffd7b8);color:#b02a12;border-color:#ffb08a}
 .wt-plane{position:absolute;z-index:1;width:28px;height:28px;translate:-50% -50%;pointer-events:none;
@@ -226,7 +227,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  box-shadow:0 10px 26px #23578f33,inset 0 0 0 3px #ffe9a6}
 .wt-res>:is(b,.wt-line,p){flex:1 0 100%}
 .wt-res>b{font:800 calc(var(--chu) + 4px) "Be Vietnam Pro",sans-serif;color:var(--ink)}
-.wt-badge{position:absolute;right:-4px;top:-26px;display:grid;place-items:center;width:70px;height:70px;rotate:14deg;border-radius:50%;font:900 italic 12px "Be Vietnam Pro",sans-serif;color:#8a4a00;
+.wt-badge{position:absolute;z-index:1;right:2%;bottom:26%;display:grid;place-items:center;width:clamp(56px,24%,74px);aspect-ratio:1;rotate:14deg;border-radius:50%;font:900 italic 12px "Be Vietnam Pro",sans-serif;color:#8a4a00;
  background:radial-gradient(circle,#ffe58a 0 52%,#e9b03a 53% 58%,#ffe58a 59% 64%,#d99a20 65%);box-shadow:0 3px 8px #7a4a0055;font-style:normal}
 .wt-gain{padding:4px 14px;border-radius:10px;background:linear-gradient(180deg,#fff3c4,#ffd979);color:#9a3a00;font:800 var(--chu) "Be Vietnam Pro",sans-serif}
 .wt-best{font:700 var(--chu) "Be Vietnam Pro",sans-serif;color:var(--ink)}
@@ -331,7 +332,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-app .wt-card{overflow-y:auto;scrollbar-width:none}
  .wt-app .wt-rows{overflow-y:auto;overscroll-behavior:contain}
  .wt-map button.pin{min-height:40px}.wt-app .pin i{width:28px;height:28px;font-size:12px}
- .wt-map .pin[aria-pressed=true] i{width:36px;height:36px}
+ .wt-map .pin[aria-pressed=true] i{width:clamp(30px,16cqh,36px);height:clamp(30px,16cqh,36px)}
  .wt-map .pin span{font-size:12px;padding:3px 8px}.wt-map.world .pin span{padding:1px 7px}
  .wt-pic b{left:6px;top:6px;padding:1px 9px}.wt-cover-lock{right:6px;top:6px;width:30px;height:30px}.wt-cover-lock svg{width:18px;height:18px}
  .wt-ten{padding:20px 10px 6px}
@@ -364,7 +365,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-hero,.wt-hero.cup{grid-area:nv;--c:min(calc(34*var(--vw,1vw)),calc(74*var(--vh,1vh)),340px);margin:0}
  .wt-finish.lost .wt-hero{--c:min(calc(28*var(--vw,1vw)),calc(56*var(--vh,1vh)),240px)}
  .wt-res{grid-area:ts;padding:8px 10px;gap:4px 8px;border-radius:14px}.wt-line{padding-top:5px}.wt-gain{padding:2px 10px}
- .wt-badge{right:-8px;top:-34px;width:60px;height:60px;font-size:10.5px}
+ .wt-badge{bottom:12%;font-size:11px}
  .wt-nut{grid-area:nut;flex-direction:row;max-width:none}.wt-nut>button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15}
 }
 
@@ -401,3 +402,4 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-o{--o-dau:110px;gap:clamp(8px,calc(1.1*var(--vw,1vw)),14px)}
  .wt-pass button{padding:8px}.wt-seal{max-width:150px}
 }
+@media (orientation:landscape) and (max-height:540.98px) and (max-width:640px){.wt-crew small{display:none}}

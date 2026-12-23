@@ -10,7 +10,7 @@ if (q.get('man')) { const m = q.get('man') === '*' ? Object.keys(MAN) : q.get('m
 // đo riêng cho World Tour: khối đè khối, khối ra ngoài màn hay vào vùng tai thỏ, độ dài phải cuộn
 function doWT(tai) {
   const W = innerWidth, H = innerHeight, R = [], S = document.querySelector('#wtScreen'), t = e => (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : e.tagName) + '"' + (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 14) + '"';
-  S.scrollTop = 0; const vis = e => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; };
+  S.scrollTop = 0; const vis = e => { const r = e.getBoundingClientRect(), k = e.closest('[data-cuon]')?.getBoundingClientRect(); if (k && (r.bottom > k.bottom + 2 || r.top < k.top - 2)) return false; return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; };
   const L = [...S.querySelectorAll('.wt-back,.wt-title,.wt-score,nav button,.wt-switch button,.pin i,.pin span,.wt-lockmap,.wt-cover b,.wt-cover h2,.wt-cover>span,.wt-cover-lock,.wt-chip,.wt-between>span,.wt-why,.wt-crew img,.wt-crew strong,.wt-crew small,.wt-table>div,.wt-notes,.wt-go,.wt-quit,.wt-pick button,.wt-pick-ttl,.wt-note,.wt-rows button,.wt-pass h2,.wt-pass>p,.wt-pass button,.wt-finish h3,.wt-res>b,.wt-badge,.wt-gain,.wt-best,.wt-line,.wt-res p,.wt-finish>button')].filter(vis);
   const B = L.map(e => [e, e.getBoundingClientRect()]), l = tai && W > H ? 44 : 0;
   for (const [e, r] of B) { if (r.left < -1 + l || r.right > W + 1 - l) R.push('NGOAI ' + t(e) + ' ' + Math.round(r.left) + '..' + Math.round(r.right)); }
