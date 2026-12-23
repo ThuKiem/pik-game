@@ -1,0 +1,419 @@
+{
+ "ghiChu": "Lỗi giao diện đã có, CI bỏ qua. Sửa xong lỗi nào thì xóa dòng đó (chạy lại với --ghi-ngoai-le). Không thêm dòng để che lỗi mới.",
+ "loi": {
+  "sanh 320x640": [
+   "CHU-CAT #hAccHint \"Đăng nhập\"",
+   "CHU-CAT #hMeName \"Người chơi mới\"",
+   "CHU-NHO #bDailySub \"Hôm nay\"",
+   "CHU-NHO #bMp small.sp-card-sub \"Tạo / Nhập mã\"",
+   "CHU-NHO #bPracSub \"# khoa · # bài\"",
+   "CHU-NHO #bTourSub \"Cúp · Giải nhóm\"",
+   "CHU-NHO #hAccHint \"Đăng nhập\"",
+   "CHU-NHO #qSub \"Đơn · Vừa · Chuẩn\""
+  ],
+  "sanh 390x844": [
+   "CHU-CAT #hMeName \"Người chơi mới\"",
+   "CHU-NHO #hAccHint \"Đăng nhập\""
+  ],
+  "sanh 430x932": [
+   "CHU-CAT #hMeName \"Người chơi mới\"",
+   "CHU-NHO #hAccHint \"Đăng nhập\""
+  ],
+  "sanh 768x1024": [
+   "CHU-NHO #hAccHint \"Đăng nhập\""
+  ],
+  "sanh 568x320": [
+   "CHU-NHO #bDailySub \"Hôm nay\"",
+   "CHU-NHO #bMp small.sp-card-sub \"Tạo / Nhập mã\"",
+   "CHU-NHO #bPracSub \"# khoa · # bài\"",
+   "CHU-NHO #bTourSub \"Cúp · Giải nhóm\"",
+   "CHU-NHO #hAccHint \"Đăng nhập\"",
+   "CHU-NHO #hTitles \"#\"",
+   "CHU-NHO #home div.sport-titles \"Danh hiệu #\"",
+   "CHU-NHO #qSub \"Đơn · Vừa\""
+  ],
+  "sanh 844x390": [
+   "CHU-NHO #hAccHint \"Đăng nhập\""
+  ],
+  "sanh 1366x768": [
+   "CHU-NHO #hAccHint \"Đăng nhập\""
+  ],
+  "nhanvat 320x640": [
+   "CHU-CAT #cards b \"Người chơi mới\""
+  ],
+  "nhanvat 768x1024": [
+   "CHU-CAT #cards b \"Người chơi mới\""
+  ],
+  "nhanvat 568x320": [
+   "CHU-CAT #cards b \"Người chơi mới\""
+  ],
+  "nhanvat 844x390": [
+   "CHU-CAT #cards b \"Người chơi mới\""
+  ],
+  "thietlap 320x640": [
+   "CHU-NHO #dblSeg small \"# đấu #\"",
+   "CHU-NHO #rulesSeg small \"Giao ăn\"",
+   "CHU-NHO #rulesSeg small \"Mọi pha\"",
+   "CHU-NHO #suLevelHelp \"Thả nút khi vòng quanh b\"",
+   "CHU-NHO #suProLock \"Pro đang khóa: vô địch G\""
+  ],
+  "thietlap 390x844": [
+   "CHU-NHO #dblSeg small \"# đấu #\"",
+   "CHU-NHO #rulesSeg small \"Giao ăn\"",
+   "CHU-NHO #rulesSeg small \"Mọi pha\"",
+   "CHU-NHO #suProLock \"Pro đang khóa: vô địch G\""
+  ],
+  "thietlap 430x932": [
+   "CHU-NHO #dblSeg small \"# đấu #\"",
+   "CHU-NHO #rulesSeg small \"Giao ăn\"",
+   "CHU-NHO #rulesSeg small \"Mọi pha\"",
+   "CHU-NHO #suProLock \"Pro đang khóa: vô địch G\""
+  ],
+  "thietlap 768x1024": [
+   "CHU-NHO #dblSeg small \"# đấu #\"",
+   "CHU-NHO #rulesSeg small \"Giao ăn\"",
+   "CHU-NHO #rulesSeg small \"Mọi pha\"",
+   "CHU-NHO #suProLock \"Pro đang khóa: vô địch G\""
+  ],
+  "thietlap 568x320": [
+   "CHU-CAT #suLevelHelp \"Thả nút khi vòng quanh b\"",
+   "CHU-NHO #dblSeg small \"# đấu #\"",
+   "CHU-NHO #rulesSeg small \"Giao ăn\"",
+   "CHU-NHO #rulesSeg small \"Mọi pha\"",
+   "CHU-NHO #suLevelHelp \"Thả nút khi vòng quanh b\""
+  ],
+  "thietlap 844x390": [
+   "CHU-NHO #dblSeg small \"# đấu #\"",
+   "CHU-NHO #rulesSeg small \"Giao ăn\"",
+   "CHU-NHO #rulesSeg small \"Mọi pha\"",
+   "CHU-NHO #suLevelHelp \"Thả nút khi vòng quanh b\"",
+   "CHU-NHO #suProLock \"Pro đang khóa: vô địch G\""
+  ],
+  "thietlap 1366x768": [
+   "CHU-NHO #dblSeg small \"# đấu #\"",
+   "CHU-NHO #rulesSeg small \"Giao ăn\"",
+   "CHU-NHO #rulesSeg small \"Mọi pha\"",
+   "CHU-NHO #suProLock \"Pro đang khóa: vô địch G\""
+  ],
+  "caidat 320x640": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings small \"Nhân vật: Tripo, VRoid. \""
+  ],
+  "caidat 390x844": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings small \"Nhân vật: Tripo, VRoid. \""
+  ],
+  "caidat 430x932": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings small \"Nhân vật: Tripo, VRoid. \""
+  ],
+  "caidat 768x1024": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings small \"Nhân vật: Tripo, VRoid. \""
+  ],
+  "caidat 568x320": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings small \"Nhân vật: Tripo, VRoid. \""
+  ],
+  "caidat 844x390": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings small \"Nhân vật: Tripo, VRoid. \""
+  ],
+  "caidat 1366x768": [
+   "CHAM-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings a \"CC BY-SA #.#\"",
+   "CHU-NHO #settings small \"Nhân vật: Tripo, VRoid. \""
+  ],
+  "tudo 320x640": [
+   "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
+   "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
+   "CHU-NHO #lkL button.slot \"Bóng\"",
+   "CHU-NHO #lkL button.slot \"Giày\"",
+   "CHU-NHO #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-NHO #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-NHO #lkL small \"Toàn diện\"",
+   "CHU-NHO #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkR button.slot \"Phụ kiện #\"",
+   "CHU-NHO #lkR button.slot \"Áo\""
+  ],
+  "tudo 390x844": [
+   "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
+   "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
+   "CHU-NHO #lkL button.slot \"Bóng\"",
+   "CHU-NHO #lkL button.slot \"Giày\"",
+   "CHU-NHO #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-NHO #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-NHO #lkL small \"Toàn diện\"",
+   "CHU-NHO #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkR button.slot \"Phụ kiện #\"",
+   "CHU-NHO #lkR button.slot \"Áo\""
+  ],
+  "tudo 430x932": [
+   "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
+   "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
+   "CHU-NHO #lkL button.slot \"Bóng\"",
+   "CHU-NHO #lkL button.slot \"Giày\"",
+   "CHU-NHO #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-NHO #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-NHO #lkL small \"Toàn diện\"",
+   "CHU-NHO #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkR button.slot \"Phụ kiện #\"",
+   "CHU-NHO #lkR button.slot \"Áo\""
+  ],
+  "tudo 768x1024": [
+   "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
+   "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
+   "CHU-NHO #lkL button.slot \"Bóng\"",
+   "CHU-NHO #lkL button.slot \"Giày\"",
+   "CHU-NHO #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-NHO #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-NHO #lkL small \"Toàn diện\"",
+   "CHU-NHO #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkR button.slot \"Phụ kiện #\"",
+   "CHU-NHO #lkR button.slot \"Áo\""
+  ],
+  "tudo 568x320": [
+   "CHU-BI-CHE #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-BI-CHE #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-BI-CHE #lkL small \"Vợt gỗ Classic\"",
+   "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
+   "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
+   "CHU-NHO #lkGrid span \"Khoảng Chuẩn +#%\"",
+   "CHU-NHO #lkGrid span \"Lực +#% · Khoảng Chuẩn +\"",
+   "CHU-NHO #lkGrid span \"Lực +#%\"",
+   "CHU-NHO #lkGrid span \"Tầm với +#%\"",
+   "CHU-NHO #lkGrid span \"Tốc độ chạy +#%\"",
+   "CHU-NHO #lkGrid span \"Vợt có sẵn\"",
+   "CHU-NHO #lkL button.slot \"Bóng\"",
+   "CHU-NHO #lkL button.slot \"Giày\"",
+   "CHU-NHO #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-NHO #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-NHO #lkL small \"Toàn diện\"",
+   "CHU-NHO #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkR button.slot \"Phụ kiện #\"",
+   "CHU-NHO #lkR button.slot \"Áo\""
+  ],
+  "tudo 844x390": [
+   "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
+   "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
+   "CHU-NHO #lkGrid span \"Khoảng Chuẩn +#%\"",
+   "CHU-NHO #lkGrid span \"Lực +#% · Khoảng Chuẩn +\"",
+   "CHU-NHO #lkGrid span \"Lực +#%\"",
+   "CHU-NHO #lkGrid span \"Tầm với +#%\"",
+   "CHU-NHO #lkGrid span \"Tốc độ chạy +#%\"",
+   "CHU-NHO #lkGrid span \"Vợt có sẵn\"",
+   "CHU-NHO #lkL button.slot \"Bóng\"",
+   "CHU-NHO #lkL button.slot \"Giày\"",
+   "CHU-NHO #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-NHO #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-NHO #lkL small \"Toàn diện\"",
+   "CHU-NHO #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkR button.slot \"Phụ kiện #\"",
+   "CHU-NHO #lkR button.slot \"Áo\""
+  ],
+  "tudo 1366x768": [
+   "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
+   "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
+   "CHU-NHO #lkL button.slot \"Bóng\"",
+   "CHU-NHO #lkL button.slot \"Giày\"",
+   "CHU-NHO #lkL button.slot \"Lối chơiToàn diện\"",
+   "CHU-NHO #lkL button.slot \"VợtVợt gỗ Classic\"",
+   "CHU-NHO #lkL small \"Toàn diện\"",
+   "CHU-NHO #lkL small \"Vợt gỗ Classic\"",
+   "CHU-NHO #lkR button.slot \"Phụ kiện #\"",
+   "CHU-NHO #lkR button.slot \"Áo\""
+  ],
+  "cuahang 568x320": [
+   "CHU-NHO #bal \"Xem thử\""
+  ],
+  "cuahang 844x390": [
+   "CHU-NHO #bal \"Xem thử\""
+  ],
+  "giaidau 320x640": [
+   "CHAM-NHO #tPath summary \"Xem bảng B, C, D\"",
+   "CHU-CAT #tPath b \"Người chơi mớiMoon\"",
+   "CHU-CAT #tPath small \"Moon\""
+  ],
+  "giaidau 390x844": [
+   "CHAM-NHO #tPath summary \"Xem bảng B, C, D\""
+  ],
+  "giaidau 430x932": [
+   "CHAM-NHO #tPath summary \"Xem bảng B, C, D\""
+  ],
+  "giaidau 768x1024": [
+   "CHAM-NHO #tPath summary \"Xem bảng B, C, D\""
+  ],
+  "giaidau 568x320": [
+   "CHAM-NHO #tPath summary \"Xem bảng B, C, D\""
+  ],
+  "giaidau 844x390": [
+   "CHAM-NHO #tPath summary \"Xem bảng B, C, D\""
+  ],
+  "giaidau 1366x768": [
+   "CHAM-NHO #tPath summary \"Xem bảng B, C, D\""
+  ],
+  "hocvien 320x640": [
+   "CHU-NHO #hvCap span \"Cơ bản\"",
+   "CHU-NHO #hvCap span \"Nâng cao\"",
+   "CHU-NHO #hvCap span \"Pro\"",
+   "CHU-NHO #hvCap span \"Trung cấp\"",
+   "CHU-NHO #hvCap span.nay \"Tập sự\""
+  ],
+  "hocvien 568x320": [
+   "CHU-NHO #hvCap span \"Cơ bản\"",
+   "CHU-NHO #hvCap span \"Nâng cao\"",
+   "CHU-NHO #hvCap span \"Pro\"",
+   "CHU-NHO #hvCap span \"Trung cấp\"",
+   "CHU-NHO #hvCap span.nay \"Tập sự\""
+  ],
+  "worldtour 390x844": [
+   "CHU-NHO #wtScreen small \"# danh hiệu\""
+  ],
+  "worldtour 430x932": [
+   "CHU-NHO #wtScreen small \"# danh hiệu\""
+  ],
+  "worldtour 768x1024": [
+   "CHU-NHO #wtScreen small \"# danh hiệu\""
+  ],
+  "worldtour 568x320": [
+   "CHU-CAT #wtScreen span \"Hà Nội\"",
+   "CHU-CAT #wtScreen span \"Hội An\"",
+   "CHU-CAT #wtScreen span \"TP.HCM\"",
+   "CHU-CAT #wtScreen span \"Đà Nẵng\"",
+   "CHU-DE #wtScreen b \"# / # · Hà Nội\"",
+   "CHU-DE #wtScreen em \"·\"",
+   "CHU-NHO #wtScreen small \"# danh hiệu\""
+  ],
+  "worldtour 844x390": [
+   "CHU-CAT #wtScreen span \"Hà Nội\"",
+   "CHU-CAT #wtScreen span \"Hội An\"",
+   "CHU-CAT #wtScreen span \"TP.HCM\"",
+   "CHU-CAT #wtScreen span \"Đà Nẵng\"",
+   "CHU-DE #wtScreen b \"# / # · Hà Nội\"",
+   "CHU-DE #wtScreen em \"·\"",
+   "CHU-NHO #wtScreen small \"# danh hiệu\""
+  ],
+  "worldtour 1366x768": [
+   "CHU-DE #wtScreen b \"PIK!\"",
+   "CHU-DE #wtScreen small \"PIK! ✦ MÙA # ✦\""
+  ],
+  "tran-giao 320x640": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #nA",
+   "CHU-NHO #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giao 390x844": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giao 430x932": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giao 768x1024": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-giao 568x320": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #nA",
+   "CHU-NHO #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giao 844x390": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #nA",
+   "CHU-NHO #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giao 1366x768": [
+   "CHU-CAT #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giuapha 320x640": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #nA",
+   "CHU-NHO #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giuapha 390x844": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giuapha 430x932": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giuapha 768x1024": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-giuapha 568x320": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #nA",
+   "CHU-NHO #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giuapha 844x390": [
+   "CHU-CAT #nP",
+   "CHU-NHO #callL",
+   "CHU-NHO #nA",
+   "CHU-NHO #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-giuapha 1366x768": [
+   "CHU-CAT #nP",
+   "CHU-NHO #pads small"
+  ],
+  "tran-tamdung 568x320": [
+   "CHAM-NHO #tgsP button.tg"
+  ],
+  "tran-tamdung 844x390": [
+   "CHAM-NHO #tgsP button.tg"
+  ],
+  "tran-ketqua 568x320": [
+   "CHU-NHO #oStats div"
+  ],
+  "tran-ketqua 844x390": [
+   "CHU-NHO #oStats div"
+  ],
+  "tran-hocchoi 320x640": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-hocchoi 390x844": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-hocchoi 430x932": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-hocchoi 768x1024": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-hocchoi 568x320": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-hocchoi 844x390": [
+   "CHU-NHO #pads small"
+  ],
+  "tran-hocchoi 1366x768": [
+   "CHU-NHO #pads small"
+  ]
+ }
+}
