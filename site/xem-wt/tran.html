@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>World Tour · luồng thật</title>
+<style>body{margin:0;background:#555}iframe{border:0;background:#fff;display:block}pre{background:#fff;margin:0;white-space:pre-wrap;font:13px monospace}</style><body><pre id="k">đang chạy</pre>
+<script type="module">
+// Luồng thật trong game (đồ họa 3D giả, Supabase giả): sảnh → Tour → phòng giải → trận → kết quả → Tour → nút Quay lại của máy → sảnh.
+// ?co=844x390,390x844  &dung=ketqua dừng ở màn kết quả để chụp ảnh. Cần site/xem/game.html (python3 scripts/tu-do/xem-dam-may/dung.py)
+const q = new URLSearchParams(location.search), wait = ms => new Promise(r => setTimeout(r, ms)), out = [], k = document.getElementById('k');
+const cho = async (f, t = 45000) => { const h = performance.now() + t; for (;;) { try { const v = f(); if (v) return v; } catch {} if (performance.now() > h) return null; await wait(100); } };
+import { doMan } from './do-man.mjs';
+for (const co of (q.get('co') || '844x390').split(',')) await (async () => {
+  const [w, h] = co.split('x').map(Number), f = document.createElement('iframe'); f.width = w; f.height = h; f.src = '/xem/game?x=1'; document.body.append(f);
+  const W = f.contentWindow, ghi = (n, ok, i) => { out.push(`${ok ? 'ĐẠT' : 'KHÔNG ĐẠT'} [${co}] ${n}${ok ? '' : ' ' + JSON.stringify(i)}`); };
+  const D = () => f.contentDocument, $ = s => D().querySelector(s), bam = s => $(s).click(), T = s => '#wtScreen ' + s;
+  try {
+    await cho(() => W.__pik && W.__pik.wt && $('#pcRoster button') && !$('#hTourSlot').disabled); await wait(400);
+    ghi('nút WORLD TOUR ở sảnh mở', !$('#hTourSlot').disabled); bam('#hTourSlot'); ghi('mở màn Tour', !!await cho(() => !$('#wtScreen').hidden && $(T('.pin'))));
+    const lui = async () => { W.dispatchEvent(new PopStateEvent('popstate')); await wait(150); };
+    bam(T('[data-action=list]')); bam(T('[data-action=room]')); ghi('Danh sách → Phòng giải', !!$(T('.wt-table')));
+    await lui(); ghi('nút Quay lại của máy: về đúng Danh sách', !!$(T('.wt-rows')) && !$('#wtScreen').hidden, $('#wtScreen').className);
+    bam(T('[data-event=cipu-open]')); bam(T('[data-char=moon]')); ghi('chọn tay vợt Moon', $(T('[data-char=moon]')).getAttribute('aria-pressed') === 'true');
+    bam(T('[data-action=start]'));
+    ghi('Bắt đầu giải → vào trận, màn Tour ẩn', !!await cho(() => W.__pik.wt.state().on && $('#wtScreen').hidden && !$('#hud').hidden && $('#loading').hidden), W.__pik.wt.state());
+    ghi('nhãn vòng đấu trong trận', /World Tour · Bán kết/.test($('#tourTag').textContent), $('#tourTag').textContent); await wait(500);
+    const m1 = new W.Function('g', 'return (' + doMan + ')(g)')('#hud'); ghi('bảng điểm trận không đè, không cắt', !m1.filter(x => /DE|CAT|CHE/.test(x.loai)).length, m1);
+    W.__pik.score([11, 5]); W.__pik.showOver(0); await wait(600);
+    const nut = [...D().querySelectorAll('#tourOver button')].map(b => b.textContent); ghi('màn hết trận: Vòng tiếp, Về World Tour', /Vòng tiếp: Chung kết/.test(nut[0]) && /Về World Tour/.test(nut[1]), nut);
+    const m2 = new W.Function('g', 'return (' + doMan + ')(g)')('#over'); ghi('màn hết trận không đè, không cắt, nút không khuất', !m2.filter(x => /DE|CAT|CHE|KHUAT/.test(x.loai)).length, m2);
+    if (q.get('dung') === 'ketqua') return;
+    D().querySelectorAll('#tourOver button')[1].click(); ghi('Về World Tour → trang kết quả 11 – 5', !!await cho(() => /11 – 5/.test($(T('.wt-finish')).textContent)));
+    bam(T('.wt-go')); ghi('phòng giải đang dở: Vào trận · Chung kết', /Vào trận · Chung kết/.test($(T('[data-action=play]'))?.textContent || ''));
+    bam(T('[data-action=play]')); ghi('đánh tiếp chung kết', !!await cho(() => W.__pik.wt.state().on && !$('#hud').hidden && $('#loading').hidden)); await wait(300);
+    W.__pik.score([11, 6]); W.__pik.showOver(0); await wait(400); [...D().querySelectorAll('#tourOver button')].pop().click();
+    ghi('vô địch: mở chặng 2', !!await cho(() => $(T('.wt-badge')) && $(T('.wt-nut [data-event=park-series]'))));
+    bam(T('.wt-nut [data-event=park-series]')); ghi('nút Đã mở → phòng giải Park Series', /Park Series/.test($(T('h2')).textContent));
+    await lui(); ghi('Quay lại → bản đồ', !!$(T('.pin'))); await lui(); await wait(300); ghi('Quay lại lần nữa → sảnh, không thoát game', $('#wtScreen').hidden && !$('#home').hidden);
+    ghi('sảnh cộng danh hiệu Tour', /World Tour 1/.test($('#hTitles').parentElement.title), $('#hTitles').parentElement.title);
+    ghi('không lỗi mã trang', !(W.__loi || []).length, W.__loi);
+  } catch (e) { ghi('dừng giữa chừng: ' + e.message, false); }
+  if (q.get('dung') !== 'ketqua') f.remove();
+})();
+k.textContent = out.sort().join('\n'); document.title = 'xong';
+</script>

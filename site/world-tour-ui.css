@@ -72,8 +72,8 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .vn .wt-san{--r:min(100cqw - 14px,100cqh*1.1765);width:var(--r);aspect-ratio:400/340;top:50%;left:calc(14px + (100cqw - 14px - var(--r))*.6);translate:0 -50%}
 .vn .wt-san::before,.vn .wt-san::after{content:"";position:absolute;inset:0;background:url(san/world-tour-vn.svg) center/100% 100% no-repeat}
 .vn .wt-san::after{z-index:1;background-image:url(san/world-tour-deco-vn.svg);pointer-events:none}
-/* thế giới: phủ kín khung, cắt bớt mép trống (hai cực, hai bên), không bao giờ cắt tới bốn thành phố */
-.world .wt-san{--r:min(max(100cqw,100cqh*1.449),100cqh*2.3,100cqw*1.14);width:var(--r);aspect-ratio:1000/690;left:50%;top:50%;translate:-50% -50%;background:url(san/world-tour-world.svg) center/100% 100%}
+/* thế giới: phủ kín khung, cắt bớt mép trống (hai cực, hai bên), mỗi bên nhiều nhất 3% nên la bàn và nhãn Tokyo còn nguyên */
+.world .wt-san{--r:min(max(100cqw,100cqh*1.449),100cqh*2.3,100cqw*1.06);width:var(--r);aspect-ratio:1000/690;left:50%;top:50%;translate:-50% -50%;background:url(san/world-tour-world.svg) center/100% 100%}
 /* trình duyệt cũ chưa có đơn vị cqh: giãn bản đồ theo khung */
 @supports not (width:1cqh){.wt-map .wt-san{inset:0;width:auto;height:100%;aspect-ratio:auto;translate:none}}
 .wt-san>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f4a43a;stroke-width:.7;stroke-dasharray:1.6 1.4}
