@@ -97,3 +97,5 @@ node scripts/mr-pick.mjs
 node scripts/bao-cao-loi-choi.mjs
 ```
 Khi đủ 864 và 272 dòng, lưu stdout của lệnh cuối thành docs/loi-choi-9.md. Nếu chưa đủ, lệnh báo số trận và tiến độ từng nhân vật.
+
+Đã đủ 864 + 272. Chạy thêm Su và Lan với 128 trận độc lập bằng LOCKER=repeat và OUT=docs/loi-choi-repeat.jsonl. Sau khi đủ cả ba tệp mới tạo báo cáo cuối. Đã điều chỉnh gợi ý Lynh về bộ chuẩn, script vẫn giữ lịch gợi ý ban đầu để đối chiếu.

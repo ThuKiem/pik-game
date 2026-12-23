@@ -55,3 +55,12 @@ for(const id of ids){
 out('\n## Kết quả chi tiết đợt đầu\n\nMỗi ô là tỷ lệ thắng pha trong 8 trận. Mẫu nhỏ, không dùng để xếp hạng tuyệt đối. Mô phỏng nhanh bỏ một phần hoạt ảnh. Máy bấm nút không đánh giá được lợi ích thị giác của vòng nhịp hiện sớm.\n');
 out('| Bộ | '+ids.map(id=>names[id].name).join(' | ')+' |\n|---|'+'---:|'.repeat(ids.length));
 for(const k of combos)out('| '+[label(k),...ids.map(id=>pct(group(all,id,k)))].join(' | ')+' |');
+const repeat=load('repeat','tips');
+assert.equal(repeat.length,128);
+out('\n## Kiểm tra thêm Su và Lan · 128 trận\n\nMỗi bộ gặp từng đối thủ đủ bốn tổ hợp luật và bên giao trước.\n');
+for(const id of ['su','lan']){
+ const a=group(repeat,id,base),b=group(repeat,id,tip(id));
+ for(const r of [a,b])assert.equal(new Set(r.map(t=>[t.ai,t.giao,t.rules].join('/'))).size,32);
+ assert.deepEqual(a.map(r=>r.seed).sort(),b.map(r=>r.seed).sort());
+ out('- '+names[id].name+' · '+wins(a)+'/32 → '+wins(b)+'/32, tỷ lệ thắng pha '+pct(a)+' → '+pct(b)+'.');
+}
