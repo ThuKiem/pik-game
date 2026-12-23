@@ -99,7 +99,7 @@ async function chucNang() {
 }
 
 async function coMan() {
-  const queue = [...SIZES];
+  const queue = [...SIZES, [820, 1180], [1024, 1366], [1920, 1080]]; // ba cỡ sau: màn được phóng to theo --tls
   await Promise.all([1, 2, 3].map(async () => { for (let size; (size = queue.shift());) {
     const srv = fakeServer(), uid = 'thu-' + size.join('x'), n = size.join('×'); stock(srv, uid);
     const { page, context, errs } = await openGame(env, srv, { uid, size });
@@ -110,6 +110,11 @@ async function coMan() {
       return { rong: document.documentElement.scrollWidth <= innerWidth + 1, over, luoi: Math.round(g.height), trong: Math.round(Math.min(g.bottom, innerHeight) - g.top), loc: Math.round(t.height) };
     });
     R.check(`${n}: Cửa hàng không tràn ngang, lưới thấy ít nhất 90 px`, s.rong && !s.over.length && s.trong >= 90, s);
+    const vua = await f.locator('body').evaluate(() => {
+      const g = document.querySelector('#grid'), cu = g.scrollTop; g.scrollTop = 1e6; const day = q => Math.round([...document.querySelectorAll(q)].pop().getBoundingClientRect().bottom);
+      const o = { man: innerHeight, trang: document.documentElement.scrollHeight, nut: day('#buyBtn'), monCuoi: day('#grid .item') }; g.scrollTop = cu; return o;
+    });
+    R.check(`${n}: Cửa hàng vừa chiều cao màn, thấy nút Thuê, cuộn tới được món cuối`, Math.max(vua.trang, vua.nut, vua.monCuoi) <= vua.man + 1, vua);
     const cuon = root => [...root.querySelectorAll('*')].filter(e => e.offsetWidth && getComputedStyle(e).scrollbarWidth !== 'none').length;
     const c = await f.locator('body').evaluate(() => { const thua = q => { const e = document.querySelector(q); return e.scrollHeight - e.clientHeight; }; return { cuon: [...document.body.querySelectorAll('*')].filter(e => e.offsetWidth && getComputedStyle(e).scrollbarWidth !== 'none').length, khung: Math.round(document.querySelector('aside').clientWidth - document.querySelector('.preview-stage').offsetWidth), nut: thua('.shop-actions'), the: [...document.querySelectorAll('.terms button')].filter(b => b.scrollWidth > b.clientWidth).length }; });
     R.check(`${n}: Cửa hàng không thanh cuộn, chữ và giá không bị cắt, khung nhân vật rộng hết ngang`, !c.cuon && c.nut <= 1 && !c.the && c.khung <= 2, c);

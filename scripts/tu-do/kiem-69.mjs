@@ -50,10 +50,11 @@ try{
  }
  assert.deepEqual(errs,[]);await context.close();
  const wear={tay:'bang-tay-doi',tui:'balo-vot',giay:'giay-vang-kim',vot:'vot-rong-vang',can:'quan-can-chanh',sticker:'sticker-tet',vet:'vet-sam-set',cham:'pock',bong:'bong-keo-hong'};
- for(const id of Object.values(wear))srv.give(uid,id);
+ // Từ v.227 hồ sơ máy chủ được ghép lên máy, nên lượt mặc đồ dùng tài khoản riêng chưa có hồ sơ.
+ const worn=uid+'-mac';for(const id of Object.values(wear))srv.give(worn,id);
  for(const equipped of [false,true]){
-   const seed=equipped?{pik_equip:{vot:'vot-go',pk:[],cosmetics:{owner:uid,v:1,byCharacter:{moon:wear},sets:{}}}}:{};
-   const start=Date.now(),run=await openGame(env,srv,{uid,seed});
+   const seed=equipped?{pik_equip:{vot:'vot-go',pk:[],cosmetics:{owner:worn,v:1,byCharacter:{moon:wear},sets:{}}}}:{};
+   const start=Date.now(),run=await openGame(env,srv,{uid:equipped?worn:uid,seed});
    await startMatch(run.page);const ms=Date.now()-start;
    const stats=await run.page.evaluate(async()=>{
     const raf=()=>new Promise(requestAnimationFrame);

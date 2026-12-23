@@ -40,6 +40,7 @@ Nhánh đã có bản chính v.230 (gồm #226, #227, #228, #230). Khi ghép, `a
 - Tranh toàn thân: `scripts/xoa-nen-sot.py` xóa nền trắng sót (kẽ tóc, kẽ tay), lấp khe giữa da và nét viền, vẽ bù mép váy Lan từng bị tẩy nhầm. Có tranh mới thì chạy theo thứ tự xóa nền, sửa giày, dọn áo; không chạy lại trên tranh đã dọn. Cần numpy, scipy, pillow, scikit-image, opencv-python-headless.
 - Chưa tạo ảnh riêng cho từng bộ. Chỉ cần khi bộ có kiểu dáng khác hẳn (cổ tàu, khóa kéo).
 - Lọc trong Tủ đồ: hai ô chọn Loại và Trạng thái như Cửa hàng, thay hàng nút phải vuốt ngang. Dấu ✓ sau tên loại là đang mặc món loại đó.
+- Chiều cao trong `site/fitting.css` phải tính bằng `var(--vh,1dvh)`, không dùng `100dvh` trực tiếp: từ v.228 cả màn được phóng to theo `--tls` trên máy tính bảng và máy tính, dùng `100dvh` thì giá và nút Thuê rơi ra ngoài màn. `kiem-giao-dien.mjs co-man` có thêm 820×1180, 1024×1366, 1920×1080 để bắt lỗi này.
 - Sticker: một hình trong bong bóng cạnh đầu nhân vật, không hiện cả tờ.
 
 ## Xem nhanh hai màn không cần WebGL

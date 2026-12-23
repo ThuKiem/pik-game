@@ -15,8 +15,8 @@ header #locker .portrait-bag{display:block;fill:none;stroke:currentColor;stroke-
 }
 body:has(#fitArt){overflow:hidden}
 main:has(#fitArt){
- height:100dvh;min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr);
- grid-template-rows:auto minmax(0,min(35%,100dvh - 340px)) auto minmax(0,1fr);gap:7px;padding:8px
+ height:calc(100*var(--vh,1dvh));min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(0,min(35%,100*var(--vh,1dvh) - 340px)) auto minmax(0,1fr);gap:7px;padding:8px
 }
 main:has(#fitArt) header{grid-row:1;grid-template-columns:auto 1fr auto;gap:10px}
 main:has(#fitArt) h1{text-align:left}
@@ -53,7 +53,7 @@ main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
 #locker:has(.lk-mau){overflow:hidden!important}
 #locker:has(.lk-mau)>.col{
  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto clamp(166px,29%,380px) minmax(0,1fr);
- height:100%!important;min-height:0!important;max-height:100dvh;overflow:hidden;gap:7px;padding:8px;box-sizing:border-box
+ height:100%!important;min-height:0!important;max-height:calc(100*var(--vh,1dvh));overflow:hidden;gap:7px;padding:8px;box-sizing:border-box
 }
 #locker:has(.lk-mau) .lk-hero{grid-area:2/1/3/2}
 #locker:has(.lk-mau) .lk-hero>:not(.fit-art,.wd-bar),#locker:has(.lk-mau) .lk-foot{display:none!important}
@@ -216,7 +216,7 @@ main:has(#fitArt) .shop-detail{
 }
 main:has(#fitArt) .shop-actions{
  grid-area:2/1/3/-1;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
- padding:6px;gap:5px;max-height:clamp(100px,20dvh,175px);overflow:auto;
+ padding:6px;gap:5px;max-height:clamp(100px,20*var(--vh,1dvh),175px);overflow:auto;
  border-top:1px solid #385373;text-align:center;align-items:center
 }
 .shop-actions :is(#info,#prog,#status,#confirm){grid-column:1/-1}
@@ -379,3 +379,7 @@ main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{width:44px;min-width:4
 main:has(#fitArt) #locker svg,#locker #lkToShop svg{width:24px;height:24px;stroke-width:2}
 main:has(#fitArt) header,#locker:has(.lk-mau)>.col>.lk-top{padding:2px 4px}
 @media(max-width:365px){main:has(#fitArt) .hdr-end{gap:4px}}
+/* Máy tính bảng dọc lớn: cột trái hẹp, ba thẻ giá một hàng, nút thuê hàng dưới. */
+@media(orientation:portrait) and (min-width:900px){
+ main:has(#fitArt) .shop-actions{grid-template-columns:minmax(0,1fr)}
+}
