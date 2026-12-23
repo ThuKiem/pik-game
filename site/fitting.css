@@ -297,7 +297,7 @@ main:has(#fitArt) nav button[aria-pressed=true],#locker.sp-sub.scr .lk-tabs butt
 #locker .wd .wd-filter{background:#091934}
 /* Lọc: viên thuốc, đang bật thì viền chanh */
 #locker .wd :is(.wd-sets button,.wd-filter select),main:has(#fitArt) #tools :is(input,select){
- border:1px solid var(--nut-vien);border-radius:22px;background-color:var(--nut);color:var(--nut-chu);box-shadow:none;
+ border:1px solid var(--nut-vien);border-radius:12px;background-color:var(--nut);color:var(--nut-chu);box-shadow:none;
  font:600 13px/1.25 "Be Vietnam Pro",sans-serif
 }
 main:has(#fitArt) #tools input{font-size:16px}
