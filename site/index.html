@@ -498,6 +498,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <link rel="stylesheet" href="sport-ui.css">
 <link rel="stylesheet" href="sanh-sport.css">
 <link rel="stylesheet" href="fonts/local.css">
+<link rel="stylesheet" href="nut-sanh.css">
 <link rel="stylesheet" href="sport-b.css">
 <link rel="stylesheet" href="sport-man-con.css">
 <link rel="stylesheet" href="hoc-vien.css">
@@ -4720,7 +4721,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 function toast8(t){const d=document.createElement('div');d.className='toast8 sp-toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)}
 $('tour').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="locker" hidden><div class="col">
- <div class="lk-top"><button class="rnd" id="lkBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lk-ttl">Tủ đồ</div><div class="wal" id="lkWal"></div></div>
+ <div class="lk-top"><button class="rnd" id="lkBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lk-ttl">Tủ đồ</div><div class="hdr-end"><div class="wal nut-sanh sao" id="lkWal" data-sao></div></div></div>
  <div class="lk-hero"><canvas class="fit-art" id="lkArt" role="img"></canvas><div class="wd-bar"></div></div>
  <div><div class="lk-tabs" role="radiogroup" aria-label="Mục trong Tủ đồ" id="lkTabs"></div>
  <div class="lk-panel"><div class="lk-grid" id="lkGrid"></div></div></div>
@@ -4735,7 +4736,7 @@ $('hWal').onclick=()=>{S8.tab='mau';lkBack='home';show('locker')};
 function renderWal(){if($('hStarVal')){const m=homeTopModel({prefsName:prefs.name,acc:null,charKey:pick.me,wallet,pend:STAR.pend});$('hStarVal').textContent=m.starsText;$('hStarPend').textContent=m.pendText;$('hStar').setAttribute('aria-label','Số Sao: '+m.starsText+(m.pendText?' ('+m.pendText+' chờ)':''));return}$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
 function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().filter(id=>id!=='vot-go'),s=statsOf(eqIds());
  tl.innerHTML=`<span>Vật phẩm</span><b>${ids.length?ids.length+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
-const LOAI8=[['all','Mọi loại'],['vot','Vợt'],['bong','Bóng'],['giay','Giày'],['ao','Áo'],['pk','Phụ kiện']],TT8=[['all','Mọi trạng thái'],['on','Đang dùng'],['own','Đã có'],['not','Chưa có']];
+const LOAI8=[['all','Chọn loại'],['vot','Vợt'],['bong','Bóng'],['giay','Giày'],['ao','Áo'],['pk','Phụ kiện']],TT8=[['all','Trạng thái'],['on','Đang dùng'],['own','Đã có'],['not','Chưa có']];
 const lkBar=(say,...nut)=>TD.fillBar($('locker').querySelector('.wd-bar'),say,...nut);
 // Hai hàng ô bên nhân vật ở thẻ Vật phẩm và Lối chơi: đồ có chỉ số đang mang. Bấm ô để tới đúng loại.
 function lkOVatPham(){const e=S8.equip,b=lcBuild(),toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg='';S8.xem=null;if(loai){S8.loai=S8.loai===loai&&lkCu==='do'?'all':loai;S8.filt='all';$('lkGrid').scrollTop=0}renderLocker()};
@@ -6273,7 +6274,7 @@ function xhProfile(){
   const season=p.season,stats=p.season_stats,next=p.next_tier,s=p.stars;
   const title=put(box,'div','','xhRow');
   put(title,'strong',season?.name||'Ngoài mùa giải');
-  put(title,'span','★ '+s.balance,'xhBalance');
+  {const e=put(title,'span',formatStars(s.balance),'xhBalance nut-sanh sao');e.dataset.sao='';e.setAttribute('aria-label',s.balance+' Sao')}
   const rank=put(box,'div','','xhRank');
   put(rank,'span','★','xhMedal');
   put(rank,'b',tier(p.tier)+' · '+p.mmr+' MMR');
@@ -6343,7 +6344,7 @@ if(XH.url){
 .xhCard{background:linear-gradient(150deg,#fff4c6,#fffdf7 68%);text-align:center}
 .xhRow,.xhRank{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .xhRank{justify-content:center;font:800 24px/1.1 'Baloo 2',system-ui;margin:6px auto}
-.xhBalance,.xhNotice{background:#ffea98;border-radius:10px;padding:4px 10px}
+.xhNotice{background:#ffea98;border-radius:10px;padding:4px 10px}
 .xhMedal{background:#ffd449;border:3px solid #b57412;box-shadow:inset 0 0 0 3px #ffe69d,0 2px #20283c;color:#73440d;border-radius:50%;width:42px;line-height:36px}
 .xhCard progress{width:100%;height:13px;accent-color:#098776}
 .xhSmall{font-size:13px;color:#505971;margin:4px 0 8px}
@@ -7004,7 +7005,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   })
  })).then(w=>kho=w).catch(e=>{wardrobe=null;throw e});
  const shopLink=$('hShop').cloneNode(true);
- shopLink.id='lkToShop';shopLink.className='fit-link';shopLink.onclick=()=>{pane.focusItem=$('lkGrid').querySelector('.wd')?.dataset.trial||null;$('hShop').click()};
+ shopLink.id='lkToShop';shopLink.className='fit-link nut-sanh shop';shopLink.onclick=()=>{pane.focusItem=$('lkGrid').querySelector('.wd')?.dataset.trial||null;$('hShop').click()};
  $('lkWal').after(shopLink);
  const priorShop=$('hShop').onclick;
  $('hShop').onclick=e=>{

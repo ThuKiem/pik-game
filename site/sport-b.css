@@ -461,12 +461,14 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home #hStar{min-width:clamp(60px,calc(18*var(--vw,1vw)),94px);color:#ffd729}
  #home.sp-home #hStar #hStarVal{font:800 clamp(13px,calc(3.8*var(--vw,1vw)),19px)/1 "Be Vietnam Pro",sans-serif;letter-spacing:0}
  #home.sp-home #hWal.sp-wardrobe{min-width:clamp(62px,calc(17.5*var(--vw,1vw)),94px);color:#ebffca}
- #home.sp-home #hWal.sp-wardrobe::before{background:linear-gradient(125deg,#263f13,#111f1b 70%);border:1.5px solid #aff331;box-shadow:inset 0 1px #d2ff4955}
+ #home.sp-home #hWal.sp-wardrobe::before{background:var(--ns-tudo-nen);border-color:var(--ns-tudo-vien);box-shadow:inset 0 1px var(--ns-tudo-sang)}
+ #home.sp-home #hStar::before{background:var(--ns-sao-nen);border-color:var(--ns-sao-vien);box-shadow:inset 0 1px var(--ns-sao-sang)}
+ #home.sp-home #hStar:hover::before{background:var(--ns-sao-nen2);border-color:var(--ns-sao-vien2)}
  #home.sp-home #hWal.sp-wardrobe span{color:#ebffca!important;font:800 clamp(12px,calc(3.55*var(--vw,1vw)),18px)/1 "Be Vietnam Pro",sans-serif}
  #home.sp-home #hStar .portrait-star,#home.sp-home #hWal.sp-wardrobe .portrait-bag{display:block;flex:none;width:clamp(15px,calc(4.3*var(--vw,1vw)),22px);height:auto;stroke:none}
  #home.sp-home #hStar .portrait-star{filter:drop-shadow(0 1px 1px #a96700)}
  #home.sp-home #hWal.sp-wardrobe .portrait-bag{fill:none;stroke:#bbfd40;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
- #home.sp-home #hWal.sp-wardrobe:hover::before{background:linear-gradient(125deg,#39561a,#192b1e 70%);border-color:#d2ff49}
+ #home.sp-home #hWal.sp-wardrobe:hover::before{background:var(--ns-tudo-nen2);border-color:var(--ns-tudo-vien2)}
  #home.sp-home #hWal.sp-wardrobe:focus-visible{outline:2px solid #bbfd40;outline-offset:2px}
  #home.sp-home #hWal.sp-wardrobe:active{transform:translateY(1px)}
  #home.sp-home #hSet.sp-set{width:44px;height:44px;color:#a7d5f7;padding:0;border:none;background:transparent;box-shadow:none}
@@ -629,11 +631,11 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 
 /* Trung 19/12: nút Cửa hàng cạnh Tủ đồ. Màn dọc: hai ô chỉ có biểu tượng. Màn ngang: Tủ đồ giữ nguyên, Cửa hàng có chữ. */
 #home.sp-home #hShop.sp-shop{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 9px;background:none;border:0;box-shadow:none;color:#fff1c4;cursor:pointer;flex:none}
-#home.sp-home #hShop.sp-shop::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,calc(7.2*var(--vw,1vw)),37px);box-sizing:border-box;background:linear-gradient(125deg,#3a2c0c,#1b1a1c 70%);border:1.5px solid #e9ad2c;border-radius:5px;z-index:-1;pointer-events:none;box-shadow:inset 0 1px #ffd76a55}
+#home.sp-home #hShop.sp-shop::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,calc(7.2*var(--vw,1vw)),37px);box-sizing:border-box;background:var(--ns-shop-nen);border:1.5px solid var(--ns-shop-vien);border-radius:5px;z-index:-1;pointer-events:none;box-shadow:inset 0 1px var(--ns-shop-sang)}
 #home.sp-home #hShop.sp-shop svg{display:block;flex:none;width:clamp(16px,calc(4.6*var(--vw,1vw)),22px);height:auto;fill:none;stroke:#ffc83d;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #home.sp-home #hShop.sp-shop svg circle{fill:#ffc83d}
 #home.sp-home #hShop.sp-shop span{font:800 clamp(12px,calc(3.55*var(--vw,1vw)),18px)/1 "Be Vietnam Pro",sans-serif;white-space:nowrap}
-#home.sp-home #hShop.sp-shop:hover::before{background:linear-gradient(125deg,#4b3910,#25221f 70%);border-color:#ffd25a}
+#home.sp-home #hShop.sp-shop:hover::before{background:var(--ns-shop-nen2);border-color:var(--ns-shop-vien2)}
 #home.sp-home #hShop.sp-shop:focus-visible{outline:2px solid #ffc83d;outline-offset:2px}
 #home.sp-home #hShop.sp-shop:active{transform:translateY(1px)}
 @media(orientation:portrait){
