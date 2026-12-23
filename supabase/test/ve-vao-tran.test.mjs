@@ -117,4 +117,14 @@ test('vé vào trận ký trên cơ sở dữ liệu', { skip }, async t => {
     assert.throws(() => verifyTicket(old, KEY2, 'ranked'), /chữ ký/);
     assert.equal(verifyTicket((await getTicket(u)).ticket, KEY2, 'ranked').sub, u);
   });
+
+  await t.test('tắt khẩn cấp rồi mở lại: tắt thì không cấp vé, chạy lại hai lần vẫn vậy; mở lại thì cấp vé, khóa giữ nguyên', async () => {
+    const u = await user();
+    for (let i = 0; i < 2; i++) { const r = await psql(['-d', DB, '-f', 'supabase/tat-online.sql']); assert.equal(r.code, 0, r.err); assert.match(r.out, /đã tắt/); }
+    await bad('authenticated', u, `select public.pik_match_ticket();`, /permission denied/);
+    await bad('authenticated', u, `select public.pik_match_ticket('doi_ban');`, /permission denied/);
+    const r = await psql(['-d', DB, '-f', 'supabase/mo-online.sql']); assert.equal(r.code, 0, r.err); assert.match(r.out, /đã mở/);
+    assert.equal(verifyTicket((await getTicket(u)).ticket, KEY + '-moi', 'ranked').sub, u);
+    await bad('anon', null, `select public.pik_match_ticket();`, /permission denied/);
+  });
 });
