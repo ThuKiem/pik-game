@@ -1,5 +1,6 @@
 import {tintPixels} from './outfit.mjs';
 import {catalog} from './shop-catalog.mjs';
+import {itemName} from './shop-art.mjs';
 
 // Điểm neo trên tám tranh toàn thân gốc, theo lưới 250 × 320.
 const anchors={
@@ -89,5 +90,5 @@ export async function portrait(canvas,key,items={},base={}){
  cell(fx,effects.indexOf(items.cham),3,py+29,39);
  for(const [slot,y] of [['sticker',8],['mung',60],['giao',107],['intro',244]])cell(pose,poses.indexOf(items[slot]),3,y,44);
  canvas.dataset.ready=key;
- canvas.setAttribute('aria-label',[key,...Object.values(items).map(id=>catalog.find(i=>i.id===id)?.name)].filter(Boolean).join(' · '));
+ canvas.setAttribute('aria-label',[key,...Object.values(items).map(id=>{const i=catalog.find(i=>i.id===id);return i&&itemName(i)})].filter(Boolean).join(' · '));
 }

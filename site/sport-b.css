@@ -332,7 +332,7 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home.sp-home .sp-card .sp-card-ttl {font-size:12px}
 }
 @media(orientation:landscape) {
- #home.sp-home {background:linear-gradient(90deg,transparent 31%,#06152b 52%),url(san/park-sun.webp) left center/52% 100% no-repeat}
+ #home.sp-home {background:linear-gradient(90deg,transparent 31%,#06152b 52%),url(san/park-sun-ngang.webp) calc(26vw - 81.6dvh) center/auto 100% no-repeat}
  #home.sp-home .sp-char-ctl {min-width:0;flex:1}
 }
 @media(orientation:landscape) and (max-height:540px) {
@@ -347,7 +347,7 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home.sp-home .sp-cta-ic {width:23px;height:23px;padding:2px}
 }
 @media(min-width:900px) and (min-height:541px) {
- #home.sp-home {background:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580),url(san/park-sun.webp) center/100% 100%}
+ #home.sp-home {background:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580),url(san/park-sun-ngang.webp) calc(44vw - max(57vw,82.5dvh)) 100%/max(114vw,165dvh) auto no-repeat}
 }
 @media(orientation:portrait) {
  #hud .mid {margin-inline:4px;background:#0b192fe8}
@@ -558,7 +558,7 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home .sp-actions{padding:6px}
 }
 @media(orientation:portrait) and (min-width:600px){
- #home.sp-home{--sp-max-w:560px;background:linear-gradient(transparent 55%,#0a38242b 75%,#061729ad),url(san/park-sun.webp) center/100% 100% no-repeat}
+ #home.sp-home{--sp-max-w:560px;background:linear-gradient(transparent 55%,#0a38242b 75%,#061729ad),url(san/park-sun.webp) center/cover no-repeat}
  #home.sp-home .sp-actions{padding:14px;gap:10px}
  #home.sp-home .sp-card{min-height:64px;padding:10px}
  #home.sp-home .sp-card .sp-card-ttl{font-size:17px}
@@ -570,7 +570,7 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home .sp-hero{max-height:none;height:auto}
 }
 @media(orientation:landscape) and (min-height:541px) and (max-width:899px){
- #home.sp-home{--sp-max-w:100%;background:linear-gradient(90deg,transparent 40%,#06152b 64%),url(san/park-sun.webp) left center/65% 100% no-repeat}
+ #home.sp-home{--sp-max-w:100%;background:linear-gradient(90deg,transparent 40%,#06152b 64%),url(san/park-sun-ngang.webp) calc(22vw - 81.6dvh) center/auto 100% no-repeat}
  #home.sp-home .sp-main{display:grid;grid-template-columns:44fr 56fr;gap:10px}
  #home.sp-home .sp-hero{min-width:0}
 }

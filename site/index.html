@@ -7078,7 +7078,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   const fail=()=>{panel.textContent='Chưa mở được phần Ngoại hình. ';const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>renderLocker();panel.append(b)};
   Promise.all([loadWardrobe(),import('./wardrobe-ui.mjs')]).then(([w,ui])=>{
    if(focusKit){ui.focusItem(focusKit);focusKit=null}
-   return ui.renderWardrobe(panel,{w,key,art,guest:!owner,colors:looks[key],name:CH[key].name,
+   return ui.renderWardrobe(panel,{w,key,art,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),
     active:()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid(),
     siblings:()=>[...box.children].filter(e=>e!==panel),
     });

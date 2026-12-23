@@ -1,4 +1,4 @@
-import {catalog} from './shop-catalog.mjs';
+import {catalog, dailyIds, quote} from './shop-catalog.mjs';
 
 export const outfits = catalog.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
@@ -46,7 +46,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
       if (request !== pending || owner !== uid()) return false;
       if (!Number.isFinite(data?.now) || !Array.isArray(data.inventory)) throw Error('inventory');
       const entries = new Map(data.inventory.filter(e => known(e?.id)).map(e => [e.id, e]));
-      snapshot = {owner, entries, at: now(), server: data.now};
+      snapshot = {owner, entries, at: now(), server: data.now, deals: data.deals?.ids, catalog: data.catalog};
       return true;
     }).catch(() => {
       if (pending === request) snapshot = undefined;
@@ -62,6 +62,16 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     if (e.active === false || !Number.isFinite(e.expiresAt) || remaining <= 0)
       return {allowed:false, label:'Hết hạn'};
     return {allowed:true, label:'Còn '+Math.ceil(remaining/86400000)+' ngày'};
+  }
+  // Giá thuê 7 ngày để xem trước. Cửa hàng vẫn hỏi lại máy chủ khi thuê. Mã chưa mở bán trả về null.
+  function price(id) {
+    const s = current(), i = catalog.findIndex(x => x.id === id);
+    if (i < 0 || (catalog.length === 69 && i >= 30)) return null;
+    const row = Array.isArray(s?.catalog) && s.catalog.find(x => x?.id === id);
+    const item = Number.isFinite(row?.week) && Number.isFinite(row?.buy) ? row : catalog[i];
+    const t = s ? s.server + Math.max(0, now() - s.at) : now();
+    const q = quote(item, 'week', t, Array.isArray(s?.deals) ? s.deals : dailyIds(t), s?.entries.get(id) || {});
+    return q && {cost: q.cost, discount: q.discount, permanent: q.permanent};
   }
   function selected(key) {
     const pref = equipment().outfits;
@@ -171,5 +181,5 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     if (!Object.keys(wearing(key)).length || !await refresh() || owner !== uid()) return {};
     return active(key);
   }
-  return {refresh, invalidate, status, selected, equip, match, wearing, active, put, undo, canUndo, clear, sets, saveSet, applySet, matchAll};
+  return {refresh, invalidate, status, price, selected, equip, match, wearing, active, put, undo, canUndo, clear, sets, saveSet, applySet, matchAll};
 }

@@ -62,15 +62,15 @@ async function chucNang() {
   await openLocker(page, f);
   await page.locator('.wd [data-f=slot-all]').click();
   // Tủ đồ: mặc, tháo, hoàn tác
-  const it = id => page.locator(`.wd-grid button[data-id="${id}"]`), wdNote = () => page.locator('.wd > .wd-note').innerText();
+  const it = id => page.locator(`.wd-grid button[data-id="${id}"]`);
   await it('vot-la-dua').click(); await it('giay-trang-tinh').click();
   R.check('mặc hai món, lưu đúng ô', JSON.stringify(await saved(page)) === JSON.stringify({ vot: 'vot-la-dua', giay: 'giay-trang-tinh' }), await saved(page));
-  await page.locator('.wd [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).giay);
+  await page.locator('.wd-bar [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).giay);
   await it('giay-trang-tinh').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
   // Bộ đã lưu
   await page.locator('.wd [data-f=set0]').click(); await page.locator('.wd-set input').fill('Đi biển'); await page.locator('.wd-set button').first().click();
   R.check('lưu bộ có tên', await page.locator('.wd [data-f=set0]').innerText() === 'Đi biển');
-  await page.locator('.wd [data-f=reset]').click(); R.check('về mặc định tháo hết', !Object.keys(await saved(page)).length);
+  await page.locator('.wd-bar [data-f=reset]').click(); R.check('về mặc định tháo hết', !Object.keys(await saved(page)).length);
   await page.locator('.wd-set button', { hasText: 'Mặc bộ này' }).click(); R.check('mặc lại bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && (await saved(page)).giay === 'giay-trang-tinh');
   await page.screenshot({ path: join(dir, 'tu-do-bo-da-luu.png') });
   // Trạng thái
@@ -83,7 +83,11 @@ async function chucNang() {
   await page.reload(); await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick);
   R.check('tải lại trang vẫn còn đồ và bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && await page.evaluate(() => JSON.parse(localStorage.getItem('pik_equip')).cosmetics.sets.moon[0].name) === 'Đi biển');
   // Món chưa có: từ Tủ đồ sang đúng món ở Cửa hàng
-  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot-all]').click(); await it('vot-song-dien').click(); R.check('thử tại chỗ, không ghi thiết bị',await it('vot-song-dien').evaluate(e=>e.classList.contains('trying')) && (await saved(page)).vot==='vot-la-dua'); await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview');
+  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot-all]').click(); await it('vot-song-dien').click(); R.check('thử tại chỗ, không ghi thiết bị',await it('vot-song-dien').evaluate(e=>e.classList.contains('trying')) && (await saved(page)).vot==='vot-la-dua');
+  const bar = await page.locator('.wd-bar').innerText(); R.check('đang thử thì thấy tên, giá và nút thuê dưới nhân vật', /Đang thử Vợt Sóng điện/.test(bar) && /★\s\d+ \/ 7\sngày/.test(bar) && await page.locator('.wd-bar [data-f=rent]').isVisible(), bar);
+  const mau = id => it(id).evaluate(e => getComputedStyle(e).borderTopColor + getComputedStyle(e).borderTopStyle); R.check('đang dùng và đang thử khác viền', await mau('vot-la-dua') !== await mau('vot-song-dien'));
+  await page.locator('.wd-bar [data-f=reset]').click(); R.check('Bỏ thử về món đang mặc', !await page.locator('.wd-grid .trying').count() && (await saved(page)).vot === 'vot-la-dua');
+  await it('vot-song-dien').click(); await page.locator('.wd-bar [data-f=rent]').click(); f = page.frameLocator('#shopPreview');
   await f.locator('#grid .item[aria-pressed=true]').waitFor(); R.check('món chưa có mở đúng món ở Cửa hàng', await f.locator('#grid .item[aria-pressed=true]').getAttribute('data-id') === 'vot-song-dien');
   // Lỗi mạng
   await openLocker(page, f); srv.down = true; await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview');
@@ -106,7 +110,11 @@ async function coMan() {
       return { rong: document.documentElement.scrollWidth <= innerWidth + 1, over, luoi: Math.round(g.height), trong: Math.round(Math.min(g.bottom, innerHeight) - g.top), loc: Math.round(t.height) };
     });
     R.check(`${n}: Cửa hàng không tràn ngang, lưới thấy ít nhất 90 px`, s.rong && !s.over.length && s.trong >= 90, s);
-    await openLocker(page, f); await page.waitForTimeout(400); await page.screenshot({ path: join(dir, `tu-do-${size.join('x')}.png`) });
+    const cuon = root => [...root.querySelectorAll('*')].filter(e => e.offsetWidth && getComputedStyle(e).scrollbarWidth !== 'none').length;
+    const c = await f.locator('body').evaluate(() => { const thua = q => { const e = document.querySelector(q); return e.scrollHeight - e.clientHeight; }; return { cuon: [...document.body.querySelectorAll('*')].filter(e => e.offsetWidth && getComputedStyle(e).scrollbarWidth !== 'none').length, khung: Math.round(document.querySelector('aside').clientWidth - document.querySelector('.preview-stage').offsetWidth), nut: thua('.shop-actions'), the: [...document.querySelectorAll('.terms button')].filter(b => b.scrollWidth > b.clientWidth).length }; });
+    R.check(`${n}: Cửa hàng không thanh cuộn, chữ và giá không bị cắt, khung nhân vật rộng hết ngang`, !c.cuon && c.nut <= 1 && !c.the && c.khung <= 2, c);
+    await openLocker(page, f); await page.waitForTimeout(400);
+    R.check(`${n}: Tủ đồ không thanh cuộn`, !await page.locator('#locker').evaluate(cuon)); await page.screenshot({ path: join(dir, `tu-do-${size.join('x')}.png`) });
     const l = await page.evaluate(() => { const w = document.querySelector('.wd'), r = w.getBoundingClientRect(); const over = [...w.querySelectorAll('button,select')].filter(e => !e.closest('.wd-slots')).filter(e => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.height < 43.5; }).map(e => e.textContent.slice(0, 30)); return { over, vua: r.left >= -1 && r.right <= innerWidth + 1, rong: Math.round(r.width) }; });
     R.check(`${n}: Tủ đồ không tràn, vùng chạm từ 44 px`, l.vua && !l.over.length, l);
     R.check(`${n}: không có lỗi trang`, !errs.length, errs); await context.close();

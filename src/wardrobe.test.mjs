@@ -101,3 +101,16 @@ test('Hồ sơ hỏng, tài khoản khác hoặc khách không dùng được đ
  state.user='b';assert.deepEqual(w.wearing('moon'),{});assert.deepEqual(await w.matchAll('moon'),{});
  state.user=null;assert.equal(w.put('moon','vot','vot-la-dua'),false);assert.equal(w.clear('moon'),false);assert.equal(w.saveSet('moon',0,'x'),false);
 });
+
+test('Giá xem trước lấy ưu đãi và giá máy chủ, không trả giá món đã có', async () => {
+  const now = 1.8e12, eq = {};
+  const w = createWardrobe({ uid: () => 'a', now: () => now, equipment: () => eq, save() {}, read: async () => ({
+    now, inventory: [{ id: 'vot-la-dua', permanent: true }], deals: { ids: ['bo-neon-dem'] }, catalog: [{ id: 'bo-neon-dem', week: 500, month: 1000, buy: 3000 }] }) });
+  await w.refresh();
+  assert.deepEqual(w.price('bo-neon-dem'), { cost: 400, discount: 20, permanent: false });
+  assert.equal(w.price('bo-pho-den-long').cost, 350);
+  assert.equal(w.price('vot-la-dua'), null);
+  assert.equal(w.price('khong-co'), null);
+  const khach = createWardrobe({ uid: () => null, now: () => now, equipment: () => eq, save() {}, read: async () => ({}) });
+  assert.ok(khach.price('bo-pho-den-long').cost > 0);
+});

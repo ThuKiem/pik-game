@@ -42,3 +42,11 @@ export function gridKeys(grid, selector = 'button') {
     next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest' });
   });
 }
+// Tên hiển thị chung cho Tủ đồ và Cửa hàng. Tên trong danh mục và ID giữ nguyên.
+const shortNames = new Map([
+  ['bo-mua-nhiet-doi', 'Bộ Nhiệt đới'],
+  ['bo-san-co-co-dien', 'Bộ Cổ điển'],
+  ['bo-neon-dem', 'Bộ Neon'],
+  ['bo-pho-den-long', 'Bộ Đèn lồng'],
+]);
+export const itemName = item => shortNames.get(item.id) ?? item.name;
