@@ -31,7 +31,7 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | U2 | P2 | Lời dẫn, tên gọi, metadata, bảng mã tên | Chờ kiểm |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chờ chốt Gợi ý lần sau | Revert PR |
 | H1 | P1 | Đếm và giảm số lần vẽ sảnh tĩnh | Chờ kiểm |  | [Đợt 08](dot-08-do-hoa.md) | Chưa đo điện thoại thật | Revert PR |
 | H2 | P1 | Trần độ phân giải, đo trước khi đổi | Bị chặn |  | [Đợt 08](dot-08-do-hoa.md) | Chế độ đo đã có, cần số đo điện thoại thật để đổi mặc định | Revert PR |
-| H3 | P1 | Tải sân từng phần sau công tắc | Chưa làm |  |  | Chờ Trung chốt cam kết offline |  |
+| H3 | P1 | Tải sân từng phần sau công tắc | Chờ quyết định |  | [Đợt 10](dot-10-tai-san.md) | Bản thử tắt sẵn; chờ Trung chốt cam kết offline | Revert PR |
 | H4 | P1 | Danh sách loại khỏi gói phân phối | Chờ kiểm | T1 | [Đợt 09](dot-09-dong-goi.md) | Chưa cài APK lên máy thật | Revert PR |
 | H5 | P2 | Đo dung lượng truyền và thời gian vào chơi | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Số đo máy ảo | Revert PR |
 | H6 | P2 | Thử nén một sân, so chất lượng | Chờ quyết định |  | [Đợt 09](dot-09-dong-goi.md) | Trung chọn có đổi sang AVIF không | Revert PR |

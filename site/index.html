@@ -1005,7 +1005,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.213</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.214</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -5202,8 +5202,24 @@ function courtUI(){const k=myCourt();
  $('setup').style.setProperty('--court-img','url("courts/'+k+'.jpg")')}
 function renderCourtPick(){const L=$('cpL');L.innerHTML='';
  for(const[k,v]of Object.entries(COURTS_INFO)){const b=document.createElement('button');b.setAttribute('aria-pressed',k===myCourt());
-  b.innerHTML=`<img alt="" src="courts/${k}.jpg"><span><b>${v.ic} ${v.name}</b><small>${v.sub}</small></span>`;
-  b.onclick=()=>{prefs.court=k;savePrefs();courtUI();$('courtPick').hidden=true};L.append(b)}}
+  const thieu=SG.thu()&&SG.doc()&&!SG.co(k);
+  b.innerHTML=`<img alt="" src="courts/${k}.jpg"><span><b>${v.ic} ${v.name}</b><small>${thieu?(navigator.onLine?'Chưa tải, sẽ tải khi chọn':'Chưa tải. Mất mạng thì sân hiện đơn giản'):v.sub}</small></span>`;
+  b.onclick=()=>{prefs.court=k;savePrefs();courtUI();SG.them(k);$('courtPick').hidden=true};L.append(b)}}
+// ---- Tải sân từng phần (H3, FIX-197): bản thử, chỉ hiện khi mở game một lần với ?thu=san (tắt: ?thu=0). Mặc định vẫn tải đủ 11 sân.
+// Phần tải và kiểm bản nằm ở ngoai-tuyen.js; ở đây chỉ ghi lựa chọn và hiện trạng thái.
+{const m=/[?&]thu=(san|0)/.exec(location.search);if(m){if(m[1]==='san')LS.set('pik_thu_san',1);else{store&&store.removeItem('pik_thu_san');store&&store.removeItem('pik_san_goi')}}}
+const SG={thu:()=>!!LS.get('pik_thu_san',0)&&!!window.PIK_NGOAI_TUYEN,doc:()=>{const g=LS.get('pik_san_goi',null);return g&&g.che==='chon'&&Array.isArray(g.san)?g:null},
+ ghi(g){if(g)LS.set('pik_san_goi',g);else store&&store.removeItem('pik_san_goi');window.PIK_NGOAI_TUYEN.chay();sgUI()},
+ them(k){const g=SG.doc(),t=TRANH_SAN[k];if(SG.thu()&&g&&t&&!g.san.includes(t)){g.san.push(t);SG.ghi(g)}},
+ co(k){const x=(window.PIK_NGOAI_TUYEN.san||[]).find(x=>x.ten===TRANH_SAN[k]);return !x||x.co}};
+function sgKe(){const s=[TRANH_SAN[myCourt()]];try{const w=WTX.sum,e=w&&w.events.find(x=>x.id===(w.activeEventId||w.nextEventId));if(e&&TRANH_SAN[e.court])s.push(TRANH_SAN[e.court])}catch(e){loiGhi('san-goi',e)}return s.filter(Boolean)}
+function sgUI(){let b=$('bSanGoi');if(!SG.thu()){if(b)b.parentNode.remove();return}
+ if(!b){$('displaySwitches').insertAdjacentHTML('beforebegin','<div class="sgoi"><button id="bSanGoi"></button><button id="bSanHet" hidden></button></div>');b=$('bSanGoi');
+  b.onclick=()=>SG.ghi(SG.doc()?null:{che:'chon',san:sgKe()});$('bSanHet').onclick=()=>SG.ghi({che:'chon',san:Object.values(TRANH_SAN)})}
+ const g=SG.doc(),ds=window.PIK_NGOAI_TUYEN.san||[],con=ds.filter(x=>!x.co),mb=l=>Math.round(l.reduce((s,x)=>s+x.byte,0)/1048576);
+ b.textContent='Sân chơi offline: '+(g?'chỉ sân hay chơi':'đủ 11 sân')+(ds.length?' ('+(ds.length-con.length)+'/'+ds.length+' đã tải)':'');
+ $('bSanHet').hidden=!g||!con.length;$('bSanHet').textContent='Tải tất cả sân, thêm '+mb(con)+' MB'}
+$('hSet').addEventListener('click',()=>sgUI());setInterval(()=>{if(!$('settings').hidden)sgUI()},1500);
 $('bCourt').onclick=()=>{renderCourtPick();$('courtPick').hidden=false};$('cpX').onclick=()=>{$('courtPick').hidden=true};
 courtUI();
 // biểu tượng nhân vật (Gemini) cạnh tên trên bảng tỉ số
