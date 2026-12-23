@@ -19,12 +19,13 @@
     <button id="untry" type="button" aria-label="Bỏ thử" title="Bỏ thử">↶</button>
    </div>
    <div class="fit-detail"><div class="shop-detail">
+    <span id="itemArt" class="art" aria-hidden="true"></span>
     <div id="kind"></div>
     <h2></h2>
-    <div id="prog" hidden></div>
-    <small id="info"></small>
    </div>
    <div class="shop-actions">
+    <div id="prog" hidden></div>
+    <small id="info"></small>
     <div class="terms" role="group" aria-label="Thời hạn"></div>
     <button id="buyBtn"></button>
     <div id="confirm" hidden>
@@ -177,7 +178,8 @@ function render(){
  const isDeal=deals.includes(selected.id);
  renderLocker(selected,st);
 
- el('#kind').textContent=selected.group+(isDeal?' · Giảm '+(shop.state.deals?.pct||20)+'%':'');
+ el('#kind').textContent=selected.group;
+ art(el('#itemArt'),selected);
  el('h2').textContent=itemName(selected);
  el('.preview-stage').hidden=false;
  preview(selected);
@@ -196,7 +198,7 @@ function render(){
  }
 
  if(previewQ){
-  el('#info').textContent=
+  el('#info').textContent=(isDeal?'Giảm '+(shop.state.deals?.pct||20)+'% · ':'')+
    (previewQ.blocked?'Món này đã gần trần 60 ngày, chọn gói ngắn hơn hoặc gia hạn sau nhé.':
     term==='buy'||previewQ.permanent?'Sở hữu vĩnh viễn. Chỉ thay đổi ngoại hình, không đổi chỉ số.':
     isDeal?'Tiền thuê được trừ vào giá mua gốc.':'Sau khi thuê, còn '+fmt(previewQ.left)+' để mua đứt.');
@@ -234,7 +236,7 @@ function render(){
  }else{
   buyBtn.disabled=false;
   const verb=term==='buy'||previewQ.permanent?'Mua đứt':st.kind==='active'?'Gia hạn '+(term==='week'?'7 ngày':'30 ngày'):'Thuê '+(term==='week'?'7 ngày':'30 ngày');
-  buyBtn.textContent=verb+' · '+fmt(previewQ.cost);
+  buyBtn.textContent=verb+' · '+fmt(previewQ.cost).replace(' ', '\u00a0');
   buyBtn.onclick=()=>requestQuote(selected,term);
  }
 

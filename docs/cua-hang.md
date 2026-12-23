@@ -6,7 +6,7 @@ Cửa hàng dùng báo giá và quyền từ máy chủ. Tủ đồ áp dụng n
 
 Máy chủ giả trong `scripts/tu-do/gia-lap.mjs` phục vụ trên loopback và chặn yêu cầu bên ngoài trong các trang thử. Biến môi trường `PIK69=1` chỉ đổi danh mục của bộ thử. 39 ID mới bị khóa giao dịch. Bốn món đầu và mắt cũ cùng ba món mới bị ẩn theo yêu cầu Trung. Danh sách nhìn thấy có 26 hoặc 62 món. Ưu đãi vẫn lấy từ 30 ID, nên ngày có món ẩn sẽ thấy ít hơn năm thẻ. Không bù bằng món khác.
 
-Cửa hàng và Tủ đồ dùng chung ảnh sảnh trong `portrait-205.mjs`. Mỗi màn có nút chuyển duy nhất ở thanh tiêu đề. Dọc chỉ có biểu tượng, ngang kèm tên. Giữ ảnh cố định khi cuộn lưới. Thử món chưa có ngay trên ảnh, không lưu quyền. Món được phép dùng trong Tủ đồ vẫn mặc ngay và có Hoàn tác. Túi chỉ có trên ảnh thử, không hiện khi ra sân hoặc trong trận. Băng trán có chỉ số ở luồng cũ giữ nguyên quyền, giá và tầm với, hình trong trận đã ẩn. Trong phòng hai máy MPX, máy của đối thủ nhận mã vệt, chạm, bóng, ăn mừng và sticker. Gói hình ảnh không cấp quyền hoặc sửa kho.
+Cửa hàng và Tủ đồ dùng chung ảnh sảnh trong `portrait-205.mjs`. Mỗi màn có nút chuyển duy nhất ở thanh tiêu đề. Cả hai chiều chỉ hiện biểu tượng chuyển màn và số Sao cạnh tiêu đề, không viền. Bên phải ảnh là hình, loại và tên món. Thời hạn và giá nằm dưới ảnh. Giữ ảnh cố định khi cuộn lưới. Thử món chưa có ngay trên ảnh, không lưu quyền. Món được phép dùng trong Tủ đồ vẫn mặc ngay và có Hoàn tác. Túi chỉ có trên ảnh thử, không hiện khi ra sân hoặc trong trận. Băng trán có chỉ số ở luồng cũ giữ nguyên quyền, giá và tầm với, hình trong trận đã ẩn. Trong phòng hai máy MPX, máy của đối thủ nhận mã vệt, chạm, bóng, ăn mừng và sticker. Gói hình ảnh không cấp quyền hoặc sửa kho.
 
 Xem [nghiệm thu](nghiem-thu-205.md) và [bảng 69 mã](205.csv).
 
