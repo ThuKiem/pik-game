@@ -12,6 +12,6 @@
     {"ten": "Biểu tượng ứng dụng", "tep": ["icons/"], "tacGia": "PIK!", "nguon": "Commit 30fe374", "dieuKhoan": "Của dự án", "ghiCong": "Không", "trangThai": "thieu", "can": "Xác nhận cách làm biểu tượng"},
     {"ten": "Phông chữ", "tep": ["fonts/"], "tacGia": "Be Vietnam Pro, Exo 2, Playfair Display", "nguon": "Tệp LICENSE trong site/fonts/", "dieuKhoan": "SIL Open Font License 1.1", "ghiCong": "Kèm tệp giấy phép", "trangThai": "ro", "can": ""},
     {"ten": "Mặt nạ tô màu bộ đồ thi đấu", "tep": ["neon/"], "tacGia": "PIK! (Codex, PR #220)", "nguon": "Commit e8c30b6", "dieuKhoan": "Chưa xác nhận", "ghiCong": "Chưa xác nhận", "trangThai": "thieu", "can": "Codex ghi cách làm mặt nạ"},
-    {"ten": "Thư viện", "tep": ["lib/"], "tacGia": "three.js, three-vrm (pixiv)", "nguon": "site/lib/, three.js 0.170.0", "dieuKhoan": "MIT", "ghiCong": "Giữ dòng giấy phép trong mã", "trangThai": "ro", "can": ""}
+    {"ten": "Thư viện", "tep": ["lib/"], "tacGia": "three.js, three-vrm (pixiv)", "nguon": "site/lib/, three.js 0.170.0; three-vrm bỏ một chỗ dùng Proxy (xem src/vrm-nhanh.test.mjs)", "dieuKhoan": "MIT", "ghiCong": "Giữ dòng giấy phép trong mã", "trangThai": "ro", "can": ""}
   ]
 }
