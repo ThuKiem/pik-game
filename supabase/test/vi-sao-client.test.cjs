@@ -377,9 +377,9 @@ test('mọi chỗ cộng trừ Sao trong game đi qua STAR; mọi yêu cầu ví
   // chỉ còn: hai nhánh ví khách trong STAR và addStars (cộng sao bài tập cũ một lần lúc mở game, trước khi gắn ví máy chủ)
   assert.equal(direct.length, 3, direct.join('\n---\n'));
   assert.ok(direct.every(s => /STAR\.remote|addStars/.test(s)), direct.join('\n---\n'));
-  // cấp món sau khi đổi Sao chỉ qua STAR.own
-  assert.equal([...game.matchAll(/STAR\.spend\(/g)].length, 2);
-  assert.equal([...game.matchAll(/STAR\.own\(/g)].length, 2);
+  // cấp món sau khi đổi Sao chỉ qua STAR.own; còn một chỗ đổi là vật phẩm (đổi màu bằng Sao bỏ ở v.233)
+  assert.equal([...game.matchAll(/STAR\.spend\(/g)].length, 1);
+  assert.equal([...game.matchAll(/STAR\.own\(/g)].length, 1);
   const wal = section('// ===VÍ SAO BẮT ĐẦU===', '// ===VÍ SAO HẾT===');
   const calls = [...wal.matchAll(/accFetch\([^)]*\)/g)].map(m => m[0]);
   assert.equal(calls.length, 3);

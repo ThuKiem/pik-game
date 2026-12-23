@@ -68,6 +68,9 @@ export function doMan(goc) {
     if (getComputedStyle(e).pointerEvents === 'none') continue;
     let o = khungChu(e); if (o.t < 60 || o.b > H - 60) { e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); o = khungChu(e); }
     if (o.r - o.l < 4 || o.b - o.t < 4) continue;
+    // Chữ đang nằm dưới thanh dính của danh sách (ô lọc) là do vị trí cuộn: cuộn nó ra giữa rồi đo lại, còn bị che mới là lỗi.
+    const giua = document.elementFromPoint((o.l + o.r) / 2, (o.t + o.b) / 2), tDinh = giua && dinh(giua);
+    if (tDinh && getComputedStyle(tDinh).position === 'sticky' && tDinh !== dinh(e) && !tDinh.contains(e)) { e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' }); o = khungChu(e); if (o.r - o.l < 4 || o.b - o.t < 4) continue; }
     const w = o.r - o.l, m4 = Math.min(4, w / 4);
     for (const x of [o.l + m4, o.l + w / 2, o.r - m4]) {
       const y = (o.t + o.b) / 2, t = document.elementFromPoint(x, y);

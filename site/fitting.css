@@ -1,3 +1,32 @@
+/* Tủ đồ: thẻ món, ô lọc, bộ đã lưu. Bốn thẻ dùng chung các lớp này (tu-do-chung.mjs dựng). */
+.wd{margin-bottom:12px;font-family:inherit}
+.wd h4{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wd button,.wd select,.wd input{min-height:44px;border-radius:12px;font:700 13px/1.25 system-ui;color:#fff;background:#172b48;border:1px solid #3d587a;padding:4px 10px;min-width:0}
+.wd button:disabled{opacity:.45}
+.wd :is(button,select,input):focus-visible{outline:3px solid #80e6eb;outline-offset:1px}
+.wd .wd-note{font-size:13px;color:#b7cee8;text-align:left;min-height:18px;margin:4px 0}
+.wd .wd-note.err{color:#ffb4a8}
+.wd .wd-row{display:flex;gap:6px;margin:6px 0;align-items:center}
+.wd .wd-row>*{flex:1 1 0}
+.wd .wd-filter{display:flex;gap:6px;align-items:center;margin:8px 0}
+.wd .wd-filter select{flex:1 1 0;min-width:0}
+.wd .wd-sets button[aria-pressed=true]{background:#c5fc42;color:#10223b;border-color:#c5fc42}
+.wd .wd-set{border:1px solid #304963;border-radius:12px;padding:6px;margin:6px 0}
+.wd .wd-set input{width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.wd .wd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,92px),1fr));gap:6px;margin-top:8px}
+.wd .wd-grid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 4px 8px;border:2px solid #304963;overflow-wrap:anywhere}
+.wd .wd-grid button.on{border-color:#c5fc42}
+.wd .wd-grid button.trying{border:2px dashed #6fe3ff;background:#0f4460}
+.wd .wd-grid small{border-radius:7px;padding:1px 6px}
+.wd .wd-grid .on small{background:#c5fc42;color:#10223b;font-weight:800}
+.wd .wd-grid .trying small{background:#6fe3ff;color:#08263b;font-weight:800}
+.wd .wd-grid button.focus{border-color:#80e6eb}
+.wd .wd-grid button.off .wd-art{filter:grayscale(.75) opacity(.6)}
+.wd .wd-art{display:block;width:100%;max-width:165px;aspect-ratio:1.32;border-radius:8px;background:#fdf8ea no-repeat}
+.wd .wd-grid small{margin-top:auto;font-size:12px;color:#b7cee8}
+.wd .wd-grid :is(.soon,.exp):not(.on,.trying) small{color:#ffd166}
+.wd .wd-empty{grid-column:1/-1;padding:12px;color:#b7cee8;font-size:13px}
+
 /* Hai màn dùng chung chân dung. Chỉ danh sách và thông tin món cuộn. */
 #locker .fit-art{display:none}
 header #locker:not([hidden]),#locker #lkToShop{
@@ -39,29 +68,28 @@ main:has(#fitArt) .fit-detail{min-width:0;min-height:0;overflow:auto;overscroll-
 .fit-detail #confirmText{font-size:13px}
 .fit-detail:has(#confirm:not([hidden])) :is(.terms,#info,#prog){display:none}
 .fit-detail:has(#confirm:not([hidden])) .crow{flex-wrap:wrap}
-main:has(#fitArt) .preview-stage,#locker:has(.lk-mau) .lk-hero{
+main:has(#fitArt) .preview-stage,#locker.sp-sub .lk-hero{
  position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;
  height:100%;width:100%;margin:0;padding:0;top:auto;overflow:hidden;isolation:isolate;
  background:radial-gradient(ellipse at 54% 50%,#467c9e 0%,#21416a 54%,#102442 95%);border-radius:16px
 }
-main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
+main:has(#fitArt) .preview-stage::before,#locker.sp-sub .lk-hero::before{
  content:"";position:absolute;bottom:2%;width:70%;height:8%;border-radius:50%;z-index:-1;
  box-shadow:0 2px 15px #6fdfff45,inset 0 1px 4px #96e5ff;background:linear-gradient(#244b7e,#467fc3)
 }
-#fitArt,#locker:has(.lk-mau) .lk-hero .fit-art{display:block;position:relative;height:93%;width:94%;object-fit:contain;pointer-events:none;transform:translateY(-1%);filter:drop-shadow(0 5px 4px #07152860)}
+#fitArt,#locker.sp-sub .lk-hero .fit-art{display:block;position:relative;height:93%;width:94%;object-fit:contain;pointer-events:none;transform:translateY(-1%);filter:drop-shadow(0 5px 4px #07152860)}
 #untry{position:absolute;top:5px;left:5px;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;font-size:23px;background:#0c203eaf;color:#f3f9ff}
-#locker:has(.lk-mau){overflow:hidden!important}
-#locker:has(.lk-mau)>.col{
+#locker.sp-sub{overflow:hidden!important}
+#locker.sp-sub>.col{
  display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:auto clamp(166px,29%,380px) minmax(0,1fr);
  height:100%!important;min-height:0!important;max-height:calc(100*var(--vh,1dvh));overflow:hidden;gap:7px;padding:8px;box-sizing:border-box
 }
-#locker:has(.lk-mau) .lk-hero{grid-area:2/1/3/2}
-#locker:has(.lk-mau) .lk-hero>:not(.fit-art,.wd-bar),#locker:has(.lk-mau) .lk-foot{display:none!important}
-#locker:has(.lk-mau) .lk-hero+div{grid-area:3/1/4/2;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#locker:has(.lk-mau) .lk-panel{min-height:0;overflow:hidden;padding:4px 6px}
-#locker:has(.lk-mau) #lkGrid{min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:0 2px 14px}
-#locker:has(.lk-mau) .lk-top{grid-area:1/1/2/-1;display:flex;gap:6px;align-items:center;position:static}
-#locker:has(.lk-mau) .lk-ttl{flex:1;text-align:left}
+#locker.sp-sub .lk-hero{grid-area:2/1/3/2}
+#locker.sp-sub .lk-hero+div{grid-area:3/1/4/2;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#locker.sp-sub .lk-panel{min-height:0;overflow:hidden;padding:4px 6px}
+#locker.sp-sub #lkGrid{min-height:0;overflow:auto;overscroll-behavior:contain;display:block;padding:0 2px 14px}
+#locker.sp-sub .lk-top{grid-area:1/1/2/-1;display:flex;gap:6px;align-items:center;position:static}
+#locker.sp-sub .lk-ttl{flex:1;text-align:left}
 #locker .wd .wd-filter{position:sticky;top:0;z-index:2;background:#142b48;padding:4px 0;margin:0 0 6px}
 #locker .wd .wd-grid{margin:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,103px),1fr));gap:8px}
 #locker .wd-grid button.off .wd-art{filter:none}
@@ -84,8 +112,8 @@ main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
  main:has(#fitArt) nav{grid-area:2/2/3/3;flex-wrap:wrap}
  main:has(#fitArt) #list{grid-area:3/2/4/3}
  main:has(#fitArt) aside{grid-area:2/1/4/2;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) minmax(160px,32%)}
- #locker:has(.lk-mau)>.col{grid-template-columns:minmax(0,41%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
- #locker:has(.lk-mau) .lk-hero+div{grid-area:2/2/3/3}
+ #locker.sp-sub>.col{grid-template-columns:minmax(0,41%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #locker.sp-sub .lk-hero+div{grid-area:2/2/3/3}
 }
 @media(orientation:landscape) and (max-height:610px){
  main:has(#fitArt){grid-template-columns:minmax(0,48%) minmax(0,1fr);padding:5px;gap:5px}
@@ -93,9 +121,6 @@ main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
  main:has(#fitArt) .fit-detail{padding:6px}
  main:has(#fitArt) nav button{font-size:11px;padding:3px;min-height:40px;flex:1 0 22%}
  main:has(#fitArt) #tools :is(input,select){min-height:40px}
- #locker.sp-sub .lk-mau .pals{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px}
- #locker.sp-sub .lk-mau .pal{padding:5px 4px}
- #locker.sp-sub .lk-mau .pal img{height:64px;width:auto;max-width:100%;object-fit:contain}
  main:has(#fitArt) #grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  main:has(#fitArt) .item{font-size:11px;padding:3px}
 }
@@ -104,7 +129,7 @@ main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
 @media(max-width:375px){
  #locker .lk-top .lk-ttl{font-size:17px}
  #locker .lk-top #lkWal{font-size:12px;padding-inline:6px}
- #locker:has(.lk-mau)>.col{padding:4px;gap:4px}
+ #locker.sp-sub>.col{padding:4px;gap:4px}
  .fit-detail #info{font-size:11px}
  .fit-detail .shop-detail{margin-bottom:4px}
  .fit-detail .terms button{font-size:10px}
@@ -115,31 +140,31 @@ main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
  #locker .wd .wd-filter{padding:2px 0;margin:0 0 4px}
 }
 /* Cùng sân và hệ nút với sảnh Sport. */
-main:has(#fitArt),#locker:has(.lk-mau)>.col{
+main:has(#fitArt),#locker.sp-sub>.col{
  --fit-night:#0b1c35;--fit-green:#bbfd40;--fit-gold:#ffc83d;
  --fit-gap:clamp(6px,1.05vmin,12px);
  gap:var(--fit-gap);padding:var(--fit-gap);max-width:1320px;align-items:stretch;
  align-content:stretch;box-sizing:border-box
 }
-#locker:has(.lk-mau)>.col>.lk-hero+div{height:100%;max-height:100%;align-self:stretch;overflow:clip;min-width:0}
-#locker:has(.lk-mau) .lk-panel{flex:1 1 0;min-height:0}
-#locker:has(.lk-mau) #lkGrid{flex:1 1 0;overflow-x:hidden;scroll-padding-top:54px}
-#locker:has(.lk-mau)>.col{overflow:clip}
-#locker:has(.lk-mau){background:#091934;padding:0!important}
-main:has(#fitArt) header,#locker:has(.lk-mau)>.col>.lk-top{
+#locker.sp-sub>.col>.lk-hero+div{height:100%;max-height:100%;align-self:stretch;overflow:clip;min-width:0}
+#locker.sp-sub .lk-panel{flex:1 1 0;min-height:0}
+#locker.sp-sub #lkGrid{flex:1 1 0;overflow-x:hidden;scroll-padding-top:54px}
+#locker.sp-sub>.col{overflow:clip}
+#locker.sp-sub{background:#091934;padding:0!important}
+main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{
  background:linear-gradient(135deg,#182f50,#0b1b34);border:1px solid #637fa65e;
  border-radius:14px;padding:2px 12px 2px 4px;box-shadow:inset 0 1px #ffffff12;
  gap:8px;margin:0;min-height:50px;box-sizing:border-box
 }
-main:has(#fitArt) h1,#locker:has(.lk-mau) .lk-ttl{
+main:has(#fitArt) h1,#locker.sp-sub .lk-ttl{
  text-transform:none!important;font:900 italic clamp(17px,3.1vmin,24px)/1.1 "Exo 2","Be Vietnam Pro",sans-serif;
  color:#fff;letter-spacing:.25px;margin:0;white-space:nowrap
 }
-main:has(#fitArt) #back,#locker:has(.lk-mau) #lkBack{
+main:has(#fitArt) #back,#locker.sp-sub #lkBack{
  width:44px;height:44px;border:1px solid #6f91bf42;border-radius:10px;background:#0b1c36;box-shadow:none
 }
 main:has(#fitArt) .hdr-end{gap:5px}
-main:has(#fitArt) #bal,#locker:has(.lk-mau) #lkWal{
+main:has(#fitArt) #bal,#locker.sp-sub #lkWal{
  flex:none;order:0;background:none!important;box-shadow:none!important;
  border:none!important;border-radius:6px;font:800 clamp(12px,1.9vmin,16px)/1 "Be Vietnam Pro",sans-serif;
  min-height:30px;display:inline-flex;align-items:center;justify-content:center;gap:4px;color:#ffc83d;padding:0 10px
@@ -153,15 +178,15 @@ main:has(#fitArt) #locker svg{color:#bbfd40;stroke:#bbfd40}
 main:has(#fitArt) #locker span{color:#ebffca}
 #locker #lkToShop svg{stroke:#ffc83d}
 #locker #lkToShop svg circle{fill:#ffc83d}
-main:has(#fitArt) .preview-stage,#locker:has(.lk-mau) .lk-hero{
+main:has(#fitArt) .preview-stage,#locker.sp-sub .lk-hero{
  background:linear-gradient(180deg,#132e5305 50%,#08263b14 82%,#04183352),url(san/co-ngang.webp) center/cover no-repeat;
  box-shadow:inset 0 0 0 1px #b8e9ff35,inset 0 -10px 30px #02142624;
  border-radius:14px
 }
-main:has(#fitArt) .preview-stage::before,#locker:has(.lk-mau) .lk-hero::before{
+main:has(#fitArt) .preview-stage::before,#locker.sp-sub .lk-hero::before{
  width:48%;max-width:280px;height:6%;bottom:4%;background:radial-gradient(ellipse,#0c211f83,transparent 70%);box-shadow:none
 }
-#fitArt,#locker:has(.lk-mau) .lk-hero .fit-art{height:90%;transform:translateY(-.4%);filter:drop-shadow(0 3px 3px #102b4166)}
+#fitArt,#locker.sp-sub .lk-hero .fit-art{height:90%;transform:translateY(-.4%);filter:drop-shadow(0 3px 3px #102b4166)}
 main:has(#fitArt) aside{background:#112745;border:1px solid #3b5575}
 main:has(#fitArt) .fit-detail{display:flex;flex-direction:column;justify-content:safe center;gap:8px;padding:clamp(7px,1.5vmin,15px)}
 main:has(#fitArt) .fit-detail>*{flex:none;min-width:0}
@@ -175,9 +200,9 @@ main:has(#fitArt) nav button[aria-pressed=true]{
  main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{padding:0 6px}
 }
 @media(max-width:365px){
- main:has(#fitArt) h1,#locker:has(.lk-mau) .lk-ttl{font-size:16px}
- main:has(#fitArt) #bal,#locker:has(.lk-mau) #lkWal{padding:0 6px;font-size:11px}
- main:has(#fitArt) header,#locker:has(.lk-mau)>.col>.lk-top{gap:4px;padding-right:7px}
+ main:has(#fitArt) h1,#locker.sp-sub .lk-ttl{font-size:16px}
+ main:has(#fitArt) #bal,#locker.sp-sub #lkWal{padding:0 6px;font-size:11px}
+ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{gap:4px;padding-right:7px}
 }
 @media(orientation:landscape) and (max-height:610px){
  main:has(#fitArt) aside{grid-template-columns:46% minmax(0,1fr)}
@@ -189,17 +214,17 @@ main:has(#fitArt) nav button[aria-pressed=true]{
 }
 /* Khung đứng dùng tranh dọc, khung rộng dùng tranh ngang. Không kéo giãn tranh. */
 @media(orientation:landscape) and (min-height:611px){
- main:has(#fitArt) .preview-stage,#locker:has(.lk-mau) .lk-hero{
+ main:has(#fitArt) .preview-stage,#locker.sp-sub .lk-hero{
   background-image:linear-gradient(180deg,#132e5305 50%,#08263b14 82%,#04183352),url(san/co-dung.webp)
  }
 }
 
-#locker:has(.lk-mau) .lk-hero,main:has(#fitArt) .preview-stage{container-type:size}
-#locker:has(.lk-mau) .lk-hero .fit-art,#fitArt{
+#locker.sp-sub .lk-hero,main:has(#fitArt) .preview-stage{container-type:size}
+#locker.sp-sub .lk-hero .fit-art,#fitArt{
  transform:translate(clamp(-5cqh,23cqh - 47cqw,0px),-.5%);height:92%
 }
-#locker:has(.lk-mau) #lkWal{color:#ffda53!important;font-weight:800}
-#locker:has(.lk-mau) .wd .wd-grid button{scroll-margin-top:4px}
+#locker.sp-sub #lkWal{color:#ffda53!important;font-weight:800}
+#locker.sp-sub .wd .wd-grid button{scroll-margin-top:4px}
 .fit-detail .terms button b{white-space:nowrap;font-size:clamp(10px,2.8vw,13px)}
 .fit-detail .terms button{line-height:1.35}
 main:has(#fitArt) #untry{z-index:1}
@@ -233,8 +258,8 @@ main:has(#fitArt) .shop-actions{
 
 /* Thanh dưới nhân vật trong Tủ đồ: đang mặc, đang thử kèm giá, hoàn tác. */
 #locker .wd-bar{display:none}
-#locker:has(.lk-mau) .lk-hero{padding-bottom:52px;box-sizing:border-box}
-#locker:has(.lk-mau) .lk-hero .wd-bar{
+#locker.sp-sub .lk-hero{padding-bottom:52px;box-sizing:border-box}
+#locker.sp-sub .lk-hero .wd-bar{
  position:absolute;inset:auto 0 0;height:52px;box-sizing:border-box;padding:4px 6px 4px 12px;
  display:flex;align-items:center;gap:6px;background:#0b1c36f2;border-top:1px solid #385373;
  color:#dae6f7;font:600 13px/1.3 "Be Vietnam Pro",sans-serif;text-align:left
@@ -254,25 +279,25 @@ main:has(#fitArt) .shop-actions{
 }
 
 /* Hệ nút chung. Vàng cam: thuê, mua. Chanh đặc: mục đang mở. Viền chanh: lựa chọn đang bật. Viền mờ: việc phụ. */
-main:has(#fitArt),#locker:has(.lk-mau){
+main:has(#fitArt),#locker.sp-sub{
  --nut:#17304f;--nut-vien:#6f91bf52;--nut-chu:#e3edfa;--nut-chon:#c5ff3e1f;--nut-chanh:#c5ff3e;
  --nut-chinh:linear-gradient(180deg,#ffd84a,#ffa52b);--nut-chinh-chu:#2f1b00
 }
 #untry svg,#locker .wd-bar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 main:has(#fitArt) #untry{display:grid;place-items:center;width:44px;height:44px;min-height:44px;border:1px solid #ffffff40;background:#0b1c36c9}
 /* Mục chính */
-main:has(#fitArt) nav,#locker.sp-sub:has(.lk-mau) .lk-tabs{padding:3px;gap:2px;border:1px solid var(--nut-vien);border-radius:14px;background:#0a1a33;box-shadow:none}
-main:has(#fitArt) nav button,#locker.sp-sub:has(.lk-mau) .lk-tabs button{border:0;border-radius:11px;color:#b9cce4;font-weight:700;letter-spacing:-.1px}
-main:has(#fitArt) nav button[aria-pressed=true],#locker.sp-sub:has(.lk-mau) .lk-tabs button[aria-checked=true]{background:var(--nut-chanh);color:#10210c;font-weight:700;box-shadow:none}
+main:has(#fitArt) nav,#locker.sp-sub.scr .lk-tabs{padding:3px;gap:2px;border:1px solid var(--nut-vien);border-radius:14px;background:#0a1a33;box-shadow:none}
+main:has(#fitArt) nav button,#locker.sp-sub.scr .lk-tabs button{border:0;border-radius:11px;color:#b9cce4;font-weight:700;letter-spacing:-.1px}
+main:has(#fitArt) nav button[aria-pressed=true],#locker.sp-sub.scr .lk-tabs button[aria-checked=true]{background:var(--nut-chanh);color:#10210c;font-weight:700;box-shadow:none}
 /* Bề rộng mục theo độ dài chữ, phần dư chia đều: khoảng trống hai bên chữ bằng nhau ở mọi mục. Đậm như nhau để đổi mục không xô chữ. */
 #locker.sp-sub .lk-tabs{display:flex}
 #locker.sp-sub .lk-tabs button,main:has(#fitArt) nav:not(:has(button:nth-child(7))) button{flex:1 1 auto;min-width:44px;padding:4px 5px;white-space:nowrap;font-weight:700}
 #locker.sp-sub .lk-tabs button[aria-checked=true],main:has(#fitArt) nav button[aria-pressed=true]{font-weight:700}
-#locker.sp-sub:has(.lk-mau) .lk-panel{border:0;border-radius:0;background:none;box-shadow:none;padding:4px 0 0}
+#locker.sp-sub.scr .lk-panel{border:0;border-radius:0;background:none;box-shadow:none;padding:4px 0 0}
 #locker .wd .wd-filter{background:#091934}
-/* Lọc: viên thuốc, đang bật thì viền chanh */
+/* Lọc: bo góc nhẹ 12px như thẻ món (Trung 24/12), đang bật thì viền chanh */
 #locker .wd :is(.wd-sets button,.wd-filter select),main:has(#fitArt) #tools :is(input,select){
- border:1px solid var(--nut-vien);border-radius:22px;background-color:var(--nut);color:var(--nut-chu);box-shadow:none;
+ border:1px solid var(--nut-vien);border-radius:12px;background-color:var(--nut);color:var(--nut-chu);box-shadow:none;
  font:600 13px/1.25 "Be Vietnam Pro",sans-serif
 }
 main:has(#fitArt) #tools input{font-size:16px}
@@ -349,9 +374,8 @@ main:has(#fitArt) #info{text-wrap:balance}
  main:has(#fitArt) :is(#buyBtn,#confirmYes,#confirmNo){min-height:44px;font-size:14px}
  #locker .wd .wd-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  #locker.sp-sub .wd .wd-grid .wd-art{width:66%;margin-inline:auto}
- #locker.sp-sub .lk-mau .pal b{font-size:11px;padding-inline:5px;white-space:nowrap}
  #locker .wd-bar .wd-rent{padding-inline:9px}
- #locker:has(.lk-mau) .lk-hero .wd-bar{padding-left:8px;gap:4px;font-size:12px}
+ #locker.sp-sub .lk-hero .wd-bar{padding-left:8px;gap:4px;font-size:12px}
 }
 @media(max-width:365px),(orientation:landscape) and (max-width:700px){
  main:has(#fitArt) #tools input{padding-left:30px;background-position:9px center;background-size:15px}
@@ -364,22 +388,151 @@ main:has(#fitArt) #info{text-wrap:balance}
 main:has(#fitArt) :is(#buyBtn,#confirmYes,#confirmYes:hover,#buyBtn:hover),#locker .wd-bar .wd-rent{border:0;box-shadow:none}
 main:has(#fitArt) #info b{color:#ffd65c;font-weight:800}
 /* Sao và biểu tượng chuyển màn: hai màn cùng cỡ, cùng khoảng cách, cùng tâm. */
-main:has(#fitArt) .hdr-end,#locker:has(.lk-mau)>.col>.lk-top{align-items:center}
+main:has(#fitArt) .hdr-end,#locker.sp-sub>.col>.lk-top{align-items:center}
 main:has(#fitArt) .hdr-end{gap:8px}
-main:has(#fitArt) #bal,#locker.sp-sub:has(.lk-mau)>.col>.lk-top #lkWal{
+main:has(#fitArt) #bal,#locker.sp-sub.scr>.col>.lk-top #lkWal{
  display:inline-flex;align-items:center;gap:6px;height:44px;min-height:44px;padding:0;margin:0;letter-spacing:0;
  font:800 16px/1 "Be Vietnam Pro",sans-serif!important;color:#ffc83d!important
 }
-main:has(#fitArt) #bal[data-wallet]::before,#locker:has(.lk-mau) #lkWal::before{
+main:has(#fitArt) #bal[data-wallet]::before,#locker.sp-sub #lkWal::before{
  content:"";width:20px;height:20px;flex:none;background:#ffc83d;
  clip-path:polygon(50% 3%,64.7% 34%,98% 38.5%,73.5% 61.5%,79.7% 95%,50% 78.5%,20.3% 95%,26.5% 61.5%,2% 38.5%,35.3% 34%)
 }
-#locker:has(.lk-mau) #lkWal .st{display:none}
+#locker.sp-sub #lkWal .st{display:none}
 main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;margin:0}
 main:has(#fitArt) #locker svg,#locker #lkToShop svg{width:24px;height:24px;stroke-width:2}
-main:has(#fitArt) header,#locker:has(.lk-mau)>.col>.lk-top{padding:2px 4px}
+main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 @media(max-width:365px){main:has(#fitArt) .hdr-end{gap:4px}}
 /* Máy tính bảng dọc lớn: cột trái hẹp, ba thẻ giá một hàng, nút thuê hàng dưới. */
 @media(orientation:portrait) and (min-width:900px){
  main:has(#fitArt) .shop-actions{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ===== Tủ đồ một phương án: Ngoại hình, Vật phẩm, Lối chơi cùng khung, cùng thẻ món, cùng thanh việc cần làm. ===== */
+#locker .wd-say b{color:#fff;font-weight:800;line-height:1.15}
+#locker .wd-say b.xem{color:#8ceaff}
+#locker .wd-say.err{color:#ffb4a8}
+#locker .wd-phu{font-size:11.5px;line-height:1.24;color:#b7cee8;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#locker .wd-cost+.wd-phu{display:inline}
+#locker .wd-say:has(.wd-cost+.wd-phu) .wd-cost{display:inline;margin-right:8px}
+#locker .wd-bar button.tron{padding:0;width:44px}
+#locker .wd-bar button.tron span{display:none}
+/* Thẻ món: hình trên nền kem, tên, chỉ số, trạng thái */
+#locker .wd .wd-art.hinh{position:relative;overflow:hidden}
+#locker .wd .wd-art.hinh img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4%;box-sizing:border-box}
+#locker .wd .wd-so{font:600 11.5px/1.3 "Be Vietnam Pro",sans-serif;color:#8ff0c0;text-wrap:balance}
+#locker .wd .wd-so.thuong{color:#b7cee8}
+#locker.sp-sub .wd .wd-grid .gia:not(.on,.trying) small{color:#ffd65c;font-weight:800}
+#locker .wd .wd-grid button.rare{position:relative}
+#locker .wd .wd-grid button.rare::after{content:"HIẾM";position:absolute;top:6px;right:6px;border-radius:6px;padding:2px 6px;background:#ab354c;color:#fff;font:800 11px/1.2 "Be Vietnam Pro",sans-serif}
+/* Đấu công bằng */
+#locker.sp-sub .wd .wd-cong{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0;padding:8px 12px;text-align:left;border:1px solid var(--nut-vien);border-radius:14px;background:var(--nut);color:#b7cee8;font:600 12px/1.35 "Be Vietnam Pro",sans-serif}
+#locker .wd .wd-cong span{flex:1;min-width:0}
+#locker .wd .wd-cong b{display:block;color:#fff;font-size:14px}
+#locker .wd .wd-cong i{flex:none;position:relative;width:48px;height:28px;border-radius:14px;background:#0a1a33;box-shadow:inset 0 0 0 1px var(--nut-vien);transition:background .15s}
+#locker .wd .wd-cong i::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#a9bfdc;transition:left .15s}
+#locker .wd .wd-cong[aria-checked=true]{border-color:var(--nut-chanh)}
+#locker .wd .wd-cong[aria-checked=true] i{background:var(--nut-chanh)}
+#locker .wd .wd-cong[aria-checked=true] i::after{left:24px;background:#10210c}
+#locker .wd .wd-empty button{display:block;margin-top:10px;padding-inline:16px;border:1px solid var(--nut-vien);border-radius:14px;background:var(--nut);color:#fff}
+/* Lối chơi: vòng bốn phong cách giữ hình, đổi màu cho đọc được trên nền tối */
+#locker .lc{display:flex;flex-direction:column;gap:10px;padding-top:4px}
+#locker .lc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 0;color:#fff;font:700 14px/1.2 "Be Vietnam Pro",sans-serif}
+#locker .lc-hd small{color:#b7cee8;font-weight:600;font-size:12px}
+#locker .lc-wheel-wrap{width:min(100%,330px);aspect-ratio:1;margin:0 auto}
+#locker .lc-wsvg{display:block;width:100%;height:100%;overflow:visible;user-select:none}
+#locker .lc-q{cursor:pointer;outline:none}
+#locker .lc-blade{fill:#17304f;stroke:#4a6a92;stroke-width:3;stroke-linejoin:round;transition:fill .15s,stroke .15s}
+#locker .lc-q:hover .lc-blade{stroke:#8fb0d8}
+#locker .lc-q.on .lc-blade{fill:#294755;stroke:#c5fc42;stroke-width:4}
+#locker .lc-q.trying .lc-blade{fill:#0f4460;stroke:#6fe3ff;stroke-width:4;stroke-dasharray:11 7}
+#locker .lc-q:focus-visible .lc-blade{stroke:#fff;stroke-width:5}
+#locker .lc-qf{pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+#locker .lc-qic{width:60px;height:60px;flex:none}
+#locker :is(.lc-qic,.lc-ico,.lc-hub-f) :is(svg,.ic8){display:block;width:100%;height:100%;object-fit:contain}
+#locker .lc-qf b{color:#fff;font:700 17px/1.15 "Be Vietnam Pro",sans-serif}
+#locker .lc-qf .qnow{border-radius:8px;padding:2px 8px;background:#c5fc42;color:#10223b;font:800 14px/1.3 "Be Vietnam Pro",sans-serif;white-space:nowrap}
+#locker .lc-qf .qnow.xem{background:#6fe3ff;color:#08263b}
+#locker .lc-hub-g{pointer-events:none}
+#locker .lc-hub-ring{fill:#0b1c36;stroke:#4a6a92;stroke-width:3}
+#locker .lc-hub-in{fill:none}
+#locker .lc-hub-f{width:100%;height:100%;box-sizing:border-box;padding:6px}
+#locker :is(.lc-det,.lc-pv){border:1px solid #304963;border-radius:14px;background:#13294a;padding:10px 12px;color:#dae6f7}
+#locker .lc-det{display:flex;flex-direction:column;gap:5px;text-align:center}
+#locker .lc-det-top strong{color:#fff;font:800 15px/1.2 "Be Vietnam Pro",sans-serif}
+#locker .lc-det-st{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 12px;font:700 13px/1.3 "Be Vietnam Pro",sans-serif}
+#locker .lc-det-pv{font:500 12.5px/1.45 "Be Vietnam Pro",sans-serif;color:#b7cee8}
+#locker .lc-v{white-space:nowrap}
+#locker :is(.lc-v.up,.lc-row .up){color:#8ff0c0}
+#locker :is(.lc-v.dn,.lc-row .dn){color:#ffb27a}
+#locker :is(.lc-v.z,.lc-row .z,.lc-row .was){color:#b7cee8}
+#locker .lc-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#locker.sp-sub .lc-g .lc-c{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border:2px solid #304963;border-radius:12px;background:#172b48;box-shadow:none;color:#fff;text-align:center;font:600 12px/1.3 "Be Vietnam Pro",sans-serif}
+#locker.sp-sub .lc-g .lc-c.on{border-color:#c5fc42;background:#294755}
+#locker.sp-sub .lc-g .lc-c.trying{border:2px dashed #6fe3ff;background:#0f4460}
+#locker .lc-ico{width:48px;height:48px;border-radius:50%;background:#fdf8ea;padding:5px;box-sizing:border-box}
+#locker .lc-g b{font:700 13px/1.25 "Be Vietnam Pro",sans-serif}
+#locker .lc-core{color:#b7cee8}
+#locker .lc-c-st{display:flex;flex-direction:column;font-weight:700}
+#locker.sp-sub .lk-panel .lc-g small{margin-top:auto;border-radius:7px;padding:1px 6px;color:#b7cee8;font:600 11.5px/1.35 "Be Vietnam Pro",sans-serif}
+#locker.sp-sub .lk-panel .lc-g .on small{background:#c5fc42;color:#10223b;font-weight:800}
+#locker.sp-sub .lk-panel .lc-g .trying small{background:#6fe3ff;color:#08263b;font-weight:800}
+#locker .lc-pv{display:flex;flex-direction:column;gap:8px}
+#locker .lc-row{display:grid;grid-template-columns:76px minmax(0,1fr) 92px;align-items:center;gap:8px;font:600 12.5px/1.2 "Be Vietnam Pro",sans-serif}
+#locker .lc-row em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#locker .lc-bar{position:relative;height:8px;border-radius:4px;background:#0a1a33;overflow:hidden}
+#locker .lc-bar i{position:absolute;inset:0 auto 0 50%;width:2px;margin-left:-1px;background:#a9bfdc;z-index:1}
+#locker .lc-bar b{position:absolute;top:0;bottom:0;transition:width .18s,left .18s,right .18s}
+#locker .lc-bar b.up{background:#4fd79a}
+#locker .lc-bar b.dn{background:#ff9a55}
+#locker .lc-note{color:#b7cee8;font:500 12px/1.45 "Be Vietnam Pro",sans-serif;text-align:center;padding-bottom:6px}
+@media(orientation:landscape) and (max-height:610px){
+ #locker .lc-wheel-wrap{width:min(100%,280px)}
+}
+@media(min-width:900px) and (min-height:611px){
+ #locker .lc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+ #locker .lc>*{grid-column:2}
+ #locker .lc>.lc-hd:first-child{grid-area:1/1}
+ #locker .lc>.lc-wheel-wrap{grid-area:2/1/5/2}
+ #locker .lc>.lc-det{grid-area:5/1/7/2}
+ #locker .lc>.lc-note{grid-column:1/-1}
+}
+
+/* Hai hàng ô đồ hai bên nhân vật (Trung 24/12): hình món phủ kín cả ô, tên nằm trên nền kem của hình ở mép dưới. */
+#locker.sp-sub .lk-hero .lk-o{
+ position:absolute;z-index:2;top:5px;bottom:57px;display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,1.8cqh,14px);
+ width:clamp(68px,18cqw,108px)
+}
+#locker .lk-o.trai{left:6px}
+#locker .lk-o.phai{right:6px}
+#locker.sp-sub .lk-hero .lk-o button{
+ position:relative;container-type:size;overflow:hidden;flex:1 1 0;min-height:40px;max-height:calc(clamp(68px,18cqw,108px)/1.2);width:100%;min-width:0;padding:0;
+ border:2px solid #fdf8ea;border-radius:11px;background:#fdf8ea;color:#0b1c36;box-shadow:0 1px 4px #0b1c3666
+}
+/* Ảnh món có sẵn nền và bệ, phải giữ tỷ lệ 1,32: phóng cho kín bề ngang, phần bệ ở dưới nằm sau tên. */
+#locker .lk-o .wd-art{position:absolute;top:0;left:50%;width:max(100cqw,132cqh - 10px);max-width:none;aspect-ratio:1.32;transform:translateX(-50%);background-color:#fdf8ea;background-repeat:no-repeat}
+/* Ô dẹt (máy nhỏ, máy tính bảng): thu hình để thấy trọn món trên tên, mép hình hòa vào nền kem của ô. */
+@container (min-aspect-ratio:27/20){#locker .lk-o .wd-art:not(.hinh,.cong){width:calc(132cqh - 9px);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}}
+#locker .lk-o .wd-art:is(.hinh,.cong){inset:0;width:auto;aspect-ratio:auto;transform:none}
+#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 17px);object-fit:contain}
+#locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:5px 0 2px;background:linear-gradient(#fdf8ea00,#fdf8eaeb 6px);font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
+#locker.sp-sub .lk-hero .lk-o button.trong{border:1.5px dashed #ffffff73;background:#0b1c369c;color:#fff;box-shadow:none}
+#locker .lk-o .trong .ten{background:none}
+#locker .lk-o .cong{background:linear-gradient(#a9bfdc,#a9bfdc) 50% calc(50% - 7px)/14px 2px no-repeat,linear-gradient(#a9bfdc,#a9bfdc) 50% calc(50% - 7px)/2px 14px no-repeat}
+#locker.sp-sub .lk-hero .lk-o button.chon{border-color:var(--nut-chanh);box-shadow:0 0 0 1.5px var(--nut-chanh)}
+#locker.sp-sub .lk-hero .lk-o button.trying{border:2px dashed #6fe3ff;background:linear-gradient(#fdf8ea,#fdf8ea) padding-box,#0f4460 border-box}
+#locker.sp-sub .lk-hero .lk-o button:focus-visible{outline:3px solid #80e6eb;outline-offset:1px}
+/* Nhân vật nằm giữa hai hàng, không bị ô che */
+#locker.sp-sub .lk-hero .fit-art{width:calc(100% - 2*clamp(68px,18cqw,108px) - 14px);transform:none}
+/* Khung cao hơn để bốn ô mỗi hàng đủ lớn để bấm */
+#locker.sp-sub>.col{grid-template-rows:auto clamp(232px,37%,470px) minmax(0,1fr)}
+@media(orientation:landscape),(min-width:900px){#locker.sp-sub>.col{grid-template-rows:auto minmax(0,1fr)}}
+
+/* Nút chuyển màn (Trung 24/12): màn ngang hiện cả biểu tượng và tên, màn dọc chỉ biểu tượng. */
+@media(orientation:landscape),(min-width:900px){
+ main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{
+  width:auto;padding:0 14px 0 10px;gap:7px;border:1px solid var(--nut-vien);border-radius:12px;background:var(--nut);
+  font:700 14px/1 "Be Vietnam Pro",sans-serif
+ }
+ header #locker span,#locker #lkToShop span{display:inline;color:#fff}
 }

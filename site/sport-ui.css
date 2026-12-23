@@ -197,130 +197,12 @@
 }
 
 /* Sân khấu nhân vật & 2 cột 8 ô trang bị kiểu Locker Sport */
-#locker.sp-sub .lk-hero {
-  display: grid;
-  grid-template-columns: 76px minmax(0, 1fr) 76px;
-  gap: 8px;
-  align-items: center;
-  min-height: 312px;
-}
-#locker.sp-sub .lk-col {
-  gap: 7px;
-}
-#locker.sp-sub .lk-col .slot {
-  height: 76px;
-  min-height: var(--sp-tap);
-  width: 100%;
-  padding: 4px 3px;
-  border-radius: var(--sp-rad);
-  background: var(--sp-navy-glass);
-  border: 1.5px solid rgba(216, 248, 56, .58);
-  box-shadow: var(--sp-sh-sm);
-  color: var(--sp-white);
-  font: 700 9.5px/1.1 var(--sp-font-body);
-  letter-spacing: .15px;
-  gap: 2px;
-  overflow: hidden;
-}
-#locker.sp-sub .lk-col .slot:hover {
-  background: var(--sp-navy-3);
-  border-color: var(--sp-lime);
-}
-#locker.sp-sub .lk-col .slot.lc-slot {
-  background: linear-gradient(180deg, rgba(30, 51, 97, .92) 0%, rgba(18, 31, 61, .94) 100%);
-  border-color: rgba(255, 208, 47, .68);
-}
-#locker.sp-sub .lk-col .slot.empty {
-  background: rgba(14, 23, 46, .48);
-  border: 1.5px dashed rgba(255, 255, 255, .24);
-  box-shadow: none;
-  color: var(--sp-white-muted);
-}
-#locker.sp-sub .lk-col .slot.empty .e {
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  border: 1.5px dashed rgba(255, 255, 255, .28);
-  background: rgba(255, 255, 255, .04);
-}
-#locker.sp-sub .lk-col .slot svg,
-#locker.sp-sub .lk-col .slot .ic8 {
-  width: 36px;
-  height: 36px;
-}
-#locker.sp-sub .lk-col .slot small {
-  font: 600 9px/1.1 var(--sp-font-body);
-  color: var(--sp-lime);
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#locker.sp-sub .lk-col .slot.lc-slot small {
-  color: var(--sp-gold);
-}
 
 /* Sân khấu trung tâm & bục sân đấu cobalt-blue đồng bộ trang chủ */
-#locker.sp-sub .lk-stage {
-  min-height: 312px;
-}
-#locker.sp-sub .lk-stage::before {
-  width: 210px;
-  height: 210px;
-  top: 44%;
-  background: radial-gradient(circle, rgba(93, 160, 226, .42) 0%, rgba(46, 103, 168, .12) 48%, rgba(14, 23, 46, 0) 74%);
-}
-#locker.sp-sub .lk-stage img,
-#locker.sp-sub #lkImg.art {
-  max-height: 266px;
-  margin-bottom: -30px;
-  filter: drop-shadow(0 8px 14px rgba(6, 12, 26, .48));
-}
-#locker.sp-sub .lk-pod {
-  width: min(94%, 212px);
-  height: 50px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 38%, var(--sp-court-hi) 0%, var(--sp-court) 62%, var(--sp-court-deep) 100%);
-  border: 2px solid rgba(255, 255, 255, .62);
-  box-shadow:
-    inset 0 8px 14px rgba(10, 20, 42, .26),
-    0 7px 0 #102447,
-    0 12px 24px rgba(5, 10, 24, .58);
-}
-#locker.sp-sub .lk-pod::before,
-#locker.sp-sub .lk-pod::after {
-  background: rgba(255, 255, 255, .86);
-  width: 2.5px;
-}
-#locker.sp-sub .lk-3d {
-  min-height: 36px;
-  padding: 0 10px;
-  border-radius: var(--sp-rad-sm);
-  border: 1.5px solid var(--sp-border-strong);
-  background: var(--sp-navy-glass);
-  color: var(--sp-white);
-  box-shadow: var(--sp-sh-sm);
-}
 
 /* Thanh chỉ số tổng */
-#locker.sp-sub .lk-st {
-  margin-top: 12px;
-  background: var(--sp-navy-glass);
-  border: 1.5px solid var(--sp-border);
-  border-radius: var(--sp-rad-sm);
-  padding: 6px 12px;
-  color: var(--sp-lime);
-  font: 700 12px/1.3 var(--sp-font-body);
-  box-shadow: var(--sp-sh-sm);
-}
-#locker.sp-sub .lk-st.off {
-  color: var(--sp-white-muted);
-  font-weight: 600;
-}
 
-/* 5 Tab chính (Lối chơi · Vợt · Bóng · Phụ kiện · Màu đồ) */
+/* Các thẻ chính của Tủ đồ */
 #locker.sp-sub .lk-tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -370,306 +252,12 @@
 }
 
 /* Bộ lọc Tất cả / Đã có / Chưa có */
-#locker.sp-sub .lk-f {
-  gap: 6px;
-  margin-bottom: 10px;
-}
-#locker.sp-sub .lk-f button {
-  min-height: var(--sp-tap);
-  padding: 0 14px;
-  border-radius: var(--sp-rad-sm);
-  border: 1.5px solid var(--sp-border-light);
-  background: var(--sp-white);
-  color: var(--sp-ink);
-  font: 700 12.5px/1 var(--sp-font-body);
-  box-shadow: none;
-}
-#locker.sp-sub .lk-f button[aria-pressed=true] {
-  background: var(--sp-navy);
-  border-color: var(--sp-navy);
-  color: var(--sp-lime);
-}
 
 /* Lưới vật phẩm .it8 */
-#locker.sp-sub .lk-grid {
-  gap: 10px;
-  padding: 4px 2px 14px;
-}
-#locker.sp-sub .it8 {
-  padding: 10px 8px 24px;
-  border-radius: var(--sp-rad);
-  background: var(--sp-white);
-  border: 1.5px solid var(--sp-border-light);
-  box-shadow: var(--sp-sh-card);
-  color: var(--sp-ink);
-  min-height: 152px;
-  margin-bottom: 8px;
-}
-#locker.sp-sub .it8:hover:not(.lock) {
-  border-color: #94a3b8;
-}
-#locker.sp-sub .it8 b {
-  font: 800 15px/1.15 var(--sp-font-body);
-  color: var(--sp-ink);
-}
-#locker.sp-sub .it8 span {
-  font: 600 11.5px/1.25 var(--sp-font-body);
-  color: var(--sp-ink-soft);
-}
-#locker.sp-sub .it8.on {
-  background: var(--sp-lime-soft);
-  border: 2px solid var(--sp-lime-deep);
-  box-shadow: 0 4px 12px rgba(77, 124, 15, .16);
-}
-#locker.sp-sub .it8 .dd,
-#locker.sp-sub .pal .dd {
-  background: var(--sp-lime);
-  border: 1.5px solid var(--sp-ink);
-  color: var(--sp-ink);
-  border-radius: 7px;
-  font: 800 10.5px/1.2 var(--sp-font-body);
-  padding: 2px 8px;
-}
-#locker.sp-sub .it8 i {
-  bottom: -12px;
-  border: 1.5px solid var(--sp-ink);
-  border-radius: 9px;
-  padding: 2px 12px;
-  background: var(--sp-cta-bg);
-  color: var(--sp-ink);
-  font: 800 13.5px/1.2 var(--sp-font-body);
-  box-shadow: 0 2px 6px rgba(15, 26, 51, .16);
-}
-#locker.sp-sub .it8 i.use {
-  background: var(--sp-navy);
-  color: var(--sp-white);
-  border-color: var(--sp-navy);
-}
-#locker.sp-sub .it8 i.lockt {
-  background: #e2e8f0;
-  color: var(--sp-ink-soft);
-  border-color: #cbd5e1;
-  font-size: 10.5px;
-  font-weight: 700;
-  box-shadow: none;
-}
-#locker.sp-sub .it8.rare::after {
-  top: 6px;
-  right: 6px;
-  background: linear-gradient(135deg, #f97316, #dc2626);
-  border: 1.5px solid var(--sp-white);
-  border-radius: 7px;
-  font: 800 9.5px/1.2 var(--sp-font-body);
-  padding: 2px 6px;
-}
-#locker.sp-sub .lk-msg {
-  color: var(--sp-danger);
-  font: 700 13px/1.35 var(--sp-font-body);
-}
 
 /* ==================== TAB LỐI CHƠI TRONG TỦ ĐỒ SPORT ==================== */
-#locker.sp-sub .lc-hd {
-  font: 800 14.5px/1.2 var(--sp-font-body);
-  color: var(--sp-ink);
-}
-#locker.sp-sub .lc-hd small {
-  background: var(--sp-white);
-  border: 1px solid var(--sp-border-light);
-  color: var(--sp-ink-soft);
-}
-#locker.sp-sub .lc-q .lc-blade {
-  stroke: #94a3b8;
-  stroke-width: 2.6;
-}
-#locker.sp-sub .lc-q[aria-checked=true] .lc-blade {
-  stroke: var(--sp-amber);
-  stroke-width: 3.4;
-}
-#locker.sp-sub .lc-qck circle {
-  fill: var(--sp-lime);
-  stroke: var(--sp-ink);
-  stroke-width: 2;
-}
-#locker.sp-sub .lc-qf b {
-  font: 800 16px/1.15 var(--sp-font-body);
-  color: var(--sp-ink);
-}
-#locker.sp-sub .lc-qf .qnow {
-  background: var(--sp-navy);
-  color: var(--sp-lime);
-  font: 800 10px/1.15 var(--sp-font-body);
-  border-radius: 7px;
-}
-#locker.sp-sub .lc-det,
-#locker.sp-sub .lc-pv {
-  background: var(--sp-white);
-  border: 1.5px solid var(--sp-border-light);
-  border-radius: var(--sp-rad);
-  box-shadow: var(--sp-sh-card);
-}
-#locker.sp-sub .lc-det-top strong,
-#locker.sp-sub .lc-pvh strong {
-  font: 800 14.5px/1.15 var(--sp-font-body);
-  color: var(--sp-ink);
-}
-#locker.sp-sub .lc-tag.saved {
-  background: var(--sp-lime);
-  color: var(--sp-ink);
-  border-color: var(--sp-ink);
-}
-#locker.sp-sub .lc-tag.edit {
-  background: var(--sp-warn-bg);
-  color: var(--sp-warn);
-  border-color: #f59e0b;
-}
-#locker.sp-sub .lc-c {
-  border: 1.5px solid var(--sp-border-light);
-  border-radius: var(--sp-rad);
-  box-shadow: var(--sp-sh-card);
-}
-#locker.sp-sub .lc-c b {
-  font: 800 13.5px/1.15 var(--sp-font-body);
-}
-#locker.sp-sub .lc-c[aria-checked=true] {
-  background: var(--sp-lime-soft);
-  border: 2px solid var(--sp-lime-deep);
-  box-shadow: 0 4px 12px rgba(77, 124, 15, .16);
-}
-#locker.sp-sub .lc-c .ck {
-  background: var(--sp-lime);
-  color: var(--sp-ink);
-  border: 1.5px solid var(--sp-ink);
-  font: 800 13px/21px var(--sp-font-body);
-}
-#locker.sp-sub .lc-c .now {
-  background: var(--sp-navy);
-  color: var(--sp-lime);
-  border-radius: 6px;
-}
-#locker.sp-sub .lc-bar {
-  height: 10px;
-  border: 1.5px solid var(--sp-ink);
-  background: var(--sp-surface-2);
-}
-#locker.sp-sub .lc-act button {
-  min-height: 48px;
-  border-radius: var(--sp-rad);
-  font: 800 14.5px/1.1 var(--sp-font-body);
-  border-width: 1.5px;
-  box-shadow: var(--sp-sh-card);
-}
-#locker.sp-sub .lc-act .rs {
-  background: var(--sp-white);
-  border-color: var(--sp-border-light);
-  color: var(--sp-ink);
-}
-#locker.sp-sub .lc-act .go {
-  background: var(--sp-cta-bg);
-  border: 0;
-  color: var(--sp-ink);
-  box-shadow: var(--sp-sh-cta);
-}
-#locker.sp-sub .lc-act .go:disabled {
-  background: #e2e8f0;
-  color: var(--sp-ink-soft);
-  box-shadow: none;
-}
-#locker.sp-sub .lc-act .go.ok:disabled {
-  background: var(--sp-ok-bg);
-  color: var(--sp-ok);
-  border: 1.5px solid #86efac;
-}
-
-/* ==================== TAB MÀU ĐỒ TRONG TỦ ĐỒ SPORT ==================== */
-#locker.sp-sub .lk-mau h4 {
-  font: 800 14.5px/1.2 var(--sp-font-body);
-  color: var(--sp-ink);
-}
-#locker.sp-sub .lk-mau h4 button {
-  min-height: var(--sp-tap);
-  padding: 0 12px;
-  border-radius: var(--sp-rad-sm);
-  border: 1.5px solid var(--sp-border-light);
-  background: var(--sp-white);
-  color: var(--sp-ink);
-  font: 700 12px/1 var(--sp-font-body);
-}
-#locker.sp-sub .pal {
-  border: 1.5px solid var(--sp-border-light);
-  border-radius: var(--sp-rad);
-  box-shadow: var(--sp-sh-card);
-}
-#locker.sp-sub .pal.on {
-  background: var(--sp-lime-soft);
-  border: 2px solid var(--sp-lime-deep);
-}
-#locker.sp-sub .pal b {
-  color: #10233c;
-  border: 1.5px solid var(--sp-ink);
-  font: 800 12.5px/1.2 var(--sp-font-body);
-}
-#locker.sp-sub .sw {
-  gap: 8px;
-}
-#locker.sp-sub .sw button {
-  width: var(--sp-tap);
-  height: var(--sp-tap);
-  min-width: var(--sp-tap);
-  min-height: var(--sp-tap);
-  border: 2.5px solid var(--sp-ink);
-  border-radius: 50%;
-}
-#locker.sp-sub .sw button[aria-pressed=true] {
-  box-shadow: 0 0 0 3px var(--sp-lime), 0 0 0 5px var(--sp-ink);
-}
-#locker.sp-sub .sw button i {
-  background: var(--sp-navy);
-  color: var(--sp-gold);
-  border: 1px solid rgba(255, 255, 255, .28);
-}
 
 /* ==================== CHÂN MÀN: ĐẤU CÔNG BẰNG & GIẢI THÍCH ==================== */
-#locker.sp-sub .lk-foot {
-  gap: 8px;
-  padding-top: 2px;
-}
-#locker.sp-sub .lk-tog {
-  min-height: 48px;
-  border-radius: var(--sp-rad);
-  background: var(--sp-navy-glass);
-  border: 1.5px solid var(--sp-border);
-  box-shadow: var(--sp-sh-sm);
-  color: var(--sp-white);
-  font: 700 15px/1.1 var(--sp-font-body);
-}
-#locker.sp-sub .lk-tog i {
-  border: 2px solid rgba(255, 255, 255, .36);
-  background: rgba(255, 255, 255, .18);
-}
-#locker.sp-sub .lk-tog i::after {
-  border: 1.5px solid var(--sp-ink);
-}
-#locker.sp-sub .lk-tog[aria-checked=true] i {
-  background: var(--sp-lime);
-  border-color: var(--sp-lime);
-}
-#locker.sp-sub .lk-info {
-  width: 48px;
-  height: 48px;
-  min-width: 48px;
-  min-height: 48px;
-  border-radius: var(--sp-rad);
-  background: var(--sp-navy-glass);
-  border: 1.5px solid var(--sp-border);
-  box-shadow: var(--sp-sh-sm);
-  color: var(--sp-white);
-  font: 800 17px/1 var(--sp-font-head);
-}
-#locker.sp-sub .lk-info:hover,
-#locker.sp-sub .lk-tog:hover {
-  background: var(--sp-navy-3);
-  border-color: var(--sp-border-strong);
-}
 
 /* ==================== BOTTOM-SHEET XÁC NHẬN & TOAST SPORT ==================== */
 .lk-sheet.sp-sheet {
@@ -742,31 +330,12 @@
     padding-left: 8px;
     padding-right: 8px;
   }
-  #locker.sp-sub .lk-hero {
-    grid-template-columns: 66px minmax(0, 1fr) 66px;
-    gap: 5px;
-    min-height: 286px;
-  }
-  #locker.sp-sub .lk-col .slot {
-    height: 68px;
-    font-size: 8.5px;
-  }
-  #locker.sp-sub .lk-col .slot svg,
-  #locker.sp-sub .lk-col .slot .ic8 {
-    width: 30px;
-    height: 30px;
-  }
-  #locker.sp-sub .lk-col .slot small {
-    font-size: 8px;
-  }
+
   #locker.sp-sub .lk-tabs button {
     font-size: 11px;
     padding: 4px 1px;
   }
-  #locker.sp-sub .lk-f button {
-    padding: 0 10px;
-    font-size: 12px;
-  }
+  
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
@@ -803,43 +372,7 @@
   #locker.sp-sub .lk-ttl {
     font-size: 20px;
   }
-  #locker.sp-sub .lk-hero {
-    grid-column: 1;
-    grid-row: 2 / span 2;
-    position: static;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
-    grid-template-columns: 60px minmax(0, 1fr) 60px;
-    gap: 5px;
-    align-content: center;
-  }
-  #locker.sp-sub .lk-col {
-    gap: 4px;
-  }
-  #locker.sp-sub .lk-stage > img,
-  #locker.sp-sub #lkImg.art {
-    margin: 0 auto 18px;
-    max-height: min(194px, calc(100dvh - 122px));
-  }
-  #locker.sp-sub .lk-pod {
-    height: 36px;
-    margin-bottom: 4px;
-  }
-  #locker.sp-sub .lk-st {
-    margin-top: 4px;
-    padding: 4px 8px;
-    font-size: 11px;
-  }
-  #locker.sp-sub .lk-hero + div {
-    grid-column: 2;
-    grid-row: 2;
-    min-width: 0;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+
   #locker.sp-sub .lk-tabs {
     flex: none;
   }
@@ -852,28 +385,7 @@
     overscroll-behavior: contain;
     padding: 8px 8px 22px;
   }
-  #locker.sp-sub .lk-grid {
-    max-height: none;
-    overflow: visible;
-    padding: 4px 2px 18px;
-    gap: 8px;
-  }
-  #locker.sp-sub .it8 {
-    min-height: 108px;
-    padding: 6px 6px 18px;
-    margin-bottom: 6px;
-  }
-  #locker.sp-sub .it8 .ic8,
-  #locker.sp-sub .it8 svg {
-    width: 48px;
-    height: 48px;
-  }
-  #locker.sp-sub .it8 b {
-    font-size: 13px;
-  }
-  #locker.sp-sub .it8 span {
-    font-size: 10.5px;
-  }
+
   .lk-sheet.sp-sheet .p {
     max-height: calc(100dvh - 12px);
     overflow-y: auto;
@@ -892,39 +404,7 @@
   .lk-sheet.sp-sheet .p button.cta {
     min-height: var(--sp-tap);
   }
-  #locker.sp-sub .lk-foot {
-    grid-column: 2;
-    grid-row: 3;
-    padding-top: 0;
-  }
-  #locker.sp-sub .lk-tog {
-    min-height: var(--sp-tap);
-    height: var(--sp-tap);
-    font-size: 13.5px;
-    padding: 0 12px;
-  }
-  #locker.sp-sub .lk-info {
-    width: var(--sp-tap);
-    height: var(--sp-tap);
-    min-width: var(--sp-tap);
-    min-height: var(--sp-tap);
-    font-size: 16px;
-  }
-  #locker.sp-sub .lk-col .slot {
-    height: clamp(44px, calc((100dvh - 126px) / 4), 60px);
-    min-height: var(--sp-tap);
-    padding: 2px 2px;
-    font-size: 8px;
-  }
-  #locker.sp-sub .lk-col .slot small {
-    font-size: 7.5px;
-    padding: 0 1px;
-  }
-  #locker.sp-sub .lk-col .slot svg,
-  #locker.sp-sub .lk-col .slot .ic8 {
-    width: 22px;
-    height: 22px;
-  }
+
   #locker.sp-sub .lk-tabs button {
     min-height: var(--sp-tap);
     font-size: 12px;
@@ -956,32 +436,11 @@
     border: 1.5px solid var(--sp-border);
     border-radius: var(--sp-rad-lg);
   }
-  #locker.sp-sub .lk-hero {
-    grid-column: 1;
-    grid-row: 2;
-    position: sticky;
-    top: 64px;
-    grid-template-columns: 82px minmax(0, 1fr) 82px;
-    min-height: 372px;
-  }
-  #locker.sp-sub .lk-foot {
-    grid-column: 1;
-    grid-row: 3;
-    position: sticky;
-    top: 452px;
-  }
-  #locker.sp-sub .lk-hero + div {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    min-width: 0;
-  }
+
   #locker.sp-sub .lk-panel {
     padding: 16px;
   }
-  #locker.sp-sub .lk-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    overflow-y: visible;
-  }
+  
 }
 
 @media (prefers-reduced-motion: reduce) {

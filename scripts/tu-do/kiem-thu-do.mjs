@@ -18,7 +18,7 @@ try{
   await page.waitForFunction(()=>document.querySelector('.fit-art').getAttribute('aria-label')?.includes('Đeo chéo'));
   const after=await art.boundingBox();
   assert.ok(Math.abs(after.y-before.y)<1 && Math.abs(after.height-before.height)<1);assert.ok(after.y>=0&&after.y+after.height<=size[1]+1);
-  assert.equal(await page.locator('#lkToShop span').isVisible(),false);
+  assert.equal(await page.locator('#lkToShop span').isVisible(),size[0]>size[1]||size[0]>=900);
   assert.equal(await page.locator('.wd h4 button').count(),0);
   await page.locator('#lkGrid').evaluate(e=>e.scrollTop=0);
   await page.locator('.wd [data-f=slot]').selectOption('bo');
@@ -26,7 +26,7 @@ try{
   await page.locator('#lkToShop').click();const f=page.frameLocator('#shopPreview');
   const shopArt=f.locator('#fitArt[data-ready='+me+']');await shopArt.waitFor();
   const box=await shopArt.boundingBox();
-  assert.equal(await f.locator('header #locker span').isVisible(),false);
+  assert.equal(await f.locator('header #locker span').isVisible(),size[0]>size[1]||size[0]>=900);
   await f.locator('nav button').nth(0).click();
   await f.locator('[data-id=bo-hoang-hon]').click();
   await f.locator('nav button').nth(4).click();await f.locator('[data-id=vet-hoa-dao]').click();

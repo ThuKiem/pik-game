@@ -86,18 +86,14 @@ const PARTS = {
     R.check('hết hạn: không có lỗi trang', !errs.length, errs); await context.close();
   },
   async 'phoi-mau'() {
-    const srv = fakeServer(), uid = 'kho-pm'; srv.give(uid, 'giay-de-neon'); srv.give(uid, 'bo-neon-dem');
-    const { page, context, errs } = await openGame(env, srv, { uid }); page.setDefaultTimeout(12000);
-    const f = await shopOf(page); await f.locator('#locker').click(); await page.locator('.wd-grid').waitFor();
-    const names = ['Pastel', 'Phối khối', 'Câu lạc bộ', 'Sân cổ điển', 'Băng tuyết', 'San hô', 'Chàm', 'Dừa non', 'Nắng mật', 'Hoa sim', 'Sóng biển', 'Đất nung', 'Đêm sao', 'Anh đào', 'Rừng thông'];
-    const pals = page.locator('#lkGrid .lk-mau button:visible').filter({ hasText: new RegExp('(' + names.join('|') + ')') }), n = await pals.count(), ok = [];
-    const labels = await pals.allInnerTexts();
-    for (let i = 0; i < n; i++) { const b = pals.nth(i); if (await b.isDisabled()) continue; const was = await page.evaluate(() => localStorage.getItem('pik_looks')); await b.click(); await page.waitForTimeout(60); if (await page.evaluate(() => localStorage.getItem('pik_looks')) !== was) ok.push(labels[i].trim().split('\n').pop()); }
-    R.check('từ 11 bộ phối màu trở lên vẫn đổi được', new Set(ok).size >= 11, { n, ok });
-    const look = await page.evaluate(() => localStorage.getItem('pik_looks'));
-    await page.locator('.wd-grid').waitFor(); await page.locator('.wd-grid button[data-id="bo-neon-dem"]').click();
-    R.check('mặc bộ đồ thì ẩn phần phối màu, màu đã chọn không mất', await pals.count() === 0 && await page.evaluate(() => localStorage.getItem('pik_looks')) === look, await pals.count());
-    await page.locator('.wd-grid button[data-id="bo-neon-dem"]').click(); R.check('tháo bộ đồ thì phối màu hiện lại', await pals.count() === n, [await pals.count(), n]);
+    // Phần chọn màu trong Tủ đồ đã bỏ (23/12): màu phối từ trước vẫn giữ, chưa mặc gì thì có nút Về màu gốc và Hoàn tác.
+    const srv = fakeServer(), uid = 'kho-pm', mau = { moon: { shirt: '#2b59c3', bottom: '#f27a1f', shoes: '#ffffff' } }; srv.give(uid, 'giay-de-neon');
+    const { page, context, errs } = await openGame(env, srv, { uid, prefs: { me: 'moon' }, seed: { pik_looks: mau } }); page.setDefaultTimeout(12000);
+    const f = await shopOf(page), looks = () => page.evaluate(() => JSON.parse(localStorage.getItem('pik_looks'))); await f.locator('#locker').click(); await page.locator('.wd-grid').waitFor();
+    R.check('Tủ đồ không còn phần phối màu', !await page.locator('#locker .sw, #locker [data-f^="p-"]').count() && await page.locator('#lkTabs button').count() === 3);
+    R.check('mở Tủ đồ không mất màu đã phối', (await looks()).moon?.shirt === mau.moon.shirt, await looks());
+    await page.locator('.wd-bar button', { hasText: 'Về màu gốc' }).click(); R.check('Về màu gốc', !(await looks()).moon, await looks());
+    await page.locator('.wd-bar button', { hasText: 'Hoàn tác' }).click(); R.check('Hoàn tác lấy lại màu', (await looks()).moon?.shirt === mau.moon.shirt, await looks());
     R.check('phối màu: không có lỗi trang', !errs.length, errs); await context.close();
     // Trong trận: màu phối cùng giày và nón mới, mỗi màu một ảnh
     const P = { pastel: ['#9ee6cf', '#c9b6f2', '#ffffff'], khoi: ['#2b59c3', '#f27a1f', '#ffffff'], clb: ['#ffffff', '#1f2a55', '#ffffff'], retro: ['#efe3c8', '#2f6b4f', '#efe3c8'], bang: ['#a5e7ff', '#21426b', '#edfaff'], sanho: ['#ff7863', '#6c294f', '#ffe6cf'], tram: ['#5153ac', '#f4eedf', '#41438c'], dua: ['#96de8e', '#10594f', '#f9fbdf'], nang: ['#ffbc32', '#253356', '#ffbd39'], sim: ['#bb99ee', '#56378f', '#f6eaff'], bien: ['#007da3', '#c7f3ee', '#ff895f'] };
