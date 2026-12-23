@@ -9,6 +9,19 @@ Cập nhật 23/12/2026, tối. Trung yêu cầu chuyển toàn bộ việc này
 git -c core.autocrlf=false clone --branch claude/giao-dien-tu-do-cua-hang-j2yoyp https://github.com/ThuKiem/pik-game.git pik-205
 ```
 
+## Tủ đồ một phương án (23/12, đêm) · CHỜ TRUNG DUYỆT ẢNH, chưa mở PR, chưa gộp
+
+Trung nhờ rà soát Tủ đồ và gộp về một phương án giao diện. Nhánh `claude/giao-dien-tu-do-cua-hang-j2yoyp`, dựng từ bản chính v.232 (68c83b5).
+
+Trước đó Tủ đồ có hai kiểu: Ngoại hình kiểu mới, bốn thẻ Lối chơi, Vợt, Bóng, Phụ kiện kiểu cũ (nhân vật không mặc đồ đang dùng, tên phong cách chơi trắng trên nền trắng, thẻ Bóng chỉ có một món).
+
+- **Ba thẻ:** Ngoại hình, Vật phẩm (gộp Vợt, Bóng, Giày, Áo, Phụ kiện có chỉ số), Lối chơi. Cùng khung nhân vật trên nền cỏ, cùng kiểu thẻ món, cùng thanh việc cần làm.
+- **Hai hàng ô đồ hai bên nhân vật** (Trung yêu cầu giữ): Ngoại hình hiện tám loại hình, hai thẻ kia hiện đồ có chỉ số. Bấm ô thì lọc đúng loại, bấm lần nữa bỏ lọc.
+- **Bỏ phần phối màu** (Trung yêu cầu): không còn chọn bộ màu hay đổi màu lẻ bằng ★. `pik_looks`, `pik_colors` và cách vẽ màu giữ nguyên, nên màu ai đã phối vẫn hiện. Chưa mặc món nào mà còn màu cũ thì thanh dưới nhân vật có Về màu gốc và Hoàn tác. `PALS` còn dùng cho đối thủ trong giải. Ảnh `site/items/pal-*.png` (388 KB) không còn chỗ dùng, chưa xóa.
+- **Mã:** khối dùng chung ở `site/tu-do-chung.mjs`, kiểu dáng ở cuối `site/fitting.css`. Luật cũ của Tủ đồ trong `sport-ui.css`, `sport-man-con.css`, `man-hinh.css` đã dọn. Giá, ID, quyền, chỉ số không đổi.
+- **Đã kiểm:** 318/318 bài mã. Nhìn bằng mắt trên trang dựng thử với kho đồ giả ở 320×568, 360×640, 390×844, 414×896, 768×844, 568×320, 844×390, 1366×768; các trạng thái đang thử, đang xem, xác nhận đổi ★, bộ đã lưu, khách, màu cũ.
+- **Chưa kiểm:** `kiem-giao-dien.mjs`, `kiem-kho.mjs` (phần `phoi-mau` vừa viết lại), `scripts/qa/chup.mjs` vì máy này không có trình duyệt; vào trận; điện thoại thật. Chạy các bài này trước khi gộp.
+
 ## Bố cục Trung đã duyệt (23/12, lần 9)
 
 Mã ở 967eabe, ghép bản chính v.222 ở 8b34094. Trung xem ảnh từng lần và duyệt bản này. Đổi bố cục tiếp thì gửi ảnh cho Trung duyệt trước khi lưu.
@@ -23,7 +36,7 @@ Kiểm trên 8b34094 bằng Node và Chromium trong container: 307/307 bài mã 
 
 Việc tồn:
 
-- Hai chỗ cùng tên "Vợt" trong Tủ đồ (vợt có chỉ số và hình vợt). Trung chưa chọn sửa.
+- Hai chỗ cùng tên "Vợt" trong Tủ đồ: hình vợt ở thẻ Ngoại hình, vợt có chỉ số ở thẻ Vật phẩm.
 - Bộ đồ trên nhân vật chỉ đổi màu áo quần, không đổi kiểu cắt may như ảnh món. Muốn khác phải vẽ thêm tranh.
 
 CI của PR còn chạy `node scripts/qa/chup.mjs` (12 màn, trận và Dink ở 7 cỡ). Chạy nhanh hai màn này bằng `--man=tudo,cuahang`.
@@ -46,7 +59,7 @@ Nhánh đã có bản chính v.230 (gồm #226, #227, #228, #230). Khi ghép, `a
 
 ## Xem nhanh hai màn không cần WebGL
 
-`python3 scripts/tu-do/xem-dam-may/dung.py` dựng `site/xem` với kho đồ và ví Sao giả. Mở `/xem/?o=tu-390x844,shop-390x844`. Thêm `:thu`, `:mua`, `:bo`, `:cuoi`, `:hieuung`, `:giam` sau cỡ màn để chụp sẵn thao tác, `&nv=lan` để đổi nhân vật. Giao diện trước khi sửa: <https://3a272231.pik-game.pages.dev/xem/>. Xóa `site/xem` trước khi mở PR. Trang này chỉ để nhìn, không thay các bài kiểm tra bên dưới.
+`python3 scripts/tu-do/xem-dam-may/dung.py` dựng `site/xem` với kho đồ và ví Sao giả. Mở `/xem/?o=tu-390x844,shop-390x844`. Thêm `:thu`, `:mua`, `:bo`, `:cuoi`, `:hieuung`, `:giam` sau cỡ màn để chụp sẵn thao tác, `&nv=lan` để đổi nhân vật. `:the1` đến `:the3` mở từng thẻ Tủ đồ, `&maucu` là hồ sơ có màu phối cũ, `&do` đo chữ tràn và nút bị che. Giao diện trước khi sửa: <https://3a272231.pik-game.pages.dev/xem/>. Xóa `site/xem` trước khi mở PR. Trang này chỉ để nhìn, không thay các bài kiểm tra bên dưới.
 
 ## Lịch sử mã
 
