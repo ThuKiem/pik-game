@@ -54,7 +54,12 @@ Bảng tạm mới nhất: `bang-tam.md`.
 - Chẩn đoán Su (tach-su-goc): 31% số điểm Su ăn là cú Dink của Su mà đối thủ không đỡ được (đối thủ gần như không có loại điểm này).
   Nguyên nhân tìm thấy trong mã: dòng `if(kind==='dink'&&A.T.sp==='lowdink'){T*=.94;w=-28}` áp cho **mọi** cú Dink của Su,
   không chỉ cú đặc biệt Net Dink (cú đặc biệt có riêng ở nhánh spReady). Tức là Su có Dink nhanh hơn 6% và xoáy ngược mạnh, nảy thấp ở mọi pha.
-  Đang chạy tách để so với tốc độ 1,16 và chiều cao 1,16 m.
+- Kết quả tách (cặp có Su, 56 trận mỗi bản, cùng hạt giống): nguyên bản Su thắng 50/56; tốc độ 1,0: 48/56; cao 1,62 m: 45/56;
+  bỏ dòng Dink luôn bật: 47/56, tỉ lệ điểm không đổi (60,6%). **Không phải tốc độ, chiều cao hay dòng Dink luôn bật.**
+- Đánh dấu cú đặc biệt (dấu * trong `won`): 32,7% điểm Su ăn là cú Net Dink đặc biệt không bị đỡ, thêm 8,1% là Drop đặc biệt.
+  Net Dink thành điểm ngay 65% số lần dùng; chiêu của người khác: Thunder 6%, Perfect 4%, Flash 28%, Speed Up 29%.
+  Net Dink hiện: `tz=K*(.35..0.6)`, `T*=.9`, xoáy `w=-45`, qua lưới chỉ 3,5 cm (`clr=.035`) nên gần như không đỡ được.
+- Đang thử: Su không có chiêu (sunosp), Net Dink giảm A (tz K*.4..0.7, giữ tốc, w -30, clr .07), giảm B (tz K*.45..0.75, w -25, clr .09).
 
 ## Còn lại
 
