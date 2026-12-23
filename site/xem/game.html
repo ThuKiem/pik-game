@@ -4742,7 +4742,7 @@ const lkBar=(say,...nut)=>TD.fillBar($('locker').querySelector('.wd-bar'),say,..
 // Hai hàng ô bên nhân vật ở thẻ Vật phẩm và Lối chơi: đồ có chỉ số đang mang. Bấm ô để tới đúng loại.
 function lkOVatPham(){const e=S8.equip,b=lcBuild(),toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg='';S8.xem=null;if(loai){S8.loai=S8.loai===loai&&lkCu==='do'?'all':loai;S8.filt='all';$('lkGrid').scrollTop=0}renderLocker()};
  const o=(ten,id,t,f)=>({ten,f,mon:id&&IT(id).name,art:id?TD.imgArt('items/'+id+'.png'):null,chon:S8.tab==='do'&&S8.loai===t,bam:toi('do',t)}),lc=TD.mk('span','wd-art hinh');lc.innerHTML=lcIco(b.playstyle,LCI[b.playstyle]);
- TD.fillSlots($('locker').querySelector('.lk-hero'),[{ten:'Lối chơi',f:'loi',mon:PLAYSTYLES[b.playstyle].name,art:lc,chon:S8.tab==='loi',bam:toi('loi')},o('Vợt',e.vot,'vot','vot'),o('Bóng',e.bong,'bong','bong'),o('Giày',e.giay,'giay','giay'),o('Áo',e.ao,'ao','ao'),...[0,1,2].map(k=>o('Phụ kiện '+(k+1),e.pk[k],'pk','pk'+k))])}
+ TD.fillSlots($('locker').querySelector('.lk-hero'),[{ten:'Lối chơi',f:'loi',mon:PLAYSTYLES[b.playstyle].name,art:lc,chon:S8.tab==='loi',bam:toi('loi')},o('Vợt',e.vot,'vot','vot'),o('Giày',e.giay,'giay','giay'),o('Bóng',e.bong,'bong','bong'),o('Áo',e.ao,'ao','ao'),...[0,1,2].map(k=>o('Phụ kiện '+(k+1),e.pk[k],'pk','pk'+k))])}
 let lkCu='',lkVe=()=>{}; // lkVe: vẽ nhân vật mặc đúng đồ ngoại hình, gắn ở đoạn phòng thử cuối tệp
 // Tủ đồ: bốn thẻ chung một khung. Nhân vật và thanh việc cần làm ở trên, danh sách cuộn riêng ở dưới.
 function renderLocker(){
