@@ -27,13 +27,16 @@ const js = async s => { const m = await lenh('Runtime.evaluate', { expression: s
 const cho = async (s, ms = 240000) => { const het = Date.now() + ms; for (;;) { try { if (await js(s)) return true; } catch {} if (Date.now() > het) return false; await ngu(1000); } };
 const SANH = `!!document.querySelector('#pcRoster button')&&!document.querySelector('#home').hidden`;
 // chạm thật như ngón tay (game chỉ nhận nút Quay lại sau lần chạm đầu)
-const cham = async q => { const [x, y] = JSON.parse(await js(`(()=>{const b=document.querySelector('${q}').getBoundingClientRect(),d=devicePixelRatio;return JSON.stringify([(b.left+b.width/2+screenX)*d,(b.top+b.height/2)*d])})()`)); sh('input', 'tap', String(Math.round(x)), String(Math.round(y))); };
+// ô WebView không bắt đầu từ mép trên khi máy có tai thỏ: lấy khung thật từ hệ thống
+const khung = () => { sh('uiautomator', 'dump', '/sdcard/ui.xml'); const m = /class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/.exec(sh('cat', '/sdcard/ui.xml')); return m ? [+m[1], +m[2]] : [0, 0]; };
+const cham = async q => { const [kx, ky] = khung(), [x, y] = JSON.parse(await js(`(()=>{const b=document.querySelector('${q}').getBoundingClientRect(),d=devicePixelRatio;return JSON.stringify([(b.left+b.width/2)*d,(b.top+b.height/2)*d])})()`)); sh('input', 'tap', String(Math.round(kx + x)), String(Math.round(ky + y))); console.log('chạm', q, Math.round(kx + x), Math.round(ky + y), 'khung', kx, ky); };
 const tt = () => js(`JSON.stringify({giay:Math.round(performance.now()/1000),hud:!document.querySelector('#hud').hidden,tamDung:!document.querySelector('#pause').hidden,sanh:!document.querySelector('#home').hidden,an:document.hidden,app:Capacitor.isPluginAvailable('App'),lui:history.length,nen:window.__nen||0})`).catch(e => 'không đọc được: ' + e.message);
 const phien = () => (/versionCode=(\d+)/.exec(sh('dumpsys', 'package', GOI)) || [])[1];
 const ver = `(document.querySelector('#appVer')||{}).textContent`;
 
 try { adb('uninstall', GOI); } catch {}
-adb('logcat', '-c'); ghi('Cài mới bản cũ', /Success/.test(adb('install', cu)), 'mã bản ' + phien());
+adb('logcat', '-c'); sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed'); // tắt bảng nhắc toàn màn hình của Android, nó ăn mất lần chạm đầu
+ ghi('Cài mới bản cũ', /Success/.test(adb('install', cu)), 'mã bản ' + phien());
 sh('svc', 'wifi', 'disable'); sh('svc', 'data', 'disable'); await ngu(2000);
 mo(); await noi(); const cuMay = await js('!!window.PIK_MAY_CU'), wv = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]');
 kq.unshift(`Android ${sh('getprop', 'ro.build.version.release')} (API ${sh('getprop', 'ro.build.version.sdk')}), WebView ${wv}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
@@ -51,8 +54,8 @@ else {
   ghi('Xuống nền thì trận tạm dừng, quay lại còn nguyên trận', await js(`!document.querySelector('#hud').hidden||${dung}`) && await cho(dung, 5000), (pid() === p0 ? '' : 'tiến trình đã đổi ') + await tt()); anh('4-tam-dung');
   const cu0 = pid(); sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(2500); ghi('Quay lại trong trận không tắt ứng dụng', pid() === cu0 && hienTruoc());
   sh('am', 'force-stop', GOI); mo(); await noi(); await cho(SANH); await ngu(2500);
-  await cham('#hMe'); await ngu(1500); sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(1500); ghi('Màn con: Quay lại về Sảnh', await js(SANH) && hienTruoc(), await tt());
-  sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(400); const nhac = await js(`(document.querySelector('#navT')||{}).textContent||''`); sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(3000); ghi('Ở Sảnh: Quay lại lần một nhắc, lần hai thu nhỏ mà không tắt', /lần nữa/.test(nhac) && !hienTruoc() && !!pid(), nhac);
+  await cham('#hMe'); const con = await cho(`!document.querySelector('#pick').hidden`, 15000); await ngu(1000); sh('input', 'keyevent', 'KEYCODE_BACK'); const ve = await cho(SANH, 15000); ghi('Màn con: Quay lại về Sảnh', con && ve && hienTruoc(), con && ve ? '' : `mở màn con ${con} ` + await tt());
+  await ngu(1000); sh('input', 'keyevent', 'KEYCODE_BACK'); await cho(`(document.querySelector('#navT')||{className:''}).className.includes('on')`, 1500); const nhac = await js(`(document.querySelector('#navT')||{}).textContent||''`); sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(3000); ghi('Ở Sảnh: Quay lại lần một nhắc, lần hai thu nhỏ mà không tắt', /lần nữa/.test(nhac) && !hienTruoc() && !!pid(), nhac);
 }
 ghi('Nâng cấp đè bản cũ', /Success/.test(adb('install', '-r', moi)), 'mã bản ' + phien());
 mo(); await noi(); if (!cuMay) {
