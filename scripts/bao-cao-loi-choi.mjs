@@ -64,3 +64,4 @@ for(const id of ['su','lan']){
  assert.deepEqual(a.map(r=>r.seed).sort(),b.map(r=>r.seed).sort());
  out('- '+names[id].name+' · '+wins(a)+'/32 → '+wins(b)+'/32, tỷ lệ thắng pha '+pct(a)+' → '+pct(b)+'.');
 }
+out('\n## Cập nhật Tủ đồ\n\nChuyển Su và Lynh về Toàn diện + Cân bằng. Su thắng 34/56 trận với bộ chuẩn và 22/56 với lõi Thiên kiểm soát. Lynh thắng 18/24 với bộ chuẩn và 9/24 với gợi ý cũ. Lan thắng 30/56 với mỗi bộ, giữ Vua bao sân để hỗ trợ di chuyển. Các gợi ý là điểm bắt đầu để thử, không chứng minh bộ nào tối ưu. Không thay đổi dữ liệu đã lưu hay sức mạnh nhân vật.');
