@@ -63,3 +63,4 @@ $env:WORKERS=3
 node scripts/mr-pick.mjs
 node scripts/mr-pick-report.mjs docs/mr-pick-d.jsonl docs/mr-pick-d-full.jsonl | Set-Content -Encoding utf8 docs/mr-pick-d.md
 ```
+- Đã đủ 16 trận D có hoạt ảnh, 7/16 thắng. Tiếp tục phần D chính tới 704 dòng và tạo báo cáo D. Khi đã có đủ tệp, chạy lại lệnh mô phỏng chỉ kiểm tra các khóa đã lưu.
