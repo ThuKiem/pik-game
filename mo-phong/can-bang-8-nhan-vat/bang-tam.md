@@ -1,22 +1,26 @@
-## mo-phong/can-bang-8-nhan-vat/ket-qua/doi-kho-nhanh.jsonl: 16 trận, 0 trận không xong, người giả lập thắng 7/16
+## mo-phong/can-bang-8-nhan-vat/ket-qua/doi-kho-nhanh.jsonl: 80 trận, 0 trận không xong, người giả lập thắng 49/80
 | Nhân vật | Trận | Thắng % | ±95% | Điểm % | Thắng khi ở ghế người | Thắng khi ở ghế máy |
 |---|---|---|---|---|---|---|
-| Hưng | 1 | 100 | 0 | 57.9 | 0 | 100 |
-| Su | 4 | 75 | 42 | 54.7 | 100 | 50 |
-| Trung | 16 | 50 | 24 | 48.2 | 44 | 57 |
-| Hân | 4 | 50 | 49 | 57.4 | 0 | 100 |
-| Lynh | 3 | 33 | 53 | 42.1 | 0 | 50 |
-| Moon | 4 | 25 | 42 | 49.2 | 50 | 0 |
+| Su | 20 | 90 | 13 | 61.4 | 90 | 90 |
+| Hân | 28 | 64 | 18 | 53.4 | 71 | 57 |
+| Hưng | 14 | 50 | 26 | 48.4 | 71 | 29 |
+| Trung | 28 | 43 | 18 | 47.5 | 57 | 29 |
+| Minh | 14 | 43 | 26 | 47.3 | 71 | 14 |
+| Moon | 28 | 36 | 18 | 48.0 | 43 | 29 |
+| Lan | 12 | 33 | 27 | 46.3 | 50 | 17 |
+| Lynh | 16 | 31 | 23 | 44.5 | 38 | 25 |
 
 Bảng cặp (tỉ lệ thắng % của hàng trước cột):
-| | Trung | Moon | Hân | Su | Lynh | Hưng |
-|---|---|---|---|---|---|---|
-| Trung | — | 75 | 50 | 25 | 67 | 0 |
-| Moon | 25 | — |  |  |  |  |
-| Hân | 50 |  | — |  |  |  |
-| Su | 75 |  |  | — |  |  |
-| Lynh | 33 |  |  |  | — |  |
-| Hưng | 100 |  |  |  |  | — |
+| | Trung | Moon | Hân | Su | Lynh | Hưng | Minh | Lan |
+|---|---|---|---|---|---|---|---|---|
+| Trung | — | 75 | 50 | 25 | 50 | 25 | 25 | 50 |
+| Moon | 25 | — | 0 | 0 | 50 | 25 | 75 | 75 |
+| Hân | 50 | 100 | — | 25 | 75 | 75 | 50 | 75 |
+| Su | 75 | 100 | 75 | — | 100 | 100 | 100 |  |
+| Lynh | 50 | 50 | 25 | 0 | — |  |  |  |
+| Hưng | 75 | 75 | 25 | 0 |  | — |  |  |
+| Minh | 75 | 25 | 50 | 0 |  |  | — |  |
+| Lan | 50 | 25 | 25 |  |  |  |  | — |
 
 ## mo-phong/can-bang-8-nhan-vat/ket-qua/kho-nhanh.jsonl: 560 trận, 0 trận không xong, người giả lập thắng 285/560
 | Nhân vật | Trận | Thắng % | ±95% | Điểm % | Thắng khi ở ghế người | Thắng khi ở ghế máy |
