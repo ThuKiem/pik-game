@@ -521,6 +521,13 @@ test('tích hợp: kết quả trận, MMR, Sao, nhiệm vụ, XP Pass', { skip,
       Number(await ok(`select stars from pik_wallet where user_id = '${u}';`)), 'ví khớp sổ cái sau khi nhận nhiệm vụ');
   }
 
+  // tệp đối soát chỉ đọc (supabase/doi-soat.sql): dữ liệu đúng thì mọi dòng 0 lỗi; sửa bậy một chỗ thì phải thấy
+  const doiSoat = async () => { const r = await psql(DB, ['-F', '|', '-f', 'supabase/doi-soat.sql']); assert.equal(r.code, 0, r.err); return Object.fromEntries(r.out.split('\n').filter((x) => /^\d+\|/.test(x)).map((x) => { const [a, , n] = x.split('|'); return [a, Number(n)]; })); };
+  const sach = await doiSoat(); assert.equal(Object.keys(sach).length, 10); assert.ok(Object.values(sach).every((n) => n === 0), 'đối soát: ' + JSON.stringify(sach));
+  await ok(`update pik_wallet set stars = stars + 5 where user_id = '${V[0]}';`); assert.equal((await doiSoat())[1], 1); await ok(`update pik_wallet set stars = stars - 5 where user_id = '${V[0]}';`);
+  await ok(`update pik_rating set mmr = mmr + 1 where user_id = '${V[1]}';`); assert.equal((await doiSoat())[6], 1); await ok(`update pik_rating set mmr = mmr - 1 where user_id = '${V[1]}';`);
+  assert.deepEqual(await doiSoat(), sach);
+
   // tổng kết để báo cáo
   const sum = await rows(`select 'm1' k, stars_reason r, count(*)::int n from pik_match_player where user_id is not null group by 2
     union all select 'm2', stars_reason, count(*)::int from pik_match2_seat where user_id is not null group by 2 order by 1, 2`);

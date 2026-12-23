@@ -73,7 +73,7 @@ function game({ local = {}, signedIn = 'u1', server = fakeServer() } = {}) {
     ACC: { s: signedIn ? { uid: signedIn } : null, applying: false, msg: '' },
     accFetch: server.fetch, crypto: require('node:crypto'),
     document: { visibilityState: 'visible', addEventListener(t, f) { on[t] = f; } },
-    window: { __pik: {}, addEventListener(t, f) { on[t] = f; } }, $: () => null, renderWal() {}, renderLocker() {},
+    window: { __pik: {}, addEventListener(t, f) { on[t] = f; } }, $: () => null, loiGhi() {}, renderWal() {}, renderLocker() {},
     toast8(t) { ctx.notes.push(t); },
   };
   server.acc = ctx.ACC;
@@ -380,4 +380,16 @@ test('mọi chỗ cộng trừ Sao trong game đi qua STAR; mọi yêu cầu ví
   assert.equal(calls.length, 3);
   assert.ok(calls.every(c => /auth:true,uid,/.test(c)), calls.join('\n'));
   assert.match(html, /if\(o\.uid&&ACC\.s\.uid!==o\.uid\)throw/);
+});
+
+test('hai tab cùng máy: khoản chờ của tab kia không bị ghi đè, không gửi lại khoản đã xong', async () => {
+  const server = fakeServer();
+  const { ctx } = game({ local: {}, server });
+  ctx.walAttach(); await settle(ctx); server.down = true;
+  ctx.LS.set('pik_star_q', [{ uid: 'u1', reason: 'ai_win', ref: 'mid', key: 'tab-kia', n: 2 }]);
+  ctx.STAR.earn('ai_win', 'mid', 2); await settle(ctx);
+  const q = ctx.LS.get('pik_star_q', []);
+  assert.equal(q.length, 2); assert.ok(q.some(x => x.key === 'tab-kia'));
+  server.down = false; await ctx.walFlush(); await settle(ctx);
+  assert.deepEqual(ctx.LS.get('pik_star_q', []), []); assert.equal(ctx.WAL.q.length, 0);
 });

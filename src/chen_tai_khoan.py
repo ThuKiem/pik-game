@@ -1,8 +1,11 @@
+# BẢN CŨ, chỉ để tham khảo: không ghi được vào site/ nữa (khoa_ban_cu.py). Sửa game thì sửa thẳng site/index.html.
 # Chèn/thay khối tài khoản (p_tai_khoan.js) vào site/index.html, ngay trước vòng lặp vẽ, và đoạn script nhỏ đầu trang
 # bắt link đăng nhập (#access_token=...) trước khi game đọc dấu #.
 # Chạy: cd src && python3 chen_tai_khoan.py ../site/index.html   (chạy lại được, chỉ thay đúng 2 khối này)
 import sys
-p=sys.argv[1];s=open(p,encoding='utf-8').read();js=open('p_tai_khoan.js',encoding='utf-8').read().rstrip('\n')
+p=sys.argv[1]
+from khoa_ban_cu import chan;chan(p)
+s=open(p,encoding='utf-8').read();js=open('p_tai_khoan.js',encoding='utf-8').read().rstrip('\n')
 def put(s,A,B,body,anchor,after=False):
     blk=A+body+B
     if A in s:

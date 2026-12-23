@@ -1,7 +1,7 @@
 {
   "appId": "dev.pages.pikgame",
   "appName": "PIK!",
-  "webDir": "../site",
+  "webDir": "www",
   "backgroundColor": "#1f2a44",
   "loggingBehavior": "debug",
   "android": {
