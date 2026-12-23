@@ -26,6 +26,11 @@ Cập nhật 24/12/2026. Trung yêu cầu: "Rà soát lại toàn bộ chức n�
 
 Luật, điểm, quà và tiến trình đã lưu không đổi.
 
+## Máy hẹp 320 px (sửa tiếp ở PR #241)
+
+- Ô điểm lòi khỏi đầu trang, nhãn Tokyo và la bàn bị mép bản đồ cắt, chữ Singapore tràn ô ở Hộ chiếu. Hai chỗ đầu đã chỉnh ngay trước khi gộp #240 nhưng chưa đo lại; la bàn và Singapore sửa ở #241. Bản đồ thế giới nay cắt nhiều nhất 3% mỗi bên.
+- Vì sao phép đo bỏ sót: nó chỉ so với mép màn hình và vài khung ảnh, sai số lớn hơn phần bị cắt, và dùng điểm ngắn. Nay `scripts/world-tour/xem` so từng khối và từng dòng chữ với mọi khung bao nó, so lề hai đầu, kiểm la bàn, và có `&dai` cho số dài nhất (4.600 điểm, 128 danh hiệu). Đã chạy lại trên bản lỗi để chắc nó bắt được.
+
 ## Đã kiểm
 
 - Đo 22 trạng thái ở hơn 30 cỡ, từ 320×568 tới 3440×1440, bằng `scripts/world-tour/xem`.
