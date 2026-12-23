@@ -37,7 +37,7 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | H6 | P2 | Thử nén một sân, so chất lượng | Chờ quyết định |  | [Đợt 09](dot-09-dong-goi.md) | Trung chọn có đổi sang AVIF không | Revert PR |
 | H7 | P1 | Đo lại sau 15 phút: nóng, pin, bộ nhớ | Bị chặn |  | [Đợt 08](dot-08-do-hoa.md) | Kịch bản và chế độ đo đã có, cần điện thoại thật | Revert PR |
 | M2 | P2 | Tách mô-đun tại màn đang sửa | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Mới tách một mô-đun | Revert PR |
-| B1 | P1 | 960 + 40 trận mô phỏng | Chưa làm | Khóa luật |  |  |  |
+| B1 | P1 | 960 + 40 trận mô phỏng | Chờ kiểm | #221 chỉnh Su | [Đợt 13](dot-13-mo-phong.md) | 1.000 trận xong hết; chạy lại vòng nhân vật sau #221 | Revert PR |
 | B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chờ kiểm |  | [Đợt 11](dot-11-dink-kinh-te.md) | Bài 5 khó lệch, chờ duyệt chỉnh | Revert PR |
 | B3 | P2 | Giá, trần Sao, lịch nội dung | Chờ quyết định |  | [Đợt 11](dot-11-dink-kinh-te.md) | Thưởng và giá lệch thang, chờ Trung chọn | Revert PR |
 | O1 | P1 | 1v1 xếp hạng trên môi trường thử | Chờ kiểm |  | [Đợt 12](dot-12-online.md) | Đạt trên máy thử, chưa có máy chủ thật và điện thoại | Revert PR |

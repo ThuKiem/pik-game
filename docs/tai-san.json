@@ -11,6 +11,6 @@
     {"ten": "Món đồ, cửa hàng, bài tập, huy chương", "tep": ["items/", "shop/", "drills/", "hoc-vien/"], "tacGia": "PIK! tạo bằng Gemini", "nguon": "Commit a12899b, 5d19eab, 53bcbc5, e2d88ef, f5daefd, 1a000a8; ba ảnh shop/ còn dấu C2PA của Google", "dieuKhoan": "Điều khoản dịch vụ Google", "ghiCong": "Không bắt buộc", "trangThai": "thieu", "can": "Xác nhận như tranh sân"},
     {"ten": "Biểu tượng ứng dụng", "tep": ["icons/"], "tacGia": "PIK!", "nguon": "Commit 30fe374", "dieuKhoan": "Của dự án", "ghiCong": "Không", "trangThai": "thieu", "can": "Xác nhận cách làm biểu tượng"},
     {"ten": "Phông chữ", "tep": ["fonts/"], "tacGia": "Be Vietnam Pro, Exo 2, Playfair Display", "nguon": "Tệp LICENSE trong site/fonts/", "dieuKhoan": "SIL Open Font License 1.1", "ghiCong": "Kèm tệp giấy phép", "trangThai": "ro", "can": ""},
-    {"ten": "Thư viện", "tep": ["lib/"], "tacGia": "three.js, three-vrm (pixiv)", "nguon": "site/lib/, three.js 0.170.0", "dieuKhoan": "MIT", "ghiCong": "Giữ dòng giấy phép trong mã", "trangThai": "ro", "can": ""}
+    {"ten": "Thư viện", "tep": ["lib/"], "tacGia": "three.js, three-vrm (pixiv)", "nguon": "site/lib/, three.js 0.170.0; three-vrm bỏ một chỗ dùng Proxy (xem src/vrm-nhanh.test.mjs)", "dieuKhoan": "MIT", "ghiCong": "Giữ dòng giấy phép trong mã", "trangThai": "ro", "can": ""}
   ]
 }
