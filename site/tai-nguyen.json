@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 55330544,
- "so_tep": 413,
- "bam_ds": "27db8cf9cec2c8aa",
+ "byte": 54596819,
+ "so_tep": 409,
+ "bam_ds": "983e8230c2872b1b",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["cosmetics-3d.mjs",19435,"678ed9d953cfd1de"],
@@ -312,7 +312,7 @@
   ["drills/slice.webp",11312,"4c3eb1782b26795a"],
   ["drills/smash.webp",10102,"e99e4c65ab310a09"],
   ["drills/volley.webp",10876,"33c7f27457b14f62"],
-  ["fitting.css",36740,"333538ab49d629b3"],
+  ["fitting.css",37175,"bc86d664f7d895ab"],
   ["fonts/be-vietnam-pro-latin-500-normal.woff2",21892,"b621f77d35f77702"],
   ["fonts/be-vietnam-pro-latin-700-normal.woff2",22152,"a193dd87699bd2e1"],
   ["fonts/be-vietnam-pro-latin-800-normal.woff2",22320,"7c5d0871188c0933"],
@@ -412,10 +412,6 @@
   ["sport-tran-dau.css",41490,"0f7524601782c212"],
   ["sport-trang-phu.css",6173,"3a7da27556a2cf8f"],
   ["sport-ui.css",23549,"d6659ad178c3f7c5"],
-  ["world-tour-ui.css",40523,"05fcf8a591b6a079"],
-  ["xem/do-man.mjs",8398,"e9bd9ae16cf27730"],
-  ["xem/game.html",717586,"9487e3b1873694ce"],
-  ["xem/gia.js",5109,"3959e9416151a7d1"],
-  ["xem/index.html",3067,"dee1f7039dc5c948"]
+  ["world-tour-ui.css",40523,"05fcf8a591b6a079"]
  ]
 }
