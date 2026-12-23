@@ -86,7 +86,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-map.world .pin[data-event=singapore-open] span{left:auto;right:100%;top:50%;translate:0 -50%}
 .wt-map.world .pin:not([data-event=singapore-open]) span{top:auto;bottom:102%}
 .wt-map .pin[aria-pressed=true] i{width:clamp(30px,16cqh,40px);height:clamp(30px,16cqh,40px);border-radius:0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.2 11 12 1.4-8.9 8.3 2.4 11.9L20 28.7 9.3 34.6l2.4-11.9L2.8 14.4l12-1.4z' fill='%23f2462a' stroke='%23ffd55c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px #7a1a0a66);padding-top:3px}
-.wt-map.world .pin[data-event=world-finals] span{translate:-64% 0}
+.wt-map.world .pin:is([data-event=world-finals],[data-event=tokyo-masters]) span{translate:-64% 0}
 .wt-map.vn .pin[aria-pressed=true] span{right:96%}
 .wt-map .pin[aria-pressed=true] span{background:linear-gradient(180deg,#fff3e4,#ffd7b8);color:#b02a12;border-color:#ffb08a}
 .wt-plane{position:absolute;z-index:1;width:28px;height:28px;translate:-50% -50%;pointer-events:none;
@@ -308,7 +308,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-ve,.wt-act{gap:0}.wt-act{gap:var(--g)}
 }
 @media (orientation:portrait) and (max-width:430px){.wt-app .wt-score .wt-star{display:none}}
-@media (orientation:portrait) and (max-width:350px){.wt-crew small{display:none}.wt-app nav button svg{display:none}.wt-map .pin span{font-size:12px;padding:3px 4px}}
+@media (orientation:portrait) and (max-width:350px){.wt-app{--logo:16px}.wt-app header{gap:5px;padding:6px}.wt-score{padding:5px 6px}.wt-score strong{font-size:15px}.wt-score b{font-size:12px}.wt-crew small{display:none}.wt-app nav button svg{display:none}.wt-map .pin span{font-size:12px;padding:3px 4px}}
 
 /* 2 · máy tính bảng dọc, cửa sổ đứng */
 @media (orientation:portrait) and (min-width:600px){

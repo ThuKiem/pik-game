@@ -1,6 +1,6 @@
 # World Tour · Bàn giao giao diện
 
-Cập nhật 24/12/2026. Trung yêu cầu: "Rà soát lại toàn bộ chức năng World Tour, điều chỉnh cân đối giao diện, nút, chữ,... ở mọi kích cỡ màn hình, kể cả thu phóng đồng bộ ở PC. Mình test trên điện thoại xoay ngang nhiều thành phần đè lên nhau, mất góc..." Nhánh `claude/world-tour-can-doi-9q2lce`, dựng từ bản chính v.238. Trung cho gộp ngay khi xong.
+Cập nhật 24/12/2026. Trung yêu cầu: "Rà soát lại toàn bộ chức năng World Tour, điều chỉnh cân đối giao diện, nút, chữ,... ở mọi kích cỡ màn hình, kể cả thu phóng đồng bộ ở PC. Mình test trên điện thoại xoay ngang nhiều thành phần đè lên nhau, mất góc..." Nhánh `claude/world-tour-can-doi-9q2lce`, dựng từ bản chính v.238, PR #240. Trung cho gộp ngay khi xong (24/12). Ảnh trước và sau: /mnt/project-files/pik-handoff/world-tour-2026-12-24.
 
 ## Nguyên nhân lỗi ở điện thoại xoay ngang
 
