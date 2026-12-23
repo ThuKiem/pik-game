@@ -403,17 +403,18 @@
 
 /* Sảnh chính: ảnh nhân vật có cây vợt chìa sang trái nên phần thân nằm lệch phải khoảng 15% bề rộng ảnh (đo trên tóc và áo).
    Dời ảnh sang trái đúng phần đó để thân người đứng giữa màn (Trung 19/12). Vùng bấm #hMe không đổi. */
+/* --de: đế từng giày để đặt bóng: mép trái, mép phải theo bề ngang ảnh, đáy theo chiều cao; giày trái rồi giày phải. Đổi tranh thì đo lại. */
 /* --tam: tâm hai bàn chân theo bề ngang từng ảnh (đo từ ảnh full/). Dời ảnh để tâm bàn chân, tên và điểm giữa hai nút chuyển nằm trên một trục (Trung 23/12) */
 #home.sp-home #hBig {--tam:.665;translate:calc((.5 - var(--tam))*100%) 0}
-#home.sp-home #hBig[data-k="moon"] {--tam:.681}
-#home.sp-home #hBig[data-k="su"] {--tam:.670}
-#home.sp-home #hBig[data-k="truu"] {--tam:.659}
-#home.sp-home #hBig[data-k="lyn"] {--tam:.674}
-#home.sp-home #hBig[data-k="kens"] {--tam:.646}
-#home.sp-home #hBig[data-k="minh"] {--tam:.596}
-#home.sp-home #hBig[data-k="lan"] {--tam:.663}
-#home.sp-home #hBig[data-k="ian"] {--tam:.690}
-#home.sp-home #hBig[data-k="ian"][src*="full/ian-sport."] {--tam:.562}
+#home.sp-home #hBig[data-k="moon"] {--tam:.681;--de:.372 .637 .975 .83 .991 .996}
+#home.sp-home #hBig[data-k="su"] {--tam:.670;--de:.35 .652 .97 .802 .991 .996}
+#home.sp-home #hBig[data-k="truu"] {--tam:.659;--de:.33 .626 .969 .824 .991 .996}
+#home.sp-home #hBig[data-k="lyn"] {--tam:.674;--de:.377 .639 .973 .823 .973 .996}
+#home.sp-home #hBig[data-k="kens"] {--tam:.646;--de:.321 .615 .975 .801 .974 .996}
+#home.sp-home #hBig[data-k="minh"] {--tam:.596;--de:.252 .583 .965 .774 .942 .986}
+#home.sp-home #hBig[data-k="lan"] {--tam:.663;--de:.339 .647 .975 .831 .988 .99}
+#home.sp-home #hBig[data-k="ian"] {--tam:.690;--de:.401 .648 .973 .84 .982 .992}
+#home.sp-home #hBig[data-k="ian"][src*="full/ian-sport."] {--tam:.562;--de:.284 .517 .974 .709 .841 .996}
 
 /* Ô chọn sân cao gấp đôi để nhìn rõ ảnh sân (Trung 19/12): băng sân ở Tùy chỉnh và danh sách trong hộp Chọn sân đấu. */
 #setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:124px}
