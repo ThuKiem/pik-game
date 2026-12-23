@@ -1009,7 +1009,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.232</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button><br><a id="lkRieng" href="quyen-rieng-tu.html" style="display:inline-block;padding:12px 14px;font-size:14px;font-weight:700;color:inherit">Quyền riêng tư · Liên hệ</a></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.225</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1554,9 +1554,26 @@ function vrmTick(A,dt){const C=A.C,v=C.vrm,h=A.holder.position;
  if((!C.lastP||C.lastP.distanceToSquared(h)>.36)&&v.springBoneManager){A.holder.updateMatrixWorld(true);v.springBoneManager.reset()}(C.lastP=C.lastP||new THREE.Vector3()).copy(h);
  const e=v.expressionManager;if(e){C.blink=(C.blink??2+Math.random()*3)-dt;const t=-C.blink;e.setValue('blink',t>0?Math.max(0,1-Math.abs(t-.07)/.07):0);if(t>.14)C.blink=2+Math.random()*4}
  v.update(dt)}
+// đầu rời (.glb, chất liệu tên 'dau'): xương toc0..n cho tóc đung đưa, mi0/mi1 cho mí mắt. Các xương này nằm ngoài C.order nên đấu mạng vẫn khớp số xương.
+const isDauBone=o=>/^(toc|mi)\d+$/.test(o.name),DAU={k:190,c:15,len:.055,max:.45};
+function dauPrep(C){const toc=[],mi=[];C.model.traverse(o=>{if(isDauBone(o))(o.name[0]==='t'?toc:mi).push({b:o,q0:o.quaternion.clone(),s0:o.scale.x,x:new THREE.Vector3(),v:new THREE.Vector3(),ok:false})});return toc.length||mi.length?{toc,mi}:null}
+const _d1=new THREE.Vector3(),_d2=new THREE.Vector3(),_d3=new THREE.Vector3(),_d4=new THREE.Quaternion(),_d5=new THREE.Quaternion();
+function dauTick(A,dt){const C=A.C,D=C.dau,hd=C.B.Head;hd.updateWorldMatrix(true,false);hd.getWorldQuaternion(_d4);const sc=hd.getWorldScale(_d1).x,L=DAU.len*sc,h=Math.min(dt,.05),n=Math.max(1,Math.ceil(h/.012)),e=h/n;
+ for(const t of D.toc){const p=_d1.copy(t.b.position).applyMatrix4(hd.matrixWorld);
+  _d5.copy(_d4).multiply(t.q0);const r=_d2.set(0,-L,0).applyQuaternion(_d5).add(p); // chỗ nghỉ của ngọn tóc
+  if(!t.ok||t.x.distanceToSquared(r)>L*L*9){t.x.copy(r);t.v.set(0,0,0);t.ok=true}
+  for(let i=0;i<n;i++){t.v.addScaledVector(_d3.copy(r).sub(t.x),DAU.k*e).multiplyScalar(Math.exp(-DAU.c*e));t.x.addScaledVector(t.v,e)}
+  _d3.copy(t.x).sub(r);const m=L*DAU.max,l=_d3.length();if(l>m){_d3.multiplyScalar(m/l);t.x.copy(r).add(_d3)}
+  // lọn tóc chỉ được ép nhẹ vào phía cổ
+  const o=hd.getWorldPosition(new THREE.Vector3()).sub(p).negate();o.addScaledVector(_d2.clone().sub(p).normalize(),-o.dot(_d2.clone().sub(p).normalize())).normalize();const k=_d3.dot(o);if(k<0)_d3.addScaledVector(o,-k*.7);
+  const a=_d2.clone().sub(p).normalize(),b=_d2.clone().add(_d3).sub(p).normalize(),w=new THREE.Quaternion().setFromUnitVectors(a,b).multiply(_d5);t.b.quaternion.copy(_d4.clone().invert().multiply(w))}
+ if(D.mi.length){C.blink=(C.blink??2+Math.random()*3)-dt;const t=-C.blink,y=t>0?Math.max(0,1-Math.abs(t-.07)/.07):0;if(t>.14)C.blink=2+Math.random()*4;for(const m of D.mi)y>.02?m.b.scale.set(1,y,1):m.b.scale.setScalar(m.s0)}}
 const grad=(()=>{const t=new THREE.DataTexture(new Uint8Array([105,180,255]),3,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const outlineMat=new THREE.MeshBasicMaterial({color:0x2b2030,side:THREE.BackSide});
 outlineMat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=normalize(normal)*.0035;')};
+// đầu rời có hướng viền và độ dày viền riêng (_vien): mặt, mũi, miệng viền mảnh, không gãy nét
+const outlineDau=new THREE.MeshBasicMaterial({color:0x2b2030,side:THREE.BackSide});
+outlineDau.onBeforeCompile=sh=>{sh.vertexShader='attribute vec3 _vien;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed+=_vien*.0035;')};
 const M={pad:std(0xffd23f,.45),grip:std(0x1d1f33,.6)};
 function makePaddle(){const padG=new THREE.Group();const inner=new THREE.Group();inner.position.set(0,-6,0);padG.add(inner);
  const h=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.6,13,12),M.grip);h.position.y=-5;h.castShadow=true;inner.add(h);
@@ -1634,7 +1651,7 @@ async function buildChar(key){
  model.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(model,true),sz=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
  model.position.set(-ctr.x,-box.min.y,-ctr.z);const s=CH[key].h/sz.y;wrap.scale.setScalar(s);wrap.updateMatrixWorld(true);
- const order=[];B.Hips.traverse(o=>{if(o.isBone||nm.has(o)){if(!vrm||nm.has(o))order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
+ const order=[];B.Hips.traverse(o=>{if(o.isBone||nm.has(o)){if(isDauBone(o))return;if(!vrm||nm.has(o))order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
  const hp=B.Hips.parent;hp.updateMatrixWorld(true);
  const hipsParentW=hp.getWorldQuaternion(new THREE.Quaternion()),hipsParentInv=hp.matrixWorld.clone().invert(),hipsRest=wp('Hips');
  const k=hipsRest.y/SRC_HIP;
@@ -1647,7 +1664,7 @@ async function buildChar(key){
  if(vrm){model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});for(const o of meshes){o.userData.pbr=o.userData.toon=o.material;for(const m of[].concat(o.material))if(!m.isOutline)m.side=THREE.DoubleSide}meshes.length&&vrm.springBoneManager&&vrm.springBoneManager.setInitState()}
  else for(const o of meshes){o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
   o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
-  const ol=new THREE.SkinnedMesh(o.geometry,outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
+  const ol=new THREE.SkinnedMesh(o.geometry,o.geometry.attributes._vien?outlineDau:outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}
  // paddle in the right hand, held like a handshake (eastern grip): the handle crosses the palm diagonally from the heel of the hand
  // to the base of the index finger, the fingers wrap round it, and the paddle face is parallel to the palm
@@ -1655,7 +1672,7 @@ async function buildChar(key){
  const hs=B.RightHand.getWorldScale(new THREE.Vector3()).x;padG.scale.setScalar(.01*Math.max(.8,Math.min(1,k))/hs);
  const dev=gripHand(B,padG,.01*Math.max(.8,Math.min(1,k)));if(dev)corr.RightHand.CR.multiply(dev);
  const helper=new THREE.SkeletonHelper(model);helper.visible=false;scene.add(helper);
- return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,vrm};
+ return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,vrm,dau:vrm?null:dauPrep({model})};
 }
 
 // ================= MATCH =================
@@ -3862,7 +3879,7 @@ function update(dt){
  now+=dt;stT+=dt;
  const inGame=state!=='menu'&&P.C&&AI.C&&(!dbl||(P2.C&&AI2.C));
  if(inGame){if(TESTBOT&&!autoP)testBot();for(const A of ATH){stepServe(A,dt);if(A.drib)dribStep(A,dt)}}
- for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.vrm)vrmTick(A,dt)}
+ for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.vrm)vrmTick(A,dt);else if(A.C.dau)dauTick(A,dt)}
  if(window.__film){const S=SV();if(S&&S.C&&S.srv&&S.srv.started&&S.srv.t<1.5){const c=bodyClear(S);console.log('CLR',S.srv.t.toFixed(2),c.d.toFixed(3),c.pn,c.cn,String(window.__dbgS),S.C.B.RightHand.getWorldPosition(new V3()).distanceTo(S.C.B.RightArm.getWorldPosition(new V3())).toFixed(2));
   const f=Math.round(S.srv.t*100);if(f%10===0&&f!==window.__lastF){window.__lastF=f;const h=S.holder.position,fw=dirW(S,new V3(0,0,1)),rt=dirW(S,new V3(-1,0,0));
    for(const[nm,o]of[['front',fw.clone().multiplyScalar(2.6).addScaledVector(rt,1.2)],['right',rt.clone().multiplyScalar(2.6).addScaledVector(fw,.3)]]){cam.position.copy(h).add(o);cam.position.y=1.2*hs(S);cam.lookAt(h.x,.8*hs(S),h.z);cam.fov=45;cam.updateProjectionMatrix();R.render(scene,cam);console.log('IMG',nm,f,R.domElement.toDataURL('image/jpeg',.8))}}}}
@@ -4632,7 +4649,8 @@ function attachW(bone,mesh,posW,quatW){bone.add(mesh);bone.updateMatrixWorld(tru
  mesh.position.copy(bone.worldToLocal(posW.clone()));mesh.quaternion.copy(bone.getWorldQuaternion(new Q4()).invert().multiply(quatW))}
 const mat8=c=>new THREE.MeshToonMaterial({color:c,gradientMap:grad});
 // món đeo trên người là lưới "bọc da" gắn cứng vào một xương (trọng số 1), nên đi theo đúng da nhân vật khi chuyển động
-function boneVerts(c,bn,minW){const sk=c.meshes[0],sb=sk.skeleton,bi=sb.bones.indexOf(c.B[bn]),g=sk.geometry,P0=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
+const lDau=c=>c.meshes.find(m=>[].concat(m.userData.pbr)[0]?.name==='dau');
+function boneVerts(c,bn,minW){const sk=bn==='Head'&&lDau(c)||c.meshes[0],sb=sk.skeleton,bi=sb.bones.indexOf(c.B[bn]),g=sk.geometry,P0=g.attributes.position,SI=g.attributes.skinIndex,SW=g.attributes.skinWeight;
  const M=new THREE.Matrix4().multiplyMatrices(sb.boneInverses[bi],sk.bindMatrix),v=new V3(),pts=[];
  for(let i=0;i<P0.count;i++){let w=0;for(let k=0;k<4;k++)if(SI.getComponent(i,k)===bi)w+=SW.getComponent(i,k);if(w>minW){v.fromBufferAttribute(P0,i).applyMatrix4(M);pts.push(v.clone())}}
  return{pts,M,bi,sk}}
@@ -4839,7 +4857,7 @@ function lookPrep(c){if(c.look8)return c.look8;
  const zOf={};for(const z in ZB)for(const n of ZB[z])if(c.B[n])zOf[bones.indexOf(c.B[n])]=z;bones.forEach((b,i)=>{const n=c.nm.get(b)||'';if(/Hand/.test(n))zOf[i]='hand';else if(/^(Head|Neck)/.test(n))zOf[i]='head'});const ZCOL={shirt:'#f00',bottom:'#0f0',shoes:'#00f',hand:'#ff0',head:'#0ff'};
  const vb=i=>{let best=-1,bw=0;for(let k=0;k<4;k++){const w=SW.getComponent(i,k);if(w>bw){bw=w;best=SI.getComponent(i,k)}}return best};
  // vùng theo chiều cao lúc dựng (0 chân, 1 đỉnh đầu): giày < sh, quần/váy từ hem tới eo w, áo trên eo; tay trên theo áo, cẳng tay và bàn tay bỏ qua
- const ps=g.attributes.position;let ax=1,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<ps.count;i++)for(let a=0;a<3;a++){const v=ps.getComponent(i,a);if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
+ const ps=g.attributes.position;let ax=1,mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(const p2 of [ps,lDau(c)?.geometry.attributes.position])if(p2)for(let i=0;i<p2.count;i++)for(let a=0;a<3;a++){const v=p2.getComponent(i,a);if(v<mn[a])mn[a]=v;if(v>mx[a])mx[a]=v}
  {let e=0;for(let a=0;a<3;a++)if(mx[a]-mn[a]>e){e=mx[a]-mn[a];ax=a}}const hOf=i=>(ps.getComponent(i,ax)-mn[ax])/(mx[ax]-mn[ax]),HZ=HZ8[c.key]||{w:.53,hem:.38,sh:.09};
  const armI=new Set(),foreI=new Set();bones.forEach((b,i)=>{const n=c.nm.get(b)||'';if(/^(Left|Right)(Arm|Shoulder)$/.test(n))armI.add(i);else if(/ForeArm/.test(n))foreI.add(i)});
  const vz=i=>{const bi=vb(i),z0=zOf[bi];if(c.vrm){const bn=bones[bi]?bones[bi].name:'';if(/Hair/.test(bn))return'head';if(/Skirt/.test(bn))return'bottom';if(/Tops|Bust/.test(bn))return'shirt'}if(z0==='hand'||z0==='head')return z0;if(foreI.has(bi))return null;if(armI.has(bi))return'shirt';const h=hOf(i);return h<HZ.sh?'shoes':h<HZ.hem?null:h<HZ.w?'bottom':'shirt'};
@@ -4879,7 +4897,7 @@ function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W
   if(!L.tex){L.tex=mk(L.cv,L.mp);L.mat.map=L.tex;if(SH){SH.tex=mk(SH.cv,SH.map);L.mat.shadeMultiplyTexture=SH.tex}L.mat.needsUpdate=true}else{L.tex.needsUpdate=true;if(SH)SH.tex.needsUpdate=true}
   return}
  if(!L.tex){L.tex=new THREE.CanvasTexture(L.cv);const m0=c.meshes[0].userData.pbr.map;L.tex.flipY=m0.flipY;L.tex.colorSpace=m0.colorSpace;L.tex.wrapS=m0.wrapS;L.tex.wrapT=m0.wrapT;L.tex.anisotropy=4;
-  for(const o2 of c.meshes){o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
+  for(const o2 of c.meshes){if(o2===lDau(c))continue;o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
  L.tex.needsUpdate=true}
 function lookFor(A){if(A===P)return looks[A.C.key]||null;if(T2.playing){const p=PALS[rnd(PALS.length)];return{shirt:p.c[0],bottom:p.c[1],shoes:p.c[2]}}return null}
 {const f=applyItems;applyItems=function(A){f(A);const lk=lookFor(A);if(lk||A.C.look8)applyLook8(A.C,lk)}}
@@ -5421,7 +5439,7 @@ function mpApplyAth(A,a,b,al,dt){if(!A.C||A.C.key!==a.c||!a.Q)return;const o=A.C
  const jump=Math.hypot(bb.x-a.x,bb.z-a.z)>1.5;
  A.holder.position.set(-(jump?bb.x:L(a.x,bb.x)),0,-(jump?bb.z:L(a.z,bb.z)));
  let dy=bb.y-a.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));A.holder.rotation.y=a.y+dy*al+Math.PI;
- A.holder.visible=true;if(A.C.vrm)vrmTick(A,dt)}
+ A.holder.visible=true;if(A.C.vrm)vrmTick(A,dt);else if(A.C.dau)dauTick(A,dt)}
 const MV=(x,y,z)=>new V3(-x,y,-z);
 function mpEvent(e){const k=e[1];
  if(k==='say')say(e[2],e[3]);
