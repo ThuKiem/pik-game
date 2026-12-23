@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 54792173,
+ "byte": 54791300,
  "so_tep": 408,
- "bam_ds": "cde6e6e8fa404ea4",
+ "bam_ds": "47deb2b61cfe35c4",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["cosmetics-3d.mjs",19435,"678ed9d953cfd1de"],
@@ -23,7 +23,7 @@
   ["san-tranh.mjs",5768,"d1c6916ac8190b31"],
   ["sanh-sport.mjs",7551,"ddb8332796059f79"],
   ["shop-art.mjs",3206,"5bdfb6ce05bbc411"],
-  ["wardrobe-ui.mjs",14977,"e73927c7ffdc433f"],
+  ["wardrobe-ui.mjs",14162,"1eb8e3a886a46c29"],
   ["wardrobe.mjs",9101,"62b85c13e5122c6c"],
   ["world-tour-app.mjs",1042,"79ac72a5e9648589"],
   ["world-tour-rewards.mjs",15600,"6a94cfeda27fe0b1"],
@@ -311,7 +311,7 @@
   ["drills/slice.webp",11312,"4c3eb1782b26795a"],
   ["drills/smash.webp",10102,"e99e4c65ab310a09"],
   ["drills/volley.webp",10876,"33c7f27457b14f62"],
-  ["fitting.css",25023,"1027eb385a1fb54e"],
+  ["fitting.css",24965,"41ba79bac29f7b02"],
   ["fonts/be-vietnam-pro-latin-500-normal.woff2",21892,"b621f77d35f77702"],
   ["fonts/be-vietnam-pro-latin-700-normal.woff2",22152,"a193dd87699bd2e1"],
   ["fonts/be-vietnam-pro-latin-800-normal.woff2",22320,"7c5d0871188c0933"],

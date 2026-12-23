@@ -36,6 +36,7 @@ Nhánh đã có bản chính v.230 (gồm #226, #227, #228, #230). Khi ghép, `a
 - Vợt: `site/portrait-paddle.mjs` phủ khít mặt vợt theo số đo riêng của từng nhân vật, viền nhuộm theo món.
 - Áo của 12 bộ: `site/portrait-kit.mjs` vẽ theo mẫu trong trận (`neon-v2.mjs`), giữ nếp vải. Đổi mẫu trong trận thì đổi cả tệp này.
 - Giày: `scripts/sua-mat-na-giay.py` sửa vùng giày trong `site/full/*-m.png`, màu không còn tràn lên tất. Sảnh dùng chung mặt nạ này.
+- Lọc trong Tủ đồ: hai ô chọn Loại và Trạng thái như Cửa hàng, thay hàng nút phải vuốt ngang. Dấu ✓ sau tên loại là đang mặc món loại đó.
 - Sticker: một hình trong bong bóng cạnh đầu nhân vật, không hiện cả tờ.
 
 ## Xem nhanh hai màn không cần WebGL

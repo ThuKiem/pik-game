@@ -55,12 +55,12 @@ async function chucNang() {
   R.check('Escape đóng xác nhận mà không mua', !await f.locator('#confirmYes').isVisible() && !srv.log.some(l => l[0] === 'pik_shop_buy'));
   // Giữ bộ lọc khi sang Tủ đồ rồi quay lại
   await f.locator('#kindSel').selectOption('Giày'); await openLocker(page, f);
-  await page.locator('.wd [data-f=slot-all]').click();
+  await page.locator('.wd [data-f=slot]').selectOption('all');
   R.check('thẻ Ngoại hình 26 món, bỏ nhóm đầu', await page.locator('.wd-grid button[data-id]').count() === 26,[errs,await page.locator('.wd-grid').innerText()]);
   await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);
-  await page.locator('.wd [data-f=slot-all]').click();
+  await page.locator('.wd [data-f=slot]').selectOption('all');
   // Tủ đồ: mặc, tháo, hoàn tác
   const it = id => page.locator(`.wd-grid button[data-id="${id}"]`);
   await it('vot-la-dua').click(); await it('giay-trang-tinh').click();
@@ -83,7 +83,7 @@ async function chucNang() {
   await page.reload(); await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick);
   R.check('tải lại trang vẫn còn đồ và bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && await page.evaluate(() => JSON.parse(localStorage.getItem('pik_equip')).cosmetics.sets.moon[0].name) === 'Đi biển');
   // Món chưa có: từ Tủ đồ sang đúng món ở Cửa hàng
-  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot-all]').click(); await it('vot-song-dien').click(); R.check('thử tại chỗ, không ghi thiết bị',await it('vot-song-dien').evaluate(e=>e.classList.contains('trying')) && (await saved(page)).vot==='vot-la-dua');
+  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot]').selectOption('all'); await it('vot-song-dien').click(); R.check('thử tại chỗ, không ghi thiết bị',await it('vot-song-dien').evaluate(e=>e.classList.contains('trying')) && (await saved(page)).vot==='vot-la-dua');
   const bar = await page.locator('.wd-bar').innerText(); R.check('đang thử thì thấy tên, giá và nút thuê dưới nhân vật', /Đang thử Vợt Sóng điện/.test(bar) && /★\s\d+ \/ 7\sngày/.test(bar) && await page.locator('.wd-bar [data-f=rent]').isVisible(), bar);
   const mau = id => it(id).evaluate(e => getComputedStyle(e).borderTopColor + getComputedStyle(e).borderTopStyle); R.check('đang dùng và đang thử khác viền', await mau('vot-la-dua') !== await mau('vot-song-dien'));
   await page.locator('.wd-bar [data-f=reset]').click(); R.check('Bỏ thử về món đang mặc', !await page.locator('.wd-grid .trying').count() && (await saved(page)).vot === 'vot-la-dua');
@@ -115,7 +115,7 @@ async function coMan() {
     R.check(`${n}: Cửa hàng không thanh cuộn, chữ và giá không bị cắt, khung nhân vật rộng hết ngang`, !c.cuon && c.nut <= 1 && !c.the && c.khung <= 2, c);
     await openLocker(page, f); await page.waitForTimeout(400);
     R.check(`${n}: Tủ đồ không thanh cuộn`, !await page.locator('#locker').evaluate(cuon)); await page.screenshot({ path: join(dir, `tu-do-${size.join('x')}.png`) });
-    const l = await page.evaluate(() => { const w = document.querySelector('.wd'), r = w.getBoundingClientRect(); const over = [...w.querySelectorAll('button,select')].filter(e => !e.closest('.wd-slots')).filter(e => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.height < 43.5; }).map(e => e.textContent.slice(0, 30)); return { over, vua: r.left >= -1 && r.right <= innerWidth + 1, rong: Math.round(r.width) }; });
+    const l = await page.evaluate(() => { const w = document.querySelector('.wd'), r = w.getBoundingClientRect(); const over = [...w.querySelectorAll('button,select')].filter(e => { const b = e.getBoundingClientRect(); return b.left < r.left - 1 || b.right > r.right + 1 || b.height < 43.5; }).map(e => e.textContent.slice(0, 30)); return { over, vua: r.left >= -1 && r.right <= innerWidth + 1, rong: Math.round(r.width) }; });
     R.check(`${n}: Tủ đồ không tràn, vùng chạm từ 44 px`, l.vua && !l.over.length, l);
     R.check(`${n}: không có lỗi trang`, !errs.length, errs); await context.close();
   } }));

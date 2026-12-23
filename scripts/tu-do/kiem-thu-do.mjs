@@ -21,7 +21,7 @@ try{
   assert.equal(await page.locator('#lkToShop span').isVisible(),false);
   assert.equal(await page.locator('.wd h4 button').count(),0);
   await page.locator('#lkGrid').evaluate(e=>e.scrollTop=0);
-  await page.locator('[data-f=slot-bo]').click();
+  await page.locator('.wd [data-f=slot]').selectOption('bo');
   await page.screenshot({path:dir+'/'+me+'-tu.png'});
   await page.locator('#lkToShop').click();const f=page.frameLocator('#shopPreview');
   const shopArt=f.locator('#fitArt[data-ready='+me+']');await shopArt.waitFor();

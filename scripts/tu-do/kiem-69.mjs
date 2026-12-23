@@ -39,7 +39,7 @@ try{
  const cdp=await context.newCDPSession(page);
  for(let n=1;n<=20;n++){
    await shop.locator('#locker').click();
-   await page.locator('.wd [data-f=slot-all]').click();
+   await page.locator('.wd [data-f=slot]').selectOption('all');
    assert.equal(await page.locator('.wd-grid button[data-id]').count(),62);
    await page.locator('#lkToShop').click();
    await shop.locator('#grid .item').first().waitFor();

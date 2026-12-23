@@ -35,12 +35,8 @@ const CSS = `
 .wd .wd-row{display:flex;gap:6px;margin:6px 0;align-items:center}
 .wd .wd-row>*{flex:1 1 0}
 .wd .wd-filter{display:flex;gap:6px;align-items:center;margin:8px 0}
-.wd .wd-filter select{flex:none;width:104px}
-.wd .wd-slots{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
-.wd .wd-slots::-webkit-scrollbar{display:none}
-.wd .wd-slots button{flex:none;white-space:nowrap}
-.wd .wd-slots button[aria-pressed=true],.wd .wd-sets button[aria-pressed=true]{background:#c5fc42;color:#10223b;border-color:#c5fc42}
-.wd .wd-slots button.has::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-left:6px;vertical-align:middle}
+.wd .wd-filter select{flex:1 1 0;min-width:0}
+.wd .wd-sets button[aria-pressed=true]{background:#c5fc42;color:#10223b;border-color:#c5fc42}
 .wd .wd-set{border:1px solid #304963;border-radius:12px;padding:6px;margin:6px 0}
 .wd .wd-set input{width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
 .wd .wd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,92px),1fr));gap:6px;margin-top:8px}
@@ -77,7 +73,7 @@ export function renderWardrobe(panel, ctx) {
   if (ctx.active()) { hero?.querySelector('.wd-bar')?.remove(); hero?.append(bar); }
   function draw(refocus) {
     if (!ctx.active()) return;
-    const on = w.active(key), saved = w.wearing(key), scroll = panel.querySelector('.wd-slots')?.scrollLeft || 0;
+    const on = w.active(key), saved = w.wearing(key);
     const scroller=panel.closest('#lkGrid'),top=scroller?.scrollTop||0;
     if(ctx.art)portrait(ctx.art,key,{...on,...trying},ctx.colors);
     panel.dataset.trial=Object.values(trying).at(-1)||'';
@@ -85,19 +81,20 @@ export function renderWardrobe(panel, ctx) {
     const note = mk('div', 'wd-note err', msg); note.setAttribute('role', 'alert');
     const tryId = Object.values(trying).at(-1);
     drawBar(tryId, on, saved);
-    const state = mk('select'); state.dataset.f = 'state'; state.setAttribute('aria-label', 'Lọc theo trạng thái');
-    for (const [k, n] of STATES) state.append(new Option(k === 'all' ? 'Trạng thái' : n, k, false, k === view.state));
-    state.onchange = () => { view.state = state.value; msg = ''; draw('state'); };
+    // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
+    const pickBox = (f, label, options, value, set) => {
+      const e = mk('select', value === 'all' ? '' : 'set'); e.dataset.f = f; e.setAttribute('aria-label', label);
+      for (const [k, n] of options) e.append(new Option(n, k, false, k === value));
+      e.onchange = () => { set(e.value); msg = ''; draw(f); }; return e;
+    };
+    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Mọi loại'], ...SLOTS.map(([k, n]) => [k, on[k] ? n + ' ✓' : n])], view.slot, k => { view.slot = k; });
+    const state = pickBox('state', 'Lọc theo trạng thái', STATES.map(([k, n]) => [k, k === 'all' ? 'Mọi trạng thái' : n]), view.state, k => { view.state = k; });
 
     const sets = mk('div', 'wd-row wd-sets'), list = w.sets(key);
     list.forEach((s, i) => { const b = btn(s ? s.name : 'Bộ ' + (i + 1) + ' (trống)', () => { view.set = view.set === i ? -1 : i; view.sure = false; msg = ''; draw('set' + i); }); b.dataset.f = 'set' + i; if (!s) b.className = 'empty'; b.setAttribute('aria-pressed', String(view.set === i)); b.setAttribute('aria-expanded', String(view.set === i)); sets.append(b); });
     const open = view.set >= 0 ? setBox(view.set, list[view.set]) : null;
 
-    const chips = mk('div', 'wd-slots'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Lọc theo ô');
-    for (const [k, n] of [['all', 'Tất cả'], ...SLOTS]) { const b = btn(n, () => { view.slot = k; msg = ''; draw('slot-' + k); }, on[k] ? 'has' : ''); b.dataset.f = 'slot-' + k; b.setAttribute('aria-pressed', String(view.slot === k)); chips.append(b); }
-    // Không có thanh cuộn: lăn chuột trên hàng nút thì cuộn ngang.
-    chips.addEventListener('wheel', e => { if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return; const x = chips.scrollLeft; chips.scrollLeft += e.deltaMode ? e.deltaY * 30 : e.deltaY; if (chips.scrollLeft !== x) e.preventDefault(); }, { passive: false });
-    const filter = mk('div', 'wd-filter'); filter.append(state, chips);
+    const filter = mk('div', 'wd-filter'); filter.append(slotSel, state);
 
     const grid = mk('div', 'wd-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Món ngoại hình');
     const items = wearables.filter(({ id }) => (view.slot === 'all' || slotOf(id) === view.slot) && matches(view.state, w.status(id), on[slotOf(id)] === id));
@@ -118,16 +115,15 @@ export function renderWardrobe(panel, ctx) {
       b.append(art, name, mk('small', '', trying[slot] === id ? 'Đang thử' : worn ? '✓ Đang dùng' + (kind === 'own' ? '' : ' · ' + st.label) : kind === 'exp' ? (waiting ? 'Hết hạn · đang chờ thuê lại' : 'Hết hạn · thuê lại') : kind === 'none' ? 'Thử đồ' : st.label));
       grid.append(b);
     }
-    if (!items.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot-all'); })); grid.append(e); }
-    gridKeys(grid); gridKeys(chips); gridKeys(sets);
+    if (!items.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
+    gridKeys(grid); gridKeys(sets);
     panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
-    if(scroller)scroller.scrollTop=refocus?.startsWith('slot-')||refocus==='state'?0:top;
-    chips.scrollLeft = scroll;
+    if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)?0:top;
     for (const s of ctx.siblings()) s.hidden = !!on.bo;
     const pick = k => bar.querySelector(`[data-f="${k}"]`) || panel.querySelector(`[data-f="${k}"]`);
     // Nút vừa bấm có thể đã ẩn: đưa tiêu điểm về nút còn lại cạnh đó.
-    const f = refocus && (pick(refocus) || (['undo', 'reset'].includes(refocus) && (bar.querySelector('button') || pick('slot-' + view.slot))));
+    const f = refocus && (pick(refocus) || (['undo', 'reset'].includes(refocus) && (bar.querySelector('button') || pick('slot'))));
     if (f) f.focus({ preventScroll: true });
     if (refocus?.startsWith('set') && open)open.scrollIntoView({block:'nearest'});
     if (view.focus && !refocus && w.status(view.focus).allowed) panel.querySelector('.focus')?.scrollIntoView({ block: 'center' });
