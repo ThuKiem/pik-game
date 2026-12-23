@@ -23,5 +23,5 @@ khung((site / 'index.html').read_text('utf-8'), 'moi.html', 'world-tour-ui.css',
 if len(sys.argv) > 1:
     cu = lambda f: subprocess.check_output(['git', 'show', f'{sys.argv[1]}:site/{f}'], text=True)
     (out / 'cu.css').write_text(cu('world-tour-ui.css').replace('url(san/', 'url(/san/'), 'utf-8')
-    (out / 'cu.mjs').write_text(cu('world-tour-ui.mjs'), 'utf-8')
+    (out / 'cu.mjs').write_text(cu('world-tour-ui.mjs').replace("'san/", "'/san/").replace('url(san/', 'url(/san/').replace('"san/', '"/san/'), 'utf-8')
     khung(cu('index.html'), 'cu.html', '/xem-wt/cu.css', '/xem-wt/cu.mjs')
