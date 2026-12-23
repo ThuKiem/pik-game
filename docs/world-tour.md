@@ -122,3 +122,7 @@ Lõi cầu nằm ở `site/world-tour-tran.mjs`. Đoạn nối trong `site/index
 Kiểm thử:
 - `src/world-tour-tran.test.mjs` chạy trong CI.
 - `scripts/kiem-world-tour-tran.mjs` chạy trên Chromium thật, 14 mục.
+
+## Giao diện theo cỡ màn
+
+Bố cục, nguyên nhân lỗi màn ngang và cách kiểm nằm ở [bàn giao World Tour](ban-giao-world-tour.md). Đọc trước khi sửa `world-tour-ui.css`.

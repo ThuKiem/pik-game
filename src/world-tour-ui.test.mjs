@@ -115,5 +115,29 @@ test('Mở sau trận: vào thẳng trang kết quả của chặng',()=>{
   const x=wt.wtPlayNextMatch('cipu-open'),r=wt.wtFinishMatch(x.token,{won:true,sa:11,sb:6});
   let html='';const root={addEventListener(){},removeEventListener(){},querySelectorAll:()=>[],replaceChildren(){},set innerHTML(v){html=v},get innerHTML(){return html}};
   mountTour(root,tourModel(wt.wtGetSummary()),{chars:[],play(){},start(){},abandon(){},exit(){}},{result:r});
-  assert.match(html,/wt-finish/);assert.match(html,/11 – 6/);assert.match(html,/\+70 điểm mùa · \+10 XP/);assert.match(html,/Xem vòng tiếp theo/);
+  assert.match(html,/wt-finish/);assert.match(html.replace(/<[^>]+>/g,''),/11 – 6/);assert.match(html,/\+70 điểm mùa · \+10 XP/);assert.match(html,/Xem vòng tiếp theo/);
+});
+
+// ---- rà soát giao diện 24/12 ----
+test('Vào phòng giải bằng nút Phòng giải ở Danh sách thì Quay lại về Danh sách, không nhảy sang Bản đồ',()=>{
+  const {root,click}=harness();
+  click({action:'list'});click({action:'room'});click({action:'back'});
+  assert.match(root.innerHTML,/data-action="list" aria-pressed="true"/);
+});
+test('CSS chỉ có đúng bốn khuôn màn không chồng nhau, không áp bố cục máy tính theo bề ngang',()=>{
+  const css=readFileSync(new URL('../site/world-tour-ui.css',import.meta.url),'utf8').replace(/\/\*[\s\S]*?\*\//g,'');
+  const mq=[...css.matchAll(/@media\s*([^{]+)\{/g)].map(m=>m[1].trim());
+  for(const q of mq){assert.match(q,/orientation:(portrait|landscape)/,q);assert.doesNotMatch(q,/orientation:landscape\).*min-width/,'điện thoại ngang rộng tới 1000 px: '+q)}
+  for(const k of ['(orientation:portrait) and (max-width:599.98px)','(orientation:portrait) and (min-width:600px)','(orientation:landscape) and (max-height:540.98px)','(orientation:landscape) and (min-height:541px)'])assert.ok(mq.includes(k),k);
+  // mốc phải trùng tiLe() trong index.html, nếu không khung phóng to và bố cục sẽ lệch nhau
+  const html=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
+  assert.match(html,/if\(h>=w\)return w<600\?1:/);assert.match(html,/if\(h<541\)return/);
+  // vh, vw viết thẳng sẽ sai khi khung đang phóng: phải đi qua --vh, --vw
+  assert.doesNotMatch(css.replace(/var\(--v[hw],1d?v[hw]\)/g,''),/\d(d?vh|vw)\b/);
+  assert.match(css,/--sl,env\(safe-area-inset-left/,'chừa tai thỏ bên trái');
+});
+test('Nút Quay lại của máy lùi trong World Tour trước, không thoát game',()=>{
+  const html=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
+  const nav=html.slice(html.indexOf('function navStep(){'),html.indexOf('let navArmed'));
+  assert.ok(nav.indexOf("navVis('wtScreen')")>0&&nav.indexOf("navVis('wtScreen')")<nav.indexOf('const cur=SCR.find'));
 });
