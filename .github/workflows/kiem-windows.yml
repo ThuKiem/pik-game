@@ -1,0 +1,29 @@
+# T1 (FIX-197): bản tải về trên Windows (Git tự đổi CRLF) phải qua đủ kiểm thử và sinh lại đúng danh sách offline.
+name: Kiểm trên Windows
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Giữ mặc định của Git trên Windows
+        run: git config --global core.autocrlf true
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Kiểm thử
+        run: node --test --test-force-exit "src/*.test.*" "packages/shared/test/*.test.mjs" "supabase/test/*.test.cjs"
+      - name: Tệp dựng site/shared khớp mã nguồn
+        run: npm run check:shared
+      - name: Sinh lại danh sách offline không lệch
+        run: |
+          node scripts/tai-nguyen.mjs
+          git diff --exit-code -- site
+          if ($LASTEXITCODE -ne 0) { exit 1 }
