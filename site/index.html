@@ -7025,29 +7025,33 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  window.__pik.sportHome={sync:syncSportHome,stepChar:stepSportChar};
 }
 // ===TRANG CHỦ SPORT HẾT===
+// ===NEON THỬ===
 // Local acceptance build. No writes to wallet, inventory or legacy palettes.
+// Sáu bộ Trang phục (id = slug trong shop-catalog.mjs) cho 8 nhân vật; mỗi nhân vật lưu bộ đang mặc thử
+// trong sessionStorage 'trial.kit.<nhân vật>' ('' = không mặc). Khóa cũ 'trial.bo-neon-dem.<nhân vật>' vẫn được đọc.
 if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('neon')==='1'){
  const {prepare,neon,fits}=await import('./neon-v2.mjs');
- const pane=$('shopPreview'),loads=new Map(),worn=k=>sessionStorage.getItem('trial.bo-neon-dem.'+k)==='1';
+ const {catalog}=await import('./shop-catalog.mjs');
+ const KIT0='bo-neon-dem',KITS=catalog.filter(i=>i.group==='Trang phục');
+ const isKit=id=>KITS.some(i=>i.id===id),kitName=id=>KITS.find(i=>i.id===id)?.name||id;
+ const pane=$('shopPreview'),loads=new Map();
+ const slot=k=>'trial.kit.'+k,legacy=k=>'trial.bo-neon-dem.'+k;
+ function worn(k){
+  const id=sessionStorage.getItem(slot(k));
+  if(id!==null)return isKit(id)?id:null;
+  return sessionStorage.getItem(legacy(k))==='1'?KIT0:null;
+ }
  function ready(k){
   if(!loads.has(k))loads.set(k,prepare(k,'./neon/'+k+'.mask.png').catch(e=>{loads.delete(k);throw e}));
   return loads.get(k);
  }
- async function preview(canvas,angle,key){
-  const [c]=await Promise.all([loadCharacter(key),ready(key)]);
-  if(state!=='menu')return;
-  for(const b of c.order)b.quaternion.copy(b.userData.restQ);
-  c.B.Hips.position.copy(c.hipsRest).applyMatrix4(c.hipsParentInv);
-  if(c.vrm){c.B.LeftArm.rotateZ(-.97);c.B.RightArm.rotateZ(.97);c.vrm.update(0)}
-  applyLook(c);dress(c,eqIds());neon(c,true);initPreview8();
-  try{drawPreview8(c,key,canvas,angle)}finally{neon(c,false)}
- }
  function lockerTrial(){
   S8.tab='mau';lkBack='home';show('locker');
  }
- async function equip(k,on){
-  if(on)await ready(k);
-  sessionStorage.setItem('trial.bo-neon-dem.'+k,on?'1':'0');
+ function equip(k,id){
+  if(id!==null&&!isKit(id))throw new Error('Bộ đồ không hợp lệ');
+  sessionStorage.setItem(slot(k),id||'');sessionStorage.removeItem(legacy(k));
+  return true;
  }
  function selectTrial(k){
   if(!Object.hasOwn(fits,k))return;
@@ -7056,50 +7060,60 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
  }
  pane.shopApi=null;
  pane.neonReview={
-  roster:Object.keys(fits).map(k=>[k,CH[k].name]),current:()=>pick.me,select:selectTrial,
-  preview:(canvas,angle)=>preview(canvas,angle,pick.me),
-  async wear(){await equip(pick.me,true);lockerTrial()}
+  roster:Object.keys(fits).map(k=>[k,CH[k].name]),kits:KITS.map(i=>[i.id,i.name]),
+  current:()=>pick.me,worn:()=>worn(pick.me),select:selectTrial,
+  wear(id){equip(pick.me,id);lockerTrial()}
  };
- const basePreview=lookPreview,baseMau=renderMau,baseChar=setAthChar;
- TABS8.find(t=>t[0]==='mau')[1]='Trang phục';
- lookPreview=async function(){
-  const key=pick.me;
-  if(!worn(key))return basePreview();
-  const request=++lookRequest,img=$('lkImg'),cv=document.createElement('canvas');
-  cv.width=256;cv.height=320;
-  try{
-   await preview(cv,0,key);
-   if(request!==lookRequest||key!==pick.me||$('locker').hidden)return;
-   img.dataset.k='';img.classList.remove('art');img.style.setProperty('--fx','0%');img.src=cv.toDataURL();
-   $('lk3d').hidden=true;
-  }catch(e){if(request===lookRequest){$('lkMsg').textContent='Không tải được Neon đêm.';return basePreview()}}
+ const baseMau=renderMau,baseChar=setAthChar;
+ TABS8.find(t=>t[0]==='mau')[1]='Bộ đồ';
+ lookPreview=function(){
+  ++lookRequest;
+  const key=pick.me,img=$('lkImg');
+  img.dataset.k='';img.classList.add('art');img.style.setProperty('--fx',(ART_FX[key]||0)+'%');
+  img.src=artSrc(key);img.alt=CH[key].name;
+  $('lk3d').hidden=true;
  };
  renderMau=function(){
   baseMau();
-  const box=$('lkGrid').querySelector('.lk-mau'),key=pick.me,on=worn(key);
+  const box=$('lkGrid').querySelector('.lk-mau'),key=pick.me,id=worn(key);
   const bar=document.createElement('div');
   bar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:#152341;color:white;border-radius:14px';
-  bar.innerHTML='<strong>Neon đêm V2 · Bản thử</strong><select aria-label="Nhân vật" id="trialChar"></select><button id="trialWear">'+(on?'Tháo':'Mặc thử')+'</button><button id="trialShop">Cửa hàng</button><button id="trialPlay">Vào trận</button>';
-  if(on)box.replaceChildren();
-  box.prepend(bar);
+  bar.innerHTML='<strong>Trang phục trong trận</strong><select aria-label="Nhân vật" id="trialChar"></select><select aria-label="Bộ trang phục" id="trialKit"></select><button id="trialWear">'+(id?'Tháo':'Trang bị')+'</button><button id="trialShop">Cửa hàng</button><button id="trialPlay">Vào trận</button>';
+  box.replaceChildren(bar);
+  const grid=document.createElement('div');
+  grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px';
+  box.append(grid);
+  KITS.forEach((item,i)=>{
+   const b=document.createElement('button'),pic=document.createElement('div'),active=id===item.id;
+   b.type='button';b.setAttribute('aria-pressed',String(active));
+   b.style.cssText='cursor:pointer;padding:4px 4px 9px;border-radius:12px;background:#172b48;color:white;font:bold 13px system-ui;border:2px solid '+(active?'#c5fc42':'#304963');
+   const x=[266,687,1107][i%3],y=i<3?202:553,w=409.2;
+   pic.style.cssText='aspect-ratio:1.32;border-radius:8px;margin:0 auto 5px;max-width:165px;background:url(./shop/02-trang-phuc.png) '+(x-w/2)/(1344-w)*100+'% '+(y-155)/446*100+'% / '+134400/w+'% auto';
+   b.append(pic,(active?'✓ ':'')+item.name);
+   b.onclick=()=>{equip(key,item.id);renderLocker()};
+   grid.append(b);
+  });
   for(const b of bar.querySelectorAll('button,select'))b.style.cssText='background:#bff6ec;color:#142342;padding:8px 12px;border:0;border-radius:10px;font:bold 14px system-ui;cursor:pointer';
-  const sel=$('trialChar');
+  const sel=$('trialChar'),kit=$('trialKit'),fail=n=>{$('lkMsg').textContent='Không tải được '+kitName(n)+'.'};
   for(const k of Object.keys(fits))sel.add(new Option(CH[k].name,k,false,k===key));
+  for(const i of KITS)kit.add(new Option(i.name,i.id,false,i.id===(id||KIT0)));
   sel.onchange=()=>{
    selectTrial(sel.value);renderLocker();
   };
+  kit.onchange=async()=>{const n=kit.value;try{if(await equip(key,n))renderLocker()}catch{fail(n)}};
   $('trialShop').onclick=()=>$('hShop').click();
-  $('trialWear').onclick=async()=>{try{await equip(key,!on);renderLocker()}catch{$('lkMsg').textContent='Không tải được Neon đêm.'}};
+  $('trialWear').onclick=async()=>{const n=id?null:kit.value;try{if(await equip(key,n))renderLocker()}catch{fail(n)}};
   $('trialPlay').onclick=()=>$('bQuick').click();
  };
  setAthChar=async function(A,key){
   await baseChar(A,key);
-  let on=A===P&&worn(key);
-  if(on)try{await ready(key)}catch{on=false}
-  neon(A.C,on);
+  let id=A===P?worn(key):null;
+  if(id)try{await ready(key)}catch{hint('Không tải được '+kitName(id));id=null}
+  neon(A.C,!!id,id||KIT0);
  };
  setTimeout(()=>$('hShop').click(),250);
 }
+// ===NEON THỬ HẾT===
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
 // người giả lập cho Học viện: o = {bai, lv, tay:{s: lệch nhịp (giây), bo: tỉ lệ quên bấm, ngam: lệch hướng, doc: tỉ lệ đọc đúng bóng cao, keo: tỉ lệ chủ động kéo HLV}}

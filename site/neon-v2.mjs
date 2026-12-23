@@ -11,6 +11,8 @@ export const fits={
  su:{cuff:[.689,.56],title:'Áo thun · Short rộng',cut:[.482,.79,.321,.487]}
 };
 const cache=new WeakMap(), edges=new WeakMap(), inputs={};
+const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi'].map((id,i)=>[id,i]));
+const uniforms=new WeakMap();
 let sharedLogo;
 export async function prepare(key,src){
  if(!fits[key]) throw Error('Chưa có phom '+key);
@@ -29,7 +31,7 @@ export async function prepare(key,src){
 const pattern=`
 uniform sampler2D clothMask,printMap;
 uniform vec4 cut;
-uniform float junior;
+uniform float junior,collection;
 uniform vec2 sleeve;
 uniform float isLynh,adapted;
 varying vec3 bindPoint;
@@ -71,6 +73,68 @@ vec3 kit(vec3 base, vec2 uv){
  bottom=mix(bottom,mint,band(h-.142,.022));
  bottom=mix(bottom,white,band(h-.204,.007));
  bottom=mix(bottom,navy,smoothstep(.845,.87,h));
+ // Collection prints use normalized garment coordinates, never world position.
+ if(collection>0.5){
+   vec3 ivory=vec3(.97,.943,.834), pine=vec3(.014,.185,.105);
+   vec3 gold=vec3(1.,.583,.102), scarlet=vec3(.67,.026,.034);
+   vec3 cobalt=vec3(.018,.134,.54), coral=vec3(1.,.135,.07);
+   vec3 trim, ink;
+   float zone=1.-smoothstep(.84,1.01,side);
+   float u=p.x/mix(.075,.098,junior);
+   if(collection<1.5){
+     // Grass court: striped placket, twin varsity hem and inset V.
+     trim=pine; ink=pine;
+     float v=t-.63-.52*side;
+     top=mix(ivory,pine,band(v,.036));
+     top=mix(top,pine,band(v+.078,.012));
+     top=mix(top,pine,smoothstep(.84,.89,side)*.96);
+     bottom=mix(ivory,pine,smoothstep(.80,.84,h));
+     bottom=mix(bottom,pine,max(band(h-.13,.021),band(h-.21,.01)));
+   }else if(collection<2.5){
+     // Lantern: cinnabar silk with a gold lattice and curved sash.
+     trim=gold; ink=gold;
+     float arc=t-.21-.14*u*u;
+     float lattice=band(fract((t+.42*u)*5.)-.5,.047)+band(fract((t-.42*u)*5.)-.5,.047);
+     top=mix(vec3(.31,.006,.017),scarlet,smoothstep(.06,.64,t));
+     top=mix(top,gold,.074*min(1.,lattice));
+     top=mix(top,gold,zone*max(band(arc,.014),band(arc-.057,.006)));
+     bottom=mix(vec3(.285,.006,.012),scarlet,smoothstep(.1,.81,h));
+     bottom=mix(bottom,gold,band(h-.14-.078*side,.017));
+   }else if(collection<3.5){
+     // Cipu: white centre, cobalt raglan and red diagonal binding.
+     trim=coral; ink=cobalt;
+     float raglan=side+.48*t-.973;
+     top=mix(white,cobalt,smoothstep(-.02,.02,raglan));
+     top=mix(top,coral,band(raglan+.067,.026));
+     top=mix(top,cobalt,zone*band(t-.19,.023));
+     bottom=mix(cobalt,white,smoothstep(-.002,.002,piping));
+     bottom=mix(bottom,coral,band(piping+.005,.002));
+   }else if(collection<4.5){
+     // Retro: sunset bands across a plum yoke.
+     trim=ivory; ink=ivory;
+     vec3 plum=vec3(.081,.028,.20);
+     float wave=t-.395+.18*clamp(u,-1.,1.);
+     top=mix(coral,plum,smoothstep(.105,.122,wave));
+     top=mix(top,gold,band(wave,.088));
+     top=mix(top,ivory,band(wave-.115,.024));
+     top=mix(top,vec3(.82,.047,.195),band(wave+.147,.048));
+     bottom=mix(plum,coral,smoothstep(-.002,.002,piping));
+     bottom=mix(bottom,gold,band(h-.17,.019));
+   }else{
+     // Tropical: mirrored palm fronds and a deep jade waistband.
+     trim=ivory; ink=vec3(.004,.078,.067);
+     float leaf=t+.32*side;
+     float rib=band(fract(leaf*6.)-.5,.28)*smoothstep(.11,.91,side);
+     top=mix(vec3(.028,.42,.23),vec3(.46,.91,.55),smoothstep(.02,.83,t));
+     top=mix(top,pine,rib*.72);
+     top=mix(top,ivory,band(t-.16,.014));
+     bottom=mix(vec3(.008,.17,.115),pine,smoothstep(.05,.76,h));
+     bottom=mix(bottom,vec3(.275,.847,.522),band(h-.18-.09*side,.047));
+     bottom=mix(bottom,ink,smoothstep(.80,.85,h));
+   }
+   top=mix(top,trim,junior*smoothstep(.092,.103,a)*band(cuff,.004));
+   top=mix(top,ink,mix(backLogo,emblem,front));
+ }
  float surface=.97+.03*sin((p.x+p.y)*655.);
  float amount=smoothstep(.12,.68,coverage.x+coverage.y);
  return mix(base,mix(top,bottom,smoothstep(.25,.75,coverage.y))*surface,amount);
@@ -80,12 +144,14 @@ function materialFor(c,body){
  const mat=source.clone(), {mask,logo}=inputs[key];
  body.geometry.computeBoundingBox();
  const height=body.geometry.boundingBox.max.y;
+ const collection={value:0};
+ uniforms.set(mat,collection);
  const setup=mat.onBeforeCompile.bind(mat);
  mat.customProgramCacheKey=()=> 'pik-neon-v2-'+key;
  mat.onBeforeCompile=shader=>{
    setup(shader);
    Object.assign(shader.uniforms,{
-    printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
+    collection,printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
     adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},isLynh:{value:key==='ian'?1:0},bindHeight:{value:height}
    });
    if(c.vrm){
@@ -103,7 +169,8 @@ function materialFor(c,body){
  };
  return mat;
 }
-export function neon(c,on){
+export function neon(c,on,id='bo-neon-dem'){
+ if(on&&!styles.has(id))throw Error('Trang phục không hợp lệ: '+id);
  if(!fits[c.key])return;
  const body=c.meshes.reduce((a,b)=>a.geometry.attributes.position.count>b.geometry.attributes.position.count?a:b);
  // Retain the silhouette but reduce the inverted hull over the jersey folds.
@@ -123,6 +190,7 @@ export function neon(c,on){
  if(on&&!cache.has(c))cache.set(c,materialFor(c,body));
  const mat=cache.get(c);
  if(on){
+   uniforms.get(mat).value=styles.get(id);
    mat.map=c.look8?.mp || [].concat(body.userData.toon)[0].map;
    if(c.vrm && c.look8?.sh)mat.shadeMultiplyTexture=c.look8.sh.map;
    body.material=Array.isArray(body.userData.toon)?[mat,...body.userData.toon.slice(1)]:mat;

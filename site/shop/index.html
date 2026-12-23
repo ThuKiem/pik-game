@@ -10,13 +10,11 @@
  <section>
   <aside>
    <div class="preview-stage">
-    <div id="viewer"><img id="tryOn" src="../full/moon.webp" alt="Moon thử trang phục"><canvas id="neonCanvas" width="256" height="320" role="img" aria-label="Bộ Neon · mặt trước" hidden></canvas></div>
-    <div id="neonCtl" role="group" aria-label="Xem thử Bộ Neon" hidden>
-     <button id="neonFront" type="button" aria-pressed="true">Trước</button>
-     <button id="neonBack" type="button" aria-pressed="false">Sau</button>
-     <button id="neonWear" type="button">Mặc thử · Tủ đồ</button>
+    <div id="viewer"><img id="tryOn" src="../full/moon.webp" alt="Moon thử trang phục"><img id="trialPortrait" alt="" hidden></div>
+    <div id="neonCtl" role="group" aria-label="Trang phục trong trận" hidden>
+     <select id="shopChar" aria-label="Nhân vật"></select>
+     <button id="neonWear" type="button">Trang bị · Tủ đồ</button>
     </div>
-    <small id="neonNote" role="status" aria-live="polite" hidden></small>
     <button id="rotate" hidden disabled>Xoay</button>
     <div class="art" id="hero" hidden aria-hidden="true"></div>
    </div>
@@ -139,8 +137,8 @@ function render(){
   prog.hidden=true;prog.textContent='';
  }
 
- if(host?.neonReview&&selected.id==='bo-neon-dem'){
-  el('#info').textContent='Mặc thử riêng cho từng nhân vật trong tab này. Không trừ sao.';
+ if(trial&&selected.group==='Trang phục'){
+  el('#info').textContent='Trang phục chỉ hiện khi vào trận. Bản thử không trừ sao.';
  }else if(previewQ){
   el('#info').textContent=
    (previewQ.blocked?'Món này đã gần trần 60 ngày, chọn gói ngắn hơn hoặc gia hạn sau nhé.':
@@ -266,92 +264,36 @@ const colors=[
 ];
 const shoes=['#ffffff','#b4e123','#d5b489','#88bde4'];
 let previous;
-// Neon V2 · chế độ duyệt cục bộ (demo, không gọi mua thật).
-const NEON_ID='bo-neon-dem';
-const neonApi=()=>host?.neonReview||null;
-if(neonApi()?.roster){
- const trial=neonApi(),sel=document.createElement('select');
- sel.id='shopChar';sel.setAttribute('aria-label','Nhân vật thử Neon đêm');
- for(const [k,name] of trial.roster)sel.add(new Option(name,k,false,k===trial.current()));
- sel.onchange=()=>{trial.select(sel.value);neonRequest()};
- el('#neonCtl').prepend(sel);
+// ===NEON THỬ===
+// The shop displays the original illustration. The 3D kit is match-only.
+const trial=host?.neonReview;
+const portrait=el('#trialPortrait'),selector=el('#shopChar');
+function showPortrait(){
+ const key=trial.current();
+ portrait.src='../full/'+key+'.webp';
+ portrait.alt=selector.selectedOptions[0].textContent;
+ portrait.style.setProperty('--portrait-offset',({moon:-15,truu:-17,ian:-16,su:-20,lyn:-15,kens:-17,minh:-13,lan:-14})[key]+'%');
+}
+if(trial){
  document.body.classList.add('trial');
+ for(const [key,name] of trial.roster)selector.add(new Option(name,key,false,key===trial.current()));
+ selector.onchange=()=>{trial.select(selector.value);showPortrait()};
+ el('#neonWear').onclick=()=>{
+  trial.wear(selectedId);
+ };
 }
-const neonCanvas=el('#neonCanvas');
-let neonActive=false,neonAngle=0,neonWant=null,neonBusy=false,neonWearing=false;
-function neonNote(msg,err=false){
- const n=el('#neonNote');n.textContent=msg||'';n.className=err?'err':'';n.hidden=!msg;
-}
-function neonSync(){
- const back=neonAngle!==0;
- el('#neonFront').setAttribute('aria-pressed',String(!back));
- el('#neonBack').setAttribute('aria-pressed',String(back));
- neonCanvas.setAttribute('aria-label','Bộ Neon · mặt '+(back?'sau':'trước'));
- neonCanvas.setAttribute('aria-busy',String(neonBusy));
- const w=el('#neonWear');
- w.disabled=neonWearing;
- w.textContent=neonWearing?'Đang mặc thử…':'Mặc thử · Tủ đồ';
-}
-function setNeon(on){
- neonActive=on;
- el('#tryOn').hidden=on;
- neonCanvas.hidden=!on;
- el('#neonCtl').hidden=!on;
- if(!on){neonWant=null;neonNote('')}
-}
-// Chỉ một lượt vẽ chạy trên canvas; yêu cầu mới nhất được vẽ sau khi lượt cũ xong.
-function neonRequest(){
- neonWant=neonAngle;
- if(!neonBusy)neonPump();
-}
-async function neonPump(){
- neonBusy=true;neonSync();
- try{
-  while(neonActive&&neonWant!==null){
-   const angle=neonWant;neonWant=null;
-   try{
-    const api=neonApi();
-    if(!api?.preview)throw new Error('Bản xem thử Neon chưa sẵn sàng.');
-    await api.preview(neonCanvas,angle);
-    if(neonActive&&neonWant===null)neonNote('');
-   }catch(e){
-    if(neonActive&&neonWant===null)neonNote((e&&e.message)||'Không vẽ được bản xem thử Neon.',true);
-   }
-  }
- }finally{
-  neonBusy=false;neonWant=null;neonSync();
- }
-}
-function neonTurn(angle){
- if(!neonActive)return;
- neonAngle=angle;neonSync();neonRequest();
-}
-async function neonWear(){
- if(!neonActive||neonWearing)return;
- neonWearing=true;neonSync();neonNote('');
- try{
-  const api=neonApi();
-  if(!api?.wear)throw new Error('Tủ đồ chưa sẵn sàng cho bản thử Neon.');
-  await api.wear();
-  if(neonActive)neonNote('Đã mặc thử Bộ Neon trong Tủ đồ (bản demo, chưa mua).');
- }catch(e){
-  if(neonActive)neonNote((e&&e.message)||'Không mặc thử được Bộ Neon.',true);
- }finally{
-  neonWearing=false;neonSync();
- }
-}
-el('#neonFront').onclick=()=>neonTurn(0);
-el('#neonBack').onclick=()=>neonTurn(Math.PI);
-el('#neonWear').onclick=()=>neonWear();
 function preview(item){
  if(previous===item.id)return;
  previous=item.id;
- const isNeon=item.id===NEON_ID&&!!neonApi();
- setNeon(isNeon);
- if(isNeon){
+ const outfit=!!trial&&item.group==='Trang phục';
+ el('#neonCtl').hidden=!outfit;
+ portrait.hidden=!outfit;
+ el('#tryOn').hidden=outfit;
+ if(outfit){
   el('#viewer').hidden=false;
   el('#hero').hidden=true;
-  neonAngle=0;neonSync();neonRequest();
+  selector.value=trial.current();
+  showPortrait();
   return;
  }
  const i=baseCatalog.findIndex(x=>x.id===item.id);
