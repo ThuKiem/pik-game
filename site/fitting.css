@@ -492,13 +492,7 @@ main:has(#fitArt) .hdr-end,#locker.sp-sub .lk-top .hdr-end{gap:5px!important}
  .hdr-end .nut-sanh span:not(.st){display:none}
  .hdr-end button.nut-sanh.nut-sanh.nut-sanh{width:clamp(44px,calc(12.5*var(--vw,1vw)),52px);padding:0}
 }
-/* Tiêu đề giữa thanh (Trung 24/12): hai cột bên rộng bằng nhau nên chữ đúng tâm. Số Sao quá dài thì chữ tự nhích sang trái, không đè. */
-main:has(#fitArt) header,main:has(#fitArt) header:has(#locker:not([hidden])),#locker.sp-sub>.col>.lk-top{
- display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:6px
-}
-main:has(#fitArt) h1,#locker.sp-sub .lk-ttl{text-align:center}
-main:has(#fitArt) #back,#locker.sp-sub #lkBack{justify-self:start}
-#locker.sp-sub .lk-top .hdr-end{justify-self:end;display:flex;align-items:center;gap:8px}
+#locker.sp-sub .lk-top .hdr-end{flex:none;display:flex;align-items:center}
 @media(max-width:365px){
  #locker.sp-sub .lk-top .hdr-end{gap:4px}
  .hdr-end .nut-sanh.nut-sanh.nut-sanh.sao{padding:0 9px;font-size:13px!important;gap:3px}
