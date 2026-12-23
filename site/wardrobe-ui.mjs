@@ -4,7 +4,7 @@ import {portrait} from './portrait-205.mjs';
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
 const wearables=allItems.filter(i=>!hiddenHead(i.id));
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
-import { mk, btn, stars, iconBtn, mainBtn, fillBar, pickBox, card } from './tu-do-chung.mjs';
+import { mk, btn, stars, iconBtn, mainBtn, fillBar, pickBox, card, fillSlots } from './tu-do-chung.mjs';
 
 const SOON = 3; // còn từ 3 ngày trở xuống là sắp hết hạn, như Cửa hàng
 export const STATES = [
@@ -29,6 +29,16 @@ const view = { slot: 'all', state: 'all', set: -1, focus: null, sure: false };
 
 // ctx: w (wardrobe), key, name, art, colors, guest, active()
 export function focusItem(id) { view.focus = id; view.slot = id && slotOf(id) || 'all'; view.state = 'all'; }
+// Tám ô ngoại hình hay xem nhất cho hai hàng bên nhân vật. Loại còn lại chọn ở ô lọc.
+const SIDE = [['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['sticker', 'Sticker'], ['vet', 'Vệt bóng'], ['cham', 'Chạm bóng'], ['mung', 'Ăn mừng'], ['intro', 'Ra sân']];
+export function lookSlots(on, trying, slot, pick) {
+  return SIDE.map(([k, ten]) => {
+    const id = trying[k] || on[k], mon = id && wearables.find(i => i.id === id); let art = null;
+    if (mon) { art = mk('span', 'wd-art'); paintArt(art, id); }
+    return { ten, f: k, art, mon: mon && itemName(mon), xem: !!trying[k], chon: slot === k, bam: () => pick(k) };
+  });
+}
+export function pickSlot(k) { view.slot = k; view.state = 'all'; view.focus = null; }
 export function renderWardrobe(panel, ctx) {
   const { w, key } = ctx; panel.className = 'wd';
   const names = new Map(wearables.map(i => [i.id, itemName(i)]));
@@ -46,6 +56,7 @@ export function renderWardrobe(panel, ctx) {
     const note = mk('div', 'wd-note err', msg); note.setAttribute('role', 'alert');
     const tryId = Object.values(trying).at(-1);
     drawBar(tryId, on, saved);
+    if (hero) fillSlots(hero, lookSlots(on, trying, view.slot, k => { view.slot = view.slot === k ? 'all' : k; view.state = 'all'; msg = ''; draw('o-' + k); }));
     // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
     const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Mọi loại'], ...SLOTS.map(([k, n]) => [k, on[k] ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
     const state = pickBox('state', 'Lọc theo trạng thái', STATES.map(([k, n]) => [k, k === 'all' ? 'Mọi trạng thái' : n]), view.state, k => { view.state = k; msg = ''; draw('state'); });
@@ -80,8 +91,8 @@ export function renderWardrobe(panel, ctx) {
     gridKeys(grid); gridKeys(sets);
     panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
-    if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)?0:top;
-    const pick = k => bar.querySelector(`[data-f="${k}"]`) || panel.querySelector(`[data-f="${k}"]`);
+    if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)||refocus?.startsWith('o-')?0:top;
+    const pick = k => hero?.querySelector(`[data-f="${k}"]`) || panel.querySelector(`[data-f="${k}"]`);
     // Nút vừa bấm có thể đã ẩn: đưa tiêu điểm về nút còn lại cạnh đó.
     const f = refocus && (pick(refocus) || (['undo', 'reset'].includes(refocus) && (bar.querySelector('button') || pick('slot'))));
     if (f) f.focus({ preventScroll: true });

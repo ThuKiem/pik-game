@@ -4720,6 +4720,10 @@ function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().f
  tl.innerHTML=`<span>Vật phẩm</span><b>${ids.length?ids.length+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
 const LOAI8=[['all','Mọi loại'],['vot','Vợt'],['bong','Bóng'],['giay','Giày'],['ao','Áo'],['pk','Phụ kiện']],TT8=[['all','Mọi trạng thái'],['on','Đang dùng'],['own','Đã có'],['not','Chưa có']];
 const lkBar=(say,...nut)=>TD.fillBar($('locker').querySelector('.wd-bar'),say,...nut);
+// Hai hàng ô bên nhân vật ở thẻ Vật phẩm và Lối chơi: đồ có chỉ số đang mang. Bấm ô để tới đúng loại.
+function lkOVatPham(){const e=S8.equip,b=lcBuild(),toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg='';S8.xem=null;if(loai){S8.loai=S8.loai===loai&&lkCu==='do'?'all':loai;S8.filt='all';$('lkGrid').scrollTop=0}renderLocker()};
+ const o=(ten,id,t,f)=>({ten,f,mon:id&&IT(id).name,art:id?TD.imgArt('items/'+id+'.png'):null,chon:S8.tab==='do'&&S8.loai===t,bam:toi('do',t)}),lc=TD.mk('span','wd-art hinh');lc.innerHTML=lcIco(b.playstyle,LCI[b.playstyle]);
+ TD.fillSlots($('locker').querySelector('.lk-hero'),[{ten:'Lối chơi',f:'loi',mon:PLAYSTYLES[b.playstyle].name,art:lc,chon:S8.tab==='loi',bam:toi('loi')},o('Vợt',e.vot,'vot','vot'),o('Bóng',e.bong,'bong','bong'),o('Giày',e.giay,'giay','giay'),o('Áo',e.ao,'ao','ao'),...[0,1,2].map(k=>o('Phụ kiện '+(k+1),e.pk[k],'pk','pk'+k))])}
 let lkCu='',lkVe=()=>{}; // lkVe: vẽ nhân vật mặc đúng đồ ngoại hình, gắn ở đoạn phòng thử cuối tệp
 // Tủ đồ: bốn thẻ chung một khung. Nhân vật và thanh việc cần làm ở trên, danh sách cuộn riêng ở dưới.
 function renderLocker(){
@@ -4728,7 +4732,7 @@ function renderLocker(){
  if(lkCu!==S8.tab)S8.xem=null;lkCu=S8.tab;
  const tb=$('lkTabs');tb.innerHTML='';for(const[k,n]of TABS8){const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',S8.tab===k);b.dataset.f='the-'+k;b.textContent=n;b.onclick=()=>{S8.tab=k;S8.msg='';renderLocker();tb.querySelector('[aria-checked=true]')?.focus({preventScroll:true})};tb.append(b)}
  g.replaceChildren();({mau:renderMau,phoi:renderPhoi,do:renderDo,loi:renderLoi})[S8.tab]();
- lkVe();g.scrollTop=cuon;
+ lkVe();if(S8.tab==='do'||S8.tab==='loi')lkOVatPham();g.scrollTop=cuon;
  if(f&&S8.tab!=='mau')$('locker').querySelector('[data-f="'+f+'"]')?.focus({preventScroll:true})}
 // Thẻ Vật phẩm: vợt, bóng, giày, áo và phụ kiện có chỉ số. Hình dáng khi thi đấu chọn ở thẻ Ngoại hình.
 function renderDo(){
@@ -7050,8 +7054,9 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   if(S8.tab==='mau')return;
   const key=pick.me,owner=walUid(),con=()=>!$('locker').hidden&&S8.tab!=='mau'&&pick.me===key&&owner===walUid();
   const ve=()=>import('./portrait-205.mjs').then(m=>{if(con())m.portrait($('lkArt'),key,kho?.active(key)||{},looks[key]||{})}).catch(()=>{});
-  ve();
-  if(owner)loadWardrobe().then(async w=>{await w.refresh();if(!con())return;ve();
+  const o=()=>{if(S8.tab==='phoi')import('./wardrobe-ui.mjs').then(ui=>{if(con()&&S8.tab==='phoi')TD.fillSlots($('locker').querySelector('.lk-hero'),ui.lookSlots(kho?.active(key)||{},{},'',k=>{ui.pickSlot(k);S8.tab='mau';S8.msg='';renderLocker()}))}).catch(()=>{})};
+  ve();o();
+  if(owner)loadWardrobe().then(async w=>{await w.refresh();if(!con())return;ve();o();
    const p=$('lkGrid').querySelector('.wd');if(S8.tab==='phoi'&&p&&p.dataset.bo!==(lkBoDo()?.id||''))renderLocker()}).catch(()=>{});
  };
  renderMau=function(){

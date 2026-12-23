@@ -41,3 +41,18 @@ export function card({ f, id, cls, art, name, phu, thuong, state, onclick }) {
   return b;
 }
 export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img'); i.src = src; i.alt = ''; i.draggable = false; a.append(i); return a; }
+
+// Hai hàng ô đồ hai bên nhân vật (Trung 23/12: giữ như cũ, theo ảnh và nền mới). Mỗi hàng bốn ô.
+// o = { ten, mon, art, f, chon: đang lọc loại này, xem: đang thử, bam }. Không có art là ô trống.
+export function fillSlots(hero, list) {
+  let cot = hero.querySelectorAll('.lk-o');
+  if (cot.length < 2) { cot.forEach(e => e.remove()); cot = ['trai', 'phai'].map(k => { const e = mk('div', 'lk-o ' + k); e.setAttribute('role', 'group'); e.setAttribute('aria-label', k === 'trai' ? 'Đồ đang dùng, hàng trái' : 'Đồ đang dùng, hàng phải'); hero.append(e); return e; }); }
+  const nut = o => {
+    const b = btn('', o.bam, [o.art ? '' : 'trong', o.xem && 'trying', o.chon && 'chon'].filter(Boolean).join(' '));
+    b.dataset.f = 'o-' + o.f; b.title = o.mon ? o.ten + ': ' + o.mon : o.ten; b.setAttribute('aria-label', o.ten + ': ' + (o.mon || 'chưa chọn'));
+    b.append(o.art || mk('span', 'wd-art cong'), mk('span', 'ten', o.ten)); return b;
+  };
+  const giu = hero.contains(document.activeElement) && document.activeElement.dataset.f;
+  [...cot].forEach((c, i) => c.replaceChildren(...list.slice(i * 4, i * 4 + 4).map(nut)));
+  if (giu?.startsWith('o-')) hero.querySelector(`[data-f="${giu}"]`)?.focus({ preventScroll: true });
+}
