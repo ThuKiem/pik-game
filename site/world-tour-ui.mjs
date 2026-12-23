@@ -46,13 +46,13 @@ export function mountTour(root,initial,actions,opts={}){
    return `<div class="wt-board">
     <div class="wt-switch">${tab('vn','Việt Nam',!region)}${tab('world','Quốc tế',!!region)}</div>
     <div aria-label="${region?'Các chặng quốc tế':'Việt Nam, Quần đảo Hoàng Sa và Quần đảo Trường Sa'}" role="group" class="wt-map ${region?'world':'vn'}">
-     <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>${plane}
-     ${region&&!stages.some(e=>e.unlocked)?`<div class="wt-lockmap"><b>${lockIc}</b><strong>✦ CHƯA MỞ ✦</strong><span>${esc(stages[0].unlockReason)}</span></div>`:''}
-     ${stages.map((e,i)=>`<button data-event="${esc(e.id)}" class="pin ${!region||coords[i][0]>50?'west':''} ${e.unlocked?'open':''} ${e.titles?'win':''}" style="--x:${coords[i][0]};--y:${coords[i][1]}" aria-pressed="${chosen===e.id}" aria-label="${esc(e.city+' · '+caption(e))}"><i>${seq(e.tier)}</i><span>${esc(e.city)}</span></button>`).join('')}
+     <div class="wt-san"><svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>${plane}
+     ${stages.map((e,i)=>`<button data-event="${esc(e.id)}" class="pin ${!region||coords[i][0]>50?'west':''} ${e.unlocked?'open':''} ${e.titles?'win':''}" style="--x:${coords[i][0]};--y:${coords[i][1]}" aria-pressed="${chosen===e.id}" aria-label="${esc(e.city+' · '+caption(e))}"><i>${seq(e.tier)}</i><span>${esc(e.city)}</span></button>`).join('')}</div>
+     ${region&&!stages.some(e=>e.unlocked)?`<div class="wt-lockmap"><b>${lockIc}</b><span>${esc(stages[0].unlockReason)}</span></div>`:''}
     </div></div>`;
  }
  function rows(){
-   return `<div class="wt-rows">${model.events.map(e=>`<button data-event="${esc(e.id)}" aria-pressed="${e.id===chosen}" class="${tone(e)}"><i>${seq(e.tier)}</i><span>${esc(e.name)}<small>${esc(e.city)} · ${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)}</small></span><strong class="wt-mark ${tone(e)}">${tone(e)==='lock'?lockIc:''}${esc(caption(e))}</strong></button>`).join('')}</div>`;
+   return `<div class="wt-rows" data-cuon="ds">${model.events.map(e=>`<button data-event="${esc(e.id)}" aria-pressed="${e.id===chosen}" class="${tone(e)}"><i>${seq(e.tier)}</i><span>${esc(e.name)}<small>${esc(e.city)} · ${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)}</small></span><strong class="wt-mark ${tone(e)}">${tone(e)==='lock'?lockIc:''}${esc(caption(e))}</strong></button>`).join('')}</div>`;
  }
  function card(e,room){
    // ảnh bìa: tranh sân của từng chặng (Trung vẽ bằng Gemini, 21/12), cùng thứ tự với ảnh nền
@@ -64,18 +64,18 @@ export function mountTour(root,initial,actions,opts={}){
     '<button class="wt-go" data-action="back">Quay lại</button>'):
     (e.unlocked?'<button class="wt-go" data-action="room">Phòng giải ›</button>':'<button class="wt-go locked" data-action="room" aria-label="Chưa mở · Xem điều kiện">'+lockIc+'Chưa mở</button>');
    const rounds=['Tứ kết','Bán kết','Á quân','Vô địch'].slice(-e.pointsTable.length);
-   return `<article class="wt-card${room?' room':''}" aria-live="polite">
-    <div class="wt-cover" data-tier="${e.tier}" style="--art:url(${art})">${!e.unlocked?`<i class="wt-cover-lock">${lockIc}</i>`:''}
-     <b>${seq(e.tier)} / 08 <em>·</em> ${esc(e.city)}</b>
-     <h2>${esc(e.name)}</h2><span>${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)} · ${2**(e.pointsTable.length-1)} ${e.dbl?'cặp':'tay vợt'}</span>
-    </div>
-    <div class="wt-detail" data-name="${esc(e.name)}">
-     <div class="wt-between">${chip(e)}<span><em aria-hidden="true">✦</em> Kỷ lục <strong>${number(e.best)} / ${number(e.max)}</strong></span></div>
+   const cover=`<div class="wt-cover" data-tier="${e.tier}"><div class="wt-pic" style="--art:url(${art})"><b>${seq(e.tier)} / 08 <em>·</em> ${esc(e.city)}</b>${!e.unlocked?`<i class="wt-cover-lock">${lockIc}</i>`:''}</div>
+     <div class="wt-ten"><h2>${esc(e.name)}</h2><span>${e.dbl?'Đôi':'Đơn'} · ${esc(e.level)} · ${2**(e.pointsTable.length-1)} ${e.dbl?'cặp':'tay vợt'}</span></div></div>`;
+   const info=`<div class="wt-between">${chip(e)}<span><em aria-hidden="true">✦</em> Kỷ lục <strong>${number(e.best)} / ${number(e.max)}</strong></span></div>
      ${!e.unlocked?`<p class="wt-why">${esc(e.unlockReason)}</p>`:''}
-     ${crew.length?`<div class="wt-crew">${crew.map(k=>`<img alt="" src="cards/${encodeURIComponent(k)}.jpg">`).join('')}<strong>${esc(crew.map(nameOf).join(' & '))}</strong><small>Đã chốt đội hình${lockIc}</small></div>`:''}
-     ${room?`<div class="wt-table">${e.pointsTable.map((p,i)=>`<div class="${e.best>=p?'got':''}"><small>${rounds[i]}</small>${number(p)}</div>`).join('')}</div><ul class="wt-notes"><li>Điểm mùa chỉ tính kỷ lục cao nhất ở mỗi chặng.</li><li>Trang phục dự kiến · ${kit[e.tier-1]}</li></ul>`:''}
-     ${room&&live&&e.unlocked&&!running?picker(e):''}
-     ${note&&room?`<p class="wt-note" role="status">${esc(note)}</p>`:''}
+     ${crew.length?`<div class="wt-crew">${crew.map(k=>`<img alt="" src="cards/${encodeURIComponent(k)}.jpg">`).join('')}<strong>${esc(crew.map(nameOf).join(' & '))}</strong><small>Đã chốt đội hình${lockIc}</small></div>`:''}`;
+   if(!room)return `<article class="wt-card" aria-live="polite">${cover}<div class="wt-detail">${info}${buttons}</div></article>`;
+   // phòng giải: phần xem (ảnh, tình trạng, điểm) và phần làm (chọn người, nút). Màn ngang đặt cạnh nhau, màn dọc xếp chồng.
+   const chon=live&&e.unlocked&&!running;
+   const diem=`<div class="wt-table">${e.pointsTable.map((p,i)=>`<div class="${e.best>=p?'got':''}"><small>${rounds[i]}</small>${number(p)}</div>`).join('')}</div><ul class="wt-notes"><li>Điểm mùa chỉ tính kỷ lục cao nhất ở mỗi chặng.</li><li>Trang phục dự kiến · ${kit[e.tier-1]}</li></ul>`;
+   return `<article class="wt-card room${chon?' chon':''}${e.dbl?' doi':''}" aria-live="polite"><div class="wt-ve">${cover}<div class="wt-detail">${info}${chon?diem:''}</div></div>
+    <div class="wt-act">${chon?picker(e):diem}
+     ${note?`<p class="wt-note" role="status">${esc(note)}</p>`:''}
      ${buttons}
     </div></article>`;
  }
@@ -87,7 +87,7 @@ export function mountTour(root,initial,actions,opts={}){
  function picker(e){
    choose(e);
    const row=(attr,sel,skip)=>`<div class="wt-pick">${chars.filter(c=>c.key!==skip).map(c=>`<button data-${attr}="${esc(c.key)}" aria-pressed="${sel===c.key}"><img alt="" src="cards/${encodeURIComponent(c.key)}.jpg"><span>${esc(c.name)}</span></button>`).join('')}</div>`;
-   return `<small class="wt-pick-ttl">Chọn tay vợt · chốt cho cả giải</small>${row('char',pick.char)}${e.dbl?`<small class="wt-pick-ttl">Chọn đồng đội</small>${row('mate',pick.mate,pick.char)}`:''}`;
+   return `<div class="wt-picks" data-cuon="chon"><small class="wt-pick-ttl">Chọn tay vợt · chốt cho cả giải</small>${row('char',pick.char)}${e.dbl?`<small class="wt-pick-ttl">Chọn đồng đội</small>${row('mate',pick.mate,pick.char)}`:''}</div>`;
  }
  function liveButtons(e,running){
    if(!e.unlocked)return '<button class="wt-go" data-action="back">Quay lại</button>';
@@ -105,7 +105,7 @@ export function mountTour(root,initial,actions,opts={}){
  }
  function passport(){
    const any=model.events.some(e=>e.best>0);
-   return `<div class="wt-pass"><span class="wt-wings" aria-hidden="true">${starIc}</span><h2>Hộ chiếu mùa 1</h2><p>${model.events.filter(e=>e.best>0).length} / 8 sân đã thi đấu</p><div>${model.events.map(e=>`<button data-event="${esc(e.id)}" class="t${e.tier} ${e.titles?'stamped win':e.best?'stamped':''}" aria-label="${esc(e.city+' · '+(e.titles?'Vô địch':e.best?'Đã tham dự':'Chưa có dấu'))}"><i>${seq(e.tier)}</i><b>${esc(e.city)}</b>${e.best?seal(!!e.titles):any?'':'<span class="wt-frame" aria-hidden="true"></span>'}${e.best?'':'<small>Chưa có dấu</small>'}</button>`).join('')}</div></div>`;
+   return `<div class="wt-pass"><div class="wt-dau"><span class="wt-wings" aria-hidden="true">${starIc}</span><h2>Hộ chiếu mùa 1</h2><p>${model.events.filter(e=>e.best>0).length} / 8 sân đã thi đấu</p></div><div class="wt-o">${model.events.map(e=>`<button data-event="${esc(e.id)}" class="t${e.tier} ${e.titles?'stamped win':e.best?'stamped':''}" aria-label="${esc(e.city+' · '+(e.titles?'Vô địch':e.best?'Đã tham dự':'Chưa có dấu'))}"><i>${seq(e.tier)}</i><b>${esc(e.city)}</b>${e.best?seal(!!e.titles):any?'':'<span class="wt-frame" aria-hidden="true"></span>'}${e.best?'':'<small>Chưa có dấu</small>'}</button>`).join('')}</div></div>`;
  }
  function finish(){
    const e=current(),champ=result.status==='vo-dich',who=result.mastery?.char||e.lockedChar||actions.defaultChar||'moon';
@@ -118,24 +118,34 @@ export function mountTour(root,initial,actions,opts={}){
      ${result.pointsGained>0?`<span class="wt-best">★ Kỷ lục mới: ${number(best)} / ${number(e.max)} ★</span>`:''}
      <div class="wt-line"><span class="who">${esc(nameOf(who))}</span><h2>${result.sa} – ${result.sb}</h2><span>Đối thủ</span></div>
      <p>+${result.pointsGained} điểm mùa${result.mastery?` · +${result.mastery.xpGained} XP`:''}</p></div>
-    ${result.unlocked.map(id=>`<button data-event="${esc(id)}">Đã mở · ${esc(model.events.find(e=>e.id===id)?.name)} ›</button>`).join('')}
-    <button class="wt-go" data-action="room">${result.status==='tiep'?'Xem vòng tiếp theo ›':'Tiếp tục ›'}</button></article>`;
+    <div class="wt-nut">${result.unlocked.map(id=>`<button data-event="${esc(id)}">Đã mở · ${esc(model.events.find(e=>e.id===id)?.name)} ›</button>`).join('')}
+    <button class="wt-go" data-action="room">${result.status==='tiep'?'Xem vòng tiếp theo ›':'Tiếp tục ›'}</button></div></article>`;
  }
+ let veTruoc='';
  function draw(){
    const nav=['map','list','passport'].includes(page);
    const bg=page==='passport'?'ho-chieu':page==='map'&&region?'the-gioi':BG[current().tier-1]||'ha-noi';
    const night=['hoi-an','singapore','tokyo','paris','new-york'].includes(bg);
+   // cùng màn thì giữ chỗ đang cuộn (chọn tay vợt không bị nhảy), sang màn khác thì về đầu trang
+   const cung=veTruoc===page,cu={};
+   if(cung)root.querySelectorAll('[data-cuon]').forEach(el=>{cu[el.dataset.cuon]=el.scrollTop});
    root.innerHTML=`<section class="wt-app wt-p-${page}${night?' night':''}" style="--bg:url(san/wt-bg-${bg}.jpg)">
-    <header><button class="wt-back" data-action="${nav?'exit':'back'}" aria-label="Quay lại">${backIc}</button>
+    <div class="wt-top"><header><button class="wt-back" data-action="${nav?'exit':'back'}" aria-label="Quay lại">${backIc}</button>
      <div class="wt-title"><small><b>PIK!</b> ✦ MÙA 01 <i aria-hidden="true">✦</i></small><h1>WORLD <em>TOUR</em></h1></div>
      <div class="wt-score">${starIc}<span><b><strong>${number(model.points)}</strong> điểm</b><small>${model.titles} danh hiệu</small></span></div>
     </header>
+    ${nav?`<nav>${tab('map','Bản đồ',page==='map',1)}${tab('list','Danh sách',page==='list',1)}${tab('passport','Hộ chiếu',page==='passport',1)}</nav>`:''}</div>
     <div class="wt-body">
-    ${nav?`<nav>${tab('map','Bản đồ',page==='map',1)}${tab('list','Danh sách',page==='list',1)}${tab('passport','Hộ chiếu',page==='passport',1)}</nav>`:''}
     ${page==='passport'?passport():page==='result'?finish():page==='room'?card(current(),true):`<div class="wt-grid">${page==='map'?board():rows()}${card(current(),false)}</div>`}
     ${actions.example?`<footer>Bản thử · Dữ liệu mẫu <button data-action="reset">Đặt lại</button></footer>`:''}
     </div>
    </section>`;
+   if(!cung)root.scrollTop=0;
+   root.querySelectorAll('[data-cuon]').forEach(el=>{
+     if(cu[el.dataset.cuon])el.scrollTop=cu[el.dataset.cuon];
+     else{const c=el.querySelector('[aria-pressed=true]');if(c&&c.offsetTop+c.offsetHeight>el.clientHeight)el.scrollTop=c.offsetTop-(el.clientHeight-c.offsetHeight)/2}
+   });
+   veTruoc=page;
  }
  function click(ev){
    const b=ev.target.closest('button');if(!b)return;
@@ -163,7 +173,7 @@ export function mountTour(root,initial,actions,opts={}){
    }else if(a==='vn'||a==='world'){
      region=Number(a==='world');
      chosen=model.events.slice(region*4,region*4+4).find(e=>e.roundName)?.id||model.events[region*4].id;
-   }else if(a==='room'){origin='map';page='room'}
+   }else if(a==='room'){origin=['map','list','passport'].includes(page)?page:'map';page='room'}
    else page=a==='back'?origin:a;
    draw();
    root.querySelectorAll('button').forEach(el=>{

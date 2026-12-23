@@ -2991,6 +2991,7 @@ function navStep(){
   if(navVis(o)&&navVis(b)){$(b).click();return true}
  if(navVis('over')){if(typeof MPX!=='undefined'&&MPX.on)return true;
   const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}return true}
+ if(navVis('wtScreen')){const b=$('wtScreen').querySelector('.wt-back');if(b)b.click();return true} // World Tour nằm đè lên sảnh: lùi từng bước trong màn Tour, không thoát game
  const cur=SCR.find(navVis);
  if(state!=='menu'&&!cur){if(!paused){if(inMatch())pauseGame();else{paused=true;resetIN();$('pause').hidden=false}}return true}
  if(cur&&cur!=='home'){const b=$(cur).querySelector('.top .rnd,.lk-top .rnd');if(b)b.click();else goBack('home');return true}

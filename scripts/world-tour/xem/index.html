@@ -21,7 +21,7 @@ function doWT(tai) {
 }
 for (const s of ds) {
   const [dau, ...co] = s.split(':'), i = dau.lastIndexOf('-'), [ten, cu] = dau.slice(0, i).split('~'), [w, h] = dau.slice(i + 1).split('x').map(Number), tai = co.includes('tai'), cuon = (co.find(x => /^cuon\d+$/.test(x)) || 'cuon0').slice(4);
-  const o = document.createElement('div'), f = document.createElement('iframe'), n = document.createElement('small'); o.className = 'o'; o.style.cssText = `width:${w * z}px;height:${h * z + 16}px`; n.textContent = s; f.width = w; f.height = h; f.style.transform = `scale(${z})`; f.title = s;
+  const o = document.createElement('div'), f = document.createElement('iframe'), n = document.createElement('small'); o.className = 'o'; o.style.cssText = `width:${w * z}px;height:${h * z + 16}px`; n.textContent = s; f.width = w; f.height = h; f.style.transform = `scale(${z})`; f.title = s; o.setAttribute("aria-hidden", "true");
   f.src = `/xem-wt/${cu ? 'cu' : 'moi'}?man=${ten}&cuon=${cuon}${tai ? '&tai' : ''}`; o.append(n, f); document.body.append(o);
   if (tai) { const d = document.createElement('i'); d.className = 'tai'; d.style.cssText += w > h ? `left:${11 * z}px;top:${16 + (h / 2 - 62) * z}px;width:${37 * z}px;height:${124 * z}px` : `left:${(w / 2 - 62) * z}px;top:${16 + 11 * z}px;width:${124 * z}px;height:${37 * z}px`; o.append(d); }
   for (let t = 0; t < 100 && !f.contentWindow.__xong; t++) await wait(100); await wait(80);
