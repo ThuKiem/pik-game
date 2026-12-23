@@ -6,7 +6,7 @@ import * as H from '../site/hoc-vien.mjs';
 const gieo=(n=1)=>()=>{n=(n*1664525+1013904223)%4294967296;return n/4294967296}; // chuỗi ngẫu nhiên lặp lại được
 const cu=(o={})=>({x:0,z:-1.2,trong:true,kind:'dink',net:1,grade:'ok',...o});
 
-test('mục tiêu tăng theo mức và câu mô tả ghi đúng số',()=>{for(const b of Object.values(H.BAI)){for(let i=1;i<4;i++)assert.ok(b.can[i]>=b.can[i-1]);for(const lv of H.MUC)for(const k of['ngan','dat']){const t=H.chu(b,k,lv);assert.ok(!/[{}]|undefined/.test(t),t);assert.ok(t.includes(String(H.muc(b,lv))),t)}}
+test('mục tiêu tăng theo mức và câu mô tả ghi đúng số',()=>{for(const b of Object.values(H.BAI)){for(let i=1;i<4;i++)assert.ok(b.can[i]>=b.can[i-1]);for(const lv of H.MUC)for(const k of['ngan','dat']){if(b.id==='xep')continue;const t=H.chu(b,k,lv);assert.ok(!/[{}]|undefined/.test(t),t);assert.ok(t.includes(String(H.muc(b,lv))),t)}}
  assert.equal(H.taoLuot('dink-3','pro',gieo()).can,25)});
 test('khoa Dink có đủ 6 bài theo thứ tự, bài cuối là thi khoa',()=>{
  const b=H.KHOA.dink.bai;assert.deepEqual(b.map(x=>x.so),[1,2,3,4,5,6]);assert.ok(b[5].thi);
@@ -49,7 +49,7 @@ test('trình độ từ 2.0 tới 5.5 và chỉ tăng',()=>{
  let d=H.rong(),t=H.trinhDo(d,'dink');assert.equal(t,2);
  for(const ng of['a','b','c'])for(const b of H.KHOA.dink.bai){d=H.ghiLuot(d,b.id,'pro',true,9,ng).data;const u=H.trinhDo(d,'dink');assert.ok(u>=t);t=u}assert.equal(t,5.5)});
 test('dữ liệu hỏng hay lạ không làm vỡ tiến độ',()=>{
- for(const x of[null,1,'x',{},{b:5},{b:{la:{h:4}}},{b:{'dink-1':null}}])assert.deepEqual(H.chuanHoa(x),{v:1,b:{}});
+ for(const x of[null,1,'x',{},{b:5},{b:{la:{h:4}}},{b:{'dink-1':null}}])assert.deepEqual(H.chuanHoa(x),{v:1,cap:1,b:{}});
  const o=H.chuanHoa({b:{'dink-1':{h:99,d:{hard:'x'},ng:5,tot:{pro:-3}}}}).b['dink-1'];assert.equal(o.h,4);assert.equal(o.d.hard,0);assert.deepEqual(o.ng,[]);assert.equal(o.tot.pro,0)});
 test('bài nên tập: đi lần lượt, lấy đủ Đồng rồi tới Bạc',()=>{
  let d=H.rong();assert.equal(H.baiKe(d,'dink'),'dink-1');d=H.ghiLuot(d,'dink-1','mid',true,9,'a').data;assert.equal(H.baiKe(d,'dink'),'dink-2');
@@ -67,10 +67,10 @@ test('trang game: hình, khóa lưu và mục Cú đánh trong Hướng dẫn',(
 const giua=z=>({x:(z[0]+z[1])/2,z:(z[2]+z[3])/2});
 test('mỗi khoa 6 bài, có HLV, hình, và bài cuối là thi khoa',()=>{
  const hlv=new Set();for(const k of Object.values(H.KHOA)){assert.deepEqual(k.bai.map(b=>b.so),[1,2,3,4,5,6],k.id);assert.ok(k.bai[5].thi,k.id);assert.ok(existsSync(new URL(`../site/drills/${k.icon}.webp`,import.meta.url)),k.icon);hlv.add(k.hlv);
-  for(const b of k.bai)for(const f of['ten','ngan','may','ban','dat','noi','kieu'])assert.ok(b[f],b.id+' '+f)}assert.equal(hlv.size,Object.keys(H.KHOA).length,'mỗi khoa một HLV')});
+  for(const b of k.bai)for(const f of['ten','ngan','may','ban','dat','noi','kieu'])assert.ok(b[f],b.id+' '+f)}assert.equal(hlv.size,8,'dùng đủ 8 nhân vật làm HLV')});
 test('đánh đúng cú vào giữa ô vàng thì qua được mọi bài ở mọi mức',()=>{
  for(const id of Object.keys(H.BAI))for(const lv of H.MUC){const s=H.taoLuot(id,lv,gieo(11));let i=0;s.dua(0);
-  while(!s.xong&&i++<900){const r=s.cu(cu({...giua(s.dich()),kind:s.nen(),net:H.LUOI+.2,vole:!!s.bai.vole}));if(r.tiep){const f=s.tra(0,0);if(f.hong){s.hlvHong();if(!s.xong)s.dua(0)}}else if(!s.xong)s.dua(0)}
+  while(!s.xong&&i++<900){const r=s.cu(cu({...giua(s.dich()),kind:s.kind(),net:H.LUOI+.2,vole:(s.ke&&s.ke.vole)??!!s.bai.vole}));if(r.tiep){const f=s.tra(0,0);if(f.hong){s.hlvHong();if(!s.xong)s.dua(0)}}else if(!s.xong)s.dua(0)}
   assert.ok(s.xong&&s.qua,id+' '+lv+' '+JSON.stringify(s.log.find(x=>!x.ok)))}});
 test('không bấm gì thì không qua được bài nào',()=>{
  for(const id of Object.keys(H.BAI)){const s=H.taoLuot(id,'easy',gieo(5));let i=0;while(!s.xong&&i++<100)s.hong('Chưa bấm');assert.ok(s.xong&&!s.qua,id)}});
@@ -82,3 +82,21 @@ test('phối hợp: phải đủ các cú, HLV không đỡ được cú trướ
  assert.equal(s.cu(cu({kind:'drop',z:-4})).why,'Dài quá vùng bếp');assert.equal(s.b,0)});
 test('bài đánh sau khi nảy thì chờ nảy, bóng bổng thì được đập ngay',()=>{
  const s=H.taoLuot('drive-5','mid',gieo());s.dua(0);assert.equal(s.choNay(),true);s.cu(cu({kind:'drive',z:-5}));s.tra(0,0);assert.equal(s.choNay(),false)});
+
+test('bài mở theo cấp, bài đã có huy chương thì vẫn mở',()=>{
+ let d=H.rong();for(const k of Object.values(H.KHOA))assert.deepEqual(k.bai.map(b=>H.moBai(d,b.id)),[true,true,false,false,false,false]);
+ assert.equal(H.moBai(H.lenCap(d,2),'drop-3'),true);assert.equal(H.moBai(H.lenCap(d,2),'drop-4'),false);assert.equal(H.moBai(H.lenCap(d,4),'drop-6'),true);
+ d=H.ghiLuot(d,'dink-6','easy',true,5,'a').data;assert.equal(H.moBai(d,'dink-6'),true)});
+test('điều kiện thi đạt được chỉ với các bài đã mở ở cấp đó',()=>{
+ for(const c of[1,2,3]){const n=Object.keys(H.BAI).filter(id=>H.BAI[id].khoa!=='cap'&&H.CAPBAI[H.BAI[id].so]<=c).length;assert.ok(n>=(H.DKTHI[c].dong||0),`cấp ${c}: ${n} bài`)}
+ let d=H.rong();assert.equal(H.duThi(d).du,false);for(const k of['dink','drop','drive','lob'])for(const i of[1,2])d=H.ghiLuot(d,k+'-'+i,'mid',true,9,'a').data;assert.equal(H.duThi(d).du,true);
+ d=H.lenCap(d,2);assert.equal(d.cap,2);assert.equal(H.duThi(d).du,false);assert.equal(H.lenCap(d,1).cap,2,'không tụt cấp');assert.equal(H.duThi(H.lenCap(d,4)),null)});
+test('kiểm tra đầu vào xếp cấp 1 đến 3; mọi phần thi đều có bài',()=>{
+ assert.deepEqual([0,8,9,12,13,15].map(H.xepCap),[1,1,2,2,3,3]);for(const c in H.KYTHI)for(const p of H.KYTHI[c].phan)assert.equal(H.BAI[p].khoa,'cap');
+ const d=H.lenCap(H.rong(),3,true);assert.equal(H.chuanHoa(d).xep,1);assert.equal(H.chuanHoa({cap:99,b:{}}).cap,5)});
+test('học tiếp: đi đều các khoa, chỉ chọn bài đã mở',()=>{let d=H.rong();const da=new Set();for(let i=0;i<9;i++){const id=H.hocTiep(d);assert.ok(H.moBai(d,id));da.add(H.BAI[id].khoa);d=H.ghiLuot(d,id,'mid',true,9,'a').data}assert.equal(da.size,Object.keys(H.KHOA).length)});
+test('giao bóng: ô giao đổi bên, ra ngoài ô là giao hỏng',()=>{
+ const s=H.taoLuot('serve-1','mid',gieo());s.hop=-1;assert.equal(s.cu(cu({x:-1.5,z:-5,kind:'dink'})).ok,true);s.hop=1;assert.equal(s.cu(cu({x:-1.5,z:-5,kind:'dink'})).why,'Giao hỏng');assert.equal(s.cu(cu({x:1.5,z:-5,kind:'drive'})).ok,true)});
+test('vô lê: để bóng nảy là hỏng; bóng trong bếp thì phải chờ nảy',()=>{
+ const s=H.taoLuot('volley-1','mid',gieo());assert.match(s.cu(cu({vole:false,z:-4})).why,/đã nảy/);assert.equal(s.cu(cu({vole:true,z:-4})).ok,true);
+ const t=H.taoLuot('volley-5','mid',gieo());while(t.ke.vole!==false)t.hong('x');assert.equal(t.cu(cu({vole:true})).why,'Phải chờ bóng nảy')});

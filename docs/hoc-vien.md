@@ -1,6 +1,6 @@
 # Học viện mới
 
-Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1: khoa Dink và lõi cho HLV đánh trả. Đợt 2: Drop, Drive, Slice, Lob. Học viện cũ (12 bài lẻ, sao, Sao trong ví) giữ nguyên tới khi đợt 4 xong.
+Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1: khoa Dink và lõi cho HLV đánh trả. Đợt 2: Drop, Drive, Slice, Lob. Đợt 3: Serve, Return, Volley, Smash, kiểm tra đầu vào, thi lên cấp 2 đến 4, khóa bài theo cấp. Học viện cũ (12 bài lẻ, sao, Sao trong ví) giữ nguyên tới khi đợt 4 xong.
 
 ## Tệp
 
@@ -32,13 +32,25 @@ Thêm khoa: thêm một mục vào `KHOA`. Kiểu bài khai báo bằng dữ li�
 | `chon` | mỗi quả một tình huống, phải chọn đúng cú | `bien: [{nap, nut, vung, lenh?, hv?, sai}]` |
 | `phoi` | chuỗi cú, HLV đánh trả giữa các bước | `buoc: [{nap, nut, vung, noi}]` |
 | `dau` | đấu điểm với HLV trên cả sân | `tra: [kiểu bóng]` |
+| `chuoi` | giữ một chuỗi cú liền, HLV trả đều | `luot`, `nap` |
 | `giang`, `huong`, `cho`, `thi` | riêng cho dink (`cho` có thêm bản Lob với `lob:true`) | |
 
 `can` là mục tiêu theo [Dễ, Vừa, Khó, Pro]. Kiểu bóng HLV đưa nằm ở `BONG`. Bài đánh sau khi nảy dùng `choNay()` để chế độ tự chạy không kéo người chơi lên vô lê.
 
+Trường dùng chung khác: `giao:0` bạn giao thật, `giao:1` HLV giao thật (`giaoHlv`: `tan` hoặc `tron`); `vole:true` phải chặn trước khi nảy, `vole:false` phải chờ nảy; `kind:'smash'` chỉ tính cú Smash; `naps` kiểu bóng theo từng quả; `vung` có thể là hàm nhận lượt tập, `s.hop` cho biết ô giao chéo.
+
+## Cấp
+
+- Bài 1 và 2 mở từ Cấp 1, bài 3 Cấp 2, bài 4 và 5 Cấp 3, bài 6 Cấp 4 (`CAPBAI`). Bài đã có huy chương luôn mở.
+- Điều kiện thi (`DKTHI`): lên Cấp 2 cần 8 Đồng, Cấp 3 cần 18 Đồng, Cấp 4 cần 30 Đồng trong đó 12 Bạc.
+- Bài thi nằm trong `THI`, ghép thành phần trong `KYTHI`. Trượt không mất gì, thi lại tự do.
+- Kiểm tra đầu vào `xep`: 15 bóng ở mức Vừa, đúng 9 vào Cấp 2, đúng 13 vào Cấp 3. Không bao giờ hạ cấp.
+
 ## Lưu
 
-`localStorage.pik_hoc_vien`, nằm trong `ACC_KEYS` nên đi theo tài khoản. Không trao Sao, không đổi Supabase. Hook `hocvien(id, muc, qua, huy)` bắn khi xong một lượt.
+Dữ liệu: `{v:1, cap, xep?, b:{[bài]:{...}}}`. Dữ liệu cũ không có `cap` được coi là Cấp 1.
+
+`localStorage.pik_hoc_vien`, nằm trong `ACC_KEYS` nên đi theo tài khoản. Không trao Sao, không đổi Supabase. Hook `hocvien(id, muc, qua, huy)` bắn khi xong một lượt, `hocvienCap(cap, id, qua)` khi xong một phần thi.
 
 Huy chương: Đã học (đạt ở Dễ), Đồng (Vừa), Bạc (Khó, 2 lượt), Vàng (Pro, 3 lượt, ít nhất 2 ngày).
 

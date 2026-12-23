@@ -702,9 +702,11 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <!-- practice -->
  <section class="scr sp-sub" id="prac" hidden><div class="col">
   <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Học viện</div></div>
+  <div class="hv-cap" id="hvCap"></div>
   <button class="lesson guide" id="bGuide"><span class="pl" aria-hidden="true">?</span><span><b>Hướng dẫn</b><small>Nút bấm, cú đánh, luật, chế độ</small></span></button>
   <button class="lesson" id="bLearn"><span class="pl" aria-hidden="true">▶</span><span><b>Học chơi · 3 phút</b><small>Chạy, nút, canh nhịp, giao bóng, luật</small></span><i id="learnOk"></i></button>
   <div class="hv-kh" id="hvKhoa"></div>
+
   <div class="seg3" role="radiogroup" aria-label="Mức độ" id="pLv"><button role="radio" data-k="easy">Dễ</button><button role="radio" data-k="mid">Vừa</button><button role="radio" data-k="hard">Khó</button><button role="radio" data-k="pro">Pro</button></div>
   <div class="seg" role="radiogroup" aria-label="Kiểu đánh" id="pDbl"><button role="radio" data-k="0">Đơn<small>9 bài kỹ năng</small></button><button role="radio" data-k="1">Đôi<small>3 bài cùng đồng đội</small></button></div>
   <div class="drills" id="drills"></div>
@@ -930,7 +932,8 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    <details class="menu-group" name="help-mode">
     <summary>Học viện và Học chơi</summary>
     <div class="group-content">
-     <p><b>Khoa kỹ năng</b> (đang thử nghiệm với khoa Dink). Mỗi khoa có 6 bài, đi từ kỹ thuật cơ bản tới tình huống trong trận, rồi thi khoa. Huấn luyện viên đánh trả thật và nhận xét sau mỗi lượt.</p>
+     <p><b>Khoa kỹ năng</b> (đang thử nghiệm). Mỗi khoa có 6 bài, đi từ kỹ thuật cơ bản tới tình huống trong trận, rồi thi khoa. Huấn luyện viên đánh trả thật và nhận xét sau mỗi lượt.</p>
+     <p><b>5 cấp.</b> Bài 1 và 2 của mọi khoa mở sẵn, bài sau mở dần theo cấp. Đủ huy chương thì thi lên cấp, trượt thì thi lại lúc nào cũng được. Đã biết chơi thì làm kiểm tra đầu vào 15 bóng để vào thẳng cấp phù hợp.</p>
      <p><b>Huy chương.</b> Đồng: đạt ở mức Vừa. Bạc: đạt ở mức Khó trong 2 lượt. Vàng: đạt ở mức Pro 3 lượt, có ít nhất 2 ngày khác nhau. Huy chương càng cao thì trình độ của cú đó càng tăng, từ 2.0 tới 5.5.</p>
      <p><b>Bài lẻ.</b> Học chơi từng bước cho người mới. Chọn Đơn để tập 9 bài kỹ năng hoặc Đôi để tập 3 bài cùng đồng đội. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
      <p><b>Nút trong bài lẻ và Học chơi.</b> Chọn Dễ, Vừa, Khó để tập 5 nút; chọn <b>Pro</b> để tập 3 nút, không có vòng canh nhịp. Trong bài tập không có nút ⇄.</p>
@@ -1007,7 +1010,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.198</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.199</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2127,7 +2130,7 @@ function doServe(k='giu',aim=0,sg=null){const S=SV();if(state!=='serve'||!S.srv|
  {const a=play(S,'forehand',.25);a.time=Math.max(0,data.clips.forehand.hit-S.srv.tc)}if(S===P&&!autoP){hint('');resetIN()}}
 // quyết định của máy nằm ở packages/shared (pickIntent, pickServe, pickKind); ở đây chỉ đọc vị trí trên sân rồi gọi
 function aiIntent(A,lvl=diff){const O=foe(A);return pickIntent(lvl,Math.abs(O.holder.position.z),Math.abs(A.holder.position.z),Math.random)}
-function aiServe(){return pickServe(diff,Math.random)}
+function aiServe(){const g=drill&&drill.hv&&drill.hv.bai.giaoHlv;if(g)return g==='tron'?['giu','tan','bat'][drill.hv.n%3]:g;return pickServe(diff,Math.random)}
 function chooseKind(A,intent,n,F){return pickKind(intent,n,F,Math.abs(foe(A).holder.position.z),A.H)}
 const canSmash=(A,F)=>F.y>1.15*A.H/1.62;
 function humanKind(A,k,n,F,alt){if(diff==='easy')return chooseKind(A,k,n,F);
@@ -2891,7 +2894,7 @@ const inMatch=()=>state!=='menu'&&(!$('hud').hidden||!!drill&&!$('dh').hidden);
 function pauseGame(){if(!inMatch()||state==='over')return;paused=true;resetIN();syncToggles();$('pause').hidden=false}
 function resume(){for(const id of['pause','how','explain'])$(id).hidden=true;paused=false;clock.getDelta()}
 $('bPause').onclick=pauseGame;$('bResume').onclick=resume;
-$('bRestart').onclick=()=>{const id=drill?.id;resume();if(id){endDrillUI();startDrill(id)}else startMatch()};
+$('bRestart').onclick=()=>{const id=drill?.id,lv0=drill?.hv?.lv;resume();if(id){endDrillUI();startDrill(id,lv0)}else startMatch()};
 // Hướng dẫn: mở từ bảng Tạm dừng hoặc Cài đặt; nhãn "Đang dùng" theo kiểu nút hiện tại
 const helpTabs=[...$('howTabs').querySelectorAll('button')];
 function howTab(t){
@@ -3659,19 +3662,19 @@ function endDrillUI(){learnOff();if(drill&&drill.d0&&diff!==drill.d0)diff=drill.
 // ---------- Học viện mới (hoc-vien.mjs): khoa kỹ năng, HLV đánh trả, huy chương. Thử nghiệm với khoa Dink ----------
 const hvData=()=>HVL.chuanHoa(LS.get('pik_hoc_vien',null));
 const hvLv=()=>HVL.MUC.includes(prefs.hvLv)?prefs.hvLv:'mid';
-let khoaId='dink',hvShot=null;
-function hvCur(){const R=drill.hv,n=R.nut();
- return{hv:1,id:R.bai.id,at:R.vt(),feed:'dink',zone:R.vung,use:[...new Set(n.map(k=>SHOT5[k].k))],use5:n,say:R.bai.noi}}
+let khoaId='dink',hvShot=null;const HLVT='moon'; // HLV trưởng chấm thi
+function hvCur(){const R=drill.hv,n=R.nut(),g=R.bai.giao;drill.n=R.n;if(g===0)R.hop=-Math.sign(P.serveX||1);
+ return{hv:1,id:R.bai.id,at:R.vt(),...(g===undefined?{feed:'dink'}:{serve:g}),sayT:g===0?(R.goi()||R.bai.noi)+' Giữ nút, thả khi chấm vào ô vàng.':undefined,zone:R.vung,use:[...new Set(n.map(k=>SHOT5[k].k))],use5:n,say:R.goi()||R.bai.noi}}
 function hvFeed(){const f=drill.hv.dua(P.holder.position.x),g=drill.hv.goi();if(g)pop(g,AI.holder.position.clone().add(new V3(0,AI.H+.45,0)),'call');f.tx=clamp(f.tx,-W/2+.3,W/2-.3);return f}
 // HLV đánh trả: đổi đích cú đánh theo bài; trả về vận tốc vào lưới khi HLV đánh hỏng
-function hvReturn(q,kind,o,Bc){const f=drill.hv.tra(P.holder.position.x,hvShot?hvShot.xa:0);
+function hvReturn(q,kind,o,Bc){const f=drill.hv.tra(P.holder.position.x,hvShot?hvShot.xa:0,Math.abs(P.holder.position.z));
  if(f.hong==='luoi'){q.tx=clamp(q.tx,-1,1);return shotMiss('net','dink',o,Bc,q,0).netV}
  q.tx=clamp(f.tx,-W/2+.25,W/2-.25);q.tz=o*f.tz;q.T=f.T;q.w=f.w;if(f.ap){AI.home.z=-(K+.05);AI.holder.position.z=Math.max(AI.holder.position.z,-(K+.3))}
  if(f.bao)pop(f.bao,AI.holder.position.clone().add(new V3(0,AI.H+.45,0)),'call');zoneShow();return null}
 function hvHit(A){
- if(A===P){const bp=bouncePoint();hvShot={bp,da:false,xa:bp?Math.abs(bp.x-AI.holder.position.x):0,x0:AI.holder.position.x}}
+ if(A===P){const bp=bouncePoint();hvShot={bp,da:false,vole:state==='serve'?null:B.bounces===0,k:state==='serve'&&P.srv?{giu:'dink',tan:'drive',bat:'slice'}[P.srv.k]:null,xa:bp?Math.abs(bp.x-AI.holder.position.x):0,x0:AI.holder.position.x}}
  else if(hvShot&&!hvShot.da&&B.hits>3){hvShot.da=true;if(hvShot.bp&&hvShot.bp.z<0)hvJudge(hvShot.bp)}} // HLV chặn trước khi bóng nảy: chấm theo chỗ bóng sẽ rơi
-function hvJudge(p){const g=drill.grade,dm=B.miss?missText(B.miss).t:'',r=drill.hv.cu({x:+p.x.toFixed(2),z:+p.z.toFixed(2),trong:inCourt(p,LINE_MARGIN),kind:drill.kind,net:drill.netY,grade:g});
+function hvJudge(p){const g=drill.grade,dm=B.miss?missText(B.miss).t:'',r=drill.hv.cu({x:+p.x.toFixed(2),z:+p.z.toFixed(2),trong:inCourt(p,LINE_MARGIN),kind:hvShot.k||drill.kind,vole:hvShot.vole,net:hvShot.k?null:drill.netY,grade:g||undefined});
  if(!r.ok&&dm&&!inCourt(p,LINE_MARGIN))r.why=dm;
  zoneM.material.color.set(r.ok?0x22c55e:0xef4444);zoneEM.color.set(r.ok?0x22c55e:0xef4444);zoneT=.45;
  if(r.tiep){if(!r.ok)say(r.why,.9);else if(drill.hv.bai.kieu==='huong')sfx(1.8,.07);hvUI();zoneT=.25;return r}
@@ -3680,7 +3683,8 @@ function hvBounce(p){const side=p.z>0?0:1,R=drill.hv;
  if(B.last===1){
   if(side===1){hvEnd(null,'HLV đánh hỏng');return true}
   B.bounces++;
-  if(B.bounces===1&&(!inCourt(p,LINE_MARGIN)||R.loiHlv(p))){hvEnd(null,'HLV đánh hỏng');return true}
+  if(B.bounces===1&&(B.hits===1?serveFault(p,AI.serveX):!inCourt(p,LINE_MARGIN)||R.loiHlv(p))){hvEnd(null,'HLV đánh hỏng');return true}
+  if(R.bai.kieu!=='chon'&&R.bai.vole||R.ke&&R.ke.vole){hvEnd(false,drill.pressed?'Bóng đã nảy, phải chặn trước':'Chưa bấm');return true}
   if(B.bounces>=2){hvEnd(false,drill.pressed?'Chưa đánh tới bóng':'Chưa bấm');return true}
   return}
  if(side===0){hvEnd(false,B.miss?missText(B.miss).t:B.netted?'Chạm lưới':'Không qua lưới');return true}
@@ -3697,7 +3701,7 @@ function hvStop(ok,why){dlog('HV',drill.id,ok,why,drill.hv.diem());
  say(ok===null?why+' · đưa lại':ok?(thi?'Bạn được điểm!':'Đúng rồi!'):why||'Hỏng',1.3);sfx(ok?1.8:.7,.1);
  P.walkTo=s.p;AI.walkTo=s.a;drill.wait=drill.hv.xong?1.5:1.2;hvUI()}
 function hvUI(){const R=drill.hv,u=R.dong();
- $('dhN').textContent=R.bai.ten;$('dhV').textContent='Khoa '+HVL.KHOA[R.bai.khoa].ten+' · '+DIFF[diff].name;$('dhC').textContent=u.dem;$('dhS').textContent=u.phu;
+ $('dhN').textContent=R.bai.ten;$('dhV').textContent=(R.bai.khoa==='cap'?'Học viện':'Khoa '+HVL.KHOA[R.bai.khoa].ten)+' · '+DIFF[diff].name;$('dhC').textContent=u.dem;$('dhS').textContent=u.phu;
  $('dhD').innerHTML=u.cham.map(c=>`<i class="${c}"></i>`).join('');const d=drill.cur();
  document.querySelectorAll('#pads .it').forEach(b=>b.classList.toggle('off',!d.use.includes(b.dataset.k)));
  document.querySelectorAll('#pads .s5b').forEach(b=>b.classList.toggle('off',!d.use5.includes(b.dataset.s)))}
@@ -3709,7 +3713,7 @@ function hvMap(cham){const S=48,Hm=3.4,w=W*S,h=Hm*S,X=x=>(x+W/2)*S+4,Y=z=>h+4+z*
  <path d="M4 0V${h+4}M${w+4} 0V${h+4}M4 ${ky}H${w+4}M${w/2+4} 0V${ky}" stroke="#fff" stroke-width="4" fill="none"/><path d="M0 ${h+9}H${w+8}" stroke="#081428" stroke-width="9"/><path d="M0 ${h+5}H${w+8}" stroke="#fff" stroke-width="3"/>
  <text x="14" y="${ky+21}" font-family="Be Vietnam Pro" font-size="14" font-weight="700" fill="#fff">Bếp</text>
  ${cham.map(p=>{const x=X(clamp(p.x,-W/2,W/2)).toFixed(1),y=Math.max(12,Y(p.z)).toFixed(1);return p.ok?`<circle cx="${x}" cy="${y}" r="7.5" fill="#d8ff3e" stroke="#33510b" stroke-width="2"/>`:`<path d="M${+x-6} ${+y-6}l12 12m0-12l-12 12" stroke="#ff8e8e" stroke-width="4" stroke-linecap="round"/>`}).join('')}</svg>`}
-function hvFinish(){const R=drill.hv,b=R.bai,lv=diff,g=HVL.ghiLuot(hvData(),b.id,lv,R.qua,R.diem(),hvDay()),t0=HVL.trinhDo(hvData(),b.khoa);
+function hvFinish(){if(drill.hv.bai.khoa==='cap')return hvThiXong();const R=drill.hv,b=R.bai,lv=diff,g=HVL.ghiLuot(hvData(),b.id,lv,R.qua,R.diem(),hvDay()),t0=HVL.trinhDo(hvData(),b.khoa);
  LS.set('pik_hoc_vien',g.data);state='over';zoneM.visible=zoneE.visible=zoneA.visible=false;hint('');fire('hocvien',b.id,lv,R.qua,g.sau);
  const K2=HVL.KHOA[b.khoa],t1=HVL.trinhDo(g.data,b.khoa),len=g.sau>g.truoc,buoc=HVL.buocToi(g.data,b.id),ke=K2.bai[b.so],one=x=>x.toFixed(1);
  $('hvTop').innerHTML=(R.qua&&g.sau>1?hvMedal(g.sau,'big'):`<img class="hv-md big ic" src="drills/${K2.icon}.webp" width="320" height="320" alt="">`)+`<div><small>${K2.ten}, bài ${b.so}: ${b.ten} · ${DIFF[lv].name}</small><b>${len&&g.sau>1?'Huy chương '+HVL.HUY[g.sau]:R.qua?'Đạt!':'Chưa đạt'}</b><i>Trình độ ${K2.ten} ${t1>t0?one(t0)+' lên '+one(t1):one(t1)}</i></div>`;
@@ -3719,34 +3723,62 @@ function hvFinish(){const R=drill.hv,b=R.bai,lv=diff,g=HVL.ghiLuot(hvData(),b.id
  $('hvNext').innerHTML=buoc?`<b>Huy chương ${buoc.huy}<small>${buoc.co} / ${buoc.can} lượt</small></b><p>${buoc.noi}</p>`:'<b>Đã có huy chương Vàng</b><p>Bạn đã làm chủ bài này.</p>';
  const go=$('hvGo'),again=$('hvAgain'),i=HVL.MUC.indexOf(lv);let act;
  if(!R.qua){go.textContent='Tập lại';act=()=>startDrill(b.id,lv)}
- else if(ke&&(hvData().b[ke.id]?.h||0)<Math.min(2,g.sau)){go.textContent='Bài '+ke.so+': '+ke.ten;act=()=>startDrill(ke.id,lv)}
+ else if(ke&&HVL.moBai(hvData(),ke.id)&&(hvData().b[ke.id]?.h||0)<Math.min(2,g.sau)){go.textContent='Bài '+ke.so+': '+ke.ten;act=()=>startDrill(ke.id,lv)}
  else if(i<3){const m=HVL.MUC[i+1];go.textContent='Thử mức '+DIFF[m].name;act=()=>{prefs.hvLv=m;savePrefs();startDrill(b.id,m)}}
  else{go.textContent='Tập thêm lượt nữa';act=()=>startDrill(b.id,lv)}
- go.onclick=()=>{$('hvres').hidden=true;act()};again.hidden=!R.qua;again.onclick=()=>{$('hvres').hidden=true;startDrill(b.id,lv)};
+ go.onclick=()=>{$('hvres').hidden=true;act()};again.textContent='Tập lại';again.hidden=!R.qua;again.onclick=()=>{$('hvres').hidden=true;startDrill(b.id,lv)};
  $('hvBack').textContent='Về khoa '+K2.ten;$('hvres').hidden=false;$('hvres').scrollTop=0}
-$('hvBack').onclick=()=>{$('hvres').hidden=true;const k=drill&&drill.hv?drill.hv.bai.khoa:khoaId;toHome();show('prac');openKhoa(k)};
+$('hvBack').onclick=()=>{$('hvres').hidden=true;const k=drill&&drill.hv?drill.hv.bai.khoa:khoaId;toHome();show('prac');if(k!=='cap')openKhoa(k)};
+// kỳ thi: một hoặc hai phần, đạt hết thì lên cấp. Trượt không mất gì, HLV chỉ khoa nên ôn.
+let hvPhan=0;
+function thiCap(phan=0){const k=HVL.KYTHI[hvData().cap];if(!k)return;hvPhan=phan;startDrill(k.phan[phan],k.lv)}
+function hvThiXong(){const R=drill.hv,b=R.bai,xep=b.id==='xep',d0=hvData(),k=HVL.KYTHI[d0.cap]||{phan:[]},ph=hvPhan=Math.max(0,k.phan.indexOf(b.id)),con=!xep&&R.qua&&ph<k.phan.length-1;let d=d0,ten;
+ state='over';zoneM.visible=zoneE.visible=zoneA.visible=false;hint('');
+ if(xep){d=HVL.lenCap(d0,HVL.xepCap(R.dat),true);ten='Vào Cấp '+d.cap}
+ else if(con)ten='Đạt phần '+(hvPhan+1);
+ else if(R.qua){d=HVL.lenCap(d0,d0.cap+1);ten='Lên Cấp '+d.cap+'!'}
+ else ten='Chưa đạt';
+ LS.set('pik_hoc_vien',d);fire('hocvienCap',d.cap,b.id,R.qua);if(d.cap>d0.cap&&!xep)sfx(2,.2);
+ const y=HVL.KHOA[HVL.khoaYeu(d)],m=CH[HLVT].name;
+ $('hvTop').innerHTML=`<span class="cap-so">${d.cap}</span><div><small>${b.ten} · ${DIFF[diff].name}</small><b>${ten}</b><i>${HVL.CAP[d.cap].ten} · trình độ ${HVL.CAP[d.cap].vi}</i></div>`;
+ $('hvMapB').innerHTML=R.cham.length?`<h3>Điểm rơi ${R.cham.length} cú<small>Sân HLV</small></h3>`+hvMap(R.cham):'';$('hvMapB').hidden=!R.cham.length;
+ $('hvNum').innerHTML=HVL.soLieu(R).map(x=>`<div><b>${x.v}</b><small>${x.t}</small></div>`).join('');
+ $('hvCoach').innerHTML=`<img src="${AV(HLVT)}" width="192" height="192" alt=""><div><b>HLV trưởng ${m} nhận xét</b><p>${xep?(d.cap>1?'Nền tảng tốt. Các bài của Cấp '+d.cap+' đã mở.':'Bắt đầu từ Cấp 1 để chắc nền tảng.')+' ':''}${HVL.nhanXet(R)}</p></div>`;
+ $('hvNext').innerHTML=!xep&&!R.qua?`<b>Nên ôn khoa ${y.ten}</b><p>Đây là khoa thấp nhất của bạn. Thi lại lúc nào cũng được.</p>`:con?`<b>Còn phần ${hvPhan+2}</b><p>${HVL.chu(HVL.BAI[k.phan[hvPhan+1]],'ngan',k.lv)}.</p>`:`<b>Đã mở thêm bài</b><p>Vào Học viện để xem các bài mới của từng khoa.</p>`;
+ const go=$('hvGo'),ag=$('hvAgain'),next=()=>{const id=HVL.hocTiep(d);toHome();show('prac');openKhoa(HVL.BAI[id].khoa)};let act;
+ if(con){go.textContent='Vào phần '+(hvPhan+2);act=()=>thiCap(hvPhan+1)}else if(!xep&&!R.qua){go.textContent='Ôn khoa '+y.ten;act=()=>{toHome();show('prac');openKhoa(y.id)}}else{go.textContent='Học tiếp';act=next}
+ go.onclick=()=>{$('hvres').hidden=true;act()};ag.hidden=xep||R.qua;ag.textContent='Thi lại';ag.onclick=()=>{$('hvres').hidden=true;thiCap(hvPhan)};
+ $('hvBack').textContent='Về Học viện';$('hvres').hidden=false;$('hvres').scrollTop=0}
 function openKhoa(id){khoaId=id;show('khoa')}
 function renderKhoa(){const k=HVL.KHOA[khoaId],d=hvData(),lv=hvLv(),ke=HVL.BAI[HVL.baiKe(d,k.id)];
  $('khT').textContent='Khoa '+k.ten;
  $('khTop').innerHTML=`<img src="drills/${k.icon}.webp" width="320" height="320" alt=""><p>${k.gioi}</p><div><b>${HVL.trinhDo(d,k.id).toFixed(1)}</b><small>Trình độ</small></div>`;
  $('khLv').innerHTML=HVL.MUC.map(m=>`<button role="radio" data-k="${m}" aria-checked="${m===lv}">${DIFF[m].name}</button>`).join('');
  $('khLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{prefs.hvLv=b.dataset.k;savePrefs();renderKhoa()});
- $('khBai').innerHTML=k.bai.map(b=>{const x=d.b[b.id],h=x?.h||0,on=b.id===ke.id;
-  return`<li><button data-id="${b.id}" class="${on?'on':''}${h>1?' co':''}">${h>1?hvMedal(h):`<span class="so">${b.so}</span>`}<span class="tx"><b>${b.ten}</b><small>${HVL.chu(b,'ngan',lv)}</small></span><i>${h?HVL.HUY[h]:on?'Nên tập':''}</i></button></li>`}).join('');
+ $('khBai').innerHTML=k.bai.map(b=>{const x=d.b[b.id],h=x?.h||0,mo=HVL.moBai(d,b.id),on=b.id===ke.id;
+  return`<li><button data-id="${b.id}" class="${on?'on':''}${h>1?' co':''}${mo?'':' khoa'}">${h>1?hvMedal(h):`<span class="so">${b.so}</span>`}<span class="tx"><b>${b.ten}</b><small>${HVL.chu(b,'ngan',lv)}</small></span><i>${!mo?'Mở ở Cấp '+HVL.CAPBAI[b.so]:h?HVL.HUY[h]:on?'Nên tập':''}</i></button></li>`}).join('');
  $('khBai').querySelectorAll('button').forEach(b=>b.onclick=()=>openHvSheet(b.dataset.id));
  $('khCoach').innerHTML=`<img src="${AV(k.hlv)}" width="192" height="192" alt=""><p><b>HLV ${CH[k.hlv].name}:</b> ${k.loi}</p>`;
  $('khGo').textContent='Tập bài '+ke.so+': '+ke.ten;$('khGo').onclick=()=>openHvSheet(ke.id)}
-function openHvSheet(id){const b=HVL.BAI[id],k=HVL.KHOA[b.khoa],lv=hvLv(),x=hvData().b[id],bt=HVL.buocToi(hvData(),id),t=x?.tot?.[lv];sheetId=id;
- const lt=HVL.taoLuot(id,lv),c5=prefs.ctl==='shot'||b.nam,nuts=[...new Set(b.buoc?b.buoc.flatMap(x=>x.nut):lt.nut())],T3={dink:'Giữ bóng',drop:'Giữ bóng vuốt lên',drive:'Tấn công',lob:'Bất ngờ vuốt lên',slice:'Slice'};
+function openHvSheet(id){const b=HVL.BAI[id];if(!HVL.moBai(hvData(),id)){toast8('Bài này mở ở Cấp '+HVL.CAPBAI[b.so]+'. Thi lên cấp ở màn Học viện.');return}
+ const cap=b.khoa==='cap',k=cap?null:HVL.KHOA[b.khoa],lv=cap?(id==='xep'?'mid':HVL.KYTHI[hvData().cap].lv):hvLv(),x=hvData().b[id],bt=cap?null:HVL.buocToi(hvData(),id),t=x?.tot?.[lv];sheetId=id;
+ const lt=HVL.taoLuot(id,lv),c5=prefs.ctl==='shot'||b.nam,nuts=[...new Set(b.buoc?b.buoc.flatMap(x=>x.nut):b.nut||lt.nut())],T3={dink:'Giữ bóng',drop:'Giữ bóng vuốt lên',drive:'Tấn công',lob:'Bất ngờ vuốt lên',slice:'Slice'};
  const nut=nuts.map(k=>c5?`<span class="shot-mark" data-shot="${k}">${S5N[k]}</span>`:T3[k]).join(', ');
- $('dsT').innerHTML=`${b.ten} <small>Khoa ${k.ten}, bài ${b.so} · nút&nbsp;${nut}</small>`;
- $('dsB').innerHTML=sheetSvg({hlv:1,at:lt.vt(),zone:lt.vung})+`<dl class="kv"><dt>HLV làm gì</dt><dd>${b.may}</dd><dt>Bạn làm gì</dt><dd>${cue(b.ban,lv)}</dd><dt>Đạt khi</dt><dd>${HVL.chu(b,'dat',lv)}</dd><dt>Mức ${DIFF[lv].name}</dt><dd>${lv==='easy'?'Chạm là đánh, không cần canh nhịp.':'Khoảng Chuẩn '+WIN[lv].toFixed(2).replace('.',',')+' giây'+(ringOn(lv)?', vòng quanh bóng sáng vàng.':', nhìn vợt sáng.')+' Lệch nhịp thì dễ hỏng.'}${t!=null?' Tốt nhất ở mức này: '+t+'.':''}</dd>${bt?`<dt>Huy chương ${bt.huy}</dt><dd>${bt.noi}</dd>`:''}</dl>`;
- $('dsGo').textContent='Vào tập · '+DIFF[lv].name;$('dsheet').hidden=false}
+ $('dsT').innerHTML=`${b.ten} <small>${cap?'Học viện':'Khoa '+k.ten+', bài '+b.so} · nút&nbsp;${nut}</small>`;
+ $('dsB').innerHTML=sheetSvg({hlv:1,at:lt.vt(),zone:lt.vung,...(b.giao===undefined?{}:{serve:b.giao})})+`<dl class="kv"><dt>HLV làm gì</dt><dd>${b.may}</dd><dt>Bạn làm gì</dt><dd>${cue(b.ban,lv)}</dd><dt>Đạt khi</dt><dd>${HVL.chu(b,'dat',lv)}</dd><dt>Mức ${DIFF[lv].name}</dt><dd>${lv==='easy'?'Chạm là đánh, không cần canh nhịp.':'Khoảng Chuẩn '+WIN[lv].toFixed(2).replace('.',',')+' giây'+(ringOn(lv)?', vòng quanh bóng sáng vàng.':', nhìn vợt sáng.')+' Lệch nhịp thì dễ hỏng.'}${t!=null?' Tốt nhất ở mức này: '+t+'.':''}</dd>${bt?`<dt>Huy chương ${bt.huy}</dt><dd>${bt.noi}</dd>`:''}</dl>`;
+ $('dsGo').textContent=(cap?'Bắt đầu · ':'Vào tập · ')+DIFF[lv].name;$('dsheet').hidden=false}
 // practice menu
 const dIcon=k=>`<img class="ic" src="drills/${k}.webp" width="160" height="160" alt="" draggable="false">`; // ảnh Gemini 9 bài đơn + 3 bài đôi (site/drills)
 const starRow=n=>`<span class="st">${[0,1,2].map(i=>`<span class="${i<n?'f':''}">★</span>`).join('')}</span>`;
 function renderPrac(){const got=prefs.drills||{},HD=hvData();
- $('hvKhoa').innerHTML='<h2>Khoa kỹ năng<small>Thử nghiệm</small></h2>'+Object.values(HVL.KHOA).map(k=>`<button data-k="${k.id}"><img src="drills/${k.icon}.webp" width="320" height="320" alt=""><span><b>${k.ten}<i>${HVL.trinhDo(HD,k.id).toFixed(1)}</i></b><small>${k.vi}</small><em>${k.bai.map(b=>`<u class="h${HD.b[b.id]?.h||0}"></u>`).join('')}</em></span></button>`).join('')+'<h2>Bài lẻ</h2>';
+ {const T=HVL.duThi(HD),c=HVL.CAP[HD.cap],hoc=HVL.BAI[HVL.hocTiep(HD)],moi=!HD.xep&&HD.cap===1&&!HVL.demHuy(HD,2),tb=Object.keys(HVL.KHOA).reduce((a,k)=>a+HVL.trinhDo(HD,k),0)/Object.keys(HVL.KHOA).length;
+  $('hvCap').innerHTML=`<div class="cap-t"><div><small>Cấp ${HD.cap}</small><b>${c.ten}</b></div><div class="cap-d"><small>Trình độ</small><b>${tb.toFixed(1)}</b></div></div>
+  <div class="cap-v">${HVL.CAP.slice(1).map((x,i)=>`<span class="${i+1<HD.cap?'xong':i+1===HD.cap?'nay':''}"><u></u>${i===4?'Pro':x.ten}</span>`).join('')}</div>
+  ${T?`<p>${T.du?'Đủ điều kiện thi lên Cấp '+(HD.cap+1)+'.':'Để thi lên Cấp '+(HD.cap+1)+': '+T.can.map(x=>Math.min(x.co,x.can)+'/'+x.can+' bài huy chương '+x.ten).join(', ')+'.'}</p>`:HD.cap===4?'<p>Kỳ thi lên Cấp 5 đang được chuẩn bị.</p>':''}
+  ${T&&T.du?`<button class="cta" id="hvThi">Thi lên Cấp ${HD.cap+1}</button>`:`<button class="cta" id="hvHoc">Học tiếp<small>Khoa ${HVL.KHOA[hoc.khoa].ten}, bài ${hoc.so}: ${hoc.ten}</small></button>`}
+  ${moi?'<button class="link" id="hvXep">Đã biết chơi? Kiểm tra 15 bóng xếp cấp</button>':''}`;
+  const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};on('hvThi',()=>openHvSheet(HVL.KYTHI[HD.cap].phan[0]));on('hvHoc',()=>{openKhoa(hoc.khoa);openHvSheet(hoc.id)});on('hvXep',()=>openHvSheet('xep'))}
+ $('hvKhoa').innerHTML='<h2>'+Object.keys(HVL.KHOA).length+' khoa kỹ năng<small>Thử nghiệm</small></h2>'+Object.values(HVL.KHOA).map(k=>`<button data-k="${k.id}"><img src="drills/${k.icon}.webp" width="320" height="320" alt=""><span><b>${k.ten}<i>${HVL.trinhDo(HD,k.id).toFixed(1)}</i></b><small>${k.vi}</small><em>${k.bai.map(b=>`<u class="h${HD.b[b.id]?.h||0}"></u>`).join('')}</em></span></button>`).join('')+'<h2>Bài lẻ</h2>';
  $('hvKhoa').querySelectorAll('button').forEach(b=>b.onclick=()=>openKhoa(b.dataset.k));
  const pl=prefs.pLv==='pro'?'pro':diff==='pro'?'hard':diff;$('pLv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===pl));
  $('learnOk').textContent=prefs.learned?'Xong ✓':'';$('learnOk').hidden=!prefs.learned;
@@ -3780,7 +3812,7 @@ function openSheet(id){$('dsGo').textContent='Bắt đầu · 10 bóng';const d=
 $('bPrac').onclick=()=>show('prac');
 $('pLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;prefs.pLv=k;if(k!=='pro'){diff=k;prefs.diff=k}savePrefs();renderPrac()});
 $('bLearn').onclick=()=>startDrill('learn');$('bNew').onclick=()=>startDrill('learn');
-$('dsGo').onclick=()=>{$('dsheet').hidden=true;startDrill(sheetId)};
+$('dsGo').onclick=()=>{$('dsheet').hidden=true;if(sheetId==='xep')startDrill('xep','mid');else if(HVL.BAI[sheetId]?.khoa==='cap')thiCap(0);else startDrill(sheetId)};
 $('dsX').onclick=()=>{$('dsheet').hidden=true};
 document.head.insertAdjacentHTML('beforeend','<style>#pDbl{margin-bottom:2px}</style>');
 $('drAgain').onclick=()=>{$('dres').hidden=true;startDrill(drill?drill.id:'dink')};
@@ -7118,11 +7150,12 @@ if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getD
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
 // người giả lập cho Học viện: o = {bai, lv, tay:{s: lệch nhịp (giây), bo: tỉ lệ quên bấm, ngam: lệch hướng, doc: tỉ lệ đọc đúng bóng cao, keo: tỉ lệ chủ động kéo HLV}}
 window.__pik.hvSim=async o=>{const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()),K1=o.tay;prefs.ctl='shot';prefs.asst={pro:true};endDrillUI();diff='mid';await startDrill(o.bai,o.lv);
- let T0=0,rel=0,aim=0,i=0;for(;i<40000&&state!=='over';i++){
+ let T0=0,rel=0,aim=0,i=0,sv=-1;const HV=()=>drill.hv,axS=()=>{const z=HV().dich(),k=HV().nen();return k==='slice'?0:clamp(((z[0]+z[1])/2-HV().hop*W/4)/.6,-1,1)+N()*K1.ngam};for(;i<40000&&state!=='over';i++){
   if(state==='rally'&&P.plan&&!P.plan.out&&B.live&&B.last===1&&!IN.k&&!IN.held&&T0!==totalHits&&P.plan.T-now<.55){T0=totalHits;
-   if(Math.random()>=K1.bo){const z=drill.hv.vung(),b=drill.hv.bai,w=diff==='easy'?.6:WIN[diff]*P.T.win,cx=(z[0]+z[1])/2;
+   if(Math.random()>=K1.bo){const z=drill.hv.dich(),b=drill.hv.bai,w=diff==='easy'?.6:WIN[diff]*P.T.win,cx=(z[0]+z[1])/2;
     aim=b.nut||b.buoc?(b.kieu==='dau'?(Math.random()<K1.keo?-Math.sign(AI.holder.position.x||1)*.7+N()*K1.ngam:N()*.35):Math.abs(cx)>.3?clamp(cx/(W*({drive:.4,slice:.38,lob:.35}[drill.hv.nen()]||.32)),-.92,.92)+N()*K1.ngam:(z[1]-z[0]<2?(Math.random()<.5?-1:1)*.21:0)+N()*Math.min(.3,K1.ngam)):b.id==='dink-2'||b.kieu==='huong'?Math.sign(cx)*.92+N()*K1.ngam:b.kieu==='thi'&&Math.random()<K1.keo?-Math.sign(AI.holder.position.x||1)*.85+N()*K1.ngam:N()*.35;
     rel=P.plan.T-w+Math.min(.2,w*.6)+N()*K1.s;press5(b.kieu==='cho'?((drill.hv.laCao?Math.random()<K1.doc:Math.random()>K1.doc+(1-K1.doc)*.6)?(b.lob?'lob':'drive'):'dink'):b.kieu==='chon'&&Math.random()>K1.doc?b.nut[Math.floor(Math.random()*b.nut.length)]:drill.hv.nen(),0)}}
+  if(state==='serve'&&SV()===P&&P.srv&&!P.srv.started&&stT>1){if(!IN.held){const k=HV().bai.kieu==='chon'&&Math.random()>K1.doc?HV().bai.nut[0]:HV().nen();press5(k,0);sv=now+(serveTimed()?SSW+N()*K1.s*.7:.05)}else if(now>=sv){const a=axS();IN.aim=Math.abs(a)<.21?0:clamp(a,-1,1);release()}update(1/60);continue}
   if(IN.held&&!IN.consumed&&now>=rel){IN.aim=clamp(aim,-1,1);IN.ov=Math.max(0,Math.abs(aim)-1)*.4;release()}
   update(1/60)}
  const R=drill.hv;return{muc:R.lv,xong:state==='over',giay:Math.round(i/60),qua:R.qua,diem:R.diem(),net:R.log.filter(x=>x.net!=null).map(x=>+(x.net-HVL.LUOI).toFixed(2)),why:R.log.filter(x=>!x.ok).map(x=>x.why),x:R.cham.map(c=>c.x),noi:HVL.nhanXet(R),log:R.log}};
