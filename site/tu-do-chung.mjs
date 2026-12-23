@@ -32,11 +32,11 @@ export function pickBox(f, label, options, value, set) {
   e.onchange = () => set(e.value); return e;
 }
 
-// Thẻ món: hình, tên, dòng phụ (chỉ số), trạng thái. cls: on (đang dùng), trying (đang xem), off (chưa có).
-export function card({ f, id, cls, art, name, phu, state, onclick }) {
+// Thẻ món: hình, tên, dòng phụ (phu: chỉ số cộng thêm, thuong: lời thường), trạng thái. cls: on (đang dùng), trying (đang xem), off (chưa có).
+export function card({ f, id, cls, art, name, phu, thuong, state, onclick }) {
   const b = btn('', onclick, cls); b.dataset.f = f; if (id) b.dataset.id = id;
   b.setAttribute('aria-pressed', String(/\bon\b/.test(cls || '')));
-  b.append(art, name); if (phu) b.append(mk('em', 'wd-so', phu));
+  b.append(art, name); if (phu || thuong) b.append(mk('em', phu ? 'wd-so' : 'wd-so thuong', phu || thuong));
   if (state != null) b.append(typeof state === 'string' ? mk('small', '', state) : state);
   return b;
 }
