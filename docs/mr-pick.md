@@ -28,3 +28,4 @@ Script tự bỏ qua khóa stage/v/level/seed/me đã lưu. Không chạy hai ti
 
 - Đã hoàn tất 336 trận đối chứng. Chạy `node scripts/mr-pick-report.mjs` để kiểm tra khóa trùng, cặp đảo chiều, kết quả từng pha và các nhóm đã có. Chỉ kết luận khi các nhóm chạy đủ.
 - Chạy thăm dò 4 trận A cùng seed 20000–20001 với đủ hoạt ảnh cho tỷ số khác chế độ nhanh. Không cộng các trận thăm dò vào bộ chính. Cần đối chiếu thêm sau khi chọn ứng viên.
+- A xong 320 trận. Tắt đạt 60/160, bật đạt 78/160. Đợi B và C trước khi chốt ứng viên. CHECK=1 cùng FULL=1, PICK và OUT riêng cho 16 trận đối chiếu đủ hoạt ảnh trong tập xác nhận.

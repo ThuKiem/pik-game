@@ -2,7 +2,7 @@
 import {readFileSync,appendFileSync,existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
-import {resolve,sep,extname} from 'node:path';
+import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../site/',import.meta.url)), env=process.env;
 const req=createRequire(env.PLAYWRIGHT?resolve(env.PLAYWRIGHT,'x.js'):import.meta.url);
@@ -27,8 +27,16 @@ if(env.PICK){
  for(const [x,b] of ids.entries())for(let i=0;i<44;i++)
  pair(i<20?'double':'verify',v,+l,'mrpick',b,i,30000+x*100+i,i<20);
 }
+if(env.CHECK){
+ if(!env.FULL||!env.PICK||!env.OUT||env.OUT.includes('docs/mr-pick.jsonl'))throw Error('CHECK cần FULL, PICK và OUT riêng');
+ const subset=jobs.filter(j=>j.stage==='verify'&&j.seed%100===20+ids.indexOf(j.me==='mrpick'?j.ai:j.me)%4);
+ jobs.splice(0,jobs.length,...subset);
+}
 const file=env.OUT||'mr-pick.jsonl', key=j=>[j.stage,j.v,j.level,j.seed,j.me].join('/');
 const done=new Set(existsSync(file)?readFileSync(file,'utf8').trim().split(/\r?\n/).filter(Boolean).map(x=>key(JSON.parse(x))):[]);
+if(env.PICK&&!env.CHECK)for(const j of jobs)if(['double','verify'].includes(j.stage)){
+ for(const prior of done)if(prior.startsWith(j.stage+'/')&&!prior.startsWith([j.stage,j.v,j.level,''].join('/')))throw Error('PICK đã đổi, cần tệp OUT mới');
+}
 const pending=jobs.filter(j=>!done.has(key(j))&&(!env.STAGE||env.STAGE.split(',').includes(j.stage))).slice(0,+env.LIMIT||jobs.length);
 console.error(pending.length,'trận còn lại');
 if(!pending.length)process.exit(0);
@@ -100,4 +108,3 @@ async function worker(){
 }
 try{await Promise.all(Array.from({length:Math.min(pending.length,+env.WORKERS||4)},worker))}
 finally{await browser.close();server.close()}
-
