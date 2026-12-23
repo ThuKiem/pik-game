@@ -82,8 +82,9 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-map .pin span{position:absolute;right:88%;white-space:nowrap;padding:4px 10px;border-radius:9px;background:linear-gradient(180deg,#fff,#e8f4ff);color:var(--ink);border:1px solid #fff;box-shadow:0 2px 6px #0b2a5540;font:700 13px "Be Vietnam Pro",sans-serif}
 .wt-map.world .pin span{right:auto;left:50%;top:94%;translate:-50% 0;font-size:12px;padding:2px 8px;background:#ffffffe6}
 .wt-map.world .pin[data-event=singapore-open] span{left:auto;right:92%;top:50%;translate:0 -50%}
-.wt-map.world .pin:is([data-event=tokyo-masters],[data-event=paris-invitational]) span{top:auto;bottom:94%}
-.wt-map .pin[aria-pressed=true] i{width:40px;height:40px;border-radius:0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.2 11 12 1.4-8.9 8.3 2.4 11.9L20 28.7 9.3 34.6l2.4-11.9L2.8 14.4l12-1.4z' fill='%23f2462a' stroke='%23ffd55c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px #7a1a0a66);padding-top:3px}
+.wt-map.world .pin:not([data-event=singapore-open]) span{top:auto;bottom:94%}
+.wt-map .pin[aria-pressed=true] i{width:clamp(30px,16cqh,40px);height:clamp(30px,16cqh,40px);border-radius:0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.2 11 12 1.4-8.9 8.3 2.4 11.9L20 28.7 9.3 34.6l2.4-11.9L2.8 14.4l12-1.4z' fill='%23f2462a' stroke='%23ffd55c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px #7a1a0a66);padding-top:3px}
+.wt-map.vn .pin[aria-pressed=true] span{right:96%}
 .wt-map .pin[aria-pressed=true] span{background:linear-gradient(180deg,#fff3e4,#ffd7b8);color:#b02a12;border-color:#ffb08a}
 .wt-plane{position:absolute;z-index:1;width:28px;height:28px;translate:-50% -50%;pointer-events:none;
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M58 30c3 0 3 4 0 4H38L26 54h-6l6-20H14l-5 7H4l3-9-3-9h5l5 7h12l-6-20h6l12 20z' fill='%23fff' stroke='%2335639e' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -120,7 +121,6 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-detail>.wt-between{padding-bottom:var(--g);border-bottom:2px dashed #ffffffcc;position:relative}
 .wt-crew{display:flex;align-items:center;gap:10px}
 .wt-crew strong{min-width:0;font:800 calc(var(--chu) + 2px)/1.2 "Be Vietnam Pro",sans-serif;text-transform:capitalize}
-.wt-crew strong::after{content:"\00a0✦";color:#f5b21e;font-size:14px}
 .wt-crew img{flex:none;width:44px;height:44px;border-radius:14px;object-fit:cover;object-position:50% 20%;border:2.5px solid #fff;box-shadow:0 2px 6px #23578f44;background:#dff1ff}
 .wt-crew img+img{margin-left:-10px;border-radius:50%}
 .wt-crew:has(img+img) img{border-radius:50%}
@@ -290,13 +290,12 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 @media (orientation:portrait) and (max-width:599.98px){
  .wt-app{--logo:clamp(17px,calc(5.7*var(--vw,1vw)),25px);--chu:clamp(13px,calc(3.7*var(--vw,1vw)),15px);--anh:clamp(100px,calc(17*var(--vh,1vh)),180px)}
  .wt-app header{gap:8px}
- /* bản đồ co giãn để nút Phòng giải luôn thấy; máy thấp hơn 670 px mới cuộn */
- .wt-p-map{height:max(var(--cao),calc(670px + var(--at) + var(--ab)))}
- .wt-p-map .wt-grid{grid-template-rows:minmax(0,1fr) auto}
- .wt-crew strong::after{content:none}
+ /* bản đồ co giãn để nút Phòng giải luôn thấy; máy quá thấp thì giữ bản đồ 226 px cho bốn ghim khỏi dính nhau rồi cuộn trang */
+ .wt-p-map .wt-grid{grid-template-rows:1fr auto}
+ .wt-map{min-height:226px}
  .wt-app .wt-pass{flex:none}.wt-o{flex:none;grid-auto-rows:clamp(124px,calc(20*var(--vh,1vh)),190px)}
  /* danh sách: thẻ chặng đang chọn thu gọn dưới danh sách */
- .wt-p-list .wt-card{--anh:84px}
+ .wt-p-list .wt-card{--anh:98px}
  .wt-p-list .wt-detail{grid-template-columns:minmax(0,1fr) auto;align-items:center}
  .wt-p-list .wt-detail>*{grid-column:1/-1}
  .wt-p-list .wt-detail>.wt-between{grid-column:1;border:0;padding:0;flex-wrap:wrap;justify-content:flex-start}
@@ -311,13 +310,15 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 /* 2 · máy tính bảng dọc, cửa sổ đứng */
 @media (orientation:portrait) and (min-width:600px){
  .wt-app{--le:18px;--g:14px;--p:10px;--nut:56px;--chu:17px;--chu-nho:14px;--ten:32px;--logo:36px;--cham:48px;--anh:150px;--tran:900px;height:max(var(--cao),880px)}
- .wt-grid{grid-template-rows:minmax(0,1.45fr) minmax(0,1fr)}
+ .wt-grid{grid-template-rows:minmax(0,1fr) auto}
+ .wt-p-map .wt-card{--anh:190px}
  .wt-p-list .wt-grid{grid-template-rows:auto minmax(0,1fr)}
+ .wt-app .wt-pass{flex:none}.wt-o{flex:none;grid-auto-rows:clamp(150px,calc(20*var(--vh,1vh)),220px)}
  .wt-rows button{padding-inline:14px}
- .wt-p-room .wt-card.room{flex:0 1 auto}
- .wt-ve{flex:1 1 auto}.wt-p-room .wt-cover{--anh:220px}
- .wt-app .wt-card.chon{flex:1 1 auto}
- .wt-act{flex:none}.wt-app .wt-pick{--o-nguoi:108px}.wt-app .doi .wt-pick{--o-nguoi:84px}
+ .wt-p-room,.wt-p-result{height:auto;min-height:var(--cao)}
+ .wt-p-room .wt-cover{--anh:220px}
+ .wt-app .wt-card.chon{flex:1 0 auto}.chon .wt-ve{flex:1 0 auto}
+ .wt-app .wt-pick{--o-nguoi:112px}.wt-app .doi .wt-pick{--o-nguoi:92px}
 }
 
 /* 3 · điện thoại xoay ngang, cửa sổ thấp: cả màn vừa một khung nhìn, không cuộn trang; máy thấp hơn 300 px mới cuộn */
@@ -336,12 +337,12 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-app .wt-card{overflow-y:auto;scrollbar-width:none}
  .wt-app .wt-rows{overflow-y:auto;overscroll-behavior:contain}
  .wt-map button.pin{min-height:40px}.wt-app .pin i{width:28px;height:28px;font-size:12px}
- .wt-map .pin[aria-pressed=true] i{width:clamp(30px,16cqh,36px);height:clamp(30px,16cqh,36px)}
+ 
  .wt-map .pin span{font-size:12px;padding:3px 8px}.wt-map.world .pin span{padding:1px 7px}
  .wt-pic b{left:6px;top:6px;padding:1px 9px}.wt-cover-lock{right:6px;top:6px;width:30px;height:30px}.wt-cover-lock svg{width:18px;height:18px}
  .wt-ten{padding:20px 10px 6px}
  .wt-detail>.wt-between{padding-bottom:0;border-bottom:0}
- .wt-crew img{width:36px;height:36px}.wt-crew strong::after{content:none}
+ .wt-crew img{width:36px;height:36px}
  .wt-app .wt-go::after{display:none}
  /* phòng giải: xem bên trái, làm bên phải */
  .wt-app .wt-card.room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:minmax(0,1fr);flex:1 1 auto;gap:10px;overflow:visible}
