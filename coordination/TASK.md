@@ -11,7 +11,7 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
 **Thứ tự**
 
 1. Dọn nền. Xong: chuỗi FIX-197, #224, #226–#232 đã vào bản chính, v.232. Còn [#223](https://github.com/ThuKiem/pik-game/pull/223) chờ Trung gộp.
-2. Mẫu nhân vật Lan ở [#225](https://github.com/ThuKiem/pik-game/pull/225), chờ Trung duyệt và gộp. Đã đưa bản chính v.232 vào (273a28a): kiểm thử đạt hết, 92/92 mục giao diện, 10/10 hiệu ứng. Ảnh đầu Su ba góc đã tạo bằng Gemini, chưa dùng lượt Tripo.
+2. Nhân vật. Lan mới đã vào bản chính: Trung nhắn "gộp" lúc 00:06 ngày 24/12, gộp [#225](https://github.com/ThuKiem/pik-game/pull/225) (6a41add), số hiển thị v.225. Tiếp theo là Su: đã có ảnh đầu ba góc, chờ Trung chọn gói Tripo rồi mới dựng 3D.
 3. Sáu nhân vật còn lại, Su trước. Giảm nhẹ Lynh sau khi có tệp xuất lại đúng quyền.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
