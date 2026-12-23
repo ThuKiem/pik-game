@@ -36,7 +36,7 @@ Ngày 23/12/2026. Bắt đầu từ main v.203, đã ghép main v.220. Việc gi
 
 ## Thứ tự gộp
 
-#204 → #206 → #207 → #208 → #209 → #210 → #211 → #212 → #213 → #214 → #215 → #216 → #217 → #218 → @@PR@@. Mỗi PR xếp trên PR trước, nên gộp lần lượt. #221 cùng sửa hàm thử `__pik.sim` với #217 nên PR gộp sau phải ghép lại chỗ đó.
+#204 → #206 → #207 → #208 → #209 → #210 → #211 → #212 → #213 → #214 → #215 → #216 → #217 → #218 → #222. Mỗi PR xếp trên PR trước, nên gộp lần lượt. #221 cùng sửa hàm thử `__pik.sim` với #217 nên PR gộp sau phải ghép lại chỗ đó.
 
 ## Việc còn mở
 
