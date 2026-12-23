@@ -10,7 +10,9 @@ export const CYCLES = 3;
 export const MAX_ABS_M = 5; // |tọa độ| lớn hơn => nghi đã nhân 100 (cm)
 const REQ = ['CH', 'loadCharacter', 'makeAthlete', 'measure', 'scene', 'enable', 'renderer', 'draw', 'sha'];
 const FN = ['loadCharacter', 'makeAthlete', 'measure', 'enable', 'draw', 'sha'];
-const TARGETS = [['moon', 'Moon'], ['su', 'Su']];
+// Audit mặc định bật/tắt neon cả 8 nhân vật
+export const TARGETS = [['moon', 'Moon'], ['truu', 'Trung'], ['lyn', 'Hân'], ['su', 'Su'],
+  ['ian', 'Lynh'], ['kens', 'Hưng'], ['minh', 'Minh'], ['lan', 'Lan']];
 
 const r6 = v => Math.round(v * 1e6) / 1e6;
 const msg = e => (e && e.message) || String(e);
@@ -49,12 +51,27 @@ export async function audit(env = {}, opts = {}) {
   const home = new Map(); // c -> cha gốc của c.wrap (để trả lại)
   let A = null;
 
-  const attach = c => { if (c.wrap.parent !== A.holder) A.holder.add(c.wrap); A.C = c; };
+  // trả wrap của c về cha gốc (hoặc gỡ khỏi holder nếu ban đầu không có cha)
+  const restore = c => {
+    const parent = home.has(c) ? home.get(c) : null;
+    if (parent) { if (c.wrap.parent !== parent) parent.add(c.wrap); }
+    else if (A && c.wrap.parent === A.holder) A.holder.remove(c.wrap);
+  };
+  // gỡ mọi nhân vật khác khỏi holder trước khi gắn c => holder chỉ có đúng 1 nhân vật
+  const attach = c => {
+    for (const o of home.keys()) if (o !== c && o.wrap.parent === A.holder) restore(o);
+    if (c.wrap.parent !== A.holder) A.holder.add(c.wrap);
+    A.C = c;
+  };
   const snap = c => {
-    attach(c); A.contact = {}; env.measure(A);
-    const out = {};
-    for (const n of STROKES) { const p = A.contact[n] && A.contact[n].p; if (p) out[n] = { x: p.x, y: p.y, z: p.z }; }
-    return out;
+    const prevC = A.C;
+    attach(c);
+    try {
+      A.contact = {}; env.measure(A);
+      const out = {};
+      for (const n of STROKES) { const p = A.contact[n] && A.contact[n].p; if (p) out[n] = { x: p.x, y: p.y, z: p.z }; }
+      return out;
+    } finally { restore(c); A.C = prevC; } // đo xong trả wrap về đúng chỗ cũ
   };
   const checkUnits = (key, cs) => {
     for (const n in cs) for (const v of xyz(cs[n]))
@@ -113,7 +130,7 @@ export async function audit(env = {}, opts = {}) {
     else if (rep > 1e-9) warn(`measure lệch ${R.repeatability.maxDevMm} mm giữa 2 lần đo (dưới ngưỡng)`);
     R.hashes.baseline = await hash(JSON.stringify(R.baseline));
 
-    // ---- Moon và Su: trước/sau bật neon, bật tắt lặp ----
+    // ---- cả 8 nhân vật: trước/sau bật neon, bật tắt lặp ----
     for (const [key, name] of TARGETS) {
       const k = chars[key] ? key : Object.keys(chars).find(x => CH[x].name === name);
       if (!k) { err(`không có nhân vật ${name}`); continue; }
@@ -142,24 +159,24 @@ export async function audit(env = {}, opts = {}) {
       const onStable = dOns.every(d => same(d, dOns[0])), offRestores = dOffs.every(d => same(d, d0));
       if (!onStable) err(`${k}: draw calls/triangles khi bật neon không ổn định giữa các vòng`);
       if (!offRestores) err(`${k}: tắt neon không trả draw calls/triangles về như trước`);
-      if (dOns[0] && same(dOns[0], d0)) warn(`${k}: bật neon không đổi draw calls/triangles — neon có hiển thị thật?`);
+      const noIncrease = d0.calls != null && dOns.every(d => d.calls != null && d.calls <= d0.calls && d.triangles <= d0.triangles);
+      if (!noIncrease) err(`${k}: bật neon làm tăng draw calls/triangles (${d0.calls}/${d0.triangles} -> ${dOns.map(d => `${d.calls}/${d.triangles}`).join(', ')})`);
+      // neon thay vật liệu chứ không thêm lệnh vẽ: chỉ cảnh báo khi hash vật liệu/hiển thị không đổi
+      if (T.cycles.length && T.cycles.every(x => x.hashOn === T.hashOff)) warn(`${k}: bật neon không đổi hash vật liệu/hiển thị — neon có hiển thị thật?`);
       T.draw = { before: d0, on: dOns[0] || null, offAfter: dOffs[dOffs.length - 1] || null,
         delta: dOns[0] && d0.calls != null && dOns[0].calls != null ? { calls: dOns[0].calls - d0.calls, triangles: dOns[0].triangles - d0.triangles } : null,
-        onStable, offRestores };
+        onStable, offRestores, noIncrease };
       T.maxDevM = Number.isFinite(max) ? +max.toPrecision(6) : null;
       T.maxDevMm = Number.isFinite(max) ? r6(max * 1000) : null;
       T.table = T.cycles[0] ? T.cycles[0].on.rows : []; // bảng tọa độ tắt->bật vòng 1 (các vòng khác trong T.cycles)
-      T.pass = ok && Number.isFinite(max) && onStable && offRestores && R.errors.every(e => !e.startsWith(`enable(${k}`));
+      T.pass = ok && Number.isFinite(max) && onStable && offRestores && noIncrease && R.errors.every(e => !e.startsWith(`enable(${k}`));
     }
   } catch (e) {
     err('lỗi không mong đợi: ' + msg(e));
   } finally {
     // trả wrap về cha cũ, gỡ athlete tạm; KHÔNG dispose geometry/material/texture của cache
-    for (const [c, parent] of home) {
-      try {
-        if (parent) { if (c.wrap.parent !== parent) parent.add(c.wrap); }
-        else if (A && c.wrap.parent === A.holder) A.holder.remove(c.wrap);
-      } catch (e) { warn(`trả wrap ${c.key}: ${msg(e)}`); }
+    for (const c of home.keys()) {
+      try { restore(c); } catch (e) { warn(`trả wrap ${c.key}: ${msg(e)}`); }
     }
     if (A) {
       try { A.mixer && A.mixer.stopAllAction && A.mixer.stopAllAction(); A.mixer && A.mixer.uncacheRoot && A.mixer.uncacheRoot(A.root); } catch (e) { warn('dừng mixer: ' + msg(e)); }
@@ -170,7 +187,7 @@ export async function audit(env = {}, opts = {}) {
     if (b && a && (a.geometries > b.geometries || a.textures > b.textures)) warn(`bộ nhớ GPU tăng: geometries ${b.geometries}->${a.geometries}, textures ${b.textures}->${a.textures}`);
   }
 
-  R.finalNeon = false; // Moon/Su để ở trạng thái tắt sau audit
+  R.finalNeon = false; // cả 8 nhân vật để ở trạng thái tắt sau audit
   R.pass = R.errors.length === 0 && TARGETS.every(([k, n]) => Object.values(R.neon).some(T => (T.key === k || T.name === n) && T.pass)) && !!(R.repeatability && R.repeatability.pass);
   R.durationMs = Date.now() - t0;
   return R;
