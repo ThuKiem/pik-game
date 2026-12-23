@@ -431,7 +431,7 @@
           }
         ]
       },
-      "hashOff": "79ee1b165bdcbcb4ef8b33760343ea9a2fd46385b30b916a89ff203beed0d3ca",
+      "hashOff": "3b08086184593a8c9d8fd25e5093095c73b7d016e7b53c983bb878cc3f82b161",
       "cycles": [
         {
           "i": 1,
@@ -649,8 +649,8 @@
             "calls": 5,
             "triangles": 38406
           },
-          "hashOn": "fa5a9ee2eea2b70efa9a7f8120583f6ac017b4449b359c8e863a79330a7a579f",
-          "hashOff": "79ee1b165bdcbcb4ef8b33760343ea9a2fd46385b30b916a89ff203beed0d3ca",
+          "hashOn": "a33385123780f83bec4f4d3da4854399c03ce81b415a328d228284bd0f4e9a42",
+          "hashOff": "3b08086184593a8c9d8fd25e5093095c73b7d016e7b53c983bb878cc3f82b161",
           "lookRestored": true
         },
         {
@@ -869,8 +869,8 @@
             "calls": 5,
             "triangles": 38406
           },
-          "hashOn": "fa5a9ee2eea2b70efa9a7f8120583f6ac017b4449b359c8e863a79330a7a579f",
-          "hashOff": "79ee1b165bdcbcb4ef8b33760343ea9a2fd46385b30b916a89ff203beed0d3ca",
+          "hashOn": "a33385123780f83bec4f4d3da4854399c03ce81b415a328d228284bd0f4e9a42",
+          "hashOff": "3b08086184593a8c9d8fd25e5093095c73b7d016e7b53c983bb878cc3f82b161",
           "lookRestored": true
         },
         {
@@ -1089,8 +1089,8 @@
             "calls": 5,
             "triangles": 38406
           },
-          "hashOn": "fa5a9ee2eea2b70efa9a7f8120583f6ac017b4449b359c8e863a79330a7a579f",
-          "hashOff": "79ee1b165bdcbcb4ef8b33760343ea9a2fd46385b30b916a89ff203beed0d3ca",
+          "hashOn": "a33385123780f83bec4f4d3da4854399c03ce81b415a328d228284bd0f4e9a42",
+          "hashOff": "3b08086184593a8c9d8fd25e5093095c73b7d016e7b53c983bb878cc3f82b161",
           "lookRestored": true
         }
       ],
@@ -1322,7 +1322,7 @@
           }
         ]
       },
-      "hashOff": "76ddaaba1758e8d90b7e8a62deff8467fcab3eab4d914d8c3bc46c13a9d9b017",
+      "hashOff": "9f64b89bb9cae737e1a0912f4ac83a20520fcdf8d99a254a3b69b3e2f0a5a5a8",
       "cycles": [
         {
           "i": 1,
@@ -1540,8 +1540,8 @@
             "calls": 5,
             "triangles": 36434
           },
-          "hashOn": "69013596b0bbd233586b941cd703064e756754277f6de41a3cb2255e22a1bae5",
-          "hashOff": "76ddaaba1758e8d90b7e8a62deff8467fcab3eab4d914d8c3bc46c13a9d9b017",
+          "hashOn": "6b9c34d7f5ca7a83c7ae6d932bc0b49ac7aa60a8857ff493aa170bf65c3802e1",
+          "hashOff": "9f64b89bb9cae737e1a0912f4ac83a20520fcdf8d99a254a3b69b3e2f0a5a5a8",
           "lookRestored": true
         },
         {
@@ -1760,8 +1760,8 @@
             "calls": 5,
             "triangles": 36434
           },
-          "hashOn": "69013596b0bbd233586b941cd703064e756754277f6de41a3cb2255e22a1bae5",
-          "hashOff": "76ddaaba1758e8d90b7e8a62deff8467fcab3eab4d914d8c3bc46c13a9d9b017",
+          "hashOn": "6b9c34d7f5ca7a83c7ae6d932bc0b49ac7aa60a8857ff493aa170bf65c3802e1",
+          "hashOff": "9f64b89bb9cae737e1a0912f4ac83a20520fcdf8d99a254a3b69b3e2f0a5a5a8",
           "lookRestored": true
         },
         {
@@ -1980,8 +1980,8 @@
             "calls": 5,
             "triangles": 36434
           },
-          "hashOn": "69013596b0bbd233586b941cd703064e756754277f6de41a3cb2255e22a1bae5",
-          "hashOff": "76ddaaba1758e8d90b7e8a62deff8467fcab3eab4d914d8c3bc46c13a9d9b017",
+          "hashOn": "6b9c34d7f5ca7a83c7ae6d932bc0b49ac7aa60a8857ff493aa170bf65c3802e1",
+          "hashOff": "9f64b89bb9cae737e1a0912f4ac83a20520fcdf8d99a254a3b69b3e2f0a5a5a8",
           "lookRestored": true
         }
       ],
@@ -2121,7 +2121,7 @@
     "baseline": "7a001506c6eeac1e55ce089602cfdc3c19e29b8aec4e5961bbf1200420b0a8e8"
   },
   "finalNeon": false,
-  "durationMs": 2630,
+  "durationMs": 2651,
   "base": "49af7f5",
   "views": 48,
   "animation": {
@@ -2137,7 +2137,7 @@
     "su": {
       "exact": 11,
       "restored": 11,
-      "switchCPUms": 0.09999999962747097
+      "switchCPUms": 0.10000000149011612
     }
   }
 }

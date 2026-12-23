@@ -13,7 +13,6 @@ export async function prepare(key,src){
  const pen=cv.getContext('2d');
  pen.textAlign='center';pen.fillStyle='#fff';
  pen.font='italic 1000 132px Arial';pen.fillText('PIK!',250,119);
- pen.font='italic 900 320px Arial';pen.fillText(fits[key].number,239,443);
  const logo=new T.CanvasTexture(cv);logo.anisotropy=4;
  inputs[key]={mask,logo};
 }
@@ -52,9 +51,9 @@ vec3 kit(vec3 base, vec2 uv){
  vec2 face=vec2((p.x-mix(.039,.033,junior))/mix(.042,.06,junior)+.5,(t-mix(.653,.715,junior))*mix(2.85,3.25,junior)+.84);
  vec2 back=vec2(.5-p.x/.124,(t-.548)*1.63+.5);
  float emblem=texture2D(printMap,face).a*step(.70,face.y);
- float number=texture2D(printMap,back).a;
+ float backLogo=texture2D(printMap,back).a;
  top=mix(top,white,front*emblem);
- top=mix(top,mix(white,mint,step(.705,back.y)),(1.-front)*number);
+ top=mix(top,mint,(1.-front)*backLogo);
  float piping=a-(.073+.008*junior+.013*(1.-h));
  vec3 bottom=mix(navy,blue,.12+.60*smoothstep(-.001,.002,piping));
  bottom=mix(bottom,mint,band(piping,.0018));
