@@ -16,12 +16,7 @@ Cập nhật 23/12/2026. Chưa ký, chưa nộp cửa hàng nào.
 | iPhone, iPad | iOS 16.4 | Bản cũ hơn không nạp được sân 3D, nay hiện lời nhắn |
 | Web, PWA | Chrome, Edge 89; Safari 16.4 | Như trên |
 
-**iOS 15 hay 16.4:** dự án iOS đang ghi 15.0, nghĩa là máy iOS 15 cài được nhưng không chơi được. Có hai cách:
-
-| Cách | Được | Mất |
-|---|---|---|
-| Nâng lên 16.4 (đề xuất) | Đổi vài dòng, cửa hàng tự chặn máy không chơi được | iPhone 6s, 7 và SE đời đầu |
-| Đóng gói lại mô-đun cho iOS 15 | Thêm các máy trên | Thêm một bước dựng, CSS và sân 3D phải kiểm riêng. Đây là các máy yếu nhất với game 3D |
+**iOS tối thiểu là 16.4** (Trung duyệt 23/12/2026). Cửa hàng tự chặn máy thấp hơn. iPhone 6s, 7 và SE đời đầu không cài được.
 
 ## Đăng nhập trong ứng dụng (D4)
 
