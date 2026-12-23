@@ -363,7 +363,7 @@ D.addEventListener('click',function(e){
   var b=D.getElementById(CAN_MANG[i][0]);
   if(b&&b.contains(e.target)){
    e.preventDefault();e.stopImmediatePropagation();
-   toast('Cần có mạng để vào '+CAN_MANG[i][1]+'. Khi mất mạng vẫn chơi được Đấu nhanh, Đấu với máy và Luyện tập.');
+   toast('Cần có mạng để vào '+CAN_MANG[i][1]+'. Khi mất mạng vẫn chơi được Đấu nhanh, Đấu với máy và Học viện.');
    return;
   }
  }

@@ -667,7 +667,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
      </button>
      <button class="mode sp-card" id="bPrac">
       <span class="sp-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.6" class="sp-fill"/><path d="M18.5 5.5L13.5 10.5"/></svg></span>
-      <span class="sp-card-body"><span class="sp-card-ttl">Học viện</span><small class="sp-card-sub" id="bPracSub">Học chơi · 12 bài</small></span>
+      <span class="sp-card-body"><span class="sp-card-ttl">Học viện</span><small class="sp-card-sub" id="bPracSub">10 khoa · 60 bài</small></span>
      </button>
      <button class="mode sp-card" id="bDaily" disabled>
       <span class="sp-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.8"/><path d="M8 3.2v3.2M16 3.2v3.2M3.5 9.8h17"/><path class="sp-fill" d="M12 11.8l1.1 2.2 2.4.35-1.75 1.7.42 2.4L12 17.3l-2.17 1.15.42-2.4-1.75-1.7 2.4-.35z"/></svg></span>
@@ -998,7 +998,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.201</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.203</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2038,7 +2038,7 @@ const PAIR={giu:['dink','drop'],tan:['drive','smash'],bat:['short','lob']};
 const SHOTINT={dink:'giu',drop:'giu',drive:'tan',smash:'tan',lob:'bat',short:'bat',slice:'bat'};
 // kiểu 5 nút: mỗi nút một cú cố định; nút nào cũng thuộc một nhóm màu và một kiểu giao
 const SHOT5={dink:{k:'giu',alt:false},drop:{k:'giu',alt:true},drive:{k:'tan',alt:false},slice:{k:'bat',alt:false},lob:{k:'bat',alt:true}};
-// Trung 14/12: Luyện tập và Học chơi: Dễ, Vừa, Khó dùng 5 nút; ô Pro dùng 3 nút ý định
+// Kiểu nút theo Cài đặt (5 nút hoặc 3 nút ý định), kể cả Học chơi; bài khoa Slice luôn 5 nút
 const shotColors={};
 for(const button of document.querySelectorAll('#pads .s5b')){
  shotColors[button.dataset.s]=new THREE.Color(getComputedStyle(button).getPropertyValue('--c').trim());
@@ -3407,7 +3407,7 @@ const LEARN5=[
  {kitchen:true,say:'Vùng bếp đỏ sát lưới: đứng trong đó thì không được đánh bóng khi bóng chưa nảy (vô lê).'},
  {card:true,t:'Luật nảy hai lần',d:'Bóng giao phải nảy một lần rồi mới được trả. Bóng trả giao cũng phải nảy một lần. Sau hai lần nảy đó, hai bên mới được vô lê.'},
  {card:true,t:'Thanh Hứng khởi',d:'Mỗi cú đánh đúng lúc (Chuẩn) làm đầy một ô Hứng khởi ở góc trên. Đủ 5 ô thì cú kế tiếp thành cú đặc biệt của nhân vật.'},
- {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Drive gặp bóng cao tự thành Smash. Bật Tự canh nhịp trong Cài đặt (mức Dễ, Vừa, Khó) thì chỉ cần chạm chọn cú. Muốn thử 3 nút thì chạm nút tròn ⇄ cạnh nút camera, hoặc chọn ô Pro ở Luyện tập. Chúc bạn chơi vui!'},
+ {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Drive gặp bóng cao tự thành Smash. Bật Tự canh nhịp trong Cài đặt (mức Dễ, Vừa, Khó) thì chỉ cần chạm chọn cú. Muốn thử 3 nút thì chạm nút tròn ⇄ cạnh nút camera trong trận. Chúc bạn chơi vui!'},
 ];
 const INTRO5={dink:['Dink · bỏ nhỏ','Đánh nhẹ cho bóng rơi sát lưới, dùng khi đứng gần lưới.'],drop:['Drop · thả bóng','Từ cuối sân thả bóng nhẹ rơi vào vùng bếp bên kia.'],drive:['Drive · đánh mạnh','Đánh mạnh và thẳng. Gặp bóng cao thì tự thành Smash (đập bóng).'],slice:['Slice · cắt xoáy','Cắt bóng xoáy, bay thấp và lệch hướng.'],lob:['Lob · bổng sâu','Đánh bổng qua đầu đối thủ, rơi sâu cuối sân.']};
 function introTap5(sh){const d=drill.cur(),want=d.intro5[drill.ii||0];if(state!=='rally'||sh!==want)return;sfx(1.4,.08);

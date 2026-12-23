@@ -35,13 +35,15 @@ create table if not exists public.pik_quest_def(
 );
 -- Trung 16/12: bỏ nhiệm vụ "Thuê 1 món" (thưởng 150 lớn hơn giá thuê rẻ nhất), thay bằng nhiệm vụ chơi.
 delete from public.pik_quest_def where id = 'w_shop_1';
+-- 23/12: 12 bài lẻ cũ đã bỏ, không còn sao luyện tập mới, nên thay "Đạt 2 sao luyện tập mới" bằng nhiệm vụ ai cũng làm được.
+delete from public.pik_quest_def where id = 'd_drill_2';
 
 insert into public.pik_quest_def(id, period, ord, title, event, target, stars, xp) values
   ('d_win_1',    'day', 0, 'Thắng 1 trận',                  'win',    1, 20, 100),
   ('d_play_3',   'day', 1, 'Đánh hết 3 trận',               'play',   3, 20, 100),
   ('d_daily',    'day', 2, 'Hoàn thành Thử thách ngày',     'daily',  1, 20, 100),
   ('d_win_3',    'day', 3, 'Thắng 3 trận',                  'win',    3, 20, 100),
-  ('d_drill_2',  'day', 4, 'Đạt 2 sao luyện tập mới',       'drill',  2, 20, 100),
+  ('d_play_5',   'day', 4, 'Đánh hết 5 trận',               'play',   5, 20, 100),
   ('d_ranked_2', 'day', 5, 'Đánh 2 trận xếp hạng',          'ranked', 2, 20, 100),
   ('w_win_15',   'week', 0, 'Thắng 15 trận trong tuần',     'win',   15, 150, 300),
   ('w_play_30',  'week', 1, 'Đánh hết 30 trận trong tuần',  'play',  30, 150, 300),
