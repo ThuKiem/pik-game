@@ -1,0 +1,53 @@
+# Theo dõi FIX-197
+
+Việc giao: [#202](https://github.com/ThuKiem/pik-game/issues/202). Người làm: Claude Code. Gốc: main 49af7f5 (v.203), 23/12/2026.
+
+Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, chưa gộp), Đạt, Bị chặn, Chờ quyết định. Mã nào chỉ mới lập kế hoạch thì chưa ghi Đạt.
+
+| Mã | Mức | Việc | Trạng thái | Phụ thuộc | Bằng chứng | Giới hạn, cần gì | Quay lui |
+|---|---|---|---|---|---|---|---|
+| T1 | P0 | LF cho tệp văn bản, Windows và Linux cho cùng manifest | Chờ kiểm |  | `src/ban-dung.test.mjs`; clone `core.autocrlf=true`: trước 310/315 (hỏng 5 ca), sau đạt hết, manifest không lệch; CI Windows thật | `app/` ngoài phạm vi | Trả `.gitattributes` cũ |
+| M1 | P0 | Bỏ chỉ dẫn ghép mã cũ, chặn công cụ cũ ghi vào `site/` | Chờ kiểm |  | `src/ban-dung.test.mjs` thử 6 công cụ × 4 đường dẫn, mã băm `site/index.html` không đổi |  | Bỏ dòng `khoa_ban_cu` trong từng script |
+| T2 | P0 | Giao dịch, quyền sở hữu, tiến độ, nâng cấp bản | Chưa làm | T1 |  |  |  |
+| M3 | P1 | Phân loại catch rỗng, ghi lỗi có giới hạn và làm sạch | Chưa làm | T1 | 28 chỗ `catch(e){}` hoặc `catch{}` trong `site/index.html` (đếm ngày 23/12) |  |  |
+| M5 | P1 | Bảng nguồn và quyền tài sản | Chưa làm |  |  | Cần Trung cung cấp bằng chứng quyền |  |
+| M6 | P1 | So #108, #112 và main theo tệp | Chưa làm |  |  | Trung quyết định đóng #108 |  |
+| M4 | P1 | Bộ QA 84 lượt màn, CI lưu ảnh khi sai | Chưa làm | T1 | Đã có bộ dò 22 cỡ cho màn Học viện, sẽ mở rộng |  |  |
+| G1 | P1 | World Tour ngang thấp hiện đủ 4 thành phố, chọn đủ 8 chặng | Chưa làm |  | Tái hiện trên v.203: 568×320 cắt tên, TP.HCM khuất |  |  |
+| G2 | P1 | World Tour 320×640 không chồng logo, điểm, tab | Chưa làm |  | Tái hiện trên v.203: ô điểm đè logo |  |  |
+| G3 | P1 | Ghim hàng nút hộp thoại ở màn ngang thấp | Chưa làm |  | Học viện và Hướng dẫn đã chỉnh ở #201, còn các hộp thoại khác |  |  |
+| G4 | P1 | Cài đặt và Thử thách: nút, phiên bản đọc và bấm được ngay | Chưa làm |  |  |  |  |
+| G5 | P1 | Tủ đồ: tên dài hai dòng, nhãn ô trống | Chưa làm |  |  |  |  |
+| G6 | P2 | Bố cục 768×1024 | Chưa làm |  | Học viện xong ở #201, còn chọn người, thiết lập, giải, tài khoản |  |  |
+| G7 | P1 | Nhãn giao, tên, cú đánh từ 11 px | Chưa làm |  | Tái hiện trên v.201: "Lượt giao" 8 px |  |  |
+| G8 | P1 | Mô tả thiết lập từ 11 px | Chưa làm |  |  |  |  |
+| G9 | P2 | Sảnh dọc hiện tên và mũi tên rõ | Chưa làm |  |  |  |  |
+| G10 | P2 | Phòng: hướng dẫn tạo, gửi, nhập mã | Chưa làm |  |  |  |  |
+| G11 | P2 | Màu trình duyệt khớp nền | Chưa làm |  |  | Chờ chọn nền xanh hay giữ |  |
+| G12 | P2 | Phím tắt khi dùng bàn phím, nút khi chạm | Chưa làm |  |  |  |  |
+| G13 | P1 | Báo điểm không che người và bóng | Chưa làm |  |  |  |  |
+| G14 | P1 | Nền cho lời dặn Học chơi | Chưa làm |  |  |  |  |
+| U1 | P2 | Góc nhìn ngang gần hơn, sau công tắc | Chưa làm |  |  |  |  |
+| U2 | P2 | Lời dẫn, tên gọi, metadata, bảng mã tên | Chưa làm |  |  | Giữ Gợi ý lần sau tới khi Trung chốt |  |
+| H1 | P1 | Đếm và giảm số lần vẽ sảnh tĩnh | Chưa làm |  |  | Cần điện thoại thật để kết luận |  |
+| H2 | P1 | Trần độ phân giải, đo trước khi đổi | Chưa làm |  |  | Cần điện thoại thật để kết luận |  |
+| H3 | P1 | Tải sân từng phần sau công tắc | Chưa làm |  |  | Chờ Trung chốt cam kết offline |  |
+| H4 | P1 | Danh sách loại khỏi gói phân phối | Chưa làm | T1 |  |  |  |
+| H5 | P2 | Đo dung lượng truyền và thời gian vào chơi | Chưa làm |  |  |  |  |
+| H6 | P2 | Thử nén một sân, so chất lượng | Chưa làm |  |  |  |  |
+| H7 | P1 | Đo lại sau 15 phút: nóng, pin, bộ nhớ | Chưa làm |  |  | Cần điện thoại thật |  |
+| M2 | P2 | Tách mô-đun tại màn đang sửa | Chưa làm |  |  |  |  |
+| B1 | P1 | 960 + 40 trận mô phỏng | Chưa làm | Khóa luật |  |  |  |
+| B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chưa làm |  | #197–#201 có kiểm thử huy chương, không hạ huy chương; 12 bài đơn/đôi cũ đã bỏ theo Trung 23/12 |  |  |
+| B3 | P2 | Giá, trần Sao, lịch nội dung | Chưa làm |  |  | Quà thuê chờ Trung duyệt; Học viện đã đủ 10 khoa, không thưởng Sao |  |
+| O1 | P1 | 1v1 xếp hạng trên môi trường thử | Chưa làm |  |  | Chưa có máy chủ thật |  |
+| O2 | P1 | Đôi 4 máy, đội, nhiệm vụ, Pickle Pass | Chưa làm |  | #203 thay nhiệm vụ `d_drill_2` | Chưa có máy chủ thật |  |
+| D1 | P1 | APK thử: cài mới, nâng cấp | Chưa làm |  |  | Cần 2 máy Android |  |
+| D2 | P1 | Mã ứng dụng, tài khoản, khóa ký | Chưa làm |  |  | Việc của Trung |  |
+| D3 | P1 | iOS thấp nhất: importmap, WebGL | Chưa làm |  |  | Cần iPhone và máy Mac |  |
+| D4 | P1 | Đăng nhập trong app iOS | Chưa làm |  |  | Cần iPhone |  |
+| D5 | P1 | Dung lượng gói APK | Chưa làm |  |  |  |  |
+| D6 | P1 | Đồng bộ khách, tài khoản, app | Chưa làm |  |  | Cần máy thật |  |
+| D7 | P1 | Link phòng và đăng nhập giữa web, app | Chưa làm |  |  | Cần máy thật |  |
+| D8 | P1 | Quyền riêng tư, xóa tài khoản, hồ sơ cửa hàng | Chưa làm |  |  | Trung duyệt nội dung |  |
+| §9.3–9.4 | P1 | Báo cáo đủ điều kiện thử, biểu mẫu thử người thật | Chưa làm |  |  | Cần người chơi thật |  |

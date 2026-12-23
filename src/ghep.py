@@ -1,7 +1,9 @@
+# BẢN CŨ, chỉ để tham khảo: không ghi được vào site/ nữa (khoa_ban_cu.py). Sửa game thì sửa thẳng site/index.html.
 # Ghép bản live của Artifact chơi thử chung (index.html) với phần đợt 2 -> site/index.html
 # Cách dùng: python3 ghep.py live.html p_dot2.js ../site/index.html
 import sys
 live,dot2,out=sys.argv[1:4]
+from khoa_ban_cu import chan;chan(out)
 s=open(live).read()
 def rep(a,b):
     global s

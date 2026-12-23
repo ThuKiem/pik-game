@@ -12,6 +12,7 @@ Chạy: python3 src/vrm.py site/index.html
 import sys
 
 p = sys.argv[1]
+from khoa_ban_cu import chan;chan(p)
 s = open(p, encoding='utf-8').read()
 
 
