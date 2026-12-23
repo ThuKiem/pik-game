@@ -43,7 +43,7 @@ for(const [id,name] of Object.entries(names)){
  const a=base.filter(r=>[r.me,r.ai].includes(id)),sum=f=>a.reduce((n,r)=>n+f(r),0),s=r=>r.me===id?0:1;
  console.log('| '+[name,a.length,pct(sum(r=>+(r.score[s(r)]>r.score[1-s(r)])),a.length),pct(sum(r=>r.points[s(r)]),sum(r=>r.rallies))].join(' | ')+' |');
 }}
-head('Sàng lọc');
+if(base.length)head('Sàng lọc');
 for(const v of 'ABC'){
  const a=group('stage','on').filter(r=>r.v===v);
  line(v+' tắt',group('stage','off').filter(r=>r.v===v));line(v+' bật',a);
@@ -58,7 +58,7 @@ for(const s of ['double','verify']){
  line('Ghế gần',a.filter(r=>r.me==='mrpick'));line('Ghế xa',a.filter(r=>r.ai==='mrpick'));
  console.log('\nTổng '+a.reduce((n,r)=>n+r.activations,0)+' lần kích hoạt trong '+a.reduce((n,r)=>n+r.resetRallies,0)+' pha.');
 }
-if(rows.length===2000){
+if(rows.length===2000||rows.length===704){
  console.log('\n## Độ bất định\n\nKhoảng Wilson 95% tham khảo cho tỷ lệ thắng trận. Các trận đổi ghế dùng chung seed nên giả định độc lập chỉ gần đúng.\n');
  for(const stage of ['verify','double']){
  const a=group('stage',stage),n=a.length,z=1.96,p=a.filter(r=>(r.me==='mrpick')===(r.score[0]>r.score[1])).length/n;
@@ -75,4 +75,22 @@ if(rows.length===2000){
  line('Nhanh',small);line('Đủ hoạt ảnh',f);
  console.log('\nCó '+f.filter((r,i)=>(r.score[0]>r.score[1])===(small[i].score[0]>small[i].score[1])).length+'/16 trận cùng bên thắng. Mẫu này chỉ để phát hiện sai khác giữa hai cách chạy.');
  }
+}
+if(rows.length===704&&rows.every(r=>r.v==='D')){
+ assert.equal(missing,0);
+ const c=readFileSync('docs/mr-pick.jsonl','utf8').trim().split(/\r?\n/).map(x=>JSON.parse(x));
+ const win=r=>Number((r.me==='mrpick')===(r.score[0]>r.score[1]));
+ console.log('\n## So với C trên cùng lịch đấu\n\n| Thể thức | Trận | C thắng | D thắng | C thua → D thắng | C thắng → D thua |\n|---|---:|---:|---:|---:|---:|');
+ for(const s of ['verify','double']){
+ const a=group('stage',s);assert.equal(a.length,s==='verify'?384:320);
+ let up=0,down=0,cw=0,dw=0;
+ for(const r of a){
+ const old=c.find(t=>t.stage===r.stage&&t.me===r.me&&t.seed===r.seed);
+ assert(old&&old.v==='C'&&old.level===20&&r.level===20);
+ for(const k of ['ai','mate','ai2','rules','giao'])assert.equal(old[k],r[k]);
+ cw+=win(old);dw+=win(r);up+=+(win(r)>win(old));down+=+(win(r)<win(old));
+ }
+ console.log('| '+[s==='verify'?'Đơn':'Đôi',a.length,cw,dw,up,down].join(' | ')+' |');
+ }
+ console.log('\nĐã kiểm tra lịch đấu, bên giao trước, luật, đồng đội và seed. Mỗi trận có thể rẽ sang chuỗi ngẫu nhiên khác. Hai thông số thay đổi cùng lúc nên chưa tách được tác động riêng của tốc độ và lực đánh.');
 }

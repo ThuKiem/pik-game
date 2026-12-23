@@ -54,3 +54,12 @@ $env:WORKERS=7
 node scripts/mr-pick.mjs
 node scripts/mr-pick-report.mjs docs/mr-pick-d.jsonl | Set-Content -Encoding utf8 docs/mr-pick-d.md
 ```
+- Đã kiểm đủ 2.000 trận, xem [báo cáo chính](mr-pick-report.md). C-20 thắng 171/384 đơn và 156/320 đôi. Có 7/16 trận đối chiếu cùng bên thắng. Đang chạy D kèm bản đủ hoạt ảnh riêng. Để chạy tiếp phần đủ hoạt ảnh, sau lệnh chạy D ở trên, dùng các lệnh sau.
+```powershell
+$env:FULL=1
+$env:CHECK=1
+$env:OUT='docs/mr-pick-d-full.jsonl'
+$env:WORKERS=3
+node scripts/mr-pick.mjs
+node scripts/mr-pick-report.mjs docs/mr-pick-d.jsonl docs/mr-pick-d-full.jsonl | Set-Content -Encoding utf8 docs/mr-pick-d.md
+```
