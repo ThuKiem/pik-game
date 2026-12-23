@@ -79,7 +79,12 @@ export function createShopClient(opts = {}) {
     invRev: null,
   };
 
+  // lượt của tài khoản: yêu cầu cũ của người trước về muộn không được mở khóa nút mua của người sau
+  let luot = 0;
+
   function resetForUid(uid) {
+    luot++;
+    state.loading = false;
     state.uid = uid;
     state.loaded = false;
     state.buying = false;
@@ -148,6 +153,7 @@ export function createShopClient(opts = {}) {
       state.loaded = true;
       return { guest: true, state };
     }
+    const l = luot;
     state.loading = true;
     try {
       const r = await rpc('pik_shop_state', {}, uid);
@@ -162,7 +168,7 @@ export function createShopClient(opts = {}) {
       state.loaded = true;
       return { ok: true, state };
     } finally {
-      state.loading = false;
+      if (l === luot) state.loading = false;
     }
   }
 
@@ -184,6 +190,7 @@ export function createShopClient(opts = {}) {
     pendingKeys[txId] = key;
     savePending();
 
+    const l = luot;
     state.buying = true;
     try {
       const body = { p_item: itemId, p_term: term, p_key: key };
@@ -222,7 +229,7 @@ export function createShopClient(opts = {}) {
         message: (err && err.message) || 'Mất kết nối máy chủ. Bấm thử lại để tiếp tục giao dịch.',
       };
     } finally {
-      state.buying = false;
+      if (l === luot) state.buying = false;
     }
   }
 

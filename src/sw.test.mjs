@@ -1049,3 +1049,44 @@ test('C6 ghim "bỏ" không giữ bản khi dọn và bị xóa sau 24 giờ',as
   w.W.tua+=86400000+1000;(await w.launch('PIK! v.2')).page.close();
   assert.ok(!w.store.get('kho-pik-ban').has(k),'quá 24 giờ: xóa');
 });
+
+// ---- H3 (FIX-197): tải sân từng phần, mặc định tắt
+const SAN3={'core.js':'core-1','moon.glb':'moon-1',...Object.fromEntries(['cong-vien','cipu','hall'].flatMap(x=>['back-doc.webp','back-doc-dong.png','back-ngang.webp'].map(y=>[`san/${x}-${y}`,`${x}-${y}-1`])))};
+const chonSan=(w,san)=>san?w.W.ls.set('pik_san_goi',JSON.stringify({che:'chon',san})):w.W.ls.delete('pik_san_goi');
+const NEW_SW=fs.readFileSync(new URL('sw.js',SITE),'utf8');
+test('H3: không bật thì tải đủ mọi sân như cũ, bảng không có tệp được phép thiếu',async()=>{
+  const w=world();w.installSw(NEW_SW);w.deploy(1,SAN3);const k=await w.launch();assert.equal(k.trang_thai,'san-sang');assert.equal(w.kho().tep,12);
+  assert.ok([...w.store.get('kho-pik-ban').entries()].filter(([u])=>u.includes('/ban/')).every(([,e])=>JSON.parse(new TextDecoder().decode(e.body)).tuy.length===0));
+});
+test('H3: cài mới, chọn một sân → chỉ tải sân đó và Công viên; sẵn sàng; sân chưa tải: có mạng tải đúng bản rồi giữ lại, mất mạng 503 mà không báo hỏng',async()=>{
+  const w=world();w.installSw(NEW_SW);w.deploy(1,SAN3);chonSan(w,['cipu']);let k=await w.launch();
+  assert.equal(k.trang_thai,'san-sang');assert.equal(k.tong,9);assert.equal(w.W.net.filter(x=>/hall/.test(x)).length,0);
+  assert.equal(k.san.map(x=>x.ten+':'+x.co).join(),'cong-vien:true,cipu:true,hall:false');
+  const p=await w.openPage();p.load();k=await w.settle(p);assert.equal(k.trang_thai,'san-sang');
+  w.W.up=false;assert.equal(await p.get('san/hall-back-doc.webp'),'(503)');assert.equal(await p.get('san/cipu-back-doc.webp'),'cipu-back-doc.webp-1');assert.equal(await p.get('moon.glb'),'moon-1');
+  w.W.up=true;assert.equal(await p.get('san/hall-back-doc.webp'),'hall-back-doc.webp-1');w.W.up=false;assert.equal(await p.get('san/hall-back-doc.webp'),'hall-back-doc.webp-1');
+  assert.equal(w.W.reloads.length<=1,true);
+});
+test('H3: tải thêm sân, rồi tải tất cả; quay về chế độ đủ sân',async()=>{
+  const w=world();w.installSw(NEW_SW);w.deploy(1,SAN3);chonSan(w,[]);let k=await w.launch();assert.equal(k.tong,6);
+  chonSan(w,['hall']);k=await w.launch();assert.equal(k.trang_thai,'san-sang');assert.equal(k.san.filter(x=>x.co).length,2);
+  chonSan(w,null);w.W.net.length=0;k=await w.launch();assert.equal(k.san.filter(x=>x.co).length,3);assert.equal(w.W.net.filter(x=>/san\//.test(x)).length,3,'chỉ tải sân còn thiếu');
+});
+test('H3: cập nhật bản mới giữ sân đã tải; tệp bắt buộc thiếu thì không chuyển bản',async()=>{
+  const w=world();w.installSw(NEW_SW);w.deploy(1,SAN3);let k=await w.launch();assert.equal(k.trang_thai,'san-sang');
+  chonSan(w,[]);w.deploy(2,{...SAN3,'core.js':'core-2','san/hall-back-doc.webp':'hall-2'});k=await w.launch();
+  assert.equal(k.san.filter(x=>x.co).length,3,'sân đã có trọn ở bản cũ được cập nhật theo');const cu=w.ptr().id;
+  w.deploy(3,{...SAN3,'core.js':'core-3'});w.W.files.delete('/core.js');k=await w.launch();assert.equal(k.trang_thai,'loi');assert.equal(w.ptr().id,cu);
+});
+test('H3: hết chỗ, mất mạng giữa lúc tải, mở lại thì làm tiếp; dữ liệu chọn hỏng thì coi như đủ sân',async()=>{
+  const w=world();w.installSw(NEW_SW);w.deploy(1,SAN3);chonSan(w,['cipu']);w.W.quota=u=>false;w.W.dropAfter=6;let k=await w.launch();assert.notEqual(k.trang_thai,'san-sang');assert.equal(w.ptr(),null);
+  w.W.dropAfter=Infinity;w.W.quota=(u,n)=>n==='kho-pik-tep'&&w.kho().tep>=7;k=await w.launch();assert.equal(k.ly_do,'thieu-dung-luong');assert.equal(w.ptr(),null);
+  w.W.quota=()=>false;k=await w.launch();assert.equal(k.trang_thai,'san-sang');assert.equal(k.tong,9);
+  w.W.ls.set('pik_san_goi','{hỏng');k=await w.launch();assert.equal(k.tong,12);
+});
+test('H3: hai tab, tab bản cũ còn mở vẫn nhận đúng tranh của bản mình',async()=>{
+  const w=world();w.installSw(NEW_SW);w.deploy(1,SAN3);chonSan(w,['cipu']);await w.launch();const a=await w.openPage();a.load();await w.settle(a);a.inMatch(true);
+  w.deploy(2,{...SAN3,'san/cipu-back-doc.webp':'cipu-2'});const b=await w.launch();assert.equal(b.trang_thai,'san-sang');
+  assert.equal(await a.get('san/cipu-back-doc.webp'),'cipu-back-doc.webp-1');const c=await w.openPage();assert.equal(await c.get('san/cipu-back-doc.webp'),'cipu-2');
+  assert.equal(await a.get('san/hall-back-doc.webp'),'hall-back-doc.webp-1');
+});

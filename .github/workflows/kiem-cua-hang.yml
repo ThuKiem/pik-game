@@ -36,5 +36,7 @@ jobs:
           node-version: 22
       - name: Kiểm cửa hàng trên cơ sở dữ liệu
         run: node --test supabase/test/cua-hang.test.mjs
+      - name: Kiểm xóa tài khoản
+        run: node --test supabase/test/xoa-tai-khoan.test.mjs
       - name: Kiểm nhiệm vụ, thắng đầu ngày, quà tân thủ, Pickle Pass trên cơ sở dữ liệu
         run: node --test supabase/test/nhiem-vu-pass.test.mjs

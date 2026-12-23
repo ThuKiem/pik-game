@@ -3,7 +3,7 @@
   "private": true,
   "description": "Vỏ ứng dụng Android/iOS (Capacitor) cho PIK!: chứa sẵn mã web của site/ (chơi được khi không có mạng), thêm rung, nút Quay lại, ẩn thanh trạng thái. Xem docs/capacitor.md.",
   "scripts": {
-    "sync": "cap sync",
+    "sync": "node ../scripts/dong-goi.mjs && cap sync",
     "android": "cap open android",
     "ios": "cap open ios"
   },

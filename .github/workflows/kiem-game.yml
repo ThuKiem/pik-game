@@ -9,4 +9,4 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: node --test src/game.test.cjs src/shop.test.mjs src/doi-*.test.mjs src/sw.test.mjs src/cai-game.test.mjs src/sanh-sport.test.mjs src/tu-do-sport.test.mjs src/world-tour.test.mjs src/world-tour-rewards.test.mjs src/world-tour-tran.test.mjs src/world-tour-ui.test.mjs src/hoc-vien.test.mjs src/ban-dung.test.mjs
+      - run: node --test src/game.test.cjs src/shop.test.mjs src/doi-*.test.mjs src/sw.test.mjs src/cai-game.test.mjs src/sanh-sport.test.mjs src/tu-do-sport.test.mjs src/world-tour.test.mjs src/world-tour-rewards.test.mjs src/world-tour-tran.test.mjs src/world-tour-ui.test.mjs src/hoc-vien.test.mjs src/ban-dung.test.mjs src/tai-khoan.test.mjs src/nhat-ky.test.mjs src/tai-san.test.mjs src/qa-giao-dien.test.mjs src/ve-san.test.mjs src/dong-goi.test.mjs src/nhan-vat.test.mjs src/dink-tien-do.test.mjs src/dong-ho-tran.test.mjs src/vrm-nhanh.test.mjs

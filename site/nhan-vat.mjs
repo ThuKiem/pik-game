@@ -1,0 +1,21 @@
+// Tám nhân vật: tên, tệp mô hình, chỉ số, chiêu. Tách từ index.html (M2, FIX-197), không đổi số liệu.
+// Mã (moon, truu…) nằm trong dữ liệu người chơi, không đổi. Bảng mã và tên: docs/bang-ma-ten.md
+export const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},
+ truu:{name:'Trung',age:'25 tuổi',h:1.75,file:'truu.glb'},
+ lyn:{name:'Hân',age:'10 tuổi',h:1.38,file:'lyn.glb'},
+ su:{name:'Su',age:'6 tuổi',h:1.16,file:'su.glb'},
+ ian:{name:'Lynh',age:'15 tuổi',h:1.60,file:'ian.vrm'},
+ kens:{name:'Hưng',age:'17 tuổi',h:1.70,file:'kens.glb'},
+ minh:{name:'Minh',age:'34 tuổi',h:1.72,file:'minh.glb'},
+ lan:{name:'Lan',age:'35 tuổi',h:1.64,file:'lan.glb'}};
+// character traits (plan: reach, run speed, power, and one special shot each)
+export const TRAIT={
+ truu:{reach:1.12,speed:1.0,power:1.12,win:1,bar:[90,60,90],sp:'thunder',spName:'Thunder Smash',spDesc:'Đầy Hứng khởi: cú Tấn công kế tiếp nhanh hơn 30%.',note:'Tay dài, đánh mạnh nhất'},
+ moon:{reach:1.0,speed:1.03,power:1.0,win:1.4,bar:[65,72,65],sp:'perfect',spName:'Perfect Shot',spDesc:'Dễ Chuẩn hơn. Đầy Hứng khởi: Tấn công hoặc Lob rơi đúng góc xa.',note:'Nhanh, dễ Chuẩn'},
+ lyn:{reach:.90,speed:1.05,power:.93,win:1,vreflex:.75,bar:[54,92,45],sp:'flash',spName:'Flash Volley',spDesc:'Phản xạ lưới nhanh. Đầy Hứng khởi: cú gần lưới cắm chéo góc.',note:'Chạy rất nhanh, vô lê giỏi'},
+ su:{reach:.92,speed:1.16,power:.86,win:1,bar:[35,78,32],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi: cú Dink sát lưới, nảy thấp, đôi khi không đỡ nổi.',note:'Nhỏ nhất, bỏ nhỏ khéo'},
+ ian:{reach:.97,speed:1.04,power:.96,win:1.15,bar:[58,84,55],sp:'speedup',spName:'Speed Up',spDesc:'Đầy Hứng khởi: Tấn công gần lưới tăng tốc vào chỗ trống.',note:'Nhanh, khéo, hay tăng tốc bất ngờ'},
+ kens:{reach:1.08,speed:1.07,power:1.06,win:1,bar:[74,76,76],sp:'rocket',spName:'Rocket Drive',spDesc:'Đầy Hứng khởi: cú Drive kế tiếp rất nhanh, cắm sát vạch cuối.',note:'Toàn diện, ép bóng mạnh từ cuối sân'},
+ // Minh, Lan (Trung duyệt 21/12): chỉ số chốt sau mô phỏng scripts/mo-phong-nhan-vat.mjs (Khó, đấu hai chiều với 6 nhân vật cũ): Minh 51% điểm, Lan 50%
+ minh:{reach:1.07,speed:1.0,power:1.0,win:1.15,bar:[80,60,64],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi: cú chặn gần lưới đẩy bóng sâu cuối sân.',note:'Phòng thủ chắc, chặn lưới vững'},
+ lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi: Volley sát lưới cắm góc, không kịp thì chéo sân.',note:'Khéo léo, đánh góc từ lưới'}};

@@ -38,7 +38,7 @@ export function court(room,Trajectory,events){
   if(k==='seat'&&e.conn)row.conn=e.conn;
   if(k==='control'&&e.controller)row.controller=e.controller;
  }
- let offset=null,best=Infinity,scale=1,seq=-1,ready=false,closed=false,syncing=false;
+ let offset=null,best=Infinity,rtt=0,scale=1,seq=-1,ready=false,closed=false,syncing=false;
  const c={room,duo:true,opp:{name:''},phase:'waiting',left:false,tr:null,score:[0,0],sent:{move:0,hit:0,serve:0},rejects:[],
   now:()=>offset===null?0:ms()*scale+offset,synced:()=>offset!==null,
   move:(x,z)=>send('move',{x:x*c.f,z:z*c.f,t:c.now()}),
@@ -68,6 +68,8 @@ export function court(room,Trajectory,events){
   room.send(type,data);if(type in c.sent)c.sent[type]++;return true;
  }
  const ping=()=>send('ping',{c:ms()});
+ // máy chủ đứng đồng hồ khi tạm dừng hoặc chờ người: lúc chạy lại phải lấy giờ mới ngay, nếu không cú đánh bị từ chối vì "future"
+ function chinhGio(t){if(typeof t!=='number')return;offset=t+(rtt/2-ms())*scale;best=Infinity;for(let i=0;i<3;i++)setTimeout(ping,i*60)}
  const timer=setInterval(ping,600);
  function stop(){closed=true;c.left=true;clearInterval(timer)}
  function on(k,f){room.onMessage(k,m=>{if(!closed)f(m)})}
@@ -107,11 +109,12 @@ export function court(room,Trajectory,events){
   if(ready){events.notice('');restore(m.snapshot);if(m.snapshot.phase==='waiting')room.send('ready3d',{})}ping();
  });
  on('pong',m=>{
-  const t=ms(),r=t-m.c;if(r>best*1.5)return;
+  const t=ms(),r=t-m.c;rtt=r;if(r>best*1.5){best*=1.15;return} // mạng chậm hẳn đi thì vài mẫu sau lại nhận
   best=Math.min(best,r);offset=m.t+(r/2-t)*scale;
  });
  on('snapshot',s=>{if(!ready){if(c.snapshot)c.snapshot=s;return}if(s.seq>=seq)restore(s)});
  for(const k of ['control','seat','serve','launch','assign','point','pause','resume','end','countdown'])on(k,e=>{
+  if(k==='resume'||k==='countdown')chinhGio(e.t);
   if(!ready){if(k==='seat'||k==='control')patchSeat(k,e);return}
   if(e.seq<seq||(e.seq===seq&&k!=='end'))return;
   if(e.seq>seq+1&&!syncing){syncing=true;send('sync',{})}
