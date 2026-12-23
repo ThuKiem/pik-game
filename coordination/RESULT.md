@@ -387,3 +387,5 @@ Trung nhắn lúc 19:43: "Chốt việc 3 và giao cho Claude code". Việc 3 l�
 - 22/12 (sân New York) Trung "gộp". Đã gộp **#193** vào main (fbfc1ca, PIK! v.193) sau CI xanh. World Tour đủ sân riêng cho 8 chặng. Offline 366/400 tệp, 50,6 MB. Chưa thử điện thoại thật.
 - 22/12 (Codex) Trung duyệt gộp #194 (0147625, PIK! v.194). World Tour mẫu C hoàng hôn, dự phòng A đường bay. Tủ đồ viền xanh đồng bộ Cửa hàng. CI 6/6, kiểm tra sảnh chính thức trên Chrome 4 kích thước và mở Tủ đồ. Chưa thử điện thoại thật.
 - (Codex) Trung duyệt gộp #196 (53bcbc5, PIK! v.196). Thêm 11 bộ phối màu miễn phí trong Tủ đồ cho 8 nhân vật. CI 6/6, kiểm tra chọn và lưu cả 11 bộ trên Lan bằng Chrome trên production. Chưa thử điện thoại thật.
+
+- 23/12 08:55 (Claude Code) NHẬN **FIX-197** (#202) theo lệnh Trung lúc 08:49. Gốc main 49af7f5 (v.203, đã gộp #198–#201 Học viện và #203 nhiệm vụ ngày). Bắt đầu đợt 01 (T1, M1), nhánh `claude/fix-t1-m1-ban-dung`. Bảng theo dõi: `docs/qa/theo-doi-fix-pik.md` trong PR đợt 01. Mỗi đợt một PR, không tự gộp, không đụng Supabase thật và nhánh claude/cua-hang-moi.
