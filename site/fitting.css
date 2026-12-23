@@ -511,6 +511,8 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 }
 /* Ảnh món có sẵn nền và bệ, phải giữ tỷ lệ 1,32: phóng cho kín bề ngang, phần bệ ở dưới nằm sau tên. */
 #locker .lk-o .wd-art{position:absolute;top:0;left:50%;width:max(100cqw,132cqh - 10px);max-width:none;aspect-ratio:1.32;transform:translateX(-50%);background-color:#fdf8ea;background-repeat:no-repeat}
+/* Máy nhỏ, ô thấp: thu hình để thấy trọn món trên tên, mép hình hòa vào nền kem của ô. */
+@container (max-height:48px){#locker .lk-o .wd-art:not(.hinh,.cong){width:calc(132cqh - 9px);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}}
 #locker .lk-o .wd-art:is(.hinh,.cong){inset:0;width:auto;aspect-ratio:auto;transform:none}
 #locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 17px);object-fit:contain}
 #locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:5px 0 2px;background:linear-gradient(#fdf8ea00,#fdf8eaeb 6px);font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
