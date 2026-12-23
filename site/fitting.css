@@ -511,8 +511,8 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 }
 /* Ảnh món có sẵn nền và bệ, phải giữ tỷ lệ 1,32: phóng cho kín bề ngang, phần bệ ở dưới nằm sau tên. */
 #locker .lk-o .wd-art{position:absolute;top:0;left:50%;width:max(100cqw,132cqh - 10px);max-width:none;aspect-ratio:1.32;transform:translateX(-50%);background-color:#fdf8ea;background-repeat:no-repeat}
-/* Máy nhỏ, ô thấp: thu hình để thấy trọn món trên tên, mép hình hòa vào nền kem của ô. */
-@container (max-height:48px){#locker .lk-o .wd-art:not(.hinh,.cong){width:calc(132cqh - 9px);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}}
+/* Ô dẹt (máy nhỏ, máy tính bảng): thu hình để thấy trọn món trên tên, mép hình hòa vào nền kem của ô. */
+@container (min-aspect-ratio:27/20){#locker .lk-o .wd-art:not(.hinh,.cong){width:calc(132cqh - 9px);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}}
 #locker .lk-o .wd-art:is(.hinh,.cong){inset:0;width:auto;aspect-ratio:auto;transform:none}
 #locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 17px);object-fit:contain}
 #locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:5px 0 2px;background:linear-gradient(#fdf8ea00,#fdf8eaeb 6px);font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
@@ -520,7 +520,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker .lk-o .trong .ten{background:none}
 #locker .lk-o .cong{background:linear-gradient(#a9bfdc,#a9bfdc) 50% calc(50% - 7px)/14px 2px no-repeat,linear-gradient(#a9bfdc,#a9bfdc) 50% calc(50% - 7px)/2px 14px no-repeat}
 #locker.sp-sub .lk-hero .lk-o button.chon{border-color:var(--nut-chanh);box-shadow:0 0 0 1.5px var(--nut-chanh)}
-#locker.sp-sub .lk-hero .lk-o button.trying{border:2px dashed #6fe3ff;background:#0f4460}
+#locker.sp-sub .lk-hero .lk-o button.trying{border:2px dashed #6fe3ff;background:linear-gradient(#fdf8ea,#fdf8ea) padding-box,#0f4460 border-box}
 #locker.sp-sub .lk-hero .lk-o button:focus-visible{outline:3px solid #80e6eb;outline-offset:1px}
 /* Nhân vật nằm giữa hai hàng, không bị ô che */
 #locker.sp-sub .lk-hero .fit-art{width:calc(100% - 2*clamp(68px,18cqw,108px) - 14px);transform:none}
