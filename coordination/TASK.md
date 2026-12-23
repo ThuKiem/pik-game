@@ -10,8 +10,8 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
 
 **Thứ tự**
 
-1. Dọn nền. Chuỗi FIX-197 (#204, #206–#218, #222) và #224, #226–#228, #230 đã vào bản chính, v.230. Còn [#229](https://github.com/ThuKiem/pik-game/pull/229) (Tủ đồ, Cửa hàng; một phiên khác vẫn đẩy commit lúc 20:42) và [#223](https://github.com/ThuKiem/pik-game/pull/223) chờ Trung gộp.
-2. Mẫu nhân vật Lan ở [#225](https://github.com/ThuKiem/pik-game/pull/225), chờ Trung duyệt trước khi nhân rộng. Chỉ thay đầu và tóc, giữ thân và mặt nạ trang phục. Đã ghép thử với #229 ở 7be3843: 392/392 bài kiểm thử, 67/67 mục giao diện. Hai PR chỉ vướng dòng số phiên bản và danh sách ngoại tuyến.
+1. Dọn nền. Xong: chuỗi FIX-197, #224, #226–#232 đã vào bản chính, v.232. Còn [#223](https://github.com/ThuKiem/pik-game/pull/223) chờ Trung gộp.
+2. Mẫu nhân vật Lan ở [#225](https://github.com/ThuKiem/pik-game/pull/225), chờ Trung duyệt và gộp. Đã đưa bản chính v.232 vào (273a28a): kiểm thử đạt hết, 92/92 mục giao diện, 10/10 hiệu ứng. Ảnh đầu Su ba góc đã tạo bằng Gemini, chưa dùng lượt Tripo.
 3. Sáu nhân vật còn lại, Su trước. Giảm nhẹ Lynh sau khi có tệp xuất lại đúng quyền.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
