@@ -1,7 +1,7 @@
-# Vẽ nền sảnh, Tủ đồ và Cửa hàng: thảm cỏ xanh trước hàng rào, không có sân, vạch hay lưới.
-# Dùng: python3 scripts/ve-san-sanh.py <tranh gốc 1024x1536> <thư mục ra>
-#   park-sun.webp        tranh dọc 1024x1536, cho khung đứng
-#   park-sun-ngang.webp  tranh ngang 1880x1152, cho khung rộng
+# Vẽ nền Tủ đồ và Cửa hàng: thảm cỏ xanh trước hàng rào, không có sân, vạch hay lưới.
+# Dùng: python3 scripts/ve-nen-co.py <tranh gốc 1024x1536> <thư mục ra>
+#   co-dung.webp   tranh dọc 1024x1536, cho khung đứng
+#   co-ngang.webp  tranh ngang 1880x1152, cho khung rộng
 # Tranh gốc: git show 01fcfae:site/san/park-sun.webp. Trời, cây và hàng rào lấy từ đó. Cần opencv-python-headless, numpy, pillow.
 import sys
 from pathlib import Path
@@ -46,7 +46,7 @@ def luu(a, ten):
 # --- Tranh dọc ---
 doc = goc.copy()
 doc[RAO:] = mat_co(1024, 1536, RAO, 715, BONG)
-chan_rao(doc, RAO); luu(doc, 'park-sun.webp')
+chan_rao(doc, RAO); luu(doc, 'co-dung.webp')
 
 # --- Tranh ngang: nối thêm các ô rào giữa hai cây, mép nối nằm sau cột rào ---
 CAT = 130                         # bỏ bớt trời phía trên
@@ -104,5 +104,5 @@ b = np.zeros((258, RONG), np.float32)
 mem = np.clip(np.linspace(3, 0, 560), 0, 1)
 b[:, :560] = cv2.resize(BONG[:, :512], (560, 258)) * mem; b[:, -560:] = cv2.resize(BONG[:, 512:], (560, 258)) * mem[::-1]
 ngang[DAT:] = mat_co(RONG, CAO, DAT, 585, b)
-chan_rao(ngang, DAT); luu(ngang, 'park-sun-ngang.webp')
+chan_rao(ngang, DAT); luu(ngang, 'co-ngang.webp')
 print('tranh ngang', RONG, 'x', CAO)

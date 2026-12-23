@@ -150,7 +150,7 @@ main:has(#fitArt) #locker span{color:#ebffca}
 #locker #lkToShop svg{stroke:#ffc83d}
 #locker #lkToShop svg circle{fill:#ffc83d}
 main:has(#fitArt) .preview-stage,#locker:has(.lk-mau) .lk-hero{
- background:linear-gradient(180deg,#132e5305 50%,#08263b14 82%,#04183352),url(san/park-sun-ngang.webp) center/cover no-repeat;
+ background:linear-gradient(180deg,#132e5305 50%,#08263b14 82%,#04183352),url(san/co-ngang.webp) center/cover no-repeat;
  box-shadow:inset 0 0 0 1px #b8e9ff35,inset 0 -10px 30px #02142624;
  border-radius:14px
 }
@@ -186,7 +186,7 @@ main:has(#fitArt) nav button[aria-pressed=true],#locker .wd .wd-slots button[ari
 /* Khung đứng dùng tranh dọc, khung rộng dùng tranh ngang. Không kéo giãn tranh. */
 @media(orientation:landscape) and (min-height:611px){
  main:has(#fitArt) .preview-stage,#locker:has(.lk-mau) .lk-hero{
-  background-image:linear-gradient(180deg,#132e5305 50%,#08263b14 82%,#04183352),url(san/park-sun.webp)
+  background-image:linear-gradient(180deg,#132e5305 50%,#08263b14 82%,#04183352),url(san/co-dung.webp)
  }
 }
 

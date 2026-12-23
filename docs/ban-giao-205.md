@@ -17,19 +17,18 @@ Mã ở 967eabe, ghép bản chính v.222 ở 8b34094. Trung xem ảnh từng l�
 - **Tủ đồ:** Đang dùng có nhãn và viền chanh, Đang thử viền nét đứt xanh dương. Thử món chưa có thì thanh dưới nhân vật hiện tên, giá 7 ngày, Bỏ thử và Thuê. Nút Thuê mở đúng món ở Cửa hàng.
 - **Cửa hàng:** khung nhân vật rộng hết ngang, không có khung chữ hay hình món bên cạnh. Tên món xem ở thẻ đang chọn và câu xác nhận.
 - **Chung:** không thanh cuộn, vẫn vuốt và lăn chuột được. Nút phẳng, không gờ đáy. Tên món lấy từ `itemName` trong `site/shop-art.mjs`, ID giữ nguyên. Giá không ngắt dòng.
-- **Nền:** thảm cỏ xanh, không sân, không vạch, không lưới, dùng cho sảnh, Tủ đồ, Cửa hàng và các màn khác có tranh này. Khung đứng dùng `site/san/park-sun.webp`, khung rộng dùng `site/san/park-sun-ngang.webp`. Vẽ lại bằng `scripts/ve-san-sanh.py`. Trong trận chỉ dùng phần trời và cây phía trên nên không đổi.
+- **Nền:** Tủ đồ và Cửa hàng là thảm cỏ xanh, không sân, không lưới. Khung đứng dùng `site/san/co-dung.webp`, khung rộng dùng `site/san/co-ngang.webp`, vẽ lại bằng `scripts/ve-nen-co.py`. Sảnh dùng sân pickleball của PR #228 (Trung chọn sau khi mở PR #229), nên nhánh này không sửa `park-sun.webp` hay nền sảnh.
 
 Kiểm trên 8b34094 bằng Node và Chromium trong container: 307/307 bài mã (`node --test src/*.test.cjs src/*.test.mjs`), `kiem-giao-dien.mjs` chuc-nang 32/32 và co-man 35/35 ở 7 cỡ màn, `kiem-sanh-sport.mjs` đạt tất cả. Chưa chạy PIK69=1, chưa thử điện thoại thật.
 
 Việc tồn:
 
-- Sảnh ở 2560×1440: nhân vật đứng cao, chân ngang hàng rào vì chiều cao nhân vật bị giới hạn.
 - Hai chỗ cùng tên "Vợt" trong Tủ đồ (vợt có chỉ số và hình vợt). Trung chưa chọn sửa.
 - Bộ đồ trên nhân vật chỉ đổi màu áo quần, không đổi kiểu cắt may như ảnh món. Muốn khác phải vẽ thêm tranh.
 
 ## Ghép với bản chính
 
-Nhánh đã có bản chính v.224, kiểm lại sau khi ghép: 307/307 bài mã, 32/32, 35/35 và bộ kiểm sảnh đều đạt. PR #228 cũng sửa `park-sun.webp` và nền sảnh thành sân pickleball có lưới, ngược với nền cỏ Trung duyệt ở đây. Hỏi Trung chọn trước khi gộp cả hai. Lần ghép sau, nếu xung đột `site/tai-nguyen.json` thì chạy lại `node scripts/tai-nguyen.mjs`. Khi mở PR, đổi `appVer` trong `site/index.html` thành số PR. Chờ Trung quyết định gộp.
+Nhánh đã có bản chính v.224, kiểm lại sau khi ghép: 307/307 bài mã, 32/32, 35/35 và bộ kiểm sảnh đều đạt.
 
 ## Xem nhanh hai màn không cần WebGL
 
