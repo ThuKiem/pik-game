@@ -172,7 +172,7 @@ export function createFx(g) {
   let placeT = 0;
   function place(dt) {
     if ((placeT -= dt) > 0) return; placeT = .5; const c = g.near[0].getBoundingClientRect(), b = g.near[1].getBoundingClientRect(), o = stk.offsetParent || stk.parentNode, h = o.getBoundingClientRect(); if (!c.width || !b.width) { placeT = 0; stk.style.visibility = 'hidden'; return; }
-    const z = stk.offsetWidth ? stk.getBoundingClientRect().width / stk.offsetWidth : 1, st = stk.style; st.visibility = ''; st.right = 'auto'; st.left = (c.left - h.left) / z - o.clientLeft + 'px'; st.top = (b.top - h.top) / z - o.clientTop + 'px'; stk.btn.style.width = c.width / z + 'px'; stk.btn.style.height = c.height / z + 'px';
+    const z = o.offsetWidth ? h.width / o.offsetWidth : 1, /* tỉ lệ lấy từ khung cha: lấy từ chính nút thì số làm tròn làm nút rung 1 px */ st = stk.style; st.visibility = ''; st.right = 'auto'; st.left = (c.left - h.left) / z - o.clientLeft + 'px'; st.top = (b.top - h.top) / z - o.clientTop + 'px'; stk.btn.style.width = c.width / z + 'px'; stk.btn.style.height = c.height / z + 'px';
   }
   function say(s) { if (coolT > 0) return; bubble?.remove(); bubble = document.createElement('div'); bubble.id = 'stkB'; bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-label', s.name); bubble.append(stickerFace(s, 64)); g.layer.append(bubble); sayT = 2.2; coolT = 4; }
   function stepStickers(dt, s) {

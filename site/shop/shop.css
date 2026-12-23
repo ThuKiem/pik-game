@@ -257,3 +257,20 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
  #viewer{height:76px}
  .preview-stage{min-height:76px}
 }
+
+/* Tìm và lọc: nằm trên lưới, lưới cuộn riêng bên dưới. */
+#list{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--shop-gap);min-width:0;min-height:0}
+#tools{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:6px;margin:0}
+#tools :is(input,select){width:100%;min-width:0;min-height:var(--shop-tap);box-sizing:border-box;padding:4px 8px;border:1px solid var(--t-hair-2);border-radius:10px;background:#0d2038;color:var(--t-txt);font:600 13px/1.25 "Be Vietnam Pro",sans-serif;text-overflow:ellipsis}
+#tools input{font-size:16px}
+#tools input::placeholder{color:#9db4d0}
+#tools :is(input,select):focus-visible{outline:2px solid var(--t-lime);outline-offset:1px}
+#status button,.empty button{display:inline-block;margin:4px 0 0 4px;padding:4px 14px}
+@media(max-width:719px) and (orientation:portrait),(max-width:539px){
+ section{grid-template-rows:minmax(0,max-content) minmax(190px,1fr)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #list{gap:4px}
+ #tools :is(input,select){min-height:36px;padding:2px 6px;font-size:12px}
+ #tools input{font-size:16px}
+}

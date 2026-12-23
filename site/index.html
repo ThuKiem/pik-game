@@ -7052,57 +7052,27 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
    focusKit=id;S8.tab='mau';S8.msg='';lkBack='home';show('locker');
   }
  };
- TABS8.find(t=>t[0]==='mau')[1]='Bộ đồ';
+ TABS8.find(t=>t[0]==='mau')[1]='Ngoại hình';
  const originalMau=renderMau;
  renderMau=function(){
   originalMau();
   const box=$('lkGrid').querySelector('.lk-mau'),key=pick.me,owner=walUid();
   const panel=document.createElement('section');
   box.prepend(panel);
-  const heading=document.createElement('h4'),go=document.createElement('button');
-  heading.textContent='Trang phục thi đấu · '+CH[key].name;
-  go.textContent='Cửa hàng';go.onclick=()=>$('hShop').click();
-  heading.append(go);
-  const note=document.createElement('div');
-  note.className='muted';note.style.fontSize='13px';
-  panel.append(heading,note);
-  if(!owner){note.textContent='Đăng nhập để dùng trang phục đã mua hoặc thuê.';return}
-  note.textContent='Đang kiểm tra tủ đồ…';
-  const active=()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid();
-  const retry=()=>{
-   if(!active())return;
-   note.textContent='Chưa tải được tủ đồ. ';
-   const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>renderLocker();note.append(b);
-  };
-  loadWardrobe().then(async w=>{
-   if(!await w.refresh(true))return retry();
-   if(!active())return;
-   const selected=w.selected(key),wearing=w.status(selected).allowed?selected:null;
-   note.textContent='Chọn bộ để mặc khi vào trận. Chọn lại để tháo và dùng màu cũ.';
-   const grid=document.createElement('div');
-   grid.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px';
-   panel.append(grid);
-   w.outfits.forEach(({id,name},i)=>{
-    const b=document.createElement('button'),pic=document.createElement('div'),label=document.createElement('small');
-    const on=id===wearing,st=w.status(id);
-    b.type='button';b.disabled=!st.allowed;b.setAttribute('aria-pressed',String(on));
-    b.style.cssText='min-width:0;padding:4px 4px 8px;border-radius:12px;background:#172b48;color:white;font:bold 13px system-ui;border:2px solid '+(on?'#c5fc42':id===focusKit?'#80e6eb':'#304963');
-    const x=[266,687,1107][i%3],y=i<3?202:553,width=409.2;
-    pic.style.cssText='aspect-ratio:1.32;border-radius:8px;margin:0 auto 5px;max-width:165px;background:url(./shop/02-trang-phuc.png) '+(x-width/2)/(1344-width)*100+'% '+(y-155)/446*100+'% / '+134400/width+'% auto';
-    label.style.cssText='display:block;margin-top:4px;color:'+(on?'#c5fc42':'#b7cee8');
-    label.textContent=(on?'Đang mặc · ':'')+st.label;
-    b.append(pic,name,label);
-    b.onclick=()=>{
-     if(!active())return;
-     if(w.equip(key,on?null:id))focusKit=null;
-     renderLocker();
-    };
-    grid.append(b);
-   });
-   if(wearing){
-    for(const sibling of [...box.children])if(sibling!==panel)sibling.remove();
-   }
-  }).catch(retry);
+  if(!owner){
+   const heading=document.createElement('h4'),go=document.createElement('button'),note=document.createElement('div');
+   heading.textContent='Ngoại hình · '+CH[key].name;go.textContent='Cửa hàng';go.onclick=()=>$('hShop').click();heading.append(go);
+   note.className='muted';note.style.fontSize='13px';note.textContent='Đăng nhập để dùng đồ đã mua hoặc thuê.';
+   panel.append(heading,note);return;
+  }
+  const fail=()=>{panel.textContent='Chưa mở được phần Ngoại hình. ';const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>renderLocker();panel.append(b)};
+  Promise.all([loadWardrobe(),import('./wardrobe-ui.mjs')]).then(([w,ui])=>{
+   if(focusKit){ui.focusItem(focusKit);focusKit=null}
+   return ui.renderWardrobe(panel,{w,key,name:CH[key].name,
+    active:()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid(),
+    siblings:()=>[...box.children].filter(e=>e!==panel),
+    goShop:id=>{pane.focusItem=id||null;$('hShop').click()}});
+  }).catch(fail);
  };
  window.__pik.wear={now:()=>worn,dresser:()=>dresser,fx:()=>fx};
  const FXS=['vet','cham','mung','giao','intro','sticker'];

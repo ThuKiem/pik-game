@@ -1,14 +1,14 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 53639943,
- "so_tep": 394,
- "bam_ds": "167b1304807cf883",
+ "byte": 53652140,
+ "so_tep": 396,
+ "bam_ds": "13d8767f61b70a4e",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["cosmetics-3d.mjs",28197,"2c3f92340c3ab8ac"],
-  ["cosmetics-fx.mjs",19590,"98e35328ddf8e3bf"],
+  ["cosmetics-fx.mjs",19662,"f8a8d8f0f7b093ad"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",719152,"a587df81992ada66"],
+  ["./",717706,"15ddd947936a93bc"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2169,"4d3b3170cf580642"],
   ["neon-v2.mjs",10449,"bf0f518aa9a19a8b"],
@@ -17,6 +17,8 @@
   ["park-art.mjs",10135,"43f8fe775a2cec25"],
   ["san-tranh.mjs",5768,"d1c6916ac8190b31"],
   ["sanh-sport.mjs",7551,"ddb8332796059f79"],
+  ["shop-art.mjs",2345,"65cdb918c120e78e"],
+  ["wardrobe-ui.mjs",11171,"69aed09eb7d2bd16"],
   ["wardrobe.mjs",7521,"45f04045ca4aeb53"],
   ["world-tour-app.mjs",1042,"79ac72a5e9648589"],
   ["world-tour-rewards.mjs",15600,"6a94cfeda27fe0b1"],
@@ -396,7 +398,7 @@
   ["sport-man-con.css",43359,"45da8911b09a18a3"],
   ["sport-tran-dau.css",39969,"80b5a05ea1610461"],
   ["sport-trang-phu.css",6173,"3a7da27556a2cf8f"],
-  ["sport-ui.css",37024,"9a632f7d6863744e"],
+  ["sport-ui.css",37079,"06a47c5e7cb7ffa6"],
   ["world-tour-ui.css",36930,"c9039a2bcee0ada1"]
  ]
 }
