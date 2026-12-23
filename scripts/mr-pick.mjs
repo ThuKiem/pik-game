@@ -43,7 +43,20 @@ if(env.CHECK){
  const subset=jobs.filter(j=>j.stage==='verify'&&j.seed%100===20+ids.indexOf(j.me==='mrpick'?j.ai:j.me)%4);
  jobs.splice(0,jobs.length,...subset);
 }
-const file=env.OUT||'mr-pick.jsonl', key=j=>[j.stage,j.v,j.level,j.seed,j.me].join('/');
+if(env.LOCKER){
+ if(env.PICK||env.CHECK||env.FULL||env.FRESH||!env.OUT?.endsWith('loi-choi-9.jsonl'))throw Error('LOCKER cần OUT riêng');
+ jobs.length=0;
+ const roster=[...ids,'mrpick'];
+ for(const [x,me] of roster.entries()){
+ const foes=roster.filter(k=>k!==me);
+ for(let i=0;i<8;i++){
+ const ai=foes[i],seed=80000+x*100+i;
+ for(const playstyle of ['allcourt','banger','dinker','speedster'])for(const paddle of ['balanced','power','control'])
+ jobs.push({stage:'locker',v:'D',level:20,me,ai,seed,rules:(i+x)%2?'fast':'std',giao:((i+x)>>1)%2,playstyle,paddle});
+ }
+ }
+}
+const file=env.OUT||'mr-pick.jsonl', key=j=>[j.stage,j.v,j.level,j.seed,j.me,j.playstyle,j.paddle].filter(x=>x!==undefined).join('/');
 const done=new Set(existsSync(file)?readFileSync(file,'utf8').trim().split(/\r?\n/).filter(Boolean).map(x=>key(JSON.parse(x))):[]);
 if(env.PICK&&!env.CHECK)for(const j of jobs)if(['double','verify'].includes(j.stage)){
  for(const prior of done)if(prior.startsWith(j.stage+'/')&&!prior.startsWith([j.stage,j.v,j.level,''].join('/')))throw Error('PICK đã đổi, cần tệp OUT mới');
@@ -82,6 +95,10 @@ edit('window.__pik.sim=async o=>{',`window.__pik.sim=async o=>{
  mpLog={points:[0,0],returns:0,chances:0,activations:0,resetRallies:0,resetWins:0,attacks:0,underPressure:0,saved:0};`);
 edit('return{score:score.slice(),over:state===', 'return{...mpLog,score:score.slice(),over:state===');
 edit('(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log(\'DBG\'', "window.mpReady=true;console.log('DBG'");
+if(env.LOCKER)edit('await startMatch();const t0=now;',`await startMatch();
+ const expected=buildShift(o.build);
+ if(P.C.key!==o.me||AI.C.key!==o.ai||Object.keys(expected).some(k=>Math.abs(P.T.shift[k]-expected[k])>1e-7||AI.T.shift[k]!==0))throw Error(JSON.stringify([o,P.T.shift,AI.T.shift]));
+ mpLog.shift=P.T.shift;const t0=now;`);
 if(!env.FULL){
  // Chỉ cập nhật tư thế tại tiếp xúc và nhả bóng. Giữ nhịp di chuyển, va chạm, vật lý 60 Hz.
  edit('A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.vrm)vrmTick(A,dt);else if(A.C.dau)dauTick(A,dt)',`A.mixer.update(dt);
@@ -110,7 +127,7 @@ async function worker(){
  const r=await page.evaluate(async o=>{
  let a=o.seed;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
  const {dai,...r}=await window.__pik.sim(o);return r;
- },{...j,params:variants[j.v],diff:'hard',dbl:!!j.mate,steps:160000,build:{playstyle:'allcourt',paddle:'balanced'}});
+ },{...j,params:variants[j.v],diff:'hard',dbl:!!j.mate,steps:160000,build:{playstyle:j.playstyle||'allcourt',paddle:j.paddle||'balanced'}});
  if(!r.over||Object.keys(r.kinds).length<2||r.points[0]+r.points[1]!==r.rallies)throw Error(JSON.stringify({j,r}));
  appendFileSync(file,JSON.stringify({...j,...r})+'\n');
  if(++count%20===0)console.error(count,new Date().toISOString());
