@@ -24,3 +24,7 @@ Script tự bỏ qua khóa stage/v/level/seed/me đã lưu. Không chạy hai ti
 - Chế độ nhanh giữ bước 60 Hz, bỏ camera, hiệu ứng giao diện và chỉ đồng bộ tư thế ở gần thời điểm nhả bóng và chạm vợt. Dùng để sàng lọc. Seed giúp đối chiếu, không bảo đảm tái lập tuyệt đối do trạng thái trang dùng chung. Đổi mô hình thật phải đo lại.
 - points là số pha thắng mỗi bên. resetWins/resetRallies tính mỗi pha có kích hoạt một lần. saved/underPressure là số pha thắng khi đối thủ từng Drive/Smash, không phải tỷ lệ đỡ từng cú. Trong đôi là kết quả cả đội. Trường áp lực không dùng cho nhóm base.
 
+## Nhật ký
+
+- Đã hoàn tất 336 trận đối chứng. Chạy `node scripts/mr-pick-report.mjs` để kiểm tra khóa trùng, cặp đảo chiều, kết quả từng pha và các nhóm đã có. Chỉ kết luận khi các nhóm chạy đủ.
+- Chạy thăm dò 4 trận A cùng seed 20000–20001 với đủ hoạt ảnh cho tỷ số khác chế độ nhanh. Không cộng các trận thăm dò vào bộ chính. Cần đối chiếu thêm sau khi chọn ứng viên.
