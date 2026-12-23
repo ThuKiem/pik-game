@@ -16,6 +16,7 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
    - [#242](https://github.com/ThuKiem/pik-game/pull/242) đầu mới cho Moon, Hân, Hưng, Trung, Minh.
    - [#243](https://github.com/ThuKiem/pik-game/pull/243) tranh 2D của Lynh ở mọi màn.
    - [#244](https://github.com/ThuKiem/pik-game/pull/244) gỡ thư viện VRM.
+   - [#245](https://github.com/ThuKiem/pik-game/pull/245) bài thử APK hết báo hỏng nhầm trên Android 11. Game không đổi.
 3. Dựng lại đầu Lan bằng gói Pro, vì khối hiện tại tạo lúc còn gói miễn phí.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
