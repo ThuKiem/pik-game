@@ -58,3 +58,21 @@ for(const s of ['double','verify']){
  line('Ghế gần',a.filter(r=>r.me==='mrpick'));line('Ghế xa',a.filter(r=>r.ai==='mrpick'));
  console.log('\nTổng '+a.reduce((n,r)=>n+r.activations,0)+' lần kích hoạt trong '+a.reduce((n,r)=>n+r.resetRallies,0)+' pha.');
 }
+if(rows.length===2000){
+ console.log('\n## Độ bất định\n\nKhoảng Wilson 95% tham khảo cho tỷ lệ thắng trận. Các trận đổi ghế dùng chung seed nên giả định độc lập chỉ gần đúng.\n');
+ for(const stage of ['verify','double']){
+ const a=group('stage',stage),n=a.length,z=1.96,p=a.filter(r=>(r.me==='mrpick')===(r.score[0]>r.score[1])).length/n;
+ const mid=(p+z*z/(2*n))/(1+z*z/n),rad=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/(1+z*z/n);
+ console.log('- '+(stage==='verify'?'Đơn':'Đôi')+' từ '+pct(mid-rad,1)+' đến '+pct(mid+rad,1)+'.');
+ }
+ const full=process.argv[3];
+ if(full){
+ const f=readFileSync(full,'utf8').trim().split(/\r?\n/).map(x=>JSON.parse(x));
+ assert.equal(f.length,16);assert.equal(new Set(f.map(r=>r.me+'/'+r.seed)).size,16);
+ const small=f.map(r=>seen.get([r.stage,r.v,r.level,r.seed,r.me].join('/')));
+ assert(small.every((r,i)=>r&&r.ai===f[i].ai&&r.rules===f[i].rules&&r.giao===f[i].giao));
+ head('Kiểm tra riêng cùng 16 lượt, không cộng thêm vào 2.000 trận');
+ line('Nhanh',small);line('Đủ hoạt ảnh',f);
+ console.log('\nCó '+f.filter((r,i)=>(r.score[0]>r.score[1])===(small[i].score[0]>small[i].score[1])).length+'/16 trận cùng bên thắng. Mẫu này chỉ để phát hiện sai khác giữa hai cách chạy.');
+ }
+}
