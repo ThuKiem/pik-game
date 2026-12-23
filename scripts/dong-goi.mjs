@@ -3,6 +3,7 @@
 //   node scripts/dong-goi.mjs          rồi trong app/: npx cap sync
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), SITE = path.join(GOC, 'site'), RA = path.join(GOC, 'app/www');
@@ -22,6 +23,10 @@ export function chia() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { giu, bo, tong } = chia(); fs.rmSync(RA, { recursive: true, force: true });
   for (const f of giu) { fs.mkdirSync(path.dirname(path.join(RA, f)), { recursive: true }); fs.copyFileSync(path.join(SITE, f), path.join(RA, f)); }
+  // ghi bản web và commit vào gói để biết APK dựng từ đâu
+  let commit = process.env.GITHUB_SHA || ''; if (!commit) try { commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: GOC, encoding: 'utf8' }).trim(); } catch {}
+  const v = +(/id="appVer">PIK! v\.(\d+)/.exec(fs.readFileSync(path.join(SITE, 'index.html'), 'utf8')) || [])[1] || 0;
+  fs.writeFileSync(path.join(RA, 'ban-dung.json'), JSON.stringify({ v, commit }) + '\n');
   const b = bo.reduce((s, x) => s + x.byte, 0), mb = n => (n / 1e6).toFixed(2) + ' MB';
   console.log(`app/www: ${giu.length} tệp, ${mb(tong - b)} (site/ ${mb(tong)}, bớt ${mb(b)})`); for (const x of bo) console.log(`  bỏ ${x.f} ${x.byte} byte: ${x.lyDo}`);
 }
