@@ -27,23 +27,23 @@ const PARTS = {
     await f.locator('#lockerItem').waitFor(); let u = srv.user(uid); const cost = 5000 - u.stars;
     R.check('bấm Xác nhận ba lần chỉ trừ Sao một lần', buys(srv).length === 1 && u.inv['vot-la-dua'].rentPaid === cost, { lan: buys(srv).length, cost });
     // Mất phản hồi: máy chủ đã ghi, thử lại dùng đúng khóa cũ
-    await choose(f, 'mu bucket', 'mu-bucket'); const before = u.stars, n0 = buys(srv).length; srv.drop = 1;
+    await choose(f, 'giay trang tinh', 'giay-trang-tinh'); const before = u.stars, n0 = buys(srv).length; srv.drop = 1;
     await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); await page.waitForTimeout(1500);
     if (!await f.locator('#lockerItem').isVisible() || buys(srv).length === n0 + 1) { if (!await f.locator('#confirmYes').isVisible()) await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); }
     await page.waitForTimeout(1200); const tries = buys(srv).slice(n0);
-    R.check('mất phản hồi rồi thử lại: cùng khóa, chỉ trừ một lần', tries.length >= 2 && new Set(tries.map(t => t[2].p_key)).size === 1 && before - u.stars === u.inv['mu-bucket'].rentPaid, { lan: tries.length, tru: before - u.stars, thue: u.inv['mu-bucket'].rentPaid });
+    R.check('mất phản hồi rồi thử lại: cùng khóa, chỉ trừ một lần', tries.length >= 2 && new Set(tries.map(t => t[2].p_key)).size === 1 && before - u.stars === u.inv['giay-trang-tinh'].rentPaid, { lan: tries.length, tru: before - u.stars, thue: u.inv['giay-trang-tinh'].rentPaid });
     // Món vừa mua mở đúng trong Tủ đồ, mặc được ngay (kho chung)
-    await f.locator('#lockerItem').click(); await page.locator('.wd-grid button[data-id="mu-bucket"]').waitFor();
-    R.check('món vừa thuê có ngay trong Tủ đồ', /Còn \d+ ngày/.test(await page.locator('.wd-grid button[data-id="mu-bucket"]').innerText()));
-    await page.locator('.wd-grid button[data-id="mu-bucket"]').click();
+    await f.locator('#lockerItem').click(); await page.locator('.wd-grid button[data-id="giay-trang-tinh"]').waitFor();
+    R.check('món vừa thuê có ngay trong Tủ đồ', /Còn \d+ ngày/.test(await page.locator('.wd-grid button[data-id="giay-trang-tinh"]').innerText()));
+    await page.locator('.wd-grid button[data-id="giay-trang-tinh"]').click();
     // Hai máy cùng mua một món
     const b = await openGame(env, srv, { uid, seed: { pik_equip: await page.evaluate(() => JSON.parse(localStorage.getItem('pik_equip'))) } });
     b.page.setDefaultTimeout(12000);
     R.check('máy thứ hai thấy cùng số Sao', (await b.page.evaluate(() => document.querySelector('#acc')?.hidden !== false)), 'hộp chọn tiến độ hiện ra');
-    f = await shopOf(page); const g = await shopOf(b.page); await choose(f, 'kinh', 'kinh-the-thao'); await choose(g, 'kinh', 'kinh-the-thao');
+    f = await shopOf(page); const g = await shopOf(b.page); await choose(f, 'giay may trang', 'giay-may-trang'); await choose(g, 'giay may trang', 'giay-may-trang');
     for (const s of [f, g]) { await s.locator('.terms button').nth(2).click(); await s.locator('#buyBtn').click(); await s.locator('#confirmYes').waitFor(); }
     const s0 = u.stars; await Promise.all([f, g].map(s => s.locator('#confirmYes').click())); await page.waitForTimeout(1500);
-    R.check('hai máy cùng mua đứt: chỉ một bên bị trừ', u.inv['kinh-the-thao'].permanent && s0 - u.stars === u.inv['kinh-the-thao'].rentPaid, { tru: s0 - u.stars, ghi: u.inv['kinh-the-thao'] });
+    R.check('hai máy cùng mua đứt: chỉ một bên bị trừ', u.inv['giay-may-trang'].permanent && s0 - u.stars === u.inv['giay-may-trang'].rentPaid, { tru: s0 - u.stars, ghi: u.inv['giay-may-trang'] });
     // Thiếu Sao
     u.stars = 5; u.rev++; await page.locator('#shopPreview').evaluate(e => e.contentWindow.location.reload()); await f.locator('#grid .item, #grid .empty').first().waitFor(); await page.waitForTimeout(600);
     await choose(f, 'vot song', 'vot-song-dien'); const n1 = buys(srv).length;
@@ -70,14 +70,14 @@ const PARTS = {
     R.check('đổi máy: không có lỗi trang', !a.errs.length && !context.errs.length, [a.errs, context.errs]); await a.context.close(); await context.context.close();
   },
   async 'het-han'() {
-    let lech = 0; const srv = fakeServer({ now: () => Date.now() + lech }), uid = 'kho-hh', wear = { vot: 'vot-lua', dau: 'mu-bucket', vet: 'vet-lua' };
-    srv.give(uid, 'vot-lua', { expiresAt: Date.now() + 90000, rentPaid: 10 }); srv.give(uid, 'mu-bucket'); srv.give(uid, 'vet-lua', { expiresAt: Date.now() + DAY, rentPaid: 10 });
+    let lech = 0; const srv = fakeServer({ now: () => Date.now() + lech }), uid = 'kho-hh', wear = { vot: 'vot-lua', giay: 'giay-trang-tinh', vet: 'vet-lua' };
+    srv.give(uid, 'vot-lua', { expiresAt: Date.now() + 90000, rentPaid: 10 }); srv.give(uid, 'giay-trang-tinh'); srv.give(uid, 'vet-lua', { expiresAt: Date.now() + DAY, rentPaid: 10 });
     const ids = (await import('../../site/shop-catalog.mjs')).catalog.map(i => i.id), vot = ids.includes('vot-lua') ? 'vot-lua' : 'vot-la-dua'; wear.vot = vot; if (vot !== 'vot-lua') { delete srv.user(uid).inv['vot-lua']; srv.give(uid, vot, { expiresAt: Date.now() + 90000, rentPaid: 10 }); }
     const { page, context, errs } = await openGame(env, srv, { uid, seed: equip(uid, 'moon', wear) }); page.setDefaultTimeout(12000);
     await startMatch(page); R.check('còn hạn: vào trận có đủ đồ', await wornIs(page, wear), await worn(page));
     lech = 2 * 60000; await page.waitForTimeout(1500); R.check('hết hạn giữa trận: giữ hình tới hết trận', (await worn(page)).vot === vot, await worn(page));
     await page.reload(); await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick); await startMatch(page);
-    R.check('trận sau: món hết hạn về mặc định, món khác giữ nguyên', await wornIs(page, { vot: null, dau: 'mu-bucket', vet: 'vet-lua' }), await worn(page));
+    R.check('trận sau: món hết hạn về mặc định, món khác giữ nguyên', await wornIs(page, { vot: null, giay: 'giay-trang-tinh', vet: 'vet-lua' }), await worn(page));
     R.check('lựa chọn cũ vẫn được nhớ để thuê lại là dùng tiếp', await page.evaluate(() => JSON.parse(localStorage.getItem('pik_equip')).cosmetics.byCharacter.moon.vot) === vot);
     srv.give(uid, vot, { expiresAt: Date.now() + 9 * DAY, rentPaid: 20 }); await page.reload(); await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick); await startMatch(page);
     R.check('gia hạn xong: tự dùng lại', await wornIs(page, { vot }), await worn(page));
@@ -112,7 +112,7 @@ const PARTS = {
     await sheet(env.browser, rows, join(dir, 'phoi-mau.png'), { w: 170, h: 260, title: 'Phối màu: gốc · kèm giày đế neon và vợt lá dừa' });
   },
   async giai() {
-    const srv = fakeServer(), wear = { vot: 'vot-song-dien', dau: 'mu-luoi-trai', sticker: 'sticker-bieu-cam-6-nhan-vat' };
+    const srv = fakeServer(), wear = { vot: 'vot-song-dien', giay: 'giay-gach-bong', sticker: 'sticker-bieu-cam-6-nhan-vat' };
     const make = async (uid, ex = {}) => { for (const id of Object.values(wear)) srv.give(uid, id); return openGame(env, srv, { uid, seed: equip(uid, 'moon', wear), ...ex }); };
     const live = page => page.waitForFunction(() => { const t = window.__pik.items.three(); return !document.getElementById('hud').hidden && document.getElementById('loading').hidden && t.P.C && t.P.holder.visible; }, null, { timeout: 40000 });
     await Promise.all([async () => { // Giải đấu (cúp)

@@ -1,6 +1,7 @@
 // Phần "Ngoại hình" trong Tủ đồ: lọc theo ô và trạng thái, mặc/tháo, hoàn tác, 3 bộ đã lưu.
 // Dùng ảnh vẽ gốc; hình 3D chỉ đổi khi vào trận. Quyền lấy từ máy chủ qua wardrobe.mjs.
-import { wearables, slotOf, SLOTS } from './wardrobe.mjs';
+import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
+const wearables=allItems.filter(i=>!hiddenHead(i.id));
 import { paintArt, gridKeys } from './shop-art.mjs';
 
 const SOON = 3; // còn từ 3 ngày trở xuống là sắp hết hạn, như Cửa hàng
@@ -117,7 +118,7 @@ export function renderWardrobe(panel, ctx) {
         btn('Lưu đè', store), btn(view.sure ? 'Bấm lại để xóa' : 'Xóa', () => { if (!view.sure) { view.sure = true; draw(); return; } view.sure = false; view.set = -1; change(() => w.saveSet(key, i, '', null), 'Đã xóa ' + s.name + '.', 'set' + i); }));
       name.onchange = () => { if (name.value.trim() && name.value.trim() !== s.name) change(() => w.saveSet(key, i, name.value, s.items), 'Đã đổi tên bộ.', 'set' + i); };
       row.children[1].disabled = !any;
-      box.append(name, row, mk('div', 'wd-note', Object.values(s.items).map(id => names.get(id)).join(' · ') || 'Bộ này trống.'));
+      box.append(name, row, mk('div', 'wd-note', Object.values(s.items).filter(id=>!hiddenHead(id)).map(id => names.get(id)).join(' · ') || 'Bộ này trống.'));
     } else {
       const b = btn('Lưu đồ đang mặc', store); b.disabled = !any; row.append(b); name.onkeydown = e => { if (e.key === 'Enter' && any) { e.preventDefault(); store(); } };
       box.append(name, row); if (!any) box.append(mk('div', 'wd-note', 'Hãy mặc ít nhất một món rồi lưu.'));

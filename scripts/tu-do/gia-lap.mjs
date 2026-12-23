@@ -5,7 +5,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { catalog, dailyIds, quote, DAY } from '../../site/shop-catalog.mjs';
+import { dailyIds, quote, DAY } from '../../site/shop-catalog.mjs';
+const trial = process.env.PIK69 === '1';
+export const { catalog } = await import(trial ? './catalog69.mjs' : '../../site/shop-catalog.mjs');
 
 const SITE = fileURLToPath(new URL('../../site', import.meta.url));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
@@ -31,6 +33,7 @@ export function fakeServer({ stars = 100000, now = Date.now } = {}) {
       if (fn === 'pik_shop_state') return { now: now(), deals: { ids: deals, pct: 20, endsAt: now() + DAY }, catalog, wallet: wallet(),
         inventory: Object.entries(u.inv).map(([id, e]) => row(id, e)), inv_rev: u.invRev, legacy: { item: [], color: [] } };
       if (fn === 'pik_wallet_open') return { ...wallet(), owned: { item: [], color: [] } };
+      if (trial && catalog.slice(30).some(x => x.id === b.p_item)) throw Error('preview_only');
       const item = catalog.find(x => x.id === b.p_item);
       if (fn === 'pik_shop_quote') return { item: item.id, term: b.p_term, ...(quote(item, b.p_term, now(), deals, u.inv[item.id]) || { owned: true }) };
       if (fn === 'pik_shop_buy') {
@@ -58,14 +61,14 @@ export async function launch() {
   const srv = createServer(async (q, r) => {
     try {
       const p = join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname));
-      const b = await readFile(p.endsWith('\\') || p.endsWith('/') ? join(p, 'index.html') : p);
+      const b = trial && p === join(SITE, 'shop-catalog.mjs') ? await readFile(new URL('./catalog69.mjs', import.meta.url)) : await readFile(p.endsWith('\\') || p.endsWith('/') ? join(p, 'index.html') : p);
       r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); r.end(b);
     } catch { r.writeHead(404); r.end(); }
   });
-  await new Promise(done => srv.listen(0, done));
+  await new Promise(done => srv.listen(0, '127.0.0.1', done));
   const gpu = process.env.GPU === '1' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: gpu });
-  const base = `http://localhost:${srv.address().port}`;
+  const base = `http://127.0.0.1:${srv.address().port}`;
   return { browser, base, close: async () => { await browser.close(); srv.close(); } };
 }
 

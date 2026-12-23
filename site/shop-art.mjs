@@ -4,6 +4,13 @@ import { catalog } from './shop-catalog.mjs';
 const order = new Map(catalog.map((item, i) => [item.id, i]));
 export function paintArt(e, id) {
   const n = order.get(id) ?? -1;
+  if (catalog.length === 69 && n >= 0) {
+    const tab = catalog[n].tab, list = catalog.filter(i => i.tab === tab), cell = list.indexOf(catalog[n]);
+    e.style.backgroundImage = 'url(' + new URL('./shop/mon-' + tab + '.webp', import.meta.url).href + ')';
+    e.style.backgroundSize = '400% ' + Math.ceil(list.length / 4) * 100 + '%';
+    e.style.backgroundPosition = cell % 4 * 100 / 3 + '% ' + Math.floor(cell / 4) * 100 / (Math.ceil(list.length / 4) - 1) + '%';
+    return true;
+  }
   if (n < 0 || n > 29) return false;
   const first = n < 6, idx = first ? n : n < 18 ? n - 6 : n - 18;
   const file = first ? '02-trang-phuc' : n < 18 ? '03-vot-giay' : '04-hieu-ung';

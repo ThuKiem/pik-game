@@ -4,13 +4,15 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, openGame, fakeServer, KEYS } from './gia-lap.mjs';
 import { startMatch, shoot, sheet } from './phong-chup.mjs';
-import { wearables, slotOf } from '../../site/wardrobe.mjs';
+import { itemSlot } from '../../site/wardrobe.mjs';
+import { catalog as wearables } from './gia-lap.mjs';
+const slotOf = id => itemSlot(wearables.find(i=>i.id===id));
 
 const [dir, group = 'tat-ca', only] = process.argv.slice(2);
 mkdirSync(dir, { recursive: true });
 const VIEWS = {
+  ...(process.env.PIK69==='1'?{bo:[{part:'body',yaw:0}],tay:[{part:'body',yaw:0}],can:[{part:'pad',yaw:100,dist:.9}],tui:[{part:'body',yaw:160}]}:{}),
   vot: [{ part: 'pad', yaw: 100, dist: .62 }], giay: [{ part: 'feet', yaw: 50 }, { part: 'feet', yaw: 180, dist: 1 }],
-  dau: [{ part: 'head', yaw: 0 }, { part: 'head', yaw: 60 }, { part: 'head', yaw: 180 }], mat: [{ part: 'head', yaw: 0 }, { part: 'head', yaw: 70 }],
 };
 const env = await launch(), srv = fakeServer(), keys = only ? only.split(',') : [...KEYS], groups = group === 'tat-ca' ? Object.keys(VIEWS) : [group];
 for (const { id } of wearables) srv.give('thu-a', id);
@@ -25,7 +27,11 @@ await Promise.all([1, 2, 3, 4].map(async () => {
     for (const g of groups) {
       rows[g] ??= {}; rows[g][k] = { label: k, shots: [] };
       for (const { id } of wearables.filter(i => slotOf(i.id) === g)) {
-        const err = await page.evaluate(([g, id]) => { try { const t0 = performance.now(); window.__pik.wear.dresser().dress(window.__pik.items.three().P.C, { [g]: id }); return performance.now() - t0; } catch (e) { return e.stack; } }, [g, id]);
+        const err = await page.evaluate(async ([g, id]) => { try { const t0 = performance.now(); const c=window.__pik.items.three().P.C;
+          window.__pik.wear.dresser().dress(c, { [g]: id });
+          if(g==='bo'){
+            const m=await import('/neon-v2.mjs');await m.prepare(c.key,'/neon/'+c.key+'.mask.png');m.neon(c,true,id);
+          }else if(g==='tui')c.entryBag.visible=true; return performance.now() - t0; } catch (e) { return e.stack; } }, [g, id]);
         if (typeof err === 'string') { bad++; console.log(k, id, err); continue; }
         rows[g][k].shots.push(...await shoot(page, VIEWS[g], { rest: g !== 'vot' }));
       }

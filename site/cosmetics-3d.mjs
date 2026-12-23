@@ -1,5 +1,4 @@
-// Đồ ngoại hình 3D trong trận: mặt vợt, giày, mũ, băng đô, kính.
-// Chỉ đổi vật liệu và gắn thêm lưới vào xương đầu. Không đổi vị trí mặt vợt, xương, chỉ số hay vùng va chạm.
+// Ngoại hình chỉ dùng khi vẽ trận, không đổi điểm cầm hoặc va chạm.
 import * as T from 'three';
 
 const V = T.Vector3, TAU = Math.PI * 2, clamp = T.MathUtils.clamp;
@@ -37,7 +36,34 @@ function lantern(x, px, py, r) {
   x.fillStyle = '#ffd36b'; x.fillRect(px - r * .5, py - r * 1.1, r, r * .2); x.fillRect(px - r * .5, py + r * .92, r, r * .2);
 }
 function bolt(x, pts, col, w) { for (const [c, k, a] of [[col, 3.2, .28], [col, 1.5, .8], ['#ffffff', .5, .95]]) { x.globalAlpha = a; x.strokeStyle = c; x.lineWidth = w * k; x.lineJoin = 'miter'; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); } x.globalAlpha = 1; }
+function weave(x, colors) {
+  fill(x, '#151621');
+  for(let y=0;y<S;y+=16) for(let i=0;i<S;i+=16){
+    x.fillStyle=colors[((i+y)/16)%colors.length];
+    x.fillRect(i,y,14,10);
+  }
+}
+function diagonal(x,a,b,c) {
+  fill(x,ramp(x,[[0,a],[.44,a],[.45,b],[.54,b],[.55,c],[1,c]],S,S));
+}
 export const PADDLES = {
+  'vot-kem-cam': {rim:'#ff9346',grip:'#fff0cc',draw:x=>diagonal(x,'#fff2ce','#ffb764','#fb7222')},
+  'vot-hong-hac': {rim:'#dc236e',grip:'#ffffff',draw:x=>diagonal(x,'#ff5484','#ffffff','#ed1963')},
+  'vot-carbon-tho': {rim:'#cded31',grip:'#171719',draw:x=>weave(x,['#20202a','#383842'])},
+  'vot-kevlar-da-lop': {rim:'#f7bc41',grip:'#202128',draw:x=>weave(x,['#252531','#e8af33','#493321','#af2520'])},
+  'vot-kham-xa-cu': {rim:'#78dacc',grip:'#181529',draw(x){
+    fill(x,'#121121');x.translate(256,388);
+    for(let i=-3;i<=3;i++){
+      x.save();x.rotate(i*.35);x.beginPath();x.ellipse(0,-140,60,140,0,0,TAU);
+      x.strokeStyle=['#ebaeff','#86fff0','#fff6be'][Math.abs(i)%3];x.lineWidth=12;x.stroke();x.restore();
+    }
+  }},
+  'vot-rong-vang': {rim:'#ffcc36',rimGlow:.6,grip:'#121218',draw(x){
+    fill(x,'#151421');x.strokeStyle='#ffc134';x.lineWidth=40;x.beginPath();
+    x.moveTo(84,411);x.bezierCurveTo(406,450,472,320,237,260);x.bezierCurveTo(10,200,134,40,357,118);x.stroke();
+    x.fillStyle='#ffe56b';x.beginPath();x.moveTo(285,67);x.lineTo(432,160);x.lineTo(327,159);x.fill();
+    x.fillStyle='#451c07';x.fillRect(340,115,16,16);
+  }},
   'vot-gach-bong': { rim: '#2f5d8c', grip: '#e6d8ba', draw: x => tilePattern(x) },
   'vot-den-long': { rim: '#e0a63a', grip: '#b3201c', glow: .22, draw(x) {
     fill(x, ramp(x, [[0, '#8e0f14'], [1, '#c4231d']]));
@@ -103,134 +129,6 @@ export function restCloud(c) {
   const out = { meshes, joint }; measured.set(c, out); return out;
 }
 
-// ================= ĐẦU: vành theo góc quanh đầu, đo từ tóc và da =================
-// Chỉnh riêng: rim = độ cao vành mũ, eye = độ cao mắt (phần của chiều cao nhân vật).
-export const HEAD = {
-  // band = độ cao băng đô (nhân vật có sẵn mũ hoặc visor thì băng nằm trên quai mũ, giữ nguyên lưỡi trai)
-  // back / wide = giới hạn sau gáy và hai bên để đuôi tóc, tóc buộc không làm mũ phình ra
-  moon: { rim: .905, eye: .858, band: .912, back: .055 }, truu: { rim: .953, eye: .91 }, lyn: { rim: .915, eye: .866, wide: .1 }, su: { rim: .905, eye: .846 },
-  ian: { rim: .945, eye: .898 }, kens: { rim: .945, eye: .892 }, minh: { rim: .95, eye: .902, band: .955 }, lan: { rim: .937, eye: .884, band: .945 },
-};
-const N = 48;
-const headData = new WeakMap();
-export function headShape(c, H) {
-  if (headData.has(c)) return headData.get(c);
-  const { meshes, joint } = restCloud(c), pts = [], K = HEAD[c.key], rimY = K.rim * H, eyeY = K.eye * H;
-  for (const m of meshes) for (let i = 0; i < m.main.length; i++) if (m.head[m.main[i]] && m.p[i * 3 + 1] > joint.y && m.p[i * 3 + 2] > joint.z - (K.back || 9) * H && Math.abs(m.p[i * 3]) < (K.wide || 9) * H) pts.push([m.p[i * 3], m.p[i * 3 + 1], m.p[i * 3 + 2]]);
-  const q = (a, f) => a.sort((x, y) => x - y)[Math.min(a.length - 1, a.length * f | 0)] ?? 0;
-  const slab = pts.filter(p => Math.abs(p[1] - rimY) < .02 * H), cx = 0;
-  let cz = (q(slab.map(p => p[2]), .04) + q(slab.map(p => p[2]), .96)) / 2;
-  const width = q(slab.map(p => Math.abs(p[0])), .97);
-  cz = q(slab.filter(p => Math.abs(p[0]) > width * .8).map(p => p[2]), .5) || cz; // hai bên thái dương cho tâm vững hơn đuôi tóc
-  // bán kính quanh đầu ở độ cao y; đuôi tóc và lưỡi trai có sẵn bị giới hạn theo trung vị
-  function ring(y, half = .012 * H, cap = 1.14) {
-    const r = new Float32Array(N);
-    for (const p of pts) if (Math.abs(p[1] - y) < half) { const a = Math.atan2(p[0] - cx, p[2] - cz), i = (Math.round(a / TAU * N) + N) % N; r[i] = Math.max(r[i], Math.hypot(p[0] - cx, p[2] - cz)); }
-    const known = [...r].filter(Boolean), med = q(known, .5);
-    for (let i = 0; i < N; i++) if (!r[i]) { let a = 1, b = 1; while (a < N && !r[(i - a + N) % N]) a++; while (b < N && !r[(i + b) % N]) b++; r[i] = (r[(i - a + N) % N] * b + r[(i + b) % N] * a) / (a + b) || med; }
-    let o = r.map(v => clamp(v, med * .82, med * cap));
-    for (let k = 0; k < 2; k++) o = o.map((v, i) => Math.max(v * .5 + (o[(i + 1) % N] + o[(i + N - 1) % N]) * .25, v * .985));
-    return o;
-  }
-  const rim = ring(rimY, .012 * H, 1.05), mean = rim.reduce((a, b) => a + b) / N;
-  const top = q(pts.filter(p => Math.hypot(p[0] - cx, p[2] - cz) < mean * .4 && p[1] > rimY).map(p => p[1]), .8);
-  const out = { pts, cx, cz, band: K.band, rimY, eyeY, ring, rim, mean, top, H }; headData.set(c, out); return out;
-}
-const at = (h, i, r, y) => { const a = i / N * TAU; return new V(h.cx + Math.sin(a) * r, y, h.cz + Math.cos(a) * r); };
-// hàng điểm -> lưới mịn, mỗi ô một màu
-function sheet(rows, color, closed = true) {
-  const w = rows[0].length, P = [], I = [], C = [], col = new T.Color();
-  rows.forEach(r => r.forEach(p => P.push(p.x, p.y, p.z)));
-  for (let r = 0; r < rows.length - 1; r++) for (let j = 0; j < (closed ? w : w - 1); j++) {
-    const a = r * w + j, b = r * w + (j + 1) % w, d = a + w, e = b + w; I.push(a, b, d, b, e, d);
-    col.set(color(r, j)); for (let k = 0; k < 6; k++) C.push(col.r, col.g, col.b);
-  }
-  let g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
-  g = g.toNonIndexed(); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); return g;
-}
-const inkMat = new T.MeshBasicMaterial({ color: 0x2b2030, side: T.BackSide });
-inkMat.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed+=normalize(normal)*.0032;'); };
-function part(g, grad, ink = true, extra = {}) {
-  const m = new T.Mesh(g, new T.MeshToonMaterial({ vertexColors: true, gradientMap: grad, side: T.DoubleSide, ...extra })); m.castShadow = true; m.frustumCulled = false;
-  if (ink) { const o = new T.Mesh(g, inkMat); o.frustumCulled = false; m.add(o); } return m;
-}
-const COLS = Array.from({ length: N }, (_, i) => i), front = i => Math.min(i, N - i) / N * 360; // độ lệch so với mặt trước
-const dome = t => [Math.pow(Math.cos(t * Math.PI / 2), .62), Math.sin(t * Math.PI / 2)];
-function crown(h, height, pad, color, flat = 0) {
-  const R = 10, rows = [];
-  for (let r = 0; r <= R; r++) { const t = r / R, [k, y] = dome(t), kk = flat ? Math.min(1, k * (1 + flat * t)) : k; rows.push(COLS.map(i => at(h, i, Math.max(.0005, (h.rim[i] + pad) * (r === R ? 0 : kk)), h.rimY + height * y))); }
-  return sheet(rows, (r, i) => color(r / R, i));
-}
-const HATS = {
-  'mu-luoi-trai'(h, grad) {
-    const g = new T.Group(), navy = '#27386e', teal = '#23a9ad', lime = '#c6ee3c', height = h.top - h.rimY + .016 * h.H, pad = .008 * h.H;
-    g.add(part(crown(h, height, pad, (t, i) => t < .72 && front(i) > 72 && front(i) < 150 ? teal : navy), grad));
-    const b = new T.Mesh(new T.SphereGeometry(.0065 * h.H, 10, 8), new T.MeshToonMaterial({ color: teal, gradientMap: grad })); b.position.set(h.cx, h.rimY + height, h.cz); g.add(b);
-    const J = 25, span = 74, R = 6, rows = [];
-    for (let r = 0; r <= R; r++) rows.push(Array.from({ length: J }, (_, j) => {
-      const deg = -span + j / (J - 1) * 2 * span, i = (Math.round(deg / 360 * N) + N) % N, u = deg / span, a = deg / 180 * Math.PI, r0 = h.rim[i] + pad * .8, L = .072 * h.H * Math.pow(Math.max(0, 1 - u * u), .55), k = r / R;
-      return new V(h.cx + Math.sin(a) * r0 * (1 - .06 * k), h.rimY + .004 * h.H - (.01 * k * k + .014 * u * u * k) * h.H, h.cz + Math.cos(a) * r0 + L * k);
-    }));
-    g.add(part(sheet(rows, r => r < 4 ? navy : r < 5 ? teal : lime, false), grad)); return g;
-  },
-  'mu-bucket'(h, grad) {
-    const g = new T.Group(), navy = '#2b3d78', teal = '#25b3b0', height = h.top - h.rimY + .014 * h.H, pad = .011 * h.H;
-    g.add(part(crown(h, height * .94, pad, t => t < .28 ? teal : navy, .16), grad));
-    const rows = []; for (let r = 0; r <= 4; r++) rows.push(COLS.map(i => at(h, i, h.rim[i] + pad + .042 * h.H * r / 4, h.rimY + (.004 - .017 * Math.pow(r / 4, 1.2)) * h.H)));
-    g.add(part(sheet(rows, r => r === 3 ? teal : navy), grad));
-    const s = .02 * h.H, i = 3, p = at(h, i, h.rim[i] + pad, h.rimY + height * .3), badge = new T.Group(), n = new V(Math.sin(i / N * TAU), 0, Math.cos(i / N * TAU));
-    badge.position.copy(p); badge.quaternion.setFromUnitVectors(new V(0, 0, 1), n);
-    const disc = new T.Mesh(new T.SphereGeometry(s, 16, 10), new T.MeshToonMaterial({ color: '#d8ee3a', gradientMap: grad })); disc.scale.z = .45; badge.add(disc, Object.assign(new T.Mesh(disc.geometry, inkMat), {})); badge.children[1].scale.z = .45;
-    for (const [x, y] of [[0, 0], [.5, .1], [-.5, -.1], [.12, .5], [-.12, -.5]]) { const d = new T.Mesh(new T.CircleGeometry(s * .13, 8), new T.MeshBasicMaterial({ color: '#5b6a12' })); d.position.set(x * s, y * s, s * .46); badge.add(d); }
-    g.add(badge); return g;
-  },
-  'bang-do-soc'(h, grad) {
-    const g = new T.Group(), cols = ['#27386e', '#f5f3ea', '#25b3b0', '#f5f3ea', '#27386e'], hh = .034 * h.H, y0 = (h.band ?? h.rimY / h.H - .004) * h.H, rows = [];
-    for (let r = 0; r <= 5; r++) { const y = y0 + hh * r / 5, ring = h.ring(y, .012 * h.H, 1.07); rows.push(COLS.map(i => at(h, i, (h.band ? ring[i] : Math.max(ring[i], h.rim[i] * .96)) + (.0045 + .003 * Math.sin(Math.PI * r / 5)) * h.H, y))); }
-    g.add(part(sheet(rows, r => cols[r]), grad)); return g;
-  },
-};
-const GLASSES = {
-  'kinh-the-thao'(h, grad) {
-    // Kính cong đều theo mặt trước (tính cả tóc mái), gọng thẳng về phía tai.
-    const g = new T.Group(), teal = '#19a7a2', dark = '#1f3340', J = 33, w = .74 * h.mean, hh = .36 * h.mean, y0 = h.eyeY, curve = .62 / h.mean, lift = [];
-    for (let k = -8; k <= 8; k++) { const x = w * k / 8; let z = -9; for (const p of h.pts) if (Math.abs(p[1] - y0) < hh * .5 && Math.abs(p[0] - h.cx - x) < w / 14 && p[2] > z) z = p[2]; lift.push(z + curve * x * x); }
-    lift.sort((a, b) => a - b); const z0 = lift[14] + .003 * h.H; // bỏ hai điểm cao nhất: ngọn tóc lẻ
-    const P = (x, y, o = 0) => new V(h.cx + x, y, z0 + o - curve * x * x), xs = Array.from({ length: J }, (_, j) => -w + j / (J - 1) * 2 * w), rows = [], bar = [];
-    for (let r = 0; r <= 5; r++) rows.push(xs.map(x => { const u = Math.abs(x) / w, low = hh * (.52 - .42 * Math.exp(-u * u * 60) - .34 * u * u * u); return P(x, y0 + hh * .5 - (hh * .5 + low) * r / 5); }));
-    const lens = ['#ffb347', '#ff9a4f', '#ff7d5c', '#f7647b', '#e0559b'];
-    g.add(part(sheet(rows, r => lens[r], false), grad, true, { emissive: 0x552211, emissiveIntensity: .35 }));
-    for (let r = 0; r <= 2; r++) bar.push(xs.map(x => P(x, y0 + hh * (.38 + .13 * r), .003 * h.H))); g.add(part(sheet(bar, () => teal, false), grad));
-    for (const s of [-1, 1]) { const arm = [], a = P(s * w, y0); for (let r = 0; r <= 2; r++) arm.push(Array.from({ length: 9 }, (_, j) => new V(a.x + s * .004 * h.H * j / 8, y0 + hh * (.5 - .15 * r) - hh * .12 * j / 8, a.z + (h.cz - .1 * h.mean - a.z) * j / 8))); g.add(part(sheet(arm, (r, j) => j > 5 ? dark : teal, false), grad)); }
-    return g;
-  },
-};
-// Tóc, lưỡi trai hoặc kính có sẵn nhô ra ngoài mũ được ép vào trong vỏ mũ. Đuôi tóc phía sau giữ nguyên.
-function tuck(c, h, id) {
-  if (id === 'bang-do-soc') return () => {};
-  const { meshes } = restCloud(c), height = h.top - h.rimY + .012 * h.H, v = new V(), o = new V(h.cx, h.rimY, h.cz), undo = [];
-  const lim = i => h.rim[(i + N) % N], shell = (y, i) => { const t = clamp((y - h.rimY) / height, 0, 1); return lim(i) * Math.pow(Math.cos(Math.asin(t)), .62); };
-  for (const m of meshes) {
-    const g = m.sk.geometry, old = g.attributes.position; let next = null;
-    for (let i = 0; i < m.main.length; i++) {
-      if (!m.head[m.main[i]]) continue;
-      v.fromArray(m.p, i * 3); const dx = v.x - h.cx, dz = v.z - h.cz, r = Math.hypot(dx, dz), a = Math.atan2(dx, dz), deg = Math.abs(a) * 180 / Math.PI, k = Math.round(a / TAU * N);
-      if (v.y < h.rimY - (deg < 80 && r > lim(k) * 1.04 ? .035 * h.H : 0) || (deg > 100 && r > lim(k) * 1.3)) continue;
-      if (v.y < h.rimY) v.y = h.rimY + .002;
-      if (r <= shell(v.y, k) && v.y < h.rimY + height) continue;
-      let lo = 0, hi = 1; const d = v.clone().sub(o); for (let n = 0; n < 12; n++) { const f = (lo + hi) / 2, y = h.rimY + d.y * f; (y < h.rimY + height * .97 && Math.hypot(d.x, d.z) * f < shell(y, k) * .97) ? lo = f : hi = f; } v.copy(o).addScaledVector(d, lo);
-      next ??= old.clone(); v.applyMatrix4(m.back[m.main[i]]); next.setXYZ(i, v.x, v.y, v.z);
-    }
-    if (next) { g.setAttribute('position', next); undo.push(() => { g.setAttribute('position', old); next.dispose?.(); }); }
-  }
-  return () => undo.forEach(f => f());
-}
-function mount(c, g) {
-  const { joint } = restCloud(c), b = c.B.Head, hold = new T.Group(); b.updateWorldMatrix(true, false);
-  hold.scale.setScalar(1 / (b.getWorldScale(new V()).x)); hold.quaternion.copy(b.userData.restW).invert(); g.position.copy(joint).negate(); hold.add(g); b.add(hold);
-  return () => { b.remove(hold); g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material !== inkMat) o.material.dispose(); } }); };
-}
-
 // ================= GIÀY: tô lại điểm ảnh vùng giày theo vị trí 3D trên bàn chân =================
 // sole = mép đế, heel/toe = cổ giày ở gót và mũi (phần của chiều cao nhân vật).
 export const FEET = {
@@ -240,6 +138,10 @@ export const FEET = {
 let tile; const tileAt = (u, v) => { if (!tile) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }); tilePattern(x, 64, 128); tile = x.getImageData(0, 0, 128, 128).data; } const p = (((v % 1 + 1) % 1 * 128 | 0) * 128 + ((u % 1 + 1) % 1 * 128 | 0)) * 4; return [tile[p], tile[p + 1], tile[p + 2]]; };
 const CLOUDS = [[.1, .5, 1], [.32, .75, -1], [.5, .35, 1], [.72, .6, -1], [.86, .3, 1], [.2, .25, -1], [.6, .9, 1], [.42, .3, -1], [.9, .75, -1], [.05, .9, 1]];
 export const SHOES = {
+  'giay-xo-thom': {sole:()=>[153,103,64],upper:p=>p.top>.68?[255,240,207]:[136,182,146]},
+  'giay-hoang-hon': {sole:()=>[255,251,247],upper:p=>[255,82+100*p.z,85+50*p.z]},
+  'giay-carbon-den': {sole:()=>[22,22,29],upper:p=>p.z>.84?[201,247,45]:[34,35,44]},
+  'giay-vang-kim': {sole:()=>[235,170,38],upper:p=>p.up<.35||p.z<.25?[255,201,74]:[255,250,237]},
   'giay-trang-tinh': { sole: () => [236, 239, 244], upper: () => [252, 252, 252] },
   'giay-de-neon': { sole: p => p.z > .82 || p.y < .3 ? [255, 74, 148] : [190, 240, 40], upper: p => p.top > .7 && p.z > .3 && p.z < .72 ? [196, 244, 52] : p.z < .1 || Math.abs(p.up - .5 - .35 * Math.sin(p.z * 9)) < .05 ? [255, 74, 148] : [38, 45, 84] },
   'giay-gach-bong': { sole: () => [47, 93, 140], upper: p => p.top > .72 && p.z > .3 ? [240, 230, 205] : tileAt(p.z * 3.2, p.up * 1.15) },
@@ -281,11 +183,43 @@ export function createDresser({ grad, base, heights, look }) {
   function dress(c, items) {
     strip(c); const undo = [], H = heights[c.key]; worn.set(c, undo);
     wearPaddle(c, items.vot, base); undo.push(() => wearPaddle(c, null, base));
-    const hat = HATS[items.dau], specs = GLASSES[items.mat];
-    if (hat || specs) {
-      const h = headShape(c, H);
-      if (specs) undo.push(mount(c, specs(h, grad)));
-      if (hat) { undo.push(tuck(c, h, items.dau)); undo.push(mount(c, hat(h, grad))); }
+    if(items.can){
+      const handle=c.padG.userData.face.parent.children.find(o=>o.isMesh), old=handle.material;
+      const cv=document.createElement('canvas');cv.width=cv.height=128;
+      const x=cv.getContext('2d');
+      for(let i=0;i<128;i++){
+        x.fillStyle=items.can==='quan-can-chanh'?'#d4ff23':'hsl('+i*2.8+',90%,60%)';x.fillRect(0,i,128,1);
+      }
+      x.fillStyle='#0005';for(let i=4;i<128;i+=12)for(let j=4;j<128;j+=12)x.fillRect(i,j,3,3);
+      const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
+      const m=new T.MeshStandardMaterial({map});handle.material=m;
+      undo.unshift(()=>{handle.material=old;map.dispose();m.dispose()});
+    }
+    function attach(bone, geometry, color, position){
+      const m=new T.Mesh(geometry,new T.MeshToonMaterial({color,gradientMap:grad}));
+      bone.updateWorldMatrix(true,false);
+      const scale=H/bone.getWorldScale(new V()).x;
+      m.scale.setScalar(scale);m.position.copy(position).multiplyScalar(scale);bone.add(m);
+      undo.push(()=>{bone.remove(m);geometry.dispose();m.material.dispose()});return m;
+    }
+    if(items.tay)for(const side of ['Left','Right']){
+      const arm=c.B[side+'ForeArm'],dir=c.B[side+'Hand'].position.clone().normalize();
+      const band=attach(arm,new T.CylinderGeometry(.025,.026,.038,20),side==='Left'?0xff7059:0x31d4b3,new V());
+      band.position.copy(c.B[side+'Hand'].position).multiplyScalar(.79);
+      band.quaternion.setFromUnitVectors(new V(0,1,0),dir);
+    }
+    if(items.tui){
+      const [w,h,color,zip]={
+        'tui-deo-cheo':[.15,.105,0x1eaeaa,0xff7358],
+        'balo-vot':[.18,.23,0x192957,0xcbef36],
+        'tui-giai-dau':[.29,.145,0xfefefe,0x26538f],
+      }[items.tui];
+      const b=c.B.Spine, bag=attach(b,new T.BoxGeometry(w,h,.10),color,new V(0,.12,-.13));
+      bag.quaternion.copy(b.userData.restW).invert();
+      bag.position.applyQuaternion(bag.quaternion);
+      const stripe=new T.Mesh(new T.BoxGeometry(w,.018,.105),new T.MeshBasicMaterial({color:zip}));
+      stripe.position.y=h*.22;bag.add(stripe);bag.visible=false;c.entryBag=bag;
+      undo.push(()=>{stripe.geometry.dispose();stripe.material.dispose();delete c.entryBag});
     }
     if (SHOES[items.giay]) {
       const L = look.prep(c); c.shoes8 = (o, dim) => paintShoes(c, L, items.giay, H, o, dim); undo.push(() => { c.shoes8 = null; look.repaint(c); }); look.repaint(c);

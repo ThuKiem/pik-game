@@ -2,18 +2,26 @@ import {catalog} from './shop-catalog.mjs';
 
 export const outfits = catalog.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
-export const SLOTS = [
+const storedSlots = [
   ['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['dau', 'Đầu'], ['mat', 'Mắt'],
   ['vet', 'Vệt bóng'], ['cham', 'Chạm bóng'], ['mung', 'Ăn mừng'], ['giao', 'Giao bóng'],
+  ['tay','Băng tay'], ['can','Quấn cán'], ['tui','Túi'], ['bong','Bóng'],
   ['intro', 'Ra sân'], ['sticker', 'Sticker'],
 ];
-const BY_GROUP = { 'Trang phục': 'bo', 'Vợt': 'vot', 'Giày': 'giay', 'Sticker': 'sticker' };
+const BY_GROUP = { 'Túi':'tui', 'Bóng':'bong', 'Vệt bóng':'vet', 'Trang phục': 'bo', 'Vợt': 'vot', 'Giày': 'giay', 'Sticker': 'sticker' };
 const BY_ID = {
+  'visor-trang-san':'dau','visor-bo-vang':'dau','kinh-trang-guong':'mat',
+  'bang-tay-doi':'tay','quan-can-chanh':'can','quan-can-cau-vong':'can',
+  'an-mung-cui-chao':'mung','an-mung-nhay-sap':'mung',
   'mu-luoi-trai': 'dau', 'bang-do-soc': 'dau', 'mu-bucket': 'dau', 'kinh-the-thao': 'mat',
   'vet-sao-bang': 'vet', 'vet-lua': 'vet', 'vet-phao-hoa': 'vet', pock: 'cham',
   'an-mung-xoay-vot': 'mung', 'an-mung-nhay-cang': 'mung', 'giao-bong-tung-cao': 'giao', 'intro-buoc-ra-san': 'intro',
 };
-const slots = new Map(catalog.map(i => [i.id, BY_ID[i.id] || BY_GROUP[i.group]]).filter(([, s]) => s));
+export const hiddenHead = id => ['dau','mat'].includes(BY_ID[id]);
+export const SLOTS = storedSlots.filter(([k]) => !['dau','mat'].includes(k) && catalog.some(i => itemSlotFor(i) === k));
+function itemSlotFor(i){return BY_ID[i.id] || BY_GROUP[i.group]}
+export const itemSlot = itemSlotFor;
+const slots = new Map(catalog.map(i => [i.id, itemSlot(i)]).filter(([, s]) => s));
 export const slotOf = id => slots.get(id) || null;
 export const wearables = catalog.filter(i => slots.has(i.id));
 export const SETS = 3;
@@ -86,7 +94,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
   // Hồ sơ có thể hỏng hoặc đến từ bản khác: chỉ giữ mã đúng ô.
   function clean(items) {
     const out = {};
-    for (const [slot] of SLOTS) if (slotOf(items?.[slot]) === slot) out[slot] = items[slot];
+    for (const [slot] of storedSlots) if (slotOf(items?.[slot]) === slot) out[slot] = items[slot];
     return out;
   }
   // Lựa chọn đã lưu của nhân vật, kể cả món đã hết hạn (để thuê lại là dùng tiếp).
@@ -96,11 +104,12 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     if (kit) out.bo = kit;
     return out;
   }
-  const usable = items => Object.fromEntries(Object.entries(items).filter(([, id]) => status(id).allowed));
+  const usable = items => Object.fromEntries(Object.entries(items).filter(([, id]) => !hiddenHead(id) && status(id).allowed));
   const active = key => usable(wearing(key));
   function write(key, items) {
     const owner = uid(), eq = equipment(), old = store(), kits = eq.outfits?.owner === owner ? {...eq.outfits.byCharacter} : {};
     const {bo, ...rest} = clean(items);
+    for(const k of ['dau','mat']) if(hiddenHead(old?.byCharacter?.[key]?.[k])) rest[k]=old.byCharacter[key][k];
     if (bo) kits[key] = bo; else delete kits[key];
     eq.outfits = {owner, byCharacter: kits};
     eq.cosmetics = {owner, v: 1, byCharacter: {...old?.byCharacter, [key]: rest}, sets: {...old?.sets}};
@@ -111,7 +120,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     if (history.length > 20) history.shift();
   }
   function put(key, slot, id) {
-    if (!uid() || (id !== null && (slotOf(id) !== slot || !status(id).allowed))) return false;
+    if (['dau','mat'].includes(slot) || !uid() || (id !== null && (slotOf(id) !== slot || !status(id).allowed))) return false;
     remember(key);
     const items = wearing(key);
     if (id) items[slot] = id; else delete items[slot];
@@ -154,7 +163,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     const items = usable(s.items);
     remember(key);
     write(key, items);
-    return {ok: true, missing: Object.values(s.items).filter(id => !Object.values(items).includes(id))};
+    return {ok: true, missing: Object.values(s.items).filter(id => !hiddenHead(id) && !Object.values(items).includes(id))};
   }
   // Dùng lúc vào trận: luôn hỏi lại quyền từ máy chủ, không xác minh được thì trả về rỗng.
   async function matchAll(key) {

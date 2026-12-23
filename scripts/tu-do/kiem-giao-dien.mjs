@@ -8,7 +8,7 @@ import { DAY } from '../../site/shop-catalog.mjs';
 const [dir, part = 'tat-ca'] = process.argv.slice(2); mkdirSync(dir, { recursive: true });
 const env = await launch(), R = report('Giao diện ' + part), now = Date.now();
 function stock(srv, uid) {
-  srv.give(uid, 'vot-la-dua'); srv.give(uid, 'mu-bucket'); srv.give(uid, 'kinh-the-thao');
+  srv.give(uid, 'vot-la-dua'); srv.give(uid, 'giay-trang-tinh'); srv.give(uid, 'giay-may-trang');
   srv.give(uid, 'giay-de-neon', { expiresAt: now + 2 * DAY, rentPaid: 10 });
   srv.give(uid, 'vet-lua', { expiresAt: now + 20 * DAY, rentPaid: 10 });
   srv.give(uid, 'pock', { expiresAt: now - DAY, rentPaid: 10 });
@@ -55,21 +55,21 @@ async function chucNang() {
   R.check('Escape đóng xác nhận mà không mua', !await f.locator('#confirmYes').isVisible() && !srv.log.some(l => l[0] === 'pik_shop_buy'));
   // Giữ bộ lọc khi sang Tủ đồ rồi quay lại
   await f.locator('#kindSel').selectOption('Giày'); await openLocker(page, f);
-  R.check('thẻ Ngoại hình đủ 30 món', await page.locator('.wd-grid button[data-id]').count() === 30);
+  R.check('thẻ Ngoại hình 26 món, bỏ nhóm đầu', await page.locator('.wd-grid button[data-id]').count() === 26);
   await page.locator('.wd h4 button').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);
   // Tủ đồ: mặc, tháo, hoàn tác
   const it = id => page.locator(`.wd-grid button[data-id="${id}"]`), wdNote = () => page.locator('.wd > .wd-note').innerText();
-  await it('vot-la-dua').click(); await it('mu-bucket').click();
-  R.check('mặc hai món, lưu đúng ô', JSON.stringify(await saved(page)) === JSON.stringify({ vot: 'vot-la-dua', dau: 'mu-bucket' }), await saved(page));
-  await page.locator('.wd [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).dau);
-  await it('mu-bucket').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
+  await it('vot-la-dua').click(); await it('giay-trang-tinh').click();
+  R.check('mặc hai món, lưu đúng ô', JSON.stringify(await saved(page)) === JSON.stringify({ vot: 'vot-la-dua', giay: 'giay-trang-tinh' }), await saved(page));
+  await page.locator('.wd [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).giay);
+  await it('giay-trang-tinh').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
   // Bộ đã lưu
   await page.locator('.wd [data-f=set0]').click(); await page.locator('.wd-set input').fill('Đi biển'); await page.locator('.wd-set button').first().click();
   R.check('lưu bộ có tên', await page.locator('.wd [data-f=set0]').innerText() === 'Đi biển');
   await page.locator('.wd [data-f=reset]').click(); R.check('về mặc định tháo hết', !Object.keys(await saved(page)).length);
-  await page.locator('.wd-set button', { hasText: 'Mặc bộ này' }).click(); R.check('mặc lại bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && (await saved(page)).dau === 'mu-bucket');
+  await page.locator('.wd-set button', { hasText: 'Mặc bộ này' }).click(); R.check('mặc lại bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && (await saved(page)).giay === 'giay-trang-tinh');
   await page.screenshot({ path: join(dir, 'tu-do-bo-da-luu.png') });
   // Trạng thái
   await page.locator('.wd [data-f=state]').selectOption('exp'); R.check('lọc hết hạn', await page.locator('.wd-grid button[data-id]').count() === 1 && /Hết hạn/.test(await it('pock').innerText()));

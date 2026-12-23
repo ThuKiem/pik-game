@@ -42,6 +42,7 @@
  </section>
 </main>
 <script type="module">
+import {hiddenHead} from '../wardrobe.mjs';
 import {catalog as baseCatalog, dailyIds, quote} from '../shop-catalog.mjs';
 import {createTryOn} from './try-on.mjs';
 import {paintArt, plain, gridKeys} from '../shop-art.mjs';
@@ -60,14 +61,15 @@ const shop=createShopClient({
 });
 window.__shopClient=shop;
 
-const tabLabels=['Thời trang','Hiệu ứng & Biểu cảm','Giảm giá'];
+const trial=baseCatalog.length===69;
+const tabLabels=trial?['Trang phục','Vợt','Giày','Phụ kiện','Hiệu ứng','Biểu cảm','Giảm giá']:['Thời trang','Hiệu ứng & Biểu cảm','Giảm giá'];
 let tab=0,term='week',selectedId=baseCatalog[1].id;
 // Bộ lọc và chỗ đang xem giữ trong phiên, để quay lại từ Tủ đồ không phải lọc lại.
 const VIEW='pik_shop_view',STATES=[['all','Tất cả'],['none','Chưa có'],['can','Đủ Sao'],['rent','Đang thuê'],['soon','Sắp hết hạn'],['exp','Hết hạn'],['own','Vĩnh viễn']];
 let find='',kind='all',state='all';
 try{
  const v=JSON.parse(sessionStorage.getItem(VIEW)||'null');
- if(v){tab=[0,1,2].includes(v.tab)?v.tab:0;if(['week','month','buy'].includes(v.term))term=v.term;find=String(v.find||'').slice(0,40);kind=String(v.kind||'all');if(STATES.some(s=>s[0]===v.state))state=v.state;if(baseCatalog.some(i=>i.id===v.id))selectedId=v.id}
+ if(v){tab=Object.hasOwn(tabLabels,v.tab)&&Number.isInteger(v.tab)?v.tab:0;if(['week','month','buy'].includes(v.term))term=v.term;find=String(v.find||'').slice(0,40);kind=String(v.kind||'all');if(STATES.some(s=>s[0]===v.state))state=v.state;if(baseCatalog.some(i=>i.id===v.id))selectedId=v.id}
 }catch{}
 // Mở từ Tủ đồ kèm mã món: tới thẳng món đó.
 {const want=baseCatalog.find(i=>i.id===host?.focusItem);if(want){tab=want.tab;selectedId=want.id;find='';kind=state='all'}if(host)host.focusItem=null}
@@ -77,7 +79,7 @@ let pendingQuote=null,quoting=false,offline=false,statusMsg='',statusErr=false;
 let justBought=null;
 
 function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
-function getCatalog(){return shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog}
+function getCatalog(){return (shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog).filter(i=>!hiddenHead(i.id))}
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
 const displayNames=new Map([
  ['bo-mua-nhiet-doi','Bộ Nhiệt đới'],
@@ -89,7 +91,7 @@ function itemName(item){
  return displayNames.get(item.id)??item.name;
 }
 // Món của mục đang mở, chưa lọc; đang gõ tìm thì quét cả cửa hàng. Món đã có vĩnh viễn chỉ hiện khi lọc "Vĩnh viễn".
-const inTab=(item,deals)=>!!find.trim()||(tab===2?deals.includes(item.id):item.tab===tab);
+const inTab=(item,deals)=>!!find.trim()||(tab===tabLabels.length-1?deals.includes(item.id):item.tab===tab);
 function getTab(){
  const inv=shop.state.inventory,deals=getDeals();
  return getCatalog().filter(item=>inTab(item,deals)&&!!inv[item.id]?.permanent===(state==='own'));
@@ -216,6 +218,9 @@ function render(){
 
  const buyBtn=el('#buyBtn');
  buyBtn.hidden=false;
+ if(trial && baseCatalog.slice(30).some(i=>i.id===selected.id)){
+  buyBtn.disabled=true;buyBtn.onclick=null;buyBtn.textContent='Chỉ xem thử · Chưa mở bán';clearConfirm();return;
+ }
  if(!logged){
   buyBtn.disabled=false;
   buyBtn.textContent='Đăng nhập để thuê hoặc mua';

@@ -62,7 +62,7 @@ const all=wearables.map(({id})=>({id,permanent:true}));
 test('Mỗi món trong 30 món có đúng một ô, ô lạ bị từ chối',async()=>{
  const {w,state}=fixture();state.rows=all;await w.refresh();
  assert.equal(wearables.length,30);
- for(const {id} of wearables)assert.ok(w.put('moon',slotOf(id),id),id);
+ for(const {id} of wearables)assert.equal(w.put('moon',slotOf(id),id),!['dau','mat'].includes(slotOf(id)),id);
  assert.equal(Object.keys(w.active('moon')).length,SLOTS.length);
  assert.equal(w.put('moon','dau','vot-la-dua'),false);
  assert.equal(w.put('moon','la','x'),false);
@@ -71,12 +71,12 @@ test('Mỗi món trong 30 món có đúng một ô, ô lạ bị từ chối',as
 });
 test('Kho chung, lựa chọn riêng từng nhân vật; hết hạn chỉ trả ô đó về mặc định',async()=>{
  const {w,state}=fixture();
- state.rows=[{id:'vot-la-dua',active:true,expiresAt:1500},{id:'mu-bucket',permanent:true}];await w.refresh();
- w.put('moon','vot','vot-la-dua');w.put('moon','dau','mu-bucket');w.put('su','vot','vot-la-dua');
- assert.deepEqual(await w.matchAll('moon'),{vot:'vot-la-dua',dau:'mu-bucket'});
+ state.rows=[{id:'vot-la-dua',active:true,expiresAt:1500},{id:'giay-trang-tinh',permanent:true}];await w.refresh();
+ w.put('moon','vot','vot-la-dua');w.put('moon','giay','giay-trang-tinh');w.put('su','vot','vot-la-dua');
+ assert.deepEqual(await w.matchAll('moon'),{vot:'vot-la-dua',giay:'giay-trang-tinh'});
  assert.deepEqual(await w.matchAll('su'),{vot:'vot-la-dua'});
  state.time+=600;
- assert.deepEqual(await w.matchAll('moon'),{dau:'mu-bucket'});
+ assert.deepEqual(await w.matchAll('moon'),{giay:'giay-trang-tinh'});
  assert.equal(w.wearing('moon').vot,'vot-la-dua');
  state.rows[0].expiresAt=9000;await w.refresh(true);
  assert.equal((await w.matchAll('moon')).vot,'vot-la-dua');
