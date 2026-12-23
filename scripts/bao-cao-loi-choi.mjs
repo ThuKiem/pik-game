@@ -3,10 +3,8 @@ import assert from 'node:assert/strict';
 import {PLAYSTYLES,PADDLE_MODELS,buildShift} from '../site/shared/pik-shared.js';
 import {CH} from '../site/nhan-vat.mjs';
 const names={...CH,mrpick:{name:'Mr.Pick'}},ids=Object.keys(names);
-const html=readFileSync('site/index.html','utf8');
-const tips=Function(html.slice(html.indexOf('const lcTips='),html.indexOf('function lcBuild('))+';return lcTips')();
 const key=r=>r.playstyle+' '+r.paddle;
-const base='allcourt balanced',tip=id=>tips[id].slice(0,2).join(' ');
+const base='allcourt balanced',tip=id=>tested.get(id)??base;
 const label=k=>{const [a,b]=k.split(' ');return PLAYSTYLES[a].name+' + '+PADDLE_MODELS[b].name};
 const combos=Object.keys(PLAYSTYLES).flatMap(a=>Object.keys(PADDLE_MODELS).map(b=>a+' '+b));
 function load(file,stage){
@@ -23,6 +21,12 @@ function load(file,stage){
  return rows;
 }
 const all=load('9','locker'),extra=load('tips','tips'),out=console.log;
+// Suy ra bộ đã thử từ bản ghi, không phụ thuộc gợi ý UI sau khi điều chỉnh.
+const tested=new Map();
+for(const r of extra)if(key(r)!==base){
+ if(tested.has(r.me))assert.equal(tested.get(r.me),key(r));
+ tested.set(r.me,key(r));
+}
 const group=(rows,id,k)=>rows.filter(r=>r.me===id&&key(r)===k);
 const sum=(a,f)=>a.reduce((n,r)=>n+f(r),0);
 const wins=a=>sum(a,r=>+(r.score[0]>r.score[1]));
@@ -40,7 +44,7 @@ for(const id of ids)for(const [rows,list,n] of [[all,combos,8],[extra,[...new Se
 }
 out('# Tủ đồ · 9 nhân vật và 12 cách phối\n');
 out('864 trận sàng lọc và 272 trận kiểm tra thêm. Mức Khó, đấu đơn, chia đều luật Chuẩn và Nhanh, luân phiên giao trước. Người giả lập luôn ở ghế gần vì chỉ ghế này dùng lối chơi. Đối thủ dùng bộ chuẩn. So từng nhân vật với chính họ trên cùng lịch. Mr.Pick dùng D-20 và mô hình Minh tạm.\n');
-out('## Gợi ý so với Toàn diện + Cân bằng\n');
+out('## Gợi ý trước điều chỉnh so với Toàn diện + Cân bằng\n');
 out('Mỗi bên có 24 trận gồm 8 trận đầu và 16 trận bổ sung. Chênh lệch tính theo điểm phần trăm pha thắng. Mr.Pick dùng chính bộ chuẩn nên chỉ tính một lần.\n');
 out('| Nhân vật | Gợi ý | Trận thắng chuẩn → gợi ý | Pha thắng chuẩn → gợi ý | 8 trận đầu | 16 trận sau |\n|---|---|---:|---:|---:|---:|');
 for(const id of ids){
@@ -51,4 +55,3 @@ for(const id of ids){
 out('\n## Kết quả chi tiết đợt đầu\n\nMỗi ô là tỷ lệ thắng pha trong 8 trận. Mẫu nhỏ, không dùng để xếp hạng tuyệt đối. Mô phỏng nhanh bỏ một phần hoạt ảnh. Máy bấm nút không đánh giá được lợi ích thị giác của vòng nhịp hiện sớm.\n');
 out('| Bộ | '+ids.map(id=>names[id].name).join(' | ')+' |\n|---|'+'---:|'.repeat(ids.length));
 for(const k of combos)out('| '+[label(k),...ids.map(id=>pct(group(all,id,k)))].join(' | ')+' |');
-
