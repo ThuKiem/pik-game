@@ -5,7 +5,7 @@
 body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-app{--navy:#173a6e;--navy2:#1f4f9a;--ink:#16325c;--sub:#4c6688;--glass:#eaf6ffb8;--glass2:#f4fbffd9;--edge:#ffffffcc;
  --gold:#ffd25a;--gold2:#f6b42c;--mint:#7de6cf;--mint2:#3cc7ad;--red:#f0502f;--red2:#ff8a3d;
- position:relative;isolation:isolate;min-height:100dvh;box-sizing:border-box;padding-bottom:max(18px,env(safe-area-inset-bottom));
+ position:relative;isolation:isolate;min-height:calc(100*var(--vh,1dvh));box-sizing:border-box;padding-bottom:max(18px,env(safe-area-inset-bottom));
  color:var(--ink);font:600 14px/1.35 "Be Vietnam Pro",sans-serif}
 .wt-app::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#ffffff00 0,#d8f0ff33 40%,#bfe4f866 100%),var(--bg,url(san/wt-bg-ha-noi.jpg)) center 30%/cover no-repeat}
 .wt-app *{box-sizing:border-box}
@@ -27,7 +27,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-title small{display:flex;align-items:center;gap:5px;font:900 italic 13px/1 "Exo 2",sans-serif;color:#fff;letter-spacing:.3px;text-shadow:0 1px 2px #1f4f9a99;margin-bottom:2px}
 .wt-title small b{font:900 italic 18px/1 "Exo 2",sans-serif;color:#ffd23a;text-shadow:0 1px 0 #b0400f,1px 0 0 #b0400f,-1px 0 0 #b0400f,0 -1px 0 #b0400f}
 .wt-title small i{color:var(--gold);font-style:normal}
-.wt-app h1{font:900 italic clamp(25px,7.4vw,40px)/.95 "Exo 2",sans-serif;letter-spacing:.2px;white-space:nowrap;
+.wt-app h1{font:900 italic clamp(25px,calc(7.4*var(--vw,1vw)),40px)/.95 "Exo 2",sans-serif;letter-spacing:.2px;white-space:nowrap;
  background:linear-gradient(180deg,#fff4b0 0,#ffc93a 45%,#ff8a1f 75%,#f2531f);-webkit-background-clip:text;background-clip:text;color:transparent;
  -webkit-text-stroke:1.2px #9a2a0e;filter:drop-shadow(0 2px 0 #7a1f0a) drop-shadow(0 3px 5px #1f3f7a55)}
 .wt-app h1 em{font-style:inherit}
@@ -57,7 +57,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 
 /* bản đồ */
 .wt-map{position:relative;border-radius:18px;overflow:hidden;border:2px solid #ffffffd9;box-shadow:inset 0 0 0 1px #8fd0e9,0 4px 12px #23578f26;
- background:radial-gradient(ellipse at 30% 20%,#7fe0ee,#46bfd9 55%,#2b9cc7);height:clamp(265px,48vh,460px)}
+ background:radial-gradient(ellipse at 30% 20%,#7fe0ee,#46bfd9 55%,#2b9cc7);height:clamp(265px,calc(48*var(--vh,1vh)),460px)}
 .wt-map:before{content:"";position:absolute;inset:0}
 .wt-map>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f4a43a;stroke-width:.7;stroke-dasharray:1.6 1.4}
 .wt-map path.lit{stroke:#ff8a2a;stroke-width:.85}
@@ -85,11 +85,11 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 
 /* thẻ chặng */
 .wt-app .wt-card{padding:10px;overflow:hidden}
-.wt-cover{position:relative;color:#fff;display:grid;align-content:end;gap:2px;min-height:clamp(170px,26vh,260px);padding:14px 16px;border-radius:18px;border:2px solid #ffffffd9;
+.wt-cover{position:relative;color:#fff;display:grid;align-content:end;gap:2px;min-height:clamp(170px,calc(26*var(--vh,1vh)),260px);padding:14px 16px;border-radius:18px;border:2px solid #ffffffd9;
  background:linear-gradient(0deg,#0b2347d9 0,#0b234700 58%),var(--art) center 50%/cover no-repeat;text-shadow:0 2px 6px #06142ecc;box-shadow:0 4px 12px #23578f33}
 .wt-cover b{position:absolute;left:12px;top:12px;width:fit-content;color:#5a3500;background:linear-gradient(180deg,#fff2a8,#ffd24f);border:1.5px solid #fff6cc;border-radius:999px;padding:4px 12px;font:800 14px "Be Vietnam Pro",sans-serif;text-shadow:none;box-shadow:0 2px 6px #7a4a0055}
 .wt-cover b em{font-style:normal;margin:0 6px;opacity:.8}
-.wt-cover h2{font:900 italic clamp(26px,6.6vw,36px)/1.05 "Be Vietnam Pro",sans-serif;letter-spacing:-.3px}
+.wt-cover h2{font:900 italic clamp(26px,calc(6.6*var(--vw,1vw)),36px)/1.05 "Be Vietnam Pro",sans-serif;letter-spacing:-.3px}
 .wt-cover span{font-size:15px;font-weight:600}
 .wt-cover:after{content:"✦";position:absolute;right:14px;top:10px;font-size:22px;color:#fffbd6;text-shadow:0 0 10px #fff3a0}
 .wt-cover-lock{position:absolute;left:50%;top:34%;translate:-50% -50%;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,#ffe58a,#f2a91f);color:#7a3a00;box-shadow:0 4px 10px #00000055}
@@ -135,7 +135,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-notes li::before{content:"✦ ";color:#f5b21e}
 .wt-app .wt-pick-ttl{display:block;margin:2px 0 -4px;font:800 15px "Be Vietnam Pro",sans-serif;color:var(--ink)}
 .wt-app .wt-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wt-app .wt-pick button{position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0;width:100%;aspect-ratio:1/1.04;min-height:82px;padding:0;font-size:clamp(13px,1.4vw,18px);border:2px solid #fff;border-radius:14px;background:#e9eef5;box-shadow:0 3px 8px #23578f22}
+.wt-app .wt-pick button{position:relative;display:flex;align-items:flex-end;justify-content:center;min-width:0;width:100%;aspect-ratio:1/1.04;min-height:82px;padding:0;font-size:clamp(13px,calc(1.4*var(--vw,1vw)),18px);border:2px solid #fff;border-radius:14px;background:#e9eef5;box-shadow:0 3px 8px #23578f22}
 .wt-app .wt-pick img{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;object-fit:cover;object-position:50% 8%}
 .wt-app .wt-pick button span{position:relative;width:100%;padding:16px 2px 5px;line-height:1.2;color:white;text-shadow:0 1px 3px #031330;background:linear-gradient(transparent,#071c40e6 78%);border-bottom-left-radius:inherit;border-bottom-right-radius:inherit}
 .wt-app .wt-pick button[aria-pressed=true]{border-color:#ffc23a;background:linear-gradient(180deg,#fff6d6,#ffe6a6);box-shadow:0 0 0 2px #ffdd7a,0 4px 12px #f5a51e55}
@@ -168,7 +168,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-wings::before,.wt-wings::after{content:"";width:44px;height:12px;background:linear-gradient(90deg,transparent,#e9b54a)}
 .wt-wings::after{scale:-1 1}
 .wt-wings .wt-star{width:30px;height:30px}
-.wt-pass h2{font:900 clamp(26px,7vw,38px)/1.15 "Be Vietnam Pro",sans-serif;color:#3a6ec6;-webkit-text-stroke:.4px #1d3f7a;text-shadow:0 2px 0 #fff}
+.wt-pass h2{font:900 clamp(26px,calc(7*var(--vw,1vw)),38px)/1.15 "Be Vietnam Pro",sans-serif;color:#3a6ec6;-webkit-text-stroke:.4px #1d3f7a;text-shadow:0 2px 0 #fff}
 .wt-pass>p{color:#3a5a88;font-weight:700;font-size:16px;margin:2px 0 14px}
 .wt-pass>div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .wt-pass button{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 4px;min-height:146px;border:2px dashed #ffffffcc;border-radius:12px;background:#ffffff26;color:var(--ink);font:800 15px "Be Vietnam Pro",sans-serif}
@@ -197,14 +197,14 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 
 /* kết quả */
 .wt-app .wt-finish{position:relative;overflow-x:clip;display:grid;gap:10px;justify-items:center;text-align:center;max-width:560px;padding:0 4px 8px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.wt-finish h3{position:relative;z-index:2;text-transform:uppercase;padding:14px 26px;font:900 italic clamp(38px,11vw,62px)/1 "Exo 2",sans-serif;letter-spacing:-.5px;
+.wt-finish h3{position:relative;z-index:2;text-transform:uppercase;padding:14px 26px;font:900 italic clamp(38px,calc(11*var(--vw,1vw)),62px)/1 "Exo 2",sans-serif;letter-spacing:-.5px;
  background:linear-gradient(180deg,#fffbe0 0,#ffd54a 40%,#f6a21e 70%,#e86a12);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px #8a2a0a;
  filter:drop-shadow(0 4px 0 #6a1e08) drop-shadow(0 8px 14px #ffb83a99);rotate:-3deg}
 .wt-finish h3::before{content:"";position:absolute;z-index:-1;left:-6%;right:-6%;top:56%;height:34%;border-radius:6px;background:linear-gradient(180deg,#ffe07a,#e6a21e);
  clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);box-shadow:0 0 0 2px #fff7c8}
-.wt-finish h3.lost{background:linear-gradient(180deg,#f4f8ff,#a9bcd6);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.5px #1d3f7a;filter:drop-shadow(0 3px 0 #0f2a5c);font-size:clamp(30px,9vw,48px)}
+.wt-finish h3.lost{background:linear-gradient(180deg,#f4f8ff,#a9bcd6);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.5px #1d3f7a;filter:drop-shadow(0 3px 0 #0f2a5c);font-size:clamp(30px,calc(9*var(--vw,1vw)),48px)}
 .wt-finish h3.lost::before{background:linear-gradient(180deg,#dce8f6,#9eb3cf)}
-.wt-hero{position:relative;width:min(240px,62vw);aspect-ratio:1;margin-top:-26px;display:grid;place-items:center}
+.wt-hero{position:relative;width:min(240px,calc(62*var(--vw,1vw)));aspect-ratio:1;margin-top:-26px;display:grid;place-items:center}
 .wt-hero::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:repeating-conic-gradient(#fff6c855 0 7deg,transparent 7deg 16deg),radial-gradient(circle,#fff6d0 0,#ffe28a66 45%,transparent 70%)}
 .wt-hero img{position:relative;width:78%;aspect-ratio:1;object-fit:cover;object-position:50% 18%;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 4px #ffd25a,0 10px 24px #b8731e66}
 .wt-hero i{position:absolute;left:4%;top:8%;font-size:58px;font-style:normal;rotate:-14deg;filter:drop-shadow(0 4px 6px #7a4a0066)}
@@ -228,7 +228,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-app footer button{background:none;border:none;color:#1d4f9a;min-height:0}
 
 /* phòng giải: một thẻ giữa màn; điện thoại: tên giải dưới ảnh */
-.wt-p-room .wt-card .wt-cover{min-height:clamp(170px,24vh,230px)}
+.wt-p-room .wt-card .wt-cover{min-height:clamp(170px,calc(24*var(--vh,1vh)),230px)}
 
 /* nền đêm (Hội An, bốn chặng quốc tế): kính xanh đậm, chữ trắng, như mẫu 18 và 19 */
 .wt-app.night::before{background:linear-gradient(180deg,#0b1a3a33,#0b1a3a66),var(--bg) center 30%/cover no-repeat}
@@ -280,7 +280,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-app .wt-pass{padding:16px 10px}
  .wt-app .wt-pick{grid-template-columns:repeat(4,1fr)}
  /* cỡ chữ và khối gọn như mẫu điện thoại (mẫu 756 px = 390 px màn) */
- .wt-app h1{font-size:clamp(22px,6.6vw,28px)}
+ .wt-app h1{font-size:clamp(22px,calc(6.6*var(--vw,1vw)),28px)}
  .wt-title small{font-size:11px}.wt-title small b{font-size:14px}
  .wt-app>header{padding:6px 8px}
  .wt-app .wt-back{width:44px;height:44px;min-height:44px}
@@ -359,9 +359,9 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-body{padding-top:8px}
  .wt-app nav{margin:0 0 8px}.wt-app nav button{min-height:44px;font-size:14px}
  .wt-grid{gap:10px}
- .wt-map{height:clamp(150px,52vh,230px)}
- .wt-map.vn{max-width:min(320px,calc(54vh * 1.18))}
- .wt-map.world{max-width:min(100%,calc(56vh * 1.45));margin-inline:auto}
+ .wt-map{height:clamp(150px,calc(52*var(--vh,1vh)),230px)}
+ .wt-map.vn{max-width:min(320px,calc(calc(54*var(--vh,1vh)) * 1.18))}
+ .wt-map.world{max-width:min(100%,calc(calc(56*var(--vh,1vh)) * 1.45));margin-inline:auto}
  .wt-cover{min-height:110px;padding:10px}
  .wt-cover h2{font-size:22px}
  .wt-detail{gap:8px;padding-top:8px}
@@ -376,11 +376,11 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-cover{min-height:86px}
  .wt-cover b{font-size:11px;padding:2px 8px}
  .wt-between{font-size:12px}.wt-between strong{font-size:14px}.wt-chip{font-size:11px;padding:3px 8px}
- .wt-map{height:clamp(140px,50vh,190px)}
- .wt-map.vn{max-width:min(260px,calc(50vh * 1.18))}
- .wt-map.world{max-width:min(100%,calc(52vh * 1.45))}
+ .wt-map{height:clamp(140px,calc(50*var(--vh,1vh)),190px)}
+ .wt-map.vn{max-width:min(260px,calc(calc(50*var(--vh,1vh)) * 1.18))}
+ .wt-map.world{max-width:min(100%,calc(calc(52*var(--vh,1vh)) * 1.45))}
 }
-#wtScreen{position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#bfe3f6}
+#wtScreen{zoom:var(--tls,1);position:fixed;inset:0;z-index:70;overflow:auto;-webkit-overflow-scrolling:touch;background:#bfe3f6}
 #wtScreen[hidden]{display:none}
 @media(max-width:360px){.wt-finish h3{font-size:32px;padding-inline:14px}}
 
@@ -392,7 +392,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-app .wt-go.locked{box-shadow:inset 0 1px 0 #fff,0 3px 8px #23578f22}
 
 /* màn thắng: nhân vật cầm cúp (san/wt-thang-<nhân vật>.png, vẽ bằng Gemini), không khung tròn, đè lên thẻ tỉ số như mẫu */
-.wt-hero.cup{width:min(330px,86vw);aspect-ratio:1;margin:-34px 0 -70px;z-index:1}
+.wt-hero.cup{width:min(330px,calc(86*var(--vw,1vw)));aspect-ratio:1;margin:-34px 0 -70px;z-index:1}
 .wt-hero.cup::before{inset:4%}
 .wt-hero.cup img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 10px #7a4a0033)}
 .wt-res{z-index:2}
@@ -414,14 +414,15 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-app nav button svg{display:none}
  .wt-switch{margin-bottom:6px;padding:0}
  .wt-app .wt-board{padding:6px}
- .wt-map.vn{--mh:clamp(168px,calc(100dvh - 134px),260px);--ox:max(14px,calc(100% - var(--mh)*1.1765));aspect-ratio:auto;width:100%;max-width:none;height:var(--mh)}
- .wt-map.world{max-width:min(100%,calc((100dvh - 134px)*1.45))}
+ .wt-map.vn{--mh:clamp(168px,calc(calc(100*var(--vh,1dvh)) - 134px),260px);--ox:max(14px,calc(100% - var(--mh)*1.1765));aspect-ratio:auto;width:100%;max-width:none;height:var(--mh)}
+ .wt-map.world{max-width:min(100%,calc((calc(100*var(--vh,1dvh)) - 134px)*1.45))}
  .wt-cover{padding-top:34px}
  .wt-cover b{top:8px;left:8px}
 }
 @media(max-height:430px) and (max-width:700px) and (orientation:landscape){
  .wt-app h1{font-size:16px}.wt-score{padding:4px 6px}.wt-score .wt-star{display:none}
 }
+@media(min-width:600px){.wt-title small{margin-bottom:5px}}
 @media(min-width:900px){.wt-title small{margin-bottom:8px}}
 /* ổ khóa trên ảnh bìa thấp nằm bên phải, không che tên giải */
 @media(max-width:720px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){
@@ -433,4 +434,4 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-lockmap strong{display:none}
 .wt-lockmap span{max-width:calc(100% - 40px);padding:0;background:none;font-size:12px;text-align:left}
 .wt-map.world .pin[data-event=singapore-open] span{left:auto;right:92%;top:50%;translate:0 -50%}
-@media(min-width:381px) and (max-width:430px) and (orientation:portrait){.wt-score .wt-star{display:none}.wt-app h1{font-size:clamp(20px,5.8vw,25px)}}
+@media(min-width:381px) and (max-width:430px) and (orientation:portrait){.wt-score .wt-star{display:none}.wt-app h1{font-size:clamp(20px,calc(5.8*var(--vw,1vw)),25px)}}

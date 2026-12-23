@@ -240,7 +240,7 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home .pc-roster {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  #home .pc-roster button{
   position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;
-  height:clamp(74px,11.8vh,112px);padding:0 0 5px;border:1px solid #60809e;border-radius:8px;
+  height:clamp(74px,calc(11.8*var(--vh,1vh)),112px);padding:0 0 5px;border:1px solid #60809e;border-radius:8px;
   background:#edf5ff;color:white;font:800 13px/1.15 var(--sp-font-body);text-shadow:0 1px 3px #000
  }
  #home .pc-roster [data-char=moon]{--tint:#ffe9a6}
@@ -408,7 +408,7 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
 #setup #suCourts #bCourt b{color:white;font-size:16px}
 /* Sport B — sảnh dọc và bảng điểm */
 /* Thành phần sảnh dùng chung cho mọi kích thước */
- #home.sp-home .sport-titles{display:flex;align-items:center;gap:4px;font:800 clamp(11px,3.4vw,17px)/1.25 "Be Vietnam Pro",sans-serif;color:white;text-shadow:0 1px 4px #102b45}
+ #home.sp-home .sport-titles{display:flex;align-items:center;gap:4px;font:800 clamp(11px,calc(3.4*var(--vw,1vw)),17px)/1.25 "Be Vietnam Pro",sans-serif;color:white;text-shadow:0 1px 4px #102b45}
  #home.sp-home .sport-titles b{color:#ffd367}
  #home.sp-home .sport-titles svg{width:1.45em;filter:drop-shadow(1px 2px 2px #53240080)}
  #home.sp-home :is(#hCups,#hPad,#hHero){display:none!important}
@@ -417,7 +417,7 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home.sp-home .sp-char-ctl #hMe{pointer-events:auto;position:absolute;inset:15% 32% 3%;width:36%;height:82%;background:none;border:0;box-shadow:none}
  #home.sp-home .sp-char-ctl #hMe.sp-char-name:hover{background:none} /* vùng bấm phủ lên nhân vật: không hiện khung vuông mờ khi di chuột */
  #home.sp-home .sp-char-ctl .sp-arrow{pointer-events:auto;align-self:flex-end;background:none;filter:drop-shadow(0 1px 3px #142936)}
-@media(orientation:portrait){#home.sp-home .sp-stage{padding-block:clamp(38px,6vh,64px) 3vh}}
+@media(orientation:portrait){#home.sp-home .sp-stage{padding-block:clamp(38px,calc(6*var(--vh,1vh)),64px) calc(3*var(--vh,1vh))}}
 #hud #bPause,#dh #bPause2{display:none!important}
 #hud.sb{padding-inline:6px;gap:clamp(6px,7vw,56px)}
 #hud.sb :is(.side,.mid){transform:skewX(-14deg);border:1.5px solid #425f79;background:linear-gradient(125deg,#1c273e,#07172cee);border-radius:7px;min-height:42px}
@@ -433,7 +433,7 @@ body .camb:not(.arm){border:1.5px solid #d7faff69!important;border-radius:12px!i
 }
  #home.sp-home .sp-ctrls,#home.sp-home .sp-char-ctl,#home.sp-home .sp-char-ctl #hMe{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
  #home.sp-home .sp-brand{gap:3px}
- #home.sp-home .sp-logo-word{font-size:clamp(26px,8vw,41px)}
+ #home.sp-home .sp-logo-word{font-size:clamp(26px,calc(8*var(--vw,1vw)),41px)}
 #hud.sb .side .nm{flex:0 1 auto;font-size:clamp(11px,3.1vw,14px)}
 #hud.sb .mid>*{display:block}
 #hud.sb .side .sc{font-style:normal}
@@ -446,7 +446,7 @@ body.s5 #pads button.s5b:not(.on,.sel){
 }
 body.s5 #pads button.s5b.drive:not(.on,.sel){border-color:#ffcf96;box-shadow:0 0 12px #ffac4d99,inset 0 0 10px #ffe7a994}
 body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;top:0;color:#fff7c9;text-shadow:0 0 6px #ffcd39;font-size:16px;pointer-events:none}
- #home.sp-home .sp-stage::before,#home.sp-home .sp-stage::after{bottom:3vh}
+ #home.sp-home .sp-stage::before,#home.sp-home .sp-stage::after{bottom:calc(3*var(--vh,1vh))}
 
  #home.sp-home .sp-hero .sp-stats,#home.sp-home #hStar .sp-star-ic,#home.sp-home #hWal svg:first-child{display:none!important}
  #home.sp-home .sp-top{padding-inline:5px 1px;background:linear-gradient(110deg,#142946ee,#0c213bed);border:1px solid #476786;border-radius:9px}
@@ -455,15 +455,15 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
   position:relative;isolation:isolate;min-height:44px;overflow:visible;background:none;border:0;box-shadow:none;gap:4px;padding:0 9px
  }
  #home.sp-home #hStar::before,#home.sp-home #hWal.sp-wardrobe::before,#home.sp-home #hSet::before{
-  content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,7.2vw,37px);box-sizing:border-box;
+  content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,calc(7.2*var(--vw,1vw)),37px);box-sizing:border-box;
   background:linear-gradient(125deg,#10243b,#09192f);border:1.5px solid #35597a;border-radius:5px;z-index:-1;pointer-events:none
  }
- #home.sp-home #hStar{min-width:clamp(60px,18vw,94px);color:#ffd729}
- #home.sp-home #hStar #hStarVal{font:800 clamp(13px,3.8vw,19px)/1 "Be Vietnam Pro",sans-serif;letter-spacing:0}
- #home.sp-home #hWal.sp-wardrobe{min-width:clamp(62px,17.5vw,94px);color:#ebffca}
+ #home.sp-home #hStar{min-width:clamp(60px,calc(18*var(--vw,1vw)),94px);color:#ffd729}
+ #home.sp-home #hStar #hStarVal{font:800 clamp(13px,calc(3.8*var(--vw,1vw)),19px)/1 "Be Vietnam Pro",sans-serif;letter-spacing:0}
+ #home.sp-home #hWal.sp-wardrobe{min-width:clamp(62px,calc(17.5*var(--vw,1vw)),94px);color:#ebffca}
  #home.sp-home #hWal.sp-wardrobe::before{background:linear-gradient(125deg,#263f13,#111f1b 70%);border:1.5px solid #aff331;box-shadow:inset 0 1px #d2ff4955}
- #home.sp-home #hWal.sp-wardrobe span{color:#ebffca!important;font:800 clamp(12px,3.55vw,18px)/1 "Be Vietnam Pro",sans-serif}
- #home.sp-home #hStar .portrait-star,#home.sp-home #hWal.sp-wardrobe .portrait-bag{display:block;flex:none;width:clamp(15px,4.3vw,22px);height:auto;stroke:none}
+ #home.sp-home #hWal.sp-wardrobe span{color:#ebffca!important;font:800 clamp(12px,calc(3.55*var(--vw,1vw)),18px)/1 "Be Vietnam Pro",sans-serif}
+ #home.sp-home #hStar .portrait-star,#home.sp-home #hWal.sp-wardrobe .portrait-bag{display:block;flex:none;width:clamp(15px,calc(4.3*var(--vw,1vw)),22px);height:auto;stroke:none}
  #home.sp-home #hStar .portrait-star{filter:drop-shadow(0 1px 1px #a96700)}
  #home.sp-home #hWal.sp-wardrobe .portrait-bag{fill:none;stroke:#bbfd40;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  #home.sp-home #hWal.sp-wardrobe:hover::before{background:linear-gradient(125deg,#39561a,#192b1e 70%);border-color:#d2ff49}
@@ -479,27 +479,27 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 /* Sảnh – hai cạnh trong song song, cạnh ngoài thẳng hàng với lưới. */
  #home.sp-home .sp-play-row{grid-template-columns:66% 4% 30%;gap:0;justify-content:space-between}
  #home.sp-home #bQuick.sp-cta,#home.sp-home #bVsAI.sp-custom{
-  min-height:clamp(50px,14.3vw,68px);width:100%;border:0;box-shadow:none;border-radius:0;
+  min-height:clamp(50px,calc(14.3*var(--vw,1vw)),68px);width:100%;border:0;box-shadow:none;border-radius:0;
   background:transparent center/100% 100% no-repeat;transition:filter .12s
  }
  #home.sp-home #bQuick.sp-cta{
   --sp-btn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20234%2056%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22gold%22%20x2%3D%22.75%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23ffdf32%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23ffad12%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8e05%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%0A%3Cpath%20fill%3D%22%23d8730d%22%20d%3D%22M1%2036H222L217%2052Q216%2055.5%20213%2055.5H5Q1%2055.5%201%2051Z%22%2F%3E%0A%3Cpath%20fill%3D%22url(%23gold)%22%20stroke%3D%22%23ffe46a%22%20stroke-width%3D%221.4%22%20d%3D%22M5%201H229Q234%201%20232%206L217%2050Q216%2054%20212%2054H5Q1%2054%201%2050V5Q1%201%205%201Z%22%2F%3E%3C%2Fsvg%3E");background-image:var(--sp-btn);
   grid-area:1/1/2/3;clip-path:polygon(0 0,100% 0,93% 100%,0 100%);
-  justify-content:flex-start;padding:5px 8% 6px 4.6%;gap:clamp(7px,2.55vw,14px);
+  justify-content:flex-start;padding:5px 8% 6px 4.6%;gap:clamp(7px,calc(2.55*var(--vw,1vw)),14px);
  }
  #home.sp-home #bQuick .sp-cta-ic{
-  width:clamp(26px,8.2vw,41px);height:clamp(29px,8.8vw,44px);padding:4px;background:linear-gradient(130deg,#af7303c9,#da9204ab);
+  width:clamp(26px,calc(8.2*var(--vw,1vw)),41px);height:clamp(29px,calc(8.8*var(--vw,1vw)),44px);padding:4px;background:linear-gradient(130deg,#af7303c9,#da9204ab);
   fill:#ffde42;box-shadow:inset 0 1px 2px #85480055,0 1px 1px #ffe476;border-radius:6px
  }
  #home.sp-home #bQuick .sp-cta-ic path{filter:drop-shadow(0 1px 1px #7c4606)}
- #home.sp-home #bQuick .sp-cta-title{font:800 clamp(14px,4.5vw,22px)/1.12 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:-.35px;color:#672702}
- #home.sp-home #bQuick #qSub{font:500 clamp(10.5px,3.3vw,16px)/1.2 "Be Vietnam Pro",sans-serif;color:#6a330a}
+ #home.sp-home #bQuick .sp-cta-title{font:800 clamp(14px,calc(4.5*var(--vw,1vw)),22px)/1.12 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:-.35px;color:#672702}
+ #home.sp-home #bQuick #qSub{font:500 clamp(10.5px,calc(3.3*var(--vw,1vw)),16px)/1.2 "Be Vietnam Pro",sans-serif;color:#6a330a}
  #home.sp-home #bVsAI.sp-custom{
   --sp-btn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20110%2056%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20fill%3D%22%2307172b%22%20stroke%3D%22%23395879%22%20stroke-width%3D%221.3%22%20d%3D%22M21%201H105Q109%201%20109%205V51Q109%2055%20105%2055H5Q0%2055%202%2050L17%205Q18%201%2021%201Z%22%2F%3E%3C%2Fsvg%3E");background-image:var(--sp-btn);
   grid-area:1/2/2/4;clip-path:polygon(15% 0,100% 0,100% 100%,0 100%);
-  padding:4px 2px 4px 12px;gap:2px;font:700 clamp(12px,3.6vw,17px)/1.2 "Be Vietnam Pro",sans-serif;
+  padding:4px 2px 4px 12px;gap:2px;font:700 clamp(12px,calc(3.6*var(--vw,1vw)),17px)/1.2 "Be Vietnam Pro",sans-serif;
  }
- #home.sp-home #bVsAI.sp-custom svg{display:block;color:#ffcf29;stroke:currentColor;width:clamp(19px,5.3vw,25px);height:clamp(19px,5.3vw,25px);stroke-width:1.7}
+ #home.sp-home #bVsAI.sp-custom svg{display:block;color:#ffcf29;stroke:currentColor;width:clamp(19px,calc(5.3*var(--vw,1vw)),25px);height:clamp(19px,calc(5.3*var(--vw,1vw)),25px);stroke-width:1.7}
  #home.sp-home #bVsAI.sp-custom circle{r:2.35px;stroke:none}
  #home.sp-home .sp-play-row button:is(:hover,:focus-visible){filter:brightness(1.13)}
  /* quy tắc hover cũ ở sanh-sport.css thay nền bằng màu phẳng, lộ khung chữ nhật: giữ hình nút vát góc, chỉ sáng lên */
@@ -512,10 +512,10 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home .sp-top{padding-inline:8px 3px}
  #home.sp-home .sp-hero .sp-char-hit{transform:none}
  #home.sp-home .sp-stage::before,#home.sp-home .sp-stage::after{left:50%}
- #home.sp-home .sp-stage{padding-block:16px 3vh}
+ #home.sp-home .sp-stage{padding-block:16px calc(3*var(--vh,1vh))}
  #home.sp-home .sp-brand{top:6px}
- #home.sp-home .sp-logo-word{font-size:clamp(21px,3.35vw,41px)}
- #home.sp-home .sport-titles{font-size:clamp(10px,1.55vw,16px)}
+ #home.sp-home .sp-logo-word{font-size:clamp(21px,calc(3.35*var(--vw,1vw)),41px)}
+ #home.sp-home .sport-titles{font-size:clamp(10px,calc(1.55*var(--vw,1vw)),16px)}
  #home.sp-home .sp-actions{min-height:auto;align-self:center;container-type:inline-size;border-radius:14px}
  #home.sp-home #bQuick.sp-cta,#home.sp-home #bVsAI.sp-custom{min-height:clamp(48px,16cqi,68px)}
  #home.sp-home #bQuick .sp-cta-title{font-size:clamp(13px,4.95cqi,22px)}
@@ -525,16 +525,16 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #home.sp-home #bVsAI.sp-custom{font-size:clamp(11px,4cqi,17px)}
  #home.sp-home #bVsAI.sp-custom svg{width:clamp(16px,6cqi,25px);height:clamp(16px,6cqi,25px)}
  #home.sp-home .sp-card .sp-card-ic{width:clamp(22px,8cqi,34px);height:clamp(22px,8cqi,34px)}
- #home.sp-home #hStar::before,#home.sp-home #hWal.sp-wardrobe::before,#home.sp-home #hSet::before{height:clamp(28px,4vh,36px)}
- #home.sp-home #hStar,#home.sp-home #hWal.sp-wardrobe{min-width:clamp(72px,11vw,98px)}
- #home.sp-home #hStar #hStarVal,#home.sp-home #hWal.sp-wardrobe span{font-size:clamp(14px,2vw,17px)}
- #home.sp-home #hStar .portrait-star,#home.sp-home #hWal.sp-wardrobe .portrait-bag{width:clamp(16px,2.3vw,21px)}
+ #home.sp-home #hStar::before,#home.sp-home #hWal.sp-wardrobe::before,#home.sp-home #hSet::before{height:clamp(28px,calc(4*var(--vh,1vh)),36px)}
+ #home.sp-home #hStar,#home.sp-home #hWal.sp-wardrobe{min-width:clamp(72px,calc(11*var(--vw,1vw)),98px)}
+ #home.sp-home #hStar #hStarVal,#home.sp-home #hWal.sp-wardrobe span{font-size:clamp(14px,calc(2*var(--vw,1vw)),17px)}
+ #home.sp-home #hStar .portrait-star,#home.sp-home #hWal.sp-wardrobe .portrait-bag{width:clamp(16px,calc(2.3*var(--vw,1vw)),21px)}
 }
 @media(orientation:landscape) and (max-height:540px){
  #home.sp-home .sp-stage{padding-top:10px}
  #home.sp-home .sp-main{grid-template-columns:44fr 56fr}
- #home.sp-home .sp-card{min-height:clamp(44px,13vh,58px)}
- #home.sp-home #bQuick.sp-cta,#home.sp-home #bVsAI.sp-custom{min-height:clamp(46px,15vh,62px)}
+ #home.sp-home .sp-card{min-height:clamp(44px,calc(13*var(--vh,1vh)),58px)}
+ #home.sp-home #bQuick.sp-cta,#home.sp-home #bVsAI.sp-custom{min-height:clamp(46px,calc(15*var(--vh,1vh)),62px)}
  #home.sp-home .sp-logo-ball{width:23px;height:23px}
 }
 @media(orientation:landscape) and (min-width:1100px) and (min-height:690px){
@@ -549,7 +549,7 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 #home.sp-home .sp-card.daily{border:var(--line)}
 @media(orientation:landscape){
  #home.sp-home .sp-card{padding:5px 8px}
- #home.sp-home .sp-hero .sp-logo-ball{width:clamp(23px,3.45vw,42px);height:auto}
+ #home.sp-home .sp-hero .sp-logo-ball{width:clamp(23px,calc(3.45*var(--vw,1vw)),42px);height:auto}
  #home.sp-home .sp-card .sp-card-ttl{font-size:clamp(12px,3.85cqi,17px)}
  #home.sp-home .sp-card .sp-card-sub{font-size:clamp(10px,3.15cqi,14px)}
 }
@@ -629,23 +629,23 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 
 /* Trung 19/12: nút Cửa hàng cạnh Tủ đồ. Màn dọc: hai ô chỉ có biểu tượng. Màn ngang: Tủ đồ giữ nguyên, Cửa hàng có chữ. */
 #home.sp-home #hShop.sp-shop{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 9px;background:none;border:0;box-shadow:none;color:#fff1c4;cursor:pointer;flex:none}
-#home.sp-home #hShop.sp-shop::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,7.2vw,37px);box-sizing:border-box;background:linear-gradient(125deg,#3a2c0c,#1b1a1c 70%);border:1.5px solid #e9ad2c;border-radius:5px;z-index:-1;pointer-events:none;box-shadow:inset 0 1px #ffd76a55}
-#home.sp-home #hShop.sp-shop svg{display:block;flex:none;width:clamp(16px,4.6vw,22px);height:auto;fill:none;stroke:#ffc83d;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#home.sp-home #hShop.sp-shop::before{content:"";position:absolute;inset:50% 0 auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,calc(7.2*var(--vw,1vw)),37px);box-sizing:border-box;background:linear-gradient(125deg,#3a2c0c,#1b1a1c 70%);border:1.5px solid #e9ad2c;border-radius:5px;z-index:-1;pointer-events:none;box-shadow:inset 0 1px #ffd76a55}
+#home.sp-home #hShop.sp-shop svg{display:block;flex:none;width:clamp(16px,calc(4.6*var(--vw,1vw)),22px);height:auto;fill:none;stroke:#ffc83d;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #home.sp-home #hShop.sp-shop svg circle{fill:#ffc83d}
-#home.sp-home #hShop.sp-shop span{font:800 clamp(12px,3.55vw,18px)/1 "Be Vietnam Pro",sans-serif;white-space:nowrap}
+#home.sp-home #hShop.sp-shop span{font:800 clamp(12px,calc(3.55*var(--vw,1vw)),18px)/1 "Be Vietnam Pro",sans-serif;white-space:nowrap}
 #home.sp-home #hShop.sp-shop:hover::before{background:linear-gradient(125deg,#4b3910,#25221f 70%);border-color:#ffd25a}
 #home.sp-home #hShop.sp-shop:focus-visible{outline:2px solid #ffc83d;outline-offset:2px}
 #home.sp-home #hShop.sp-shop:active{transform:translateY(1px)}
 @media(orientation:portrait){
  #home.sp-home #hWal.sp-wardrobe span,#home.sp-home #hShop.sp-shop span{display:none}
- #home.sp-home #hWal.sp-wardrobe,#home.sp-home #hShop.sp-shop{min-width:clamp(44px,12.5vw,58px);padding-inline:8px}
- #home.sp-home #hWal.sp-wardrobe .portrait-bag,#home.sp-home #hShop.sp-shop svg{width:clamp(18px,5.2vw,23px)}
+ #home.sp-home #hWal.sp-wardrobe,#home.sp-home #hShop.sp-shop{min-width:clamp(44px,calc(12.5*var(--vw,1vw)),58px);padding-inline:8px}
+ #home.sp-home #hWal.sp-wardrobe .portrait-bag,#home.sp-home #hShop.sp-shop svg{width:clamp(18px,calc(5.2*var(--vw,1vw)),23px)}
 }
 @media(orientation:landscape){
- #home.sp-home #hShop.sp-shop::before{height:clamp(28px,4vh,36px)}
- #home.sp-home #hShop.sp-shop{min-width:clamp(88px,12.5vw,118px)}
- #home.sp-home #hShop.sp-shop span{font-size:clamp(14px,2vw,17px)}
- #home.sp-home #hShop.sp-shop svg{width:clamp(16px,2.3vw,21px)}
+ #home.sp-home #hShop.sp-shop::before{height:clamp(28px,calc(4*var(--vh,1vh)),36px)}
+ #home.sp-home #hShop.sp-shop{min-width:clamp(88px,calc(12.5*var(--vw,1vw)),118px)}
+ #home.sp-home #hShop.sp-shop span{font-size:clamp(14px,calc(2*var(--vw,1vw)),17px)}
+ #home.sp-home #hShop.sp-shop svg{width:clamp(16px,calc(2.3*var(--vw,1vw)),21px)}
 }
 @media(orientation:portrait) and (max-width:355px){
  #home.sp-home #hWal.sp-wardrobe,#home.sp-home #hShop.sp-shop{min-width:40px;padding-inline:6px}
