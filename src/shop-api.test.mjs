@@ -158,3 +158,22 @@ test('Xử lý đủ 4 mã lỗi máy chủ: short, owned, too_long, price_chang
   }
   assert.equal(stateRefreshes, 2); // loadState ban đầu + tự làm mới khi gặp owned
 });
+
+test('đổi tài khoản khi đang mua: phản hồi của A bị bỏ, không mở khóa lượt mua của B, khóa giao dịch của A còn để gửi lại', async () => {
+  let uid = 'A'; const mo = {}, goi = [];
+  const shop = createShopClient({
+    getUid: () => uid, genKey: () => 'k_' + uid + '_' + goi.length + '_abcdef',
+    rpc: async (fn, body, u) => {
+      if (fn === 'pik_shop_state') return { now: 1800000000000, deals: { ids: [], pct: 20, endsAt: 0 }, catalog, inventory: [], legacy: { item: [], color: [] }, wallet: { stars: u === 'A' ? 2000 : 500, rev: 1 }, inv_rev: 1 };
+      goi.push([u, body.p_key]); await new Promise(r => { mo[u] = r; });
+      return { ok: true, item: body.p_item, entry: { id: body.p_item, source: 'purchase', permanent: true, active: true }, wallet: { stars: 1, rev: 9 }, inv_rev: 9 };
+    },
+  });
+  await shop.loadState(); const pA = shop.buyItem('bo-neon-dem', 'month', 1000);
+  uid = 'B'; await shop.loadState(); const pB = shop.buyItem('bo-neon-dem', 'week', 400);
+  mo.A(); assert.deepEqual(await pA, { ok: false, stale: true });
+  assert.equal(shop.state.stars, 500); assert.deepEqual(shop.state.inventory, {});
+  assert.equal(shop.state.buying, true, 'B vẫn đang mua'); assert.equal((await shop.buyItem('bo-neon-dem', 'week', 400)).reason, 'busy');
+  mo.B(); assert.equal((await pB).ok, true); assert.equal(shop.state.stars, 1); assert.equal(goi.length, 2);
+  uid = 'A'; assert.equal(shop.getPendingKey('bo-neon-dem', 'month'), goi[0][1]);
+});

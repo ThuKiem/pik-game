@@ -8,8 +8,8 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 |---|---|---|---|---|---|---|---|
 | T1 | P0 | LF cho tệp văn bản, Windows và Linux cho cùng manifest | Chờ kiểm |  | `src/ban-dung.test.mjs`; clone `core.autocrlf=true`: trước 310/315 (hỏng 5 ca), sau đạt hết, manifest không lệch; CI Windows thật | `app/` ngoài phạm vi | Trả `.gitattributes` cũ |
 | M1 | P0 | Bỏ chỉ dẫn ghép mã cũ, chặn công cụ cũ ghi vào `site/` | Chờ kiểm |  | `src/ban-dung.test.mjs` thử 6 công cụ × 4 đường dẫn, mã băm `site/index.html` không đổi |  | Bỏ dòng `khoa_ban_cu` trong từng script |
-| T2 | P0 | Giao dịch, quyền sở hữu, tiến độ, nâng cấp bản | Chưa làm | T1 |  |  |  |
-| M3 | P1 | Phân loại catch rỗng, ghi lỗi có giới hạn và làm sạch | Chưa làm | T1 | 28 chỗ `catch(e){}` hoặc `catch{}` trong `site/index.html` (đếm ngày 23/12) |  |  |
+| T2 | P0 | Giao dịch, quyền sở hữu, tiến độ, nâng cấp bản | Chờ kiểm | T1 | `src/tai-khoan.test.mjs`, `supabase/test/xoa-tai-khoan.test.mjs`, ca mới ở `shop-api` và `vi-sao-client`; [đợt 02](dot-02-du-lieu.md) | Chỉ dùng dữ liệu thử, chưa thử với tài khoản thật | Revert PR, không đổi cơ sở dữ liệu |
+| M3 | P1 | Phân loại catch rỗng, ghi lỗi có giới hạn và làm sạch | Chờ kiểm | T1 | `site/nhat-ky.js`, `src/nhat-ky.test.mjs`; bảng phân loại ở [đợt 02](dot-02-du-lieu.md) | Lỗi nằm trên máy người chơi, muốn xem phải nhờ họ chép | Revert PR |
 | M5 | P1 | Bảng nguồn và quyền tài sản | Chưa làm |  |  | Cần Trung cung cấp bằng chứng quyền |  |
 | M6 | P1 | So #108, #112 và main theo tệp | Chưa làm |  |  | Trung quyết định đóng #108 |  |
 | M4 | P1 | Bộ QA 84 lượt màn, CI lưu ảnh khi sai | Chưa làm | T1 | Đã có bộ dò 22 cỡ cho màn Học viện, sẽ mở rộng |  |  |
