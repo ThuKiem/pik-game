@@ -15,6 +15,8 @@ export function doMan(goc) {
     for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; }
     return true;
   };
+  // khung của phần chữ nằm trực tiếp trong phần tử (không tính biểu tượng, nhãn phím bên trong)
+  const oChu = e => { const o = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 }; for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { const g = document.createRange(); g.selectNodeContents(n); const q = g.getBoundingClientRect(); o.left = Math.min(o.left, q.left); o.top = Math.min(o.top, q.top); o.right = Math.max(o.right, q.right); o.bottom = Math.max(o.bottom, q.bottom); } return o; };
   const cuon = e => { for (let p = e.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p); if (/auto|scroll/.test(c.overflowX) && p.scrollWidth > p.clientWidth + 1) return true; } return false; };
   if (document.documentElement.scrollWidth > W + 1) kq.set('TRAN-NGANG', { loai: 'TRAN-NGANG', ai: 'trang', so: document.documentElement.scrollWidth + '>' + W });
   const goc0 = [...document.querySelectorAll(goc)].filter(hien);
@@ -27,7 +29,7 @@ export function doMan(goc) {
     if (chu.length) {
       const f = parseFloat(cs.fontSize); if (f < 1 || (/, 0\)$/.test(cs.color) && cs.webkitBackgroundClip !== "text")) continue; let z = 1; for (let p = e; p; p = p.parentElement) z *= +getComputedStyle(p).zoom || 1;
       if (f * (e.currentCSSZoom ? 1 : z) < 10.95) ghi('CHU-NHO', e, +f.toFixed(1));
-      const rg = document.createRange(); rg.selectNodeContents(e); const q = rg.getBoundingClientRect();
+      const q = oChu(e);
       if (!cuon(e) && (q.left < -1 || q.right > W + 1)) ghi('TRAN-NGANG', e, Math.round(q.left) + '..' + Math.round(q.right));
       // chữ tràn ra ngoài khung của chính nó, dễ đè lên phần bên cạnh
       let kh = e; while (kh && getComputedStyle(kh).display === 'inline') kh = kh.parentElement;
@@ -56,7 +58,7 @@ export function doMan(goc) {
   }
   // chữ đè chữ, chữ bị thứ khác che. Mỗi chữ được cuộn vào giữa màn, rồi cắt theo khung chứa nó.
   const khungChu = e => {
-    const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), o = { l: Math.max(0, q.left), t: Math.max(0, q.top), r: Math.min(W, q.right), b: Math.min(H, q.bottom) };
+    const q = oChu(e), o = { l: Math.max(0, q.left), t: Math.max(0, q.top), r: Math.min(W, q.right), b: Math.min(H, q.bottom) };
     for (let p = e; p && p !== document.documentElement; p = p.parentElement) { const c = getComputedStyle(p); if (c.display !== 'inline' && /auto|scroll|hidden|clip/.test(c.overflowX + c.overflowY)) { const r = p.getBoundingClientRect(); o.l = Math.max(o.l, r.left); o.t = Math.max(o.t, r.top); o.r = Math.min(o.r, r.right); o.b = Math.min(o.b, r.bottom); } }
     return o;
   };
