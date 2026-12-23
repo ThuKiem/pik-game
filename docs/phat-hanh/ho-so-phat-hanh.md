@@ -27,16 +27,24 @@ Cập nhật 23/12/2026. Chưa ký, chưa nộp cửa hàng nào.
 
 ## Dữ liệu nào theo tài khoản (D6)
 
-| Theo tài khoản, sang máy khác vẫn có | Chỉ ở trên máy |
+Trung chốt 23/12/2026: đăng nhập thì dùng lịch sử của tài khoản, chưa đăng nhập thì dùng lịch sử của máy, không hỏi người chơi.
+
+| Tình huống | Game làm gì |
 |---|---|
-| Tên, nhân vật, cài đặt | **World Tour: tiến độ và thưởng** |
-| Cúp, số trận thắng, giải đấu | Sao của khách chưa đăng nhập |
+| Khách đăng nhập tài khoản đã có tiến độ | Cất lịch sử khách riêng trên máy, mở lịch sử tài khoản |
+| Đăng xuất, xóa tài khoản, phiên hết hạn | Trả lại lịch sử khách |
+| Tài khoản mới, còn trống | Nhận tiến độ khách một lần. Tài khoản mới thứ hai trên cùng máy bắt đầu trống |
+| Hai máy cùng chơi một tài khoản khi mất mạng | Tự gộp: cúp, trận thắng, đồ, huy chương, World Tour lấy bên cao hơn; phần còn lại theo tài khoản |
+| Đăng xuất khi mất mạng | Phần chưa gửi được giữ trên máy, vào tài khoản ở lần đăng nhập sau |
+
+| Theo tài khoản | Chỉ ở trên máy |
+|---|---|
+| Tên, nhân vật, cài đặt, cúp, trận thắng, giải đấu | Lịch sử khách và Sao của khách |
 | Đồ, màu, phối đồ, vợt, phong cách | Cỡ nút, độ phóng của hình |
-| Học viện, Thử thách ngày, giải nhóm | Sân đã tải để chơi khi mất mạng |
+| Học viện, Thử thách ngày, giải nhóm, World Tour | Sân đã tải để chơi khi mất mạng |
 | Sao và đồ thuê (nằm ở máy chủ) | Nhật ký lỗi |
 
-- Web, PWA và ứng dụng lưu riêng. Chuyển qua lại cần đăng nhập cùng tài khoản.
-- Màn Tài khoản nay ghi rõ World Tour chỉ lưu trên máy. Muốn đưa World Tour lên tài khoản thì làm một việc riêng, vì phải có luật gộp hai máy.
+Web, PWA và ứng dụng lưu riêng. Chuyển qua lại cần đăng nhập cùng tài khoản.
 
 ## Link giữa ứng dụng và web (D7)
 
