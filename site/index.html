@@ -2245,7 +2245,8 @@ function hitBall(A,n){
   else if(sp==='flash'&&(n==='volley'||n==='bvolley'||Math.abs(Bc.z)<K+1.2)){special=sp;tx=(Math.random()<.5?-1:1)*W*.44;tz=o*(K+.6+Math.random()*1.2);T=Math.max(.32,T*.7);w=40}
   else if(sp==='speedup'&&(kind==='drive'||kind==='smash')&&Math.abs(Bc.z)<K+1.5){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);T=Math.max(.3,T*.86);w=30}
   else if(sp==='rocket'&&kind==='drive'){special=sp;tz=o*(L/2-.45);T*=.74;w=110}
-  else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=-45;clr=.035}
+  // Net Dink (Su): xoáy ngược -45 nảy thấp dưới tầm đón (~0,25 m) nên gần như chắc điểm; Trung 23/12 chọn chỉ 20% số lần nảy thấp như vậy, còn lại xoáy -30 (mo-phong/can-bang-8-nhan-vat)
+  else if(sp==='lowdink'&&(kind==='dink'||kind==='drop')){special=sp;tz=o*(K*.35+Math.random()*K*.25);T*=.9;w=Math.random()<.2?-45:-30;clr=.035}
   // Iron Wall (Minh): volley chặn gần lưới, đẩy sâu về cuối sân đối thủ, luôn cùng phía với hướng đánh trống
   else if(sp==='ironwall'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);tz=o*(L/2-.5);T=Math.max(.9,T);w=60}
   // Ernie (Lan): volley sát lưới cắm thẳng góc sân nếu kịp lách ra biên (lệch ≤ 1,1 m); không kịp thì thành volley chéo sân
@@ -7164,7 +7165,7 @@ window.__pik.hvSim=async o=>{const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))
   if(IN.held&&!IN.consumed&&now>=rel){IN.aim=clamp(aim,-1,1);IN.ov=Math.max(0,Math.abs(aim)-1)*.4;release()}
   update(1/60)}
  const R=drill.hv;return{muc:R.lv,xong:state==='over',giay:Math.round(i/60),qua:R.qua,diem:R.diem(),net:R.log.filter(x=>x.net!=null).map(x=>+(x.net-HVL.LUOI).toFixed(2)),why:R.log.filter(x=>!x.ok).map(x=>x.why),x:R.cham.map(c=>c.x),noi:HVL.nhanXet(R),log:R.log}};
-window.__pik.sim=async o=>{diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;LS.set('pik_build',o.build||null);
+window.__pik.sim=async o=>{diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;if(o.mate){pick.mate=o.mate;pick.ai2=o.ai2}LS.set('pik_build',o.build||null);
  await startMatch();for(let i=0;i<(o.steps||60000);i++){update(1/60);stepCam(1/60);if(state==='over')break}
  return{score:score.slice(),over:state==='over',kinds:stats.kinds,grades:stats.grades,dive:stats.dive||0,rallies:stats.rallies.length,miss:stats.miss}};
  autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();
