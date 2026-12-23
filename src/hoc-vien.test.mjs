@@ -13,7 +13,7 @@ test('khoa Dink có đủ 6 bài theo thứ tự, bài cuối là thi khoa',()=>
  for(const x of b){assert.ok(H.BAI[x.id].khoa==='dink');for(const k of['ten','ngan','may','ban','dat','noi'])assert.ok(x[k],x.id+' '+k)}});
 test('bóng HLV đưa và đánh trả luôn rơi trong sân của người chơi',()=>{
  for(const lv of H.MUC)for(const b of Object.keys(H.BAI)){const s=H.taoLuot(b,lv,gieo(7));
-  for(let i=0;i<200;i++){const f=i%5?s.tra(.5,1):s.dua(.5);if(f.hong)continue;assert.ok(Math.abs(f.tx)<=H.W/2+.4&&f.tz>0&&f.tz<H.L/2&&f.T>.5,lv+b+JSON.stringify(f));if(!f.cao)assert.ok(f.tz<H.K)}}});
+  for(let i=0;i<200;i++){const f=i%5?s.tra(.5,1):s.dua(.5);if(f.hong)continue;assert.ok(Math.abs(f.tx)<=H.W/2+.4&&f.tz>0&&f.tz<H.L/2&&f.T>.5,lv+b+JSON.stringify(f));if(!f.cao&&b.startsWith('dink'))assert.ok(f.tz<H.K)}}});
 test('HLV mức cao đánh nhanh hơn và rộng hơn',()=>{
  const do_=lv=>{const s=H.taoLuot('dink-1',lv,gieo(3));let T=0,x=0;for(let i=0;i<300;i++){const f=s.dua(0);T+=f.T;x+=Math.abs(f.tx)}return[T,x]};
  const m=H.MUC.map(do_);for(let i=1;i<4;i++){assert.ok(m[i][0]<m[i-1][0]);assert.ok(m[i][1]>m[i-1][1])}});
@@ -63,3 +63,22 @@ test('trang game: hình, khóa lưu và mục Cú đánh trong Hướng dẫn',(
  const t=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
  for(const f of['drills/slice.webp','drills/dink.webp','hoc-vien/huy-dong.webp','hoc-vien/huy-bac.webp','hoc-vien/huy-vang.webp'])assert.ok(existsSync(new URL('../site/'+f,import.meta.url)),f);
  assert.match(t,/ACC_KEYS=\[[^\]]*'pik_hoc_vien'/);assert.match(t,/id="how-tab-shot"/);assert.doesNotMatch(t,/0,40 giây ở mức Vừa/)});
+// ---------- khoa khai báo bằng dữ liệu ----------
+const giua=z=>({x:(z[0]+z[1])/2,z:(z[2]+z[3])/2});
+test('mỗi khoa 6 bài, có HLV, hình, và bài cuối là thi khoa',()=>{
+ const hlv=new Set();for(const k of Object.values(H.KHOA)){assert.deepEqual(k.bai.map(b=>b.so),[1,2,3,4,5,6],k.id);assert.ok(k.bai[5].thi,k.id);assert.ok(existsSync(new URL(`../site/drills/${k.icon}.webp`,import.meta.url)),k.icon);hlv.add(k.hlv);
+  for(const b of k.bai)for(const f of['ten','ngan','may','ban','dat','noi','kieu'])assert.ok(b[f],b.id+' '+f)}assert.equal(hlv.size,Object.keys(H.KHOA).length,'mỗi khoa một HLV')});
+test('đánh đúng cú vào giữa ô vàng thì qua được mọi bài ở mọi mức',()=>{
+ for(const id of Object.keys(H.BAI))for(const lv of H.MUC){const s=H.taoLuot(id,lv,gieo(11));let i=0;s.dua(0);
+  while(!s.xong&&i++<900){const r=s.cu(cu({...giua(s.dich()),kind:s.nen(),net:H.LUOI+.2,vole:!!s.bai.vole}));if(r.tiep){const f=s.tra(0,0);if(f.hong){s.hlvHong();if(!s.xong)s.dua(0)}}else if(!s.xong)s.dua(0)}
+  assert.ok(s.xong&&s.qua,id+' '+lv+' '+JSON.stringify(s.log.find(x=>!x.ok)))}});
+test('không bấm gì thì không qua được bài nào',()=>{
+ for(const id of Object.keys(H.BAI)){const s=H.taoLuot(id,'easy',gieo(5));let i=0;while(!s.xong&&i++<100)s.hong('Chưa bấm');assert.ok(s.xong&&!s.qua,id)}});
+test('chọn cú: đánh sai cú thì báo lý do',()=>{
+ for(const id of['drive-4','slice-4','lob-6']){const s=H.taoLuot(id,'mid',gieo(3)),sai=s.bai.nut.find(k=>!s.ke.nut.includes(k)),r=s.cu(cu({...giua(s.dich()),kind:sai}));assert.equal(r.ok,false);assert.equal(r.why,s.log[0].why);assert.match(r.why,/nên|Lệnh/)}});
+test('phối hợp: phải đủ các cú, HLV không đỡ được cú trước thì vẫn tính',()=>{
+ const s=H.taoLuot('drop-5','mid',gieo());s.dua(0);assert.equal(s.cu(cu({kind:'drop'})).tiep,true);assert.deepEqual(s.nut(),['dink']);assert.equal(s.dat,0);assert.equal(s.cu(cu()).tiep,false);assert.equal(s.dat,1);
+ s.dua(0);s.cu(cu({kind:'drop'}));assert.equal(s.hlvHong().ok,true);assert.equal(s.dat,2);s.dua(0);assert.equal(s.hlvHong().ok,null);assert.equal(s.n,2);
+ assert.equal(s.cu(cu({kind:'drop',z:-4})).why,'Dài quá vùng bếp');assert.equal(s.b,0)});
+test('bài đánh sau khi nảy thì chờ nảy, bóng bổng thì được đập ngay',()=>{
+ const s=H.taoLuot('drive-5','mid',gieo());s.dua(0);assert.equal(s.choNay(),true);s.cu(cu({kind:'drive',z:-5}));s.tra(0,0);assert.equal(s.choNay(),false)});

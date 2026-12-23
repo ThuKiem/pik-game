@@ -1,6 +1,6 @@
-# Học viện mới (đợt 1: khoa Dink)
+# Học viện mới
 
-Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1 có khoa Dink và phần lõi cho HLV đánh trả. Học viện cũ (12 bài lẻ, sao, Sao trong ví) giữ nguyên tới khi đợt 4 xong.
+Kế hoạch đã được Trung duyệt ngày 22/12/2026: 10 khoa, 60 bài, 5 cấp. Đợt 1: khoa Dink và lõi cho HLV đánh trả. Đợt 2: Drop, Drive, Slice, Lob. Học viện cũ (12 bài lẻ, sao, Sao trong ví) giữ nguyên tới khi đợt 4 xong.
 
 ## Tệp
 
@@ -24,7 +24,17 @@ s.xong, s.qua, s.diem(), s.vung(), s.dong()
 ghiLuot(data, id, muc, qua, diem, ngay)  // {data, truoc, sau}
 ```
 
-Thêm khoa: thêm một mục vào `KHOA`. Kiểu bài có sẵn: `le` (từng quả), `giang` (chuỗi), `huong` (đổi hướng), `cho` (chờ bóng cao), `thi` (đấu với HLV).
+Thêm khoa: thêm một mục vào `KHOA`. Kiểu bài khai báo bằng dữ liệu:
+
+| Kiểu | Cách chơi | Trường riêng |
+| :-- | :-- | :-- |
+| `le` | từng quả, không đánh trả | `nap`, `nut`, `vung` hoặc `vungs`, `cao`, `xa` |
+| `chon` | mỗi quả một tình huống, phải chọn đúng cú | `bien: [{nap, nut, vung, lenh?, hv?, sai}]` |
+| `phoi` | chuỗi cú, HLV đánh trả giữa các bước | `buoc: [{nap, nut, vung, noi}]` |
+| `dau` | đấu điểm với HLV trên cả sân | `tra: [kiểu bóng]` |
+| `giang`, `huong`, `cho`, `thi` | riêng cho dink (`cho` có thêm bản Lob với `lob:true`) | |
+
+`can` là mục tiêu theo [Dễ, Vừa, Khó, Pro]. Kiểu bóng HLV đưa nằm ở `BONG`. Bài đánh sau khi nảy dùng `choNay()` để chế độ tự chạy không kéo người chơi lên vô lê.
 
 ## Lưu
 
@@ -32,18 +42,14 @@ Thêm khoa: thêm một mục vào `KHOA`. Kiểu bài có sẵn: `le` (từng q
 
 Huy chương: Đã học (đạt ở Dễ), Đồng (Vừa), Bạc (Khó, 2 lượt), Vàng (Pro, 3 lượt, ít nhất 2 ngày).
 
-## Độ khó (22/12/2026)
+## Độ khó
 
-Moon, 5–6 lượt mỗi ô, Hỗ trợ chạy bật. Tỉ lệ đạt của người giả lập mới / khá / giỏi. Mẫu nhỏ, chỉ để thấy thứ tự khó dễ.
+Đo bằng `scripts/mo-phong-hoc-vien.mjs` (`TAY=moi,kha,gioi` để chọn tay nghề), 4–6 lượt mỗi ô, nên chỉ dùng để thấy thứ tự khó dễ. Nhân vật Moon, bật Hỗ trợ chạy.
 
-| Bài | Dễ | Khó | Pro |
-| :-- | :-- | :-- | :-- |
-| 1. Dink thẳng | 100 / 100 / 100 | 100 / 100 / 100 | 17 / 67 / 100 |
-| 2. Dink chéo | 100 / 100 / 100 | 50 / 83 / 100 | 0 / 67 / 100 |
-| 3. Giằng bóng | 100 / 100 / 100 | 83 / 100 / 100 | 0 / 83 / 100 |
-| 4. Đổi hướng | 100 / 100 / 100 | 67 / 100 / 100 | 33 / 83 / 100 |
-| 5. Chờ bóng cao | 60 / 100 / 100 | 0 / 20 / 100 | 0 / 20 / 80 |
-| 6. Thi khoa | 80 / 100 / 100 | 40 / 100 / 100 | 0 / 100 / 100 |
+- Mức Vừa: người mới qua phần lớn bài kỹ thuật, còn vướng ở bài đọc tình huống (Chờ bóng cao, Giấu Lob).
+- Mức Khó: người khá qua gần hết.
+- Mức Pro: người mới trượt nhiều nhất, có bài 0%. Người khá không ổn định ở bài chọn cú và bài ngắm góc.
+- Bài Chờ bóng cao hạ mục tiêu còn 5/6/7/8 sau khi đo ở đợt 1.
 
 ## Hình
 
