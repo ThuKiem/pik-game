@@ -1,6 +1,6 @@
 # Báo cáo đủ điều kiện thử người thật (§9.3)
 
-Ngày 23/12/2026. Bắt đầu từ main v.203, đã ghép main v.220. Việc giao: [#202](https://github.com/ThuKiem/pik-game/issues/202). Bảng từng mã: [`theo-doi-fix-pik.md`](theo-doi-fix-pik.md).
+Ngày 23/12/2026. Bắt đầu từ main v.203, đã ghép main v.221. Việc giao: [#202](https://github.com/ThuKiem/pik-game/issues/202). Bảng từng mã: [`theo-doi-fix-pik.md`](theo-doi-fix-pik.md).
 
 **Kết luận: chưa đủ để mời người chơi ngoài. Đủ để Trung thử nội bộ trên máy thật sau khi gộp.** Còn thiếu số đo trên điện thoại, máy chủ Online thử và bằng chứng quyền tài sản.
 
@@ -36,13 +36,13 @@ Ngày 23/12/2026. Bắt đầu từ main v.203, đã ghép main v.220. Việc gi
 
 ## Thứ tự gộp
 
-#204 → #206 → #207 → #208 → #209 → #210 → #211 → #212 → #213 → #214 → #215 → #216 → #217 → #218 → #222. Mỗi PR xếp trên PR trước, nên gộp lần lượt. #221 cùng sửa hàm thử `__pik.sim` với #217 nên PR gộp sau phải ghép lại chỗ đó.
+#204 → #206 → #207 → #208 → #209 → #210 → #211 → #212 → #213 → #214 → #215 → #216 → #217 → #218 → #222. Mỗi PR xếp trên PR trước, nên gộp lần lượt.
 
 ## Việc còn mở
 
 **P0:** không còn.
 
-**Đang có người làm:** Su quá mạnh ở mức Khó, chỉnh ở #221. Nút "Mở Tủ đồ" trong cửa hàng (#220) cao 30 đến 34 px ở màn ngang, thuộc #205.
+**Bên khác làm:** Su đã chỉnh ở #221 (đã gộp). Nút "Mở Tủ đồ" trong cửa hàng (#220) cao 30 đến 34 px ở màn ngang, thuộc #205.
 
 **P1, chờ Trung**
 

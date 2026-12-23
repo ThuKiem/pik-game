@@ -6,7 +6,7 @@ Chạy trận thật của game trong Chrome trên GitHub (`mo-phong-1000.yml`),
 
 ## Phát hiện
 
-1. **Su quá mạnh, đang được chỉnh ở #221.** Vòng tròn 8 nhân vật ở mức Khó, đổi bên: Su thắng 93% (85 đến 97%). Lỗi có sẵn: trên bản đang chạy v.203 Su cũng thắng 24/28 trận. Nguyên nhân là tuyệt kỹ Net Dink, dùng khoảng 9 lần mỗi trận: bỏ chiêu này trên bản thử thì Su còn thắng 10/28 trận, 45% điểm. Đợt này không đổi chỉ số nào. Các bảng dưới là số **trước** khi chỉnh Su; gộp #221 xong cần chạy lại vòng tròn nhân vật.
+1. **Su quá mạnh, đã chỉnh ở #221 (đã gộp).** Vòng tròn 8 nhân vật ở mức Khó, đổi bên: Su thắng 93% (85 đến 97%). Lỗi có sẵn: trên bản đang chạy v.203 Su cũng thắng 24/28 trận. Nguyên nhân là tuyệt kỹ Net Dink, dùng khoảng 9 lần mỗi trận: bỏ chiêu này trên bản thử thì Su còn thắng 10/28 trận, 45% điểm. Đợt này không đổi chỉ số nào. Các bảng dưới là số **trước** khi chỉnh Su; gộp #221 xong cần chạy lại vòng tròn nhân vật.
 2. **Trận chậm dần từ lúc Lynh được nạp, đã sửa.** Thư viện mô hình của Lynh làm trình duyệt bỏ tối ưu phép tính xương cho mọi nhân vật, kể cả khi Lynh không ra sân. Mỗi bước tính 2,5 đến 3,2 ms, nay 0,75 ms (đo trên máy ảo). Mười hai trận so trước và sau giống hệt từng pha.
 3. **Trận luật Chuẩn mức Vừa dài:** trung bình 12 đến 13 phút, pha dài nhất 155 cú. Luật Nhanh khoảng 4 đến 7 phút.
 4. **Mức Pro khó hẳn:** người giả lập thắng 3 đến 30%. Mức Dễ thắng 80 đến 100%.
