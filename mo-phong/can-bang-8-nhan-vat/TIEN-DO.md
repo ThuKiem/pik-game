@@ -42,8 +42,9 @@ Nhánh làm việc: `claude/project-thread-5sonw9` (tách từ main acfc6a6, v.1
 | 1 | ket-qua/kho-nhanh.jsonl | Khó, luật Nhanh, đơn, 10 trận mỗi chiều mỗi cặp (560 trận), SEED 11000 | Xong |
 | 1b | ket-qua/tach-su-*.jsonl | Khó, Nhanh, chỉ cặp có Su, 4 trận mỗi chiều (56 trận mỗi bản), SEED 21000, bản chẩn đoán: goc (nguyên bản), susp (Su tốc độ 1,0), suh (Su cao 1,62 m), sudk (bỏ Dink thấp luôn bật của Su) | Đang chạy |
 | 2 | ket-qua/vua-nhanh.jsonl | Vừa, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 7000 | Xong |
-| 3 | ket-qua/pro-nhanh.jsonl | Pro, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 8000 | Đang chạy |
-| 4 | ket-qua/doi-kho-nhanh.jsonl | Khó, Nhanh, đánh đôi, 2 trận mỗi chiều (112 trận), SEED 9000 | Chưa chạy |
+| 3 | ket-qua/pro-nhanh.jsonl | Pro, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 8000 | Xong: máy thắng người giả lập 223/224, không so được nhân vật |
+| 4 | ket-qua/doi-kho-nhanh.jsonl | Khó, Nhanh, đánh đôi, 2 trận mỗi chiều (112 trận), SEED 9000 | Xong |
+| 5 | ket-qua/kiem-*.jsonl | Kiểm lại phương án ndS3 và ndP20 bằng hạt giống mới (Khó 31000, Vừa 32000) | Xong |
 
 Bảng tạm mới nhất: `bang-tam.md`.
 
@@ -73,12 +74,12 @@ Bảng tạm mới nhất: `bang-tam.md`.
   | E: chỉ rơi xa hơn (K*.45..0.7) | 89% | 60,2% | 69% |
   | F: chỉ w -40 | 86% | 59,1% | 62% |
   | P: w -45 40% số lần, còn lại -30 | 71% | 55,2% | 22% |
-- Đang thử: P20 (w -45 chỉ 20% số lần) và S (w -35 kèm Su tầm với .98, lực .92).
+- Đã thử thêm: P20 60%, P15 60%, S (w -35, tầm với .98, lực .92) 57%, S2 (.96/.90) 37%.
+- Kiểm lại hạt giống mới: S3 (w -35, tầm với .97, lực .91) Khó 50%, Vừa 33%; P20 Khó 45%, Vừa 50%.
+- **Báo cáo đầy đủ và các phương án: BAO-CAO.md.** Đang chờ Trung chọn phương án.
 - Vừa (224 trận): Su 77%, còn lại 36–55% (Hưng 36%, Trung 41%).
 
 ## Còn lại
 
-1. Chạy hết đợt 1–4.
-2. Chạy chẩn đoán và tách nguyên nhân cho Su (và nhân vật lệch khác nếu có).
-3. Đề xuất mức chỉnh, chạy lại với chỉ số đề xuất (dùng `SITE=` bản sao đã sửa TRAIT), ghi bảng trước/sau.
-4. Báo cáo cho Trung chọn phương án. Chỉ sau khi Trung chọn mới sửa TRAIT và mở PR.
+1. Chờ Trung chọn phương án trong BAO-CAO.md (đề xuất: Net Dink nảy rất thấp 20% số lần).
+2. Sau khi chọn: sửa dòng chiêu lowdink trên một nhánh mới từ main, mở PR (appVer = số PR), chạy lại vòng tròn Khó và Vừa để xác nhận.
