@@ -1,3 +1,25 @@
+## 23/12/2026 16:10 · Claude phụ trách toàn bộ PIK! theo quyết định của Trung
+
+Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4) và CH0–CH5 (#205). Các mục cũ chỉ còn để tra cứu. Kế hoạch chung: [PIK! | Kế hoạch tổng hợp](https://claude.ai/artifact/WBe9HiiLB92gccEUtFBfFE) (chỉ Trung mở được).
+
+| Phụ trách | Công việc |
+|---|---|
+| Claude | Kế hoạch, mã, hình, kiểm thử, tích hợp, báo cáo. Tiếp nhận #202, #205, #219 và các nhánh đang mở. |
+| Trung | Duyệt mẫu, quyết định gộp và phát hành. |
+| Codex và phiên khác | Không nhận việc mới, không đẩy thêm lên các nhánh đang mở, trừ khi Trung giao lại. |
+
+**Thứ tự**
+
+1. Dọn nền. Gộp chuỗi FIX-197 theo thứ tự #204, #206–#218, #222 (Trung duyệt 23/12 16:01). PR nào kiểm tra không đạt thì dừng ở đó. Sau đó tới #223, rồi nhánh Tủ đồ và Cửa hàng `claude/giao-dien-tu-do-cua-hang-j2yoyp` cùng bảy lỗi giao diện trong `docs/ban-giao-205.md`.
+2. Mẫu nhân vật Lan, làm song song. Hướng đề xuất: chỉ thay đầu và tóc, giữ thân và mặt nạ trang phục hiện có. Chờ Trung duyệt mẫu Lan trước khi nhân rộng.
+3. Sáu nhân vật còn lại, Su trước. Giảm nhẹ Lynh sau khi có tệp xuất lại đúng quyền.
+4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
+5. Thử với người thật.
+
+**Lưu ý kỹ thuật:** `site/sw.js` giữ tối đa 400 tệp. Chuỗi FIX-197 đang có 395, nhánh Tủ đồ và Cửa hàng 398. Ghép hai bên khoảng 401, phải xử lý trước khi gộp nhánh sau.
+
+**Giữ nguyên:** không ghi Supabase thật, không dùng ví thật, không bật Online, không phát hành khi Trung chưa duyệt.
+
 ## 23/12/2026 · Neon đêm V2 · Phân công mới theo quyết định của Trung
 
 Thay phần phân công CH0–CH5 trước đây. [#205](https://github.com/ThuKiem/pik-game/issues/205) là đầu mối chung. [#219](https://github.com/ThuKiem/pik-game/issues/219) giao Claude Code kỹ thuật. [#202](https://github.com/ThuKiem/pik-game/issues/202) tiếp tục theo kế hoạch, không làm trùng các PR FIX-197.
