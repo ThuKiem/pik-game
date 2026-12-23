@@ -1,9 +1,26 @@
-# Bàn giao Mr.Pick • codex/mr-pick
+# Mr.Pick • bàn giao thử cân bằng
 
-Mốc gốc 10a6367. Người dùng duyệt ngoại hình 09 Mr.Pick và yêu cầu cân bằng trước khi dựng 3D. Không gộp main. Dùng bản sao Minh cho thử nghiệm, không bật nhân vật trên site. Mẫu đã duyệt lưu tại outputs/Pik-09-Mr.Pick.png trong phiên gốc.
- 
-- Đã chạy node --test src/game.test.cjs, đạt 12/12 trước khi sửa.
-- Đang kiểm tra trình mô phỏng scripts/mo-phong-nhan-vat.mjs. Trận đầu có thể chạy khi trang chưa khởi tạo xong, dẫn tới 11 quả giao không trả được. Loại đợt thăm dò, chờ khởi tạo hoàn tất trước khi lấy số.
-- Lịch dự kiến 336 đối chứng, 480 tắt và 480 bật Soft Reset, 320 đôi, 384 xác nhận với seed mới. Đấu hai chiều, mức Khó, luật Chuẩn và Nhanh.
-- A 1.06/0.96/0.96/1.25, B 1.04/0.99/0.94/1.30, C 1.08/0.93/0.98/1.35 theo reach/speed/power/win. Mục tiêu 48–52% thắng. Chưa chốt thông số.
-- Tiếp theo tạo trình chạy có lưu từng trận, thử trên Chrome ẩn, lưu dữ liệu cùng mã nguồn và cập nhật tài liệu này.
+Nhánh codex/mr-pick, gốc 10a6367. Không gộp main. Người dùng đã duyệt [ngoại hình số 09](mr-pick.png). Chưa dựng 3D. Không sửa site. Bản thử nạp riêng mô hình Minh cao 1,71 m, tên Mr.Pick và chỉ số trong bộ nhớ của máy chủ cục bộ. Đã đạt 12/12 kiểm thử nền trước thay đổi. Đợt chạy cũ gặp lỗi trang chưa sẵn sàng, không dùng. Bản mới chờ mpReady, chặn truy cập ngoài localhost, kiểm tra kết thúc và số pha, ghi từng trận.
+
+## Chạy tiếp từ thư mục gốc repo
+
+Cần Node, playwright-core và trình duyệt Chromium. Dùng npm install --no-save --package-lock=false playwright-core nếu thiếu. Nếu thư viện nằm ngoài repo, đặt PLAYWRIGHT thành đường dẫn thư mục chứa node_modules. Dùng PowerShell như sau.
+
+```powershell
+$env:CHROME='C:\Program Files\Google\Chrome\Application\chrome.exe'
+$env:OUT='docs/mr-pick.jsonl'
+$env:WORKERS=7
+node --test src/game.test.cjs
+node scripts/mr-pick.mjs
+```
+
+Script tự bỏ qua khóa stage/v/level/seed/me đã lưu. Không chạy hai tiến trình cùng ghi vào một tệp. Đếm bằng (Get-Content docs/mr-pick.jsonl).Count. Sau 1.296 trận, đánh giá rồi đặt PICK theo dạng B-30 và chạy lại để bổ sung 704 trận. Khi thử FULL=1 (đủ hoạt ảnh), luôn dùng OUT khác. Đặt STAGE=on và LIMIT=4 để thử nhanh. Giữ mốc bằng git add các tệp mr-pick trong scripts/ và docs/, commit, push origin HEAD:refs/heads/codex/mr-pick. Không ghi đè lịch sử. 
+
+## Phương pháp
+
+- 336 trận đối chứng giữa 8 nhân vật cũ, 480 tắt và 480 bật Soft Reset, 320 đôi, 384 xác nhận với seed mới. Mức Khó, luật Chuẩn và Nhanh, đảo vai với cùng seed. Ghế gần do testBot bấm nút, ghế xa do AI. Đồng đội đôi đổi theo trận. 
+- A 1.06/0.96/0.96/1.25, B 1.04/0.99/0.94/1.30, C 1.08/0.93/0.98/1.35 theo reach/speed/power/win. Mục tiêu 48–52% thắng. 
+- Khi đầy Hứng khởi, chọn Giữ bóng đỡ Drive/Smash/Speed Up bằng Dink hoặc Drop hợp lệ, không lao cứu bóng. AI có 70% cơ hội ưu tiên Giữ bóng. Ba mức 20/30/40 điều chỉnh thời gian bay T/(1-mức) tối đa 1,25 giây, thu hẹp góc và chỉnh đích vào bếp. Đây là tham số thử, không đảm bảo giảm vận tốc thực đúng % vì vật lý còn điều chỉnh đường bay. Mức được luân phiên theo seed để đủ 480 trận bật, không phải mỗi mức đều gặp mọi seed. Khi tắt, vẫn giữ kỹ năng đối thủ.
+- Chế độ nhanh giữ bước 60 Hz, bỏ camera, hiệu ứng giao diện và chỉ đồng bộ tư thế ở gần thời điểm nhả bóng và chạm vợt. Dùng để sàng lọc. Seed giúp đối chiếu, không bảo đảm tái lập tuyệt đối do trạng thái trang dùng chung. Đổi mô hình thật phải đo lại.
+- points là số pha thắng mỗi bên. resetWins/resetRallies tính mỗi pha có kích hoạt một lần. saved/underPressure là số pha thắng khi đối thủ từng Drive/Smash, không phải tỷ lệ đỡ từng cú. Trong đôi là kết quả cả đội. Trường áp lực không dùng cho nhóm base.
+

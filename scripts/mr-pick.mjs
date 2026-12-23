@@ -1,0 +1,103 @@
+// Chỉ biến đổi bản trả về localhost, không sửa game phát hành.
+import {readFileSync,appendFileSync,existsSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {resolve,sep,extname} from 'node:path';
+import {fileURLToPath} from 'node:url';
+const root=fileURLToPath(new URL('../site/',import.meta.url)), env=process.env;
+const req=createRequire(env.PLAYWRIGHT?resolve(env.PLAYWRIGHT,'x.js'):import.meta.url);
+const {chromium}=req('playwright-core');
+const ids='moon truu lyn su ian kens minh lan'.split(' ');
+const variants={A:[1.06,.96,.96,1.25],B:[1.04,.99,.94,1.30],C:[1.08,.93,.98,1.35]};
+const jobs=[];
+function pair(stage,v,level,a,b,i,seed,dbl=false){
+ const others=ids.filter(x=>x!==a&&x!==b), j=(i*2)%others.length;
+ for(const [me,ai] of [[a,b],[b,a]])jobs.push({stage,v,level,me,ai,seed,rules:i%2?'fast':'std',giao:(i>>1)%2,
+ ...(dbl?{mate:others[j],ai2:others[(j+1)%others.length]}:{})});
+}
+for(const [x,a] of ids.entries())for(const [y,b] of ids.entries())if(x<y)
+ for(let i=0;i<6;i++)pair('base','B',0,a,b,i,10000+100*x+10*y+i);
+for(const v of Object.keys(variants))for(const [x,b] of ids.entries())for(let i=0;i<10;i++){
+ const seed=20000+x*100+i;
+ pair('off',v,0,'mrpick',b,i,seed);
+ pair('on',v,20+10*((i+x)%3),'mrpick',b,i,seed);
+}
+if(env.PICK){
+ const [v,l]=env.PICK.split('-');if(!variants[v]||![20,30,40].includes(+l))throw Error('PICK=B-30');
+ for(const [x,b] of ids.entries())for(let i=0;i<44;i++)
+ pair(i<20?'double':'verify',v,+l,'mrpick',b,i,30000+x*100+i,i<20);
+}
+const file=env.OUT||'mr-pick.jsonl', key=j=>[j.stage,j.v,j.level,j.seed,j.me].join('/');
+const done=new Set(existsSync(file)?readFileSync(file,'utf8').trim().split(/\r?\n/).filter(Boolean).map(x=>key(JSON.parse(x))):[]);
+const pending=jobs.filter(j=>!done.has(key(j))&&(!env.STAGE||env.STAGE.split(',').includes(j.stage))).slice(0,+env.LIMIT||jobs.length);
+console.error(pending.length,'trận còn lại');
+if(!pending.length)process.exit(0);
+let html=readFileSync(root+'index.html','utf8');
+function edit(a,b){if(html.split(a).length!==2)throw Error(a);html=html.replace(a,()=>b)}
+edit("import {CH,TRAIT} from './nhan-vat.mjs';",`import {CH,TRAIT} from './nhan-vat.mjs';
+CH.mrpick={...CH.minh,name:'Mr.Pick',age:'52 tuổi',h:1.71};
+TRAIT.mrpick={...TRAIT.minh,sp:'softreset',spName:'Soft Reset'};
+let mpLog,mpLevel=0,mpSide,mpUsed=false,mpAttack=false;
+function mpFast(B){return ['drive','smash'].includes(B.shot?.kind)||B.special==='speedup'}`);
+edit("else if(sp==='lowdink'&&r<.7)","else if(sp==='softreset'&&mpLevel&&mpFast(B)&&r<.7)intent='giu';else if(sp==='lowdink'&&r<.7)");
+edit("let special=null;",`let special=null;
+ if(mpLog&&!serve&&A.C.key==='mrpick'&&mpFast(B)){mpLog.returns++;
+ if(A.spReady&&intent==='giu')mpLog.chances++}`);
+edit("if(sp==='thunder'&&(kind==='drive'",`if(sp==='softreset'&&mpLevel&&mpFast(B)&&intent==='giu'&&!lunge&&!dive&&['dink','drop'].includes(kind)){
+ special=sp;const reduction=mpLevel/100;
+ tx=clamp(tx*(1-reduction),-W/2+.6,W/2-.6);tz=o*K*(.65-reduction*.4);
+ T=Math.min(1.25,T/(1-reduction));w=-22;clr=.08;
+ mpLog.activations++;mpUsed=true;
+ }else if(sp==='thunder'&&(kind==='drive'`);
+edit("B.special=special;B.tHit",`if(mpLog&&A.idx!==mpSide&&['drive','smash'].includes(kind)){mpLog.attacks++;mpAttack=true}
+ B.special=special;B.tHit`);
+edit("fire('point',w,why);dlog",`if(mpLog){mpLog.points[w]++;
+ if(mpUsed){mpLog.resetRallies++;mpLog.resetWins+=+(w===mpSide)}
+ if(mpAttack){mpLog.underPressure++;mpLog.saved+=+(w===mpSide)}
+ mpUsed=mpAttack=false}
+ fire('point',w,why);dlog`);
+edit('window.__pik.sim=async o=>{',`window.__pik.sim=async o=>{
+ const [reach,speed,power,win]=o.params;
+ Object.assign(TRAIT.mrpick,{reach,speed,power,win});
+ mpSide=o.me==='mrpick'?0:1;mpLevel=o.level;mpUsed=mpAttack=false;
+ mpLog={points:[0,0],returns:0,chances:0,activations:0,resetRallies:0,resetWins:0,attacks:0,underPressure:0,saved:0};`);
+edit('return{score:score.slice(),over:state===', 'return{...mpLog,score:score.slice(),over:state===');
+edit('(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log(\'DBG\'', "window.mpReady=true;console.log('DBG'");
+if(!env.FULL){
+ // Chỉ cập nhật tư thế tại tiếp xúc và nhả bóng. Giữ nhịp di chuyển, va chạm, vật lý 60 Hz.
+ edit('A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.vrm)vrmTick(A,dt);else if(A.C.dau)dauTick(A,dt)',`A.mixer.update(dt);
+ if((A.swing&&!A.swing.done&&A.cur.time>=data.clips[A.swing.n].hit)||(A.srv?.started&&!A.srv.hit&&A.srv.t>=A.srv.tc-A.srv.drop-dt*2)){sync(A);postIK(A);postIK2(A)}`);
+ edit('stepKitchen();stepCues();stepHudExtras();stepBallFx();stepStandDot();stepMeRing();','');
+ edit("update(1/60);stepCam(1/60);if(state==='over')","update(1/60);if(state==='over')");
+}
+const server=createServer((q,r)=>{
+ const p=resolve(root,'.'+decodeURIComponent(new URL(q.url,'http://localhost').pathname));
+ if(!p.startsWith(root)||!existsSync(p)){r.writeHead(404);r.end();return}
+ r.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json'})[extname(p)]||'application/octet-stream');
+ r.end(p===root+'index.html'?html:readFileSync(p));
+});
+await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+const origin='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({executablePath:env.CHROME,args:['--enable-unsafe-swiftshader']});
+let count=0;
+async function worker(){
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ await page.route('**/*',r=>r.request().url().startsWith(origin+'/')?r.continue():r.abort());
+ page.on('pageerror',e=>console.error(e.message));
+ await page.goto(origin+'/index.html#test,1,human,hard,std,moon,truu,bot');
+ await page.waitForFunction(()=>window.mpReady,null,{timeout:150000});
+ while(pending.length){
+ const j=pending.shift();
+ const r=await page.evaluate(async o=>{
+ let a=o.seed;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+ const {dai,...r}=await window.__pik.sim(o);return r;
+ },{...j,params:variants[j.v],diff:'hard',dbl:!!j.mate,steps:160000,build:{playstyle:'allcourt',paddle:'balanced'}});
+ if(!r.over||Object.keys(r.kinds).length<2||r.points[0]+r.points[1]!==r.rallies)throw Error(JSON.stringify({j,r}));
+ appendFileSync(file,JSON.stringify({...j,...r})+'\n');
+ if(++count%20===0)console.error(count,new Date().toISOString());
+ }
+ await page.close();
+}
+try{await Promise.all(Array.from({length:Math.min(pending.length,+env.WORKERS||4)},worker))}
+finally{await browser.close();server.close()}
+
