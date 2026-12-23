@@ -178,3 +178,5 @@ Người chơi đều xong Pass trong khoảng 3 tuần như Master Plan 5.8. Ph
 ## Quay lui
 
 Xem cuối migration. Ví, cửa hàng và xếp hạng không đổi. Sao đã nhận nằm trong sổ cái (`quest`, `first_win`, `starter`, `pass`), đồ đã cấp nằm trong `pik_inventory`.
+
+**23/12:** 12 bài lẻ cũ đã bỏ nên không còn sao luyện tập mới. Trước khi chạy migration này trên Supabase thật, phải thay `d_drill_2` bằng nhiệm vụ khác, nếu không sẽ có ngày người chơi nhận nhiệm vụ không thể làm.

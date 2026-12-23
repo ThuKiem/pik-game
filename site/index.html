@@ -154,29 +154,11 @@ body.drilling .notes{top:calc(96px + var(--st))}
 .seg3 button{border:0;border-radius:0;min-height:46px;font:800 17px "Baloo 2"}
 .seg3 button+button{border-left:2px solid var(--ink)}
 .seg3 button[aria-checked=true]{background:var(--y)}
-#pLv{grid-template-columns:repeat(4,1fr)}#pLv button{line-height:1}#pLv small{display:block;font:700 10px 'Be Vietnam Pro';margin-top:1px}
-.lesson{display:flex;align-items:center;gap:12px;background:var(--y);border-radius:18px;padding:10px 12px;text-align:left}
-.lesson .pl{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--y);display:grid;place-items:center;font-size:17px;flex:none}
-.lesson b{display:block;font:800 19px/1.1 "Baloo 2"}.lesson small{font-size:12px;font-weight:600}
-.lesson>span:not(.pl){flex:1;min-width:0}
 /* Trung 14/12: khung Hướng dẫn trên cùng Luyện tập, cùng kiểu khung Học chơi, nền trắng viền đậm để phân biệt */
-.lesson.guide{background:#fff;border:3px solid var(--ink);padding:7px 9px}.lesson.guide .pl{font:800 22px "Baloo 2";color:#fff}
-/* Trung 13/12: nhãn "Học trước" luôn nằm gọn trong khung, một dòng */
-.lesson i{flex:none;margin-left:auto;font:800 12px/1 "Baloo 2";font-style:normal;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:5px 7px;white-space:nowrap}
-.drills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.dr{padding:8px 4px 7px;border-radius:16px;display:flex;flex-direction:column;align-items:center;min-height:0}
-.dr .ic{width:54px;height:54px;margin-bottom:3px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.dr b{font:800 17px/1.05 "Baloo 2"}.dr small{font-size:11px;font-weight:600;color:var(--mut)}
-.st{font-size:15px;letter-spacing:1px;color:#cfd3dd;line-height:1.2}.st .f{color:#f5b301}
-.ptot{text-align:center;font:800 18px "Baloo 2"}
 .mini{width:100%;height:auto;border-radius:14px;background:#4a9e5c;display:block}
 .kv{display:grid;grid-template-columns:96px 1fr;gap:7px 10px;font-size:14px;line-height:1.35;margin:0}
 .kv dt{font-weight:700;color:var(--mut)}.kv dd{margin:0}
-.goal{display:flex;gap:8px}
-.goal div{flex:1;border:2px solid var(--ink);border-radius:12px;text-align:center;padding:7px 0 6px;font:800 15px/1.1 "Baloo 2"}
-.goal div span{display:block;font-size:13px;color:#f5b301;margin-top:2px}.goal div.got{background:#fff7d6}
 .dsh{font:800 30px/1 "Baloo 2"}.dsh small{display:block;font:600 13px "Be Vietnam Pro";color:var(--mut);margin-top:4px}
-.bigst{text-align:center;font-size:44px;letter-spacing:4px;color:#cfd3dd;line-height:1}.bigst .f{color:#f5b301}
 /* round-arc button layout (Cài đặt > Xếp nút) */
 body.arc .pads:not(.kids) .it.giu{right:calc(118px + var(--sr));bottom:calc(14px + var(--sb))}
 body.arc .pads:not(.kids) .it.bat{right:calc(76px + var(--sr));bottom:calc(88px + var(--sb))}
@@ -312,7 +294,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .htabs button[aria-selected=true]{background:var(--ink);color:#fff}
 .hpg{display:flex;flex-direction:column;gap:9px}
 .hpg p{line-height:1.45}
-.hpg .hnote{order:-3;border-inline-start:3px solid var(--y);padding-inline-start:9px}
+.hpg .hnote{order:-3}
 .menu-group{border:1px solid var(--line);border-radius:12px}
 .menu-group summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 11px;cursor:pointer;font-size:14px;font-weight:700;list-style:none}
 .menu-group summary::-webkit-details-marker{display:none}
@@ -703,17 +685,14 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  <section class="scr sp-sub" id="prac" hidden><div class="col">
   <div class="top"><button class="rnd" data-back="home" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Học viện</div></div>
   <div class="hv-cap" id="hvCap"></div>
-  <button class="lesson guide" id="bTuan"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 20h8"/></svg></span><span><b>Thử thách tuần</b><small id="tuanS"></small></span></button>
-  <button class="lesson guide" id="bSoTay"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/></svg></span><span><b>Sổ tay</b><small>Trình độ từng cú, lỗi hay gặp, tiến bộ theo tuần</small></span></button>
-  <button class="lesson guide" id="bGuide"><span class="pl" aria-hidden="true">?</span><span><b>Hướng dẫn</b><small>Nút bấm, cú đánh, luật, chế độ</small></span></button>
-  <button class="lesson" id="bLearn"><span class="pl" aria-hidden="true">▶</span><span><b>Học chơi · 3 phút</b><small>Chạy, nút, canh nhịp, giao bóng, luật</small></span><i id="learnOk"></i></button>
+  <div class="hv-tat">
+   <button id="bGuide"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3M12 19v.1"/></svg></span><span><b>Hướng dẫn</b><small>Cách chơi, luật</small></span></button>
+   <button id="bLearn"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span><span><b>Học chơi</b><small id="learnS"></small></span></button>
+   <button id="bSoTay"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/></svg></span><span><b>Sổ tay</b><small>Xem tiến bộ</small></span></button>
+   <button id="bTuan"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0zM8 6H4c0 4 2 5 4 5M16 6h4c0 4-2 5-4 5M12 14v4M8 20h8"/></svg></span><span><b>Thử thách tuần</b><small id="tuanS"></small></span></button>
+  </div>
   <div class="hv-kh" id="hvKhoa"></div>
 
-  <div class="seg3" role="radiogroup" aria-label="Mức độ" id="pLv"><button role="radio" data-k="easy">Dễ</button><button role="radio" data-k="mid">Vừa</button><button role="radio" data-k="hard">Khó</button><button role="radio" data-k="pro">Pro</button></div>
-  <div class="seg" role="radiogroup" aria-label="Kiểu đánh" id="pDbl"><button role="radio" data-k="0">Đơn<small>9 bài kỹ năng</small></button><button role="radio" data-k="1">Đôi<small>3 bài cùng đồng đội</small></button></div>
-  <div class="drills" id="drills"></div>
-  <div class="ptot" id="pTot"></div>
-  <div class="muted">Mỗi bài 10 bóng. 5, 7, 9 quả trúng được 1, 2, 3 sao. Mức đổi tốc độ máy, khoảng Chuẩn và độ dễ hỏng. Từ mức Vừa, thả sớm thì bóng dài, giữ muộn thì vào lưới, trượt quá tay thì ra biên; cú Chuẩn không tự hỏng. Khó và Pro nạp bóng nhanh như máy cùng mức, giao bóng phải canh nhịp. Dễ, Vừa, Khó tập 5 nút. Pro tập 3 nút (Giữ bóng, Tấn công, Bất ngờ), không có vòng canh nhịp.</div>
  </div></section>
 
  <!-- choose name and character -->
@@ -810,9 +789,9 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
   <div class="st-p"><div class="hv-num" id="stSo"></div><div class="st-box" id="stLoi"></div><div class="st-box" id="stTuan"></div></div>
  </div></section>
  <div class="ov" id="hvres" hidden><div class="panel">
-  <div class="hv-a"><div class="hv-top" id="hvTop"></div><div class="hv-box" id="hvMapB"></div></div>
-  <div class="hv-b"><div class="hv-num" id="hvNum"></div><div class="hv-coach" id="hvCoach"></div><div class="hv-next" id="hvNext"></div>
-  <button class="ybtn" id="hvGo"></button><div class="grid2"><button id="hvAgain">Tập lại</button><button id="hvBack"></button></div></div>
+  <div class="cuon"><div class="hv-a"><div class="hv-top" id="hvTop"></div><div class="hv-box" id="hvMapB"></div></div>
+  <div class="hv-b"><div class="hv-num" id="hvNum"></div><div class="hv-coach" id="hvCoach"></div><div class="hv-next" id="hvNext"></div></div></div>
+  <div class="chan"><button class="ybtn" id="hvGo"></button><div class="grid2"><button id="hvAgain">Tập lại</button><button id="hvBack"></button></div></div>
  </div></div>
 
  <!-- how to play -->
@@ -945,8 +924,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
      <p><b>Thử thách tuần.</b> 20 bóng, mỗi tuần một chủ đề, ai cũng gặp cùng chuỗi bóng. Điểm chỉ so với kỷ lục của chính bạn ở từng mức.</p>
      <p><b>Sổ tay.</b> Trình độ từng cú, tỉ lệ đúng, lỗi hay gặp và tiến bộ theo tuần.</p>
      <p><b>Huy chương.</b> Đồng: đạt ở mức Vừa. Bạc: đạt ở mức Khó trong 2 lượt. Vàng: đạt ở mức Pro 3 lượt, có ít nhất 2 ngày khác nhau. Huy chương càng cao thì trình độ của cú đó càng tăng, từ 2.0 tới 5.5.</p>
-     <p><b>Bài lẻ.</b> Học chơi từng bước cho người mới. Chọn Đơn để tập 9 bài kỹ năng hoặc Đôi để tập 3 bài cùng đồng đội. Dễ, Vừa, Khó tập 5 nút; ô Pro tập 3 nút. Mức Khó và Pro nạp bóng nhanh như máy cùng mức trong trận, giao bóng cũng phải canh nhịp. Mỗi bài 10 bóng: trúng 5, 7, 9 quả được 1, 2, 3 sao. Từ mức Vừa, thả sớm, giữ muộn hay trượt quá tay thì hỏng như trong trận; cú Chuẩn không tự hỏng, nên quả trúng là nhờ bạn canh đúng.</p>
-     <p><b>Nút trong bài lẻ và Học chơi.</b> Chọn Dễ, Vừa, Khó để tập 5 nút; chọn <b>Pro</b> để tập 3 nút, không có vòng canh nhịp. Trong bài tập không có nút ⇄.</p>
+     <p><b>Học chơi.</b> Bài từng bước cho người mới, dùng đúng kiểu 5 nút hoặc 3 nút bạn đang chọn. Trong bài tập không có nút ⇄.</p>
     </div>
    </details>
    <details class="menu-group" name="help-mode">
@@ -1042,21 +1020,16 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 
  <div class="ov" id="dsheet" hidden><div class="panel hx"><button class="px" data-c="dsX" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="dsh" id="dsT"></div>
-  <div id="dsB" style="display:flex;flex-direction:column;gap:10px"></div>
-  <button class="ybtn" id="dsGo">Bắt đầu · 10 bóng</button>
-  <button class="link" id="dsX">Đóng</button>
+  <div class="cuon" id="dsB"></div>
+  <div class="chan"><button class="ybtn" id="dsGo"></button><button class="link" id="dsX">Đóng</button></div>
  </div></div>
 
  <!-- drill result -->
  <div class="ov" id="dres" hidden><div class="panel">
-  <b class="h" id="drT"></b>
-  <div class="bigst" id="drS"></div>
-  <div class="dots" id="drD"></div>
-  <div class="muted" id="drM"></div>
-  <div class="muted" id="drProgress" hidden></div>
-  <div class="mrow" id="drMiss" hidden></div>
-  <button class="ybtn" id="drAgain">Tập lại</button>
-  <div class="grid2"><button id="drOther">Bài khác</button><button id="drHome">Trang chủ</button></div>
+  <b class="h">Xong bài học!</b>
+  <div class="muted">Vào Học viện để tập từng kỹ năng, hoặc đấu với máy.</div>
+  <button class="ybtn" id="drOther">Vào Học viện</button>
+  <div class="grid2"><button id="drAgain">Học lại</button><button id="drHome">Trang chủ</button></div>
  </div></div>
 
  <!-- end of match -->
@@ -2070,7 +2043,7 @@ const shotColors={};
 for(const button of document.querySelectorAll('#pads .s5b')){
  shotColors[button.dataset.s]=new THREE.Color(getComputedStyle(button).getPropertyValue('--c').trim());
 }
-const s5=()=>{let dr=null;try{dr=drill}catch(e){}if(dr)return dr.hv?prefs.ctl==='shot'||dr.hv.bai.nam:prefs.pLv!=='pro';return prefs.ctl==='shot'};
+const s5=()=>{let dr=null;try{dr=drill}catch(e){}if(dr&&dr.hv&&dr.hv.bai.nam)return true;return prefs.ctl==='shot'};
 const kind5=(A,s,F)=>s==='drive'&&canSmash(A,F)?'smash':s;
 const SPM={drive:2,dink:1,drop:1.3,lob:1.6,smash:1.5,short:1,slice:1.5,serve:1.4};
 // khoảng Chuẩn (giây trước lúc chạm). Trung 14/12: nới dài hơn hai lần (cũ: Vừa .14, Khó .09, Pro .08), vòng canh nhịp sáng suốt khoảng này
@@ -2214,10 +2187,9 @@ function gradeHit0(){
  if(!IN.k&&!drill)return diff==='easy'?{g:'weak',k:'bat',sp:.35,aim:0}:{g:'wild',k:'tan',sp:0,aim:0};
  if(!IN.k)return{g:'auto',k:diff==='easy'?aiIntent(P,'mid'):'giu',sp:diff==='easy'?.1:.26,aim:0};
  const alt=IN.held?IN.alt:IN.altRel;
- const tE=diff==='easy'&&drill&&drill.id==='timing'; // bài Canh nhịp mức Dễ vẫn chấm theo vòng
- if(diff==='easy'&&!tE){const a=IN.held?IN.aim:IN.aimRel;if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt,sp:.08,aim:a}}
+ if(diff==='easy'){const a=IN.held?IN.aim:IN.aimRel;if(IN.held)IN.consumed=true;return{g:'ok',k:IN.k,alt,sp:.08,aim:a}}
  if(IN.held){IN.consumed=true;return{g:'late',k:IN.k,alt,sp:.3,aim:IN.aim,ov:IN.ov}}
- const dt=IN.rel-now,w=tE?.6:WIN[diff]*P.T.win;
+ const dt=IN.rel-now,w=WIN[diff]*P.T.win;
  if(dt>=-w&&dt<=.02)return{g:'ok',k:IN.k,alt,sp:.05,aim:IN.aimRel,ov:IN.ovRel};
  return{g:'early',k:IN.k,alt,sp:Math.min(.55,.22+(-dt-w)*.6),aim:IN.aimRel,ov:IN.ovRel,e:-dt-w}
 }
@@ -2331,10 +2303,6 @@ function assignRecv(A){const fs=foesOf(A),d=DIFF[diff];let O,plans=new Map();
   if(a.slack>.25&&b.slack>.25)w=a.dist<=b.dist?a:b;else w=a.slack>=b.slack?a:b;
   if(!w.p)w=a.p?a:b.p?b:w;if(drill&&!drill.cur().mate&&plans.get(P))w=sc.find(x=>x.X===P); // bài đôi: bóng nạp cho bạn thì bạn đánh
   if(drill&&drill.hv&&drill.hv.ke&&fs.includes(P)){const as=sc.find(x=>x.X===(drill.hv.ke.nhuong?P2:P));if(as&&as.p)w=as}
-  if(drill?.calls&&fs.includes(P)){
-   const assigned=sc.find(x=>x.X===drill.calls[drill.n]);
-   if(assigned?.p)w=assigned;
-  }
   O=w.X;
   // người chơi ở bên nhận và hai người đều kịp: đồng đội gọi bóng
   if(drill&&fs.includes(P))drill.who=O;
@@ -2649,7 +2617,7 @@ function stepCues(){
    const color=s5()&&IN.shot?shotColors[IN.shot]:INTENT[k].col;
    tRing.material.color.set(color);
    pathDots.material.color.copy(tRing.material.color).lerp(new THREE.Color(0xffffff),.55)}}
- const rec=human&&incoming&&!isHard()&&!IN.held?(drill&&DREC[drill.id]&&!drill.learn?DREC[drill.id]:recShot(P)):null;
+ const rec=human&&incoming&&!isHard()&&!IN.held?recShot(P):null;
  shotUI(kind,rec);
 }
 // Trung 14/12: vòng canh nhịp quanh bóng. Vòng trắng bám theo bóng và co đều trong RC_LEAD giây; chạm mép bóng đúng lúc khoảng Chuẩn
@@ -2928,13 +2896,13 @@ $('howTabs').addEventListener('keydown',e=>{
  howTab(helpTabs[next].dataset.t);
  helpTabs[next].focus();
 });
-// mục Cú đánh: khi nào dùng từng cú, nút Tập dẫn tới khoa hoặc bài lẻ. Đang trong trận thì chỉ xem.
+// mục Cú đánh: khi nào dùng từng cú, nút Tập dẫn tới khoa. Đang trong trận thì chỉ xem.
 const HOWSHOT=[['dink','dink','Dink','Gần lưới. Thả bóng nhẹ vào bếp.','Giữ bóng'],['drop','drop','Drop','Từ cuối sân. Thả bóng vào bếp để lên lưới.','Giữ bóng, vuốt lên'],['drive','drive','Drive','Bóng ngang hông. Đánh mạnh, thấp qua lưới.','Tấn công'],
  ['slice','slice','Slice','Bóng nảy thấp. Cắt xoáy, bóng bay thấp.','chỉ có ở kiểu 5 nút'],['lob','lob','Lob','Đối thủ áp sát lưới. Đánh bổng qua đầu.','Bất ngờ, vuốt lên'],['smash','smash','Smash','Bóng cao. Nhấn Drive, cú tự thành Smash.','Tấn công, vuốt lên','drive'],
  ['volley','volley','Volley','Đứng sau vạch bếp, chặn trước khi bóng nảy.',''],['serve','serve','Serve','Giao chéo sân, bóng qua khỏi vạch bếp.',''],['ret','ret','Return','Chờ bóng nảy rồi trả thật sâu.','']];
 function howShots(){const tr=inMatch(),b3=!s5();
  $('how-shot').innerHTML=HOWSHOT.map(([ic,bai,ten,khi,n3,mau])=>`<div class="hs"><img src="drills/${ic}.webp" width="320" height="320" alt=""><div><b${['volley','serve','ret'].includes(ic)?'':` class="shot-mark" data-shot="${mau||ic}"`}>${ten}</b><p>${khi}${b3&&n3?' Kiểu 3 nút: '+n3+'.':''}</p></div>${bai&&!tr?`<button type="button" data-b="${bai}" aria-label="Tập ${ten}">Tập</button>`:''}</div>`).join('');
- $('how-shot').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('bHowOk').click();$('settings').hidden=true;const id=b.dataset.b;show('prac');if(HVL.KHOA[id])openKhoa(id);else openSheet(id)});
+ $('how-shot').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('bHowOk').click();$('settings').hidden=true;const id=b.dataset.b;show('prac');openKhoa(id)});
  const so=x=>x.toFixed(2).replace('.',','),them=Object.keys(TRAIT).filter(k=>TRAIT[k].win>1).sort((a,b)=>TRAIT[b].win-TRAIT[a].win).map(k=>CH[k].name+' '+Math.round((TRAIT[k].win-1)*100)+'%');
  $('howWin').textContent='Khoảng Chuẩn cơ bản là '+so(WIN.mid)+' giây ở mức Vừa, '+so(WIN.hard)+' giây ở Khó và '+so(WIN.pro)+' giây ở Pro. Được cộng thêm: '+them.join(', ')+'.';
  const sn=Object.values(COURTS_INFO).map(c=>c.name);$('howSan').textContent=sn.length+' sân: '+sn.join(', ')}
@@ -3384,92 +3352,26 @@ function testBot(){
  if(state==='rally'&&P.plan&&!P.plan.out&&B.live&&B.last===1){
   if(s5()&&!IN.held&&!IN.k&&now>P.plan.T-.5){const dc=drill&&drill.cur(),ks=dc&&dc.btn?[dc.btn]:dc&&dc.use5?dc.use5:Object.keys(SHOT5);press5(ks[Math.floor(Math.random()*ks.length)],0);testBot.j=(Math.random()-.5)*.3;if(autoSw()){IN.aim=0;release()}}
   if(!IN.held&&!IN.k&&now>P.plan.T-.5&&HASH.includes('drv')){press('tan',0);IN.alt=false;testBot.j=(Math.random()-.5)*.3;testBot.a=(Math.random()<.5?-1:1)*(.55+Math.random()*.45);IN.aim=testBot.a}
-  if(!IN.held&&!IN.k&&now>P.plan.T-.5){press(pickI(),0);IN.alt=diff!=='easy'&&(drill&&!drill.learn?['drop','lob','smash'].includes(drill.id):Math.random()<.35);testBot.j=(Math.random()-.5)*.3}
+  if(!IN.held&&!IN.k&&now>P.plan.T-.5){press(pickI(),0);IN.alt=diff!=='easy'&&Math.random()<.35;testBot.j=(Math.random()-.5)*.3}
   if(IN.held&&!IN.consumed&&now>=P.plan.T-.05+testBot.j){IN.aim=HASH.includes('drv')?testBot.a:(Math.random()-.5)*2;release()}}
 }
 // test only (#test...,drv): người (máy giả) chỉ đánh Drive sâu, lệch góc; ghi máy đỡ được bao nhiêu
 if(HASH.includes('drv')){let pend=null;onHook('hit',(A,kind)=>{if(A===P&&kind==='drive'&&B.hits>=3){const bp=bouncePoint();pend=bp&&inCourt(bp,.02)?{x:+bp.x.toFixed(1),z:+bp.z.toFixed(1),h:B.hits,ax:+AI.holder.position.x.toFixed(1),az:+AI.holder.position.z.toFixed(1),rd:AI.read?1:0}:null}else if(A===AI&&pend){console.log('DRV ret '+pend.x+' '+pend.z);pend=null}});
  onHook('point',(w,why)=>{if(pend){console.log('DRV miss '+pend.x+' '+pend.z+' '+why+' |'+JSON.stringify(pend));pend=null}})
 }
-// ---------- practice: 9 skill drills fed by the computer, and the 60-second basics lesson ----------
+// ---------- luyện tập: Học chơi từng bước và khung chung cho bài của Học viện ----------
 let drill=null;
 const r1=()=>Math.random(),pm=()=>Math.random()<.5?-1:1;
 // zones on the far side (z<0): [x0,x1,z0,z1]
-const ZFULL=[-W/2,W/2,-L/2,0],ZKIT=[-W/2,W/2,-K,0],ZDEEP=[-W/2,W/2,-L/2,-(L/2-2)];
+const ZFULL=[-W/2,W/2,-L/2,0],ZKIT=[-W/2,W/2,-K,0];
 const inZ=(p,z)=>p.x>=z[0]-.03&&p.x<=z[1]+.03&&p.z>=z[2]-.03&&p.z<=z[3]+.03;
 const feedT=t=>t*(diff==='easy'?1.15:isHard()?.9:1);
-// Trung 14/12: Khó và Pro nạp bóng giống bot cùng mức trong trận (nhanh như cú Drive/Dink/Lob của máy, trải rộng sang hai biên, xoáy nhiều)
-const FH=()=>diff==='pro'?{t:.92,x:1.15}:{t:1,x:1};
-const FEED_HARD={
- dink:()=>({tx:(r1()-.5)*2*W*.32*FH().x,tz:K*(.45+.4*r1()),T:(.9+.12*r1())*FH().t,w:-15}),
- deep:()=>({tx:(r1()-.5)*2*W*.36*FH().x,tz:L/2-1.9-1.2*r1(),T:(.86+.06*r1())*FH().t,w:35}),
- mid:()=>({tx:(r1()-.5)*2*W*.36*FH().x,tz:L/2-2.6-1.2*r1(),T:(.8+.06*r1())*FH().t,w:35}),
- body:()=>({tx:P.holder.position.x+(r1()-.5)*1.3*FH().x,tz:K+2.4,T:.66*FH().t,w:50}),
- high:()=>({tx:(r1()-.5)*2*W*.3*FH().x,tz:K+3.2+r1()*1.2,T:(1.6+.2*r1())*FH().t,w:25}),
-};
-const FEED_BASE={
- dink:()=>({tx:(r1()-.5)*2.2,tz:K*(.45+.35*r1()),T:feedT(1.05+.15*r1()),w:-15}),
- deep:()=>({tx:(r1()-.5)*2.4,tz:L/2-1.4-.6*r1(),T:feedT(1.3),w:10}),
- mid:()=>({tx:(r1()-.5)*2.4,tz:L/2-2.4-.6*r1(),T:feedT(1.25),w:10}),
- body:()=>({tx:P.holder.position.x+(r1()-.5)*.8,tz:K+2.6,T:feedT(.82),w:20}),
- high:()=>({tx:(r1()-.5)*1.2,tz:K+3.6+r1()*.6,T:feedT(2.1),w:0}),
-};
-// bài đôi: máy nạp vào chỗ bạn (Dink chéo, Khe giữa) hoặc lúc chỗ bạn lúc chỗ đồng đội (Ai đánh?)
-const FEED_D={
- d_dink:()=>({tx:P.holder.position.x+(r1()-.5)*.9,tz:K*(.45+.35*r1()),T:feedT(1.05+.15*r1())*(isHard()?.9:1),w:-15}),
- d_mid:()=>({tx:P.holder.position.x+(r1()-.5)*.8,tz:K+2+r1()*.6,T:feedT(1.05)*(isHard()?.88:1),w:15}),
- d_call:()=>{const X=drill.calls[drill.n];return{tx:X.holder.position.x+(r1()-.5)*.6,tz:K+1.6+r1()*.6,T:feedT(1)*(isHard()?.88:1),w:15}}};
-const FEED=new Proxy({},{get:(_,k)=>FEED_D[k]||(isHard()&&!(drill&&drill.learn)?FEED_HARD:FEED_BASE)[k]});
-const KITCHEN=[[.3,K+.3],[-.2,-(K+.3)]],BASE=[[0,L/2-.5],[0,-(K+.4)]];
-const DRILLS=[
- {id:'serve',en:'Serve',vi:'Giao bóng',use:['giu','tan','bat'],serve:0,zone:()=>[P.serveX>0?-W/2:0,P.serveX>0?0:W/2,-L/2,-K],use5:null,you5:'Giao 10 quả, thử nhiều nút giao.',say5:'Nhấn rồi thả một nút để giao chéo sang ô vàng. Dink, Drop giao an toàn; Drive giao mạnh; Slice, Lob giao góc.',
-  ai:'Đứng nhận ở cuối sân.',you:'Giao 10 quả, thử cả 3 kiểu giao.',win:'Bóng qua vùng bếp, rơi trong ô giao chéo.',say:'Nhấn rồi thả một nút để giao chéo sang ô vàng.',sayT:'Giữ một nút, thả khi chấm đen chạy vào ô vàng trên dải nhịp. Bóng phải rơi trong ô giao chéo.',
+const FEED={dink:()=>({tx:(r1()-.5)*2.2,tz:K*(.45+.35*r1()),T:feedT(1.05+.15*r1()),w:-15})};
+const KITCHEN=[[.3,K+.3],[-.2,-(K+.3)]];
+// hai khung bài mà Học chơi dùng lại (12 bài lẻ cũ đã bỏ 23/12, thay bằng 10 khoa trong hoc-vien.mjs)
+const KHUNG={serve:{serve:0,zone:()=>[P.serveX>0?-W/2:0,P.serveX>0?0:W/2,-L/2,-K],
   judge:p=>({out:'Ra ngoài',kitchen:'Rơi vào bếp',court:'Sai ô giao'})[serveFault(p,P.serveX)]||''}, // cùng trọng tài với trận (serveFault)
- {id:'ret',en:'Return',vi:'Trả giao',use:['giu','tan','bat'],serve:1,zone:()=>ZDEEP,
-  ai:'Giao 10 quả.',you:'Để bóng nảy rồi trả thật sâu.',win:'Bóng rơi trong 2 m cuối sân đối diện.',say:'Chờ bóng giao nảy rồi trả sâu vào dải vàng cuối sân.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)<L/2-2?'Chưa đủ sâu':''},
- {id:'dink',en:'Dink',vi:'Bỏ nhỏ',use:['giu'],at:KITCHEN,feed:'dink',zone:()=>ZKIT,use5:['dink'],you5:'Đứng ở vạch bếp, nhấn Dink {lúc}.',say5:'Nhấn Dink {lúc}. Bóng phải rơi trong vùng vàng.',
-  ai:'Đứng ở vạch bếp, dink sang.',you:'Đứng ở vạch bếp, giữ Giữ bóng, thả {lúc}.',win:'Bóng rơi vào vùng bếp đối diện, bạn không bước vào bếp.',say:'Giữ nút Giữ bóng, thả {lúc}. Bóng phải rơi trong vùng vàng.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)>K?'Dài quá vùng bếp':''},
- {id:'drop',en:'Drop',vi:'Thả bóng',use:['giu'],at:BASE,feed:'deep',zone:()=>ZKIT,use5:['drop'],you5:'Đứng cuối sân, nhấn Drop {lúc}.',say5:'Từ cuối sân: nhấn Drop {lúc} cho bóng rơi vào vùng vàng. Thả sớm thì bóng bay dài.',
-  ai:'Đứng ở lưới, đánh sâu về cuối sân.',you:'Đứng cuối sân, giữ Giữ bóng rồi vuốt lên (Drop).',win:'Bóng rơi vào vùng bếp đối diện.',say:'Từ cuối sân: giữ Giữ bóng, vuốt lên chọn Drop, cho bóng rơi vào vùng vàng.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)>K?'Chưa rơi vào bếp':''},
- {id:'drive',en:'Drive',vi:'Đánh mạnh',use:['tan'],at:[[0,L/2-1.2],[0,-(L/2-1)]],feed:'mid',zone:()=>ZFULL,use5:['drive'],you5:'Nhấn Drive {lúc}.',say5:'Nhấn Drive {lúc}. Bóng phải bay thấp qua lưới và rơi trong sân.',
-  ai:'Bắn bóng tới giữa sân.',you:'Giữ Tấn công, thả {lúc}.',win:'Bóng bay thấp sát lưới và rơi trong sân.',say:'Giữ Tấn công. Bóng phải bay thấp qua lưới và rơi trong sân.',
-  judge:p=>drill.kind!=='drive'&&drill.kind!=='smash'?'Chưa phải cú Drive':!inCourt(p,LINE_MARGIN)?'Ra ngoài':(drill.netY??9)>NETH+.6?'Bóng bay cao quá':''},
- {id:'lob',en:'Lob',vi:'Đánh bổng',use:['bat'],at:KITCHEN,feed:'dink',zone:()=>ZDEEP,use5:['lob'],you5:'Nhấn Lob {lúc}.',say5:'Nhấn Lob {lúc} cho bóng bay qua đầu máy, rơi vào dải vàng.',
-  ai:'Đứng sát lưới.',you:'Giữ Bất ngờ rồi vuốt lên (Lob).',win:'Bóng bay qua đầu máy, rơi trong 2 m cuối sân.',say:'Giữ Bất ngờ, vuốt lên chọn Lob, cho bóng qua đầu máy rơi vào dải vàng.',
-  judge:p=>drill.kind!=='lob'?'Chưa phải cú Lob':!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)<L/2-2?'Chưa đủ sâu':''},
- {id:'volley',en:'Volley',vi:'Vô lê',use:['giu','tan'],at:[[0,K+.35],[0,-(L/2-1.5)]],feed:'body',zone:()=>ZFULL,
-  ai:'Bắn bóng nhanh vào người.',you:'Đứng sau vạch bếp, chặn bóng trước khi nảy.',win:'Bóng rơi trong sân, bạn không bước vào bếp.',say:'Bóng tới nhanh: đánh trước khi bóng nảy, đừng bước vào vùng bếp.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':''},
- {id:'smash',en:'Smash',vi:'Đập bóng',use:['tan'],at:[[0,K+1.6],[0,-(L/2-1)]],feed:'high',zone:()=>ZFULL,use5:['drive'],you5:'Nhấn Drive khi bóng bổng cao, Drive tự thành Smash.',say5:'Bóng bổng: nhấn Drive {lúc}, bóng cao tự thành Smash.',
-  ai:'Bắn bóng bổng cao.',you:'Giữ Tấn công rồi vuốt lên (Smash).',win:'Đập trúng và bóng rơi trong sân.',say:'Bóng bổng: giữ Tấn công, vuốt lên chọn Smash, thả {lúc}.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':drill.kind!=='smash'?'Chưa phải cú Smash':''},
- {id:'timing',en:'Timing',vi:'Canh nhịp',use:['giu','tan','bat'],at:[[0,L/2-1.2],[0,-(L/2-1)]],feed:'mid',zone:()=>ZFULL,you5:'Nhấn hoặc thả nút {lúc}.',say5:'Nút nào cũng được. Thả {lúc} để được Chuẩn. Sớm thì bóng dài, muộn thì vào lưới.',
-  ai:'Bắn bóng đều tay.',you:'Thả nút {lúc}.',win:'Được Chuẩn và bóng rơi trong sân.',say:'Nút nào cũng được. Thả {lúc} để được Chuẩn. Sớm thì bóng dài, muộn thì vào lưới.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':drill.grade!=='ok'?'Chưa Chuẩn':''},
-];
-// Trung 14/12: Luyện tập có Đơn | Đôi. Đôi là 3 bài riêng (anh Trung chọn), bạn đứng cạnh đồng đội máy, 2 đối thủ bên kia.
-// at4: chỗ đứng [bạn, máy nạp bóng, đồng đội, đối thủ thứ hai]. mate: bài có bóng của đồng đội (không bấm mới là đúng)
-const DDRILLS=[
- {id:'ddink',dbl:1,ic:'↙',en:'Cross Dink',vi:'Dink chéo đôi',use:['giu'],use5:['dink'],feed:'d_dink',at4:[[1.3,K+.35],[-1.3,-(K+.3)],[-1.3,K+.35],[1.3,-(K+.3)]],zone:()=>[-W/2,0,-K,0],
-  ai:'Đối thủ chéo góc dink sang chỗ bạn.',you:'Đứng vạch bếp cạnh đồng đội. Giữ Giữ bóng, trượt ngón sang trái, thả {lúc}.',you5:'Đứng vạch bếp cạnh đồng đội. Nhấn Dink, trượt ngón sang trái, thả {lúc}.',
-  win:'Bóng rơi vào nửa bếp chéo góc (ô vàng). Dink chéo bay qua chỗ lưới thấp nhất, đối thủ khó tấn công.',say:'Dink chéo: giữ Giữ bóng, trượt ngón sang trái, thả {lúc}.',say5:'Dink chéo: nhấn Dink, trượt ngón sang trái, thả {lúc}.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.z)>K?'Dài quá vùng bếp':p.x>0?'Chưa chéo góc':''},
- {id:'dmid',dbl:1,ic:'⇣',en:'Middle',vi:'Đánh khe giữa',use:['giu','tan','bat'],use5:null,feed:'d_mid',at4:[[1.2,K+2.2],[-1.3,-(K+.3)],[-1.2,K+2.2],[1.3,-(K+.3)]],zone:()=>[-.9,.9,-L/2,0],
-  ai:'Hai đối thủ đứng vạch bếp, đưa bóng tới giữa sân.',you:'Đánh vào khe giữa hai đối thủ: trượt ngón về phía giữa sân.',
-  win:'Bóng rơi trong dải vàng giữa sân. Khe giữa làm hai người bên kia lúng túng ai đỡ.',say:'Đánh vào khe giữa: trượt ngón về giữa sân, thả {lúc}.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':Math.abs(p.x)>.9?'Chưa vào khe giữa':''},
- {id:'dcall',dbl:1,mate:1,ic:'🗣',en:'Call It',vi:'Ai đánh?',use:['giu','tan','bat'],use5:null,feed:'d_call',at4:[[1.3,K+.4],[0,-(L/2-1.5)],[-1.3,K+.4],[1.5,-(K+.3)]],zone:()=>ZFULL,
-  ai:'Bắn bóng lúc vào nửa sân bạn, lúc vào nửa sân đồng đội.',you:'Bóng bên bạn ("Của anh!") thì đánh. Bóng bên đồng đội ("Để em!") thì đừng bấm.',
-  win:'5 bóng của bạn, 5 bóng của đồng đội. Muốn có sao, cần đúng ít nhất 5 lần, gồm cả đánh và nhường.',say:'Nghe đồng đội gọi: "Của anh!" thì đánh, "Để em!" thì để yên.',
-  judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':''}];
-const DREC={dink:{k:'giu',alt:false},drop:{k:'giu',alt:true},drive:{k:'tan',alt:false},lob:{k:'bat',alt:true},smash:{k:'tan',alt:true}};
-const DBY=Object.fromEntries(DRILLS.concat(DDRILLS).map(d=>[d.id,d]));
-// lời dặn theo kiểu nút: bài có you5/say5 thì dùng khi đang 5 nút
-const P5=()=>prefs.pLv!=='pro';
-const D5=(d,f)=>P5()&&d[f+'5']&&!(drill&&drill.learn)?d[f+'5']:d[f];
+ dink:{at:KITCHEN,feed:'dink'}};
 const S5N={dink:'Dink',drop:'Drop',drive:'Drive',slice:'Slice',lob:'Lob'};
 // guided lesson: each step waits until the player does it (need = successes), retries up to 3 misses, a demo hand shows the gesture
 const hvNay=A=>!!(drill&&drill.hv&&A===P&&drill.hv.choNay());
@@ -3478,12 +3380,12 @@ const inC=p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':'';
 const LEARN=[
  {move:[1.3,K+2.6],hand:'drag',say:'Kéo cần Chạy bên trái để chạy tới vòng vàng.'},
  {intro:['giu','tan','bat'],use:['giu','tan','bat'],say:'Chạm lần lượt từng nút đang sáng.'},
- {...DBY.dink,use:['giu'],slow:true,cue:true,need:2,hand:'hold',judge:inC,zone:()=>ZFULL,say:'Bóng bay chậm lại. Giữ nút Giữ bóng, thả tay {lúc} (có chữ Thả!).'},
- {...DBY.dink,use:['giu'],slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
+ {...KHUNG.dink,use:['giu'],slow:true,cue:true,need:2,hand:'hold',judge:inC,zone:()=>ZFULL,say:'Bóng bay chậm lại. Giữ nút Giữ bóng, thả tay {lúc} (có chữ Thả!).'},
+ {...KHUNG.dink,use:['giu'],slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
  {card:true,t:'Sớm, Muộn, ra biên',d:'Thả trước {lúc} là Sớm: bóng bay dài ra cuối sân. Giữ quá lâu là Muộn: bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Trong trận từ mức Vừa, các cú này có thể hỏng thật, lý do hiện ngay dưới tỉ số.'},
- {...DBY.dink,use:['giu'],slow:true,cue:true,need:1,hand:'swipe',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa vuốt lên để chọn Drop':inC(p),say:'Giữ Giữ bóng rồi vuốt lên: tên cú đổi từ Dink sang Drop. Thả {lúc}.'},
- {...DBY.dink,use:['giu','tan','bat'],slow:true,need:1,hand:'rec',zone:()=>ZFULL,judge:inC,say:'Nút có viền vàng là cú game gợi ý nên đánh. Thử đánh theo gợi ý.'},
- {...DBY.serve,use:['giu','tan','bat'],need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Giữ bóng là Deep serve (an toàn), Tấn công là Power serve (mạnh và sâu), Bất ngờ là Angle serve (chéo góc).'},
+ {...KHUNG.dink,use:['giu'],slow:true,cue:true,need:1,hand:'swipe',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa vuốt lên để chọn Drop':inC(p),say:'Giữ Giữ bóng rồi vuốt lên: tên cú đổi từ Dink sang Drop. Thả {lúc}.'},
+ {...KHUNG.dink,use:['giu','tan','bat'],slow:true,need:1,hand:'rec',zone:()=>ZFULL,judge:inC,say:'Nút có viền vàng là cú game gợi ý nên đánh. Thử đánh theo gợi ý.'},
+ {...KHUNG.serve,use:['giu','tan','bat'],need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Giữ bóng là Deep serve (an toàn), Tấn công là Power serve (mạnh và sâu), Bất ngờ là Angle serve (chéo góc).'},
  {card:true,t:'Giao trong 10 giây',d:'Trong trận, mức Dễ chờ 6 giây thì máy giao hộ. Từ mức Vừa, bạn có 10 giây để giao, quá giờ là lỗi giao. Từ mức Khó, giữ nút rồi thả khi chấm đen chạy vào ô vàng trên dải nhịp.'},
  {kitchen:true,say:'Vùng bếp đỏ sát lưới: đứng trong đó thì không được đánh bóng khi bóng chưa nảy (vô lê).'},
  {card:true,t:'Luật nảy hai lần',d:'Bóng giao phải nảy một lần rồi mới được trả. Bóng trả giao cũng phải nảy một lần. Sau hai lần nảy đó, hai bên mới được vô lê.'},
@@ -3495,12 +3397,12 @@ const INTRO={giu:['Giữ bóng','Đánh nhẹ cho bóng rơi sát lưới để 
 const LEARN5=[
  {move:[1.3,K+2.6],hand:'drag',say:'Kéo cần Chạy bên trái để chạy tới vòng vàng.'},
  {intro5:['dink','drop','drive','slice','lob'],use5:null,say:'Chạm lần lượt từng nút đang sáng.'},
- {...DBY.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'hold',judge:inC,zone:()=>ZFULL,say:'Bóng bay chậm lại. Giữ nút Dink, thả tay {lúc} (có chữ Thả!).'},
- {...DBY.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
+ {...KHUNG.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'hold',judge:inC,zone:()=>ZFULL,say:'Bóng bay chậm lại. Giữ nút Dink, thả tay {lúc} (có chữ Thả!).'},
+ {...KHUNG.dink,use5:['dink'],btn:'dink',slow:true,cue:true,need:2,hand:'aim',zone:()=>[-W/2,0,-K,0],judge:p=>!inCourt(p,LINE_MARGIN)?'Ra ngoài':p.x>0?'Chưa sang trái':Math.abs(p.z)>K?'Dài quá vùng bếp':'',say:'Giữ nút rồi trượt ngón sang trái để ngắm. Đánh vào ô vàng bên trái.'},
  {card:true,t:'Sớm, Muộn, ra biên',d:'Thả trước {lúc} là Sớm: bóng bay dài ra cuối sân. Giữ quá lâu là Muộn: bóng vào lưới. Trượt ngón quá xa thì bóng ra biên. Trong trận từ mức Vừa, các cú này có thể hỏng thật, lý do hiện ngay dưới tỉ số.'},
- {...DBY.dink,use5:['drop'],btn:'drop',slow:true,cue:true,need:1,hand:'hold',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa phải cú Drop':inC(p),say:'Nút Drop thả bóng nhẹ rơi sát lưới, hợp khi đứng xa lưới. Giữ Drop, thả {lúc}.'},
- {...DBY.dink,use5:null,slow:true,need:1,hand:'rec',zone:()=>ZFULL,judge:inC,say:'Nút có viền vàng là cú game gợi ý nên đánh. Thử đánh theo gợi ý.'},
- {...DBY.serve,use5:null,btn:'dink',need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Dink, Drop giao an toàn; Drive giao mạnh; Slice, Lob giao góc.'},
+ {...KHUNG.dink,use5:['drop'],btn:'drop',slow:true,cue:true,need:1,hand:'hold',zone:()=>ZFULL,judge:p=>drill.kind!=='drop'?'Chưa phải cú Drop':inC(p),say:'Nút Drop thả bóng nhẹ rơi sát lưới, hợp khi đứng xa lưới. Giữ Drop, thả {lúc}.'},
+ {...KHUNG.dink,use5:null,slow:true,need:1,hand:'rec',zone:()=>ZFULL,judge:inC,say:'Nút có viền vàng là cú game gợi ý nên đánh. Thử đánh theo gợi ý.'},
+ {...KHUNG.serve,use5:null,btn:'dink',need:1,hand:'tap',say:'Giao bóng chéo sang ô vàng. Nhấn rồi thả: Dink, Drop giao an toàn; Drive giao mạnh; Slice, Lob giao góc.'},
  {card:true,t:'Giao trong 10 giây',d:'Trong trận, mức Dễ chờ 6 giây thì máy giao hộ. Từ mức Vừa, bạn có 10 giây để giao, quá giờ là lỗi giao. Từ mức Khó, giữ nút rồi thả khi chấm đen chạy vào ô vàng trên dải nhịp.'},
  {kitchen:true,say:'Vùng bếp đỏ sát lưới: đứng trong đó thì không được đánh bóng khi bóng chưa nảy (vô lê).'},
  {card:true,t:'Luật nảy hai lần',d:'Bóng giao phải nảy một lần rồi mới được trả. Bóng trả giao cũng phải nảy một lần. Sau hai lần nảy đó, hai bên mới được vô lê.'},
@@ -3557,21 +3459,16 @@ function spotsFor(d){if(d.at4){const v=a=>new V3(a[0],0,a[1]);return{p:v(d.at4[0
   const s0=server,c0=score;server=d.serve;score=drill?[drill.n,drill.n]:[0,0];const q=serveSpots();if(!drill){server=s0;score=c0}return d.serve===0?{p:q.sp,a:q.rp,xs:q.xs}:{p:q.rp,a:q.sp,xs:q.xs}}
  return{p:new V3(d.at[0][0],0,d.at[0][1]),a:new V3(d.at[1][0],0,d.at[1][1])}}
 async function startDrill(id,lv){
- const HB=HVL.BAI[id]; // bài của Học viện mới (hoc-vien.mjs)
+ const HB=HVL.BAI[id];if(!HB)id='learn'; // bài của Học viện mới (hoc-vien.mjs)
  audioOn();for(const x of SCR)$(x).hidden=true;for(const o of['over','pause','explain','how','settings','dsheet','dres','hvres'])$(o).hidden=true;paused=false;autoP=false;
- const learn=id==='learn',d0=drill&&drill.d0?drill.d0:diff;if(learn)diff='mid';else if(HB)diff=lv||hvLv();else if(prefs.pLv==='pro')diff='pro';else if(diff==='pro')diff='hard';const LL=prefs.pLv==='pro'?LEARN:LEARN5;
+ const learn=id==='learn',d0=drill&&drill.d0?drill.d0:diff;if(learn)diff='mid';else diff=lv||hvLv();const LL=s5()?LEARN5:LEARN; // Học chơi theo kiểu nút đang chọn
  $('loading').hidden=false;$('loading').textContent='Đang tải '+CH[pick.me].name+'…';
- dbl=!!(DBY[id]&&DBY[id].dbl||HB&&HB.dbl);if(dbl)fixDblPick();ATH.length=0;ATH.push(P,AI);if(dbl)ATH.push(P2,AI2);document.body.classList.toggle('dbl',dbl);
+ dbl=!!(HB&&HB.dbl);if(dbl)fixDblPick();ATH.length=0;ATH.push(P,AI);if(dbl)ATH.push(P2,AI2);document.body.classList.toggle('dbl',dbl);
  for(const A of[P,AI,P2,AI2])A.holder.visible=false; // ẩn khi đang tải, tránh hiện ở giữa lưới
  await Promise.all([setAthChar(P,pick.me),setAthChar(AI,pick.ai),...(dbl?[setAthChar(P2,pick.mate),setAthChar(AI2,pick.ai2)]:[])]);$('loading').hidden=true;
  if(dbl)Object.assign(DB,{sv:AI,num:1,right:[P,AI2],cmd:'auto'});
  stats=newStats();rallyMax=0;rules='fast';
- drill={id,d0,n:0,ok:0,mc:{},res:[],total:learn?LL.length:10,learn,hv:HB?HVL.taoLuot(HB,diff,HB.khoa==='tuan'?HVL.gieoTuan(hvDay(),diff):Math.random):null,cur(){return HB?hvCur():learn?LL[Math.min(this.n,LL.length-1)]:DBY[id]},wait:0};
- if(id==='dcall'){
-  drill.calls=shuf([P,P,P,P,P,P2,P2,P2,P2,P2]);
-  drill.returns=0;
-  drill.leaves=0;
- }
+ drill={id,d0,n:0,ok:0,mc:{},res:[],total:LL.length,learn,hv:HB?HVL.taoLuot(HB,diff,HB.khoa==='tuan'?HVL.gieoTuan(hvDay(),diff):Math.random):null,cur(){return HB?hvCur():LL[Math.min(this.n,LL.length-1)]},wait:0};
  document.body.classList.add('drilling');$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';s5UI();
  meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall();for(const A of ATH)A.holder.visible=true}
 function drillBall(){const d=drill.cur();
@@ -3585,7 +3482,7 @@ function drillBall(){const d=drill.cur();
  if(d.move||d.kitchen||d.intro||d.intro5||d.card){state='rally';B.held=AI;mark.position.set(d.move?d.move[0]:0,.03,d.move?d.move[1]:K/2);mark.visible=!!d.move;
   if(d.kitchen){kGlow.visible=true;kGlow.material.opacity=.35}}
  else{const S=SV();S.srv={planned:false,started:false,released:false,hit:false,t:0,w0:0};B.held=S}
- resetIN();hint(d.sayT&&serveTimed()?d.sayT:cue(D5(d,'say')));zoneShow();drillUI()}
+ resetIN();hint(d.sayT&&serveTimed()?d.sayT:cue(d.say));zoneShow();drillUI()}
 function drillTick(dt){const d=drill.cur();stepZone(dt);if(drill.learn){learnUI();if(HASH.startsWith('#test')&&(d.intro||d.intro5||d.card)&&state==='rally'&&stT>1.5){$('tcard').hidden=true;drillEnd(true,'')}}
  if(state==='rally'&&d.move){P.home.copy(P.holder.position);const g=new V3(d.move[0],0,d.move[1]);
   if(P.holder.position.distanceTo(g)<.6||(HASH.startsWith('#test')&&stT>2)||stT>12)drillEnd(true,'')}
@@ -3602,12 +3499,8 @@ function drillBounce(p){
   B.bounces++;
   if(B.bounces===1&&B.hits===1&&d.serve===1){if(serveFault(p,AI.serveX)){drillEnd(null,'Máy giao hỏng');return true}}
   else if(B.bounces===1&&!inCourt(p,.3)){drillEnd(null,'Máy đưa hỏng');return true}
-  if(d.id==='volley'&&!drill.learn){drillEnd(false,drill.pressed?'Bóng đã nảy, phải chặn trước':'Chưa bấm');return true}
-  if(B.bounces>=2&&drill.who===P2){if(d.mate&&drill.pressed)drillEnd(false,'Bóng của đồng đội, đừng bấm');else drillEnd(null,'Đồng đội trượt');return true}
   if(B.bounces>=2){drillEnd(false,drill.pressed||drill.learn?'Chưa đánh tới bóng':'Chưa bấm');return true}
   return}
- if(dbl&&B.lastA===P2){if(d.mate)drillEnd(!drill.pressed,drill.pressed?'Bóng của đồng đội, đừng bấm':'');else drillEnd(null,'Đồng đội đánh');return true}
- if(d.mate&&drill.who===P2){drillEnd(false,'Bóng của đồng đội, đừng bấm');return true}
  const dm=B.last===0&&B.miss?missText(B.miss).t:'';
  if(side===0){drillEnd(false,dm||(B.netted?'Chạm lưới':'Không qua lưới'));return true}
  let why=d.judge?d.judge(p):'';if(why&&dm)why=dm;drillEnd(!why,why);return true}
@@ -3617,55 +3510,16 @@ function drillEnd(ok,why){if(state!=='rally'&&state!=='serve')return;if(drill.hv
  if(drill.learn){learnOff();const c=drill.cur(),need=c.need||1;if(ok)drill.got=(drill.got||0)+1;else drill.fails=(drill.fails||0)+1;
   if((ok&&drill.got<need)||(!ok&&drill.fails<3)){say(ok?'Tốt lắm! Thêm '+(need-drill.got)+' lần nữa':'Chưa được: '+why.toLowerCase()+'. Thử lại nhé',1.8);drill.wait=1.4;sfx(ok?1.8:.7,.1);const s=spotsFor(c);P.walkTo=s.p;AI.walkTo=s.a;return}
   if(!ok)say('Không sao, sang bước tiếp',1.4);else if(!c.move&&!c.kitchen&&!c.intro&&!c.card)say('Tốt lắm!',1.2);drill.got=drill.fails=0}
- if(drill.calls&&ok){
-  if(B.lastA===P2)drill.leaves++;
-  else drill.returns++;
- }
  drill.n++;if(ok)drill.ok++;drill.res.push(!!ok);
- if(ok===false&&!drill.learn){const c=B.last===0&&B.miss?missText(B.miss).c:why==='Chưa bấm'?'nop':null;if(c)drill.mc[c]=(drill.mc[c]||0)+1}
  if(drill.learn)drill.wait=.9
  else{say(ok?'Trúng!':'Trượt · '+why,1.4);zoneM.material.color.set(ok?0x22c55e:0xef4444);zoneEM.color.set(ok?0x22c55e:0xef4444);zoneT=.9;drill.wait=1.4}
  sfx(ok?1.8:.7,.1);drillUI();
  if(drill.n<drill.total){const s=spotsFor(drill.cur());P.walkTo=s.p;AI.walkTo=s.a;if(dbl&&s.p2){P2.walkTo=s.p2;AI2.walkTo=s.a2}}}
-const starsOf=n=>n>=9?3:n>=7?2:n>=5?1:0;
-function drillStars(round){
- if(round.id==='dcall'&&(!round.returns||!round.leaves))return 0;
- return starsOf(round.ok);
-}
-function practiceProgress(id,level,hits){
- const history=prefs.practiceHistory??={};
- const key=id+'-'+level;
- const previous=history[key];
- const best=Math.max(hits,previous?.best??0);
- history[key]={best,last:hits};
- const change=hits-(previous?.last??hits);
- const trend=!previous?'':change===0?' · Bằng lần trước':' · '+(change>0?'+':'')+change+' so với lần trước';
- return 'Kỷ lục mức '+DIFF[level].name+' · '+best+'/10'+trend;
-}
-function drillFinish(){
- $('drProgress').hidden=drill.learn;
- if(!drill.learn){
-  $('drProgress').textContent=practiceProgress(drill.id,diff,drill.ok);
-  savePrefs();
- }
-state='over';zoneM.visible=zoneE.visible=false;hint('');
- if(drill.learn){learnOff();prefs.learned=true;savePrefs();$('drT').textContent='Xong bài học!';$('drS').innerHTML='';$('drM').textContent='Giờ thử từng bài kỹ năng, hoặc vào đấu với máy.';$('drD').innerHTML=''}
- else{const st=drillStars(drill),d=DBY[drill.id];prefs.drills=prefs.drills||{};const best=prefs.drills[drill.id]||0;if(st>best){prefs.drills[drill.id]=st;savePrefs()}fire('drill',drill.id,st);
-  $('drT').textContent=d.en+' · '+drill.ok+'/10';$('drS').innerHTML=[0,1,2].map(i=>`<span class="${i<st?'f':''}">★</span>`).join('');
-  $('drM').textContent=st===3?'Tuyệt! Đủ 3 sao.':st>0?'Được '+st+' sao. Cần '+(st===1?7:9)+' quả trúng cho sao kế tiếp.':'Cần 5 quả trúng để có 1 sao. Thử lại nhé.';
-  if(drill.calls){
-   $('drProgress').textContent='Đánh đúng '+drill.returns+' · Nhường đúng '+drill.leaves+' · '+$('drProgress').textContent;
-   if(!drill.returns||!drill.leaves)$('drM').textContent='Cần đúng ít nhất 5 lần, gồm cả đánh và nhường, để có sao.';
-  }
-  $('drD').innerHTML=drill.res.map(x=>`<i class="${x?'ok':'no'}"></i>`).join('')}
- missRow($('drMiss'),drill.learn?{}:drill.mc);
- if(!drill.learn){const mk=Object.keys(drill.mc).sort((a,b)=>drill.mc[b]-drill.mc[a])[0];if(mk&&drill.mc[mk]>=2)$('drM').textContent+=' '+missTip(mk)}
- $('dres').hidden=false}
-function drillUI(){if(drill.hv)return hvUI();const d=drill.cur(),L2=drill.learn;
- $('dhN').textContent=L2?'Học chơi':DBY[drill.id].en;$('dhV').textContent=L2?'Từng bước cho người mới':DBY[drill.id].vi;
- $('dhC').textContent=(L2?'Bước ':'Bóng ')+Math.min(drill.n+1,drill.total)+'/'+drill.total;
- $('dhS').textContent=L2?'':'Trúng '+drill.ok+(drill.ok<9?' · cần '+(drill.ok<5?5:drill.ok<7?7:9)+' để có '+'★'.repeat(drill.ok<5?1:drill.ok<7?2:3):' · ★★★');
- if(drill.calls)$('dhS').textContent='Đánh '+drill.returns+' · Nhường '+drill.leaves;
+function drillFinish(){ // chỉ Học chơi dùng; bài của khoa kết thúc ở hvFinish
+ state='over';zoneM.visible=zoneE.visible=false;hint('');learnOff();prefs.learned=true;savePrefs();$('dres').hidden=false}
+function drillUI(){if(drill.hv)return hvUI();const d=drill.cur();
+ $('dhN').textContent='Học chơi';$('dhV').textContent='Từng bước cho người mới';
+ $('dhC').textContent='Bước '+Math.min(drill.n+1,drill.total)+'/'+drill.total;$('dhS').textContent='';
  $('dhD').innerHTML=Array.from({length:drill.total},(_,i)=>`<i class="${i<drill.res.length?(drill.res[i]?'ok':'no'):i===drill.n?'now':''}"></i>`).join('');
  const use=d.use||['giu','tan','bat'];document.querySelectorAll('#pads .it').forEach(b=>b.classList.toggle('off',!use.includes(b.dataset.k)));
  document.querySelectorAll('#pads .s5b').forEach(b=>b.classList.toggle('off',!!d.use5&&!d.use5.includes(b.dataset.s)))}
@@ -3742,7 +3596,7 @@ function hvFinish(){LS.set('pik_hoc_vien',HVL.ghiSo(hvData(),hvDay(),drill.hv));
  else if(i<3){const m=HVL.MUC[i+1];go.textContent='Thử mức '+DIFF[m].name;act=()=>{prefs.hvLv=m;savePrefs();startDrill(b.id,m)}}
  else{go.textContent='Tập thêm lượt nữa';act=()=>startDrill(b.id,lv)}
  go.onclick=()=>{$('hvres').hidden=true;act()};again.textContent='Tập lại';again.hidden=!R.qua&&!phanNay;again.onclick=()=>{$('hvres').hidden=true;startDrill(b.id,lv)};
- $('hvBack').textContent='Về khoa '+K2.ten;$('hvres').hidden=false;$('hvres').scrollTop=0}
+ $('hvBack').textContent='Về khoa '+K2.ten;$('hvres').hidden=false;$('hvres').querySelector('.cuon').scrollTop=0}
 $('hvBack').onclick=()=>{$('hvres').hidden=true;const k=drill&&drill.hv?drill.hv.bai.khoa:khoaId;toHome();show('prac');if(HVL.KHOA[k])openKhoa(k)};
 // giáo án ngày: ba phần nối nhau, bỏ dở thì lần sau vào tiếp phần đó
 function tapNgay(){let d=hvData();const g=HVL.giaoAn(d,hvDay()),id=HVL.phanNgay(g);if(!id)return;d.ngay=g;LS.set('pik_hoc_vien',d);startDrill(id,hvLv())}
@@ -3757,7 +3611,7 @@ function hvKq(o){const R=drill.hv;state='over';zoneM.visible=zoneE.visible=zoneA
  $('hvCoach').innerHTML=`<img src="${AV(HLVT)}" width="192" height="192" alt=""><div><b>HLV trưởng ${CH[HLVT].name} nhận xét</b><p>${o.truoc||''}${HVL.nhanXet(R)}</p></div>`;
  $('hvNext').innerHTML=`<b>${o.ke[0]}</b><p>${o.ke[1]}</p>`;$('hvGo').textContent=o.go;$('hvGo').onclick=()=>{$('hvres').hidden=true;o.act()};
  $('hvAgain').hidden=!o.lai;$('hvAgain').textContent=o.lai||'';$('hvAgain').onclick=()=>{$('hvres').hidden=true;o.lam()};
- $('hvBack').textContent='Về Học viện';$('hvres').hidden=false;$('hvres').scrollTop=0}
+ $('hvBack').textContent='Về Học viện';$('hvres').hidden=false;$('hvres').querySelector('.cuon').scrollTop=0}
 const veKhoa=k=>{toHome();show('prac');openKhoa(k)};
 function hvThiXong(){const R=drill.hv,b=R.bai,xep=b.id==='xep',d0=hvData(),k=HVL.KYTHI[d0.cap]||{phan:[]},ph=hvPhan=Math.max(0,k.phan.indexOf(b.id)),con=!xep&&R.qua&&ph<k.phan.length-1,tn=!xep&&R.qua&&!con&&d0.cap===5;let d=d0,ten;
  if(xep){d=HVL.lenCap(d0,HVL.xepCap(R.dat),true);ten='Vào Cấp '+d.cap}
@@ -3803,17 +3657,15 @@ function renderKhoa(){const k=HVL.KHOA[khoaId],d=hvData(),lv=hvLv(),ke=HVL.BAI[H
   return`<li><button data-id="${b.id}" class="${on?'on':''}${h>1?' co':''}${mo?'':' khoa'}">${h>1?hvMedal(h):`<span class="so">${b.so}</span>`}<span class="tx"><b>${b.ten}</b><small>${HVL.chu(b,'ngan',lv)}</small></span><i>${!mo?'Mở ở Cấp '+HVL.CAPBAI[b.so]:HVL.canOn(d,b.id,hvDay())?'Ôn lại':h?HVL.HUY[h]:on?'Nên tập':''}</i></button></li>`}).join('');
  $('khBai').querySelectorAll('button').forEach(b=>b.onclick=()=>openHvSheet(b.dataset.id));
  $('khCoach').innerHTML=`<img src="${AV(k.hlv)}" width="192" height="192" alt=""><p><b>HLV ${CH[k.hlv].name}:</b> ${k.loi}</p>`;
- $('khGo').textContent='Tập bài '+ke.so+': '+ke.ten;$('khGo').onclick=()=>openHvSheet(ke.id)}
+ $('khGo').innerHTML='Tập bài '+ke.so+'<small>'+ke.ten+'</small>';$('khGo').onclick=()=>openHvSheet(ke.id)}
 function openHvSheet(id){const b=HVL.BAI[id];if(!HVL.moBai(hvData(),id)){toast8('Bài này mở ở Cấp '+HVL.CAPBAI[b.so]+'. Thi lên cấp ở màn Học viện.');return}
  const cap=!HVL.KHOA[b.khoa],k=cap?null:HVL.KHOA[b.khoa],lv=b.khoa==='tuan'?hvLv():cap?(id==='xep'?'mid':HVL.KYTHI[hvData().cap].lv):hvLv(),x=hvData().b[id],bt=cap?null:HVL.buocToi(hvData(),id),t=x?.tot?.[lv];sheetId=id;
  const lt=HVL.taoLuot(id,lv),c5=prefs.ctl==='shot'||b.nam,nuts=[...new Set(b.buoc?b.buoc.flatMap(x=>x.nut):b.nut||lt.nut())],T3={dink:'Giữ bóng',drop:'Giữ bóng vuốt lên',drive:'Tấn công',lob:'Bất ngờ vuốt lên',slice:'Slice'};
  const nut=nuts.map(k=>c5?`<span class="shot-mark" data-shot="${k}">${S5N[k]}</span>`:T3[k]).join(', ');
  $('dsT').innerHTML=`${b.ten} <small>${cap?'Học viện':'Khoa '+k.ten+', bài '+b.so} · nút&nbsp;${nut}</small>`;
  $('dsB').innerHTML=sheetSvg({hlv:1,at:lt.vt(),...(b.dbl?{at4:[...lt.vt(),b.p2,b.a2]}:{}),zone:lt.vung,...(b.giao===undefined?{}:{serve:b.giao})})+`<dl class="kv"><dt>HLV làm gì</dt><dd>${b.may}</dd><dt>Bạn làm gì</dt><dd>${cue(b.ban,lv)}</dd><dt>Đạt khi</dt><dd>${HVL.chu(b,'dat',lv)}</dd><dt>Mức ${DIFF[lv].name}</dt><dd>${lv==='easy'?'Chạm là đánh, không cần canh nhịp.':'Khoảng Chuẩn '+WIN[lv].toFixed(2).replace('.',',')+' giây'+(ringOn(lv)?', vòng quanh bóng sáng vàng.':', nhìn vợt sáng.')+' Lệch nhịp thì dễ hỏng.'}${t!=null?' Tốt nhất ở mức này: '+t+'.':''}</dd>${bt?`<dt>Huy chương ${bt.huy}</dt><dd>${bt.noi}</dd>`:''}</dl>`;
- $('dsGo').textContent=(cap?'Bắt đầu · ':'Vào tập · ')+DIFF[lv].name;$('dsheet').hidden=false}
+ $('dsGo').textContent=(cap?'Bắt đầu · ':'Vào tập · ')+DIFF[lv].name;$('dsheet').hidden=false;$('dsB').scrollTop=0}
 // practice menu
-const dIcon=k=>`<img class="ic" src="drills/${k}.webp" width="160" height="160" alt="" draggable="false">`; // ảnh Gemini 9 bài đơn + 3 bài đôi (site/drills)
-const starRow=n=>`<span class="st">${[0,1,2].map(i=>`<span class="${i<n?'f':''}">★</span>`).join('')}</span>`;
 function renderPrac(){const got=prefs.drills||{};if(Object.values(got).some(x=>x>=2))LS.set('pik_hoc_vien',HVL.chuyenCu(hvData(),got));const HD=hvData();
  {const T=HVL.duThi(HD),G=HVL.giaoAn(HD,hvDay()),gm=HVL.BAI[G.bai],thiT=HD.cap===5?'thi tốt nghiệp':'thi lên Cấp '+(HD.cap+1),c=HVL.CAP[HD.cap],hoc=HVL.BAI[HVL.hocTiep(HD)],moi=!HD.xep&&HD.cap===1&&!HVL.demHuy(HD,2),tb=Object.keys(HVL.KHOA).reduce((a,k)=>a+HVL.trinhDo(HD,k),0)/Object.keys(HVL.KHOA).length;
   $('hvCap').innerHTML=`<div class="cap-t"><div><small>Cấp ${HD.cap}</small><b>${c.ten}</b></div><div class="cap-d"><small>Trình độ</small><b>${tb.toFixed(1)}</b></div></div>
@@ -3822,47 +3674,27 @@ function renderPrac(){const got=prefs.drills||{};if(Object.values(got).some(x=>x
   ${T&&T.du?`<button class="cta" id="hvThi">${thiT[0].toUpperCase()+thiT.slice(1)}</button>`:''}
   ${G.p<3?`<button class="${T&&T.du?'phu':'cta'}" id="hvNgay">Tập hôm nay<small>Phần ${G.p+1} trong 3 · ${['Khởi động 8 bóng','Khoa '+HVL.KHOA[gm.khoa].ten+': '+gm.ten,'Tình huống ghép'][G.p]}</small></button>`:'<p class="ok">Đã xong giáo án hôm nay.</p>'}
   <button class="${G.p<3||T&&T.du?'phu':'cta'}" id="hvHoc">Học tiếp<small>Khoa ${HVL.KHOA[hoc.khoa].ten}, bài ${hoc.so}: ${hoc.ten}</small></button>
-  ${moi?'<button class="link" id="hvXep">Đã biết chơi? Kiểm tra 15 bóng xếp cấp</button>':''}`;
+  ${moi?'<button class="link" id="hvXep">Đã biết chơi? Thi xếp cấp</button>':''}`;
   const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};on('hvThi',()=>openHvSheet(HVL.KYTHI[HD.cap].phan[0]));on('hvNgay',tapNgay);on('hvHoc',()=>{openKhoa(hoc.khoa);openHvSheet(hoc.id)});on('hvXep',()=>openHvSheet('xep'))}
- {const k=HVL.kyLuc(HD,hvDay(),hvLv());$('tuanS').textContent=HVL.baiTuan(hvDay()).ten+(k?' · kỷ lục '+k+' điểm, mức '+DIFF[hvLv()].name:' · chưa có kỷ lục, mức '+DIFF[hvLv()].name)}
- $('hvKhoa').innerHTML='<h2>'+Object.keys(HVL.KHOA).length+' khoa kỹ năng</h2>'+Object.values(HVL.KHOA).map(k=>`<button data-k="${k.id}"><img src="drills/${k.icon}.webp" width="320" height="320" alt=""><span><b>${k.ten}<i>${HVL.trinhDo(HD,k.id).toFixed(1)}</i></b><small>${k.vi}</small><em>${k.bai.map(b=>`<u class="h${HD.b[b.id]?.h||0}"></u>`).join('')}</em></span></button>`).join('')+'<h2>Bài lẻ cũ<small>Có Sao thưởng</small></h2>';
+ {const k=HVL.kyLuc(HD,hvDay(),hvLv());$('tuanS').textContent=k?'Kỷ lục '+k+' điểm':HVL.baiTuan(hvDay()).ten}
+ $('hvKhoa').innerHTML='<h2>'+Object.keys(HVL.KHOA).length+' khoa kỹ năng</h2>'+Object.values(HVL.KHOA).map(k=>`<button data-k="${k.id}"><img src="drills/${k.icon}.webp" width="320" height="320" alt=""><span><b>${k.ten}<i>${HVL.trinhDo(HD,k.id).toFixed(1)}</i></b><small>${k.vi}</small><em>${k.bai.map(b=>`<u class="h${HD.b[b.id]?.h||0}"></u>`).join('')}</em></span></button>`).join('');
  $('hvKhoa').querySelectorAll('button').forEach(b=>b.onclick=()=>openKhoa(b.dataset.k));
- const pl=prefs.pLv==='pro'?'pro':diff==='pro'?'hard':diff;$('pLv').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===pl));
- $('learnOk').textContent=prefs.learned?'Xong ✓':'';$('learnOk').hidden=!prefs.learned;
- const DL=prefs.pDbl?DDRILLS:DRILLS;$('pDbl').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.k===(prefs.pDbl?'1':'0'));b.onclick=()=>{prefs.pDbl=b.dataset.k==='1';savePrefs();renderPrac()}});
- $('drills').innerHTML=DL.map(d=>`<button class="dr" data-id="${d.id}">${dIcon(d.id)}<b>${d.en}</b><small>${d.vi}</small>${starRow(got[d.id]||0)}</button>`).join('');
- $('drills').querySelectorAll('.dr').forEach(b=>b.onclick=()=>openSheet(b.dataset.id));
- $('pTot').textContent='★ '+DL.reduce((s,d)=>s+(got[d.id]||0),0)+' / '+DL.length*3}
+ $('learnS').textContent=prefs.learned?'Xem lại 3 phút':'Bài 3 phút'}
 // court sketch for the sheet: you on the left, the machine on the right
 function sheetSvg(d){const X=z=>165-z*(145/(L/2)),Y=x=>75+x*(57/(W/2));
  const s=spotsFor(d),z=d.zone(),zx0=Math.min(X(z[2]),X(z[3])),zx1=Math.max(X(z[2]),X(z[3]));
  return`<svg class="mini" viewBox="0 0 330 150" aria-hidden="true"><rect x="20" y="18" width="290" height="114" fill="#2f78bf" stroke="#fff" stroke-width="3"/><rect x="${X(K)}" y="18" width="${X(-K)-X(K)}" height="114" fill="#fff" fill-opacity=".14"/><path d="M20 75H${X(K)}M${X(-K)} 75H310M${X(K)} 18V132M${X(-K)} 18V132" stroke="#fff" stroke-width="2" fill="none"/>
  <rect x="${zx0}" y="${Y(z[0])}" width="${zx1-zx0}" height="${Y(z[1])-Y(z[0])}" fill="#ffd23f" fill-opacity=".5" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 4"/>
  <line x1="165" y1="10" x2="165" y2="140" stroke="#1d1f33" stroke-width="5"/>
- ${s.p2?`<circle cx="${X(s.p2.z)}" cy="${Y(s.p2.x)}" r="10" fill="#7dd3fc" stroke="#1d1f33" stroke-width="3"/><text x="${X(s.p2.z)}" y="${Y(s.p2.x)+25}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="700" font-size="11" fill="#fff">Đồng đội</text><rect x="${X(s.a2.z)-10}" y="${Y(s.a2.x)-10}" width="20" height="20" rx="5" fill="#e2e8f0" stroke="#1d1f33" stroke-width="3"/>`:''}
- <circle cx="${X(s.p.z)}" cy="${Y(s.p.x)}" r="11" fill="#ffd23f" stroke="#1d1f33" stroke-width="3"/><text x="${X(s.p.z)}" y="${Y(s.p.x)+27}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="700" font-size="11" fill="#fff">Bạn</text>
+ ${s.p2?`<circle cx="${X(s.p2.z)}" cy="${Y(s.p2.x)}" r="10" fill="#7dd3fc" stroke="#1d1f33" stroke-width="3"/><text x="${Math.max(54,X(s.p2.z))}" y="${Y(s.p2.x)+25}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="700" font-size="11" fill="#fff">Đồng đội</text><rect x="${X(s.a2.z)-10}" y="${Y(s.a2.x)-10}" width="20" height="20" rx="5" fill="#e2e8f0" stroke="#1d1f33" stroke-width="3"/>`:''}
+ <circle cx="${X(s.p.z)}" cy="${Y(s.p.x)}" r="11" fill="#ffd23f" stroke="#1d1f33" stroke-width="3"/><text x="${Math.max(38,X(s.p.z))}" y="${Y(s.p.x)+27}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="700" font-size="11" fill="#fff">Bạn</text>
  <rect x="${X(s.a.z)-11}" y="${Y(s.a.x)-11}" width="22" height="22" rx="5" fill="#fff" stroke="#1d1f33" stroke-width="3"/><text x="${X(s.a.z)}" y="${Y(s.a.x)+27}" text-anchor="middle" font-family="Be Vietnam Pro" font-weight="700" font-size="11" fill="#fff">${d.hlv?'HLV':'Máy'}</text></svg>`}
 let sheetId=null;
-// Trung 14/12: dòng giải thích mức của bài (canh nhịp, bóng hỏng, giao có nhịp); tỉ lệ lấy từ MISS, SMISS
-const pct=x=>Math.round(x*100)+'%';
-function lvNote(d,lv){const M=MISS[lv],ring=ringOn(lv),p5=lv!=='pro';
- if(d.id==='serve'){if(!SMISS[lv])return lv==='easy'?'Giao bằng một chạm, không cần canh nhịp.':'Nhấn rồi thả là giao, không cần canh nhịp.';
-  return'Giữ nút, thả khi chấm đen chạy vào ô vàng trên dải nhịp. Khoảng Chuẩn kéo dài '+(2*SZ[lv]).toFixed(2).replace('.',',')+' giây. Giao lệch nhịp có thể dài hoặc vào lưới; giao góc ('+(p5?'Slice, Lob':'Bất ngờ')+') dễ hỏng nhất.'}
- if(lv==='easy')return d.id==='timing'?'Bài này vẫn chấm nhịp: chạm '+(ring?'lúc vòng quanh bóng sáng vàng':'lúc vợt sáng nhất')+'. Các bài khác chạm là đánh, bóng không hỏng vì nhịp.':'Chạm là đánh, không cần canh nhịp, bóng không hỏng vì nhịp.';
- const w=WIN[lv].toFixed(2).replace('.',',');
- return'Khoảng Chuẩn cơ bản là '+w+' giây'+(ring?' (vòng quanh bóng sáng vàng)':lv==='pro'?' (không có vòng, nhìn vợt sáng)':' (nhìn vợt sáng)')+'. Lệch nhịp thì khoảng '+pct(M.off)+' số cú hỏng: sớm thì bóng dài, muộn thì vào lưới. Trượt quá tay thì ra biên. Cú Chuẩn không tự hỏng.'}
-function openSheet(id){$('dsGo').textContent='Bắt đầu · 10 bóng';const d=DBY[id];sheetId=id;const n=(prefs.drills||{})[id]||0,lv=prefs.pLv==='pro'?'pro':diff==='pro'?'hard':diff;
- $('dsT').innerHTML=`${d.en} <small>${d.vi}${d.dbl?' · Đôi':''} · ${P5()?(d.use5?'nút '+d.use5.map(k=>'<span class="shot-mark" data-shot="'+k+'">'+S5N[k]+'</span>').join(', '):'cả 5 nút'):'nút '+d.use.map(k=>INTENT[k].name).join(', ')}</small>`;
- $('dsB').innerHTML=sheetSvg(d)+`<dl class="kv"><dt>Máy làm gì</dt><dd>${d.ai}</dd><dt>Bạn làm gì</dt><dd>${cue(D5(d,'you'),lv)}</dd><dt>Thành công khi</dt><dd>${d.win}</dd><dt>Mức ${DIFF[lv].name}</dt><dd>${lvNote(d,lv)}</dd></dl>
- <div class="goal">${[5,7,9].map((g,i)=>`<div class="${n>i?'got':''}">${g} trúng<span>${'★'.repeat(i+1)}</span></div>`).join('')}</div>`;
- $('dsheet').hidden=false}
 $('bPrac').onclick=()=>show('prac');$('bTuan').onclick=()=>openHvSheet(HVL.baiTuan(hvDay()).id);$('bSoTay').onclick=()=>show('sotay');
-$('pLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;prefs.pLv=k;if(k!=='pro'){diff=k;prefs.diff=k}savePrefs();renderPrac()});
 $('bLearn').onclick=()=>startDrill('learn');$('bNew').onclick=()=>startDrill('learn');
 $('dsGo').onclick=()=>{$('dsheet').hidden=true;if(sheetId==='xep')startDrill('xep','mid');else if(HVL.BAI[sheetId]?.khoa==='cap')thiCap(0);else if(HVL.BAI[sheetId]?.khoa==='tuan')startDrill(sheetId,hvLv());else startDrill(sheetId)};
 $('dsX').onclick=()=>{$('dsheet').hidden=true};
-document.head.insertAdjacentHTML('beforeend','<style>#pDbl{margin-bottom:2px}</style>');
-$('drAgain').onclick=()=>{$('dres').hidden=true;startDrill(drill?drill.id:'dink')};
+$('drAgain').onclick=()=>{$('dres').hidden=true;startDrill('learn')};
 $('drOther').onclick=()=>{$('dres').hidden=true;toHome();show('prac')};
 $('bPause2').onclick=pauseGame;
 $('drHome').onclick=()=>toHome();
@@ -4437,7 +4269,7 @@ const DAILY=[
  {id:'rally12',t:'Một pha bóng 12 chạm',n:12,go:'quick',u:'Chạm trong pha',note:'Trận bất kỳ với máy'},
  {id:'volley3',t:'Thắng 3 pha bằng vô lê',n:3,go:'quick',u:'Pha thắng bằng vô lê',note:'Cú cuối của pha là vô lê của bạn'},
  {id:'dink8',t:'8 cú Dink liên tiếp không hỏng',n:8,go:'quick',u:'Dink liên tiếp',note:'Trong trận: Dink liền nhau, không đánh cú khác xen giữa'},
- {id:'drop2',t:'Đạt 2 sao bài Drop',n:1,go:'drop',u:'',note:'Học viện, bài Drop (Thả bóng)'},
+ {id:'drop2',t:'Đạt 1 bài khoa Drop',n:1,go:'drop',u:'',note:'Học viện, khoa Drop, từ mức Vừa'},
  {id:'smash3',t:'Thắng 3 pha bằng Smash',n:3,go:'quick',u:'Pha thắng bằng Smash',note:'Cú cuối của pha là Smash của bạn'},
  {id:'serve5',t:'Giao 5 quả liên tiếp không hỏng',n:5,go:'quick',u:'Giao tốt liên tiếp',note:'Trận bất kỳ với máy'},
  {id:'sp2',t:'Dùng cú đặc biệt 2 lần',n:2,go:'quick',u:'Cú đặc biệt',note:'Đầy thanh Hứng khởi thì cú hợp kế tiếp thành cú đặc biệt'},
@@ -4479,8 +4311,8 @@ onHook('over',w=>{if(autoP)return;const T=dailyTask().id;
  if(w===0&&T==='win3'&&score[1]<=3)dailyAdd(1);
  if(w===0&&T==='winmid'&&diff!=='easy')dailyAdd(1);
  if(D7.justDone){$('over').querySelector('.panel').querySelector('#oSub').insertAdjacentHTML('afterend',`<div class="dDone">✓ ${D7.justDone.replace(/[<>&]/g,'')}</div>`);D7.justDone=false}});
-onHook('drill',(id,st)=>{document.querySelectorAll('#dres .dDone').forEach(x=>x.remove());if(dailyTask().id==='drop2'&&id==='drop'&&st>=2)dailyAdd(1);if(D7.justDone){$('drM').insertAdjacentHTML('afterend',`<div class="dDone">✓ ${D7.justDone}</div>`);D7.justDone=false}});
 
+onHook('hocvien',(id,muc,qua)=>{document.querySelectorAll('#hvres .dDone').forEach(x=>x.remove());if(dailyTask().id==='drop2'&&id.startsWith('drop-')&&qua&&muc!=='easy')dailyAdd(1);if(D7.justDone){$('hvTop').insertAdjacentHTML('afterend',`<div class="dDone">✓ ${D7.justDone}</div>`);D7.justDone=false}});
 // ---- giao diện: nút ở trang chủ, bảng thử thách, dòng tiến độ trong trận ----
 document.head.insertAdjacentHTML('beforeend',`<style>
 .dDone{background:#7e22ce;color:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:center}
@@ -4512,7 +4344,7 @@ function openDaily(){const s=dailyState(),T=dailyTask(),st=liveStreak(s);
  $('dshP').textContent=s.done?'✓ Đã xong':T.n>1?s.prog+' / '+T.n:'Chưa xong';$('dshR').textContent='Thưởng ★ '+DREWARD;
  $('dshGo').hidden=s.done;$('dshDbl').hidden=s.done||T.go==='drop';
  $('dshDbl').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.k===(prefs.dbl?'1':'0'));b.onclick=()=>{prefs.dbl=b.dataset.k==='1';savePrefs();openDaily()}});$('dshGo').onclick=()=>{$('dsh').hidden=true;
-  if(T.go==='drop'){show('prac');openSheet('drop');return}
+  if(T.go==='drop'){show('prac');openKhoa('drop');return}
   restoreFromTour();if(T.go==='mid'&&diff==='easy'){diff='mid';rules='std'}autoP=false;startMatch()};
  $('dsh').hidden=false}
 {const f=show;show=function(id){f(id);if(id==='home')renderDailyHome()}}
@@ -4718,9 +4550,9 @@ const eqIds=(e=S8.equip)=>[e.vot,e.bong,e.giay,e.ao,...(e.pk||[])].filter(Boolea
 function statsOf(ids){const s={};for(const id of ids){const it=IT(id);if(it)for(const k in it.st)s[k]=Math.min(ICAP,(s[k]||0)+it.st[k])}return s}
 const statTxt=s=>Object.keys(s).map(k=>STN[k]+' +'+Math.round(s[k]*100)+'%').join(' · ');
 const saveEq=()=>LS.set('pik_equip',S8.equip),addStars=n=>{wallet+=n;LS.set('pik_wallet',wallet)};
-// sao luyện tập: mỗi sao lần đầu đạt được cộng vào ví (sao đã có từ trước được cộng một lần)
+// sao của 12 bài lẻ cũ (bỏ 23/12): sao đã có mà chưa cộng thì cộng vào ví một lần; bài mới của Học viện không thưởng Sao
 {let paid=LS.get('pik_drill_paid',null);if(!paid){paid=Object.assign({},prefs.drills||{});addStars(Object.values(paid).reduce((a,b)=>a+b,0));LS.set('pik_drill_paid',paid)}
- onHook('drill',(id,st)=>{const prev=paid[id]||0;if(st>prev){for(let l=prev+1;l<=st;l++)STAR.earn('drill',id+':'+l,1);paid[id]=st;LS.set('pik_drill_paid',paid);toast8('★ +'+(st-prev)+' vào ví sao')}})}
+}
 // thắng máy: 1, 2, 3 sao theo mức (giải đã có thưởng riêng; World Tour không trao Sao khi chưa được Trung duyệt)
 onHook('start',()=>{S8.kind=T2.playing?'tour':WTX.on?'wt':drill?'drill':autoP?'watch':'match';const e=$('s8Over');if(e)e.remove()});
 onHook('over',w=>{if(S8.kind!=='match'||w!==0)return;const n={easy:1,mid:2,hard:3,pro:4}[diff]||1;STAR.earn('ai_win',diff,n);
@@ -4951,14 +4783,14 @@ const PALS=[
  {id:'rung',name:'Rừng thông',c:['#136650','#243441','#efa843'],how:'free'},
  {id:'neon',name:'Neon',c:['#c6f432','#25262e','#c6f432'],m:'win10',mt:'Thắng 10 trận với máy'},
  {id:'hoanghon',name:'Hoàng hôn',c:['#ff7a6b','#1f2a55','#ffd7c2'],m:'cup',mt:'Vô địch một giải bất kỳ'},
- {id:'daiduong',name:'Đại dương',c:['#2ec4b6','#e9dcc0','#2b59c3'],m:'drill10',mt:'Đạt 10 sao Học viện'},
+ {id:'daiduong',name:'Đại dương',c:['#2ec4b6','#e9dcc0','#2b59c3'],m:'drill10',mt:'10 huy chương Học viện'},
  {id:'tet',name:'Tết',c:['#d62f3a','#f4c430','#d62f3a'],m:'streak7',mt:'7 ngày Thử thách liền'}];
 const ZN=[['shirt','Áo'],['bottom','Quần / váy'],['shoes','Giày']];
 let looks=LS.get('pik_looks',{}),wins=LS.get('pik_wins',0),ownC=LS.get('pik_colors',[]);
 onHook('over',w=>{if(S8.kind==='match'&&w===0){wins++;LS.set('pik_wins',wins)}});
 const colOwned=c=>c.how==='free'||ownC.includes(c.id);
 function palOpen(p){if(p.how==='free')return true;const d=LS.get('pik_daily',{}),ds=Object.values(prefs.drills||{}).reduce((a,b)=>a+b,0);
- return {win10:wins>=10,cup:(cups.easy+cups.mid+cups.hard)>0,drill10:ds>=10,streak7:(d.streak||0)>=7}[p.m]}
+ return {win10:wins>=10,cup:(cups.easy+cups.mid+cups.hard)>0,drill10:ds>=10||HVL.demHuy(hvData(),2)>=10,streak7:(d.streak||0)>=7}[p.m]}
 const ZREF={hand:['LeftHand','RightHand'],head:['Head','Neck']};
 // ranh giới vùng theo chiều cao từng nhân vật (đo trên mô hình đứng thẳng): eo, gấu quần/váy, cổ giày
 const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.545,hem:.45,sh:.072},kens:{w:.49,hem:.32,sh:.085},minh:{w:.528,hem:.372,sh:.092},lan:{w:.555,hem:.444,sh:.089}};
@@ -6153,7 +5985,7 @@ async function accCallback(){let cb=null;try{cb=sessionStorage.getItem('pik_auth
 function accSnap(){const d={};for(const k of ACC_KEYS){const v=LS.get(k,undefined);if(v!==undefined)d[k]=v}
  if(d.pik3d){d.pik3d=Object.assign({},d.pik3d);for(const k of ACC_LOCAL3D)delete d.pik3d[k]}return d}
 function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||{};
- return{cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0}}
+ return{cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0,hoc:Object.values((d.pik_hoc_vien&&d.pik_hoc_vien.b)||{}).filter(x=>x&&x.h>0).length}}
 function accHas(d){
  const s=accSum(d);
  return s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
@@ -6164,7 +5996,7 @@ function accSumTxt(d){
  const s=accSum(d);
  const rounds=Object.values(d.pik_tour||{}).filter(t=>t?.groups).map(t=>
   (t.dbl?'Đôi':'Đơn')+' · '+(DIFF[t.lvl]?.name||'')+' · '+(t.state==='champ'?'Vô địch':TOUR_ROUNDS[t.round]?.name||'Vòng bảng'));
- return ['🏆 '+s.cups+' cúp','🎒 '+s.items+' món','🎯 '+s.drills+' sao bài tập',...rounds].join(' · ');
+ return ['🏆 '+s.cups+' cúp','🎒 '+s.items+' món','🎓 '+s.hoc+' bài Học viện',...rounds].join(' · ');
 }
 // chỉ giữ các khóa đi theo tài khoản, theo thứ tự ACC_KEYS (bỏ pik_wallet mà máy v.82 còn gửi lên)
 function accClean(d){const o={};for(const k of ACC_KEYS)if(d&&d[k]!==undefined)o[k]=d[k];return o}

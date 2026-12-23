@@ -68,20 +68,18 @@ body #how button {
  transform:skewX(10deg);
 }
 
-/* Cánh trái (bên Bạn): viền nhấn Volt bên trái, điểm sát mép trong */
+/* Cánh trái (bên Bạn): điểm sát mép trong */
 #hud.sb > .side:first-of-type {
  justify-self:start;
  justify-content:flex-start;
  padding:0 16px;
- border-left:3.5px solid #c5ff3e;
 }
 
-/* Cánh phải (Đối thủ): viền nhấn Cam thể thao bên phải, điểm sát mép trong */
+/* Cánh phải (Đối thủ): điểm sát mép trong */
 #hud.sb > .mid ~ .side {
  justify-self:end;
  justify-content:flex-end;
  padding:0 16px;
- border-right:3.5px solid #ff8c24;
 }
 
 
@@ -290,7 +288,6 @@ body:not(.kswon) button#bBackM.camb[id]{top:calc(var(--tools-y) + var(--tools-st
  gap:10px;
  background:linear-gradient(135deg,#152d52 0%,#09172e 100%)!important;
  border:1.5px solid #486e99!important;
- border-left:3.5px solid #2fd6c0!important;
  border-radius:10px!important;
  color:#f4f8ff!important;
  box-shadow:0 6px 16px #0208168c,inset 0 1px 0 #ffffff1f;
@@ -346,7 +343,6 @@ body:not(.kswon) button#bBackM.camb[id]{top:calc(var(--tools-y) + var(--tools-st
 #tcard.tcard {
  background:linear-gradient(165deg,#152d52 0%,#0b1a33 100%)!important;
  border:1.5px solid #4c739e!important;
- border-left:3.5px solid #2fd6c0!important;
  border-radius:12px!important;
  color:#eef5ff!important;
  box-shadow:0 10px 24px #02081699,inset 0 1px 0 #ffffff1f;
@@ -841,7 +837,6 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
 #over #oTip {
  background:#0f2342;
  border:1px solid #3b5f87;
- border-left:3.5px solid #c5ff3e;
  border-radius:10px;
  padding:8px 11px;
  color:#d7e9ff;
@@ -1085,8 +1080,8 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
   border-radius:calc(11 * var(--unit));background:linear-gradient(110deg,#10283de6,#163859d4);
   border-block:1px solid #d9f6ff57;box-shadow:0 2px 5px #122e493b;
  }
- #hud.sb > .side:first-of-type{border-left-width:calc(6 * var(--unit));padding-right:calc(18 * var(--unit))}
- #hud.sb > .mid ~ .side{border-right-width:calc(6 * var(--unit));padding-left:calc(18 * var(--unit))}
+ #hud.sb > .side:first-of-type{padding-right:calc(18 * var(--unit))}
+ #hud.sb > .mid ~ .side{padding-left:calc(18 * var(--unit))}
  #hud.sb .side .nm,body.dbl #hud.sb .side .nm{
   font:700 max(10px,calc(20 * var(--unit)))/1.16 "Be Vietnam Pro",sans-serif;
   text-shadow:0 1px 2px #03182099;letter-spacing:-.2px;
