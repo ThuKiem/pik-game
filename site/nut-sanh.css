@@ -21,7 +21,7 @@ button.nut-sanh.tudo:hover{--n:var(--ns-tudo-nen2);--v:var(--ns-tudo-vien2)}
  font:800 15px/1 "Be Vietnam Pro",sans-serif!important;letter-spacing:0;white-space:nowrap
 }
 .nut-sanh.nut-sanh.nut-sanh::after{
- content:"";position:absolute;inset:50% 3px auto;transform:translateY(-50%) skewX(-17deg);height:clamp(30px,calc(7.2*var(--vw,1vw)),36px);box-sizing:border-box;
+ content:"";position:absolute;inset:50% 3px auto;transform:translateY(-50%) skewX(-17deg);height:clamp(27px,calc(7.2*var(--vw,1vw)),37px);box-sizing:border-box;
  background:var(--n);border:1.5px solid var(--v);border-radius:5px;box-shadow:inset 0 1px var(--s);z-index:-1;pointer-events:none
 }
 .nut-sanh[hidden]{display:none!important}
@@ -31,3 +31,4 @@ button.nut-sanh.nut-sanh.nut-sanh:focus-visible{outline:2px solid var(--v);outli
 .nut-sanh.nut-sanh.nut-sanh.tudo svg{stroke:var(--ns-tudo-hinh)}
 .nut-sanh.shop svg circle{fill:var(--ns-shop-hinh)}
 .nut-sanh.nut-sanh.nut-sanh.sao[data-sao]::before{content:"";flex:none;width:19px;height:19px;background:var(--ns-sao-hinh) center/contain no-repeat;clip-path:none;filter:drop-shadow(0 1px 1px #a96700)}
+@media(orientation:landscape){.nut-sanh.nut-sanh.nut-sanh::after{height:clamp(28px,calc(4*var(--vh,1vh)),36px)}}
