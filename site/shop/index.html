@@ -3,14 +3,15 @@
 <title>PIK! · Cửa hàng</title>
 <link rel="stylesheet" href="../fonts/local.css">
 <link rel="stylesheet" href="../sport-trang-phu.css">
+<link rel="stylesheet" href="../nut-sanh.css">
 <link rel="stylesheet" href="shop.css">
 <link rel="stylesheet" href="../fitting.css">
 <main>
- <header><button id="back" aria-label="Quay lại">‹</button><h1>Cửa hàng</h1><div class="hdr-end"><button id="locker" type="button" aria-label="Mở Tủ đồ" hidden><svg class="portrait-bag" viewBox="0 0 24 24" aria-hidden="true" fill="#102513" stroke="none">
+ <header><button id="back" aria-label="Quay lại">‹</button><h1>Cửa hàng</h1><div class="hdr-end"><button id="locker" class="nut-sanh tudo" type="button" aria-label="Mở Tủ đồ" hidden><svg class="portrait-bag" viewBox="0 0 24 24" aria-hidden="true" fill="#102513" stroke="none">
       <path d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1M5 12H3v7h2m14-7h2v7h-2"/>
       <rect x="5" y="5" width="14" height="17" rx="4"/>
       <path d="M8 18v-4h8v4M10 9h4"/>
-     </svg><span>Tủ đồ</span></button><span class="pill" id="bal">Thử đồ</span></div></header>
+     </svg><span>Tủ đồ</span></button><span class="pill nut-sanh sao" id="bal">Thử đồ</span></div></header>
  <nav aria-label="Danh mục Cửa hàng"></nav>
  <section>
   <aside>
@@ -139,7 +140,7 @@ function render(){
  const scroll=el('#grid').scrollTop;renderTools();
  const now=shop.serverNow(),deals=getDeals(),inv=shop.state.inventory,items=getList();
  const logged=isLoggedIn();
- el('#bal').toggleAttribute('data-wallet',logged);
+ el('#bal').toggleAttribute('data-wallet',logged);el('#bal').toggleAttribute('data-sao',logged);
  el('#bal').textContent=logged?offline?'…':Number(shop.state.stars||0).toLocaleString('vi-VN'):'Xem thử';
 
  let selected=items.find(i=>i.id===selectedId)||items[0]||null;

@@ -35,6 +35,8 @@
   if(fn==='pik_wallet_open')return J({stars,rev,owned:{item:[],color:[]}});
   if(fn==='pik_shop_quote')return J({item:item.id,term:b.p_term,...(cat.quote(item,b.p_term,Date.now(),deals,inv[item.id])||{owned:true})});
   if(fn==='pik_shop_buy'){const p=cat.quote(item,b.p_term,Date.now(),deals,inv[item.id]);if(stars<p.cost)return J({ok:false,reason:'short',need:p.cost-stars,wallet:{stars,rev}});stars-=p.cost;rev++;inv[item.id]={permanent:p.permanent,expiresAt:p.expiresAt,rentPaid:(inv[item.id]?.rentPaid||0)+p.cost};return J({ok:true,cost:p.cost,permanent:p.permanent,entry:row(item.id,inv[item.id]),inv_rev:rev,wallet:{stars,rev}})}
+  if(fn==='pik_rewards_state'){const d=(await import('/rewards-api.mjs')).demoState();return J({...d,demo:false,wallet:{stars,rev}})}
+  if(fn==='pik_ranked_me')return J({mmr:1184,tier:'Silver',next_tier:{name:'Gold',min_mmr:1250},season:{name:'Mùa 1',ends_at:new Date(now+26*D).toISOString()},season_stats:{won:6,played:11,stars:90},ranked_won:6,ranked_played:11,stars:{balance:stars,rev,match_today:40,match_cap:200},eligible:{verified:true,played:5,need_played:3},history:[]});
   if(url.pathname.endsWith('/pik_profile'))return J([]);
   return J({});
  };

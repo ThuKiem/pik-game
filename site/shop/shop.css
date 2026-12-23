@@ -39,10 +39,7 @@ header {
 }
 h1 { margin: 0; font-size: clamp(20px, calc(3*var(--vw,1vw)), 32px); }
 .hdr-end { justify-self: end; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
-#locker { flex: none; padding: 4px 12px; font-size: 13px; line-height: 1.2; }
-#locker[data-hot] { box-shadow: 0 0 0 2px var(--t-lime); }
-#bal { justify-self: end; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
-#bal[data-wallet] { color: var(--t-gold); }
+#locker[data-hot].nut-sanh::after { box-shadow: 0 0 0 2px var(--t-lime)!important; }
 button {
   min-width: var(--shop-tap);
   min-height: var(--shop-tap);
@@ -166,7 +163,6 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, calc(1.8*var(--vw,1vw)), 21px); o
   #grid { overflow: auto; overscroll-behavior: contain; padding: 1px 4px 6px 1px; }
 }
 @media (max-width: 479px) {
-  #bal { font-size: 11px; padding-inline: 7px; }
   nav button, .terms button, .item { font-size: 12px; }
   #grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -179,7 +175,6 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, calc(1.8*var(--vw,1vw)), 21px); o
   }
   nav { padding-block: 0; }
   h1 { font-size: 18px; white-space: nowrap; }
-  #bal { font-size: 11px; padding-inline: 5px; }
   nav button { font-size: 11px; }
 
   section { grid-template-columns: minmax(260px, 45%) minmax(0, 1fr); }

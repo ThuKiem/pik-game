@@ -48,8 +48,9 @@ main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(sa
 </style>
 <link rel="stylesheet" href="../fonts/local.css">
 <link rel="stylesheet" href="../sport-trang-phu.css">
+<link rel="stylesheet" href="../nut-sanh.css">
 <main>
- <header><button id="back" aria-label="Quay lại">‹</button><h1>Phần thưởng</h1><span class="pill" id="bal">Xem trước</span></header>
+ <header><button id="back" aria-label="Quay lại">‹</button><h1>Phần thưởng</h1><span class="pill nut-sanh sao" id="bal">Xem trước</span></header>
  <nav></nav>
  <div id="view"></div>
  <div id="status" role="status" aria-live="polite"></div>
@@ -78,7 +79,7 @@ function setStatus(m,err=false){statusMsg=m||'';statusErr=!!err;const s=el('#sta
 
 function render(){
  const d=data();
- el('#bal').textContent=logged()?(stars==null?'…':fmt(stars)):'Xem trước';
+ el('#bal').toggleAttribute('data-sao',logged());el('#bal').textContent=logged()?(stars==null?'…':Number(stars).toLocaleString('vi-VN')):'Xem trước';
  const nav=el('nav');nav.replaceChildren();
  const counts=d?[questCount(d),d.starter?.can?1:0,passProgress(d.pass)?.claimable||0]:[0,0,0];
  TABS.forEach((name,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',tab===i);
