@@ -1,0 +1,105 @@
+# ================= PHÁP TUYẾN MẶT VÀ TÓC =================
+hx,hy,hz_=H0A.T;hx=hx-cx0;ym=(c_['mat'][0][2]+c_['mat'][0][3])/2;yc=c_['cam'][1]
+front=ss((hz_-.10)/.09)*skinV*ss((hy-yc+.03)/.03)*np.maximum(ss((VA[:,4]+.85)/.5),ss((hy-yc-.03)/.03))*(1-ss((abs(hx)-.235)/.045))
+nf=np.stack([hx*.75,(hy-ym+.04)*.22+.045,np.full(nh,.33)],1);nf/=np.linalg.norm(nf,axis=1,keepdims=True);VA[:,3:6]=VA[:,3:6]*(1-front[:,None])+nf*front[:,None]
+tam=np.array([cx0,ym+.17,.0])*S+OFF;dh=VA[:,:3]-tam;dh/=np.linalg.norm(dh,axis=1,keepdims=True);g=(lop_==2)&(dV<0)&~phu_&((NG2*dh).sum(1)>.1);VA[g,3:6]=VA[g,3:6]*.5+dh[g]*.5;VA[:,3:6]/=np.linalg.norm(VA[:,3:6],axis=1,keepdims=True).clip(1e-9)
+# ================= XƯƠNG TÓC toc0..n, MÍ MẮT mi0 mi1 =================
+nv_=10 if c_['dung'] else 0;nd=len(c_['duoi']);nt=nv_+nd;zt=-.02;Hy=(ym+.20)*S+OFF[1];ix_=np.arange(nh);bp=np.zeros((0,3));W2=np.concatenate([W2,np.zeros((nh,nt+2))],1);tocV=(lop_==2)&~phu_
+if nv_:
+    ta=(np.arange(10)+.5)*2*np.pi/10-np.pi;bp=np.stack([OFF[0]+cx0*S+.30*S*np.sin(ta),np.full(10,Hy),zt*S+OFF[2]+.30*S*np.cos(ta)],1);a_=np.arctan2(hx,hz_-zt);sw_=np.where(tocV&(dV<0),c_['dung']*ss((ym+.16-hy)/.40)**1.1*ss((np.hypot(hx,hz_-zt)-.19)/.09),0);g_=((a_+np.pi)/(2*np.pi)*10-.5);i0=np.floor(g_).astype(int);f_=ss(g_-i0);W2[:,iH]-=sw_*W2[:,iH];W2[ix_,nj+i0%10]+=sw_*(1-f_);W2[ix_,nj+(i0+1)%10]+=sw_*f_
+for i,gd in enumerate(c_['goc_duoi']):
+    gd=np.array(gd);bp=np.concatenate([bp,[gd*S+OFF]]);dt=np.linalg.norm(H0A-gd,axis=1);sd_=np.where(dV==i,ss((dt-.06)/.36)*.9,0);W2[:,iH]-=sd_*W2[:,iH];W2[:,nj+nv_+i]+=sd_
+FX=VA[skinV&~lotV&(hz_>.05)&(abs(hy-ym)<.14)&(abs(hx)<.30)].copy();_,u1=np.unique(np.round(FX[:,:2],5),axis=0,return_index=True);FX=FX[u1];nz_=NearestNDInterpolator(FX[:,:2],FX[:,2]);nl=LinearNDInterpolator(FX[:,:2],FX[:,2]);mp_=[];MIM=[(x*S+OFF[0],y*S+OFF[1],rx*S,ry*S) for x,y,rx,ry in c_['mi']]
+for si,(cx,cy,rx,ry) in enumerate(MIM):
+    nu,nv=13,7;u=np.linspace(-1,1,nu);el=np.clip(1-.93*np.abs(u)**7,0,1)**(1/7);e2=np.sqrt(np.clip(1-.93*u**2,0,1));tp=cy+ry*el;bt=cy-ry*.92*e2;g2=np.concatenate([np.stack([cx+rx*1.06*u,tp*(1-v)+bt*v],1) for v in np.linspace(0,1,nv)])
+    e_=.016*S;z=np.max([np.where(np.isnan(q:=nl(g2+[a,b])),nz_(g2+[a,b]),q) for a in(-e_,0,e_) for b in(-e_,0,e_)],0);zz=z.reshape(nv,nu);zz=cv2.GaussianBlur(np.maximum(zz,cv2.GaussianBlur(zz,(3,3),0)).astype(np.float32),(3,3),0);zz=np.maximum(zz,z.reshape(nv,nu));z=zz.reshape(-1)+.0012;P3=np.column_stack([g2,z]);lash=P3[-nu:].copy();l2_=lash.copy();l2_[:,1]+=.0018*np.sqrt(np.clip(1-.8*u**2,0,1));lash[:,2]+=.0004;l2_[:,2]+=.0004;n_=np.array([0,.12,.99])
+    def them(P_,F_,c):
+        global VA,FA,W2
+        FA=np.concatenate([FA,np.asarray(F_)+len(VA)]);VA=np.concatenate([VA,np.concatenate([P_,np.broadcast_to(n_,P_.shape),np.broadcast_to(np.array(SW[c]),(len(P_),2)),np.zeros((len(P_),3))],1)]);w=np.zeros((len(P_),nj+nt+2));w[:,nj+nt+si]=1;W2=np.concatenate([W2,w])
+    them(P3,[f for a in range(nv-1) for b in range(nu-1) for f in([a*nu+b,(a+1)*nu+b,a*nu+b+1],[a*nu+b+1,(a+1)*nu+b,(a+1)*nu+b+1])],'da');them(np.concatenate([l2_,lash]),[f for b in range(nu-1) for f in([b,nu+b,b+1],[b+1,nu+b,nu+b+1])],'mi');mp_.append([cx,cy+ry,float(z.mean())])
+bp=np.concatenate([bp,np.array(mp_)])
+# ================= VIỀN RIÊNG CHO ĐẦU =================
+def luoi():return trimesh.Trimesh(VA[:nh,:3],FA[(FA<nh).all(1)],process=False)
+g=(FA<nh).all(1);g[g]=(dV[FA[g]]>=0).all(1);hf=np.flatnonzero(g)
+if len(hf) and c_.get('bo_duoi'):          # mặt dưới lọn đuôi tóc áp sát lọn khác: không bao giờ thấy, nhưng viền của nó chọc ra ngoài
+    ms=luoi();cF=VA[FA[hf]][:,:,:3];nF=pmat(VA[:,:3],FA[hf]);kq=[]
+    for w3 in((1/3,1/3,1/3),(.7,.15,.15),(.15,.7,.15),(.15,.15,.7)):
+        o_=np.einsum('k,fkd->fd',np.array(w3),cF)+nF*.00005;loc,ir,it=ms.ray.intersects_location(o_,nF,multiple_hits=False);k=np.zeros(len(hf),bool);k[ir]=(np.linalg.norm(loc-o_[ir],axis=1)<.0045)&((ms.face_normals[it]*nF[ir]).sum(1)<-.3);kq.append(k)
+    ap=hf[np.sum(kq,0)>=3];print('mặt dưới lọn áp sát bỏ',len(ap));FA=np.delete(FA,ap,0)
+n=len(VA);gv=ptmin(VA[:,:3],FA,2);X,Y,Z=VA[:,0],VA[:,1],VA[:,2];isk=np.zeros(n,bool);isk[:nh]=skinV;th=np.where(isk,.72,.88);gan=lambda cx,cy,rx,ry:np.exp(-(((X-cx)/rx)**2+((Y-cy)/ry)**2)**2);mt=isk&(Z>OFF[2]+.08*S);hc=lambda h,kx,ky:(((h[0]+h[1])/2)*S+OFF[0],((h[2]+h[3])/2)*S+OFF[1],(h[1]-h[0])/2*S*kx,(h[3]-h[2])/2*S*ky)
+t2=th*(1-c_.get('vien_mui',.85)*gan(mui3[0]*S+OFF[0],(mui3[1]+.03)*S+OFF[1],.055*S,.10*S))*(1-.97*gan(*hc(c_['mieng'],*c_.get('mieng_vien',(1.25,1.35)))))
+for h in c_['mat']:t2=t2*(1-gan(*hc(h,1.2,1.25)))
+if not isinstance(c_['may'],str):
+    for h in c_['may']:t2=t2*(1-gan(*hc(h,1.15,1.3)))
+th=np.where(mt,t2,th);tv=np.zeros(n,bool);tv[:nh]=lop_==2;mx_=(.35*ss(((gv*VA[:,3:6]).sum(1)-.2)/.4))[:,None]*tv[:,None];gv=gv*(1-mx_)+VA[:,3:6]*mx_;gv/=np.linalg.norm(gv,axis=1,keepdims=True).clip(1e-9);k_=isk*(1-ss((Y-YCT(VA))/.010))*(1-ss((rad(VA)/RB.max()-1.1)/.2));gv=gv*(1-k_[:,None])+VA[:,3:6]*k_[:,None];gv/=np.linalg.norm(gv,axis=1,keepdims=True).clip(1e-9);th=th*(1-k_)+k_;th[nh:]=0;th[:nh][lotV]=0
+# khe hẹp giữa các lọn: viền mỏng lại
+tai_=np.zeros(n,bool);tai_[:nh]=isk[:nh]&(abs(H0A[:,0]-cx0)>c_.get('tai_x',.225)-.01)&(H0A[:,1]>c_['mieng'][3]-.03)&(H0A[:,2]<.12);u=np.flatnonzero(tv|tai_);ms=luoi();nr=40;q=rng.normal(size=(nr,3));q/=np.linalg.norm(q,axis=1,keepdims=True);dirs=(gv[u][:,None]*1.05+q[None]);dirs/=np.linalg.norm(dirs,axis=2,keepdims=True);o_=(VA[u,:3]+gv[u]*.0009)[:,None]+dirs*.0003;loc,ir,it=ms.ray.intersects_location(o_.reshape(-1,3),dirs.reshape(-1,3),multiple_hits=False);dl=np.linalg.norm(loc-o_.reshape(-1,3)[ir],axis=1);hit=np.zeros(len(u)*nr,bool);hit[ir]=dl<.030;ra_=np.zeros(len(u)*nr);ra_[ir]=((ms.face_normals[it]*dirs.reshape(-1,3)[ir]).sum(1)>0)&(dl<.05);chim=ra_.reshape(-1,nr).mean(1);mo_=1-hit.reshape(-1,nr).mean(1);th[u]*=(.10+.75*ss((mo_-.30)/.55))*(1-.97*ss((chim-.30)/.25));VI=gv*th[:,None]
+# mặt trong nhìn thấy qua khe tóc: thêm lớp lật (game chỉ vẽ mặt trước)
+hf=np.flatnonzero((FA<nh).all(1));tl=tv.copy();tl[:nh]|=abs(H0A[:,0]-cx0)>.17;hf=hf[tl[FA[hf]].all(1)];cF=VA[FA[hf]][:,:,:3].mean(1);nF=pmat(VA[:,:3],FA[hf]);nr=240;q=rng.normal(size=(nr,3));q/=np.linalg.norm(q,axis=1,keepdims=True);dirs=-nF[:,None]*1.02+q[None];dirs/=np.linalg.norm(dirs,axis=2,keepdims=True);o_=cF[:,None]-nF[:,None]*.0002+dirs*.0001;loc,ir,_=ms.ray.intersects_location(o_.reshape(-1,3),dirs.reshape(-1,3),multiple_hits=False);hit=np.zeros(len(hf)*nr,bool);hit[ir]=1;thoat=1-hit.reshape(-1,nr).mean(1);taiF=(abs(H0A[FA[hf],0]-cx0)>c_.get('tai_x',.225)-.012).all(1)&isk[FA[hf]].all(1)&(H0A[FA[hf],1]>c_['mieng'][3]-.03).all(1);lat=hf[(thoat>.025)|taiF];print('mặt tóc lật thêm',len(lat),'/',len(hf))
+FL2=FA[lat][:,::-1];u=np.unique(FL2);m_=-np.ones(len(VA),int);m_[u]=np.arange(len(u))+len(VA);v2=VA[u].copy();v2[:,3:6]*=-1;s_=isk[u];v2[s_,6:8]=SW['da'];VA=np.concatenate([VA,v2]);W2=np.concatenate([W2,W2[u]]);VI=np.concatenate([VI,-gv[u]*1.0]);FA=np.concatenate([FA,m_[FL2]])
+# lưới Tripo để hở hộp sọ sau vành tai: bịt bằng một miếng da nằm sâu hơn chân tai
+for sx in(-1,1):
+    m=isk[:nh]&((H0A[:,0]-cx0)*sx>c_.get('tai_x',.225)-.01)&(H0A[:,1]>c_['mieng'][3]-.03)&(H0A[:,2]<.12)
+    if m.sum()<30:continue
+    q=H0A[m];xp=np.percentile((q[:,0]-cx0)*sx,4)-.012;y0,y1=np.percentile(q[:,1],[4,96]);z0,z1=np.percentile(q[:,2],[4,96]);t=np.linspace(0,2*np.pi,14,endpoint=False);pt=np.stack([np.full(15,cx0+sx*xp),np.r_[(y0+y1)/2,(y0+y1)/2+(y1-y0)*.46*np.sin(t)],np.r_[(z0+z1)/2,(z0+z1)/2+(z1-z0)*.46*np.cos(t)]],1)*S+OFF
+    b=len(VA);n_=np.array([sx,0,0.]);VA=np.concatenate([VA,np.concatenate([pt,np.broadcast_to(n_,pt.shape),np.broadcast_to(np.array(SW['da']),(15,2)),np.zeros((15,3))],1)]);w=np.zeros((15,W2.shape[1]));w[:,iH]=1;W2=np.concatenate([W2,w]);VI=np.concatenate([VI,np.zeros((15,3))]);f=np.array([[0,1+i,1+(i+1)%14] for i in range(14)]);FA=np.concatenate([FA,f+b,f[:,::-1]+b])
+# ================= THÂN: đưa da về cùng màu với mặt =================
+V1=V1[:,:8+nj];KB=OT.shape[0];o_=OT.astype(np.float32);kb=KB/2048;MK=cv2.dilate(np.asarray(Image.fromarray(MN).resize((KB,KB),Image.BILINEAR)).max(2),np.ones((9,9),np.uint8));WM=np.zeros((KB,KB),np.float32);UB=V1[:,6:8]*KB
+for t3 in FB:
+    yy=V1[t3,1].mean()
+    if yy>.12:cv2.fillConvexPoly(WM,np.round(UB[t3]).astype(np.int32),float(ss((yy-.125)/.02)))
+WM=cv2.dilate(WM,np.ones((5,5),np.uint8));br=o_[:,:,2]/o_[:,:,0].clip(1);sk_=(MK<40)&(o_[:,:,0]>=o_[:,:,1])&(o_[:,:,1]>=o_[:,:,2]-6)&(o_[:,:,0]-o_[:,:,2]>(24 if K_ in('kens','lyn') else 14))&(br>.50)&(o_[:,:,0]>135);wk=(cv2.GaussianBlur((WM*sk_).astype(np.float32),(0,0),1.2)*sk_)[:,:,None]
+sm=o_.sum(2);refB=np.percentile(sm[(wk[...,0]>.5)],70);l=sm/refB;dt=np.clip(.55+.45*l,.80,1.02)[:,:,None];OB=o_*(1-wk*.94)+FL*dt*wk*.94;print('điểm da thân',(wk>.5).sum(),'sáng chuẩn',refB)
+tc=V1[FB][:,:,:3].mean(1);cm=np.median(samp(OT,np.einsum('kc,fcd->fkd',BC,V1[FB][:,:,6:8])),1);dam=(cm[:,2]/cm[:,0].clip(1)>.50)&(cm[:,2]/cm[:,0].clip(1)<.86)&(cm[:,0]>120);rc=np.hypot(tc[:,0]-c0[0],tc[:,2]-c0[1]);CO=np.zeros((KB,KB),np.uint8)
+for t3 in FB[(tc[:,1]>YCT(tc)-.0225)&(rc<RB.max()*1.12)&dam]:cv2.fillConvexPoly(CO,np.round(UB[t3]).astype(np.int32),255);cv2.polylines(CO,[np.round(UB[t3]).astype(np.int32)],True,255,3)
+RG=np.zeros((KB,KB),np.uint8)
+for t3 in FB[(tc[:,1]>YCT(tc)-.032)&(rc<RB.max()*1.5)]:cv2.fillConvexPoly(RG,np.round(UB[t3]).astype(np.int32),255)
+RG=cv2.dilate(RG,np.ones((5,5),np.uint8));CO=np.where(MK<120,CO,0);CO=np.maximum(CO,np.where((RG>0)&(br>.50)&(br<.86)&(sm>380)&(MK<40),255,0).astype(np.uint8));R2=np.zeros((KB,KB),np.uint8)
+for t3 in FB[(tc[:,1]>YCT(tc)-.040)&(rc<.068)]:cv2.fillConvexPoly(R2,np.round(UB[t3]).astype(np.int32),255)
+gr=o_[:,:,1]/o_[:,:,0].clip(1);CO=np.maximum(CO,np.where((R2>0)&(o_[:,:,0]>105)&(gr<1)&(gr>.60)&(br<.88)&(br>.42)&(o_[:,:,1]>=o_[:,:,2])&(o_[:,:,0]-o_[:,:,2]>24),255,0).astype(np.uint8)) if K_ not in('kens','moon') else CO
+CO=(cv2.GaussianBlur(CO,(0,0),1.0)/255.)[:,:,None];OB=OB*(1-CO)+FL*CO;wk=np.maximum(wk,CO.astype(np.float32))
+if K_=='kens':      # lót cổ áo: vệt da lẫn trong vải trả về màu vải
+    vC=np.zeros((KB,KB),np.uint8);fc=FB[(tc[:,1]>Yc-.050)&(rc<.075)&~dam]
+    for t3 in fc:cv2.fillConvexPoly(vC,np.round(UB[t3]).astype(np.int32),255)
+    a=(vC>0)&(CO[...,0]<.5);vai_=a&(o_[...,0]-o_[...,2]<8)&(sm>560);mv=np.median(o_[vai_],0);ban=a&((o_[...,0]-o_[...,2]>=8)|((sm<430)&(cv2.blur((o_[...,0]-o_[...,2]>=8).astype(np.float32),(15,15))>.2)));ban=cv2.GaussianBlur(cv2.dilate(ban.astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.2)[...,None]*a[...,None];OB=OB*(1-ban)+mv*ban;print('vệt da trong cổ áo',int((ban>.5).sum()),'màu vải',mv)
+iNM=M0['normalTexture']['index'];NM=anh(j,B,iNM).astype(np.float32);wn=cv2.resize(wk,(NM.shape[1],NM.shape[0]),interpolation=cv2.INTER_AREA)[:,:,None];NM=NM*(1-wn)+np.array([128,128,255.])*wn
+def web(a,q):f=io.BytesIO();Image.fromarray(a.clip(0,255).astype(np.uint8)).save(f,'WEBP',quality=q,method=6);return f.getvalue()
+nguon=lambda t:j['textures'][t].get('extensions',{}).get('EXT_texture_webp',{}).get('source',j['textures'][t].get('source'));RE={nguon(iBC):web(OB,88),nguon(iNM):web(NM,80)}
+# ================= GIẢM LƯỚI THÂN =================
+muc=min(len(FB),len(F)-len(FA));DT=tempfile.mkdtemp(dir=os.environ.get('MESHOPT','.'))+'/';V1[:,:8].astype(np.float32).tofile(DT+'v.bin');FB.astype(np.uint32).tofile(DT+'f.bin')
+open(DT+'gon.mjs','w').write('''import {MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'node:fs';await S.ready;const D=process.argv[2],b=n=>{const x=fs.readFileSync(D+n);return x.buffer.slice(x.byteOffset,x.byteOffset+x.length)};const V=new Float32Array(b('v.bin')),I=new Uint32Array(b('f.bin')),n=V.length/8,P=new Float32Array(n*3),A=new Float32Array(n*5),L=new Uint8Array(n),Y=+process.argv[4];for(let i=0;i<n;i++){for(let k=0;k<3;k++)P[i*3+k]=V[i*8+k];for(let k=0;k<5;k++)A[i*5+k]=V[i*8+3+k];if(P[i*3+1]>Y&&Math.hypot(P[i*3],P[i*3+2])<.06)L[i]=1}const [ix,e]=S.simplifyWithAttributes(I,P,3,A,5,[.3,.3,.3,1,1],L,+process.argv[3]*3,.02,[]);console.log('thân',I.length/3,'->',ix.length/3,'sai số',e);fs.writeFileSync(D+'g.bin',Buffer.from(ix.buffer,ix.byteOffset,ix.byteLength))''')
+q=subprocess.run(['node',DT+'gon.mjs',DT,str(muc),str(Yc-.022)],capture_output=True,text=True);print(q.stdout.strip(),q.stderr[-400:]);FB=np.fromfile(DT+'g.bin',np.uint32).reshape(-1,3).astype(int);subprocess.run(['rm','-rf',DT])
+# ================= GHI GLB =================
+bv=[];blob=b'';ac=[]
+def put(b,target=None):
+    global blob
+    blob+=b'\0'*(-len(blob)%4);v={'buffer':0,'byteOffset':len(blob),'byteLength':len(b)}
+    if target:v['target']=target
+    blob+=b;bv.append(v);return len(bv)-1
+def ACC(x,ct,ty,target=34962,norm=False,mm=False):
+    a={'bufferView':put(x.tobytes(),target),'componentType':ct,'count':len(x),'type':ty}
+    if norm:a['normalized']=True
+    if mm:a['min']=x.min(0).tolist();a['max']=x.max(0).tolist()
+    ac.append(a);return len(ac)-1
+def V8(x):
+    i8=np.zeros((len(x),4),np.int8);i8[:,:3]=np.round(x.clip(-1,1)*127);v=put(i8.tobytes(),34962);bv[v]['byteStride']=4;ac.append({'bufferView':v,'componentType':5120,'normalized':True,'count':len(x),'type':'VEC3'});return len(ac)-1
+def prim(V,F,Wd,mat,ex=None):
+    u=np.unique(F);m=-np.ones(len(V),int);m[u]=np.arange(len(u));F=m[F];V=V[u];Wd=Wd[u];o=np.argsort(-Wd,1)[:,:4];w=np.take_along_axis(Wd,o,1);w/=w.sum(1,keepdims=True);w8=np.round(w*255).astype(int);w8[:,0]+=255-w8.sum(1);o=np.where(w8>0,o,0);at={};assert len(V)<65536
+    if ex is not None:at['_VIEN']=V8(ex[u])
+    at.update({'POSITION':ACC(V[:,:3].astype(np.float32),5126,'VEC3',mm=True),'NORMAL':V8(V[:,3:6]/np.linalg.norm(V[:,3:6],axis=1,keepdims=True).clip(1e-9)),'TEXCOORD_0':ACC(V[:,6:8].astype(np.float32),5126,'VEC2'),'JOINTS_0':ACC(o.astype(np.uint8),5121,'VEC4'),'WEIGHTS_0':ACC(w8.astype(np.uint8),5121,'VEC4',norm=True)});return {'attributes':at,'indices':ACC(F.astype(np.uint16).reshape(-1),5123,'SCALAR',34963),'material':mat}
+prims=[prim(V1,FB,np.concatenate([V1[:,8:8+nj],np.zeros((len(V1),nt+2))],1),0),prim(VA,FA,W2,1,VI)];imgs=[]
+for ii,im in enumerate(j['images']):v=j['bufferViews'][im['bufferView']];o=v.get('byteOffset',0);imgs.append({'mimeType':'image/webp' if ii in RE else im['mimeType'],'bufferView':put(RE.get(ii) or B[o:o+v['byteLength']])})
+imgs.append({'mimeType':'image/webp','bufferView':put(web(Tn,90))})
+sk=dict(j['skins'][0]);ib=acc(j,B,sk['inverseBindMatrices']).astype(np.float32);Mh=np.linalg.inv(ib[iH].reshape(4,4).T.astype(float));sc=np.linalg.norm(Mh[:3,:3],axis=0);Rh=Mh[:3,:3]/sc;nodes=json.loads(json.dumps(j['nodes']));hn=sk['joints'][iH];ch=[]
+for i,p_ in enumerate(bp):
+    lt=np.linalg.inv(Mh)@np.array([*p_,1]);nodes.append({'name':('toc%d'%i if i<nt else 'mi%d'%(i-nt)),'translation':lt[:3].tolist(),'rotation':Ro.from_matrix(Rh.T).as_quat().tolist(),'scale':((1 if i<nt else .001)/sc).tolist()});ch.append(len(nodes)-1);I4=np.eye(4);I4[:3,3]=-p_;ib=np.concatenate([ib,I4.T.reshape(1,16).astype(np.float32)])
+nodes[hn]['children']=nodes[hn].get('children',[])+ch;sk['joints']=sk['joints']+ch;sk['inverseBindMatrices']=ACC(ib.astype(np.float32),5126,'MAT4',None)
+out={k:v for k,v in j.items() if k not in('buffers','bufferViews','accessors','meshes','images','skins')};tx={'extensions':{'EXT_texture_webp':{'source':len(imgs)-1}}}
+if j.get('samplers'):tx['sampler']=0
+for kk in ('extensionsUsed','extensionsRequired'):
+    if 'EXT_texture_webp' not in out.get(kk,[]):out[kk]=out.get(kk,[])+['EXT_texture_webp']
+# khung của mô hình gốc sau khi dựng thẳng theo xương (đúng cách trang tính), để tâm thân, chiều cao và điểm chạm không đổi
+Jp={n:np.linalg.inv(ib[i].reshape(4,4).T.astype(float))[:3,3] for i,n in enumerate(nm)};chu=lambda v:v/np.linalg.norm(v);tr_=chu(Jp['LeftUpLeg']-Jp['RightUpLeg']);le=chu(Jp['Head']-Jp['Hips']);ph=chu(np.cross(tr_,le));l2=chu(np.cross(ph,tr_));PQ=P@np.stack([tr_,l2,ph],1);lo,hi=PQ.min(0),PQ.max(0)
+sc_=json.loads(json.dumps(j['scenes']));sc_[j.get('scene',0)]['extras']={'khung':[round(float(v),6) for v in((lo[0]+hi[0])/2,lo[1],(lo[2]+hi[2])/2,hi[1]-lo[1])]};print('khung gốc',sc_[j.get('scene',0)]['extras']);out['scenes']=sc_
+out['textures']=j['textures']+[tx];out['nodes']=nodes;out['materials']=[M0,{'name':'dau','doubleSided':True,'pbrMetallicRoughness':{'baseColorTexture':{'index':len(out['textures'])-1},'metallicFactor':0,'roughnessFactor':.8}}];out['meshes']=[{'name':K_,'primitives':prims}];out['images']=imgs;out['skins']=[sk];out['accessors']=ac;out['bufferViews']=bv;blob+=b'\0'*(-len(blob)%4);out['buffers']=[{'byteLength':len(blob)}]
+js=json.dumps(out,separators=(',',':'),ensure_ascii=False).encode();js+=b' '*(-len(js)%4);open(RA,'wb').write(struct.pack('<III',0x46546C67,2,28+len(js)+len(blob))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(blob),0x004E4942)+blob);print(K_,'ghi',28+len(js)+len(blob),'byte, tam giác',len(FB)+len(FA),'đầu',len(FA),'(cũ %d)'%len(F),'z',VA[:nh,2].min().round(4),VA[:nh,2].max().round(4),'cũ',P[:,2].min().round(4),P[:,2].max().round(4),'đỉnh',VA[:nh,1].max().round(4),TOP.round(4))
