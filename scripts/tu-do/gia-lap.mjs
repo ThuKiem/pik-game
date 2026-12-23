@@ -70,7 +70,7 @@ export async function launch() {
 }
 
 // Mở một "máy" mới (bộ nhớ riêng). uid = null: khách.
-export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], prefs = {}, seed = {}, hash = '' } = {}) {
+export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], prefs = {}, seed = {}, hash = '', init = '' } = {}) {
   const context = await env.browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: 'block' });
   const page = await context.newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message));
@@ -100,6 +100,7 @@ export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], 
     for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, JSON.stringify(v));
     if (uid) localStorage.setItem('pik_acc', JSON.stringify({ at: 'thu:' + uid, rt: 'thu', exp: 4e9, uid, email: 'thu@pik.test', prov: 'email', meta: {} }));
   }, [uid, prefs, seed]);
+  if (init) await page.addInitScript(init);
   await page.goto(env.base + '/index.html' + hash);
   await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick, null, { timeout: 60000 });
   return { page, context, errs };

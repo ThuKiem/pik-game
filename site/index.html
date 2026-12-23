@@ -7029,7 +7029,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
 // Six cosmetic kits. The character illustration remains unchanged outside play.
 {
  const pane=$('shopPreview'), masks=new Map();
- let wardrobe, shader, dresser, worn={}, focusKit=null;
+ let wardrobe, shader, dresser, fx, worn={}, focusKit=null;
  const loadWardrobe=()=>wardrobe??=import('./wardrobe.mjs').then(({outfits,createWardrobe})=>({
   outfits,...createWardrobe({
    uid:walUid,equipment:()=>S8.equip,save:saveEq,
@@ -7104,15 +7104,28 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
    }
   }).catch(retry);
  };
- window.__pik.wear={now:()=>worn,dresser:()=>dresser};
+ window.__pik.wear={now:()=>worn,dresser:()=>dresser,fx:()=>fx};
+ const FXS=['vet','cham','mung','giao','intro','sticker'];
+ // Hiệu ứng vẽ sau bước vật lý, trả lại tư thế trước bước kế tiếp (cosmetics-fx.mjs).
+ {const f=update;update=dt=>{
+  const on=fx?.any()&&!(paused&&!SVX.on);
+  if(on)fx.restore();
+  f(dt);
+  if(window.__pik.trace&&P.C)window.__pik.trace([...B.p,...B.v,B.w,...score,stT,...ATH.flatMap(A=>[...A.holder.position,...A.C.padG.userData.face.getWorldPosition(new V3())])]); // chỉ dùng khi thử
+  if(!on)return;
+  const mine=B.last===P.idx&&(!dbl||B.lastA===P);
+  fx.after(dt,{state:drill?'menu':state,P,ball:B.p,live:B.live,mine,hits:B.hits,special:B.special,score,server,serving:SV()===P,held:B.held===P||!!P.drib,busy:!!FETCH&&FETCH.C===P,auto:autoP});
+ }}
  const originalChar=setAthChar;
  setAthChar=async function(A,key){
+  // Trả tư thế và lưới về gốc TRƯỚC khi game đo điểm chạm (measure): chơi lại giữa lúc ăn mừng không được làm lệch trận sau.
+  if(A===P)fx?.restore();
   dresser?.strip(A.C);
   await originalChar(A,key);
   const c=A.C;
   dresser?.strip(c);
   if(shader)shader.neon(c,false);
-  if(A===P)worn={};
+  if(A===P){worn={};fx?.set({})}
   const owner=walUid(),mine=x=>x?.owner===owner&&Object.keys(x.byCharacter?.[key]||{}).length;
   if(A!==P||!owner||!mine(S8.equip.outfits)&&!mine(S8.equip.cosmetics))return;
   try{
@@ -7120,6 +7133,11 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
    // Mỗi phần tự lùi về mặc định nếu lỗi, không kéo theo phần khác.
    const extras=async()=>{
     if(!Object.keys(rest).length)return;
+    const show=Object.fromEntries(FXS.filter(k=>rest[k]).map(k=>[k,rest[k]]));
+    if(Object.keys(show).length&&!drill){
+     fx??=(await import('./cosmetics-fx.mjs')).createFx({scene,cam,canvas:R.domElement,layer:$('pops'),near:[$('bCam'),$('bBackM')],ball,blob,line:trail,ik2,setWorldQ,ptW,dirW,hs});
+     if(A.C===c&&owner===walUid())fx.set(show);
+    }
     dresser??=(await import('./cosmetics-3d.mjs')).createDresser({grad,base:M,heights:Object.fromEntries(Object.entries(CH).map(([k,v])=>[k,v.h])),
      look:{prep:lookPrep,repaint:c=>applyLook8(c,c===P.C?looks[c.key]||null:null)}});
     if(A.C===c&&owner===walUid()){worn=rest;dresser.dress(c,rest)}
