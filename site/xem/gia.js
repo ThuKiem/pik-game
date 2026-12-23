@@ -20,7 +20,7 @@
  localStorage.setItem('pik3d',JSON.stringify({name:'Thử',sound:false,assist:true,learned:true,me,ai:me==='truu'?'moon':'truu'}));
  if(!guest)localStorage.setItem('pik_acc',JSON.stringify({at:'thu:a',rt:'thu',exp:4e9,uid:'thu-a',email:'thu@pik.test',prov:'email',meta:{}}));
  const D=864e5,now=Date.now(),inv={'vot-la-dua':{permanent:true},'giay-trang-tinh':{permanent:true},'bo-san-co-co-dien':{permanent:true},'vet-lua':{expiresAt:now+20*D,rentPaid:10},'giay-de-neon':{expiresAt:now+2*D,rentPaid:10},'pock':{expiresAt:now-D,rentPaid:10}};
- localStorage.setItem('pik_equip',JSON.stringify({cosmetics:{v:1,byCharacter:{[me]:{bo:'bo-san-co-co-dien',vot:'vot-la-dua'}}}}));
+ localStorage.setItem('pik_equip',JSON.stringify({outfits:{owner:'thu-a',byCharacter:{[me]:'bo-san-co-co-dien'}},cosmetics:{owner:'thu-a',v:1,byCharacter:{[me]:{vot:'vot-la-dua',giay:'giay-trang-tinh'}},sets:{[me]:[{name:'Đi biển',items:{bo:'bo-san-co-co-dien',vot:'vot-la-dua'}},null,null]}}}));
  const real=window.fetch.bind(window);let stars=1250,rev=1,cat;
  window.fetch=async(u,o={})=>{
   const url=new URL(typeof u==='string'?u:u.url||u,location.origin+'/');
@@ -36,5 +36,5 @@
   if(url.pathname.endsWith('/pik_profile'))return J([]);
   return J({});
  };
- window.__loi=[];addEventListener('error',e=>__loi.push(e.message));addEventListener('unhandledrejection',e=>__loi.push(String(e.reason&&e.reason.stack||e.reason)));
+ window.__fakeStars=n=>stars=n;window.__loi=[];addEventListener('error',e=>__loi.push(e.message));addEventListener('unhandledrejection',e=>__loi.push(String(e.reason&&e.reason.stack||e.reason)));
 })();

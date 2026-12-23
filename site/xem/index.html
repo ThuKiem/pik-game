@@ -4,9 +4,9 @@
 // ?o=shop-390x844,tu-390x844 &nv=moon &khach
 const q=new URLSearchParams(location.search),extra=(q.has('khach')?'&khach':'')+(q.get('nv')?'&nv='+q.get('nv'):''),wait=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{for(const s of (q.get('o')||'shop-390x844,tu-390x844').split(',')){
- const [man,cỡ]=s.split('-'),[w,h]=cỡ.split('x').map(Number),f=document.createElement('iframe');f.width=w;f.height=h;f.title=s;f.src='game?x=1'+extra;document.body.append(f);
+ const [man,cỡ]=s.split('-'),[w,h]=cỡ.split('x').map(Number),f=document.createElement('iframe');f.width=w;f.height=h;f.title=s;f.setAttribute('aria-hidden','true');f.src='game?x=1'+extra;document.body.append(f);
  let t=0;while(t++<150&&!(f.contentWindow.__pik&&f.contentDocument.querySelector('#hShop')?.onclick&&f.contentDocument.querySelector('#lkToShop')))await wait(200);
  try{f.contentDocument.querySelector(man==='shop'?'#hShop':man==='tu'?'#hWal':'#khong')?.click()}catch(e){k.textContent+=e}
- await wait(1500);const L=f.contentWindow.__loi||['chưa chạy'];if(L.length)k.textContent+=s+': '+L.slice(0,3).join(' | ')+' ';
-}k.textContent+=' xong'})();
+ await wait(1500);if(q.get('js'))try{await new f.contentWindow.Function('d','w','wait','return (async()=>{'+q.get('js')+'})()')(man==='shop'?f.contentDocument.querySelector('#shopPreview').contentDocument:f.contentDocument,f.contentWindow,wait);await wait(500)}catch(e){k.textContent+=e}const L=f.contentWindow.__loi||['chưa chạy'];if(L.length)k.textContent+=s+': '+L.slice(0,3).join(' | ')+' ';
+}if(k.textContent)k.textContent+=' xong';else k.style.display='none';document.title='xong'})();
 </script>
