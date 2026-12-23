@@ -1,3 +1,7 @@
+## 23/12/2026 · Codex nhận điều phối PIK! và nâng cấp Tủ đồ, Cửa hàng
+
+Theo phân công của Trung, Codex tiếp quản điều phối tại [#125](https://github.com/ThuKiem/pik-game/issues/125), theo dõi PR và kiểm tích hợp. Codex phụ trách CH0–CH5 tại [#205](https://github.com/ThuKiem/pik-game/issues/205). Đã đối chiếu danh mục main 49af7f5 và claude/cua-hang-moi c1b60b6 với 69 dòng CSV. Giữ nguyên nhánh này. Claude Code tiếp tục #202, gồm G5 và lỗi giao dịch hiện hữu. Đối chiếu kết quả sửa trước khi tích hợp nâng cấp. Chờ Trung duyệt gộp và phát hành.
+
 ## 23/12/2026 · FIX-197 giao Claude Code · [#202](https://github.com/ThuKiem/pik-game/issues/202)
 
 Trung giao Claude Code thực hiện đầy đủ [15 đợt sửa và kiểm thử](fix-v197/00-GIAO-VIEC-CLAUDE-CODE.md) theo [bảng nghiệm thu](fix-v197/01-ke-hoach-fix.md). Mốc main acfc6a6, v.197. Nhận việc bằng cách ghi FIX-197, nhánh và SHA vào RESULT.md. Bắt đầu T1/M1 trên nhánh riêng. Đối chiếu PR Học viện #198–#201 trước B2/B3, tránh làm trùng. Báo cáo theo từng PR ở #202. Không tự gộp hoặc phát hành.
