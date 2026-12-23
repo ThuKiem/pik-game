@@ -1,6 +1,6 @@
 # PIK! #205 · Bàn giao Tủ đồ và Cửa hàng cho Claude
 
-Cập nhật 23/12/2026, 15:45. Trung yêu cầu chuyển toàn bộ việc này sang Claude để làm tiếp. Trả lời Trung bằng tiếng Việt.
+Cập nhật 23/12/2026, tối. Trung yêu cầu chuyển toàn bộ việc này sang Claude để làm tiếp. Trả lời Trung bằng tiếng Việt.
 
 - **Nhánh làm tiếp:** `claude/giao-dien-tu-do-cua-hang-j2yoyp`. Nhánh này có đủ mã của `codex/205-ch4` tại 40731b6. Không đẩy lên `codex/205-ch4` nữa. Trước khi sửa, chạy `git fetch origin && git log HEAD..origin/codex/205-ch4` để xem Codex có đẩy thêm gì không.
 - **Đọc theo thứ tự:** AGENTS.md, tài liệu này, [nghiệm thu](nghiem-thu-205.md), [Cửa hàng](cua-hang.md). Mục "Riêng #205" trong AGENTS.md vẫn áp dụng, đổi tên nhánh thử thành nhánh trên.
@@ -9,27 +9,27 @@ Cập nhật 23/12/2026, 15:45. Trung yêu cầu chuyển toàn bộ việc này
 git -c core.autocrlf=false clone --branch claude/giao-dien-tu-do-cua-hang-j2yoyp https://github.com/ThuKiem/pik-game.git pik-205
 ```
 
-## Trung đang cần
+## Bố cục Trung đã duyệt (23/12, lần 9)
 
-Trung viết ngày 23/12: "Tôi cần sửa lại giao diện tủ đồ và cửa hàng". Trung đã xem ảnh hiện tại nhưng chưa nói muốn sửa chỗ nào. **Chưa sửa dòng giao diện nào trên nhánh này.** Hỏi Trung chọn trong danh sách dưới trước khi sửa.
+Mã ở 967eabe, ghép bản chính v.222 ở 8b34094. Trung xem ảnh từng lần và duyệt bản này. Đổi bố cục tiếp thì gửi ảnh cho Trung duyệt trước khi lưu.
 
-## Chỗ chưa ổn, chờ Trung chọn
+- **Nhiều món hơn trên điện thoại:** ở 390×844 thấy hai hàng món trọn vẹn và một phần hàng ba.
+- **Tủ đồ:** Đang dùng có nhãn và viền chanh, Đang thử viền nét đứt xanh dương. Thử món chưa có thì thanh dưới nhân vật hiện tên, giá 7 ngày, Bỏ thử và Thuê. Nút Thuê mở đúng món ở Cửa hàng.
+- **Cửa hàng:** khung nhân vật rộng hết ngang, không có khung chữ hay hình món bên cạnh. Tên món xem ở thẻ đang chọn và câu xác nhận.
+- **Chung:** không thanh cuộn, vẫn vuốt và lăn chuột được. Nút phẳng, không gờ đáy. Tên món lấy từ `itemName` trong `site/shop-art.mjs`, ID giữ nguyên. Giá không ngắt dòng.
+- **Nền:** thảm cỏ xanh, không sân, không vạch, không lưới, dùng cho sảnh, Tủ đồ, Cửa hàng và các màn khác có tranh này. Khung đứng dùng `site/san/park-sun.webp`, khung rộng dùng `site/san/park-sun-ngang.webp`. Vẽ lại bằng `scripts/ve-san-sanh.py`. Trong trận chỉ dùng phần trời và cây phía trên nên không đổi.
 
-Xem ở 320×568, 390×844 (hai màn), Tủ đồ 1366×768 và Cửa hàng 1440×813. Chưa xem 360×640, 568×320, 844×390, 768×1024.
+Kiểm trên 8b34094 bằng Node và Chromium trong container: 307/307 bài mã (`node --test src/*.test.cjs src/*.test.mjs`), `kiem-giao-dien.mjs` chuc-nang 32/32 và co-man 35/35 ở 7 cỡ màn, `kiem-sanh-sport.mjs` đạt tất cả. Chưa chạy PIK69=1, chưa thử điện thoại thật.
 
-1. **Điện thoại thấy quá ít món.** Khung nhân vật chiếm gần nửa màn, Tủ đồ còn thêm ba hàng nút trước lưới. Ở 390×844 chỉ thấy hai hàng món, ở 320×568 chưa đủ một hàng. Sửa trong `site/fitting.css`, hàng 40% và 47%.
-2. **Đang dùng và Đang thử khó phân biệt.** Cả hai cùng viền xanh lá. Dòng "Đang thử… Chưa lưu" bị ẩn khỏi mắt, chỉ trình đọc màn hình đọc được (`.wd-note` ở cuối `fitting.css`).
-3. **Thử món chưa có trong Tủ đồ thì không thấy giá hay nút thuê.** Phải tự hiểu là bấm biểu tượng giỏ hàng.
-4. **Tên món khác nhau giữa hai màn.** Tủ đồ "Bộ Neon đêm", Cửa hàng "Bộ Neon". Bốn tên rút gọn nằm ở `displayNames` trong `site/shop/index.html`. Chỉ đổi chữ hiển thị, giữ ID.
-5. **Hai chỗ cùng tên "Vợt" trong Tủ đồ.** Tab trên là vợt có chỉ số, nút lọc dưới là hình vợt.
-6. **Thanh cuộn trắng ở Tủ đồ** lệch với nền tối. Cửa hàng không bị.
-7. **Giá bị ngắt dòng** trong hộp xác nhận: dấu ★ ở cuối dòng, số ở dòng dưới.
+Việc tồn:
 
-Bộ đồ trên nhân vật chỉ đổi màu áo quần, không đổi kiểu cắt may như ảnh món. Đây là giới hạn đã ghi trong nghiệm thu, muốn khác phải vẽ thêm tranh.
+- Sảnh ở 2560×1440: nhân vật đứng cao, chân ngang hàng rào vì chiều cao nhân vật bị giới hạn.
+- Hai chỗ cùng tên "Vợt" trong Tủ đồ (vợt có chỉ số và hình vợt). Trung chưa chọn sửa.
+- Bộ đồ trên nhân vật chỉ đổi màu áo quần, không đổi kiểu cắt may như ảnh món. Muốn khác phải vẽ thêm tranh.
 
 ## Ghép với bản chính
 
-main đang ở v.221, nhánh này tách từ v.220. Thử ghép ngày 23/12 chỉ xung đột `site/tai-nguyen.json`: chạy lại `node scripts/tai-nguyen.mjs`. Khi mở PR, đổi `appVer` trong `site/index.html` thành số PR. PR #206 (`shop-api.mjs`) và #210 (nhãn Tủ đồ) sửa gần chỗ này, xem trước để khỏi đè. Chờ Trung quyết định gộp.
+Nhánh đã có bản chính v.222. Lần ghép sau, nếu xung đột `site/tai-nguyen.json` thì chạy lại `node scripts/tai-nguyen.mjs`. Khi mở PR, đổi `appVer` trong `site/index.html` thành số PR. Chờ Trung quyết định gộp.
 
 ## Xem nhanh hai màn không cần WebGL
 
