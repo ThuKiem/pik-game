@@ -263,7 +263,11 @@ main:has(#fitArt) #untry{display:grid;place-items:center;width:44px;height:44px;
 /* Mục chính */
 main:has(#fitArt) nav,#locker.sp-sub:has(.lk-mau) .lk-tabs{padding:3px;gap:2px;border:1px solid var(--nut-vien);border-radius:14px;background:#0a1a33;box-shadow:none}
 main:has(#fitArt) nav button,#locker.sp-sub:has(.lk-mau) .lk-tabs button{border:0;border-radius:11px;color:#b9cce4;font-weight:700;letter-spacing:-.1px}
-main:has(#fitArt) nav button[aria-pressed=true],#locker.sp-sub:has(.lk-mau) .lk-tabs button[aria-checked=true]{background:var(--nut-chanh);color:#10210c;font-weight:800;box-shadow:none}
+main:has(#fitArt) nav button[aria-pressed=true],#locker.sp-sub:has(.lk-mau) .lk-tabs button[aria-checked=true]{background:var(--nut-chanh);color:#10210c;font-weight:700;box-shadow:none}
+/* Bề rộng mục theo độ dài chữ, phần dư chia đều: khoảng trống hai bên chữ bằng nhau ở mọi mục. Đậm như nhau để đổi mục không xô chữ. */
+#locker.sp-sub .lk-tabs{display:flex}
+#locker.sp-sub .lk-tabs button,main:has(#fitArt) nav:not(:has(button:nth-child(7))) button{flex:1 1 auto;min-width:44px;padding:4px 5px;white-space:nowrap;font-weight:700}
+#locker.sp-sub .lk-tabs button[aria-checked=true],main:has(#fitArt) nav button[aria-pressed=true]{font-weight:700}
 #locker.sp-sub:has(.lk-mau) .lk-panel{border:0;border-radius:0;background:none;box-shadow:none;padding:4px 0 0}
 #locker .wd .wd-filter{background:#091934}
 /* Lọc: viên thuốc, đang bật thì viền chanh */
