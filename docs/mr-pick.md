@@ -73,3 +73,7 @@ node scripts/mr-pick-report.mjs docs/mr-pick-fresh.jsonl | Set-Content -Encoding
 ```
 
 
+
+## Tủ đồ và lối chơi
+
+Giữ 4 phong cách, 3 lõi. Dấu sao đánh dấu gợi ý chiến thuật, chưa kiểm chứng bằng tỷ lệ thắng cho từng tổ hợp. Xem thử rồi bấm Dùng để lưu trong pik_build.byCharacter theo mã, dùng pik_build cũ làm mặc định. Chỉ áp dụng khi lcLocal cho phép. Mr.Pick dùng mrpick, Toàn diện và Cân bằng theo D-20 trong mô phỏng, chưa có trong danh sách chính. Chạy node scripts/kiem-loi-choi-9.mjs để kiểm tra 108 tổ hợp và lưu riêng. Chrome thử với Trung ở 390 và 1280 px không tràn ngang, xem thử không ghi lựa chọn. Chưa thử đồng bộ tài khoản thực.

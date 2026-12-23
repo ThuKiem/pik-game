@@ -536,3 +536,11 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  }
  header #locker span,#locker #lkToShop span{display:inline;color:#fff}
 }
+#locker .lc-intro{flex-direction:column;align-items:stretch}
+#locker .lc-tip{display:grid;gap:4px;text-align:left;border-radius:14px;padding:10px 12px;background:#13294a;color:#dae6f7;border:1px solid #5087ac;font:500 12px/1.45 "Be Vietnam Pro",sans-serif;cursor:pointer}
+#locker .lc-tip b{color:#fff;font-size:13px}
+#locker .lc-tip small{color:#83ead8;font-weight:800}
+#locker .lc-tip:is(:hover,:focus-visible){border-color:#83ead8}
+#locker .lc-qic{position:relative}
+#locker .lc-star{position:absolute;right:-11px;top:3px;color:#ffd455;font:900 19px/1 sans-serif;text-shadow:0 1px 3px #10223b}
+#locker .lc-qf:has(.qnow) .lc-qic{height:49px;width:49px}
