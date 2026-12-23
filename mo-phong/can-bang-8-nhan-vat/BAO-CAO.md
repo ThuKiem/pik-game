@@ -86,3 +86,21 @@ Nếu chọn phương án 1, mô tả chiêu nên sửa cho đúng, ví dụ: "�
 
 1. Sửa dòng chiêu lowdink trong `site/index.html` (và mô tả, thanh chỉ số nếu chọn phương án 2), mở PR có số phiên bản mới.
 2. Chạy lại vòng tròn 8 nhân vật ở Khó (560 trận) và Vừa trên bản đã sửa để xác nhận.
+
+## Sau khi sửa (Trung chọn phương án 1 ngày 23/12, PR 221)
+
+Bản đã sửa: `w=Math.random()<.2?-45:-30` trong chiêu lowdink, mô tả chiêu mới. Hạt giống mới (Khó 41000, Vừa 42000).
+
+| Nhân vật | Khó trước (560) | Khó sau (336) | Vừa trước (224) | Vừa sau (224) |
+|---|---|---|---|---|
+| Su | 83% | 49% | 77% | 59% |
+| Hân | 47% | 55% | 55% | 57% |
+| Lan | 46% | 54% | 46% | 61% |
+| Moon | 48% | 51% | 48% | 43% |
+| Minh | 39% | 51% | 48% | 46% |
+| Trung | 46% | 50% | 41% | 48% |
+| Hưng | 47% | 45% | 36% | 45% |
+| Lynh | 44% | 45% | 48% | 41% |
+
+Tỉ lệ ăn điểm sau sửa: Khó 49,4–50,7%, Vừa 47,5–53,1%. Sai số 95% khoảng ±11 (Khó) và ±13 (Vừa) điểm %.
+Bảng cặp đầy đủ: `bang-sau-sua.md`.

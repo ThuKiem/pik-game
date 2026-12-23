@@ -85,7 +85,7 @@ Bảng tạm mới nhất: `bang-tam.md`.
   Dòng Dink luôn bật của Su giữ nguyên (thử bỏ không đổi kết quả).
 - Đang chạy kiểm lại trên bản đã sửa: ket-qua/sau-kho.jsonl (Khó, Nhanh, 6 trận mỗi chiều, 336 trận, SEED 41000),
   ket-qua/sau-vua.jsonl (Vừa, Nhanh, 4 trận mỗi chiều, 224 trận, SEED 42000). Bản chạy là site/ đã sửa + diag-patch.
-- Sau đó: mở PR từ nhánh này, appVer = số PR, chạy `node scripts/tai-nguyen.mjs`.
+- Xong: Khó sau sửa 45–55% (Su 49%), Vừa sau sửa 41–61% (Su 59%). PR 221 mở, appVer v.221, CI xanh. Chờ Trung gộp.
 
 ## Còn lại
 
