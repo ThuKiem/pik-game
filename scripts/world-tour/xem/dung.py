@@ -6,7 +6,7 @@
 import pathlib, re, shutil, subprocess, sys
 here, out, site = pathlib.Path(__file__).parent, pathlib.Path('site/xem-wt'), pathlib.Path('site')
 shutil.rmtree(out, ignore_errors=True); out.mkdir()
-for f in ('index.html', 'khung.mjs'): shutil.copy(here / f, out / f)
+for f in ('index.html', 'khung.mjs', 'tran.html'): shutil.copy(here / f, out / f)
 shutil.copy('scripts/qa/do-man.mjs', out / 'do-man.mjs')
 def khung(html, ten, css, ui):
     dau = html[:html.index('</head>')] if '</head>' in html else html[:html.index('<link rel="stylesheet" href="fitting.css">') + 60]
