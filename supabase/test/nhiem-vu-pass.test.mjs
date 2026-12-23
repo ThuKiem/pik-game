@@ -111,6 +111,25 @@ test('nhiệm vụ, thắng đầu ngày, tân thủ, Pickle Pass', { skip }, as
     assert.ok(s.quests.every(q => q.progress === 0 && !q.claimed && q.endsAt > s.now));
   });
 
+  await t.test('nhiệm vụ nào cũng còn làm được: không dựa vào sao bài lẻ đã bỏ, đủ sự kiện thì tiến độ đạt mục tiêu', async () => {
+    const defs = J(await owner(`select jsonb_agg(to_jsonb(q))::text from pik_quest_def q where active;`));
+    assert.equal(defs.filter(q => q.period === 'day').length, 6);
+    assert.equal(defs.some(q => q.event === 'drill' || q.id === 'd_drill_2'), false);
+    for (const q of defs.filter(q => q.period === 'day')) {
+      const u = await user();
+      const progress = () => owner(`select public.pik_quest_progress('${u}', '${q.event}', 'day', (now() at time zone 'Asia/Ho_Chi_Minh')::date);`).then(Number);
+      if (q.target > 1) { await fill(u, q.event, q.target - 1); assert.ok(await progress() < q.target, q.id); await fill(u, q.event, 1); }
+      else await fill(u, q.event, 1);
+      assert.ok(await progress() >= q.target, q.id);
+    }
+    // cơ sở dữ liệu từng có nhiệm vụ cũ: chạy lại tệp thì đổi sang nhiệm vụ mới, không vướng khóa (period, ord)
+    await owner(`delete from pik_quest_def where id = 'd_play_5';
+      insert into pik_quest_def(id, period, ord, title, event, target, stars, xp) values ('d_drill_2','day',4,'cũ','drill',2,20,100);`);
+    const r = await psql(['-d', DB, '-f', 'supabase/migrations/20261217120000_nhiem_vu_pass.sql']);
+    assert.equal(r.code, 0, r.err);
+    assert.equal(await owner(`select string_agg(id, ',') from pik_quest_def where period = 'day' and ord = 4;`), 'd_play_5');
+  });
+
   await t.test('nhận nhiệm vụ: tiến độ từ dữ liệu máy chủ, chưa xong không nhận, nhận một lần', async () => {
     const u = await user();
     const s = await state(u);

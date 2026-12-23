@@ -129,7 +129,7 @@ Master Plan chỉ chốt tổng (20 Sao mỗi nhiệm vụ ngày, 150 mỗi nhi�
 | `d_play_3` | Đánh hết 3 trận | 3 |
 | `d_daily` | Hoàn thành Thử thách ngày | 1 |
 | `d_win_3` | Thắng 3 trận | 3 |
-| `d_drill_2` | Đạt 2 sao luyện tập mới | 2 |
+| `d_play_5` | Đánh hết 5 trận | 5 |
 | `d_ranked_2` | Đánh 2 trận xếp hạng | 2 |
 
 **Nhiệm vụ tuần** (mỗi tuần 2 trong 4; mỗi nhiệm vụ 150 Sao, 300 XP Pass). Trung 16/12 bỏ nhiệm vụ "Thuê 1 món" vì thưởng 150 Sao lớn hơn giá thuê rẻ nhất (80), thay bằng `w_daily_5`:
@@ -141,7 +141,7 @@ Master Plan chỉ chốt tổng (20 Sao mỗi nhiệm vụ ngày, 150 mỗi nhi�
 | `w_ranked_10` | Đánh 10 trận xếp hạng | 10 |
 | `w_daily_5` | Hoàn thành 5 Thử thách ngày | 5 |
 
-`d_drill_2` cạn dần khi người chơi đã đạt hết sao luyện tập (tối đa 36 sao cả đời), và `d_ranked_2`, `w_ranked_10` cần tài khoản đủ điều kiện xếp hạng. Có thể thay bằng nhiệm vụ khác nếu Trung muốn mọi người luôn làm được.
+23/12: `d_play_5` thay `d_drill_2` ("Đạt 2 sao luyện tập mới") vì 12 bài lẻ cũ đã bỏ. Loại sự kiện `drill` vẫn giữ trong hàm để đọc sổ cái cũ, không nhiệm vụ nào dùng. `d_ranked_2`, `w_ranked_10` cần tài khoản đủ điều kiện xếp hạng và cần Online đang mở; chưa mở Online thì tạm tắt bằng `update pik_quest_def set active = false where event = 'ranked'`.
 
 **Quà tân thủ 7 ngày** (tên giữ chỗ, chờ thiết kế Gemini): 1 Băng tay, 2 Sticker Chào sân, 3 Vệt bóng, 4 Mũ, 5 Ăn mừng Đập tay, 6 Giày, 7 Bộ trang phục Tân thủ.
 

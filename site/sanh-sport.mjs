@@ -216,7 +216,7 @@ export function homeModesModel({
     },
     academy: {
       title: 'Học viện',
-      sub: 'Học chơi · 12 bài',
+      sub: '10 khoa · 60 bài',
     },
     daily: {
       title: 'Thử thách',

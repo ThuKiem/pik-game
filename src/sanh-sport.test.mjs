@@ -117,7 +117,7 @@ test('3. Hàng chơi chính & lưới 2x2: giữ tên chuẩn và dòng phụ ph
   assert.equal(mNormal.tour.sub, '▶ Tiếp tục · Tứ kết');
   assert.equal(mNormal.tour.badge, true);
   assert.equal(mNormal.academy.title, 'Học viện');
-  assert.equal(mNormal.academy.sub, 'Học chơi · 12 bài');
+  assert.equal(mNormal.academy.sub, '10 khoa · 60 bài');
   assert.equal(mNormal.daily.title, 'Thử thách');
   assert.equal(mNormal.daily.sub, 'Hôm nay · 2/5');
 

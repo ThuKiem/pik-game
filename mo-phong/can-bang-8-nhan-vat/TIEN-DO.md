@@ -79,7 +79,15 @@ Bảng tạm mới nhất: `bang-tam.md`.
 - **Báo cáo đầy đủ và các phương án: BAO-CAO.md.** Đang chờ Trung chọn phương án.
 - Vừa (224 trận): Su 77%, còn lại 36–55% (Hưng 36%, Trung 41%).
 
+## Trung đã chọn (23/12, 12:53 giờ VN): "Nảy thấp 20% số lần"
+
+- Đã sửa trên nhánh này (đã ghép main tới #203): chiêu lowdink `w=Math.random()<.2?-45:-30`, mô tả chiêu Net Dink mới.
+  Dòng Dink luôn bật của Su giữ nguyên (thử bỏ không đổi kết quả).
+- Đang chạy kiểm lại trên bản đã sửa: ket-qua/sau-kho.jsonl (Khó, Nhanh, 6 trận mỗi chiều, 336 trận, SEED 41000),
+  ket-qua/sau-vua.jsonl (Vừa, Nhanh, 4 trận mỗi chiều, 224 trận, SEED 42000). Bản chạy là site/ đã sửa + diag-patch.
+- Sau đó: mở PR từ nhánh này, appVer = số PR, chạy `node scripts/tai-nguyen.mjs`.
+
 ## Còn lại
 
-1. Chờ Trung chọn phương án trong BAO-CAO.md (đề xuất: Net Dink nảy rất thấp 20% số lần).
+1. (xong) Trung chọn phương án.
 2. Sau khi chọn: sửa dòng chiêu lowdink trên một nhánh mới từ main, mở PR (appVer = số PR), chạy lại vòng tròn Khó và Vừa để xác nhận.
