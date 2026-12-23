@@ -11,6 +11,7 @@
 //   SEED=<số gốc hạt giống, mặc định 5000> để chạy đợt khác chuỗi ngẫu nhiên
 //   CHROME=<đường dẫn Chromium>, PLAYWRIGHT=<thư mục chứa gói playwright hoặc playwright-core>
 //   DIFF=easy|mid|hard|pro   mức máy (mặc định hard)
+//   RELOAD=40   mở lại trang sau mỗi 40 trận mỗi luồng (trang chạy lâu chậm dần)
 //   RULES=std|fast   chỉ chạy một luật (mặc định xen kẽ). Luật Nhanh tính điểm mọi pha nên nhanh gấp đôi và đủ để so tỉ lệ ăn điểm
 //   DBL=1   đánh đôi: A + z1 đấu B + z2 rồi B + z1 đấu A + z2 (z1, z2 là hai nhân vật khác, đổi theo trận).
 //           Cần __pik.sim nhận o.mate, o.ai2 (site/index.html từ bản có dòng này; bản cũ chọn đồng đội ngẫu nhiên)
@@ -26,7 +27,7 @@ const N = Number(process.argv[2] || 6), WORKERS = Number(process.argv[3] || 2);
 const SITE = resolve(process.env.SITE || new URL('../site', import.meta.url).pathname);
 const ALL = 'truu,moon,lyn,su,ian,kens,minh,lan'.split(','), CHARS = process.env.CHARS ? process.env.CHARS.split(',') : ALL;
 const FOCUS = process.env.FOCUS ? process.env.FOCUS.split(',') : null;
-const DIFF = process.env.DIFF || 'hard', DBL = process.env.DBL === '1';
+const DIFF = process.env.DIFF || 'hard', DBL = process.env.DBL === '1', RELOAD = Number(process.env.RELOAD || 40);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.vrm': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.css': 'text/css', '.jpg': 'image/jpeg' };
 const server = createServer(async (req, res) => {
   try {
@@ -65,8 +66,8 @@ async function run(page, job) {
 }
 const out = [];
 await Promise.all(Array.from({ length: WORKERS }, async (_, w) => {
-  const page = await openPage();
-  for (let i = w; i < jobs.length; i += WORKERS) { const r = await run(page, jobs[i]); out.push(r); if (process.env.OUT) await appendFile(process.env.OUT, JSON.stringify(r) + '\n'); if (out.length % 10 === 0) console.error(out.length + '/' + jobs.length); }
+  let page = await openPage(), n = 0;
+  for (let i = w; i < jobs.length; i += WORKERS) { if (++n % RELOAD === 0) { await page.close(); page = await openPage(); } const r = await run(page, jobs[i]); out.push(r); if (process.env.OUT) await appendFile(process.env.OUT, JSON.stringify(r) + '\n'); if (out.length % 10 === 0) console.error(out.length + '/' + jobs.length); }
   await page.close();
 }));
 await browser.close(); server.close();

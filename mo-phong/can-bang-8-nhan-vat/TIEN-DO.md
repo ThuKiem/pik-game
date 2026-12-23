@@ -39,7 +39,8 @@ Nhánh làm việc: `claude/project-thread-5sonw9` (tách từ main acfc6a6, v.1
 | Đợt | Tệp kết quả | Cấu hình | Trạng thái |
 |---|---|---|---|
 | 0 | ket-qua/kho-chuan-nhanh-dot-dau.jsonl | Khó, xen kẽ Chuẩn/Nhanh, chỉ các cặp có Trung (truu) | Dừng ở 122 trận vì quá chậm |
-| 1 | ket-qua/kho-nhanh.jsonl | Khó, luật Nhanh, đơn, 10 trận mỗi chiều mỗi cặp (560 trận), SEED 11000 | Đang chạy |
+| 1 | ket-qua/kho-nhanh.jsonl | Khó, luật Nhanh, đơn, 10 trận mỗi chiều mỗi cặp (560 trận), SEED 11000 | Xong |
+| 1b | ket-qua/tach-su-*.jsonl | Khó, Nhanh, chỉ cặp có Su, 4 trận mỗi chiều (56 trận mỗi bản), SEED 21000, bản chẩn đoán: goc (nguyên bản), susp (Su tốc độ 1,0), suh (Su cao 1,62 m), sudk (bỏ Dink thấp luôn bật của Su) | Đang chạy |
 | 2 | ket-qua/vua-nhanh.jsonl | Vừa, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 7000 | Chưa chạy |
 | 3 | ket-qua/pro-nhanh.jsonl | Pro, Nhanh, đơn, 4 trận mỗi chiều (224 trận), SEED 8000 | Chưa chạy |
 | 4 | ket-qua/doi-kho-nhanh.jsonl | Khó, Nhanh, đánh đôi, 2 trận mỗi chiều (112 trận), SEED 9000 | Chưa chạy |
@@ -48,10 +49,12 @@ Bảng tạm mới nhất: `bang-tam.md`.
 
 ## Nhận định tạm (cập nhật dần)
 
-- Su thắng khoảng 80% ở mức Khó, cả khi ở ghế người lẫn ghế máy: lệch lớn nhất.
-  Giả thuyết: tốc độ 1,16 (cao nhất) và chiều cao 1,16 m làm ngưỡng Smash (`canSmash`: F.y > 1,15 × H/1,62) thấp hơn nhiều,
-  nên Su đập được nhiều bóng hơn. Cần chạy tách riêng (Su tốc độ 1,0; ngưỡng Smash theo chiều cao chuẩn) để xác nhận.
-- 7 nhân vật còn lại nằm trong khoảng 43–57%.
+- Khó (560 trận): Su thắng 83% (±6), ăn 59,4% số điểm, ở ghế người 81%, ghế máy 84%. 7 người còn lại 39–48% vì cùng thua Su.
+  Bỏ các trận có Su: Hưng 55%, Moon 52%, Trung 52%, Hân 51%, Lynh 48%, Lan 48%, Minh 43%; tỉ lệ điểm cả 7 người 49–51%.
+- Chẩn đoán Su (tach-su-goc): 31% số điểm Su ăn là cú Dink của Su mà đối thủ không đỡ được (đối thủ gần như không có loại điểm này).
+  Nguyên nhân tìm thấy trong mã: dòng `if(kind==='dink'&&A.T.sp==='lowdink'){T*=.94;w=-28}` áp cho **mọi** cú Dink của Su,
+  không chỉ cú đặc biệt Net Dink (cú đặc biệt có riêng ở nhánh spReady). Tức là Su có Dink nhanh hơn 6% và xoáy ngược mạnh, nảy thấp ở mọi pha.
+  Đang chạy tách để so với tốc độ 1,16 và chiều cao 1,16 m.
 
 ## Còn lại
 
