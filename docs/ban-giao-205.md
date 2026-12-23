@@ -41,6 +41,7 @@ Nhánh đã có bản chính v.230 (gồm #226, #227, #228, #230). Khi ghép, `a
 - Chưa tạo ảnh riêng cho từng bộ. Chỉ cần khi bộ có kiểu dáng khác hẳn (cổ tàu, khóa kéo).
 - Lọc trong Tủ đồ: hai ô chọn Loại và Trạng thái như Cửa hàng, thay hàng nút phải vuốt ngang. Dấu ✓ sau tên loại là đang mặc món loại đó.
 - Chiều cao trong `site/fitting.css` phải tính bằng `var(--vh,1dvh)`, không dùng `100dvh` trực tiếp: từ v.228 cả màn được phóng to theo `--tls` trên máy tính bảng và máy tính, dùng `100dvh` thì giá và nút Thuê rơi ra ngoài màn. `kiem-giao-dien.mjs co-man` có thêm 820×1180, 1024×1366, 1920×1080 để bắt lỗi này.
+- Tất và cổ giày của Minh, Lan, khe hở quanh giày Ian: `scripts/sua-co-giay.py`, chạy một lần trên tranh trước bản sửa này. Muốn dựng lại thì lấy tranh từ `48c4115`, không chạy chồng lên tranh đã sửa. Mặt nạ giày sửa cùng tranh để giày màu không lem lên tất.
 - Sticker: một hình trong bong bóng cạnh đầu nhân vật, không hiện cả tờ.
 
 ## Xem nhanh hai màn không cần WebGL
