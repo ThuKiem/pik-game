@@ -18,6 +18,8 @@ Trước đó Tủ đồ có hai kiểu: Ngoại hình kiểu mới, bốn thẻ
 - **Ba thẻ:** Ngoại hình, Vật phẩm (gộp Vợt, Bóng, Giày, Áo, Phụ kiện có chỉ số), Lối chơi. Cùng khung nhân vật trên nền cỏ, cùng kiểu thẻ món, cùng thanh việc cần làm.
 - **Hai hàng ô đồ hai bên nhân vật** (Trung yêu cầu giữ): Ngoại hình hiện tám loại hình, hai thẻ kia hiện đồ có chỉ số. Bấm ô thì lọc đúng loại, bấm lần nữa bỏ lọc.
 - **Hình phủ kín ô** (Trung yêu cầu 24/12): hình và nền kem của hình rộng hết ô, tên nằm ở mép dưới. Ô dẹt ở máy nhỏ và máy tính bảng thì thu hình để không cắt món. Đang chọn viền chanh, đang thử viền nét đứt xanh dương, ô trống viền nét đứt.
+- **Ô lọc bo góc nhẹ** 12px như thẻ món (Trung yêu cầu 24/12), dùng chung cho ba bộ đã lưu và ô lọc, ô tìm của Cửa hàng.
+- **Nút chuyển màn** (Trung yêu cầu 24/12): màn ngang hiện cả biểu tượng và tên (Cửa hàng ở Tủ đồ, Tủ đồ ở Cửa hàng), màn dọc chỉ biểu tượng.
 - **Bỏ phần phối màu** (Trung yêu cầu): không còn chọn bộ màu hay đổi màu lẻ bằng ★. `pik_looks`, `pik_colors` và cách vẽ màu giữ nguyên, nên màu ai đã phối vẫn hiện. Chưa mặc món nào mà còn màu cũ thì thanh dưới nhân vật có Về màu gốc và Hoàn tác. `PALS` còn dùng cho đối thủ trong giải. Ảnh `site/items/pal-*.png` (388 KB) không còn chỗ dùng, chưa xóa.
 - **Mã:** khối dùng chung ở `site/tu-do-chung.mjs`, kiểu dáng ở cuối `site/fitting.css`. Luật cũ của Tủ đồ trong `sport-ui.css`, `sport-man-con.css`, `man-hinh.css` đã dọn. Giá, ID, quyền, chỉ số không đổi.
 - **Đã kiểm:** 318/318 bài mã. Nhìn bằng mắt trên trang dựng thử với kho đồ giả ở 320×568, 360×640, 390×844, 414×896, 768×844, 568×320, 844×390, 1366×768; các trạng thái đang thử, đang xem, xác nhận đổi ★, bộ đã lưu, khách, màu cũ.
