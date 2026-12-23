@@ -30,7 +30,7 @@ CI của PR còn chạy `node scripts/qa/chup.mjs` (12 màn, trận và Dink ở
 
 ## Ghép với bản chính
 
-Nhánh đã có bản chính v.228 (gồm #226, #227, #228). Khi ghép, `accHas` giữ cả hai ý: nhiệm vụ ngày rỗng không tính là tiến độ, World Tour thì có.
+Nhánh đã có bản chính v.230 (gồm #226, #227, #228, #230). Khi ghép, `accHas` giữ cả hai ý: nhiệm vụ ngày rỗng không tính là tiến độ, World Tour thì có.
 
 ## Xem nhanh hai màn không cần WebGL
 
