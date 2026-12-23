@@ -32,11 +32,11 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | H1 | P1 | Đếm và giảm số lần vẽ sảnh tĩnh | Chờ kiểm |  | [Đợt 08](dot-08-do-hoa.md) | Chưa đo điện thoại thật | Revert PR |
 | H2 | P1 | Trần độ phân giải, đo trước khi đổi | Bị chặn |  | [Đợt 08](dot-08-do-hoa.md) | Chế độ đo đã có, cần số đo điện thoại thật để đổi mặc định | Revert PR |
 | H3 | P1 | Tải sân từng phần sau công tắc | Chưa làm |  |  | Chờ Trung chốt cam kết offline |  |
-| H4 | P1 | Danh sách loại khỏi gói phân phối | Chưa làm | T1 |  |  |  |
-| H5 | P2 | Đo dung lượng truyền và thời gian vào chơi | Chưa làm |  |  |  |  |
-| H6 | P2 | Thử nén một sân, so chất lượng | Chưa làm |  |  |  |  |
+| H4 | P1 | Danh sách loại khỏi gói phân phối | Chờ kiểm | T1 | [Đợt 09](dot-09-dong-goi.md) | Chưa cài APK lên máy thật | Revert PR |
+| H5 | P2 | Đo dung lượng truyền và thời gian vào chơi | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Số đo máy ảo | Revert PR |
+| H6 | P2 | Thử nén một sân, so chất lượng | Chờ quyết định |  | [Đợt 09](dot-09-dong-goi.md) | Trung chọn có đổi sang AVIF không | Revert PR |
 | H7 | P1 | Đo lại sau 15 phút: nóng, pin, bộ nhớ | Bị chặn |  | [Đợt 08](dot-08-do-hoa.md) | Kịch bản và chế độ đo đã có, cần điện thoại thật | Revert PR |
-| M2 | P2 | Tách mô-đun tại màn đang sửa | Chưa làm |  |  |  |  |
+| M2 | P2 | Tách mô-đun tại màn đang sửa | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Mới tách một mô-đun | Revert PR |
 | B1 | P1 | 960 + 40 trận mô phỏng | Chưa làm | Khóa luật |  |  |  |
 | B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chưa làm |  | #197–#201 có kiểm thử huy chương, không hạ huy chương; 12 bài đơn/đôi cũ đã bỏ theo Trung 23/12 |  |  |
 | B3 | P2 | Giá, trần Sao, lịch nội dung | Chưa làm |  |  | Quà thuê chờ Trung duyệt; Học viện đã đủ 10 khoa, không thưởng Sao |  |
@@ -46,7 +46,7 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | D2 | P1 | Mã ứng dụng, tài khoản, khóa ký | Chưa làm |  |  | Việc của Trung |  |
 | D3 | P1 | iOS thấp nhất: importmap, WebGL | Chưa làm |  |  | Cần iPhone và máy Mac |  |
 | D4 | P1 | Đăng nhập trong app iOS | Chưa làm |  |  | Cần iPhone |  |
-| D5 | P1 | Dung lượng gói APK | Chưa làm |  |  |  |  |
+| D5 | P1 | Dung lượng gói APK | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Chưa cài APK lên máy thật | Revert PR |
 | D6 | P1 | Đồng bộ khách, tài khoản, app | Chưa làm |  |  | Cần máy thật |  |
 | D7 | P1 | Link phòng và đăng nhập giữa web, app | Chưa làm |  |  | Cần máy thật |  |
 | D8 | P1 | Quyền riêng tư, xóa tài khoản, hồ sơ cửa hàng | Chưa làm |  |  | Trung duyệt nội dung |  |

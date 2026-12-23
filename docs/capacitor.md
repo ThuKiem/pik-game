@@ -7,7 +7,7 @@ Trạng thái: chuẩn bị. Chưa ký ứng dụng, chưa đưa lên cửa hàn
 ## 1. Cấu trúc
 
 - `app/`: dự án Capacitor 8.7.1, có `package.json` và `package-lock.json` riêng. Thư mục này không nằm trong npm workspaces nên không ảnh hưởng CI của game.
-- `app/capacitor.config.json`: `appId` `dev.pages.pikgame` (Trung cần chốt trước khi đưa lên cửa hàng, vì sau đó không đổi được), tên `PIK!`, `webDir` `../site`.
+- `app/capacitor.config.json`: `appId` `dev.pages.pikgame` (Trung cần chốt trước khi đưa lên cửa hàng, vì sau đó không đổi được), tên `PIK!`, `webDir` `www`.
 - `app/android/`, `app/ios/`: dự án gốc do `cap add` tạo ra. iOS dùng Swift Package Manager, không cần CocoaPods.
 - Plugin chính thức: `@capacitor/app` (nút Quay lại, chuyển nền), `@capacitor/haptics` (rung). `SystemBars` có sẵn trong lõi.
 - `app/scripts/tao-anh.py`: tạo biểu tượng và màn chờ từ `site/icons`.
@@ -44,7 +44,7 @@ Cần Node 22.12 trở lên.
 cd app
 npm ci
 python3 scripts/tao-anh.py   # chỉ khi đổi biểu tượng
-npx cap sync                 # chép site/ vào android/ và ios/
+npm run sync                 # lọc site/ sang app/www/ (scripts/dong-goi.mjs) rồi chép vào android/ và ios/
 ```
 
 Android (cần Android Studio, JDK 21, Android SDK 36; ứng dụng chạy từ Android 7, minSdk 24):
@@ -57,7 +57,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 iOS (cần macOS và Xcode bản mới; dự án đang đặt iOS 15, nhưng xem mục 5 về iOS 16.4): mở bằng `npx cap open ios`, chọn máy hoặc máy giả lập, rồi bấm Run. Muốn chạy trên iPhone thật thì phải chọn Team, tức là ký ứng dụng. Việc này chưa làm.
 
-Mỗi lần đổi `site/` thì chạy lại `npx cap sync`.
+Mỗi lần đổi `site/` thì chạy lại `npm run sync`. Không chạy `npx cap sync` một mình: `app/www/` có thể đang cũ.
 
 ## 5. Đã kiểm và chưa kiểm (PR #112, main v.111)
 
