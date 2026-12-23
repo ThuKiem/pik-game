@@ -19,7 +19,7 @@ function doWT(tai) {
   for (const c of S.querySelectorAll('.wt-cover,.wt-card,.wt-map,.wt-board')) { const k = c.getBoundingClientRect(); for (const [e, r] of B) if (c.contains(e) && !(c.matches('.wt-cover') && getComputedStyle(c).overflow === 'visible') && (r.left < k.left - 1 || r.right > k.right + 1 || r.top < k.top - 1 || r.bottom > k.bottom + 1)) R.push('CAT ' + t(e) + ' ở ' + t(c)); }
   const go = S.querySelector('.wt-go'); return { R: [...new Set(R)], cuon: +(S.scrollHeight / S.clientHeight).toFixed(2), nut: go ? +(go.getBoundingClientRect().bottom / H).toFixed(2) : 0 };
 }
-for (const s of ds) {
+const mot = async s => {
   const [dau, ...co] = s.split(':'), i = dau.lastIndexOf('-'), [ten, cu] = dau.slice(0, i).split('~'), [w, h] = dau.slice(i + 1).split('x').map(Number), tai = co.includes('tai'), cuon = (co.find(x => /^cuon\d+$/.test(x)) || 'cuon0').slice(4);
   const o = document.createElement('div'), f = document.createElement('iframe'), n = document.createElement('small'); o.className = 'o'; o.style.cssText = `width:${w * z}px;height:${h * z + 16}px`; n.textContent = s; f.width = w; f.height = h; f.style.transform = `scale(${z})`; f.title = s; o.setAttribute("aria-hidden", "true");
   f.src = `/xem-wt/${cu ? 'cu' : 'moi'}?man=${ten}&cuon=${cuon}${tai ? '&tai' : ''}`; o.append(n, f); document.body.append(o);
@@ -29,6 +29,8 @@ for (const s of ds) {
   if (q.has('do') || q.has('chido')) try { const X = g => new f.contentWindow.Function('a', 'return (' + g + ')(a)'), a = X(doWT)(tai), b = X(doMan)('#wtScreen'), l = [...a.R, ...b.map(x => x.loai + ' ' + x.ai.replace('#wtScreen ', '') + ' ' + x.so)]; d = `cuộn ${a.cuon} nút ${a.nut} ` + (l.slice(0, 14).join(' ; ') || 'ĐẠT'); f.contentDocument.querySelector('#wtScreen').scrollTop = +cuon; } catch (e) { d = 'lỗi đo ' + e.message; }
   if (d || L.length) P.textContent += `[${s}] ${d} ${L.join(' | ')}\n`;
   if (q.has('chido')) o.remove();
-}
+};
+if (q.has('chido')) { const hang = ds.slice(); await Promise.all(Array.from({ length: 8 }, async () => { while (hang.length) await mot(hang.shift()); })); const L = P.textContent.split('\n').filter(Boolean), dat = L.filter(x => / ĐẠT/.test(x)); P.textContent = `${L.length} lượt, đạt ${dat.length}\n` + L.filter(x => !/ ĐẠT/.test(x)).sort().join('\n') + (q.has('ds') ? '\n' + dat.sort().join('\n') : ''); }
+else for (const s of ds) await mot(s);
 if (P.textContent) document.body.append(P); document.title = 'xong';
 </script>
