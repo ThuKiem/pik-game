@@ -285,26 +285,10 @@
    "CHU-NHO #wtScreen small \"# danh hiệu\""
   ],
   "worldtour 568x320": [
-   "CHU-CAT #wtScreen span \"Hà Nội\"",
-   "CHU-CAT #wtScreen span \"Hội An\"",
-   "CHU-CAT #wtScreen span \"TP.HCM\"",
-   "CHU-CAT #wtScreen span \"Đà Nẵng\"",
-   "CHU-DE #wtScreen b \"# / # · Hà Nội\"",
-   "CHU-DE #wtScreen em \"·\"",
    "CHU-NHO #wtScreen small \"# danh hiệu\""
   ],
   "worldtour 844x390": [
-   "CHU-CAT #wtScreen span \"Hà Nội\"",
-   "CHU-CAT #wtScreen span \"Hội An\"",
-   "CHU-CAT #wtScreen span \"TP.HCM\"",
-   "CHU-CAT #wtScreen span \"Đà Nẵng\"",
-   "CHU-DE #wtScreen b \"# / # · Hà Nội\"",
-   "CHU-DE #wtScreen em \"·\"",
    "CHU-NHO #wtScreen small \"# danh hiệu\""
-  ],
-  "worldtour 1366x768": [
-   "CHU-DE #wtScreen b \"PIK!\"",
-   "CHU-DE #wtScreen small \"PIK! ✦ MÙA # ✦\""
   ],
   "tran-giao 320x640": [
    "CHU-CAT #nP",
@@ -414,9 +398,6 @@
   ],
   "tran-hocchoi 1366x768": [
    "CHU-NHO #pads small"
-  ],
-  "worldtour 320x640": [
-   "CHU-TRAN #wtScreen h1 \"WORLD TOUR\""
   ]
  }
 }

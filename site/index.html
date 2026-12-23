@@ -1000,7 +1000,7 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
    </details>
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.208</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.209</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -3474,7 +3474,7 @@ async function startDrill(id,lv){
  if(dbl)Object.assign(DB,{sv:AI,num:1,right:[P,AI2],cmd:'auto'});
  stats=newStats();rallyMax=0;rules='fast';
  drill={id,d0,n:0,ok:0,mc:{},res:[],total:LL.length,learn,hv:HB?HVL.taoLuot(HB,diff,HB.khoa==='tuan'?HVL.gieoTuan(hvDay(),diff):Math.random):null,cur(){return HB?hvCur():LL[Math.min(this.n,LL.length-1)]},wait:0};
- document.body.classList.add('drilling');$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';s5UI();
+ document.body.classList.add('drilling');document.body.classList.toggle('hocchoi',!!drill.learn);$('hud').hidden=true;$('dh').hidden=false;$('pads').hidden=false;$('pads').classList.toggle('kids',diff==='easy');$('joyzone').hidden=diff==='easy';s5UI();
  meterUI();dlog('HIT HS',P.contact.smash.p.toArray().map(v=>v.toFixed(2)).join(','),P.contact.forehand.p.y.toFixed(2),P.contact.volley.p.y.toFixed(2));drillBall();for(const A of ATH)A.holder.visible=true}
 function drillBall(){const d=drill.cur();
  HOLD=null;state='serve';stT=0;B.live=false;B.netted=false;B.bounces=0;B.hits=0;B.miss=null;B.lastA=null;B.drop=false;B.w=0;B.special=null;mark.visible=false;kitchenWarn=0;
@@ -3528,7 +3528,7 @@ function drillUI(){if(drill.hv)return hvUI();const d=drill.cur();
  $('dhD').innerHTML=Array.from({length:drill.total},(_,i)=>`<i class="${i<drill.res.length?(drill.res[i]?'ok':'no'):i===drill.n?'now':''}"></i>`).join('');
  const use=d.use||['giu','tan','bat'];document.querySelectorAll('#pads .it').forEach(b=>b.classList.toggle('off',!use.includes(b.dataset.k)));
  document.querySelectorAll('#pads .s5b').forEach(b=>b.classList.toggle('off',!!d.use5&&!d.use5.includes(b.dataset.s)))}
-function endDrillUI(){learnOff();if(drill&&drill.d0&&diff!==drill.d0)diff=drill.d0;drill=null;document.body.classList.remove('drilling');zoneM.visible=zoneE.visible=zoneA.visible=false;$('dh').hidden=true;document.querySelectorAll('#pads .it,#pads .s5b').forEach(b=>b.classList.remove('off'))}
+function endDrillUI(){learnOff();if(drill&&drill.d0&&diff!==drill.d0)diff=drill.d0;drill=null;document.body.classList.remove('drilling','hocchoi');zoneM.visible=zoneE.visible=zoneA.visible=false;$('dh').hidden=true;document.querySelectorAll('#pads .it,#pads .s5b').forEach(b=>b.classList.remove('off'))}
 // ---------- Học viện mới (hoc-vien.mjs): khoa kỹ năng, HLV đánh trả, huy chương. Thử nghiệm với khoa Dink ----------
 const hvData=()=>HVL.chuanHoa(LS.get('pik_hoc_vien',null));
 const hvLv=()=>HVL.MUC.includes(prefs.hvLv)?prefs.hvLv:'mid';

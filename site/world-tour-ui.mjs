@@ -48,7 +48,7 @@ export function mountTour(root,initial,actions,opts={}){
     <div aria-label="${region?'Các chặng quốc tế':'Việt Nam, Quần đảo Hoàng Sa và Quần đảo Trường Sa'}" role="group" class="wt-map ${region?'world':'vn'}">
      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>${plane}
      ${region&&!stages.some(e=>e.unlocked)?`<div class="wt-lockmap"><b>${lockIc}</b><strong>✦ CHƯA MỞ ✦</strong><span>${esc(stages[0].unlockReason)}</span></div>`:''}
-     ${stages.map((e,i)=>`<button data-event="${esc(e.id)}" class="pin ${!region||coords[i][0]>50?'west':''} ${e.unlocked?'open':''} ${e.titles?'win':''}" style="left:${coords[i][0]}%;top:${coords[i][1]}%" aria-pressed="${chosen===e.id}" aria-label="${esc(e.city+' · '+caption(e))}"><i>${seq(e.tier)}</i><span>${esc(e.city)}</span></button>`).join('')}
+     ${stages.map((e,i)=>`<button data-event="${esc(e.id)}" class="pin ${!region||coords[i][0]>50?'west':''} ${e.unlocked?'open':''} ${e.titles?'win':''}" style="--x:${coords[i][0]};--y:${coords[i][1]}" aria-pressed="${chosen===e.id}" aria-label="${esc(e.city+' · '+caption(e))}"><i>${seq(e.tier)}</i><span>${esc(e.city)}</span></button>`).join('')}
     </div></div>`;
  }
  function rows(){
