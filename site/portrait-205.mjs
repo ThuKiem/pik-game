@@ -1,0 +1,99 @@
+import {tintPixels} from './outfit.mjs';
+import {wholeShirt,kitFabric} from './portrait-kit.mjs';
+import {paintPaddle} from './portrait-paddle.mjs';
+import {catalog} from './shop-catalog.mjs';
+import {itemName} from './shop-art.mjs';
+
+// Điểm neo trên tám tranh toàn thân gốc, theo lưới 250 × 320.
+const anchors={
+ moon:[41,200,94,152,222,153,153,77],truu:[41,193,94,158,228,151,165,70],
+ lyn:[41,200,100,153,224,154,161,80],su:[47,226,107,173,235,176,164,103],
+ ian:[43,202,99,158,225,159,165,76],kens:[40,205,91,166,229,160,167,77],
+ minh:[42,199,91,151,227,146,161,68],lan:[42,194,90,147,230,151,163,69]
+};
+const kits={
+ 'bo-san-co-co-dien':['#fffceb','#f9f7ef','#177652'],'bo-neon-dem':['#122453','#14234b','#60fcf9'],
+ 'bo-pho-den-long':['#ee3932','#9e1722','#ffd676'],'bo-cipu':['#135fca','#f6faff','#f9bd36'],
+ 'bo-retro-80':['#713688','#502561','#ff795f'],'bo-mua-nhiet-doi':['#31b78c','#136953','#acf092'],
+ 'bo-bo-vang':['#ffe08a','#fcd071','#fffacc'],'bo-ke-ca-ro':['#98d9ec','#81bad4','#ffffff'],
+ 'bo-xo-thom':['#8eb69c','#4f8467','#fff2ca'],'bo-hoang-hon':['#ff7755','#fd674f','#ffda61'],
+ 'bo-ao-gio-duong-pho':['#212432','#181e25','#c4fc42'],'bo-nha-vo-dich':['#fffaf1','#f9f5ee','#e7ad29']
+};
+const shoes={'giay-trang-tinh':'#fffef8','giay-de-neon':'#ff3999','giay-gach-bong':'#cea478','giay-may-trang':'#83c9f6','giay-xo-thom':'#85b59c','giay-hoang-hon':'#ff8567','giay-carbon-den':'#202531','giay-vang-kim':'#ecc04f'};
+const memo=new Map(),pending=new WeakMap();
+function image(path){
+ if(!memo.has(path)){
+  const img=new Image();img.src=new URL(path,import.meta.url).href;
+  memo.set(path,img.decode().then(()=>img).catch(()=>{memo.delete(path);return null}));
+ }
+ return memo.get(path);
+}
+const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-song-dien','vot-dai-ngan-ha','vot-kem-cam','vot-hong-hac','vot-carbon-tho','vot-kevlar-da-lop','vot-kham-xa-cu','vot-rong-vang'];
+const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
+const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
+// Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.
+// Ô cắt trong mon-5.webp: x, y, cạnh.
+const stickers={'sticker-bieu-cam-6-nhan-vat':[39,336,54],'sticker-meo-pickle':[16,524,228],'sticker-tet':[270,522,228]};
+function sticker(c,w,h,sheet,id){
+ c.save();c.setTransform(1,0,0,1,0,0);
+ const r=w*.115,x=w*.17,y=h*.085,say=id==='sticker-cau-cua-mieng-san-pickleball';
+ c.beginPath();
+ if(say)c.roundRect(x-r*1.35,y-r*.62,r*2.7,r*1.24,r*.5);else c.arc(x,y,r,0,7);
+ const k=say?1.2:.86;c.moveTo(x+r*k*.75,y+r*.05);c.lineTo(x+r*(say?1.75:1.5),y+r*.62);c.lineTo(x+r*k*.4,y+r*.5);c.closePath();
+ c.shadowColor='#0a2a1c66';c.shadowBlur=w*.016;c.shadowOffsetY=w*.006;c.fillStyle=say?'#2f9be0':'#fff';c.fill();c.shadowColor='transparent';
+ if(say){c.fillStyle='#fff';c.font=`800 ${r*.62}px "Be Vietnam Pro",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('Của tôi!',x,y+r*.04)}
+ else{
+  const [sx,sy,size]=stickers[id],d=r*1.66;
+  c.beginPath();c.arc(x,y,r*.9,0,7);c.clip();c.drawImage(sheet,sx,sy,size,size,x-d/2,y-d/2,d,d);
+ }
+ c.restore();
+}
+export async function portrait(canvas,key,items={},base={}){
+ if(!Object.hasOwn(anchors,key))key='moon';
+ const signature=JSON.stringify([key,items,base]);
+ if(pending.get(canvas)===signature)return;
+ pending.set(canvas,signature);
+ const [art,mask,pad,bag,fx,pose]=await Promise.all([image('full/'+key+'.webp'),image('full/'+key+'-m.png'),
+  items.vot&&image('shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
+  (items.vet||items.bong||items.cham)&&image('shop/mon-4.webp'),
+  (items.mung||items.sticker||items.intro||items.giao)&&image('shop/mon-5.webp')]);
+ if(pending.get(canvas)!==signature||!art)return;
+ const w=canvas.width=art.naturalWidth,h=canvas.height=art.naturalHeight;
+ const c=canvas.getContext('2d',{willReadFrequently:true});
+ const kit=kits[items.bo],palette=[kit?.[0]||base.shirt,kit?.[1]||base.bottom,shoes[items.giay]||base.shoes];
+ if(mask&&palette.some(Boolean)){
+  c.drawImage(mask,0,0,w,h);const m=c.getImageData(0,0,w,h).data;
+  c.clearRect(0,0,w,h);c.drawImage(art,0,0);
+  const pixels=c.getImageData(0,0,w,h);
+  if(kit){wholeShirt(m,w,key==='minh');palette[0]=kitFabric(items.bo,m,w,h)}
+  tintPixels(pixels.data,m,palette);
+  c.putImageData(pixels,0,0);
+ }else c.drawImage(art,0,0);
+ const n=paddles.indexOf(items.vot);
+ if(pad&&n>=0)paintPaddle(c,key,pad,n);
+ c.scale(w/250,h/320);
+ const [px,py,lx,ly,rx,ry,cx,cy]=anchors[key];
+ function cell(sheet,n,x,y,size){
+  if(sheet&&n>=0)c.drawImage(sheet,n%4*256,Math.floor(n/4)*256,256,256,x,y,size*1.65,size);
+ }
+ function line(x,y,x1,y1,color,width){
+  c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+ }
+ if(items.can){
+  const colors=items.can==='quan-can-chanh'?['#d4ff32']:['#ff5460','#ffa738','#ffe533','#4ed875','#46d4ff','#7958fa'];
+  for(let i=0;i<6;i++)line(lx-17+i*3,ly+20-i*1.5,lx-23+i*3,ly+16-i*1.5,colors[i%colors.length],2.7);
+ }
+ if(items.tay){line(lx-8,ly-2,lx+9,ly+2,'#ff7064',9);line(rx-10,ry+1,rx+9,ry-1,'#25c9b4',9)}
+ if(items.tui){
+  const sling=items.tui==='tui-deo-cheo';
+  line(cx+29,cy-6,cx-42,cy+58,sling?'#138d8c':'#263952',5);
+  cell(bag,['tui-deo-cheo','balo-vot','tui-giai-dau'].indexOf(items.tui)+10,cx-81,cy+30,49);
+ }
+ cell(fx,effects.indexOf(items.vet),1,py-85,48);
+ cell(fx,effects.indexOf(items.bong),9,py-44,25);
+ cell(fx,effects.indexOf(items.cham),3,py+29,39);
+ for(const [slot,y] of [['mung',60],['giao',107],['intro',244]])cell(pose,poses.indexOf(items[slot]),3,y,44);
+ if(pose&&items.sticker)sticker(c,w,h,pose,items.sticker);
+ canvas.dataset.ready=key;
+ canvas.setAttribute('aria-label',[key,...Object.values(items).map(id=>{const i=catalog.find(i=>i.id===id);return i&&itemName(i)})].filter(Boolean).join(' · '));
+}
