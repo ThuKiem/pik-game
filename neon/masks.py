@@ -1,4 +1,4 @@
-"""Bake unlit garment masks for the two source atlases. Requires NumPy, Pillow and SciPy."""
+"""Bake unlit garment masks for the source atlases. Requires NumPy, Pillow and SciPy."""
 from pathlib import Path
 import json,struct,io
 import numpy as np
@@ -6,7 +6,7 @@ from scipy import ndimage as nd
 from PIL import Image
 root=Path(__file__).resolve().parent
 def atlas(key):
-    b=(root.parent/'site'/f'{key}.glb').read_bytes()
+    b=(root.parent/'site'/('ian.vrm' if key=='ian' else f'{key}.glb')).read_bytes()
     n=struct.unpack_from('<I',b,12)[0]
     g=json.loads(b[20:20+n])
     def buf(id):
@@ -15,11 +15,11 @@ def atlas(key):
         return b[k:k+v['byteLength']]
     def attr(id):
         a=g['accessors'][id]
-        return np.frombuffer(buf(a['bufferView']),{5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']])
-    albedo=g['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']
+        return np.frombuffer(buf(a['bufferView']),{5123:'<u2',5125:'<u4',5126:'<f4'}[a['componentType']],offset=a.get('byteOffset',0),count=a['count']*{'SCALAR':1,'VEC3':3,'VEC2':2}[a['type']])
+    albedo=g['materials'][int(key=='ian')]['pbrMetallicRoughness']['baseColorTexture']['index']
     tex=g['textures'][albedo]['extensions']['EXT_texture_webp']['source']
     img=np.array(Image.open(io.BytesIO(buf(g['images'][tex]['bufferView']))).convert('RGB'))
-    mesh=g['meshes'][0]['primitives'][0]
+    mesh=g['meshes'][int(key=='ian')]['primitives'][0]
     pos=attr(mesh['attributes']['POSITION']).reshape(-1,3)
     pos=pos/pos[:,1].max()
     uv=attr(mesh['attributes']['TEXCOORD_0']).reshape(-1,2)
@@ -58,6 +58,48 @@ def bake(key,p,img):
         top|=(a<.061)&(y>.618)&(y<.713)&(g-b>33)
         top&=~((z<-.05)&(y>.70))
         bottom=(y>.407)&(y<.602)&(a<.123)&(r<147)&(r-b<21)
+    elif key in ('truu','lyn','minh','kens','lan'):
+        waist,hem,neck,width,arm,elbow={
+            'truu':(.512,.337,.847,.101,.177,.662),
+            'lyn':(.529,.354,.823,.103,.16,.656),
+            'kens':(.493,.31,.844,.096,.154,.63),
+            'minh':(.515,.334,.842,.10,.174,.654),
+            'lan':(.555,.419,.833,.085,.085,.67)
+        }[key]
+        # Waist is a curved edge: use the original panels to separate the bands.
+        warm=(r-b>34)&(r-g>19)
+        torso=(a<width)|((a<arm)&(y>elbow))
+        region=(y>waist-.041)&(y<neck)&torso
+        pant=(y>hem)&(y<waist+.05)&(a<.131)
+        if key=='truu':
+            top=region&(((r-g>32)&(b-g>-14))|((r>142)&~warm))
+            bottom=pant&(g<116)&(r-g<32)
+        elif key=='lyn':
+            top=region&~warm&((g>r+5)|(r>127))&(g>b-24)
+            top&=~((z<-.038)&(y>.724)&(r<117)&(g<117))
+            bottom=pant&~warm&~top
+        elif key=='kens':
+            top=region&~warm&((b-r>10)|(g>120))&((y>waist)|(b-r>25))
+            bottom=pant&~warm&~top
+        elif key=='minh':
+            top=region&((g>r+1)|((g>116)&~warm))
+            bottom=pant&(r<117)&(r-b<29)&~top
+        else:
+            top=region&((b>g+10)|((r-g>48)&(b>g-16))|((r>161)&~warm))
+            bottom=pant&(r>90)&~warm&~top
+        # Prevent missing texels on folds and at the belt.
+        top|=(a<width*.73)&(y>waist+.035)&(y<neck-.10)&(z>-.081)
+        bottom|=(a<.09)&(y>hem+.055)&(y<waist-.034)
+        bottom&=~top
+        if key=='kens':
+            bottom&=a<.114
+            top&=(a<.103)|(y>.62)
+        if key=='lan':
+            top|=(a<.066)&(y>.695)&(y<.749)&(z>.014)
+    elif key=='ian':
+        v,u=np.ogrid[:len(y),:len(y)]
+        top=(v<len(y)*.49)&(u<len(y)*.26)&valid
+        bottom=(v>len(y)*.86)&(u>len(y)*.50)&(u<len(y)*.75)&valid
     else:
         top=(y>.465)&(y<.799)&(a<.174)&((r-g>60)&(g-b>31)|(a<.09)&(y<.745)&(y>.5))
         top|=(y>.49)&(y<.57)&(a<.106)&(r-g>53)
@@ -80,6 +122,6 @@ def bake(key,p,img):
     mask=Image.fromarray(channels.astype('uint8')*255).resize((512,512),Image.Resampling.BOX)
     mask.save(root/f'{key}.mask.png',optimize=True)
 if __name__=='__main__':
-    for key in ['moon','su']:
+    for key in ['moon','su','truu','lyn','ian','kens','minh','lan']:
         img,pos,uv,f=atlas(key)
         bake(key,raster(pos,uv,f,len(img)),img)

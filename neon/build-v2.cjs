@@ -18,10 +18,10 @@ for(const [name,p] of Object.entries({
 }))imports[name]='data:text/javascript;base64,'+Buffer.from(read(p).toString().replace('../utils/BufferGeometryUtils.js','utils')).toString('base64');
 const testing=process.argv.includes('--qa');
 const models={},masks={};
-for(const key of ['moon','su']) masks[key]='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,key+'.mask.png')).toString('base64');
+for(const key of ['moon','truu','lyn','su','ian','kens','minh','lan']) masks[key]='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,key+'.mask.png')).toString('base64');
 if(testing)imports.qa='data:text/javascript;base64,'+fs.readFileSync(path.join(__dirname,'qa-v2.mjs')).toString('base64');
-for(const [,key,file] of cut('const CH=', '};').matchAll(/(\w+):\{name:[^}]+file:'([^']+)'/g)) if(testing || key in masks)models[key]=read(file).toString('base64');
-if(Object.keys(models).length!==(testing?8:2)) throw Error('Cần đủ 8 nhân vật');
+for(const [,key,file] of cut('const CH=', '};').matchAll(/(\w+):\{name:[^}]+file:'([^']+)'/g)) if(key in masks)models[key]=read(file).toString('base64');
+if(Object.keys(models).length!==8) throw Error('Cần đủ 8 nhân vật');
 const source=[
   cut('const JD=data.joints','// ================= MATCH'),
   cut('const V3=THREE.Vector3,UP=', 'const ss='),

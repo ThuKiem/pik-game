@@ -1,5 +1,5 @@
 <!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PIK! Studio · Neon đêm V2 · Moon &amp; Su</title>
+<title>PIK! Studio · Neon đêm V2 · 8 nhân vật</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#edf3f2;color:#112e3d;font:15px system-ui}
 body{background:#f4f5f1;padding:2vw}main{max-width:1120px;margin:auto}
@@ -15,11 +15,11 @@ aside{padding:24px 0}h1{font-size:clamp(36px,4vw,56px);letter-spacing:-2px;margi
 @media(max-width:750px){article{display:block}canvas{height:46vh;min-height:300px}body{padding:12px}button{font-size:13px;padding:8px 11px}aside{padding:12px 0}aside>small,aside>p{display:none}h1{font-size:28px}.card{padding:12px 16px;margin:4px 0 14px}h2{font-size:18px}.card div{margin-top:4px}nav{margin:7px 0}#msg{font-size:12px;left:10px}}
 </style>
 <main>
-<header><b>PIK! <span style="color:#087866">Studio</span></b><small>MOON + SU　 /　 V2</small></header>
+<header><b>PIK! <span style="color:#087866">Studio</span></b><small>8 NHÂN VẬT　 /　 V2</small></header>
 <nav id="people" aria-label="Nhân vật"></nav>
 <article><section><div id="msg" role="status"></div><canvas aria-label="Kéo ngang để xoay nhân vật"></canvas>
 <nav id="view"><button id="front">Trước</button><button id="side">Nghiêng</button><button id="back">Sau</button><button id="zoom">Phóng to</button><button id="compare">Đồ gốc</button></nav></section>
-<aside><small>TRANG PHỤC THI ĐẤU　 /　 02</small><h1>Neon đêm <small style="color:#077e69">V2</small></h1>
+<aside><small>TRANG PHỤC THI ĐẤU</small><h1>Neon đêm <small style="color:#077e69">V2</small></h1>
 <p>Kéo ngang để xoay người. Chọn động tác rồi kéo thanh thời gian để xem từng nhịp đánh.</p>
 <div class="card"><h2 id="name"></h2><div id="style"></div></div>
 <small>CHUYỂN ĐỘNG TRÊN SÂN</small><nav id="moves"></nav>
@@ -39,6 +39,7 @@ const scene=new THREE.Scene(),std=(color,roughness)=>new THREE.MeshStandardMater
 ENGINE
 const $=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas'),R=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true}),cam=new THREE.OrthographicCamera(-1,1,1,-1,.01,30);
+const portrait=new THREE.PerspectiveCamera(22,1,.1,30);
 const sun=new THREE.DirectionalLight(0xfff3e0,2.6);sun.position.set(6,14,9);
 scene.add(sun,new THREE.HemisphereLight(0xffffff,0x5f8f6a,1.1));
 const actor=makeAthlete(0);
@@ -51,7 +52,7 @@ async function choose(key){
  if(actor.C)actor.holder.remove(actor.C.wrap);
  actor.C=c;actor.holder.add(c.wrap);applyLook(c);
  neon(c,!raw);setPose(pose);$('msg').textContent=raw?'Đồ gốc':'Neon đêm';
- $('name').textContent=fits[key].number+'   /   '+CH[key].name;
+ $('name').textContent=CH[key].name;
  $('style').textContent=fits[key].title;
  for(const b of $('people').children)b.classList.toggle('on',b.dataset.id===key);
 }
@@ -64,12 +65,17 @@ function setPose(name){
 }
 function draw(){
  const c=actor.C;if(!c)return;
+ if(c.vrm)c.vrm.update(0);
  const h=CH[c.key].h,r=.56*h/zoom*Math.max(1,.78*canvas.height/canvas.width),w=canvas.width/canvas.height;
  actor.holder.rotation.y=yaw;
  if(pose){actor.mixer.setTime(time);sync(actor)}
  actor.holder.updateMatrixWorld(true);
  cam.position.set(0,h*(zoom>1?.62:.5),5);cam.left=-r*w;cam.right=r*w;cam.top=r;cam.bottom=-r;cam.updateProjectionMatrix();
- R.render(scene,cam);
+ if(c.vrm){
+   portrait.aspect=w;portrait.updateProjectionMatrix();
+   portrait.position.set(0,cam.position.y,r/Math.tan(11*Math.PI/180));
+   R.render(scene,portrait);
+ }else R.render(scene,cam);
 }
 function resize(){R.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}
 resize();
