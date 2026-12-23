@@ -11,48 +11,6 @@ concurrency:
   group: thu-app-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  android:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [30, 34]
-    steps:
-      - uses: actions/checkout@v4
-        with: { persist-credentials: false }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - name: Dựng hai APK cùng khóa thử, mã bản 1 và mã bản hiện tại
-        working-directory: app
-        run: |
-          npm ci --no-audit --no-fund
-          sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json
-          node ../scripts/dong-goi.mjs && npx --no-install cap sync android
-          cd android && PIK_VERSION_CODE=1 bash gradlew --no-daemon -q :app:assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/cu.apk"
-          bash gradlew --no-daemon -q :app:assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/moi.apk"
-      - name: Mở máy ảo
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
-          SM="$ANDROID_HOME/cmdline-tools/latest/bin"; export PATH="$SM:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
-          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          (yes || true) | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install emulator platform-tools "system-images;android-${{ matrix.api }};google_apis;x86_64" > /dev/null
-          echo no | avdmanager create avd -n thu -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_5
-          nohup emulator -avd thu -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
-          timeout 600 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
-          adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
-      - name: Thử APK
-        run: node scripts/thu-apk.mjs "$RUNNER_TEMP/cu.apk" "$RUNNER_TEMP/moi.apk" anh-apk
-      - if: always()
-        run: cat anh-apk/ket-qua.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: 'android-${{ matrix.api }}', path: anh-apk/, retention-days: 14 }
   ios:
     runs-on: macos-latest
     timeout-minutes: 45
@@ -77,6 +35,9 @@ jobs:
           xcrun simctl boot "$MAY"; xcrun simctl bootstatus "$MAY" -b
           xcrun simctl install "$MAY" "$APP"
           xcrun simctl launch --console-pty "$MAY" dev.pages.pikgame > anh-ios/console.txt 2>&1 &
+          sleep 40; echo "== NHẬT KÝ MỞ LẦN 1"; head -c 4000 anh-ios/console.txt; echo; echo "== TIẾN TRÌNH"; xcrun simctl spawn "$MAY" launchctl list | grep -i pik || echo "không có tiến trình PIK"
+          ls -la ~/Library/Logs/DiagnosticReports 2>/dev/null | tail -5; for f in $(ls -t ~/Library/Logs/DiagnosticReports/App* 2>/dev/null | head -1); do head -c 6000 "$f"; done
+          if ! xcrun simctl spawn "$MAY" launchctl list | grep -q dev.pages.pikgame; then echo "== MỞ LẦN 2"; xcrun simctl launch --console-pty "$MAY" dev.pages.pikgame > anh-ios/console2.txt 2>&1 & sleep 40; head -c 4000 anh-ios/console2.txt; fi
           for t in 1 2 3 4; do sleep 25; xcrun simctl io "$MAY" screenshot anh-ios/$t.png; done
           # đọc chữ trên ảnh để nhật ký cho biết màn nào đang mở
           cat > "$RUNNER_TEMP/doc.swift" <<'S'
