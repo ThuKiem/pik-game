@@ -7025,6 +7025,81 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  window.__pik.sportHome={sync:syncSportHome,stepChar:stepSportChar};
 }
 // ===TRANG CHỦ SPORT HẾT===
+// Local acceptance build. No writes to wallet, inventory or legacy palettes.
+if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).get('neon')==='1'){
+ const {prepare,neon,fits}=await import('./neon-v2.mjs');
+ const pane=$('shopPreview'),loads=new Map(),worn=k=>sessionStorage.getItem('trial.bo-neon-dem.'+k)==='1';
+ function ready(k){
+  if(!loads.has(k))loads.set(k,prepare(k,'./neon/'+k+'.mask.png').catch(e=>{loads.delete(k);throw e}));
+  return loads.get(k);
+ }
+ async function preview(canvas,angle,key){
+  const [c]=await Promise.all([loadCharacter(key),ready(key)]);
+  if(state!=='menu')return;
+  for(const b of c.order)b.quaternion.copy(b.userData.restQ);
+  c.B.Hips.position.copy(c.hipsRest).applyMatrix4(c.hipsParentInv);
+  if(c.vrm){c.B.LeftArm.rotateZ(-.97);c.B.RightArm.rotateZ(.97);c.vrm.update(0)}
+  applyLook(c);dress(c,eqIds());neon(c,true);initPreview8();
+  try{drawPreview8(c,key,canvas,angle)}finally{neon(c,false)}
+ }
+ function lockerTrial(){
+  S8.tab='mau';lkBack='home';show('locker');
+ }
+ async function equip(k,on){
+  if(on)await ready(k);
+  sessionStorage.setItem('trial.bo-neon-dem.'+k,on?'1':'0');
+ }
+ function selectTrial(k){
+  if(!Object.hasOwn(fits,k))return;
+  for(const side of ['ai','mate','ai2'])if(pick[side]===k)pick[side]=pick.me;
+  pick.me=k;
+ }
+ pane.shopApi=null;
+ pane.neonReview={
+  roster:Object.keys(fits).map(k=>[k,CH[k].name]),current:()=>pick.me,select:selectTrial,
+  preview:(canvas,angle)=>preview(canvas,angle,pick.me),
+  async wear(){await equip(pick.me,true);lockerTrial()}
+ };
+ const basePreview=lookPreview,baseMau=renderMau,baseChar=setAthChar;
+ TABS8.find(t=>t[0]==='mau')[1]='Trang phục';
+ lookPreview=async function(){
+  const key=pick.me;
+  if(!worn(key))return basePreview();
+  const request=++lookRequest,img=$('lkImg'),cv=document.createElement('canvas');
+  cv.width=256;cv.height=320;
+  try{
+   await preview(cv,0,key);
+   if(request!==lookRequest||key!==pick.me||$('locker').hidden)return;
+   img.dataset.k='';img.classList.remove('art');img.style.setProperty('--fx','0%');img.src=cv.toDataURL();
+   $('lk3d').hidden=true;
+  }catch(e){if(request===lookRequest){$('lkMsg').textContent='Không tải được Neon đêm.';return basePreview()}}
+ };
+ renderMau=function(){
+  baseMau();
+  const box=$('lkGrid').querySelector('.lk-mau'),key=pick.me,on=worn(key);
+  const bar=document.createElement('div');
+  bar.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;background:#152341;color:white;border-radius:14px';
+  bar.innerHTML='<strong>Neon đêm V2 · Bản thử</strong><select aria-label="Nhân vật" id="trialChar"></select><button id="trialWear">'+(on?'Tháo':'Mặc thử')+'</button><button id="trialShop">Cửa hàng</button><button id="trialPlay">Vào trận</button>';
+  if(on)box.replaceChildren();
+  box.prepend(bar);
+  for(const b of bar.querySelectorAll('button,select'))b.style.cssText='background:#bff6ec;color:#142342;padding:8px 12px;border:0;border-radius:10px;font:bold 14px system-ui;cursor:pointer';
+  const sel=$('trialChar');
+  for(const k of Object.keys(fits))sel.add(new Option(CH[k].name,k,false,k===key));
+  sel.onchange=()=>{
+   selectTrial(sel.value);renderLocker();
+  };
+  $('trialShop').onclick=()=>$('hShop').click();
+  $('trialWear').onclick=async()=>{try{await equip(key,!on);renderLocker()}catch{$('lkMsg').textContent='Không tải được Neon đêm.'}};
+  $('trialPlay').onclick=()=>$('bQuick').click();
+ };
+ setAthChar=async function(A,key){
+  await baseChar(A,key);
+  let on=A===P&&worn(key);
+  if(on)try{await ready(key)}catch{on=false}
+  neon(A.C,on);
+ };
+ setTimeout(()=>$('hShop').click(),250);
+}
 if(!HASH.startsWith('#test')){(function frame(){const dt=Math.min(.05,clock.getDelta());update(dt*TS);stepCam(dt);R.render(scene,cam);requestAnimationFrame(frame)})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
 // người giả lập cho Học viện: o = {bai, lv, tay:{s: lệch nhịp (giây), bo: tỉ lệ quên bấm, ngam: lệch hướng, doc: tỉ lệ đọc đúng bóng cao, keo: tỉ lệ chủ động kéo HLV}}

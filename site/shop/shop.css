@@ -238,6 +238,11 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 #neonCtl{display:flex;gap:4px;width:100%;padding:0 6px 6px}
 #neonCtl button{flex:1 1 0;font-size:12px;line-height:1.25;padding:4px}
 #neonCtl #neonWear{flex-grow:2}
+.trial .shop-actions{display:none}
+.trial #shopChar{max-width:26%;border:none;border-radius:8px;background:#c5f6ed;color:#112441;font-weight:700}
+.trial #neonCtl{flex-wrap:wrap}
+.trial #neonCtl button{min-width:44px}
+.trial #neonCtl #neonWear{min-width:90px}
 #neonCtl button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--t-lime)}
 #neonNote{width:100%;padding:0 8px 6px;font-size:12px;line-height:1.35;text-align:center;color:#dae6f7}
 #neonNote.err{color:var(--t-bad)}

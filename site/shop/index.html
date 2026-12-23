@@ -71,6 +71,7 @@ const displayNames=new Map([
  ['bo-pho-den-long','Bộ Đèn lồng'],
 ]);
 function itemName(item){
+ if(host?.neonReview&&item.id==='bo-neon-dem')return 'Neon đêm V2';
  return displayNames.get(item.id)??item.name;
 }
 function getList(){
@@ -138,7 +139,9 @@ function render(){
   prog.hidden=true;prog.textContent='';
  }
 
- if(previewQ){
+ if(host?.neonReview&&selected.id==='bo-neon-dem'){
+  el('#info').textContent='Mặc thử riêng cho từng nhân vật trong tab này. Không trừ sao.';
+ }else if(previewQ){
   el('#info').textContent=
    (previewQ.blocked?'Món này đã gần trần 60 ngày, chọn gói ngắn hơn hoặc gia hạn sau nhé.':
     term==='buy'||previewQ.permanent?'Sở hữu vĩnh viễn. Chỉ thay đổi ngoại hình, không đổi chỉ số.':
@@ -266,6 +269,14 @@ let previous;
 // Neon V2 · chế độ duyệt cục bộ (demo, không gọi mua thật).
 const NEON_ID='bo-neon-dem';
 const neonApi=()=>host?.neonReview||null;
+if(neonApi()?.roster){
+ const trial=neonApi(),sel=document.createElement('select');
+ sel.id='shopChar';sel.setAttribute('aria-label','Nhân vật thử Neon đêm');
+ for(const [k,name] of trial.roster)sel.add(new Option(name,k,false,k===trial.current()));
+ sel.onchange=()=>{trial.select(sel.value);neonRequest()};
+ el('#neonCtl').prepend(sel);
+ document.body.classList.add('trial');
+}
 const neonCanvas=el('#neonCanvas');
 let neonActive=false,neonAngle=0,neonWant=null,neonBusy=false,neonWearing=false;
 function neonNote(msg,err=false){
