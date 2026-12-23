@@ -5990,7 +5990,8 @@ function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||
 function accHas(d){
  const s=accSum(d);
  return s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
-  ['pik_tour','pik_gn','pik_colors','pik_daily','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0)||
+  ['pik_tour','pik_gn','pik_colors','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0)||
+  !!(d?.pik_daily?.prog||d?.pik_daily?.done||d?.pik_daily?.streak||d?.pik_daily?.last)|| // game tự ghi pik_daily rỗng lúc mở: máy mới chưa chơi thì không tính là tiến độ
   Object.keys(d?.pik_hoc_vien?.b||{}).length>0;
 }
 function accSumTxt(d){
