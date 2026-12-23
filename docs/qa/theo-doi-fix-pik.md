@@ -50,4 +50,4 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | D6 | P1 | Đồng bộ khách, tài khoản, app | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | World Tour chỉ lưu trên máy; cần máy thật | Revert PR |
 | D7 | P1 | Link phòng và đăng nhập giữa web, app | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | Link mở web, chưa tự mở ứng dụng; cần máy thật | Revert PR |
 | D8 | P1 | Quyền riêng tư, xóa tài khoản, hồ sơ cửa hàng | Chờ quyết định |  | [Đợt 14](dot-14-ung-dung.md) | Chờ Trung điền liên hệ và duyệt | Revert PR |
-| §9.3–9.4 | P1 | Báo cáo đủ điều kiện thử, biểu mẫu thử người thật | Chưa làm |  |  | Cần người chơi thật |  |
+| §9.3–9.4 | P1 | Báo cáo đủ điều kiện thử, biểu mẫu thử người thật | Chờ kiểm |  | [Đợt 15](dot-15-bao-cao-tong.md), [biểu mẫu](../thu-nguoi-that/README.md) | Chưa có người thử, biểu mẫu để trống | Revert PR |
