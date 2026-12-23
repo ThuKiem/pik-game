@@ -36,7 +36,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ff4d
 [hidden]{display:none!important}
 .stage{position:fixed;inset:0;overflow:hidden;background:#9fd4f5;user-select:none;-webkit-user-select:none;touch-action:none}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
-.load{position:absolute;inset:0;display:grid;place-items:center;font:800 22px "Baloo 2";color:var(--ink)}
+.load{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:800 22px "Baloo 2";color:var(--ink)}
 /* ---------- match HUD (portrait reference 390x844) ---------- */
 .sb{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(14px + var(--st));height:58px;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:0 10px 0 6px;z-index:4}
 .sb .pz{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
@@ -506,6 +506,9 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
 <!-- ===TÀI KHOẢN ĐẦU TRANG HẾT=== -->
+<script>/* Máy quá cũ (iOS dưới 16.4, Chromium hay Android WebView dưới 89) không nạp được sân 3D: nói rõ cách sửa thay vì đứng ở "Đang tải…" (D3) */
+(function(){var H=window.HTMLScriptElement,U=navigator.userAgent,m=/Chrom(?:e|ium)\/(\d+)/.exec(U);if(H&&H.supports?H.supports('importmap'):m&&+m[1]>=89)return;
+window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('load');if(e)e.textContent=/iPhone|iPad|iPod/.test(U)?'PIK! cần iOS 16.4 trở lên. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại game.':window.PIK_APP?'Máy cần cập nhật để chơi PIK!. Mở CH Play, tìm "Android System WebView", bấm Cập nhật rồi mở lại game.':'Trình duyệt này quá cũ để chơi PIK!. Cập nhật trình duyệt hoặc mở bằng Chrome bản mới.'})})()</script>
 <script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/","@pixiv/three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
 <body>
@@ -6212,10 +6215,12 @@ function renderAcc(){if(!$('acc')||$('acc').hidden)return;const B=accB();
  else if(ACC.msg)B.insertAdjacentHTML('afterbegin',`<div class="acc-msg" role="status">${accEsc(ACC.msg)}</div>`);
  accEyes()}
 function accViewIn(up){
- accAdd(`<div class="muted" style="text-align:left">Không cần tài khoản vẫn chơi bình thường. Có tài khoản thì có ví Sao trên máy chủ (bắt đầu từ ★ 0), còn cúp, đồ trong Tủ đồ, bài tập và giải nhóm được giữ lại khi đổi điện thoại.</div>`);
+ accAdd(`<div class="muted" style="text-align:left">Không cần tài khoản vẫn chơi bình thường. Có tài khoản thì có ví Sao trên máy chủ (bắt đầu từ ★ 0), còn cúp, đồ trong Tủ đồ, bài tập và giải nhóm được giữ lại khi đổi điện thoại. Tiến độ World Tour chỉ lưu trên máy này.</div>`);
  const sg=accAdd(`<div class="seg" role="radiogroup"><button role="radio" data-k="in" aria-checked="${!up}">Đăng nhập</button><button role="radio" data-k="up" aria-checked="${up}">Đăng ký</button></div>`);
  sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ACC.view=b.dataset.k;ACC.err=ACC.msg='';renderAcc()});
- if(ACC.google){const g=accAdd(`<button class="acc-g"><svg viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Tiếp tục với Google</button>`);g.onclick=()=>{ACC.busy=true;renderAcc();accGoogle()};
+ // trong ứng dụng: Google mở ở trình duyệt ngoài và không trả phiên về ứng dụng được, nên chỉ đăng nhập bằng email (D4)
+ if(ACC.google&&window.PIK_APP)accAdd('<div class="muted" style="text-align:left">Tài khoản tạo bằng Google: bấm "Quên mật khẩu?" để đặt mật khẩu cho email đó, rồi đăng nhập ở đây.</div>');
+ if(ACC.google&&!window.PIK_APP){const g=accAdd(`<button class="acc-g"><svg viewBox="0 0 48 48" aria-hidden="true" style="stroke:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Tiếp tục với Google</button>`);g.onclick=()=>{ACC.busy=true;renderAcc();accGoogle()};
   accAdd('<div class="acc-or">hoặc dùng email</div>')}
  const f=accAdd('<form class="acc-box" novalidate></form>');
  f.innerHTML=(up?`<label class="lbl" for="accName">Tên người chơi</label><input class="acc-in" id="accName" maxlength="14" autocomplete="nickname" placeholder="Gõ tên của bạn" value="${accEsc(prefs.name||'')}" aria-describedby="accNameHint"><small class="acc-hint" id="accNameHint">Tên này hiện trên bảng điểm và khi đấu online. Đổi lại được trong Tài khoản.</small>`:'')+
@@ -6245,7 +6250,7 @@ function accViewMe(){const s=ACC.s,nm=myName();
  const S=ACC.sync,t=S&&S.at?new Date(S.at):null;
  const st=ACC.st||(S&&S.dirty?'Có thay đổi chưa lưu, sẽ tự lưu khi có mạng.':t?'Đã lưu tiến độ lên tài khoản lúc '+t.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+t.toLocaleDateString('vi-VN'):'Đang kiểm tra tiến độ…');
  accAdd(`<div class="acc-st ${!ACC.st&&S&&!S.dirty&&t?'ok':''}">${accEsc(st)}</div>`);
- accAdd(`<div class="muted" style="text-align:left">Ví Sao của tài khoản nằm trên máy chủ: ★ ${wallet}${walPend()?' (★ '+walPend()+' chờ máy chủ xác nhận)':''}. Tự lưu: cúp, đồ và màu trang phục, bài tập, Thử thách ngày, vé giải nhóm, tên và nhân vật. Đăng nhập trên máy khác là có lại.</div>`);
+ accAdd(`<div class="muted" style="text-align:left">Ví Sao của tài khoản nằm trên máy chủ: ★ ${wallet}${walPend()?' (★ '+walPend()+' chờ máy chủ xác nhận)':''}. Tự lưu: cúp, đồ và màu trang phục, bài tập, Thử thách ngày, vé giải nhóm, tên và nhân vật. Đăng nhập trên máy khác là có lại. Tiến độ World Tour chỉ lưu trên máy này.</div>`);
  const b1=accAdd(`<button ${ACC.busy?'disabled':''}>Lưu ngay</button>`);b1.onclick=accRun(async()=>{await accPush();ACC.msg='Đã lưu.'});
  if(s.prov==='email'){const b=accAdd('<button>Đổi mật khẩu</button>');b.onclick=()=>{ACC.view='newpw';ACC.err=ACC.msg='';renderAcc()}}
  const b2=accAdd('<button>Đăng xuất</button>');b2.onclick=accRun(accSignOut);

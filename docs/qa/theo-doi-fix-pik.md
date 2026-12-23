@@ -42,12 +42,12 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | B3 | P2 | Giá, trần Sao, lịch nội dung | Chờ quyết định |  | [Đợt 11](dot-11-dink-kinh-te.md) | Thưởng và giá lệch thang, chờ Trung chọn | Revert PR |
 | O1 | P1 | 1v1 xếp hạng trên môi trường thử | Chờ kiểm |  | [Đợt 12](dot-12-online.md) | Đạt trên máy thử, chưa có máy chủ thật và điện thoại | Revert PR |
 | O2 | P1 | Đôi 4 máy, đội, nhiệm vụ, Pickle Pass | Chờ kiểm | #203 thay nhiệm vụ `d_drill_2` | [Đợt 12](dot-12-online.md) | Nhiệm vụ xếp hạng không làm được khi Online tắt, chờ Trung chọn | Revert PR |
-| D1 | P1 | APK thử: cài mới, nâng cấp | Chưa làm |  |  | Cần 2 máy Android |  |
-| D2 | P1 | Mã ứng dụng, tài khoản, khóa ký | Chưa làm |  |  | Việc của Trung |  |
-| D3 | P1 | iOS thấp nhất: importmap, WebGL | Chưa làm |  |  | Cần iPhone và máy Mac |  |
-| D4 | P1 | Đăng nhập trong app iOS | Chưa làm |  |  | Cần iPhone |  |
+| D1 | P1 | APK thử: cài mới, nâng cấp | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | Đạt trên máy ảo Android 14, còn hai máy thật | Revert PR |
+| D2 | P1 | Mã ứng dụng, tài khoản, khóa ký | Chờ quyết định |  | [Đợt 14](dot-14-ung-dung.md) | Mã bản đã tự tăng; chờ Trung chốt mã ứng dụng, tài khoản, khóa ký | Revert PR |
+| D3 | P1 | iOS thấp nhất: importmap, WebGL | Chờ quyết định |  | [Đợt 14](dot-14-ung-dung.md) | Có lời nhắn máy cũ; chờ chọn iOS 16.4 hay 15, cần iPhone thật | Revert PR |
+| D4 | P1 | Đăng nhập trong app iOS | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | Ứng dụng chỉ dùng email; chưa thử tài khoản thật trên iPhone | Revert PR |
 | D5 | P1 | Dung lượng gói APK | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Chưa cài APK lên máy thật | Revert PR |
-| D6 | P1 | Đồng bộ khách, tài khoản, app | Chưa làm |  |  | Cần máy thật |  |
-| D7 | P1 | Link phòng và đăng nhập giữa web, app | Chưa làm |  |  | Cần máy thật |  |
-| D8 | P1 | Quyền riêng tư, xóa tài khoản, hồ sơ cửa hàng | Chưa làm |  |  | Trung duyệt nội dung |  |
-| §9.3–9.4 | P1 | Báo cáo đủ điều kiện thử, biểu mẫu thử người thật | Chưa làm |  |  | Cần người chơi thật |  |
+| D6 | P1 | Đồng bộ khách, tài khoản, app | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | World Tour chỉ lưu trên máy; cần máy thật | Revert PR |
+| D7 | P1 | Link phòng và đăng nhập giữa web, app | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | Link mở web, chưa tự mở ứng dụng; cần máy thật | Revert PR |
+| D8 | P1 | Quyền riêng tư, xóa tài khoản, hồ sơ cửa hàng | Chờ quyết định |  | [Đợt 14](dot-14-ung-dung.md) | Chờ Trung điền liên hệ và duyệt | Revert PR |
+| §9.3–9.4 | P1 | Báo cáo đủ điều kiện thử, biểu mẫu thử người thật | Chờ kiểm |  | [Đợt 15](dot-15-bao-cao-tong.md), [biểu mẫu](../thu-nguoi-that/README.md) | Chưa có người thử, biểu mẫu để trống | Revert PR |
