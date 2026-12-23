@@ -56,7 +56,7 @@ Cập nhật 23/12/2026. Chưa ký, chưa nộp cửa hàng nào.
 | Google Play: có đường xóa tài khoản trong ứng dụng và một trang web | Trong ứng dụng có. Trang web: dùng bản web, ghi ở trang quyền riêng tư |
 | App Store: dựng bằng Xcode 26 trở lên | Máy dựng GitHub có sẵn Xcode mới, xem báo cáo đợt 14 |
 | App Store: tạo tài khoản thì phải xóa được trong ứng dụng | Đạt |
-| Cả hai: trang quyền riêng tư | Bản nháp `quyen-rieng-tu.md` |
+| Cả hai: trang quyền riêng tư | `https://pik-game.pages.dev/quyen-rieng-tu`, mục xóa tài khoản: thêm `#xoa` |
 
 Nguồn: [Google Play, API 36](https://support.google.com/googleplay/android-developer/answer/11926878), [Google Play, thử kín](https://support.google.com/googleplay/android-developer/answer/14151465), [Apple, yêu cầu sắp tới](https://developer.apple.com/news/upcoming-requirements/), [Apple, xóa tài khoản](https://developer.apple.com/support/offering-account-deletion-in-your-app).
 
@@ -75,8 +75,8 @@ Nguồn: [Google Play, API 36](https://support.google.com/googleplay/android-dev
 1. **Chốt mã ứng dụng.** Đang là `dev.pages.pikgame`. Sau khi lên cửa hàng thì không đổi được. Nên theo tên miền riêng nếu sẽ mua.
 2. **Tài khoản nhà phát triển.** Google Play 25 USD một lần. Apple 99 USD mỗi năm.
 3. **Khóa ký Android.** Tạo một khóa, giữ hai bản sao ở hai nơi, thử phục hồi một lần. Mất khóa thì người chơi phải gỡ game và mất dữ liệu trên máy. Không đưa khóa hay mật khẩu vào GitHub hoặc khung chat.
-4. **Email liên hệ** để ghi vào trang quyền riêng tư và cửa hàng.
-5. **Duyệt** bản nháp quyền riêng tư. Mình không phải luật sư, nên nhờ người có chuyên môn xem nếu mở cho trẻ em hoặc thị trường châu Âu.
+4. Email liên hệ: `pik.game3d@gmail.com` (Trung chọn 23/12/2026). Xem hộp thư này đều đặn, người chơi có thể nhờ xóa tài khoản qua đó.
+5. **Duyệt** trang quyền riêng tư. Mình không phải luật sư, nên nhờ người có chuyên môn xem nếu mở cho trẻ em hoặc thị trường châu Âu.
 6. **Thử máy thật:** hai Android và một iPhone. Danh sách ca ở báo cáo đợt 15.
 
 Lệnh tạo khóa, chạy trên máy của Trung:
