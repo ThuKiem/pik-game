@@ -141,6 +141,8 @@ Master Plan chỉ chốt tổng (20 Sao mỗi nhiệm vụ ngày, 150 mỗi nhi�
 | `w_ranked_10` | Đánh 10 trận xếp hạng | 10 |
 | `w_daily_5` | Hoàn thành 5 Thử thách ngày | 5 |
 
+23/12 (Trung duyệt): tạm bỏ `d_ranked_2` và `w_ranked_10` vì Online chưa mở (`20261223170000_tam_tat_nhiem_vu_hang.sql`). Mở Online thì bật lại bằng câu lệnh ghi trong tệp đó.
+
 23/12: `d_play_5` thay `d_drill_2` ("Đạt 2 sao luyện tập mới") vì 12 bài lẻ cũ đã bỏ. Loại sự kiện `drill` vẫn giữ trong hàm để đọc sổ cái cũ, không nhiệm vụ nào dùng. `d_ranked_2`, `w_ranked_10` cần tài khoản đủ điều kiện xếp hạng và cần Online đang mở; chưa mở Online thì tạm tắt bằng `update pik_quest_def set active = false where event = 'ranked'`.
 
 **Quà tân thủ 7 ngày** (tên giữ chỗ, chờ thiết kế Gemini): 1 Băng tay, 2 Sticker Chào sân, 3 Vệt bóng, 4 Mũ, 5 Ăn mừng Đập tay, 6 Giày, 7 Bộ trang phục Tân thủ.

@@ -41,10 +41,10 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | B2 | P1 | 6 bài Dink × 4 mức, huy chương, nâng cấp | Chờ kiểm |  | [Đợt 11](dot-11-dink-kinh-te.md) | Bài 5 khó lệch, chờ duyệt chỉnh | Revert PR |
 | B3 | P2 | Giá, trần Sao, lịch nội dung | Chờ quyết định |  | [Đợt 11](dot-11-dink-kinh-te.md) | Thưởng và giá lệch thang, chờ Trung chọn | Revert PR |
 | O1 | P1 | 1v1 xếp hạng trên môi trường thử | Chờ kiểm |  | [Đợt 12](dot-12-online.md) | Đạt trên máy thử, chưa có máy chủ thật và điện thoại | Revert PR |
-| O2 | P1 | Đôi 4 máy, đội, nhiệm vụ, Pickle Pass | Chờ kiểm | #203 thay nhiệm vụ `d_drill_2` | [Đợt 12](dot-12-online.md) | Nhiệm vụ xếp hạng không làm được khi Online tắt, chờ Trung chọn | Revert PR |
+| O2 | P1 | Đôi 4 máy, đội, nhiệm vụ, Pickle Pass | Chờ kiểm | #203 thay nhiệm vụ `d_drill_2` | [Đợt 12](dot-12-online.md) | Đã có tệp tạm bỏ hai nhiệm vụ xếp hạng, chờ chạy trên Supabase | Revert PR |
 | D1 | P1 | APK thử: cài mới, nâng cấp | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | Đạt trên máy ảo Android 14, còn hai máy thật | Revert PR |
 | D2 | P1 | Mã ứng dụng, tài khoản, khóa ký | Chờ quyết định |  | [Đợt 14](dot-14-ung-dung.md) | Mã bản đã tự tăng; chờ Trung chốt mã ứng dụng, tài khoản, khóa ký | Revert PR |
-| D3 | P1 | iOS thấp nhất: importmap, WebGL | Chờ quyết định |  | [Đợt 14](dot-14-ung-dung.md) | Có lời nhắn máy cũ; chờ chọn iOS 16.4 hay 15, cần iPhone thật | Revert PR |
+| D3 | P1 | iOS thấp nhất: importmap, WebGL | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | Có lời nhắn máy cũ; iOS tối thiểu 16.4, cần iPhone thật | Revert PR |
 | D4 | P1 | Đăng nhập trong app iOS | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | Ứng dụng chỉ dùng email; chưa thử tài khoản thật trên iPhone | Revert PR |
 | D5 | P1 | Dung lượng gói APK | Chờ kiểm |  | [Đợt 09](dot-09-dong-goi.md) | Chưa cài APK lên máy thật | Revert PR |
 | D6 | P1 | Đồng bộ khách, tài khoản, app | Chờ kiểm |  | [Đợt 14](dot-14-ung-dung.md) | World Tour chỉ lưu trên máy; cần máy thật | Revert PR |
