@@ -1,6 +1,6 @@
 # Đợt 14 · D1–D4, D6–D8: ứng dụng
 
-Hồ sơ đầy đủ: [`docs/phat-hanh/ho-so-phat-hanh.md`](../phat-hanh/ho-so-phat-hanh.md). Bản nháp quyền riêng tư: [`docs/phat-hanh/quyen-rieng-tu.md`](../phat-hanh/quyen-rieng-tu.md).
+Hồ sơ đầy đủ: [`docs/phat-hanh/ho-so-phat-hanh.md`](../phat-hanh/ho-so-phat-hanh.md). Trang quyền riêng tư: `site/quyen-rieng-tu.html`.
 
 ## Android, máy ảo trên GitHub (`scripts/thu-apk.mjs`)
 

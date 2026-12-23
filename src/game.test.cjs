@@ -63,18 +63,8 @@ test('Giải cũ thiếu đồng đội vẫn giữ vòng và kết quả', () =
   assert.equal(saved.round, 2);
 });
 
-test('Hai bản cùng số sao nhưng khác vòng phải hỏi người chơi', async () => {
-  const snapshot = round => ({pik_wallet:5, pik_tour:{mid:{round}}});
-  const ctx = {
-    prefs:{name:'Test'}, ACC:{s:{uid:'test'}}, accHomeBtn(){}, renderAcc(){},
-    accPull:async()=>({data:snapshot(0)}), accSnap:()=>snapshot(2),
-    clearTimeout, accTimer:0, $:()=>({hidden:false}),
-    ACC_KEYS:['pik_tour'], walAttach(){}, walOpen:async()=>({stars:0}), walFlush(){} // v.83: ví Sao máy chủ
-  };
-  vm.runInNewContext(section('function accSum(d)', 'function accApply') +
-    section('async function accAfterLogin', '// ---------- giao diện'), ctx);
-  await ctx.accAfterLogin();
-  assert.equal(ctx.ACC.view, 'pick');
+test('Tiến độ máy và tài khoản khác nhau: không còn màn hỏi người chơi (Trung 23/12), xem src/tai-khoan.test.mjs', () => {
+  assert.doesNotMatch(html, /accViewPick|Dùng tiến độ trên máy này|view='pick'/);
 });
 
 test('Gửi lại đồng thời, lỗi 503 rồi thành công', async () => {
