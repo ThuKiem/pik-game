@@ -16,8 +16,10 @@ function section(start, end) {
 const CODE = [
   section("const ACC_KEYS=", "\n"),
   section("const ACC_LOCAL3D=", "\n"),
+  section("const ACC_WT=", "\n"),
+  section("const accChu=", "\n"),
   section("const STAR={remote:null,", "window.__pik.star=STAR;"),
-  section("function accSnap(){", "function accReload("),
+  section("function accSnap(){", "// Khóa ghi tới lúc tải lại trang"),
   section("// ===VÍ SAO BẮT ĐẦU===", "// ===VÍ SAO HẾT==="),
 ].join('\n');
 
@@ -65,6 +67,9 @@ function fakeServer() {
 function gate() { let open; const p = new Promise(r => { open = r; }); p.open = open; return p; }
 function game({ local = {}, signedIn = 'u1', server = fakeServer() } = {}) {
   const mem = new Map(Object.entries(local).map(([k, v]) => [k, JSON.stringify(v)]));
+  // lịch sử đang mở trên máy là của người đang đăng nhập (accAfterLogin đã mở xong)
+  const chu = uid => uid ? mem.set('pik_luu_cua', JSON.stringify(uid)) : mem.delete('pik_luu_cua');
+  chu(signedIn);
   const LS = { get(k, d) { return mem.has(k) ? JSON.parse(mem.get(k)) : d; }, set(k, v) { mem.set(k, JSON.stringify(v)); } };
   const store = { removeItem: k => mem.delete(k) };
   const on = {};
@@ -81,7 +86,7 @@ function game({ local = {}, signedIn = 'u1', server = fakeServer() } = {}) {
     'this.walSync=walSync;this.accSnap=accSnap;this.accApply=accApply;this.accClean=accClean;this.ACC_KEYS=ACC_KEYS;' +
     'this.getWallet=()=>wallet;', ctx);
   // như game: đổi tài khoản = phiên mới rồi gắn lại ví
-  ctx.login = uid => { ctx.ACC.s = uid ? { uid } : null; ctx.walAttach(); };
+  ctx.login = uid => { ctx.ACC.s = uid ? { uid } : null; chu(uid); ctx.walAttach(); };
   return { ctx, server, mem };
 }
 const tick = () => new Promise(r => setTimeout(r, 0));
@@ -392,4 +397,11 @@ test('hai tab cùng máy: khoản chờ của tab kia không bị ghi đè, khô
   assert.equal(q.length, 2); assert.ok(q.some(x => x.key === 'tab-kia'));
   server.down = false; await ctx.walFlush(); await settle(ctx);
   assert.deepEqual(ctx.LS.get('pik_star_q', []), []); assert.equal(ctx.WAL.q.length, 0);
+});
+
+test('đã đăng nhập nhưng chưa mở được tiến độ tài khoản: món của tài khoản không vào tủ khách, không cho đổi đồ', async () => {
+  const { ctx, server, mem } = game({ local: { pik_items: ['mu-khach'] } }); mem.delete('pik_luu_cua');
+  server.of('u1').own.item.push('bong-sang'); server.of('u1').stars = 100;
+  ctx.walAttach(); await ctx.walOpen(); assert.deepEqual(ctx.LS.get('pik_items'), ['mu-khach']);
+  const r = await ctx.STAR.spend('item', 'vot-sam', 30); assert.equal(r.ok, false); assert.equal(server.of('u1').stars, 100);
 });
