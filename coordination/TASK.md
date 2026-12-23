@@ -1,3 +1,9 @@
+## 23/12/2026 · FIX-197 giao Claude Code · [#202](https://github.com/ThuKiem/pik-game/issues/202)
+
+Trung giao Claude Code thực hiện đầy đủ [15 đợt sửa và kiểm thử](fix-v197/00-GIAO-VIEC-CLAUDE-CODE.md) theo [bảng nghiệm thu](fix-v197/01-ke-hoach-fix.md). Mốc main acfc6a6, v.197. Nhận việc bằng cách ghi FIX-197, nhánh và SHA vào RESULT.md. Bắt đầu T1/M1 trên nhánh riêng. Đối chiếu PR Học viện #198–#201 trước B2/B3, tránh làm trùng. Báo cáo theo từng PR ở #202. Không tự gộp hoặc phát hành.
+
+Giai đoạn sau có [kế hoạch Cửa hàng và Tủ đồ](fix-v197/02-nang-cap-cua-hang-tu-do.md) cùng [bảng kiểm 69 món](fix-v197/03-kiem-tra-69-mon.csv). Giữ nhánh claude/cua-hang-moi riêng. Lưu tài liệu và tiến độ trên GitHub.
+
 ## 22/12 · Codex nhận làm lại sân Cipu theo yêu cầu Trung
 
 Nhánh `codex/san-cipu-tranh` từ main 6bcdb3a. Theo hướng dẫn #178 (8bb7149), giữ khóa `ciputra` và camera trận. Làm khung khu biệt thự, hàng cây và cao ốc xa. Trình Trung duyệt tranh Sau lưng ngang trước khi vẽ 7 bản còn lại. Phạm vi chỉ sân Cipu. Phối hợp trước khi sửa tệp chung.
