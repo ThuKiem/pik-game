@@ -44,11 +44,19 @@ if(env.CHECK){
  jobs.splice(0,jobs.length,...subset);
 }
 if(env.LOCKER){
- if(env.PICK||env.CHECK||env.FULL||env.FRESH||!env.OUT?.endsWith('loi-choi-9.jsonl'))throw Error('LOCKER cần OUT riêng');
+ if(env.PICK||env.CHECK||env.FULL||env.FRESH||!env.OUT?.endsWith(env.LOCKER==='tips'?'loi-choi-tips.jsonl':'loi-choi-9.jsonl'))throw Error('LOCKER cần OUT riêng');
  jobs.length=0;
  const roster=[...ids,'mrpick'];
  for(const [x,me] of roster.entries()){
  const foes=roster.filter(k=>k!==me);
+ if(env.LOCKER==='tips'){
+  const tips={moon:'allcourt power',truu:'banger control',lyn:'dinker balanced',su:'allcourt control',ian:'speedster power',kens:'banger balanced',minh:'dinker power',lan:'speedster balanced',mrpick:'allcourt balanced'};
+  for(let i=0;i<16;i++)for(const combo of new Set(['allcourt balanced',tips[me]])){
+   const [playstyle,paddle]=combo.split(' '),k=(x+i+(i>=8?3:0))%4;
+   jobs.push({stage:'tips',v:'D',level:20,me,ai:foes[i%8],seed:90000+x*100+i,rules:k%2?'fast':'std',giao:k>>1,playstyle,paddle});
+  }
+  continue;
+ }
  for(let i=0;i<8;i++){
  const ai=foes[i],seed=80000+x*100+i;
  for(const playstyle of ['allcourt','banger','dinker','speedster'])for(const paddle of ['balanced','power','control'])

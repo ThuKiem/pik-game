@@ -87,3 +87,13 @@ $env:OUT='docs/loi-choi-9.jsonl'
 $env:WORKERS=7
 node scripts/mr-pick.mjs
 ```
+
+Đợt 2 đối chiếu gợi ý đang hiển thị với bộ chuẩn trong 272 trận seed mới. Mr.Pick chỉ chạy một bộ vì trùng chuẩn. Không sửa bảng lcTips giữa chừng. Dùng PowerShell mới như trên.
+```powershell
+$env:LOCKER='tips'
+$env:OUT='docs/loi-choi-tips.jsonl'
+$env:WORKERS=4
+node scripts/mr-pick.mjs
+node scripts/bao-cao-loi-choi.mjs
+```
+Khi đủ 864 và 272 dòng, lưu stdout của lệnh cuối thành docs/loi-choi-9.md. Nếu chưa đủ, lệnh báo số trận và tiến độ từng nhân vật.
