@@ -6,12 +6,14 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync('site/index.html', 'utf8');
 const doan = (a, b) => { const i = html.indexOf(a), j = html.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return html.slice(i, j); };
-const MA = [doan('const ACC_KEYS=', '\n'), doan('const ACC_LOCAL3D=', '\n'), doan('const accSaveSync=', '\n'),
-  doan('function accSnap(){', 'function accReload('), doan('async function accPull(', '// ---------- giao diện ----------')].join('\n');
+const MA = [doan('const ACC_KEYS=', '\n'), doan('const ACC_LOCAL3D=', '\n'), doan('const ACC_WT=', '\n'), doan('const accChu=', '\n'), doan('const accSaveSync=', '\n'), doan('const accSaveS=', '\n'),
+  doan('async function accSignOut(', 'async function accDelete('), doan('function accSnap(){', '// Khóa ghi tới lúc tải lại trang'), doan('async function accPull(', '// ---------- giao diện ----------')].join('\n');
 const nhip = () => new Promise(r => setTimeout(r, 0));
 const J = JSON.stringify;
 
-function may({local = {}, uid = 'A', sync = null, bang = {}} = {}) {
+// cua: lịch sử đang mở trên máy là của ai (mặc định là của người đang đăng nhập; null = lịch sử khách)
+function may({local = {}, uid = 'A', sync = null, bang = {}, cua = uid, meta = {}} = {}) {
+  if (cua) local = {...local, pik_luu_cua: cua};
   const mem = new Map(Object.entries(local).map(([k, v]) => [k, J(v)]));
   const store = {getItem: k => mem.get(k) ?? null, setItem(k, v) { mem.set(k, String(v)); ctx.store.onset?.(k); }, removeItem(k) { mem.delete(k); }};
   const S = {bang, giu: null, goi: [], mat: false, gio: 100};
@@ -20,9 +22,10 @@ function may({local = {}, uid = 'A', sync = null, bang = {}} = {}) {
   const ctx = {
     store, Storage, on, console, setTimeout: () => 1, clearTimeout() {}, prefs: {name: 'T'}, savePrefs() {}, HASH: '',
     LS: {get(k, d) { const v = store.getItem(k); return v ? JSON.parse(v) : d; }, set(k, v) { store.setItem(k, J(v)); }},
-    ACC: {s: uid ? {uid, meta: {}} : null, sync, applying: false, cloud: null, st: '', view: 'me'},
+    ACC: {s: uid ? {uid, meta} : null, sync, applying: false, khoa: false, st: '', view: 'me'},
     document: {addEventListener(t, f) { on[t] = f; }}, $: () => ({hidden: false}), show() {}, renderAcc() {}, accHomeBtn() {},
     walAttach() {}, walOpen: async () => {}, walFlush: async () => {}, accReload() { ctx.taiLai = (ctx.taiLai || 0) + 1; },
+    ACC_SB: '', ACC_KEY: '', fetch: async () => ({}),
     DIFF: {}, TOUR_ROUNDS: [], loiGhi() {},
     async accFetch(p, o = {}) {
       const s = ctx.ACC.s; if (!s) throw Object.assign(Error('Phiên đăng nhập đã hết.'), {status: 401});
@@ -35,7 +38,7 @@ function may({local = {}, uid = 'A', sync = null, bang = {}} = {}) {
       r = JSON.parse(J(r)); if (S.giu) await S.giu; return r;
     },
   };
-  vm.runInNewContext(MA + '\nObject.assign(this,{accPush,accPull,accAfterLogin,accDirty,accSnap,accApply});', ctx);
+  vm.runInNewContext(MA + '\nObject.assign(this,{accPush,accPull,accAfterLogin,accDirty,accSnap,accApply,accSignOut,accGopHo,accVeKhach,accCho});', ctx);
   ctx.store.onset = k => { if (ctx.ACC && /^pik_(cups|wins|hoc_vien|items)$|^pik3d$/.test(k)) ctx.accDirty(); };
   return {ctx, S, mem};
 }
@@ -82,10 +85,63 @@ test('mất mạng khi lưu: giữ cờ chưa lưu, mở lại thì lưu', async
   S.mat = false; await ctx.accAfterLogin(true); assert.equal(S.bang.A.data.pik_wins, 4);
 });
 
-test('hai máy có tiến độ khác nhau: hỏi người chơi, không tự ghi đè bên nào', async () => {
-  const {ctx, S} = may({local: {pik_wins: 4}, sync: {uid: 'A', at: 't1', dirty: true}, bang: {A: {data: {pik_wins: 7}, updated_at: 't2'}}});
-  await ctx.accAfterLogin(true);
-  assert.equal(ctx.ACC.view, 'pick'); assert.equal(ctx.LS.get('pik_wins'), 4); assert.equal(S.bang.A.data.pik_wins, 7);
+test('cùng tài khoản chơi trên hai máy khi mất mạng: gộp, không hỏi, không mất cúp hay đồ', async () => {
+  const {ctx, S} = may({local: {pik_wins: 4, pik_items: ['a', 'b'], pik_cups: {easy: 2, mid: 0}, pik_looks: {moon: 1}}, sync: {uid: 'A', at: 't1', dirty: true},
+    bang: {A: {data: {pik_wins: 7, pik_items: ['a', 'c'], pik_cups: {easy: 1, mid: 3}, pik_looks: {moon: 2}}, updated_at: 't2'}}});
+  await ctx.accAfterLogin(true); assert.equal(ctx.taiLai, 1); assert.notEqual(ctx.ACC.view, 'pick');
+  const d = () => JSON.parse(J(ctx.accSnap()));
+  assert.deepEqual(d(), {pik_items: ['a', 'c', 'b'], pik_looks: {moon: 2}, pik_cups: {easy: 2, mid: 3}, pik_wins: 7});
+  await ctx.accAfterLogin(true); assert.deepEqual(S.bang.A.data, d()); assert.equal(ctx.ACC.sync.dirty, false);
+});
+
+test('khách đăng nhập tài khoản có sẵn: mở lịch sử tài khoản, lịch sử khách cất riêng, đăng xuất thì có lại', async () => {
+  const khach = {pik_wins: 5, pik_items: ['mu-khach'], pik3d: {name: 'Khách', drills: {}}};
+  const {ctx, S, mem} = may({local: khach, cua: null, bang: {A: {data: {pik_wins: 40, pik3d: {name: 'Trung'}}, updated_at: 't1'}}});
+  await ctx.accAfterLogin(); const d = () => JSON.parse(J(ctx.accSnap()));
+  assert.deepEqual(d(), {pik3d: {name: 'Trung'}, pik_wins: 40}); assert.equal(ctx.taiLai, 1);
+  assert.deepEqual(S.bang.A.data, {pik_wins: 40, pik3d: {name: 'Trung'}}, 'tiến độ khách không lên tài khoản');
+  ctx.LS.set('pik_wins', 41); await ctx.accSignOut();
+  assert.equal(S.bang.A.data.pik_wins, 41); assert.deepEqual(d(), khach); assert.equal(mem.has('pik_luu_cua'), false);
+  // khách chơi tiếp: không gửi gì; đăng nhập lại thì tài khoản không dính phần của khách
+  const n = S.goi.length; ctx.LS.set('pik_wins', 6); await ctx.accPush(); assert.equal(S.goi.length, n);
+  ctx.ACC.s = {uid: 'A', meta: {}}; await ctx.accAfterLogin(); assert.equal(ctx.LS.get('pik_wins'), 41);
+  await ctx.accSignOut(); assert.equal(ctx.LS.get('pik_wins'), 6);
+});
+
+test('chưa tải được tiến độ tài khoản (mất mạng): vẫn là lịch sử khách, không gửi nhầm lên tài khoản', async () => {
+  const {ctx, S} = may({local: {pik_wins: 5}, cua: null, bang: {A: {data: {pik_wins: 40}, updated_at: 't1'}}});
+  S.mat = true; await ctx.accAfterLogin(); assert.equal(ctx.LS.get('pik_wins'), 5);
+  ctx.LS.set('pik_wins', 6); S.mat = false; await ctx.accPush(); assert.equal(S.bang.A.data.pik_wins, 40);
+  await ctx.accAfterLogin(); assert.equal(ctx.LS.get('pik_wins'), 40); await ctx.accSignOut(); assert.equal(ctx.LS.get('pik_wins'), 6);
+});
+
+test('đăng xuất khi mất mạng: phần chưa gửi được giữ lại và vào tài khoản ở lần đăng nhập sau', async () => {
+  const {ctx, S} = may({local: {pik_wins: 9, pik_items: ['x']}, sync: {uid: 'A', at: 't1', dirty: true}, bang: {A: {data: {pik_wins: 7}, updated_at: 't1'}}});
+  S.mat = true; await ctx.accSignOut(); assert.equal(ctx.LS.get('pik_wins', 0), 0); assert.equal(S.bang.A.data.pik_wins, 7);
+  S.mat = false; ctx.ACC.s = {uid: 'A', meta: {}}; await ctx.accAfterLogin(); assert.equal(ctx.LS.get('pik_wins'), 9);
+  await ctx.accAfterLogin(true); assert.equal(S.bang.A.data.pik_wins, 9); assert.deepEqual(S.bang.A.data.pik_items, ['x']); assert.deepEqual(ctx.LS.get('pik_luu_cho'), {});
+});
+
+test('tài khoản mới nhận tiến độ khách đúng một lần; tài khoản mới thứ hai trên cùng máy bắt đầu trống', async () => {
+  const {ctx, S} = may({local: {pik_wins: 5, 'pik_wt_v1:guest': {ev: {hcm: {best: 3}}}, pik3d: {name: 'An', ctl: 'shot', drills: {x: 3}}}, cua: null});
+  await ctx.accAfterLogin(); assert.equal(S.bang.A.data.pik_wins, 5); assert.equal(S.bang.A.data.pik_wt.ev.hcm.best, 3); assert.equal(ctx.taiLai, undefined);
+  await ctx.accSignOut(); assert.equal(ctx.LS.get('pik_wins'), 5);
+  ctx.ACC.s = {uid: 'B', meta: {name: 'Bình'}}; await ctx.accAfterLogin(); await ctx.accAfterLogin(true);
+  assert.deepEqual(S.bang.B.data, {pik3d: {ctl: 'shot', name: 'Bình'}}); assert.equal(S.bang.A.data.pik_wins, 5);
+});
+
+test('World Tour theo tài khoản: đưa phần có sẵn trên máy lên, máy khác nhận được, không xóa khi hồ sơ cũ chưa có', async () => {
+  const wt = {ev: {hcm: {best: 4, titles: 1}}, mas: {}, run: {}, used: ['t1']};
+  const a = may({local: {pik_wins: 1, 'pik_wt_v1:u:A': wt}, sync: {uid: 'A', at: 't1', dirty: false}, bang: {A: {data: {pik_wins: 1}, updated_at: 't1'}}});
+  await a.ctx.accAfterLogin(true); assert.deepEqual(a.S.bang.A.data.pik_wt, wt);
+  const b = may({local: {}, cua: null, bang: a.S.bang}); await b.ctx.accAfterLogin(); assert.deepEqual(b.ctx.LS.get('pik_wt_v1:u:A'), wt);
+  const g = JSON.parse(J(a.ctx.accGopHo({pik_wt: wt}, {pik_wt: {ev: {hcm: {best: 6, titles: 0}, dn: {best: 1}}, mas: {}, run: {dn: 1}, used: ['t2']}})));
+  assert.deepEqual(g.pik_wt, {ev: {hcm: {best: 6, titles: 1}, dn: {best: 1}}, mas: {}, run: {dn: 1}, used: ['t2', 't1']});
+});
+
+test('mở game khi hai bên giống nhau: máy chủ trả khóa theo thứ tự khác cũng không gửi lại, không tải lại trang', async () => {
+  const {ctx, S} = may({local: {pik3d: {name: 'T', me: 'su'}, pik_wins: 2}, sync: {uid: 'A', at: 't0', dirty: false}, bang: {A: {data: {pik_wins: 2, pik3d: {me: 'su', name: 'T'}}, updated_at: 't9'}}});
+  await ctx.accAfterLogin(true); assert.equal(ctx.taiLai, undefined); assert.equal(S.goi.filter(x => x.body).length, 0); assert.equal(ctx.ACC.sync.at, 't9');
 });
 
 test('nâng từ v.196: mọi khóa cũ còn nguyên qua một vòng lưu và tải; thiếu khóa mới không lỗi', async () => {
