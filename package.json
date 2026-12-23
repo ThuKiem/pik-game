@@ -10,7 +10,7 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "node --test src/game.test.cjs \"packages/shared/test/*.test.mjs\" \"supabase/test/*.test.cjs\" && npm test -w @pik/server",
     "check:shared": "node scripts/check-shared-build.mjs",
-    "test:db": "node --test supabase/test/vi-sao.test.mjs supabase/test/xep-hang.test.mjs supabase/test/ve-vao-tran.test.mjs supabase/test/mua-xep-hang.test.mjs supabase/test/cua-hang.test.mjs supabase/test/nhiem-vu-pass.test.mjs supabase/test/danh-doi.test.mjs supabase/test/tich-hop-tran.test.mjs",
+    "test:db": "node --test supabase/test/vi-sao.test.mjs supabase/test/xep-hang.test.mjs supabase/test/ve-vao-tran.test.mjs supabase/test/mua-xep-hang.test.mjs supabase/test/cua-hang.test.mjs supabase/test/xoa-tai-khoan.test.mjs supabase/test/nhiem-vu-pass.test.mjs supabase/test/danh-doi.test.mjs supabase/test/tich-hop-tran.test.mjs",
     "start:server": "npm start -w @pik/server",
     "check:shot": "node scripts/compare-shot-v83.mjs"
   },
