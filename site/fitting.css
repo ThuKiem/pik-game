@@ -498,7 +498,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  #locker .lc>.lc-note{grid-column:1/-1}
 }
 
-/* Hai hàng ô đồ hai bên nhân vật. Hàng đứng trên nền cỏ, ô cùng kiểu thẻ món: hình trên nền kem, tên dưới. */
+/* Hai hàng ô đồ hai bên nhân vật (Trung 24/12): hình món phủ kín cả ô, tên nằm trên dải tối ở mép dưới. */
 #locker.sp-sub .lk-hero .lk-o{
  position:absolute;z-index:2;top:5px;bottom:57px;display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,1.8cqh,14px);
  width:clamp(68px,18cqw,108px)
@@ -506,17 +506,18 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker .lk-o.trai{left:6px}
 #locker .lk-o.phai{right:6px}
 #locker.sp-sub .lk-hero .lk-o button{
- flex:1 1 0;min-height:40px;max-height:calc(clamp(68px,18cqw,108px)/1.32 + 14px);width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;
- border:1.5px solid #ffffff40;border-radius:11px;background:#0b1c36d6;color:#fff;box-shadow:none
+ position:relative;container-type:size;overflow:hidden;flex:1 1 0;min-height:40px;max-height:calc(clamp(68px,18cqw,108px)/1.2);width:100%;min-width:0;padding:0;
+ border:2px solid #fdf8ea;border-radius:11px;background:#0b1c36d6;color:#fff;box-shadow:0 1px 4px #0b1c3666
 }
-#locker .lk-o .wd-art{flex:1 1 0;min-height:0;width:100%;max-width:none;border-radius:7px;background-color:#fdf8ea;background-repeat:no-repeat;aspect-ratio:auto}
-#locker .lk-o .wd-art:not(.cong){flex:0 1 auto;height:calc(100% - 15px);width:auto;max-width:100%;aspect-ratio:1.32}
-#locker .lk-o .wd-art.hinh{position:relative;overflow:hidden}
-#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:2px;box-sizing:border-box}
-#locker .lk-o .ten{flex:none;max-width:100%;font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;white-space:nowrap}
-#locker.sp-sub .lk-hero .lk-o button.trong{border-style:dashed;background:#0b1c369c}
-#locker .lk-o .cong{background:linear-gradient(#a9bfdc,#a9bfdc) center/14px 2px no-repeat,linear-gradient(#a9bfdc,#a9bfdc) center/2px 14px no-repeat}
-#locker.sp-sub .lk-hero .lk-o button.chon{border-color:var(--nut-chanh);box-shadow:0 0 0 1px var(--nut-chanh)}
+/* Ảnh món có sẵn nền và bệ, phải giữ tỷ lệ 1,32: phóng cho kín ô, thừa thì cắt đều hai bên hoặc cắt phần bệ ở dưới. */
+#locker .lk-o .wd-art{position:absolute;top:0;left:50%;width:max(100cqw,132cqh);max-width:none;aspect-ratio:1.32;transform:translateX(-50%);background-color:#fdf8ea;background-repeat:no-repeat}
+#locker .lk-o .wd-art:is(.hinh,.cong){inset:0;width:auto;aspect-ratio:auto;transform:none}
+#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 17px);object-fit:contain}
+#locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:5px 0 2px;background:linear-gradient(#0b1c3600,#0b1c36e0 5px);font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
+#locker.sp-sub .lk-hero .lk-o button.trong{border:1.5px dashed #ffffff73;background:#0b1c369c;box-shadow:none}
+#locker .lk-o .trong .ten{background:none}
+#locker .lk-o .cong{background:linear-gradient(#a9bfdc,#a9bfdc) 50% calc(50% - 7px)/14px 2px no-repeat,linear-gradient(#a9bfdc,#a9bfdc) 50% calc(50% - 7px)/2px 14px no-repeat}
+#locker.sp-sub .lk-hero .lk-o button.chon{border-color:var(--nut-chanh);box-shadow:0 0 0 1.5px var(--nut-chanh)}
 #locker.sp-sub .lk-hero .lk-o button.trying{border:2px dashed #6fe3ff;background:#0f4460}
 #locker.sp-sub .lk-hero .lk-o button:focus-visible{outline:3px solid #80e6eb;outline-offset:1px}
 /* Nhân vật nằm giữa hai hàng, không bị ô che */
