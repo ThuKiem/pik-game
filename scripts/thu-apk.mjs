@@ -11,6 +11,8 @@ const ghi = (ten, dat, them = '') => { kq.push(`| ${ten} | ${dat ? 'đạt' : '*
 const pid = () => { try { return sh('pidof', GOI); } catch { return ''; } };
 const mo = () => sh('am', 'start', '-W', '-n', GOI + '/.MainActivity');
 const hienTruoc = () => /mCurrentFocus=.*dev\.pages\.pikgame|topResumedActivity=.*dev\.pages\.pikgame|mResumedActivity.*dev\.pages\.pikgame/.test(sh('dumpsys', 'activity', 'activities') + sh('dumpsys', 'window', 'windows'));
+// trạng thái thật của màn ứng dụng: chỉ khi STOPPED thì Android mới báo đã xuống nền
+const trangThai = () => { const d = sh('dumpsys', 'activity', 'activities'); return [...d.matchAll(/\* Hist[^\n]*dev\.pages\.pikgame[\s\S]*?\bstate=(\w+)/g)].map(m => m[1]).join(','); };
 let ws, so = 0; const doi = new Map(), loiTrang = [];
 async function noi(ms = 90000) {
   try { ws?.close(); } catch {} const het = Date.now() + ms;
@@ -50,8 +52,8 @@ else {
   sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); await ngu(5000);
   ghi('Xoay ngang trong trận', await js('innerWidth>innerHeight'), await js('innerWidth+"×"+innerHeight')); anh('3-ngang'); sh('settings', 'put', 'system', 'user_rotation', '0'); await ngu(4000);
   ghi('Xoay dọc lại', await js('innerWidth<innerHeight'));
-  const p0 = pid(); sh('input', 'keyevent', 'KEYCODE_HOME'); for (let i = 0; i < 20 && hienTruoc(); i++) await ngu(500); const nenThat = !hienTruoc(); await ngu(3000); mo(); await noi(); await ngu(1500); const dung = `!!document.querySelector('#pause')&&!document.querySelector('#pause').hidden`;
-  ghi('Xuống nền thì trận tạm dừng, quay lại còn nguyên trận', await js(`!document.querySelector('#hud').hidden||${dung}`) && await cho(dung, 5000), (nenThat ? '' : 'máy ảo chưa cho ứng dụng xuống nền ') + (pid() === p0 ? '' : 'tiến trình đã đổi ') + await tt()); anh('4-tam-dung');
+  const p0 = pid(); sh('input', 'keyevent', 'KEYCODE_HOME'); for (let i = 0; i < 20 && hienTruoc(); i++) await ngu(500); let tt0 = ''; for (let i = 0; i < 60; i++) { tt0 = trangThai(); if (/STOPPED/.test(tt0)) break; await ngu(500); } const nenThat = /STOPPED/.test(tt0); await ngu(1000); const lucNen = await tt(); mo(); await noi(); await ngu(1500); const dung = `!!document.querySelector('#pause')&&!document.querySelector('#pause').hidden`;
+  ghi('Xuống nền thì trận tạm dừng, quay lại còn nguyên trận', await js(`!document.querySelector('#hud').hidden||${dung}`) && await cho(dung, 5000), (nenThat ? 'lúc ở nền ' + lucNen + ' · khi về ' : 'máy ảo chưa dừng ứng dụng (' + tt0 + ') ') + (pid() === p0 ? '' : 'tiến trình đã đổi ') + await tt()); anh('4-tam-dung');
   const cu0 = pid(); sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(2500); ghi('Quay lại trong trận không tắt ứng dụng', pid() === cu0 && hienTruoc());
   sh('am', 'force-stop', GOI); mo(); await noi(); await cho(SANH); await ngu(2500);
   await cham('#hMe'); const con = await cho(`!document.querySelector('#pick').hidden`, 15000); await ngu(1000); sh('input', 'keyevent', 'KEYCODE_BACK'); const ve = await cho(SANH, 15000); ghi('Màn con: Quay lại về Sảnh', con && ve && hienTruoc(), con && ve ? '' : `mở màn con ${con} ` + await tt());
