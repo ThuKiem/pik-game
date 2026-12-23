@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 54596819,
+ "byte": 54596854,
  "so_tep": 409,
- "bam_ds": "983e8230c2872b1b",
+ "bam_ds": "02d866bb8844905f",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["cosmetics-3d.mjs",19435,"678ed9d953cfd1de"],
@@ -312,7 +312,7 @@
   ["drills/slice.webp",11312,"4c3eb1782b26795a"],
   ["drills/smash.webp",10102,"e99e4c65ab310a09"],
   ["drills/volley.webp",10876,"33c7f27457b14f62"],
-  ["fitting.css",37175,"bc86d664f7d895ab"],
+  ["fitting.css",37210,"83b7d02c14b3b109"],
   ["fonts/be-vietnam-pro-latin-500-normal.woff2",21892,"b621f77d35f77702"],
   ["fonts/be-vietnam-pro-latin-700-normal.woff2",22152,"a193dd87699bd2e1"],
   ["fonts/be-vietnam-pro-latin-800-normal.woff2",22320,"7c5d0871188c0933"],

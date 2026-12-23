@@ -295,7 +295,7 @@ main:has(#fitArt) nav button[aria-pressed=true],#locker.sp-sub.scr .lk-tabs butt
 #locker.sp-sub .lk-tabs button[aria-checked=true],main:has(#fitArt) nav button[aria-pressed=true]{font-weight:700}
 #locker.sp-sub.scr .lk-panel{border:0;border-radius:0;background:none;box-shadow:none;padding:4px 0 0}
 #locker .wd .wd-filter{background:#091934}
-/* Lọc: viên thuốc, đang bật thì viền chanh */
+/* Lọc: bo góc nhẹ 12px như thẻ món (Trung 24/12), đang bật thì viền chanh */
 #locker .wd :is(.wd-sets button,.wd-filter select),main:has(#fitArt) #tools :is(input,select){
  border:1px solid var(--nut-vien);border-radius:12px;background-color:var(--nut);color:var(--nut-chu);box-shadow:none;
  font:600 13px/1.25 "Be Vietnam Pro",sans-serif
@@ -527,3 +527,12 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 /* Khung cao hơn để bốn ô mỗi hàng đủ lớn để bấm */
 #locker.sp-sub>.col{grid-template-rows:auto clamp(232px,37%,470px) minmax(0,1fr)}
 @media(orientation:landscape),(min-width:900px){#locker.sp-sub>.col{grid-template-rows:auto minmax(0,1fr)}}
+
+/* Nút chuyển màn (Trung 24/12): màn ngang hiện cả biểu tượng và tên, màn dọc chỉ biểu tượng. */
+@media(orientation:landscape),(min-width:900px){
+ main:has(#fitArt) #locker:not([hidden]),#locker #lkToShop{
+  width:auto;padding:0 14px 0 10px;gap:7px;border:1px solid var(--nut-vien);border-radius:12px;background:var(--nut);
+  font:700 14px/1 "Be Vietnam Pro",sans-serif
+ }
+ header #locker span,#locker #lkToShop span{display:inline;color:#fff}
+}
