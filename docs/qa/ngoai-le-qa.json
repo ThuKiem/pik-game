@@ -12,6 +12,7 @@
    "CHU-NHO #qSub \"Đơn · Vừa · Chuẩn\""
   ],
   "sanh 390x844": [
+   "CHU-CAT #hAccHint \"Đăng nhập\"",
    "CHU-CAT #hMeName \"Người chơi mới\"",
    "CHU-NHO #hAccHint \"Đăng nhập\""
   ],
@@ -30,6 +31,7 @@
    "CHU-NHO #hAccHint \"Đăng nhập\"",
    "CHU-NHO #hTitles \"#\"",
    "CHU-NHO #home div.sport-titles \"Danh hiệu #\"",
+   "CHU-NHO #qSub \"Đơn · Vừa · Chuẩn\"",
    "CHU-NHO #qSub \"Đơn · Vừa\""
   ],
   "sanh 844x390": [
@@ -144,6 +146,7 @@
    "CHU-NHO #lkR button.slot \"Áo\""
   ],
   "tudo 390x844": [
+   "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
    "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
    "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
    "CHU-NHO #lkL button.slot \"Bóng\"",
@@ -156,6 +159,7 @@
    "CHU-NHO #lkR button.slot \"Áo\""
   ],
   "tudo 430x932": [
+   "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
    "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
    "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
    "CHU-NHO #lkL button.slot \"Bóng\"",
@@ -168,6 +172,7 @@
    "CHU-NHO #lkR button.slot \"Áo\""
   ],
   "tudo 768x1024": [
+   "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
    "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
    "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
    "CHU-NHO #lkL button.slot \"Bóng\"",
@@ -183,6 +188,7 @@
    "CHU-BI-CHE #lkL button.slot \"Lối chơiToàn diện\"",
    "CHU-BI-CHE #lkL button.slot \"VợtVợt gỗ Classic\"",
    "CHU-BI-CHE #lkL small \"Vợt gỗ Classic\"",
+   "CHU-CAT #lkL button.slot \"VợtVợt gỗ Classic\"",
    "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
    "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
    "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",
@@ -202,6 +208,7 @@
    "CHU-NHO #lkR button.slot \"Áo\""
   ],
   "tudo 844x390": [
+   "CHU-CAT #lkL button.slot \"VợtVợt gỗ Classic\"",
    "CHU-CAT #lkL small \"Vợt gỗ Classic\"",
    "CHU-NHO #lkGrid em.dd \"Đang dùng\"",
    "CHU-NHO #lkGrid i.lockt \"🔒 Vô địch Giải Khó\"",

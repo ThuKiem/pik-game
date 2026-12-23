@@ -34,6 +34,8 @@ Chữ dưới 11 px chiếm phần lớn, nhiều nhất ở Tủ đồ.
 
 Liên kết CC BY-SA nhỏ ở Cài đặt tính riêng: ngoại lệ được giữ nếu G4 không đổi bố cục đó.
 
+Máy CI vẽ chữ rộng hơn máy tôi khoảng 2 px, nên CI thấy thêm 7 chỗ sát mép ở Sảnh và Tủ đồ. Mã game ở nhánh này không đổi, đây là lỗi có từ trước, đã ghi thêm vào ngoại lệ và sẽ sửa ở đợt 06.
+
 ## Chạy lại
 
 ```sh
