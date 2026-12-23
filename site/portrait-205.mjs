@@ -12,6 +12,9 @@ const anchors={
  ian:[43,202,99,158,225,159,165,76],kens:[40,205,91,166,229,160,167,77],
  minh:[42,199,91,151,227,146,161,68],lan:[42,194,90,147,230,151,163,69]
 };
+// Trục thân (trung bình đầu, eo, hai chân) theo bề ngang tranh. Vợt chìa sang trái nên thân lệch phải;
+// khung vẽ được nới bên phải để trục này nằm đúng giữa khung ở Tủ đồ và Cửa hàng.
+const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.661,kens:.645,minh:.611,lan:.654};
 const kits={
  'bo-san-co-co-dien':['#fffceb','#f9f7ef','#177652'],'bo-neon-dem':['#122453','#14234b','#60fcf9'],
  'bo-pho-den-long':['#ee3932','#9e1722','#ffd676'],'bo-cipu':['#135fca','#f6faff','#f9bd36'],
@@ -59,7 +62,7 @@ export async function portrait(canvas,key,items={},base={}){
   (items.vet||items.bong||items.cham)&&image('shop/mon-4.webp'),
   (items.mung||items.sticker||items.intro||items.giao)&&image('shop/mon-5.webp')]);
  if(pending.get(canvas)!==signature||!art)return;
- const w=canvas.width=art.naturalWidth,h=canvas.height=art.naturalHeight;
+ const w=art.naturalWidth,h=canvas.height=art.naturalHeight;canvas.width=Math.round(w*2*truc[key]);
  const c=canvas.getContext('2d',{willReadFrequently:true});
  const kit=kits[items.bo],palette=[kit?.[0]||base.shirt,kit?.[1]||base.bottom,giay?!phanGiay&&mauGiay[giay]:base.shoes];
  if(mask&&palette.some(Boolean)){
@@ -76,7 +79,7 @@ export async function portrait(canvas,key,items={},base={}){
   const pixels=c.getImageData(0,0,w,h);paintShoe(pixels.data,w,g.getImageData(0,0,o.width,o.height),key,giay);c.putImageData(pixels,0,0);
  }
  const n=paddles.indexOf(items.vot);
- if(pad&&n>=0)paintPaddle(c,key,pad,n);
+ if(pad&&n>=0)paintPaddle(c,key,pad,n,w);
  c.scale(w/250,h/320);
  const [px,py,lx,ly,rx,ry,cx,cy]=anchors[key];
  function cell(sheet,n,x,y,size){

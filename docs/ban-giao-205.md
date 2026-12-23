@@ -9,13 +9,18 @@ Cập nhật 23/12/2026, tối. Trung yêu cầu chuyển toàn bộ việc này
 git -c core.autocrlf=false clone --branch claude/giao-dien-tu-do-cua-hang-j2yoyp https://github.com/ThuKiem/pik-game.git pik-205
 ```
 
-## Giày, nút chuyển màn, nút Sao (24/12) · đã gộp ở PR #235, viền Sao ở PR #237 chưa gộp
+## Nhân vật vào giữa, ô đồ đồng nhất (24/12) · PR #238, chưa gộp
+
+- **Nhân vật giữa khung** ở Tủ đồ và Cửa hàng: tranh gốc có vợt chìa trái nên thân lệch phải. `truc` trong `portrait-205.mjs` ghi trục thân của tám nhân vật, khung vẽ nới bên phải để trục nằm đúng giữa. Đổi tranh toàn thân thì đo lại (trung bình đầu, eo, hai chân). `paintPaddle` nhận thêm bề ngang tranh vì khung vẽ rộng hơn tranh.
+- **Ô đồ hai bên** cùng kiểu ở Ngoại hình, Vật phẩm, Lối chơi: ô trống nền đặc, viền dày bằng ô có đồ, chữ cùng hàng. Vợt luôn ở ô thứ hai, Giày ở ô thứ ba bên trái (Vật phẩm và Lối chơi đổi chỗ Bóng với Giày).
+
+## Giày, nút chuyển màn, nút Sao (24/12) · đã gộp ở PR #235 và #237, bản chính v.237
 
 Trung yêu cầu, cùng nhánh `claude/giao-dien-tu-do-cua-hang-j2yoyp`, dựng từ bản chính v.234.
 
 - **Giày trên nhân vật khớp ảnh món:** trước đây cả đôi bị nhuộm một màu. Nay `scripts/tach-phan-giay.py` (numpy, pillow) tách giày của tám tranh toàn thân thành thân, cổ, lưỡi, dây, đế giữa, đế ngoài, gót, vòm, ghi `site/full/<nhân vật>-g.png` (R là phần, G là độ sáng, B là chân). `site/portrait-shoe.mjs` có bảng màu và họa tiết cho tám đôi (bốn đôi đang bán, bốn đôi ẩn), `paintShoe` tô, `mauGiay` là một màu dự phòng khi thiếu tệp phần. Đổi tranh toàn thân của nhân vật nào thì chạy lại script và chép bảng `O` nó in ra. Giày Vật phẩm và màu cũ đã phối vẫn vẽ như trước. Giày trong trận (`cosmetics-3d.mjs`) vốn nhiều màu, không đổi.
 - **Nút theo sảnh:** `site/nut-sanh.css` giữ một bộ biến màu, `sport-b.css` ngoài sảnh đọc cùng biến. Dùng `class="nut-sanh tudo | shop | sao"`. Nút Cửa hàng ở Tủ đồ và Tủ đồ ở Cửa hàng dùng kiểu này: màn ngang có chữ, màn dọc chỉ biểu tượng.
-- **Nút Sao:** cùng khung xiên, viền xanh đậm `#1b4170` gần màu chủ đạo của game (Trung chọn, PR #237; #235 là xanh sáng hơn), ở năm chỗ: sảnh `#hStar`, Tủ đồ `#lkWal`, Cửa hàng `#bal`, Phần thưởng `#bal`, hồ sơ Xếp hạng `.xhBalance`. Màn mới hiện số Sao thì dùng lại `nut-sanh sao` và `data-sao`.
+- **Nút Sao:** cùng khung xiên, viền xanh dương sáng `#3f9dff`, nổi ngang hai nút kia (Trung chọn ở PR #238, sau khi thử `#1f63c8` ở #235 và `#1b4170` ở #237), ở năm chỗ: sảnh `#hStar`, Tủ đồ `#lkWal`, Cửa hàng `#bal`, Phần thưởng `#bal`, hồ sơ Xếp hạng `.xhBalance`. Màn mới hiện số Sao thì dùng lại `nut-sanh sao` và `data-sao`.
 - **Tiêu đề** Tủ đồ và Cửa hàng: đã thử căn giữa, Trung chọn lại căn trái như cũ.
 - **Chữ ô lọc:** "Chọn loại" ở Tủ đồ và Cửa hàng, "Trạng thái" ở Tủ đồ. Chọn lại dòng này là bỏ lọc. Ô trạng thái ở Cửa hàng vẫn ghi "Tất cả".
 - **Xem thử:** `scripts/tu-do/xem-dam-may/` thêm màn sanh, thuong, xh, `&sao=123456`, `mon_<id>` và trang `giay.html` so ảnh món với giày trên nhân vật.
