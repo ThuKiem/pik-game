@@ -84,7 +84,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-map .pin span{position:absolute;right:88%;white-space:nowrap;padding:4px 10px;border-radius:9px;background:linear-gradient(180deg,#fff,#e8f4ff);color:var(--ink);border:1px solid #fff;box-shadow:0 2px 6px #0b2a5540;font:700 13px "Be Vietnam Pro",sans-serif}
 .wt-map.world .pin span{right:auto;left:50%;top:94%;translate:-50% 0;font-size:12px;padding:2px 8px;background:#ffffffe6}
 .wt-map.world .pin[data-event=singapore-open] span{left:auto;right:100%;top:50%;translate:0 -50%}
-.wt-map.world .pin:not([data-event=singapore-open]) span{top:auto;bottom:94%}
+.wt-map.world .pin:not([data-event=singapore-open]) span{top:auto;bottom:102%}
 .wt-map .pin[aria-pressed=true] i{width:clamp(30px,16cqh,40px);height:clamp(30px,16cqh,40px);border-radius:0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 2l5.2 11 12 1.4-8.9 8.3 2.4 11.9L20 28.7 9.3 34.6l2.4-11.9L2.8 14.4l12-1.4z' fill='%23f2462a' stroke='%23ffd55c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 3px 4px #7a1a0a66);padding-top:3px}
 .wt-map.world .pin[data-event=world-finals] span{translate:-64% 0}
 .wt-map.vn .pin[aria-pressed=true] span{right:96%}
