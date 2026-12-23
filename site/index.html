@@ -1652,6 +1652,7 @@ async function buildChar(key){
  model.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(left,up2,fwd)).invert();
  model.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(model,true),sz=box.getSize(new THREE.Vector3()),ctr=box.getCenter(new THREE.Vector3());
+ {const k=model.userData.khung;if(k){ctr.set(k[0],0,k[2]);box.min.y=k[1];sz.y=k[3]}} // đầu mới đổi khung bao: giữ tâm thân và chiều cao như mô hình gốc
  model.position.set(-ctr.x,-box.min.y,-ctr.z);const s=CH[key].h/sz.y;wrap.scale.setScalar(s);wrap.updateMatrixWorld(true);
  const order=[];B.Hips.traverse(o=>{if(o.isBone||nm.has(o)){if(isDauBone(o))return;if(!vrm||nm.has(o))order.push(o);o.userData.restQ=o.quaternion.clone();o.userData.restW=o.getWorldQuaternion(new THREE.Quaternion())}});
  const hp=B.Hips.parent;hp.updateMatrixWorld(true);
