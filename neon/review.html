@@ -1,0 +1,113 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIK! • Neon đêm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f2;color:#112e3d;font:15px system-ui}
+body{background:#f4f5f1;padding:2vw}main{max-width:1120px;margin:auto}
+header,nav,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between;padding:14px 0}header b{font:bold italic 34px Arial;letter-spacing:-2px}small{font-weight:750;letter-spacing:2px;font-size:11px}article{display:grid;grid-template-columns:1.4fr 1fr;gap:4%;margin:14px 0}
+section{position:relative;border-radius:26px;background:radial-gradient(ellipse at 52% 40%,#fff,#d8e6e7);overflow:hidden}
+canvas{width:100%;height:clamp(430px,68vh,770px);display:block;touch-action:none;cursor:grab}
+#msg{position:absolute;left:18px;top:14px;font-weight:700;max-width:80%;pointer-events:none}
+#view{justify-content:center}button{cursor:pointer;font:600 14px system-ui;border-radius:26px;border:1px solid #c9d3d5;padding:10px 14px;background:#fff;color:inherit}button:hover{border-color:#138575}button.on{background:#132d40;color:#83ffe0;border-color:#132d40}
+aside{padding:24px 0}h1{font-size:clamp(36px,4vw,56px);letter-spacing:-2px;margin:8px 0}h2{margin:0 0 6px;font-size:24px}p{line-height:1.55;color:#496471;margin:8px 0 18px}
+.card{border-radius:20px;background:linear-gradient(115deg,#132539,#17395c);color:white;padding:20px;margin:24px 0;position:relative;overflow:hidden}
+.card:after{content:'';position:absolute;width:130px;height:23px;background:#58e7bf;right:-32px;top:29px;transform:rotate(37deg);border-top:4px solid #fff;outline:3px solid #163d59;box-shadow:0 6px #5aeec9}
+.card div{margin-top:10px;color:#b6e7df}nav{margin:14px 0}input{width:100%;accent-color:#057e73}footer{font-size:13px;color:#48626d}
+@media(max-width:750px){article{display:block}canvas{height:46vh;min-height:300px}body{padding:12px}button{font-size:13px;padding:8px 11px}aside{padding:12px 0}aside>small,aside>p{display:none}h1{font-size:28px}.card{padding:12px 16px;margin:4px 0 14px}h2{font-size:18px}.card div{margin-top:4px}nav{margin:7px 0}#msg{font-size:12px;left:10px}}
+</style>
+<main>
+<header><b>PIK! <span style="color:#087866">Studio</span></b><small>BẢN DUYỆT　 /　 01</small></header>
+<nav id="people"></nav>
+<article><section><div id="msg" role="status"></div><canvas aria-label="Kéo ngang để xoay nhân vật"></canvas>
+<nav id="view"><button id="front">Trước</button><button id="back">Sau</button><button id="zoom">Phóng to</button><button id="compare">Đồ gốc</button></nav></section>
+<aside><small>TRANG PHỤC THI ĐẤU　 /　 01</small><h1>Neon đêm</h1>
+<p>Nền xanh mực, đường chéo bạc hà và số áo riêng trên lưng. Kéo ngang để xoay nhân vật.</p>
+<div class="card"><h2 id="name"></h2><div id="style"></div></div>
+<small>KIỂM TRA CHUYỂN ĐỘNG</small><nav id="moves"></nav>
+<div id="playback" hidden><input id="timeline" aria-label="Vị trí động tác" type="range" min="0" max="1000" value="0"><nav><button id="pause">Tạm dừng</button><button id="contact">Điểm chạm bóng</button></nav></div>
+</aside></article><footer><span>Thử ngoại tuyến · Giày, vợt và phụ kiện giữ nguyên.</span><span>Không thay đổi tài khoản hoặc kho đồ.</span></footer></main>
+<script type="importmap">IMPORTS</script>
+<script>window.onerror=m=>document.getElementById('msg').textContent=m;window.onunhandledrejection=e=>document.getElementById('msg').textContent=e.reason?.stack||e.reason</script>
+<script type=module>
+import * as THREE from 'three';
+import {GLTFLoader} from 'loader';
+import {VRMLoaderPlugin} from 'vrm';
+import {neon,fits} from 'neon';
+const data=DATA,models=MODELS;
+const scene=new THREE.Scene(),std=(color,roughness)=>new THREE.MeshStandardMaterial({color,roughness});
+ENGINE
+const $=id=>document.getElementById(id);
+const canvas=document.querySelector('canvas'),R=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true}),cam=new THREE.OrthographicCamera(-1,1,1,-1,.01,30);
+const sun=new THREE.DirectionalLight(0xfff8ed,1.6);sun.position.set(2,4,5);
+scene.add(sun,new THREE.HemisphereLight(0xffffff,0xc1d5ea,1.95));
+const actor=makeAthlete(0);
+let yaw=0,pose='',time=0,raw=false,zoom=1,serial=0;
+async function choose(key){
+ const n=++serial;
+ $('msg').textContent='Đang tải '+CH[key].name;
+ const c=await loadCharacter(key);
+ if(n!==serial)return;
+ if(actor.C)actor.holder.remove(actor.C.wrap);
+ actor.C=c;actor.holder.add(c.wrap);applyLook(c);
+ neon(c,!raw);setPose(pose);$('msg').textContent=raw?'Đồ gốc':'Neon đêm';
+ $('name').textContent='0'+(Object.keys(CH).indexOf(key)+1)+'   /   '+CH[key].name;
+ $('style').textContent=fits[key][4];
+ for(const b of $('people').children)b.classList.toggle('on',b.dataset.id===key);
+}
+function setPose(name){
+ pose=name;time=0;actor.mixer.stopAllAction();actor.cur=null;
+ if(name)play(actor,name,0);
+ else for(const b of actor.C.order){b.quaternion.copy(b.userData.restQ);if(b===actor.C.B.Hips)b.position.copy(actor.C.hipsRest).applyMatrix4(actor.C.hipsParentInv)}
+ if(!name && actor.C.vrm){actor.C.B.LeftArm.rotateZ(-.97);actor.C.B.RightArm.rotateZ(.97)}
+ draw();
+}
+function draw(){
+ const c=actor.C;if(!c)return;
+ const h=CH[c.key].h,r=.56*h/zoom,w=canvas.width/canvas.height;
+ actor.holder.rotation.y=yaw;
+ if(pose){actor.mixer.setTime(time);sync(actor)}
+ actor.holder.updateMatrixWorld(true);
+ cam.position.set(0,h*(zoom>1?.62:.5),5);cam.left=-r*w;cam.right=r*w;cam.top=r;cam.bottom=-r;cam.updateProjectionMatrix();
+ R.render(scene,cam);
+}
+function resize(){R.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()}
+resize();
+// START
+let playing=false,last=0,turn=0;
+function toggle(value){playing=value;$('pause').textContent=value?'Tạm dừng':'Phát tiếp'}
+function button(parent,id,label,click){
+ const b=document.createElement('button');b.dataset.id=id;b.textContent=label;b.onclick=click;$(parent).append(b);
+}
+for(const [key,c] of Object.entries(CH))button('people',key,c.name,()=>choose(key));
+for(const [id,label] of Object.entries({'':'Đứng',ready:'Sẵn sàng',run:'Chạy',forehand:'Thuận tay',backhand:'Trái tay',smash:'Đập bóng'})){
+ button('moves',id,label,()=>{
+   if(!actor.C)return;
+   setPose(id);toggle(!!id);
+   $('playback').hidden=!id;$('contact').hidden=!data.clips[id]?.hit;
+   for(const b of $('moves').children)b.classList.toggle('on',b.dataset.id===id);
+ });
+}
+$('moves').firstChild.classList.add('on');
+$('front').onclick=()=>{yaw=0;draw()};
+$('back').onclick=()=>{yaw=Math.PI;draw()};
+$('zoom').onclick=()=>{zoom=zoom===1?1.96:1;$('zoom').textContent=zoom===1?'Phóng to':'Toàn thân';draw()};
+$('compare').onclick=()=>{
+ if(!actor.C)return;
+ raw=!raw;neon(actor.C,!raw);$('compare').textContent=raw?'Thử Neon đêm':'Đồ gốc';$('msg').textContent=raw?'Đồ gốc':'Neon đêm';draw()
+};
+function scrub(v){toggle(false);time=v;$('timeline').value=v/clips[pose].duration*1000;draw()}
+$('pause').onclick=()=>toggle(!playing);
+$('timeline').oninput=e=>scrub(clips[pose].duration*e.target.value/1000);
+$('contact').onclick=()=>scrub(data.clips[pose].hit);
+canvas.onpointerdown=e=>{turn=e.clientX;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId)){yaw+=(e.clientX-turn)*.016;turn=e.clientX;draw()}};
+function animate(now){
+ if(playing && pose && actor.C){
+   time=(time+Math.min(.055,(now-last)/1000))%clips[pose].duration;
+   $('timeline').value=time/clips[pose].duration*1000;draw();
+ }
+ last=now;requestAnimationFrame(animate);
+}
+window.onresize=resize;
+R.setPixelRatio(Math.min(devicePixelRatio,2));resize();
+await choose('moon');requestAnimationFrame(animate);
+</script>
