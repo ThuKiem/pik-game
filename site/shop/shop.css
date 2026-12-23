@@ -1,6 +1,6 @@
 :root {
-  --shop-gap: clamp(8px, 1.4vw, 18px);
-  --shop-pad: clamp(8px, 2vw, 24px);
+  --shop-gap: clamp(8px, calc(1.4*var(--vw,1vw)), 18px);
+  --shop-pad: clamp(8px, calc(2*var(--vw,1vw)), 24px);
   --shop-radius: 12px;
   --shop-tap: 44px;
   --shop-art-ratio: 1.32;
@@ -13,9 +13,10 @@ html, aside, #grid { scrollbar-width: none; }
 :is(html, aside, #grid)::-webkit-scrollbar { display: none; }
 [hidden] { display: none !important; }
 body { margin: 0; font-size: 14px; }
+body > * { zoom: var(--tls, 1); }
 main {
   max-width: 1320px;
-  min-height: 100dvh;
+  min-height: calc(100*var(--vh,1dvh));
   margin: auto;
   padding: max(var(--shop-pad), env(safe-area-inset-top))
     max(var(--shop-pad), env(safe-area-inset-right))
@@ -33,7 +34,7 @@ header {
   align-items: center;
   gap: var(--shop-gap);
 }
-h1 { margin: 0; font-size: clamp(20px, 3vw, 32px); }
+h1 { margin: 0; font-size: clamp(20px, calc(3*var(--vw,1vw)), 32px); }
 .hdr-end { justify-self: end; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
 #locker { flex: none; padding: 4px 12px; font-size: 13px; line-height: 1.2; }
 #locker[data-hot] { box-shadow: 0 0 0 2px var(--t-lime); }
@@ -87,7 +88,7 @@ aside {
   box-shadow: var(--t-well-in);
 }
 .preview-stage:has(#viewer[hidden]) { background: var(--t-well); }
-#viewer { display: flex; justify-content: center; width: 100%; height: clamp(164px, 42vw, 232px); background: none; box-shadow: none; }
+#viewer { display: flex; justify-content: center; width: 100%; height: clamp(164px, calc(42*var(--vw,1vw)), 232px); background: none; box-shadow: none; }
 #viewer img {
   height: 100%;
   width: auto;
@@ -108,7 +109,7 @@ aside {
 }
 .shop-detail { min-width: 0; text-align: center; }
 #kind { color: var(--t-sub); font-size: 11px; font-weight: 700; }
-h2 { margin: 3px 0 4px; font-size: clamp(16px, 1.8vw, 21px); overflow-wrap: anywhere; }
+h2 { margin: 3px 0 4px; font-size: clamp(16px, calc(1.8*var(--vw,1vw)), 21px); overflow-wrap: anywhere; }
 #info, #prog, #status { font-size: 11px; line-height: 1.38; }
 #prog { color: var(--t-ok); margin-bottom: 5px; }
 #prog.warn { color: var(--t-gold); }
@@ -156,10 +157,10 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, 1.8vw, 21px); overflow-wrap: anyw
 .empty { grid-column: 1 / -1; padding: var(--shop-pad); color: var(--t-sub); }
 
 @media (min-width: 720px), (orientation: landscape) and (min-width: 540px) {
-  main { height: 100dvh; grid-template-rows: auto auto minmax(0, 1fr); }
+  main { height: calc(100*var(--vh,1dvh)); grid-template-rows: auto auto minmax(0, 1fr); }
   section { grid-template-columns: minmax(230px, 36%) minmax(0, 1fr); }
   aside { display: grid; grid-template-columns: minmax(0, 1fr); overflow: auto; }
-  #viewer { height: clamp(180px, 43dvh, 360px); }
+  #viewer { height: clamp(180px, calc(43*var(--vh,1dvh)), 360px); }
   #grid { overflow: auto; overscroll-behavior: contain; padding: 1px 4px 6px 1px; }
 }
 @media (max-width: 479px) {
@@ -182,7 +183,7 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, 1.8vw, 21px); overflow-wrap: anyw
   section { grid-template-columns: minmax(260px, 45%) minmax(0, 1fr); }
   aside { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .preview-stage { min-height: 80px; }
-  #viewer { height: clamp(80px, 100dvh - 240px, 170px); }
+  #viewer { height: clamp(80px, calc(100*var(--vh,1dvh)) - 240px, 170px); }
   h2 { font-size: 16px; margin-bottom: 3px; }
   #info, #prog { display: block; font-size: 11px; line-height: 1.32; }
   #grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 115px), 1fr)); }
@@ -216,10 +217,10 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 #grid,aside{scrollbar-width:thin;scrollbar-color:#537093 transparent}
 :is(aside,#grid)::-webkit-scrollbar{display:block;width:4px}
 @media(max-width:719px) and (orientation:portrait),(max-width:539px){
- main{height:100dvh;grid-template-rows:auto auto minmax(0,1fr)}
+ main{height:calc(100*var(--vh,1dvh));grid-template-rows:auto auto minmax(0,1fr)}
  section{grid-template-rows:minmax(0,max-content) minmax(126px,1fr)}
  aside,#grid{overflow:auto;min-height:0}
- #viewer{height:clamp(100px,20dvh,176px)}
+ #viewer{height:clamp(100px,calc(20*var(--vh,1dvh)),176px)}
  .preview-stage{min-height:96px}
  main nav button{font-size:12px}
 }
@@ -233,8 +234,8 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 }
 @media(max-height:540px) and (orientation:landscape){
  main nav button{font-size:13px}
- #hero{max-width:clamp(100px,calc((100dvh - 238px)*1.32),220px)}
- #viewer{height:clamp(80px,100dvh - 250px,170px)}
+ #hero{max-width:clamp(100px,calc((calc(100*var(--vh,1dvh)) - 238px)*1.32),220px)}
+ #viewer{height:clamp(80px,calc(100*var(--vh,1dvh)) - 250px,170px)}
 }
 @media(max-width:479px){
  header:has(#locker:not([hidden])){grid-template-columns:auto minmax(0,1fr) auto}

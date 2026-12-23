@@ -271,7 +271,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .link{border:0;background:none;min-height:44px;text-decoration:underline;font-size:14px;color:var(--ink)}
 /* modal cards over the match */
 .ov{position:absolute;inset:0;z-index:7;background:rgba(15,24,48,.62);overflow:auto;padding:calc(20px + var(--st)) calc(20px + var(--sr)) calc(20px + var(--sb)) calc(20px + var(--sl));display:flex;align-items:flex-start;justify-content:center}
-.panel{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:max(0px,calc(20vh - 60px))}
+.panel{background:#fff;border:4px solid var(--ink);border-radius:22px;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:max(0px,calc(20*var(--vh,1vh) - 60px))}
 .panel>b.h{font:800 28px/1.05 "Baloo 2";text-align:center}
 .panel .ybtn{height:56px;border-radius:18px;background:var(--y);font:800 21px "Baloo 2"}
 .tg{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:15px;font-weight:600;border:0;padding:0;background:none;border-radius:0;width:100%}
@@ -1008,7 +1008,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.227</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button><br><a id="lkRieng" href="quyen-rieng-tu.html" style="display:inline-block;padding:12px 14px;font-size:14px;font-weight:700;color:inherit">Quyền riêng tư · Liên hệ</a></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.228</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button><br><a id="lkRieng" href="quyen-rieng-tu.html" style="display:inline-block;padding:12px 14px;font-size:14px;font-weight:700;color:inherit">Quyền riêng tư · Liên hệ</a></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -3193,8 +3193,10 @@ function btnZoom(){const k=BSZ[prefs.bsz]?prefs.bsz:'m',m=Math.min(innerWidth,in
  // the 3 intent buttons are already 78px instead of 70px on portrait phones wider than 430px; the 5 shot buttons are not
  if(m<600){z=Math.max(1,Math.min(1.25,m/360));base=innerWidth<innerHeight&&innerWidth>430?78/70:1}
  R.setProperty('--bz',(z/base*u).toFixed(3));R.setProperty('--bz5',(z*u).toFixed(3));
+ // máy tính bảng và máy tính: nút, chữ báo phóng liền mạch theo cửa sổ, tỉ lệ như ở 1366×768, không nhảy từng nấc
+ if(innerWidth>=700&&innerHeight>=600)R.setProperty('--hz',Math.max(1.2,Math.min(4,1.35*Math.min(innerWidth/1366,innerHeight/768))).toFixed(3));else R.removeProperty('--hz');
  const padScale=innerWidth>innerHeight?Math.min(innerHeight/440,innerWidth/780):m/390;
- R.setProperty('--match-pad',Math.max(.8,Math.min(1.75,padScale)*u).toFixed(3));$('bSzS').textContent='Cỡ nút: '+BSZ[k][0]}
+ R.setProperty('--match-pad',Math.max(.8,Math.min(innerWidth>innerHeight?4:1.75,padScale)*u).toFixed(3));$('bSzS').textContent='Cỡ nút: '+BSZ[k][0]}
 $('bSzS').addEventListener('click',()=>{const k=Object.keys(BSZ),i=k.indexOf(BSZ[prefs.bsz]?prefs.bsz:'m');prefs.bsz=k[(i+1)%k.length];savePrefs();btnZoom()});
 addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();
@@ -7113,6 +7115,21 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  if(!HASH.startsWith('#test'))syncSportHome();
  window.__pik.sportHome={sync:syncSportHome,stepChar:stepSportChar};
 }
+// Sảnh: báo cho CSS vị trí chân nhân vật (--chan trong man-hinh.css) để nền luôn khớp chỗ đứng khi đổi cỡ cửa sổ, đổi nhân vật, cuộn
+{const H=$('home'),big=$('hBig'),R=document.documentElement;let cho=0,cu='';
+ // Tỉ lệ thu phóng: mỗi kiểu bố cục có một cỡ thiết kế, cửa sổ to nhỏ thì cả màn phóng theo, bố cục không đổi. Điện thoại dọc giữ nguyên.
+ const tiLe=(w,h)=>{const vua=(a,b,t)=>Math.min(3,Math.max(t,Math.min(w/a,h/b)));
+  if(h>=w)return w<600?1:vua(600,950,.8);
+  if(h<541)return vua(844,390,1);
+  return w>=1100&&h>=690?vua(1366,768,.8):vua(1000,620,.8)};
+ const phong=()=>{const w=innerWidth,h=innerHeight,z=Math.round(tiLe(w,h)*1000)/1000;const t=Math.max(1,z);R.style.setProperty('--tl',z);R.style.setProperty('--tls',t);R.style.setProperty('--vw',w/t/100+'px');R.style.setProperty('--vh',h/t/100+'px'); // màn con, hộp thoại, World Tour chỉ phóng to, không thu nhỏ
+  
+  H.style.setProperty('--vw',w/z/100+'px');H.style.setProperty('--vh',h/z/100+'px')};
+ const do_=()=>{cho=0;if(H.hidden)return;const h=H.getBoundingClientRect(),b=big.getBoundingClientRect(),k=h.width/H.offsetWidth||1;if(b.height<40)return; // k: trình duyệt mới đo theo màn hình, bản cũ đo theo khung đã phóng
+  const c=b.height/k,r=b.width/k,y=Math.round((b.bottom-h.top)/k-c*.012),w=c*.36,x=Math.round((b.left-h.left)/k+r*.65-w/2),m=y+','+x;
+  if(m!==cu&&y>0){cu=m;for(const[t,v]of[['--chan',y],['--bx',x],['--bw',w],['--bh',c*.045]])H.style.setProperty(t,Math.round(v)+'px')}};
+ const hen=()=>{if(!cho)cho=requestAnimationFrame(do_)};
+ phong();new ResizeObserver(hen).observe(big);new ResizeObserver(hen).observe(H);H.addEventListener('scroll',hen,{passive:true});addEventListener('resize',()=>{phong();hen()});big.addEventListener('load',hen);hen()}
 // ===TRANG CHỦ SPORT HẾT===
 // Six cosmetic kits. The character illustration remains unchanged outside play.
 {
