@@ -74,6 +74,8 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .vn .wt-san::after{z-index:1;background-image:url(san/world-tour-deco-vn.svg);pointer-events:none}
 /* thế giới: phủ kín khung, cắt bớt mép trống (hai cực, hai bên), không bao giờ cắt tới bốn thành phố */
 .world .wt-san{--r:min(max(100cqw,100cqh*1.449),100cqh*2.3,100cqw*1.14);width:var(--r);aspect-ratio:1000/690;left:50%;top:50%;translate:-50% -50%;background:url(san/world-tour-world.svg) center/100% 100%}
+/* trình duyệt cũ chưa có đơn vị cqh: giãn bản đồ theo khung */
+@supports not (width:1cqh){.wt-map .wt-san{inset:0;width:auto;height:100%;aspect-ratio:auto;translate:none}}
 .wt-san>svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f4a43a;stroke-width:.7;stroke-dasharray:1.6 1.4}
 .wt-map path.lit{stroke:#ff8a2a;stroke-width:.85}
 .wt-map button.pin{left:calc(var(--x)*1%);top:calc(var(--y)*1%);position:absolute;z-index:2;transform:translate(-50%,-50%);width:44px;min-height:44px;background:transparent;border:0;padding:0;display:grid;place-items:center}
@@ -235,7 +237,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-line{display:flex;align-items:center;justify-content:center;gap:14px;padding-top:8px;border-top:1.5px solid #dbe8f4;font:800 calc(var(--chu) + 2px) "Be Vietnam Pro",sans-serif}
 .wt-line span{flex:1 1 0;text-align:left}.wt-line .who{text-transform:capitalize;text-align:right}
 .wt-line h2{flex:none;font:900 calc(var(--chu)*2.6)/1 "Exo 2",sans-serif;color:#2f6fd6;letter-spacing:2px}
-.wt-line h2::first-letter{color:#f0502f}
+.wt-line h2 b{font-weight:inherit;color:#f0502f} /* điểm của mình, tô cả hai chữ số */
 .wt-res p{font:600 var(--chu-nho) "Be Vietnam Pro",sans-serif;color:var(--sub)}
 .wt-nut{display:flex;flex-direction:column;gap:var(--g);width:100%;max-width:440px}
 .wt-nut>button{min-height:max(44px,calc(var(--nut) - 6px));padding:4px 12px;font-size:var(--chu)}

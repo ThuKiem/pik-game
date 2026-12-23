@@ -116,7 +116,7 @@ export function mountTour(root,initial,actions,opts={}){
     <div class="wt-res"><b>${esc(e.name)} · ${esc(result.roundName)}</b>
      <span class="wt-gain">+ ${esc(gain)} +${result.pointsGained} điểm</span>
      ${result.pointsGained>0?`<span class="wt-best">★ Kỷ lục mới: ${number(best)} / ${number(e.max)} ★</span>`:''}
-     <div class="wt-line"><span class="who">${esc(nameOf(who))}</span><h2>${result.sa} – ${result.sb}</h2><span>Đối thủ</span></div>
+     <div class="wt-line"><span class="who">${esc(nameOf(who))}</span><h2><b>${result.sa}</b> – ${result.sb}</h2><span>Đối thủ</span></div>
      <p>+${result.pointsGained} điểm mùa${result.mastery?` · +${result.mastery.xpGained} XP`:''}</p></div>
     <div class="wt-nut">${result.unlocked.map(id=>`<button data-event="${esc(id)}">Đã mở · ${esc(model.events.find(e=>e.id===id)?.name)} ›</button>`).join('')}
     <button class="wt-go" data-action="room">${result.status==='tiep'?'Xem vòng tiếp theo ›':'Tiếp tục ›'}</button></div></article>`;
