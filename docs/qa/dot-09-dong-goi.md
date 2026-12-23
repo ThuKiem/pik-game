@@ -11,6 +11,8 @@
 | Bớt | 9 | 3,74 MB, gần hết là `ian.glb` không còn dùng |
 | Danh sách PWA | 385 | không đổi, trước đây đã loại các tệp này |
 
+APK debug dựng trên CI: 55,89 MB, 399 tệp web khớp từng byte.
+
 Đã mở bản gói trong Chrome giả lập ứng dụng: đủ ba tab Cửa hàng (20, 10 và 5 món), không ảnh hỏng, không yêu cầu nào thiếu tệp; nhân vật Lynh vào trận được. Ba tệp PNG của Cửa hàng được giữ. CI dựng APK và đối chiếu từng tệp.
 
 ## H5: tải trang
