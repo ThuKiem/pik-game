@@ -10,13 +10,13 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
 
 **Thứ tự**
 
-1. Dọn nền. Gộp chuỗi FIX-197 theo thứ tự #204, #206–#218, #222 (Trung duyệt 23/12 16:01). PR nào kiểm tra không đạt thì dừng ở đó. Sau đó tới #223, rồi nhánh Tủ đồ và Cửa hàng `claude/giao-dien-tu-do-cua-hang-j2yoyp` cùng bảy lỗi giao diện trong `docs/ban-giao-205.md`.
-2. Mẫu nhân vật Lan, làm song song. Hướng đề xuất: chỉ thay đầu và tóc, giữ thân và mặt nạ trang phục hiện có. Chờ Trung duyệt mẫu Lan trước khi nhân rộng.
+1. Dọn nền. Chuỗi FIX-197 (#204, #206–#218, #222) và #224, #226–#228, #230 đã vào bản chính, v.230. Còn [#229](https://github.com/ThuKiem/pik-game/pull/229) (Tủ đồ, Cửa hàng) và [#223](https://github.com/ThuKiem/pik-game/pull/223) chờ Trung gộp.
+2. Mẫu nhân vật Lan ở [#225](https://github.com/ThuKiem/pik-game/pull/225), chờ Trung duyệt trước khi nhân rộng. Chỉ thay đầu và tóc, giữ thân và mặt nạ trang phục. Đã ghép thử với #229: 313/313 bài kiểm thử, 67/67 mục giao diện. Hai PR chỉ vướng dòng số phiên bản và danh sách ngoại tuyến.
 3. Sáu nhân vật còn lại, Su trước. Giảm nhẹ Lynh sau khi có tệp xuất lại đúng quyền.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
 
-**Lưu ý kỹ thuật:** `site/sw.js` giữ tối đa 400 tệp. Chuỗi FIX-197 đang có 395, nhánh Tủ đồ và Cửa hàng 398. Ghép hai bên khoảng 401, phải xử lý trước khi gộp nhánh sau.
+**Đính chính 23/12 20:45:** mức 400 tệp trong `site/sw.js` chỉ áp cho bộ nhớ đệm `pik-v2`. Gói chơi ngoại tuyến nằm ở `kho-pik-tep`, không bị giới hạn này, nên #229 có 406 tệp vẫn bình thường.
 
 **Giữ nguyên:** không ghi Supabase thật, không dùng ví thật, không bật Online, không phát hành khi Trung chưa duyệt.
 
