@@ -63,12 +63,13 @@ function measure(mask,w,h){
 
 // Mặt nạ đánh dấu 20 ở vải khác màu trong tranh gốc (tay áo Lyn, mảng trắng áo Minh): mặc bộ thì cũng là vải của bộ.
 // Mép 42 giáp mảng trắng đó lấy bóng trung bình của vải quanh nó, để không còn vệt nối. Sọc 42 trên áo khác thì giữ trắng.
+// 60 là vành lẫn màu quanh viền: đổi màu áo thì phủ theo độ phủ, mặc bộ thì phủ kín.
 export function wholeShirt(mask,w,seams){
  if(seams){const src=mask.slice(),h=mask.length/4/w;
   for(let i=0;i<src.length;i+=4){if(src[i]!==42)continue;const x=(i>>2)%w,y=(i>>2)/w|0;let sum=0,n=0;
    for(let b=Math.max(0,y-4);b<=Math.min(h-1,y+4);b++)for(let a=Math.max(0,x-4);a<=Math.min(w-1,x+4);a++){const j=(b*w+a)*4;if(src[j]===20||src[j]===85&&src[j+1]){sum+=src[j+2];n++}}
    mask[i]=85;mask[i+1]=255;mask[i+2]=n?sum/n:128}}
- for(let i=0;i<mask.length;i+=4)if(mask[i]===20)mask[i]=85}
+ for(let i=0;i<mask.length;i+=4){if(mask[i]===20)mask[i]=85;else if(mask[i]===60){mask[i]=85;mask[i+1]=255}}}
 
 export function kitFabric(id,mask,w,h){
  const draw=cloth[id],{bottom,size,center,half}=measure(mask,w,h),aa=1.1/size;
