@@ -4735,7 +4735,7 @@ $('hWal').onclick=()=>{S8.tab='mau';lkBack='home';show('locker')};
 function renderWal(){if($('hStarVal')){const m=homeTopModel({prefsName:prefs.name,acc:null,charKey:pick.me,wallet,pend:STAR.pend});$('hStarVal').textContent=m.starsText;$('hStarPend').textContent=m.pendText;$('hStar').setAttribute('aria-label','Số Sao: '+m.starsText+(m.pendText?' ('+m.pendText+' chờ)':''));return}$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
 function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds().filter(id=>id!=='vot-go'),s=statsOf(eqIds());
  tl.innerHTML=`<span>Vật phẩm</span><b>${ids.length?ids.length+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
-const LOAI8=[['all','Mọi loại'],['vot','Vợt'],['bong','Bóng'],['giay','Giày'],['ao','Áo'],['pk','Phụ kiện']],TT8=[['all','Mọi trạng thái'],['on','Đang dùng'],['own','Đã có'],['not','Chưa có']];
+const LOAI8=[['all','Chọn loại'],['vot','Vợt'],['bong','Bóng'],['giay','Giày'],['ao','Áo'],['pk','Phụ kiện']],TT8=[['all','Trạng thái'],['on','Đang dùng'],['own','Đã có'],['not','Chưa có']];
 const lkBar=(say,...nut)=>TD.fillBar($('locker').querySelector('.wd-bar'),say,...nut);
 // Hai hàng ô bên nhân vật ở thẻ Vật phẩm và Lối chơi: đồ có chỉ số đang mang. Bấm ô để tới đúng loại.
 function lkOVatPham(){const e=S8.equip,b=lcBuild(),toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg='';S8.xem=null;if(loai){S8.loai=S8.loai===loai&&lkCu==='do'?'all':loai;S8.filt='all';$('lkGrid').scrollTop=0}renderLocker()};

@@ -113,7 +113,7 @@ function renderTools(){
  const groups=[...new Set(getCatalog().filter(i=>inTab(i,getDeals())).map(i=>i.group))];
  if(kind!=='all'&&!groups.includes(kind))kind='all';
  const fill=(s,rows,v)=>{const sig=rows.join('|');if(s.dataset.sig!==sig){s.dataset.sig=sig;s.replaceChildren(...rows.map(([k,n])=>new Option(n,k)))}s.value=v};
- fill(el('#kindSel'),[['all','Mọi loại'],...groups.map(g=>[g,g])],kind);
+ fill(el('#kindSel'),[['all','Chọn loại'],...groups.map(g=>[g,g])],kind);
  fill(el('#stateSel'),STATES.filter(s=>isLoggedIn()||s[0]==='all'),isLoggedIn()?state:(state='all'));
  if(document.activeElement!==el('#q')&&el('#q').value!==find)el('#q').value=find;
 }
