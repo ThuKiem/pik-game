@@ -1008,7 +1008,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.228</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button><br><a id="lkRieng" href="quyen-rieng-tu.html" style="display:inline-block;padding:12px 14px;font-size:14px;font-weight:700;color:inherit">Quyền riêng tư · Liên hệ</a></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.230</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo, VRoid. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button><br><a id="lkRieng" href="quyen-rieng-tu.html" style="display:inline-block;padding:12px 14px;font-size:14px;font-weight:700;color:inherit">Quyền riêng tư · Liên hệ</a></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -7126,7 +7126,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   
   H.style.setProperty('--vw',w/z/100+'px');H.style.setProperty('--vh',h/z/100+'px')};
  const do_=()=>{cho=0;if(H.hidden)return;const h=H.getBoundingClientRect(),b=big.getBoundingClientRect(),k=h.width/H.offsetWidth||1;if(b.height<40)return; // k: trình duyệt mới đo theo màn hình, bản cũ đo theo khung đã phóng
-  const c=b.height/k,r=b.width/k,y=Math.round((b.bottom-h.top)/k-c*.012),w=c*.36,x=Math.round((b.left-h.left)/k+r*.65-w/2),m=y+','+x;
+  const c=b.height/k,r=b.width/k,y=Math.round((b.bottom-h.top)/k-c*.012),w=c*.36,x=Math.round((b.left-h.left)/k+r*(+getComputedStyle(big).getPropertyValue('--tam')||.665)-w/2),m=y+','+x;
   if(m!==cu&&y>0){cu=m;for(const[t,v]of[['--chan',y],['--bx',x],['--bw',w],['--bh',c*.045]])H.style.setProperty(t,Math.round(v)+'px')}};
  const hen=()=>{if(!cho)cho=requestAnimationFrame(do_)};
  phong();new ResizeObserver(hen).observe(big);new ResizeObserver(hen).observe(H);H.addEventListener('scroll',hen,{passive:true});addEventListener('resize',()=>{phong();hen()});big.addEventListener('load',hen);hen()}
