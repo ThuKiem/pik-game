@@ -113,11 +113,13 @@ body #home.sp-home .sp-char-ctl .sp-arrow svg{width:22px;height:22px;stroke:curr
 /* Sảnh: nền cắt đôi ở chỗ đứng (84% ảnh park-sun, ngay trước vạch cuối sân). --chan là vị trí chân nhân vật, index.html đo lại mỗi khi cửa sổ đổi cỡ.
    Phần xa (trời, rào, lưới) luôn kết thúc ở chân, phần cỏ nằm dưới, chồng lên 2px để không hở vệt nối, nên không cỡ nào nhân vật đứng trên lưới hay hàng rào. */
 body #home.sp-home{--chan:62%;--bong:radial-gradient(closest-side,#0a2a1cd9,#0a2a1c8c 60%,transparent);--rong:100%;--phu:linear-gradient(180deg,transparent var(--chan),#0c422ebf 88%,#0a3c28 100%);
- background:var(--phu),var(--bong) var(--b1,0 0/0 0) no-repeat,var(--bong) var(--b2,0 0/0 0) no-repeat,radial-gradient(closest-side,#0a2a1c4d,transparent) var(--b3,0 0/0 0) no-repeat,url(san/sanh-xa.webp) left top/var(--rong) var(--chan) no-repeat,url(san/sanh-co.webp) left calc(var(--chan) - 2px)/var(--rong) 100% no-repeat,#06152b}
+ /* Cỏ 1024 × 246 phủ phần dưới chân, giữ tỉ lệ ảnh để tránh vệt kéo dọc. */
+ --rong-co:max(var(--rong), (100 * var(--vh,1vh) - var(--chan) + 4px) * 1024 / 246);
+ background:var(--phu),var(--bong) var(--b1,0 0/0 0) no-repeat,var(--bong) var(--b2,0 0/0 0) no-repeat,radial-gradient(closest-side,#0a2a1c4d,transparent) var(--b3,0 0/0 0) no-repeat,url(san/sanh-xa.webp) left top/var(--rong) var(--chan) no-repeat,url(san/sanh-co.webp) var(--can-co,center) calc(var(--chan) - 2px)/var(--rong-co) auto no-repeat,#06152b}
 body #home.sp-home .sp-stage::before,body #home.sp-home .sp-stage::after{display:none} /* bóng cũ canh theo khung, lệch khỏi chân; bóng mới: --b1, --b2 dưới từng giày, --b3 lớp mờ nối hai chân, index.html tính từ --de */
-@media(orientation:landscape){body #home.sp-home{--rong:52%;--phu:linear-gradient(90deg,transparent 31%,#06152b 52%)}}
+@media(orientation:landscape){body #home.sp-home{--rong:52%;--can-co:left;--phu:linear-gradient(90deg,transparent 31%,#06152b 52%)}}
 @media(orientation:landscape) and (min-height:541px) and (max-width:899px){body #home.sp-home{--rong:65%;--phu:linear-gradient(90deg,transparent 40%,#06152b 64%)}}
-@media(min-width:900px) and (min-height:541px){body #home.sp-home{--rong:100%;--phu:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580)}}
+@media(min-width:900px) and (min-height:541px){body #home.sp-home{--rong:100%;--can-co:center;--phu:linear-gradient(90deg,#061c3920,transparent 42%,#091b3580)}}
 /* G10 · phòng chơi: ba bước */
 .mpol{list-style:none;counter-reset:b;margin:4px 0 0;padding:4px 14px;border-radius:14px;background:#0a172e8c;border:1px solid #9cc0e829;color:#d4e2f4;font:500 14px/1.4 "Be Vietnam Pro",sans-serif}
 .mpol li{counter-increment:b;position:relative;padding:11px 0 11px 40px;min-height:28px}
