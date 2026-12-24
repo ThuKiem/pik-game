@@ -42,7 +42,7 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 #khung{display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate}
 #khung::before{content:"";position:absolute;inset:0;z-index:-1;background:
  linear-gradient(180deg,#0a1830a6 0,#0a1830b3 55%,#0a1830d9 100%),url(tranh/nen-doc.webp) center bottom/cover no-repeat,var(--night)}
-[data-k^=ngang] #khung::before,[data-k=lon] #khung::before{background:linear-gradient(180deg,#0a1830b3 0,#0a1830b3 55%,#0a1830d9 100%),url(tranh/san-dem.webp) center 70%/cover no-repeat,var(--night)}
+[data-k^=ngang] #khung::before{background:linear-gradient(180deg,#0a1830b3 0,#0a1830b3 55%,#0a1830d9 100%),url(tranh/san-dem.webp) center 70%/cover no-repeat,var(--night)}
 .dau{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:60px;
  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#0a172ecc;border-bottom:1px solid var(--hair)}
 .dau h1{font:800 italic calc(21px*var(--c))/1.15 var(--head);text-align:center;letter-spacing:.2px;overflow-wrap:anywhere}
@@ -144,9 +144,6 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 .bien>span:not(.av){display:flex;flex-direction:column;gap:2px;min-width:0}.bien:not(:has(>.av)){text-align:center}
 .bien .av{width:40px;height:40px;border-radius:11px;box-shadow:0 0 0 1.5px #ffffff4d}.bien.toi .av{box-shadow:0 0 0 2px var(--lime)}.bien.vang .av img{filter:grayscale(.75) brightness(.7)}
 [data-k=ngang] .bien .av{width:30px;height:30px;border-radius:8px}
-/* phương án 2: hai avatar lớn thay hai nhân vật */
-.vdv.to2{-webkit-mask-image:none;mask-image:none;align-items:center;overflow:visible;padding-bottom:26px}.to2 .av.lon{width:min(100%,100cqh - 34px);aspect-ratio:1;border-radius:22%;border:3px solid #ffffffb3;box-shadow:0 10px 22px #050c1ca6}
-.to2 .av.lon[data-avt=ha]{border-color:var(--lime)}.to2 .av.lon img{height:100%;left:0;top:0;transform:none;filter:none}.vang.to2 .av.lon img{filter:grayscale(.75) brightness(.62)}
 .bien.toi{border-color:#c5ff3e8c}.bien.toi b{color:var(--lime)}.bien .ok{color:var(--ok)}.bien .cho{color:var(--sky)}
 .san-chan{padding:11px var(--p) var(--p);display:flex;flex-direction:column;gap:9px}
 [data-k=ngang] .san-dau{gap:4px;padding-top:9px}[data-k=ngang] .san-giua{height:auto;min-height:84px;margin-top:3px}
@@ -310,12 +307,12 @@ const TOAN=(p,lat)=>{const k=P[p][1],[w,h,dinh,got,truc]=HINH[k].than,co=HINH[k]
  return`<img class="${lat?'lat':''}" src="/full/${k}.webp" alt="" data-nv="${k}" style="--co:${co};--cao-hinh:${f(co*h/(got-dinh))};--truc:${f(truc/w*100)}%;--dinh:${f(dinh/h*100)}%">`};
 // Hình đại diện: người chơi đã tạo avatar thì mọi ô mặt nhỏ dùng avatar đó, chưa tạo thì dùng mặt nhân vật đang chọn.
 // Trong bản mẫu, Vy và Nam chưa tạo để thấy cả hai trường hợp nằm cạnh nhau.
-// ?avt=0: không ai có avatar. ?dau=2: phương án 2, hai avatar lớn thay hai nhân vật ở màn đối đầu.
-const AVT=Q.get('avt')==='0'?[]:['ha','binh','chi','dung','khoa','linh'],DAU2=Q.get('dau')==='2';
-const AV=(p,c='')=>{if(AVT.includes(p))return`<span class="av ${c}" data-avt="${p}"><img src="tranh/av-${p}.webp" alt="" style="width:100%;height:100%;left:0;top:0"></span>`;
+// Màn đối đầu giữ hai nhân vật lớn, avatar nằm cạnh tên (Trung chọn 25/12). ?avt=0: xem lúc không ai có avatar.
+const AVT=Q.get('avt')==='0'?[]:['ha','binh','chi','dung','khoa','linh'];
+const AV=p=>{if(AVT.includes(p))return`<span class="av" data-avt="${p}"><img src="tranh/av-${p}.webp" alt="" style="width:100%;height:100%;left:0;top:0"></span>`;
  // mặt nhân vật: mọi mặt cùng cỡ, giữa khung; không bao giờ hở nền
  const k=P[p][1],[t,d,b]=HINH[k].mat.map(x=>x/300),q=Math.max(t,1-t),z=Math.min(1.24,Math.max(.88/(b-d),.5/(1-q))),kep=(x,lo)=>Math.min(0,Math.max(lo,x)),f=x=>(x*100).toFixed(1)+'%';
- return`<span class="av ${c}"><img src="/av/${k}.png" alt="" style="width:${f(z)};height:${f(z)};left:${f(kep(.5-t*z,1-z))};top:${f(kep(.03-d*z,1-z))}"></span>`};
+ return`<span class="av"><img src="/av/${k}.png" alt="" style="width:${f(z)};height:${f(z)};left:${f(kep(.5-t*z,1-z))};top:${f(kep(.03-d*z,1-z))}"></span>`};
 const ten=(p,b=1)=>P[p][0]+(p==='ha'&&b?' (bạn)':''),nv=p=>NV[P[p][1]];
 const SAN={park:'Công viên',ciputra:'Cipu',lantern:'Phố đèn lồng',hall:'Nhà thi đấu',hanoi:'Hà Nội',singapore:'Singapore',tokyo:'Tokyo',paris:'Paris',danang:'Đà Nẵng',hcm:'TP.HCM',newyork:'New York'};
 const TT={ko:{ten:'Loại trực tiếp',y:'Thua là dừng, nhanh tìm ra vô địch',so:[4,8,16]},rr:{ten:'Vòng tròn',y:'Ai cũng gặp nhau',so:[4,5,6,7,8]},gko:{ten:'Bảng + loại',y:'Đánh vòng bảng, nhất nhì bảng vào vòng loại',so:[8,12,16]}};
@@ -344,8 +341,8 @@ const dauThe=(n,r='',c='')=>`<div class="ngang2"><span class="nhan ${c}">${n}</s
 const cup=(m,c='cup-ve')=>`<img class="${c}" src="tranh/cup-${m}.webp" alt="">`;
 const hinh=k=>`<img class="hinh" src="tranh/${k}.webp" alt="">`;
 const san=({nhan,ten:t,c=[],doi,dx='',chan='',cup:g,vang,mot})=>`<section class="san gian ${g?'cup':''}"><div class="san-dau">${nhan}<h2 class="h1">${t}</h2>${c.length?chips(c):''}</div>
- <div class="san-giua ${mot?'mot':''}">${mot?`<div class="vdv"><img src="/san/wt-thang-moon.png" alt="Moon nâng cúp"></div>`:DAU2?`<div class="vdv to2">${AV('ha','lon')}</div><div class="vdv to2 ${vang?'vang':''}">${AV(doi,'lon')}</div><span class="vs" aria-hidden="true">VS</span>`:`<div class="vdv">${TOAN('ha',1)}</div><div class="vdv ${vang?'vang':''}">${TOAN(doi)}</div><span class="vs" aria-hidden="true">VS</span>`}</div>
- ${mot?'':`<div class="ten2"><div class="bien toi">${DAU2?'':AV('ha')}<span><b>${ten('ha')}</b><small>${nv('ha')}</small></span></div><div class="bien ${vang?'vang':''}">${DAU2?'':AV(doi)}<span><b>${ten(doi)}</b><small class="${vang?'cho':'ok'}">${dx}</small></span></div></div>`}
+ <div class="san-giua ${mot?'mot':''}">${mot?`<div class="vdv"><img src="/san/wt-thang-moon.png" alt="Moon nâng cúp"></div>`:`<div class="vdv">${TOAN('ha',1)}</div><div class="vdv ${vang?'vang':''}">${TOAN(doi)}</div><span class="vs" aria-hidden="true">VS</span>`}</div>
+ ${mot?'':`<div class="ten2"><div class="bien toi">${AV('ha')}<span><b>${ten('ha')}</b><small>${nv('ha')}</small></span></div><div class="bien ${vang?'vang':''}">${AV(doi)}<span><b>${ten(doi)}</b><small class="${vang?'cho':'ok'}">${dx}</small></span></div></div>`}
  <div class="san-chan">${chan}</div></section>`;
 const tr=(a,b,o={})=>{const h=(p,d,k)=>p?`<p class="${p==='ha'?'me':''} ${o.w===k?'thang':o.w?'thua':''}">${AV(p)}<span>${ten(p,0)}</span><strong>${d??''}</strong></p>`:`<p class="thua"><em>?</em><span>${o.cho||'Chưa rõ'}</span><strong></strong></p>`;
  return`<div class="tr ${o.c||''}">${h(a,o.sa,1)}${h(b,o.sb,2)}</div>`};
