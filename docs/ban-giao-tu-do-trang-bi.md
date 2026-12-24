@@ -55,9 +55,11 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - Mô phỏng `can-bang-trang-bi.mjs`, 21 trận cùng hạt giống ở ba mức trong 29 phút: không cộng thắng 16, Vợt carbon + Giày bám sân thắng 17, vợt + giày Cửa hàng thắng 16. Hiệu số điểm so với không cộng: +0,19 ± 1,81 và +0,52 ± 2,27 điểm mỗi trận. Không thấy lệch lớn, nhưng mẫu quá nhỏ để kết luận cân bằng. Nên chạy mẫu lớn trước khi phát hành.
 - Chưa kiểm bằng tài khoản thật, đấu người trực tiếp hay máy thật.
 
-## Trước khi phát hành
-Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql và supabase/migrations/20261224110000_bo_song.sql cho bảng giá 12 món khi được phép triển khai. Chưa chạy trên máy chủ. Không dùng tài khoản thật trong kiểm thử.
+## Đã phát hành
 
+- Gộp vào main ngày 24/12 qua PR #254 (PIK! v.254).
+- Đã chạy supabase/migrations/20261224080000_bo_phu_kien.sql và 20261224110000_bo_song.sql trên Supabase thật, Trung đồng ý. Bảng pik_star_shop có thêm 12 món giá 15 Sao, 15 dòng cũ không đổi.
+- Còn lại: thử đổi một món phụ kiện bằng tài khoản thật, chạy mô phỏng mẫu lớn.
 
 ## Các đợt trước (Codex)
 
