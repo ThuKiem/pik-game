@@ -56,6 +56,8 @@ def ve_thu(p, ra):
 CAT = {
  'vot-binh-minh-ho-tay': ('vot-a', 100, 85, 455, 665), 'vot-anh-kim-paris': ('vot-a', 880, 85, 1235, 665),
  'vot-su-tu-bien': ('vot-b', 48, 110, 338, 610), 'vot-world-tour': ('vot-b', 340, 110, 628, 610), 'vot-bon-mua': ('vot-b', 628, 110, 918, 610), 'vot-ban-do-sao': ('vot-b', 918, 110, 1208, 610),
+ 'vot-legend': ('vot-c', 105, 80, 440, 625), 'vot-phuong-hoang': ('vot-c', 458, 80, 792, 625), 'vot-thu-khoa': ('vot-c', 808, 80, 1142, 690),
+ 'vot-ba-muoi-ngay': ('vot-d', 185, 50, 585, 650), 'vot-trang-luoi': ('vot-d', 665, 50, 1062, 650),
  'nhan-ho-guom': ('ky-a', 70, 125, 402, 422), 'nhan-hoa-dang': ('ky-a', 435, 145, 768, 402), 'nhan-vinh-sang': ('ky-a', 800, 128, 1138, 420), 'nhan-thap-eiffel': ('ky-a', 1182, 108, 1482, 435),
  'buu-thiep-cau-rong': ('ky-b', 52, 360, 420, 645), 'buu-thiep-bach-dang': ('ky-b', 420, 360, 785, 645), 'buu-thiep-tokyo-dem': ('ky-b', 785, 360, 1150, 645), 'buu-thiep-dai-lo': ('ky-b', 1150, 360, 1516, 645),
  'bang-co-tay-la-sau': ('pk-a', 118, 125, 348, 370), 'bang-tran-sao-vang': ('pk-a', 485, 125, 715, 370), 'khan-ngoc-bich': ('pk-a', 850, 125, 1088, 370), 'mu-hoang-hon': ('pk-a', 1172, 165, 1502, 330),
@@ -75,6 +77,20 @@ def bien_ten(p, chu='LEGEND'):
     im.save(p)
 
 
+def dat_vot(D, ds):
+    """Gemini dựng vợt nghiêng 13 tới 25 độ, hình vợt của game nghiêng 28 độ: xoay thêm cho đủ rồi đặt mặt vợt vào khung chung."""
+    for ma in ds:
+        q = Image.open(MAU / f'{ma}.png').rotate({'vot-a': -11.3, 'vot-b': -15.1, 'vot-c': -8.8, 'vot-d': -3.6}[CAT[ma][0]], Image.BICUBIC, expand=True); q.crop(q.getbbox()).save(MAU / f'{ma}.png'); D.mat_vot(ma, None)
+
+
+def vot_dac_biet(nguon):
+    """Chỉ năm vợt đặc biệt mới (vot-dac-biet.mjs), không đụng tới các món đã dựng. nguon: thư mục có vot-c.png, vot-d.png."""
+    import importlib, sys
+    sys.path.insert(0, str(Path(__file__).parent)); D = importlib.import_module('dung-do-mua'); D.MAU = MAU; ds = [k for k in CAT if CAT[k][0] in ('vot-c', 'vot-d')]
+    for ma in ds: D.cat(Path(nguon) / f'{CAT[ma][0]}.png', ma, *CAT[ma][1:])
+    dat_vot(D, ds)
+
+
 def cat_het(nguon):
     """Tách nền mọi món rồi dựng đồ đeo. nguon: thư mục có vot-a.jpg, vot-b.jpg, ky-a.jpg…"""
     import importlib, sys
@@ -85,12 +101,11 @@ def cat_het(nguon):
         q = Image.open(MAU / f'{p.stem}.png'); q.thumbnail((760, 1100), Image.LANCZOS); q.save(MAU / f'{p.stem}.png')
     for ma in ('bang-co-tay-la-sau', 'bang-tran-sao-vang', 'khan-ngoc-bich'): q = Image.open(MAU / f'{ma}.png'); q.resize((round(q.width * 282 / q.height), 282), Image.LANCZOS).save(deo / f'{ma}.png')
     q = Image.open(MAU / 'mu-hoang-hon-kinh.png'); q.resize((640, round(q.height * 640 / q.width)), Image.LANCZOS).save(deo / 'mu-hoang-hon.png'); (MAU / 'mu-hoang-hon-kinh.png').unlink()
-    for ma in [k for k in CAT if k.startswith('vot-')]:  # Gemini dựng vợt nghiêng 13 tới 17 độ, hình vợt của game nghiêng 28 độ
-        q = Image.open(MAU / f'{ma}.png').rotate(-11.3 if CAT[ma][0] == 'vot-a' else -15.1, Image.BICUBIC, expand=True); q.crop(q.getbbox()).save(MAU / f'{ma}.png'); D.mat_vot(ma, None)
+    dat_vot(D, [k for k in CAT if k.startswith('vot-')])
     bien_ten(MAU / 'danh-hieu-legend.png')
     D.ong_vo('mu-song-bien')
 
 
 if __name__ == '__main__':
     import sys
-    cat_het(sys.argv[1])
+    (vot_dac_biet if sys.argv[2:] == ['vot'] else cat_het)(sys.argv[1])

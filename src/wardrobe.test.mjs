@@ -60,9 +60,9 @@ test('Bỏ phản hồi cũ sau khi mở cửa hàng, khi mất mạng dùng đ�
 });
 
 const all=wearables.map(({id})=>({id,permanent:true}));
-test('Mỗi món trong 59 món (30 thường, 8 bán theo mùa, 3 vệt bóng tặng, 18 World Tour) có đúng một ô, ô lạ bị từ chối',async()=>{
+test('Mỗi món trong 64 món (30 thường, 8 bán theo mùa, 3 vệt bóng tặng, 18 World Tour, 5 vợt đặc biệt) có đúng một ô, ô lạ bị từ chối',async()=>{
  const {w,state}=fixture();state.rows=all;await w.refresh();
- assert.equal(wearables.length,59);
+ assert.equal(wearables.length,64);
  for(const {id} of wearables)assert.equal(w.put('moon',slotOf(id),id),!['dau','mat'].includes(slotOf(id)),id);
  assert.equal(Object.keys(w.active('moon')).length,SLOTS.length);
  assert.equal(w.put('moon','dau','vot-la-dua'),false);

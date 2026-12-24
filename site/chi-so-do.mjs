@@ -26,6 +26,12 @@ export const lookStats = {
   'vot-world-tour': {power: 1, win: 1},
   'vot-bon-mua': {win: 1, reach: 1},
   'vot-ban-do-sao': {power: 1, reach: 1},
+  // Năm vợt đặc biệt mới (vot-dac-biet.mjs)
+  'vot-legend': {power: 1, win: 1},
+  'vot-phuong-hoang': {power: 1, vreflex: 1},
+  'vot-thu-khoa': {win: 1, vreflex: 1},
+  'vot-ba-muoi-ngay': {win: 1, reach: 1},
+  'vot-trang-luoi': {reach: 1, vreflex: 1},
   'giay-trang-tinh': {speed: 1, win: 1},
   'giay-de-neon': {speed: 1, power: 1},
   'giay-gach-bong': {speed: 1, reach: 1},

@@ -100,6 +100,12 @@ export const PADDLES = {
   'vot-world-tour': { rim: '#8ba3bf', grip: '#2f4664', glow: .34, own: true, draw(x) { fill(x, '#38506f'); } },
   'vot-bon-mua': { rim: '#dcb387', grip: '#dcb387', glow: .34, own: true, draw(x) { fill(x, '#f8f0dd'); } },
   'vot-ban-do-sao': { rim: '#8d7fa0', grip: '#544f77', glow: .34, own: true, draw(x) { fill(x, '#504c72'); } },
+  // Năm vợt đặc biệt mới (vot-dac-biet.mjs)
+  'vot-legend': { rim: '#c39d54', grip: '#3b3c3d', glow: .34, own: true, draw(x) { fill(x, '#2d2f2f'); } },
+  'vot-phuong-hoang': { rim: '#b7614c', grip: '#7f3a3b', glow: .34, own: true, draw(x) { fill(x, '#5c1e25'); } },
+  'vot-thu-khoa': { rim: '#c6a35a', grip: '#33425f', glow: .34, own: true, draw(x) { fill(x, '#1f283d'); } },
+  'vot-ba-muoi-ngay': { rim: '#8c5d3f', grip: '#94623f', glow: .34, own: true, draw(x) { fill(x, '#efe4cf'); } },
+  'vot-trang-luoi': { rim: '#9aa3a8', grip: '#a3abaf', glow: .34, own: true, draw(x) { fill(x, '#e8ecf0'); } },
   'vot-dem-nguoc': { rim: '#d9b263', grip: '#27305c', rimGlow: .25, glow: .5, metal: .1, own: true, draw(x) {
     fill(x, ramp(x, [[0, '#1b2350'], [1, '#141a3a']])); x.strokeStyle = '#e3c077'; x.lineWidth = 16; x.beginPath(); x.arc(256, 270, 150, 0, TAU); x.stroke();
     x.lineWidth = 8; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.beginPath(); x.moveTo(256 + Math.cos(a) * 112, 270 + Math.sin(a) * 112); x.lineTo(256 + Math.cos(a) * 132, 270 + Math.sin(a) * 132); x.stroke(); }

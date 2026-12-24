@@ -3,6 +3,7 @@
 // Hình món: site/items/o/<mã>.webp. Áo: site/full/bo và neon/vai-<mã>.webp. Vợt: site/items/<mã>.webp. Dựng bằng scripts/tu-do/do_tour.py.
 import { SEASON } from './world-tour.mjs';
 import { CATALOG, COMEBACK } from './world-tour-rewards.mjs';
+import { VOT_DB } from './vot-dac-biet.mjs';
 
 export const NHOM = [['bo', 'Trang phục'], ['vot', 'Vợt'], ['pk', 'Phụ kiện'], ['khung', 'Khung ảnh'], ['st', 'Sưu tập']];
 const O = { outfit: 'bo', paddle: 'vot', wrist: 'tay', socks: 'vo', glasses: 'kinh', frame: 'khung' }; // túi vợt chưa có chỗ đeo trên người: để trưng bày
@@ -31,7 +32,7 @@ export function cachNhan(c) {
 export const quaTour = CATALOG.map(x => Object.freeze({ id: x.id, name: x.name, nhom: nhomCua(x), mac: O[x.slot] || null, cach: cachNhan(x.condition), hiem: x.rarity === 'huyen-thoai' }));
 const theo = (...m) => quaTour.filter(x => m.includes(x.mac));
 // Áo và vợt vào danh mục Ngoại hình (wardrobe.mjs); băng tay, vớ, kính vào Vật phẩm (ITEMS trong index.html).
-export const tourWear = theo('bo', 'vot').map(({ id, name, mac }) => ({ id, name, group: mac === 'bo' ? 'Trang phục' : 'Vợt' }));
+export const tourWear = [...theo('bo', 'vot'), ...VOT_DB].map(({ id, name, mac }) => ({ id, name, group: mac === 'bo' ? 'Trang phục' : 'Vợt' }));
 const MAU = { 'bang-co-tay-la-sau': '#6d9a66', 'bang-tran-sao-vang': '#a33b37', 'khan-ngoc-bich': '#9ccb9d', 'mu-song-bien': '#a4cbdb', 'mu-hoang-hon': '#efe3d0' };
 export const tourGear = theo('tay', 'vo', 'kinh').map(({ id, name, mac, cach }) => ({ id, t: mac, name, st: {}, how: cach, col: MAU[id], tour: 1, ...(mac === 'vo' ? { ong: 1 } : {}) }));
 // Khung ảnh: tâm lỗ và bán kính lỗ trong hình (tỉ lệ theo bề rộng hình), và tỉ lệ cao trên rộng của hình.

@@ -30,6 +30,7 @@ Giới hạn: người giả lập bấm nút ngẫu nhiên nên gần như khô
 
 ## Còn thiếu trước khi mở
 
-- Hình và cách nhận năm vợt mới: LEGEND, Phượng Hoàng, Thủ Khoa, Ba Mươi Ngày, Trắng Lưới.
-- Màn chọn Dấu ấn mượn cho vợt LEGEND.
-- Câu báo và hiệu ứng khi Dấu ấn bật trong trận.
+- Hiệu ứng riêng của từng vợt lúc ghi điểm và lúc thắng trận (kế hoạch, mục Vật phẩm từ giải đấu và thành tựu). Hiện mới có nhãn báo Dấu ấn đang bật.
+- Người thật thử Ngược dòng và Quen sân.
+
+Năm vợt mới, chỗ chọn Dấu ấn mượn và nhãn trong trận: xem [Năm vợt đặc biệt mới](vot-dac-biet.md).
