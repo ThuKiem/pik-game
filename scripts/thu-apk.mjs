@@ -45,13 +45,21 @@ const cuMay = await js('!!window.PIK_MAY_CU'), wv = await js('navigator.userAgen
 kq.unshift(`Android ${sh('getprop', 'ro.build.version.release')} (API ${sh('getprop', 'ro.build.version.sdk')}), WebView ${wv}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
 if (cuMay) { const t = await js(`document.querySelector('#load').textContent`); anh('webview-cu'); ghi('WebView quá cũ: hiện lời nhắn cập nhật', /WebView/.test(t), t); }
 else {
-  await cho(SANH); await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik3d',JSON.stringify({...p,name:'Thu',learned:true,sound:false}))})()`);
-  const KQ = {}; for (let v = 0; v < 5; v++) for (const k of [['khong', 'dm', 'acc'], ['acc', 'khong', 'dm'], ['dm', 'acc', 'khong']][v % 3]) {
-    const o = KQ[k] = KQ[k] || { luot: 0, hong: 0, anr: 0, ms: [] }; o.luot++; try {
-    await js(`localStorage.setItem('pik_thu_cb','${k}')`); await ngu(1500); adb('logcat', '-c'); sh('am', 'force-stop', GOI); mo(); await noi(); await cho(SANH); await ngu(2500);
-    await cham('#hMe'); const con = await cho(`!document.querySelector('#pick').hidden`, 15000); await ngu(1000); const t = Date.now(); sh('input', 'keyevent', 'KEYCODE_BACK'); const ve = await cho(SANH, 15000); o.ms.push(Date.now() - t); if (!(con && ve)) o.hong++;
-    const cb = await js('JSON.stringify(window.__cb)'); if (/ANR in dev\.pages/.test(adb('logcat', '-d', '-s', 'ActivityManager:E'))) o.anr++; console.log('LƯỢT', k, 'con', con, 've', ve, Date.now() - t, 'ms', cb); } catch (e) { o.hong++; console.log('LƯỢT', k, 'lỗi', e.message); mo(); await noi().catch(() => {}); } }
-  console.log('TỔNG', JSON.stringify(KQ)); process.exit(0);
+  const t0 = Date.now(); ghi('Mở lần đầu khi không có mạng, tới Sảnh', await cho(SANH), Math.round((Date.now() - t0) / 1000) + ' giây trên máy ảo'); anh('1-sanh');
+  ghi('Nhận đúng là ứng dụng', await js('PIK_APP.platform') === 'android');
+  await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik3d',JSON.stringify({...p,name:'ThuNangCap',learned:true,sound:false}));localStorage.setItem('pik_cups','{"easy":2}');localStorage.setItem('pik_wt_v1:guest_thu','1');location.reload()})()`).catch(() => {});
+  await ngu(4000); await noi(); await cho(SANH);
+  await js(`addEventListener('pik:nen',()=>{window.__nen=(window.__nen||0)+1})`); let vao = false, lanCham = 0; while (!vao && lanCham < 3) { lanCham++; await cham('#bQuick'); vao = await cho(`document.querySelector('#home').hidden`, 15000); if (!vao) { anh('cham-hong-' + lanCham); console.log('chạm lần', lanCham, 'chưa ăn, cửa sổ đang nhận:', (/mCurrentFocus=.*/.exec(sh('dumpsys', 'window')) || [''])[0]); } } // máy ảo đôi khi hiện bảng "không phản hồi" của hệ thống che mất lần chạm
+  if (vao) vao = await cho(`!document.querySelector('#hud').hidden`, 240000); await ngu(5000); ghi('Chạm nút Đấu với máy thì vào trận', vao, vao ? (lanCham > 1 ? 'chạm lần ' + lanCham : '') : await tt()); anh('2-tran');
+  sh('settings', 'put', 'system', 'accelerometer_rotation', '0'); sh('settings', 'put', 'system', 'user_rotation', '1'); await ngu(5000);
+  ghi('Xoay ngang trong trận', await js('innerWidth>innerHeight'), await js('innerWidth+"×"+innerHeight')); anh('3-ngang'); sh('settings', 'put', 'system', 'user_rotation', '0'); await ngu(4000);
+  ghi('Xoay dọc lại', await js('innerWidth<innerHeight'));
+  const p0 = pid(); sh('input', 'keyevent', 'KEYCODE_HOME'); for (let i = 0; i < 20 && hienTruoc(); i++) await ngu(500); let tt0 = ''; for (let i = 0; i < 60; i++) { tt0 = trangThai(); if (/STOPPED/.test(tt0)) break; await ngu(500); } const nenThat = /STOPPED/.test(tt0); await ngu(1000); const lucNen = await tt(); mo(); await noi(); await ngu(1500); const dung = `!!document.querySelector('#pause')&&!document.querySelector('#pause').hidden`;
+  ghi('Xuống nền thì trận tạm dừng, quay lại còn nguyên trận', await js(`!document.querySelector('#hud').hidden||${dung}`) && await cho(dung, 5000), (nenThat ? 'lúc ở nền ' + lucNen + ' · khi về ' : 'máy ảo chưa dừng ứng dụng (' + tt0 + ') ') + (pid() === p0 ? '' : 'tiến trình đã đổi ') + await tt()); anh('4-tam-dung');
+  const cu0 = pid(); sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(2500); ghi('Quay lại trong trận không tắt ứng dụng', pid() === cu0 && hienTruoc());
+  sh('am', 'force-stop', GOI); mo(); await noi(); await cho(SANH); await ngu(2500);
+  await cham('#hMe'); const con = await cho(`!document.querySelector('#pick').hidden`, 15000); await ngu(1000); sh('input', 'keyevent', 'KEYCODE_BACK'); const ve = await cho(SANH, 15000); ghi('Màn con: Quay lại về Sảnh', con && ve && hienTruoc(), con && ve ? '' : `mở màn con ${con} ` + await tt());
+  await ngu(1000); sh('input', 'keyevent', 'KEYCODE_BACK'); await cho(`(document.querySelector('#navT')||{className:''}).className.includes('on')`, 1500); const nhac = await js(`(document.querySelector('#navT')||{}).textContent||''`); sh('input', 'keyevent', 'KEYCODE_BACK'); await ngu(3000); ghi('Ở Sảnh: Quay lại lần một nhắc, lần hai thu nhỏ mà không tắt', /lần nữa/.test(nhac) && !hienTruoc() && !!pid(), nhac);
 }
 ghi('Nâng cấp đè bản cũ', /Success/.test(adb('install', '-r', moi)), 'mã bản ' + phien());
 mo(); await noi(); if (!cuMay) {

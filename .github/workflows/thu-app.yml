@@ -21,7 +21,8 @@ jobs:
       matrix:
         api: [34]
         viec: [apk]
-        lan: [1, 2, 3]
+        lan: [1, 2, 3, 4, 5, 6]
+        cb: [khong, dm, acc]
         exclude: # API 30 có Chrome 83, quá cũ để chạy game nên không thử xoay màn hình
           - { api: 30, viec: xoay-apk }
           - { api: 30, viec: xoay-chrome }
@@ -32,6 +33,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: 'app/android/**/*.gradle*' } # nhiều việc cùng dựng APK, đỡ bị Maven chặn vì tải dồn dập
+      - run: sed -i "s/||'dm'/||'${{ matrix.cb }}'/" site/xoay-man.mjs && grep -c "||'${{ matrix.cb }}'" site/xoay-man.mjs
       - name: Dựng hai APK cùng khóa thử, mã bản 1 và mã bản hiện tại
         if: matrix.viec != 'xoay-chrome'
         working-directory: app
@@ -67,7 +69,7 @@ jobs:
         run: cat anh-apk/ket-qua*.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'thu-${{ matrix.lan }}', path: anh-apk/, retention-days: 14 }
+        with: { name: 'thu-${{ matrix.cb }}-${{ matrix.lan }}', path: anh-apk/, retention-days: 14 }
   ios:
     if: ${{ !inputs.chi_xoay }}
     runs-on: macos-latest
