@@ -2574,12 +2574,13 @@ function audioOn(){
 function sfx(p=1,v=.12,ten){if(AM)AM.keu(ten||(p>=1?'dung':'sai'))}
 // ---------- HUD ----------
 function hud(){$('sP').textContent=score[0];$('sA').textContent=score[1];$('srvP').hidden=server!==0;$('srvA').hidden=server!==1;
- // Chỉ đôi Chuẩn có lượt giao thứ hai.
+ // Chỉ đôi Chuẩn có lượt giao thứ hai, nên đánh đơn và luật Nhanh ẩn ô này, vẫn chừa khoảng trống để hai cánh không dồn vào (Trung 24/12).
  const turn=$('callL').parentElement;
  turn.hidden=false;
+ turn.classList.toggle('trong',!(rules==='std'&&dbl));
  turn.classList.add('serve-turn');
  $('callL').textContent='Lượt giao';
- $('call').textContent=String(rules==='std'&&dbl?DB.num:1);
+ $('call').textContent=String(dbl?DB.num:1);
 }
 // big score call in the middle of the screen (about 1 s, no taps, gone before the next serve)
 // kind: me (you scored), op (computer scored), so (side out), win / lose (match over). Comic burst drawn in SVG, text from the game font.
