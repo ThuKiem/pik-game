@@ -191,8 +191,10 @@ function render(){
  tabLabels.forEach((name,i)=>btn('nav',name,tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0}));
 
  keepView();
- el('#gearArt').hidden=!selected?.gear;
- el('#fitArt').hidden=!!selected?.gear;
+ const singleGear=!!selected?.gear&&!selected.kit;
+ el('#grid').classList.toggle('gear-grid',!!selected?.gear);
+ el('#gearArt').hidden=!singleGear;
+ el('#fitArt').hidden=singleGear;
  el('.terms').hidden=!!selected?.gear;
  if(!items.length&&(find||kind!=='all'||state!=='all')){
   renderLocker(null,null);clearConfirm();
@@ -212,16 +214,10 @@ function render(){
  if(selected.gear){
   renderLocker();el('h2').textContent=selected.name;
   const stage=el('#gearArt');stage.replaceChildren();
-  if(selected.kit){
-   const label=document.createElement('strong');label.textContent='Bộ '+selected.kit+' · Mua lẻ từng món';stage.append(label);
-   for(const part of ['bang','vo','kinh']){
-    const img=document.createElement('img');
-    img.src=selected.src.replace(selected.part+'-',part+'-');
-    img.classList.toggle('picked',selected.part===part);
-    img.alt=part==='bang'?'Băng tay':part==='vo'?'Vớ':'Kính';stage.append(img)
-   }
-  }else art(stage,selected);
-  current=null;el('#untry').hidden=true;showGear(selected);
+  current=null;
+  if(selected.kit)showFit();
+  else{art(stage,selected);el('#untry').hidden=true}
+  showGear(selected);
  }else{
  const entry=inv[selected.id]||null;
  const st=entryStatus(entry,now);

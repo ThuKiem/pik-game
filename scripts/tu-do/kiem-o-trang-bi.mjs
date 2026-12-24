@@ -46,13 +46,17 @@ try {
    const item=shop.locator('[data-id='+part+'-'+kit+']');
    await item.locator('img').evaluate(i=>i.decode());
   }
-  await shop.locator('#gearArt img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
+  await shop.locator('#fitArt').waitFor({state:'visible'});
+    assert.equal(await shop.locator('#gearArt').isVisible(),false);
+    assert.equal(await shop.locator('#gearArt img').count(),0);
   if(process.argv[3])await page.screenshot({path:process.argv[3]});
   if(process.argv[4]){
     await page.setViewportSize({width:1366,height:920});
     await shop.locator('#q').fill('');
     await shop.locator('[data-id=bang-lua]').click();
-    await shop.locator('#gearArt img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
+    await shop.locator('#fitArt').waitFor({state:'visible'});
+    assert.equal(await shop.locator('#gearArt').isVisible(),false);
+    assert.equal(await shop.locator('#gearArt img').count(),0);
     await page.screenshot({path:process.argv[4]});
     await shop.locator('#q').fill('');
     await page.setViewportSize({width:390,height:844});

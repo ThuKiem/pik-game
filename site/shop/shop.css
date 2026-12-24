@@ -269,18 +269,7 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 #gearArt:not([hidden]){
  position:absolute;inset:7% 4%;display:flex;justify-content:center;align-items:center;gap:3%;
 }
-#gearArt strong{
- position:absolute;top:0;background:#11294ae8;color:white;border-radius:16px;
- font:700 13px/1.6 "Be Vietnam Pro",sans-serif;padding:2px 12px;
-}
-#gearArt strong~img{
- width:28%;height:67%;margin-top:6%;object-fit:contain;background:#fffbeced;border-radius:16px;
- border:2px solid #fff8;box-sizing:border-box;padding:1.5%;box-shadow:0 4px 10px #10233b55;
-}
-#gearArt strong~img.picked{border:3px solid #bafb37;box-shadow:0 0 0 2px #12345e;transform:scale(1.07)}
 @media(min-width:900px) and (min-height:540px){
- #gearArt strong~img{height:auto;aspect-ratio:1;margin:0}
- #gearArt strong{top:18%}
- main:has(#gearArt:not([hidden])) #grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- main:has(#gearArt:not([hidden])) #grid .item .art{height:min(15vh,160px);aspect-ratio:auto}
+ main #grid.gear-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ main #grid.gear-grid .item .art{height:min(15vh,160px);aspect-ratio:auto}
 }
