@@ -3,6 +3,7 @@ Màu và hoa văn theo đúng hình món Gemini vẽ ở mau/theo-mua, nên hìn
 from functools import lru_cache
 from pathlib import Path
 import numpy as np, cv2
+import do_tour
 from PIL import Image
 
 MAU = Path(__file__).resolve().parents[2] / 'mau/theo-mua'
@@ -101,12 +102,19 @@ VAI = {
   quan=dict(L=[(240, 488), (300, 467), (400, 432), (480, 409), (555, 391)], R=[(240, 900), (300, 921), (400, 955), (480, 978), (555, 997)], tren=279, gau=600, vong=(36, 64))),
 }
 
+# Bộ World Tour: mỗi bộ một ảnh, mốc đo tự động (do_tour.py).
+# Mỗi bộ: áo ngắn của Moon giữ phần nào của tranh (0 trên, 1 dưới); họa tiết nằm bên nào (-1 trái, 1 phải); giữ đúng hình họa tiết tới đâu khi người cao (0 tới 1).
+TOUR = {'ao-binh-minh-ho-tay': (.85, 1, .8), 'ao-rong-song-han': (.4, 0, .2), 'ao-dem-pho-hoi': (.85, 1, .9), 'ao-tuyen-viet-nam': (.55, -1, 1.), 'ao-ngoc-vinh': (1., -1, .8), 'ao-tia-chop-tokyo': (.2, -1, .5),
+        'ao-hoang-hon-paris': (.9, 1, 0.), 'ao-nha-vo-dich': (.55, 1, .9), 'ao-phuong-hoang': (.5, 0, .3), 'ao-song-kiem': (.75, -1, .7), 'ao-tam-mien': (.5, 1, .6), 'ao-legend': (.75, -1, .4)}
+VAI.update({p.stem: do_tour.do_moc(p) for p in sorted(do_tour.MAU.glob('ao-*.webp'))})
+
 
 @lru_cache(8)
 def vai(ma, phan):
     """Ảnh vải đã bỏ nền, nét viền ngoài và cổ áo; chỗ bỏ được lấp bằng vải gần nhất để lấy mẫu ở đâu cũng ra vải."""
-    a = np.asarray(Image.open(MAU / f'vai/{ma}-{phan}.webp').convert('RGB')).astype(np.float32); B = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3)]), 0)
+    a = np.asarray(Image.open(VAI[ma].get('tep') or MAU / f'vai/{ma}-{phan}.webp').convert('RGB')).astype(np.float32); B = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3)]), 0)
     gan = (np.abs(a - B).max(-1) < 14).astype(np.uint8); n, nh, st, _ = cv2.connectedComponentsWithStats(gan, connectivity=4); ngoai = np.isin(nh, [i for i in range(1, n) if st[i, 4] > 3000]); d = VAI[ma][phan]
+    if 'tep' in VAI[ma]: ngoai = np.isin(nh, np.setdiff1d(np.unique(np.concatenate([nh[0], nh[:, 0], nh[:, -1], nh[-1]])), [0]))  # họa tiết tím nhạt trên áo không phải nền
     vat = cv2.erode((~ngoai).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); y0, y1 = (0, d['gau'] + 4) if phan == 'ao' else (d['tren'] - 6, d['gau'] + 14); vat[:y0] = 0; vat[y1:] = 0
     if 'bo' in d: cv2.fillPoly(vat, [np.int32(d['bo'])], 0)
     _, nh = cv2.distanceTransformWithLabels(1 - vat, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(vat > 0); tra = np.zeros((nh.max() + 1, 3), np.float32); tra[nh[ys, xs]] = a[ys, xs]; ra = tra[nh]
