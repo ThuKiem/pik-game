@@ -11,7 +11,7 @@ Bản cũ để so sánh: [03](preview-03.html) ([ảnh](showcase-03.png)) · [0
 ## Tiếp quản bản mới nhất
 
 1. Đọc PR và kiểm tra nhánh, phiên bản `main`. Dùng worktree riêng nếu có công việc chưa commit.
-2. Mở `docs/giai-dau-2/preview-04.html` từ bản sao đầy đủ của repo (GitHub chỉ hiện mã). Ảnh, sân và phông lấy từ `site/`. JavaScript chỉ chuyển màn theo `#tên-màn` và đổi lựa chọn thử trong bộ nhớ, không gọi máy chủ, không lưu gì.
+2. Mở `docs/giai-dau-2/preview-04.html` từ bản sao đầy đủ của repo (GitHub chỉ hiện mã). Ảnh, sân và phông lấy từ `site/`, tranh mới từ `tranh/`. JavaScript chỉ chuyển màn theo `#tên-màn` và đổi lựa chọn thử trong bộ nhớ, không gọi máy chủ, không lưu gì.
 3. Thanh sáng ở đáy là **thanh xem mẫu**, không thuộc game: bấm `‹ ›` để đi lần lượt, **Danh mục** để xem đủ 48 màn (★ là đường đi chính). Thêm `?anh` trước dấu `#` để ẩn thanh này, `?chu=1.3` để thử chữ hệ thống phóng to 130%.
 4. Sửa thiết kế trong `nguon-04/kieu.css` và `nguon-04/man-hinh.js`, rồi chạy `python3 docs/giai-dau-2/nguon-04/dung.py` để ghép lại. Không sửa tay `preview-04.html`.
 5. Đo lại bằng `kiem.html` và xem nhiều cỡ một lúc bằng `xem.html`. Hai trang này phải mở qua máy chủ web, ví dụ `python3 -m http.server` ở gốc repo.
@@ -50,6 +50,16 @@ Bản cũ để so sánh: [03](preview-03.html) ([ảnh](showcase-03.png)) · [0
 - Số đo từng nhân vật nằm trong `HINH` ở `nguon-04/man-hinh.js`. Khi lập trình thật cần mang bảng này sang, và đo thêm Mr. Pick nếu cho chọn trong giải.
 - Thử cặp khác bằng `?nv=su,lyn` trước dấu `#`.
 
+### Tranh mới và hình đại diện (25/12)
+
+![Tranh mới và avatar cạnh tên](tranh-moi-04.png)
+
+- **Tranh vẽ lại bằng Gemini Pro:** ba cúp đồng, bạc, vàng; sân pickleball đêm sau hai người chơi, bản riêng cho Chung kết; nền màn dọc; hình cho mười một màn báo tình huống trước đây chỉ có chữ; ô sân Ngẫu nhiên. Tranh dùng trong thiết kế ở `tranh/`, bản lớn, danh sách và cách làm ở [`mau/giai-dau-2`](../../mau/giai-dau-2/README.md).
+- **Cúp Pro** đã vẽ sẵn nhưng chưa gắn vào màn nào, vì quyết định đã duyệt chỉ có ba hạng cúp.
+- **Hình đại diện, Trung chọn cách 1:** màn đối đầu giữ hai nhân vật lớn, vì đó là người sẽ ra sân. Avatar nằm cạnh tên của từng người và thay mọi ảnh mặt nhỏ trong danh sách, sơ đồ, bảng, kết quả. Ai chưa tạo avatar thì dùng mặt nhân vật.
+- Trong bản mẫu, Vy và Nam cố ý chưa có avatar để thấy cả hai trường hợp. Thêm `?avt=0` để xem lúc không ai có avatar. Sáu avatar mẫu cắt từ `docs/avatar-263/mau.webp`.
+- **Khi lập trình:** hình của chính mình gọi `meAv()` (PR #276). Để người khác trong giải thấy avatar của nhau, `gt_player` cần thêm một cột mã avatar, và `gt_create`, `gt_join`, `gt_me` nhận mã đó. Mã là chuỗi ngắn dưới 64 ký tự, máy nhận phải kiểm bằng `PikAvatar.decode` rồi mới vẽ. Chưa làm; việc chạy SQL trên Supabase thật cần Trung đồng ý riêng.
+
 ## 48 màn hình của Thiết kế 04
 
 | Nhóm | Tên màn sau dấu `#` |
@@ -64,7 +74,7 @@ Bản cũ để so sánh: [03](preview-03.html) ([ảnh](showcase-03.png)) · [0
 ## Lựa chọn đã làm thay Trung, đổi được
 
 1. Nút chính màu vàng cam thay cho chanh của bản 03, vì toàn bộ game đang dùng như vậy.
-2. Giải nhóm vẫn hiện hình nhân vật, chưa dùng hình đại diện tự tạo của PR 263. Trong trận người chơi điều khiển nhân vật, nên hình khớp với người trên sân.
+2. Mười một màn báo tình huống nay có hình minh họa. Màn nhiều nội dung như tranh chấp, phân xử, bỏ cuộc thì không thêm hình, để số liệu nổi hơn.
 3. Phòng chờ có bước **Sẵn sàng** và bốc thăm được từ 3 người, khỏi phải chờ người chưa vào.
 4. Giữ đủ lựa chọn 11, 15, 21 điểm và 11 sân, nhưng gom vào màn tùy chỉnh để màn tạo nhanh ngắn.
 5. Hạn chờ (20:30, 21:00, 60 giây) là số minh họa. Chốt số thật sau khi thử mạng ở Đợt 1.
@@ -74,7 +84,7 @@ Bản cũ để so sánh: [03](preview-03.html) ([ảnh](showcase-03.png)) · [0
 
 - `kiem.html` mở 48 màn ở 34 cỡ, từ 280×653 tới 3440×1440, mỗi loại chữ **1.632 lượt**. Đo tràn ngang, nút chính bị khuất, chữ bị cắt hoặc đè nhau, nút nhỏ hơn 44 px, chữ nhỏ hơn 12 px, hơn một nút chính, link sai, ảnh hỏng.
   - Chữ thường và chữ 130%: **0 lỗi bố cục**. Màn ngang rất thấp giới hạn chữ ở 112%.
-  - Máy đo có báo vài lần ảnh chưa tải xong trong 4 giây vì mở nhiều khung cùng lúc (3 lần ở chữ thường, 13 lần ở chữ 130%); các tệp ảnh đều có trong `site/`.
+  - Máy đo có báo vài lần ảnh chưa tải xong trong 4 giây vì mở nhiều khung cùng lúc ; các tệp ảnh đều có trong `site/` và `tranh/`. Lần đo gần nhất: 25/12, sau khi thêm tranh và avatar.
 - Xem bằng mắt ở 320×568, 390×844, 768×1024, 844×390, 1366×768, 1920×1080.
 - **Chưa thử:** điện thoại thật, iOS Safari, Android Chrome, trình duyệt trong Zalo, cảm ứng thật, người chơi thật.
 
@@ -124,3 +134,4 @@ Khung đã đo (px): 280×653, 300×640, 310×680, 311×630, 320×568, 360×740,
 | 03 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` (chưa sửa `site/`, `src/`, `supabase/`) | Chỉnh sửa toàn diện giao diện [Thiết kế 03](preview-03.html): 30 màn hình (thêm `#bracket8`, `#eliminated`), đồng bộ Sport B (`Exo 2` + `Be Vietnam Pro`), sửa lỗi bản 02 (`#join`, màn ngang, cân đối 2 cột), nâng cấp Cúp cá nhân, mã 6 ô, bảng tỷ số sự cố, đối chiếu tranh chấp, ảnh vô địch & ảnh sân thật; đạt 930/930 kiểm tra tự động (0 tràn ngang, 0 lỗi ảnh/link, ≥ 44 px) + rà soát 28 ảnh chụp | Chưa thử máy thật (iOS/Android/Zalo) và cỡ chữ lớn. Tiếp theo: chờ phản hồi Thiết kế 03; sau khi chốt UI mới tách nhánh thực hiện Đợt 0 theo `MASTER-PLAN.md` |
 | 04 | `codex/giai-dau-2-ui-handoff` · `docs/giai-dau-2/`, và số phiên bản v.267 theo quy ước mỗi PR | [Thiết kế 04](preview-04.html): 48 màn, theo đúng màu, khuôn và dữ liệu của game; nút chính luôn trong màn; thêm các tình huống vắng mặt, phân xử, mất mạng, hủy, tái đấu. Có nguồn và công cụ đo để người sau làm tiếp. Đo 1.632 lượt mỗi loại chữ | Chưa thử máy thật. Chờ Trung duyệt giao diện. Đợt 0 làm song song ở [PR #268](https://github.com/ThuKiem/pik-game/pull/268), chưa gộp |
 | 04, chỉnh 25/12 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` | Cân hình hai người quanh chữ VS và ảnh mặt nhỏ theo góp ý của Trung; `kiem.html` có thêm phép đo `CAN-DOI`, đo đủ 34 cỡ và 8 nhân vật | Chờ Trung xem lại và duyệt. Chưa thử máy thật |
+| 04, tranh và avatar 25/12 | `codex/giai-dau-2-ui-handoff` · `docs/giai-dau-2/`, `mau/giai-dau-2/` | Vẽ lại cúp, nền sân, hình tình huống bằng Gemini Pro; đưa hình đại diện vào theo cách 1 Trung chọn. Đo lại 34 cỡ, chữ thường và 130% | Chờ Trung xem và duyệt. Avatar của đối thủ trong Giải nhóm cần thêm cột ở máy chủ, làm khi code. Chưa thử máy thật |
