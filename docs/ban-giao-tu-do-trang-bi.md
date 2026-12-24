@@ -12,9 +12,9 @@ Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến đ
 - Chạy node scripts/tai-nguyen.mjs sau khi sửa site. Dùng biến PLAYWRIGHT và CHROME theo scripts/tu-do/gia-lap.mjs. Chỉ dùng dữ liệu giả.
 - node scripts/tu-do/kiem-o-trang-bi.mjs kiểm ba tab trên bảy cỡ, mua bằng Sao với ví giả, thay đúng ô. Đã đạt.
 - node scripts/tu-do/kiem-chi-so-tran.mjs kiểm tám nhân vật, vớ hai chân, bật tắt chỉ số và tháo đồ. Đã đạt.
-- node scripts/tu-do/kiem-giao-dien.mjs <thư mục ảnh> kiểm chức năng 28/28 và kích thước 60/60 trước khi đổi biểu tượng vớ. Đã đạt.
+- node scripts/tu-do/kiem-giao-dien.mjs <thư mục ảnh> đạt 88/88. Sau đó tinh chỉnh lưới Trang bị trên PC và chạy lại kiem-o-trang-bi.mjs, đạt.
 - node --test src/chi-so-do.test.mjs src/game.test.cjs src/wardrobe*.test.mjs src/tu-do-sport.test.mjs kiểm 3.125 tổ hợp và hồi quy.
-- Đang chạy mô phỏng cặp trận và kiểm tra lại ngoại tuyến. Chưa kiểm tài khoản thật hay đấu người trực tiếp.
+- Đã đạt 69 kiểm thử Node và 80 kiểm thử ngoại tuyến. Đã kiểm tra hai cờ đấu mạng, kho giả có quyền vợt và giày và thiếu quyền vệt bóng. node scripts/tu-do/can-bang-trang-bi.mjs 4 chạy bốn cặp cùng hạt giống, thắng 3/4 khi tắt và 2/4 khi bật. Mẫu nhỏ, chưa thể kết luận cân bằng theo tỷ lệ thắng. Nên chạy thêm mẫu lớn trước khi phát hành. Chưa kiểm tài khoản thật hay đấu người trực tiếp.
 
 ## Trước khi phát hành
 Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql cho bảng giá 9 món khi được phép triển khai. Chưa chạy trên máy chủ. Không dùng tài khoản thật trong kiểm thử.

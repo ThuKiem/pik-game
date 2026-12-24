@@ -48,6 +48,15 @@ try {
   }
   await shop.locator('#gearArt img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
   if(process.argv[3])await page.screenshot({path:process.argv[3]});
+  if(process.argv[4]){
+    await page.setViewportSize({width:1366,height:920});
+    await shop.locator('#q').fill('');
+    await shop.locator('[data-id=bang-lua]').click();
+    await shop.locator('#gearArt img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
+    await page.screenshot({path:process.argv[4]});
+    await shop.locator('#q').fill('');
+    await page.setViewportSize({width:390,height:844});
+  }
   await shop.locator('[data-id=bang-tay]').click();
   assert.match(await shop.locator('#info').innerText(),/2%/);
   await shop.locator('#buyBtn').click();
