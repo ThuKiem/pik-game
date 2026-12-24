@@ -17,7 +17,8 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
    - Mr.Pick, người thứ chín: đã gộp [#250](https://github.com/ThuKiem/pik-game/pull/250) lúc 10:18 ngày 24/12, sau #251 và #252 nên số bản lùi từ v.252 về v.250. 3D, tranh 2D, chiêu Soft Reset, chỉ số E-20. Nhánh `codex/mr-pick` đã xong việc, không đẩy thêm. Còn lại: thử trên điện thoại thật.
    - Nút trong trận: năm nút chức năng gom vào nút ⋯, [#253](https://github.com/ThuKiem/pik-game/pull/253), Trung duyệt gộp 11:53 ngày 24/12. Bản chính v.253 (c69af9a).
    - Sân Công viên: bỏ khán đài và biển quảng cáo, chỉ còn người chơi đứng xem và người dạo công viên, [#255](https://github.com/ThuKiem/pik-game/pull/255), Trung duyệt gộp 13:14 ngày 24/12. Bản chính v.255 (5413982), gồm cả #254 (Tủ đồ, Cửa hàng).
-3. Dựng lại đầu Lan bằng gói Pro, vì khối hiện tại tạo lúc còn gói miễn phí.
+   - Cử động chín người: thân không đổ quá 13 độ, tay và vợt không xuyên người, hết giật ở động tác lặp, [#258](https://github.com/ThuKiem/pik-game/pull/258), Trung duyệt gộp 14:43 ngày 24/12. Bản chính v.258 (c2f06da), điểm chạm không đổi. Công cụ đo ở `mau/dang-nguoi/`.
+3. Đầu Lan bằng gói Pro. Xong: [#257](https://github.com/ThuKiem/pik-game/pull/257), gộp cùng lúc với #258 (ae31a29).
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
 
