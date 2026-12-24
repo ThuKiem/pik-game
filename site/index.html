@@ -2952,7 +2952,7 @@ $('bRotateM').addEventListener('click',async e=>{
   if(!screen.orientation?.lock)throw Error();
   // Ứng dụng Android đã ẩn thanh hệ thống và xoay qua vỏ ứng dụng (may-app.js), không cần toàn màn hình.
   if(!window.PIK_APP&&!document.fullscreenElement&&document.fullscreenEnabled&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
-   const full=document.documentElement.requestFullscreen().then(()=>{if(state==='menu'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});else matchFullscreen=true});
+   matchFullscreen=true;const full=document.documentElement.requestFullscreen().then(()=>{if(state==='menu'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
    await Promise.race([full,new Promise(r=>setTimeout(r,1500))]);
    if(turn!==rotateTurn||state==='menu')return;
   }
