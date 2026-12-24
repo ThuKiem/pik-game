@@ -254,26 +254,24 @@ body button.camb[id],body button.camb[id]:not(.arm){
  right:calc(var(--tool-edge) + var(--cot,0) * var(--tools-step) + var(--sr))!important;
 }
 body{--tools-y:56px;--tools-step:46px;--tool-edge:8px}
-/* Trung 24/12: năm nút chức năng gom vào nút ⋯ (#bMore), bấm mới hiện. Màn ngang xếp hai cột, màn dọc xếp một cột:
-   ⋯, cài đặt, camera, xoay, đổi kiểu nút, thoát. Bài tập không có nút đổi kiểu nên nút thoát dồn lên một ô. */
+/* Trung 24/12: các nút chức năng gom vào nút ⋯ (#bMore), bấm mới hiện. Màn ngang xếp hai cột, màn dọc xếp một cột:
+   ⋯, cài đặt, camera, đổi kiểu nút, thoát. Bài tập không có nút đổi kiểu nên nút thoát dồn lên một ô. */
 body:not(.mo-nut) button.camb[id]:not(#bMore){display:none!important}
 #bSetM{--cot:1}
 #bCam{--hang:1}
-#bRotateM{--hang:1;--cot:1}
-#bKsw{--hang:2}
-#bBackM{--hang:2;--cot:1}
-body:not(.kswon) #bBackM{--cot:0}
+#bKsw{--hang:1;--cot:1}
+#bBackM{--hang:2}
+body:not(.kswon) #bBackM{--hang:1;--cot:1}
 @media (orientation:portrait){
  #bSetM{--hang:1;--cot:0}
  #bCam{--hang:2}
- #bRotateM{--hang:3;--cot:0}
- #bKsw{--hang:4}
- #bBackM{--hang:5;--cot:0}
- body:not(.kswon) #bBackM{--hang:4}
+ #bKsw{--hang:3;--cot:0}
+ #bBackM{--hang:4}
+ body:not(.kswon) #bBackM{--hang:3;--cot:0}
 }
 body.mo-nut button#bMore.camb[id]{color:#dbff6b!important}
 body.mo-nut #bMore .more-mo,body:not(.mo-nut) #bMore .more-dong{display:none}
-/* Nút sticker đứng ngay dưới nút ⋯, nhường chỗ khi năm nút đang mở. */
+/* Nút sticker đứng ngay dưới nút ⋯, nhường chỗ khi các nút đang mở. */
 body.mo-nut #stk{display:none}
 @media (prefers-reduced-motion:no-preference){
  /* chỉ phần hình trượt ra, vùng bấm có tác dụng ngay */
@@ -1087,10 +1085,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
 
 /* Mốc thiết kế 672 × 1454 và 1344 × 756. Các tọa độ tính từ mép gần nhất
    để sân vẫn co giãn khi thanh trình duyệt đổi chiều cao. */
-#bRotateM :is(.rotate-tall,.rotate-flat){display:none}
 @media screen {
- #bRotateM .rotate-wide{display:none}
- #bRotateM .rotate-tall{display:block}
  body{
   --unit:clamp(.475px,.14881vw,1px);
   --tools-step:max(44px,calc(79 * var(--unit)));
@@ -1282,12 +1277,6 @@ body.s5 #pads button.s5b:not(.on,.sel,.off){
  box-shadow:0 2px 2px #071c2940!important;
 }
 body.s5 #pads button.s5b.drive:after{content:none}
-
-/* Trung 20/12: nút xoay trong trận. Màn dọc là điện thoại dọc, bấm thì xoay ngang và biểu tượng nằm ngang; bấm lần nữa thì về dọc. */
-@media screen and (orientation:landscape){
- #bRotateM .rotate-tall{display:none}
- #bRotateM .rotate-flat{display:block}
-}
 
 /* Kính màu cho cả hai kiểu nút. Lớp riêng ưu tiên trước các !important của giao diện cũ. */
 @layer shotGlass {

@@ -1,10 +1,11 @@
-// Thử nút xoay màn hình (#bRotateM) trong trận trên máy ảo Android: bấm nhiều lần liền, mỗi lần phải đổi hướng thật và trận vẫn chạy.
+// Thử màn hình tự xoay theo cách cầm máy (site/xoay-man.mjs) trên máy ảo Android: đổi cảm biến gia tốc của máy ảo, mỗi lần phải đổi hướng thật,
+// ở sảnh lẫn trong trận, khi máy bật và khi máy tắt tự động xoay.
 //   node scripts/thu-xoay.mjs apk thư-mục-ảnh        ứng dụng đã cài (bản thử có webContentsDebuggingEnabled = true)
 //   node scripts/thu-xoay.mjs chrome thư-mục-ảnh     Chrome của máy ảo mở site/ qua adb reverse
 // Bấm bằng chạm thật của trình duyệt (CDP Input) nên có quyền toàn màn hình như ngón tay. Máy ảo không thay cho điện thoại thật.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
-const [kieu = 'apk', RA = 'anh-xoay'] = process.argv.slice(2), LAN = 8, GOI = kieu === 'apk' ? 'dev.pages.pikgame' : 'com.android.chrome'; fs.mkdirSync(RA, { recursive: true });
+const [kieu = 'apk', RA = 'anh-xoay'] = process.argv.slice(2), LAN = 3, GOI = kieu === 'apk' ? 'dev.pages.pikgame' : 'com.android.chrome'; fs.mkdirSync(RA, { recursive: true });
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 }).trim(), sh = (...a) => adb('shell', ...a), ngu = ms => new Promise(r => setTimeout(r, ms));
 const anh = t => fs.writeFileSync(`${RA}/${kieu}-${t}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 27 }));
 const kq = []; let loi = 0; const ghi = (ten, dat, them = '') => { kq.push(`| ${ten} | ${dat ? 'đạt' : '**hỏng**'} | ${them} |`); if (!dat) loi++; console.log((dat ? 'ĐẠT  ' : 'HỎNG ') + ten + ' ' + them); };
@@ -32,7 +33,7 @@ async function noi(ms = 120000) {
 const cham = async q => { const [x, y, trung] = JSON.parse(await js(`(()=>{const e=document.querySelector('${q}'),b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,t=document.elementFromPoint(x,y);return JSON.stringify([x,y,!!t&&(t===e||e.contains(t))])})()`));
   await lenh('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await ngu(60); await lenh('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); return trung; };
 const SANH = `!!document.querySelector('#pcRoster button')&&!document.querySelector('#home').hidden`;
-const xem = async () => JSON.parse(await js(`JSON.stringify({ngang:innerWidth>innerHeight,co:innerWidth+'×'+innerHeight,huong:screen.orientation&&screen.orientation.type,toan:!!document.fullscreenElement,nhan:document.querySelector('#bRotateM').title,hien:!document.querySelector('#bRotateM').hidden,hud:!document.querySelector('#hud').hidden,tamDung:!document.querySelector('#pause').hidden,bao:document.querySelector('#toast').hidden?'':document.querySelector('#toast').textContent.trim(),nk:(window.__nk||[]).splice(0)})`));
+const xem = async () => JSON.parse(await js(`JSON.stringify({ngang:innerWidth>innerHeight,co:innerWidth+'×'+innerHeight,huong:screen.orientation&&screen.orientation.type,toan:!!document.fullscreenElement,cho:!!(window.PIK_XOAY&&PIK_XOAY.cho),chon:window.PIK_XOAY&&PIK_XOAY.chon,hud:!document.querySelector('#hud').hidden,tamDung:!document.querySelector('#pause').hidden,bao:document.querySelector('#toast').hidden?'':document.querySelector('#toast').textContent.trim(),nk:(window.__nk||[]).splice(0)})`));
 // ghi lại từng lời gọi hướng màn hình và toàn màn hình, không đổi kết quả
 const NHAT_KY = `(()=>{if(window.__nk)return;const n=window.__nk=[],t0=performance.now(),g=s=>n.push(Math.round(performance.now()-t0)+'ms '+s),o=screen.orientation,D=document.documentElement;
  const boc=(vat,ten,nhan)=>{const cu=vat[ten];if(!cu){g('không có '+ten);return}vat[ten]=function(...a){g(nhan+'('+a.join()+')');let r;try{r=cu.apply(this,a)}catch(e){g(nhan+' ném '+e.name);throw e}if(r&&r.then)r.then(()=>g(nhan+' xong'),e=>g(nhan+' lỗi '+e.name+': '+e.message));return r}};
@@ -50,21 +51,27 @@ const mo = () => { sh('am', 'force-stop', GOI); kieu === 'apk' ? sh('am', 'start
 try {
   // Chrome lần đầu có thể tự khởi động lại nên được mở lần hai
   mo(); try { await noi(60000); } catch { anh('khong-noi'); mo(); await noi(); } await cho(`!!document.querySelector('#load')`, 120000); const ban = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]'), API = sh('getprop', 'ro.build.version.sdk');
-  kq.unshift(`Nút xoay, ${kieu === 'apk' ? 'APK (WebView ' : 'Chrome ('}${ban}), API ${API}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
+  kq.unshift(`Tự xoay theo cách cầm máy, ${kieu === 'apk' ? 'APK (WebView ' : 'Chrome ('}${ban}), API ${API}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
   if (await js('!!window.PIK_MAY_CU')) { loiTrang.length = 0; console.log('bỏ qua: trình duyệt quá cũ', ban); kq.push('| Trình duyệt quá cũ, game không chạy | bỏ qua | |'); }
   else for (const tuXoay of ['1', '0']) {
     sh('settings', 'put', 'system', 'accelerometer_rotation', tuXoay); sh('settings', 'put', 'system', 'user_rotation', '0'); mo(); await noi(); await cho(`!!document.querySelector('#load')`);
     await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik3d',JSON.stringify({...p,name:'ThuXoay',learned:true,sound:false}));location.reload()})()`).catch(() => {}); await ngu(4000); await noi();
     const ten = tuXoay === '1' ? 'Máy bật tự xoay' : 'Máy khóa xoay'; if (!await cho(SANH)) { anh('khong-toi-sanh'); ghi(ten + ': tới Sảnh', false); continue; }
-    await js(NHAT_KY); await ngu(1500); let vao = false; for (let i = 0; i < 3 && !vao; i++) { await cham('#bQuick'); vao = await cho(`document.querySelector('#home').hidden`, 15000); } vao = vao && await cho(`!document.querySelector('#hud').hidden&&!document.querySelector('#bRotateM').hidden`); await ngu(4000);
-    if (vao) { await cham('#bMore'); await cho(`document.body.classList.contains('mo-nut')`, 3000); await ngu(500); } // nút xoay và nút thoát nằm trong nút ⋯
-    let truoc = await xem(); console.log(ten, 'vào trận', JSON.stringify(truoc)); if (!vao) { anh('khong-vao-tran'); ghi(ten + ': vào trận', false); continue; }
-    let dat = 0; const day = [truoc.co];
-    for (let i = 1; i <= LAN; i++) { const trung = await cham('#bRotateM'); await ngu(3500); const s = await xem(); console.log(ten, 'lần', i, trung ? '' : 'NÚT BỊ CHE', JSON.stringify(s)); if (i < 4) anh(`${tuXoay === '1' ? 'tu-xoay' : 'khoa-xoay'}-${i}`); if (s.ngang !== truoc.ngang && s.hien && s.hud && !s.tamDung) dat++; day.push(s.co); truoc = s; }
-    ghi(`${ten}: bấm ${LAN} lần đổi hướng ${LAN} lần, trận không dừng`, dat === LAN, `${dat}/${LAN}: ` + day.join(' → '));
-    // về Sảnh thì trả lại hướng của máy (đang dọc). Nút thoát chỉ chờ lần chạm hai trong 3 giây, máy ảo màn ngang chậm hơn thế, nên hai lần bấm để thoát gọi ngay trong trang.
-    if (!truoc.ngang) { await cham('#bRotateM'); await ngu(3500); } const VE = `!document.querySelector('#home').hidden`; const cheNut = !await cham('#bBackM'); const hoi = await cho(`document.querySelector('#bBackM').classList.contains('arm')`, 2500); console.log('chạm nút thoát: hỏi lại', hoi, cheNut ? 'NÚT BỊ CHE' : ''); await ngu(3500);
-    if (!await js(VE)) await js(`(b=>{b.click();setTimeout(()=>b.click(),300)})(document.querySelector('#bBackM'))`); await cho(VE, 20000); await ngu(4000); const ve = JSON.parse(await js(`JSON.stringify([!document.querySelector('#home').hidden,innerWidth<innerHeight,!!document.fullscreenElement])`)); console.log('về sảnh', ve, JSON.stringify((await xem()).nk)); ghi(ten + ': thoát trận lúc đang ngang thì Sảnh về dọc', ve[0] && ve[1] && !ve[2], ve.join());
+    await js(NHAT_KY); await ngu(1500);
+    // Cầm máy: đặt gia tốc trọng trường cho máy ảo. Chrome tắt tự động xoay thì cần thêm một cái chạm để vào toàn màn hình.
+    const canCham = kieu === 'chrome' && tuXoay === '0', nen = async () => { const [x, y] = JSON.parse(await js('JSON.stringify([innerWidth*.6,innerHeight*.12])')); await lenh('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await ngu(60); await lenh('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); };
+    const doiHuong = (n, ms = 9000) => cho(`innerWidth>innerHeight===${n}`, ms);
+    const cam = async ngang => { adb('emu', 'sensor', 'set', 'acceleration', ngang ? '9.81:0:0' : '0:9.81:0'); if (ngang && canCham) { const nhac = await cho('PIK_XOAY.cho||innerWidth>innerHeight', 9000); await ngu(300); await nen(); if (!nhac) console.log('không thấy nhắc chạm'); } const ok = await doiHuong(ngang); await ngu(1500); const s = await xem(); console.log(ten, ngang ? 'cầm ngang' : 'dựng đứng', ok, JSON.stringify(s)); return ok && s.ngang === ngang; };
+    const O = tuXoay === '1' ? 'tu-xoay' : 'khoa-xoay';
+    await cam(false); let a = await cam(true); anh(O + '-sanh-ngang'); ghi(`${ten}: cầm ngang ở Sảnh thì sang ngang`, a, (await xem()).co);
+    await js(`document.querySelector('#hWal').click()`); await ngu(2500); a = (await xem()).ngang; anh(O + '-tu-do'); await js(`document.querySelector('#lkBack').click()`); await ngu(1500); ghi(`${ten}: mở Tủ đồ rồi quay lại vẫn ngang`, a && (await xem()).ngang);
+    let vao = false; for (let i = 0; i < 3 && !vao; i++) { await cham('#bQuick'); vao = await cho(`document.querySelector('#home').hidden`, 15000); } vao = vao && await cho(`!document.querySelector('#hud').hidden&&!document.querySelector('#bMore').hidden`); await ngu(4000);
+    if (!vao) { anh('khong-vao-tran'); ghi(ten + ': vào trận', false); continue; } ghi(`${ten}: vào trận vẫn ngang`, (await xem()).ngang); anh(O + '-tran');
+    let dat = 0; const day = []; for (let i = 1; i <= LAN; i++) for (const n of [false, true]) { const ok = await cam(n), s = await xem(); if (ok && s.hud && !s.tamDung) dat++; day.push(s.co); }
+    ghi(`${ten}: trong trận đổi cách cầm ${LAN * 2} lần đều xoay đúng, trận không dừng`, dat === LAN * 2, `${dat}/${LAN * 2}: ` + day.join(' → '));
+    // Nút thoát chỉ chờ lần chạm hai trong 3 giây, máy ảo màn ngang chậm hơn thế, nên hai lần bấm để thoát gọi ngay trong trang.
+    const VE = `!document.querySelector('#home').hidden`; await js(`(b=>{b.click();setTimeout(()=>b.click(),300)})(document.querySelector('#bBackM'))`); await cho(VE, 20000); await ngu(4000); ghi(`${ten}: thoát trận lúc đang ngang thì Sảnh vẫn ngang`, await js(VE) && (await xem()).ngang); anh(O + '-ve-sanh');
+    a = await cam(false); const ve = await xem(); console.log('nhật ký', JSON.stringify(ve.nk)); ghi(`${ten}: dựng đứng máy thì về dọc, thôi toàn màn hình`, a && !ve.toan, ve.co);
   }
 } catch (e) { ghi('Chạy hết kịch bản', false, e.message); }
 ghi('Không lỗi trang', !loiTrang.length, [...new Set(loiTrang)].slice(0, 3).join(' · '));

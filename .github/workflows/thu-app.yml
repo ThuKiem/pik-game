@@ -4,9 +4,9 @@ name: Thử ứng dụng
 on:
   workflow_dispatch:
     inputs:
-      chi_xoay: { description: 'Chỉ thử nút xoay màn hình trên Android', type: boolean, default: false }
+      chi_xoay: { description: 'Chỉ thử xoay màn hình trên Android', type: boolean, default: false }
   pull_request:
-    paths: ['app/**', 'scripts/dong-goi.mjs', 'scripts/thu-apk.mjs', 'scripts/thu-xoay.mjs', 'site/may-app.js', '.github/workflows/thu-app.yml']
+    paths: ['app/**', 'scripts/dong-goi.mjs', 'scripts/thu-apk.mjs', 'scripts/thu-xoay.mjs', 'site/may-app.js', 'site/xoay-man.mjs', '.github/workflows/thu-app.yml']
 permissions:
   contents: read
 concurrency:
@@ -21,7 +21,7 @@ jobs:
       matrix:
         api: ${{ fromJSON(inputs.chi_xoay && '[34]' || '[30, 34]') }}
         viec: ${{ fromJSON(inputs.chi_xoay && '["xoay-apk","xoay-chrome"]' || '["apk","xoay-apk","xoay-chrome"]') }}
-        exclude: # API 30 có Chrome 83, quá cũ để chạy game nên không thử nút xoay
+        exclude: # API 30 có Chrome 83, quá cũ để chạy game nên không thử xoay màn hình
           - { api: 30, viec: xoay-apk }
           - { api: 30, viec: xoay-chrome }
     steps:
@@ -56,7 +56,7 @@ jobs:
       - name: Thử APK
         if: matrix.viec == 'apk'
         run: node scripts/thu-apk.mjs "$RUNNER_TEMP/cu.apk" "$RUNNER_TEMP/moi.apk" anh-apk
-      - name: Thử nút xoay màn hình trong trận
+      - name: Thử tự xoay theo cách cầm máy
         if: matrix.viec != 'apk'
         env: { VIEC: '${{ matrix.viec }}' }
         run: |
