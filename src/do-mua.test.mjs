@@ -21,12 +21,15 @@ test('Món theo mùa không trùng mã cũ, không vào ưu đãi ngày, giá ca
     assert.equal(quote(i, 'week', seasons[0].from, [], {}).cost, i.week);
   }
 });
-test('Mỗi mùa có một bộ, một vợt, một quà; mở đúng ngày giờ Việt Nam', () => {
+test('Mỗi mùa có một bộ, một vợt, một quà; mở đúng ngày giờ Việt Nam, không có ngày đóng', () => {
   for (const s of seasons) {
     assert.deepEqual(seasonCatalog.filter(i => i.season === s.id).map(i => i.group), ['Trang phục', 'Vợt']); assert.ok(seasonGifts.some(g => g.id === s.gift));
-    const co = t => localSeasons(t).some(x => x.id === s.id); assert.ok(co(s.from) && co(s.to - 1) && !co(s.from - 1) && !co(s.to));
+    const co = (t, to = s.to) => localSeasons(t, [{ ...s, to }]).some(x => x.id === s.id), het = s.from + 86400000;
+    assert.ok(co(s.from) && !co(s.from - 1) && co(s.from + 3650 * 86400000)); // bán mãi
+    assert.ok(co(het - 1, het) && !co(het, het)); // mùa có hạn thì đóng đúng giờ
   }
-  assert.equal(new Date(seasons[0].to).toISOString(), '2027-01-10T17:00:00.000Z'); // hết 10/1 giờ Việt Nam
+  assert.equal(new Date(seasons[0].from).toISOString(), '2026-12-23T17:00:00.000Z'); // 0 giờ 24/12 giờ Việt Nam
+  assert.ok(localSeasons(seasons[0].from).every(s => s.open && s.endsAt === null));
 });
 test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa tiết trong trận', () => {
   for (const i of [...seasonCatalog, ...seasonGifts]) assert.ok(co('items/o/' + i.id + '.webp'), i.id);

@@ -20,8 +20,8 @@ const DB = 'pik_theo_mua_test_' + process.pid, skip = !process.env.PGHOST && 'đ
 
 test('SQL và site/do-mua.mjs cùng tên, giá, ngày, món tặng', () => {
   const sql = readFileSync(path.join(ROOT, MOI), 'utf8'), gio = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + '+07';
-  for (const s of seasons) assert.ok(sql.includes(`('${s.id}', '${s.name}', '${gio(s.from)}', '${gio(s.to)}', ${s.target}, '${s.gift}')`), s.id);
-  for (const i of seasonCatalog) assert.ok(sql.includes(`('${i.id}', '${i.name}', '${i.group}', ${i.tab}, null, ${i.week}, ${i.month}, ${i.buy}, '${i.season}', true)`), i.id);
+  for (const s of seasons) assert.ok(sql.includes(`('${s.id}', '${s.name}', '${gio(s.from)}', ${s.to == null ? 'null' : `'${gio(s.to)}'`}, ${s.target}, '${s.gift}')`), s.id);
+  for (const i of seasonCatalog) assert.ok(sql.includes(`('${i.id}', '${i.name}', '${i.group}', ${i.tab}, null, ${i.week}, ${i.month}, ${i.buy}, '${i.season}', false)`), i.id);
   for (const i of seasonGifts) assert.ok(sql.includes(`('${i.id}', '${i.name}', '${i.group}', 'event')`), i.id);
 });
 
@@ -54,6 +54,13 @@ test('bán theo mùa trên máy chủ', { skip }, async t => {
   assert.equal((await psql(['-d', 'postgres', '-c', `create database ${DB}`])).code, 0);
   t.after(() => psql(['-d', 'postgres', '-c', `drop database if exists ${DB} with (force)`]));
   for (const f of [...FILES, MOI, MOI]) { const r = await psql(['-d', DB, '-f', f]); assert.equal(r.code, 0, f + ': ' + r.err); }
+
+  await t.test('không có ngày đóng: mười năm sau vẫn bán, vẫn đếm trận, vẫn nhận quà', async () => {
+    assert.equal(await owner(`select count(*)::text from pik_event where ends_at is null;`), String(seasons.length));
+    await owner(`update pik_event set starts_at = now() - interval '10 years';`);
+    const u = await user(9000), i = seasonCatalog[0], s = await state(u); assert.ok(s.seasons.every(x => x.open && x.endsAt === null && x.items.length === 2));
+    assert.equal((await buy(u, i.id, 'week')).ok, true); await thang(u, 5, 3000); assert.equal((await claim(u, GS)).ok, true);
+  });
   await mua(GS, -3, 10); await mua(NM, -3, 10);
 
   await t.test('bản game cũ vẫn thấy đúng 30 món và 20 món; mùa nằm ở khóa riêng', async () => {

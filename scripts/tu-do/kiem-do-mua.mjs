@@ -7,8 +7,8 @@ import { startMatch } from './phong-chup.mjs';
 import { seasons, seasonCatalog, seasonGifts } from '../../site/do-mua.mjs';
 
 const dir = process.argv[2] || '.'; mkdirSync(dir, { recursive: true });
-const R = report('Đồ theo mùa'), env = await launch(), TRONG = seasons[0].from + 5 * 86400000, SAU = seasons[0].to + 86400000;
-// Giờ máy khách và máy chủ giả đặt cố định, để kịch bản vẫn chạy được sau khi mùa đóng.
+const R = report('Đồ theo mùa'), env = await launch(), TRONG = seasons[0].from + 5 * 86400000, SAU = seasons[0].from + 400 * 86400000, DONG = seasons[0].from + 18 * 86400000;
+// Giờ máy khách và máy chủ giả đặt cố định, để kịch bản chạy lúc nào cũng cho cùng kết quả.
 const gio = t => `{const D=Date,l=${t}-D.now();window.Date=class extends D{constructor(...a){super(...(a.length?a:[D.now()+l]))}static now(){return D.now()+l}}}`;
 const may = (t, o = {}) => fakeServer({ now: () => t, ...o });
 async function cuaHang(srv, t, o) {
@@ -25,15 +25,17 @@ const CA6 = seasons.flatMap(s => [...seasonCatalog.filter(i => i.season === s.id
   await moMua(g); R.check('khách thấy đủ sáu món', String(await mon(g.f)) === String(CA6), await mon(g.f));
   R.check('khách bấm món thì mời đăng nhập', /Đăng nhập/.test(await g.f.locator('#buyBtn').textContent())); R.check('khách: không lỗi trang', !g.errs.length, g.errs); await g.context.close();
 }
-{ // hết mùa, và máy chủ chưa chạy SQL mới
-  let g = await cuaHang(may(SAU), SAU, { uid: null }); R.check('hết mùa thì mục Theo mùa biến mất', !(await muc(g.f)).includes('Theo mùa')); await g.context.close();
+{ // bán mãi, mùa có ngày đóng, và máy chủ chưa chạy SQL mới
+  let g = await cuaHang(may(SAU), SAU, { uid: 'lau' }); R.check('hơn một năm sau vẫn bày Theo mùa', (await muc(g.f))[0] === 'Theo mùa'); await moMua(g);
+  R.check('bán mãi thì không nhãn ngày, không ghi chú ngày', !await g.f.locator('.badge.mua').count() && !/tới hết|trước hết/.test(await g.f.locator('body').innerText())); await g.context.close();
+  g = await cuaHang(may(TRONG, { mua: DONG }), TRONG, { uid: 'han' }); await moMua(g); R.check('mùa có ngày đóng: nhãn và ghi chú ngày bán cuối', await g.f.locator('.badge.mua').count() === 6 && /tới hết 10\/1/.test(await g.f.locator('body').innerText())); await g.context.close();
+  g = await cuaHang(may(SAU, { mua: DONG }), SAU, { uid: 'het' }); R.check('mùa đã đóng thì mục Theo mùa biến mất', !(await muc(g.f)).includes('Theo mùa')); await g.context.close();
   g = await cuaHang(may(TRONG, { mua: false }), TRONG, { uid: 'cu' }); R.check('máy chủ chưa có bán theo mùa thì không bày', !(await muc(g.f)).includes('Theo mùa')); R.check('các mục cũ vẫn đủ', (await muc(g.f)).length === 4, await muc(g.f)); await g.context.close();
 }
 { // mua, nhận quà, đeo, vào trận
   const srv = may(TRONG, { stars: 1000 }), u = srv.user('a'); u.wins = 3;
   let g = await cuaHang(srv, TRONG, { uid: 'a' }); await moMua(g);
   const nut = g.f.locator('#buyBtn'), cho = ms => g.page.waitForTimeout(ms);
-  R.check('ghi chú ngày bán cuối', /tới hết 10\/1/.test(await g.f.locator('body').innerText()));
   await nut.click(); await g.f.locator('#confirmYes').click(); await cho(600);
   R.check('thuê Bộ Giáng Sinh trừ đúng 525 Sao', u.stars === 475 && !!u.inv['bo-giang-sinh'], u.stars);
   await g.f.locator('[data-id=vo-tuan-loc]').click(); await cho(300);

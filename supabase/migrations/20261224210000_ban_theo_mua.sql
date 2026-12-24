@@ -1,7 +1,8 @@
--- PIK! · Đồ theo mùa: bán theo ngày mở, ngày đóng và món tặng cho người thắng đủ trận trong mùa (Trung duyệt 24/12/2026)
+-- PIK! · Đồ theo mùa: bán theo mùa và món tặng cho người thắng đủ trận trong mùa (Trung duyệt 24/12/2026)
 --
 -- - Một dòng pik_event là một mùa. Món bán trong mùa là dòng pik_shop_catalog có season_id trỏ tới mùa đó, ord để trống
---   nên nằm ngoài vòng ưu đãi ngày. Ngoài thời gian của mùa thì không báo giá, không thuê, không mua đứt.
+--   nên nằm ngoài vòng ưu đãi ngày. ends_at để trống là bán mãi: Giáng Sinh và Năm Mới giữ luôn trên Cửa hàng (Trung 24/12/2026).
+--   Mùa có ngày đóng thì ngoài thời gian đó không báo giá, không thuê, không mua đứt.
 -- - Hết mùa: ai đã sở hữu thì giữ, đang thuê thì dùng tới hết hạn, tiền thuê đã trả nằm nguyên ở rent_paid cho lần bán lại.
 -- - Món tặng: thắng đủ target trận có Sao (đấu với máy, gặp bot, xếp hạng) trong mùa. Máy chủ tự đếm từ sổ cái Sao.
 --   Nhận được tới 7 ngày sau khi mùa đóng. Một người nhận một lần, bấm lại hay gửi trùng không cấp thêm.
@@ -14,7 +15,7 @@ create table if not exists public.pik_event(
   id        text primary key check (id ~ '^[a-z0-9-]+$'),
   name      text not null,
   starts_at timestamptz not null,
-  ends_at   timestamptz not null,
+  ends_at   timestamptz,                                    -- để trống: không đóng
   target    int  not null default 5 check (target > 0),      -- số trận thắng để nhận món tặng
   gift_item text not null references public.pik_reward_catalog(item_id),
   check (ends_at > starts_at)
@@ -33,16 +34,16 @@ insert into public.pik_reward_catalog(item_id, name, grp, source_hint) values
 on conflict (item_id) do update set name = excluded.name, grp = excluded.grp, source_hint = excluded.source_hint;
 
 insert into public.pik_event(id, name, starts_at, ends_at, target, gift_item) values
-  ('giang-sinh-2026', 'Giáng Sinh', '2026-12-24 00:00+07', '2027-01-11 00:00+07', 5, 'vo-tuan-loc'),
-  ('nam-moi-2027', 'Năm Mới', '2026-12-24 00:00+07', '2027-01-11 00:00+07', 5, 'vet-hoa-giay')
+  ('giang-sinh-2026', 'Giáng Sinh', '2026-12-24 00:00+07', null, 5, 'vo-tuan-loc'),
+  ('nam-moi-2027', 'Năm Mới', '2026-12-24 00:00+07', null, 5, 'vet-hoa-giay')
 on conflict (id) do update set name = excluded.name, starts_at = excluded.starts_at, ends_at = excluded.ends_at,
   target = excluded.target, gift_item = excluded.gift_item;
 
 insert into public.pik_shop_catalog(item_id, name, grp, tab, ord, price_7d, price_30d, price_buy, season_id, is_limited) values
-  ('bo-giang-sinh', 'Bộ Giáng Sinh', 'Trang phục', 0, null, 525, 1500, 4500, 'giang-sinh-2026', true),
-  ('vot-keo-gay', 'Vợt Kẹo Gậy', 'Vợt', 0, null, 375, 1050, 3150, 'giang-sinh-2026', true),
-  ('bo-nam-moi', 'Bộ Năm Mới', 'Trang phục', 0, null, 525, 1500, 4500, 'nam-moi-2027', true),
-  ('vot-dem-nguoc', 'Vợt Đếm Ngược', 'Vợt', 0, null, 375, 1050, 3150, 'nam-moi-2027', true)
+  ('bo-giang-sinh', 'Bộ Giáng Sinh', 'Trang phục', 0, null, 525, 1500, 4500, 'giang-sinh-2026', false),
+  ('vot-keo-gay', 'Vợt Kẹo Gậy', 'Vợt', 0, null, 375, 1050, 3150, 'giang-sinh-2026', false),
+  ('bo-nam-moi', 'Bộ Năm Mới', 'Trang phục', 0, null, 525, 1500, 4500, 'nam-moi-2027', false),
+  ('vot-dem-nguoc', 'Vợt Đếm Ngược', 'Vợt', 0, null, 375, 1050, 3150, 'nam-moi-2027', false)
 on conflict (item_id) do update set name = excluded.name, grp = excluded.grp, tab = excluded.tab, ord = excluded.ord,
   price_7d = excluded.price_7d, price_30d = excluded.price_30d, price_buy = excluded.price_buy,
   season_id = excluded.season_id, is_limited = excluded.is_limited, active = true;
@@ -51,26 +52,26 @@ on conflict (item_id) do update set name = excluded.name, grp = excluded.grp, ta
 create or replace function public.pik_shop_on_sale(c pik_shop_catalog, p_at timestamptz) returns boolean
 language sql stable security definer set search_path = public as $$
   select c.active and (c.season_id is null
-    or exists (select 1 from pik_event e where e.id = c.season_id and p_at >= e.starts_at and p_at < e.ends_at)) $$;
+    or exists (select 1 from pik_event e where e.id = c.season_id and p_at >= e.starts_at and p_at < coalesce(e.ends_at, 'infinity'))) $$;
 
 -- Số trận thắng có Sao của một người trong mùa, lấy từ sổ cái nên máy khách không tự báo được.
 create or replace function public.pik_event_wins(p_user uuid, e pik_event) returns int
 language sql stable security definer set search_path = public as $$
   select count(*)::int from pik_star_ledger
-   where user_id = p_user and reason in ('ai_win', 'bot_win', 'ranked_win') and created_at >= e.starts_at and created_at < e.ends_at $$;
+   where user_id = p_user and reason in ('ai_win', 'bot_win', 'ranked_win') and created_at >= e.starts_at and created_at < coalesce(e.ends_at, 'infinity') $$;
 
 -- Các mùa đang mở, và mùa đóng chưa quá 7 ngày để kịp nhận món tặng (open = false, không còn món bán).
 create or replace function public.pik_event_state(p_user uuid, p_at timestamptz) returns jsonb
 language sql stable security definer set search_path = public as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'startsAt', pik_ms(e.starts_at), 'endsAt', pik_ms(e.ends_at),
-      'open', p_at < e.ends_at, 'target', e.target, 'progress', least(e.target, pik_event_wins(p_user, e)),
+      'open', p_at < coalesce(e.ends_at, 'infinity'), 'target', e.target, 'progress', least(e.target, pik_event_wins(p_user, e)),
       'claimed', exists (select 1 from pik_event_claim c where c.user_id = p_user and c.event_id = e.id),
       'gift', jsonb_build_object('id', r.item_id, 'name', r.name, 'group', r.grp),
-      'items', case when p_at < e.ends_at then (select coalesce(jsonb_agg(jsonb_build_object('id', c.item_id, 'name', c.name, 'group', c.grp,
+      'items', case when p_at < coalesce(e.ends_at, 'infinity') then (select coalesce(jsonb_agg(jsonb_build_object('id', c.item_id, 'name', c.name, 'group', c.grp,
           'tab', c.tab, 'week', c.price_7d, 'month', c.price_30d, 'buy', c.price_buy) order by c.price_buy desc, c.item_id), '[]'::jsonb)
         from pik_shop_catalog c where c.season_id = e.id and c.active) else '[]'::jsonb end) order by e.starts_at, e.id), '[]'::jsonb)
     from pik_event e join pik_reward_catalog r on r.item_id = e.gift_item
-   where p_at >= e.starts_at and p_at < e.ends_at + interval '7 days' $$;
+   where p_at >= e.starts_at and (e.ends_at is null or p_at < e.ends_at + interval '7 days') $$;
 
 -- ---------- máy khách: trạng thái cửa hàng ----------
 -- Như 20261224150000_gia_trang_bi.sql, thêm khóa 'seasons'. 'catalog' vẫn 30 món, 'gear' vẫn 20 món.

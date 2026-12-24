@@ -3,10 +3,11 @@
 // dùng cho vòng ưu đãi ngày. Máy chủ giữ giá, ngày mở bán và số trận thắng: supabase/migrations/20261224210000_ban_theo_mua.sql.
 // Thêm mùa mới: thêm dòng ở đây và trong một tệp SQL mới, hình món ở site/items/o, tranh mặc ở site/full/bo (scripts/tu-do/dung-bo-do.py),
 // họa tiết trong trận ở neon-v2.mjs, vợt ở cosmetics-3d.mjs, chỉ số vợt ở chi-so-do.mjs.
+// to = null: bán mãi, không đóng (Trung 24/12/2026 giữ đồ Giáng Sinh và Năm Mới luôn trên Cửa hàng). Mùa có hạn thì to = gio('…').
 const gio = s => Date.parse(s + '+07:00');
 export const seasons = [
-  { id: 'giang-sinh-2026', name: 'Giáng Sinh', from: gio('2026-12-24T00:00'), to: gio('2027-01-11T00:00'), target: 5, gift: 'vo-tuan-loc' },
-  { id: 'nam-moi-2027', name: 'Năm Mới', from: gio('2026-12-24T00:00'), to: gio('2027-01-11T00:00'), target: 5, gift: 'vet-hoa-giay' },
+  { id: 'giang-sinh-2026', name: 'Giáng Sinh', from: gio('2026-12-24T00:00'), to: null, target: 5, gift: 'vo-tuan-loc' },
+  { id: 'nam-moi-2027', name: 'Năm Mới', from: gio('2026-12-24T00:00'), to: null, target: 5, gift: 'vet-hoa-giay' },
 ];
 const mon = (season, id, name, group, week, month) => ({ id, name, tab: 0, group, week, month, buy: month * 3, season });
 export const seasonCatalog = [
@@ -20,6 +21,6 @@ export const seasonGifts = [
   { id: 'vet-hoa-giay', name: 'Vệt Hoa Giấy', group: 'Vệt bóng' },
 ];
 // Lịch đi kèm bản game, dùng khi chưa đăng nhập. Đăng nhập rồi thì theo khóa seasons của máy chủ.
-export const localSeasons = now => seasons.filter(s => now >= s.from && now < s.to).map(s => ({
+export const localSeasons = (now, list = seasons) => list.filter(s => now >= s.from && (s.to == null || now < s.to)).map(s => ({
   id: s.id, name: s.name, startsAt: s.from, endsAt: s.to, open: true, target: s.target, progress: 0, claimed: false,
   gift: seasonGifts.find(g => g.id === s.gift), items: seasonCatalog.filter(i => i.season === s.id) }));

@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 60456433,
+ "byte": 60456587,
  "so_tep": 579,
- "bam_ds": "a3e18fc9b5aaa0c8",
+ "bam_ds": "3de509617a879839",
  "tep": [
   ["am-thanh.mjs",25486,"07a2ac09f5c693b8"],
   ["cai-game.js",22836,"cf298ab19d8aca21"],
@@ -10,7 +10,7 @@
   ["cosmetics-3d.mjs",21879,"a1304ee048b10a09"],
   ["cosmetics-fx.mjs",23411,"e80293761693d927"],
   ["dang-nguoi.mjs",20604,"9163956ed8b5fc14"],
-  ["do-mua.mjs",2180,"cf770975b03a1219"],
+  ["do-mua.mjs",2334,"5e57abc46de40d10"],
   ["gia-trang-bi.mjs",1381,"fbf24b0eef63358a"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
   ["./",726952,"b591e36adcab7e8b"],

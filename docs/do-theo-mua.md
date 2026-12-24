@@ -1,10 +1,10 @@
 # Đồ theo mùa
 
-Trung duyệt ngày 24/12/2026 (đợt 1 của kế hoạch vật phẩm đặc biệt và trang phục sự kiện). Cửa hàng có thêm mục **Theo mùa**, đứng đầu, chỉ hiện khi có mùa đang mở.
+Trung duyệt ngày 24/12/2026 (đợt 1 của kế hoạch vật phẩm đặc biệt và trang phục sự kiện). Cửa hàng có thêm mục **Theo mùa**, đứng đầu, chỉ hiện khi có mùa đang mở. Bộ Giáng Sinh, Năm Mới không có ngày đóng nên mục này luôn hiện.
 
 ## Món đợt 1
 
-Mở bán 24/12/2026, bán tới hết 10/1/2027 (giờ Việt Nam).
+Mở bán từ 24/12/2026 và giữ luôn trên Cửa hàng, không có ngày đóng (Trung quyết định khi gộp, 24/12/2026).
 
 | Mùa | Món | Loại | Chỉ số | 7 ngày | 30 ngày | Mua đứt |
 |---|---|---|---|---|---|---|
@@ -17,8 +17,8 @@ Mở bán 24/12/2026, bán tới hết 10/1/2027 (giờ Việt Nam).
 
 - Giá cao hơn món thường 50%, mua đứt bằng 3 lần giá 30 ngày. Không vào vòng ưu đãi ngày.
 - Chỉ số theo trần chung: mỗi loại tối đa 2%, tổng tối đa 5%, chỉ khi đấu máy.
-- Quà mùa: thắng đủ 5 trận có thưởng Sao trong mùa thì nhận vĩnh viễn, mỗi mùa một lần. Thắng đủ rồi mà chưa nhận thì còn nhận được 7 ngày sau khi mùa đóng.
-- Đồ đang thuê khi mùa đóng vẫn dùng tới hết hạn. Hết mùa thì không gia hạn và không mua đứt được nữa.
+- Quà mùa: thắng đủ 5 trận có thưởng Sao tính từ ngày mở bán thì nhận vĩnh viễn, mỗi mùa một lần.
+- Mùa sau vẫn đặt ngày đóng được (`to` trong `do-mua.mjs`, `ends_at` trong SQL). Khi đó Cửa hàng hiện nhãn ngày bán cuối. Đóng rồi thì không thuê, gia hạn hay mua đứt được nữa, đồ đang thuê dùng tới hết hạn, quà đã đủ trận còn nhận được trong 7 ngày.
 - Chưa đăng nhập: xem và thử đồ theo lịch đi kèm bản game, chưa mua hay nhận quà được.
 
 ## Nằm ở đâu

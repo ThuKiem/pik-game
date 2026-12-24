@@ -20,7 +20,7 @@ export const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 
 export const SIZES = [[320, 568], [360, 640], [390, 844], [568, 320], [844, 390], [768, 1024], [1366, 768]];
 
 // Máy chủ giả: cùng công thức giá với shop-catalog.mjs, chống trừ lặp theo khóa giao dịch như SQL thật.
-// mua = false: máy chủ chưa có bán theo mùa. user().wins là số trận đã thắng trong mùa.
+// mua = false: máy chủ chưa có bán theo mùa. mua = số: giờ đóng của mọi mùa (thật thì để trống, bán mãi). user().wins là số trận đã thắng trong mùa.
 export function fakeServer({ stars = 100000, now = Date.now, mua = true } = {}) {
   const users = new Map(), log = [];
   const user = uid => {
@@ -29,7 +29,8 @@ export function fakeServer({ stars = 100000, now = Date.now, mua = true } = {}) 
   };
   const row = (id, e) => ({ id, permanent: !!e.permanent, expiresAt: e.permanent ? null : e.expiresAt, active: !!e.permanent || e.expiresAt > now(),
     rentPaid: e.rentPaid || 0, left: Math.max(0, (ban.find(x => x.id === id)?.buy || 0) - (e.rentPaid || 0)) });
-  const hetMua = id => { const s = seasons.find(m => m.id === seasonCatalog.find(i => i.id === id)?.season); return !!s && !(now() >= s.from && now() < s.to); };
+  const dsMua = () => localSeasons(now(), Number.isFinite(mua) ? seasons.map(s => ({ ...s, to: mua })) : seasons);
+  const hetMua = id => { const m = seasonCatalog.find(i => i.id === id)?.season; return !!m && !dsMua().some(s => s.id === m); };
   const S = {
     users, user, log, drop: 0, down: false,
     give(uid, id, entry = { permanent: true }) { const u = user(uid); u.inv[id] = { rentPaid: 0, ...entry }; u.invRev++; },
@@ -37,7 +38,7 @@ export function fakeServer({ stars = 100000, now = Date.now, mua = true } = {}) 
       const u = user(uid), deals = dailyIds(now()), wallet = () => ({ stars: u.stars, rev: u.rev });
       log.push([fn, uid, b]);
       if (fn === 'pik_shop_state') return { now: now(), deals: { ids: deals, pct: 20, endsAt: now() + DAY }, catalog, gear: gearCatalog, wallet: wallet(),
-        ...mua && { seasons: localSeasons(now()).map(s => ({ ...s, progress: Math.min(s.target, u.wins), claimed: !!u.claimed[s.id] })) },
+        ...mua && { seasons: dsMua().map(s => ({ ...s, progress: Math.min(s.target, u.wins), claimed: !!u.claimed[s.id] })) },
         inventory: Object.entries(u.inv).map(([id, e]) => row(id, e)), inv_rev: u.invRev, legacy: { item: [], color: [] } };
       if (fn === 'pik_wallet_open') return { ...wallet(), owned: { item: [], color: [] } };
       if (fn === 'pik_star_spend') throw Error('không có món này'); // đường mua cũ đã khóa (20261224150000_gia_trang_bi.sql)
