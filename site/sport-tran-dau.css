@@ -1095,6 +1095,8 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
   --tools-step:max(44px,calc(79 * var(--unit)));
   --tools-y:calc(135 * var(--unit) - var(--tools-step) / 2);
   --tool-edge:calc(52 * var(--unit) - var(--tools-step) / 2);
+  /* Bảng điểm trong hơn để thấy sân, viền mảnh xanh là đội mình (cánh trái), đỏ là đối thủ (Trung 24/12) */
+  --doi-ta:#4db4ff;--doi-ban:#ff6470;--nen-bang:linear-gradient(110deg,#0d2338a8,#14345699);
   /* Dải thông báo trong trận (báo điểm, lời nhắc, đếm giây…): --bao là mép trên, ngay dưới thanh Hứng khởi;
      --bao-rong là bề ngang, chừa hai cột nút ở cả hai bên để dải luôn nằm đúng giữa sân. */
   --bao:calc(121 * var(--unit) + var(--st));
@@ -1107,14 +1109,15 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb > .side,body.dbl #hud.sb > .side{
   min-height:0;height:max(36px,calc(71 * var(--unit)));max-width:none;
   padding-inline:calc(13 * var(--unit));gap:calc(9 * var(--unit));
-  border-radius:calc(11 * var(--unit));background:linear-gradient(110deg,#10283de6,#163859d4);
-  border-block:1px solid #d9f6ff57;box-shadow:0 2px 5px #122e493b;
+  border-radius:calc(11 * var(--unit));background:var(--nen-bang);
+  border:max(1.25px,calc(2.4 * var(--unit))) solid var(--doi-ta);box-shadow:0 2px 5px #122e4930;
  }
+ #hud.sb > .mid ~ .side,body.dbl #hud.sb > .mid ~ .side{border-color:var(--doi-ban)}
  #hud.sb > .side:first-of-type{padding-right:calc(18 * var(--unit))}
  #hud.sb > .mid ~ .side{padding-left:calc(18 * var(--unit))}
  #hud.sb .side .nm,body.dbl #hud.sb .side .nm{
   font:700 max(10px,calc(20 * var(--unit)))/1.16 "Be Vietnam Pro",sans-serif;
-  text-shadow:0 1px 2px #03182099;letter-spacing:-.2px;
+  text-shadow:0 1px 2px #031820cc,0 0 3px #03182080;letter-spacing:-.2px;
  }
  body.dbl #hud.sb .side .nm{white-space:normal;overflow-wrap:anywhere;max-height:2.32em;text-wrap:wrap}
  /* Ảnh đại diện to cho dễ nhìn (Trung 24/12): đánh đơn gần đầy cánh, đánh đôi nhỏ hơn chút để còn chỗ cho tên */
@@ -1124,30 +1127,28 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb > .side:first-of-type{padding-left:calc(9 * var(--unit))}
  #hud.sb > .mid ~ .side{padding-right:calc(9 * var(--unit))}
  #hud.sb .dot{width:calc(16 * var(--unit));height:calc(16 * var(--unit));background:#ceff33}
- #hud.sb .sc{font:800 calc(41 * var(--unit))/1 "Be Vietnam Pro",sans-serif;min-width:0;text-shadow:0 2px 3px #00112185}
+ #hud.sb .sc{font:800 calc(41 * var(--unit))/1 "Be Vietnam Pro",sans-serif;min-width:0;text-shadow:0 1px 3px #001121b3}
  #hud.sb > .mid:not([hidden]){
   min-width:calc(100 * var(--unit));min-height:0;padding:0 3px;border-radius:calc(12 * var(--unit));
-  background:linear-gradient(120deg,#183e55cf,#214669c4);gap:calc(5 * var(--unit));
+  background:var(--nen-bang);gap:calc(5 * var(--unit));
  }
  #hud.sb .mid small{font-size:max(8px,calc(14 * var(--unit)))}
  #hud.sb .serve-turn small::after{content:":"}
  #hud.sb .mid b{font:800 calc(30 * var(--unit))/1 "Be Vietnam Pro",sans-serif}
  #hud.sb .serve-turn b::before{width:calc(24 * var(--unit));height:calc(24 * var(--unit))}
- /* Thanh Hứng khởi vát chéo như cánh điểm phía trên (Trung 24/12): cùng góc 10 độ, cùng nền viền, rộng đúng bằng cánh (cột 1 của lưới).
+ /* Thanh Hứng khởi vát chéo như cánh điểm phía trên (Trung 24/12): cùng góc 10 độ, cùng viền đội mình, góc bo nhỏ theo tỷ lệ, rộng đúng bằng cánh (cột 1 của lưới).
     --lech kéo thanh theo cạnh vát, để hai mép nằm trên một đường thẳng với cánh. Thanh luôn kết thúc ở 26 * --unit. */
  #hud.sb #meter.meter{
-  --cao:max(9px,calc(18 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
+  --cao:max(10px,calc(19 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
   --lech:calc((var(--canh) / 2 + 26 * var(--unit) - var(--cao) / 2) * -.1763);
   grid-area:1/1/2/2;left:var(--lech);width:100%;box-sizing:border-box;
   top:calc(100% + 26 * var(--unit) - var(--cao));height:var(--cao);
-  padding:calc(3 * var(--unit)) calc(5 * var(--unit));transform:skewX(-10deg);
-  border:1px solid #486e99;border-block-color:#d9f6ff57;border-radius:max(4px,calc(9 * var(--unit)));
-  background:linear-gradient(110deg,#10283de6,#163859d4);box-shadow:0 1px 3px #0a1e385c;
+  padding:calc(2.6 * var(--unit)) calc(3 * var(--unit));transform:skewX(-10deg);
+  border:max(1px,calc(1.8 * var(--unit))) solid var(--doi-ta);border-radius:calc(4 * var(--unit));
+  background:linear-gradient(110deg,#0d2338cc,#143456bf);box-shadow:0 1px 3px #0a1e3840;
  }
- #hud.sb #meter.meter b{gap:calc(4 * var(--unit))}
- #hud.sb #meter.meter i{background:#ffffff26;border-radius:calc(2 * var(--unit))}
- #hud.sb #meter.meter i:first-child{border-start-start-radius:max(3px,calc(6 * var(--unit)));border-end-start-radius:max(3px,calc(6 * var(--unit)))}
- #hud.sb #meter.meter i:last-child{border-start-end-radius:max(3px,calc(6 * var(--unit)));border-end-end-radius:max(3px,calc(6 * var(--unit)))}
+ #hud.sb #meter.meter b{gap:calc(3.5 * var(--unit))}
+ #hud.sb #meter.meter i{background:#ffffff38;border-radius:calc(1.6 * var(--unit))}
  #hud.sb #meter.meter.full{border-color:#c5ff3e;transform-origin:center;animation-name:hung-khoi-day}
  #hud.sb #meter.meter i.on{background:linear-gradient(#cefc71,#98d841)}
  body button.camb[id],body button.camb[id]:not(.arm){
