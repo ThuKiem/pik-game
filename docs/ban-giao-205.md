@@ -24,7 +24,7 @@ Trung yêu cầu, cùng nhánh `claude/giao-dien-tu-do-cua-hang-j2yoyp`, dựng 
 - **Tiêu đề** Tủ đồ và Cửa hàng: đã thử căn giữa, Trung chọn lại căn trái như cũ.
 - **Chữ ô lọc:** "Chọn loại" ở Tủ đồ và Cửa hàng, "Trạng thái" ở Tủ đồ. Chọn lại dòng này là bỏ lọc. Ô trạng thái ở Cửa hàng vẫn ghi "Tất cả".
 - **Xem thử:** `scripts/tu-do/xem-dam-may/` thêm màn sanh, thuong, xh, `&sao=123456`, `mon_<id>` và trang `giay.html` so ảnh món với giày trên nhân vật.
-- **Thấy mà chưa sửa:** thẻ hồ sơ ở Xếp hạng (thử) chữ trắng trên nền kem, khó đọc. Có từ trước.
+- **Thẻ hồ sơ ở Xếp hạng (thử)** chữ trắng trên nền kem: đã sửa ở PR #251, nền thẻ chuyển sang nền đêm.
 - **Đã kiểm:** bài mã, bài ví Sao phía máy khách; nhìn bằng mắt 320×568, 360×640, 390×844, 740×360, 780×390, số Sao sáu chữ số ở máy hẹp. **Chưa kiểm:** ba bài trình duyệt trong `scripts/tu-do`, điện thoại thật.
 
 ## Tủ đồ một phương án (23/12, đêm) · đã gộp ở PR #233, bản chính v.233
