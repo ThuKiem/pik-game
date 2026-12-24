@@ -23,6 +23,7 @@ test('Mất mạng thì khóa thanh toán', () => {
 });
 test('Tủ đồ và Cửa hàng dùng chung một tên món', () => {
   assert.equal(itemName({ id: 'bo-neon-dem', name: 'Bộ Neon đêm' }), 'Bộ Neon');
+  assert.equal(itemName({ id: 'vot-dai-ngan-ha', name: 'Vợt Dải ngân hà' }), 'Vợt Ngân hà');
   assert.equal(itemName({ id: 'vot-la-dua', name: 'Vợt Lá dừa' }), 'Vợt Lá dừa');
   for (const f of ['../site/shop/index.html', '../site/wardrobe-ui.mjs']) assert.match(readFileSync(new URL(f, import.meta.url), 'utf8'), /import ?\{[^}]*itemName[^}]*\} from '\.{1,2}\/shop-art\.mjs'/);
 });

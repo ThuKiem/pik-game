@@ -25,6 +25,10 @@ async function chucNang() {
   page.setDefaultTimeout(10000);
   await f.locator('nav button').nth(1).click(); await f.locator('#stateSel option').nth(2).waitFor({ state: 'attached' });
   await page.waitForTimeout(500);
+  await f.locator('#q').fill('vot ngan ha');
+  const galaxy=f.locator('#grid [data-id=vot-dai-ngan-ha]');
+  await galaxy.click();
+  R.check('Vợt Ngân hà giữ mã cũ, dùng tên mới trên thẻ và chi tiết', (await galaxy.innerText()).includes('Vợt Ngân hà') && await f.locator('h2').textContent()==='Vợt Ngân hà');
   // Tìm không dấu
   await f.locator('#q').fill('giay may');
   R.check('đang ở mục khác, tìm không dấu vẫn ra đúng món', (await ids(f)).join() === 'giay-may-trang', await ids(f));

@@ -44,6 +44,7 @@ export function gridKeys(grid, selector = 'button') {
 }
 // Tên hiển thị chung cho Tủ đồ và Cửa hàng. Tên trong danh mục và ID giữ nguyên.
 const shortNames = new Map([
+  ['vot-dai-ngan-ha', 'Vợt Ngân hà'],
   ['bo-mua-nhiet-doi', 'Bộ Nhiệt đới'],
   ['bo-san-co-co-dien', 'Bộ Cổ điển'],
   ['bo-neon-dem', 'Bộ Neon'],
