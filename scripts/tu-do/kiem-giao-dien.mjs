@@ -141,6 +141,8 @@ async function trangBi() {
     // Chỉ số, ba thời hạn, nhân vật cầm thử.
     R.check(`${n}: vợt có chỉ số, đủ thuê 7 ngày, 30 ngày, mua đứt và thử trên nhân vật`, (await f.locator('#info').innerText()).includes('Lực +1% · Khoảng Chuẩn +1%') && await f.locator('.terms button').count() === 3 && await f.locator('#fitArt').isVisible(), await f.locator('#info').innerText());
     await the('vot-carbon').click(); R.check(`${n}: món vốn có vẫn mua một lần, không có gói thuê`, !await f.locator('.terms').isVisible() && (await f.locator('#buyBtn').innerText()).includes('20'));
+    const nut = await f.locator('body').evaluate(() => { const a = document.querySelector('.shop-actions').getBoundingClientRect(), b = document.querySelector('#buyBtn').getBoundingClientRect(); return [b.left - a.left, a.right - b.right].map(Math.round); });
+    R.check(`${n}: nút Đổi của món vốn có trải đều hai bên khung`, Math.abs(nut[0] - nut[1]) <= 1 && nut[0] < 16, nut);
     // Thuê vợt đang giảm giá.
     const mua = async ten => { await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); await f.locator('#status', { hasText: ten }).waitFor(); };
     let vi = me.stars; await the(giam).click(); await f.locator('.terms button').nth(0).click();

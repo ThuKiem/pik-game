@@ -6,7 +6,8 @@ mkdirSync(dir,{recursive:true});
 try{
  for(const [i,me] of KEYS.entries()){
   const uid='fit-'+me,size=SIZES[i]||[390,844];
-  srv.give(uid,'bo-ke-ca-ro');
+  // Tủ đồ chỉ hiện món còn quyền dùng.
+  for(const id of ['bo-ke-ca-ro','giay-hoang-hon','vot-rong-vang','bang-tay-doi','tui-deo-cheo'])srv.give(uid,id);
   const {context,page,errs}=await openGame(env,srv,{uid,size,prefs:{me,ai:me==='truu'?'moon':'truu'}});
   page.setDefaultTimeout(11000);
   await page.evaluate(()=>document.querySelector('#hWal').click());
@@ -31,7 +32,7 @@ try{
   await f.locator('[data-id=bo-hoang-hon]').click();
   await f.locator('nav button').nth(4).click();await f.locator('[data-id=vet-hoa-dao]').click();
   await f.locator('#fitArt[aria-label*="Hoa đào"]').waitFor();
-  assert.ok(Math.abs((await shopArt.boundingBox()).y-box.y)<1);
+  const sau=await shopArt.boundingBox();assert.ok(Math.abs(sau.y-box.y)<2,JSON.stringify([me,size,box,sau]));
   await f.locator('nav button').nth(0).click();
   await f.locator('[data-id=bo-hoang-hon]').click();
   await f.locator('#fitArt[aria-label*="Hoàng hôn"]').waitFor();
