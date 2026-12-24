@@ -68,6 +68,6 @@ mo(); await noi(); if (!cuMay) {
 }
 let haCap = ''; try { haCap = adb('install', '-r', cu); } catch (e) { haCap = String(e.stderr || e.message); } ghi('Cài lùi bản cũ hơn bị chặn', !/Success/.test(haCap));
 if (!cuMay) { adb('uninstall', GOI); adb('install', moi); mo(); await noi(); await cho(SANH); ghi('Gỡ rồi cài lại: chơi được, dữ liệu trên máy mất như dự kiến', await js(`!localStorage.getItem('pik_cups')`)); }
-const log = adb('logcat', '-d'), sap = log.split('\n').filter(l => /FATAL EXCEPTION|Fatal signal|ANR in dev\.pages/.test(l)); fs.writeFileSync(`${RA}/logcat.txt`, log);
-ghi('Không sập, không treo', !sap.length, sap.slice(0, 2).join(' ')); ghi(cuMay ? 'Lỗi trang chỉ do WebView cũ' : 'Không lỗi trang', cuMay ? loiTrang.every(x => /reserved word|Unexpected token|module specifier|is not a function|undefined/.test(x)) : !loiTrang.length, [...new Set(loiTrang)].slice(0, 3).join(' · '));
+const log = adb('logcat', '-d'), sap = log.split('\n').filter(l => /FATAL EXCEPTION|Fatal signal|ANR in dev\.pages/.test(l)), lyDo = log.split('\n').filter(l => /ActivityManager: (ANR in|Reason:)/.test(l)); fs.writeFileSync(`${RA}/logcat.txt`, log);
+ghi('Không sập, không treo', !sap.length, [...sap.slice(0, 2), ...(sap.length ? lyDo.slice(0, 6) : [])].join(' ')); ghi(cuMay ? 'Lỗi trang chỉ do WebView cũ' : 'Không lỗi trang', cuMay ? loiTrang.every(x => /reserved word|Unexpected token|module specifier|is not a function|undefined/.test(x)) : !loiTrang.length, [...new Set(loiTrang)].slice(0, 3).join(' · '));
 fs.writeFileSync(`${RA}/ket-qua.md`, kq.join('\n') + '\n'); console.log('\n' + kq.join('\n')); try { ws.close(); } catch {} process.exit(loi ? 1 : 0);
