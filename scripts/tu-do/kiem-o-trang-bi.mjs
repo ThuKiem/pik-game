@@ -51,7 +51,6 @@ try {
   await page.locator('.wd [data-f=slot]').waitFor();
   assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'bo');
   await page.locator('.wd [data-f=slot]').selectOption('all');
-  await page.evaluate(()=>window.__pik.items.setWallet(100));
   await hero.locator('[data-f=o-bong]').click();
   // Bóng phát sáng là bóng mặc định: có sẵn trong ô, bấm lại không tháo.
   const bong=page.locator('.wd-grid [data-id=bong-sang]');
@@ -75,7 +74,6 @@ try {
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
   await page.locator('[data-f=loai8]').selectOption('all');
   assert.equal(await page.locator('.wd-grid [data-id$="-song"]').count(),0);
-  assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),100);
   // Trong ô chỉ có món đồ, nền trong, không bệ.
   for(const f of ['vot','bong','giay','ao','tay','vo','kinh']){
     const o=await hero.locator('[data-f=o-'+f+'] .wd-art img').evaluate(async i=>{await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);
@@ -115,36 +113,36 @@ try {
     await shop.locator('#q').fill('');
     await page.setViewportSize({width:390,height:844});
   }
+  // Khách xem được giá thuê và mua, muốn giao dịch thì đăng nhập.
   await shop.locator('[data-id=bang-tay]').click();
   assert.match(await shop.locator('#info').innerText(),/2%/);
-  await shop.locator('#buyBtn').click();
-  await shop.locator('#confirmYes').click();
-  await shop.locator('[data-id=bang-tay]').waitFor({state:'detached'});
-  assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),85);
-  await shop.locator('#locker').click();
-  await hero.locator('[data-f=o-tay]').click();
-  await page.locator('.wd-grid [data-id=bang-tay]').click();
-  assert.deepEqual(await pk(),['bang-tay','vo-basic']);
-  await page.locator('[data-kit=basic]').click();
-  assert.deepEqual(await pk(),slots);
-  await page.locator('#lkToShop').click();
-  for(const part of ['bang','vo','kinh']){
-    const item=shop.locator('[data-id='+part+'-song]');
-    await item.click();
-    await shop.locator('#buyBtn').click();
-    await shop.locator('#confirmYes').click();
-    await item.waitFor({state:'detached'});
-  }
-  await shop.locator('#locker').click();
-  await page.locator('[data-kit=song]').click();
-  assert.deepEqual(await pk(),['bang-song','vo-song']);
-  await hero.locator('[data-f=o-kinh]').click();
-  await page.locator('[data-id=kinh-basic]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
-  assert.deepEqual(await pk(),['bang-song','vo-song']);
-  assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),40);
-  console.log('Mua lẻ, mặc bộ, phối kính riêng OK');
+  assert.deepEqual((await shop.locator('.terms button b').allInnerTexts()).map(t=>+t.replace(/\D/g,'')),[180,500,1500]);
+  assert.match(await shop.locator('#buyBtn').innerText(),/Đăng nhập/);
   assert.deepEqual(errs, []);
+  // Có tài khoản: thuê, đeo, mở lại game vẫn còn, hết hạn thì ô trống và hết chỉ số.
+  let gio=0;const srv=fakeServer({now:()=>Date.now()+gio}),me=srv.user('thu-gia');
+  const {page:p2,errs:e2,context:c2}=await openGame(env,srv,{uid:'thu-gia'});p2.setDefaultTimeout(8000);
+  const kho=async()=>{await p2.evaluate(()=>document.querySelector('#hWal').click());await p2.locator('[data-f=the-do]').click();await p2.waitForTimeout(500)};
+  const o2=f=>p2.locator('#locker .lk-o [data-f=o-'+f+']'),s2=p2.frameLocator('#shopPreview'),eq2=()=>p2.evaluate(()=>window.__pik.items.S8.equip);
+  const giaoDich=async(id,goi)=>{await s2.locator('#grid [data-id='+id+']').click();await s2.locator('.terms button').nth(goi).click();await s2.locator('#buyBtn').click();await s2.locator('#confirmYes').click();await s2.locator('#status',{hasText:goi===2?'vĩnh viễn':'Đã thuê'}).waitFor()};
+  await kho();await p2.locator('#lkToShop').click();await s2.locator('[data-id=bang-song]').waitFor();
+  const dau=me.stars;
+  await giaoDich('bang-song',0);await giaoDich('vo-song',1);await giaoDich('kinh-song',2);
+  assert.equal(dau-me.stars,100+300+900);
+  await s2.locator('#locker').click();await p2.locator('[data-kit=song]').click();
+  assert.deepEqual((await eq2()).pk,['bang-song','vo-song']);
+  assert.match(await o2('tay').getAttribute('title'),/Băng tay Sóng/);
+  await p2.reload();await p2.waitForFunction(()=>window.__pik&&document.querySelector('#hShop')?.onclick);await p2.waitForTimeout(900);await kho();
+  assert.deepEqual((await eq2()).pk,['bang-song','vo-song']); // kho chưa tải lúc mở máy, không được đổi về Basic
+  assert.match(await o2('vo').getAttribute('title'),/Vớ Sóng/);
+  assert.match(await p2.locator('#locker .wd-bar').innerText(),/Tốc độ \+1%/);
+  gio=8*86400000;await p2.reload();await p2.waitForFunction(()=>window.__pik&&document.querySelector('#hShop')?.onclick);await p2.waitForTimeout(900);await kho();
+  assert.match(await o2('tay').getAttribute('title'),/chưa chọn|^Băng tay$/); // thuê 7 ngày đã hết
+  assert.match(await o2('vo').getAttribute('title'),/Vớ Sóng/);               // thuê 30 ngày còn
+  assert.match(await o2('kinh').getAttribute('title'),/Kính Sóng/);           // mua đứt
+  assert.ok(!(await p2.locator('#locker .wd-bar').innerText()).includes('Phản xạ'));
+  assert.deepEqual(e2,[]);await c2.close();
+  console.log('Thuê, mua đứt, mặc bộ, mở lại game, hết hạn OK');
   // Bộ Sóng miễn phí của phiên bản cũ đổi sang Basic, không đổi đồ đã mua.
   const old=await openGame(env,fakeServer(),{uid:null,seed:{
     pik_equip:{vot:'vot-go',giay:'giay-bam',pk:['bang-song','vo-song'],kinh:'kinh-song',bong:'vet-sao'},

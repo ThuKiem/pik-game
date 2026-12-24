@@ -73,6 +73,7 @@ export function createShopClient(opts = {}) {
     renew: { pct: 10, beforeDays: 3, afterDays: 7 },
     maxDays: 60,
     catalog: fallbackCatalog.slice(),
+    gear: null,
     inventory: {},
     legacy: { item: [], color: [] },
     stars: 0,
@@ -164,6 +165,7 @@ export function createShopClient(opts = {}) {
       if (r.renew) state.renew = r.renew;
       if (Number.isFinite(+r.maxDays)) state.maxDays = +r.maxDays;
       if (Array.isArray(r.catalog) && r.catalog.length) state.catalog = r.catalog;
+      state.gear = Array.isArray(r.gear) ? r.gear : []; // giá trang bị; máy chủ chưa mở bán thì rỗng
       applyWallet(uid, r.wallet);
       applyInventoryList(uid, r.inventory, r.inv_rev, r.legacy);
       state.loaded = true;

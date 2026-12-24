@@ -11,7 +11,7 @@ Hai yêu cầu Codex bàn giao đã xong, thêm bốn góp ý của Trung trong 
 - Bốn mục theo thứ tự **Thời trang → Trang bị → Hiệu ứng → Giảm giá**. Mã mục lưu trong phiên và cột tab của danh mục không đổi (0, 3, 1, 2), chỉ thứ tự bày ra nằm riêng ở `tabOrder`. `tabOf` là chỗ duy nhất quyết định món thuộc mục nào, dùng chung cho danh sách và đường vào từ Tủ đồ. Danh mục thử 69 món giữ nguyên các mục của nó.
 - Thời trang chỉ còn sáu bộ quần áo. Sáu vợt và bốn đôi giày nằm ở Trang bị cùng món vốn có, vẫn đi luồng báo giá, thuê 7 ngày, 30 ngày, mua đứt, khuyến mãi và quyền của danh mục. Không gắn cờ `gear` cho mười món này. Giữ mã, giá và thứ tự trong shop-catalog.mjs.
 - Trang bị xếp phụ kiện theo bộ trước, rồi Vợt, Giày, Bóng, Băng tay, Áo.
-- Món không có gói thuê thì nút Đổi rộng hết khung. Vừa thuê 7 ngày không còn ghi "Còn 8 ngày" do đồng hồ máy khách trễ. Đổi món vốn có xong thì số Sao của các món thuê cập nhật ngay.
+- Nút của món không có gói thuê (Vợt vàng) rộng hết khung. Vừa thuê 7 ngày không còn ghi "Còn 8 ngày" do đồng hồ máy khách trễ. Đổi món vốn có xong thì số Sao của các món thuê cập nhật ngay.
 
 ### Chỉ số mười món (Trung duyệt 24/12, bảng ở site/chi-so-do.mjs)
 
@@ -67,9 +67,31 @@ Trung yêu cầu 24/12: thử ở Cửa hàng hay đeo ở Tủ đồ thì nhân
 - Đã bỏ hẳn Bóng sao (`vet-sao`). Ai đang chọn sẽ về Bóng phát sáng. Vệt Sao băng trong Cửa hàng là món khác, giữ nguyên.
 - Bảng giá máy chủ vẫn còn dòng bong-sang 10 Sao, không ảnh hưởng vì máy khách không bán nữa. Không hoàn Sao cho người đã mua (Trung quyết định 24/12).
 
+### Giá 20 món Trang bị (Trung yêu cầu 24/12, PR #256)
+
+Trước đây chỉ mua đứt 15 đến 30 Sao. Nay thuê 7 ngày, 30 ngày hoặc mua đứt, cùng luồng với vợt và giày của danh mục. Mua đứt bằng 3 lần giá 30 ngày, tiền thuê trừ vào giá mua đứt, gia hạn đúng lúc giảm 10%.
+
+| Món | Chỉ số | 7 ngày | 30 ngày | Mua đứt |
+|---|---|---|---|---|
+| Vợt carbon, Hướng Dương, Sấm Sét, mặt nhám | 2% | 250 | 700 | 2.100 |
+| Vợt Sóng Biển | 1% | 150 | 450 | 1.350 |
+| Giày bám sân | 2% | 200 | 600 | 1.800 |
+| Băng tay | 2% | 180 | 500 | 1.500 |
+| Băng cẳng tay, 12 món bộ Sóng, Sao, Sét, Lửa | 1% | 100 | 300 | 900 |
+
+- Lý do: vợt và giày 2% bằng giá món thuê 1% + 1% cùng ô. Trần Sao từ trận là 200 mỗi ngày.
+- Bảng giá ở `site/gia-trang-bi.mjs`, máy chủ ở `supabase/migrations/20261224150000_gia_trang_bi.sql`. Đổi giá thì sửa cả hai (`src/shop.test.mjs` so khớp).
+- **Chưa chạy SQL này trên Supabase thật.** Phải chạy cùng lúc phát hành. Chưa chạy thì Cửa hàng ghi "Sắp mở bán" cho 20 món, không ai mua được giá cũ hay giá mới trong bản game này.
+- Ai đã đổi món theo giá cũ thì giữ vĩnh viễn. Không ưu đãi ngày cho 20 món này, vòng giảm giá 30 món cũ không đổi.
+- Khách chưa đăng nhập không mua trang bị bằng Sao trên máy nữa, vì thuê cần giờ và ví máy chủ. Món khách đã đổi vẫn dùng được.
+- Quà điểm danh 7 ngày vẫn tặng vĩnh viễn Băng tay rồi Giày bám sân, nay trị giá 1.500 và 1.800 Sao. Chờ Trung quyết định có đổi quà không.
+- Quyền thuê: `owned()` trong site/index.html xét đồ đã đổi trước, rồi tới kho máy chủ (`ballStore.status`). Vào trận thì hỏi lại quyền.
+
 ### Kiểm tra PR #256 (dữ liệu giả)
 
-- 333 kiểm thử Node trong src/ đạt. `kiem-mang-do.mjs` 53 món × 9 nhân vật, `kiem-o-trang-bi.mjs` (bảy cỡ màn), `kiem-o-bong.mjs`, `kiem-chi-so-tran.mjs`, `kiem-phu-kien.mjs` đạt. `kiem-giao-dien.mjs` 149/149.
+- Giá mới: `supabase/test/cua-hang.test.mjs` đạt trên Postgres 16 tại máy (thuê, gia hạn, mua đứt, khóa đường mua cũ, giữ đồ đã mua). `kiem-o-trang-bi.mjs` thêm thuê, mua đứt, mở lại game, hết hạn. `kiem-chi-so-tran.mjs` thêm trang bị thuê còn hạn và hết hạn.
+
+- 335 kiểm thử Node trong src/ đạt. `kiem-mang-do.mjs` 53 món × 9 nhân vật, `kiem-o-trang-bi.mjs` (bảy cỡ màn), `kiem-o-bong.mjs`, `kiem-chi-so-tran.mjs`, `kiem-phu-kien.mjs` đạt. `kiem-giao-dien.mjs` 151/151.
 - `kiem-khong-doi-tran.mjs` báo 27/36, giống hệt trước đợt này: từ PR #254 vợt và giày Cửa hàng có chỉ số nên hai trận không còn trùng tuyệt đối. Kịch bản đó cần viết lại.
 - Chưa kiểm bằng tài khoản thật hay máy thật.
 
