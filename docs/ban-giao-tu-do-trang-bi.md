@@ -2,6 +2,30 @@
 
 Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến độ và ghi chú lên GitHub để AI khác tiếp quản. Chưa gộp hay phát hành. Không cập nhật appVer cho đến khi có số PR.
 
+## Claude tiếp quản từ đây
+
+Mốc mã nguồn [77d1b42](https://github.com/ThuKiem/pik-game/commit/77d1b4271e071641b990201a5261a65b7ff1a6ee) đã đổi tên Vợt Ngân hà. Người dùng yêu cầu dừng trước khi sửa hai việc dưới đây. **Cả hai việc vẫn chưa triển khai.** Tiếp tục trên nhánh **codex/tu-do-trang-bi**, đọc AGENTS.md và xem [bản thử của nhánh](https://codex-tu-do-trang-bi.pik-game.pages.dev/).
+
+### Yêu cầu còn lại trong Cửa hàng
+
+1. Xếp các tab từ trái sang phải theo thứ tự **Thời trang → Trang bị → Hiệu ứng → Giảm giá**.
+2. Thời trang chỉ chứa quần áo. Chuyển cả 6 vợt và 4 đôi giày của danh mục hiện tại sang Trang bị cùng các món vốn có. Tính lại chỉ số cho phù hợp. Giữ giá, quyền thuê, mua đứt, quyền sở hữu và điều kiện mở khóa. Duy trì tìm kiếm toàn cửa hàng và khuyến mãi theo ngày.
+
+### Các điểm cần chú ý khi sửa
+
+- Trong site/shop/index.html, tách thứ tự hiển thị của nav khỏi mã tab lưu trong phiên và dữ liệu máy chủ. Dùng chung cách xác định tab cho getCatalog và host.focusItem. Kiểm tra đường vào từ host.gearTab và host.ballTab để ô Bóng vẫn mở đúng bộ lọc Vệt bóng. Giữ riêng danh mục thử 69 món.
+- Mười món chuyển tab vẫn dùng báo giá và giao dịch thuê/mua của danh mục. Cờ gear dùng cho luồng mua bằng Sao riêng. Gán cờ này cho mười món sẽ làm mất tùy chọn thuê. Giữ mã và thứ tự gốc trong site/shop-catalog.mjs vì site/shop-art.mjs dùng thứ tự để cắt ảnh. Kiểm tra site/shop/shop.css để ảnh vợt và giày không bị cắt lệch hoặc làm nhảy hàng khi đổi lựa chọn.
+- Trong site/chi-so-do.mjs, slotBonus hiện mặc định cộng 1% Lực cho vợt và 1% Tốc độ cho giày. Đề xuất ban đầu chưa chốt là giữ tổng 1 điểm phần trăm mỗi món mới chuyển, có thể chia 0,5 + 0,5 theo đặc tính. Dùng cùng bảng theo mã món trong Cửa hàng, site/wardrobe-ui.mjs và site/index.html. Ghi lại bảng đã chọn và kết quả mô phỏng.
+- Kiểm tra partsOf trong site/index.html vì hiện hàm này cộng cả trang bị và ngoại hình. Thử lắp Vợt carbon cùng Vợt Lá dừa, Giày bám sân cùng Giày Trắng tinh. Mỗi ô chỉ tính một lần. Có thể ưu tiên món ngoại hình còn quyền sử dụng và trở lại món bên dưới khi tháo hoặc hết hạn.
+- Giữ trần 2% từng chỉ số và 5% tổng. Chỉ áp dụng khi đấu máy thông thường. Quần áo, Bộ Basic và sáu món miễn phí liệt kê bên dưới đều không cộng chỉ số.
+
+### Kiểm tra trước khi bàn giao tiếp
+
+- Chạy `node --test src/game.test.cjs` trước và sau khi sửa. Sau thay đổi trong site chạy `node scripts/tai-nguyen.mjs` rồi `node --test src/chi-so-do.test.mjs src/shop.test.mjs src/wardrobe*.test.mjs src/tu-do-sport.test.mjs src/sw.test.mjs`.
+- Cập nhật scripts/tu-do/kiem-giao-dien.mjs vì bài cũ lọc Giày trong Thời trang. Kiểm tra đúng thứ tự bốn tab, sáu bộ quần áo, đủ mười món chuyển tab với kho giả trống, lọc Vợt và Giày, thuê và mua, khuyến mãi, mở lại từ Tủ đồ. Kiểm tra cả trên điện thoại và máy tính.
+- Dùng PLAYWRIGHT và CHROME theo scripts/tu-do/gia-lap.mjs. Chạy `node scripts/tu-do/kiem-giao-dien.mjs ../test`, `node scripts/tu-do/kiem-o-trang-bi.mjs`, `node scripts/tu-do/kiem-o-bong.mjs` và `node scripts/tu-do/kiem-chi-so-tran.mjs`. Bổ sung ca trùng ô, hết hạn và đấu công bằng. Các kết quả ở phần dưới chỉ áp dụng cho công việc trước đây.
+- Chỉ dùng dữ liệu giả. Cập nhật tài liệu này và đẩy tiến độ lên nhánh GitHub sau mỗi mốc. Gửi Trung link bản thử, kết quả và phần chưa kiểm. Chờ Trung quyết định gộp vào main.
+
 ## Đã làm
 - Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Hai ô phụ kiện đổi thành Băng tay và Vớ. Bấm ô để lọc, chọn món thay thế hoặc nhấn lại để tháo.
 - Bộ Basic (băng tay, vớ, kính), Giày trắng lắp riêng và Bóng sao có sẵn. Chuyển dữ liệu cũ theo nhóm khi nạp, nếu trùng nhóm giữ món đầu, giữ quyền sở hữu các món còn lại. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
