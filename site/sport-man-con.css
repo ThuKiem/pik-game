@@ -385,8 +385,7 @@
 #home.sp-home #hBig[data-k="kens"] {--tam:.646;--de:.321 .615 .975 .801 .974 .996}
 #home.sp-home #hBig[data-k="minh"] {--tam:.596;--de:.252 .583 .965 .774 .942 .986}
 #home.sp-home #hBig[data-k="lan"] {--tam:.663;--de:.339 .647 .975 .831 .988 .99}
-#home.sp-home #hBig[data-k="ian"] {--tam:.690;--de:.401 .648 .973 .84 .982 .992}
-#home.sp-home #hBig[data-k="ian"][src*="full/ian-sport."] {--tam:.562;--de:.284 .517 .974 .709 .841 .996}
+#home.sp-home #hBig[data-k="ian"] {--tam:.652;--de:.329 .597 .972 .824 .975 .992}
 
 /* Ô chọn sân cao gấp đôi để nhìn rõ ảnh sân (Trung 19/12): băng sân ở Tùy chỉnh và danh sách trong hộp Chọn sân đấu. */
 #setup.sp-sub #suCourts > button:not(#bCourt),#setup.sp-sub #suCourts #bCourt {min-height:124px}

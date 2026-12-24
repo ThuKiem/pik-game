@@ -9,12 +9,12 @@ import {itemName} from './shop-art.mjs';
 const anchors={
  moon:[41,200,94,152,222,153,153,77],truu:[41,193,94,158,228,151,165,70],
  lyn:[41,200,100,153,224,154,161,80],su:[47,226,107,173,235,176,164,103],
- ian:[43,202,99,158,225,159,165,76],kens:[40,205,91,166,229,160,167,77],
+ ian:[42,195,81,152,231,156,157,76],kens:[40,205,91,166,229,160,167,77],
  minh:[42,199,91,151,227,146,161,68],lan:[42,194,90,147,230,151,163,69]
 };
 // Trục thân (trung bình đầu, eo, hai chân) theo bề ngang tranh. Vợt chìa sang trái nên thân lệch phải;
 // khung vẽ được nới bên phải để trục này nằm đúng giữa khung ở Tủ đồ và Cửa hàng.
-const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.661,kens:.645,minh:.611,lan:.654};
+const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.636,kens:.645,minh:.611,lan:.654};
 const kits={
  'bo-san-co-co-dien':['#fffceb','#f9f7ef','#177652'],'bo-neon-dem':['#122453','#14234b','#60fcf9'],
  'bo-pho-den-long':['#ee3932','#9e1722','#ffd676'],'bo-cipu':['#135fca','#f6faff','#f9bd36'],
