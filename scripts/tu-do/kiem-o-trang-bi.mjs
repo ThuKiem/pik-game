@@ -25,7 +25,7 @@ try {
   }
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.__pik.items.setWallet(100));
-  const slots=['bang-song','dai-chan','vet-sao'];
+  const slots=['bang-song','vo-song','vet-sao'];
   for(const k of [2,0,1]){
     await hero.locator('[data-f=o-pk'+k+']').click();
     assert.equal(await page.locator('.wd-grid [data-id=bang-tay]').count(),0);

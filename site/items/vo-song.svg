@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <defs>
+  <linearGradient id="cotton"><stop stop-color="#cadcf2"/><stop offset=".45" stop-color="#fffefa"/><stop offset=".8" stop-color="#ecf6ff"/><stop offset="1" stop-color="#a7c3de"/></linearGradient>
+  <g id="sock" stroke="#233e69" stroke-width="2.6" stroke-linejoin="round">
+   <path d="M27 8h27v47q0 7-7 11L21 81C4 89-7 68 7 60l20-13Z" fill="url(#cotton)"/>
+   <path d="M27 9h27v8H27Z" fill="#13c9bb"/>
+   <path d="M27 22h27" stroke="#226bb4" stroke-width="4"/>
+   <path d="M53 48q-14 1-15 21l9-5q6-3 6-9Z" stroke="none" fill="#38c8be"/>
+   <path d="M9 60q11 4 12 19C5 88-6 68 9 60Z" stroke="none" fill="#38c8be"/>
+   <path d="M31 33v10m5-10v10" stroke="white" stroke-linecap="round"/>
+  </g>
+ </defs>
+ <use href="#sock" transform="translate(1 -2) rotate(-6 32 45)"/>
+ <use href="#sock" transform="translate(35 10) rotate(7 32 45)"/>
+</svg>

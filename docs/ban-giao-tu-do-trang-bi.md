@@ -1,11 +1,17 @@
-# Bàn giao Tủ đồ và Cửa hàng
+# Tủ đồ, phụ kiện và Cửa hàng
 
-Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu cập nhật GitHub để AI khác tiếp quản. Chưa gộp hay phát hành.
+Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến độ và ghi chú lên GitHub để AI khác tiếp quản. Chưa gộp hay phát hành. Không cập nhật appVer cho đến khi có số PR.
 
-- Cả ba tab giữ tám ô như ảnh. Đã kiểm tra thứ tự và điều hướng trên 7 cỡ màn trước khi thêm phụ kiện.
-- Ba món có sẵn là Băng tay Sóng, Đai chân Chớp, Vệt bóng Sao. Mã bang-tran giữ quyền cũ và đổi thành Băng cẳng tay. Không thêm đồ đội đầu.
-- Đang tách đồ có quyền dùng khỏi đồ chưa có. Quần áo không cộng chỉ số. Đấu máy tối đa 2% mỗi chỉ số, 5% tổng. Tắt khi đấu người.
-- ĐANG LÀM. Chưa dùng bản này để phát hành. Cần nối shopApi.gear và buyGear với site/shop/index.html, kiểm tra mua bằng Sao, sửa kiểm thử trạng thái cũ và kiểm tra chỉ số. Chạy node scripts/tai-nguyen.mjs và kiểm tra lại trước khi kết thúc.
+## Đã làm
+- Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Bấm một ô phụ kiện rồi chọn món để thay đúng ô. Món đang dùng có thể nhấn để tháo.
+- Băng tay Sóng, Vớ Sóng và Vệt bóng Sao có sẵn. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
+- Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng.
+- site/chi-so-do.mjs dùng chung cho Cửa hàng, Tủ đồ và trận gặp máy. Mỗi món 1–2 điểm phần trăm. Chặn 2% mỗi chỉ số, nếu vượt tổng 5% thì giảm theo tỷ lệ và làm tròn xuống đến 0,01%. Áo, bộ đồ, biểu cảm không cộng. Giày và vợt được tính là trang bị. Quyền đồ ngoại hình kiểm tra lại khi vào trận qua matchAll. Chế độ đấu người, luyện tập, xem máy, đấu công bằng không cộng chỉ số vật phẩm.
 
-## Mốc tiếp theo
-Đã nối tab Trang bị vào Cửa hàng, dùng cơ chế STAR.spend hiện có. Đã thử ví khách giả, đổi 15 Sao và thay đúng ô thứ hai. Bộ kiểm giao diện chức năng 28/28. Thêm kiểm thử tổ hợp chỉ số. Tiếp theo kiểm trận 3D và cỡ màn hình, cập nhật lại ghi chú cuối.
+## Kiểm tra
+- Chạy node scripts/tai-nguyen.mjs sau khi sửa site. Dùng biến PLAYWRIGHT và CHROME theo scripts/tu-do/gia-lap.mjs. Chỉ dùng dữ liệu giả.
+- node scripts/tu-do/kiem-o-trang-bi.mjs kiểm ba tab trên bảy cỡ, mua bằng Sao với ví giả, thay đúng ô. Đã đạt.
+- node scripts/tu-do/kiem-chi-so-tran.mjs kiểm tám nhân vật, vớ hai chân, bật tắt chỉ số và tháo đồ. Đã đạt.
+- node scripts/tu-do/kiem-giao-dien.mjs <thư mục ảnh> kiểm chức năng 28/28 và kích thước 60/60 trước khi đổi biểu tượng vớ. Đã đạt.
+- node --test src/chi-so-do.test.mjs src/game.test.cjs src/wardrobe*.test.mjs src/tu-do-sport.test.mjs kiểm 3.125 tổ hợp và hồi quy.
+- Đang chạy mô phỏng cặp trận và kiểm tra lại ngoại tuyến. Chưa kiểm tài khoản thật hay đấu người trực tiếp.
