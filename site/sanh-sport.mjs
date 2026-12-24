@@ -15,6 +15,7 @@ export function homeTopModel({
   charKey = DEFAULT_CHAR,
   wallet = 0,
   pend = 0,
+  avatarCode = '',
 } = {}) {
   const cleanName = String(prefsName || '').trim().slice(0, 14);
   const signedIn = !!(acc && (acc.uid || acc.email || acc.tok));
@@ -33,6 +34,8 @@ export function homeTopModel({
 
   return {
     avatarKey: charKey || DEFAULT_CHAR,
+    // Đã đăng nhập và đã tạo hình đại diện: luôn hiện hình đó, đổi nhân vật không đổi theo. Khách vẫn hiện nhân vật (Trung 25/12).
+    avatarCode: signedIn ? avatarCode || '' : '',
     displayName,
     isGuest,
     showLoginHint,

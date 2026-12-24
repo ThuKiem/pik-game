@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 61337670,
+ "byte": 61338907,
  "so_tep": 582,
- "bam_ds": "dc92a6abc67075ff",
+ "bam_ds": "69359922db08313d",
  "tep": [
   ["am-thanh.mjs",25486,"07a2ac09f5c693b8"],
   ["avatar-art.js",852814,"def42ec624276236"],
@@ -15,7 +15,7 @@
   ["do-mua.mjs",2334,"5e57abc46de40d10"],
   ["gia-trang-bi.mjs",1381,"fbf24b0eef63358a"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",732037,"8a39b152d149bf82"],
+  ["./",733032,"c8d0983211260dd0"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2698,"d2ea3c39b768fdc6"],
   ["neon-v2.mjs",14134,"79b337e83b6b9262"],
@@ -30,7 +30,7 @@
   ["portrait-paddle.mjs",5955,"52edd023499870d6"],
   ["portrait-shoe.mjs",6193,"0000a30bf2746c37"],
   ["san-tranh.mjs",7348,"731ee0ca46299db3"],
-  ["sanh-sport.mjs",7799,"2876c075521ff4b6"],
+  ["sanh-sport.mjs",8041,"25378643f2469d35"],
   ["shop-art.mjs",2892,"36569217fdfcbd03"],
   ["tu-do-chung.mjs",6363,"cf779fc8be86c421"],
   ["wardrobe-ui.mjs",11386,"68348cc5382bd04b"],
