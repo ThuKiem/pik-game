@@ -1012,7 +1012,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.263</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.268</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1079,7 +1079,7 @@ import {taoAmThanh} from './am-thanh.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,RUN_BASE,RUN_L4,LUNGE,LUNGE_REC,LUNGE_SLOW,LUNGE_SLOWBALL,LUNGE_SPREAD,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
-import {formatStars,homeTopModel,homeStatsModel,findActiveCup,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
+import {formatStars,homeTopModel,homeStatsModel,findActiveCup,tourKey,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -4007,7 +4007,7 @@ const DIFF0=JSON.parse(JSON.stringify(DIFF));
 // Trung 14/12: giải có kiểu Đơn | Đôi. Giải đôi lưu riêng (khóa 'd'+mức) nên đang đánh giải đơn vẫn giữ nguyên.
 // Mỗi ô của giải đôi là một cặp: thêm tên và nhân vật người thứ hai (name2, ch2). Đội của bạn là bạn và đồng đội đã chọn.
 const BOTNAMES2=['Long','Hân','Khang','Trang','Sơn','Nhi','Toàn','Uyên','Lộc','Diệp','Vinh','Ánh','Hưng','My','Tâm','Quyên'];
-const tKey=(lvl,d)=>(d?'d':'')+lvl;
+const tKey=tourKey; // khóa lưu giải, dùng chung với sảnh (site/sanh-sport.mjs)
 function newTour(lvl,dbl2=T2.dbl){if(dbl2)return newTourD(lvl);
  const all=Object.keys(CH),names=shuffle(BOTNAMES.slice());
  // bảng của người chơi: 3 nhân vật khác nhau, đối thủ mạnh dần qua 3 lượt
@@ -4703,7 +4703,7 @@ function lcSave(b,key=pick.me){
  const old=LS.get('pik_build',null);
  LS.set('pik_build',{...normalizeBuild(old),byCharacter:{...old?.byCharacter,[key]:normalizeBuild(b)}});
 }
-const lcLocal=()=>!(duoActive||drill||MPX.on||SVX.on||GRP.cur||GRP.pending&&GRP.play); // Học chơi và Luyện tập (có kỷ lục) cũng giữ chuẩn
+const lcLocal=()=>!(duoActive||drill||MPX.on||SVX.on||GRP.cur||GRP.play); // Học chơi và Luyện tập (có kỷ lục) cũng giữ chuẩn
 function lcShot(A,kind,q,o){const T=A.T,pv=T.passive;
  if(T.spin!==1&&(kind==='drive'||kind==='dink'||kind==='drop'))q.w*=T.spin;
  if(kind==='dink'&&pv.dinkLoose){q.tz+=o*pv.dinkLoose;q.clr=Math.max(q.clr,.2)}
@@ -5250,7 +5250,7 @@ function mpRoomInfo(add){if(!MP.room)return;
 function mpGo(){const o=mpOther();if(!o||!o.presence.ready)return;
  if(!MP.room||!MP.room.send){MP.status='Trận 2 máy chỉ chạy trên trang web riêng (pik-game.pages.dev), chưa chạy trong bản thử trên claude.ai.';renderMp();return}
  const gc=CH[o.presence.ch]?o.presence.ch:Object.keys(CH).find(k=>k!==pick.me);
- const cfg={v:1,id:Math.random().toString(36).slice(2,8),diff,rules,venue:myCourt(),hc:pick.me,gc,...mpDblCfg(gc),
+ const cfg={v:1,id:Math.random().toString(36).slice(2,8),diff,rules,venue:GRP.cur?GRP.cur.court:myCourt(),hc:pick.me,gc,...mpDblCfg(gc),
   ha:GRP.cur?undefined:avatarCode(),ga:!GRP.cur&&window.PikAvatar?.decode(o.presence.avatar)?o.presence.avatar:undefined,
   hn:myName().slice(0,14),gn:String(o.presence.name||CH[gc].name).slice(0,14)};
  mpSend({t:'go',cfg});mpBegin(cfg,true)}
@@ -5859,14 +5859,16 @@ async function gnStart(T){if(GRP.busy)return;GRP.busy=true;
  try{GRP.T=await gnRpc('gt_start',{p_code:T.code,p_owner:GRP.mine[T.code].owner,p_bots:bots,p_draw:shuffle(slots)});GRP.busy=false;renderGn();await gnAutoSim();renderGn()}catch(e){gnErr(e)}}
 
 // ---------- đánh trận ----------
-function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,ai2:pick.ai2,diff,rules,court:prefs.court};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules='std'}
-function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;pick.ai2=s.ai2;diff=s.diff;rules=s.rules}
+function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,ai2:pick.ai2,mate:pick.mate,diff,rules};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules='std'}
+function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;pick.ai2=s.ai2;pick.mate=s.mate;diff=s.diff;rules=s.rules}
 function gnPlayBot(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
  GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,bot:true,dbl:!!T.cfg.dbl};
  GRP.pending=true;pick.ai=CH[o.ch]?o.ch:Object.keys(CH).find(k=>k!==pick.me);
  if(T.cfg.dbl){const f=Object.keys(CH).filter(k=>k!==pick.ai&&k!==pick.me&&k!==pick.mate);pick.ai2=f[gnHash(T.code+'|doi|'+m.k)%f.length]}
  autoP=false;startMatch()}
-DBLQ.push(()=>GRP.pending&&GRP.play?!!GRP.play.dbl:undefined);
+// trận gặp máy của giải nhóm còn đang đánh: lúc vừa bấm vào trận, hoặc bấm Chơi lại khi tạm dừng (các chế độ khác thì không)
+const gnBotOn=()=>!!(GRP.play&&GRP.play.bot)&&(GRP.pending||!(drill||autoP||duoActive||T2.playing||WTX.on||MPX.on||SVX.on));
+DBLQ.push(()=>gnBotOn()?!!GRP.play.dbl:undefined);
 function gnEnterRoom(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
  GRP.cur={code:T.code,k:m.k,a:m.a,b:m.b,me,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,host:m.a===me,dbl:!!T.cfg.dbl};
  MP.tab=GRP.cur.host?'host':'join';MP.sig='';show('mp');
@@ -5887,10 +5889,8 @@ function gnLeaveRoom(){const c=GRP.cur;clearInterval(GRP.hereT);if(c&&GRP.mine[c
  const st=B.querySelector('.mpst');if(st&&/Không tìm thấy phòng/.test(st.textContent))st.textContent='Chưa thấy '+c.oname+' trong phòng đấu. Nhắn '+c.oname+' mở giải và bấm Vào phòng đấu, rồi bấm Thử lại.';
  if(!MP.room&&!MP.code){[...B.children].forEach(x=>{if(!x.classList.contains('gn-mi')&&!x.classList.contains('mpst'))x.remove()});const b=document.createElement('button');b.className='cta';b.textContent='Thử lại';b.onclick=gnJoinRoom;B.append(b)}}}
 {const f=$('mpBack').onclick;$('mpBack').onclick=async e=>{if(GRP.cur){const code=GRP.cur.code;await mpLeave();MP.code='';MP.status='';gnLeaveRoom();gnGo('tour',code);return}f&&f(e)}}
-// chủ trận gửi lệnh vào trận: sân của giải
-{const f=mpGo;mpGo=function(){if(!GRP.cur)return f();const pc=prefs.court;prefs.court=GRP.cur.court;try{f()}finally{prefs.court=pc}}}
-onHook('start',()=>{const p=GRP.pending?GRP.play:(typeof MPX!=='undefined'&&MPX.on&&GRP.cur)?GRP.cur:null;GRP.pending=false;
- if(!p){if(!(typeof MPX!=='undefined'&&MPX.on))GRP.play=null;return}
+onHook('start',()=>{const p=gnBotOn()?GRP.play:MPX.on&&GRP.cur?GRP.cur:null;GRP.pending=false;
+ if(!p){GRP.play=null;return}
  if(p===GRP.cur)GRP.play=Object.assign({},GRP.cur,{mp:true});
  TARGET=p.to||11;setVenue(p.court);if(p.bot)$('nA').textContent=p.oname+(dbl?' & '+CH[pick.ai2].name:'');
  const tg=$('tourTag');tg.hidden=false;tg.innerHTML='<span class="tl">'+gnEsc(p.name)+' · </span>'+gnEsc(p.stage)+' · chạm '+TARGET});
