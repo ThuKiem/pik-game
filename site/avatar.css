@@ -11,27 +11,53 @@ dialog.pik-editor[open]{display:flex;flex-direction:column}
 .pik-editor header{padding:4px 12px;border-bottom:1px solid #457594;font-size:18px}
 .pik-editor header i{font:900 italic 21px sans-serif;color:var(--lime)}
 .pik-editor main{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 12px 8px;background:radial-gradient(ellipse 60% 35% at 50% 15%,#1d4460,transparent)}
-.pik-editor main>img{display:block;width:min(53%,29dvh);min-width:110px;margin:6px auto;border-radius:50%;border:3px solid var(--aqua)}
+.pik-editor main>img{display:block;width:min(60%,30dvh);min-width:110px;margin:5px auto;border-radius:50%;border:3px solid var(--aqua)}
 dialog.pik-editor button:not(.cta){border:none;border-radius:var(--sp-rad);color:white;background:transparent;padding:0 5px;min-height:40px;box-shadow:none}
 dialog.pik-editor header button{font:36px/1 sans-serif;width:42px}
 .pik-editor .pa-tools{justify-content:center;gap:10px}
 dialog.pik-editor .pa-tools button{border:2px solid var(--aqua);padding:0 14px}
 dialog.pik-editor .pa-tools button+button{font-size:23px}
 .pik-editor nav{border-bottom:1px solid #486494;margin:4px -6px}
-dialog.pik-editor nav button{padding:0 2px;font-size:clamp(11px,3.15vw,14px);border-radius:0;border-bottom:3px solid transparent;flex:auto}
+dialog.pik-editor nav button{padding:0 2px;font-size:clamp(10px,2.9vw,14px);border-radius:0;border-bottom:3px solid transparent;flex:auto}
 dialog.pik-editor nav button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
 dialog.pik-editor .pa-row button{color:var(--lime);font-size:13px}
 .pik-editor .pa-grid,.pik-editor .pa-palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-dialog.pik-editor .pa-grid button{aspect-ratio:1.12;overflow:hidden;background:#304870;border:2px solid #5575a0;padding:0}
-.pik-editor .pa-grid img{width:100%;height:100%;object-fit:cover;display:block}
+dialog.pik-editor .pa-grid button{aspect-ratio:1.04;overflow:hidden;background:#385986;border:2px solid #5575a0;padding:0}
+.pik-editor .pa-grid img{width:100%;height:100%;object-fit:contain;display:block}
 .pik-editor .pa-palette{grid-template-columns:repeat(8,1fr);margin-top:10px}
 .pik-editor .pa-palette b{grid-column:1/-1;margin-bottom:4px}
 dialog.pik-editor .pa-palette button{aspect-ratio:1;min-height:0;border-radius:50%;border:1px solid #fff9;background-image:linear-gradient(145deg,#fff5,transparent 55%,#0004)}
 dialog.pik-editor section div:not(.pa-row) button[aria-pressed=true]{outline:3px solid var(--lime);outline-offset:-1px}
 .pik-editor footer{padding:8px 12px}
-dialog.pik-editor.scr.sp-sub footer button.cta{background:linear-gradient(100deg,var(--lime),#d4ff47,var(--lime));color:var(--deep);font-size:20px;height:52px}
+dialog.pik-editor.scr.sp-sub footer button.cta{background:linear-gradient(100deg,var(--lime),#d4ff47,var(--lime));color:var(--deep);font-size:20px;height:52px;box-shadow:none}
 #acc .acc-me button.pa-edit{border:0;background:none;padding:0;flex:none;box-shadow:none}
 .pa-edit img{display:block}
 #acc .pa-invite{display:flex;gap:6px;flex-wrap:wrap}
 #acc .pa-invite b{width:100%}
-@media(max-height:700px){.pik-editor main>img{width:21dvh}dialog.pik-editor .pa-grid button{aspect-ratio:1.36}}
+@media(max-height:700px){.pik-editor main>img{width:24dvh}dialog.pik-editor .pa-grid button{aspect-ratio:1.36}}
+
+.pik-editor main{position:relative;isolation:isolate}
+.pik-editor .pa-speed{position:absolute;z-index:-1;inset:0 0 auto;height:min(60vw,30dvh);overflow:hidden;background:radial-gradient(circle,#13527b 1px,transparent 1.6px) 0 0/7px 7px;mask-image:linear-gradient(transparent,#000 60%,transparent)}
+.pa-speed:before,.pa-speed:after{content:"";position:absolute;inset:0;background:linear-gradient(157deg,transparent 21%,var(--aqua) 21% 23%,transparent 23% 46%,var(--lime) 46% 49%,transparent 49% 53%,var(--aqua) 53% 55%,transparent 55%);clip-path:polygon(0 0,38% 2%,28% 72%,0 100%)}
+.pa-speed:after{transform:rotate(180deg)}
+.pik-editor nav svg{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vertical-align:-.25em;margin-right:2px}
+.pik-editor nav button:nth-child(2) svg{fill:currentColor}
+.pik-editor .pa-grid button{position:relative}
+.pik-editor .pa-grid [aria-pressed=true]:after{content:"✓";position:absolute;bottom:4%;right:5%;width:19px;height:19px;line-height:19px;background:var(--lime);color:var(--deep);font-weight:900;border-radius:50%}
+dialog.pik-editor .pa-palette button.pa-strand{background-image:linear-gradient(125deg,#0006 5%,transparent 32%,#fff6 43%,transparent 52%,#0008),repeating-linear-gradient(121deg,#fff2 0 1px,#0002 2px 3px,transparent 4px 6px)}
+dialog.pik-editor .pa-row b,.pik-editor .pa-palette b,.pik-editor header strong{font:800 19px/1.1 "Baloo 2",system-ui}
+@media(max-width:345px){.pik-editor nav svg{display:block;margin:0 auto 2px}}
+dialog.pik-editor .pa-grid.pa-faces{grid-template-columns:repeat(5,1fr)}
+dialog.pik-editor .pa-grid.pa-faces button{aspect-ratio:.95;display:block}
+.pik-editor .pa-faces img{height:100%;object-fit:cover}
+.pik-editor .pa-faces [aria-pressed=true]:after{bottom:22%;width:14px;height:14px;font-size:11px;line-height:14px}
+.pik-editor .pa-full{display:flex;align-items:center;gap:6px;font-size:13px;padding:0 0 9px;font-weight:600}
+.pik-editor .pa-full[hidden]{display:none}
+.pik-editor .pa-full input{accent-color:var(--lime);width:17px;height:17px;margin:0}
+.pik-editor .pa-grid img{object-fit:cover}
+.pik-editor .pa-palette{gap:5px}
+.pik-editor .pa-faces [aria-pressed=true]:after{top:3%;right:3%}
+.pik-editor .pa-pages{display:flex;align-items:center;gap:3px;font-size:12px}
+.pik-editor .pa-pages[hidden]{display:none}
+dialog.pik-editor .pa-pages button{min-width:38px;font:700 24px/1 sans-serif;color:var(--aqua)}
+dialog.pik-editor .pa-palette button{font-size:18px;text-shadow:0 1px 3px #132240}

@@ -8,21 +8,23 @@ for(const file of ['avatar-art','avatar'])vm.runInNewContext(fs.readFileSync('si
 const A=window.PikAvatar
 test('Bộ mảnh có đủ cặp và bản đóng gói khớp các tệp gốc',()=>{
  const files=fs.readdirSync('art/avatar')
- assert.equal(files.length,33)
+ assert.equal(files.length,57)
  assert.deepEqual(Object.keys(window.PikArt.h),Object.keys(window.PikArt.r))
  assert.ok(fs.statSync('site/avatar-art.js').size<1e6)
  for(const name of files){
   const layer=fs.readFileSync('art/avatar/'+name,'utf8').trim().match(/^<svg [^>]+>([\s\S]+)<\/svg>$/)[1]
   assert.equal(window.PikArt[name[0]][parseInt(name.slice(1))],layer)
  }
- assert.equal(Object.values(A.ids).reduce((n,list)=>n*list.length,1),4915200)
+ assert.equal(Object.values(A.ids).reduce((n,list)=>n*list.length,1),49152000)
 })
 test('500 tổ hợp giữ đúng mã và khóa cả kiểu lẫn màu tóc',()=>{
  for(let i=0;i<500;i++){
   const v=A.random(A.initial),code=A.encode(v)
   assert.equal(A.encode(A.decode(code)),code)
   const svg=decodeURIComponent(A.image(code))
-  assert.ok(svg.includes('</svg>')&&!/undefined|NaN/.test(svg))
+  // Dữ liệu base64 có thể chứa ngẫu nhiên chuỗi NaN. Chỉ kiểm thuộc tính SVG.
+  const markup=svg.replace(/data:image\/webp;base64,[a-z0-9+/=]+/gi,'')
+  assert.ok(markup.includes('</svg>')&&!/undefined|NaN/.test(markup))
   const next=A.random(v,new Set([1]))
   assert.equal(next.h,v.h)
   assert.equal(next.c,v.c)

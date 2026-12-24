@@ -7,7 +7,7 @@ for (const file of fs.readdirSync('art/avatar').sort()) {
   if (!match) throw Error(file)
   const [,key,id] = match
   const layer = read(file).trim().match(/^<svg [^>]+>([\s\S]+)<\/svg>$/)?.[1]
-  if (!layer || /<script|href=|on\w+=/i.test(layer)) throw Error(file)
+  if (!layer || /<script|href=(?!"data:image\/webp;base64,)|\son\w+=/i.test(layer)) throw Error(file)
   ;(parts[key] ||= {})[id] = layer
 }
 if (Object.keys(parts.h).join() !== Object.keys(parts.r).join()) throw Error('Thiếu lớp tóc')
