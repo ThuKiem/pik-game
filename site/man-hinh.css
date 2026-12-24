@@ -40,7 +40,7 @@ body #locker.sp-sub #lkGrid :is(span,em,i,small){font-size:11px}
 
 /* G7 · bảng điểm và nút đánh */
 body #hud.sb .side .nm,body.dbl #hud.sb .side .nm{font-size:max(11px,calc(20 * var(--unit)));white-space:normal;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-height:2.32em;overflow:hidden;overflow-wrap:break-word;letter-spacing:-.3px;line-height:1.14}
-body #hud.sb .mid small{font-size:max(11px,calc(14 * var(--unit)));text-transform:none;letter-spacing:-.2px;white-space:nowrap}
+body #hud.sb .mid small{font-size:max(11px,calc(14 * var(--unit)));text-transform:none;letter-spacing:-.2px;line-height:1.1;white-space:nowrap} /* 1.1: ô Lượt giao cao bằng hai cánh trên máy nhỏ */
 body #hud.sb .serve-turn small::after{content:none}
 
 /* G8 · Thiết lập trận */

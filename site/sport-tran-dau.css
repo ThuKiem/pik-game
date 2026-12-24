@@ -145,10 +145,15 @@ body #how button {
 #hud.sb .mid small,#hud.sb .mid b{transform:skewX(9deg);color:white}
 #hud.sb .mid small{font:800 9px/1.1 "Be Vietnam Pro",sans-serif;text-transform:uppercase}
 #hud.sb .mid b{display:flex;align-items:center;gap:5px;font:900 17px/1 "Exo 2",sans-serif}
+/* Trận không có lượt giao thứ hai: ô giữa để trống, hai cánh đứng nguyên chỗ */
+#hud.sb > .mid.trong{visibility:hidden}
 #hud.sb .serve-turn b::before{
  content:"";width:13px;height:13px;border-radius:50%;
- background:radial-gradient(circle at 0 0,transparent 41%,#34745a 43% 49%,transparent 51%),
- radial-gradient(circle at 100% 100%,transparent 41%,#34745a 43% 49%,transparent 51%),linear-gradient(125deg,#efff91,#8eda37);
+ /* bóng pickleball: bảy lỗ tròn trên nền vàng chanh (hai đường cong cũ trông như bóng tennis) */
+ --lo:#4d7a1c 0 7.5%,transparent 10%;
+ background:radial-gradient(circle at 50% 50%,var(--lo)),radial-gradient(circle at 50% 20%,var(--lo)),radial-gradient(circle at 76% 35%,var(--lo)),
+ radial-gradient(circle at 76% 65%,var(--lo)),radial-gradient(circle at 50% 80%,var(--lo)),radial-gradient(circle at 24% 65%,var(--lo)),
+ radial-gradient(circle at 24% 35%,var(--lo)),linear-gradient(125deg,#f3ff8c,#b5e02f);
 }
 
 #hud.sb #meter.meter {
@@ -194,6 +199,9 @@ body #how button {
  box-shadow:0 0 12px #c5ff3e66;
 }
 
+/* Đầy 5 ô: phập phồng mà vẫn giữ góc vát */
+@keyframes hung-khoi-day{from{transform:skewX(-10deg)}to{transform:skewX(-10deg) scale(1.025,1.12)}}
+
 /* Nhãn vòng giải đấu dưới bảng điểm */
 #hud.sb #tourTag.ttag {
  position:absolute;
@@ -237,7 +245,6 @@ body #how button {
  #hud.sb > .mid { height:48px; min-width:82px; padding:4px 14px; }
  #hud.sb > .mid small { font-size:9.5px; }
  #hud.sb > .mid b { font-size:15px; }
- #hud.sb #meter.meter { width:210px; height:13px; }
 }
 
 
@@ -1068,8 +1075,6 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
 body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
 @media(max-width:359px){
  body.dbl #hud.sb > .side{padding-inline:5px;gap:3px}
- #hud.sb .hud-faces .hav{width:18px}
- #hud.sb .hav+.hav{margin-left:-8px}
  #hud.sb .mid small{font-size:8px}
  #hud.sb > .mid:not([hidden]){min-width:46px;padding:1px 3px}
  #hud.sb .dot{width:6px;height:6px}
@@ -1078,7 +1083,6 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
 #over .score .o-team .av,#over .score .o-team:has(.av2:not([hidden])) .av{border-radius:50%}
 #over .score{background:#08203894}
 @media(orientation:portrait) and (min-width:360px){
- #hud.sb .hud-faces .hav{width:24px}
  body.dbl #hud.sb .side .nm{line-height:1.2;max-height:2.4em}
  #notes.notes{top:calc(70px + var(--st))}
 }
@@ -1113,24 +1117,38 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
   text-shadow:0 1px 2px #03182099;letter-spacing:-.2px;
  }
  body.dbl #hud.sb .side .nm{white-space:normal;overflow-wrap:anywhere;max-height:2.32em;text-wrap:wrap}
- #hud.sb .hud-faces .hav{width:calc(41 * var(--unit));height:calc(41 * var(--unit));border-color:#eefaffcc}
- #hud.sb .hav+.hav{margin-left:calc(-10 * var(--unit))}
+ /* Ảnh đại diện to cho dễ nhìn (Trung 24/12): đánh đơn gần đầy cánh, đánh đôi nhỏ hơn chút để còn chỗ cho tên */
+ #hud.sb .hud-faces .hav{width:var(--anh);height:var(--anh);border-color:#eefaffcc;--anh:max(28px,calc(58 * var(--unit)))}
+ body.dbl #hud.sb .hud-faces .hav{--anh:max(23px,calc(51 * var(--unit)))}
+ #hud.sb .hav+.hav{margin-left:calc(var(--anh) * -.38)}
+ #hud.sb > .side:first-of-type{padding-left:calc(9 * var(--unit))}
+ #hud.sb > .mid ~ .side{padding-right:calc(9 * var(--unit))}
  #hud.sb .dot{width:calc(16 * var(--unit));height:calc(16 * var(--unit));background:#ceff33}
  #hud.sb .sc{font:800 calc(41 * var(--unit))/1 "Be Vietnam Pro",sans-serif;min-width:0;text-shadow:0 2px 3px #00112185}
  #hud.sb > .mid:not([hidden]){
-  min-width:calc(100 * var(--unit));padding:0 3px;border-radius:calc(12 * var(--unit));
+  min-width:calc(100 * var(--unit));min-height:0;padding:0 3px;border-radius:calc(12 * var(--unit));
   background:linear-gradient(120deg,#183e55cf,#214669c4);gap:calc(5 * var(--unit));
  }
  #hud.sb .mid small{font-size:max(8px,calc(14 * var(--unit)))}
  #hud.sb .serve-turn small::after{content:":"}
  #hud.sb .mid b{font:800 calc(30 * var(--unit))/1 "Be Vietnam Pro",sans-serif}
  #hud.sb .serve-turn b::before{width:calc(24 * var(--unit));height:calc(24 * var(--unit))}
+ /* Thanh Hứng khởi vát chéo như cánh điểm phía trên (Trung 24/12): cùng góc 10 độ, cùng nền viền, rộng đúng bằng cánh (cột 1 của lưới).
+    --lech kéo thanh theo cạnh vát, để hai mép nằm trên một đường thẳng với cánh. Thanh luôn kết thúc ở 26 * --unit. */
  #hud.sb #meter.meter{
-  top:calc(100% + 10 * var(--unit));width:calc(247 * var(--unit));height:calc(16 * var(--unit));
-  padding:calc(3 * var(--unit)) calc(6 * var(--unit));transform:none;border:none;border-radius:100px;
-  background:#0e2432eb;box-shadow:0 1px 3px #0a1e385c;
+  --cao:max(9px,calc(18 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
+  --lech:calc((var(--canh) / 2 + 26 * var(--unit) - var(--cao) / 2) * -.1763);
+  grid-area:1/1/2/2;left:var(--lech);width:100%;box-sizing:border-box;
+  top:calc(100% + 26 * var(--unit) - var(--cao));height:var(--cao);
+  padding:calc(3 * var(--unit)) calc(5 * var(--unit));transform:skewX(-10deg);
+  border:1px solid #486e99;border-block-color:#d9f6ff57;border-radius:max(4px,calc(9 * var(--unit)));
+  background:linear-gradient(110deg,#10283de6,#163859d4);box-shadow:0 1px 3px #0a1e385c;
  }
- #hud.sb #meter.meter i{background:#ffffff20;border-radius:3px}
+ #hud.sb #meter.meter b{gap:calc(4 * var(--unit))}
+ #hud.sb #meter.meter i{background:#ffffff26;border-radius:calc(2 * var(--unit))}
+ #hud.sb #meter.meter i:first-child{border-start-start-radius:max(3px,calc(6 * var(--unit)));border-end-start-radius:max(3px,calc(6 * var(--unit)))}
+ #hud.sb #meter.meter i:last-child{border-start-end-radius:max(3px,calc(6 * var(--unit)));border-end-end-radius:max(3px,calc(6 * var(--unit)))}
+ #hud.sb #meter.meter.full{border-color:#c5ff3e;transform-origin:center;animation-name:hung-khoi-day}
  #hud.sb #meter.meter i.on{background:linear-gradient(#cefc71,#98d841)}
  body button.camb[id],body button.camb[id]:not(.arm){
   width:var(--tools-step)!important;height:var(--tools-step)!important;
@@ -1214,8 +1232,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  }
  #hud.sb{top:calc(27 * var(--unit) + var(--st));gap:calc(16 * var(--unit))}
  #hud.sb > .side,body.dbl #hud.sb > .side{height:max(36px,calc(74 * var(--unit)))}
- #hud.sb #meter.meter {width:38%;top:calc(100% + 10 * var(--unit))}
- #hud.sb .hud-faces .hav{width:calc(43 * var(--unit));height:calc(43 * var(--unit))}
+ #hud.sb #meter.meter{--canh:max(36px,calc(74 * var(--unit)))}
  #hud.sb .mid:not([hidden]){min-width:calc(104 * var(--unit))}
  body #joyzone #joybase.rest{left:calc(65 * var(--unit) + var(--sl));bottom:calc(74 * var(--unit) + var(--sb))}
  body #bMcmd.mcmd{left:calc(146 * var(--unit) + var(--sl) - max(22px,40 * var(--unit)));bottom:calc(268 * var(--unit) + var(--sb))}
@@ -1224,6 +1241,21 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  body.s5 #pads button.s5b[data-s=dink]{--x:116px;--y:18px}
  body.s5 #pads button.s5b[data-s=slice]{--x:192px;--y:15px}
  body.s5 #pads button.s5b[data-s=drive]{--x:21px;--y:23px}
+}
+/* Máy nhỏ đánh đôi: hai ảnh chồng nhau nhiều hơn, nhường chỗ cho tên */
+@media (max-width:400px),(orientation:landscape) and (max-height:400px){
+ body.dbl #hud.sb > .side{gap:3px}
+ body.dbl #hud.sb > .side:first-of-type{padding-right:5px}
+ body.dbl #hud.sb > .mid ~ .side{padding-left:5px}
+}
+@media (max-width:359px),(orientation:landscape) and (max-height:360px){
+ body.dbl #hud.sb .hav+.hav{margin-left:calc(var(--anh) * -.45)}
+ body.dbl #hud.sb .hud-faces .hav{--anh:22px}
+}
+@media (max-width:340px){
+ body.dbl #hud.sb > .side:first-of-type{padding-inline:3px}
+ body.dbl #hud.sb > .mid ~ .side{padding-inline:3px}
+ body.dbl #hud.sb .side .nm{letter-spacing:-.6px}
 }
 @media (orientation:landscape) and (max-height:390px){
  #hud.sb .side .nm,body.dbl #hud.sb .side .nm{font-size:10px}
