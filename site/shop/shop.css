@@ -189,7 +189,6 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, calc(1.8*var(--vw,1vw)), 21px); o
 /* Phân cấp danh mục, thời hạn, giao dịch. */
 main nav {background:#0d2038;padding:3px;gap:2px}
 main nav button {font-size:14px;line-height:1.25;padding:5px;color:#c1d3e9}
-main nav button:nth-child(2){flex-grow:1.55}
 main nav button[aria-pressed=true],main nav button[aria-pressed=true]:hover:not(:disabled){
  background:#203951;color:var(--t-lime);box-shadow:none;border-radius:9px
 }
@@ -265,3 +264,12 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
  #tools :is(input,select){min-height:36px;padding:2px 6px;font-size:12px}
  #tools input{font-size:16px}
 }
+
+@media(min-width:900px) and (min-height:540px){
+ main #grid.gear-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ main #grid.gear-grid .item .art{height:min(15vh,160px);aspect-ratio:auto}
+}
+
+/* Mọi món trong Trang bị dùng một kiểu hình 1.32 như các mục khác; khung khác tỉ lệ thì hình nằm giữa, không bị cắt. */
+#grid .item .art.cat{flex:none;display:grid;place-items:center;container-type:size;overflow:hidden}
+#grid .item .art.cat > i{display:block;width:100%;width:min(100cqw,132cqh);aspect-ratio:var(--shop-art-ratio);background-repeat:no-repeat}

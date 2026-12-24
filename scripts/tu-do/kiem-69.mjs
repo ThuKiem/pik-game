@@ -27,7 +27,7 @@ try{
  const shop=page.frameLocator('#shopPreview');
  await page.evaluate(()=>document.querySelector('#hShop').click());
  await shop.locator('#grid .item').first().waitFor();
- assert.equal(await shop.locator('nav button').count(),7);
+ assert.equal(await shop.locator('nav button').count(),8); // bảy mục thử và Trang bị của món vốn có
  const seen=[];
  for(let i=0;i<6;i++){
    await shop.locator('nav button').nth(i).click();
@@ -40,7 +40,7 @@ try{
  for(let n=1;n<=20;n++){
    await shop.locator('#locker').click();
    await page.locator('.wd [data-f=slot]').selectOption('all');
-   assert.equal(await page.locator('.wd-grid button[data-id]').count(),62);
+   assert.equal(await page.locator('.wd-grid button[data-id]').count(),1); // kho trống: chỉ còn Bộ Basic
    await page.locator('#lkToShop').click();
    await shop.locator('#grid .item').first().waitFor();
    if([1,10,20].includes(n)){

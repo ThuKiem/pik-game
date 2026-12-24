@@ -17,17 +17,21 @@ const fit={
  mrpick:[2.2467,-0.7282,360.4624,1.0091,2.2048,-1765.4788,24,104]
 };
 const edges=['#4a75a6','#dba83f','#2f8a5f','#c3cbd6','#5ec8f0','#6a62bd','#f3dfb0','#f4f4f8','#3a3d46','#4a4443','#dca544','#dca840'];
+// Vợt vốn có trong Vật phẩm: hình riêng items/<mã>.webp (scripts/tu-do/dung-hinh-trang-bi.py), kèm màu viền.
+// Khung cắt đưa mặt vợt về đúng chỗ và cỡ của một ô trong mon-1.webp.
+export const gearPaddles={'vot-go':'#8c5a34','vot-song':'#dcebf5','vot-carbon':'#3a3d46','vot-huong':'#8edcb4','vot-sam':'#5b3796','vot-nham':'#dff3ee','vot-vang':'#e2ac35'};
+const gearCut=[73,6,300,300];
 const turn=-17*Math.PI/180; // tranh món dựng 118°, vợt trong tay 135°; giữ họa tiết đứng
 const at=(list,angle)=>{const n=list.length,t=((angle/(2*Math.PI))%1+1)%1*n,i=Math.floor(t)%n;return list[i]+(list[(i+1)%n]-list[i])*(t-Math.floor(t))};
 
 export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
- const [a,b,e,d,f,g,dark,mid]=fit[key],det=a*f-b*d,h=c.canvas.height;
+ const own=typeof n==='string'&&gearPaddles[n],[a,b,e,d,f,g,dark,mid]=fit[key],det=a*f-b*d,h=c.canvas.height;
  const cx=(-e*f+b*g)/det,cy=(-a*g+d*e)/det,r=250/Math.sqrt(det);
  const x0=Math.max(0,Math.floor(cx-r)),y0=Math.max(0,Math.floor(cy-r)),W=Math.min(w,Math.ceil(cx+r))-x0,H=Math.min(h,Math.ceil(cy+r))-y0;
  const src=document.createElement('canvas');src.width=src.height=256;
- const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(sheet,n%4*256,Math.floor(n/4)*256,256,256,0,0,256,256);
+ const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(sheet,...(own?gearCut:[n%4*256,Math.floor(n/4)*256,256,256]),0,0,256,256);
  const tex=s.getImageData(0,0,256,256).data,out=c.getImageData(x0,y0,W,H),q=out.data;
- const edge=edges[n].slice(1).match(/../g).map(v=>parseInt(v,16)),soft=Math.sqrt(det)*.8;
+ const edge=(own||edges[n]).slice(1).match(/../g).map(v=>parseInt(v,16)),soft=Math.sqrt(det)*.8;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=(y*W+x)*4;if(!q[i+3])continue;
   const X=x+x0+.5,Y=y+y0+.5,u=a*X+b*Y+e,v=d*X+f*Y+g,R=Math.hypot(u,v);if(R>226)continue;

@@ -140,10 +140,10 @@ test('4. Đổi nhân vật đủ 6 người và đọc đúng tên vợt đang 
   assert.equal(cycleCharKey(chars, 'moon', -1), 'kens');
 
   const items = [
-    { id: 'vot-go', name: 'Vợt gỗ Classic' },
+    { id: 'vot-go', name: 'Vợt gỗ' },
     { id: 'vot-carbon', name: 'Vợt Carbon' },
   ];
-  assert.equal(paddleLabel('vot-go', items), 'Vợt Chuẩn');
+  assert.equal(paddleLabel('vot-go', items), 'Vợt gỗ');
   assert.equal(paddleLabel('vot-carbon', items), 'Vợt Carbon');
 });
 
