@@ -72,6 +72,7 @@ const shop=createShopClient({
 window.__shopClient=shop;
 
 const trial=baseCatalog.length===69;
+const previewIds=new Set(trial?baseCatalog.slice(30).map(i=>i.id):[]);
 const tabLabels=trial?['Trang phục','Vợt','Giày','Phụ kiện','Hiệu ứng','Biểu cảm','Giảm giá']:['Thời trang','Hiệu ứng','Giảm giá'];
 const dealsTab=tabLabels.length-1,gearTab=tabLabels.length;
 if(api?.gear)tabLabels.push('Trang bị');
@@ -104,11 +105,21 @@ function getTab(){
  const inv=shop.state.inventory,deals=getDeals();
  return getCatalog().filter(item=>inTab(item,deals)&&!!inv[item.id]?.permanent===(state==='own'));
 }
+// Lọc theo vị trí đeo, giữ nguyên nhóm và giá do máy chủ trả về.
+const accessoryTypes = new Map([['tay','Băng tay'],['can','Quấn cán'],['tui','Túi']]);
+function kindOf(item){
+ return accessoryTypes.get(slotOf(item.id)) || item.group;
+}
+function searchText(item){
+ const slot=slotOf(item.id);
+ const extra=accessoryTypes.has(slot)?'Phụ kiện '+kindOf(item)+(item.id==='balo-vot'?' balo ba lô':''):'';
+ return plain([item.name,itemName(item),item.group===kindOf(item)?item.group:'',extra].join(' '));
+}
 function getList(){
  const inv=shop.state.inventory,deals=getDeals(),now=shop.serverNow(),words=plain(find).split(/\s+/).filter(Boolean);
  return getTab().filter(item=>{
-  if(kind!=='all'&&item.group!==kind)return false;
-  const text=plain(item.name+' '+itemName(item)+' '+item.group);if(!words.every(w=>text.includes(w)))return false;
+  if(kind!=='all'&&kindOf(item)!==kind)return false;
+  const text=searchText(item);if(!words.every(w=>text.includes(w)))return false;
   if(state==='all'||state==='own')return true;
   const e=inv[item.id]||null,st=entryStatus(e,now);
   if(state==='none')return st.kind==='none';
@@ -116,12 +127,13 @@ function getList(){
   if(state==='soon')return st.kind==='active'&&st.warn;
   if(state==='exp')return st.kind==='expired';
   if(item.gear)return !!item.price&&item.price<=api.gearBalance();
+  if(previewIds.has(item.id))return false;
   const q=quote(item,term,now,deals,e||{});return !!q&&!q.blocked&&q.cost<=shop.state.stars;
  });
 }
 function clearFilters(){find='';kind=state='all';el('#q').value='';render();el('#q').focus()}
 function renderTools(){
- const groups=[...new Set(getCatalog().filter(i=>inTab(i,getDeals())).map(i=>i.group))];
+ const groups=[...new Set(getCatalog().filter(i=>inTab(i,getDeals())).map(kindOf))];
  if(kind!=='all'&&!groups.includes(kind))kind='all';
  const fill=(s,rows,v)=>{const sig=rows.join('|');if(s.dataset.sig!==sig){s.dataset.sig=sig;s.replaceChildren(...rows.map(([k,n])=>new Option(n,k)))}s.value=v};
  fill(el('#kindSel'),[['all','Chọn loại'],...groups.map(g=>[g,g])],kind);
@@ -252,7 +264,9 @@ function render(){
   el('#info').textContent='Bạn đã sở hữu vĩnh viễn món này.';
  }
 
- for(const [k,label] of [['week','7 ngày'],['month','30 ngày'],['buy','Mua đứt']]){
+ const onlyTry=previewIds.has(selected.id);
+ el('.terms').hidden=onlyTry;
+ if(!onlyTry)for(const [k,label] of [['week','7 ngày'],['month','30 ngày'],['buy','Mua đứt']]){
   const qk=quote(selected,k,now,deals,entry||{});
   const b=btn('.terms',label+'<b>'+(qk?fmt(qk.cost):'Đã có')+'</b>',k===term,()=>{term=k;clearConfirm();setStatus('');render()});
   if(!qk||qk.blocked)b.disabled=true;
@@ -260,7 +274,7 @@ function render(){
 
  const buyBtn=el('#buyBtn');
  buyBtn.hidden=false;
- if(trial && baseCatalog.slice(30).some(i=>i.id===selected.id)){
+ if(onlyTry){
   el('#info').textContent=slotOf(selected.id)==='tui'?'Túi chỉ hiện trên ảnh thử.':'Xem trên nhân vật, không thay đổi đồ đang mặc.';
   buyBtn.disabled=true;buyBtn.onclick=null;buyBtn.textContent='Chưa mở bán';clearConfirm();
  }else if(!logged){
@@ -313,8 +327,9 @@ function render(){
   const p=i.gear?gearQuote(i):quote(i,term,now,deals,e||{});
   const badge=est.kind==='active'?'<span class="badge'+(est.warn?' warn':'')+'">'+est.label+'</span>':
    est.kind==='expired'?'<span class="badge exp">Hết hạn</span>':'';
+  const previewOnly=previewIds.has(i.id);
   const period=!p?'':p.permanent||term==='buy'?'Mua đứt':term==='week'?'7 ngày':'30 ngày';
-  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(p?fmt(p.cost)+' <small>'+period+'</small>':i.gear?'Thành tích':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;if(!i.gear)tried[slotOf(i.id)]=i.id;justBought=null;clearConfirm();setStatus('');render()});
+  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(previewOnly?'Thử đồ':p?fmt(p.cost)+' <small>'+period+'</small>':i.gear?'Thành tích':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;if(!i.gear)tried[slotOf(i.id)]=i.id;justBought=null;clearConfirm();setStatus('');render()});
   b.className='item';b.dataset.id=i.id;art(b.firstChild,i);
  }
  el('#grid').scrollTop=scroll;

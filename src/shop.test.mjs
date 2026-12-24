@@ -55,7 +55,7 @@ test('chặn quá 60 ngày, đủ tiền thì chuyển vĩnh viễn', () => {
 });
 
 test('Thử đồ giữ nhân vật ở sảnh và chỉ dùng Moon khi mã không hợp lệ', () => {
-  for (const key of ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'constructor']) {
+  for (const key of ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick', 'constructor']) {
     const image = { style: { setProperty(_, value) { this.offset = value; } } };
     createTryOn(image, key, key);
     const expected = key === 'constructor' ? 'moon' : key;

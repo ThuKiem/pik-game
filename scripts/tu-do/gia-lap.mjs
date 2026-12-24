@@ -11,7 +11,7 @@ export const { catalog } = await import(trial ? './catalog69.mjs' : '../../site/
 
 const SITE = fileURLToPath(new URL('../../site', import.meta.url));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
-export const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan'];
+export const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'];
 // 7 cỡ màn của kế hoạch nâng cấp
 export const SIZES = [[320, 568], [360, 640], [390, 844], [568, 320], [844, 390], [768, 1024], [1366, 768]];
 
@@ -114,7 +114,8 @@ export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], 
   const san = () => page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick, null, { timeout: 60000 });
   await san();
   // Từ v.227, máy vừa đăng nhập mở lịch sử của tài khoản rồi tải lại trang một lần (accReload sau 350 ms). Chờ xong mới thao tác.
-  if (uid && !server.down) {
+  // #test bỏ qua đồng bộ tài khoản và không tải lại sảnh.
+  if (uid && !server.down && !hash.startsWith('#test')) {
     await page.waitForFunction(u => { try { return JSON.parse(localStorage.getItem('pik_luu_cua')) === u; } catch { return false; } }, uid, { timeout: 10000 });
     await page.waitForTimeout(900); await san();
   }

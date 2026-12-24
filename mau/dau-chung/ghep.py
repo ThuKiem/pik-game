@@ -17,9 +17,9 @@ BC=np.concatenate([rng.dirichlet([1,1,1],24),np.eye(3)*.9+.0333])
 j,B=load(D+'goc.glb');p=j['meshes'][0]['primitives'][0];A=p['attributes'];M0=j['materials'][0];iBC=M0['pbrMetallicRoughness']['baseColorTexture']['index']
 P=acc(j,B,A['POSITION']);NR=acc(j,B,A['NORMAL']);UV=acc(j,B,A['TEXCOORD_0']);J=acc(j,B,A['JOINTS_0']).astype(int);W=acc(j,B,A['WEIGHTS_0']);W/=W.sum(1,keepdims=True);F=acc(j,B,p['indices'])[:,0].astype(int).reshape(-1,3)
 nm=[j['nodes'][k]['name'].split(':')[-1] for k in j['skins'][0]['joints']];nj=len(nm);iH=nm.index('Head');OT=anh(j,B,iBC);WD=np.zeros((len(P),nj));np.add.at(WD,(np.repeat(np.arange(len(P)),4),J.reshape(-1)),W.reshape(-1));MN=np.asarray(Image.open(MASK).convert('RGB'))
-q=P[(abs(P[:,1]-Yc)<.006)&(abs(P[:,0])<.008)&(abs(P[:,2])<.06)];ZF=c_.get('zf',q[:,2].max())       # mặt trước cổ
+q=P[(abs(P[:,1]-Yc)<.006)&(abs(P[:,0])<.008)&(abs(P[:,2])<.06)];ZF=c_['zf'] if 'zf' in c_ else q[:,2].max()       # mặt trước cổ
 YC=lambda z:Yc+DOC*np.clip(ZF-z,0,.050)
-ZB_=P[(abs(P[:,1]-Yc)<.006)&(abs(P[:,0])<.008)&(P[:,2]>-.055)&(P[:,2]<ZF-.02)][:,2].min();ZB_=c_.get('zb',ZB_);ZG=(ZF+ZB_)/2;R0_=(ZF-ZB_)/2
+ZB_=c_['zb'] if 'zb' in c_ else P[(abs(P[:,1]-Yc)<.006)&(abs(P[:,0])<.008)&(P[:,2]>-.055)&(P[:,2]<ZF-.02)][:,2].min();ZG=(ZF+ZB_)/2;R0_=(ZF-ZB_)/2
 # mặt cắt loe theo bán kính: giữ phần cổ xòe ra gặp cổ áo, chỉ cắt phần cổ trụ
 SC=lambda V:V[...,1]-YC(V[...,2])-1.8*np.clip(np.hypot(V[...,0],V[...,2]-ZG)-R0_*1.04,0,.016)*ss((ZG+.75*R0_-V[...,2])/(.5*R0_));print('cổ cũ z',round(float(ZB_),4),round(float(ZF),4))
 TOP=P[:,1].max();TAM=[(P[:,0].min()+P[:,0].max())/2,(P[:,2].min()+P[:,2].max())/2]
@@ -46,7 +46,7 @@ V0=np.concatenate([P,NR,UV,WD],1);V1,F2,r1=clip(V0,F[g2],SC(V0));FB=np.concatena
 f=weld(V1[:,:3])[FB];n=f.max()+1;c=connected_components(coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(n,n)),False)[1][f[:,0]];bc=np.bincount(c);bo=np.zeros(len(FB),bool)
 for x in np.unique(c):
     m=c==x;q=V1[FB[m]].reshape(-1,V1.shape[1])[:,:3]
-    if bc[x]<400 and q[:,1].max()>Yc-.06:bo|=m
+    if bc[x]<c_.get('vun',400) and q[:,1].max()>Yc-.06:bo|=m
 print('mảnh thân',np.sort(bc)[::-1][:6],'bỏ vụn',bo.sum(),'vải giữ trên đường cắt',(giu&(P[F][:,:,1].max(1)>Yc)).sum());FB=FB[~bo];r1=np.intersect1d(r1,np.unique(FB));r1=r1[np.hypot(V1[r1,0],V1[r1,2])<.055];ring=V1[r1]
 # vòng cổ: chỉ lấy vòng trong cùng (da), bỏ điểm trên cổ áo
 def tamvong(q):return np.array([(q[:,0].min()+q[:,0].max())/2,(q[:,2].min()+q[:,2].max())/2])
@@ -76,7 +76,8 @@ elip=lambda x,y,h,k=1:np.hypot((x-(h[0]+h[1])/2)/((h[1]-h[0])/2),(y-(h[2]+h[3])/
 bo=np.zeros(len(G),bool);may_=np.zeros(len(G),bool);cx0=np.mean([(h[0]+h[1])/2 for h in c_['mat']])
 for x in np.unique(c):
     m=c==x;q=H0[G[m]].reshape(-1,3);lo_,hi=q.min(0),q.max(0);t=(lo_+hi)/2
-    if m.sum()<320 and lo_[2]>.10 and abs(t[0]-cx0)<.26 and c_['mieng'][2]-.03<t[1]<c_['mat'][0][3]+.10 and hi[1]<c_['mat'][0][3]+.12:
+    if m.sum()<320 and lo_[2]>c_.get('manh_z',.10) and abs(t[0]-cx0)<.26 and c_['mieng'][2]-.03<t[1]<c_['mat'][0][3]+.10 and hi[1]<c_['mat'][0][3]+.12:
+        if c_.get('giu_moi') and lo_[2]>.10 and c_['mieng'][2]-.02<t[1]<c_['mieng'][3]+.02:continue      # môi là mảng riêng: giữ lại làm da
         if t[1]>c_['mat'][0][3]+.004:may_|=m
         bo|=m
 print('mảnh rời trên mặt bỏ',bo.sum(),'trong đó lông mày',may_.sum());GMAY=G[may_]
@@ -91,6 +92,7 @@ if c_.get('phang_may'):      # lông mày nổi trên lưới: ép sát trán, n
     trh[:]=0
     for h in c_['may']:trh|=elip(cg[:,0],cg[:,1],h)<1.6
     m=~bo&~skG&trh&(cg[:,2]>.05)&(cg[:,2]-zs(cg[:,:2])<.020)&(cg[:,1]<c_['may'][0][3]+.02);skG|=m;print('mặt lông mày coi là da',m.sum())
+if 'manh_z' in c_:m=~bo&~skG&(elip(cg[:,0],cg[:,1],c_['mieng'])<2.2)&(cg[:,2]>.05);bo|=m;print('mẩu lưới tối quanh miệng bỏ',m.sum())
 # đuôi mi dựng thành gai nhọn: màu tối hẳn so với tóc, nằm quanh mắt; bỏ, vì mi đã vẽ bằng nét
 trh[:]=0
 for h in c_['mat']:trh|=elip(cg[:,0],cg[:,1],h)<1.75
@@ -128,7 +130,7 @@ PHANG={}
 if c_.get('phang_may'):
     for h in c_['may']:phang(h,1.75,1.12,'linear')      # gờ lông mày nổi của lưới
 for h in c_['mat']:PHANG[h]=phang(h,1.9)
-PHANG[c_['mieng']]=phang(c_['mieng'],2.4,1.15,'linear');PHANG={h:f for h,f in PHANG.items() if f is not None}
+PHANG[c_['mieng']]=None if c_.get('giu_moi') else phang(c_['mieng'],2.4,1.15,'linear');PHANG={h:f for h,f in PHANG.items() if f is not None}
 # khâu khe nứt mảnh: hai mép hở cách nhau dưới 1 % chiều cao đầu thì kéo về cùng một chỗ
 w=weld(VS[:,:3]);ue,cn=np.unique(np.sort(edges(w[FS]),1),axis=0,return_counts=True);bv_=np.unique(ue[cn==1]);r_=np.zeros(w.max()+1,int);r_[w]=np.arange(len(VS));bp_=VS[r_[bv_]][:,:3];ok=(bp_[:,2]>OFF[2]+.02*S)&(bp_[:,1]>Yc+.02);bv_,bp_=bv_[ok],bp_[ok];pr=np.array(sorted(cKDTree(bp_).query_pairs(c_.get('khau',.0105)*S))).reshape(-1,2)
 noi_=set(map(tuple,ue[cn==1]));pr=np.array([q for q in pr if (min(bv_[q[0]],bv_[q[1]]),max(bv_[q[0]],bv_[q[1]])) not in noi_]).reshape(-1,2)
@@ -164,7 +166,7 @@ K,HM,q0=1024,576,1000.;KH=K+HM;MX0=cx0-K/2/q0;MY1=c_['mat'][0][3]+.115
 VS[:,7]=VS[:,7]%1*K/KH;VH[:,7]=VH[:,7]%1*K/KH
 t0=VS[FS][:,:,8:11];fz=pmat(VS[:,:3],FS)[:,2];tr=np.zeros(len(FS),bool);xm,ym=t0[:,:,0].mean(1),t0[:,:,1].mean(1)
 for h in hop:tr|=elip(xm,ym,h)<1.25
-mat_=((fz>.14)|(tr&(fz>-.6)))&(t0[:,:,2].mean(1)>.04)&(t0[:,:,1].min(1)>MY1-HM/q0+.006)&(t0[:,:,1].max(1)<MY1-.004)&(abs(t0[:,:,0]-cx0).max(1)<.32)&(t0[:,:,1].min(1)>c_['cam'][1]-.01)&~((abs(t0[:,:,0]-cx0).max(1)>c_.get('tai_x',.225))&(t0[:,:,2].mean(1)<.12));print('mặt chiếu thẳng',mat_.sum(),'/',len(FS))
+mat_=((fz>.14)|(tr&(fz>-.6)))&(t0[:,:,2].mean(1)>.04)&(t0[:,:,1].min(1)>MY1-HM/q0+.006)&(t0[:,:,1].max(1)<MY1-.004)&(abs(t0[:,:,0]-cx0).max(1)<.32)&(t0[:,:,1].min(1)>c_['cam'][1]-.01)&~((abs(t0[:,:,0]-cx0).max(1)>c_.get('tai_x',.225))&(t0[:,:,2].mean(1)<.12))&~((t0[:,:,1].mean(1)<c_['mieng'][2]-.02)&(t0[:,:,2].mean(1)<c_.get('co_z',-9)));print('mặt chiếu thẳng',mat_.sum(),'/',len(FS))
 VM=VS.copy();VM[:,6]=(VM[:,8]-MX0)*q0/K;VM[:,7]=(K+(MY1-VM[:,9])*q0)/KH
 parts=[gom(VM,FS[mat_]),gom(VS,FS[~mat_]),gom(VH,FH)];VA=np.concatenate([v for v,_ in parts]);b=np.cumsum([0]+[len(v) for v,_ in parts]);FA=np.concatenate([f+b[i] for i,(_,f) in enumerate(parts)]);nh=len(VA);lop_=np.zeros(nh,int)
 for i in range(3):lop_[b[i]:b[i+1]]=i

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { KHUNG, NHIN } from '../site/san-tranh.mjs';
+import { KHUNG, NHIN, BO_DAY } from '../site/san-tranh.mjs';
 
 const site = new URL('../site/', import.meta.url);
 const html = fs.readFileSync(new URL('index.html', site), 'utf8');
@@ -35,5 +35,13 @@ test('tranh, mặt nạ có đủ tệp và đúng tỷ lệ vùng vẽ', () => 
     assert.ok(Math.abs(w / h / ((x1 - x0) / (y1 - y0)) - 1) < .004, src);
     const p = fs.readFileSync(new URL(mask, site));
     assert.ok(Math.abs(p.readUInt32BE(16) / p.readUInt32BE(20) / (w / h) - 1) < .01, mask);
+  }
+});
+
+test('phần đáy tranh bỏ đi: đủ 7 sân World Tour ở góc Sau lưng ngang, tên khớp tệp', () => {
+  for (const ten of ['ha-noi', 'singapore', 'tokyo', 'paris', 'da-nang', 'tp-hcm', 'new-york']) assert.ok(BO_DAY[`${ten}-back-ngang`] > 0, ten);
+  for (const [ten, phan] of Object.entries(BO_DAY)) {
+    assert.ok(fs.existsSync(new URL(`san/${ten}.webp`, site)), ten);
+    assert.ok(phan > 0 && phan < .05, ten);
   }
 });

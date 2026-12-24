@@ -3,7 +3,7 @@
 //   CHROME=... PLAYWRIGHT=<tệp index.mjs của gói> node scripts/mo-phong-1000.mjs ra.jsonl [từ=0] [đến=1000] [số luồng=2]
 //   node scripts/mo-phong-1000.mjs --bao-cao ra.jsonl
 import { createServer } from 'node:http'; import { readFile } from 'node:fs/promises'; import { appendFileSync, existsSync, readFileSync } from 'node:fs'; import { extname, join, resolve } from 'node:path'; import { pathToFileURL } from 'node:url';
-const CH = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan'], PS = ['allcourt', 'banger', 'dinker', 'speedster'], PD = ['balanced', 'power', 'control'];
+const CH = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'], PS = ['allcourt', 'banger', 'dinker', 'speedster'], PD = ['balanced', 'power', 'control'];
 export function keHoach() {
   const o = []; let n = 0;
   const them = x => { const i = n++, me = CH[i % 8], ai = CH[(i + 1 + Math.floor(i / 8) % 7) % 8], con = CH.filter(c => c !== me && c !== ai); o.push({ i, hat: 20261223 + i, me, ai, mate: con[i % 6], ai2: con[(i + 1) % 6], giao: i >> 1 & 1, auto: !(i & 1), build: { playstyle: PS[(i >> 2) % 4], paddle: PD[(i >> 2) % 3] }, ...x }); };

@@ -10,9 +10,9 @@ function fixture(read){
  return {w,state};
 }
 const [first,second]=outfits.map(x=>x.id);
-test('6 bộ × 8 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
+test('6 bộ × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
  const {w,state}=fixture();
- const keys=['moon','su','truu','lyn','ian','kens','minh','lan'];
+ const keys=['moon','su','truu','lyn','ian','kens','minh','lan','mrpick'];
  assert.equal(outfits.length,6);
  state.rows=outfits.map(({id})=>({id,permanent:true}));
  await w.refresh();
@@ -27,7 +27,7 @@ test('6 bộ × 8 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',asy
  assert.equal(await w.match('su'),null);
  assert.equal(w.selected('moon'),outfits.at(-1).id);
  assert.equal(state.eq.ao,'ao-doi');assert.deepEqual(state.eq.pk,['band']);
- assert.equal(state.saved,49);
+ assert.equal(state.saved,55);
 });
 test('Thuê dùng giờ máy chủ, hết hạn, gia hạn và mua đứt',async()=>{
  const {w,state}=fixture();

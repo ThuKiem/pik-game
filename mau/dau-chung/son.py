@@ -40,6 +40,7 @@ for sx,gn in((1,'trai'),(-1,'phai')):      # nét vành tai lấy từ tranh ngh
     pq=diem(pos[q],gn);x0,y0=np.percentile(pq,2,axis=0).astype(int);x1,y1=np.percentile(pq,98,axis=0).astype(int);e=lambda I:cv2.GaussianBlur(I.astype(np.float32),(0,0),2.5).mean(2);r=90;R0=e(KP[gn+'_R'])[y0-6:y1+6,x0-6:x1+6];sm=cv2.matchTemplate(e(KP[gn+'_A'])[y0-6-r:y1+6+r,x0-6-r:x1+6+r],R0,cv2.TM_CCOEFF_NORMED);_,mx_,_,(i_,k_)=cv2.minMaxLoc(sm);dx,dy=i_-r,k_-r;print('  tai',gn,'dời',dx,dy,round(mx_,2))
     if mx_<.55:continue
     c=lay(KP[gn+'_A'],pq+[dx,dy]);zz=lay(np.where(ZB[gn]>-1e8,ZB[gn],9).astype(np.float32),pq);w=ss((nor[q,0]*sx+.35)/.3)*(1-ss((zz-pos[q,0]*sx-.016)/.03));df=abs(c-FLd).max(1);w*=ss((df-8)/20)*(c[:,0]>70)*(c[:,0]-c[:,2]>18);mau[q]=mau[q]*(1-w[:,None])+(c*FL/FLd)*w[:,None]
+if 'rau' in c_:g=(L==c_['rau'])&(nh_==1)&(pos[:,1]<c_['mieng'][2]);t=son_toc(pos[g],nor[g],tranh);k=ss((420-t.sum(1))/110)[:,None];mau[g]=t*(1-k)+np.array([190,188,190.])*k;print('  râu dưới cằm',g.sum(),'điểm')      # râu ở phần cằm không nằm trong mặt chiếu thẳng
 tranh_mu=chuanbi(True) if c_.get('mu') else None
 for i,m in enumerate(loai):
     if isinstance(m,str):continue
@@ -69,6 +70,7 @@ def dan(h,dx=0,dy=0,al=1.,mem=.006,nguong=(7,24),mu=6,sang=1.):
     df=abs(I-FLd).max(2);a=ss((df-nguong[0])/(nguong[1]-nguong[0]))*w*al;br=I[...,2]/I[...,0].clip(1);sd_=(ss((I[...,0]-175)/40)*(1-ss((br-.86)/.05)))[...,None];o=I*(1-sd_)+I*FL/FLd*sd_;a=np.where(I.sum(2)>FLd.sum()+12,a*sang,a);IM=IM*(1-a[...,None])+o.clip(0,255)*a[...,None]
 for x,y in c_['ma']:a=(np.exp(-((GX-x)/.056)**2-((GY-y)/.032)**2)*.34)[...,None];IM=IM*(1-a)+FL*np.array([.99,.80,.78])*a
 for h in c_.get('bong',[]):dan(h,mu=2.6)
+for h in c_.get('nep',[]):dan(h,mu=2.6,al=.75,mem=.012)      # nếp má, dấu tuổi
 for h in c_['mat']:q=lech(h);print('  mắt lệch',np.round(q,4));dan(h,q[0],q[1],mu=2.7)
 if isinstance(c_['may'],str):
     pg=np.stack([(H0[:,0]-MX0)*q0*2,(MY1-H0[:,1])*q0*2],1);m=np.zeros((HM2,KK),np.uint8)
@@ -80,6 +82,6 @@ q=lech(c_['mieng']);print('  miệng lệch',np.round(q,4));q=q if q[2]>.45 else
 Tn[KK:]=IM;co=np.concatenate([co,np.ones((HM2,KK),bool)])
 ix=distance_transform_edt(~co[:KK],return_distances=False,return_indices=True);Tn[:KK]=Tn[:KK][ix[0],ix[1]]
 fr=~co;fr[:28]=0;fr[:,:28]=fr[:,-28:]=0;fr=cv2.erode(fr.astype(np.uint8),np.ones((40,40),np.uint8));SW={}
-for n_,m in dict(da=tuple(FL),mi=(36,28,30)).items():
+for n_,m in dict(da=tuple(FL),mi=(36,28,30),**({'kinh':c_['kinh']['mau']} if 'kinh' in c_ else {})).items():
     yy,xx=np.unravel_index(np.argmax(fr),fr.shape);assert fr[yy,xx],'hết chỗ trống';Tn[yy-19:yy+19,xx-19:xx+19]=m;fr[max(0,yy-44):yy+44,max(0,xx-44):xx+44]=0;SW[n_]=(xx/KK,yy/(2*KH))
 Tn=BU(cv2.resize(Tn,(K,KH),interpolation=cv2.INTER_AREA));FL0=FL;FL=BU(FL);Image.fromarray(Tn.clip(0,255).astype(np.uint8)).save('/tmp/tn-%s.png'%K_)

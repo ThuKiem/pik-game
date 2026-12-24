@@ -25,7 +25,7 @@ const require = createRequire(process.env.PLAYWRIGHT ? join(resolve(process.env.
 let pw; try { pw = require('playwright'); } catch { pw = require('playwright-core'); }
 const N = Number(process.argv[2] || 6), WORKERS = Number(process.argv[3] || 2);
 const SITE = resolve(process.env.SITE || new URL('../site', import.meta.url).pathname);
-const ALL = 'truu,moon,lyn,su,ian,kens,minh,lan'.split(','), CHARS = process.env.CHARS ? process.env.CHARS.split(',') : ALL;
+const ALL = 'truu,moon,lyn,su,ian,kens,minh,lan,mrpick'.split(','), CHARS = process.env.CHARS ? process.env.CHARS.split(',') : ALL;
 const FOCUS = process.env.FOCUS ? process.env.FOCUS.split(',') : null;
 const DIFF = process.env.DIFF || 'hard', DBL = process.env.DBL === '1', RELOAD = Number(process.env.RELOAD || 40);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.glb': 'model/gltf-binary', '.vrm': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.css': 'text/css', '.jpg': 'image/jpeg' };

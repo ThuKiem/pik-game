@@ -25,8 +25,8 @@ Trạng thái: Chưa làm, Đang làm, Chờ kiểm (đã sửa trên nhánh, ch
 | G10 | P2 | Phòng: hướng dẫn tạo, gửi, nhập mã | Chờ kiểm |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chưa thử máy thật | Revert PR |
 | G11 | P2 | Màu trình duyệt khớp nền | Chờ quyết định |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chờ chọn nền xanh hay giữ |  |
 | G12 | P2 | Phím tắt khi dùng bàn phím, nút khi chạm | Chờ kiểm |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chưa thử máy thật | Revert PR |
-| G13 | P1 | Báo điểm không che người và bóng | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
-| G14 | P1 | Nền cho lời dặn Học chơi | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md) | Chưa thử điện thoại thật | Revert PR |
+| G13 | P1 | Báo điểm không che người và bóng | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md); 24/12 Trung cho dời từ khán đài trái về giữa sân, dưới bảng điểm | Chưa thử điện thoại thật | Revert PR |
+| G14 | P1 | Nền cho lời dặn Học chơi | Chờ kiểm |  | [Đợt 05](dot-05-world-tour-tran.md); 24/12 Trung cho bỏ nền, chỉ hiện chữ có viền tối | Chưa thử điện thoại thật | Revert PR |
 | U1 | P2 | Góc nhìn ngang gần hơn, sau công tắc | Chờ kiểm |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chưa thử máy thật | Revert PR |
 | U2 | P2 | Lời dẫn, tên gọi, metadata, bảng mã tên | Chờ kiểm |  | [Đợt 07](dot-07-sanh-phong-phim.md) | Chờ chốt Gợi ý lần sau | Revert PR |
 | H1 | P1 | Đếm và giảm số lần vẽ sảnh tĩnh | Chờ kiểm |  | [Đợt 08](dot-08-do-hoa.md) | Chưa đo điện thoại thật | Revert PR |
