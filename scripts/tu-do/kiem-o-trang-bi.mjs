@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { launch, openGame, fakeServer, SIZES } from './gia-lap.mjs';
 
 const env = await launch();
+// Hình món là nền của khung .art hoặc .wd-art: đọc địa chỉ rồi giải mã để chắc tệp có thật và đúng cỡ chung.
+const hinh = e => { const u = getComputedStyle(e).backgroundImage.match(/url\("?(.+?)"?\)/)[1], i = new Image(); i.src = u; return i.decode().then(() => i.naturalWidth + 'x' + i.naturalHeight); };
 try {
   const { page, errs } = await openGame(env, fakeServer(), { uid: null });
   page.setDefaultTimeout(5000);
@@ -55,7 +57,7 @@ try {
   await page.locator('[data-f=loai8]').selectOption('all');
   assert.equal(await page.locator('.wd-grid [data-id$="-song"]').count(),0);
   assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),100);
-  await hero.locator('img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
+  for(const f of ['vot','bong','giay','tay','vo','kinh'])assert.equal(await hero.locator('[data-f=o-'+f+'] .wd-art').evaluate(hinh),'459x348',f);
   assert.match(await page.locator('#locker .wd-bar').innerText(),/Đang mang 6 món\s*Không cộng chỉ số/);
   if(process.argv[2])await page.screenshot({path:process.argv[2]});
   await page.locator('#lkToShop').click();
@@ -64,11 +66,9 @@ try {
   assert.equal(await shop.locator('#grid [data-id$="-basic"]').count(),0);
   for(const kit of ['song','sao','set','lua'])for(const part of ['bang','vo','kinh']){
    const item=shop.locator('[data-id='+part+'-'+kit+']');
-   await item.locator('img').evaluate(i=>i.decode());
+   assert.equal(await item.locator('.art i').evaluate(hinh),'459x348');
   }
   await shop.locator('#fitArt').waitFor({state:'visible'});
-    assert.equal(await shop.locator('#gearArt').isVisible(),false);
-    assert.equal(await shop.locator('#gearArt img').count(),0);
   for(const width of [320,390,430,768,1366,390]){
     await page.setViewportSize({width,height:width===1366?920:844});
     const rows=await shop.locator('#grid .item').evaluateAll(cards=>cards.slice(0,12).map(card=>{
@@ -87,8 +87,6 @@ try {
     await shop.locator('#q').fill('');
     await shop.locator('[data-id=bang-lua]').click();
     await shop.locator('#fitArt').waitFor({state:'visible'});
-    assert.equal(await shop.locator('#gearArt').isVisible(),false);
-    assert.equal(await shop.locator('#gearArt img').count(),0);
     await page.screenshot({path:process.argv[4]});
     await shop.locator('#q').fill('');
     await page.setViewportSize({width:390,height:844});

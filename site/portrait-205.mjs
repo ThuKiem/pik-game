@@ -1,6 +1,6 @@
 import {tintPixels} from './outfit.mjs';
 import {wholeShirt,kitFabric} from './portrait-kit.mjs';
-import {paintPaddle} from './portrait-paddle.mjs';
+import {paintPaddle,gearPaddles} from './portrait-paddle.mjs';
 import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {itemName} from './shop-art.mjs';
@@ -36,6 +36,7 @@ function image(path){
 }
 const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-song-dien','vot-dai-ngan-ha','vot-kem-cam','vot-hong-hac','vot-carbon-tho','vot-kevlar-da-lop','vot-kham-xa-cu','vot-rong-vang'];
 const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
+const gearBalls=['bong-sang','vet-sao']; // bóng vốn có trong Vật phẩm
 const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
 // Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.
 // Ô cắt trong mon-5.webp: x, y, cạnh.
@@ -60,10 +61,11 @@ export async function portrait(canvas,key,items={},base={}){
  if(pending.get(canvas)===signature)return;
  pending.set(canvas,signature);
  const giay=Object.hasOwn(mauGiay,items.giay||'')&&items.giay;
- const [art,mask,phanGiay,pad,bag,fx,pose]=await Promise.all([image('full/'+key+'.webp'),image('full/'+key+'-m.png'),giay&&image('full/'+key+'-g.png'),
-  items.vot&&image('shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
+ const [art,mask,phanGiay,pad,bag,fx,pose,roi]=await Promise.all([image('full/'+key+'.webp'),image('full/'+key+'-m.png'),giay&&image('full/'+key+'-g.png'),
+  items.vot&&image(Object.hasOwn(gearPaddles,items.vot)?'items/'+items.vot+'.webp':'shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
   (items.vet||items.bong||items.cham)&&image('shop/mon-4.webp'),
-  (items.mung||items.sticker||items.intro||items.giao)&&image('shop/mon-5.webp')]);
+  (items.mung||items.sticker||items.intro||items.giao)&&image('shop/mon-5.webp'),
+  gearBalls.includes(items.bong)&&image('items/'+items.bong+'-roi.webp')]);
  if(pending.get(canvas)!==signature||!art)return;
  const w=art.naturalWidth,h=canvas.height=art.naturalHeight;canvas.width=Math.round(w*2*truc[key]);
  const c=canvas.getContext('2d',{willReadFrequently:true});
@@ -81,8 +83,8 @@ export async function portrait(canvas,key,items={},base={}){
   const g=o.getContext('2d',{willReadFrequently:true});g.drawImage(phanGiay,0,0);
   const pixels=c.getImageData(0,0,w,h);paintShoe(pixels.data,w,g.getImageData(0,0,o.width,o.height),key,giay);c.putImageData(pixels,0,0);
  }
- const n=paddles.indexOf(items.vot);
- if(pad&&n>=0)paintPaddle(c,key,pad,n,w);
+ const n=Object.hasOwn(gearPaddles,items.vot||'')?items.vot:paddles.indexOf(items.vot);
+ if(pad&&n!==-1)paintPaddle(c,key,pad,n,w);
  c.scale(w/250,h/320);
  const [px,py,lx,ly,rx,ry,cx,cy]=anchors[key];
  function cell(sheet,n,x,y,size){
@@ -106,6 +108,7 @@ export async function portrait(canvas,key,items={},base={}){
  }
  cell(fx,effects.indexOf(items.vet),1,py-85,48);
  cell(fx,effects.indexOf(items.bong),9,py-44,25);
+ if(roi)c.drawImage(roi,4,py-84,46*roi.naturalWidth/roi.naturalHeight*(h/320)/(w/250),46);
  cell(fx,effects.indexOf(items.cham),3,py+29,39);
  for(const [slot,y] of [['mung',60],['giao',107],['intro',244]])cell(pose,poses.indexOf(items[slot]),3,y,44);
  if(pose&&items.sticker)sticker(c,w,h,pose,items.sticker);

@@ -37,7 +37,8 @@ export function entryStatus(entry, nowMs) {
   const expiresAt = entry.expiresAt != null ? +entry.expiresAt : null;
   const active = entry.active != null ? !!entry.active : (expiresAt != null && expiresAt > nowMs);
   if (active && expiresAt != null) {
-    const daysLeft = Math.max(1, Math.ceil((expiresAt - nowMs) / DAY));
+    // Đồng hồ máy khách trễ hơn máy chủ vài phần giây: bớt một phút để vừa thuê 7 ngày không ghi thành 8 ngày.
+    const daysLeft = Math.max(1, Math.ceil((expiresAt - nowMs - 60000) / DAY));
     return { kind: 'active', label: 'Còn ' + daysLeft + ' ngày', warn: daysLeft <= 3, daysLeft, rentPaid, left };
   }
   return { kind: 'expired', label: 'Đã hết hạn', warn: true, daysLeft: 0, rentPaid, left };

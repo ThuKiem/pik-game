@@ -1,4 +1,4 @@
-import {slotBonus,bonusText} from './chi-so-do.mjs';
+import {lookBonus,bonusText} from './chi-so-do.mjs';
 import {portrait} from './portrait-205.mjs';
 // Phần "Ngoại hình" trong Tủ đồ: lọc theo ô và trạng thái, mặc/tháo, hoàn tác, 3 bộ đã lưu.
 // Dùng ảnh vẽ gốc; hình 3D chỉ đổi khi vào trận. Quyền lấy từ máy chủ qua wardrobe.mjs.
@@ -84,7 +84,7 @@ export function renderWardrobe(panel, ctx) {
       const slot = slotOf(id), st = w.status(id), kind = kindOf(st), worn = on[slot] === id;
       const art = mk('span', 'wd-art'); paintArt(art, id);
       const b = card({ f: 'i-' + id, id, art, name,
-        phu:bonusText(slotBonus(slot)),cls: [worn && 'on', id === view.focus && 'focus', matches('soon', st) && 'soon'].filter(Boolean).join(' '),
+        phu:bonusText(lookBonus(id,slot)),cls: [worn && 'on', id === view.focus && 'focus', matches('soon', st) && 'soon'].filter(Boolean).join(' '),
         state: worn ? '✓ Đang dùng' + (kind === 'own' ? '' : ' · ' + st.label) : st.label,
         onclick: () => {
           change(() => w.put(key, slot, worn ? null : id), (worn ? 'Đã tháo ' : 'Đã mặc ') + name + '.', 'i-' + id);
