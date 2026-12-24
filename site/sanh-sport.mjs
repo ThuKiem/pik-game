@@ -50,9 +50,14 @@ export function isCupInProgress(tour) {
   return !!(tour && tour.groups && tour.state === 'play' && (tour.round > 0 || tour.retry < 1));
 }
 
+// Khóa lưu một giải cá nhân trong pik_tour: 'mid' là giải đơn mức Vừa, 'dmid' là giải đôi mức Vừa.
+// site/index.html ghi và sảnh đọc cùng một hàm này; tách làm hai nơi thì sảnh không thấy giải đôi đang đánh dở.
+export function tourKey(lvl, dbl) {
+  return (dbl ? 'd' : '') + lvl;
+}
+
 export function findActiveCup(tours, preferredLvl = 'mid', preferredDbl = false, roundNames = null) {
   if (!tours || typeof tours !== 'object') return null;
-  const makeKey = (lvl, dbl) => lvl + (dbl ? ':d' : '');
   const order = [[preferredLvl, !!preferredDbl]];
   for (const dbl of [false, true]) {
     for (const lvl of TOUR_LEVEL_ORDER) {
@@ -61,11 +66,11 @@ export function findActiveCup(tours, preferredLvl = 'mid', preferredDbl = false,
     }
   }
   for (const [lvl, dbl] of order) {
-    const t = tours[makeKey(lvl, dbl)];
+    const t = tours[tourKey(lvl, dbl)];
     if (isCupInProgress(t)) {
       const rName = (roundNames && roundNames[t.round] && roundNames[t.round].name) || ('Vòng ' + (t.round + 1));
       return {
-        key: makeKey(lvl, dbl),
+        key: tourKey(lvl, dbl),
         lvl: t.lvl || lvl,
         dbl: !!(t.dbl != null ? t.dbl : dbl),
         round: t.round,
