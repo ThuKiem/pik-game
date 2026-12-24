@@ -258,6 +258,9 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 .doi{display:flex;flex-direction:column;gap:9px}[data-k=ngang] .doi{flex-direction:row}[data-k=ngang] .doi>*{flex:1}[data-k=ngang] .doi>.primary{flex:1.6}
 [data-k=ngang] .dock>.hang{flex:1.5}[data-k=ngang] .dock>.btn.primary:has(+.hang){flex:1}[data-k=ngang] .dock>.hang:only-child{flex:1}[data-k=ngang] .hang .btn{padding-inline:7px;font-size:calc(13.5px*var(--c))}
 .vong:not(:last-child) .o:only-child::after{top:50%;bottom:auto;height:0;margin-top:-1px;border-right:0;border-bottom:0;border-top:2px solid #9cc0e87a;border-radius:0}
+/* màn ngang: thẻ sân đấu co phần hình, không bao giờ đẩy nút chính ra khỏi màn */
+[data-k^=ngang] .trai:has(>.san){overflow:hidden}[data-k^=ngang] .cot>.san{flex:1 1 0;min-height:0;height:100%}[data-k^=ngang] .san-giua{flex:1 1 0;min-height:0}
+[data-thap] .san .chips{display:none}.muc .t{flex:1 1 74px}.muc{flex-wrap:wrap;row-gap:4px}
 </style>
 </head>
 <body>
@@ -440,7 +443,7 @@ if(ANH)R.dataset.anh='';
 // cùng cách tính với tiLe() trong site/index.html: mỗi khuôn một cỡ thiết kế, màn lớn thì phóng cả khung, không thu nhỏ
 const tiLe=(w,h)=>{const v=(a,b)=>Math.min(3,Math.max(1,Math.min(w/a,h/b)));if(h>=w)return w<600?1:v(600,950);if(h<541)return v(844,390);return w>=1100&&h>=690?v(1366,768):v(1000,620)};
 function co(){const w=innerWidth,H=innerHeight,h=H-(ANH?0:50),z=Math.round(tiLe(w,H)*1000)/1000;K=H>=w?(w<600?'doc':'docto'):H<541?'ngang':'ngangto';
- R.dataset.k=K;kh.style.zoom=z;kh.style.width=w/z+'px';kh.style.height=h/z+'px';R.style.setProperty('--cao',h/z+'px');R.style.setProperty('--c',CHU*(K==='ngangto'?1.08:1));R.toggleAttribute('data-hep',K==='doc'&&w<=350)}
+ R.dataset.k=K;kh.style.zoom=z;kh.style.width=w/z+'px';kh.style.height=h/z+'px';R.style.setProperty('--cao',h/z+'px');R.style.setProperty('--c',CHU*(K==='ngangto'?1.08:1));R.toggleAttribute('data-thap',K==='ngang'&&h/z<350);R.toggleAttribute('data-hep',K==='doc'&&w<=350)}
 function ve(giu){const id=location.hash.slice(1),p=PAGES[id]||PAGES.home,o=p.f(),td=typeof p.td==='function'?p.td():p.td,cuon=giu?[...kh.querySelectorAll('.cuon,.cot')].map(e=>e.scrollTop):[];
  const phai=p.quan?`<a class="tron" href="#manage" aria-label="Quản lý giải">${ic('chinh')}</a>`:'<span class="tron trong"></span>',t=p.tab?tab(p.tab):'',trongDau=p.tab&&K==='ngang';
  kh.innerHTML=`<header class="dau ${trongDau?'co-tab':''}"><a class="tron" href="#${p.ve}" aria-label="Quay lại">${ic('lui')}</a><h1>${td}</h1>${trongDau?t.replace(' to"','"'):''}${phai}</header>${trongDau?'':t}
