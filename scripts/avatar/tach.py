@@ -19,8 +19,8 @@ E=lambda r:cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))
 dil=lambda m,r:cv2.dilate(m.astype(np.uint8),E(r))>0
 ero=lambda m,r:cv2.erode(m.astype(np.uint8),E(r))>0
 K5=np.ones((7,7),np.uint8)
-def hair(i):
-    o,b=cell(O,i),cell(B,i);R=o[...,2];L=lum(o)
+def hair(i,o=None):
+    goc=o is None;o=cell(O,i) if goc else o;b=cell(B,i);R=o[...,2];L=lum(o)
     # khác biệt thật: điểm ảnh nằm ngoài khoảng màu lân cận của bản trọc (bỏ qua chênh độ nét ở viền)
     lo=cv2.erode(b,K5);hi=cv2.dilate(b,K5);d=np.maximum(lo-o,o-hi).max(2);d0=np.abs(o-b).max(2)
     bg=np.median(b[4:40,4:60].reshape(-1,3),0);isbg=np.abs(o-bg).max(2)<26
@@ -43,5 +43,5 @@ def hair(i):
     zone=np.zeros((C,C),bool);e=EAR[i];zone[e-60:e+150,195:385]=1;zone[e+140:]=1
     thick=dil(cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_OPEN,E(2))>0,5)
     m&=~(zone&~thick);m=cc(m,30)
-    if i==0: m[e+20:]=0
+    if goc and i==0: m[e+20:]=0
     return o,b,m,d

@@ -95,15 +95,17 @@ window.PikAvatar = (() => {
     const hair=body=>under('<g filter="url(#toc)">'+body+'</g>')
     const gear=art.a[v.a]||'',glasses=v.a>0&&v.a<=5
     const worn=!gear?'':glasses?move(eyeY-(v.a===5?240:256),gear):gear
-    // Mũ và băng đổ bóng nhẹ xuống trán, vẽ trước mắt để mắt luôn sáng.
-    const shade=gear&&!glasses?'<g clip-path="url(#tran)"><path fill="#7c3320" opacity=".26" d="'+(cap?'M140 212Q256 150 372 212V226Q256 166 140 226Z':'M140 238C166 158 346 158 372 238V252C346 174 166 174 140 252Z')+'"/></g>':''
+    // Mũ và băng đổ bóng nhẹ xuống trán, vẽ trước mắt để mắt luôn sáng. Băng đô, tai nghe, hoa không đổ bóng.
+    const cast=art.k.s[v.a]||(v.a>9?'':cap?'M140 212Q256 150 372 212V226Q256 166 140 226Z':'M140 238C166 158 346 158 372 238V252C346 174 166 174 140 252Z')
+    const shade=gear&&!glasses&&cast?'<g clip-path="url(#tran)"><path fill="#7c3320" opacity=".26" d="'+cast+'"/></g>':''
     if(shade)defs.push('<clipPath id="tran"><path d="M151 120H361V262Q256 300 151 262Z"/></clipPath>')
-    const body=hair(art.r[v.h])+
+    // Mặt dưới vành nón rộng nằm sau tóc và đầu.
+    const body=(art.g[v.a]||'')+hair(art.r[v.h])+
       '<g'+(v.s>1?' filter="url(#da)"':'')+'><g clip-path="url(#dau)">'+art.f[v.f]+art.o[v.h]+'</g></g>'+
       '<g filter="url(#ao)">'+art.t[v.f]+'</g>'+shade+
       move(eyeY-240,art.e[v.e])+move(mouthY-360,art.m[v.m])+
       hair(art.h[v.h])+worn
-    const box=view==='e'?[148,eyeY-62,216,130]:view==='m'?[176,mouthY-52,160,96]:view==='f'||view==='h'?[56,16,400,400]:view==='a'?[106,26,300,300]:[0,0,512,512]
+    const box=view==='e'?[148,eyeY-62,216,130]:view==='m'?[176,mouthY-52,160,96]:view==='f'||view==='h'?[56,16,400,400]:view==='a'?(art.g[v.a]&&v.a!==10?[16,16,480,480]:[96,20,320,320]):[0,0,512,512]
     const flat=view&&view!=='b'
     const back=flat?'<rect width="512" height="512" fill="#33578a"/>':'<rect width="512" height="512" fill="#'+colors.b[v.b-1]+'"/><rect width="512" height="512" fill="url(#glow)"/>'+decor[v.b-1]
     const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box.map(n=>Math.round(n)).join(' ')+'"><defs>'+defs.join('')+'</defs>'+back+body+'</svg>'
@@ -127,7 +129,7 @@ window.PikAvatar = (() => {
     d.innerHTML=`<header><button class="pa-back" aria-label="Quay lại">${svg('M15 5L8 12L15 19')}</button><strong>Tạo hình đại diện</strong></header>
       <div class="pa-stage"><button class="pa-side pa-random">${svg('M4 4H20V20H4ZM8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01')}<span>Ngẫu nhiên</span></button><img class="pa-view" alt="Hình xem trước"><button class="pa-side pa-undo">${svg('M9 5L4 10L9 15M4 10H14Q20 10 20 15T14 20H10')}<span>Hoàn tác</span></button></div>
       <nav>${labels.map((l,i)=>'<button>'+svg(icons[i])+'<span>'+l+'</span></button>').join('')}</nav>
-      <section><div class="pa-row"><b></b><button class="pa-lock"></button></div><label class="pa-full"><input type="checkbox" checked><span>Dùng cả tóc, mắt, miệng của mẫu</span></label><div class="pa-grid"></div><div class="pa-palette"></div></section>
+      <section><div class="pa-row"><b></b><button class="pa-lock"></button></div><label class="pa-full"><input type="checkbox" checked><span>Dùng cả tóc, mắt, miệng của mẫu</span></label><div class="pa-palette"></div><div class="pa-grid"></div></section>
       <footer><button class="cta">Lưu thay đổi</button></footer>`
     document.body.append(d)
     const q=s=>d.querySelector(s)
@@ -163,7 +165,17 @@ window.PikAvatar = (() => {
       }
       return next
     }
-    function option(k,id){
+    let later=[]
+    function flush(){
+      const list=later
+      const step=()=>{
+        if(list!==later||!d.isConnected)return
+        for(const paint of list.splice(0,3))paint()
+        if(list.length)requestAnimationFrame(step)
+      }
+      if(list.length)requestAnimationFrame(step)
+    }
+    function option(k,id,at){
       const b=document.createElement('button')
       b.setAttribute('aria-pressed',id===v[k])
       if(k!=='b'&&colors[k]){
@@ -174,7 +186,10 @@ window.PikAvatar = (() => {
       else{
         const img=new Image()
         img.alt='';img.decoding='async'
-        img.src=draw(k==='a'||k==='b'?{...v,[k]:id}:{...choose(k,id),a:0},k)
+        // Ô đầu vẽ ngay, ô khuất bên dưới vẽ ở các khung hình sau để máy yếu mở thẻ không khựng.
+        const sample=k==='a'||k==='b'?{...v,[k]:id}:{...choose(k,id),a:0}
+        const paint=()=>{img.src=draw(sample,k)}
+        if(at<12||cache.has(k+encode(sample)))paint();else later.push(paint)
         b.append(img)
         b.setAttribute('aria-label',titles[groups.findIndex(g=>g.includes(k))]+' '+id)
       }
@@ -193,13 +208,15 @@ window.PikAvatar = (() => {
       q('.pa-row b').textContent=titles[tab]
       q('.pa-full').hidden=tab!==0
       const grid=q('.pa-grid'),palette=q('.pa-palette')
+      later=[]
       grid.replaceChildren();palette.replaceChildren()
       grid.dataset.k=groups[tab][0]
       for(const k of groups[tab]){
         const area=colors[k]&&k!=='b'?palette:grid
         if(groups[tab].length>1&&area===palette)palette.innerHTML='<b>'+(k==='s'?'Màu da':'Màu tóc')+'</b>'
-        for(const id of ids[k])area.append(option(k,id))
+        ids[k].forEach((id,at)=>area.append(option(k,id,at)))
       }
+      flush()
     }
     render()
     d.showModal()

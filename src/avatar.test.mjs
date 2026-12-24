@@ -15,6 +15,10 @@ test('Bộ mảnh đủ lớp, đủ bảng khớp, dưới 1 MB và bản đón
  assert.equal(Object.keys(art.k.h).join(),list('h'))
  assert.equal(Object.keys(art.k.f).join(),list('f'))
  for(const id in art.f)assert.ok(A.preset(id).h in art.h)
+ for(const k of ['g'])for(const id in art[k])assert.ok(id in art.a)
+ for(const k of ['a','s'])for(const id in art.k[k])assert.ok(id in art.a)
+ // Mã đã lưu từ bản trước phải còn đọc được: ID cũ không được mất.
+ for(const code of ['v1-f12-s3-h12-c6-e12-m12-a09-t8-b8','v1-f01-s1-h01-c1-e01-m01-a00-t1-b1'])assert.ok(A.decode(code))
  assert.ok(fs.statSync('site/avatar-art.js').size<1e6)
  assert.equal(files.length,Object.entries(art).reduce((n,[k,v])=>n+(k==='k'?0:Object.keys(v).length),0))
  for(const name of files){
@@ -30,11 +34,16 @@ test('Nhãn không ghi giới tính, độ tuổi; bộ mảnh không gọi mạ
  for(const f of fs.readdirSync('art/avatar'))assert.doesNotMatch(fs.readFileSync('art/avatar/'+f,'utf8').replace(/base64,[^"]+/g,''),/https?:\/\/(?!www\.w3\.org)|<text/)
 })
 test('Mọi mặt, tóc, phụ kiện dựng được ảnh có đủ lớp',()=>{
- for(const f of A.ids.f)for(const h of A.ids.h)for(const a of A.ids.a){
+ const cases=[]
+ for(const h of A.ids.h){for(const f of A.ids.f)cases.push([f,h,0]);for(const a of A.ids.a)cases.push([1+(h+a)%12,h,a])}
+ for(const [f,h,a] of cases){
   const svg=decodeURIComponent(A.image(A.encode({...A.preset(f),h,a,t:1,b:1})))
   assert.ok(svg.includes('</svg>'))
   assert.ok(svg.includes(window.PikArt.k.h[h])&&svg.includes(window.PikArt.o[h]))
   if(window.PikArt.k.a[a])assert.ok(svg.includes(window.PikArt.k.a[a]))
+  // Mặt dưới vành nón phải nằm trước lớp mặt trong tệp (tức là sau đầu).
+  const under=window.PikArt.g[a]
+  if(under)assert.ok(svg.indexOf(under)>0&&svg.indexOf(under)<svg.indexOf(window.PikArt.f[f]))
  }
 })
 test('500 tổ hợp giữ đúng mã và khóa cả kiểu lẫn màu tóc',()=>{

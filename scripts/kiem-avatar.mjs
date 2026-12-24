@@ -59,6 +59,14 @@ for (const [w, h] of [[360, 740], [320, 568], [412, 915], [740, 360]]) {
     await page.click('.pik-editor nav button:nth-child(1)'); await page.click('.pa-grid button:nth-child(8)');
     await page.click('.pik-editor nav button:nth-child(2)');
     check('chọn mẫu không đụng phần đã khóa', await page.getAttribute('.pa-grid button:nth-child(5)', 'aria-pressed') === 'true');
+    // Món ở cuối danh sách: chọn xong không nhảy về đầu, ảnh ô không trống
+    await page.click('.pik-editor nav button:nth-child(5)');
+    await page.waitForFunction(() => [...document.querySelectorAll('.pa-grid img')].every((m) => m.complete && m.naturalWidth));
+    await page.locator('.pa-grid button').last().scrollIntoViewIfNeeded(); const y0 = await page.evaluate(() => document.querySelector('.pik-editor section').scrollTop);
+    await page.locator('.pa-grid button').nth(13).click();
+    const sau = await page.evaluate(() => ({ y: document.querySelector('.pik-editor section').scrollTop, trong: [...document.querySelectorAll('.pa-grid img')].filter((m) => !m.src).length, chon: [...document.querySelectorAll('.pa-grid button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true') }));
+    check('chọn món cuối danh sách: giữ chỗ đang cuộn, không ô trống', y0 > 0 && Math.abs(sau.y - y0) < 2 && !sau.trong && sau.chon === 13, { y0, ...sau });
+    if (OUT) await page.screenshot({ path: join(OUT, '360-phu-kien-cuoi.png') });
     await page.click('.pik-editor footer button');
     const code = await saved(page); check('lưu mã v1', /^v1-f08-s\d-h05-c3-/.test(code), code);
     check('hình mới hiện ở Tài khoản', (await page.getAttribute('.pa-edit img', 'src')).startsWith('data:image/svg+xml'));

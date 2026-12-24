@@ -3,17 +3,21 @@ import json
 from xuat import *
 P5=N
 # hàng thấp nhất (đơn vị 512, tính từ mép tai 240) mà tóc còn nối ra sau gáy, và bề rộng lấn vào trong
-BACK={0:(262,30),1:(330,26),2:(262,30),3:(445,60),4:(425,60),5:(0,0),6:(300,22),7:(372,34),8:(345,40),9:(0,0),10:(372,46),11:(0,0)}
+BACK={0:(262,30),1:(330,26),2:(262,30),3:(445,60),4:(425,60),5:(0,0),6:(300,22),7:(372,34),8:(345,40),9:(0,0),10:(372,46),11:(0,0),
+ 12:(262,30),13:(300,22),14:(262,30),15:(445,60),16:(345,40),17:(372,34),18:(300,22),19:(0,0),20:(380,50),21:(0,0),22:(425,60),23:(0,0)}
 def back():
     clips={}
-    for i in range(12):
-        h=cv2.imread(f'manh/h{i+1}.png',-1).astype(np.float32);a=h[...,3]>110;ym,d=BACK[i]
-        r=np.zeros((N,N),np.float32)
+    for i in range(24):
+        h=cv2.imread(f'manh/h{i+1}.png',-1).astype(np.float32);a0=a=h[...,3]>110;ym,d=BACK[i]
+        if i>11: # sợi lơ thơ và búi hai bên không tính vào lớp sau
+            a=cv2.morphologyEx(a.astype(np.uint8),cv2.MORPH_OPEN,E(5))>0
+            if i==13: a[:,:int(128*Q)]=0;a[:,int(384*Q):]=0
+        r=np.zeros((N,N),np.float32);tren=(np.cumsum(cv2.erode(a.astype(np.uint8),E(1)),0)>3) # chỉ lấp chỗ đã có tóc phía trên, không lộ mảng phẳng giữa các lọn
         for y in range(int(ym*Q)):
             xs=np.where(a[y])[0]
             if len(xs)<4: continue
             c=256*Q;le=xs[xs<c];ri=xs[xs>=c]
-            if y<236*Q: r[y,xs[0]+3:xs[-1]-2]=1
+            if y<236*Q: r[y,xs[0]+3:xs[-1]-2]=tren[y,xs[0]+3:xs[-1]-2]
             else:
                 if len(le): r[y,le[0]+3:min(int(le[-1]+d*Q),int(c))]=1
                 if len(ri): r[y,max(int(ri[0]-d*Q),int(c)):ri[-1]-2]=1
@@ -27,7 +31,7 @@ def back():
         cv2.imwrite(f'manh/r{i+1}.png',np.dstack([g,g,g,r*255]).clip(0,255).astype(np.uint8))
         # vùng được phép hiện da đầu: trong đường bao tóc phía trên mép tai
         t=np.zeros((N,N),np.uint8);yl=int(226*Q)
-        f=fill(a,10**7)
+        a=a0;f=fill(a,10**7)
         for y in range(yl):
             xs=np.where(f[y])[0]
             if len(xs)>3: t[y,xs[0]+2:xs[-1]-1]=1

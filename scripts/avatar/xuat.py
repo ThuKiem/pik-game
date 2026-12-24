@@ -43,6 +43,7 @@ def parts(i):
     # --- nền da sắc nét: ảnh gốc ở chỗ không bị tóc che
     w=cv2.GaussianBlur((dil(m,3)|dil(s>.1,3)).astype(np.float32),(0,0),1.5)[...,None]
     if i==6: w[e+95:e+190]=np.where((np.abs(xxx-CX[i])>46)[e+95:e+190][...,None],1,w[e+95:e+190])
+    if i in(1,3,4): w[e+128:]=1 # áo dưới bím, tóc dài: lấy trọn từ bản trọc cho phẳng
     P=o*(1-w)+bs*w
     # --- tóc: viền mực bán trong suốt
     a=m.astype(np.float32);ring=dil(m,2)&~ero(m,1)
