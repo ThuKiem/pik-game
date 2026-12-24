@@ -2,6 +2,8 @@
 
 Tài liệu cho người hoặc AI làm sân tiếp theo (8 sân World Tour). Mẫu đã xong: sân Công viên, PR #176 (dựng) và #177 (nén).
 
+**Riêng sân Công viên (Trung, 24/12/2026): không khán đài, không biển quảng cáo.** Chỉ có người chơi đứng xem trên bãi cỏ và người dạo quanh công viên. Nền xanh viền gờ đá ở x = ±6,7 m; người đứng xem ở ngoài gờ, để người chơi 3D không bao giờ chồng lên họ. Bảy sân World Tour vẫn có khán đài và biển.
+
 ## 1. Ý tưởng
 
 Trong trận, ở mỗi góc máy, camera **đứng yên một chỗ**. Zoom và bám bóng chỉ đổi độ phóng và dời khung hình. Vì vậy một bức tranh vẽ đúng từ chỗ đứng đó luôn khớp với cảnh 3D, ở mọi cỡ màn và mọi mức zoom.
@@ -69,7 +71,7 @@ python3 scripts/khung-tranh.py /tmp/khung back-ngang # một góc
 
 **Trước khi dựng khung, xem ảnh mẫu Trung đã duyệt**: nhánh `coordination`, `coordination/ban-giao/giao-dien-21-12/san/<thành phố>.jpg`. Bám theo giờ trong ngày, cảnh, màu sân và màu biển của ảnh; biển quây kín và trọng tài thì theo mục yêu cầu ở trên. Màu sân khác xanh lam khai ở `MAU_SAN`.
 
-Màu khối: xanh ngọc là biển, nâu là khán đài, be là lối đi, xanh lam là hồ, tròn xanh lá là tán cây. Muốn bố cục khác (ví dụ Tháp Rùa giữa hồ) thì sửa phần vẽ khối trong `ve()`. Giữ nguyên camera, sân, vạch và khoảng trống quanh sân.
+Công viên có bố cục riêng ở `cong_vien()`. Các sân khác, màu khối: xanh ngọc là biển, nâu là khán đài, be là lối đi, xanh lam là hồ, tròn xanh lá là tán cây. Muốn bố cục khác (ví dụ Tháp Rùa giữa hồ) thì sửa phần vẽ khối trong `ve()`. Giữ nguyên camera, sân, vạch và khoảng trống quanh sân.
 
 ### Bước 2. Vẽ tranh Sau lưng ngang, gửi Trung duyệt
 
@@ -133,7 +135,7 @@ Tạo `scripts/vung-tranh/<tên>.json` theo mẫu `cong-vien.json`, tọa độ 
 
 - `la_duoi`: hàng thấp nhất của tán lá phía trên. Góc `top` để 0 và khoanh từng tán bằng `la`.
 - `nuoc`: đa giác quanh mặt nước.
-- `khan_gia`: đa giác quanh khán đài. **Không** khoanh người đứng lẻ trước nền gạch, vì nền sẽ nhún theo.
+- `khan_gia`: đa giác quanh khán đài (sân Công viên không có mục này). **Không** khoanh người đứng lẻ trước nền gạch, vì nền sẽ nhún theo.
 
 ```
 python3 scripts/tranh-mat-na.py nan-back-ngang.png mn-back-ngang.png scripts/vung-tranh/<tên>.json back-ngang
