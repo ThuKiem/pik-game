@@ -19,14 +19,14 @@ for si,(cx,cy,rx,ry) in enumerate(MIM):
     them(P3,[f for a in range(nv-1) for b in range(nu-1) for f in([a*nu+b,(a+1)*nu+b,a*nu+b+1],[a*nu+b+1,(a+1)*nu+b,(a+1)*nu+b+1])],'da');them(np.concatenate([l2_,lash]),[f for b in range(nu-1) for f in([b,nu+b,b+1],[b+1,nu+b,nu+b+1])],'mi');mp_.append([cx,cy+ry,float(z.mean())])
 bp=np.concatenate([bp,np.array(mp_)])
 # ================= KÍNH: gọng hai mắt, cầu mũi, hai càng ra tai =================
+def ong(ds,rong,cao,kin):
+    """ống chữ nhật chạy theo đường ds; rong: bề dày nhìn thẳng (từng điểm), cao: bề dày theo chiều sâu"""
+    n_=len(ds);tg=(np.roll(ds,-1,0)-np.roll(ds,1,0)) if kin else np.gradient(ds,axis=0);tg/=np.linalg.norm(tg,axis=1,keepdims=True);nga=np.cross(tg,[0,0,1.]) if kin or abs(tg[:,2]).max()<.9 else np.tile([0,1.,0],(n_,1));nga/=np.linalg.norm(nga,axis=1,keepdims=True);sau=np.cross(tg,nga);r=np.broadcast_to(rong,(n_,))[:,None]/2;V=np.concatenate([ds+nga*r+sau*cao/2,ds+nga*r-sau*cao/2,ds-nga*r-sau*cao/2,ds-nga*r+sau*cao/2]);F_=[]
+    for a in range(4):
+        for i in range(n_ if kin else n_-1):b=(i+1)%n_;c=(a+1)%4;F_+=[[a*n_+i,a*n_+b,c*n_+i],[c*n_+i,a*n_+b,c*n_+b]]
+    F_=np.array(F_);tm=np.tile(ds,(4,1));d=((V[F_].mean(1)-tm[F_].mean(1))*pmat(V,F_)).sum(1);F_[d<0]=F_[d<0][:,::-1];return V,F_
 if 'kinh' in c_:
     kn=c_['kinh'];zb0=ras(H0,G[~bo],'truoc')[0];zm=lambda x,y:np.max([zb0[((Y1-(y+b))*Q).astype(int).clip(0,N-1),((x+a-X0)*Q).astype(int).clip(0,N-1)] for a in(-.008,0,.008) for b in(-.008,0,.008)],0)
-    def ong(ds,rong,cao,kin):
-        """ống chữ nhật chạy theo đường ds; rong: bề dày nhìn thẳng (từng điểm), cao: bề dày theo chiều sâu"""
-        n_=len(ds);tg=(np.roll(ds,-1,0)-np.roll(ds,1,0)) if kin else np.gradient(ds,axis=0);tg/=np.linalg.norm(tg,axis=1,keepdims=True);nga=np.cross(tg,[0,0,1.]) if kin or abs(tg[:,2]).max()<.9 else np.tile([0,1.,0],(n_,1));nga/=np.linalg.norm(nga,axis=1,keepdims=True);sau=np.cross(tg,nga);r=np.broadcast_to(rong,(n_,))[:,None]/2;V=np.concatenate([ds+nga*r+sau*cao/2,ds+nga*r-sau*cao/2,ds-nga*r-sau*cao/2,ds-nga*r+sau*cao/2]);F_=[]
-        for a in range(4):
-            for i in range(n_ if kin else n_-1):b=(i+1)%n_;c=(a+1)%4;F_+=[[a*n_+i,a*n_+b,c*n_+i],[c*n_+i,a*n_+b,c*n_+b]]
-        F_=np.array(F_);tm=np.tile(ds,(4,1));d=((V[F_].mean(1)-tm[F_].mean(1))*pmat(V,F_)).sum(1);F_[d<0]=F_[d<0][:,::-1];return V,F_
     t=np.linspace(0,2*np.pi,44,endpoint=False);sq=lambda c:np.sign(c)*abs(c)**.42;zk=lambda x:-2.1*(x-cx0)**2;gong=[];z0=-1
     for sx in(-1,1):
         x=cx0+sx*(kn['x']+kn['rx']*sq(np.cos(t)));y=kn['y']+kn['ry']*sq(np.sin(t))*(1+.10*np.cos(t)*(np.sin(t)>0));gong.append((x,y));z0=max(z0,(zm(x,y)+.012-zk(x)).max())
@@ -37,6 +37,26 @@ if 'kinh' in c_:
     for sx in(-1,1):
         xo=kn['x']+kn['rx']-.002;x=cx0+sx*np.array([xo-.004,xo+.022,xo+.030,xo+.034,xo+.030]);zo=z0+zk(np.array(xo+cx0));V,F_=ong(np.stack([x,kn['y']+kn['ry']*np.array([.62,.62,.58,.45,.25]),np.array([zo,zo-.016,zo-.09,zo-.18,-.04])],1),.014,.010,False);gop(V,F_)
     VK=np.concatenate(VK);FK=np.concatenate(FK);PK=VK*S+OFF;nk=ptmin(PK,FK,1);nk=nk*.35+np.array([0,.12,.9]);nk/=np.linalg.norm(nk,axis=1,keepdims=True);FA=np.concatenate([FA,FK+len(VA)]);VA=np.concatenate([VA,np.concatenate([PK,nk,np.broadcast_to(np.array(SW['kinh']),(len(PK),2)),np.zeros((len(PK),3))],1)]);w=np.zeros((len(PK),nj+nt+2));w[:,iH]=1;W2=np.concatenate([W2,w]);print('kính',len(FK),'tam giác')
+# ================= KÍNH RÂM GÁC TRÊN MŨ =================
+if 'kinh_ram' in c_:
+    kn=c_['kinh_ram'];ms=trimesh.Trimesh(H0,G[~bo],process=False);zb0=ras(H0,G[~bo],'truoc')[0];zm=lambda x,y:np.max([zb0[((Y1-(y+b))*Q).astype(int).clip(0,N-1),((x+a-X0)*Q).astype(int).clip(0,N-1)] for a in(-.008,0,.008) for b in(-.008,0,.008)],0)
+    t=np.linspace(0,2*np.pi,40,endpoint=False);sq=lambda c:np.sign(c)*abs(c)**.55;mz=lambda x,y:-kn['cong']*(x-cx0)**2-kn['nga']*(y-kn['y']);MS=[];z0=-1
+    def vong(sx,k):c1,s1=np.cos(t),np.sin(t);x=kn['x']+k*kn['rx']*sq(c1);y=kn['y']+k*kn['ry']*sq(s1)*np.where(s1<0,1-.10*(1-c1)*.5,1)+.012*c1*k;return cx0+sx*x,y      # lòng kính vuông bo góc, đuôi ngoài hơi cao
+    for sx in(-1,1):x,y=vong(sx,1.);z0=max(z0,(zm(x,y)+.010-mz(x,y)).max())
+    def gop(V,F_,c):MS.append((V,F_,c))
+    for sx in(-1,1):
+        x,y=vong(sx,1.);gop(*ong(np.stack([x,y,z0+mz(x,y)],1),.017+.006*ss((np.sin(t)-.2)/.5),.016,True),'gong')
+        x,y=vong(sx,.97);V=np.concatenate([np.stack([x,y,z0+mz(x,y)+.001],1),[[cx0+sx*kn['x'],kn['y'],z0+mz(cx0+kn['x'],kn['y'])+.008]]]);F_=np.array([[i,(i+1)%40,40] for i in range(40)]);F_=F_ if sx>0 else F_[:,::-1];gop(V,F_,'trong')
+        q=np.array([[-.052,.036],[-.012,.036],[-.052,-.034],[-.080,-.024]]);x=cx0+sx*kn['x']+q[:,0]*kn['rx']/.115;y=kn['y']+q[:,1]*kn['ry']/.06;r=np.hypot((x-cx0-sx*kn['x'])/kn['rx'],(y-kn['y'])/kn['ry']);gop(np.stack([x,y,z0+mz(x,y)+.0045+.008*(1-r).clip(0,1)],1),np.array([[0,2,1],[0,3,2]]),'loa')
+        # càng kính: ôm theo mũ và tóc ra sau
+        a=np.linspace(0,1,9);x0_=kn['x']+kn['rx'];p0=np.array([x0_,z0+mz(cx0+x0_,kn['y'])+.02]);g0=np.arctan2(p0[0],p0[1]);g_=g0+(kn['sau']-g0)*a;yc_=kn['y']+kn['ry']*.35-kn['ha']*a**1.3;d_=np.stack([sx*np.sin(g_),np.zeros(9),np.cos(g_)],1);o_=np.stack([cx0+d_[:,0]*1.2,yc_,-.02+d_[:,2]*1.2],1);rb_=np.full(9,.3)
+        for dy in(-.012,0,.012):
+            loc,ir,_=ms.ray.intersects_location(o_+[0,dy,0],-d_,multiple_hits=False);rb_[ir]=np.maximum(rb_[ir],np.hypot(loc[:,0]-cx0,loc[:,2]+.02))
+        rb_=np.maximum(rb_,np.convolve(np.pad(rb_,1,'edge'),np.ones(3)/3,'valid'))+.011;rb_[0]=np.hypot(x0_,p0[1]);rb_[-1]-=.045;rb_[-2]-=.008;gop(*ong(np.stack([cx0+d_[:,0]*rb_,yc_,-.02+d_[:,2]*rb_],1),kn.get('cang',.024),.012,False),'gong')
+    u=np.linspace(-1,1,7);xb=cx0+u*(kn['x']-kn['rx']+.006);yb=np.full(7,kn['y']+kn['ry']*.42)+.008*(1-u**2);gop(*ong(np.stack([xb,yb,z0+mz(xb,yb)],1),.020,.014,False),'gong')
+    for V,F_,c in MS:
+        PK=V*S+OFF;nk=ptmin(PK,F_,1);nk=nk*.45+np.array([0,.16,.8]) if c!='trong' else np.broadcast_to([0.,.2,.98],PK.shape);nk=nk/np.linalg.norm(nk,axis=1,keepdims=True);FA=np.concatenate([FA,F_+len(VA)]);VA=np.concatenate([VA,np.concatenate([PK,nk,np.broadcast_to(np.array(SW[c]),(len(PK),2)),np.zeros((len(PK),3))],1)]);w=np.zeros((len(PK),nj+nt+2));w[:,iH]=1;W2=np.concatenate([W2,w])
+    print('kính râm',sum(len(m[1]) for m in MS),'tam giác, z',round(float(z0),3))
 # ================= VIỀN RIÊNG CHO ĐẦU =================
 def luoi():return trimesh.Trimesh(VA[:nh,:3],FA[(FA<nh).all(1)],process=False)
 g=(FA<nh).all(1);g[g]=(dV[FA[g]]>=0).all(1);hf=np.flatnonzero(g)
@@ -50,12 +70,29 @@ t2=th*(1-c_.get('vien_mui',.85)*gan(mui3[0]*S+OFF[0],(mui3[1]+.03)*S+OFF[1],.055
 for h in c_['mat']:t2=t2*(1-gan(*hc(h,1.2,1.25)))
 if not isinstance(c_['may'],str):
     for h in c_['may']:t2=t2*(1-gan(*hc(h,1.15,1.3)))
-th=np.where(mt,t2,th);tv=np.zeros(n,bool);tv[:nh]=lop_==2;mx_=(.35*ss(((gv*VA[:,3:6]).sum(1)-.2)/.4))[:,None]*tv[:,None];gv=gv*(1-mx_)+VA[:,3:6]*mx_;gv/=np.linalg.norm(gv,axis=1,keepdims=True).clip(1e-9);k_=isk*(1-ss((Y-YCT(VA))/.010))*(1-ss((rad(VA)/RB.max()-1.1)/.2));gv=gv*(1-k_[:,None])+VA[:,3:6]*k_[:,None];gv/=np.linalg.norm(gv,axis=1,keepdims=True).clip(1e-9);th=th*(1-k_)+k_;th[nh:]=0;th[:nh][lotV]=0
+th=np.where(mt,t2,th);tv=np.zeros(n,bool);tv[:nh]=lop_==2;mx_=(.35*ss(((gv*VA[:,3:6]).sum(1)-.2)/.4))[:,None]*tv[:,None];gv=gv*(1-mx_)+VA[:,3:6]*mx_;gv/=np.linalg.norm(gv,axis=1,keepdims=True).clip(1e-9);
+if c_.get('mep0'):      # mép hở của lưới trên mặt: không viền, để không lộ vệt đen qua khe
+    iw=weld(VA[:nh,:3]);fw=iw[FA[(FA<nh).all(1)&isk[FA].all(1)]];ue,cn=np.unique(np.sort(edges(fw),1),axis=0,return_counts=True);he=np.zeros(iw.max()+1,bool);he[np.unique(ue[cn==1])]=1;m=np.zeros(n,bool);m[:nh]=he[iw]&isk[:nh]&(H0A[:,1]>c_['cam'][1]-.03)&(abs(H0A[:,0]-cx0)<c_.get('tai_x',.225));th[m]=0;print('mép hở bỏ viền',m.sum())
+k_=isk*(1-ss((Y-YCT(VA))/.010))*(1-ss((rad(VA)/RB.max()-1.1)/.2));gv=gv*(1-k_[:,None])+VA[:,3:6]*k_[:,None];gv/=np.linalg.norm(gv,axis=1,keepdims=True).clip(1e-9);th=th*(1-k_)+k_;th[nh:]=0;th[:nh][lotV]=0
 # khe hẹp giữa các lọn: viền mỏng lại
-tai_=np.zeros(n,bool);tai_[:nh]=isk[:nh]&(abs(H0A[:,0]-cx0)>c_.get('tai_x',.225)-.01)&(H0A[:,1]>c_['mieng'][3]-.03)&(H0A[:,2]<.12);u=np.flatnonzero(tv|tai_);ms=luoi();nr=40;q=rng.normal(size=(nr,3));q/=np.linalg.norm(q,axis=1,keepdims=True);dirs=(gv[u][:,None]*1.05+q[None]);dirs/=np.linalg.norm(dirs,axis=2,keepdims=True);o_=(VA[u,:3]+gv[u]*.0009)[:,None]+dirs*.0003;loc,ir,it=ms.ray.intersects_location(o_.reshape(-1,3),dirs.reshape(-1,3),multiple_hits=False);dl=np.linalg.norm(loc-o_.reshape(-1,3)[ir],axis=1);hit=np.zeros(len(u)*nr,bool);hit[ir]=dl<.030;ra_=np.zeros(len(u)*nr);ra_[ir]=((ms.face_normals[it]*dirs.reshape(-1,3)[ir]).sum(1)>0)&(dl<.05);chim=ra_.reshape(-1,nr).mean(1);mo_=1-hit.reshape(-1,nr).mean(1);th[u]*=(.10+.75*ss((mo_-.30)/.55))*(1-.97*ss((chim-.30)/.25));VI=gv*th[:,None]
+tai_=np.zeros(n,bool);tai_[:nh]=isk[:nh]&(abs(H0A[:,0]-cx0)>c_.get('tai_x',.225)-.01)&(H0A[:,1]>c_['mieng'][3]-.03)&(H0A[:,2]<.12);u=np.flatnonzero(tv|tai_);ms=luoi();nr=40;q=rng.normal(size=(nr,3));q/=np.linalg.norm(q,axis=1,keepdims=True);dirs=(gv[u][:,None]*1.05+q[None]);dirs/=np.linalg.norm(dirs,axis=2,keepdims=True);o_=(VA[u,:3]+gv[u]*.0009)[:,None]+dirs*.0003;loc,ir,it=ms.ray.intersects_location(o_.reshape(-1,3),dirs.reshape(-1,3),multiple_hits=False);dl=np.linalg.norm(loc-o_.reshape(-1,3)[ir],axis=1);hit=np.zeros(len(u)*nr,bool);hit[ir]=dl<.030;ra_=np.zeros(len(u)*nr);ra_[ir]=((ms.face_normals[it]*dirs.reshape(-1,3)[ir]).sum(1)>0)&(dl<.05);chim=ra_.reshape(-1,nr).mean(1);mo_=1-hit.reshape(-1,nr).mean(1);th[u]*=(.10+.75*ss((mo_-.30)/.55))*(1-.97*ss((chim-.30)/.25));
+KT=np.ones(n)
+if c_.get('thon'):      # viền thon dần về ngọn lọn tóc
+    import heapq
+    iw=weld(VA[:nh,:3]);fw=iw[FA[(FA<nh).all(1)&tv[FA].all(1)]];ed=np.unique(np.sort(edges(fw),1),axis=0);ed=ed[ed[:,0]!=ed[:,1]];nw=iw.max()+1;PW=np.zeros((nw,3));PW[iw]=H0A;ke=[[] for _ in range(nw)]
+    for a,b in ed:ke[a].append(b);ke[b].append(a)
+    ngon=[a for a in range(nw) if ke[a] and PW[a,1]<c_['thon'] and all(PW[b,1]>PW[a,1] for b in ke[a])];kc=np.full(nw,9.);hq=[(0.,a) for a in ngon];kc[ngon]=0
+    while hq:
+        d_,a=heapq.heappop(hq)
+        if d_>kc[a] or d_>.14:continue
+        for b in ke[a]:
+            e_=d_+np.linalg.norm(PW[a]-PW[b])
+            if e_<kc[b]:kc[b]=e_;heapq.heappush(hq,(e_,b))
+    k_=np.ones(n);k_[:nh]=np.where(tv[:nh],.16+.84*ss(kc[iw]/.13),1);th=th*k_;KT=k_;print('ngọn tóc viền thon',len(ngon))
+VI=gv*th[:,None]
 # mặt trong nhìn thấy qua khe tóc: thêm lớp lật (game chỉ vẽ mặt trước)
 hf=np.flatnonzero((FA<nh).all(1));tl=tv.copy();tl[:nh]|=abs(H0A[:,0]-cx0)>.17;hf=hf[tl[FA[hf]].all(1)];cF=VA[FA[hf]][:,:,:3].mean(1);nF=pmat(VA[:,:3],FA[hf]);nr=240;q=rng.normal(size=(nr,3));q/=np.linalg.norm(q,axis=1,keepdims=True);dirs=-nF[:,None]*1.02+q[None];dirs/=np.linalg.norm(dirs,axis=2,keepdims=True);o_=cF[:,None]-nF[:,None]*.0002+dirs*.0001;loc,ir,_=ms.ray.intersects_location(o_.reshape(-1,3),dirs.reshape(-1,3),multiple_hits=False);hit=np.zeros(len(hf)*nr,bool);hit[ir]=1;thoat=1-hit.reshape(-1,nr).mean(1);taiF=(abs(H0A[FA[hf],0]-cx0)>c_.get('tai_x',.225)-.012).all(1)&isk[FA[hf]].all(1)&(H0A[FA[hf],1]>c_['mieng'][3]-.03).all(1);lat=hf[(thoat>.025)|taiF];print('mặt tóc lật thêm',len(lat),'/',len(hf))
-FL2=FA[lat][:,::-1];u=np.unique(FL2);m_=-np.ones(len(VA),int);m_[u]=np.arange(len(u))+len(VA);v2=VA[u].copy();v2[:,3:6]*=-1;s_=isk[u];v2[s_,6:8]=SW['da'];VA=np.concatenate([VA,v2]);W2=np.concatenate([W2,W2[u]]);VI=np.concatenate([VI,-gv[u]*1.0]);FA=np.concatenate([FA,m_[FL2]])
+FL2=FA[lat][:,::-1];u=np.unique(FL2);m_=-np.ones(len(VA),int);m_[u]=np.arange(len(u))+len(VA);v2=VA[u].copy();v2[:,3:6]*=-1;s_=isk[u];v2[s_,6:8]=SW['da'];VA=np.concatenate([VA,v2]);W2=np.concatenate([W2,W2[u]]);VI=np.concatenate([VI,-gv[u]*KT[u][:,None]]);FA=np.concatenate([FA,m_[FL2]])
 # lưới Tripo để hở hộp sọ sau vành tai: bịt bằng một miếng da nằm sâu hơn chân tai
 for sx in(-1,1):
     m=isk[:nh]&((H0A[:,0]-cx0)*sx>c_.get('tai_x',.225)-.01)&(H0A[:,1]>c_['mieng'][3]-.03)&(H0A[:,2]<.12)
@@ -67,8 +104,14 @@ V1=V1[:,:8+nj];KB=OT.shape[0];o_=OT.astype(np.float32);kb=KB/2048;MK=cv2.dilate(
 for t3 in FB:
     yy=V1[t3,1].mean()
     if yy>.12:cv2.fillConvexPoly(WM,np.round(UB[t3]).astype(np.int32),float(ss((yy-.125)/.02)))
-WM=cv2.dilate(WM,np.ones((5,5),np.uint8));br=o_[:,:,2]/o_[:,:,0].clip(1);sk_=(MK<40)&(o_[:,:,0]>=o_[:,:,1])&(o_[:,:,1]>=o_[:,:,2]-6)&(o_[:,:,0]-o_[:,:,2]>(24 if K_ in('kens','lyn') else 14))&(br>.50)&(o_[:,:,0]>135);wk=(cv2.GaussianBlur((WM*sk_).astype(np.float32),(0,0),1.2)*sk_)[:,:,None]
-sm=o_.sum(2);refB=np.percentile(sm[(wk[...,0]>.5)],70);l=sm/refB;dt=np.clip(.55+.45*l,.80,1.02)[:,:,None];OB=o_*(1-wk*.94)+FL*dt*wk*.94;print('điểm da thân',(wk>.5).sum(),'sáng chuẩn',refB)
+WM=cv2.dilate(WM,np.ones((5,5),np.uint8));br=o_[:,:,2]/o_[:,:,0].clip(1);sk_=(MK<40)&(o_[:,:,0]>=o_[:,:,1])&(o_[:,:,1]>=o_[:,:,2]-6)&(o_[:,:,0]-o_[:,:,2]>(24 if K_ in('kens','lyn') else 14))&(br>.50)&(o_[:,:,0]>135);nau_=np.zeros((KB,KB),bool)
+if 'nau' in c_:      # vệt nâu của ảnh dán cũ trên vai, tay: trả về màu da
+    YM=np.zeros((KB,KB),np.float32)
+    for t3 in FB:
+        if V1[t3,1].max()>c_['nau']:cv2.fillConvexPoly(YM,np.round(UB[t3]).astype(np.int32),float(V1[t3,1].mean()))
+    YM=cv2.dilate(YM,np.ones((5,5),np.uint8));s_=o_.sum(2);nau_=(YM>c_['nau'])&(o_[:,:,0]>o_[:,:,1]+14)&(o_[:,:,1]>=o_[:,:,2]-10)&(s_<470)&(o_[:,:,0]-o_[:,:,2]>16);_,lb_,st_,_c=cv2.connectedComponentsWithStats(nau_.astype(np.uint8),connectivity=8);nau_=nau_&(st_[lb_,4]>=90);nau_=(cv2.dilate(nau_.astype(np.uint8),np.ones((7,7),np.uint8))>0)&(YM>c_['nau'])&(s_<580)&(o_[:,:,2]<o_[:,:,0]+6);sk_|=nau_;print('điểm nâu trên da',nau_.sum())
+wk=(cv2.GaussianBlur((WM*sk_).astype(np.float32),(0,0),1.2)*sk_)[:,:,None]
+sm=o_.sum(2);refB=np.percentile(sm[(wk[...,0]>.5)],70);l=sm/refB;dt=np.where(nau_,1,np.clip(.55+.45*l,.80,1.02))[:,:,None];OB=o_*(1-wk*.94)+FL*dt*wk*.94;print('điểm da thân',(wk>.5).sum(),'sáng chuẩn',refB)
 tc=V1[FB][:,:,:3].mean(1);cm=np.median(samp(OT,np.einsum('kc,fcd->fkd',BC,V1[FB][:,:,6:8])),1);dam=(cm[:,2]/cm[:,0].clip(1)>.50)&(cm[:,2]/cm[:,0].clip(1)<.86)&(cm[:,0]>120);rc=np.hypot(tc[:,0]-c0[0],tc[:,2]-c0[1]);CO=np.zeros((KB,KB),np.uint8)
 for t3 in FB[(tc[:,1]>YCT(tc)-.0225)&(rc<RB.max()*1.12)&dam]:cv2.fillConvexPoly(CO,np.round(UB[t3]).astype(np.int32),255);cv2.polylines(CO,[np.round(UB[t3]).astype(np.int32)],True,255,3)
 RG=np.zeros((KB,KB),np.uint8)

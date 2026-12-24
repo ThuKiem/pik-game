@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 52265366,
+ "byte": 52412142,
  "so_tep": 451,
- "bam_ds": "5091c3ed47ac2f39",
+ "bam_ds": "9c6b27c14c8881ed",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["chi-so-do.mjs",2906,"e21e9937e4a7a3c7"],
@@ -50,7 +50,7 @@
   ["shared/pik-shared.js",27560,"4238ab0bcd952db4"],
   ["ian.glb",831888,"8f7b9b662269a7dc"],
   ["kens.glb",1374116,"2ce9cdddaf566aef"],
-  ["lan.glb",1025208,"458abbff79a2c427"],
+  ["lan.glb",1171984,"723cba0d2badc9e1"],
   ["lyn.glb",1237676,"0f1ea722e2b59b3f"],
   ["minh.glb",1003076,"c2c1809e5bfe1091"],
   ["moon.glb",1276376,"6d29f42e9770f06c"],
