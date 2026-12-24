@@ -238,8 +238,8 @@ export function paddleLabel(votId, items) {
   if (Array.isArray(items)) {
     const found = items.find(i => i && i.id === votId);
     if (found && found.name) {
-      return found.id === 'vot-go' ? 'Vợt Chuẩn' : found.name;
+      return found.name;
     }
   }
-  return 'Vợt Chuẩn';
+  return 'Vợt gỗ';
 }

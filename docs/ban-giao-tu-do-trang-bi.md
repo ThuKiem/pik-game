@@ -4,8 +4,8 @@ Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến đ
 
 ## Đã làm
 - Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Hai ô phụ kiện đổi thành Băng tay và Vớ. Bấm ô để lọc, chọn món thay thế hoặc nhấn lại để tháo.
-- Bộ Basic (băng tay, vớ, kính), Giày Basic lắp riêng và Vệt bóng Sao có sẵn. Chuyển dữ liệu cũ theo nhóm khi nạp, nếu trùng nhóm giữ món đầu, giữ quyền sở hữu các món còn lại. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
-- Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng. Bốn bộ Sóng, Sao, Sét và Lửa có cùng chỉ số với bộ Basic, mỗi bộ ba món mua lẻ 15 Sao/món. Mua đủ sẽ có nút mặc bộ. Có thể phối lẻ, không thưởng thêm khi đủ bộ.
+- Bộ Basic (băng tay, vớ, kính), Giày trắng lắp riêng và Bóng sao có sẵn. Chuyển dữ liệu cũ theo nhóm khi nạp, nếu trùng nhóm giữ món đầu, giữ quyền sở hữu các món còn lại. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
+- Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng. Bốn bộ Sóng, Sao, Sét và Lửa có cùng chỉ số với nhau, mỗi bộ ba món mua lẻ 15 Sao/món. Mua đủ sẽ có nút mặc bộ. Có thể phối lẻ, không thưởng thêm khi đủ bộ.
 - site/chi-so-do.mjs dùng chung cho Cửa hàng, Tủ đồ và trận gặp máy. Mỗi món 1–2 điểm phần trăm. Chặn 2% mỗi chỉ số, nếu vượt tổng 5% thì giảm theo tỷ lệ và làm tròn xuống đến 0,01%. Áo, bộ đồ, biểu cảm không cộng. Giày và vợt được tính là trang bị. Quyền đồ ngoại hình kiểm tra lại khi vào trận qua matchAll. Chế độ đấu người, luyện tập, xem máy, đấu công bằng không cộng chỉ số vật phẩm.
 
 ## Kiểm tra
@@ -25,9 +25,12 @@ nKhung ảnh khi chọn phụ kiện theo bộ chỉ giữ nhân vật. Các mó
 Cân đều khung ảnh Trang bị bằng CSS. Đã đo chiều cao ảnh, vị trí tên và giá cùng hàng ở 320, 390, 430, 768 và 1366 px trong kiem-o-trang-bi.mjs.
 
 ## Phân nhóm mới nhất
-- Ô Bóng dùng một trong Bóng phát sáng, Vệt bóng Sao miễn phí và các vệt bóng đã mua hoặc thuê còn hạn. Vệt bóng Sao không bán. Lựa chọn vệt thuê/mua tiếp tục lưu theo nhân vật, không bị thay khi đổi bộ Ngoại hình. Hiệu ứng chạm bóng vẫn độc lập trong Ngoại hình.
+- Ô Bóng dùng một trong Bóng phát sáng, Bóng sao miễn phí và các vệt bóng đã mua hoặc thuê còn hạn. Bóng sao không bán. Lựa chọn vệt thuê/mua tiếp tục lưu theo nhân vật, không bị thay khi đổi bộ Ngoại hình. Hiệu ứng chạm bóng vẫn độc lập trong Ngoại hình.
 - Băng tay và băng cẳng tay dùng chung một ô. Vớ, Giày, Kính riêng. Phối bộ không đổi Bóng. Chỉ số và trần không đổi.
 - 69 kiểm thử Node, 28 kiểm thử chức năng, kịch bản kiem-o-bong.mjs, kiem-o-trang-bi.mjs và kiem-chi-so-tran.mjs đạt với dữ liệu giả. Chưa triển khai bảng giá hoặc gộp main.
 
 ## Basic và Sóng
-Đã tạo 4 ảnh Basic bằng ImageGen. Món Sóng miễn phí đang lắp trong dữ liệu cũ sẽ đổi sang đúng món Basic khi mở game, trừ món đã mua. Giày Basic +1% tốc độ khi đấu máy, vẫn áp dụng trần chung. Đã thử mua từng món Sóng trên ví giả và kiểm lại dữ liệu cũ. Không chạy SQL trên máy chủ.
+Đã tạo 4 ảnh Basic bằng ImageGen. Món Sóng miễn phí đang lắp trong dữ liệu cũ sẽ đổi sang đúng món Basic khi mở game, trừ món đã mua. Giày trắng không cộng chỉ số. Đã thử mua từng món Sóng trên ví giả và kiểm lại dữ liệu cũ. Không chạy SQL trên máy chủ.
+
+## Đồ có sẵn
+Băng tay trắng, Vớ trắng, Kính, Giày trắng, Vợt gỗ và Bóng sao đều không cộng chỉ số. Giữ nguyên mã cũ. Đã so sánh chỉ số trong trận trên tám nhân vật và kiểm tra tên, trạng thái, số món đang dùng.

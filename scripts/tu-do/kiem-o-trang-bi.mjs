@@ -24,6 +24,8 @@ try {
     console.log(width, height, 'OK');
   }
   await page.setViewportSize({width:390,height:844});
+  const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
+  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng sao'].map(n=>[n,{}]));
   await page.evaluate(()=>window.__pik.items.setWallet(100));
   await hero.locator('[data-f=o-bong]').click();
   await page.locator('.wd-grid [data-id=vet-sao]').click();
@@ -40,7 +42,7 @@ try {
   const pk=()=>page.evaluate(()=>JSON.parse(localStorage.pik_equip).pk);
   assert.deepEqual(await pk(),slots);
   assert.equal(await page.locator('.wd-grid [data-id=vet-sao]').count(),0);
-  assert.match(await hero.locator('[data-f=o-bong]').getAttribute('title'),/Vệt bóng Sao/);
+  assert.match(await hero.locator('[data-f=o-bong]').getAttribute('title'),/Bóng sao/);
   await hero.locator('[data-f=o-kinh]').click();
   await page.locator('.wd-grid [data-id=kinh-basic]').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
@@ -48,6 +50,7 @@ try {
   assert.equal(await page.locator('.wd-grid [data-id$="-song"]').count(),0);
   assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),100);
   await hero.locator('img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
+  assert.match(await page.locator('#locker .wd-bar').innerText(),/Đang mang 6 món\s*Không cộng chỉ số/);
   if(process.argv[2])await page.screenshot({path:process.argv[2]});
   await page.locator('#lkToShop').click();
   const shop=page.frameLocator('#shopPreview');

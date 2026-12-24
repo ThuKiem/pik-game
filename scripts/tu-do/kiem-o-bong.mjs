@@ -17,7 +17,7 @@ try{
  await item('vet-lua').click();
  assert.match(await ball.getAttribute('title'),/Lửa/);
  await item('vet-sao').click();
- assert.match(await ball.getAttribute('title'),/Vệt bóng Sao/);
+ assert.match(await ball.getAttribute('title'),/Bóng sao/);
  assert.equal(await page.locator('.wd-grid .on').count(),1);
  await item('vet-phao-hoa').click();
  assert.equal(await page.evaluate(()=>window.__pik.items.S8.equip.bong),null);
@@ -34,5 +34,5 @@ try{
  assert.equal(await shop.locator('#kindSel').inputValue(),'Vệt bóng');
  assert.equal(await shop.locator('[data-id=vet-sao]').count(),0);
  assert.deepEqual(errs,[]);
- console.log('Đổi vệt thường, vệt thuê và Vệt bóng Sao OK');
+ console.log('Đổi vệt thường, vệt thuê và Bóng sao OK');
 }finally{await env.close()}
