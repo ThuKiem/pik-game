@@ -8,6 +8,8 @@ const gio = s => Date.parse(s + '+07:00');
 export const seasons = [
   { id: 'giang-sinh-2026', name: 'Giáng Sinh', from: gio('2026-12-24T00:00'), to: null, target: 5, gift: 'vo-tuan-loc' },
   { id: 'nam-moi-2027', name: 'Năm Mới', from: gio('2026-12-24T00:00'), to: null, target: 5, gift: 'vet-hoa-giay' },
+  { id: 'mua-dong-2027', name: 'Mùa Đông', from: gio('2027-01-11T00:00'), to: null, target: 5, gift: 'vet-bang-tuyet' },
+  { id: 'tet-2027', name: 'Tết', from: gio('2027-01-23T00:00'), to: null, target: 5, gift: 'vet-hoa-dao' },
 ];
 const mon = (season, id, name, group, week, month) => ({ id, name, tab: 0, group, week, month, buy: month * 3, season });
 export const seasonCatalog = [
@@ -15,10 +17,16 @@ export const seasonCatalog = [
   mon('giang-sinh-2026', 'vot-keo-gay', 'Vợt Kẹo Gậy', 'Vợt', 375, 1050),
   mon('nam-moi-2027', 'bo-nam-moi', 'Bộ Năm Mới', 'Trang phục', 525, 1500),
   mon('nam-moi-2027', 'vot-dem-nguoc', 'Vợt Đếm Ngược', 'Vợt', 375, 1050),
+  mon('mua-dong-2027', 'bo-mua-dong', 'Bộ Cực Quang', 'Trang phục', 525, 1500),
+  mon('mua-dong-2027', 'vot-pha-le-bang', 'Vợt Pha Lê Băng', 'Vợt', 375, 1050),
+  mon('tet-2027', 'bo-tet', 'Bộ Múa Lân', 'Trang phục', 525, 1500),
+  mon('tet-2027', 'vot-li-xi', 'Vợt Lì Xì', 'Vợt', 375, 1050),
 ];
 export const seasonGifts = [
   { id: 'vo-tuan-loc', name: 'Vớ Tuần Lộc', group: 'Vớ' },
   { id: 'vet-hoa-giay', name: 'Vệt Hoa Giấy', group: 'Vệt bóng' },
+  { id: 'vet-bang-tuyet', name: 'Vệt Băng Tuyết', group: 'Vệt bóng' },
+  { id: 'vet-hoa-dao', name: 'Vệt Hoa Đào', group: 'Vệt bóng' },
 ];
 // Lịch đi kèm bản game, dùng khi chưa đăng nhập. Đăng nhập rồi thì theo khóa seasons của máy chủ.
 export const localSeasons = (now, list = seasons) => list.filter(s => now >= s.from && (s.to == null || now < s.to)).map(s => ({

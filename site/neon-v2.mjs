@@ -13,6 +13,14 @@ export const fits={
 };
 const cache=new WeakMap(), edges=new WeakMap(), inputs={};
 const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-bo-vang','bo-ke-ca-ro','bo-xo-thom','bo-hoang-hon','bo-ao-gio-duong-pho','bo-nha-vo-dich','bo-giang-sinh','bo-nam-moi'].map((id,i)=>[id,i]));
+// Bộ in tranh lớn: vải là ảnh neon/vai-<mã>.webp (scripts/tu-do/dung-do-mua.py), dùng chung một nhánh số 14. Thêm bộ mới chỉ cần thêm mã và ảnh.
+export const inTranh=['bo-mua-dong','bo-tet'];
+for(const id of inTranh)styles.set(id,14);
+const tamVai=new Map();
+function vaiCua(id){
+ if(!tamVai.has(id)){const t=new T.TextureLoader().load(new URL('./neon/vai-'+id+'.webp',import.meta.url).href);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;tamVai.set(id,t)}
+ return tamVai.get(id);
+}
 const uniforms=new WeakMap();
 let sharedLogo;
 export async function prepare(key,src){
@@ -30,7 +38,7 @@ export async function prepare(key,src){
 
 // The layout is evaluated before skinning. Only precomputed UV coverage selects fabric.
 const pattern=`
-uniform sampler2D clothMask,printMap;
+uniform sampler2D clothMask,printMap,tranhVai;
 uniform vec4 cut;
 uniform float junior,collection;
 uniform vec2 sleeve;
@@ -138,6 +146,13 @@ vec3 kit(vec3 base, vec2 uv){
      bottom=mix(vec3(.008,.17,.115),pine,smoothstep(.05,.76,h));
      bottom=mix(bottom,vec3(.275,.847,.522),band(h-.18-.09*side,.047));
      bottom=mix(bottom,ink,smoothstep(.80,.85,h));
+   }else if(collection>13.5){
+     // Large artwork projected flat from the front; the back continues it through the side seams.
+     trim=vec3(0.); ink=trim;
+     float tall=clamp((cut.y-cut.x)/.27,.62,1.), y=.5+(abs(t)-.5)*tall; // cropped tops keep the middle of the picture; long hems fold back
+     vec2 onTop=vec2(.5+clamp(u/5.6,-.498,.498),1.-(1.-clamp(y,.004,.996))*.572917);
+     vec2 onLeg=vec2(.5+clamp(p.x/mix(.098,.113,junior)/(1.+.10*(1.-h))/2.24,-.498,.498),clamp(h,.006,.994)*.427083);
+     top=texture2D(tranhVai,onTop).rgb; bottom=texture2D(tranhVai,onLeg).rgb;
    }else if(collection>12.5){
      // New Year: midnight cloth, glitter falling from the shoulders, gold binding.
      trim=vec3(.815,.565,.202); ink=trim;
@@ -198,8 +213,10 @@ vec3 kit(vec3 base, vec2 uv){
      }
      top=mix(top,trim,band(t-.11,.019));
    }
-   top=mix(top,trim,junior*smoothstep(.092,.103,a)*band(cuff,.004));
-   top=mix(top,ink,mix(backLogo,emblem,front));
+   if(collection<13.5){
+    top=mix(top,trim,junior*smoothstep(.092,.103,a)*band(cuff,.004));
+    top=mix(top,ink,mix(backLogo,emblem,front));
+   }
  }
  float surface=.97+.03*sin((p.x+p.y)*655.);
  float amount=smoothstep(.12,.68,coverage.x+coverage.y);
@@ -215,14 +232,14 @@ function materialFor(c,body){
  const key=c.key, source=[].concat(body.userData.toon)[0];
  const mat=source.clone(), {mask,logo}=inputs[key];
  const height=bindHeight(c);
- const collection={value:0};
- uniforms.set(mat,collection);
+ const collection={value:0},tranhVai={value:logo};
+ uniforms.set(mat,{collection,tranhVai});
  const setup=mat.onBeforeCompile.bind(mat);
  mat.customProgramCacheKey=()=> 'pik-neon-v2-'+key;
  mat.onBeforeCompile=shader=>{
    setup(shader);
    Object.assign(shader.uniforms,{
-    collection,printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
+    collection,tranhVai,printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
     adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},bindHeight:{value:height}
    });
    shader.vertexShader='uniform float bindHeight; varying vec3 bindPoint;\n'+shader.vertexShader.replace(
@@ -257,7 +274,7 @@ export function neon(c,on,id='bo-neon-dem'){
  if(on&&!cache.has(c))cache.set(c,materialFor(c,body));
  const mat=cache.get(c);
  if(on){
-   uniforms.get(mat).value=styles.get(id);
+   const bien=uniforms.get(mat);bien.collection.value=styles.get(id);if(inTranh.includes(id))bien.tranhVai.value=vaiCua(id);
    mat.map=c.look8?.mp || [].concat(body.userData.toon)[0].map;
    body.material=Array.isArray(body.userData.toon)?[mat,...body.userData.toon.slice(1)]:mat;
  }else if([].concat(body.material)[0]===mat)body.material=body.userData.toon;

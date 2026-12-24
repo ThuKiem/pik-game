@@ -78,7 +78,8 @@ if(!trial||api?.gear)tabLabels.push('Trang bị');
 // Theo mùa: chỉ bày khi có mùa đang mở, đứng đầu. Đăng nhập rồi thì theo máy chủ, chưa thì theo lịch đi kèm bản game.
 const seasonTab=tabLabels.length,maMua=new Set([...seasonCatalog,...seasonGifts].map(i=>i.id));
 if(!trial)tabLabels.push('Theo mùa');
-const getSeasons=()=>trial?[]:shop.state.seasons||(isLoggedIn()&&shop.state.loaded?[]:localSeasons(shop.serverNow()));
+// Mùa mở sau đứng trước, để đồ mới luôn ở đầu mục.
+const getSeasons=()=>trial?[]:[...shop.state.seasons||(isLoggedIn()&&shop.state.loaded?[]:localSeasons(shop.serverNow()))].sort((a,b)=>b.startsAt-a.startsAt);
 // Món bán của các mùa đang mở, rồi món tặng (nhận nốt được vài ngày sau khi mùa đóng nếu đã thắng đủ trận).
 const monMua=()=>getSeasons().flatMap(s=>[...s.items.map(i=>({...i,tab:seasonTab,mua:s})),...(s.open||s.progress>=s.target&&!s.claimed?[{...s.gift,tab:seasonTab,mua:s,tang:true}]:[])]);
 // endsAt trống là bán mãi: không nhãn, không ghi chú ngày.

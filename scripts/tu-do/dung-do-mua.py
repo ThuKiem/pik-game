@@ -86,8 +86,17 @@ def ong_vo(ma):
     im.convert('RGB').resize((160, 282), Image.LANCZOS).save(GOC / f'site/items/{ma}.webp', quality=88, method=6)  # vớ trong trận (ongVo trong site/index.html)
 
 
+def vai_3d(ma):
+    """Tấm vải cho áo trong trận (neon-v2.mjs): 768 x 768, trên 440 hàng là áo (ngang u từ -2,8 tới 2,8, dọc từ vai xuống gấu), dưới là quần hoặc váy."""
+    M = importlib.import_module('hoa_tiet_mua'); d, q = M.VAI[ma]['ao'], M.VAI[ma]['quan']; W, C, D = 768, 440, 328
+    y, x = np.mgrid[0:C, 0:W].astype(np.float32); u = ((x + .5) / W * 2 - 1) * 2.8; t = 1 - (y + .5) / C; tam = (d['L'][3][1] + d['R'][3][1]) / 2; ao = M.lay_vai(ma, 'ao', tam + u * 208, d['gau'] - 8 - t * (d['gau'] - 78), 2.4)
+    y, x = np.mgrid[0:D, 0:W].astype(np.float32); u = ((x + .5) / W * 2 - 1) * 1.12; v = (y + .5) / D; yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(u, -1, 1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq)
+    quan = M.lay_vai(ma, 'quan', (l + r) / 2 + u * (r - l) / 2, yq, 2.); Image.fromarray(np.clip(np.concatenate([ao, quan]) + .5, 0, 255).astype(np.uint8)).save(GOC / f'site/neon/vai-{ma}.webp', quality=86, method=6); print(ma, (GOC / f'site/neon/vai-{ma}.webp').stat().st_size // 1024, 'KB')
+
+
 if __name__ == '__main__':
     if sys.argv[1:2] == ['cat']: cat(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:8]), mo=(sys.argv[8:] or [False])[0])
     else:
         for m in ('vot-keo-gay', 'vot-dem-nguoc', 'vot-pha-le-bang', 'vot-li-xi'): mat_vot(m, None)
         if (MAU / 'vo-tuan-loc-ong.png').exists(): ong_vo('vo-tuan-loc')
+        for m in importlib.import_module('hoa_tiet_mua').VAI: vai_3d(m)
