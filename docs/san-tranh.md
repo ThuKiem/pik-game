@@ -44,6 +44,8 @@ Mỗi sân có 4 góc máy, mỗi góc một tranh ngang và một tranh dọc. 
 
 `vung` trong `KHUNG` là vùng nhìn thấy khi thu nhỏ hết cỡ (70%) trên các cỡ màn đã đo, từ 320×640 tới 1024×768. Ra ngoài nữa thì tranh tự lặp gương.
 
+**Mép dưới góc `back-ngang`:** hàng biển gần camera chỉ ló cái nóc ở vài chục hàng điểm cuối, thu nhỏ sân thì thành vạch ngang màn hình, bên dưới là biển lộn ngược do lặp gương (Trung báo 24/12/2026). `BO_DAY` trong `site/san-tranh.mjs` bỏ phần đáy đó và nối mặt sân theo phối cảnh, không sửa tệp tranh. Sân mới có nóc biển sát mép dưới thì thêm một dòng vào `BO_DAY`, rồi chụp ở mức 70% (`scripts/chup-san.mjs … 942x435 0.7`). Góc màn dọc, Toàn sân và Ngang sân thấy trọn tấm biển nên giữ nguyên.
+
 ## Yêu cầu của Trung cho sân giải (22/12/2026)
 
 - Biển quảng cáo **quây kín bốn phía**, cùng chiều cao, đặt đúng ranh giới bóng chết (x = ±8,05, z = ±10,7). Chỉ chừa lối vào ở hai đầu lưới. Hà Nội: biển đỏ HANOI TOUR xen biển kem PIK!.
