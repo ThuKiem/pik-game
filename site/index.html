@@ -2932,12 +2932,12 @@ $('bHowOk').onclick=()=>{$('how').hidden=true;if($('how')._set){$('how')._set=fa
 $('bExit').onclick=()=>toHome();
 // Trung 13/12: nút thoát trận cạnh nút camera. Chạm lần đầu chỉ hỏi lại (nút đỏ, chữ "Chạm lần nữa để thoát"), chạm lần hai trong 3 giây thì về màn trước khi vào trận.
 function exitPrev(){if(typeof MPX!=='undefined'&&MPX.on){toHome();return}const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}}
-// Nút xoay: mỗi lần bấm là một lượt mới, lượt sau thay lượt trước. Không chờ lời hứa của trình duyệt mới cho bấm tiếp: có máy xoay xong
-// mà lock()/requestFullscreen() không trả lời, trước đây nút kẹt từ lần bấm thứ hai (Trung 24/12).
-let rotateTurn=0, rotateAt=0, matchLocked=false, matchFullscreen=false;
-const isPortrait=()=>matchMedia('(orientation: portrait)').matches, rotateWait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+// Nút xoay: mỗi lần bấm là một lượt mới, lượt sau thay lượt trước. Không khóa nút trong lúc chờ trình duyệt: khi requestFullscreen() hoặc
+// lock() không trả lời, trước đây nút kẹt từ lần bấm thứ hai (Trung 24/12).
+let rotateTurn=0, rotateAt=-1e4, matchLocked=false, matchFullscreen=false;
+const screenTall=()=>matchMedia('(orientation: portrait)').matches, rotateHelp=()=>say(matchMedia('(pointer: coarse)').matches?'Bật tự động xoay rồi xoay thiết bị':'Máy tính không xoay được màn hình',2.5);
 function releaseMatchRotation(){
- rotateTurn++;rotateAt=0;
+ rotateTurn++;
  if(matchLocked){screen.orientation?.unlock?.();matchLocked=false}
  if(matchFullscreen&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
  matchFullscreen=false;
@@ -2945,29 +2945,30 @@ function releaseMatchRotation(){
 $('bRotateM').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bRotateM').addEventListener('click',async e=>{
  e.stopPropagation();
- if(state==='menu'||performance.now()-rotateAt<500)return; // chỉ bỏ qua bấm đúp
+ if(state==='menu'||performance.now()-rotateAt<400)return; // chỉ bỏ qua bấm đúp
  rotateAt=performance.now();
- const turn=++rotateTurn,target=isPortrait()?'landscape':'portrait';
+ const turn=++rotateTurn,target=screenTall()?'landscape':'portrait';
  try{
   if(!screen.orientation?.lock)throw Error();
-  // Trong ứng dụng Android thanh hệ thống đã ẩn và khóa hướng không cần toàn màn hình; Capacitor lại đóng toàn màn hình ngay khi mở.
+  // Ứng dụng Android đã ẩn thanh hệ thống và xoay qua vỏ ứng dụng (may-app.js), không cần toàn màn hình.
   if(!window.PIK_APP&&!document.fullscreenElement&&document.fullscreenEnabled&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
-   matchFullscreen=true;await rotateWait(document.documentElement.requestFullscreen(),1500);
-   if(state==='menu'){matchFullscreen=true;releaseMatchRotation();return}
-   if(turn!==rotateTurn)return;
+   const full=document.documentElement.requestFullscreen().then(()=>{if(state==='menu'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});else matchFullscreen=true});
+   await Promise.race([full,new Promise(r=>setTimeout(r,1500))]);
+   if(turn!==rotateTurn||state==='menu')return;
   }
-  matchLocked=true;const turned=new Promise(r=>matchMedia('(orientation: portrait)').addEventListener('change',r,{once:true})); // khung trang đổi hướng thật mới là xong
-  await rotateWait(Promise.race([turned,screen.orientation.lock(target).then(()=>turned)]),2000);
-  if(turn===rotateTurn&&isPortrait()!==(target==='portrait'))throw Error();
+  matchLocked=true;
+  // Máy nhận lệnh mà màn không đổi (vài máy tính bảng): sau 3 giây chỉ cách xoay tay, nút vẫn bấm lại được.
+  setTimeout(()=>{if(turn===rotateTurn&&state!=='menu'&&screenTall()!==(target==='portrait'))rotateHelp()},3000);
+  await screen.orientation.lock(target);
  }catch{
-  if(turn!==rotateTurn)return; // lượt bấm sau đã thay lượt này
+  if(turn!==rotateTurn)return; // lượt bấm sau hoặc việc thoát trận đã thay lượt này
   releaseMatchRotation();
   // Không khóa được hướng: iPhone/iPad (Safari không cho khóa) và máy tính. Báo cách xoay tay, biểu tượng vẫn theo hướng thật.
-  if(state!=='menu')say(matchMedia('(pointer: coarse)').matches?'Bật tự động xoay rồi xoay thiết bị':'Máy tính không xoay được màn hình',2.5);
- }finally{rotateLabel()}
+  if(state!=='menu')rotateHelp();
+ }
 });
 // Trung 20/12: biểu tượng là điện thoại dọc khi màn dọc, nằm ngang khi màn ngang; nhãn nói việc nút sẽ làm.
-function rotateLabel(){const p=isPortrait(),t=p?'Xoay ngang màn hình':'Xoay dọc màn hình';$('bRotateM').setAttribute('aria-label',t);$('bRotateM').title=t}
+function rotateLabel(){const p=screenTall(),t=p?'Xoay ngang màn hình':'Xoay dọc màn hình';$('bRotateM').setAttribute('aria-label',t);$('bRotateM').title=t}
 matchMedia('(orientation: portrait)').addEventListener('change',rotateLabel);rotateLabel();
 $('bBackM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;const b=$('bBackM');
  if(!b.classList.contains('arm')){b.classList.add('arm');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('arm'),3000);return}

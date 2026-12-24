@@ -19,7 +19,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: ${{ fromJSON(inputs.chi_xoay && '[34]' || '[30, 34]') }}
+        viec: ${{ fromJSON(inputs.chi_xoay && '["xoay-apk","xoay-chrome"]' || '["apk","xoay-apk","xoay-chrome"]') }}
+        exclude: # API 30 có Chrome 83, quá cũ để chạy game nên không thử nút xoay
+          - { api: 30, viec: xoay-apk }
+          - { api: 30, viec: xoay-chrome }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -48,18 +52,20 @@ jobs:
           nohup emulator -avd thu -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
           timeout 600 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
-      - name: Thử nút xoay màn hình trong trận (APK và Chrome)
+      - name: Thử APK
+        if: matrix.viec == 'apk'
+        run: node scripts/thu-apk.mjs "$RUNNER_TEMP/cu.apk" "$RUNNER_TEMP/moi.apk" anh-apk
+      - name: Thử nút xoay màn hình trong trận
+        if: matrix.viec != 'apk'
+        env: { VIEC: '${{ matrix.viec }}' }
         run: |
           adb install -r "$RUNNER_TEMP/moi.apk"
-          hong=0; for k in apk chrome; do timeout 900 node scripts/thu-xoay.mjs $k anh-apk || hong=1; cat anh-apk/ket-qua-$k.md >> "$GITHUB_STEP_SUMMARY" || true; done; exit $hong
-      - name: Thử APK
-        if: ${{ !cancelled() && !inputs.chi_xoay }}
-        run: node scripts/thu-apk.mjs "$RUNNER_TEMP/cu.apk" "$RUNNER_TEMP/moi.apk" anh-apk
+          timeout 1200 node scripts/thu-xoay.mjs "${VIEC#xoay-}" anh-apk
       - if: always()
-        run: cat anh-apk/ket-qua.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
+        run: cat anh-apk/ket-qua*.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'android-${{ matrix.api }}', path: anh-apk/, retention-days: 14 }
+        with: { name: 'android-${{ matrix.api }}-${{ matrix.viec }}', path: anh-apk/, retention-days: 14 }
   ios:
     if: ${{ !inputs.chi_xoay }}
     runs-on: macos-latest

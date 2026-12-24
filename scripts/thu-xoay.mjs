@@ -43,7 +43,7 @@ const mo = () => { sh('am', 'force-stop', GOI); kieu === 'apk' ? sh('am', 'start
 try {
   mo(); try { await noi(); } catch (e) { anh('khong-noi'); throw e; } await cho(`!!document.querySelector('#load')`, 120000); const ban = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]'), API = sh('getprop', 'ro.build.version.sdk');
   kq.unshift(`Nút xoay, ${kieu === 'apk' ? 'APK (WebView ' : 'Chrome ('}${ban}), API ${API}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
-  if (await js('!!window.PIK_MAY_CU')) { console.log('bỏ qua: trình duyệt quá cũ', ban); kq.push('| Trình duyệt quá cũ, game không chạy | bỏ qua | |'); }
+  if (await js('!!window.PIK_MAY_CU')) { loiTrang.length = 0; console.log('bỏ qua: trình duyệt quá cũ', ban); kq.push('| Trình duyệt quá cũ, game không chạy | bỏ qua | |'); }
   else for (const tuXoay of ['1', '0']) {
     sh('settings', 'put', 'system', 'accelerometer_rotation', tuXoay); sh('settings', 'put', 'system', 'user_rotation', '0'); mo(); await noi(); await cho(`!!document.querySelector('#load')`);
     await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik3d',JSON.stringify({...p,name:'ThuXoay',learned:true,sound:false}));location.reload()})()`).catch(() => {}); await ngu(4000); await noi();

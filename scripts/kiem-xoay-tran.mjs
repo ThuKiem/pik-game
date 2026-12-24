@@ -31,10 +31,10 @@ for (const kieu of KIEU) {
     for (let i = 1; i <= 2; i++) { await bam('#bRotateM'); await page.waitForTimeout(900); const s = await xem(), g = await page.evaluate(() => __goi.splice(0).filter(x => x !== 'unlock').length); check(`${kieu} · lần ${i}: báo cách xoay tay, trận vẫn chạy`, g === 1 && /xoay thiết bị|không xoay được/.test(s.bao) && s.tran && !s.ngang, { s, g }); }
   } else {
     let ngang = false, dat = 0; const day = [];
-    for (let i = 0; i < LAN; i++) { const trung = await bam('#bRotateM'); await page.waitForTimeout(kieu === 'toan-im' && !i ? 2300 : 800); const s = await xem(); day.push([trung, s]); if (trung && s.ngang === !ngang && s.tran && s.nhan === (s.ngang ? 'Xoay dọc màn hình' : 'Xoay ngang màn hình')) dat++; ngang = s.ngang; }
+    for (let i = 0; i < LAN; i++) { const trung = await bam('#bRotateM'); await page.waitForTimeout(kieu === 'toan-im' && !i ? 2300 : 700); await page.waitForFunction(n => innerWidth > innerHeight === n && document.querySelector('#bRotateM').title === (n ? 'Xoay dọc màn hình' : 'Xoay ngang màn hình'), !ngang, { timeout: 2500 }).catch(() => {}); const s = await xem(); day.push([trung, s]); if (trung && s.ngang === !ngang && s.tran && s.nhan === (s.ngang ? 'Xoay dọc màn hình' : 'Xoay ngang màn hình')) dat++; ngang = s.ngang; }
     check(`${kieu} · bấm ${LAN} lần đổi hướng ${LAN} lần, nhãn đúng, trận không dừng`, dat === LAN, { dat, day });
     await page.waitForTimeout(2200); check(`${kieu} · đứng yên thì giữ hướng, không tự mở khóa`, (await xem()).ngang === ngang && !(await page.evaluate(() => __goi.includes('unlock'))), await page.evaluate(() => __goi));
-    await page.waitForTimeout(100); await bam('#bRotateM'); await page.waitForTimeout(800); await bam('#bBackM'); await page.waitForTimeout(300); await bam('#bBackM'); await page.waitForTimeout(900);
+    await page.waitForTimeout(100); await bam('#bRotateM'); await page.waitForTimeout(800); await bam('#bBackM'); await page.waitForTimeout(300); await bam('#bBackM'); await page.waitForFunction(() => !document.querySelector('#home').hidden && !document.fullscreenElement && innerWidth < innerHeight, null, { timeout: 4000 }).catch(() => {});
     const ve = await page.evaluate(() => [!document.querySelector('#home').hidden, __goi.at(-1), !!document.fullscreenElement, innerWidth < innerHeight]); check(`${kieu} · thoát trận lúc đang ngang: trả hướng và toàn màn hình`, ve[0] && ve[1] === 'unlock' && !ve[2] && ve[3], ve);
   }
   check(`${kieu} · không lỗi trang`, !loi.length, loi); await c.close();
