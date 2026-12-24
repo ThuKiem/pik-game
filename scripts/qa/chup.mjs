@@ -43,10 +43,10 @@ MAN['tran-baodiem'] = { vao: vaoTran, goc: '#notes', tran: true, truoc: () => __
   const o = i => document.getElementById(i).getBoundingClientRect(), n = o('ptcS'), lech = Math.round((n.left + n.right - innerWidth) / 2);
   return [...(n.width && Math.abs(lech) <= 4 ? [] : [{ loai: 'LECH-GIUA', ai: '#ptc', so: n.width ? lech : 'không hiện' }]), ...(o('ptcT').top >= o('hud').bottom ? [] : [{ loai: 'DE-BANG-DIEM', ai: '#ptc', so: Math.round(o('hud').bottom - o('ptcT').top) }])];
 } };
-// Năm nút chức năng gom vào nút ⋯ (Trung 24/12): đo lúc đang mở, rồi bấm lại phải chỉ còn một nút
+// Nút ⋯ và bốn nút chức năng gom trong đó (Trung 24/12, đã bỏ nút xoay): đo lúc đang mở, rồi bấm lại phải chỉ còn một nút
 MAN['tran-nut'] = { vao: vaoTran, goc: '#stage > button.camb, #pads', tran: true, truoc: () => { if (!document.body.classList.contains('mo-nut')) document.getElementById('bMore').click(); }, them: () => {
   const o = e => e.getBoundingClientRect(), nut = [...document.querySelectorAll('#stage button.camb')], hien = () => nut.filter(e => o(e).width).length, l = [], mo = hien();
-  if (mo !== 6) l.push({ loai: 'NUT-CHUC-NANG', ai: '#bMore', so: 'mở ra thấy ' + mo + ' nút' });
+  if (mo !== 5) l.push({ loai: 'NUT-CHUC-NANG', ai: '#bMore', so: 'mở ra thấy ' + mo + ' nút' });
   for (const a of nut) for (const b of [...nut, ...document.querySelectorAll('#pads button,#bMcmd')]) if (a !== b && o(b).width && Math.min(o(a).right, o(b).right) - Math.max(o(a).left, o(b).left) > 1 && Math.min(o(a).bottom, o(b).bottom) - Math.max(o(a).top, o(b).top) > 1) l.push({ loai: 'NUT-DE-NHAU', ai: '#' + a.id, so: b.id || b.dataset.s || b.dataset.k });
   document.getElementById('bMore').click(); if (hien() !== 1) l.push({ loai: 'NUT-CHUC-NANG', ai: '#bMore', so: 'ẩn lại còn ' + hien() + ' nút' });
   return l;
