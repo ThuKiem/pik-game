@@ -32,28 +32,3 @@ button.nut-sanh.nut-sanh.nut-sanh:focus-visible{outline:2px solid var(--v);outli
 .nut-sanh.shop svg circle{fill:var(--ns-shop-hinh)}
 .nut-sanh.nut-sanh.nut-sanh.sao[data-sao]::before{content:"";flex:none;width:19px;height:19px;background:var(--ns-sao-hinh) center/contain no-repeat;clip-path:none;filter:drop-shadow(0 1px 1px #a96700)}
 @media(orientation:landscape){.nut-sanh.nut-sanh.nut-sanh::after{height:clamp(28px,calc(4*var(--vh,1vh)),36px)}}
-
-/* Nút xoay màn hình ngoài trận (Trung 24/12): ở sảnh, đầu mỗi màn, Tủ đồ, Cửa hàng, World Tour. Màn dọc là điện thoại đứng, màn ngang là điện thoại nằm.
-   Máy tính không xoay được nên không hiện. */
-.nut-xoay.nut-xoay.nut-xoay{
- display:grid;place-items:center;flex:none;box-sizing:border-box;position:relative;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;
- border:0!important;background:none!important;box-shadow:none!important;color:#a7d5f7;cursor:pointer;order:3
-}
-.nut-xoay.nut-xoay::before{content:"";position:absolute;inset:6px;z-index:-1;border-radius:7px;background:#10233de6;border:1.5px solid #476786;box-shadow:0 2px 6px #050a1866}
-.nut-xoay.nut-xoay{isolation:isolate}
-.nut-xoay.nut-xoay:active{transform:translateY(1px)}
-.nut-xoay.nut-xoay:focus-visible{outline:2px solid #7fc0ff;outline-offset:-2px;border-radius:9px}
-.nut-xoay.nut-xoay.nut-xoay svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.nut-xoay .xo-ngang{display:none}
-@media(orientation:landscape){.nut-xoay .xo-doc{display:none}.nut-xoay .xo-ngang{display:inline}}
-@media not all and (pointer:coarse){.nut-xoay.nut-xoay.nut-xoay,.nut-xoay-cd.nut-xoay-cd{display:none}}
-/* tên màn vẫn nằm giữa: nút xoay rộng bằng nút Quay lại nên thay cho khoảng bù bên phải */
-.scr.sp-sub .top .ttl:has(~ .nut-xoay){padding-right:0}
-/* sảnh màn dọc: thanh trên đã đủ nút, nút xoay treo ngay dưới bánh răng */
-#home.sp-home .sp-top{position:relative}
-@media(orientation:portrait) and (max-width:599px){#home.sp-home .nut-xoay.xo-sanh{position:absolute;top:calc(100% + 6px);right:0}}
-#setup.sp-sub .top .nut-xoay.nut-xoay{margin-right:46px}
-/* Thiết lập trận còn nút Tủ đồ ở góc nên tên màn thu nhỏ cho vừa một dòng */
-@media(orientation:portrait) and (max-width:359px){#setup.sp-sub.sp-sub .top .ttl{font-size:16px;white-space:nowrap}}
-@media(orientation:landscape) and (max-width:760px){#setup.sp-sub.sp-sub .top .ttl{font-size:clamp(13px,calc(2.4*var(--vw,1vw)),17px);white-space:nowrap}#setup.sp-sub .top .nut-xoay.nut-xoay.nut-xoay{width:38px;min-width:38px;margin-right:44px}}
-@media(max-width:345px){.hdr-end .nut-xoay.nut-xoay.nut-xoay{width:36px;min-width:36px}.hdr-end .nut-xoay.nut-xoay::before{inset:6px 2px}header:has(.hdr-end .nut-xoay) h1{font-size:15px;letter-spacing:-.3px}}

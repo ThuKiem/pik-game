@@ -1,24 +1,26 @@
-// Xoay màn hình dùng chung cho mọi màn (Trung 24/12/2026).
-//  - Người chơi bấm nút thì đổi hướng, và hướng đó giữ nguyên khi vào trận, thoát trận, đổi màn. Chỉ đổi khi bấm lần nữa.
-//  - Trình duyệt Android chỉ cho khóa hướng khi đang toàn màn hình. Vuốt Quay lại làm mất toàn màn hình thì máy tự về dọc:
-//    lần chạm kế tiếp game xin lại hướng ngang. Thoát lần nữa ngay sau đó là ý của người chơi, game thôi không xin lại.
-//  - Bản cài (PWA) và ứng dụng nhớ hướng ngang cho lần mở sau. Tab trình duyệt chỉ nhớ tới khi đóng tab.
-//  - iPhone, iPad trên web không cho trang khóa hướng: nút chỉ cách xoay tay.
+// Xoay màn hình ở mọi màn (Trung 24/12/2026): tự xoay theo cách người chơi cầm máy, không cần nút.
+//  - Cầm ngang thì mọi màn chuyển ngang, dựng đứng thì về dọc, kể cả khi máy đang tắt tự động xoay. Để máy phẳng trên bàn thì giữ nguyên.
+//  - Nút trong trận (#bRotateM) vẫn dùng được. Hướng đã chọn giữ nguyên khi thoát trận, đổi màn; chỉ đổi khi bấm lại hoặc cầm máy sang hướng khác.
+//  - Tab trình duyệt Android chỉ cho khóa hướng khi đang toàn màn hình, mà toàn màn hình cần một cái chạm: game chờ lần chạm kế tiếp.
+//    Vuốt Quay lại làm mất toàn màn hình thì cũng xin lại ở lần chạm sau. Thoát lần nữa ngay sau đó là ý của người chơi, game thôi không xin.
+//  - iPhone, iPad trên web không cho trang khóa hướng: màn hình xoay theo cài đặt tự động xoay của máy, nút trong trận chỉ cách xoay tay.
 export const KHOA='pik_huong';
-/** Hình trên nút: điện thoại đứng khi màn dọc, nằm khi màn ngang (CSS trong nut-sanh.css), kèm hai mũi tên xoay. */
-export const HINH='<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="xo-doc" x="8" y="4.5" width="8" height="15" rx="2"/><rect class="xo-ngang" x="4.5" y="8" width="15" height="8" rx="2"/><path d="M17.5 2.6A9.6 9.6 0 0 1 21.4 7M21.8 3.4 21.4 7l-3.5-.7M6.5 21.4A9.6 9.6 0 0 1 2.6 17M2.2 20.6 2.6 17l3.5.7"/></svg>';
 export const nhan=doc=>doc?'Xoay ngang màn hình':'Xoay dọc màn hình';
+/** Cách cầm máy, từ gia tốc trọng trường theo trục của máy (x: cạnh ngắn, y: cạnh dài). '' là để phẳng, nghiêng dở hoặc đang lắc mạnh. */
+export function cachCam(x,y,z){const g=Math.hypot(x,y,z);if(!(g>7&&g<13)||Math.abs(z)>g*.85)return'';
+ const a=Math.atan2(Math.abs(x),Math.abs(y))*180/Math.PI;return a<30?'portrait':a>60?'landscape':''}
+const GIU=450,CHO_MAY=900; // cầm yên bao lâu mới tính là đổi hướng; chờ máy tự xoay trước khi game ra tay (ms)
 
-/** @param {{W?:Window, bao:(t:string)=>void}} o bao: hiện một câu ngắn ở màn đang mở */
-export function taoXoay({W=window,bao}){
- const D=W.document,manDoc=W.matchMedia('(orientation: portrait)'),gio=()=>W.performance.now();
+/** @param {{W?:Window, bao:(t:string)=>void, theo:()=>boolean}} o bao: hiện một câu ngắn ở màn đang mở; theo: có tự xoay theo cách cầm máy không */
+export function taoXoay({W=window,bao,theo=()=>true}){
+ const D=W.document,manDoc=W.matchMedia('(orientation: portrait)'),camTay=W.matchMedia('(pointer: coarse)').matches,gio=()=>W.performance.now();
  const rieng=!!W.PIK_APP||W.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches; // bản cài hoặc ứng dụng: khóa hướng được ngay, không cần toàn màn hình
  const khoaDuoc=()=>!!(W.screen.orientation&&W.screen.orientation.lock);
  let luot=0,bam=-1e4,chon=null,cho=false,tuMo=false,xinLai=-1e5,dong=false;
- const nho=h=>{try{const k=rieng?W.localStorage:W.sessionStorage;if(h==='landscape')k.setItem(KHOA,h);else k.removeItem(KHOA)}catch(_){}};
+ const nho=h=>{try{const k=rieng?W.localStorage:W.sessionStorage;if(h==='landscape'&&!theo())k.setItem(KHOA,h);else k.removeItem(KHOA)}catch(_){}}; // tự xoay thì cách cầm máy quyết định, không cần nhớ
  const doc=()=>manDoc.matches;
- const giup=()=>bao(W.matchMedia('(pointer: coarse)').matches?'Bật tự động xoay rồi xoay thiết bị':'Máy tính không xoay được màn hình');
- function bo(){ // thôi giữ hướng: trả lại đúng như trước khi bấm
+ const giup=()=>bao(camTay?'Bật tự động xoay rồi xoay thiết bị':'Máy tính không xoay được màn hình');
+ function bo(){ // thôi giữ hướng: trả lại đúng như trước khi xoay
   luot++;chon=null;cho=false;nho(null);
   try{W.screen.orientation&&W.screen.orientation.unlock&&W.screen.orientation.unlock()}catch(_){}
   if(tuMo&&D.fullscreenElement===D.documentElement)D.exitFullscreen().catch(()=>{});tuMo=false}
@@ -28,33 +30,40 @@ export function taoXoay({W=window,bao}){
   try{
    if(!khoaDuoc())throw Error();
    if(!rieng&&!D.fullscreenElement&&D.fullscreenEnabled){
-    const f=D.documentElement.requestFullscreen().then(()=>{tuMo=true});
-    await Promise.race([f,new Promise(r=>W.setTimeout(r,1500))]);if(l!==luot)return}
+    tuMo=true; // ghi trước: có máy vào toàn màn hình mà không trả lời
+    await Promise.race([D.documentElement.requestFullscreen(),new Promise(r=>W.setTimeout(r,1500))]);if(l!==luot)return}
    // Máy nhận lệnh mà màn không đổi (vài máy tính bảng): sau 3 giây chỉ cách xoay tay, nút vẫn bấm lại được.
    if(!im)W.setTimeout(()=>{if(l===luot&&!cho&&doc()!==(h==='portrait'))giup()},3000);
    await W.screen.orientation.lock(h);
   }catch(_){if(l!==luot)return;bo();if(!im)giup()}}
- function doi(){if(gio()-bam<400)return;bam=gio();xinLai=-1e5;return dat(doc()?'landscape':'portrait')} // chỉ bỏ qua bấm đúp
+ function doi(){if(gio()-bam<400)return;bam=gio();xinLai=-1e5;return dat(doc()?'landscape':'portrait')} // nút trong trận; chỉ bỏ qua bấm đúp
 
  // toàn màn hình vừa tắt mà không phải do game (trang đang đóng hay tải lại thì không tính)
  W.addEventListener('pagehide',()=>{dong=true});W.addEventListener('pageshow',()=>{dong=false});
  D.addEventListener('fullscreenchange',()=>{if(rieng||dong||D.fullscreenElement)return;tuMo=false;
   if(chon==='landscape'&&gio()-xinLai>5000)cho=true;else if(chon)bo()});
- const cham=e=>{if(!cho||(e.target.closest&&e.target.closest('[data-xoay]')))return;xinLai=gio();dat('landscape',true)};
- /** Nghe chạm trong một cửa sổ: trang chính, hoặc khung con cùng nguồn như Cửa hàng. */
- function nghe(w){w.addEventListener('pointerup',cham,true);
-  w.document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-xoay]')){e.stopPropagation();doi()}},true)}
+ const cham=e=>{if(!cho||(e.target.closest&&e.target.closest('#bRotateM')))return;xinLai=gio();dat('landscape',true)};
+ const nghe=w=>w.addEventListener('pointerup',cham,true);
+ /** Khung con cùng nguồn (Cửa hàng): chạm trong khung cũng tính. */
+ function khung(f){f.addEventListener('load',()=>{try{nghe(f.contentWindow)}catch(_){}})}
  D.addEventListener('visibilitychange',()=>{if(!D.hidden&&chon&&rieng&&khoaDuoc())W.screen.orientation.lock(chon).catch(()=>{})});
 
- const cacTrang=new Set([D]);
- function tenNut(){const t=nhan(doc());for(const d of cacTrang)d.querySelectorAll('[data-xoay]').forEach(b=>{b.setAttribute('aria-label',t);if(b.dataset.xoay!=='chu')b.title=t;else b.textContent='Hướng màn hình: '+(doc()?'Dọc':'Ngang')})}
- manDoc.addEventListener('change',tenNut);
- const maNut=(cls='')=>`<button type="button" class="nut-xoay ${cls}" data-xoay aria-label="${nhan(doc())}" title="${nhan(doc())}">${HINH}</button>`;
- /** Khung con cùng nguồn (Cửa hàng): đặt nút vào cuối thanh đầu màn mỗi lần khung tải xong. */
- function khung(f,noi,cls){f.addEventListener('load',()=>{let d;try{d=f.contentDocument}catch(_){return}const n=d&&d.querySelector(noi);if(!n||d.querySelector('[data-xoay]'))return;
-  n.insertAdjacentHTML('beforeend',maNut(cls));cacTrang.forEach(x=>{if(x!==D)cacTrang.delete(x)});cacTrang.add(d);nghe(f.contentWindow);tenNut()})}
+ // ---- tự xoay theo cách cầm máy: chỉ làm khi người chơi vừa đổi cách cầm và máy không tự xoay
+ let cam=null,thu='',tu=0,lanCam=0;
+ const mayNgang=()=>{const o=W.screen.orientation;return!!o&&typeof o.angle==='number'&&/^landscape/.test(o.type)===(o.angle%180===0)}; // máy tính bảng có cạnh dài nằm ngang
+ function theoCam(h){
+  // dựng đứng máy: trả màn hình lại cho máy là đủ; máy đang khóa ngang thì bản cài tự khóa dọc
+  if(h==='portrait'){bo();W.setTimeout(()=>{if(cam===h&&!doc()&&!chon&&rieng)dat(h,true)},CHO_MAY);return}
+  if(rieng||D.fullscreenElement){dat(h,true);return}
+  if(D.fullscreenEnabled){chon=h;cho=true;xinLai=-1e5;bao('Chạm vào màn hình để xoay ngang')}}
+ function giaToc(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null||D.hidden||!theo())return;
+  let h=cachCam(a.x,a.y,a.z);if(h&&mayNgang())h=h==='portrait'?'landscape':'portrait';
+  const t=gio();if(h!==thu){thu=h;tu=t;return}if(!h||h===cam||t-tu<GIU)return;
+  cam=h;const l=++lanCam;if(cho&&chon!==h)bo();
+  W.setTimeout(()=>{if(l===lanCam&&theo()&&doc()!==(h==='portrait'))theoCam(h)},CHO_MAY)}
+ const tuXoay=camTay&&khoaDuoc();if(tuXoay)W.addEventListener('devicemotion',giaToc);
 
  nghe(W);
  let cu=null;try{cu=(rieng?W.localStorage:W.sessionStorage).getItem(KHOA)}catch(_){}
- if(cu==='landscape'&&khoaDuoc()){if(rieng)dat(cu,true);else{chon=cu;cho=true}}
- return{doi,dat,bo,maNut,khung,tenNut,get chon(){return chon},get cho(){return cho}}}
+ if(cu==='landscape'&&khoaDuoc()&&!theo()){if(rieng)dat(cu,true);else{chon=cu;cho=true}}
+ return{doi,dat,bo,khung,doc,tuXoay,get chon(){return chon},get cho(){return cho}}}

@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 52419552,
+ "byte": 52417532,
  "so_tep": 452,
- "bam_ds": "fe73dc327752ed84",
+ "bam_ds": "706df2d7f8922331",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["chi-so-do.mjs",2906,"e21e9937e4a7a3c7"],
@@ -10,7 +10,7 @@
   ["cosmetics-fx.mjs",22900,"ef6f8584c87d59c3"],
   ["dang-nguoi.mjs",20604,"9163956ed8b5fc14"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",720734,"ed4d59e9c8d5fb7d"],
+  ["./",721061,"2b85f5fd3a664bbf"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2698,"d2ea3c39b768fdc6"],
   ["neon-v2.mjs",11397,"aa006ccec207ecab"],
@@ -32,9 +32,9 @@
   ["world-tour-app.mjs",1042,"79ac72a5e9648589"],
   ["world-tour-rewards.mjs",15600,"6a94cfeda27fe0b1"],
   ["world-tour-tran.mjs",3114,"b183c5b1c1613cd0"],
-  ["world-tour-ui.mjs",16864,"ada88b9da78ad4f6"],
+  ["world-tour-ui.mjs",16829,"f550547096fdb31c"],
   ["world-tour.mjs",21207,"635103be99d012be"],
-  ["xoay-man.mjs",5635,"3534f69315687742"],
+  ["xoay-man.mjs",6444,"11d5b7fec356aac1"],
   ["clips.json",429451,"363f72e972e5dfb1"],
   ["doi/calls.mjs",1082,"2c82503d42f0b8bd"],
   ["doi/court.mjs",8204,"48ef450908c201c6"],
@@ -447,7 +447,7 @@
   ["neon/mrpick.mask.png",28748,"094270b89a898c67"],
   ["neon/su.mask.png",18899,"d1350fe72b707a95"],
   ["neon/truu.mask.png",14270,"de31f5644570e38f"],
-  ["nut-sanh.css",6110,"50925a777f3e8d8b"],
+  ["nut-sanh.css",3625,"4f9b706dce9769bc"],
   ["quyen-rieng-tu.html",3627,"0a18d16104bad2cd"],
   ["sanh-sport.css",34772,"8915d7c591ffbe05"],
   ["sport-b.css",55902,"a18ab1961ddf1b85"],
@@ -455,6 +455,6 @@
   ["sport-tran-dau.css",44834,"90b372b0f1910797"],
   ["sport-trang-phu.css",6173,"3a7da27556a2cf8f"],
   ["sport-ui.css",23024,"42163f8718225808"],
-  ["world-tour-ui.css",44609,"10e60e56975fb85b"]
+  ["world-tour-ui.css",43973,"81df531271fab154"]
  ]
 }

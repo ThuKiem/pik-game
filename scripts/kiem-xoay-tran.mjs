@@ -1,4 +1,4 @@
-// Nút xoay màn hình (site/xoay-man.mjs), trong trận và ở mọi màn khác: kiểm trên trang thật trong Chromium, giả lập cách trình duyệt điện thoại trả lời lệnh khóa hướng.
+// Xoay màn hình (site/xoay-man.mjs), nút trong trận và tự xoay theo cách cầm máy ở mọi màn: kiểm trên trang thật trong Chromium, giả lập cách trình duyệt điện thoại trả lời lệnh khóa hướng.
 // Chromium máy tính không xoay được màn hình, nên lock() được thay bằng bản giả: đổi khung trang thật rồi trả lời theo từng kiểu máy.
 //   thuong: xoay rồi báo xong · im: xoay xong nhưng không bao giờ trả lời · toan-im: requestFullscreen không trả lời · khong: không cho khóa hướng
 //   ban-cai: đã cài thành ứng dụng (display-mode: fullscreen), khóa được ngay khi mở
@@ -15,7 +15,7 @@ let hong = 0; const check = (ten, dat, them = '') => { if (!dat) hong++; console
 for (const kieu of KIEU) {
   const c = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }), page = await c.newPage(), cd = await c.newCDPSession(page), loi = []; page.on('pageerror', e => loi.push(e.message));
   await page.route(/peerjs|supabase\.co|accounts\.google|fonts\.googleapis/, r => r.abort());
-  const huong = ngang => cd.send('Emulation.setDeviceMetricsOverride', { width: ngang ? H : W, height: ngang ? W : H, deviceScaleFactor: 1, mobile: true });
+  const huong = ngang => cd.send('Emulation.setDeviceMetricsOverride', { width: ngang ? H : W, height: ngang ? W : H, deviceScaleFactor: 1, mobile: true, screenOrientation: ngang ? { type: 'landscapePrimary', angle: 90 } : { type: 'portraitPrimary', angle: 0 } });
   await page.exposeFunction('__xoay', t => huong(t === 'landscape'));
   await page.addInitScript(k => {
     localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, learned: true, me: 'kens', diff: 'easy' })); window.__goi = [];
@@ -43,26 +43,21 @@ for (const kieu of KIEU) {
     await bam('#bBackM'); await page.waitForTimeout(300); await bam('#bBackM'); await page.waitForFunction(() => !document.querySelector('#home').hidden, null, { timeout: 4000 }).catch(() => {}); await page.waitForTimeout(700);
     check(`${kieu} · thoát trận lúc đang ngang: sảnh vẫn ngang, còn toàn màn hình`, await saNgang() && await page.evaluate(k => !document.querySelector('#home').hidden && (k === 'ban-cai' || !!document.fullscreenElement), kieu), await page.evaluate(() => [__goi, innerWidth, !!document.fullscreenElement]));
     const sai = []; for (const [nut, man] of [['#hWal', '#locker'], ['#bPrac', '#prac'], ['#bTour', '#tour'], ['#bVsAI', '#setup'], ['#hAcc', '#acc'], ['#hShop', '#shopPreview'], ['#hTourSlot', '#wtScreen']]) {
-      await page.evaluate(q => document.querySelector(q).click(), nut); await page.waitForTimeout(900);
-      const f = man === '#shopPreview' ? await (await page.$(man)).contentFrame() : page; if (man === '#shopPreview') await f.waitForSelector('[data-xoay]', { timeout: 8000 }).catch(() => {});
-      const o = await f.evaluate(q => { const r = q ? document.querySelector(q) : document, e = r && r.querySelector('[data-xoay]'); if (!e) return 'không có nút'; const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return b.width >= 38 && b.right <= innerWidth + .5 && b.left >= 0 && (t === e || e.contains(t)) ? '' : 'nút bị che hoặc tràn'; }, man === '#shopPreview' ? '' : man).catch(e => String(e));
-      if (o || !await saNgang()) sai.push([man, o]);
-      if (man === '#shopPreview' && !o) { await f.tap('[data-xoay]'); const d = await doiHuong(false); await page.waitForTimeout(500); await f.tap('[data-xoay]'); if (!d || !await doiHuong(true)) sai.push([man, 'bấm nút trong Cửa hàng không đổi hướng']); await page.waitForTimeout(500); }
+      await page.evaluate(q => document.querySelector(q).click(), nut); await page.waitForTimeout(man === '#shopPreview' ? 2000 : 900); if (!await saNgang()) sai.push(man);
       await page.evaluate(() => (document.querySelector('#wtScreen:not([hidden]) .wt-back') || [...document.querySelectorAll('.scr:not([hidden]) :is(.top,.lk-top) .rnd')][0] || document.querySelector('#shopPreview').contentDocument.querySelector('#back')).click()); await page.waitForTimeout(500); }
-    check(`${kieu} · bảy màn khác: vẫn ngang, đều có nút xoay bấm được`, !sai.length, sai);
-    await bam('#home [data-xoay]'); check(`${kieu} · bấm nút ở sảnh thì về dọc`, await doiHuong(false)); await page.waitForTimeout(600);
-    await bam('#home [data-xoay]'); check(`${kieu} · bấm lần nữa thì sang ngang`, await doiHuong(true)); await page.waitForTimeout(600);
+    check(`${kieu} · bảy màn khác: vẫn ngang`, !sai.length, sai);
+    // cầm máy: gửi gia tốc trọng trường giả, 60 ms một lần trong một giây, rồi chờ máy (không tự xoay) hết lượt
+    const cam = async (h, lau = 1000) => { await page.evaluate(async ([h, lau]) => { const g = h === 'ngang' ? { x: 9.6, y: .8, z: 1.5 } : h === 'phang' ? { x: .3, y: .5, z: 9.7 } : { x: .4, y: 9.2, z: 3 }; for (let t = 0; t < lau; t += 60) { dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: g })); await new Promise(r => setTimeout(r, 60)); } }, [h, lau]); await page.waitForTimeout(1000); }, chamNen = () => page.touchscreen.tap(230, 78); // khoảng trời dưới thanh trên, không có nút
+    await cam('phang'); check(`${kieu} · để máy phẳng trên bàn: giữ nguyên hướng ngang`, await saNgang());
+    await cam('doc'); check(`${kieu} · dựng đứng máy thì về dọc, thoát toàn màn hình`, await doiHuong(false) && await page.evaluate(() => !document.fullscreenElement)); await page.waitForTimeout(400);
+    await cam('ngang', 300); await cam('doc'); check(`${kieu} · nghiêng máy thoáng qua thì không xoay`, await page.evaluate(() => innerWidth < innerHeight && !PIK_XOAY.cho));
+    await cam('ngang'); if (kieu !== 'ban-cai') { check(`${kieu} · cầm ngang ở sảnh: nhắc chạm một cái`, await page.evaluate(() => PIK_XOAY.cho && /Chạm vào màn hình/.test(document.body.textContent))); await chamNen(); }
+    check(`${kieu} · cầm ngang ở sảnh thì sang ngang`, await doiHuong(true)); await page.waitForTimeout(600);
     if (kieu === 'thuong') {
-      const thoat = async () => { await page.evaluate(() => { document.exitFullscreen(); return __xoay('portrait'); }); await page.waitForTimeout(500); }, chamNen = () => page.touchscreen.tap(230, 78); // khoảng trời dưới thanh trên, không có nút
-      await thoat(); await chamNen(); check('thuong · vuốt Quay lại làm mất toàn màn hình: chạm một cái là ngang lại', await doiHuong(true)); await page.waitForTimeout(600);
+      const thoat = async () => { await page.evaluate(() => { document.exitFullscreen(); return __xoay('portrait'); }); await page.waitForTimeout(500); };
+      await page.waitForTimeout(5200); await thoat(); await chamNen(); check('thuong · vuốt Quay lại làm mất toàn màn hình: chạm một cái là ngang lại', await doiHuong(true)); await page.waitForTimeout(600);
       await thoat(); await chamNen(); check('thuong · thoát lần nữa ngay sau đó: game thôi không xin lại', !await doiHuong(true));
-      await bam('#home [data-xoay]'); await doiHuong(true); await page.waitForTimeout(500);
-    }
-    if (kieu === 'thuong' || kieu === 'ban-cai') {
-      await huong(false); await page.reload(); await page.waitForFunction(() => document.querySelector('#pcRoster button') && !document.querySelector('#home').hidden, null, { timeout: 90000 }); await page.waitForTimeout(800);
-      if (kieu === 'thuong') { check('thuong · tải lại trang: chưa chạm thì chưa đổi', !(await page.evaluate(() => innerWidth > innerHeight))); await page.touchscreen.tap(230, 78); }
-      check(`${kieu} · tải lại trang vẫn nhớ hướng ngang`, await doiHuong(true), await page.evaluate(() => [sessionStorage.getItem('pik_huong'), PIK_XOAY.chon, PIK_XOAY.cho, __goi, !!document.fullscreenElement, innerWidth])); await page.waitForTimeout(500);
-      await bam('#home [data-xoay]'); await doiHuong(false); check(`${kieu} · chọn dọc thì quên hướng ngang`, await page.evaluate(() => !localStorage.getItem('pik_huong') && !sessionStorage.getItem('pik_huong')));
+      await cam('doc'); await page.evaluate(() => document.querySelector('#displaySwitches [data-k=xoay]').click()); await cam('ngang'); check('thuong · tắt trong Cài đặt thì không tự xoay', await page.evaluate(() => innerWidth < innerHeight && !PIK_XOAY.cho)); await page.evaluate(() => document.querySelector('#displaySwitches [data-k=xoay]').click());
     }
   }
   check(`${kieu} · không lỗi trang`, !loi.length, loi); await c.close();
