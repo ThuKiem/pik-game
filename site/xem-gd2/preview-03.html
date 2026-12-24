@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIK! · Giải đấu 2.0 — Thiết kế 03</title>
+<style>
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:500;src:url('/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:500;src:url('/fonts/be-vietnam-pro-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:700;src:url('/fonts/be-vietnam-pro-vietnamese-700-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:700;src:url('/fonts/be-vietnam-pro-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:800;src:url('/fonts/be-vietnam-pro-vietnamese-800-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:800;src:url('/fonts/be-vietnam-pro-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:100 900;src:url('/fonts/exo-2-vietnamese-wght-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:100 900;src:url('/fonts/exo-2-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+:root{
+  color-scheme:dark;
+  --font-body:'Be Vietnam Pro',system-ui,sans-serif;
+  --font-head:'Exo 2','Be Vietnam Pro',system-ui,sans-serif;
+  --bg:#071124;
+  --navy-1:#0d1c38;
+  --navy-2:#14284c;
+  --navy-3:#1c3663;
+  --well:#08142a;
+  --lime:#d8f838;
+  --lime-hi:#ecff78;
+  --lime-edge:#76980d;
+  --lime-ink:#0b172e;
+  --gold:#ffd02f;
+  --gold-deep:#ff9c1a;
+  --sky:#5ccdff;
+  --ok:#3de396;
+  --danger:#ff6b72;
+  --ink:#f5f9ff;
+  --sub:#b8cbe6;
+  --muted:#839dc2;
+  --line:rgba(150,188,240,.16);
+  --line-strong:rgba(150,188,240,.30);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,0) 44%);
+  --card-bg:linear-gradient(165deg,rgba(28,51,90,.92),rgba(14,28,55,.96));
+  --card-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 14px 32px rgba(3,8,20,.42);
+  --well-shadow:inset 0 2px 7px rgba(2,7,18,.55),inset 0 0 0 1px rgba(135,175,232,.14);
+  --court-svg:url('/san/sanh-sport.svg');
+  --court-park:url('/san/park-sun.webp');
+  --gap:clamp(12px,1.8vw,18px);
+  --pad:clamp(14px,2vw,22px);
+  --radius:20px;
+  --tr:150ms cubic-bezier(.2,.8,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:500 14.5px/1.48 var(--font-body);-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;
+  background:
+    radial-gradient(ellipse 72% 46% at 50% -4%,rgba(69,132,226,.38),transparent 66%),
+    radial-gradient(ellipse 44% 32% at 88% 14%,rgba(216,248,56,.08),transparent 62%),
+    linear-gradient(180deg,rgba(9,21,46,.82) 0%,rgba(7,17,36,.95) 64%,#060e1f 100%),
+    var(--court-svg) center top/cover no-repeat;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(112deg,transparent 38%,rgba(190,226,255,.03) 38% 43%,transparent 43% 45%,rgba(190,226,255,.025) 45% 46.5%,transparent 46.5%);
+}
+
+a,button{color:inherit;text-decoration:none;font:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2.5px solid var(--gold);outline-offset:3px}
+h1,h2,h3,h4,p{margin:0}
+svg{width:20px;height:20px;flex:none;display:block}
+img{display:block;max-width:100%}
+
+/* ==================== SHELL ==================== */
+.shell{
+  width:min(100%,1120px);
+  min-height:100svh;
+  margin:0 auto;
+  padding:
+    max(14px,env(safe-area-inset-top))
+    max(var(--pad),env(safe-area-inset-right))
+    max(12px,env(safe-area-inset-bottom))
+    max(var(--pad),env(safe-area-inset-left));
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:var(--gap);
+}
+
+/* ==================== TOP BAR ==================== */
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  min-height:48px;
+}
+.topbar-l{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
+.back-btn{
+  width:44px;height:44px;flex:none;border-radius:14px;
+  display:grid;place-items:center;
+  background:var(--sheen),rgba(20,38,71,.88);
+  border:1px solid var(--line-strong);
+  box-shadow:0 6px 16px rgba(3,8,20,.34);
+  transition:transform var(--tr),border-color var(--tr),background var(--tr);
+}
+.back-btn:hover{border-color:rgba(216,248,56,.55);background:rgba(30,55,98,.95)}
+.back-btn:active{transform:translateY(1px) scale(.97)}
+
+.brand{
+  font:900 italic 26px/1 var(--font-head);
+  letter-spacing:-1.4px;
+  background:linear-gradient(180deg,#f6ff9e 0%,var(--lime) 58%,#a9dc18 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(216,248,56,.26));
+  padding-right:12px;
+  border-right:1px solid rgba(255,255,255,.18);
+  flex:none;
+}
+.page-title{
+  font:800 22px/1.15 var(--font-head);
+  letter-spacing:-.3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.user-pill{
+  display:flex;align-items:center;gap:9px;flex:none;
+  padding:4px 6px 4px 12px;
+  border-radius:999px;
+  background:rgba(11,24,49,.82);
+  border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.user-meta{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}
+.user-meta b{font-size:13.5px;font-weight:800}
+.user-meta small{font-size:11px;color:var(--ok);font-weight:700}
+.user-meta small.guest{color:var(--sky)}
+.av-wrap{position:relative;width:36px;height:36px;flex:none}
+.av-wrap img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid rgba(216,248,56,.55);background:#1b335c}
+.av-wrap::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid #0b1831}
+
+/* ==================== SEGMENTED TABS ==================== */
+.tabs-bar{display:flex;justify-content:center}
+.tabs{
+  display:flex;gap:5px;padding:5px;
+  width:min(100%,440px);
+  border-radius:16px;
+  background:var(--well);
+  box-shadow:var(--well-shadow);
+}
+.tabs a,.tabs button{
+  flex:1;min-height:44px;padding:6px 12px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:14.5px;font-weight:800;color:var(--muted);
+  transition:color var(--tr),background var(--tr),box-shadow var(--tr);
+}
+.tabs .on{
+  color:var(--ink);
+  background:var(--sheen),linear-gradient(145deg,#2b4e84,#1d3968);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(130,178,248,.45),0 6px 16px rgba(4,10,24,.35);
+}
+.tabs .on svg{color:var(--lime)}
+.tabs a:hover:not(.on),.tabs button:hover:not(.on){color:var(--ink)}
+
+/* ==================== GRID & COLUMNS ==================== */
+.grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:var(--gap);align-items:stretch}
+.grid.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:var(--gap)}
+.col > .card:only-child,.fill{flex:1}
+
+/* ==================== CARDS & SURFACES ==================== */
+.card,.hero{
+  position:relative;overflow:hidden;border-radius:var(--radius);
+  border:1px solid var(--line);
+  background:var(--sheen),var(--card-bg);
+  box-shadow:var(--card-shadow);
+}
+.card{padding:var(--pad);display:flex;flex-direction:column;gap:14px}
+.card.gold-edge{border-color:rgba(255,208,47,.42);box-shadow:inset 0 1px 0 rgba(255,232,140,.22),0 14px 32px rgba(3,8,20,.45)}
+.card.danger-edge{border-color:rgba(255,107,114,.42);box-shadow:inset 0 1px 0 rgba(255,160,165,.18),0 14px 32px rgba(3,8,20,.45)}
+.card.lime-edge{border-color:rgba(216,248,56,.40);box-shadow:inset 0 1px 0 rgba(235,255,140,.2),0 14px 32px rgba(3,8,20,.45)}
+
+.art-card{
+  padding:var(--pad);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;
+  background:
+    radial-gradient(ellipse 80% 58% at 50% 18%,rgba(66,136,228,.34),transparent 68%),
+    linear-gradient(180deg,rgba(12,30,62,.86) 0%,rgba(11,24,50,.94) 100%),
+    var(--court-svg) center/cover no-repeat;
+  border-color:rgba(130,175,238,.32);
+}
+.art-card.gold-art{
+  background:
+    radial-gradient(ellipse 78% 58% at 50% 18%,rgba(255,200,58,.24),transparent 66%),
+    linear-gradient(180deg,rgba(24,34,58,.86) 0%,rgba(11,22,46,.95) 100%),
+    var(--court-svg) center/cover no-repeat;
+  border-color:rgba(255,208,47,.42);
+}
+.art-card.danger-art{
+  background:
+    radial-gradient(ellipse 78% 58% at 50% 18%,rgba(255,107,114,.22),transparent 66%),
+    linear-gradient(180deg,rgba(36,20,44,.88) 0%,rgba(13,20,42,.96) 100%),
+    var(--court-svg) center/cover no-repeat;
+  border-color:rgba(255,107,114,.42);
+}
+
+/* ==================== TYPOGRAPHY & CHIPS ==================== */
+.kicker{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--lime);
+}
+.kicker.gold{color:var(--gold)}
+.kicker.sky{color:var(--sky)}
+.kicker.danger{color:var(--danger)}
+.h-lg{font:800 clamp(22px,2.8vw,30px)/1.18 var(--font-head);letter-spacing:-.4px}
+.h-md{font:800 clamp(18px,2.2vw,23px)/1.22 var(--font-head);letter-spacing:-.2px}
+.h-sm{font:800 16px/1.25 var(--font-body)}
+.sub{color:var(--sub);font-size:13.5px;line-height:1.5}
+.muted{color:var(--muted);font-size:12.5px}
+
+.pill{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:5px 11px;border-radius:999px;
+  font-size:11px;font-weight:800;letter-spacing:.45px;text-transform:uppercase;
+  background:rgba(8,20,42,.82);border:1px solid var(--line-strong);color:var(--sub);
+  white-space:nowrap;
+}
+.pill svg{width:14px;height:14px}
+.pill.lime{color:var(--lime);border-color:rgba(216,248,56,.42);background:rgba(16,32,28,.85)}
+.pill.gold{color:var(--gold);border-color:rgba(255,208,47,.44);background:rgba(38,29,12,.84)}
+.pill.ok{color:var(--ok);border-color:rgba(61,227,150,.42);background:rgba(11,38,34,.85)}
+.pill.sky{color:var(--sky);border-color:rgba(92,205,255,.42);background:rgba(11,32,54,.85)}
+.pill.danger{color:var(--danger);border-color:rgba(255,107,114,.45);background:rgba(48,16,28,.86)}
+.pill.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;flex:none}
+.pill.pulse::before{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+@media(prefers-reduced-motion:reduce){.pill.pulse::before{animation:none}}
+
+.meta-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.meta-chips.left{justify-content:flex-start}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  color:#dce9ff;background:rgba(8,20,42,.66);border:1px solid rgba(160,198,250,.22);
+}
+.chip svg{width:13px;height:13px;color:var(--sky)}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.row.nowrap{flex-wrap:nowrap}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.push{margin-top:auto}
+
+/* ==================== HERO ARENA STAGE ==================== */
+.hero{
+  display:flex;flex-direction:column;text-align:center;isolation:isolate;
+  background:
+    radial-gradient(ellipse 88% 52% at 50% 10%,rgba(68,148,246,.36),transparent 62%),
+    linear-gradient(180deg,rgba(9,28,60,.90) 0%,rgba(19,58,110,.55) 40%,rgba(14,32,64,.82) 72%,#0d1e3e 92%),
+    var(--court-svg) center 54%/cover no-repeat;
+  border-color:rgba(122,174,242,.42);
+}
+.hero.gold-stage{
+  background:
+    radial-gradient(ellipse 86% 58% at 50% 18%,rgba(255,204,54,.30),transparent 62%),
+    linear-gradient(180deg,rgba(26,32,54,.88) 0%,rgba(28,50,86,.58) 42%,rgba(13,26,52,.90) 76%,#0c1a36 94%),
+    var(--court-svg) center 54%/cover no-repeat;
+  border-color:rgba(255,208,47,.52);
+}
+.hero::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 38%,rgba(210,238,255,.06) 38% 45%,transparent 45% 47%,rgba(210,238,255,.05) 47% 49%,transparent 49%);
+}
+.hero-top{padding:var(--pad) var(--pad) 0;display:flex;flex-direction:column;align-items:center;gap:7px}
+.hero-top h2{font:900 clamp(23px,3vw,32px)/1.12 var(--font-head);letter-spacing:-.5px;text-shadow:0 3px 12px rgba(4,12,30,.7)}
+
+.arena{
+  flex:1;position:relative;min-height:clamp(224px,28vh,306px);
+  margin-top:6px;display:flex;align-items:flex-end;justify-content:space-evenly;
+  padding:0 8px;isolation:isolate;
+}
+.arena::after{
+  content:"";position:absolute;inset:56% 0 0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,rgba(13,30,62,.86) 72%,#0d1e3e 100%);
+}
+.hero.gold-stage .arena::after{
+  background:linear-gradient(180deg,transparent 0%,rgba(12,26,54,.84) 72%,#0c1a36 100%);
+}
+.fighter{
+  position:relative;width:46%;height:100%;min-height:inherit;
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;
+}
+.fighter img{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:min(100%,248px);height:100%;
+  object-fit:cover;object-position:50% 6%;
+  mask-image:linear-gradient(#000 72%,transparent 98%);
+  filter:drop-shadow(0 6px 14px rgba(5,12,28,.6));
+}
+.fighter.solo{width:84%}
+.fighter.solo img{
+  width:min(100%,340px);object-fit:contain;object-position:50% 35%;
+  transform:translateX(-50%) scale(1.1);transform-origin:center bottom;
+  mask-image:linear-gradient(#000 84%,transparent 100%);
+}
+.nameplate{
+  position:relative;z-index:2;
+  display:inline-flex;flex-direction:column;align-items:center;
+  padding:5px 14px;border-radius:12px;max-width:100%;
+  background:rgba(8,20,42,.78);backdrop-filter:blur(6px);
+  border:1px solid rgba(155,196,248,.26);
+  box-shadow:0 4px 12px rgba(2,8,20,.45);
+}
+.nameplate b{font:800 15.5px/1.15 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.nameplate small{font-size:11px;font-weight:700;color:var(--sub);margin-top:1px}
+.nameplate.me{border-color:rgba(216,248,56,.45)}
+.nameplate.me small{color:var(--lime)}
+
+.vs-badge{
+  position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);z-index:3;
+  width:56px;height:56px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#38496e,#0d1b38 72%);
+  border:2px solid rgba(255,208,47,.75);
+  box-shadow:0 0 0 5px rgba(255,208,47,.14),0 8px 20px rgba(3,8,20,.65);
+}
+.vs-badge span{
+  font:900 italic 22px/1 var(--font-head);letter-spacing:-1px;
+  background:linear-gradient(180deg,#fff7bf,var(--gold) 58%,var(--gold-deep));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  transform:translateX(-1px);
+}
+
+.hero-foot{
+  position:relative;z-index:2;
+  padding:8px var(--pad) var(--pad);
+  background:#0d1e3e;display:flex;flex-direction:column;gap:10px;
+}
+.hero.gold-stage .hero-foot{background:#0c1a36}
+
+/* ==================== BUTTONS ==================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:10px 16px;border-radius:14px;width:100%;
+  font-size:14.5px;font-weight:800;text-align:center;line-height:1.25;
+  background:var(--sheen),linear-gradient(160deg,#294879,#1d3660);
+  border:1px solid rgba(145,186,244,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(3,8,20,.28);
+  transition:transform var(--tr),filter var(--tr),border-color var(--tr),box-shadow var(--tr);
+}
+.btn:hover{filter:brightness(1.1);border-color:rgba(170,206,255,.52)}
+.btn:active{transform:translateY(1.5px)}
+
+.btn.primary{
+  min-height:52px;font-size:16px;font-weight:800;color:var(--lime-ink);
+  background:linear-gradient(180deg,var(--lime-hi) 0%,var(--lime) 54%,#bce619 100%);
+  border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.78),0 4px 0 var(--lime-edge),0 10px 24px rgba(216,248,56,.24);
+  margin-bottom:4px;
+}
+.btn.primary:hover{filter:brightness(1.04);box-shadow:inset 0 1px 0 rgba(255,255,255,.88),0 4px 0 var(--lime-edge),0 12px 28px rgba(216,248,56,.34)}
+.btn.primary:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 0 var(--lime-edge),0 4px 12px rgba(216,248,56,.2)}
+
+.btn.ghost{
+  background:rgba(9,22,46,.56);border:1px solid var(--line-strong);box-shadow:none;color:var(--sub);
+}
+.btn.ghost:hover{color:var(--ink);border-color:rgba(165,204,252,.5)}
+.btn.danger{
+  background:rgba(70,20,34,.66);border:1px solid rgba(255,107,114,.46);color:#ffd0d4;box-shadow:none;
+}
+.btn.danger:hover{background:rgba(94,24,42,.82);border-color:var(--danger)}
+
+.btn.sm{min-height:44px;padding:8px 12px;font-size:13.5px;border-radius:12px}
+
+.textlink{
+  display:inline-flex;align-items:center;gap:4px;min-height:44px;
+  font-size:13px;font-weight:800;color:var(--lime);white-space:nowrap;
+  transition:opacity var(--tr);
+}
+.textlink:hover{opacity:.85}
+.textlink svg{width:16px;height:16px}
+.textlink.sky{color:var(--sky)}
+
+/* ==================== QUICK TILES ==================== */
+.tile{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 14px;min-height:66px;border-radius:18px;
+  background:var(--sheen),var(--card-bg);
+  border:1px solid var(--line);
+  box-shadow:var(--card-shadow);
+  transition:transform var(--tr),border-color var(--tr),filter var(--tr);
+}
+.tile:hover{border-color:rgba(216,248,56,.46);filter:brightness(1.07)}
+.tile:active{transform:translateY(1px)}
+.tile-ic{
+  width:42px;height:42px;flex:none;border-radius:13px;
+  display:grid;place-items:center;
+  background:rgba(216,248,56,.14);color:var(--lime);
+  border:1px solid rgba(216,248,56,.28);
+}
+.tile.sky .tile-ic{background:rgba(92,205,255,.14);color:var(--sky);border-color:rgba(92,205,255,.30)}
+.tile.sky:hover{border-color:rgba(92,205,255,.5)}
+.tile-txt{display:flex;flex-direction:column;min-width:0}
+.tile-txt b{font-size:15px;font-weight:800;line-height:1.2}
+.tile-txt small{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ==================== PLAYER ROWS & WELLS ==================== */
+.well{
+  padding:13px 14px;border-radius:14px;text-align:left;
+  background:var(--well);box-shadow:var(--well-shadow);
+}
+.well.warn{background:rgba(46,32,12,.72);box-shadow:inset 0 0 0 1px rgba(255,208,47,.34)}
+.well.danger{background:rgba(48,16,26,.76);box-shadow:inset 0 0 0 1px rgba(255,107,114,.38)}
+.well.ok{background:rgba(12,42,36,.72);box-shadow:inset 0 0 0 1px rgba(61,227,150,.34)}
+
+.fair-bar{
+  display:flex;align-items:center;gap:9px;text-align:left;width:100%;
+  padding:10px 12px;border-radius:12px;
+  background:rgba(12,32,58,.72);border:1px solid rgba(120,170,236,.20);
+  font-size:12.5px;color:var(--sub);
+}
+.fair-bar svg{width:18px;height:18px;color:var(--lime);flex:none}
+
+.plist{display:flex;flex-direction:column}
+.prow{
+  display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 4px;
+}
+.prow + .prow{border-top:1px solid var(--line)}
+.prow.me-row{
+  margin:0 -6px;padding:8px 10px;border-radius:12px;
+  background:rgba(216,248,56,.08);
+  box-shadow:inset 3px 0 0 var(--lime);
+}
+.prow.me-row + .prow{border-top-color:transparent}
+.prow img{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:1.5px solid rgba(155,194,248,.42);background:#1b335c}
+.prow-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.prow-info b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow-info small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow-r{flex:none;display:flex;align-items:center;gap:8px}
+.score-num{font:900 22px/1 var(--font-head);font-variant-numeric:tabular-nums;color:var(--muted)}
+.score-num.win{color:var(--lime)}
+
+.empty-seat{
+  display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 4px;
+  border-top:1px solid var(--line);color:var(--muted);
+}
+.empty-seat .seat-ic{
+  width:40px;height:40px;border-radius:50%;flex:none;
+  display:grid;place-items:center;
+  border:1.5px dashed rgba(145,184,238,.42);background:rgba(8,20,42,.55);color:var(--sky);
+}
+.empty-seat b{font-size:14px;font-weight:700;color:var(--sub);display:block}
+.empty-seat small{font-size:12px;color:var(--muted)}
+
+.hlink{
+  display:flex;align-items:center;gap:11px;min-height:56px;padding:8px 6px;border-radius:12px;
+  transition:background var(--tr);
+}
+.hlink + .hlink{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+.hlink:hover{background:rgba(120,172,244,.1)}
+.hlink img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;border:1.5px solid rgba(255,208,47,.5)}
+.hlink > span{flex:1;min-width:0}
+.hlink b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hlink small{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hlink svg{width:18px;height:18px;color:var(--gold);flex:none}
+
+/* ==================== PROGRESS DOTS & STEPS ==================== */
+.seg-bar{display:flex;gap:6px}
+.seg-bar i{flex:1;height:7px;border-radius:99px;background:rgba(130,170,226,.22);overflow:hidden}
+.seg-bar i.on{background:linear-gradient(90deg,#aef228,var(--lime));box-shadow:0 0 10px rgba(216,248,56,.32)}
+.seg-bar i.gold{background:linear-gradient(90deg,var(--gold),var(--gold-deep));box-shadow:0 0 10px rgba(255,208,47,.32)}
+
+.steps-list{display:flex;flex-direction:column;gap:10px}
+.step-item{display:flex;align-items:center;gap:12px}
+.step-num{
+  width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;
+  font:900 13px/1 var(--font-head);color:var(--lime);
+  background:rgba(216,248,56,.12);border:1px solid rgba(216,248,56,.32);
+}
+.step-item b{font-size:14px;font-weight:800;display:block}
+.step-item small{font-size:12px;color:var(--muted)}
+
+/* ==================== CODE BOXES ==================== */
+.code-boxes{display:flex;justify-content:center;gap:clamp(5px,1.2vw,9px);width:100%}
+.code-ch{
+  width:clamp(38px,11vw,50px);height:clamp(48px,13vw,60px);
+  border-radius:14px;display:grid;place-items:center;
+  font:900 clamp(22px,5vw,28px)/1 var(--font-head);
+  color:var(--gold);
+  background:var(--well);
+  border:1.5px solid rgba(255,208,47,.46);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 6px 14px rgba(255,208,47,.10);
+}
+.code-boxes.danger .code-ch{color:var(--danger);border-color:rgba(255,107,114,.55);box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 6px 14px rgba(255,107,114,.12)}
+.code-boxes.muted-code .code-ch{color:var(--sub);border-color:var(--line-strong);box-shadow:var(--well-shadow)}
+
+/* ==================== FORM CONTROLS & CHOICES ==================== */
+.kv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kv-box{
+  padding:10px 12px;border-radius:13px;background:rgba(8,20,42,.66);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:2px;
+}
+.kv-box small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.kv-box b{font-size:14.5px;font-weight:800}
+
+.rule-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+  padding:13px 14px;border-radius:14px;min-height:84px;width:100%;
+  background:rgba(9,22,46,.74);border:1.5px solid var(--line-strong);
+  transition:border-color var(--tr),background var(--tr),box-shadow var(--tr);
+}
+.rule-card:hover{border-color:rgba(170,206,255,.55)}
+.rule-card.on{
+  background:linear-gradient(155deg,rgba(44,72,42,.56),rgba(15,34,46,.92));
+  border-color:var(--lime);
+  box-shadow:inset 0 1px 0 rgba(235,255,150,.22),0 0 0 1px rgba(216,248,56,.24),0 8px 20px rgba(0,0,0,.28);
+}
+.rule-card .rc-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px}
+.rule-card b{font-size:15px;font-weight:800}
+.rule-card.on b{color:var(--lime)}
+.rule-card small{font-size:12px;color:var(--sub);line-height:1.38}
+
+.choice-pills{display:flex;flex-wrap:wrap;gap:8px}
+.cpill{
+  min-height:44px;padding:8px 14px;border-radius:12px;flex:1 1 auto;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  font-size:13.5px;font-weight:800;color:var(--sub);
+  background:rgba(8,20,42,.74);border:1px solid var(--line-strong);
+  transition:all var(--tr);
+}
+.cpill:hover{color:var(--ink);border-color:rgba(165,204,252,.5)}
+.cpill.on{background:rgba(216,248,56,.16);color:var(--lime);border-color:var(--lime);box-shadow:0 0 14px rgba(216,248,56,.12)}
+
+.court-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.court-pick{
+  position:relative;overflow:hidden;border-radius:13px;min-height:68px;
+  display:flex;align-items:flex-end;padding:7px 8px;text-align:left;
+  border:1.5px solid var(--line-strong);background:#0c1c38;
+}
+.court-pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62;transition:opacity var(--tr),transform var(--tr)}
+.court-pick::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,rgba(6,14,30,.88) 100%)}
+.court-pick span{position:relative;z-index:1;font-size:12px;font-weight:800;line-height:1.15}
+.court-pick.on{border-color:var(--lime);box-shadow:0 0 0 1px rgba(216,248,56,.4)}
+.court-pick.on img{opacity:.88}
+.court-pick.on span{color:var(--lime)}
+
+.court-banner{
+  position:relative;overflow:hidden;border-radius:14px;min-height:82px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+  padding:12px 14px;border:1px solid var(--line-strong);
+}
+.court-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.52}
+.court-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,18,38,.92) 0%,rgba(8,18,38,.55) 60%,rgba(8,18,38,.82) 100%)}
+.court-banner > *{position:relative;z-index:1}
+
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:11px 13px;border-radius:13px;background:rgba(8,20,42,.7);border:1px solid var(--line);
+  width:100%;text-align:left;min-height:54px;
+}
+.switch{
+  width:46px;height:26px;border-radius:99px;flex:none;position:relative;
+  background:#2a4066;border:1px solid var(--line-strong);transition:background var(--tr);
+}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+  background:#d5e4fa;transition:transform var(--tr),background var(--tr);
+}
+.toggle-row.on .switch{background:var(--lime);border-color:var(--lime)}
+.toggle-row.on .switch::after{transform:translateX(20px);background:#0c1a34}
+
+/* ==================== BRACKET VISUALIZATION ==================== */
+.bracket-wrap{overflow-x:auto;padding-bottom:2px}
+.bracket{
+  display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);align-items:center;
+  min-width:0;
+}
+.b-col{display:flex;flex-direction:column;gap:16px}
+.b-conn{position:relative;height:100%;min-height:146px}
+.b-conn::before{
+  content:"";position:absolute;top:24%;bottom:24%;left:0;width:13px;
+  border:2px solid rgba(128,172,232,.55);border-left:0;border-radius:0 8px 8px 0;
+}
+.b-conn::after{
+  content:"";position:absolute;top:50%;left:13px;right:0;height:2px;
+  background:rgba(128,172,232,.55);
+}
+.b-node{
+  border-radius:14px;background:var(--well);border:1px solid var(--line-strong);
+  overflow:hidden;box-shadow:0 6px 14px rgba(3,8,20,.28);
+}
+.b-node.live{border-color:rgba(216,248,56,.62);box-shadow:0 0 0 1px rgba(216,248,56,.2),0 8px 18px rgba(3,8,20,.35)}
+.b-node.final{border-color:rgba(255,208,47,.58);box-shadow:0 0 0 1px rgba(255,208,47,.2),0 8px 18px rgba(3,8,20,.35)}
+.b-row{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:13.5px}
+.b-row + .b-row{border-top:1px solid var(--line)}
+.b-row img{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(155,194,248,.4)}
+.b-row .b-tbd{width:24px;height:24px;border-radius:50%;flex:none;border:1px dashed var(--muted);display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.b-row span{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-row strong{font:900 15px/1 var(--font-head);font-variant-numeric:tabular-nums;color:var(--muted)}
+.b-row.win span{color:var(--ink);font-weight:800}
+.b-row.win strong{color:var(--lime)}
+.b-row.me span{color:var(--lime)}
+
+/* ==================== STANDINGS TABLE & PODIUM ==================== */
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:8px 5px;border-bottom:1px solid var(--line-strong);text-align:center}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:10px 5px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+tr.me-tr td{background:rgba(216,248,56,.07)}
+tr.cut-tr td{border-bottom:2px dashed rgba(61,227,150,.55)}
+.rank-b{
+  display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;
+  font:900 12px/1 var(--font-head);background:rgba(130,170,226,.16);color:var(--sub);
+}
+.rank-b.r1{background:linear-gradient(150deg,#ffe46b,#f59e0b);color:#2d1800}
+.rank-b.r2{background:linear-gradient(150deg,#e4eefc,#9eb3cf);color:#0f1d35}
+.rank-b.r3{background:linear-gradient(150deg,#efb07c,#b45b22);color:#2c1202}
+.t-player{display:flex;align-items:center;gap:8px;min-width:0}
+.t-player img{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;border:1px solid rgba(155,194,248,.4)}
+.t-player b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diff-pos{color:var(--ok);font-weight:800}
+.diff-neg{color:var(--muted);font-weight:700}
+
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;padding-top:4px}
+.pod-col{
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+  padding:12px 8px;border-radius:14px;background:rgba(8,20,42,.7);border:1px solid var(--line);
+}
+.pod-col.p1{background:linear-gradient(180deg,rgba(255,208,47,.18),rgba(10,22,46,.88));border-color:rgba(255,208,47,.52);padding-top:16px}
+.pod-col img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(180,210,248,.5)}
+.pod-col.p1 img{width:52px;height:52px;border-color:var(--gold);box-shadow:0 0 16px rgba(255,208,47,.35)}
+.pod-col b{font-size:13.5px;font-weight:800}
+.pod-col small{font-size:11.5px;color:var(--sub)}
+
+/* ==================== LIVE SCOREBOARD & DISPUTE ==================== */
+.scoreboard{
+  width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;
+  padding:16px 14px;border-radius:18px;
+  background:rgba(7,17,36,.84);border:1px solid var(--line-strong);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.45);
+}
+.sb-side{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sb-side img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid rgba(155,194,248,.48)}
+.sb-side.lead img{border-color:var(--lime);box-shadow:0 0 14px rgba(216,248,56,.26)}
+.sb-side b{font-size:14.5px;font-weight:800}
+.sb-side small{font-size:11px;color:var(--lime);font-weight:700}
+.sb-mid{display:flex;flex-direction:column;align-items:center;gap:4px}
+.sb-score{font:900 clamp(28px,5vw,40px)/1 var(--font-head);letter-spacing:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.sb-score em{font-style:normal;color:var(--lime)}
+
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.report-box{
+  padding:12px;border-radius:14px;background:var(--well);border:1px solid rgba(255,208,47,.36);
+  display:flex;flex-direction:column;gap:8px;
+}
+.report-box.alt{border-color:rgba(255,107,114,.42)}
+.report-head{display:flex;align-items:center;gap:8px}
+.report-head img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.report-head b{font-size:13px;font-weight:800}
+.report-score{font:900 24px/1 var(--font-head);color:var(--gold);text-align:center;font-variant-numeric:tabular-nums}
+.report-box.alt .report-score{color:var(--danger)}
+
+/* ==================== CUP TIERS & MILESTONES ==================== */
+.tier-list{display:flex;flex-direction:column;gap:9px}
+.tier-card{
+  display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:15px;width:100%;text-align:left;
+  background:rgba(8,20,42,.76);border:1.5px solid var(--line);
+  transition:border-color var(--tr),background var(--tr);
+}
+.tier-card:hover{border-color:var(--line-strong)}
+.tier-card.on{border-color:var(--gold);background:linear-gradient(120deg,rgba(255,208,47,.14),rgba(13,28,56,.92))}
+.medal{
+  width:52px;height:42px;border-radius:12px;flex:none;display:grid;place-items:center;
+  font:900 12px/1 var(--font-head);letter-spacing:.4px;
+}
+.medal.bronze{background:linear-gradient(145deg,#e7a56e,#9c4d19);color:#2a1102;box-shadow:0 4px 12px rgba(180,91,34,.35)}
+.medal.silver{background:linear-gradient(145deg,#eef5ff,#8ea5c4);color:#0f1d35;box-shadow:0 4px 12px rgba(158,179,207,.35)}
+.medal.gold{background:linear-gradient(145deg,#ffe978,#ee920e);color:#301900;box-shadow:0 4px 12px rgba(245,158,11,.38)}
+.medal.pro{background:linear-gradient(145deg,#4f6b99,#1f3154);color:var(--gold);border:1px solid rgba(255,208,47,.42)}
+.tier-txt{flex:1;min-width:0}
+.tier-txt b{display:block;font-size:15px;font-weight:800}
+.tier-txt small{display:block;font-size:12px;color:var(--muted)}
+
+.cup-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+.ct-step{
+  padding:8px 4px;border-radius:11px;text-align:center;
+  background:rgba(8,20,42,.76);border:1px solid var(--line);
+  font-size:11px;font-weight:800;color:var(--muted);
+}
+.ct-step.done{border-color:rgba(61,227,150,.45);color:var(--ok);background:rgba(14,44,38,.72)}
+.ct-step.cur{border-color:var(--lime);color:var(--lime);background:rgba(36,56,28,.75);box-shadow:0 0 12px rgba(216,248,56,.16)}
+
+/* ==================== TROPHY ART ==================== */
+.trophy-orb{
+  width:104px;height:104px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(255,208,47,.26) 0%,rgba(255,208,47,.06) 54%,transparent 72%);
+  border:1px solid rgba(255,208,47,.28);
+  box-shadow:0 0 36px rgba(255,190,34,.22);
+}
+.trophy-orb svg{width:70px;height:70px;filter:drop-shadow(0 6px 12px rgba(235,140,12,.45))}
+
+/* ==================== FOOTER / PROTOTYPE BAR ==================== */
+.footbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;
+  padding-top:4px;border-top:1px solid rgba(150,188,240,.10);
+  font-size:12px;color:var(--muted);
+}
+.foot-nav{display:flex;align-items:center;gap:6px}
+.foot-btn{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border-radius:11px;
+  font-size:12.5px;font-weight:800;color:var(--sub);
+  background:rgba(12,26,52,.65);border:1px solid var(--line);
+  transition:border-color var(--tr),color var(--tr);
+}
+.foot-btn:hover{color:var(--ink);border-color:var(--line-strong)}
+.foot-btn.accent{color:var(--lime);border-color:rgba(216,248,56,.34)}
+.foot-btn svg{width:15px;height:15px}
+
+/* ==================== MENU CATALOG ==================== */
+.menu-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.menu-list{display:flex;flex-direction:column;gap:7px}
+.menu-item{
+  display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 11px;border-radius:12px;
+  background:rgba(8,20,42,.72);border:1px solid var(--line);font-size:13.5px;font-weight:700;
+  transition:border-color var(--tr),background var(--tr);
+}
+.menu-item:hover{border-color:rgba(216,248,56,.46);background:rgba(20,42,78,.86)}
+.menu-item em{font:900 12px/1 var(--font-head);color:var(--lime);min-width:22px;flex:none}
+.menu-item > span{flex:1;min-width:0}
+.menu-item small{margin-left:8px;font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;flex:none}
+
+/* ==================== RESPONSIVE: LARGE DESKTOP ==================== */
+@media(min-width:1440px) and (min-height:900px){
+  .shell{width:min(86vw,1220px)}
+  .arena{min-height:330px}
+}
+
+/* ==================== RESPONSIVE: TABLET / MID WIDTH ==================== */
+@media(max-width:860px){
+  .grid,.grid.even{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+  .tile{padding:11px 10px;gap:9px}
+  .tile-ic{width:36px;height:36px}
+  .tile-txt b{font-size:14px}
+  .tile-txt small{display:none}
+}
+
+/* ==================== RESPONSIVE: PORTRAIT / NARROW ==================== */
+@media(max-width:719px) and (orientation:portrait),(max-width:599px){
+  .shell{max-width:520px;justify-content:flex-start}
+  .grid,.grid.even{grid-template-columns:minmax(0,1fr)}
+  .brand,.user-meta{display:none}
+  .user-pill{padding:3px;border-radius:50%}
+  .tabs{width:100%}
+  .arena{min-height:clamp(176px,48vw,236px)}
+  .hero-top{padding:16px 14px 0;gap:5px}
+  .hero-foot{padding:8px 14px 16px}
+  .vs-badge{width:48px;height:48px}
+  .vs-badge span{font-size:19px}
+  .tile{justify-content:center;min-height:58px}
+  .tile-txt small{display:none}
+  .report-grid{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ==================== RESPONSIVE: ULTRA-NARROW (280-360px) ==================== */
+@media(max-width:360px){
+  :root{--gap:10px;--pad:11px;--radius:16px}
+  .page-title{font-size:18px}
+  .tabs a,.tabs button{font-size:12.5px;gap:5px;padding:6px 6px}
+  .tabs svg{width:16px;height:16px}
+  .arena{min-height:152px}
+  .nameplate{padding:4px 9px}
+  .nameplate b{font-size:13.5px}
+  .vs-badge{width:40px;height:40px}
+  .vs-badge span{font-size:16px}
+  .btn{font-size:13.5px;padding:8px 10px}
+  .btn.primary{font-size:15px}
+  .tile-ic{width:30px;height:30px;border-radius:9px}
+  .tile-ic svg{width:16px;height:16px}
+  .tile-txt b{font-size:13px}
+  .bracket{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr)}
+  .b-conn::before{width:8px}
+  .b-conn::after{left:8px}
+  .b-row{padding:7px 6px;gap:5px;font-size:12px}
+  .b-row img,.b-row .b-tbd{width:20px;height:20px}
+  .podium{gap:5px}
+  .pod-col{padding:8px 4px}
+  .pod-col img{width:34px;height:34px}
+  .pod-col.p1 img{width:40px;height:40px}
+  .sb-side img{width:40px;height:40px}
+  .sb-score{font-size:24px}
+  .court-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kv-grid{grid-template-columns:minmax(0,1fr)}
+  .foot-meta{display:none}
+}
+@media(max-width:310px){
+  .user-pill,.tabs svg,.tile-ic{display:none}
+  .code-ch{width:34px;height:44px;font-size:19px;border-radius:10px}
+  .cup-track{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ==================== RESPONSIVE: COMPACT LANDSCAPE (480px+, h<=550px) ==================== */
+@media(orientation:landscape) and (max-height:550px) and (min-width:480px){
+  :root{--gap:7px;--pad:11px;--radius:14px}
+  .shell{
+    max-width:1080px;justify-content:flex-start;
+    padding-top:max(6px,env(safe-area-inset-top));
+    padding-bottom:max(4px,env(safe-area-inset-bottom));
+  }
+  .shell.has-tabs{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    grid-template-rows:auto 1fr auto;
+    align-content:start;
+  }
+  .shell.has-tabs .topbar{grid-column:1;min-height:44px}
+  .shell.has-tabs .tabs-bar{grid-column:2;justify-content:flex-end;align-items:center}
+  .shell.has-tabs .brand,.shell.has-tabs .user-pill{display:none}
+  .shell.has-tabs .grid,.shell.has-tabs .footbar{grid-column:1 / -1}
+  .topbar{min-height:44px}
+  .brand{font-size:20px;padding-right:10px}
+  .page-title{font-size:17px}
+  .user-meta{display:none}
+  .user-pill{padding:2px}
+  .av-wrap{width:32px;height:32px}
+  .tabs{width:min(100%,350px);padding:3px}
+  .tabs a,.tabs button{min-height:44px;font-size:12.5px;padding:4px 8px;gap:5px}
+  .grid,.grid.even{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+  .card,.art-card{gap:7px;padding:10px 12px}
+  .hero-top{padding:8px 12px 0;gap:4px}
+  .hero-top h2{font-size:19px}
+  .arena{min-height:110px;margin-top:2px}
+  .fighter img{width:min(100%,150px);object-position:50% 4%}
+  .fighter.solo img{width:min(100%,180px);transform:translateX(-50%) scale(1.04)}
+  .nameplate{padding:2px 9px}
+  .nameplate b{font-size:12.5px}
+  .nameplate small{font-size:10px}
+  .vs-badge{width:36px;height:36px;top:40%}
+  .vs-badge span{font-size:14px}
+  .hero-foot{padding:5px 12px 9px;gap:5px}
+  .btn{min-height:44px;padding:6px 12px;font-size:13px}
+  .btn.primary{min-height:44px;font-size:14px;margin-bottom:3px}
+  .tile{min-height:46px;padding:6px 10px;gap:8px}
+  .tile-ic{width:28px;height:28px;border-radius:8px}
+  .tile-ic svg{width:15px;height:15px}
+  .tile-txt b{font-size:13px}
+  .tile-txt small{display:none}
+  .prow,.empty-seat{min-height:40px;padding:4px 2px}
+  .hlink{min-height:44px;padding:4px 2px}
+  .prow img,.hlink img,.empty-seat .seat-ic{width:30px;height:30px}
+  .h-lg{font-size:18px}
+  .h-md{font-size:16px}
+  .sub{font-size:12px;line-height:1.4}
+  .fair-bar{padding:7px 10px;font-size:11.5px}
+  .trophy-orb{width:64px;height:64px}
+  .trophy-orb svg{width:44px;height:44px}
+  .code-ch{width:36px;height:44px;font-size:19px}
+  .scoreboard{padding:9px}
+  .sb-side img{width:36px;height:36px}
+  .sb-score{font-size:24px}
+  .recent-hide-land{display:none}
+  .footbar{padding-top:2px}
+}
+@media(orientation:landscape) and (max-height:550px) and (max-width:640px){
+  .tabs svg,.tile-ic{display:none}
+  .tabs a,.tabs button{font-size:11.5px;padding:4px 5px}
+  .page-title{font-size:15.5px}
+  .chip{font-size:10.5px;padding:2px 7px}
+  .meta-chips .chip:nth-child(n+4){display:none}
+}
+</style>
+</head>
+<body>
+<main id="app" class="shell"></main>
+<script>
+// Thiết kế 03 · Mẫu giao diện tương tác tĩnh (dữ liệu minh họa). Không gọi API, không lưu tài khoản hay điểm thật.
+const ICONS={
+  back:'M19 12H5m6-7-7 7 7 7',
+  right:'M5 12h14m-6-6 6 6-6 6',
+  next:'M9 6l6 6-6 6',
+  prev:'M15 6l-6 6 6 6',
+  group:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  cup:'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z',
+  plus:'M12 5v14M5 12h14',
+  hash:'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  tree:'M3 5h6v5H3zM3 14h6v5H3zM9 7.5h4v9H9M13 12h8',
+  check:'M5 13l4 4L19 7',
+  shield:'M12 2 4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3Zm-3 10 2 2 4-4',
+  share:'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13',
+  copy:'M9 9h11v11H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+  clock:'M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
+  repeat:'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
+  alert:'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01',
+  lock:'M7 11V7a5 5 0 0 1 10 0v4M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Z',
+  wifiOff:'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.8a10 10 0 0 1 5.1-2.5M15.3 10.6a10 10 0 0 1 3.7 2.2M12 20h.01',
+  crown:'M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10Z',
+  sliders:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+  pin:'M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Zm0-8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'
+};
+const ic=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[k]}"/></svg>`;
+
+const AV={
+  moon:'/av/moon.png',lan:'/av/lan.png',su:'/av/su.png',
+  minh:'/av/minh.png',truu:'/av/truu.png',lyn:'/av/lyn.png',
+  ian:'/av/ian.png',kens:'/av/kens.png'
+};
+const FULL={
+  moon:'/full/moon.webp',lan:'/full/lan.webp',su:'/full/su.webp',
+  minh:'/full/minh.webp',moonWin:'/san/wt-thang-moon.png'
+};
+const COURT={
+  park:'/courts/park.jpg',ciputra:'/courts/ciputra.jpg',
+  lantern:'/courts/lantern.jpg',hall:'/courts/hall.jpg'
+};
+const NAME={moon:'Moon',lan:'Lan',su:'Su',minh:'Minh',truu:'Trung',lyn:'Lynh',ian:'Ian',kens:'Kens'};
+
+// Interactive mock state (chỉ thay đổi trên bộ nhớ khi bấm thử trong mẫu, không lưu máy chủ)
+const UI={
+  nameIdx:0,
+  names:['Cúp cuối tuần','Kèo thứ Sáu','Giải sân Công viên'],
+  fmt:'ko',
+  size:4,
+  dbl:false,
+  court:'park',
+  bots:false,
+  cupDbl:true,
+  cupTier:'mid',
+  groupTab:'A',
+  b8Round:'all',
+  copied:false
+};
+
+const TROPHY_SVG=`<div class="trophy-orb"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M23 16H9q-1 23 20 22M57 16h14q1 23-20 22" fill="none" stroke="#f5a623" stroke-width="6" stroke-linecap="round"/><path fill="#ffb41a" d="M34 42h12v17l11 5v5H23v-5l11-5z"/><path fill="#ffe156" d="M18 9h44q0 42-22 42T18 9"/><path fill="#ffad12" d="M40 9h22q0 42-22 42z"/><path fill="#fff8c4" d="M40 16l3.8 8.3 9.2 1-7 6.5 2 9.2L40 36l-8 5 2-9.2-7-6.5 9.2-1z"/><rect x="20" y="67" width="40" height="6" rx="3" fill="#c96b06"/></svg></div>`;
+
+const lnk=(id,html,cls='')=>`<a class="${cls}" href="#${id}">${html}</a>`;
+const btn=(id,html,cls='')=>lnk(id,html,`btn ${cls}`.trim());
+const cta=(id,label)=>btn(id,`${label}${ic('right')}`,'primary');
+const fairBar=()=>`<div class="fair-bar">${ic('shield')}<span><b>Đấu công bằng:</b> Trang bị chỉ hiển thị ngoại hình, tắt cộng chỉ số cho cả hai bên.</span></div>`;
+const codeBoxes=(str,cls='')=>`<div class="code-boxes ${cls}" aria-label="Mã giải ${str}">${[...str].map(c=>`<span class="code-ch">${c}</span>`).join('')}</div>`;
+
+const prow=(k,rightHtml='',sub='',alias='',me=false)=>`
+  <div class="prow${me?' me-row':''}">
+    <img src="${AV[k]}" alt="">
+    <div class="prow-info"><b>${alias||NAME[k]}</b>${sub?`<small>${sub}</small>`:''}</div>
+    <div class="prow-r">${rightHtml}</div>
+  </div>`;
+
+const scoreRow=(k,pts,win=false,sub='')=>prow(k,`<strong class="score-num${win?' win':''}">${pts}</strong>`,sub);
+
+function heroStage({badge,badgeCls='lime dot pulse',title,chips=[],rival='lan',foot='',gold=false,soloWin=false}){
+  const fighterA=soloWin
+    ? `<div class="fighter solo"><img src="${FULL.moonWin}" alt="Moon nâng cúp vô địch"><div class="nameplate me"><b>Moon</b><small>Nhà vô địch</small></div></div>`
+    : `<div class="fighter"><img src="${FULL.moon}" alt="Moon"><div class="nameplate me"><b>Moon</b><small>Bạn</small></div></div>`;
+  const fighterB=rival
+    ? `<div class="vs-badge" aria-hidden="true"><span>VS</span></div><div class="fighter"><img src="${FULL[rival]}" alt="${NAME[rival]}"><div class="nameplate"><b>${NAME[rival]}</b><small>Đối thủ</small></div></div>`
+    : '';
+  return `
+  <section class="hero${gold?' gold-stage':''}">
+    <div class="hero-top">
+      <span class="pill ${badgeCls}">${badge}</span>
+      <h2>${title}</h2>
+      ${chips.length?`<div class="meta-chips">${chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>`:''}
+    </div>
+    <div class="arena">${fighterA}${fighterB}</div>
+    <div class="hero-foot">${foot}</div>
+  </section>`;
+}
+
+const shortcuts=()=>`
+  <div class="pair">
+    ${lnk('create',`<span class="tile-ic">${ic('plus')}</span><span class="tile-txt"><b>Tạo nhanh</b><small>4 người · Nhanh 11</small></span>`,'tile')}
+    ${lnk('join',`<span class="tile-ic">${ic('hash')}</span><span class="tile-txt"><b>Nhập mã</b><small>6 ký tự lời mời</small></span>`,'tile sky')}
+  </div>`;
+
+const recentCard=()=>`
+  <section class="card fill">
+    <div class="row">
+      <h3 class="h-sm">Giải gần đây</h3>
+      ${lnk('history',`Xem tất cả${ic('next')}`,'textlink')}
+    </div>
+    <div>
+      ${lnk('history',`<img src="${AV.su}" alt=""><span><b>Cúp sân Bờ Hồ</b><small>Su vô địch · 8 người · Loại trực tiếp</small></span>${ic('next')}`,'hlink')}
+      ${lnk('standings',`<img src="${AV.moon}" alt=""><span><b>Giao hữu thứ Bảy</b><small>Bạn vô địch · 4 người · Vòng tròn</small></span>${ic('next')}`,'hlink recent-hide-land')}
+    </div>
+  </section>`;
+
+function createView(std=false){
+  const curName=UI.names[UI.nameIdx%UI.names.length];
+  const fmtNames={ko:'Loại trực tiếp',rr:'Vòng tròn',gko:'Bảng + loại'};
+  const courtNames={park:'Công viên',ciputra:'Ciputra',lantern:'Phố cổ',hall:'Nhà thi đấu'};
+  return `
+  <div class="grid even">
+    <section class="card">
+      <div class="row">
+        <span class="kicker">Thông tin giải</span>
+        <span class="pill sky">Mẫu mặc định</span>
+      </div>
+      <div class="stack">
+        <div class="row"><small class="muted">Tên giải (bấm để đổi gợi ý)</small></div>
+        <button type="button" class="well" style="width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px" data-act="cycleName">
+          <b style="font-size:15.5px">${curName}</b>
+          <span class="pill">Đổi tên</span>
+        </button>
+      </div>
+      <div class="kv-grid">
+        <div class="kv-box"><small>Thể thức</small><b>${fmtNames[UI.fmt]}</b></div>
+        <div class="kv-box"><small>Số tay vợt</small><b>${UI.size} người</b></div>
+        <div class="kv-box"><small>Kiểu đánh</small><b>${UI.dbl?'Đôi (cùng máy)':'Đơn'}</b></div>
+        <div class="kv-box"><small>Sân đấu</small><b>${courtNames[UI.court]}</b></div>
+      </div>
+      <div class="court-banner">
+        <img src="${COURT[UI.court]}" alt="">
+        <div><small class="muted" style="color:#d6e7ff">Sân thi đấu mẫu</small><div class="h-sm">Sân ${courtNames[UI.court]}</div></div>
+        <span class="pill">Tự thêm máy: ${UI.bots?'Bật':'Tắt'}</span>
+      </div>
+      <div class="push">
+        ${btn('advanced',`${ic('sliders')}Tùy chỉnh nâng cao${ic('next')}`,'ghost')}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <span class="kicker">Luật tính điểm</span>
+        <span class="pill lime">${std?'Chuẩn · 11 điểm':'Nhanh · 11 điểm'}</span>
+      </div>
+      <h2 class="h-md">Chọn cách tính điểm</h2>
+      <div class="pair">
+        ${lnk('create',`<div class="rc-top"><b>Nhanh 11</b>${!std?'<span class="pill lime">Mặc định</span>':''}</div><small>Mỗi pha thắng được 1 điểm, kể cả đỡ giao bóng.</small>`,`rule-card${!std?' on':''}`)}
+        ${lnk('standard',`<div class="rc-top"><b>Chuẩn</b>${std?'<span class="pill lime">Đang chọn</span>':''}</div><small>Chỉ bên đang giao bóng mới ghi được điểm.</small>`,`rule-card${std?' on':''}`)}
+      </div>
+      <div class="well">
+        <div class="row" style="margin-bottom:4px">
+          <b style="font-size:13.5px">${std?'Luật Chuẩn · Chạm 11 điểm':'Luật Nhanh 11 · Chạm 11 điểm'}</b>
+          <span class="pill gold">Hòa 10–10</span>
+        </div>
+        <p class="sub">${std
+          ? 'Chỉ bên giao bóng ghi điểm. Nếu hòa 10–10, đánh cách 2 điểm (công bố trước khi bốc thăm).'
+          : 'Mỗi pha thắng ghi 1 điểm giúp trận gọn hơn. Nếu hòa 10–10, đánh cách 2 điểm (công bố trước khi bốc thăm).'}</p>
+      </div>
+      ${fairBar()}
+      <div class="push">
+        ${cta(std?'standardLobby':'waiting','Tạo giải & nhận mã')}
+      </div>
+    </section>
+  </div>`;
+}
+
+function lobbyView({wait=false,guest=false,std=false,long=false}){
+  const tourTitle=long?'Giải giao hữu câu lạc bộ cuối tuần tháng Mười Hai':'Cúp cuối tuần';
+  const hostName=long?'Nguyễn Hoàng Minh Anh':guest?'Moon':'Moon · Bạn';
+  const readyCount=wait?2:4;
+  const rows=[
+    prow('moon',`<span class="pill ok">${ic('check')}Sẵn sàng</span>`,'Chủ giải',hostName,!guest),
+    prow('lan',`<span class="pill ok">${ic('check')}Sẵn sàng</span>`,guest?'Bạn · Khách':'Đã kết nối',guest?'Lan · Bạn':'Lan',guest),
+    prow('su',wait?`<span class="pill gold dot">Chưa sẵn sàng</span>`:`<span class="pill ok">${ic('check')}Sẵn sàng</span>`,wait?'Đang mở phòng…':'Đã kết nối'),
+    wait
+      ? `<div class="empty-seat"><span class="seat-ic">${ic('plus')}</span><div><b>Còn 1 chỗ trống</b><small>Gửi mã PIK247 để bạn thứ 4 tham gia</small></div></div>`
+      : prow('minh',`<span class="pill ok">${ic('check')}Sẵn sàng</span>`,'Đã kết nối')
+  ].join('');
+
+  const leftAction=guest
+    ? `<div class="well ok" style="width:100%"><b style="color:var(--ok)">Bạn đã sẵn sàng!</b><p class="sub">Đang chờ chủ giải Moon bốc thăm và bắt đầu.</p></div>`
+    : wait
+      ? cta('invite','Chia sẻ lời mời')
+      : btn('invite',`${ic('share')}Chia sẻ mã giải`,'ghost');
+
+  const rightAction=guest
+    ? btn('empty','Rời phòng chờ','danger')
+    : wait
+      ? btn('lobby',`Xem trạng thái đủ 4/4 người${ic('next')}`)
+      : std
+        ? cta('draw','Bốc thăm & bắt đầu (Luật Chuẩn)')
+        : cta('draw','Bốc thăm & bắt đầu');
+
+  return `
+  <div class="grid">
+    <section class="card art-card${wait?'':' gold-art'}">
+      <span class="kicker gold">Mã tham gia 6 ký tự</span>
+      ${codeBoxes('PIK247')}
+      <h2 class="h-lg">${tourTitle}</h2>
+      <div class="meta-chips">
+        <span class="chip">Loại trực tiếp</span>
+        <span class="chip">4 người · Đơn</span>
+        <span class="chip">${std?'Luật Chuẩn':'Nhanh 11'}</span>
+      </div>
+      ${fairBar()}
+      <div class="push" style="width:100%">${leftAction}</div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <span class="kicker">Phòng chờ trực tuyến</span>
+          <h2 class="h-md">Danh sách tay vợt</h2>
+        </div>
+        <span class="pill ${wait?'gold':'ok'}">${readyCount}/4 sẵn sàng</span>
+      </div>
+      <div class="seg-bar" aria-label="Tiến độ sẵn sàng ${readyCount} trên 4">
+        <i class="on"></i><i class="on"></i><i class="${wait?'':'on'}"></i><i class="${wait?'':'on'}"></i>
+      </div>
+      <div class="plist">${rows}</div>
+      <div class="push stack">
+        ${std?`<div class="row"><small class="muted">Đang xem bản dùng Luật Chuẩn</small>${lnk('standard',`Đổi lại luật${ic('next')}`,'textlink')}</div>`:''}
+        ${rightAction}
+      </div>
+    </section>
+  </div>`;
+}
+
+function standingsView(isGroup=false){
+  const rowsA=[
+    ['moon',3,0,'+13',true],
+    ['lan',2,1,'+5',false],
+    ['su',1,2,'−6',false],
+    ['minh',0,3,'−12',false]
+  ];
+  const rowsB=[
+    ['su',3,0,'+11',false],
+    ['truu',2,1,'+4',false],
+    ['lyn',1,2,'−5',false],
+    ['ian',0,3,'−10',false]
+  ];
+  const rows=(isGroup&&UI.groupTab==='B')?rowsB:rowsA;
+  const tableHtml=`
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Tay vợt</th><th>Trận</th><th>T–B</th><th>+/−</th></tr></thead>
+        <tbody>
+          ${rows.map(([k,w,l,d,isMe],i)=>`
+            <tr class="${isMe?'me-tr':''}${isGroup&&i===1?' cut-tr':''}">
+              <td><span class="rank-b ${i<3?'r'+(i+1):''}">${i+1}</span></td>
+              <td><div class="t-player"><img src="${AV[k]}" alt=""><b>${NAME[k]}${isMe?' · Bạn':''}</b></div></td>
+              <td>${w+l}</td>
+              <td><b>${w}–${l}</b></td>
+              <td class="${d.startsWith('+')?'diff-pos':'diff-neg'}">${d}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+
+  const rightCard=isGroup
+    ? `<section class="card">
+        <div class="row">
+          <span class="kicker">Sơ đồ chéo Bán kết</span>
+          <span class="pill ok">Top 2 mỗi bảng</span>
+        </div>
+        <h2 class="h-md">Suất vào loại trực tiếp</h2>
+        <div class="stack">
+          <div class="b-node live">
+            <div class="b-row me"><img src="${AV.moon}" alt=""><span>Moon · Nhất Bảng A</span><strong>BK 1</strong></div>
+            <div class="b-row"><img src="${AV.truu}" alt=""><span>Trung · Nhì Bảng B</span><strong>—</strong></div>
+          </div>
+          <div class="b-node">
+            <div class="b-row"><img src="${AV.su}" alt=""><span>Su · Nhất Bảng B</span><strong>BK 2</strong></div>
+            <div class="b-row"><img src="${AV.lan}" alt=""><span>Lan · Nhì Bảng A</span><strong>—</strong></div>
+          </div>
+        </div>
+        <div class="well">
+          <p class="sub">Hai tay vợt đầu mỗi bảng vào Bán kết đấu chéo. Hòa điểm xét theo: <b>Số thắng → Đối đầu → Hiệu số điểm</b>.</p>
+        </div>
+        <div class="push">
+          ${cta('draw','Xem nhánh Bán kết')}
+        </div>
+      </section>`
+    : `<section class="card gold-edge">
+        <div class="row">
+          <span class="kicker gold">Bục xếp hạng cuối</span>
+          <span class="pill gold">Vòng tròn 4 người</span>
+        </div>
+        <h2 class="h-md">Moon vô địch tuyệt đối</h2>
+        <div class="podium">
+          <div class="pod-col"><span class="rank-b r2">2</span><img src="${AV.lan}" alt=""><b>Lan</b><small>2 thắng · +5</small></div>
+          <div class="pod-col p1"><span class="rank-b r1">1</span><img src="${AV.moon}" alt=""><b>Moon</b><small>3 thắng · +13</small></div>
+          <div class="pod-col"><span class="rank-b r3">3</span><img src="${AV.su}" alt=""><b>Su</b><small>1 thắng · −6</small></div>
+        </div>
+        <div class="well">
+          <p class="sub">Thứ tự xét hòa công bố trước giải: <b>Số trận thắng → Đối đầu trực tiếp → Hiệu số điểm</b>. Không dùng số ghế.</p>
+        </div>
+        <div class="push pair">
+          ${btn('advanced','Xem thể thức','ghost')}
+          ${cta('create','Tái đấu nhóm cũ')}
+        </div>
+      </section>`;
+
+  return `
+  <div class="grid">
+    <section class="card">
+      <div class="row">
+        <div>
+          <span class="kicker">${isGroup?'Bảng + Loại trực tiếp':'Vòng tròn · 6/6 trận'}</span>
+          <h2 class="h-md">${isGroup?'Kết quả vòng bảng':'Giao hữu thứ Bảy'}</h2>
+        </div>
+        ${isGroup?`<div class="choice-pills" style="flex:none">
+          <button type="button" class="cpill${UI.groupTab==='A'?' on':''}" data-act="groupTab" data-val="A">Bảng A</button>
+          <button type="button" class="cpill${UI.groupTab==='B'?' on':''}" data-act="groupTab" data-val="B">Bảng B</button>
+        </div>`:'<span class="pill ok">Đã hoàn tất</span>'}
+      </div>
+      ${tableHtml}
+      <div class="row">
+        <small class="muted">${isGroup?'Đường nét đứt xanh phân tách 2 suất vào Bán kết.':'+/− là hiệu số điểm ghi được trừ điểm bị ghi.'}</small>
+      </div>
+    </section>
+    ${rightCard}
+  </div>`;
+}
+
+function cupView(){
+  const tiers=[
+    {id:'easy',name:'Cúp Dễ',cup:'Cúp Đồng',cls:'bronze',badge:'ĐỒNG',st:'Đã vô địch',stCls:'ok',prog:'4/4 vòng · Đã nhận cúp'},
+    {id:'mid',name:'Cúp Vừa',cup:'Cúp Bạc',cls:'silver',badge:'BẠC',st:'Đang chơi',stCls:'lime',prog:'Đang ở Tứ kết · Còn 1 lượt đánh lại'},
+    {id:'hard',name:'Cúp Khó',cup:'Cúp Vàng',cls:'gold',badge:'VÀNG',st:'Chưa vô địch',stCls:'',prog:'Vô địch để mở khóa mức Pro'}
+  ];
+  const cur=tiers.find(t=>t.id===UI.cupTier)||tiers[1];
+  return `
+  <div class="grid">
+    <section class="card art-card gold-art">
+      <span class="pill gold">${UI.cupDbl?'Đánh đôi · Cùng đồng đội máy':'Đánh đơn · 1 đấu 1'}</span>
+      ${TROPHY_SVG}
+      <h2 class="h-lg">${cur.name}</h2>
+      <p class="sub">${cur.prog}</p>
+      <div class="cup-track" aria-label="Tiến độ các vòng cúp">
+        <div class="ct-step done">✓ Bảng</div>
+        <div class="ct-step ${cur.id==='easy'?'done':cur.id==='mid'?'cur':''}">${cur.id==='easy'?'✓ TK':cur.id==='mid'?'▶ Tứ kết':'Tứ kết'}</div>
+        <div class="ct-step ${cur.id==='easy'?'done':''}">${cur.id==='easy'?'✓ BK':'Bán kết'}</div>
+        <div class="ct-step ${cur.id==='easy'?'done':''}">${cur.id==='easy'?'✓ CK':'Chung kết'}</div>
+      </div>
+      <div class="push" style="width:100%">
+        ${cta('cupdetail',cur.id==='mid'?'Tiếp tục Cúp Vừa':cur.id==='easy'?'Đánh lại Cúp Dễ':'Bắt đầu Cúp Khó')}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <div>
+          <span class="kicker gold">Hành trình Cúp cá nhân</span>
+          <h2 class="h-md">Chọn hạng cúp</h2>
+        </div>
+        <div class="choice-pills" style="flex:none">
+          <button type="button" class="cpill${!UI.cupDbl?' on':''}" data-act="cupDbl" data-val="0">Đơn</button>
+          <button type="button" class="cpill${UI.cupDbl?' on':''}" data-act="cupDbl" data-val="1">Đôi</button>
+        </div>
+      </div>
+      <div class="tier-list">
+        ${tiers.map(t=>`
+          <button type="button" class="tier-card${UI.cupTier===t.id?' on':''}" data-act="cupTier" data-val="${t.id}">
+            <span class="medal ${t.cls}">${t.badge}</span>
+            <span class="tier-txt"><b>${t.name}</b><small>${t.cup} · ${UI.cupDbl?'16 cặp':'16 tay vợt'}</small></span>
+            <span class="pill ${t.stCls}">${t.st}</span>
+          </button>`).join('')}
+      </div>
+      <div class="well warn" style="display:flex;align-items:center;gap:10px">
+        <span class="medal pro" style="width:36px;height:36px">${ic('lock')}</span>
+        <div>
+          <b style="font-size:13.5px;color:var(--gold)">Mức Pro đang khóa</b>
+          <p class="sub">Vô địch <b>Cúp Khó</b> để mở khóa mức Pro. Tiến trình Đơn và Đôi lưu riêng.</p>
+        </div>
+      </div>
+    </section>
+  </div>`;
+}
+
+function bracket8View(){
+  const r=UI.b8Round;
+  const qf=`
+    <div class="stack">
+      <span class="kicker">Tứ kết · 4 trận</span>
+      <div class="b-node live"><div class="b-row me win"><img src="${AV.moon}" alt=""><span>Moon · Bạn</span><strong>11</strong></div><div class="b-row"><img src="${AV.ian}" alt=""><span>Ian</span><strong>6</strong></div></div>
+      <div class="b-node"><div class="b-row win"><img src="${AV.lan}" alt=""><span>Lan</span><strong>11</strong></div><div class="b-row"><img src="${AV.kens}" alt=""><span>Kens</span><strong>8</strong></div></div>
+      <div class="b-node"><div class="b-row win"><img src="${AV.su}" alt=""><span>Su</span><strong>11</strong></div><div class="b-row"><img src="${AV.lyn}" alt=""><span>Lynh</span><strong>7</strong></div></div>
+      <div class="b-node"><div class="b-row win"><img src="${AV.minh}" alt=""><span>Minh</span><strong>11</strong></div><div class="b-row"><img src="${AV.truu}" alt=""><span>Trung</span><strong>9</strong></div></div>
+    </div>`;
+  const sf=`
+    <div class="stack">
+      <span class="kicker">Bán kết · 2 trận</span>
+      <div class="b-node live"><div class="b-row me"><img src="${AV.moon}" alt=""><span>Moon · Bạn</span><strong>—</strong></div><div class="b-row"><img src="${AV.lan}" alt=""><span>Lan · Sẵn sàng</span><strong>—</strong></div></div>
+      <div class="b-node"><div class="b-row win"><img src="${AV.su}" alt=""><span>Su</span><strong>11</strong></div><div class="b-row"><img src="${AV.minh}" alt=""><span>Minh</span><strong>8</strong></div></div>
+    </div>`;
+  const fn=`
+    <div class="stack">
+      <span class="kicker gold">Chung kết · Tranh cúp</span>
+      <div class="b-node final"><div class="b-row"><span class="b-tbd">?</span><span class="muted">Thắng Moon / Lan</span><strong>—</strong></div><div class="b-row win"><img src="${AV.su}" alt=""><span>Su</span><strong>—</strong></div></div>
+      <div class="well"><p class="sub">Loại trực tiếp 8 người gồm <b>7 trận</b> (Tứ kết → Bán kết → Chung kết).</p></div>
+      ${cta('match','Vào trận Bán kết 1')}
+    </div>`;
+
+  return `
+  <section class="card">
+    <div class="row">
+      <div>
+        <span class="kicker">Loại trực tiếp · 8 tay vợt</span>
+        <h2 class="h-md">Cúp sân Bờ Hồ · Toàn nhánh</h2>
+      </div>
+      <div class="choice-pills" style="flex:none">
+        <button type="button" class="cpill${r==='all'?' on':''}" data-act="b8" data-val="all">Tất cả</button>
+        <button type="button" class="cpill${r==='qf'?' on':''}" data-act="b8" data-val="qf">Tứ kết</button>
+        <button type="button" class="cpill${r==='sf'?' on':''}" data-act="b8" data-val="sf">Bán kết</button>
+        <button type="button" class="cpill${r==='fn'?' on':''}" data-act="b8" data-val="fn">Chung kết</button>
+      </div>
+    </div>
+    <div class="${r==='all'?'tri':'grid even'}" style="${r==='all'?'align-items:center;gap:14px':''}">
+      ${r==='all'?qf+sf+fn:r==='qf'?qf+sf:r==='sf'?sf+fn:fn+sf}
+    </div>
+  </section>`;
+}
+
+// ==================== 30 SCREEN DEFINITIONS ====================
+const PAGES={};
+const GROUPS=[
+  {name:'1. Sảnh Giải đấu',ids:['home','empty','history','cup','cupdetail']},
+  {name:'2. Tạo giải',ids:['create','standard','advanced','standardLobby']},
+  {name:'3. Phòng chờ & Mời',ids:['waiting','lobby','guest','long','invite']},
+  {name:'4. Tham gia qua mã',ids:['join','error','full','finished']},
+  {name:'5. Theo dõi & Sơ đồ',ids:['draw','bracket8','bye','standings','groups']},
+  {name:'6. Trận đấu & Sự cố',ids:['match','final','win','eliminated','lost','dispute','forfeit']}
+];
+function def(id,title,menuName,back,renderFn,opts={}){PAGES[id]={id,title,menuName,back,renderFn,cat:opts.cat||'',guest:!!opts.guest}}
+
+// 1. SẢNH
+def('home','Giải đấu','Sảnh có trận','empty',()=>`
+  <div class="grid">
+    ${heroStage({
+      badge:'Đến lượt bạn',
+      title:'Cúp cuối tuần',
+      chips:['Bán kết','Đơn','Nhanh 11','Sân Công viên'],
+      rival:'lan',
+      foot:cta('match','Vào trận')
+    })}
+    <div class="col">
+      ${shortcuts()}
+      <section class="card">
+        <div class="row">
+          <span class="kicker">Đang diễn ra</span>
+          <span class="pill gold">${ic('cup')}4 người</span>
+        </div>
+        <div class="row">
+          <b class="h-sm">Cúp cuối tuần</b>
+          <span class="pill ok dot">Lan đã sẵn sàng</span>
+        </div>
+        ${btn('draw',`${ic('tree')}Sơ đồ thi đấu`)}
+      </section>
+      ${recentCard()}
+    </div>
+  </div>`,{cat:'group'});
+
+def('empty','Giải đấu','Sảnh trống','home',()=>`
+  <div class="grid">
+    <section class="card art-card gold-art">
+      <span class="pill gold">Giải nhóm bạn bè</span>
+      ${TROPHY_SVG}
+      <h2 class="h-lg">Rủ bạn tranh cúp</h2>
+      <p class="sub" style="max-width:340px">Tạo giải trong vài giây, gửi mã 6 ký tự cho nhóm và thi đấu trực tiếp đến nhà vô địch.</p>
+      <div class="push" style="width:100%">${cta('create','Tạo giải nhanh')}</div>
+    </section>
+    <div class="col">
+      <section class="card">
+        <span class="kicker sky">Tham gia cùng bạn</span>
+        <h2 class="h-md">Bạn đã có mã giải?</h2>
+        <p class="sub">Nhập 6 ký tự từ lời mời của chủ giải hoặc mở trực tiếp liên kết chia sẻ.</p>
+        ${btn('join',`${ic('hash')}Nhập mã giải`)}
+      </section>
+      <section class="card fill">
+        <span class="kicker">3 bước bắt đầu</span>
+        <div class="steps-list">
+          <div class="step-item"><span class="step-num">01</span><div><b>Chọn luật & mời bạn</b><small>Mặc định Nhanh 11, gửi mã 6 ký tự</small></div></div>
+          <div class="step-item"><span class="step-num">02</span><div><b>Bốc thăm khi đủ người</b><small>Tự chia nhánh hoặc vòng tròn rõ ràng</small></div></div>
+          <div class="step-item"><span class="step-num">03</span><div><b>Thi đấu & nhận cúp</b><small>Lưu kết quả, lưu mốc khi mất mạng</small></div></div>
+        </div>
+        <div class="push">${fairBar()}</div>
+      </section>
+    </div>
+  </div>`,{cat:'group'});
+
+def('history','Giải gần đây','Lịch sử giải','home',()=>`
+  <div class="grid even">
+    <section class="card gold-edge">
+      <div class="row">
+        <span class="kicker gold">Đã hoàn thành · 18/12</span>
+        <span class="pill">8 người · Loại trực tiếp</span>
+      </div>
+      <h2 class="h-md">Cúp sân Bờ Hồ</h2>
+      ${prow('su','<span class="pill gold">🏆 Vô địch</span>','Thắng Lan 11–8 ở Chung kết')}
+      <div class="well"><p class="sub">Bạn dừng ở Bán kết (8–11 trước Lan). Tái đấu sẽ tạo giải mới với lời mời mới.</p></div>
+      <div class="push pair">
+        ${btn('bracket8',`${ic('tree')}Xem nhánh`,'ghost')}
+        ${cta('create','Tái đấu nhóm cũ')}
+      </div>
+    </section>
+
+    <section class="card lime-edge">
+      <div class="row">
+        <span class="kicker">Đã hoàn thành · 12/12</span>
+        <span class="pill">4 người · Vòng tròn</span>
+      </div>
+      <h2 class="h-md">Giao hữu thứ Bảy</h2>
+      ${prow('moon','<span class="pill lime">🏆 Bạn vô địch</span>','Toàn thắng 3/3 trận · Hiệu số +13','Moon · Bạn',true)}
+      <div class="well"><p class="sub">Xếp hạng cuối: 1. Moon · 2. Lan · 3. Su · 4. Minh.</p></div>
+      <div class="push">
+        ${btn('standings',`Xem bảng xếp hạng${ic('next')}`)}
+      </div>
+    </section>
+  </div>`);
+
+def('cup','Giải đấu','Cúp cá nhân','home',()=>cupView(),{cat:'cup'});
+
+def('cupdetail','Cúp Vừa','Chi tiết Cúp Vừa','cup',()=>`
+  <div class="grid">
+    <section class="card art-card gold-art">
+      <span class="pill gold">Đánh đôi · 16 cặp</span>
+      ${TROPHY_SVG}
+      <h2 class="h-lg">Tứ kết · Cúp Vừa</h2>
+      <div class="meta-chips">
+        <span class="chip">Bạn & Lan (máy)</span>
+        <span class="chip">Sân Công viên</span>
+        <span class="chip">Luật Chuẩn</span>
+      </div>
+      <div class="cup-track">
+        <div class="ct-step done">✓ Bảng</div>
+        <div class="ct-step cur">▶ Tứ kết</div>
+        <div class="ct-step">Bán kết</div>
+        <div class="ct-step">Chung kết</div>
+      </div>
+      <div class="push" style="width:100%">${cta('cup','Tiếp tục ở màn Cúp hiện có')}</div>
+    </section>
+
+    <section class="card">
+      <span class="kicker">Tiến trình đã lưu</span>
+      <h2 class="h-md">Lộ trình vòng loại</h2>
+      <div class="plist">
+        ${prow('moon','<span class="pill ok">✓ Nhất bảng A</span>','Vòng bảng · 3 trận thắng')}
+        ${prow('minh','<span class="pill lime dot">Trận tiếp theo</span>','Tứ kết · Minh & Trung · Còn 1 lần đánh lại')}
+      </div>
+      <div class="well">
+        <p class="sub">Bản thiết kế dừng tại điểm nối sang màn Cúp cá nhân hiện có của game. Mọi tiến trình Đơn/Đôi và điều kiện mở mức Pro đều được giữ nguyên.</p>
+      </div>
+      <div class="push">${btn('cup','Về Cúp cá nhân','ghost')}</div>
+    </section>
+  </div>`);
+
+// 2. TẠO GIẢI
+def('create','Tạo giải nhanh','Tạo giải nhanh (Nhanh 11)','home',()=>createView(false));
+def('standard','Luật Chuẩn','Tạo giải (Luật Chuẩn)','create',()=>createView(true));
+
+def('advanced','Tùy chỉnh nâng cao','Tùy chỉnh nâng cao','create',()=>`
+  <div class="grid even">
+    <section class="card">
+      <span class="kicker">Thể thức & Quy mô</span>
+      <h2 class="h-md">Chọn thể thức thi đấu</h2>
+      <div class="stack">
+        ${[
+          ['ko','Loại trực tiếp','4–16 người · Nhanh tìm vô địch (7 trận với 8 người)'],
+          ['rr','Vòng tròn tính điểm','4–8 người · Ai cũng gặp nhau, xếp hạng công bằng'],
+          ['gko','Bảng + Loại trực tiếp','8–16 người · Vòng bảng rồi chéo nhánh Bán kết']
+        ].map(([k,t,d])=>`
+          <button type="button" class="rule-card${UI.fmt===k?' on':''}" style="min-height:66px" data-act="fmt" data-val="${k}">
+            <div class="rc-top"><b>${t}</b>${UI.fmt===k?'<span class="pill lime">Đang chọn</span>':''}</div>
+            <small>${d}</small>
+          </button>`).join('')}
+      </div>
+      <div class="stack">
+        <small class="muted">Số tay vợt</small>
+        <div class="choice-pills">
+          ${[4,6,8,16].map(n=>`<button type="button" class="cpill${UI.size===n?' on':''}" data-act="size" data-val="${n}">${n} người</button>`).join('')}
+        </div>
+      </div>
+      <div class="row">
+        ${lnk('bracket8',`Xem nhánh 8 người${ic('next')}`,'textlink')}
+        ${lnk('standings',`Mẫu vòng tròn${ic('next')}`,'textlink sky')}
+        ${lnk('groups',`Mẫu bảng+loại${ic('next')}`,'textlink sky')}
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="kicker">Sân đấu & Thiết lập</span>
+      <h2 class="h-md">Tùy biến trận đấu</h2>
+      <div class="stack">
+        <small class="muted">Kiểu đánh</small>
+        <div class="choice-pills">
+          <button type="button" class="cpill${!UI.dbl?' on':''}" data-act="dbl" data-val="0">Đơn (1v1)</button>
+          <button type="button" class="cpill${UI.dbl?' on':''}" data-act="dbl" data-val="1">Đôi (mỗi người + 1 máy)</button>
+        </div>
+      </div>
+      <div class="stack">
+        <small class="muted">Chọn sân giải</small>
+        <div class="court-strip">
+          ${[['park','Công viên'],['ciputra','Ciputra'],['lantern','Phố cổ']].map(([k,t])=>`
+            <button type="button" class="court-pick${UI.court===k?' on':''}" data-act="court" data-val="${k}">
+              <img src="${COURT[k]}" alt=""><span>${t}</span>
+            </button>`).join('')}
+        </div>
+      </div>
+      <button type="button" class="toggle-row${UI.bots?' on':''}" data-act="bots">
+        <div>
+          <b style="font-size:14px">Tự thêm máy nếu thiếu người</b>
+          <div class="muted">Mặc định tắt để tránh ghép máy ngoài ý muốn</div>
+        </div>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      ${fairBar()}
+      <div class="push">${cta('create','Áp dụng & về Tạo nhanh')}</div>
+    </section>
+  </div>`);
+
+def('standardLobby','Phòng chờ · Chuẩn','Phòng chờ (Luật Chuẩn)','standard',()=>lobbyView({wait:false,std:true}));
+
+// 3. PHÒNG CHỜ & MỜI
+def('waiting','Chờ người chơi','Phòng chờ thiếu người','create',()=>lobbyView({wait:true}));
+def('lobby','Phòng chờ','Phòng chờ đủ 4/4','waiting',()=>lobbyView({wait:false}));
+def('guest','Phòng chờ khách','Phòng chờ phía Khách','join',()=>lobbyView({wait:false,guest:true}),{guest:true});
+def('long','Tên hiển thị dài','Kiểm thử tên dài','waiting',()=>lobbyView({wait:true,long:true}));
+
+def('invite','Lời mời giải','Thẻ chia sẻ lời mời','waiting',()=>`
+  <div class="grid even">
+    <section class="card art-card gold-art">
+      <span class="pill gold">Thẻ lời mời mẫu</span>
+      ${TROPHY_SVG}
+      <h2 class="h-lg">Cúp cuối tuần</h2>
+      ${codeBoxes('PIK247')}
+      <div class="meta-chips">
+        <span class="chip">Chủ giải: Moon</span>
+        <span class="chip">Loại trực tiếp</span>
+        <span class="chip">Nhanh 11</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <span class="kicker">Nội dung gửi nhóm Zalo / Chat</span>
+      <h2 class="h-md">Mời bạn vào đúng phòng</h2>
+      <div class="well">
+        <p style="font-size:14px;line-height:1.6">Vào <b>PIK!</b> tranh <b>Cúp cuối tuần</b> nhé! Mở liên kết <span style="color:var(--sky)">pik.game/#giai-PIK247</span> hoặc chọn <b>Giải đấu → Nhập mã PIK247</b>.</p>
+      </div>
+      <button type="button" class="btn sm ghost" data-act="copyInvite">
+        ${ic(UI.copied?'check':'copy')}${UI.copied?'Đã sao chép lời mời mẫu!':'Sao chép nội dung mời mẫu'}
+      </button>
+      <p class="muted">Mở liên kết sẽ vào thẳng phòng chờ kể cả khi game đang mở. Nếu đang đấu dở, lời mời được giữ để xem sau.</p>
+      <div class="push stack">
+        ${cta('join','Xem phía người nhận (Lan)')}
+        ${btn('waiting','Về phòng chờ','ghost')}
+      </div>
+    </section>
+  </div>`);
+
+// 4. THAM GIA
+def('join','Nhập mã giải','Nhập mã hợp lệ','home',()=>`
+  <div class="grid even">
+    <section class="card art-card">
+      <span class="kicker sky">Nhập mã gồm 6 ký tự</span>
+      <h2 class="h-md">Mã giải của chủ phòng</h2>
+      ${codeBoxes('PIK247')}
+      <p class="sub">Dán hoặc nhập 6 chữ/số trong lời mời. Không phân biệt hoa thường.</p>
+      <div class="push stack" style="width:100%">
+        <small class="muted">Thử nhanh các tình huống mã giải:</small>
+        <div class="tri">
+          ${btn('error','Mã sai','sm ghost')}
+          ${btn('full','Đủ người','sm ghost')}
+          ${btn('finished','Đã kết thúc','sm ghost')}
+        </div>
+      </div>
+    </section>
+
+    <section class="card lime-edge">
+      <div class="row">
+        <span class="kicker">Tìm thấy giải</span>
+        <span class="pill ok">Còn 1 chỗ trống</span>
+      </div>
+      <h2 class="h-lg">Cúp cuối tuần</h2>
+      ${prow('moon','<span class="pill gold">Chủ giải</span>','Đang chờ đủ 4 tay vợt')}
+      <div class="kv-grid">
+        <div class="kv-box"><small>Số người</small><b>3 / 4 tay vợt</b></div>
+        <div class="kv-box"><small>Luật điểm</small><b>Nhanh 11</b></div>
+        <div class="kv-box"><small>Thể thức</small><b>Loại trực tiếp</b></div>
+        <div class="kv-box"><small>Kiểu đánh</small><b>Đơn · Sân Công viên</b></div>
+      </div>
+      ${fairBar()}
+      <div class="push">${cta('guest','Tham gia với tên Lan')}</div>
+    </section>
+  </div>`,{guest:true});
+
+def('error','Mã không hợp lệ','Báo lỗi mã sai','join',()=>`
+  <div class="grid even">
+    <section class="card art-card danger-art">
+      <span class="pill danger">${ic('alert')}Không tìm thấy</span>
+      ${codeBoxes('PIK274','danger')}
+      <h2 class="h-lg">Mã giải không tồn tại</h2>
+      <p class="sub">Mã <b>PIK274</b> không khớp giải nào đang mở hoặc giải đã bị hủy.</p>
+    </section>
+    <section class="card danger-edge">
+      <span class="kicker danger">Cách khắc phục</span>
+      <h2 class="h-md">Kiểm tra lại 6 ký tự</h2>
+      <div class="well danger">
+        <p class="sub">Kiểm tra các ký tự dễ nhầm (như 247 và 274) hoặc nhờ chủ giải gửi lại liên kết mời trực tiếp.</p>
+      </div>
+      <div class="push stack">
+        ${cta('join','Nhập lại mã')}
+        ${btn('home','Về Giải đấu','ghost')}
+      </div>
+    </section>
+  </div>`);
+
+def('full','Giải đã đủ người','Giải đã đầy chỗ','join',()=>`
+  <div class="grid even">
+    <section class="card art-card gold-art">
+      <span class="pill gold">${ic('lock')}Đã khóa đăng ký · 4/4</span>
+      ${codeBoxes('PIK247','muted-code')}
+      <h2 class="h-lg">Cúp cuối tuần</h2>
+      <p class="sub">Giải đã đủ 4 tay vợt và chuẩn bị bốc thăm.</p>
+    </section>
+    <section class="card">
+      <span class="kicker gold">Hết suất tham gia</span>
+      <h2 class="h-md">Bạn vẫn có thể tạo kèo mới</h2>
+      ${prow('moon','<span class="pill gold">Chủ giải</span>','4/4 người đã vào phòng')}
+      <div class="well warn"><p class="sub">Hỏi Moon về giải tiếp theo, hoặc tự mở giải nhanh mới cho nhóm của bạn.</p></div>
+      <div class="push stack">
+        ${cta('create','Tạo giải nhanh mới')}
+        ${btn('join','Nhập mã giải khác','ghost')}
+      </div>
+    </section>
+  </div>`);
+
+def('finished','Giải đã kết thúc','Giải đã xong','join',()=>`
+  <div class="grid even">
+    <section class="card art-card gold-art">
+      <span class="pill gold">Đã trao cúp</span>
+      ${TROPHY_SVG}
+      <h2 class="h-lg">Cúp cuối tuần</h2>
+      <p class="sub"><b>Moon vô địch</b> · 4 tay vợt · Loại trực tiếp</p>
+    </section>
+    <section class="card">
+      <span class="kicker">Chế độ xem kết quả</span>
+      <h2 class="h-md">Giải này đã hoàn tất</h2>
+      <div class="well"><p class="sub">Giải đã kết thúc nên không nhận thêm người đăng ký. Bạn vẫn có thể xem lại toàn bộ tỷ số và nhà vô địch.</p></div>
+      <div class="push stack">
+        ${cta('win','Xem kết quả giải')}
+        ${btn('join','Nhập mã giải khác','ghost')}
+      </div>
+    </section>
+  </div>`);
+
+// 5. THEO DÕI & SƠ ĐỒ
+def('draw','Sơ đồ thi đấu','Sơ đồ 4 người','home',()=>`
+  <div class="grid">
+    <section class="card lime-edge">
+      <div class="row">
+        <span class="kicker">Bán kết 01 · Đến lượt bạn</span>
+        <span class="pill ok dot">Lan sẵn sàng</span>
+      </div>
+      <h2 class="h-md">Trận của bạn</h2>
+      <div class="plist">
+        ${prow('moon','<span class="pill lime">Bạn</span>','Nhân vật Moon · Sẵn sàng','',true)}
+        ${prow('lan','<span class="pill ok">Sẵn sàng</span>','Đang chờ trong phòng đấu')}
+      </div>
+      <div class="meta-chips left">
+        <span class="chip">${ic('pin')}Sân Công viên</span>
+        <span class="chip">Đơn · Nhanh 11</span>
+      </div>
+      <div class="push stack">
+        ${cta('match','Vào trận')}
+        <div class="row">
+          ${lnk('bye',`Xem mẫu suất miễn đấu${ic('next')}`,'textlink')}
+          ${lnk('bracket8',`Xem nhánh 8 người${ic('next')}`,'textlink sky')}
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <span class="kicker">Bán kết</span>
+        <span class="kicker gold">Chung kết</span>
+      </div>
+      <div class="bracket-wrap">
+        <div class="bracket">
+          <div class="b-col">
+            <div class="b-node live">
+              <div class="b-row me"><img src="${AV.moon}" alt=""><span>Moon</span><strong>—</strong></div>
+              <div class="b-row"><img src="${AV.lan}" alt=""><span>Lan</span><strong>—</strong></div>
+            </div>
+            <div class="b-node">
+              <div class="b-row win"><img src="${AV.su}" alt=""><span>Su</span><strong>11</strong></div>
+              <div class="b-row"><img src="${AV.minh}" alt=""><span>Minh</span><strong>8</strong></div>
+            </div>
+          </div>
+          <div class="b-conn" aria-hidden="true"></div>
+          <div class="b-node final">
+            <div class="b-row"><span class="b-tbd">?</span><span class="muted">Thắng BK 01</span><strong>—</strong></div>
+            <div class="b-row win"><img src="${AV.su}" alt=""><span>Su</span><strong>—</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="well">
+        <p class="sub"><b>Su</b> đã thắng Bán kết 02 (11–8) và đang chờ người thắng giữa <b>Moon</b> và <b>Lan</b>.</p>
+      </div>
+      <div class="push">${btn('final',`Xem chung kết mẫu${ic('next')}`)}</div>
+    </section>
+  </div>`);
+
+def('bracket8','Sơ đồ 8 người','Sơ đồ 8 người (Mới)','draw',()=>bracket8View());
+
+def('bye','Suất miễn đấu','Suất miễn đấu (Bye)','draw',()=>`
+  <div class="grid even">
+    <section class="card">
+      <div class="row">
+        <span class="kicker sky">Bán kết 01 · Quyết định đối thủ</span>
+        <span class="pill gold dot pulse">Đang thi đấu</span>
+      </div>
+      <h2 class="h-md">Trận bạn đang chờ</h2>
+      <div class="plist">
+        ${prow('lan','<span class="pill">Đang đấu</span>','Đang tranh vé vào Chung kết')}
+        ${prow('su','<span class="pill">Đang đấu</span>','Đang tranh vé vào Chung kết')}
+      </div>
+      <div class="well"><p class="sub">Khi trận giữa <b>Lan</b> và <b>Su</b> kết thúc, hệ thống sẽ tự mở nút Vào trận Chung kết cho bạn.</p></div>
+    </section>
+
+    <section class="card gold-edge">
+      <div class="row">
+        <span class="kicker gold">Bán kết 02 · Suất của bạn</span>
+        <span class="pill gold">Miễn đấu</span>
+      </div>
+      <h2 class="h-md">Vào thẳng Chung kết</h2>
+      ${prow('moon','<span class="pill lime">Đã đi tiếp</span>','Số người lẻ · Bốc thăm hợp lệ','Moon · Bạn',true)}
+      <div class="well ok"><p class="sub">Bạn không cần đánh vòng này và đang chờ người thắng cặp <b>Lan vs Su</b> ở trận tranh cúp.</p></div>
+      <div class="push">${cta('final','Xem chung kết mẫu')}</div>
+    </section>
+  </div>`);
+
+def('standings','Bảng xếp hạng','Bảng xếp hạng vòng tròn','history',()=>standingsView(false));
+def('groups','Bảng + loại','Bảng đấu & Chéo nhánh','advanced',()=>standingsView(true));
+
+// 6. TRẬN ĐẤU & SỰ CỐ
+def('match','Trước trận','Phòng đấu sẵn sàng','home',()=>`
+  <div class="grid">
+    ${heroStage({
+      badge:'Đã kết nối · Hai máy sẵn sàng',
+      badgeCls:'ok dot',
+      title:'Cúp cuối tuần',
+      chips:['Bán kết 01','Đơn','Nhanh 11'],
+      rival:'lan',
+      foot:fairBar()
+    })}
+    <section class="card">
+      <span class="kicker">Thông tin phòng đấu</span>
+      <div class="court-banner">
+        <img src="${COURT.park}" alt="">
+        <div><small style="color:#d6e7ff">Sân thi đấu</small><div class="h-md">Sân Công viên</div></div>
+        <span class="pill ok dot">Ổn định</span>
+      </div>
+      <div class="kv-grid">
+        <div class="kv-box"><small>Luật trận</small><b>Nhanh 11 · Cách 2</b></div>
+        <div class="kv-box"><small>Trạng thái</small><b style="color:var(--ok)">Lan đã sẵn sàng</b></div>
+      </div>
+      <div class="well">
+        <p class="sub">Bản thiết kế dừng trước khi vào sân 3D. Chọn một kịch bản bên dưới để kiểm tra các màn hình sau trận và xử lý sự cố.</p>
+      </div>
+      <div class="push stack">
+        ${cta('final','Sau khi thắng bán kết')}
+        <div class="pair">
+          ${btn('lost',`${ic('wifiOff')}Mất kết nối`,'sm')}
+          ${btn('eliminated','Khi dừng bước','sm ghost')}
+        </div>
+        <div class="row" style="justify-content:center">
+          ${lnk('forfeit',`Xem xác nhận bỏ cuộc${ic('next')}`,'textlink sky')}
+        </div>
+      </div>
+    </section>
+  </div>`);
+
+def('final','Chung kết','Trận Chung kết','draw',()=>`
+  <div class="grid">
+    ${heroStage({
+      badge:'Tranh cúp vô địch',
+      badgeCls:'gold dot pulse',
+      title:'Chung kết · Cúp cuối tuần',
+      chips:['Chung kết','Đơn','Nhanh 11','Cách 2 điểm'],
+      rival:'su',
+      gold:true,
+      foot:cta('win','Vào trận Chung kết')
+    })}
+    <div class="col">
+      <section class="card">
+        <div class="row"><span class="kicker">Bán kết 01</span><span class="pill ok">✓ Đã xong</span></div>
+        <div class="plist">
+          ${scoreRow('moon',11,true,'Vào Chung kết')}
+          ${scoreRow('lan',7,false)}
+        </div>
+      </section>
+      <section class="card fill">
+        <div class="row"><span class="kicker">Bán kết 02</span><span class="pill ok">✓ Đã xong</span></div>
+        <div class="plist">
+          ${scoreRow('su',11,true,'Vào Chung kết')}
+          ${scoreRow('minh',8,false)}
+        </div>
+        <div class="push">${fairBar()}</div>
+      </section>
+    </div>
+  </div>`);
+
+def('win','Kết quả giải','Vô địch (Trao cúp)','final',()=>`
+  <div class="grid">
+    ${heroStage({
+      badge:'🏆 Nhà vô địch',
+      badgeCls:'gold',
+      title:'Cúp cuối tuần',
+      chips:['Toàn thắng 2/2 trận','Hiệu số +6','Nhanh 11'],
+      rival:null,
+      gold:true,
+      soloWin:true,
+      foot:cta('create','Tái đấu nhóm cũ')
+    })}
+    <div class="col">
+      <section class="card gold-edge">
+        <div class="row"><span class="kicker gold">Chung kết</span><span class="pill gold">🏆 Vô địch</span></div>
+        <div class="plist">
+          ${scoreRow('moon',11,true,'Bạn · Vô địch')}
+          ${scoreRow('su',9,false,'Á quân')}
+        </div>
+      </section>
+      <section class="card fill">
+        <div class="row"><span class="kicker">Bán kết</span><span class="pill ok">✓ Thắng</span></div>
+        <div class="plist">
+          ${scoreRow('moon',11,true,'Bạn · Thắng')}
+          ${scoreRow('lan',7,false)}
+        </div>
+        <div class="push">${btn('home','Về sảnh Giải đấu','ghost')}</div>
+      </section>
+    </div>
+  </div>`);
+
+def('eliminated','Kết thúc hành trình','Đã dừng bước (Mới)','match',()=>`
+  <div class="grid even">
+    <section class="card art-card">
+      <span class="pill sky">Dừng bước ở Bán kết</span>
+      <div class="scoreboard">
+        <div class="sb-side"><img src="${AV.moon}" alt=""><b>Moon · Bạn</b></div>
+        <div class="sb-mid"><div class="sb-score">8 : <em>11</em></div><small class="muted">Kết quả cuối</small></div>
+        <div class="sb-side lead"><img src="${AV.lan}" alt=""><b>Lan</b><small>Vào Chung kết</small></div>
+      </div>
+      <h2 class="h-md">Trận đấu hay rồi!</h2>
+      <p class="sub">Bạn kết thúc giải ở hạng Đồng hạng 3. Kết quả đã được xác nhận bởi hai máy.</p>
+      <div class="push" style="width:100%">${btn('home','Về sảnh Giải đấu','ghost')}</div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <span class="kicker gold">Nhánh còn lại của giải</span>
+        <span class="pill gold dot pulse">Đang diễn ra</span>
+      </div>
+      <h2 class="h-md">Chung kết · Cúp cuối tuần</h2>
+      <div class="b-node final">
+        <div class="b-row"><img src="${AV.lan}" alt=""><span>Lan</span><strong>—</strong></div>
+        <div class="b-row"><img src="${AV.su}" alt=""><span>Su</span><strong>—</strong></div>
+      </div>
+      <div class="well"><p class="sub">Bạn vẫn có thể theo dõi sơ đồ thi đấu để xem ai giành cúp, hoặc mời nhóm cũ tái đấu khi giải kết thúc.</p></div>
+      <div class="push stack">
+        ${cta('draw','Theo dõi sơ đồ giải')}
+        ${btn('create',`${ic('repeat')}Tạo giải tái đấu mới`,'ghost')}
+      </div>
+    </section>
+  </div>`);
+
+def('lost','Mất kết nối','Mất mạng & Khôi phục','match',()=>`
+  <div class="grid even">
+    <section class="card art-card gold-art">
+      <span class="pill gold dot pulse">Đang kết nối lại…</span>
+      <div class="scoreboard">
+        <div class="sb-side lead"><img src="${AV.moon}" alt=""><b>Moon</b><small>● Giao bóng</small></div>
+        <div class="sb-mid"><div class="sb-score"><em>6</em> : 4</div><small class="muted">Mốc đã lưu</small></div>
+        <div class="sb-side"><img src="${AV.lan}" alt=""><b>Lan</b></div>
+      </div>
+      <span class="pill ok">${ic('check')}Đã đồng bộ mốc điểm lên máy chủ</span>
+    </section>
+
+    <section class="card gold-edge">
+      <span class="kicker gold">Trận tạm dừng an toàn</span>
+      <h2 class="h-md">Không phải đánh lại từ 0–0</h2>
+      <div class="well warn">
+        <p class="sub">Khi kết nối trở lại, hai máy tiếp tục đúng từ tỷ số <b>6 – 4</b> và lượt giao của <b>Moon</b>. Nếu cả hai cùng mất mạng, trận tạm dừng và không xử thua một phía.</p>
+      </div>
+      <div class="seg-bar" aria-label="Đang thử kết nối lại"><i class="gold"></i><i class="gold"></i><i></i><i></i></div>
+      <div class="push stack">
+        ${cta('match','Tiếp tục khi đã kết nối')}
+        ${btn('dispute',`${ic('alert')}Xem trường hợp báo tỷ số khác nhau`,'ghost')}
+      </div>
+    </section>
+  </div>`);
+
+def('dispute','Chờ xác nhận','Xung đột tỷ số','lost',()=>`
+  <div class="grid even">
+    <section class="card danger-edge">
+      <div class="row">
+        <span class="kicker danger">Chưa chốt kết quả</span>
+        <span class="pill danger">Nhánh tạm dừng</span>
+      </div>
+      <h2 class="h-md">Hai máy báo tỷ số khác nhau</h2>
+      <div class="report-grid">
+        <div class="report-box">
+          <div class="report-head"><img src="${AV.moon}" alt=""><b>Máy Moon báo</b></div>
+          <div class="report-score">11 – 8</div>
+          <small class="muted" style="text-align:center">Moon thắng · Gửi lúc 20:14</small>
+        </div>
+        <div class="report-box alt">
+          <div class="report-head"><img src="${AV.lan}" alt=""><b>Máy Lan báo</b></div>
+          <div class="report-score">9 – 11</div>
+          <small class="muted" style="text-align:center">Lan thắng · Gửi lúc 20:14</small>
+        </div>
+      </div>
+      <div class="well"><p class="sub">Hệ thống giữ cả hai báo cáo và không tự gán thắng. Nhánh Chung kết tạm chờ cho tới khi đối chiếu xong.</p></div>
+    </section>
+
+    <section class="card">
+      <span class="kicker gold">Quy tắc công bằng</span>
+      <h2 class="h-md">Cần đối chiếu trung lập</h2>
+      <div class="well warn">
+        <p class="sub"><b>Moon</b> vừa là chủ giải vừa đang thi đấu trận này nên không tự chốt kết quả. Hai bên cần thống nhất gửi lại tỷ số hoặc để một người trung lập trong nhóm phân xử có ghi lý do.</p>
+      </div>
+      <div class="push stack">
+        ${cta('draw','Gửi lại tỷ số thống nhất')}
+        ${btn('draw','Mời người trung lập xử lý','ghost')}
+      </div>
+    </section>
+  </div>`);
+
+def('forfeit','Rời trận đấu','Xác nhận bỏ cuộc','match',()=>`
+  <div class="grid even">
+    <section class="card art-card danger-art">
+      <span class="pill danger">${ic('alert')}Đang trong trận Bán kết</span>
+      <div class="scoreboard">
+        <div class="sb-side lead"><img src="${AV.moon}" alt=""><b>Moon · Bạn</b><small>Đang dẫn điểm</small></div>
+        <div class="sb-mid"><div class="sb-score"><em>6</em> : 4</div><small class="muted">Nhanh 11</small></div>
+        <div class="sb-side"><img src="${AV.lan}" alt=""><b>Lan</b></div>
+      </div>
+      <p class="sub">Nếu rời sân lúc này, trận đấu sẽ kết thúc ngay lập tức.</p>
+    </section>
+
+    <section class="card danger-edge">
+      <span class="kicker danger">Xác nhận bỏ cuộc</span>
+      <h2 class="h-md">Bạn chắc chắn muốn dừng?</h2>
+      <div class="well danger">
+        <p class="sub">Bạn sẽ bị xử <b>thua do bỏ cuộc</b> dù đang dẫn <b>6 – 4</b>. Hệ thống lưu riêng tỷ số thực 6–4 và trạng thái bỏ cuộc vào lịch sử giải.</p>
+      </div>
+      <div class="push stack">
+        ${cta('match','Quay lại tiếp tục trận')}
+        ${btn('eliminated','Xác nhận bỏ cuộc & xem kết quả','danger')}
+      </div>
+    </section>
+  </div>`);
+
+// ==================== ROUTER & RENDER ====================
+const ORDER=GROUPS.flatMap(g=>g.ids);
+const app=document.getElementById('app');
+
+function renderMenu(){
+  let idx=0;
+  return `
+  <div class="menu-groups">
+    ${GROUPS.map(g=>`
+      <section class="card">
+        <div class="row"><span class="kicker">${g.name}</span><span class="pill">${g.ids.length} màn</span></div>
+        <div class="menu-list">
+          ${g.ids.map(id=>{
+            idx++;
+            const p=PAGES[id];
+            return `<a class="menu-item" href="#${id}"><em>${String(idx).padStart(2,'0')}</em><span>${p.menuName}</span><small>#${id}</small></a>`;
+          }).join('')}
+        </div>
+      </section>`).join('')}
+  </div>`;
+}
+
+function render(){
+  const raw=location.hash.slice(1);
+  const isMenu=raw==='menu';
+  const cur=isMenu
+    ? {id:'menu',title:'Danh mục 30 màn hình',back:'home',cat:'',guest:false}
+    : (Object.hasOwn(PAGES,raw)?PAGES[raw]:PAGES.home);
+  const pos=ORDER.indexOf(cur.id);
+  const prevId=pos>0?ORDER[pos-1]:ORDER[ORDER.length-1];
+  const nextId=pos>=0&&pos<ORDER.length-1?ORDER[pos+1]:ORDER[0];
+  const userKey=cur.guest?'lan':'moon';
+
+  app.className='shell'+(cur.cat?' has-tabs':'');
+  const topbar=`
+    <header class="topbar">
+      <div class="topbar-l">
+        <a class="back-btn" href="#${cur.back}" aria-label="Quay lại">${ic('back')}</a>
+        <span class="brand" aria-hidden="true">PIK!</span>
+        <h1 class="page-title">${cur.title}</h1>
+      </div>
+      <div class="user-pill">
+        <div class="user-meta">
+          <b>${NAME[userKey]}</b>
+          <small class="${cur.guest?'guest':''}">${cur.guest?'Khách':'Trực tuyến'}</small>
+        </div>
+        <span class="av-wrap"><img src="${AV[userKey]}" alt="${NAME[userKey]}"></span>
+      </div>
+    </header>`;
+
+  const tabs=cur.cat?`
+    <nav class="tabs-bar" aria-label="Chế độ giải đấu">
+      <div class="tabs">
+        ${lnk('home',`${ic('group')}Giải nhóm`,cur.cat==='group'?'on':'')}
+        ${lnk('cup',`${ic('cup')}Cúp cá nhân`,cur.cat==='cup'?'on':'')}
+      </div>
+    </nav>`:'';
+
+  const body=isMenu?renderMenu():cur.renderFn();
+
+  const footbar=`
+    <footer class="footbar">
+      <span class="foot-meta">PIK! Giải đấu 2.0 · Thiết kế 03 (dữ liệu minh họa)</span>
+      <div class="foot-nav">
+        ${!isMenu?`<a class="foot-btn" href="#${prevId}" aria-label="Màn trước">${ic('prev')}</a>
+        <span class="pill" style="min-height:34px">${String(pos+1).padStart(2,'0')} / ${ORDER.length}</span>
+        <a class="foot-btn" href="#${nextId}" aria-label="Màn kế tiếp">${ic('next')}</a>`:''}
+        <a class="foot-btn accent" href="#${isMenu?'home':'menu'}">${ic('grid')}${isMenu?'Về Giải đấu':ORDER.length+' màn hình'}</a>
+      </div>
+    </footer>`;
+
+  app.innerHTML=topbar+tabs+body+footbar;
+  document.title=`PIK! · ${cur.title} · Thiết kế 03`;
+  window.scrollTo(0,0);
+}
+
+app.addEventListener('click',e=>{
+  const btnEl=e.target.closest('[data-act]');
+  if(!btnEl)return;
+  const act=btnEl.dataset.act,val=btnEl.dataset.val;
+  if(act==='cycleName')UI.nameIdx++;
+  else if(act==='fmt')UI.fmt=val;
+  else if(act==='size')UI.size=Number(val);
+  else if(act==='dbl')UI.dbl=val==='1';
+  else if(act==='court')UI.court=val;
+  else if(act==='bots')UI.bots=!UI.bots;
+  else if(act==='cupDbl')UI.cupDbl=val==='1';
+  else if(act==='cupTier')UI.cupTier=val;
+  else if(act==='groupTab')UI.groupTab=val;
+  else if(act==='b8')UI.b8Round=val;
+  else if(act==='copyInvite')UI.copied=!UI.copied;
+  render();
+});
+
+window.addEventListener('hashchange',render);
+render();
+</script>
+</body>
+</html>
