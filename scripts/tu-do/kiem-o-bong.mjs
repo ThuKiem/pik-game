@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict';
+import { launch, openGame, fakeServer } from './gia-lap.mjs';
+const env=await launch();
+try{
+ const server=fakeServer(),uid='thu-bong';
+ server.give(uid,'vet-lua');
+ server.give(uid,'vet-sao-bang');
+ server.give(uid,'vet-phao-hoa',{expiresAt:Date.now()+86400000,rentPaid:200});
+ const {page,errs}=await openGame(env,server,{uid});
+ page.setDefaultTimeout(8000);
+ await page.evaluate(()=>document.querySelector('#hWal').click());
+ await page.locator('.wd-grid').waitFor();
+ const item=id=>page.locator('.wd-grid [data-id='+id+']');
+ assert.equal(await item('vet-lua').count(),0);
+ const ball=page.locator('[data-f=o-bong]');
+ await ball.click();
+ await item('vet-lua').click();
+ assert.match(await ball.getAttribute('title'),/Lửa/);
+ await item('vet-sao').click();
+ assert.match(await ball.getAttribute('title'),/Vệt bóng Sao/);
+ assert.equal(await page.locator('.wd-grid .on').count(),1);
+ await item('vet-phao-hoa').click();
+ assert.equal(await page.evaluate(()=>window.__pik.items.S8.equip.bong),null);
+ assert.equal(await page.locator('.wd-grid .on').count(),1);
+ await page.locator('[data-f=the-mau]').click();
+ await page.locator('.wd-grid').waitFor();
+ await ball.click();
+ assert.match(await ball.getAttribute('title'),/Pháo hoa/);
+ await item('vet-sao').click();
+ if(process.argv[2])await page.screenshot({path:process.argv[2]});
+ await page.locator('#lkToShop').click();
+ const shop=page.frameLocator('#shopPreview');
+ await shop.locator('[data-id=vet-phao-hoa]').waitFor();
+ assert.equal(await shop.locator('#kindSel').inputValue(),'Vệt bóng');
+ assert.equal(await shop.locator('[data-id=vet-sao]').count(),0);
+ assert.deepEqual(errs,[]);
+ console.log('Đổi vệt thường, vệt thuê và Vệt bóng Sao OK');
+}finally{await env.close()}

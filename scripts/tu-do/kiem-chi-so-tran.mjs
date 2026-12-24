@@ -16,7 +16,7 @@ try {
     return {speed:items.P().speed,win:items.P().win,arm:gear['bang-song']?.visible,leg:Object.keys(gear).filter(k=>k.startsWith('vo-song-')&&gear[k].visible).length,trail:items.S8.vetSao}
    };
    const pk=['bang-song','vo-song'];
-   await run(false,['vet-sao']);
+   items.S8.equip.bong='vet-sao';await run(false,[]);items.S8.equip.bong=null;
    if(!items.S8.vetSao)throw Error('Thiếu vệt bóng');
    return [await run(false,pk),await run(true,pk),await run(false,[])];
   },me);

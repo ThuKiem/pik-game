@@ -8,7 +8,7 @@ import { DAY } from '../../site/shop-catalog.mjs';
 const [dir, part = 'tat-ca'] = process.argv.slice(2); mkdirSync(dir, { recursive: true });
 const env = await launch(), R = report('Giao diện ' + part), now = Date.now();
 function stock(srv, uid) {
-  srv.give(uid, 'vot-la-dua'); srv.give(uid, 'giay-trang-tinh'); srv.give(uid, 'vet-lua');
+  srv.give(uid, 'vot-la-dua'); srv.give(uid, 'giay-trang-tinh'); srv.give(uid, 'bo-cipu');
   srv.give(uid, 'giay-de-neon', { expiresAt: now + 2 * DAY, rentPaid: 10 });
   srv.give(uid, 'vet-lua', { expiresAt: now + 20 * DAY, rentPaid: 10 });
   srv.give(uid, 'pock', { expiresAt: now - DAY, rentPaid: 10 });
@@ -56,7 +56,7 @@ async function chucNang() {
   // Giữ bộ lọc khi sang Tủ đồ rồi quay lại
   await f.locator('#kindSel').selectOption('Giày'); await openLocker(page, f);
   await page.locator('.wd [data-f=slot]').selectOption('all');
-  R.check('Ngoại hình chỉ hiện hai món vĩnh viễn và hai món còn hạn', await page.locator('.wd-grid button[data-id]').count() === 4,[errs,await page.locator('.wd-grid').innerText()]);
+  R.check('Ngoại hình chỉ hiện ba món vĩnh viễn và một món thuê ngoài ô Bóng', await page.locator('.wd-grid button[data-id]').count() === 4,[errs,await page.locator('.wd-grid').innerText()]);
   await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);

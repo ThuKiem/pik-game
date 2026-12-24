@@ -7,7 +7,7 @@ try {
   page.setDefaultTimeout(5000);
   await page.evaluate(() => document.querySelector('#hWal').click());
   const hero = page.locator('#locker .lk-hero');
-  const labels = [['Lối chơi', 'Vợt', 'Bóng', 'Giày'], ['Áo', 'Phụ kiện 1', 'Phụ kiện 2', 'Kính']];
+  const labels = [['Lối chơi', 'Vợt', 'Bóng', 'Giày'], ['Áo', 'Băng tay', 'Vớ', 'Kính']];
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     for (const tab of ['do', 'loi', 'mau']) {
@@ -25,14 +25,19 @@ try {
   }
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>window.__pik.items.setWallet(100));
+  await hero.locator('[data-f=o-bong]').click();
+  await page.locator('.wd-grid [data-id=vet-sao]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).bong),'vet-sao');
   const slots=['bang-song','vo-song'];
   for(const k of [0,1]){
-    await hero.locator('[data-f=o-pk'+k+']').click();
+    await hero.locator('[data-f=o-'+['tay','vo'][k]+']').click();
     assert.equal(await page.locator('.wd-grid [data-id=bang-tay]').count(),0);
     await page.locator('.wd-grid [data-id='+slots[k]+']').click();
   }
   const pk=()=>page.evaluate(()=>JSON.parse(localStorage.pik_equip).pk);
   assert.deepEqual(await pk(),slots);
+  assert.equal(await page.locator('.wd-grid [data-id=vet-sao]').count(),0);
+  assert.match(await hero.locator('[data-f=o-bong]').getAttribute('title'),/Vệt bóng Sao/);
   await hero.locator('[data-f=o-kinh]').click();
   await page.locator('.wd-grid [data-id=kinh-song]').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-song');
@@ -80,9 +85,9 @@ try {
   await shop.locator('[data-id=bang-tay]').waitFor({state:'detached'});
   assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),85);
   await shop.locator('#locker').click();
-  await hero.locator('[data-f=o-pk1]').click();
+  await hero.locator('[data-f=o-tay]').click();
   await page.locator('.wd-grid [data-id=bang-tay]').click();
-  assert.deepEqual(await pk(),['bang-song','bang-tay']);
+  assert.deepEqual(await pk(),['bang-tay','vo-song']);
   await page.locator('[data-kit=song]').click();
   assert.deepEqual(await pk(),slots);
   await page.locator('#lkToShop').click();

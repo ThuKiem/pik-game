@@ -3,8 +3,8 @@
 Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến độ và ghi chú lên GitHub để AI khác tiếp quản. Chưa gộp hay phát hành. Không cập nhật appVer cho đến khi có số PR.
 
 ## Đã làm
-- Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Bấm một ô phụ kiện rồi chọn món để thay đúng ô. Món đang dùng có thể nhấn để tháo.
-- Bộ Sóng và Vệt bóng Sao có sẵn. Chỉ giữ hai ô phụ kiện cũ đầu tiên, món thứ ba vẫn trong kho. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
+- Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Hai ô phụ kiện đổi thành Băng tay và Vớ. Bấm ô để lọc, chọn món thay thế hoặc nhấn lại để tháo.
+- Bộ Sóng và Vệt bóng Sao có sẵn. Chuyển dữ liệu cũ theo nhóm khi nạp, nếu trùng nhóm giữ món đầu, giữ quyền sở hữu các món còn lại. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
 - Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng. Ba bộ Sao, Sét và Lửa có cùng chỉ số với bộ Sóng, mỗi bộ ba món mua lẻ 15 Sao/món. Mua đủ sẽ có nút mặc bộ. Có thể phối lẻ, không thưởng thêm khi đủ bộ.
 - site/chi-so-do.mjs dùng chung cho Cửa hàng, Tủ đồ và trận gặp máy. Mỗi món 1–2 điểm phần trăm. Chặn 2% mỗi chỉ số, nếu vượt tổng 5% thì giảm theo tỷ lệ và làm tròn xuống đến 0,01%. Áo, bộ đồ, biểu cảm không cộng. Giày và vợt được tính là trang bị. Quyền đồ ngoại hình kiểm tra lại khi vào trận qua matchAll. Chế độ đấu người, luyện tập, xem máy, đấu công bằng không cộng chỉ số vật phẩm.
 
@@ -23,3 +23,8 @@ Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql cho bảng g
 Đã thay 12 SVG bằng PNG nền trong suốt tạo bằng ImageGen cho bộ Sóng, Sao, Sét và Lửa. Dùng chung ảnh trong Cửa hàng, Tủ đồ và ô trang bị. Không đổi chỉ số, giá, quyền mua hay mô hình 3D. Đã sinh lại danh sách ngoại tuyến, đạt 31 kiểm thử Node và kịch bản kiem-o-trang-bi trên 7 cỡ. Đã xem ảnh chụp PC và điện thoại.
 nKhung ảnh khi chọn phụ kiện theo bộ chỉ giữ nhân vật. Các món nằm trong lưới. Đã kiểm tra điện thoại và PC. Bản thử https://codex-tu-do-trang-bi.pik-game.pages.dev/
 Cân đều khung ảnh Trang bị bằng CSS. Đã đo chiều cao ảnh, vị trí tên và giá cùng hàng ở 320, 390, 430, 768 và 1366 px trong kiem-o-trang-bi.mjs.
+
+## Phân nhóm mới nhất
+- Ô Bóng dùng một trong Bóng phát sáng, Vệt bóng Sao miễn phí và các vệt bóng đã mua hoặc thuê còn hạn. Vệt bóng Sao không bán. Lựa chọn vệt thuê/mua tiếp tục lưu theo nhân vật, không bị thay khi đổi bộ Ngoại hình. Hiệu ứng chạm bóng vẫn độc lập trong Ngoại hình.
+- Băng tay và băng cẳng tay dùng chung một ô. Vớ, Giày, Kính riêng. Phối bộ không đổi Bóng. Chỉ số và trần không đổi.
+- 69 kiểm thử Node, 28 kiểm thử chức năng, kịch bản kiem-o-bong.mjs, kiem-o-trang-bi.mjs và kiem-chi-so-tran.mjs đạt với dữ liệu giả. Chưa triển khai bảng giá hoặc gộp main.

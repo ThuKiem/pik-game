@@ -88,6 +88,7 @@ try{
 }catch{}
 // Mở từ Tủ đồ kèm mã món: tới thẳng món đó.
 {const want=baseCatalog.find(i=>i.id===host?.focusItem);if(want){tab=want.tab;selectedId=want.id;find='';kind=state='all'}if(host)host.focusItem=null}
+if(host?.ballTab){tab=1;host.ballTab=false;find='';kind='Vệt bóng';state='all'}
 if(host?.gearTab){tab=gearTab;host.gearTab=false;find='';kind=state='all'}
 const keepView=()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({tab,term,find,kind,state,id:selectedId}))}catch{}};
 let pendingQuote=null,quoting=false,offline=false,statusMsg='',statusErr=false;
@@ -95,7 +96,7 @@ let pendingQuote=null,quoting=false,offline=false,statusMsg='',statusErr=false;
 let justBought=null;
 
 function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
-function getCatalog(){const list=(shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog).filter(i=>!hiddenHead(i.id));return list.concat((api?.gear?.()||[]).map(i=>({...i,tab:gearTab})))}
+function getCatalog(){const list=(shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog).filter(i=>!hiddenHead(i.id));return list.map(i=>slotOf(i.id)==='vet'?{...i,group:'Vệt bóng'}:i).concat((api?.gear?.()||[]).map(i=>({...i,tab:gearTab})))}
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
 // Món của mục đang mở, chưa lọc; đang gõ tìm thì quét cả cửa hàng. Món đã có vĩnh viễn chỉ hiện khi lọc "Vĩnh viễn".
 const inTab=(item,deals)=>!!find.trim()||(tab===dealsTab?deals.includes(item.id):item.tab===tab);

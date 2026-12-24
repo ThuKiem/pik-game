@@ -116,10 +116,15 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
   }
   const usable = items => Object.fromEntries(Object.entries(items).filter(([, id]) => !hiddenHead(id) && status(id).allowed));
   const active = key => usable(wearing(key));
-  function write(key, items) {
+  function write(key, items, changeTrail=false) {
     const owner = uid(), eq = equipment(), old = store(), kits = eq.outfits?.owner === owner ? {...eq.outfits.byCharacter} : {};
     const {bo, ...rest} = clean(items);
     for(const k of ['dau','mat']) if(hiddenHead(old?.byCharacter?.[key]?.[k])) rest[k]=old.byCharacter[key][k];
+    // Ô Bóng độc lập với thao tác đổi bộ, hoàn tác và đặt lại ngoại hình.
+    if(!changeTrail){
+      const trail=wearing(key).vet;
+      if(trail)rest.vet=trail;else delete rest.vet;
+    }
     if (bo) kits[key] = bo; else delete kits[key];
     eq.outfits = {owner, byCharacter: kits};
     eq.cosmetics = {owner, v: 1, byCharacter: {...old?.byCharacter, [key]: rest}, sets: {...old?.sets}};
@@ -131,10 +136,11 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
   }
   function put(key, slot, id) {
     if (['dau','mat'].includes(slot) || !uid() || (id !== null && (slotOf(id) !== slot || !status(id).allowed))) return false;
-    remember(key);
+    if(slot!=='vet')remember(key);
+    else if(id)equipment().bong=null;
     const items = wearing(key);
     if (id) items[slot] = id; else delete items[slot];
-    write(key, items);
+    write(key, items, slot==='vet');
     return true;
   }
   const canUndo = key => history.some(h => h.owner === uid() && h.key === key);
@@ -154,13 +160,13 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     const list = store()?.sets?.[key];
     return Array.from({length: SETS}, (_, i) => {
       const s = Array.isArray(list) ? list[i] : null;
-      return s && typeof s === 'object' ? {name: String(s.name || 'Bộ ' + (i + 1)).slice(0, 20), items: clean(s.items)} : null;
+      return s && typeof s === 'object' ? {name: String(s.name || 'Bộ ' + (i + 1)).slice(0, 20), items: clean({...s.items,vet:null})} : null;
     });
   }
   function saveSet(key, i, name, items = wearing(key)) {
     if (!uid() || !(i >= 0 && i < SETS)) return false;
     const list = sets(key);
-    list[i] = items && {name: String(name || '').trim().slice(0, 20) || 'Bộ ' + (i + 1), items: clean(items)};
+    list[i] = items && {name: String(name || '').trim().slice(0, 20) || 'Bộ ' + (i + 1), items: clean({...items,vet:null})};
     write(key, wearing(key));
     equipment().cosmetics.sets[key] = list;
     save();

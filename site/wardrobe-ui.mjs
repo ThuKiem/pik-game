@@ -3,7 +3,7 @@ import {portrait} from './portrait-205.mjs';
 // Phần "Ngoại hình" trong Tủ đồ: lọc theo ô và trạng thái, mặc/tháo, hoàn tác, 3 bộ đã lưu.
 // Dùng ảnh vẽ gốc; hình 3D chỉ đổi khi vào trận. Quyền lấy từ máy chủ qua wardrobe.mjs.
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
-const wearables=allItems.filter(i=>!hiddenHead(i.id));
+const wearables=allItems.filter(i=>!hiddenHead(i.id)&&slotOf(i.id)!=='vet');
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
 import { mk, btn, iconBtn, fillBar, pickBox, card } from './tu-do-chung.mjs';
 
@@ -41,13 +41,14 @@ export function renderWardrobe(panel, ctx) {
   function draw(refocus) {
     if (!ctx.active()) return;
     const on = w.active(key), saved = w.wearing(key);
+    delete on.vet;delete saved.vet;ctx.refreshSlots?.();
     const scroller=panel.closest('#lkGrid'),top=scroller?.scrollTop||0;
     if(ctx.art)portrait(ctx.art,key,on,ctx.colors);
     const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);
     const note = mk('div', 'wd-note err', msg); note.setAttribute('role', 'alert');
     drawBar(on, saved);
     // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
-    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.map(([k, n]) => [k, on[k] ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
+    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, on[k] ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
     const state = pickBox('state', 'Lọc theo trạng thái', STATES.map(([k, n]) => [k, k === 'all' ? 'Trạng thái' : n]), view.state, k => { view.state = k; msg = ''; draw('state'); });
 
     const sets = mk('div', 'wd-row wd-sets'), list = w.sets(key);
@@ -100,7 +101,7 @@ export function renderWardrobe(panel, ctx) {
     draw(refocus || 'undo'); ctx.changed?.();
   }
   function setBox(i, s) {
-    const box = mk('div', 'wd-set'), name = mk('input'), row = mk('div', 'wd-row'), wear = w.wearing(key), any = Object.keys(wear).length;
+    const box = mk('div', 'wd-set'), name = mk('input'), row = mk('div', 'wd-row'), wear = w.wearing(key), any = Object.keys(wear).some(k=>k!=='vet'&&!hiddenHead(wear[k]));
     name.maxLength = 20; name.value = s ? s.name : ''; name.placeholder = 'Tên bộ (tối đa 20 ký tự)'; name.setAttribute('aria-label', 'Tên bộ ' + (i + 1)); name.dataset.f = 'name';
     const store = () => change(() => w.saveSet(key, i, name.value), 'Đã lưu ' + (name.value.trim() || 'Bộ ' + (i + 1)) + '.', 'set' + i);
     if (s) {
@@ -108,7 +109,7 @@ export function renderWardrobe(panel, ctx) {
         btn('Lưu đè', store), btn(view.sure ? 'Bấm lại để xóa' : 'Xóa', () => { if (!view.sure) { view.sure = true; draw(); return; } view.sure = false; view.set = -1; change(() => w.saveSet(key, i, '', null), 'Đã xóa ' + s.name + '.', 'set' + i); }));
       name.onchange = () => { if (name.value.trim() && name.value.trim() !== s.name) change(() => w.saveSet(key, i, name.value, s.items), 'Đã đổi tên bộ.', 'set' + i); };
       row.children[1].disabled = !any;
-      box.append(name, row, mk('div', 'wd-note', Object.values(s.items).filter(id=>!hiddenHead(id)&&w.status(id).allowed).map(id => names.get(id)).join(' · ') || 'Bộ này trống.'));
+      box.append(name, row, mk('div', 'wd-note', Object.values(s.items).filter(id=>!hiddenHead(id)&&slotOf(id)!=='vet'&&w.status(id).allowed).map(id => names.get(id)).join(' · ') || 'Bộ này trống.'));
     } else {
       const b = btn('Lưu đồ đang mặc', store); b.disabled = !any; row.append(b); name.onkeydown = e => { if (e.key === 'Enter' && any) { e.preventDefault(); store(); } };
       box.append(name, row); if (!any) box.append(mk('div', 'wd-note', 'Hãy mặc ít nhất một món rồi lưu.'));
