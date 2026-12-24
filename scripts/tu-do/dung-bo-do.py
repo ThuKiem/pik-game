@@ -304,6 +304,7 @@ def tour(ma, neo_, ben, giu):
     """Bộ World Tour: tranh lớn của từng giải kéo từ mau/world-tour/<mã>.webp. Cổ áo cùng màu vải; Lynh giữ cổ sẫm hơn một chút."""
     def ve(A):
         o, q = in_tranh(A, ma, neo_, 1.01, .82, ben, giu); d = M.VAI[ma]['ao']; m = np.median(M.vai(ma, 'ao')[d['co'] + 20:d['gau'] - 30, 560:640].reshape(-1, 3), 0)
+        o = to(o, m, (np.clip((np.abs(A.u) - 1.0) / .035, 0, 1) * A.ao3)[..., None])  # ngoài đường ráp nách là tay áo: họa tiết bị cắt ở sườn không tràn sang
         o = to(o, m * .82 if A.k == 'ian' else m, A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .8), np.full(A.X.shape, .55); return o, q
     return ve
 
