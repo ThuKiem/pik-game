@@ -1,10 +1,8 @@
 # Đo thưởng đủ bộ vô địch World Tour: chơi trận thật của site/index.html, mỗi trận chơi lại cùng hạt giống với bốn mức chỉ số. Dữ liệu giả, không gọi máy chủ.
-# Nặng nên chỉ chạy khi PR đổi kịch bản đo hoặc bấm tay. Mỗi đợt tối đa 30 phút (Trung dặn), mỗi lần chạy là một dãy hạt giống mới.
+# Nặng nên chỉ chạy khi bấm tay. Mỗi đợt tối đa 30 phút (Trung dặn), mỗi lần chạy là một dãy hạt giống mới.
 name: Đo bộ vô địch
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['scripts/tu-do/can-bang-bo-vo-dich.mjs', '.github/workflows/mo-phong-bo-vo-dich.yml']
 permissions:
   contents: read
 concurrency:
