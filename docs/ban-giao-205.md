@@ -1,4 +1,19 @@
-# PIK! #205 · Bàn giao Tủ đồ và Cửa hàng cho Claude
+# PIK! #205 · Tủ đồ và Cửa hàng
+
+## 24/12/2026 · Codex tiếp quản tại codex/205-phu-kien
+
+Tiếp tục từ main 1c0a7a6 đã có #238. Các chỉ dẫn chuyển nhánh bên dưới là lịch sử. Không đẩy vào hai nhánh bàn giao cũ.
+
+- Bộ thử PIK69=1 có sẵn sáu phụ kiện. Cửa hàng tách Băng tay (1), Quấn cán (2), Túi (3), hiện Thử đồ và hỗ trợ tìm phu kien, balo. Danh mục thật giữ 30 mã, 26 hiện. Chưa mở bán.
+- Các mã thử trong 39 mã bổ sung dùng nhãn Thử đồ, ẩn gói thuê/mua và bị loại khỏi bộ lọc Đủ Sao. Giữ nguyên giá và quyền. Đã chạy 38 kiểm thử game, shop, wardrobe.
+- Chạy node scripts/tu-do/kiem-phu-kien.mjs với PIK69=0 rồi 1 (PLAYWRIGHT và CHROME theo gia-lap.mjs). Đã qua 7 cỡ Chrome mỗi chế độ. kiem-69.mjs qua 20 lượt chuyển màn, chặn mua 39 mã, kiểm tra trang bị trong trận. Chưa thử máy thật.
+- Đợt 2 trên cùng nhánh: Gạch bông và Mây trắng trải theo cung gót, sáu mặt vợt cũ lấy tranh mon-1.webp như sáu mẫu mới. Giữ hình dự phòng khi ảnh lỗi. Chỉ đổi hình trong trận, không chỉnh điểm cầm.
+- Đã chụp hai góc giày và mặt/cán vợt Lá dừa trên 8 nhân vật, sáu mẫu vợt cũ trên Moon. Chưa duyệt mọi tư thế, thiết bị thật, PWA và APK. Hoàn tác từng commit trên nhánh thử nếu cần quay lui.
+- Mô phỏng 8/8 đạt, 60.000 khung hình mỗi nhân vật. Dùng bản chạy tuần tự của kiem-khong-doi-tran.mjs, PIK69=0, O=giay,vot, moon,truu, thay giay-de-neon bằng giay-gach-bong trong bộ thứ nhất. Bộ thứ hai giữ Mây trắng.
+- Chế độ #test không đồng bộ tài khoản nên bộ giả lập bỏ chờ pik_luu_cua riêng ở chế độ này.
+
+## Lịch sử bàn giao
+
 
 Cập nhật 23/12/2026, tối. Trung yêu cầu chuyển toàn bộ việc này sang Claude để làm tiếp. Trả lời Trung bằng tiếng Việt.
 

@@ -89,7 +89,9 @@ export const PADDLES = {
 };
 const paddleMats = new Map();
 // Lấy mặt vợt từ tranh gốc. Dùng nét vẽ dự phòng nếu tải ảnh thất bại.
-const faceCell = {'vot-kem-cam':6,'vot-hong-hac':7,'vot-carbon-tho':8,'vot-kevlar-da-lop':9,'vot-kham-xa-cu':10,'vot-rong-vang':11};
+const faceCell = {
+  'vot-gach-bong':0,'vot-den-long':1,'vot-la-dua':2,'vot-guong-bac':3,'vot-song-dien':4,'vot-dai-ngan-ha':5,
+  'vot-kem-cam':6,'vot-hong-hac':7,'vot-carbon-tho':8,'vot-kevlar-da-lop':9,'vot-kham-xa-cu':10,'vot-rong-vang':11};
 let faceSheet;
 function paddleLook(id) {
   if (paddleMats.has(id)) return paddleMats.get(id);
@@ -154,8 +156,8 @@ export const SHOES = {
   'giay-vang-kim': {sole:()=>[235,170,38],upper:p=>p.up<.35||p.z<.25?[255,201,74]:[255,250,237]},
   'giay-trang-tinh': { sole: () => [236, 239, 244], upper: () => [252, 252, 252] },
   'giay-de-neon': { sole: p => p.z > .82 || p.y < .3 ? [255, 74, 148] : [190, 240, 40], upper: p => p.top > .7 && p.z > .3 && p.z < .72 ? [196, 244, 52] : p.z < .1 || Math.abs(p.up - .5 - .35 * Math.sin(p.z * 9)) < .05 ? [255, 74, 148] : [38, 45, 84] },
-  'giay-gach-bong': { sole: () => [47, 93, 140], upper: p => p.top > .72 && p.z > .3 ? [240, 230, 205] : tileAt(p.z * 3.2, p.up * 1.15) },
-  'giay-may-trang': { sole: () => [246, 250, 255], upper: p => { for (const [z, y, s] of CLOUDS) if (s === p.side) for (const [a, b, r] of [[0, 0, .075], [.07, .05, .06], [-.07, .03, .055]]) if (Math.hypot(p.z - z - a, (p.up - y - b) * .55) < r) return [255, 255, 255]; return [122, 190, 236]; } },
+  'giay-gach-bong': { sole: () => [47, 93, 140], upper: p => p.top > .72 && p.z > .3 ? [240, 230, 205] : tileAt(p.arc * 3.2, p.height * 1.15) },
+  'giay-may-trang': { sole: () => [246, 250, 255], upper: p => { for (const [z, y, s] of CLOUDS) for (const [a, b, r] of [[0, 0, .075], [.07, .05, .06], [-.07, .03, .055]]) if (Math.hypot(p.arc - s * (z + a), (p.height - y - b) * .55) < r) return [255, 255, 255]; return [122, 190, 236]; } },
 };
 const footData = new WeakMap();
 function footTexels(c, L, H) {
@@ -174,7 +176,13 @@ function footTexels(c, L, H) {
       const P = k => a * p[q[0] * 3 + k] + b * p[q[1] * 3 + k] + d * p[q[2] * 3 + k], px = P(0), py = P(1), pz = P(2), s = px > 0 ? 1 : -1, B = box[s], zn = clamp((pz - B[2]) / (B[3] - B[2]), 0, 1), half = (B[1] - B[0]) / 2, dx = (px - (B[0] + B[1]) / 2) / half;
       const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H; if (py > cut) continue; seen[i] = 1;
       const sole = py < F.sole * H, side = clamp((py - F.sole * H) / (.05 * H), 0, 1);
-      out.push({ i, sole, y: py / (F.sole * H), z: zn, top: 1 - Math.min(1, Math.abs(dx)), up: sole ? 0 : side + (1 - Math.min(1, Math.abs(dx))) * .6, side: dx * s > 0 ? 1 : -1 });
+      // Trải từ giữa gót sang hai bên theo cung tròn, nối tiếp dọc thân giày.
+      // Ở gót, dùng chiều cao thật để họa tiết không bị kéo xiên theo mu giày.
+      const radius = .18, across = dx * s, crown = 1 - Math.min(1, Math.abs(dx));
+      const arc = zn < radius ? radius * Math.atan2(across * radius, radius - zn)
+        : Math.sign(across) * (zn + radius * (Math.PI / 2 - 1));
+      const height = side + crown * .6 * T.MathUtils.smoothstep(zn, .12, .36);
+      out.push({ arc, height, i, sole, y: py / (F.sole * H), z: zn, top: 1 - Math.min(1, Math.abs(dx)), up: sole ? 0 : side + (1 - Math.min(1, Math.abs(dx))) * .6, side: dx * s > 0 ? 1 : -1 });
     }
   }
   const s = L.src.data, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255, med = k => { const a = out.filter(p => p.sole === k).map(p => lum(p.i)).sort((x, y) => x - y); return a[a.length * .6 | 0] || .6; };
