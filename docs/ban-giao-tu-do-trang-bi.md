@@ -160,6 +160,6 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kiểm: `node scripts/tu-do/kiem-sanh-mac-do.mjs [thư mục ảnh]`.
 
 ### Kích đúp để tháo, sảnh không hiện bóng (Trung 25/12)
-- Kích đúp ô bên nhân vật (hoặc phím Delete) thì tháo món ở ô đó, ở cả ba thẻ. Bấm một lần vẫn mở đúng loại. Món Cửa hàng tháo ra thì món vốn có cùng ô hiện lại, kích đúp lần nữa thì tháo nốt. Đồ mặc định cũng tháo được, ô thành trống: Vợt gỗ (`equip.vot=null`), Bóng phát sáng (`equip.khongBong`), Bộ Basic (`equip.aoTrong[nhân vật]`); nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc. Kích đúp Lối chơi thì về Toàn diện + Cân bằng.
+- Kích đúp ô bên nhân vật (hoặc phím Delete) thì tháo món ở ô đó, ở cả ba thẻ. Bấm một lần vẫn mở đúng loại. Món Cửa hàng tháo ra thì món vốn có cùng ô hiện lại, kích đúp lần nữa thì tháo nốt. Đồ mặc định cũng tháo được, ô thành trống: Vợt gỗ (`equip.vot=null`), Bóng phát sáng (`equip.khongBong`), Bộ Basic (`equip.aoTrong[nhân vật]`); nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc. Ô Mũ và bóng vô địch cũng tháo như vậy. Khung tám ô không còn ô Lối chơi (Trung chốt 25/12), lối chơi chỉ đổi ở thẻ riêng.
 - Sảnh chỉ hiện đồ mang trên người: bỏ bóng, vệt bóng và hiệu ứng (`anhSanh()`). Quả bóng Mr.Pick cầm sẵn thuộc tranh gốc nên vẫn còn.
 - Kiểm: `node scripts/tu-do/kiem-thao-do.mjs`, `node scripts/tu-do/kiem-sanh-mac-do.mjs`.
