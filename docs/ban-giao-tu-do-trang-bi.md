@@ -66,6 +66,11 @@ Trung yêu cầu 24/12: thử ở Cửa hàng hay đeo ở Tủ đồ thì nhân
 - Đã bỏ hẳn Bóng sao (`vet-sao`). Ai đang chọn sẽ về Bóng phát sáng. Vệt Sao băng trong Cửa hàng là món khác, giữ nguyên.
 - Bảng giá máy chủ vẫn còn dòng bong-sang 10 Sao, không ảnh hưởng vì máy khách không bán nữa. Không hoàn Sao cho người đã mua (Trung quyết định 24/12).
 
+### Khung nhân vật cố định (Trung 24/12)
+
+- Khung nhân vật ở Cửa hàng không co giãn theo chữ bên dưới. Phần dưới luôn gồm một ô chữ hai dòng (`--chu`) và hàng nút (`--nut`), khai báo ở cuối site/fitting.css. Câu xác nhận, kết quả và lỗi hiện thay vào ô chữ đó.
+- Chữ mới phải vừa hai dòng ở máy 320 px. `scripts/tu-do/kiem-khung-co-dinh.mjs` quét mọi món, ba gói, mười cỡ màn, báo nếu khung nhảy hoặc chữ bị cắt. Tủ đồ cũng được kiểm.
+
 ### Giá 20 món Trang bị (Trung yêu cầu 24/12, PR #256)
 
 Trước đây chỉ mua đứt 15 đến 30 Sao. Nay thuê 7 ngày, 30 ngày hoặc mua đứt, cùng luồng với vợt và giày của danh mục. Mua đứt bằng 3 lần giá 30 ngày, tiền thuê trừ vào giá mua đứt, gia hạn đúng lúc giảm 10%.

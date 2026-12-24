@@ -23,16 +23,13 @@
     <h2></h2>
    </div>
    <div class="shop-actions">
-    <div id="prog" hidden></div>
-    <small id="info"></small>
+    <div class="chu-mon"><div id="prog" hidden></div><small id="info"></small><div id="status" role="status" aria-live="polite"></div></div>
     <div class="terms" role="group" aria-label="Thời hạn"></div>
     <button id="buyBtn"></button>
     <div id="confirm" hidden>
      <div id="confirmText"></div>
      <div class="crow"><button id="confirmNo" type="button">Hủy</button><button id="confirmYes" type="button">Xác nhận</button></div>
     </div>
-
-    <div id="status" role="status" aria-live="polite"></div>
    </div>
    </div>
   </aside>
@@ -157,10 +154,16 @@ function art(e,item){
 function showGear(item){
  const b=el('#buyBtn');
  el('#prog').hidden=true;clearConfirm();
- el('#info').textContent=benefit(item)?'Đấu máy · '+benefit(item):'Chỉ đổi hình';
+ ghiChu(item,benefit(item)?'':'Chỉ đổi hình');
  b.hidden=false;b.disabled=true;b.onclick=null;b.textContent=item.how;
 }
 function btn(parent,html,active,click){const b=document.createElement('button');b.innerHTML=html;b.setAttribute('aria-pressed',active);b.onclick=()=>{click();el(parent+' [aria-pressed=true]')?.focus({preventScroll:true})};el(parent).append(b);return b}
+// Tối đa hai dòng ngắn: chỉ số, rồi giá hoặc hạn thuê. Khung chữ cao cố định nên khung nhân vật không co giãn (Trung 24/12).
+function ghiChu(item,...rest){
+ const cs=benefit(item),noi=document.createElement('i');noi.textContent='Đấu máy · '; // cột quá hẹp thì ẩn phần này
+ const dong=[cs&&[noi,cs],rest.some(Boolean)&&rest].filter(Boolean);
+ el('#info').replaceChildren(...dong.map(d=>{const s=document.createElement('span');s.append(...d.filter(Boolean));return s}));
+}
 function setStatus(msg,err=false){statusMsg=msg||'';statusErr=!!err;const s=el('#status');s.textContent=statusMsg;s.className=statusErr?'err':''}
 function clearConfirm(){pendingQuote=null;el('#confirm').hidden=true}
 // Tủ đồ (bản chính): host.wardrobe={current,name,open}. Host tự tải lại kho đồ máy chủ khi mở.
@@ -204,7 +207,7 @@ function render(){
   renderLocker(null,null);
   el('#grid').innerHTML='<div class="empty">Bạn đã sở hữu vĩnh viễn toàn bộ món trong mục này.</div>';
   el('h2').textContent='Đã đủ bộ!';el('#prog').hidden=true;
-  el('#info').textContent='Mọi món trong mục này đã nằm vĩnh viễn trong tủ đồ của bạn.';
+  el('#info').textContent='Mọi món trong mục này đã nằm trong Tủ đồ.';
   el('#buyBtn').hidden=true;clearConfirm();return;
  }
 
@@ -224,25 +227,16 @@ function render(){
  preview(selected);
 
 
- // Hiển thị hạn thuê & tiến độ sở hữu theo giờ máy chủ
- const prog=el('#prog');
- if(st.kind==='active'){
-  prog.hidden=false;prog.className=st.warn?'warn':'';
-  prog.textContent=st.label+(st.rentPaid>0?' · Đã trả '+fmt(st.rentPaid)+' / '+fmt(selected.buy)+(st.left!=null?' (còn '+fmt(st.left)+')':''):'');
- }else if(st.kind==='expired'){
-  prog.hidden=false;prog.className='exp';
-  prog.textContent='Đã hết hạn'+(st.left!=null?' · Còn '+fmt(st.left)+' nữa là vĩnh viễn':'');
- }else{
-  prog.hidden=true;prog.textContent='';
- }
-
- if(previewQ){
-  el('#info').textContent=(previewQ.blocked?'Món này đã gần trần 60 ngày, chọn gói ngắn hơn hoặc gia hạn sau nhé.':
-    term==='buy'||previewQ.permanent?'Sở hữu vĩnh viễn.':
-    isDeal?'Tiền thuê được trừ vào giá mua gốc.':'Sau khi thuê, còn '+fmt(previewQ.left)+' để mua đứt.');
-  if(isDeal){const tag=document.createElement('b');tag.textContent='Giảm '+(shop.state.deals?.pct||20)+'%';el('#info').prepend(tag,' · ')}
- }else{
-  el('#info').textContent='Bạn đã sở hữu vĩnh viễn món này.';
+ // Hạn thuê theo giờ máy chủ thay cho dòng giá. Số còn thiếu để mua đứt luôn nằm ở dòng này.
+ const prog=el('#prog'),conThue=st.kind==='active'||st.kind==='expired',tran=!!previewQ?.blocked;
+ prog.hidden=!conThue||tran||!previewQ;prog.className=st.kind==='expired'?'exp':st.warn?'warn':'';
+ prog.textContent=prog.hidden?'':(st.kind==='active'?st.label:'Đã hết hạn')+(st.left!=null?' · Còn '+fmt(st.left)+' nữa là vĩnh viễn':'');
+ if(!previewQ)ghiChu(selected,'Bạn đã sở hữu vĩnh viễn món này.');
+ else if(tran)ghiChu(selected,'Tối đa 60 ngày, chọn gói ngắn hơn nhé.');
+ else if(conThue)ghiChu(selected);
+ else{
+  const tag=isDeal&&document.createElement('b');if(tag)tag.textContent='Giảm '+(shop.state.deals?.pct||20)+'%';
+  ghiChu(selected,tag,tag&&' · ',term==='buy'||previewQ.permanent?'Sở hữu vĩnh viễn.':isDeal?'Tiền thuê trừ vào giá mua đứt.':'Sau khi thuê, còn '+fmt(previewQ.left)+' để mua đứt.');
  }
 
  const onlyTry=previewIds.has(selected.id)||!!selected.chuaBan;
@@ -256,24 +250,24 @@ function render(){
  const buyBtn=el('#buyBtn');
  buyBtn.hidden=false;
  if(onlyTry){
-  el('#info').textContent=selected.chuaBan?'Sắp mở bán.':slotOf(selected.id)==='tui'?'Túi chỉ hiện trên ảnh thử.':'Xem trên nhân vật, không thay đổi đồ đang mặc.';
+  ghiChu(selected,selected.chuaBan?'Sắp mở bán.':slotOf(selected.id)==='tui'?'Túi chỉ hiện trên ảnh thử.':'Xem trên nhân vật, không đổi đồ đang mặc.');
   buyBtn.disabled=true;buyBtn.onclick=null;buyBtn.textContent='Chưa mở bán';clearConfirm();
  }else if(!logged){
   buyBtn.disabled=false;
-  buyBtn.textContent='Đăng nhập để thuê hoặc mua';
+  buyBtn.textContent='Đăng nhập để thuê';
   buyBtn.onclick=()=>api?.openLogin?.();
  }else if(offline){
   buyBtn.disabled=true;
-  buyBtn.textContent='Cần có mạng để thuê hoặc mua';
+  buyBtn.textContent='Cần có mạng';
  }else if(shop.state.buying||quoting){
   buyBtn.disabled=true;
-  buyBtn.textContent=shop.state.buying?'Đang xử lý giao dịch…':'Đang lấy báo giá máy chủ…';
+  buyBtn.textContent=shop.state.buying?'Đang xử lý…':'Đang lấy giá…';
  }else if(!previewQ){
   buyBtn.disabled=true;
   buyBtn.textContent='Đã sở hữu vĩnh viễn';
  }else if(previewQ.blocked){
   buyBtn.disabled=true;
-  buyBtn.textContent='Vượt trần thuê 60 ngày';
+  buyBtn.textContent='Quá 60 ngày';
  }else{
   buyBtn.disabled=false;
   const verb=term==='buy'||previewQ.permanent?'Mua đứt':st.kind==='active'?'Gia hạn '+(term==='week'?'7 ngày':'30 ngày'):'Thuê '+(term==='week'?'7 ngày':'30 ngày');
@@ -286,12 +280,11 @@ function render(){
  if(pendingQuote&&pendingQuote.item===selected.id&&pendingQuote.term===term){
   buyBtn.hidden=true;
   cBox.hidden=false;
-  requestAnimationFrame(()=>{if(!cBox.hidden)cBox.scrollIntoView({block:'nearest'})});
   const pq=pendingQuote;
   const termName=term==='buy'||pq.permanent?'sở hữu vĩnh viễn':term==='week'?'thuê 7 ngày':'thuê 30 ngày';
   const discTxt=pq.discount?' (đã giảm\u00a0'+pq.discount+'%)':'';
   const retryKey=shop.getPendingKey(selected.id,term);
-  el('#confirmText').textContent='Xác nhận '+termName+' '+itemName(selected)+' với giá '+fmt(pq.cost)+discTxt+'?'+(retryKey?' (Thử lại giao dịch trước, không trừ trùng)':'');
+  el('#confirmText').textContent=(retryKey?'Thử lại, không trừ trùng: ':'Xác nhận ')+termName+' '+itemName(selected)+', giá '+fmt(pq.cost)+discTxt+'?';
   el('#confirmYes').disabled=shop.state.buying;
   el('#confirmNo').disabled=shop.state.buying;
   el('#confirmYes').textContent=shop.state.buying?'Đang mua…':(retryKey?'Thử lại':'Xác nhận');
@@ -301,7 +294,6 @@ function render(){
   cBox.hidden=true;
  }
 
- if(benefit(selected))el('#info').prepend('Đấu máy · '+benefit(selected)+' · ');
  }
  for(const i of items){
   const e=inv[i.id]||null,est=entryStatus(e,now);
@@ -393,7 +385,7 @@ async function loadShop(){
  try{await shop.loadState();offline=false;setStatus('');render()}
  catch{
   offline=true;clearConfirm(); // chưa biết kho và ví thật thì khóa thanh toán
-  setStatus('Chưa tải được kho đồ và số Sao từ máy chủ. ',true);render();
+  setStatus('Chưa tải được kho đồ và số Sao. ',true);render();
   const b=document.createElement('button');b.type='button';b.textContent='Tải lại';b.onclick=()=>{setStatus('Đang tải lại…');loadShop()};el('#status').append(b);
  }
 }
