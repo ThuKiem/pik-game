@@ -32,7 +32,7 @@ function do1(W,s,c){const D=W.document,w=W.innerWidth,h=W.innerHeight,R=D.scroll
  for(const e of root.querySelectorAll('.btn,.pill,.chip,.cpill,.tabs a,.tabs button,.b-row,.code-ch')){if(!hien(e))continue;if(e.scrollWidth>e.clientWidth+1.5&&W.getComputedStyle(e).display!=='inline')ghi('TRAN-O',s,c,ten(e)+' +'+(e.scrollWidth-e.clientWidth))}
 }
 (async()=>{let tong=0,i=0;
- const mot=async c=>{const[w,h]=c.split('x').map(Number),F=document.createElement('iframe');F.setAttribute('aria-hidden','true');F.tabIndex=-1;F.style.width=w+'px';F.style.height=h+'px';F.src=f+'?anh'+(chu>1?'&chu='+chu:'');document.body.append(F);
+ const mot=async c=>{const[w,h]=c.split('x').map(Number),F=document.createElement('iframe');F.setAttribute('aria-hidden','true');F.tabIndex=-1;F.inert=true;F.style.width=w+'px';F.style.height=h+'px';F.src=f+'?anh'+(chu>1?'&chu='+chu:'');document.body.append(F);
   await new Promise(r=>F.onload=r);const W=F.contentWindow;await W.document.fonts.ready;
   const ids=W.PAGES_IDS||(W.eval?W.eval('ORDER'):[]);
   for(const s of ids){W.location.hash=s;await cho(0);
