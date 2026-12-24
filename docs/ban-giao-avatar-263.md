@@ -1,6 +1,6 @@
 # PIK! · Bàn giao Hình đại diện (PR #263)
 
-Nhánh **codex/pik-avatar-v1**, [PR #263](https://github.com/ThuKiem/pik-game/pull/263), appVer 263. Claude tiếp quản từ Codex ngày 24/12/2026, mốc nhận 215b6de. **Trung duyệt phong cách ngày 24/12/2026. Chưa gộp, chưa phát hành: chỉ gộp khi Trung nhắn "gộp".**
+Nhánh **codex/pik-avatar-v1**, [PR #263](https://github.com/ThuKiem/pik-game/pull/263), appVer 263. Claude tiếp quản từ Codex ngày 24/12/2026, mốc nhận 215b6de. **Trung duyệt phong cách ngày 24/12/2026; PR #263 đã gộp và lên bản web cùng ngày.**
 
 ![Mẫu đại diện](avatar-263/mau.webp)
 
@@ -33,6 +33,14 @@ Năm bảng nguồn là ảnh chụp từ trình duyệt ở gần cỡ 2K, khô
 - Dữ liệu trong `pik3d`: `avatar`, `avatarAt`, `avatarSeen`. Trường `avatar` trong phòng, `ha` và `ga` trong cấu hình trận đều tùy chọn, bản game cũ bỏ qua. Giải nhóm và chế độ máy chủ giữ ảnh nhân vật.
 - Không gọi AI khi chơi, không thêm máy chủ, bảng dữ liệu hay kho ảnh. Không đụng gameplay, ví Sao, giải nhóm, xếp hạng.
 
+## Hình của người chơi ở các màn (25/12/2026)
+
+- Hàm chung `meAv()` trong `site/index.html`: đã đăng nhập và có hình đại diện thì trả hình đó, đổi nhân vật không đổi theo; khách và tài khoản chưa tạo hình trả ảnh nhân vật.
+- Dùng ở sảnh, Thiết lập trận (VS), bảng tỉ số trong trận, màn kết quả mọi chế độ, bảng đấu Giải đấu, giải nhóm, phòng hai máy, đấu đôi online. Màn mới cần hình người chơi thì gọi `meAv()`, không gọi `AV(pick.me)`.
+- Khách giữ như trước: hình khách tự tạo chỉ hiện ở Tài khoản, phòng hai máy và màn kết quả.
+- Phòng hai máy: bảng tỉ số hiện cả hình bạn kia gửi sang. Giải nhóm và đấu xếp hạng: người khác vẫn thấy nhân vật của mình, vì máy chủ chưa chứa mã hình.
+- Nhân vật 3D trên sân, tranh lớn ở sảnh, Tủ đồ, Cửa hàng và ô chọn nhân vật (cả World Tour) vẫn là nhân vật.
+
 ## Kiểm tra
 
 ```sh
@@ -50,7 +58,7 @@ CHROME=<Chrome> PLAYWRIGHT=<gói playwright> node scripts/kiem-avatar.mjs [thư 
 
 ## Còn chờ Trung
 
-1. Xem bộ đầy đủ và quyết định gộp. Còn khoảng 147 KB trước mức 1 MB nếu muốn thêm mảnh.
+1. Còn khoảng 147 KB trước mức 1 MB nếu muốn thêm mảnh.
 2. Quyền tài sản: `docs/tai-san.json` ghi nhóm "Mảnh hình đại diện" là *thieu* cho tới khi có xác nhận như các tranh Gemini khác.
 
 Quay lui: hoàn tác PR và danh sách tài nguyên cùng phiên bản, giữ trường avatar trong hồ sơ.
