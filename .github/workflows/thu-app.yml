@@ -3,8 +3,10 @@
 name: Thử ứng dụng
 on:
   workflow_dispatch:
+    inputs:
+      chi_xoay: { description: 'Chỉ thử nút xoay màn hình trên Android', type: boolean, default: false }
   pull_request:
-    paths: ['app/**', 'scripts/dong-goi.mjs', 'scripts/thu-apk.mjs', 'site/may-app.js', '.github/workflows/thu-app.yml']
+    paths: ['app/**', 'scripts/dong-goi.mjs', 'scripts/thu-apk.mjs', 'scripts/thu-xoay.mjs', 'site/may-app.js', '.github/workflows/thu-app.yml']
 permissions:
   contents: read
 concurrency:
@@ -46,7 +48,12 @@ jobs:
           nohup emulator -avd thu -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 -cores 4 > "$RUNNER_TEMP/emu.log" 2>&1 &
           timeout 600 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
+      - name: Thử nút xoay màn hình trong trận (APK và Chrome)
+        run: |
+          adb install -r "$RUNNER_TEMP/moi.apk"
+          hong=0; for k in apk chrome; do timeout 900 node scripts/thu-xoay.mjs $k anh-apk || hong=1; cat anh-apk/ket-qua-$k.md >> "$GITHUB_STEP_SUMMARY" || true; done; exit $hong
       - name: Thử APK
+        if: ${{ !cancelled() && !inputs.chi_xoay }}
         run: node scripts/thu-apk.mjs "$RUNNER_TEMP/cu.apk" "$RUNNER_TEMP/moi.apk" anh-apk
       - if: always()
         run: cat anh-apk/ket-qua.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
@@ -54,6 +61,7 @@ jobs:
         if: always()
         with: { name: 'android-${{ matrix.api }}', path: anh-apk/, retention-days: 14 }
   ios:
+    if: ${{ !inputs.chi_xoay }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
