@@ -126,7 +126,7 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
  background:linear-gradient(180deg,#0a1f42e0 0,#123d73a6 46%,#0b1c38f2 88%),url(/san/sanh-sport.svg) center 58%/cover no-repeat,#123d73}
 .san.cup{border-color:#ffc83d99;background:radial-gradient(ellipse 80% 55% at 50% 22%,#ffc83d47,transparent 66%),linear-gradient(180deg,#1b2440e0 0,#1c3c6ba6 46%,#0b1c38f2 88%),url(/san/sanh-sport.svg) center 58%/cover no-repeat,#1c3c6b}
 .san-dau{padding:var(--p) var(--p) 0;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
-.san-giua{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;height:clamp(140px,calc(var(--cao)*.29),270px);min-height:clamp(140px,calc(var(--cao)*.29),270px);margin-top:8px}
+.san-giua{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;height:var(--hinh);min-height:var(--hinh);--hinh:clamp(84px,calc(var(--cao)*.29 - (var(--c) - 1)*300px),270px);margin-top:8px}
 .vdv{position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .vdv img{position:absolute;inset:0;margin:0 auto;height:100%;width:min(100%,250px);object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%);filter:drop-shadow(0 6px 12px #050c1c99)}
 .vdv.vang img{filter:grayscale(.75) brightness(.62)}
@@ -177,7 +177,7 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 .nut-chon{display:flex;flex-wrap:wrap;gap:7px}
 .nut-chon button{flex:1 1 56px;min-height:44px;padding:6px 10px;border-radius:11px;font-weight:800;font-size:calc(14px*var(--c));text-align:center;background:#0a1a33a6;border:1px solid var(--hair-2);color:var(--sub);line-height:1.2}
 .nut-chon [aria-checked=true]{background:linear-gradient(180deg,#d8ff6e,var(--lime) 60%);color:var(--on);border-color:transparent;box-shadow:var(--glow)}
-.sans{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px}
+.sans{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(84px*var(--c)),1fr));gap:7px}
 .sans button{position:relative;height:58px;border-radius:11px;overflow:hidden;border:1.5px solid var(--hair-2);background:var(--well)}
 .sans img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
 .sans span{position:absolute;inset:auto 0 0;padding:14px 4px 4px;text-align:center;font-weight:800;font-size:calc(12px*var(--c));line-height:1.15;background:linear-gradient(transparent,#06101f 62%)}
@@ -261,6 +261,7 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 /* màn ngang: thẻ sân đấu co phần hình, không bao giờ đẩy nút chính ra khỏi màn */
 [data-k^=ngang] .trai:has(>.san){overflow:hidden}[data-k^=ngang] .cot>.san{flex:1 1 0;min-height:0;height:100%}[data-k^=ngang] .san-giua{flex:1 1 0;min-height:0}
 [data-thap] .san .chips{display:none}.muc .t{flex:1 1 74px}.muc{flex-wrap:wrap;row-gap:4px}
+[data-hep][data-lon] .an-ngang{display:none}
 </style>
 </head>
 <body>
@@ -443,7 +444,7 @@ if(ANH)R.dataset.anh='';
 // cùng cách tính với tiLe() trong site/index.html: mỗi khuôn một cỡ thiết kế, màn lớn thì phóng cả khung, không thu nhỏ
 const tiLe=(w,h)=>{const v=(a,b)=>Math.min(3,Math.max(1,Math.min(w/a,h/b)));if(h>=w)return w<600?1:v(600,950);if(h<541)return v(844,390);return w>=1100&&h>=690?v(1366,768):v(1000,620)};
 function co(){const w=innerWidth,H=innerHeight,h=H-(ANH?0:50),z=Math.round(tiLe(w,H)*1000)/1000;K=H>=w?(w<600?'doc':'docto'):H<541?'ngang':'ngangto';
- R.dataset.k=K;kh.style.zoom=z;kh.style.width=w/z+'px';kh.style.height=h/z+'px';R.style.setProperty('--cao',h/z+'px');R.style.setProperty('--c',CHU*(K==='ngangto'?1.08:1));R.toggleAttribute('data-thap',K==='ngang'&&h/z<350);R.toggleAttribute('data-hep',K==='doc'&&w<=350)}
+ R.dataset.k=K;kh.style.zoom=z;kh.style.width=w/z+'px';kh.style.height=h/z+'px';R.style.setProperty('--cao',h/z+'px');R.style.setProperty('--c',K==='ngangto'?CHU*1.08:K==='ngang'&&(h/z<350||w/z<600)?Math.min(CHU,1.12):CHU);R.toggleAttribute('data-lon',CHU>1.1);R.toggleAttribute('data-thap',K==='ngang'&&h/z<350);R.toggleAttribute('data-hep',K==='doc'&&w<=350)}
 function ve(giu){const id=location.hash.slice(1),p=PAGES[id]||PAGES.home,o=p.f(),td=typeof p.td==='function'?p.td():p.td,cuon=giu?[...kh.querySelectorAll('.cuon,.cot')].map(e=>e.scrollTop):[];
  const phai=p.quan?`<a class="tron" href="#manage" aria-label="Quản lý giải">${ic('chinh')}</a>`:'<span class="tron trong"></span>',t=p.tab?tab(p.tab):'',trongDau=p.tab&&K==='ngang';
  kh.innerHTML=`<header class="dau ${trongDau?'co-tab':''}"><a class="tron" href="#${p.ve}" aria-label="Quay lại">${ic('lui')}</a><h1>${td}</h1>${trongDau?t.replace(' to"','"'):''}${phai}</header>${trongDau?'':t}

@@ -22,7 +22,7 @@ function do1(W,s,c){const D=W.document,w=W.innerWidth,h=W.innerHeight,R=D.scroll
  while(n=T.nextNode()){if(!n.data.trim())continue;const p=n.parentElement,st=W.getComputedStyle(p);if(!hien(p))continue;
   const fs=parseFloat(st.fontSize);if(fs<11.9&&!p.closest('svg'))ghi('CHU-NHO',s,c,fs+'px '+ten(p));
   const g=D.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();
-  for(let x=p;x&&x!==D.body;x=x.parentElement){const sx=W.getComputedStyle(x);if(sx.overflowX==='visible'&&sx.overflowY==='visible')continue;const b=x.getBoundingClientRect();
+  for(let x=p;x&&x!==D.body;x=x.parentElement){const sx=W.getComputedStyle(x);if(sx.display==='contents'||sx.overflowX==='visible'&&sx.overflowY==='visible')continue;const b=x.getBoundingClientRect();
    const cat=r.right>b.right+1.5||r.left<b.left-1.5,catd=sx.overflowY!=='auto'&&sx.overflowY!=='scroll'&&(r.bottom>b.bottom+2||r.top<b.top-2);
    if(sx.overflowX==='auto'||sx.overflowX==='scroll'){if(cat)ghi('PHAI-VUOT-NGANG',s,c,ten(p));break}
    if(cat||catd){ghi(sx.textOverflow==='ellipsis'&&cat?'CHU-BI-RUT':'CHU-BI-CAT',s,c,ten(p));break}}
