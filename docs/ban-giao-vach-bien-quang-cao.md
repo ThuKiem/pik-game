@@ -5,7 +5,7 @@ Viết ngày 24/12/2026 cho Codex. Trung cho dừng việc này giữa chừng: 
 ## Tình trạng
 
 - Phần sửa mã đã xong, nằm ở **PR #246, đang mở, chưa gộp**.
-- Nhánh: `claude/xoa-vach-bien-quang-cao-6j4qxt`, tách từ `main` ở `9b62987` (v.245). Commit mã mới nhất: `d359107` (v.246). Commit sau đó chỉ thêm tệp này.
+- Nhánh: `claude/xoa-vach-bien-quang-cao-6j4qxt`, tách từ `main` ở `9b62987` (v.245). Commit mã mới nhất: `d359107` (v.246). Các commit sau đó chỉ thêm và sửa tệp này.
 - Còn lại: soát nốt ảnh, chờ CI, thử máy thật, rồi chờ Trung quyết định.
 - **Chỉ gộp PR khi Trung nói "gộp" hoặc "Duyệt" cho đúng PR đó.**
 
@@ -61,7 +61,10 @@ Màn dọc, góc Toàn sân và Ngang sân của các sân World Tour thấy **c
 
 ## Việc còn lại, theo thứ tự
 
-1. Xem CI của PR #246. Lúc viết, `may-chu` và `giao-dien` còn chạy, các mục khác đã đạt. Commit đầu đỏ ở mục `kiem` vì `appVer` chưa bằng số PR; đã sửa ở `d359107`.
+1. Xem CI của PR #246. Lúc viết:
+   - `game`, `loi-chung`, `windows`, `vi-sao`, `kiem` đạt ở `d359107`. `may-chu` còn chạy.
+   - `giao-dien` **đỏ** ở commit đầu `74b5b45`: `sanh 320x640 CHU-CAT #hAccHint "Đăng nhập" (ngang 7)`, tức chữ "Đăng nhập" ở sảnh bị cắt 7 điểm trên màn 320×640. Lượt của `d359107` chưa xong. PR này không đụng tới sảnh và các nhánh gộp gần nhất đều đạt mục này, nên tôi đoán không phải do PR, nhưng chưa tìm nguyên nhân. Nếu `d359107` cũng đỏ thì phải tìm gốc lỗi, đừng thêm ngoại lệ cho qua.
+   - `kiem` đỏ ở `74b5b45` vì `appVer` chưa bằng số PR; đã sửa ở `d359107`.
 2. Chụp và xem các ô "Chưa" ở bảng trên.
 3. Xem đánh đôi. Khung hình dùng chung `fitCourt` nhưng tính cả bốn người nên có thể nới rộng hơn. Đánh đôi cần đăng nhập và máy chủ nên tôi chưa chụp được.
 4. Thử điện thoại thật, gồm Safari trên iPhone.
