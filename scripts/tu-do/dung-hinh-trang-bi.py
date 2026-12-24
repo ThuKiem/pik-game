@@ -1,6 +1,7 @@
-"""Dựng hình các món Trang bị vốn có theo đúng kiểu vợt, giày của Cửa hàng (site/shop/03-vot-giay.png):
+"""Dựng hình các món Trang bị vốn có theo đúng kiểu vợt, giày của Cửa hàng (mau/cua-hang/03-vot-giay.png):
 nền kem, bệ tròn, bóng đổ mềm, vợt nghiêng 28 độ, giày đủ đôi mũi quay trái.
 Nguồn: mau/trang-bi/*.png (nền trong). Ra: site/items/<mã>.webp, 459 x 348 (tỉ lệ 1.32 như ô ảnh Cửa hàng).
+Từ 24/12 thẻ món không còn bệ (dung-hinh-o.py). Tệp này chỉ còn xuất bảy vợt, dùng làm mặt vợt trên tranh nhân vật (portrait-paddle.mjs).
 Dùng: python3 scripts/tu-do/dung-hinh-trang-bi.py [mã ...]   (cần numpy, opencv, pillow)
 """
 import math, sys
@@ -20,7 +21,7 @@ rng = np.random.default_rng(205)
 
 def nen():
     """Ô trống có bệ: lấy bệ thật trong bảng tranh, xóa vợt và bóng của vợt trên mặt bệ."""
-    sheet = np.asarray(Image.open(GOC / 'site/shop/03-vot-giay.png').convert('RGB')).astype(np.float32)
+    sheet = np.asarray(Image.open(GOC / 'mau/cua-hang/03-vot-giay.png').convert('RGB')).astype(np.float32)
     x0, y0 = int(TAM[0] - 153), int(TAM[1] - 116)
     o = sheet[y0:y0 + 248, x0:x0 + 306].copy()
     yy, xx = np.mgrid[0:248, 0:306].astype(np.float32)
@@ -115,42 +116,11 @@ def vot(ten):
     xuat(ten, ghep(o, c, x, y))
 
 
-def giay_doi(ten):
-    """Một chiếc giày thành đôi: lật cho mũi quay trái, hạ mũi, chiếc sau lùi trái và cao hơn."""
-    a = doc(ten); c, (l, d, r, h) = dat(a, goc=-14, rong=160, lat=True)
-    o = nen(); o = bong(o, BX - 2, BY + 6, 96 * K, 13 * K, .55, 6)
-    s, (l2, d2, r2, h2) = dat(a, goc=-14, rong=150, lat=True)
-    s[..., :3] *= .93
-    x, y = BX - 50 * K - l, BY + 17 * K - d
-    o = ghep(o, s, BX - 110 * K - l2, BY + 6 * K - d2)
-    # chiếc trước đổ bóng mờ lên chiếc sau
-    toi = cv2.GaussianBlur(cv2.warpAffine(c[..., 3], np.float32([[1, 0, x - 5], [0, 1, y + 1]]), (W0, H0)), (0, 0), 5)[..., None]
-    sau = cv2.warpAffine(s[..., 3], np.float32([[1, 0, BX - 110 * K - l2], [0, 1, BY + 6 * K - d2]]), (W0, H0))[..., None]
-    o = o * (1 - toi * sau * .3)
-    xuat(ten, ghep(o, c, x, y), True)
-
-
 def dung(ten, a=None, rong=None, cao=None, goc=0., day=10., lech=0., keo=1., nang=0.):
     """Món đứng hoặc nằm giữa bệ. day: đáy món thấp hơn tâm bệ bao nhiêu; nang: nhấc khỏi bệ."""
     c, (l, d, r, h) = dat(doc(ten) if a is None else a, goc, rong, cao, keo=keo)
     o = nen(); o = bong(o, BX + lech * K, BY + (day - 4) * K, r * .5, (7 if nang else 9) * K, .3 if nang else .6, 7 if nang else 5)
     xuat(ten, ghep(o, c, BX + lech * K - r / 2 - l, BY + (day - nang) * K - d), True)
-
-
-def sac(a, ham):
-    """Đổi màu theo hàm (đỏ, lục, lam chưa nhân alpha, độ sáng) -> màu mới."""
-    al = np.maximum(a[..., 3:], 1e-3); m = np.clip(a[..., :3] / al, 0, 1)
-    return np.concatenate([np.clip(ham(m, m.mean(-1, keepdims=True)), 0, 1) * a[..., 3:], a[..., 3:]], -1).astype(np.float32)
-
-
-def bang_cang_tay():
-    """Băng cẳng tay: cùng chất vải với Băng tay trắng, dài hơn, xanh dương, sọc xanh đậm."""
-    def mau(m, l):
-        soc = np.clip((m[..., 2:] - m[..., :1] - .16) * 7, 0, 1); vien = np.clip((.27 - l) * 8, 0, 1) * (1 - soc)
-        vai = l ** 1.4 * np.array([.16, .43, 1.]) * 1.1 + np.clip(l - .86, 0, 1) * .8
-        return (vai * (1 - soc) + l * np.array([.22, .4, .95]) * soc) * (1 - vien) + np.array([.05, .1, .27]) * vien
-    a = doc('bang-basic'); M = cv2.getRotationMatrix2D((230, 230), 24, 1); M[:, 2] += 100
-    return sac(np.clip(cv2.warpAffine(a, M, (660, 660), flags=cv2.INTER_CUBIC), 0, 1), mau)
 
 
 def qua_bong():
@@ -189,27 +159,20 @@ def bong_sang():
     xuat('bong-sang', o, True)
 
 
-def ao_doi():
-    """Áo đội: vạt phải của ảnh nguồn dính dấu của công cụ tạo ảnh, thay bằng vạt trái lật lại."""
-    a = doc('ao-doi'); m = np.zeros(a.shape[:2], np.float32); m[104:144, 106:] = 1
-    m = cv2.GaussianBlur(m, (0, 0), 1.5)[..., None]; lat = cv2.warpAffine(a, np.float32([[-1, 0, 159], [0, 1, 0]]), a.shape[1::-1], flags=cv2.INTER_CUBIC)
-    dung('ao-doi', np.clip(a * (1 - m) + lat * m, 0, 1), cao=132, day=6)
-
-
 def tat_ca():
     viec = {'vot-' + t: (lambda t=t: vot('vot-' + t)) for t in 'go song carbon huong sam nham vang'.split()}
-    viec['giay-bam'] = lambda: giay_doi('giay-bam')
+    viec['giay-bam'] = lambda: dung('giay-bam', rong=204, day=17)
     viec['giay-basic'] = lambda: dung('giay-basic', rong=204, day=17)
     for b in 'basic song sao set lua'.split():
         viec['vo-' + b] = lambda b=b: dung('vo-' + b, cao=134 if b == 'set' else 122, day=12)
         viec['bang-' + b] = lambda b=b: dung('bang-' + b, cao=116, day=11)
         viec['kinh-' + b] = lambda b=b: dung('kinh-' + b, rong=178, day=6)
-    viec['bang-tay'] = lambda: dung('bang-tay', cao=114, goc=12, day=11)
-    viec['bang-tran'] = lambda: dung('bang-tran', bang_cang_tay(), cao=134, goc=-22, keo=1.5, day=11)
-    viec['bong-sang'], viec['ao-doi'] = bong_sang, ao_doi
+    viec['bang-tay'] = lambda: dung('bang-tay', cao=116, day=11)
+    viec['bang-tran'] = lambda: dung('bang-tran', cao=134, day=12)
+    viec['bong-sang'] = bong_sang
     return viec
 
 
 if __name__ == '__main__':
     viec = tat_ca()
-    for t in sys.argv[1:] or viec: viec[t]()
+    for t in sys.argv[1:] or [t for t in viec if t.startswith('vot-')]: viec[t]()

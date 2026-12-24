@@ -1,4 +1,5 @@
 import {catalog, dailyIds, quote} from './shop-catalog.mjs';
+import {gearPrice} from './gia-trang-bi.mjs';
 
 export const outfits = catalog.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
@@ -45,7 +46,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     request.promise = Promise.resolve().then(() => read(owner)).then(data => {
       if (request !== pending || owner !== uid()) return false;
       if (!Number.isFinite(data?.now) || !Array.isArray(data.inventory)) throw Error('inventory');
-      const entries = new Map(data.inventory.filter(e => known(e?.id)).map(e => [e.id, e]));
+      const entries = new Map(data.inventory.filter(e => known(e?.id) || gearPrice.has(e?.id)).map(e => [e.id, e]));
       snapshot = {owner, entries, at: now(), server: data.now, deals: data.deals?.ids, catalog: data.catalog};
       return true;
     }).catch(() => {

@@ -27,7 +27,7 @@ async function worker() {
         IT('vot-carbon').st = arm === 'von-co' ? { power: 2 } : arm === 'nua' ? nua(v) : v;
         IT('giay-bam').st = arm === 'von-co' ? { speed: 2 } : arm === 'nua' ? nua(g) : g;
         const them = arm === 'tran';
-        Object.assign(items.S8.equip, { vot: 'vot-carbon', giay: 'giay-bam', bong: null, ao: null, pk: them ? ['bang-tay', null] : [], kinh: them ? 'kinh-song' : null });
+        Object.assign(items.S8.equip, { vot: 'vot-carbon', giay: 'giay-bam', bong: null, pk: them ? ['bang-tay', null] : [], kinh: them ? 'kinh-song' : null });
         let x = n * 7919 + 773; Math.random = () => ((x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 4294967296);
         const k = await sim(o); if (!k.over) throw Error('Chưa hết trận ' + n + ' ' + arm);
         r[arm] = [k.score[0], k.score[1]];

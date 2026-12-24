@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { launch, openGame, fakeServer, SIZES, KEYS } from './gia-lap.mjs';
 
 const env = await launch();
-// Hình món là nền của khung .art hoặc .wd-art: đọc địa chỉ rồi giải mã để chắc tệp có thật và đúng cỡ chung.
-const hinh = e => { const u = getComputedStyle(e).backgroundImage.match(/url\("?(.+?)"?\)/)[1], i = new Image(); i.src = u; return i.decode().then(() => i.naturalWidth + 'x' + i.naturalHeight); };
+// Hình món là nền của khung .art hoặc .wd-art: đọc địa chỉ rồi giải mã. Trả 'sach' khi hình chỉ có món đồ: từ items/o, bốn góc và mép dưới trong suốt (không còn bệ).
+const hinh = e => { const u = getComputedStyle(e).backgroundImage.match(/url\("?(.+?)"?\)/)[1], i = new Image(); i.src = u; return i.decode().then(() => { const c = document.createElement('canvas'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight, x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, h - 1, w, 1).data; let n = 0; for (let k = 3; k < d.length; k += 4) n += d[k] > 200; return /\/items\/o\//.test(u) && n < w * .4 && Math.min(w, h) > 80 ? 'sach' : u + ' ' + n + '/' + w; }); };
 try {
   const { page, errs } = await openGame(env, fakeServer(), { uid: null });
   page.setDefaultTimeout(5000);
@@ -19,6 +19,14 @@ try {
         cols.map(c => [...c.querySelectorAll('button .ten')].filter(e => e.getClientRects().length).map(e => e.textContent)));
       assert.deepEqual(actual, labels, width + 'x' + height + ' ' + tab);
     }
+    // Phần hình còn thấy (sau khi cắt nền thừa) phải nằm trên hàng chữ và trong ô.
+    const de = await hero.locator('.lk-o button').evaluateAll(a => a.map(b => {
+      const art = b.querySelector('.wd-art'), r = art.getBoundingClientRect(), c = getComputedStyle(art).clipPath.match(/inset\(([\d.]+)% \S+ ([\d.]+)%/);
+      const t = document.createRange(); t.selectNodeContents(b.querySelector('.ten'));
+      const day = c ? r.bottom - r.height * c[2] / 100 : (art.querySelector('img,svg') || art).getBoundingClientRect().bottom, tren = c ? r.top + r.height * c[1] / 100 : r.top;
+      return art.classList.contains('cong') ? 0 : Math.max(day - t.getBoundingClientRect().top - 2, b.getBoundingClientRect().top - tren - 1);
+    }));
+    assert.ok(de.every(n => n <= .5), width + 'x' + height + ' ' + de);
     await hero.locator('[data-f=o-vot]').click();
     assert.equal(await page.locator('[data-f=loai8]').inputValue(), 'vot');
     await hero.locator('[data-f=o-loi]').click();
@@ -29,14 +37,20 @@ try {
   await page.locator('[data-f=the-mau]').click();
   await page.locator('.wd [data-f=slot]').selectOption('all');
   const basic=page.locator('[data-id=bo-basic]');
-  assert.equal(await basic.locator('.wd-art').evaluate(hinh),'459x348');
+  assert.equal(await basic.locator('.wd-art').evaluate(hinh),'sach');
   assert.equal(await basic.locator('img').count(),0); // chỉ quần áo, không có hình người
-  for(const k of KEYS)assert.equal(await page.evaluate(async k=>{const i=new Image();i.src='items/bo-basic-'+k+'.webp';await i.decode();return i.naturalWidth},k),459,k);
+  for(const k of KEYS)assert.equal(await page.evaluate(async k=>{const i=new Image();i.src='items/o/bo-basic-'+k+'.webp';await i.decode();return i.naturalHeight>150},k),true,k);
   assert.equal(await basic.getAttribute('aria-pressed'),'true');
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
   assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
-  await page.evaluate(()=>window.__pik.items.setWallet(100));
+  // Ô Áo hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
+  const oAo=hero.locator('[data-f=o-ao]');
+  assert.equal(await oAo.getAttribute('title'),'Áo: Bộ Basic');
+  await oAo.click();
+  await page.locator('.wd [data-f=slot]').waitFor();
+  assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'bo');
+  await page.locator('.wd [data-f=slot]').selectOption('all');
   await hero.locator('[data-f=o-bong]').click();
   // Bóng phát sáng là bóng mặc định: có sẵn trong ô, bấm lại không tháo.
   const bong=page.locator('.wd-grid [data-id=bong-sang]');
@@ -60,8 +74,12 @@ try {
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
   await page.locator('[data-f=loai8]').selectOption('all');
   assert.equal(await page.locator('.wd-grid [data-id$="-song"]').count(),0);
-  assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),100);
-  for(const f of ['vot','bong','giay','tay','vo','kinh'])assert.equal(await hero.locator('[data-f=o-'+f+'] .wd-art').evaluate(hinh),'459x348',f);
+  // Trong ô chỉ có món đồ, nền trong, không bệ.
+  for(const f of ['vot','bong','giay','ao','tay','vo','kinh']){
+    const o=await hero.locator('[data-f=o-'+f+'] .wd-art img').evaluate(async i=>{await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);
+      return {src:new URL(i.src).pathname,goc:[[0,0],[c.width-1,c.height-1]].map(p=>x.getImageData(...p,1,1).data[3])}});
+    assert.match(o.src,/\/items\/o\//,f);assert.ok(Math.min(...o.goc)<40,f+' '+o.goc);
+  }
   assert.match(await page.locator('#locker .wd-bar').innerText(),/Đang mang 6 món\s*Không cộng chỉ số/);
   if(process.argv[2])await page.screenshot({path:process.argv[2]});
   await page.locator('#lkToShop').click();
@@ -70,7 +88,7 @@ try {
   assert.equal(await shop.locator('#grid [data-id$="-basic"]').count(),0);
   for(const kit of ['song','sao','set','lua'])for(const part of ['bang','vo','kinh']){
    const item=shop.locator('[data-id='+part+'-'+kit+']');
-   assert.equal(await item.locator('.art i').evaluate(hinh),'459x348');
+   assert.equal(await item.locator('.art i').evaluate(hinh),'sach');
   }
   await shop.locator('#fitArt').waitFor({state:'visible'});
   for(const width of [320,390,430,768,1366,390]){
@@ -95,36 +113,36 @@ try {
     await shop.locator('#q').fill('');
     await page.setViewportSize({width:390,height:844});
   }
+  // Khách xem được giá thuê và mua, muốn giao dịch thì đăng nhập.
   await shop.locator('[data-id=bang-tay]').click();
   assert.match(await shop.locator('#info').innerText(),/2%/);
-  await shop.locator('#buyBtn').click();
-  await shop.locator('#confirmYes').click();
-  await shop.locator('[data-id=bang-tay]').waitFor({state:'detached'});
-  assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),85);
-  await shop.locator('#locker').click();
-  await hero.locator('[data-f=o-tay]').click();
-  await page.locator('.wd-grid [data-id=bang-tay]').click();
-  assert.deepEqual(await pk(),['bang-tay','vo-basic']);
-  await page.locator('[data-kit=basic]').click();
-  assert.deepEqual(await pk(),slots);
-  await page.locator('#lkToShop').click();
-  for(const part of ['bang','vo','kinh']){
-    const item=shop.locator('[data-id='+part+'-song]');
-    await item.click();
-    await shop.locator('#buyBtn').click();
-    await shop.locator('#confirmYes').click();
-    await item.waitFor({state:'detached'});
-  }
-  await shop.locator('#locker').click();
-  await page.locator('[data-kit=song]').click();
-  assert.deepEqual(await pk(),['bang-song','vo-song']);
-  await hero.locator('[data-f=o-kinh]').click();
-  await page.locator('[data-id=kinh-basic]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
-  assert.deepEqual(await pk(),['bang-song','vo-song']);
-  assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),40);
-  console.log('Mua lẻ, mặc bộ, phối kính riêng OK');
+  assert.deepEqual((await shop.locator('.terms button b').allInnerTexts()).map(t=>+t.replace(/\D/g,'')),[180,500,1500]);
+  assert.match(await shop.locator('#buyBtn').innerText(),/Đăng nhập/);
   assert.deepEqual(errs, []);
+  // Có tài khoản: thuê, đeo, mở lại game vẫn còn, hết hạn thì ô trống và hết chỉ số.
+  let gio=0;const srv=fakeServer({now:()=>Date.now()+gio}),me=srv.user('thu-gia');
+  const {page:p2,errs:e2,context:c2}=await openGame(env,srv,{uid:'thu-gia'});p2.setDefaultTimeout(8000);
+  const kho=async()=>{await p2.evaluate(()=>document.querySelector('#hWal').click());await p2.locator('[data-f=the-do]').click();await p2.waitForTimeout(500)};
+  const o2=f=>p2.locator('#locker .lk-o [data-f=o-'+f+']'),s2=p2.frameLocator('#shopPreview'),eq2=()=>p2.evaluate(()=>window.__pik.items.S8.equip);
+  const giaoDich=async(id,goi)=>{await s2.locator('#grid [data-id='+id+']').click();await s2.locator('.terms button').nth(goi).click();await s2.locator('#buyBtn').click();await s2.locator('#confirmYes').click();await s2.locator('#status',{hasText:goi===2?'vĩnh viễn':'Đã thuê'}).waitFor()};
+  await kho();await p2.locator('#lkToShop').click();await s2.locator('[data-id=bang-song]').waitFor();
+  const dau=me.stars;
+  await giaoDich('bang-song',0);await giaoDich('vo-song',1);await giaoDich('kinh-song',2);
+  assert.equal(dau-me.stars,100+300+900);
+  await s2.locator('#locker').click();await p2.locator('[data-kit=song]').click();
+  assert.deepEqual((await eq2()).pk,['bang-song','vo-song']);
+  assert.match(await o2('tay').getAttribute('title'),/Băng tay Sóng/);
+  await p2.reload();await p2.waitForFunction(()=>window.__pik&&document.querySelector('#hShop')?.onclick);await p2.waitForTimeout(900);await kho();
+  assert.deepEqual((await eq2()).pk,['bang-song','vo-song']); // kho chưa tải lúc mở máy, không được đổi về Basic
+  assert.match(await o2('vo').getAttribute('title'),/Vớ Sóng/);
+  assert.match(await p2.locator('#locker .wd-bar').innerText(),/Tốc độ \+1%/);
+  gio=8*86400000;await p2.reload();await p2.waitForFunction(()=>window.__pik&&document.querySelector('#hShop')?.onclick);await p2.waitForTimeout(900);await kho();
+  assert.match(await o2('tay').getAttribute('title'),/chưa chọn|^Băng tay$/); // thuê 7 ngày đã hết
+  assert.match(await o2('vo').getAttribute('title'),/Vớ Sóng/);               // thuê 30 ngày còn
+  assert.match(await o2('kinh').getAttribute('title'),/Kính Sóng/);           // mua đứt
+  assert.ok(!(await p2.locator('#locker .wd-bar').innerText()).includes('Phản xạ'));
+  assert.deepEqual(e2,[]);await c2.close();
+  console.log('Thuê, mua đứt, mặc bộ, mở lại game, hết hạn OK');
   // Bộ Sóng miễn phí của phiên bản cũ đổi sang Basic, không đổi đồ đã mua.
   const old=await openGame(env,fakeServer(),{uid:null,seed:{
     pik_equip:{vot:'vot-go',giay:'giay-bam',pk:['bang-song','vo-song'],kinh:'kinh-song',bong:'vet-sao'},

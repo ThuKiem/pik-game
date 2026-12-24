@@ -42,6 +42,7 @@ export function card({ f, id, cls, art, name, phu, thuong, state, onclick }) {
   return b;
 }
 export function itemArt(id) { const a = mk('span', 'wd-art'); paintItem(a, id); return a; }
+export const oArt = id => imgArt('items/o/' + id + '.webp'); // hình trong ô bên nhân vật
 export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img'); i.src = src; i.alt = ''; i.draggable = false; a.append(i); return a; }
 
 // Hai hàng ô đồ hai bên nhân vật (Trung 23/12: giữ như cũ, theo ảnh và nền mới). Mỗi hàng bốn ô.

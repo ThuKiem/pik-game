@@ -7,6 +7,7 @@ on:
     paths:
       - 'supabase/**'
       - 'site/shop-catalog.mjs'
+      - 'site/gia-trang-bi.mjs'
       - '.github/workflows/kiem-cua-hang.yml'
 permissions:
   contents: read
