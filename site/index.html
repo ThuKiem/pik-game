@@ -4637,8 +4637,8 @@ function normalizeEquipment(e){
 }
 const S8={equip:normalizeEquipment(LS.get('pik_equip',{vot:'vot-go',bong:null,giay:null,pk:[]})),fair:LS.get('pik_fair',false),tab:'mau',filt:'all',loai:'all',xem:null,kind:'',aiIds:[],msg:''};
 let activeLook=()=>({}),anhSanh=null; // anhSanh(key): ảnh nhân vật ngoài sảnh mặc đúng đồ trong Tủ đồ, gắn ở đoạn phòng thử cuối tệp
-// Bóng phát sáng có sẵn, luôn dùng khi không chọn vệt bóng (như Vợt gỗ ở ô Vợt).
-const bongDung=(e=S8.equip)=>owned(e.bong)?e.bong:'bong-sang';
+// Bóng phát sáng có sẵn, dùng khi không chọn vệt bóng. Người chơi tháo cả nó (khongBong) thì ô trống, vào trận dùng bóng thường.
+const bongDung=(e=S8.equip)=>owned(e.bong)?e.bong:e.khongBong?null:'bong-sang';
 const eqIds=(e=S8.equip)=>[...new Set([e.vot,activeLook().vet?null:bongDung(e),e.giay,e.kinh,...(e.pk||[]).filter(id=>['tay','vo'].includes(IT(id)?.t))].filter(owned))];
 // Vệt bóng, vợt và giày của Cửa hàng còn quyền dùng: chọn được ngay trong Vật phẩm, cùng ô với món vốn có.
 const LOOK8={vet:'bong',vot:'vot',giay:'giay'};
@@ -4841,17 +4841,19 @@ function lkOVatPham(){const e=S8.equip,b=lcBuild(),toi=(tab,loai)=>()=>{S8.tab=t
  const boDo=ballStore?.outfits.find(i=>i.id===look.bo);
  const aoO={ten:'Áo',f:'ao',mon:boDo?ballStore.itemName(boDo):'Bộ Basic',art:TD.oArt(boDo?.id||'bo-basic-'+pick.me),chon:S8.tab==='mau'&&S8.oMau==='bo',bam:()=>{S8.oMau='bo';S8.locBo=true;S8.tab='mau';S8.msg='';S8.xem=null;$('lkGrid').scrollTop=0;renderLocker()}};
  const oGop=(ten,slot,id)=>{const t=LOOK8[slot],x=o(ten,id,t,t),i=dang.find(i=>i.id===look[slot]);if(i){x.mon=ballStore.itemName(i);x.art=TD.oArt(i.id)}return x};
- // Kích đúp ô để tháo: món của Cửa hàng tháo ra thì món vốn có cùng ô hiện lại; vợt, bóng, áo tháo hết thì về đồ mặc định.
+ // Kích đúp ô để tháo: món của Cửa hàng tháo ra thì món vốn có cùng ô hiện lại. Tháo được cả đồ mặc định (Trung 25/12): ô trống, nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc. Ô Lối chơi thì về lối chơi ban đầu.
+ if(boDo&&e.aoTrong?.[pick.me]){delete e.aoTrong[pick.me];saveEq()}
+ if(!boDo&&e.aoTrong?.[pick.me])aoO.mon=aoO.art=null;
  const thao=(mon,lam)=>()=>{if(lam()===false){toast8('Chưa tháo được, thử lại sau');return}saveEq();S8.xem=null;const t='Đã tháo '+mon+'.';if(S8.tab==='do')S8.msg=t;else toast8(t);renderLocker()};
  const ganThao=(x,slot,goc)=>{
   const id=slot&&look[slot];
   if(id&&ballStore&&(slot==='bo'?boDo:dang.some(i=>i.id===id)))x.thao=thao(x.mon,()=>ballStore.put(pick.me,slot,null));
   else if(goc&&x.mon)x.thao=thao(x.mon,goc);
   return x};
- ganThao(aoO,'bo');
- const votO=ganThao(oGop('Vợt','vot',e.vot),'vot',e.vot!=='vot-go'&&(()=>{e.vot='vot-go'})),bongO=ganThao(oGop('Bóng','vet',bongDung(e)),'vet',bongDung(e)!=='bong-sang'&&(()=>{e.bong=null})),giayO=ganThao(oGop('Giày','giay',e.giay),'giay',()=>{e.giay=null});
+ ganThao(aoO,'bo',()=>{e.aoTrong={...e.aoTrong,[pick.me]:true}});
+ const votO=ganThao(oGop('Vợt','vot',e.vot),'vot',()=>{e.vot=null}),bongO=ganThao(oGop('Bóng','vet',bongDung(e)),'vet',()=>{e.bong=null;e.khongBong=true}),giayO=ganThao(oGop('Giày','giay',e.giay),'giay',()=>{e.giay=null});
  const pkO=(ten,i,t)=>ganThao(o(ten,e.pk[i],t,t),'',()=>{e.pk[i]=null}),kinhO=ganThao(o('Kính',e.kinh,'kinh','kinh'),'',()=>{e.kinh=null});
- TD.fillSlots($('locker').querySelector('.lk-hero'),[{ten:'Lối chơi',f:'loi',mon:PLAYSTYLES[b.playstyle].name,art:lc,chon:S8.tab==='loi',bam:toi('loi')},votO,bongO,giayO,aoO,pkO('Băng tay',0,'tay'),pkO('Vớ',1,'vo'),kinhO])}
+ TD.fillSlots($('locker').querySelector('.lk-hero'),[{ten:'Lối chơi',f:'loi',mon:PLAYSTYLES[b.playstyle].name,art:lc,chon:S8.tab==='loi',bam:toi('loi'),thao:()=>{if(!lcSame(b,DEFAULT_BUILD))lcSave({...DEFAULT_BUILD});S8.lcSel=null;S8.lcOk=false;toast8('Đã về lối chơi ban đầu.');renderLocker()}},votO,bongO,giayO,aoO,pkO('Băng tay',0,'tay'),pkO('Vớ',1,'vo'),kinhO])}
 let lkCu='',lkVe=()=>{}; // lkVe: vẽ nhân vật mặc đúng đồ ngoại hình, gắn ở đoạn phòng thử cuối tệp
 // Tủ đồ: ba thẻ chung một khung. Nhân vật và thanh việc cần làm ở trên, danh sách cuộn riêng ở dưới.
 function renderLocker(){
@@ -4907,7 +4909,7 @@ function tapItem(i){S8.msg='';const e=S8.equip;
    const k=i.t==='tay'?0:1;
    e.pk[k]=e.pk[k]===i.id?null:i.id
   }
-  else if(i.t==='vot'||i.t==='bong')e[i.t]=i.id;
+  else if(i.t==='vot'||i.t==='bong'){e[i.t]=i.id;if(i.t==='bong')delete e.khongBong}
   else e[i.t]=e[i.t]===i.id?null:i.id;
   saveEq();renderLocker();return}
 }
@@ -4997,7 +4999,7 @@ function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W
   for(const o2 of c.meshes){if(o2===lDau(c))continue;o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
  L.tex.needsUpdate=true}
 // Đồ nhân vật mang trên ảnh: món trong Vật phẩm, rồi món của Cửa hàng đang thay cùng ô. Vợt gỗ giữ vợt sẵn có của tranh.
-function gearLook(look){const e=S8.equip,o={bong:bongDung()};for(const [k,id] of [['vot',e.vot],['giay',e.giay],['tay',e.pk[0]],['vo',e.pk[1]],['kinh',e.kinh]])if(owned(id))o[k]=id;return {...o,...look}}
+function gearLook(look){const e=S8.equip,o={bong:bongDung(),vot:'vot-go'};for(const [k,id] of [['vot',e.vot],['giay',e.giay],['tay',e.pk[0]],['vo',e.pk[1]],['kinh',e.kinh]])if(owned(id))o[k]=id;return {...o,...look}}
 function lookFor(A){if(A===P)return S8.equip.giay==='giay-basic'?{...looks[A.C.key],shoes:IT('giay-basic').col}:looks[A.C.key]||null;if(T2.playing){const p=PALS[rnd(PALS.length)];return{shirt:p.c[0],bottom:p.c[1],shoes:p.c[2]}}return null}
 {const f=applyItems;applyItems=function(A){f(A);const lk=lookFor(A);if(lk||A.C.look8)applyLook8(A.C,lk)}}
 // ---- thẻ Lối chơi trong Tủ đồ (Ngày 4): chọn phong cách chơi + lõi vợt, xem trước thay đổi rồi mới lưu ----
@@ -7268,6 +7270,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   Promise.all([loadWardrobe(),import('./wardrobe-ui.mjs')]).then(([w,ui])=>{
    if(focusKit){ui.focusItem(focusKit);focusKit=null}else if(S8.locBo)ui.showSlot('bo');S8.locBo=false;
    return ui.renderWardrobe(panel,{w,key,art,refreshSlots:slot=>{S8.oMau=slot;lkOVatPham()},previewLook:gearLook,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),sanh:{on:()=>!!prefs.sanhDo,doi:()=>{prefs.sanhDo=!prefs.sanhDo;savePrefs()}},
+    aoTrong:()=>!!S8.equip.aoTrong?.[key],macBasic:()=>{if(S8.equip.aoTrong?.[key]){delete S8.equip.aoTrong[key];saveEq()}},
     // Màu áo quần đã phối từ trước (phần phối màu bỏ 23/12) vẫn giữ; đây là đường về màu gốc.
     datMau:l=>{if(l)looks[key]=l;else delete looks[key];LS.set('pik_looks',looks)},
     active:()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid(),

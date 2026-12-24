@@ -58,6 +58,8 @@ export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img')
 // Kích đúp ô (hoặc phím Delete) để tháo món đang mang (Trung 25/12). Lần bấm đầu đã vẽ lại hàng ô nên không dùng được dblclick của trình duyệt: tự đo hai lần bấm vào cùng một ô.
 const KICH_DUP = 400;
 let bamTruoc = { f: '', luc: -1e4 };
+// Bấm chỗ khác xen giữa thì hai lần bấm vào ô không còn là kích đúp.
+globalThis.document?.addEventListener?.('click', e => { if (!e.target.closest?.('.lk-o')) bamTruoc = { f: '', luc: -1e4 }; }, true);
 export function fillSlots(hero, list) {
   let cot = hero.querySelectorAll('.lk-o');
   if (cot.length < 2) { cot.forEach(e => e.remove()); cot = ['trai', 'phai'].map(k => { const e = mk('div', 'lk-o ' + k); e.setAttribute('role', 'group'); e.setAttribute('aria-label', k === 'trai' ? 'Đồ đang dùng, hàng trái' : 'Đồ đang dùng, hàng phải'); hero.append(e); return e; }); }
