@@ -153,6 +153,10 @@ test('Âm thanh: đủ 11 sân, mỗi sân một khung cảnh riêng; không có
   assert.equal(new Set(san.map(k=>JSON.stringify(A.SAN[k].nen))).size,11);
   assert.deepEqual(A.SAN.park.khan,{nguoi:6}); // Công viên không khán đài (Trung 24/12)
   for(const v of A.taoNen(A.SAN.danang.nen,7))assert.ok(Math.abs(v)<=.81);
+  // chỉ Đà Nẵng có sóng: nền sân khác nhấp nhô chậm sẽ nghe nhầm thành sóng (Trung 25/12)
+  for(const k of san){const x=A.taoNen(A.SAN[k].nen,7),n=x.length,sr=A.NEN_SR,e=[];for(let t=0;t<n;t+=sr/4){let q=0;for(let i=0;i<sr;i++)q+=x[(t+i)%n]**2;e.push(q)}
+    const d=10*Math.log10(Math.max(...e)/Math.min(...e));assert.ok(k==='danang'?d>8:d<5,k+' '+d.toFixed(1)+' dB')}
+  assert.ok(A.SAN.hall.khan.mp3<=.5&&A.SAN.hall.vang<=.2); // Nhà thi đấu không ồn (Trung 25/12)
   for(const t of Object.values(A.BAM))assert.ok(A.TIENG.includes(t),t);
   for(const [,m] of html.match(/const AM_MAN=\{([^}]*)\}/)[1].matchAll(/:'(\w+)'/g))assert.ok(A.BAM[m],m);
   assert.ok(!/Nhạc nền/.test(html));assert.ok(fs.existsSync('site/sfx/crowd-clap.mp3'));
