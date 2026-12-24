@@ -1,6 +1,7 @@
 // Đo Dấu ấn (site/dau-an.mjs): cùng một trận, cùng hạt giống, chơi không có Dấu ấn rồi chơi với từng Dấu ấn. Người giả lập bấm nút, đối thủ là máy.
 // Mức cho phép: Dấu ấn không làm tỉ lệ thắng tăng quá 5 điểm phần trăm so với bản tắt (kế hoạch Trung duyệt 24/12/2026). Mỗi đợt tối đa 30 phút.
 //   node scripts/tu-do/can-bang-dau-an.mjs chay <ra.jsonl> [từ trận=0] [số trận=1000] [số luồng=2] [số phút=25] [vợt, cách nhau bằng dấu phẩy]
+//   DOI=1: chỉ đánh đôi (đo Đồng đội)
 //   node scripts/tu-do/can-bang-dau-an.mjs bao-cao <tệp.jsonl …>
 // Cần PLAYWRIGHT, CHROME như các kịch bản khác trong thư mục này. Không dùng tài khoản hay máy chủ thật.
 import { appendFileSync, readFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ import { DAU_AN } from '../../site/dau-an.mjs';
 
 const TAT_CA = Object.keys(DAU_AN).filter(k => k !== 'vot-legend'), [viec, ...tham] = process.argv.slice(2);
 // Mỗi Dấu ấn đo ở nơi nó có tác dụng: Đồng đội ở trận đôi, Sân nhà ở sân Việt Nam, Quen sân ở mức Khó. Người giả lập luôn thua ở Pro nên không đo Pro.
-const tran = (n, keys) => { const K = keys.length; return { hat: 20261225 + n * 7919, me: keys[n % K], ai: keys[(n + 1 + Math.floor(n / K) % (K - 1)) % K], diff: n % 2 ? 'hard' : 'mid', giao: Math.floor(n / 2) % 2, rules: 'fast', dbl: Math.floor(n / 4) % 4 === 3, san: ['hanoi', 'danang', 'lantern', 'hcm'][Math.floor(n / 16) % 4] }; };
+const tran = (n, keys) => { const K = keys.length; return { hat: 20261225 + n * 7919, me: keys[n % K], ai: keys[(n + 1 + Math.floor(n / K) % (K - 1)) % K], diff: n % 2 ? 'hard' : 'mid', giao: Math.floor(n / 2) % 2, rules: 'fast', dbl: process.env.DOI === '1' || Math.floor(n / 4) % 4 === 3, san: ['hanoi', 'danang', 'lantern', 'hcm'][Math.floor(n / 16) % 4] }; };
 // Bộ sinh số có hạt giống (mulberry32), gửi vào trang dưới dạng chữ.
 const gieo = String(a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
 const hop = (o, id) => (id !== 'vot-su-tu-bien' || o.dbl) && (id !== 'vot-ban-do-sao' || o.diff === 'hard');
@@ -46,7 +47,7 @@ function baoCao(tep) {
   for (const id of TAT_CA) {
     const c = rows.map(r => [r.kq.khong, r.kq[id]]).filter(([a, b]) => a && b), N = c.length; if (!N) continue;
     const w = x => +(x[0] > x[1]), d = c.map(([a, b]) => w(b) - w(a)), m = d.reduce((s, x) => s + x, 0) / N, se = Math.sqrt(d.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, N - 1) / N), e = c.map(([a, b]) => b[0] - b[1] - a[0] + a[1]), me = e.reduce((s, x) => s + x, 0) / N;
-    const tren = m + 1.96 * se; console.log(`| ${DAU_AN[id].ten} (${DAU_AN[id].tac}) | ${N} | ${pc(c.filter(([, b]) => b[2]).length / N)}% | ${pc(c.reduce((s, [a]) => s + w(a), 0) / N)}% | ${pc(c.reduce((s, [, b]) => s + w(b), 0) / N)}% | ${m >= 0 ? '+' : ''}${pc(m)} ± ${pc(1.96 * se)} | ${me >= 0 ? '+' : ''}${me.toFixed(2)} | ${tren <= .05 ? 'Đạt' : m <= .05 ? 'Chưa chắc, cần thêm trận' : 'Vượt mức 5'} |`);
+    const tren = m + 1.96 * se; console.log(`| ${DAU_AN[id].ten} (${DAU_AN[id].tac}) | ${N} | ${pc(c.filter(([, b]) => b[2]).length / N)}% | ${pc(c.reduce((s, [a]) => s + w(a), 0) / N)}% | ${pc(c.reduce((s, [, b]) => s + w(b), 0) / N)}% | ${m >= 0 ? '+' : ''}${pc(m)} ± ${pc(1.96 * se)} | ${me >= 0 ? '+' : ''}${me.toFixed(2)} | ${d.every(x => !x) && e.every(x => !x) ? 'Không đo được: người giả lập không phản ứng, cần người thật' : tren <= .05 ? 'Đạt' : m - 1.96 * se > .05 ? 'Vượt mức 5' : 'Chưa chắc, cần thêm trận'} |`);
   }
 }
 if (viec === 'chay') await chay(...tham); else if (viec === 'bao-cao') baoCao(tham); else console.log('Dùng: can-bang-dau-an.mjs chay <ra.jsonl> … | bao-cao <tệp …>');
