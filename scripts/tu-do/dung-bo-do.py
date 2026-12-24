@@ -290,13 +290,13 @@ def in_tranh(A, ma, neo_=.5, sang=1.0, hep=.82):
 
 
 def mua_dong(A):
-    """Len hóa cực quang: nửa áo len vặn thừng bung sợi thành dải cực quang trên trời đêm; quần hoặc váy là núi tuyết và con cáo ngủ."""
-    o, q = in_tranh(A, 'bo-mua-dong', .35, 1.04); o = to(o, rgb(M.KEM), A.vien_co[..., None]); A.nhe = np.where(A.vien_co, .8, .45), np.full(A.X.shape, .5); return o, q
+    """Sương Núi: áo trắng sương gần như để trống, vài lớp núi mờ dâng lệch một bên, ba cánh chim; quần hoặc váy sẫm dần về xanh đá."""
+    o, q = in_tranh(A, 'bo-mua-dong', .8, 1.02); o = to(o, rgb('#9fb6c9' if A.k == 'ian' else M.SUONG), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .8), np.full(A.X.shape, .5); return o, q
 
 
 def tet(A):
-    """Múa lân: đầu lân lớn nằm lệch trên áo, bờm bông xù tràn từ vai xuống gấu; quần hoặc váy là vảy lân, mỗi vảy một hoa văn."""
-    o, q = in_tranh(A, 'bo-tet', .45, 1.03); o = to(o, rgb(M.SAN_HO), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .55), np.full(A.X.shape, .55); return o, q
+    """Cánh Mai: áo trắng ngà, một bông mai rất lớn bị cắt ở sườn áo, hai cánh bay lên vai; quần hoặc váy đất nung, một cánh hoa cùng tông."""
+    o, q = in_tranh(A, 'bo-tet', .7, 1.01); o = to(o, rgb('#dda488' if A.k == 'ian' else M.NGA), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .8), np.full(A.X.shape, .5); return o, q
 
 
 BO = {'bo-mua-dong': mua_dong, 'bo-tet': tet, 'bo-giang-sinh': giang_sinh, 'bo-nam-moi': nam_moi, 'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}

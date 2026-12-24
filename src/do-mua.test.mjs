@@ -29,7 +29,9 @@ test('Mỗi mùa có một bộ, một vợt, một quà; mở đúng ngày gi�
     assert.ok(co(het - 1, het) && !co(het, het)); // mùa có hạn thì đóng đúng giờ
   }
   assert.equal(new Date(seasons[0].from).toISOString(), '2026-12-23T17:00:00.000Z'); // 0 giờ 24/12 giờ Việt Nam
-  assert.ok(localSeasons(seasons[0].from).every(s => s.open && s.endsAt === null));
+  assert.ok(localSeasons(seasons.at(-1).from).every(s => s.open && s.endsAt === null));
+  // Mùa chưa tới ngày thì không lên Cửa hàng: Giáng Sinh và Năm Mới mở 24/12, Mùa Đông 11/1, Tết 23/1/2027.
+  assert.deepEqual(seasons.map(s => localSeasons(s.from).length), [2, 2, 3, 4]); assert.equal(localSeasons(seasons[2].from - 1).length, 2); assert.equal(localSeasons(seasons[3].from - 1).length, 3);
 });
 test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa tiết trong trận', () => {
   for (const i of [...seasonCatalog, ...seasonGifts]) assert.ok(co('items/o/' + i.id + '.webp'), i.id);
@@ -38,7 +40,8 @@ test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa ti
     if (slotOf(id) === 'bo') { for (const k of KEYS) assert.ok(co(`full/bo/${k}-${id}.webp`), k + id); assert.ok(neon.includes(`'${id}'`) && tranh.includes(`'${id}'`), id); }
     else { assert.equal(slotOf(id), 'vot'); assert.ok(co('items/' + id + '.webp') && vot.includes(`'${id}': {`), id); assert.equal(Object.values(lookStats[id]).reduce((a, b) => a + b, 0), 2, id); }
   }
-  assert.ok(fx.includes("'vet-hoa-giay': {")); assert.equal(slotOf('vet-hoa-giay'), 'vet');
+  for (const g of seasonGifts.filter(g => g.group === 'Vệt bóng')) { assert.ok(fx.includes(`'${g.id}': {`), g.id); assert.equal(slotOf(g.id), 'vet'); }
+  const inTranh = neon.match(/inTranh=\[([^\]]*)\]/)[1].match(/bo-[\w-]+/g); for (const id of inTranh) assert.ok(co(`neon/vai-${id}.webp`), id); // bộ in tranh lớn cần tấm vải cho trận
   const vo = doc('index.html').match(/\{id:'vo-tuan-loc'[^}]*\}[^}]*\}/)[0]; assert.match(vo, /speed:1/); assert.doesNotMatch(vo, /price:/); assert.ok(co('items/vo-tuan-loc.webp'));
 });
 test('Nhận quà: máy chủ quyết định, chưa đủ thì báo số trận, nhận xong vào tủ đồ, đổi tài khoản giữa chừng thì bỏ', async () => {

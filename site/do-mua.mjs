@@ -17,9 +17,9 @@ export const seasonCatalog = [
   mon('giang-sinh-2026', 'vot-keo-gay', 'Vợt Kẹo Gậy', 'Vợt', 375, 1050),
   mon('nam-moi-2027', 'bo-nam-moi', 'Bộ Năm Mới', 'Trang phục', 525, 1500),
   mon('nam-moi-2027', 'vot-dem-nguoc', 'Vợt Đếm Ngược', 'Vợt', 375, 1050),
-  mon('mua-dong-2027', 'bo-mua-dong', 'Bộ Cực Quang', 'Trang phục', 525, 1500),
-  mon('mua-dong-2027', 'vot-pha-le-bang', 'Vợt Pha Lê Băng', 'Vợt', 375, 1050),
-  mon('tet-2027', 'bo-tet', 'Bộ Múa Lân', 'Trang phục', 525, 1500),
+  mon('mua-dong-2027', 'bo-mua-dong', 'Bộ Sương Núi', 'Trang phục', 525, 1500),
+  mon('mua-dong-2027', 'vot-suong-nui', 'Vợt Sương Núi', 'Vợt', 375, 1050),
+  mon('tet-2027', 'bo-tet', 'Bộ Cánh Mai', 'Trang phục', 525, 1500),
   mon('tet-2027', 'vot-li-xi', 'Vợt Lì Xì', 'Vợt', 375, 1050),
 ];
 export const seasonGifts = [

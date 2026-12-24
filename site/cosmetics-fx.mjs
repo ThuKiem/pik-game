@@ -13,9 +13,9 @@ const MAX = 220;
 // step = số mét bay giữa hai hạt; mỗi hạt: màu, cỡ (mét), đời (giây), độ tản, lực dâng, kiểu (0 tròn mờ, 1 ngôi sao, 2 giấy vụn, 3 cánh hoa, 4 bông tuyết, phần lẻ là góc xoay)
 export const TRAILS = {
   'vet-cau-vong': {step:.025,cols:hex('#ff3861','#ffb325','#fff562','#49ff7d','#46caff','#9655ff'),size:.095,life:.42,wide:.023,rise:.05,star:.06},
-  'vet-bang-tuyet': {step:.045,cols:hex('#ffffff','#bfeaff','#7fd0ff','#d9d2ff'),size:.15,life:.75,wide:.06,rise:-.55,star:.5,paper:.45,manh:4},
+  'vet-bang-tuyet': {step:.045,cols:hex('#ffffff','#e3ecf3','#c4d5e2','#a9c0d1'),size:.14,life:.8,wide:.06,rise:-.5,star:0,paper:.4,manh:4},
   'vet-sam-set': {step:.018,cols:hex('#fff842','#fafaff','#8b65ff'),size:.07,life:.22,wide:.033,rise:.12,star:.27},
-  'vet-hoa-dao': {step:.05,cols:hex('#ff9db4','#ff7d9c','#ffd3dc','#ffc2ce'),size:.15,life:.9,wide:.075,rise:-.8,star:.25,paper:.78,manh:3},
+  'vet-hoa-dao': {step:.05,cols:hex('#efb0b4','#e59aa2','#f8dcd8','#f3c6c4'),size:.15,life:.9,wide:.075,rise:-.75,star:0,paper:.7,manh:3},
   'vet-rong-lua': {step:.023,cols:hex('#ffa212','#ff3a0b','#d62031'),size:.165,life:.48,wide:.043,rise:1.2,star:.13},
   'vet-sao-bang': { step: .045, cols: hex('#e9fbff', '#8fdcff', '#4aa8ff'), size: .1, life: .42, wide: .018, rise: 0, star: .1 },
   'vet-lua': { step: .035, cols: hex('#fff2a8', '#ffb02e', '#ff6a1f', '#d92c12'), size: .13, life: .38, wide: .03, rise: .9, star: 0 },

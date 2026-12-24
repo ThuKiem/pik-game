@@ -17,9 +17,9 @@ on conflict (id) do update set name = excluded.name, starts_at = excluded.starts
   target = excluded.target, gift_item = excluded.gift_item;
 
 insert into public.pik_shop_catalog(item_id, name, grp, tab, ord, price_7d, price_30d, price_buy, season_id, is_limited) values
-  ('bo-mua-dong', 'Bộ Cực Quang', 'Trang phục', 0, null, 525, 1500, 4500, 'mua-dong-2027', false),
-  ('vot-pha-le-bang', 'Vợt Pha Lê Băng', 'Vợt', 0, null, 375, 1050, 3150, 'mua-dong-2027', false),
-  ('bo-tet', 'Bộ Múa Lân', 'Trang phục', 0, null, 525, 1500, 4500, 'tet-2027', false),
+  ('bo-mua-dong', 'Bộ Sương Núi', 'Trang phục', 0, null, 525, 1500, 4500, 'mua-dong-2027', false),
+  ('vot-suong-nui', 'Vợt Sương Núi', 'Vợt', 0, null, 375, 1050, 3150, 'mua-dong-2027', false),
+  ('bo-tet', 'Bộ Cánh Mai', 'Trang phục', 0, null, 525, 1500, 4500, 'tet-2027', false),
   ('vot-li-xi', 'Vợt Lì Xì', 'Vợt', 0, null, 375, 1050, 3150, 'tet-2027', false)
 on conflict (item_id) do update set name = excluded.name, grp = excluded.grp, tab = excluded.tab, ord = excluded.ord,
   price_7d = excluded.price_7d, price_30d = excluded.price_30d, price_buy = excluded.price_buy,

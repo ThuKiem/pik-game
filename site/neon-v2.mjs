@@ -153,6 +153,7 @@ vec3 kit(vec3 base, vec2 uv){
      vec2 onTop=vec2(.5+clamp(u/5.6,-.498,.498),1.-(1.-clamp(y,.004,.996))*.572917);
      vec2 onLeg=vec2(.5+clamp(p.x/mix(.098,.113,junior)/(1.+.10*(1.-h))/2.24,-.498,.498),clamp(h,.006,.994)*.427083);
      top=texture2D(tranhVai,onTop).rgb; bottom=texture2D(tranhVai,onLeg).rgb;
+     top=mix(bottom,top,smoothstep(-.03,-.022,t)); // the vest's cloth runs on under the skirt: colour it as skirt
    }else if(collection>12.5){
      // New Year: midnight cloth, glitter falling from the shoulders, gold binding.
      trim=vec3(.815,.565,.202); ink=trim;
