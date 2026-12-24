@@ -369,11 +369,14 @@ body:not(.kswon) button#bBackM.camb[id]{top:calc(var(--tools-y) + var(--tools-st
 }
 
 @media (orientation:portrait) {
+ /* Giữa màn, dưới hai hàng nút (Trung 24/12: thông báo không lệch sang một bên). Khung này được phóng theo --tls nên chia lại. */
  #tcard.tcard {
-  top:calc(58px + var(--st));
-  left:calc(8px + var(--sl));
-  right:calc(110px + var(--sr));
+  top:calc((var(--tools-y) + 2 * var(--tools-step) + var(--st)) / var(--tls,1) + 4px);
+  left:calc(8px + max(var(--sl),var(--sr)));
+  right:calc(8px + max(var(--sl),var(--sr)));
   width:auto;
+  max-width:520px;
+  margin-inline:auto;
   transform:none;
  }
 }
@@ -1223,6 +1226,11 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
 @media (orientation:landscape) and (max-height:345px){body:has(#tourTag:not([hidden])){--bao:calc(70px + var(--st))}}
 #notes.notes #dailyTag{white-space:normal;text-align:center;text-wrap:balance}
 #notes.notes #sbar{max-width:100%}
+/* Học chơi màn dọc: lời dặn dài, nằm dưới hai hàng nút như thẻ #tcard để được rộng gần hết màn. */
+@media (orientation:portrait){body.hocchoi{
+ --bao:calc(var(--tools-y) + 2 * var(--tools-step) + 4px + var(--st));
+ --bao-rong:calc(100% - 16px - 2 * max(var(--sl),var(--sr)));
+}}
 /* Mất kết nối khi đấu online: cùng dải, không che bảng điểm trên máy tính. */
 body #svxNote{top:var(--bao)}
 
