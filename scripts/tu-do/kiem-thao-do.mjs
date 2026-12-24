@@ -21,6 +21,8 @@ try {
     // Bấm một lần, hoặc hai lần cách xa, hoặc hai ô khác nhau: không tháo gì.
     const dau = await mang();
     await o('tay').click(); await p.waitForTimeout(600); await o('tay').click(); await o('vo').click(); await p.waitForTimeout(500);
+    // Bấm ô, bấm chỗ khác, bấm lại ô đó thật nhanh cũng không phải kích đúp.
+    await p.waitForTimeout(500); await p.evaluate(() => { const b = q => document.querySelector(q).click(); b('[data-f=o-tay]'); b('[data-f=the-do]'); b('[data-f=o-tay]'); }); await p.waitForTimeout(500);
     assert.deepEqual(await mang(), dau, 'bấm thường mà đã tháo');
     if (uid) {
       // Món Cửa hàng tháo trước, món vốn có cùng ô hiện lại.
