@@ -11,12 +11,9 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
 **Thứ tự**
 
 1. Dọn nền. Xong: chuỗi FIX-197, #224, #226–#232 đã vào bản chính, v.232. Còn [#223](https://github.com/ThuKiem/pik-game/pull/223) chờ Trung gộp.
-2. Nhân vật. Lan (#225) và Su ([#234](https://github.com/ThuKiem/pik-game/pull/234)) đã vào bản chính. Sáu người còn lại đã dựng xong đêm 24/12, chờ Trung duyệt. Gộp theo đúng thứ tự, nhánh sau nối tiếp nhánh trước:
-   - [#239](https://github.com/ThuKiem/pik-game/pull/239) Lynh cột tóc, cả người mới.
-   - [#242](https://github.com/ThuKiem/pik-game/pull/242) đầu mới cho Moon, Hân, Hưng, Trung, Minh.
-   - [#243](https://github.com/ThuKiem/pik-game/pull/243) tranh 2D của Lynh ở mọi màn.
-   - [#244](https://github.com/ThuKiem/pik-game/pull/244) gỡ thư viện VRM.
-   - [#245](https://github.com/ThuKiem/pik-game/pull/245) bài thử APK hết báo hỏng nhầm trên Android 11. Game không đổi.
+2. Nhân vật. Xong: cả tám người đã có bản mới trong bản chính, v.245 (9b62987), Trung duyệt gộp 07:00 ngày 24/12.
+   - [#225](https://github.com/ThuKiem/pik-game/pull/225) Lan, [#234](https://github.com/ThuKiem/pik-game/pull/234) Su, [#239](https://github.com/ThuKiem/pik-game/pull/239) Lynh cột tóc, [#242](https://github.com/ThuKiem/pik-game/pull/242) Moon, Hân, Hưng, Trung, Minh.
+   - [#243](https://github.com/ThuKiem/pik-game/pull/243) tranh 2D của Lynh, [#244](https://github.com/ThuKiem/pik-game/pull/244) gỡ thư viện VRM, [#245](https://github.com/ThuKiem/pik-game/pull/245) sửa bài thử APK.
 3. Dựng lại đầu Lan bằng gói Pro, vì khối hiện tại tạo lúc còn gói miễn phí.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
