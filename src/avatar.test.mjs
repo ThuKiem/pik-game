@@ -6,16 +6,36 @@ import vm from 'node:vm'
 const window={}
 for(const file of ['avatar-art','avatar'])vm.runInNewContext(fs.readFileSync('site/'+file+'.js','utf8'),{window})
 const A=window.PikAvatar
-test('Bộ mảnh có đủ cặp và bản đóng gói khớp các tệp gốc',()=>{
- const files=fs.readdirSync('art/avatar')
- assert.equal(files.length,57)
- assert.deepEqual(Object.keys(window.PikArt.h),Object.keys(window.PikArt.r))
+test('Bộ mảnh đủ lớp, đủ bảng khớp, dưới 1 MB và bản đóng gói khớp các tệp gốc',()=>{
+ const files=fs.readdirSync('art/avatar').filter(f=>f!=='khop.json')
+ const art=window.PikArt,list=k=>Object.keys(art[k]).join()
+ // Mỗi kiểu tóc có lớp trước, sau, bóng và đường bao; mỗi khuôn mặt có áo và vị trí mắt, miệng.
+ for(const k of ['r','o'])assert.equal(list(k),list('h'))
+ assert.equal(list('t'),list('f'))
+ assert.equal(Object.keys(art.k.h).join(),list('h'))
+ assert.equal(Object.keys(art.k.f).join(),list('f'))
+ for(const id in art.f)assert.ok(A.preset(id).h in art.h)
  assert.ok(fs.statSync('site/avatar-art.js').size<1e6)
+ assert.equal(files.length,Object.entries(art).reduce((n,[k,v])=>n+(k==='k'?0:Object.keys(v).length),0))
  for(const name of files){
   const layer=fs.readFileSync('art/avatar/'+name,'utf8').trim().match(/^<svg [^>]+>([\s\S]+)<\/svg>$/)[1]
-  assert.equal(window.PikArt[name[0]][parseInt(name.slice(1))],layer)
+  assert.equal(art[name[0]][parseInt(name.slice(1))],layer)
  }
- assert.equal(Object.values(A.ids).reduce((n,list)=>n*list.length,1),49152000)
+})
+test('Nhãn không ghi giới tính, độ tuổi; bộ mảnh không gọi mạng',()=>{
+ const code=fs.readFileSync('site/avatar.js','utf8')
+ const ui=code.replace(/\/\/.*$/gm,'')
+ assert.doesNotMatch(ui,/\b(Nam|Nữ|tuổi)\b/)
+ assert.doesNotMatch(ui,/fetch\(|XMLHttpRequest|https?:\/\/(?!www\.w3\.org)/)
+ for(const f of fs.readdirSync('art/avatar'))assert.doesNotMatch(fs.readFileSync('art/avatar/'+f,'utf8').replace(/base64,[^"]+/g,''),/https?:\/\/(?!www\.w3\.org)|<text/)
+})
+test('Mọi mặt, tóc, phụ kiện dựng được ảnh có đủ lớp',()=>{
+ for(const f of A.ids.f)for(const h of A.ids.h)for(const a of A.ids.a){
+  const svg=decodeURIComponent(A.image(A.encode({...A.preset(f),h,a,t:1,b:1})))
+  assert.ok(svg.includes('</svg>'))
+  assert.ok(svg.includes(window.PikArt.k.h[h])&&svg.includes(window.PikArt.o[h]))
+  if(window.PikArt.k.a[a])assert.ok(svg.includes(window.PikArt.k.a[a]))
+ }
 })
 test('500 tổ hợp giữ đúng mã và khóa cả kiểu lẫn màu tóc',()=>{
  for(let i=0;i<500;i++){
@@ -32,7 +52,7 @@ test('500 tổ hợp giữ đúng mã và khóa cả kiểu lẫn màu tóc',()=
 })
 test('Mã không hỗ trợ trả về ảnh nhân vật',()=>{
  const code=A.encode(A.initial)
- for(const v of [null,{},[code],undefined,'',code+' ',code.replace('v1','v2'),code.replace('h01','h99'),code.replace('s1','s0'),'<svg onload>']){
+ for(const v of [null,{},[code],undefined,'',code+' ',code.replace('v1','v2'),code.replace('h03','h99'),code.replace('-s2','-s0'),'<svg onload>']){
   assert.equal(A.image(v,'moon'),'moon')
  }
 })

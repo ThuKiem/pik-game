@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const LOAI = /\.(png|jpe?g|webp|gif|svg|glb|gltf|vrm|fbx|bvh|mp3|ogg|wav|m4a|mp4|webm|woff2?|ttf|otf)$|^clips\.json$|^lib\/.*\.js$/i;
+const LOAI = /\.(png|jpe?g|webp|gif|svg|glb|gltf|vrm|fbx|bvh|mp3|ogg|wav|m4a|mp4|webm|woff2?|ttf|otf)$|^clips\.json$|^lib\/.*\.js$|^avatar-art\.js$/i;
 export const bang = JSON.parse(readFileSync(path.join(GOC, 'docs/tai-san.json'), 'utf8')).nhom;
 export const thuoc = (f, n) => n.tep.some(t => t.endsWith('/') ? f.startsWith(t) : f === t);
 

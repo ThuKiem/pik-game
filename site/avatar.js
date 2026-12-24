@@ -1,28 +1,41 @@
-// Mã v1 giữ nguyên ID khi thứ tự trong danh mục thay đổi.
+// Hình đại diện PIK! ghép từ các lớp vẽ trên cùng một khuôn đầu nên mọi tóc, mắt, miệng dùng được cho mọi khuôn mặt.
+// Mã v1 giữ nguyên ID khi thứ tự trong danh mục thay đổi. Không gọi mạng, không cần máy chủ.
 window.PikAvatar = (() => {
   const art = window.PikArt
+  // Mỗi màu là một thang: nét mực, vùng tối, màu chính, vùng sáng, điểm bắt sáng.
+  const ramps = {
+    c:['17151a,25232a,3a373f,8a8590,f4f1f6','1a1211,33241f,523c31,a1826c,f6e6d8','2a1510,5a3422,87522f,d09762,ffe9cc','35100e,74291c,b34c2c,ef9260,ffe4ca',
+      '3b2413,9a6a33,dba85c,f9dc9c,fff9e6','2b2b33,6b6d78,a5a8b3,dfe2ea,ffffff','3c1626,a3486c,e27fa1,ffc4d5,fff3f7','0b2433,0f6c7d,27a9ad,8ae9dd,f2fffb'],
+    t:['0b1026,1a254d,2d4180,7a92d4,ffffff','082430,0d7a82,23b5b3,8fe9e2,ffffff','2a0d16,962231,dc4650,ff9a98,ffffff','2e1508,b9541d,f38c38,ffc188,ffffff',
+      '15240a,5f9417,a5da2c,e0fb90,ffffff','1a0f33,55349b,8558d6,c4a6fb,ffffff','33230a,c98d12,fac53a,ffe794,ffffff','2a3044,aab6cc,eef2fa,ffffff,ffffff']
+  }
   const colors = {
-    s:['ffe3ca','ffcb9e','dea88c','a37765','734f48'],
-    c:['332a28','654334','a65032','d8a766','a5a3a4','cc7980','795391','289693'],
-    t:['263466','147e85','dd454b','f7ad25','823eb7','3f6ded','f17fab','dddff0'],
-    b:['0cddd7','729bff','ffd054','ff9285','cdaaef','9dea88','ffacd4','bfcdee']
+    s:['ffddc4','fccfa8','f0b98c','d89b6a','a26c4a'],
+    c:ramps.c.map(r=>r.split(',')[2]), t:ramps.t.map(r=>r.split(',')[2]),
+    b:['17c9c6','1a2c5b','a9e02f','ff9a3c','8c6bea','3f86f2','ff8fb6','ffcf45']
   }
   const icons=[
-  "M5 8Q5 2 12 2T19 8V13Q19 19 12 22Q5 19 5 13ZM8 10h1m6 0h1M10 16Q12 18 14 16",
-  "M2 14Q2 6 7 5L5 3Q11 2 13 4L17 2L16 5Q23 7 22 16L19 13L18 20L15 11L9 15L11 10L6 13L5 21Z",
-  "M1 12Q12 -3 23 12Q12 27 1 12ZM16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0",
-  "M2 6Q12 9 22 6Q19 19 12 19T2 6Z",
-  "M2 9H10V12Q10 17 6 17T2 12ZM14 9H22V12Q22 17 18 17T14 12ZM10 11H14",
-  "M8 3Q12 10 16 3L23 7L20 13L17 11V21H7V11L4 13L1 7Z",
-  "M2 3H22V21H2ZM3 16L9 10L14 15L17 12L21 16M16 7h1"
-]
+    'M5 9Q5 2 12 2T19 9V13Q19 19 12 22Q5 19 5 13ZM9 10v1m6-1v1M9 15Q12 18 15 15',
+    'M4 14Q2 3 12 3T20 14L18 19Q18 11 14 9Q11 12 6 11Q6 15 6 19Z',
+    'M2 12Q12 1 22 12Q12 23 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0',
+    'M3 8Q12 11 21 8Q19 18 12 18T3 8Z',
+    'M2 9H10V12Q10 16 6 16T2 12ZM14 9H22V12Q22 16 18 16T14 12ZM10 10H14',
+    'M8 3Q12 8 16 3L22 7L19 12L17 11V21H7V11L5 12L2 7Z',
+    'M3 4H21V20H3ZM3 16L9 11L14 15L17 13L21 16'
+  ]
   const groups = ['fs','hc','e','m','a','t','b']
   const labels = ['Mặt','Tóc','Mắt','Miệng','Phụ kiện','Áo','Nền']
+  const titles = ['Khuôn mặt','Kiểu tóc','Đôi mắt','Nụ cười','Phụ kiện','Màu áo','Nền']
   const keys = groups.join('').split('')
+  const wide = 'fhema'
   const ids = Object.fromEntries(keys.map(k=>[k,colors[k]?colors[k].map((_,i)=>i+1):Object.keys(art[k]).map(Number)]))
   ids.a.unshift(0)
-  const initial = {f:1,s:1,h:1,c:1,e:2,m:2,a:0,t:1,b:1}
-  const encode = v => 'v1-'+keys.map(k=>k+String(v[k]).padStart(k==='h'?2:1,'0')).join('-')
+  // Bộ gợi ý của từng khuôn mặt: da, tóc, màu tóc, mắt, miệng.
+  const presets = {1:[2,1,1,1,1],2:[1,2,2,2,2],3:[2,3,1,3,3],4:[1,4,1,4,4],5:[1,5,3,5,5],6:[3,6,1,6,6],
+    7:[2,7,2,7,7],8:[3,8,1,8,8],9:[1,9,2,9,9],10:[2,10,1,10,10],11:[2,11,1,11,11],12:[3,12,6,12,12]}
+  const preset = id => {const [s,h,c,e,m]=presets[id];return {f:id,s,h,c,e,m}}
+  const initial = {...preset(3),a:0,t:1,b:1}
+  const encode = v => 'v1-'+keys.map(k=>k+String(v[k]).padStart(wide.includes(k)?2:1,'0')).join('-')
   function decode(code) {
     if(typeof code!=='string'||code.length>64)return null
     const items=code.split('-'),v={}
@@ -32,134 +45,101 @@ window.PikAvatar = (() => {
     }
     return encode(v)===code?v:null
   }
+  const pick = list => list[Math.floor(Math.random()*list.length)]
+  // Ngẫu nhiên nghiêng về bộ hài hòa: phần lớn không đeo phụ kiện, tóc màu tự nhiên, áo khác màu nền.
   function random(v,locks=new Set()){
     const next={...v}
     groups.forEach((group,i)=>{
-      if(!locks.has(i))for(const k of group)next[k]=ids[k][Math.floor(Math.random()*ids[k].length)]
+      if(!locks.has(i))for(const k of group)next[k]=pick(ids[k])
     })
+    if(!locks.has(1)&&Math.random()<.7)next.c=pick([1,1,2,2,3,4])
+    if(!locks.has(4)&&Math.random()<.5)next.a=0
+    const clash={1:2,2:1,3:5,4:4,5:6,6:1,7:3,8:7}
+    if(!locks.has(5))while(clash[next.b]===next.t)next.t=pick(ids.t)
     return next
   }
-  // Vị trí mắt, miệng và tỷ lệ mắt theo từng khuôn mặt. Giữ f1, f2 cho hai mẫu đầu.
-  const fit=[null,[225,307,.96],[229,310,.95],[236,308,1.06],[238,312,1.05],
-    [227,313,.94],[225,310,.97],[224,310,.94],[230,312,.94],[224,310,.94],[231,312,.95]]
-  const faces=[3,1,5,7,9,4,2,6,8,10]
-  const age=id=>(faces.indexOf(id)%5+1)*10
-  // Viền cổ áo tính theo mẫu 256 px, dùng chung khi đổi màu da và áo.
-  const collars=[null,
-    'M0 170H82L85 202C91 260 167 260 172 202L176 170H256',
-    'M0 172H52L61 228L73 256H101L82 218L107 256H180L163 220L180 256H207L195 232L207 172H256',
-    'M0 165H90L97 200C102 239 155 239 159 200L163 165H256',
-    'M0 170H93L96 207Q128 266 159 207L161 170H256',
-    'M0 160H73L78 202C85 266 172 266 180 202L183 160H256',
-    'M0 180H84L91 230Q95 247 112 256H143Q162 248 174 230L180 180H256',
-    'M0 150H79L82 198L130 242L176 197L178 150H256',
-    'M0 170H81L82 205Q98 240 131 251Q163 235 173 205L177 170H256',
-    'M0 158H81L84 200L112 256H143L176 199L177 158H256',
-    'M0 168H87L91 211Q123 242 161 211L168 168H256'
+  const rgb = hex => hex.match(/../g).map(c=>parseInt(c,16)/255)
+  // Mảnh tóc và áo là ảnh xám, tô bằng thang màu nên nét mực và vùng bắt sáng luôn sắc.
+  function tint(id,ramp){
+    const stops=ramp.split(',').map(rgb)
+    return '<filter id="'+id+'" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feComponentTransfer>'+
+      [0,1,2].map(i=>'<feFunc'+'RGB'[i]+' type="table" tableValues="'+stops.map(s=>s[i].toFixed(3)).join(' ')+'"/>').join('')+'</feComponentTransfer></filter>'
+  }
+  const ball=(x,y,r,o)=>'<g transform="translate('+x+' '+y+') scale('+r/40+')" opacity="'+o+'"><circle r="40" fill="#f3ff8a"/><g fill="#5d8a00" opacity=".55"><circle r="6"/><circle cx="19" cy="-9" r="5.5"/><circle cx="-17" cy="-13" r="5.5"/><circle cx="3" cy="-24" r="5"/><circle cx="14" cy="17" r="5.5"/><circle cx="-12" cy="17" r="5.5"/><circle cx="-29" cy="4" r="4"/><circle cx="31" cy="8" r="4"/></g></g>'
+  const slash=(c,o)=>'<path fill="'+c+'" opacity="'+o+'" d="M-20 392L532 92V142L-20 442ZM-20 462L532 162V176L-20 476ZM-20 250L532 -50V-14L-20 286Z"/>'
+  const rays='<path fill="#fff" opacity=".2" d="'+Array.from({length:12},(_,i)=>{const p=a=>(256+520*Math.cos(a)).toFixed(0)+' '+(250+520*Math.sin(a)).toFixed(0),a=i*Math.PI/6;return 'M256 250L'+p(a)+'L'+p(a+.26)+'Z'}).join('')+'"/>'
+  const decor=[
+    slash('#fff',.3),slash('#c4ff37',.95),ball(74,120,46,.95)+ball(452,214,30,.9)+ball(410,66,20,.85),rays,
+    '<path fill="url(#dots)" d="M0 0H512V512H0Z"/>',
+    // sân pickleball: vạch bếp và vạch giữa chỉ ở ô giao
+    '<g fill="none" stroke="#fff" stroke-width="7" opacity=".6"><path d="M120 60H392L520 470H-8Z"/><path d="M88 164H424M256 164V470"/></g>',
+    slash('#fff',.34),rays+ball(430,110,38,.9)
   ]
-  // Tô lại từng kênh theo độ sáng gốc để giữ nét mực và vùng bắt sáng.
-  function tint(id,hex,mid){
-    const channels=hex.match(/../g).map((c,i)=>{
-      const v=parseInt(c,16)/255
-      const values=[0,v*mid,v,v+(1-v)*.6,1].join(' ')
-      return '<feFunc'+'RGB'[i]+' type="table" tableValues="'+values+'"/>'
-    }).join('')
-    return '<filter id="'+id+'" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer>'+channels+'</feComponentTransfer></filter>'
-  }
-  function paint(id,body){
-    return id?'<g filter="url(#'+id+')">'+body+'</g>':body
-  }
-  // Gợi ý cho từng mốc tuổi. Chọn một mặt riêng vẫn giữ nguyên các mảnh khác.
-  function preset(id){
-    const [h,c,e,m]=[
-      [],[1,1,2,2],[11,2,1,1],[2,1,6,4],[5,1,1,2],[9,1,4,3],
-      [12,1,3,1],[6,2,4,2],[13,2,3,2],[7,1,5,3],[8,5,3,2]
-    ][id]
-    return {f:id,h,c,e,m,a:0}
-  }
   const cache=new Map()
-  function draw(v,mode=''){
-    const key=mode==='h'?['h',v.h,v.c,v.a].join('-'):mode+encode(v)
+  // view: '' hình đầy đủ; 'f' 'h' 'a' ô chọn cả khuôn mặt; 'e' 'm' ô chọn phóng to đúng bộ phận.
+  function draw(v,view=''){
+    const key=view+encode(v)
     if(cache.has(key))return cache.get(key)
-    const hairOnly=mode==='h',accessoryOnly=mode==='a'&&v.a
-    const bg=mode?'#385986':('#'+colors.b[v.b-1])
-    const hair=v.c===1?'':'hair',shirt=v.t===1?'':'shirt'
+    const [eyeY,mouthY]=art.k.f[v.f],cap=art.k.a[v.a]
+    const skin=rgb(colors.s[v.s-1]),base=rgb(colors.s[0])
+    const move=(y,body)=>'<g transform="translate(0 '+y.toFixed(1)+')">'+body+'</g>'
     const defs=[
-      hair?tint(hair,colors.c[v.c-1],.72):'',
-      '<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="#00325e" opacity=".22"/></pattern>',
-      '<clipPath id="cap"><path d="M0 230L77 176Q256 114 435 176L512 230V512H0Z"/></clipPath>',
-      '<clipPath id="jersey"><path transform="scale(2)" d="'+collars[v.f]+'V256H0Z"/></clipPath>',
-      '<linearGradient id="glow" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#12264c" stop-opacity=".09"/></linearGradient>'
+      tint('toc',ramps.c[v.c-1]),tint('ao',ramps.t[v.t-1]),
+      '<clipPath id="dau"><path d="'+art.k.h[v.h]+'"/></clipPath>',
+      cap?'<clipPath id="mu"><path d="'+cap+'"/></clipPath>':'',
+      v.s>1?'<filter id="da" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="'+skin.map((n,i)=>[0,1,2].map(j=>i===j?(n/base[i]).toFixed(3):0).join(' ')+' 0 0').join(' ')+' 0 0 0 1 0"/></filter>':'',
+      '<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><circle cx="11" cy="11" r="5" fill="#fff" opacity=".28"/></pattern>',
+      '<radialGradient id="glow" cx=".5" cy=".38" r=".75"><stop stop-color="#fff" stop-opacity=".34"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#06142f" stop-opacity=".3"/></radialGradient>'
     ]
-    const back=art.r[v.h],front=art.h[v.h],gear=art.a[v.a]||''
-    if(v.s!==1){
-      const skin=colors.s[v.s-1].match(/../g).map(c=>parseInt(c,16)/255)
-      const scale=skin.map((n,i)=>[0,1,2].map(j=>i===j?n:0).join(' ')+' 0 0').join(' ')
-      defs.push('<filter id="skin" color-interpolation-filters="sRGB"><feColorMatrix values="'+scale+' 0 0 0 1 0"/></filter>')
-    }
-    if(shirt)defs.push(tint(shirt,colors.t[v.t-1],.65))
-    const [eyeY,mouthY,eyeScale]=fit[v.f]
-    const at=(y,scale,body)=>'<g transform="translate(256 '+y+') scale('+scale+') translate(-256 0)">'+body+'</g>'
-    const eyes=at(eyeY,eyeScale,'<g transform="translate(0 -226)">'+art.e[v.e]+'</g>')
-    const details=age(v.f)<40?'':at(eyeY,1,
-      '<g stroke="#6d2d2d" fill="none" stroke-width="2" opacity="'+(age(v.f)===50 ? .25 : .14)+'">'+
-      '<path d="M167 17q24 15 52 4M345 17q-24 15-52 4M161 3l-15 5m17 0-12 9M351 3l15 5m-17 0 12 9"/>'+
-      (age(v.f)===50?'<path d="M200 63q-11 13-10 30M312 63q11 13 10 30M176 27q19 6 28 3M336 27q-19 6-28 3"/>':'')+'</g>')
-    const lip=v.f%2===0&&age(v.f)>10?at(mouthY+5,.9,'<ellipse cx="256" cy="0" rx="34" ry="8" fill="#ce4647" opacity=".28"/>'):''
-    const mouth=at(mouthY,v.f%2 ? .98 : .86,'<g transform="translate(0 '+(v.m===1?-315:-340)+')">'+art.m[v.m]+'</g>')
-    const face=art.f[v.f]
-    const head=paint(v.s===1?'':'skin',face)
-    const top=shirt||v.s!==1?'<g clip-path="url(#jersey)">'+paint(shirt,face)+'</g>':''
-    const clip=s=>v.a===3?'<g clip-path="url(#cap)">'+s+'</g>':s
-    const glasses=v.a===1||v.a===2?at(eyeY,1,'<g transform="translate(0 -257)">'+gear+'</g>'):''
-    const height=[0,275,290,512,435,395,390,300,284,280,315,427,460,315,262,430,311][v.h]
-    const thumb='<g transform="translate(256 256) scale('+Math.min(1.18,470/height)+') translate(-256 -'+height/2+')">'+front+'</g>'
-    const body=hairOnly?paint(hair,thumb)+(v.a===4?gear:''):accessoryOnly?gear:
-      paint(hair,clip(back))+head+top+art.t[1]+details+eyes+lip+mouth+paint(hair,clip(front))+glasses+(v.a>=3?gear:'')
-    const decor=mode?'':'<path fill="url(#dots)" d="M0 180L200 512H0ZM512 179L297 512H512Z"/>'
-    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>'+defs.join('')+'</defs><rect width="512" height="512" fill="'+bg+'"/><rect width="512" height="512" fill="url(#glow)"/>'+decor+body+'</svg>'
-    const src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
-    if(cache.size>=30)cache.delete(cache.keys().next().value)
+    const under=body=>cap?'<g clip-path="url(#mu)">'+body+'</g>':body
+    const hair=body=>under('<g filter="url(#toc)">'+body+'</g>')
+    const gear=art.a[v.a]||'',glasses=v.a>0&&v.a<=5
+    const worn=!gear?'':glasses?move(eyeY-(v.a===5?240:256),gear):gear
+    // Mũ và băng đổ bóng nhẹ xuống trán, vẽ trước mắt để mắt luôn sáng.
+    const shade=gear&&!glasses?'<g clip-path="url(#tran)"><path fill="#7c3320" opacity=".26" d="'+(cap?'M140 212Q256 150 372 212V226Q256 166 140 226Z':'M140 238C166 158 346 158 372 238V252C346 174 166 174 140 252Z')+'"/></g>':''
+    if(shade)defs.push('<clipPath id="tran"><path d="M151 120H361V262Q256 300 151 262Z"/></clipPath>')
+    const body=hair(art.r[v.h])+
+      '<g'+(v.s>1?' filter="url(#da)"':'')+'><g clip-path="url(#dau)">'+art.f[v.f]+art.o[v.h]+'</g></g>'+
+      '<g filter="url(#ao)">'+art.t[v.f]+'</g>'+shade+
+      move(eyeY-240,art.e[v.e])+move(mouthY-360,art.m[v.m])+
+      hair(art.h[v.h])+worn
+    const box=view==='e'?[148,eyeY-62,216,130]:view==='m'?[176,mouthY-52,160,96]:view==='f'||view==='h'?[56,16,400,400]:view==='a'?[106,26,300,300]:[0,0,512,512]
+    const flat=view&&view!=='b'
+    const back=flat?'<rect width="512" height="512" fill="#33578a"/>':'<rect width="512" height="512" fill="#'+colors.b[v.b-1]+'"/><rect width="512" height="512" fill="url(#glow)"/>'+decor[v.b-1]
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box.map(n=>Math.round(n)).join(' ')+'"><defs>'+defs.join('')+'</defs>'+back+body+'</svg>'
+    const src='data:image/svg+xml;charset=utf-8,'+svg.replace(/[%#<>"\n]/g,encodeURIComponent)
+    if(cache.size>=48)cache.delete(cache.keys().next().value)
     cache.set(key,src)
     return src
   }
-
   function image(code,fallback){
     const v=decode(code)
     return v?draw(v):fallback
   }
   function edit(code,save){
-    let v=decode(code)||{...initial},previous,tab=1
-    const locks=new Set()
-    const pageOf=id=>Math.floor(ids.h.indexOf(id)/8)
-    let page=pageOf(v.h)
+    let v=decode(code)||{...initial},tab=0
+    const history=[],locks=new Set()
+    const svg=(path,extra='')=>'<svg aria-hidden="true" viewBox="0 0 24 24"'+extra+'><path d="'+path+'"/></svg>'
+    const lockIcon=on=>svg('M5 11H19V21H5ZM8 11V8Q8 3 12 3T16 '+(on?'8V11':'7'))
     const d=document.createElement('dialog')
-    d.className='pik-editor scr sp-sub'
+    d.className='pik-editor'
     d.setAttribute('aria-label','Tạo hình đại diện')
-    d.innerHTML=`<header><button aria-label="Quay lại">‹</button><strong>Tạo hình đại diện</strong><i>PIK!</i></header>
-      <main><div class="pa-speed" aria-hidden="true"></div><img alt="Hình xem trước"><div class="pa-tools"><button><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" style="vertical-align:-2px;margin-right:8px"><rect x="1" y="1" width="18" height="18" rx="4" fill="white"/><path d="M5 5h3v3H5zM12 5h3v3h-3zM8.5 8.5h3v3h-3zM5 12h3v3H5zM12 12h3v3h-3z" fill="#10213f"/></svg>Ngẫu nhiên</button><button aria-label="Hoàn tác">↶</button></div>
-      <nav>${labels.map((l,i)=>'<button><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+l+'</button>').join('')}</nav>
-      <section><div class="pa-row"><b></b><div class="pa-pages"><button aria-label="Trang tóc trước">‹</button><span></span><button aria-label="Trang tóc sau">›</button></div><button class="pa-lock"></button></div><label class="pa-full"><input type="checkbox" checked> Dùng cả tóc, mắt và miệng của mẫu</label><div class="pa-grid"></div><div class="pa-palette"></div></section></main>
+    d.innerHTML=`<header><button class="pa-back" aria-label="Quay lại">${svg('M15 5L8 12L15 19')}</button><strong>Tạo hình đại diện</strong></header>
+      <div class="pa-stage"><button class="pa-side pa-random">${svg('M4 4H20V20H4ZM8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01')}<span>Ngẫu nhiên</span></button><img class="pa-view" alt="Hình xem trước"><button class="pa-side pa-undo">${svg('M9 5L4 10L9 15M4 10H14Q20 10 20 15T14 20H10')}<span>Hoàn tác</span></button></div>
+      <nav>${labels.map((l,i)=>'<button>'+svg(icons[i])+'<span>'+l+'</span></button>').join('')}</nav>
+      <section><div class="pa-row"><b></b><button class="pa-lock"></button></div><label class="pa-full"><input type="checkbox" checked><span>Dùng cả tóc, mắt, miệng của mẫu</span></label><div class="pa-grid"></div><div class="pa-palette"></div></section>
       <footer><button class="cta">Lưu thay đổi</button></footer>`
     document.body.append(d)
     const q=s=>d.querySelector(s)
-    const [back,shuffle,undo]=d.querySelectorAll('button')
-    const lock=q('.pa-lock')
-    const pages=Math.ceil(ids.h.length/8)
-    function flip(delta){page=(page+delta+pages)%pages;render()}
-    q('.pa-pages button').onclick=()=>flip(-1)
-    q('.pa-pages button:last-child').onclick=()=>flip(1)
-    let down
-    const grid=q('.pa-grid')
-    grid.ontouchstart=e=>{down=e.touches[0].clientX}
-    grid.ontouchend=e=>{
-      const dx=e.changedTouches[0].clientX-down
-      if(tab===1&&Math.abs(dx)>50)flip(dx<0?1:-1)
+    const section=q('section'),lock=q('.pa-lock'),undo=q('.pa-undo'),shuffle=q('.pa-random')
+    function change(next){
+      if(encode(next)===encode(v))return
+      history.push(v);if(history.length>30)history.shift()
+      v=next;render()
     }
-    function change(next){if(next.h!==v.h)page=pageOf(next.h);previous=v;v=next;render()}
-    back.onclick=()=>d.close()
+    q('.pa-back').onclick=()=>d.close()
     shuffle.onclick=()=>change(random(v,locks))
-    undo.onclick=()=>{v=previous;page=pageOf(v.h);previous=null;render()}
+    undo.onclick=()=>{if(history.length){v=history.pop();render()}}
     lock.onclick=()=>{if(locks.has(tab))locks.delete(tab);else locks.add(tab);render()}
     q('footer button').onclick=()=>{save(encode(v));d.close()}
     d.onclose=()=>d.remove()
@@ -171,62 +151,58 @@ window.PikAvatar = (() => {
       d.addEventListener('close',()=>observer.disconnect())
     }
     const tabs=[...d.querySelectorAll('nav button')]
-    tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
+    tabs.forEach((b,i)=>b.onclick=()=>{tab=i;section.scrollTop=0;render()})
+    const full=()=>q('.pa-full input').checked
+    // Bộ mẫu không đụng tới phần đã khóa.
+    function choose(k,id){
+      const next={...v,[k]:id}
+      if(k==='f'&&full()){
+        const sample=preset(id)
+        next.s=sample.s
+        for(const i of [1,2,3])if(!locks.has(i))for(const key of groups[i])next[key]=sample[key]
+      }
+      return next
+    }
+    function option(k,id){
+      const b=document.createElement('button')
+      b.setAttribute('aria-pressed',id===v[k])
+      if(k!=='b'&&colors[k]){
+        b.setAttribute('aria-label',({s:'Màu da ',c:'Màu tóc ',t:'Màu áo '})[k]+id)
+        b.style.setProperty('--mau','#'+colors[k][id-1])
+        if(k==='c')b.className='pa-strand'
+      }else if(k==='a'&&!id){b.className='pa-none';b.textContent='Không đeo'}
+      else{
+        const img=new Image()
+        img.alt='';img.decoding='async'
+        img.src=draw(k==='a'||k==='b'?{...v,[k]:id}:{...choose(k,id),a:0},k)
+        b.append(img)
+        b.setAttribute('aria-label',titles[groups.findIndex(g=>g.includes(k))]+' '+id)
+      }
+      b.onclick=()=>change(choose(k,id))
+      return b
+    }
     function render(){
-      q('main img').src=draw(v)
-      undo.disabled=!previous
+      q('.pa-view').src=draw(v)
+      undo.disabled=!history.length
       shuffle.disabled=locks.size===groups.length
-      tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-      lock.textContent=locks.has(tab)?'🔒 Mở khóa':'🔓 Khóa'
-      lock.setAttribute('aria-pressed',locks.has(tab))
-      const group=groups[tab]
-      q('.pa-row b').textContent=['Khuôn mặt','Kiểu tóc','Kiểu mắt','Miệng','Phụ kiện','Màu áo','Màu nền'][tab]
+      tabs.forEach((b,i)=>{b.setAttribute('aria-pressed',i===tab);b.classList.toggle('pa-locked',locks.has(i))})
+      const on=locks.has(tab)
+      lock.innerHTML=lockIcon(on)+(on?'Đã khóa':'Khóa')
+      lock.setAttribute('aria-pressed',on)
+      lock.setAttribute('aria-label',(on?'Mở khóa ':'Giữ nguyên khi ngẫu nhiên: ')+labels[tab])
+      q('.pa-row b').textContent=titles[tab]
       q('.pa-full').hidden=tab!==0
-      q('.pa-pages').hidden=tab!==1||pages===1
-      q('.pa-pages span').textContent=(page+1)+' / '+pages
-      q('.pa-grid').replaceChildren()
-      q('.pa-grid').classList.toggle('pa-faces',tab===0)
-      q('.pa-palette').replaceChildren()
-      for(const k of group){
-        const area=q(colors[k]?'.pa-palette':'.pa-grid')
-        if(group.length===2&&colors[k])area.innerHTML='<b>'+(k==='s'?'Màu da':'Màu tóc')+'</b>'
-        for(const id of k==='f'?faces:k==='h'?ids.h.slice(page*8,page*8+8):ids[k]){
-          const b=document.createElement('button')
-          b.setAttribute('aria-pressed',id===v[k])
-          b.setAttribute('aria-label',(colors[k]?'Màu ':'')+labels[tab]+' '+id)
-          if(colors[k]){
-            b.style.backgroundColor='#'+colors[k][id-1]
-            if(k==='c')b.className='pa-strand'
-            if(id===1&&k!=='b'){
-              b.setAttribute('aria-label','Màu gốc')
-              b.title='Màu gốc'
-              if(k!=='s')b.textContent='↺'
-            }
-          }
-          else if(!id){b.textContent='Không';b.setAttribute('aria-label','Không đeo')}
-          else{
-            const img=new Image()
-            img.alt=''
-            img.src=draw({...v,[k]:id,a:k==='a'?id:k==='h'&&v.a===4&&id===v.h?4:0,...(k==='f'?preset(id):{})},k)
-            b.append(img)
-            if(k==='f')b.setAttribute('aria-label','Mẫu '+(faces.indexOf(id)+1))
-          }
-          b.onclick=()=>{
-            const next={...v,[k]:id}
-            if(k==='f'&&q('.pa-full input').checked){
-              const sample=preset(id)
-              for(const i of [1,2,3]){
-                if(!locks.has(i))for(const key of groups[i])next[key]=sample[key]
-              }
-            }
-            change(next)
-          }
-          area.append(b)
-        }
+      const grid=q('.pa-grid'),palette=q('.pa-palette')
+      grid.replaceChildren();palette.replaceChildren()
+      grid.dataset.k=groups[tab][0]
+      for(const k of groups[tab]){
+        const area=colors[k]&&k!=='b'?palette:grid
+        if(groups[tab].length>1&&area===palette)palette.innerHTML='<b>'+(k==='s'?'Màu da':'Màu tóc')+'</b>'
+        for(const id of ids[k])area.append(option(k,id))
       }
     }
     render()
     d.showModal()
   }
-  return {encode,decode,image,edit,random,initial,ids}
+  return {encode,decode,image,edit,random,initial,ids,preset}
 })()

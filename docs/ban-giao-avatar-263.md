@@ -1,42 +1,54 @@
-# PIK! · Bàn giao Avatar cho Claude Code
+# PIK! · Bàn giao Hình đại diện (PR #263)
 
-Tiếp tục trên nhánh **codex/pik-avatar-v1**, [PR #263](https://github.com/ThuKiem/pik-game/pull/263). Mốc mã đã thử là [0404bdf](https://github.com/ThuKiem/pik-game/commit/0404bdf85e6b265592dbeef0d596d3d972cc3063), sau khi ghép main tại be9de2f. Giữ một PR và appVer 263. Đọc AGENTS.md và CLAUDE.md. Chờ Trung duyệt mỹ thuật và quyết định gộp, chưa phát hành.
+Nhánh **codex/pik-avatar-v1**, [PR #263](https://github.com/ThuKiem/pik-game/pull/263), appVer 263. Claude tiếp quản từ Codex ngày 24/12/2026, mốc nhận 215b6de. **Trung chưa duyệt mỹ thuật. Chưa gộp, chưa phát hành.**
 
-## Việc tiếp theo
+![Mẫu đại diện](avatar-263/mau.webp)
 
-1. Mở Tài khoản ở 360 px, chạm hình, thử cả hai trang tóc. So hình thật của game với [bộ mẫu](avatar-263/mau.png) và [16 kiểu tóc](avatar-263/toc.png). Rà lại mái, tai, khoảng hở đỉnh đầu, mép mũ, gọng kính, cổ áo và các màu da. Chụp màn hình bản sửa để Trung duyệt. Bản mỹ thuật mới chưa được Trung xác nhận đạt.
-2. Thử đăng ký, đăng nhập máy thứ hai, đổi tài khoản và đăng xuất bằng tài khoản thử. Xác minh đồng bộ trên môi trường thử, nhất là hồ sơ không có tiến độ ngoài avatar. Đã thử với máy chủ giả. Chưa xác minh Supabase thật.
-3. Thử một trận WebRTC trọn vẹn giữa hai thiết bị thử, đổi vai chủ và khách, kiểm tra cả phòng chờ và kết quả. Đã vào cùng trận cục bộ qua BroadcastChannel với v.262. Mã lạ phải hiện nhân vật mặc định và giữ nguyên mã trong hồ sơ. Kiểm tra thêm PWA đã cài khi ngắt mạng và APK trên thiết bị cấu hình thấp.
-4. Kiểm tra trạng thái Actions của đầu nhánh hiện tại. Ghi lại kết quả và giới hạn trên PR, cập nhật tài liệu này nếu tiếp tục sửa.
+![Giao diện 360 px](avatar-263/giao-dien-360.webp)
 
-## Yêu cầu mỹ thuật mới nhất
+## Trạng thái
 
-- Anime thể thao gần gũi với người Việt. Tham chiếu nét mực, da, mắt, tóc và trang phục trong site/av/ và site/cards/. Vẽ kiểu tóc riêng, không sao chép nguyên bộ chín nhân vật. Ưu tiên màu tự nhiên, dáng tóc đa dạng và nhận ra được ở kích thước nhỏ.
-- Có cả nam và nữ ở các mốc 10, 20, 30, 40 và 50 **nhưng không ghi giới tính hoặc tuổi lên hình hay ô chọn**. Không hỏi thông tin cá nhân. Người chơi có thể nhận gợi ý tóc, mắt, miệng hoặc chỉ đổi mặt. Tất cả các mảnh dùng chung tự do.
-- Trung cho phép dùng Gemini lúc dựng tài nguyên để đồng bộ phong cách. Bản hiện tại dùng công cụ tạo ảnh của Codex rồi tách mảnh và căn thủ công. Không tích hợp dịch vụ AI khi chơi, không nhận ảnh cá nhân.
-- Giữ nền navy, điểm nhấn turquoise, nút Lưu thay đổi màu xanh neon, góc theo biến --sp-rad của game (12 px). Hình dưới đây là ảnh chụp giao diện chạy cục bộ.
+- Bộ mẫu mới thay toàn bộ mảnh cũ của Codex: 12 mặt, 12 kiểu tóc, 12 đôi mắt, 12 miệng, 9 phụ kiện, 5 màu da, 8 màu tóc, 8 màu áo, 8 nền. Đây là bộ mẫu để duyệt phong cách, đã nối vào game để thử thật. **Chưa vẽ thêm mảnh nào ngoài bộ này; chờ Trung duyệt.**
+- Bản của Codex có 16 kiểu tóc, bản này còn 12, theo yêu cầu ưu tiên chất lượng hơn số lượng.
+- Phần nối game của Codex (lưu khách, đồng bộ tài khoản, phòng hai máy, màn kết quả) đã đọc lại, giữ nguyên.
 
-![Chọn tóc](avatar-263/toc-360.png) ![Chọn mặt](avatar-263/mat-360.png)
+## Cách làm mảnh
+
+Mọi mảnh dùng chung một khuôn đầu nên tóc, mắt, miệng nào cũng khớp với mặt nào.
+
+1. `mau/avatar/goc.webp`: 12 chân dung vẽ bằng Gemini (tài khoản Pro của Trung, 2K), dùng `site/cards/` làm tham chiếu phong cách.
+2. `mau/avatar/troc.webp`: cùng bảng đó, nhờ Gemini chỉ bỏ tóc. Hai bảng trùng khít nên trừ nhau ra được lớp tóc, bóng tóc trên trán và phần da bị che.
+3. `mau/avatar/phu-kien.webp`: cùng bảng, thêm phụ kiện. Lấy từ đây kính thể thao xanh và hai nón. Bốn kính và hai băng trán còn lại vẽ bằng mã trong `goi.py`.
+4. `sh scripts/avatar/dung.sh` dựng lại tất cả (Python 3, numpy, scipy, opencv-python, pillow).
+
+Ba bảng nguồn là ảnh chụp từ trình duyệt ở gần cỡ 2K, không phải tệp tải gốc. Bảng gốc có dấu sao của Gemini trên áo mẫu 12; `xuat.py` lấy nửa áo trái lật sang nên mảnh áo không còn dấu này.
 
 ## Mã và dữ liệu
 
-- art/avatar/ chứa 57 tệp SVG, gồm các mảnh có nhúng WebP. 10 mặt, 16 cặp tóc trước và sau, 6 bộ mắt, 4 miệng, 4 phụ kiện tùy chọn, 1 lớp trang phục. Gói site/avatar-art.js là tệp sinh tự động, 780.812 byte. Giữ dưới 1 MB. Không thêm phụ thuộc khi chơi.
-- site/avatar.js quản lý mã v1, màu, khóa, hoàn tác, phân trang và ghép hình. Khi đổi mặt, kiểm tra fit, collars, faces và preset. Mẫu mới cần ID ổn định. Mỗi kiểu tóc có h và r cùng số. Nếu thêm mẫu, cập nhật cả kích thước ảnh thu nhỏ và kiểm thử danh mục. Ảnh xuất dùng SVG chứa lớp WebP và bộ lọc màu.
-- site/avatar.css phụ trách trình chỉnh sửa. site/index.html có accAvatar, accAfterLogin, accGopHo, mpPresence, mpWho, mpGo và avatarResult. Dữ liệu pik3d gồm avatar, avatarAt và avatarSeen. Lưu qua cơ chế hồ sơ hiện có. Giữ tách khách và tài khoản, không đổi quy tắc tiến độ trò chơi.
-- Dùng trường avatar tùy chọn trong presence, ha và ga trong cấu hình trận. Giải nhóm và chế độ máy chủ vẫn dùng hình nhân vật. Không đổi máy chủ, bảng dữ liệu hay hệ thống Sao.
+- `art/avatar/`: `f` mặt trống, `t` áo theo mặt, `h` tóc trước, `r` tóc sau, `o` bóng tóc, `e` mắt, `m` miệng, `a` phụ kiện, `khop.json` vị trí mắt, miệng và đường bao tóc, nón. `h`, `r`, `o` phải đủ bộ cùng số; `f` và `t` cũng vậy.
+- `site/avatar-art.js` sinh bằng `node scripts/avatar.mjs`, giữ dưới 1 MB. Tóc và áo là ảnh xám, tô bằng thang năm màu lúc chạy.
+- `site/avatar.js`: mã dạng `v1-f03-s2-h03-c1-e03-m03-a00-t1-b1`. ID không được đổi nghĩa khi đã phát hành. Mã thử của Codex (một chữ số ở mặt, mắt) không đọc được nữa và hiện ảnh nhân vật; dạng đó chưa từng phát hành.
+- Dữ liệu trong `pik3d`: `avatar`, `avatarAt`, `avatarSeen`. Trường `avatar` trong phòng, `ha` và `ga` trong cấu hình trận đều tùy chọn, bản game cũ bỏ qua. Giải nhóm và chế độ máy chủ giữ ảnh nhân vật.
+- Không gọi AI khi chơi, không thêm máy chủ, bảng dữ liệu hay kho ảnh. Không đụng gameplay, ví Sao, giải nhóm, xếp hạng.
 
-## Lệnh kiểm tra từ gốc kho
+## Kiểm tra
 
 ```sh
-node --test src/game.test.cjs
-node scripts/avatar.mjs
-node scripts/tai-nguyen.mjs
-node --test src/avatar.test.mjs src/tai-khoan.test.mjs src/doi-court.test.mjs src/sw.test.mjs
-git diff --check
+node --test src/avatar.test.mjs src/tai-khoan.test.mjs src/game.test.cjs src/sw.test.mjs src/tai-san.test.mjs
+CHROME=<Chrome> PLAYWRIGHT=<gói playwright> node scripts/kiem-avatar.mjs [thư mục ảnh]
 ```
 
-Dựng lại tài nguyên sau khi sửa và kiểm tra mã băm ngoại tuyến. Các tệp văn bản dùng LF. Không dùng tài khoản thật hoặc ghi bí mật vào Git.
+`kiem-avatar.mjs` mở trang thật ở 360×740, 320×568, 412×915 và 740×360: bố cục, vùng chạm, khóa, ngẫu nhiên, hoàn tác, lưu khách, tải lại, thời gian khi CPU chậm 6 lần. Đã xem bằng mắt 144 cặp mặt × tóc và 108 cặp phụ kiện × tóc.
 
-Tại 0404bdf, nhóm kiểm thử cục bộ avatar, tài khoản, game và bản dựng đạt 35 bài. Một bài công cụ cũ bỏ qua vì máy thiếu Python. Chrome giải mã 500 tổ hợp ngẫu nhiên và 800 cấu hình mặt × tóc × phụ kiện. Đã xem trực quan 80 ảnh đại diện, thử khóa, hoàn tác, lưu tóc số 16 và chuyển trang. Giải mã thành công chưa đảm bảo mọi mảnh khớp về mỹ thuật.
+## Chưa kiểm được
 
-Nếu cần quay lui, hoàn tác thay đổi của PR cùng danh sách tài nguyên tương ứng. Giữ dữ liệu avatar trong hồ sơ.
+- Đồng bộ trên Supabase thật (chỉ thử với máy chủ giả).
+- Một trận WebRTC trọn vẹn giữa hai điện thoại thật.
+- PWA đã cài khi ngắt mạng và APK trên máy cấu hình thấp.
+
+## Còn chờ Trung
+
+1. Duyệt phong cách. Sau đó mới vẽ thêm kiểu tóc và phụ kiện, còn khoảng 190 KB trước mức 1 MB.
+2. Quyền tài sản: `docs/tai-san.json` ghi nhóm "Mảnh hình đại diện" là *thieu* cho tới khi có xác nhận như các tranh Gemini khác.
+
+Quay lui: hoàn tác PR và danh sách tài nguyên cùng phiên bản, giữ trường avatar trong hồ sơ.
