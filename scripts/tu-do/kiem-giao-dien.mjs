@@ -75,8 +75,11 @@ async function chucNang() {
   await page.locator('.wd-bar [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).giay);
   await it('giay-trang-tinh').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
   await it('bo-cipu').click();
+  const oAo=()=>page.locator('#locker [data-f=o-ao]').getAttribute('title');
+  R.check('ô Áo đổi theo bộ vừa mặc',await oAo()==='Áo: Bộ Cipu',await oAo());
   R.check('Bộ Basic không được đánh dấu khi mặc bộ khác',await it('bo-basic').getAttribute('aria-pressed')==='false');
   await it('bo-basic').click();
+  R.check('ô Áo về Bộ Basic',await oAo()==='Áo: Bộ Basic',await oAo());
   R.check('Về Bộ Basic vẫn giữ vợt và giày',await it('bo-basic').getAttribute('aria-pressed')==='true' && (await saved(page)).vot==='vot-la-dua' && (await saved(page)).giay==='giay-trang-tinh');
   // Bộ đã lưu
   await page.locator('.wd [data-f=set0]').click(); await page.locator('.wd-set input').fill('Đi biển'); await page.locator('.wd-set button').first().click();
@@ -131,18 +134,19 @@ async function trangBi() {
     R.check(`${n}: khung ảnh vợt cùng cỡ, chọn món khác không nhảy hàng`, JSON.stringify(k1) === JSON.stringify(k2) && new Set(k1.map(k => k[2])).size === 1, [k1, k2]);
     const cat = await the('vot-dai-ngan-ha').locator('.art > i').evaluate(e => { const r = e.getBoundingClientRect(), c = e.parentNode.getBoundingClientRect(); return { tiLe: r.width / r.height, lot: r.width <= c.width + 1 && r.height <= c.height + 1 }; });
     R.check(`${n}: ảnh vợt giữ tỉ lệ cắt`, Math.abs(cat.tiLe - 1.32) < .03 && cat.lot, cat);
-    // Món vốn có dùng cùng kiểu hình với món danh mục: cùng cỡ, cùng tỉ lệ khung.
-    const hinh = await page.evaluate(() => Promise.all(window.__pik.items.ITEMS.map(async i => { const m = new Image(); m.src = 'items/' + i.id + '.webp'; try { await m.decode(); return m.naturalWidth === 459 && m.naturalHeight === 348 ? '' : i.id; } catch { return i.id; } })));
-    R.check(`${n}: mọi món vốn có đều có hình cùng khung với món danh mục`, !hinh.some(Boolean), hinh.filter(Boolean));
+    // Mọi món dùng chung một kiểu hình: nền trong, không bệ, từ items/o.
+    const hinh = await page.evaluate(() => Promise.all(window.__pik.items.ITEMS.map(async i => { const m = new Image(); m.src = 'items/o/' + i.id + '.webp'; try { await m.decode(); return ''; } catch { return i.id; } })));
+    R.check(`${n}: mọi món vốn có đều có hình không bệ`, !hinh.some(Boolean), hinh.filter(Boolean));
     await loai('Giày'); const canh = await f.locator('#grid .item .art > i').evaluateAll(a => a.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!getComputedStyle(e).backgroundImage.match(/url/)].join(); }));
     R.check(`${n}: Giày bám sân và bốn đôi còn lại cùng cỡ hình`, canh.length === 5 && new Set(canh).size === 1, canh);
     await the('giay-bam').click(); await f.locator('#fitArt[aria-label]').waitFor(); R.check(`${n}: thử giày vốn có ngay trên nhân vật`, await f.locator('#fitArt').isVisible() && await f.locator('#untry').isVisible());
     await loai('Vợt'); await the('vot-dai-ngan-ha').click();
     // Chỉ số, ba thời hạn, nhân vật cầm thử.
     R.check(`${n}: vợt có chỉ số, đủ thuê 7 ngày, 30 ngày, mua đứt và thử trên nhân vật`, (await f.locator('#info').innerText()).includes('Lực +1% · Khoảng Chuẩn +1%') && await f.locator('.terms button').count() === 3 && await f.locator('#fitArt').isVisible(), await f.locator('#info').innerText());
-    await the('vot-carbon').click(); R.check(`${n}: món vốn có vẫn mua một lần, không có gói thuê`, !await f.locator('.terms').isVisible() && (await f.locator('#buyBtn').innerText()).includes('20'));
+    await the('vot-carbon').click(); R.check(`${n}: món vốn có cũng thuê 7 ngày, 30 ngày, mua đứt`, (await f.locator('.terms button').allInnerTexts()).map(t => t.replace(/\D/g, '')).join() === '7250,30700,2100', await f.locator('.terms button').allInnerTexts());
+    await the('vot-vang').click(); R.check(`${n}: Vợt vàng chỉ nhận từ thành tích`, !await f.locator('.terms').isVisible() && await f.locator('#buyBtn').isDisabled() && (await f.locator('#buyBtn').innerText()).includes('Vô địch'));
     const nut = await f.locator('body').evaluate(() => { const a = document.querySelector('.shop-actions').getBoundingClientRect(), b = document.querySelector('#buyBtn').getBoundingClientRect(); return [b.left - a.left, a.right - b.right].map(Math.round); });
-    R.check(`${n}: nút Đổi của món vốn có trải đều hai bên khung`, Math.abs(nut[0] - nut[1]) <= 1 && nut[0] < 16, nut);
+    R.check(`${n}: nút của món thành tích trải đều hai bên khung`, Math.abs(nut[0] - nut[1]) <= 1 && nut[0] < 16, nut);
     // Thuê vợt đang giảm giá.
     const mua = async ten => { await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); await f.locator('#status', { hasText: ten }).waitFor(); };
     let vi = me.stars; await the(giam).click(); await f.locator('.terms button').nth(0).click();
@@ -156,8 +160,8 @@ async function trangBi() {
     R.check(`${n}: mua đứt giày đúng giá, rời danh sách`, vi - me.stars === catalog.find(i => i.id === thuong).buy && me.inv[thuong].permanent && await the(thuong).count() === 0, [vi, me.stars]);
     await f.locator('#stateSel').selectOption('own'); R.check(`${n}: lọc Vĩnh viễn ở Trang bị thấy giày vừa mua`, (await ids(f)).join() === thuong, await ids(f)); await f.locator('#stateSel').selectOption('all');
     // Mua món vốn có: số Sao và quyền mua các món còn lại cập nhật theo.
-    vi = me.stars; await the('giay-bam').click(); await mua('Đã thêm Giày bám sân'); await page.waitForTimeout(400);
-    R.check(`${n}: mua món vốn có, số Sao hai bên khớp`, vi - me.stars === 15 && await sao() === me.stars && await f.locator('body').evaluate(() => window.__shopClient.state.stars) === me.stars, [vi, me.stars]);
+    vi = me.stars; await the('giay-bam').click(); await f.locator('.terms button').nth(0).click(); await mua('Đã thuê 7 ngày Giày bám sân');
+    R.check(`${n}: thuê món vốn có, số Sao hai bên khớp`, vi - me.stars === 200 && await sao() === me.stars && await f.locator('body').evaluate(() => window.__shopClient.state.stars) === me.stars, [vi, me.stars]);
     await tab('Giảm giá'); const hienGiam = await ids(f), an = ['mu-luoi-trai', 'kinh-the-thao', 'bang-do-soc', 'mu-bucket', thuong];
     R.check(`${n}: Giảm giá vẫn gồm vợt và giày theo ngày`, hienGiam.join() === catalog.filter(i => deals.includes(i.id) && !an.includes(i.id)).map(i => i.id).join() || hienGiam.length === deals.filter(i => !an.includes(i)).length && hienGiam.every(i => deals.includes(i)), [hienGiam, deals]);
     await tab('Hiệu ứng'); R.check(`${n}: Hiệu ứng không lẫn trang bị`, (await ids(f)).length === 10 && !(await ids(f)).some(i => mon.includes(i)), await ids(f));

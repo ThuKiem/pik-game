@@ -31,6 +31,7 @@ const view = { slot: 'all', state: 'all', set: -1, focus: null, sure: false };
 
 // ctx: w (wardrobe), key, name, art, colors, guest, active()
 export function focusItem(id) { view.focus = id; view.slot = id && slotOf(id) || 'all'; view.state = 'all'; }
+export function showSlot(slot) { view.focus = null; view.slot = slot; view.state = 'all'; }
 export function renderWardrobe(panel, ctx) {
   const { w, key } = ctx; panel.className = 'wd';
   const names = new Map(wearables.map(i => [i.id, itemName(i)]));
@@ -41,7 +42,7 @@ export function renderWardrobe(panel, ctx) {
   function draw(refocus) {
     if (!ctx.active()) return;
     const on = w.active(key), saved = w.wearing(key);
-    delete on.vet;delete saved.vet;ctx.refreshSlots?.();
+    delete on.vet;delete saved.vet;ctx.refreshSlots?.(view.slot);
     const scroller=panel.closest('#lkGrid'),top=scroller?.scrollTop||0;
     if(ctx.art)portrait(ctx.art,key,ctx.previewLook?.(on)??on,ctx.colors);
     const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);

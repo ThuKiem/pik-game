@@ -11,7 +11,7 @@ Hai yêu cầu Codex bàn giao đã xong, thêm bốn góp ý của Trung trong 
 - Bốn mục theo thứ tự **Thời trang → Trang bị → Hiệu ứng → Giảm giá**. Mã mục lưu trong phiên và cột tab của danh mục không đổi (0, 3, 1, 2), chỉ thứ tự bày ra nằm riêng ở `tabOrder`. `tabOf` là chỗ duy nhất quyết định món thuộc mục nào, dùng chung cho danh sách và đường vào từ Tủ đồ. Danh mục thử 69 món giữ nguyên các mục của nó.
 - Thời trang chỉ còn sáu bộ quần áo. Sáu vợt và bốn đôi giày nằm ở Trang bị cùng món vốn có, vẫn đi luồng báo giá, thuê 7 ngày, 30 ngày, mua đứt, khuyến mãi và quyền của danh mục. Không gắn cờ `gear` cho mười món này. Giữ mã, giá và thứ tự trong shop-catalog.mjs.
 - Trang bị xếp phụ kiện theo bộ trước, rồi Vợt, Giày, Bóng, Băng tay, Áo.
-- Món không có gói thuê thì nút Đổi rộng hết khung. Vừa thuê 7 ngày không còn ghi "Còn 8 ngày" do đồng hồ máy khách trễ. Đổi món vốn có xong thì số Sao của các món thuê cập nhật ngay.
+- Nút của món không có gói thuê (Vợt vàng) rộng hết khung. Vừa thuê 7 ngày không còn ghi "Còn 8 ngày" do đồng hồ máy khách trễ. Đổi món vốn có xong thì số Sao của các món thuê cập nhật ngay.
 
 ### Chỉ số mười món (Trung duyệt 24/12, bảng ở site/chi-so-do.mjs)
 
@@ -30,14 +30,35 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - Tủ đồ, thẻ Vật phẩm: vợt và giày đang có quyền chọn được cùng chỗ với món vốn có, như vệt bóng. Ô bên nhân vật hiện món đang có tác dụng. Chọn món vốn có thì món Cửa hàng cùng ô được tháo.
 - Giải Khó: máy mang cùng số món tăng chỉ số như người chơi, nay đếm cả món Cửa hàng đang mang.
 
-### Hình trang bị một kiểu
+### Hình món, không bệ (Trung 24/12)
 
-- 28 món vốn có dùng hình mới `site/items/<mã>.webp` 459 × 348, cùng nền kem, bệ tròn, góc nghiêng và cỡ với vợt, giày trong site/shop/03-vot-giay.png. Giày bám sân đủ đôi. Vẽ lại Bóng phát sáng, Băng cẳng tay theo cùng kiểu.
-- Dựng lại bằng `python3 scripts/tu-do/dung-hinh-trang-bi.py [mã]`. Ảnh nguồn nền trong đã chuyển sang mau/trang-bi/. Món mới: thêm ảnh nguồn, thêm một dòng trong `tat_ca()`, chạy lại rồi `node scripts/tai-nguyen.mjs`.
-- `paintItem` trong site/shop-art.mjs vẽ hình ở Cửa hàng, `itemArt` trong site/tu-do-chung.mjs ở Tủ đồ. Gói tải ngoại tuyến giảm từ 54,8 xuống 50,1 MB.
-- Khung thử luôn là nhân vật: cầm được bảy vợt vốn có và mang Giày bám sân. Băng tay, vớ, kính và áo vốn có chưa vẽ lên ảnh nhân vật. Hình trong trận 3D không đổi.
+- Mọi thẻ món trong Cửa hàng, Tủ đồ và ô bên nhân vật dùng chung `site/items/o/<mã>.webp`: chỉ món đồ, nền trong, đặt giữa khung kem (`paintItem` trong site/shop-art.mjs). Đã bỏ bệ trắng ở tất cả, kể cả Hiệu ứng, động tác và sticker.
+- Dựng lại bằng `python3 scripts/tu-do/dung-hinh-o.py`. Nguồn ở mau/trang-bi, mau/bo-basic, mau/o-do, mau/cua-hang. Món mới bắt buộc có hình ở đây, `kiem-mang-do.mjs` báo nếu thiếu.
+- `site/items/vot-*.webp` chỉ còn dùng làm mặt vợt trên tranh nhân vật (`dung-hinh-trang-bi.py`). Hai bảng tranh có bệ chuyển từ site/shop sang mau/cua-hang.
+- Bộ Basic: áo ngắn của Moon tách khỏi quần một khe nhỏ. Nhân vật mới cần thêm một ảnh nguồn ở mau/bo-basic/.
+- Khung thử luôn là nhân vật, món nào cũng hiện lên người (xem mục dưới). Hình trong trận 3D không đổi.
 
-- Bộ Basic của chín nhân vật chỉ còn quần áo: `site/items/bo-basic-<mã>.webp`. Tách từ tranh từng người, Gemini vẽ lại nét, đặt lên bệ bằng `scripts/tu-do/dung-bo-basic.py`, nguồn ở mau/bo-basic/. Nhân vật mới cần thêm một ảnh nguồn.
+### Ô bên nhân vật
+
+- Ô Áo hiện bộ quần áo đang mặc ở Ngoại hình, kể cả Bộ Basic. Bấm vào mở phần Bộ đồ. Bộ mới thêm vào danh mục (nhóm Trang phục) tự hiện, không cần sửa ô.
+- Tên ô có hàng riêng ở đáy, không đè lên hình.
+- Hình trong ô cùng tệp với thẻ món (`TD.oArt`).
+
+### Món nào cũng hiện trên nhân vật (PR #256)
+
+Trung yêu cầu 24/12: thử ở Cửa hàng hay đeo ở Tủ đồ thì nhân vật phải đổi theo, chi tiết, không lem. Đủ 53 món × 9 nhân vật.
+
+- **Băng tay, vớ, kính**: mảnh dựng sẵn theo đúng dáng từng người, `site/full/deo/<nhân vật>.webp`, vị trí trong `site/portrait-deo.mjs` (sinh tự động, đừng sửa tay). Dựng bằng `scripts/tu-do/dung-do-deo.py` từ ảnh nhìn thẳng ở mau/deo/ (Gemini vẽ). Vớ bám mép chân và nằm sau lưỡi giày, băng phủ kín băng có sẵn trong tranh, kính nghiêng theo mắt. Kính của Mr.Pick thay gọng cũ.
+- **Sáu bộ quần áo**: `site/full/bo/<nhân vật>-<bộ>.webp`, dựng bằng `scripts/tu-do/dung-bo-do.py`, họa tiết theo đúng hình món, giữ nếp gấp và bóng của tranh gốc. Các bộ khác (danh mục 69 món) vẫn tô bằng portrait-kit.mjs.
+- **Bóng và vệt bóng**: nảy phía trên vợt; Mr.Pick cầm sẵn bóng nên thay quả trong tay.
+- **Giày bám sân, Giày gạch bông**: tô lại cho sát hình món. **Vợt gỗ** nay cũng hiện trên tay, trước đây nhân vật cầm vợt riêng dù ô ghi Vợt gỗ. **Vợt Lá dừa** đổi sang nền bạc hà như hình món.
+- Nhân vật mới: thêm mốc đo vào `NGUOI` (dung-do-deo.py) và `D` (dung-bo-do.py), chạy lại hai công cụ rồi `node scripts/tai-nguyen.mjs`. Đổi hình bóng thì chạy dung-hinh-o.py rồi dung-do-deo.py.
+- Kiểm bằng `scripts/tu-do/kiem-mang-do.mjs`: mỗi món phải đổi hình cả chín người, không thiếu tệp nào.
+
+### Ba món thiết kế lại, bỏ Áo đội (PR #256)
+
+- Giày bám sân, Băng tay, Băng cẳng tay có hình mới cùng kiểu với Cửa hàng. Giữ mã, giá, chỉ số và quyền sở hữu.
+- Bỏ Áo đội khỏi Trang bị vì không còn ô và không có chỉ số. Quà điểm danh 7 ngày bỏ món này, bắt đầu từ Băng tay. Mã ao-doi trong kho người đã có vẫn nằm yên, không xóa dữ liệu, không hoàn Sao. Bảng giá máy chủ còn dòng ao-doi 20 Sao, không ảnh hưởng vì máy khách không bán nữa.
 
 ### Bóng mặc định
 
@@ -45,7 +66,40 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - Đã bỏ hẳn Bóng sao (`vet-sao`). Ai đang chọn sẽ về Bóng phát sáng. Vệt Sao băng trong Cửa hàng là món khác, giữ nguyên.
 - Bảng giá máy chủ vẫn còn dòng bong-sang 10 Sao, không ảnh hưởng vì máy khách không bán nữa. Không hoàn Sao cho người đã mua (Trung quyết định 24/12).
 
-### Kiểm tra đợt này (dữ liệu giả)
+### Khung nhân vật cố định (Trung 24/12)
+
+- Khung nhân vật ở Cửa hàng không co giãn theo chữ bên dưới. Phần dưới luôn gồm một ô chữ hai dòng (`--chu`) và hàng nút (`--nut`), khai báo ở cuối site/fitting.css. Câu xác nhận, kết quả và lỗi hiện thay vào ô chữ đó.
+- Chữ mới phải vừa hai dòng ở máy 320 px. `scripts/tu-do/kiem-khung-co-dinh.mjs` quét mọi món, ba gói, mười cỡ màn, báo nếu khung nhảy hoặc chữ bị cắt. Tủ đồ cũng được kiểm.
+
+### Giá 20 món Trang bị (Trung yêu cầu 24/12, PR #256)
+
+Trước đây chỉ mua đứt 15 đến 30 Sao. Nay thuê 7 ngày, 30 ngày hoặc mua đứt, cùng luồng với vợt và giày của danh mục. Mua đứt bằng 3 lần giá 30 ngày, tiền thuê trừ vào giá mua đứt, gia hạn đúng lúc giảm 10%.
+
+| Món | Chỉ số | 7 ngày | 30 ngày | Mua đứt |
+|---|---|---|---|---|
+| Vợt carbon, Hướng Dương, Sấm Sét, mặt nhám | 2% | 250 | 700 | 2.100 |
+| Vợt Sóng Biển | 1% | 150 | 450 | 1.350 |
+| Giày bám sân | 2% | 200 | 600 | 1.800 |
+| Băng tay | 2% | 180 | 500 | 1.500 |
+| Băng cẳng tay, 12 món bộ Sóng, Sao, Sét, Lửa | 1% | 100 | 300 | 900 |
+
+- Lý do: vợt và giày 2% bằng giá món thuê 1% + 1% cùng ô. Trần Sao từ trận là 200 mỗi ngày.
+- Bảng giá ở `site/gia-trang-bi.mjs`, máy chủ ở `supabase/migrations/20261224150000_gia_trang_bi.sql`. Đổi giá thì sửa cả hai (`src/shop.test.mjs` so khớp).
+- **Chưa chạy SQL này trên Supabase thật.** Phải chạy cùng lúc phát hành. Chưa chạy thì Cửa hàng ghi "Sắp mở bán" cho 20 món, không ai mua được giá cũ hay giá mới trong bản game này.
+- Ai đã đổi món theo giá cũ thì giữ vĩnh viễn. Không ưu đãi ngày cho 20 món này, vòng giảm giá 30 món cũ không đổi.
+- Khách chưa đăng nhập không mua trang bị bằng Sao trên máy nữa, vì thuê cần giờ và ví máy chủ. Món khách đã đổi vẫn dùng được.
+- Quà điểm danh 7 ngày vẫn tặng vĩnh viễn Băng tay rồi Giày bám sân, nay trị giá 1.500 và 1.800 Sao. Chờ Trung quyết định có đổi quà không.
+- Quyền thuê: `owned()` trong site/index.html xét đồ đã đổi trước, rồi tới kho máy chủ (`ballStore.status`). Vào trận thì hỏi lại quyền.
+
+### Kiểm tra PR #256 (dữ liệu giả)
+
+- Giá mới: `supabase/test/cua-hang.test.mjs` đạt trên Postgres 16 tại máy (thuê, gia hạn, mua đứt, khóa đường mua cũ, giữ đồ đã mua). `kiem-o-trang-bi.mjs` thêm thuê, mua đứt, mở lại game, hết hạn. `kiem-chi-so-tran.mjs` thêm trang bị thuê còn hạn và hết hạn.
+
+- 335 kiểm thử Node trong src/ đạt. `kiem-mang-do.mjs` 53 món × 9 nhân vật, `kiem-o-trang-bi.mjs` (bảy cỡ màn), `kiem-o-bong.mjs`, `kiem-chi-so-tran.mjs`, `kiem-phu-kien.mjs` đạt. `kiem-giao-dien.mjs` 151/151.
+- `kiem-khong-doi-tran.mjs` báo 27/36, giống hệt trước đợt này: từ PR #254 vợt và giày Cửa hàng có chỉ số nên hai trận không còn trùng tuyệt đối. Kịch bản đó cần viết lại.
+- Chưa kiểm bằng tài khoản thật hay máy thật.
+
+### Kiểm tra PR #254 (dữ liệu giả)
 
 - 345 kiểm thử Node (src/ và phần máy khách của ví) đạt.
 - `kiem-giao-dien.mjs`: chức năng 31/31, phần mới `trang-bi` 56/56 trên 390 × 844 và 1366 × 768 với kho trống (thứ tự mục, đủ mười món, lọc, thuê, mua đứt, khuyến mãi, số Sao, trùng ô, quay lại từ Tủ đồ), cỡ màn 60/60 trên mười cỡ.
@@ -55,9 +109,11 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - Mô phỏng `can-bang-trang-bi.mjs`, 21 trận cùng hạt giống ở ba mức trong 29 phút: không cộng thắng 16, Vợt carbon + Giày bám sân thắng 17, vợt + giày Cửa hàng thắng 16. Hiệu số điểm so với không cộng: +0,19 ± 1,81 và +0,52 ± 2,27 điểm mỗi trận. Không thấy lệch lớn, nhưng mẫu quá nhỏ để kết luận cân bằng. Nên chạy mẫu lớn trước khi phát hành.
 - Chưa kiểm bằng tài khoản thật, đấu người trực tiếp hay máy thật.
 
-## Trước khi phát hành
-Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql và supabase/migrations/20261224110000_bo_song.sql cho bảng giá 12 món khi được phép triển khai. Chưa chạy trên máy chủ. Không dùng tài khoản thật trong kiểm thử.
+## Đã phát hành
 
+- Gộp vào main ngày 24/12 qua PR #254 (PIK! v.254).
+- Đã chạy supabase/migrations/20261224080000_bo_phu_kien.sql và 20261224110000_bo_song.sql trên Supabase thật, Trung đồng ý. Bảng pik_star_shop có thêm 12 món giá 15 Sao, 15 dòng cũ không đổi.
+- Còn lại: thử đổi một món phụ kiện bằng tài khoản thật, chạy mô phỏng mẫu lớn.
 
 ## Các đợt trước (Codex)
 

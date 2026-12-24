@@ -6,8 +6,11 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dailyIds, quote, DAY } from '../../site/shop-catalog.mjs';
+import { gearCatalog } from '../../site/gia-trang-bi.mjs';
 const trial = process.env.PIK69 === '1';
 export const { catalog } = await import(trial ? './catalog69.mjs' : '../../site/shop-catalog.mjs');
+
+const ban = [...catalog, ...gearCatalog]; // máy chủ thật giữ chung một bảng giá
 
 const SITE = fileURLToPath(new URL('../../site', import.meta.url));
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
@@ -23,20 +26,19 @@ export function fakeServer({ stars = 100000, now = Date.now } = {}) {
     return users.get(uid);
   };
   const row = (id, e) => ({ id, permanent: !!e.permanent, expiresAt: e.permanent ? null : e.expiresAt, active: !!e.permanent || e.expiresAt > now(),
-    rentPaid: e.rentPaid || 0, left: Math.max(0, catalog.find(x => x.id === id).buy - (e.rentPaid || 0)) });
+    rentPaid: e.rentPaid || 0, left: Math.max(0, ban.find(x => x.id === id).buy - (e.rentPaid || 0)) });
   const S = {
     users, user, log, drop: 0, down: false,
     give(uid, id, entry = { permanent: true }) { const u = user(uid); u.inv[id] = { rentPaid: 0, ...entry }; u.invRev++; },
     rpc(uid, fn, b = {}) {
       const u = user(uid), deals = dailyIds(now()), wallet = () => ({ stars: u.stars, rev: u.rev });
       log.push([fn, uid, b]);
-      if (fn === 'pik_shop_state') return { now: now(), deals: { ids: deals, pct: 20, endsAt: now() + DAY }, catalog, wallet: wallet(),
+      if (fn === 'pik_shop_state') return { now: now(), deals: { ids: deals, pct: 20, endsAt: now() + DAY }, catalog, gear: gearCatalog, wallet: wallet(),
         inventory: Object.entries(u.inv).map(([id, e]) => row(id, e)), inv_rev: u.invRev, legacy: { item: [], color: [] } };
       if (fn === 'pik_wallet_open') return { ...wallet(), owned: { item: [], color: [] } };
-      // Món vốn có của mục Trang bị: giá thử 15 Sao, đủ để kiểm số Sao hai bên khớp nhau.
-      if (fn === 'pik_star_spend') { const ok = u.stars >= 15; if (ok) { u.stars -= 15; u.rev++; } return { ok, price: 15, ...wallet() }; }
+      if (fn === 'pik_star_spend') throw Error('không có món này'); // đường mua cũ đã khóa (20261224150000_gia_trang_bi.sql)
       if (trial && catalog.slice(30).some(x => x.id === b.p_item)) throw Error('preview_only');
-      const item = catalog.find(x => x.id === b.p_item);
+      const item = ban.find(x => x.id === b.p_item);
       if (fn === 'pik_shop_quote') return { item: item.id, term: b.p_term, ...(quote(item, b.p_term, now(), deals, u.inv[item.id]) || { owned: true }) };
       if (fn === 'pik_shop_buy') {
         if (u.done.has(b.p_key)) return { ...u.done.get(b.p_key), dup: true, wallet: wallet() };

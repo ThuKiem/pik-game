@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { catalog, dailyIds, quote, DAY } from '../../site/shop-catalog.mjs';
+import { gearCatalog } from '../../site/gia-trang-bi.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const FILES = [
@@ -15,6 +16,8 @@ const FILES = [
   'supabase/migrations/20261215100000_vi_sao_may_chu.sql', 'supabase/migrations/20261215120000_xep_hang_mmr.sql',
   'supabase/migrations/20261215140000_ve_vao_tran.sql', 'supabase/migrations/20261216100000_mua_xep_hang_sao.sql',
   'supabase/migrations/20261217100000_cua_hang.sql',
+  'supabase/migrations/20261224080000_bo_phu_kien.sql', 'supabase/migrations/20261224110000_bo_song.sql',
+  'supabase/migrations/20261224150000_gia_trang_bi.sql',
 ];
 const DB = 'pik_cua_hang_test_' + process.pid;
 const skip = !process.env.PGHOST && 'đặt PGHOST để chạy kiểm thử cơ sở dữ liệu';
@@ -83,15 +86,18 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
   const hat = plain.find(x => x.group === 'Phụ kiện');
   const deal = catalog.find(x => x.id === today.ids[0]);
 
-  await t.test('đúng 30 món, mã và giá như shop-catalog.mjs, không có cột chỉ số', async () => {
+  await t.test('đúng 30 món của shop-catalog.mjs và 20 món của gia-trang-bi.mjs, không có cột chỉ số', async () => {
     const rows = J(await owner(`select json_agg(json_build_object('id', item_id, 'name', name, 'group', grp, 'tab', tab,
-      'week', price_7d, 'month', price_30d, 'buy', price_buy) order by ord)::text from pik_shop_catalog where active;`));
-    assert.deepEqual(rows, catalog);
+      'week', price_7d, 'month', price_30d, 'buy', price_buy) order by ord nulls last, item_id)::text from pik_shop_catalog where active;`));
+    const theoMa = [...gearCatalog].sort((a, b) => a.id < b.id ? -1 : 1), ban = [...catalog, ...theoMa];
+    assert.equal(gearCatalog.length, 20);
+    assert.deepEqual(rows, ban.map(i => ({ ...i })).map(({ id, name, group, tab, week, month, buy }) => ({ id, name, group, tab, week, month, buy })));
     const cols = (await owner(`select string_agg(column_name, ',') from information_schema.columns where table_name='pik_shop_catalog';`)).split(',');
     for (const col of cols) assert.doesNotMatch(col, /stat|power|speed|reach|luc|toc/);
     const s = await state(probe);
-    assert.equal(s.catalog.length, 30);
-    assert.deepEqual(s.catalog, catalog.map(({ id, name, group, tab, week, month, buy }) => ({ id, name, group, tab, week, month, buy })));
+    const cot = ({ id, name, group, tab, week, month, buy }) => ({ id, name, group, tab, week, month, buy });
+    assert.deepEqual(s.catalog, catalog.map(cot)); // bản game cũ vẫn thấy đúng 30 món
+    assert.deepEqual(s.gear, theoMa.map(cot));
     assert.deepEqual(s.renew, { pct: 10, beforeDays: 3, afterDays: 7 });
     assert.equal(s.maxDays, 60);
   });
@@ -112,6 +118,23 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
     await owner(`insert into pik_shop_rotation(day, item_ids, discount_pct) values ('2030-01-01', array['pock','vet-lua'], 30);`);
     assert.deepEqual(J(await owner(`select public.pik_shop_deals('2030-01-01')::text;`)), { ids: ['pock', 'vet-lua'], pct: 30 });
     await owner(`delete from pik_shop_rotation;`);
+  });
+
+  await t.test('trang bị chuyển từ Tủ đồ: thuê, gia hạn, mua đứt theo giá mới; đường mua cũ đã khóa, đồ đã mua còn nguyên', async () => {
+    const u = await user(5000), g = gearCatalog.find(x => x.id === 'bang-tay');
+    // người đã đổi theo giá cũ: sổ cái giữ quyền
+    await owner(`select public.pik_star_apply('${u}', -15, 'buy_item', 'vo-song', 'buy:item:vo-song');`);
+    for (const id of ['bang-tay', 'vot-carbon', 'kinh-lua', 'ao-doi', 'bong-sang'])
+      await bad('authenticated', u, `select public.pik_star_spend('item', '${id}');`, /không có món này/);
+    assert.deepEqual((await state(u)).legacy.item, ['vo-song']);
+    let r = await buy(u, g.id, 'week');
+    assert.deepEqual([r.ok, r.cost, r.permanent, r.discount], [true, 180, false, 0]);
+    assert.equal(await stars(u), 5000 - 15 - 180);
+    await setExpiry(u, g.id, 2); r = await buy(u, g.id, 'week');
+    assert.deepEqual([r.cost, r.discount], [162, 10]);          // gia hạn đúng lúc giảm 10%
+    r = await buy(u, g.id, 'buy');
+    assert.deepEqual([r.cost, r.permanent], [1500 - 180 - 162, true]); // tiền thuê trừ vào giá mua đứt
+    for (let d = 0; d < 30; d++) assert.ok(!J(await owner(`select public.pik_shop_deals(current_date + ${d})::text;`)).ids.some(i => gearCatalog.some(x => x.id === i)));
   });
 
   await t.test('báo giá máy chủ khớp quote() của shop-catalog.mjs', async () => {
@@ -370,9 +393,8 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
     const u = await user(5000);
     const profile = { items: ['vot-song'], equip: { paddle: 'vot-song' }, stats: { power: 3 }, cups: 2 };
     await ok('authenticated', u, `insert into pik_profile(user_id, name, data) values ('${u}', 'Lan', ${lit(JSON.stringify(profile))}::jsonb);`);
-    // đồ v.82 mua như cũ
-    const sp = J(await ok('authenticated', u, `select public.pik_star_spend('item', 'vot-song')::text;`));
-    assert.equal(sp.ok, true); assert.equal(sp.price, 15);
+    // đồ v.82 đã mua trước ngày đổi giá (đúng dòng sổ cái mà pik_star_spend từng ghi)
+    await owner(`select public.pik_star_apply('${u}', -15, 'buy_item', 'vot-song', 'buy:item:vot-song');`);
     await buy(u, neon.id, 'week');
     await buy(u, racket.id, 'buy');
     // hồ sơ (đồ, trang bị, chỉ số) giữ nguyên
@@ -383,8 +405,8 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
     const s = await state(u);
     assert.deepEqual(s.legacy, { item: ['vot-song'], color: [] });
     assert.deepEqual(s.inventory.map(x => x.id).sort(), [neon.id, racket.id].sort());
-    // gọi lại đồ v.82: không trừ lần hai
-    assert.equal(J(await ok('authenticated', u, `select public.pik_star_spend('item', 'vot-song')::text;`)).owned, true);
+    // đường mua cũ đã khóa: bản game cũ gọi lại thì bị từ chối, không trừ Sao
+    await bad('authenticated', u, `select public.pik_star_spend('item', 'vot-song');`, /không có món này/);
     assert.equal(await stars(u), 5000 - 15 - neon.week - racket.buy);
   });
 
@@ -429,7 +451,7 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
     await bad('authenticated', u, `select public.pik_inventory_active('${u}', '${neon.id}');`, /permission denied/);
     await bad('authenticated', u, `update pik_wallet set inv_rev = 0 where user_id='${u}';`, /permission denied/);
     // khách chưa đăng nhập: đọc danh mục, không mua, không đọc trạng thái
-    assert.equal(await ok('anon', null, `select count(*) from pik_shop_catalog;`), '30');
+    assert.equal(await ok('anon', null, `select count(*) from pik_shop_catalog;`), '50');
     await bad('anon', null, `select public.pik_shop_state();`, /permission denied/);
     await bad('anon', null, `select public.pik_shop_buy('${neon.id}', 'week', '${key()}');`, /permission denied/);
     await bad('anon', null, `select * from pik_inventory;`, /permission denied/);

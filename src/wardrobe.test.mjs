@@ -114,3 +114,12 @@ test('Giá xem trước lấy ưu đãi và giá máy chủ, không trả giá m
   const khach = createWardrobe({ uid: () => null, now: () => now, equipment: () => eq, save() {}, read: async () => ({}) });
   assert.ok(khach.price('bo-pho-den-long').cost > 0);
 });
+
+test('Trang bị thuê ở Cửa hàng có quyền theo kho máy chủ, không lẫn vào Ngoại hình',async()=>{
+ const {w,state}=fixture();
+ state.rows=[{id:'bang-sao',active:true,expiresAt:1000+86400000*3},{id:'vot-carbon',permanent:true}];
+ await w.refresh();
+ assert.deepEqual(w.status('bang-sao'),{allowed:true,label:'Còn 3 ngày'});assert.ok(w.status('vot-carbon').allowed);
+ assert.equal(w.status('kinh-lua').allowed,false);assert.equal(slotOf('bang-sao'),null);
+ state.time+=86400000*3;assert.equal(w.status('bang-sao').allowed,false);
+});

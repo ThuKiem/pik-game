@@ -81,3 +81,16 @@ test('Giữ nếp sáng tối, viền bán trong và không tô nếu mặt nạ
   const art = { naturalWidth: 552, naturalHeight: 1280, src: 'minh.webp' };
   assert.equal(paintOutfit(art, {...art,naturalHeight:1200}, []), art.src);
 });
+
+test('Giá 20 món Trang bị: cùng hệ với danh mục, vợt và giày 2 điểm bằng giá món 1% + 1%, SQL khớp',async()=>{
+ const {gearCatalog}=await import('../site/gia-trang-bi.mjs'),{catalog}=await import('../site/shop-catalog.mjs'),{readFileSync}=await import('node:fs');
+ const sql=readFileSync(new URL('../supabase/migrations/20261224150000_gia_trang_bi.sql',import.meta.url),'utf8'),html=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
+ assert.equal(new Set(gearCatalog.map(i=>i.id)).size,20);
+ for(const i of gearCatalog){
+  assert.ok(!catalog.some(x=>x.id===i.id));assert.equal(i.buy,i.month*3);assert.ok(i.week*4>i.month&&i.week>=100);
+  assert.ok(sql.includes(`('${i.id}', '${i.name}', '${i.group}', 0, null, ${i.week}, ${i.month}, ${i.buy})`),i.id);
+ }
+ const gia=id=>{const {week,month,buy}=[...catalog,...gearCatalog].find(i=>i.id===id);return [week,month,buy]};
+ assert.deepEqual(gia('vot-carbon'),gia('vot-la-dua'));assert.deepEqual(gia('giay-bam'),gia('giay-de-neon'));
+ for(const id of ['vot-song','vot-carbon','vot-huong','vot-sam','vot-nham','giay-bam','bang-tran','bang-tay'])assert.ok(new RegExp(`\\{id:'${id}'[^}]*\\}`).test(html)&&!new RegExp(`\\{id:'${id}',[^\\n]*price:`).test(html),id);
+});

@@ -32,7 +32,7 @@
 body:has(#fitArt){overflow:hidden}
 main:has(#fitArt){
  height:calc(100*var(--vh,1dvh));min-height:0;overflow:hidden;grid-template-columns:minmax(0,1fr);
- grid-template-rows:auto minmax(0,min(35%,100*var(--vh,1dvh) - 340px)) auto minmax(0,1fr);gap:7px;padding:8px
+ grid-template-rows:auto minmax(0,min(37%,100*var(--vh,1dvh) - 340px)) auto minmax(0,1fr);gap:7px;padding:8px
 }
 main:has(#fitArt) header{grid-row:1;grid-template-columns:auto 1fr auto;gap:10px}
 main:has(#fitArt) h1{text-align:left}
@@ -53,8 +53,6 @@ main:has(#fitArt) .fit-detail{min-width:0;min-height:0;overflow:auto;overscroll-
 .fit-detail #buyBtn{white-space:normal;line-height:1.3;min-height:44px;height:auto;padding:6px}
 .fit-detail #info,.fit-detail #prog{font-size:12px;line-height:1.35}
 .fit-detail #confirmText{font-size:13px}
-.fit-detail:has(#confirm:not([hidden])) :is(.terms,#info,#prog){display:none}
-.fit-detail:has(#confirm:not([hidden])) .crow{flex-wrap:wrap}
 main:has(#fitArt) .preview-stage,#locker.sp-sub .lk-hero{
  position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;
  height:100%;width:100%;margin:0;padding:0;top:auto;overflow:hidden;isolation:isolate;
@@ -208,10 +206,7 @@ main:has(#fitArt) .shop-actions{
  padding:6px;gap:5px;max-height:clamp(100px,20*var(--vh,1dvh),175px);overflow:auto;
  border-top:1px solid #385373;text-align:center;align-items:center
 }
-.shop-actions :is(#info,#prog,#status,#confirm){grid-column:1/-1}
 .shop-actions .terms{gap:3px}
-/* Món không có gói thuê: nút mua rộng hết khung. */
-main:has(#fitArt) .shop-actions:has(.terms[hidden]) #buyBtn{grid-column:1/-1}
 @media(max-width:365px),(orientation:landscape) and (max-height:450px){
  main:has(#fitArt) h2{font-size:14px;line-height:1.2;margin:0}
  main:has(#fitArt) #buyBtn{font-size:12px;padding:2px}
@@ -327,6 +322,7 @@ main:has(#fitArt) aside{position:relative}
  main:has(#fitArt) .terms button{font-size:11px}
  main:has(#fitArt) .terms button b{font-size:11.5px}
  main:has(#fitArt) .shop-actions{padding-inline:6px;grid-template-columns:minmax(0,9fr) minmax(0,5fr)}
+ main:has(#fitArt) .shop-actions #buyBtn{padding-inline:3px;line-height:1.25}
  main:has(#fitArt) #tools{gap:4px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
  main:has(#fitArt) :is(#buyBtn,#confirmYes){font-size:13px}
 }
@@ -454,7 +450,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  #locker .lc>.lc-note{grid-column:1/-1}
 }
 
-/* Hai hàng ô đồ hai bên nhân vật (Trung 24/12): hình món phủ kín cả ô, tên nằm trên nền kem của hình ở mép dưới. */
+/* Hai hàng ô đồ hai bên nhân vật (Trung 24/12): hình món ở trên, tên ở hàng riêng dưới cùng, không đè lên nhau. */
 #locker.sp-sub .lk-hero .lk-o{
  position:absolute;z-index:2;top:5px;bottom:57px;display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,1.8cqh,14px);
  width:clamp(68px,18cqw,108px)
@@ -465,13 +461,10 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  position:relative;container-type:size;overflow:hidden;flex:1 1 0;min-height:40px;max-height:calc(clamp(68px,18cqw,108px)/1.2);width:100%;min-width:0;padding:0;
  border:2px solid #fdf8ea;border-radius:11px;background:#fdf8ea;color:#0b1c36;box-shadow:0 1px 4px #0b1c3666
 }
-/* Ảnh món có sẵn nền và bệ, phải giữ tỷ lệ 1,32: phóng cho kín bề ngang, phần bệ ở dưới nằm sau tên. */
-#locker .lk-o .wd-art{position:absolute;top:0;left:50%;width:max(100cqw,132cqh - 10px);max-width:none;aspect-ratio:1.32;transform:translateX(-50%);background-color:#fdf8ea;background-repeat:no-repeat}
-/* Ô dẹt (máy nhỏ, máy tính bảng): thu hình để thấy trọn món trên tên, mép hình hòa vào nền kem của ô. */
-@container (min-aspect-ratio:27/20){#locker .lk-o .wd-art:not(.hinh,.cong){width:calc(132cqh - 9px);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}}
-#locker .lk-o .wd-art:is(.hinh,.cong){inset:0;width:auto;aspect-ratio:auto;transform:none}
-#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 17px);object-fit:contain}
-#locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:5px 0 2px;background:linear-gradient(#fdf8ea00,#fdf8eaeb 6px);font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
+/* Tên có hàng riêng 17px ở đáy ô, hình nằm trọn phía trên. */
+#locker .lk-o .wd-art{position:absolute;inset:0;width:auto;max-width:none;aspect-ratio:auto;border-radius:0;background:none}
+#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;top:3px;left:3px;width:calc(100% - 6px);height:calc(100% - 20px);object-fit:contain}
+#locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:0 0 3px;font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
 /* Ô trống nền đặc, viền dày bằng ô có đồ: cùng màu, cùng chỗ chữ ở cả ba thẻ dù sau lưng là trời hay cỏ (Trung 24/12). */
 #locker.sp-sub .lk-hero .lk-o button.trong{border:2px dashed #7f9cc4;background:#17304f;color:#fff}
 #locker .lk-o .trong .ten{background:none}
@@ -508,3 +501,36 @@ main:has(#fitArt) .hdr-end,#locker.sp-sub .lk-top .hdr-end{gap:5px!important}
 #locker .lc-qic{position:relative}
 #locker .lc-star{position:absolute;right:-11px;top:3px;color:#ffd455;font:900 19px/1 sans-serif;text-shadow:0 1px 3px #10223b}
 #locker .lc-qf:has(.qnow) .lc-qic{height:49px;width:49px}
+
+/* Khung nhân vật ở Cửa hàng cao cố định (Trung 24/12): phần dưới luôn là một ô chữ hai dòng (--chu) và hàng nút (--nut),
+   dù món có mấy dòng, đang xác nhận hay báo kết quả. Chữ mới phải vừa hai dòng, kiem-khung-co-dinh.mjs kiểm. */
+main:has(#fitArt) .shop-actions{--chu:34px;--nut:48px;--dong:12px;grid-template-rows:var(--chu) var(--nut);max-height:none;overflow:visible}
+main:has(#fitArt) .chu-mon{grid-area:1/1/2/-1;height:100%;min-width:0;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+main:has(#fitArt) .chu-mon :is(#info,#prog,#status),main:has(#fitArt) #confirmText{font-size:var(--dong);line-height:1.35;margin:0;text-wrap:balance}
+main:has(#fitArt) .chu-mon #info span{display:block}
+main:has(#fitArt) .chu-mon #info i{font-style:normal}
+main:has(#fitArt) .chu-mon #info{order:-1}
+main:has(#fitArt) .chu-mon:has(#status:not(:empty)) :is(#info,#prog){display:none}
+main:has(#fitArt) .chu-mon #status button{min-height:0;margin:0 0 0 4px;padding:1px 10px}
+main:has(#fitArt) .shop-actions .terms{grid-area:2/1;height:100%}
+main:has(#fitArt) .shop-actions #buyBtn{grid-area:2/2;height:100%;min-height:0}
+main:has(#fitArt) .shop-actions:has(.terms[hidden]) #buyBtn{grid-area:2/1/3/-1}
+main:has(#fitArt) .shop-actions #confirm{display:contents}
+main:has(#fitArt) .shop-actions #confirmText{grid-area:1/1/2/-1;align-self:center}
+main:has(#fitArt) .shop-actions .crow{grid-area:2/1/-1/-1;height:var(--nut);align-self:center;align-items:stretch}
+main:has(#fitArt) .shop-actions .crow button{min-height:0}
+main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])) .terms,
+main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])) .chu-mon:has(#status:empty),
+main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:empty)) #confirmText{display:none}
+@media(min-width:900px) and (min-height:611px),(min-width:600px) and (orientation:portrait){main:has(#fitArt) .shop-actions{--chu:38px;--dong:13px}}
+/* Cột hẹp: ba thẻ giá một hàng, nút thuê hàng dưới. */
+@media(orientation:landscape) and (max-width:700px),(orientation:portrait) and (min-width:900px){
+ main:has(#fitArt) .shop-actions{grid-template-rows:var(--chu) var(--nut) var(--nut)}
+ main:has(#fitArt) .shop-actions #buyBtn{grid-area:3/1}
+ main:has(#fitArt) .shop-actions:has(.terms[hidden]) #buyBtn{grid-area:2/1/4/-1;height:var(--nut);align-self:center}
+}
+@media(orientation:portrait) and (min-width:900px){main:has(#fitArt) .shop-actions{--chu:56px}}
+@media(orientation:landscape) and (max-width:700px){
+ main:has(#fitArt) .shop-actions{--chu:30px;--nut:44px;--dong:11px}
+ main:has(#fitArt) .chu-mon #info i{display:none}
+}

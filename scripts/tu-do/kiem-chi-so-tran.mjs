@@ -40,19 +40,23 @@ try {
    ['mua đứt, thêm Vệt lửa chưa có',{permanent:true},{...wear,vet:'vet-lua'},over],
    ['hết hạn',{expiresAt:now-day,rentPaid:10},wear,under],
    ['đã tháo',{permanent:true},{},under],
-   ['chỉ thay vợt',{permanent:true},{vot:'vot-la-dua'},{reach:.01,vreflex:.01,speed:.02}]
+   ['chỉ thay vợt',{permanent:true},{vot:'vot-la-dua'},{reach:.01,vreflex:.01,speed:.02}],
+   // Vợt carbon và Giày bám sân thuê ở Cửa hàng, không có trong đồ đã đổi, không mặc món ngoại hình nào
+   ['trang bị thuê còn hạn',{expiresAt:now+5*day,rentPaid:10},{},under,true],
+   ['trang bị thuê hết hạn',{expiresAt:now-day,rentPaid:10},{},{},true]
   ];
-  for(const [n,[ten,quyen,look,expected]] of cases.entries()){
+  for(const [n,[ten,quyen,look,expected,thue]] of cases.entries()){
    const server=fakeServer(),uid='thu-chi-so-'+n;
    server.give(uid,'vot-la-dua',quyen);server.give(uid,'giay-trang-tinh',quyen);
+   if(thue)for(const id of ['vot-carbon','giay-bam'])server.give(uid,id,quyen);
    const gear={owner:uid,v:1,byCharacter:{moon:look},sets:{}};
    const paid=await openGame(env,server,{uid,hash:'#test,1,human,mid,std,moon,truu,bot',
-     seed:{pik_items:['vot-carbon','giay-bam'],pik_equip:{vot:'vot-carbon',giay:'giay-bam',pk:[],cosmetics:gear}},
+     seed:{pik_items:thue?[]:['vot-carbon','giay-bam'],pik_equip:{vot:'vot-carbon',giay:'giay-bam',pk:[],cosmetics:gear}},
      init:'{const log=console.log;console.log=(...a)=>{if(a[0]==="POS")window.ready=1;log(...a)}}'});
    await paid.page.waitForFunction(()=>window.ready,null,{timeout:30000});
-   const got=await paid.page.evaluate(async gear=>{
+   const got=await paid.page.evaluate(async ([gear,thue])=>{
     const {sim,items}=window.__pik,out=[];
-    for(const id of ['vot-carbon','giay-bam'])items.give(id);
+    if(!thue)for(const id of ['vot-carbon','giay-bam'])items.give(id);
     Object.assign(items.S8.equip,{vot:'vot-carbon',giay:'giay-bam',pk:[],kinh:null,bong:null,cosmetics:gear});
     for(const fair of [true,false]){
      items.S8.fair=fair;
@@ -61,7 +65,7 @@ try {
      out.push({power,speed,win,reach,vreflex,shift});
     }
     return out;
-   },gear);
+   },[gear,!!thue]);
    const [fair,on]=got,d={};
    for(const [k,s] of [['power','power'],['speed','speed'],['win','control'],['vreflex','agility']])d[k]=on.shift[s]-fair.shift[s];
    d.reach=on.reach/fair.reach-1;
