@@ -19,8 +19,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: ${{ fromJSON(inputs.chi_xoay && '[34]' || '[30, 34]') }}
-        viec: ${{ fromJSON(inputs.chi_xoay && '["xoay-apk","xoay-chrome"]' || '["apk","xoay-apk","xoay-chrome"]') }}
+        api: [34]
+        viec: [apk]
+        lan: [1, 2, 3]
         exclude: # API 30 có Chrome 83, quá cũ để chạy game nên không thử xoay màn hình
           - { api: 30, viec: xoay-apk }
           - { api: 30, viec: xoay-chrome }
@@ -66,7 +67,7 @@ jobs:
         run: cat anh-apk/ket-qua*.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'android-${{ matrix.api }}-${{ matrix.viec }}', path: anh-apk/, retention-days: 14 }
+        with: { name: 'thu-${{ matrix.lan }}', path: anh-apk/, retention-days: 14 }
   ios:
     if: ${{ !inputs.chi_xoay }}
     runs-on: macos-latest

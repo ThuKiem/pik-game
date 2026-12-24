@@ -53,5 +53,9 @@ export function taoXoay({W=window,bao,theo=()=>true}){
   const t=gio();if(h!==thu){thu=h;tu=t;return}if(!h||h===cam||t-tu<GIU)return;
   cam=h;const l=++lanCam;if(cho&&chon!==h)bo();
   W.setTimeout(()=>{if(l===lanCam&&theo()&&doc()!==(h==='portrait'))theoCam(h)},CHO_MAY)}
- if(tuXoay){W.addEventListener('devicemotion',giaToc);nghe(W)}
+ const V=W.localStorage.getItem('pik_thu_cb')||'dm';W.__cb={v:V,n:0,loi:''};
+ const dem=e=>{W.__cb.n++;giaToc(e)};
+ if(V==='dm')W.addEventListener('devicemotion',dem);
+ if(V==='acc')try{const c=new W.Accelerometer({frequency:5});c.addEventListener('reading',()=>dem({accelerationIncludingGravity:c}));c.addEventListener('error',e=>{W.__cb.loi=e.error.name});c.start()}catch(e){W.__cb.loi='ném '+e.name}
+ nghe(W);
  return{bo,khung,tuXoay,get chon(){return chon},get cho(){return cho}}}
