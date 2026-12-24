@@ -57,6 +57,7 @@ try {
     await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik3d',JSON.stringify({...p,name:'ThuXoay',learned:true,sound:false}));location.reload()})()`).catch(() => {}); await ngu(4000); await noi();
     const ten = tuXoay === '1' ? 'Máy bật tự xoay' : 'Máy khóa xoay'; if (!await cho(SANH)) { anh('khong-toi-sanh'); ghi(ten + ': tới Sảnh', false); continue; }
     await js(NHAT_KY); await ngu(1500); let vao = false; for (let i = 0; i < 3 && !vao; i++) { await cham('#bQuick'); vao = await cho(`document.querySelector('#home').hidden`, 15000); } vao = vao && await cho(`!document.querySelector('#hud').hidden&&!document.querySelector('#bRotateM').hidden`); await ngu(4000);
+    if (vao) { await cham('#bMore'); await cho(`document.body.classList.contains('mo-nut')`, 3000); await ngu(500); } // nút xoay và nút thoát nằm trong nút ⋯
     let truoc = await xem(); console.log(ten, 'vào trận', JSON.stringify(truoc)); if (!vao) { anh('khong-vao-tran'); ghi(ten + ': vào trận', false); continue; }
     let dat = 0; const day = [truoc.co];
     for (let i = 1; i <= LAN; i++) { const trung = await cham('#bRotateM'); await ngu(3500); const s = await xem(); console.log(ten, 'lần', i, trung ? '' : 'NÚT BỊ CHE', JSON.stringify(s)); if (i < 4) anh(`${tuXoay === '1' ? 'tu-xoay' : 'khoa-xoay'}-${i}`); if (s.ngang !== truoc.ngang && s.hien && s.hud && !s.tamDung) dat++; day.push(s.co); truoc = s; }

@@ -528,6 +528,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
  <div class="relc" id="relc" hidden>Thả!</div>
  <button class="mcmd" id="bMcmd" aria-live="polite" aria-label="Đồng đội: Tự động" hidden><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20v-2a7 5 0 0 1 14 0v2M16 4a4 4 0 0 1 0 8m2 2q4 1 4 5"/></svg><svg class="direction" aria-hidden="true" viewBox="0 0 20 22"><path d="M10 1 19 10H14V21H6V10H1Z" fill="currentColor" stroke="white" stroke-width="1.6" stroke-linejoin="round"/></svg><span></span></button>
  <div class="tcard" id="tcard" hidden><b id="tcT"></b><div id="tcD"></div><button class="ybtn" id="tcB" hidden>Tiếp</button></div>
+ <button class="camb" id="bMore" aria-label="Hiện các nút chức năng" title="Hiện các nút chức năng" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><g class="more-mo" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></g><path class="more-dong" d="m5 15 7-7 7 7"/></svg></button>
  <button class="camb setb" id="bSetM" hidden aria-label="Cài đặt và tạm dừng trận"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" stroke-width="1.8" d="M2 8q0-1 1-1h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1Z"/><circle cx="12" cy="13" r="4.1" stroke-width="1.8"/></svg><span id="camN">Sau lưng</span></button>
  <button class="camb" id="bRotateM" aria-label="Xoay màn hình" title="Xoay màn hình" hidden><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><g class="rotate-wide"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-40 12 12)"/><path d="M2 10a10 10 0 0 1 9-8M7 1l4 1-2 4M22 14a10 10 0 0 1-9 8m4 1-4-1 2-4"/></g><rect class="rotate-tall" x="6" y="2.5" width="12" height="19" rx="2" stroke-width="1.8"/><rect class="rotate-flat" x="2.5" y="6" width="19" height="12" rx="2" stroke-width="1.8"/></svg></button>
@@ -817,7 +818,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
    <details class="menu-group" name="help-ctl">
     <summary>Kiểu nút và thao tác</summary>
     <div class="group-content">
-     <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm nút tròn <b>⇄</b> (cạnh nút camera) để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Điều khiển &gt; Kiểu nút.</p>
+     <p class="hnote">Có hai kiểu nút, mặc định là 5 nút. Trong trận, chạm <b>⋯</b> rồi <b>⇄</b> để đổi nhanh sang 3 nút và ngược lại. Hoặc đổi ở Cài đặt &gt; Điều khiển &gt; Kiểu nút.</p>
      <p><b>Kiểu 5 nút</b> (mặc định)<i class="hon" data-c="shot">Đang dùng</i><br>Mỗi nút là một cú: <b class="shot-mark" data-shot="dink">Dink</b> bỏ nhỏ, <b class="shot-mark" data-shot="drop">Drop</b> thả bóng, <b class="shot-mark" data-shot="drive">Drive</b> đánh mạnh, <b class="shot-mark" data-shot="slice">Slice</b> cắt xoáy, <b class="shot-mark" data-shot="lob">Lob</b> bổng sâu. Nhấn, hoặc giữ rồi thả, lúc vòng quanh bóng sáng vàng (mức Pro: lúc vợt sáng nhất). Drive gặp bóng cao tự thành Smash.</p>
      <p class="hp3"><b>Kiểu 3 nút</b><i class="hon" data-c="intent">Đang dùng</i><br>Mỗi nút là một ý định, game chọn cú hợp chỗ đứng. <b>Giữ bóng</b>: Dink, vuốt lên là Drop. <b>Tấn công</b>: Drive, vuốt lên là Smash. <b>Bất ngờ</b>: Angle, vuốt lên là Lob. Đang giữ nút thì sân hiện đường bóng chấm chấm; trượt trái phải để chọn hướng. Ngón trượt qua nút khác cũng không đổi cú.</p>
      <p><b>Không bấm thì không vung.</b> Bóng tới mà bạn không bấm, nhân vật để bóng đi qua. Bài luyện tập cũng vậy (trừ Học chơi).</p>
@@ -835,8 +836,8 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
    <details class="menu-group" name="help-ctl">
     <summary>Camera và nút trong trận</summary>
     <div class="group-content">
-     <p><b>Camera.</b> Chạm nút máy ảnh để đổi góc. Tách hoặc chụm hai ngón trên sân để phóng to hoặc thu nhỏ. Chạm đúp nút máy ảnh để về 100%. Mỗi góc nhớ mức zoom riêng khi xoay máy.</p>
-     <p><b>Nút tròn trong trận.</b> Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Camera: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
+     <p><b>Camera.</b> Chạm <b>⋯</b> rồi nút máy ảnh để đổi góc. Tách hoặc chụm hai ngón trên sân để phóng to hoặc thu nhỏ. Chạm đúp nút máy ảnh để về 100%. Mỗi góc nhớ mức zoom riêng khi xoay máy.</p>
+     <p><b>Nút chức năng trong trận.</b> Chạm <b>⋯</b> ở góc phải để hiện, chạm lần nữa để ẩn. Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Máy ảnh: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). Khung điện thoại: xoay màn hình. <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
     </div>
    </details>
   </div>
@@ -1008,7 +1009,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.250</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.254</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2595,7 +2596,7 @@ function pop(text,wp,cls,shot){
 }
 // Trung 13/12: hai chữ nổi cùng lúc (ví dụ "Chuẩn!" và "Perfect Shot!") không đè nhau, và không đè bảng điểm, thông báo hay nút
 function popFit(el){const box=$('pops').getBoundingClientRect(),others=[...$('pops').children].filter(o=>o!==el).map(o=>o.getBoundingClientRect());
- for(const id of['hud','meter','tourTag','ptc','toast','hint','dailyTag','bSetM','bCam','bKsw','bRotateM','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
+ for(const id of['hud','meter','tourTag','ptc','toast','hint','dailyTag','bMore','bSetM','bCam','bKsw','bRotateM','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
  document.querySelectorAll('#pads:not([hidden]) .it,#pads:not([hidden]) .s5b').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)others.push(r)});
  let y=parseFloat(getComputedStyle(el).top)||0;const r0=el.getBoundingClientRect(),h=r0.height,top0=r0.top-y;
  const free=yy=>{const a={left:r0.left,right:r0.right,top:top0+yy,bottom:top0+yy+h};return a.top>=box.top&&a.bottom<=box.bottom&&!others.some(o=>rOv(a,o))};
@@ -2889,6 +2890,14 @@ function openSettings(fromMatch){
 }
 $('matchMenu').onclick=()=>{if(!setFromMatch)return;$('settings').hidden=true;setFromMatch=false;pauseGame()};
 let setFromMatch=false;$('hSet').onclick=()=>openSettings(false);$('bSetOk').onclick=()=>{$('settings').hidden=true;if(setFromMatch){setFromMatch=false;resume()}};
+// Trung 24/12: năm nút chức năng trong trận gom vào nút ⋯. Bấm để hiện, bấm lại để ẩn; trận mới bắt đầu ở trạng thái ẩn.
+function moNut(mo){
+ const b=$('bMore'),t=mo?'Ẩn các nút chức năng':'Hiện các nút chức năng';
+ document.body.classList.toggle('mo-nut',mo);b.setAttribute('aria-expanded',mo);b.setAttribute('aria-label',t);b.title=t;
+ if(!mo)$('bBackM').classList.remove('arm');
+}
+$('bMore').addEventListener('pointerdown',e=>e.stopPropagation());
+$('bMore').addEventListener('click',e=>{e.stopPropagation();moNut(!document.body.classList.contains('mo-nut'));if(e.detail)$('bMore').blur()}); // bỏ chọn sau khi bấm chuột để phím cách vẫn giao bóng
 $('bSetM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu'||state==='over'||paused)return;paused=true;resetIN();setFromMatch=true;openSettings(true)});
 // pause
 const inMatch=()=>state!=='menu'&&(!$('hud').hidden||!!drill&&!$('dh').hidden);
@@ -3326,7 +3335,7 @@ function stepTranh(vis,portrait,cm){
 }
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*6),portrait=stage.clientHeight>stage.clientWidth;
- const vis=state!=='menu';if($('bRotateM').hidden===vis){$('bRotateM').hidden=!vis;if(!vis)releaseMatchRotation()}if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';{const kh=state==='menu'||!document.body.classList.contains('kswon');if($('bKsw').hidden!==kh)$('bKsw').hidden=kh}if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode(),doiTranh=stepTranh(vis,portrait,cm);if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
+ const vis=state!=='menu';if($('bMore').hidden===vis){$('bMore').hidden=!vis;moNut(false)}if($('bRotateM').hidden===vis){$('bRotateM').hidden=!vis;if(!vis)releaseMatchRotation()}if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';{const kh=state==='menu'||!document.body.classList.contains('kswon');if($('bKsw').hidden!==kh)$('bKsw').hidden=kh}if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode(),doiTranh=stepTranh(vis,portrait,cm);if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
  parkHorizon.visible=!!parkHorizon.material.map&&vis&&!tranhOn&&portrait&&venue==='park'&&(cm==='back'||cm==='close');
  const snap=vis&&(!wasPlaying||doiTranh);
  if(!vis&&wasPlaying){
@@ -3437,7 +3446,7 @@ const LEARN=[
  {kitchen:true,say:'Vùng bếp đỏ sát lưới: đứng trong đó thì không được đánh bóng khi bóng chưa nảy (vô lê).'},
  {card:true,t:'Luật nảy hai lần',d:'Bóng giao phải nảy một lần rồi mới được trả. Bóng trả giao cũng phải nảy một lần. Sau hai lần nảy đó, hai bên mới được vô lê.'},
  {card:true,t:'Thanh Hứng khởi',d:'Mỗi cú thả đúng lúc (Chuẩn) làm đầy một ô Hứng khởi ở góc trên. Đủ 5 ô thì cú kế tiếp thành cú đặc biệt của nhân vật.'},
- {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Trận mặc định là 5 nút, mỗi nút một cú: Dink, Drop, Drive, Slice, Lob. Muốn dùng 3 nút như bài này thì chạm nút tròn ⇄ cạnh nút camera. Mọi chức năng khác có trong Cài đặt > Hướng dẫn. Chúc bạn chơi vui!'},
+ {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Trận mặc định là 5 nút, mỗi nút một cú: Dink, Drop, Drive, Slice, Lob. Muốn dùng 3 nút như bài này thì chạm ⋯ rồi ⇄. Mọi chức năng khác có trong Cài đặt > Hướng dẫn. Chúc bạn chơi vui!'},
 ];
 const INTRO={giu:['Giữ bóng','Đánh nhẹ cho bóng rơi sát lưới để giằng co: Dink khi ở gần lưới, Drop khi ở cuối sân.'],tan:['Tấn công','Đánh mạnh và thẳng: Drive khi bóng thấp, Smash khi bóng cao.'],bat:['Bất ngờ','Đánh lệch đối thủ: Angle chéo góc ra biên, Lob bổng qua đầu.']};
 // Học chơi kiểu 5 nút (mặc định): mỗi bước dùng nút btn, use5 là các nút sáng
@@ -3454,7 +3463,7 @@ const LEARN5=[
  {kitchen:true,say:'Vùng bếp đỏ sát lưới: đứng trong đó thì không được đánh bóng khi bóng chưa nảy (vô lê).'},
  {card:true,t:'Luật nảy hai lần',d:'Bóng giao phải nảy một lần rồi mới được trả. Bóng trả giao cũng phải nảy một lần. Sau hai lần nảy đó, hai bên mới được vô lê.'},
  {card:true,t:'Thanh Hứng khởi',d:'Mỗi cú đánh đúng lúc (Chuẩn) làm đầy một ô Hứng khởi ở góc trên. Đủ 5 ô thì cú kế tiếp thành cú đặc biệt của nhân vật.'},
- {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Drive gặp bóng cao tự thành Smash. Bật Tự canh nhịp trong Cài đặt (mức Dễ, Vừa, Khó) thì chỉ cần chạm chọn cú. Muốn thử 3 nút thì chạm nút tròn ⇄ cạnh nút camera trong trận. Chúc bạn chơi vui!'},
+ {card:true,t:'Vào trận thật',d:'Bóng tới mà không bấm thì nhân vật không vung vợt. Drive gặp bóng cao tự thành Smash. Bật Tự canh nhịp trong Cài đặt (mức Dễ, Vừa, Khó) thì chỉ cần chạm chọn cú. Muốn thử 3 nút thì chạm ⋯ rồi ⇄ trong trận. Chúc bạn chơi vui!'},
 ];
 const INTRO5={dink:['Dink · bỏ nhỏ','Đánh nhẹ cho bóng rơi sát lưới, dùng khi đứng gần lưới.'],drop:['Drop · thả bóng','Từ cuối sân thả bóng nhẹ rơi vào vùng bếp bên kia.'],drive:['Drive · đánh mạnh','Đánh mạnh và thẳng. Gặp bóng cao thì tự thành Smash (đập bóng).'],slice:['Slice · cắt xoáy','Cắt bóng xoáy, bay thấp và lệch hướng.'],lob:['Lob · bổng sâu','Đánh bổng qua đầu đối thủ, rơi sâu cuối sân.']};
 function introTap5(sh){const d=drill.cur(),want=d.intro5[drill.ii||0];if(state!=='rally'||sh!==want)return;sfx(1.4,.08);
@@ -7153,7 +7162,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  function sendLook(data){
   if(MPX.on)mpSend({t:'look205',id:MPX.cfg.id,...data});
  }
- const fxOptions=()=>({scene,cam,canvas:R.domElement,layer:$('pops'),near:[$('bCam'),$('bBackM')],ball,blob,line:trail,ik2,setWorldQ,ptW,dirW,hs});
+ const fxOptions=()=>({scene,cam,canvas:R.domElement,layer:$('pops'),near:$('bMore'),ball,blob,line:trail,ik2,setWorldQ,ptW,dirW,hs});
  MPX.stopFx=()=>{fx?.resetBall();remoteReady=false;remoteFx?.set({});MPX.receiveFx=null};
  MPX.startFx=async cfg=>{
   MPX.stopFx();
