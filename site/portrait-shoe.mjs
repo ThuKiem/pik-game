@@ -19,13 +19,21 @@ const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
 // khoảng cách từ điểm tới đường gấp khúc
 const xa=(u,v,d)=>{let m=9;for(let i=1;i<d.length;i++){const [a,b]=d[i-1],[c,e]=d[i],x=c-a,y=e-b,t=Math.max(0,Math.min(1,((u-a)*x+(v-b)*y)/(x*x+y*y)));m=Math.min(m,Math.hypot(u-a-t*x,(v-b-t*y)*.72))}return m};
 const vien=(u,v,d,rong)=>Math.max(0,Math.min(1,1.5-xa(u,v,d)/rong));
-const HONG=rgb('#f2468f'),CHANH=rgb('#c3ee3e');
+const DO=rgb('#d8433c'),HONG=rgb('#f2468f'),CHANH=rgb('#c3ee3e');
 // ô gạch bông: khung xanh nhạt, hoa xanh đậm, nhụy cam
 const gach=(u,v,nen)=>{const a=u*6.6,b=v*4.7,x=a-Math.floor(a)-.5,y=b-Math.floor(b)-.5,r=Math.hypot(x,y),c=Math.abs(Math.sin(2*Math.atan2(y,x)));
  if(Math.max(Math.abs(x),Math.abs(y))>.45)return rgb('#a9c3d3');return r<.1?rgb('#cf8a63'):r<.12+.32*c*c?rgb('#5f8bb0'):Math.abs(x)+Math.abs(y)>.8?rgb('#9dbdd2'):nen};
 const may=[[.1,.8,.06],[.25,.68,.055],[.4,.86,.05],[.53,.62,.06],[.66,.8,.055],[.72,.46,.065],[.86,.62,.05],[.93,.36,.045],[.34,.52,.045]];
 const bong=(u,v)=>may.some(([a,b,r])=>[[0,0,1],[-.9,.25,.7],[.95,.2,.72]].some(([x,y,k])=>Math.hypot(u-a-x*r,(v-b-y*r)*.72)<r*k*.82));
 const MAU={
+ 'giay-basic':{than:'#f4f6fb',co:'#273953',got:'#21314b',day:'#ffffff',giua:'#ffffff',ngoai:'#afb9c9'},
+ 'giay-bam':{than:'#f6f6f8',co:'#d8433c',got:'#d8433c',luoi:'#fbfbfc',day:'#ffffff',giua:'#fbfbfc',ngoai:'#cf3a36',vom:'#cf3a36',
+  ve(p,u,v,ngang,nen){
+   if(p!=='than')return nen;
+   if(!ngang)return v>.66?DO:nen;
+   if(u<.24&&v>.62)return DO;
+   return mix(nen,DO,Math.max(vien(u,v,[[.52,.7],[.68,.42]],.034),vien(u,v,[[.64,.72],[.8,.44]],.034)));
+  }},
  'giay-trang-tinh':{than:'#fdfdfc',giua:'#f7f8fa',ngoai:'#eceff3'},
  'giay-de-neon':{than:'#2b3157',co:'#c3ee3e',day:'#c3ee3e',giua:'#bdea38',ngoai:'#f2468f',vom:'#2f8a93',
   ve(p,u,v,ngang,nen){

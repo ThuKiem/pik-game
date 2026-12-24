@@ -33,6 +33,8 @@ export function fakeServer({ stars = 100000, now = Date.now } = {}) {
       if (fn === 'pik_shop_state') return { now: now(), deals: { ids: deals, pct: 20, endsAt: now() + DAY }, catalog, wallet: wallet(),
         inventory: Object.entries(u.inv).map(([id, e]) => row(id, e)), inv_rev: u.invRev, legacy: { item: [], color: [] } };
       if (fn === 'pik_wallet_open') return { ...wallet(), owned: { item: [], color: [] } };
+      // Món vốn có của mục Trang bị: giá thử 15 Sao, đủ để kiểm số Sao hai bên khớp nhau.
+      if (fn === 'pik_star_spend') { const ok = u.stars >= 15; if (ok) { u.stars -= 15; u.rev++; } return { ok, price: 15, ...wallet() }; }
       if (trial && catalog.slice(30).some(x => x.id === b.p_item)) throw Error('preview_only');
       const item = catalog.find(x => x.id === b.p_item);
       if (fn === 'pik_shop_quote') return { item: item.id, term: b.p_term, ...(quote(item, b.p_term, now(), deals, u.inv[item.id]) || { owned: true }) };
@@ -73,7 +75,9 @@ export async function launch() {
   });
   await new Promise(done => srv.listen(0, '127.0.0.1', done));
   const gpu = process.env.GPU === '1' ? ['--use-angle=d3d11', '--ignore-gpu-blocklist'] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: gpu });
+  // Trình duyệt chỉ nối được tới máy này: yêu cầu lọt khỏi page.route (tải trước, chạy nền) cũng không ra ngoài.
+  const kin = ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'];
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: [...gpu, ...kin] });
   const base = `http://127.0.0.1:${srv.address().port}`;
   return { browser, base, close: async () => { await browser.close(); srv.close(); } };
 }

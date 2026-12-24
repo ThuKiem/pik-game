@@ -26,6 +26,13 @@ export function paintArt(e, id) {
   return true;
 }
 
+// Món vốn có của Trang bị và Tủ đồ: mỗi món một hình cùng khung, cùng bệ với bảng tranh trên
+// (dựng bằng scripts/tu-do/dung-hinh-trang-bi.py), nên hiện chung một kiểu với món trong danh mục.
+export function paintItem(e, id) {
+  e.style.backgroundImage = 'url(' + new URL('./items/' + id + '.webp', import.meta.url).href + ')';
+  e.style.backgroundSize = '100% 100%';
+}
+
 // Tìm không dấu: "vot la dua" khớp "Vợt Lá dừa".
 export const plain = s => String(s || '').toLowerCase().replaceAll('đ', 'd').normalize('NFD').replace(/\p{M}/gu, '').trim();
 
@@ -44,6 +51,7 @@ export function gridKeys(grid, selector = 'button') {
 }
 // Tên hiển thị chung cho Tủ đồ và Cửa hàng. Tên trong danh mục và ID giữ nguyên.
 const shortNames = new Map([
+  ['vot-dai-ngan-ha', 'Vợt Ngân hà'],
   ['bo-mua-nhiet-doi', 'Bộ Nhiệt đới'],
   ['bo-san-co-co-dien', 'Bộ Cổ điển'],
   ['bo-neon-dem', 'Bộ Neon'],

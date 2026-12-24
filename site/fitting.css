@@ -210,6 +210,8 @@ main:has(#fitArt) .shop-actions{
 }
 .shop-actions :is(#info,#prog,#status,#confirm){grid-column:1/-1}
 .shop-actions .terms{gap:3px}
+/* Món không có gói thuê: nút mua rộng hết khung. */
+main:has(#fitArt) .shop-actions:has(.terms[hidden]) #buyBtn{grid-column:1/-1}
 @media(max-width:365px),(orientation:landscape) and (max-height:450px){
  main:has(#fitArt) h2{font-size:14px;line-height:1.2;margin:0}
  main:has(#fitArt) #buyBtn{font-size:12px;padding:2px}

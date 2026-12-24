@@ -1,6 +1,6 @@
 import {tintPixels} from './outfit.mjs';
 import {wholeShirt,kitFabric} from './portrait-kit.mjs';
-import {paintPaddle} from './portrait-paddle.mjs';
+import {paintPaddle,gearPaddles} from './portrait-paddle.mjs';
 import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {itemName} from './shop-art.mjs';
@@ -61,7 +61,7 @@ export async function portrait(canvas,key,items={},base={}){
  pending.set(canvas,signature);
  const giay=Object.hasOwn(mauGiay,items.giay||'')&&items.giay;
  const [art,mask,phanGiay,pad,bag,fx,pose]=await Promise.all([image('full/'+key+'.webp'),image('full/'+key+'-m.png'),giay&&image('full/'+key+'-g.png'),
-  items.vot&&image('shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
+  items.vot&&image(Object.hasOwn(gearPaddles,items.vot)?'items/'+items.vot+'.webp':'shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
   (items.vet||items.bong||items.cham)&&image('shop/mon-4.webp'),
   (items.mung||items.sticker||items.intro||items.giao)&&image('shop/mon-5.webp')]);
  if(pending.get(canvas)!==signature||!art)return;
@@ -81,8 +81,8 @@ export async function portrait(canvas,key,items={},base={}){
   const g=o.getContext('2d',{willReadFrequently:true});g.drawImage(phanGiay,0,0);
   const pixels=c.getImageData(0,0,w,h);paintShoe(pixels.data,w,g.getImageData(0,0,o.width,o.height),key,giay);c.putImageData(pixels,0,0);
  }
- const n=paddles.indexOf(items.vot);
- if(pad&&n>=0)paintPaddle(c,key,pad,n,w);
+ const n=Object.hasOwn(gearPaddles,items.vot||'')?items.vot:paddles.indexOf(items.vot);
+ if(pad&&n!==-1)paintPaddle(c,key,pad,n,w);
  c.scale(w/250,h/320);
  const [px,py,lx,ly,rx,ry,cx,cy]=anchors[key];
  function cell(sheet,n,x,y,size){
