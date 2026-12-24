@@ -217,13 +217,13 @@ export function createFx(g) {
     for (const e of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup']) stk.addEventListener(e, ev => ev.stopPropagation(), { passive: true });
     stk.addEventListener('keydown', ev => { if (m.hidden) return; const all = [...m.children], i = all.indexOf(document.activeElement), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
       if (ev.key === 'Escape') { open(false); b.focus(); } else if (d) all[(i + d + all.length) % all.length].focus(); else if (ev.key !== 'Enter' && ev.key !== ' ') return; ev.stopPropagation(); if (d || ev.key === 'Escape') ev.preventDefault(); });
-    stk.btn = b; stk.menu = m; stk.hidden = true; stk.append(b, m); g.near[0].parentNode.append(stk); placeT = 0;
+    stk.btn = b; stk.menu = m; stk.hidden = true; stk.append(b, m); g.near.parentNode.append(stk); placeT = 0;
   }
-  // đứng ở ô trống bên trái nút Thoát, dưới nút góc nhìn, theo đúng cỡ nút của màn hiện tại
+  // đứng ngay dưới nút ⋯, theo đúng cỡ nút của màn hiện tại; năm nút chức năng mở ra thì sticker ẩn (sport-tran-dau.css)
   let placeT = 0;
   function place(dt) {
-    if ((placeT -= dt) > 0) return; placeT = .5; const c = g.near[0].getBoundingClientRect(), b = g.near[1].getBoundingClientRect(), o = stk.offsetParent || stk.parentNode, h = o.getBoundingClientRect(); if (!c.width || !b.width) { placeT = 0; stk.style.visibility = 'hidden'; return; }
-    const z = o.offsetWidth ? h.width / o.offsetWidth : 1, /* tỉ lệ lấy từ khung cha: lấy từ chính nút thì số làm tròn làm nút rung 1 px */ st = stk.style; st.visibility = ''; st.right = 'auto'; st.left = (c.left - h.left) / z - o.clientLeft + 'px'; st.top = (b.top - h.top) / z - o.clientTop + 'px'; stk.btn.style.width = c.width / z + 'px'; stk.btn.style.height = c.height / z + 'px';
+    if ((placeT -= dt) > 0) return; placeT = .5; const c = g.near.getBoundingClientRect(), o = stk.offsetParent || stk.parentNode, h = o.getBoundingClientRect(); if (!c.width) { placeT = 0; stk.style.visibility = 'hidden'; return; }
+    const z = o.offsetWidth ? h.width / o.offsetWidth : 1, /* tỉ lệ lấy từ khung cha: lấy từ chính nút thì số làm tròn làm nút rung 1 px */ st = stk.style; st.visibility = ''; st.right = 'auto'; st.left = (c.left - h.left) / z - o.clientLeft + 'px'; st.top = (c.bottom - h.top) / z - o.clientTop + 'px'; stk.btn.style.width = c.width / z + 'px'; stk.btn.style.height = c.height / z + 'px';
   }
   function say(s) { if (coolT > 0) return;
     if(!g.remote)g.send?.(on.sticker,STICKERS[on.sticker].indexOf(s));

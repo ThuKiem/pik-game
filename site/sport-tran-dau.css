@@ -249,9 +249,36 @@ body button.camb[id],body button.camb[id]:not(.arm){
  padding:0!important;display:grid;place-items:center;zoom:1!important;
  background:none!important;border:0!important;box-shadow:none!important;
  color:white!important;transform:none!important;opacity:1!important;
- top:calc(var(--tools-y) + var(--st))!important;right:calc(8px + var(--sr))!important;
+ /* Mỗi nút đứng ở một ô: --hang tính từ trên xuống, --cot tính từ mép phải vào. */
+ top:calc(var(--tools-y) + var(--hang,0) * var(--tools-step) + var(--st))!important;
+ right:calc(var(--tool-edge) + var(--cot,0) * var(--tools-step) + var(--sr))!important;
 }
-body{--tools-y:56px;--tools-step:46px}
+body{--tools-y:56px;--tools-step:46px;--tool-edge:8px}
+/* Trung 24/12: năm nút chức năng gom vào nút ⋯ (#bMore), bấm mới hiện. Màn ngang xếp hai cột, màn dọc xếp một cột:
+   ⋯, cài đặt, camera, xoay, đổi kiểu nút, thoát. Bài tập không có nút đổi kiểu nên nút thoát dồn lên một ô. */
+body:not(.mo-nut) button.camb[id]:not(#bMore){display:none!important}
+#bSetM{--cot:1}
+#bCam{--hang:1}
+#bRotateM{--hang:1;--cot:1}
+#bKsw{--hang:2}
+#bBackM{--hang:2;--cot:1}
+body:not(.kswon) #bBackM{--cot:0}
+@media (orientation:portrait){
+ #bSetM{--hang:1;--cot:0}
+ #bCam{--hang:2}
+ #bRotateM{--hang:3;--cot:0}
+ #bKsw{--hang:4}
+ #bBackM{--hang:5;--cot:0}
+ body:not(.kswon) #bBackM{--hang:4}
+}
+body.mo-nut button#bMore.camb[id]{color:#dbff6b!important}
+body.mo-nut #bMore .more-mo,body:not(.mo-nut) #bMore .more-dong{display:none}
+/* Nút sticker đứng ngay dưới nút ⋯, nhường chỗ khi năm nút đang mở. */
+body.mo-nut #stk{display:none}
+@media (prefers-reduced-motion:no-preference){
+ body.mo-nut button.camb[id]:not(#bMore){animation:hien-nut .16s ease-out}
+ @keyframes hien-nut{from{translate:0 -10px;clip-path:inset(0 0 100% 0)}}
+}
 body button.camb[id]::before{
  content:"";position:absolute;inset:4px;min-width:0;min-height:0;width:auto;height:auto;transform:none;pointer-events:none;
  border:1px solid #ffffff70;border-radius:8px;
@@ -263,13 +290,8 @@ body button.camb span{display:none!important}
 body button.camb[id]:is(:hover,:focus-visible,:active){color:#dbff6b!important}
 body button.camb[id]:focus-visible{outline:2px solid white}
 body button#bBackM.camb.arm{color:#ffb294!important}
-body button:is(#bCam,#bRotateM).camb[id]{right:calc(8px + var(--tools-step) + var(--sr))!important}
-body button:is(#bKsw,#bRotateM).camb[id]{top:calc(var(--tools-y) + var(--tools-step) + var(--st))!important}
-body button#bBackM.camb[id]{top:calc(var(--tools-y) + 2 * var(--tools-step) + var(--st))!important}
-body:not(.kswon) button#bBackM.camb[id]{top:calc(var(--tools-y) + var(--tools-step) + var(--st))!important}
 @media (orientation:landscape) and (max-height:460px){
  body{--tools-y:46px;--tools-step:44px}
- body.kswon button#bBackM.camb[id]{top:calc(var(--tools-y) + var(--tools-step) + var(--st))!important;right:calc(96px + var(--sr))!important}
 }
 
 /* 4. HUD HỌC VIỆN / BÀI TẬP (#dh) & THẺ HƯỚNG DẪN (#tcard) — ĐẶC, RÕ CHỮ SPORT B */
@@ -1116,9 +1138,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb #meter.meter i.on{background:linear-gradient(#cefc71,#98d841)}
  body button.camb[id],body button.camb[id]:not(.arm){
   width:var(--tools-step)!important;height:var(--tools-step)!important;
-  right:calc(var(--tool-edge) + var(--sr))!important;
  }
- body button:is(#bCam,#bRotateM).camb[id]{right:calc(var(--tool-edge) + var(--tools-step) + var(--sr))!important}
  body button.camb[id]::before{
   inset:calc((var(--tools-step) - 60 * var(--unit))/2);
   border-radius:calc(12 * var(--unit));border:1px solid #f5fff675;
@@ -1173,15 +1193,9 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
   clip-path:polygon(50% 0,63% 34%,100% 50%,63% 64%,50% 100%,35% 64%,0 50%,35% 34%);
  }
 }
-/* Màn dọc: năm nút chức năng thành một cột sát mép phải (Trung 24/12): cài đặt, camera, xoay, đổi kiểu nút, thoát. */
+/* Màn dọc: nút chức năng xếp một cột sát mép phải nên dải thông báo chỉ chừa một cột mỗi bên. */
 @media screen and (orientation:portrait){
  body{--bao-rong:calc(100% - 2 * (var(--tool-edge) + var(--tools-step) + max(var(--sl),var(--sr)) + 4px))}
- body button:is(#bCam,#bRotateM).camb[id]{right:calc(var(--tool-edge) + var(--sr))!important}
- body button#bCam.camb[id]{top:calc(var(--tools-y) + var(--tools-step) + var(--st))!important}
- body button#bRotateM.camb[id]{top:calc(var(--tools-y) + 2 * var(--tools-step) + var(--st))!important}
- body button#bKsw.camb[id]{top:calc(var(--tools-y) + 3 * var(--tools-step) + var(--st))!important}
- body button#bBackM.camb[id]{top:calc(var(--tools-y) + 4 * var(--tools-step) + var(--st))!important}
- body:not(.kswon) button#bBackM.camb[id]{top:calc(var(--tools-y) + 3 * var(--tools-step) + var(--st))!important}
 }
 @media (orientation:portrait) and (max-width:359px){
  body.dbl #hud.sb > .side{gap:3px;padding-inline:5px}
@@ -1214,7 +1228,6 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  body.s5 #pads button.s5b[data-s=dink]{--x:116px;--y:18px}
  body.s5 #pads button.s5b[data-s=slice]{--x:192px;--y:15px}
  body.s5 #pads button.s5b[data-s=drive]{--x:21px;--y:23px}
- body.kswon button#bBackM.camb[id]{right:calc(var(--tool-edge) + var(--sr))!important;top:calc(var(--tools-y) + 2 * var(--tools-step) + var(--st))!important}
 }
 @media (orientation:landscape) and (max-height:390px){
  #hud.sb .side .nm,body.dbl #hud.sb .side .nm{font-size:10px}

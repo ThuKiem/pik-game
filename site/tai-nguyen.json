@@ -1,14 +1,14 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 52605280,
+ "byte": 52606442,
  "so_tep": 425,
- "bam_ds": "c51b0f7308ca0054",
+ "bam_ds": "02127e7f2812c11e",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["cosmetics-3d.mjs",20272,"04b9bdf44c2fe6ea"],
-  ["cosmetics-fx.mjs",22924,"d486faf71b14ed3a"],
+  ["cosmetics-fx.mjs",22900,"ef6f8584c87d59c3"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",718432,"463aba740cb74fc8"],
+  ["./",719775,"1cd107f75808602e"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2698,"d2ea3c39b768fdc6"],
   ["neon-v2.mjs",11397,"aa006ccec207ecab"],
@@ -425,7 +425,7 @@
   ["sanh-sport.css",34772,"8915d7c591ffbe05"],
   ["sport-b.css",55902,"a18ab1961ddf1b85"],
   ["sport-man-con.css",42441,"daaecdb1c81b3370"],
-  ["sport-tran-dau.css",44886,"195001c411df7f63"],
+  ["sport-tran-dau.css",44729,"c402c6e0532b1c49"],
   ["sport-trang-phu.css",6173,"3a7da27556a2cf8f"],
   ["sport-ui.css",23024,"42163f8718225808"],
   ["world-tour-ui.css",43973,"81df531271fab154"]

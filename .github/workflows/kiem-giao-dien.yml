@@ -1,4 +1,4 @@
-# M4 (FIX-197): mở 12 màn, 6 trạng thái trận và 6 bài Dink ở 7 cỡ màn hình. Báo lỗi khi có chữ cắt, chữ nhỏ, nút khuất,
+# M4 (FIX-197): mở 12 màn, 7 trạng thái trận và 6 bài Dink ở 7 cỡ màn hình. Báo lỗi khi có chữ cắt, chữ nhỏ, nút khuất,
 # vùng chạm nhỏ hoặc phần tử đè nhau chưa có trong docs/qa/ngoai-le-qa.json. Lỗi thì ảnh nằm ở mục Artifacts của lượt chạy.
 name: Kiểm giao diện
 on:

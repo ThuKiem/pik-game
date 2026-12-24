@@ -1,4 +1,4 @@
-// Bộ QA giao diện (M4, FIX-197): 12 màn × 7 cỡ, 6 trạng thái trận × 7 cỡ, 6 bài Dink × 7 cỡ.
+// Bộ QA giao diện (M4, FIX-197): 12 màn × 7 cỡ, 7 trạng thái trận × 7 cỡ, 6 bài Dink × 7 cỡ.
 //   npm i --no-save playwright && npx playwright install chromium
 //   node scripts/qa/chup.mjs                       đo tất cả, so với docs/qa/ngoai-le-qa.json, lỗi mới thì thoát mã 1
 //   node scripts/qa/chup.mjs --man=sanh,worldtour  chỉ vài màn      --co=568x320  chỉ vài cỡ
@@ -42,6 +42,14 @@ for (const [k, them, goc] of [['giao', [], '#stage'], ['giuapha', [async p => { 
 MAN['tran-baodiem'] = { vao: vaoTran, goc: '#notes', tran: true, truoc: () => __pik.ptCall('op', '0 – 1', 'Quá 10 giây chưa giao'), them: () => {
   const o = i => document.getElementById(i).getBoundingClientRect(), n = o('ptcS'), lech = Math.round((n.left + n.right - innerWidth) / 2);
   return [...(n.width && Math.abs(lech) <= 4 ? [] : [{ loai: 'LECH-GIUA', ai: '#ptc', so: n.width ? lech : 'không hiện' }]), ...(o('ptcT').top >= o('hud').bottom ? [] : [{ loai: 'DE-BANG-DIEM', ai: '#ptc', so: Math.round(o('hud').bottom - o('ptcT').top) }])];
+} };
+// Năm nút chức năng gom vào nút ⋯ (Trung 24/12): đo lúc đang mở, rồi bấm lại phải chỉ còn một nút
+MAN['tran-nut'] = { vao: vaoTran, goc: '#stage > button.camb, #pads', tran: true, truoc: () => { if (!document.body.classList.contains('mo-nut')) document.getElementById('bMore').click(); }, them: () => {
+  const o = e => e.getBoundingClientRect(), nut = [...document.querySelectorAll('#stage button.camb')], hien = () => nut.filter(e => o(e).width).length, l = [], mo = hien();
+  if (mo !== 6) l.push({ loai: 'NUT-CHUC-NANG', ai: '#bMore', so: 'mở ra thấy ' + mo + ' nút' });
+  for (const a of nut) for (const b of [...nut, ...document.querySelectorAll('#pads button,#bMcmd')]) if (a !== b && o(b).width && Math.min(o(a).right, o(b).right) - Math.max(o(a).left, o(b).left) > 1 && Math.min(o(a).bottom, o(b).bottom) - Math.max(o(a).top, o(b).top) > 1) l.push({ loai: 'NUT-DE-NHAU', ai: '#' + a.id, so: b.id || b.dataset.s || b.dataset.k });
+  document.getElementById('bMore').click(); if (hien() !== 1) l.push({ loai: 'NUT-CHUC-NANG', ai: '#bMore', so: 'ẩn lại còn ' + hien() + ' nút' });
+  return l;
 } };
 MAN['tran-hocchoi'] = { vao: [bam('#bPrac'), cho(200), bam('#bLearn'), cho(5000)], goc: '#stage', tran: true };
 for (let i = 1; i <= 6; i++) MAN['dink-' + i] = { vao: [bam('#bPrac'), cho(200), bam('#hvKhoa [data-k=dink]'), cho(200), bam(`#khBai [data-id=dink-${i}]`), cho(300)], goc: '#dsheet', ls: { pik_hoc_vien: { v: 1, cap: 9, b: Object.fromEntries([1, 2, 3, 4, 5, 6].map(j => ['dink-' + j, { h: 3, d: { mid: 2 }, ng: [], tot: {}, n: 3 }])), so: {}, nx: 6, tt: {} } } };
