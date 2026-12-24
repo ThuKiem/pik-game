@@ -15,6 +15,7 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
    - [#225](https://github.com/ThuKiem/pik-game/pull/225) Lan, [#234](https://github.com/ThuKiem/pik-game/pull/234) Su, [#239](https://github.com/ThuKiem/pik-game/pull/239) Lynh cột tóc, [#242](https://github.com/ThuKiem/pik-game/pull/242) Moon, Hân, Hưng, Trung, Minh.
    - [#243](https://github.com/ThuKiem/pik-game/pull/243) tranh 2D của Lynh, [#244](https://github.com/ThuKiem/pik-game/pull/244) gỡ thư viện VRM, [#245](https://github.com/ThuKiem/pik-game/pull/245) sửa bài thử APK.
    - Mr.Pick, người thứ chín: đã gộp [#250](https://github.com/ThuKiem/pik-game/pull/250) lúc 10:18 ngày 24/12, sau #251 và #252 nên số bản lùi từ v.252 về v.250. 3D, tranh 2D, chiêu Soft Reset, chỉ số E-20. Nhánh `codex/mr-pick` đã xong việc, không đẩy thêm. Còn lại: thử trên điện thoại thật.
+   - Nút trong trận: năm nút chức năng gom vào nút ⋯, [#253](https://github.com/ThuKiem/pik-game/pull/253), Trung duyệt gộp 11:53 ngày 24/12. Bản chính v.253 (c69af9a).
 3. Dựng lại đầu Lan bằng gói Pro, vì khối hiện tại tạo lúc còn gói miễn phí.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
