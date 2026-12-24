@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIK! · Giải đấu — Thiết kế 02</title>
+<style>
+@font-face{font-family:Be;font-weight:500;src:url('../../site/fonts/be-vietnam-pro-latin-500-normal.woff2')}
+@font-face{font-family:Be;font-weight:800;src:url('../../site/fonts/be-vietnam-pro-latin-800-normal.woff2')}
+@font-face{font-family:Be;font-weight:500;src:url('../../site/fonts/be-vietnam-pro-vietnamese-500-normal.woff2')}
+@font-face{font-family:Be;font-weight:800;src:url('../../site/fonts/be-vietnam-pro-vietnamese-800-normal.woff2')}
+:root{color-scheme:dark;--lime:#d8f838;--gold:#ffd02f;--dim:#bdcce6;--line:#ffffff21;--gap:clamp(12px,2vw,20px);--pad:clamp(14px,2.2vw,24px);--radius:20px;--court:url('../../site/san/sanh-sport.svg')}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#091022;color:white;font:500 15px/1.45 Be,sans-serif;overflow-wrap:anywhere}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 10%,#386bb84d,transparent 63%),linear-gradient(#0b1935dc,#091022fa 92%),var(--court) center/cover}
+main{width:min(100%,1120px);margin:auto;padding: max(16px,env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left));min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:var(--gap)}
+header,footer,.row,.pair,.who,.tile,nav,.player,.btn,.badge,.flag,.lock,.heading,.links{display:flex;align-items:center;gap:12px}
+header,footer,.row,.heading{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1,h2,h3,b,strong,.btn,nav a,summary,.flag,.tag,.badge,.tile{font-weight:800}
+h1{font-size:clamp(20px,3vw,30px);letter-spacing:-.8px}h2{font-size:clamp(20px,2.5vw,26px);line-height:1.25;letter-spacing:-.7px}h3{font-size:17px}
+a{color:inherit;text-decoration:none}a,summary{cursor:pointer;touch-action:manipulation}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}a:active{transform:translateY(1px)}
+@media(hover:hover){a:hover,summary:hover{filter:brightness(1.13)}}
+svg{width:22px;height:22px;flex:none;vertical-align:middle}
+small,p,.muted{color:var(--dim);font-size:13px}em{font-style:normal;color:var(--lime)}.gold{color:var(--gold)}
+.logo{font-size:31px;line-height:1;letter-spacing:-2px;transform:skew(-12deg);color:var(--lime);padding-right:15px;border-right:1px solid #ffffff42}
+.circle,.who img,.player img,.icon{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#243c65;box-shadow:inset 0 0 0 1px #ffffff29;object-fit:cover}
+.who img,.player img{border:1px solid #94b5df7a}.who{font-size:14px;flex:none}.who span{display:grid}
+nav{background:#08152ce6;box-shadow:inset 0 0 0 1px var(--line);border-radius:16px;padding:5px;gap:6px}
+nav a{flex:1;text-align:center;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;border-radius:12px;font-size:15px;color:var(--dim);padding:6px}
+nav .on{color:white;background:linear-gradient(145deg,#345b92,#244373);box-shadow:inset 0 0 0 1px #7dadf780}
+.on svg{color:var(--lime)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--gap)}
+.col,.card,.stack{display:flex;flex-direction:column;gap:var(--gap)}
+.col{justify-content:space-between}.col>.card:only-child,.fill{flex:1}
+.card,.hero,.tile{border-radius:var(--radius);border:1px solid #6383b659;background:linear-gradient(135deg,#1e355a,#142647);box-shadow:0 8px 20px #060d2024;overflow:hidden}
+.card{padding:var(--pad);gap:16px}.stack{gap:10px}
+.row{flex-wrap:wrap;gap:6px 12px}
+.tag,.flag,.badge{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;color:var(--lime)}
+.flag,.badge{display:inline-flex;justify-content:center;gap:6px;border-radius:30px;padding:6px 12px;background:#0c1b36de;border:1px solid #96b7ed49}
+.flag:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+.badge{color:var(--gold);letter-spacing:.4px}.badge svg{width:16px;height:16px}
+.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;text-align:center;background:linear-gradient(180deg,#0a244af5,#17488088 42%,#17325d55 60%,#102347 88%),var(--court) center/cover;border-color:#709bd6a1}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(113deg,transparent 42%,#c8ecff0f 42% 48%,transparent 48% 49%,#c8ecff12 49% 50%,transparent 50%)}
+.heroTop{padding:var(--pad) 10px 0}.hero h2{font-size:clamp(24px,3vw,34px);margin-top:8px;text-shadow:0 2px 6px #0a204d}
+.heroTop p{color:#e1efff;margin-top:4px;font-weight:500}
+.arena{flex:1;position:relative;min-height:clamp(222px,29vh,320px);margin-top:8px;display:flex;justify-content:space-around;isolation:isolate}
+.fighter{width:46%;position:relative;display:flex;align-items:end;justify-content:center;padding:0 5px 6px}
+.fighter img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;mask-image:linear-gradient(#000 70%,transparent);filter:drop-shadow(0 3px 5px #0d204567)}
+.fighter b{position:relative;font-size:clamp(16px,2vw,20px);line-height:1.22;text-shadow:0 2px 5px #000;padding:6px}.fighter small{display:block;font-size:12px;font-weight:500;color:#deeaff;margin-top:3px}
+.arena:after{content:"";position:absolute;inset:60% 0 0;background:linear-gradient(transparent,#102347);pointer-events:none}
+.fighter b,.versus{z-index:1}
+.versus{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) skew(-11deg);font-size:clamp(22px,4vw,37px);color:var(--gold);text-shadow:0 3px #09152a,0 0 15px #09152a}
+.heroBottom{display:grid;gap:12px;padding:8px var(--pad) var(--pad);background:#102347}
+.btn{justify-content:center;text-align:center;min-height:50px;padding:10px 14px;gap:8px;font-size:15px;border-radius:14px;background:#294873;box-shadow:inset 0 0 0 1px #91b1ec59}
+.primary{background:linear-gradient(120deg,#e5fc64,#c4ee24);color:#101d39;box-shadow:0 3px #7a9c11,inset 0 1px #efff9f;font-size:17px;margin-bottom:3px}
+.pair{align-items:stretch;gap:12px}.pair>*{flex:1}
+.tile{padding:16px;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px}.tile svg{color:var(--lime)}.tile .icon{border-radius:12px;background:#41649b69}.tile:nth-child(2) svg{color:#79d7ff}
+.player{min-height:56px;padding:6px 0;gap:10px}.player+.player,.divider{border-top:1px solid var(--line)}
+.player>span{flex:1}.player small,.player b{display:block}.player img{width:38px;height:38px}.player em{font-size:13px}.player strong{font-size:19px;font-variant-numeric:tabular-nums}
+.history .player{flex:1}.history .player b{font-size:15px}.history .player svg{color:var(--gold)}
+.textlink{font-size:13px;color:var(--lime);font-weight:800;display:inline-flex;align-items:center;min-height:44px;gap:4px}
+.textlink svg{width:17px}
+.flexend{margin-top:auto}.lock{color:var(--dim);font-size:13px;gap:8px}.lock svg{color:var(--lime);width:19px}
+.field,.notice{padding:14px;border-radius:12px;background:#09183299;border:1px solid #93b6e549}.notice{font-size:14px;line-height:1.6}
+.choice{font-size:14px;gap:6px}.selected{background:#263f42;box-shadow:inset 0 0 0 1px #cfeb50;color:var(--lime)}
+.code{font-size:clamp(24px,5vw,38px);font-weight:800;letter-spacing:.16em;text-align:center;color:var(--gold);padding-left:.16em}
+.center{text-align:center}.trophy{width:94px;height:94px;color:var(--gold);margin:auto;filter:drop-shadow(0 5px 10px #f2a71d55)}
+.art{background:linear-gradient(#10224ae8,#143366b8),var(--court) center/cover;text-align:center;align-items:center;justify-content:center}.art .btn{width:100%}
+.dots{display:flex;gap:5px}.dots i{height:6px;background:#6584b0;border-radius:5px;flex:1}.dots .yes{background:var(--lime)}
+details summary{padding:12px 0;font-weight:800;color:var(--dim)}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+td,th{padding:12px 3px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--dim)}td:nth-child(2),th:nth-child(2){text-align:left}
+footer{color:#9fb3d5;font-size:12px;flex-wrap:wrap;gap:4px 12px}footer a{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--dim);font-weight:800}footer svg{width:17px}footer a:last-child{color:var(--lime)}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.menu a{justify-content:start;text-align:left;font-size:14px}
+@media(min-width:1450px) and (min-height:930px){main{width:min(83vw,1280px)}.arena{min-height:350px}.btn{min-height:58px}.player{min-height:66px}}
+@media(max-width:830px){.tile{justify-content:center;padding:12px 8px;text-align:center;font-size:14px;gap:7px}.tile .icon{width:32px;height:32px}.pair{gap:9px}.heroTop{padding-top:16px}.btn{font-size:14px}.primary{font-size:16px}.card{gap:12px}}
+@media(max-width:719px) and (orientation:portrait),(max-width:599px){
+main{max-width:540px;justify-content:start}.grid{grid-template-columns:minmax(0,1fr)}.logo,.who span{display:none}.who img{height:38px;width:38px}.heading{gap:10px}
+nav a{font-size:14px;gap:7px;min-height:44px}.arena{min-height:clamp(166px,46vw,238px)}.hero h2{margin-top:5px}.heroTop p{font-size:12px}.heroBottom{gap:8px}.tile{min-height:58px}.heroTop{padding-top:13px}.fighter b{padding:3px}.arena{margin-top:4px}.col{justify-content:start}.tag,.badge,.flag{font-size:10px}.player b{font-size:14px}.btn{min-height:48px}.heroBottom .primary{font-size:16px}.card{gap:12px}
+}
+@media(max-width:360px){:root{--gap:10px;--pad:11px;--radius:16px}nav a{font-size:12px;gap:4px}nav svg{width:18px}.tile{font-size:13px;gap:6px}.tile .icon{width:25px;height:26px}.tile .icon svg{width:18px}.btn{padding:9px 7px;font-size:13px}h3{font-size:15px}.player em,small,p{font-size:12px}.player{gap:7px}.fighter b{font-size:15px}.arena{min-height:148px}}
+@media(orientation:landscape) and (max-height:550px) and (min-width:480px){
+:root{--gap:9px;--pad:12px;--radius:14px}main{padding-top:max(6px,env(safe-area-inset-top));max-width:970px;justify-content:start}.grid{grid-template-columns:1.1fr 1fr}header{min-height:44px}.logo{font-size:22px}.who span{display:none}h1{font-size:19px}.who img{width:34px;height:34px}main:has(>nav){display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr;align-content:start}main>nav{min-width:0;align-self:center;padding:2px}main>nav a{font-size:12px;min-height:44px;padding:3px;gap:5px}main>nav svg{width:16px}main:has(>nav) .who,main:has(>nav) .logo{display:none}main>.grid,footer{grid-column:1/-1}
+.arena{min-height:120px;margin:0}.fighter img{object-position:50% 0%}.heroTop{padding:8px 4px 0}.heroTop h2{font-size:19px;margin-top:3px}.heroTop p{font-size:11px;margin:0}.heroBottom{padding:4px 12px 9px;gap:4px}.fighter b{font-size:14px;padding:2px}.fighter small{font-size:11px}.flag,.badge{font-size:10px;padding:3px 8px}.btn{min-height:44px;padding:7px;font-size:13px}.tile{padding:6px;gap:5px;min-height:46px;font-size:13px;justify-content:center}.tile .icon{height:26px;width:26px}.tile svg{width:17px}.card{gap:8px}.player{min-height:42px;padding:4px 0;font-size:13px}.player img{height:30px;width:30px}.tag,.muted,p,small,.textlink,.lock{font-size:11px}.history .player b{font-size:13px}h3{font-size:14px}h2{font-size:18px}.history{gap:2px}.history>a{display:none}.history{padding:0 12px;justify-content:center}.history .row{flex:1}main{padding-bottom:max(4px,env(safe-area-inset-bottom))}footer{line-height:1}footer a{min-height:44px}.history .row{gap:3px}.textlink{min-height:44px}.history .player{min-height:40px}.links{gap:6px}footer{align-self:end}
+}
+
+.branch{position:relative;display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:center}
+.branch>div{position:relative}.branch .field{padding:10px}
+.branch .field b{display:flex;justify-content:space-between;font-size:14px;gap:4px}
+.branch .field b+b{margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.branch .player{min-height:40px}
+.feeder{display:flex;flex-direction:column;gap:24px}
+.branch:after{content:"";position:absolute;top:22%;bottom:22%;width:16px;left:calc(50% - 18px);border:2px solid #7998c5;border-left:none;border-radius:0 7px 7px 0}
+.terminal:before{content:"";position:absolute;top:50%;left:-18px;width:18px;border-bottom:2px solid #7998c5}
+.terminal{border-color:#d8f83896}.history>a+a{border-top:1px solid var(--line)}
+@media(max-width:360px){.branch .field b{font-size:12px}.branch .field{padding:8px}}
+@media(orientation:landscape) and (max-height:550px) and (min-width:480px){
+main{max-width:100%;--gap:8px;--pad:10px;grid-template-rows:auto auto auto}
+main:has(>nav){grid-template-rows:auto auto auto}
+footer{align-self:start}.heroTop{padding-top:6px}.arena{margin-top:2px;min-height:117px}.fighter img{object-fit:cover;max-width:156px;left:50%;transform:translateX(-50%)}.heroBottom{padding-top:2px}.history{padding:0 10px}
+@media(max-width:659px){main{padding-top:4px}.heading{gap:6px}.tile .icon{display:none}.history .row h3{font-size:13px}.tag,.badge{font-size:9px}.heroTop h2{font-size:17px}.heroTop p{font-size:10px}.hero .flag{font-size:9px}.heroTop{padding-top:4px}.arena{min-height:108px}.fighter b{font-size:13px}.row{gap:4px 6px}nav a{font-size:12px}.heroBottom{padding-bottom:8px}.card{padding:9px}.history{padding:0 9px}.col .card .row b{font-size:13px}}}
+@media(orientation:landscape) and (max-height:550px) and (min-width:480px){main{max-width:1120px}.grid{grid-template-columns:1.1fr 1fr}.hero .arena{margin-top:4px}.col{justify-content:space-between}}
+@media(orientation:landscape) and (min-width:480px) and (max-width:549px){main>nav svg{display:none}main>nav a{font-size:11px}.fighter img{max-width:112px}.tag,.flag{letter-spacing:.4px}.btn{font-size:12px}.hero .fighter b{font-size:12px}.heroTop h2{font-size:16px}.textlink{font-size:10px}.pair{gap:5px}.tile{font-size:12px}.heading h1{font-size:16px}}
+@media(max-width:310px){.who{display:none}.heading h1{font-size:17px}.tile .icon,nav svg{display:none}.badge{padding-inline:6px}.heroTop p{font-size:11px}}
+</style>
+<main id="app"></main>
+<script>
+// Navigation between fixed design states only. No service, account, or game logic.
+const icons={
+back:'M20 12H4m7-7-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',next:'M9 5l7 7-7 7',
+group:'M3 20v-2a6 6 0 0 1 12 0v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 3a4 4 0 0 1 0 7M18 13q4 1 4 7',
+cup:'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5m-5 1h10',
+plus:'M12 4v16M4 12h16',hash:'M10 3 6 21M18 3l-4 18M3 8h18M2 16h18',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+tree:'M3 4h6v6H3m6-3h5v10H9m-6-3h6v6H3m11-8h7',
+check:'M4 13l5 5L20 6',shield:'M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 12l3 3 5-6',
+share:'M14 3h7v7M21 3l-11 11M10 5H4v15h15v-6',
+clock:'M12 3a9 9 0 1 0 .01 0M12 7v5l4 2',repeat:'M3 11a9 9 0 1 1 2 7M3 4v7h7'
+}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+icons[k]+'"/></svg>'
+const assets={moon:'../../site/av/moon.png',lan:'../../site/av/lan.png',su:'../../site/av/su.png',minh:'../../site/av/minh.png',truu:'../../site/av/truu.png',lyn:'../../site/av/lyn.png'}
+const full={moon:'../../site/full/moon.webp',lan:'../../site/full/lan.webp',su:'../../site/full/su.webp'}
+const names={moon:'Moon',lan:'Lan',su:'Su',minh:'Minh',truu:'Trung',lyn:'Lynh'}
+const link=(id,t,c='')=>'<a class="'+c+'" href="#'+id+'">'+t+'</a>'
+const btn=(id,t,c='')=>link(id,t,'btn '+c),go=(id,t)=>btn(id,t+icon('right'),'primary')
+const duo=(a,b)=>'<div class="pair">'+a+b+'</div>',row=(a,b)=>'<div class="row">'+a+b+'</div>'
+const card=(s,c='')=>'<section class="card '+c+'">'+s+'</section>',col=s=>'<div class="col">'+s+'</div>'
+const grid=(a,b)=>'<div class="grid">'+a+col(b)+'</div>'
+const tag=t=>'<span class="tag">'+t+'</span>',heading=t=>'<h2>'+t+'</h2>',note=t=>'<p class="notice">'+t+'</p>'
+const text=(id,t)=>link(id,t+icon('next'),'textlink')
+const title=(t,id,l)=>row('<h3>'+t+'</h3>',text(id,l))
+const player=(name,status='',detail='',alias='')=>'<div class="player"><img src="'+assets[name]+'" alt=""><span><b>'+(alias||names[name])+'</b>'+(detail?'<small>'+detail+'</small>':'')+'</span><em>'+status+'</em></div>'
+const score=(name,n,win=false)=>player(name,'<strong class="'+(win?'':'muted')+'">'+n+'</strong>')
+const fair='<div class="lock">'+icon('shield')+'Trang bị chỉ thay đổi ngoại hình.</div>'
+const tabs=x=>'<nav>'+link('home',icon('group')+'Giải nhóm',x?'':'on')+link('cup',icon('cup')+'Cúp cá nhân',x?'on':'')+'</nav>'
+const art=(id,t)=>'<div class="fighter"><img alt="" src="'+full[id]+'"><b>'+names[id]+'<small>'+t+'</small></b></div>'
+const stage=(status,sub,action,rival='lan',title='Cúp cuối tuần')=>'<section class="hero"><div class="heroTop"><span class="flag">'+status+'</span>'+heading(title)+'<p>'+sub+'</p></div><div class="arena">'+art('moon','Bạn')+(rival?'<strong class="versus">VS</strong>'+art(rival,'Đối thủ'):'')+'</div><div class="heroBottom">'+action+'</div></section>'
+const tile=(id,k,t)=>link(id,'<span class="icon">'+icon(k)+'</span>'+t,'tile')
+const shortcuts=duo(tile('create','plus','Tạo nhanh'),tile('join','hash','Nhập mã'))
+const trophy='<svg class="trophy" viewBox="0 0 80 80"><path d="M23 16H8Q7 41 29 39M57 16H72Q73 41 51 39" fill="none" stroke="#ec9c22" stroke-width="6"/><path fill="#ffb316" d="M35 41h10v18l12 5v5H23v-5l12-5z"/><path fill="#ffda44" d="M18 9h44q0 43-22 43T18 9"/><path fill="#ffaf10" d="M40 9h22q0 43-22 43z"/><path fill="#fff5ab" d="M40 15l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1 4-9z"/><path fill="#cc6e05" d="M20 67h40v6H20z"/></svg>'
+const history=card(title('Giải gần đây','history','Xem tất cả')+link('history',player('su',icon('next'),'Su vô địch · 8 người','Cúp sân Bờ Hồ'))+link('standings',player('moon',icon('next'),'Bạn vô địch · 4 người','Giao hữu thứ Bảy')),'history fill')
+const code='<div class="code">PIK247</div>'
+const pages={}
+function page(id,title,back,body,cat=''){pages[id]={title,back,body,cat}}
+page('home','Giải đấu','empty',grid(
+ stage('Đến lượt bạn','Bán kết　·　Đơn　·　Nhanh 11',go('match','Vào trận')),
+ shortcuts+card(row(tag('Đang diễn ra'),'<span class="badge">'+icon('cup')+'4 người</span>')+row('<b>Cúp cuối tuần</b>','<em>Lan đã sẵn sàng</em>')+btn('draw',icon('tree')+'Sơ đồ thi đấu'))+history),'group')
+page('empty','Giải đấu','home',grid(card(trophy+heading('Rủ bạn tranh cúp')+'<p>Tạo giải, gửi mã và cùng nhau thi đấu.</p>'+go('create','Tạo giải nhanh'),'art'),card(tag('Tham gia cùng bạn')+heading('Bạn đã có mã?')+'<p>Nhập 6 ký tự trong lời mời của chủ giải.</p>'+btn('join',icon('hash')+'Nhập mã giải'))+card(tag('Cách chơi')+'<b>01　Chọn luật và mời bạn</b><b>02　Bốc thăm khi đủ người</b><b>03　Thi đấu và nhận cúp</b>'+fair)),'group')
+const config=(alt=false)=>grid(card(tag('Thông tin giải')+'<div class="stack"><small>Tên giải</small><div class="field">Cúp cuối tuần</div></div>'+row('<p>Thể thức</p>','<b>Loại trực tiếp</b>')+row('<p>Số tay vợt</p>','<b>4 người</b>')+row('<p>Kiểu đánh</p>','<b>Đơn</b>')+btn('advanced','Tùy chỉnh nâng cao '+icon('next'),'flexend')),card(heading('Luật tính điểm')+duo(btn('create',(!alt?'✓ ':'')+'Nhanh 11','choice '+(!alt?'selected':'')),btn('standard',(alt?'✓ ':'')+'Chuẩn','choice '+(alt?'selected':'')))+note(alt?'Chỉ bên giao bóng mới có thể ghi điểm.':'Mỗi pha thắng được 1 điểm, kể cả khi đỡ giao bóng.')+fair+'<div class="flexend">'+go(alt?'standardLobby':'waiting','Tạo giải & nhận mã')+'</div>'))
+page('create','Tạo giải nhanh','home',config())
+page('standard','Luật Chuẩn','create',config(true))
+page('advanced','Tùy chỉnh nâng cao','create',grid(card(tag('Chọn mẫu thể thức')+heading('Cúp cuối tuần')+btn('create','Loại trực tiếp · 4 người','selected')+btn('standings','Xem mẫu vòng tròn')+btn('groups','Xem mẫu bảng + loại')),card(tag('Cấu hình minh họa')+row('Kiểu đánh','<b>Đơn</b>')+row('Sân','<b>Công viên</b>')+row('Tự thêm máy','<b>Tắt</b>')+fair+go('create','Về tạo nhanh'))))
+function lobby(wait,guest=false,std=false,long=false){
+ const who=(k,t,d='',a)=>player(k,t,d,a)
+ const list=who('moon','Sẵn sàng','Chủ giải',long?'Nguyễn Hoàng Minh Anh':guest?'Moon':'Moon · Bạn')+who('lan','Sẵn sàng','',guest?'Lan · Bạn':'Lan')+who('su',wait?'<span class="gold">Chưa sẵn sàng</span>':'Sẵn sàng')+(wait?'<div class="player muted">'+icon('plus')+'Còn 1 chỗ trống</div>':who('minh','Sẵn sàng'))
+ return grid(card(tag('Mã tham gia')+code+heading(long?'Giải giao hữu câu lạc bộ cuối tuần tháng Mười Hai':'Cúp cuối tuần')+'<p>Loại trực tiếp · '+(std?'Chuẩn':'Nhanh 11')+'</p>'+(guest?note('Đang chờ Moon bắt đầu giải.'):btn('invite','Chia sẻ lời mời '+icon('share'))),'art'),card(row(heading('Phòng chờ'),'<em>'+(wait?'2':'4')+'/4 sẵn sàng</em>')+'<div class="dots"><i class="yes"></i><i class="yes"></i><i class="'+(wait?'':'yes')+'"></i><i class="'+(wait?'':'yes')+'"></i></div><div>'+list+'</div><div class="flexend">'+(guest?btn('empty','Rời phòng'):wait?btn('lobby','Xem khi đã đủ người'):std?btn('standard','Về cấu hình Chuẩn'):go('draw','Bốc thăm & bắt đầu'))+'</div>'))
+}
+page('waiting','Chờ người chơi','create',lobby(true))
+page('lobby','Phòng chờ','waiting',lobby(false))
+page('standardLobby','Phòng chờ · Chuẩn','standard',lobby(false,false,true))
+page('guest','Phòng chờ khách','join',lobby(false,true))
+page('long','Tên hiển thị dài','waiting',lobby(true,false,false,true))
+page('invite','Lời mời','waiting',grid(card(trophy+heading('Cúp cuối tuần')+code,'art'),card(tag('Nội dung chia sẻ')+note('Vào PIK! chơi Cúp cuối tuần nhé! Chọn Giải đấu → Nhập mã PIK247.')+'<p>Lời mời mẫu chưa được gửi.</p>'+go('join','Xem phía người nhận')+btn('waiting','Về phòng chờ'))))
+page('join','Nhập mã giải','home',grid(card(tag('Mã gồm 6 ký tự')+code+btn('error','Xem trường hợp mã sai')+duo(text('full','Đã đủ người'),text('finished','Đã kết thúc')),'art'),card(tag('Tìm thấy giải')+heading('Cúp cuối tuần')+player('moon','Chủ giải')+row('Số người','3/4')+row('Luật','Nhanh 11')+go('guest','Tham gia với tên Lan'))))
+page('error','Mã không hợp lệ','join',grid(card(tag('Mã đã nhập')+'<div class="code">PIK274</div>'+heading('Không tìm thấy giải'),'art'),card(note('Kiểm tra lại 6 ký tự hoặc xin chủ giải gửi lại liên kết.')+go('join','Nhập lại mã')+btn('home','Về Giải đấu'))))
+const duel=(label,players,extra='')=>card(tag(label)+'<div>'+players+'</div>'+extra)
+page('draw','Sơ đồ thi đấu','home',grid(duel('Bán kết 01 · Đến lượt bạn',player('moon','Bạn')+player('lan','Sẵn sàng'),go('match','Vào trận')+text('bye','Xem mẫu có suất miễn đấu')),card(row(tag('Hai trận bán kết'),tag('Chung kết'))+'<div class="branch"><div class="feeder"><div class="field"><b>Moon <em>–</em></b><b>Lan <em>–</em></b></div><div class="field"><b>Su <em>11</em></b><b>Minh <span>8</span></b></div></div><div class="field terminal"><b class="muted">Chờ đối thủ</b><b>Su</b></div></div><p>Su chờ người thắng trận 01.</p>'+btn('final','Xem chung kết mẫu'))))
+page('bye','Suất miễn đấu','draw',grid(duel('Bán kết 01',player('lan','')+player('su',''),'<p>Trận đang diễn ra</p>'),card(tag('Bán kết 02')+player('moon','Miễn đấu')+note('Bạn vào thẳng chung kết và chờ người thắng trận Lan gặp Su.')+btn('final','Xem chung kết'))))
+function standings(group){
+ const t='<table><thead><tr><th>#</th><th>Tay vợt</th><th>Trận</th><th>Thắng</th><th>+/−</th></tr></thead><tbody>'+[['Moon',3,'+13'],['Lan',2,'+5'],['Su',1,'−6'],['Minh',0,'−12']].map(([name,w,d],i)=>'<tr><td>'+(i+1)+'</td><td><b>'+(i?name:'<em>Moon</em>')+'</b></td><td>3</td><td>'+w+'</td><td>'+d+'</td></tr>').join('')+'</tbody></table>'
+ return grid(card(tag(group?'Bảng A · 4 tay vợt':'Vòng tròn · 6/6 trận')+heading(group?'Kết quả vòng bảng':'Giao hữu thứ Bảy')+t+'<p>+/− là hiệu số điểm ghi được và điểm bị ghi.</p>'),card(tag(group?'Vào bán kết':'Xếp hạng cuối')+player('moon','Hạng 1')+player('lan','Hạng 2')+note(group?'Hai tay vợt đứng đầu bảng A gặp hai tay vợt đứng đầu bảng B ở bán kết.':'Moon vô địch với 3 trận thắng.')+btn('advanced','Xem các thể thức')))
+}
+page('standings','Bảng xếp hạng','history',standings(false))
+page('groups','Bảng + loại','advanced',standings(true))
+page('match','Trước trận','home',grid(stage('Đã kết nối','Bán kết　·　Nhanh 11',fair),card(tag('Thông tin trận')+heading('Sân Công viên')+row('Kiểu đánh','<b>Đơn</b>')+row('Đối thủ','<em>Lan đã sẵn sàng</em>')+note('Bản thiết kế dừng trước khi vào sân. Chọn tình huống để xem màn tiếp theo.')+go('final','Sau khi thắng bán kết')+btn('lost','Mất kết nối')+text('forfeit','Xem xác nhận bỏ cuộc'))))
+page('final','Chung kết','draw',grid(stage('Tranh cúp','Chung kết　·　Nhanh 11',go('win','Xem kết quả mẫu'),'su'),duel('Bán kết 01',score('moon',11,true)+score('lan',7))+duel('Bán kết 02',score('su',11,true)+score('minh',8))))
+page('lost','Mất kết nối','match',grid(card(tag('Đang kết nối lại')+heading('Moon　6 – 4　Lan')+'<p>Mốc đã lưu · Moon giao bóng</p>','art'),card(heading('Trận tạm dừng')+note('Khi kết nối lại, hai bên tiếp tục từ mốc đã xác nhận.')+go('match','Xem khi đã kết nối')+btn('dispute','Hai máy báo khác nhau'))))
+page('dispute','Chờ xác nhận','lost',grid(duel('Chưa chốt kết quả',player('moon','Chủ giải')+player('lan','Đối thủ'),note('Hai máy gửi tỷ số khác nhau. Nhánh này đang tạm dừng.')),card(heading('Cần đối chiếu tỷ số')+'<p>Moon là chủ giải và cũng đang thi đấu. Cần hai bên cùng xác nhận hoặc một người trung lập xử lý.</p>'+btn('draw','Về sơ đồ thi đấu'))))
+page('win','Kết quả giải','final',grid(stage('Vô địch','Thắng cả hai trận',go('create','Tái đấu nhóm cũ'),null),duel('Chung kết',score('moon',11,true)+score('su',9))+duel('Bán kết',score('moon',11,true)+score('lan',7))+btn('home','Về Giải đấu')))
+page('history','Giải gần đây','home',grid(card(tag('Cúp sân Bờ Hồ')+player('su','Vô địch','8 người · Loại trực tiếp')+note('Su thắng Lan 11 – 8 ở chung kết.')+btn('create','Tái đấu nhóm cũ')),card(tag('Giao hữu thứ Bảy')+player('moon','Vô địch','4 người · Vòng tròn')+btn('standings','Bảng xếp hạng'))))
+page('cup','Giải đấu','home',grid(card(trophy+tag('Đánh đôi · Tứ kết')+heading('Cúp Vừa')+go('cupdetail','Tiếp tục cúp'),'art'),card(heading('Cúp cá nhân')+row('<b>Dễ</b>','<em>Đã vô địch</em>')+row('<b>Vừa</b>','<em>Đang chơi</em>')+row('<b>Khó</b>','<p>Chưa vô địch</p>')+note('Vô địch Cúp Khó để mở mức Pro.'))),'cup')
+page('cupdetail','Cúp Vừa','cup',grid(card(trophy+heading('Tứ kết · Đánh đôi'),'art'),card(tag('Tiến trình đã lưu')+heading('Tiếp tục cúp')+'<p>Bản mẫu dừng tại điểm chuyển sang màn hình Cúp hiện có.</p>'+btn('cup','Về Cúp cá nhân'))))
+page('full','Giải đã đủ người','join',grid(card(tag('Đã khóa đăng ký')+heading('Cúp cuối tuần')+code,'art'),card(player('moon','Chủ giải')+note('Đã đủ 4 người. Bạn có thể hỏi Moon về giải tiếp theo hoặc tự tạo giải mới.')+btn('join','Nhập mã khác')+go('create','Tạo nhanh'))))
+page('finished','Giải đã kết thúc','join',grid(card(trophy+heading('Cúp cuối tuần')+'<p>Moon vô địch · 4 tay vợt</p>','art'),card(note('Giải này đã kết thúc. Bạn vẫn có thể xem kết quả các trận.')+go('win','Xem kết quả')+btn('join','Nhập mã khác'))))
+page('forfeit','Rời trận đấu','match',grid(card(tag('Bán kết')+heading('Moon　6 – 4　Lan')+'<p>Trận đang diễn ra</p>','art'),card(heading('Bạn muốn bỏ cuộc?')+note('Nếu rời trận, bạn sẽ bị xử thua dù đang dẫn điểm. Tỷ số hiện tại được giữ lại.')+go('match','Tiếp tục trận')+btn('draw','Xem lại sơ đồ'))))
+const app=document.querySelector('#app')
+function render(key=location.hash.slice(1)){
+ const menu=key==='menu'
+ const state=menu?{title:'Các màn hình mẫu',back:'home',body:'<div class="menu">'+Object.entries(pages).map(([id,p],i)=>btn(id,'<em>'+String(i+1).padStart(2,'0')+'</em> '+(id==='empty'?'Sảnh trống':id==='home'?'Sảnh có trận':id==='cup'?'Cúp cá nhân':p.title))).join('')+'</div>'}:Object.hasOwn(pages,key)?pages[key]:pages.home
+ const header='<header><div class="heading"><a class="circle" aria-label="Quay lại" href="#'+state.back+'">'+icon('back')+'</a><strong class="logo">PIK!</strong><h1>'+state.title+'</h1></div><div class="who"><span><b>'+((key==='guest'||key==='join')?'Lan':'Moon')+'</b></span><img src="'+((key==='guest'||key==='join')?assets.lan:assets.moon)+'" alt=""></div></header>'
+ app.innerHTML=header+(state.cat?tabs(state.cat==='cup'):'')+state.body+'<footer><span>PIK!　/　Bản mẫu 02</span>'+link(menu?'home':'menu',icon('grid')+(menu?'Về Giải đấu':Object.keys(pages).length+' màn hình'))+'</footer>'
+ window.scrollTo(0,0)
+ document.title='PIK! · '+state.title+' · Mẫu 02'
+}
+render()
+window.addEventListener('hashchange',()=>render())
+</script></html>
