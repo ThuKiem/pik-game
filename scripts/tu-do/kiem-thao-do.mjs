@@ -1,4 +1,4 @@
-// Kích đúp ô bên nhân vật trong Tủ đồ thì tháo món đó; bấm một lần chỉ mở đúng loại như cũ. Đồ mặc định thì đứng yên.
+// Kích đúp ô bên nhân vật trong Tủ đồ thì tháo món đó; bấm một lần chỉ mở đúng loại như cũ. Tháo được mọi ô, kể cả đồ mặc định.
 // Dùng: node scripts/tu-do/kiem-thao-do.mjs [thư mục chụp]
 import assert from 'node:assert/strict';
 import { launch, openGame, fakeServer } from './gia-lap.mjs';
@@ -29,13 +29,32 @@ try {
       await dup('bong'); assert.equal((await mang()).sh.vet, undefined); assert.match(await ten('bong'), /Bóng phát sáng/);
       await dup('ao'); assert.equal((await mang()).ao, undefined); assert.match(await ten('ao'), /Bộ Basic/);
     }
-    await dup('vot'); assert.equal((await mang()).vot, 'vot-go');
+    const trong = f => o(f).evaluate(e => e.classList.contains('trong'));
+    await dup('vot'); assert.equal((await mang()).vot, null); assert.ok(await trong('vot'));
     for (const f of ['giay', 'tay', 'vo']) { await dup(f); assert.equal((await mang())[f], null, f); assert.ok(await o(f).evaluate(e => e.classList.contains('trong')), f + ': ô chưa trống'); }
     if (out) await p.screenshot({ path: `${out}/thao-${size[0]}.png` });
     await o('kinh').focus(); await p.keyboard.press('Delete'); await p.waitForTimeout(500); assert.equal((await mang()).kinh, null);
-    // Đồ mặc định và ô trống: kích đúp không đổi gì, tải lại trang vẫn nhớ.
-    const het = await mang(); for (const f of ['vot', 'bong', 'ao', 'tay', 'loi']) await dup(f);
-    assert.deepEqual(await mang(), het); await p.reload(); await p.waitForTimeout(1500); assert.deepEqual(await mang(), het);
+    // Đồ mặc định cũng tháo được: Bóng phát sáng, Bộ Basic. Lối chơi về ban đầu.
+    await dup('bong'); assert.ok(await trong('bong')); await dup('ao'); assert.ok(await trong('ao'));
+    await p.evaluate(() => window.__pik.lc.save({ playstyle: 'banger', paddle: 'power' }, 'lan')); await dup('loi');
+    assert.deepEqual(await p.evaluate(() => { const b = window.__pik.lc.build('lan'); return [b.playstyle, b.paddle]; }), ['allcourt', 'balanced']);
+    assert.deepEqual(await p.evaluate(() => window.__pik.items.eqIds()), []);
+    if (out) await p.screenshot({ path: `${out}/thao-het-${size[0]}.png` });
+    // Ô đã trống: kích đúp không đổi gì. Tải lại trang vẫn nhớ, vào trận vẫn có vợt.
+    const het = await mang(); for (const f of ['vot', 'bong', 'ao', 'tay']) await dup(f);
+    assert.deepEqual(await mang(), het); await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => document.querySelector('#hWal').click()); await p.locator('.wd-grid').waitFor(); await p.waitForTimeout(700);
+    for (const f of ['vot', 'bong', 'giay', 'ao', 'tay', 'vo', 'kinh']) assert.ok(await trong(f), f + ': tải lại thì đồ hiện lại');
+    // Mặc lại đồ mặc định bằng thẻ trong lưới.
+    await o('ao').click(); await p.waitForTimeout(700); await p.locator('.wd-grid [data-id=bo-basic]').click(); assert.match(await ten('ao'), /Bộ Basic/);
+    await o('vot').click(); await p.locator('.wd-grid [data-id=vot-go]').click(); assert.match(await ten('vot'), /Vợt gỗ/);
+    await o('bong').click(); await p.locator('.wd-grid [data-id=bong-sang]').click(); assert.match(await ten('bong'), /Bóng phát sáng/);
+    await dup('vot'); await dup('bong'); await dup('ao');
+    if (size[0] === 780) {
+      await p.evaluate(() => { document.querySelector('#lkBack').click(); document.querySelector('#bQuick').click(); });
+      await p.waitForFunction(() => !document.querySelector('#hud').hidden && document.querySelector('#load')?.hidden !== false, null, { timeout: 90000 }); await p.waitForTimeout(2500);
+      const g = await p.evaluate(() => ({ glow: !!window.__pik.items.S8.glow, do: !!window.__pik.items.dressOf() })); console.log('vào trận', JSON.stringify(g)); assert.equal(g.glow, false);
+      if (out) await p.screenshot({ path: `${out}/thao-tran.png` });
+    }
     assert.deepEqual(t.errs, []); await t.context.close(); console.log(size.join('x'), uid ? 'tài khoản' : 'khách', 'OK');
   }
   console.log('Kích đúp ô để tháo: OK');
