@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: 'app/android/**/*.gradle*' } # nhiều việc cùng dựng APK, đỡ bị Maven chặn vì tải dồn dập
       - name: Dựng hai APK cùng khóa thử, mã bản 1 và mã bản hiện tại
         if: matrix.viec != 'xoay-chrome'
         working-directory: app

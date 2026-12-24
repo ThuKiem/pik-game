@@ -43,12 +43,12 @@ let may;
 if (kieu === 'chrome') {
   const GOC = path.resolve('site'), LOAI = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', wasm: 'application/wasm', glb: 'model/gltf-binary' };
   may = http.createServer((q, r) => { let f = path.join(GOC, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(GOC)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': LOAI[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8099);
-  adb('reverse', 'tcp:8099', 'tcp:8099'); sh('pm', 'clear', GOI); try { sh('pm', 'grant', GOI, 'android.permission.POST_NOTIFICATIONS'); } catch {} sh('am', 'set-debug-app', '--persistent', GOI); sh(`echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-notifications --remote-allow-origins=*' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
+  adb('reverse', 'tcp:8099', 'tcp:8099'); try { sh('pm', 'grant', GOI, 'android.permission.POST_NOTIFICATIONS'); } catch {} sh('am', 'set-debug-app', '--persistent', GOI); sh(`echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-notifications --remote-allow-origins=*' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
 }
 sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
 const mo = () => { sh('am', 'force-stop', GOI); kieu === 'apk' ? sh('am', 'start', '-W', '-n', GOI + '/.MainActivity') : sh('am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:8099/', '-n', GOI + '/com.google.android.apps.chrome.Main'); };
 try {
-  mo(); try { await noi(); } catch (e) { anh('khong-noi'); throw e; } await cho(`!!document.querySelector('#load')`, 120000); const ban = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]'), API = sh('getprop', 'ro.build.version.sdk');
+  mo(); try { await noi(60000); } catch { anh('khong-noi'); mo(); await noi(); } // Chrome lần đầu có thể tự khởi động lại await cho(`!!document.querySelector('#load')`, 120000); const ban = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]'), API = sh('getprop', 'ro.build.version.sdk');
   kq.unshift(`Nút xoay, ${kieu === 'apk' ? 'APK (WebView ' : 'Chrome ('}${ban}), API ${API}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
   if (await js('!!window.PIK_MAY_CU')) { loiTrang.length = 0; console.log('bỏ qua: trình duyệt quá cũ', ban); kq.push('| Trình duyệt quá cũ, game không chạy | bỏ qua | |'); }
   else for (const tuXoay of ['1', '0']) {
