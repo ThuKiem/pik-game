@@ -3,9 +3,9 @@
 Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến độ và ghi chú lên GitHub để AI khác tiếp quản. Chưa gộp hay phát hành. Không cập nhật appVer cho đến khi có số PR.
 
 ## Đã làm
-- Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Bấm một ô phụ kiện rồi chọn món để thay đúng ô. Món đang dùng có thể nhấn để tháo.
-- Băng tay Sóng, Vớ Sóng và Vệt bóng Sao có sẵn. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
-- Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng.
+- Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Bấm một ô phụ kiện rồi chọn món để thay đúng ô. Món đang dùng có thể nhấn để tháo.
+- Bộ Sóng và Vệt bóng Sao có sẵn. Chỉ giữ hai ô phụ kiện cũ đầu tiên, món thứ ba vẫn trong kho. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
+- Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng. Ba bộ Sao, Sét và Lửa có cùng chỉ số với bộ Sóng, mỗi bộ ba món mua lẻ 15 Sao/món. Mua đủ sẽ có nút mặc bộ. Có thể phối lẻ, không thưởng thêm khi đủ bộ.
 - site/chi-so-do.mjs dùng chung cho Cửa hàng, Tủ đồ và trận gặp máy. Mỗi món 1–2 điểm phần trăm. Chặn 2% mỗi chỉ số, nếu vượt tổng 5% thì giảm theo tỷ lệ và làm tròn xuống đến 0,01%. Áo, bộ đồ, biểu cảm không cộng. Giày và vợt được tính là trang bị. Quyền đồ ngoại hình kiểm tra lại khi vào trận qua matchAll. Chế độ đấu người, luyện tập, xem máy, đấu công bằng không cộng chỉ số vật phẩm.
 
 ## Kiểm tra
@@ -15,3 +15,6 @@ Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến đ
 - node scripts/tu-do/kiem-giao-dien.mjs <thư mục ảnh> kiểm chức năng 28/28 và kích thước 60/60 trước khi đổi biểu tượng vớ. Đã đạt.
 - node --test src/chi-so-do.test.mjs src/game.test.cjs src/wardrobe*.test.mjs src/tu-do-sport.test.mjs kiểm 3.125 tổ hợp và hồi quy.
 - Đang chạy mô phỏng cặp trận và kiểm tra lại ngoại tuyến. Chưa kiểm tài khoản thật hay đấu người trực tiếp.
+
+## Trước khi phát hành
+Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql cho bảng giá 9 món khi được phép triển khai. Chưa chạy trên máy chủ. Không dùng tài khoản thật trong kiểm thử.

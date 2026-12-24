@@ -265,3 +265,16 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
  #tools :is(input,select){min-height:36px;padding:2px 6px;font-size:12px}
  #tools input{font-size:16px}
 }
+
+#gearArt:not([hidden]){
+ position:absolute;inset:7% 4%;display:flex;justify-content:center;align-items:center;gap:3%;
+}
+#gearArt strong{
+ position:absolute;top:0;background:#11294ae8;color:white;border-radius:16px;
+ font:700 13px/1.6 "Be Vietnam Pro",sans-serif;padding:2px 12px;
+}
+#gearArt strong~img{
+ width:28%;height:67%;margin-top:6%;object-fit:contain;background:#fffbeced;border-radius:16px;
+ border:2px solid #fff8;box-sizing:border-box;padding:1.5%;box-shadow:0 4px 10px #10233b55;
+}
+#gearArt strong~img.picked{border:3px solid #bafb37;box-shadow:0 0 0 2px #12345e;transform:scale(1.07)}

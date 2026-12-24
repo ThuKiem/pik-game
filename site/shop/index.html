@@ -16,7 +16,7 @@
  <section>
   <aside>
    <div class="preview-stage">
-    <img id="gearArt" hidden alt="" style="position:absolute;inset:12%;width:76%;height:76%;object-fit:contain">
+    <div id="gearArt" hidden></div>
     <canvas id="fitArt" role="img"></canvas>
     <button id="untry" type="button" aria-label="Bỏ thử" title="Bỏ thử"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
    </div>
@@ -135,7 +135,8 @@ function showGear(item){
  const b=el('#buyBtn'),info=el('#info'),ok=el('#confirmYes');
  el('#prog').hidden=true;
  info.textContent=benefit(item)?'Đấu máy · '+benefit(item):'Chỉ đổi hình';
- b.disabled=!item.price||buyingGear||offline;
+ if(item.t==='kinh')info.textContent+=' · Kính không hiện trên nhân vật';
+ b.disabled=!item.price||buyingGear||shop.state.buying||quoting||offline;
  b.textContent=item.price?'Đổi '+fmt(item.price):item.how;
  b.onclick=()=>{
   if(b.disabled)return;
@@ -146,10 +147,10 @@ function showGear(item){
  if(!confirming)return;
  el('#confirmText').textContent='Đổi '+fmt(item.price)+' lấy '+item.name+' vĩnh viễn?';
  el('#confirmNo').onclick=()=>{clearConfirm();render()};
- ok.disabled=el('#confirmNo').disabled=buyingGear;
+ ok.disabled=buyingGear||offline;el('#confirmNo').disabled=buyingGear;
  ok.textContent=buyingGear?'Đang đổi…':'Xác nhận';
  ok.onclick=async()=>{
-  if(buyingGear)return;
+  if(buyingGear||offline||shop.state.buying)return;
   buyingGear=true;render();
   try{
    const r=await api.buyGear(item.id);
@@ -181,13 +182,13 @@ function render(){
  const now=shop.serverNow(),deals=getDeals(),inv=shop.state.inventory,items=getList();
  const logged=isLoggedIn();
  el('#bal').toggleAttribute('data-wallet',logged);el('#bal').toggleAttribute('data-sao',logged);
- el('#bal').textContent=tab===gearTab?fmt(api.gearBalance()):logged?offline?'…':Number(shop.state.stars||0).toLocaleString('vi-VN'):'Xem thử';
+ el('#bal').textContent=tab===gearTab?(offline?'…':logged?Number(api.gearBalance()).toLocaleString('vi-VN'):fmt(api.gearBalance())):logged?offline?'…':Number(shop.state.stars||0).toLocaleString('vi-VN'):'Xem thử';
 
  let selected=items.find(i=>i.id===selectedId)||items[0]||null;
  if(selected)selectedId=selected.id;
 
  for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
- tabLabels.forEach((name,i)=>btn('nav',name,tab===i,()=>{tab=i;kind=state='all';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0}));
+ tabLabels.forEach((name,i)=>btn('nav',name,tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0}));
 
  keepView();
  el('#gearArt').hidden=!selected?.gear;
@@ -210,7 +211,16 @@ function render(){
 
  if(selected.gear){
   renderLocker();el('h2').textContent=selected.name;
-  el('#gearArt').src=selected.src;el('#gearArt').alt=selected.name;
+  const stage=el('#gearArt');stage.replaceChildren();
+  if(selected.kit){
+   const label=document.createElement('strong');label.textContent='Bộ '+selected.kit+' · Mua lẻ từng món';stage.append(label);
+   for(const part of ['bang','vo','kinh']){
+    const img=document.createElement('img');
+    img.src=selected.src.replace(selected.part+'-',part+'-');
+    img.classList.toggle('picked',selected.part===part);
+    img.alt=part==='bang'?'Băng tay':part==='vo'?'Vớ':'Kính';stage.append(img)
+   }
+  }else art(stage,selected);
   current=null;el('#untry').hidden=true;showGear(selected);
  }else{
  const entry=inv[selected.id]||null;
@@ -263,7 +273,7 @@ function render(){
  }else if(offline){
   buyBtn.disabled=true;
   buyBtn.textContent='Cần có mạng để thuê hoặc mua';
- }else if(shop.state.buying||quoting){
+ }else if(buyingGear||shop.state.buying||quoting){
   buyBtn.disabled=true;
   buyBtn.textContent=shop.state.buying?'Đang xử lý giao dịch…':'Đang lấy báo giá máy chủ…';
  }else if(!previewQ){
