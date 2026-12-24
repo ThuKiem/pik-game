@@ -15,6 +15,8 @@ Mọi tiếng tạo bằng công thức trong `site/am-thanh.mjs`, ngay trên m�
 
 - Không có nhạc: không nhạc nền ở các màn, không nhạc chào sân (Trung chốt 24/12/2026). Chỉ còn tiếng báo thắng, thua ngắn dưới 2 giây.
 - Sân Công viên và Cipu không có khán đài: chỉ vài người vỗ tay (`khan:{nguoi:n}`), không dùng tệp vỗ tay đông.
+- Chỉ sân Đà Nẵng có tiếng sóng. Nền sân khác phải đều, không nhấp nhô chậm, vì nghe sẽ nhầm thành sóng (Trung 25/12/2026). `src/game.test.cjs` kiểm việc này.
+- Nền mọi sân giữ nhỏ, khoảng −32 đến −37 LUFS. Công viên và Nhà thi đấu nhỏ nhất.
 - `am-thanh.mjs` không đọc DOM và không sửa trạng thái trận. `index.html` chỉ gọi `snd`, `sfx`, `crowd`, `amNhip`, `amPha`, `amBuoc`.
 - Mọi tiếng đi qua một bộ chặn đỉnh, đầu ra không vượt 0,97.
 - Hai công tắc: Âm thanh (tất cả), Khán giả và khung cảnh.
