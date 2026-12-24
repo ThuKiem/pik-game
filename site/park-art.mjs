@@ -1,5 +1,5 @@
 // Công viên · đơn vị mét, gốc ở giữa lưới. Không dùng bộ số ngẫu nhiên của trận.
-export function parkArt(T, { W, L, box, std, cheer }) {
+export function parkArt(T, { W, L, box, std }) {
   let seed = 67331;
   const rand = () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296;
   const g = new T.Group();
@@ -147,69 +147,6 @@ export function parkArt(T, { W, L, box, std, cheer }) {
     }
   }
   for(let i=0;i<15;i++) crown(i*2.5-17,3.6+rand(),-20,6,rand()*.4,leaves[i%2]);
-  // Khán đài gỗ hai tầng. Để trống trục nhìn giữa sân.
-  const wood=std(0x93704b),iron=std(0x304447);
-  const fanMap=new T.TextureLoader().load('san/park-fans.webp');
-  fanMap.colorSpace=T.SRGBColorSpace;fanMap.anisotropy=8;
-  const seats=[0xdce3e7,0xb7c6cc].map(color=>new T.MeshBasicMaterial({
-    map:fanMap,side:T.DoubleSide,alphaTest:.46,color
-  }));
-  // Mỗi phần tư ảnh là một nhóm riêng. Chừa lối đi, xếp lệch hàng sau.
-  const people=[];
-  function stand(x,z,ry,layout){
-    const group=new T.Group();group.position.set(x,0,z);group.rotation.y=ry;g.add(group);
-    const length=ry?7.6:5.6;
-    shadow(x,z,ry?2:length*.76,ry?length*.76:2,.62);
-    layout.forEach((arr,row)=>{
-      const y=.48+row*.48, depth=-row*.94;
-      box(group,length,.10,.49,wood,0,y,depth);
-      box(group,length,.09,.91,iron,0,y-.43,depth+.23);
-      for(const u of [-.45,0,.45])box(group,.08,y,.42,iron,u*length,y/2,depth);
-      arr.forEach((id,i)=>{
-        if(id<0)return;
-        const h=1.54+rand()*.12;
-        const geo=new T.PlaneGeometry(h*.75,h);
-        const uv=geo.attributes.uv;
-        for(let j=0;j<uv.count;j++)uv.setX(j,(id+(x<0?1-uv.getX(j):uv.getX(j)))/4);
-        const pair=new T.Mesh(geo,seats[row]);
-        pair.position.set(length*((i+.5)/arr.length-.5),y+.26,depth+.24);
-        pair.rotation.order='YXZ';
-        pair.rotation.set(-.22,-ry*.39+(rand()-.5)*.14,0);
-        pair.userData.sway={ax:'z',ph:rand()*6.28,sp:1+rand(),amp:.009};
-        group.add(pair);
-        people.push([pair,y+.26,rand()*6.28]);
-      });
-    });
-  }
-  stand(-4.5,-L/2-5.12,0,[[0,1,3,2],[2,-1,0]]);
-  stand(4.5,-L/2-5.12,0,[[3,2,-1,0],[1,0,3]]);
-  stand(-W/2-6,-4.6,Math.PI/2,[[1,0,2,3,-1],[3,2,-1,1,0]]);
-  stand(W/2+6,-4.6,-Math.PI/2,[[2,3,1,-1,0],[0,-1,2,3,1]]);
-  g.userData.crowd=t=>{
-    const lift=cheer();
-    for(const [pair,y,phase] of people)
-      pair.position.y=y+lift*.065*Math.abs(Math.sin(7*t+phase));
-  };
-  // Bảng quảng cáo nghiêng ngoài biên.
-  const brand=surface(512,128);
-  const bg=brand.createLinearGradient(0,0,512,128);
-  bg.addColorStop(0,'#139b8a');bg.addColorStop(1,'#123463');
-  brand.fillStyle=bg;brand.fillRect(0,0,512,128);
-  brand.fillStyle='#ffffff24';brand.beginPath();brand.moveTo(0,0);brand.lineTo(126,0);brand.lineTo(56,128);brand.lineTo(0,128);brand.fill();
-  brand.fillStyle='#f2f9ed';brand.font='italic 900 94px Arial, sans-serif';brand.fillText('PIK!',150,99);
-  oval(brand,390,63,35,35,'#d1ff5e');
-  for(let i=0;i<7;i++)oval(brand,390+(i?22:0)*Math.cos(i*Math.PI/3),63+(i?22:0)*Math.sin(i*Math.PI/3),5,5,'#175b58');
-  const ad=new T.MeshBasicMaterial({map:texture(brand)});
-  function board(x,z,ry){
-    const o=new T.Group();o.position.set(x,.32,z);o.rotation.y=ry;g.add(o);
-    box(o,2.35,.66,.08,iron,0,0,0).rotation.x=-.27;
-    const face=new T.Mesh(new T.PlaneGeometry(2.3,.61),ad);face.rotation.x=-.27;face.position.z=.046;o.add(face);
-    shadow(x,z,ry?.62:1.8,ry?1.68:.48,.62);
-  }
-  for(const sign of [-1,1]){
-    for(const z of [-8,-4.65,-1.3,2.05])board(sign*6.7,z,-sign*Math.PI/2);
-    board(sign*3.1,-L/2-3.59,0);
-  }
   // Làm mềm rìa lớp bóng ở các góc máy cao.
   shade.resetTransform();
   shade.globalCompositeOperation='destination-in';

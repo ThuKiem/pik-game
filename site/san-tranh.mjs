@@ -21,7 +21,7 @@ export const KHUNG = {
 export const BO_DAY = {
   'ha-noi-back-ngang': .0275, 'singapore-back-ngang': .0275, 'tokyo-back-ngang': .0275, 'paris-back-ngang': .0275,
   'da-nang-back-ngang': .0275, 'tp-hcm-back-ngang': .0275, 'new-york-back-ngang': .0275,
-  'cong-vien-close-doc': .0075, 'ha-noi-close-doc': .0075, 'singapore-close-doc': .0075, 'tokyo-close-doc': .0075, 'tp-hcm-close-ngang': .004,
+  'ha-noi-close-doc': .0075, 'singapore-close-doc': .0075, 'tokyo-close-doc': .0075, 'tp-hcm-close-ngang': .004,
 };
 // Bề cao dải mặt sân dùng để nối (tỷ lệ chiều cao tranh): đủ ngắn để không chạm vạch cuối sân.
 const DAI_NOI = .085;
