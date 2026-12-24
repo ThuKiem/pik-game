@@ -3,8 +3,6 @@
 name: Đo Dấu ấn
 on:
   workflow_dispatch:
-  pull_request:
-    paths: ['scripts/tu-do/can-bang-dau-an.mjs', '.github/workflows/mo-phong-dau-an.yml']
 permissions:
   contents: read
 concurrency:

@@ -26,7 +26,7 @@ try {
     if (k !== KEYS[0]) { await page.evaluate(() => document.querySelector('#hNextCh').click()); }
     const dang = await page.evaluate(() => document.querySelector('#hHero').textContent);
     await page.waitForTimeout(900);
-    const r = await so(page, { bong: 'bong-sang', ...DO });
+    const r = await so(page, DO);
     console.log(dang, JSON.stringify(r));
     assert.ok(r.blob && r.khoAnh); assert.equal(r.saiTuDo, 0, r.k + ': sảnh khác Tủ đồ'); assert.ok(r.khacGoc > 5000, r.k + ': chưa mặc đồ');
     if (out) await page.screenshot({ path: `${out}/sanh-${r.k}.png` });
@@ -40,7 +40,7 @@ try {
     return truoc !== document.querySelector('#hBig').src;
   });
   assert.ok(doi, 'đổi đồ xong sảnh không đổi');
-  assert.equal((await so(page, { bong: 'bong-sang', vot: DO.vot })).saiTuDo, 0, 'cởi bộ xong sảnh còn mặc bộ cũ');
+  assert.equal((await so(page, { vot: DO.vot })).saiTuDo, 0, 'cởi bộ xong sảnh còn mặc bộ cũ');
   assert.deepEqual(errs, []); await context.close();
   // Nút tích: mặc định không tích, sảnh dùng tranh gốc. Tích trong Tủ đồ thì sảnh đổi, tải lại trang vẫn nhớ, bỏ tích thì về như cũ.
   for (const size of [[780, 360], [320, 568], [568, 320], [390, 844]]) {
@@ -53,8 +53,8 @@ try {
     const o = await nut.evaluate(e => { const b = e.getBoundingClientRect(), t = e.querySelector('b'), s = e.querySelector('small'), h = e.closest('.lk-hero').getBoundingClientRect(); return { cao: b.height, trong: b.left >= h.left && b.right <= h.right && b.bottom <= h.bottom + 1, ten: t.textContent, cat: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, dong: s.textContent, catDong: s.scrollWidth > s.clientWidth + 1 }; });
     console.log(size.join('x'), JSON.stringify(o)); assert.ok(o.cao >= 44 && o.trong && !o.cat && !o.catDong);
     await nut.click(); assert.equal(await nut.getAttribute('aria-checked'), 'true'); if (out) await P.screenshot({ path: `${out}/tich-${size[0]}.png` });
-    await P.evaluate(() => document.querySelector('#lkBack').click()); await cho(P, 'lan'); assert.equal((await so(P, { bong: 'bong-sang', ...DO })).saiTuDo, 0);
-    await P.reload(); await cho(P, 'lan'); await P.waitForTimeout(1200); assert.equal((await so(P, { bong: 'bong-sang', ...DO })).saiTuDo, 0, 'tải lại trang thì quên nút tích');
+    await P.evaluate(() => document.querySelector('#lkBack').click()); await cho(P, 'lan'); assert.equal((await so(P, DO)).saiTuDo, 0);
+    await P.reload(); await cho(P, 'lan'); await P.waitForTimeout(1200); assert.equal((await so(P, DO)).saiTuDo, 0, 'tải lại trang thì quên nút tích');
     await vaoTu(); await nut.click(); await P.evaluate(() => document.querySelector('#lkBack').click()); await P.waitForTimeout(700); assert.equal(await anh(), 'full/lan.webp', 'bỏ tích mà sảnh chưa về tranh gốc');
     assert.deepEqual(t.errs, []); await t.context.close();
   }
@@ -63,7 +63,7 @@ try {
     const m = fakeServer(); m.give('thu-a', DO.bo, { expiresAt: Date.now() - NGAY });
     const t = await openGame(env, m, { uid, size: [390, 844], prefs: { me: 'moon', sanhDo: true }, seed });
     await cho(t.page, 'moon'); await t.page.waitForTimeout(1500);
-    assert.equal((await so(t.page, { bong: 'bong-sang', vot: 'vot-go' })).saiTuDo, 0, ten + ': vẫn mặc đồ không được dùng');
+    assert.equal((await so(t.page, { vot: 'vot-go' })).saiTuDo, 0, ten + ': vẫn mặc đồ không được dùng');
     if (out) await t.page.screenshot({ path: `${out}/sanh-${uid ? 'hethan' : 'khach'}.png` });
     assert.deepEqual(t.errs, []); await t.context.close();
   }
