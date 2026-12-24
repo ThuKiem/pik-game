@@ -30,6 +30,29 @@ Bán luôn như đợt 1, mỗi mùa chỉ hiện trên Cửa hàng từ ngày m
 
 Phong cách do Trung chốt 24–25/12/2026: phá cách nhưng hài hòa. Mỗi bộ chỉ hai hoặc ba màu trầm cùng tông, một họa tiết lớn đặt lệch, nhiều khoảng trống, vải lì. Không sọc, không kim tuyến, không nhân vật hoạt hình.
 
+## Món đợt 5: Xuân, Hè, Trung Thu, Halloween
+
+Bán luôn như các mùa trước, mỗi mùa chỉ hiện trên Cửa hàng từ ngày mở.
+
+| Mùa | Mở (0 giờ, giờ Việt Nam) | Món | Loại | Chỉ số | Họa tiết |
+|---|---|---|---|---|---|
+| Xuân | 1/3/2027 | Bộ Cúc Dại | Trang phục | không | một bông cúc lớn mọc từ gấu áo |
+| Xuân | | Vợt Cánh Bướm | Vợt | Khoảng Chuẩn +1%, Phản xạ vô lê +1% | một cánh bướm cắt ở viền |
+| Xuân | | Vớ Hoa Cúc | Vớ, tặng | Tốc độ +1% | |
+| Hè | 1/6/2027 | Bộ Nắng Biển | Trang phục | không | bãi biển nhìn từ trên cao, một chiếc dù nhỏ |
+| Hè | | Vợt Dưa Hấu | Vợt | Lực +1%, Tầm với +1% | một miếng dưa cắt ở viền |
+| Hè | | Bóng Dưa Hấu | Bóng, tặng | Khoảng Chuẩn +1% | |
+| Trung Thu | 1/9/2027 | Bộ Trăng Rằm | Trang phục | không | trăng tròn lớn, một dải mây |
+| Trung Thu | | Vợt Đèn Ông Sao | Vợt | Khoảng Chuẩn +1%, Tầm với +1% | đèn ông sao giấy ngà |
+| Trung Thu | | Băng tay Thỏ Ngọc | Băng tay, tặng | Phản xạ vô lê +1% | |
+| Halloween | 15/10/2027 | Bộ Đồng Bí | Trang phục | không | một quả bí và dây leo, không khắc mặt |
+| Halloween | | Vợt Bí Ngô | Vợt | Lực +1%, Phản xạ vô lê +1% | mạng nhện ở một góc |
+| Halloween | | Vớ Phù Thủy | Vớ, tặng | Tốc độ +1% | |
+
+SQL: `supabase/migrations/20261225120000_bon_mua_2027.sql`, chỉ thêm dòng. Bóng Dưa Hấu trong trận sáng màu hơn hình món để nhìn rõ trên mặt sân.
+
+Ảnh nhìn thẳng của bốn bộ nằm ở `mau/theo-mua/bo-*.webp`, mép vải đo tự động (`do_tour.do_moc`), nên thêm bộ mới chỉ cần một ảnh và một dòng trong bảng `TOUR` của `hoa_tiet_mua.py`. Vợt, quà cắt bằng `python3 scripts/tu-do/dung-do-mua.py dot5 <thư mục ảnh>`.
+
 ## Luật chung
 
 - Giá cao hơn món thường 50%, mua đứt bằng 3 lần giá 30 ngày. Không vào vòng ưu đãi ngày.

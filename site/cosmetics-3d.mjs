@@ -93,6 +93,10 @@ export const PADDLES = {
     fill(x, '#eef2f5'); [['#c3d0da', 300], ['#a5b8c6', 360], ['#8aa1b3', 420]].forEach(([m, y], i) => { x.fillStyle = m; x.beginPath(); x.moveTo(0, S); x.lineTo(0, y); x.quadraticCurveTo(140 + i * 90, y - 130, 300 + i * 40, y - 10); x.quadraticCurveTo(420, y - 70, S, y - 30); x.lineTo(S, S); x.fill(); }); } },
   'vot-li-xi': { rim: '#efe3cf', grip: '#a65f45', glow: .34, own: true, draw(x) {
     fill(x, '#d68b75'); x.fillStyle = '#f3e9d6'; x.beginPath(); x.moveTo(40, 0); x.lineTo(472, 0); x.lineTo(256, 220); x.fill(); x.fillStyle = '#e3b563'; x.beginPath(); x.arc(256, 210, 36, 0, TAU); x.fill(); } },
+  'vot-canh-buom': { rim: '#9aac84', grip: '#94a47c', glow: .34, own: true, draw(x) { fill(x, '#e2e7d3'); } },
+  'vot-dua-hau': { rim: '#3d5f45', grip: '#41634a', glow: .34, own: true, draw(x) { fill(x, '#f7efe4'); } },
+  'vot-den-ong-sao': { rim: '#988f8b', grip: '#43536b', glow: .34, own: true, draw(x) { fill(x, '#46536a'); } },
+  'vot-bi-ngo': { rim: '#3a3b40', grip: '#36373b', glow: .34, own: true, draw(x) { fill(x, '#c0694a'); } },
   // Vợt World Tour (do-tour.mjs)
   'vot-binh-minh-ho-tay': { rim: '#8aa68a', grip: '#efe9da', glow: .34, own: true, draw(x) { fill(x, '#f6f1e4'); } },
   'vot-su-tu-bien': { rim: '#b3bcc0', grip: '#6f9f8b', glow: .34, own: true, draw(x) { fill(x, '#cfe5da'); } },

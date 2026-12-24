@@ -19,6 +19,10 @@ export const lookStats = {
   'vot-dem-nguoc': {win: 1, vreflex: 1},
   'vot-suong-nui': {win: 1, reach: 1},
   'vot-li-xi': {power: 1, vreflex: 1},
+  'vot-canh-buom': {win: 1, vreflex: 1},
+  'vot-dua-hau': {power: 1, reach: 1},
+  'vot-den-ong-sao': {win: 1, reach: 1},
+  'vot-bi-ngo': {power: 1, vreflex: 1},
   // Vợt World Tour (do-tour.mjs): cũng 2 điểm, bằng vợt tốt nhất trong Cửa hàng. Áo và phụ kiện World Tour không có chỉ số.
   'vot-binh-minh-ho-tay': {win: 1, vreflex: 1},
   'vot-su-tu-bien': {reach: 1, vreflex: 1},

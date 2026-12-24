@@ -30,7 +30,7 @@ const kits={
  'bo-ao-gio-duong-pho':['#212432','#181e25','#c4fc42'],'bo-nha-vo-dich':['#fffaf1','#f9f5ee','#e7ad29']
 };
 // Sáu bộ của Cửa hàng và các bộ theo mùa có tranh mặc sẵn cho từng người, đúng họa tiết hình món (scripts/tu-do/dung-bo-do.py). Bộ khác tô bằng portrait-kit.mjs.
-const boVe=['bo-san-co-co-dien','bo-neon-dem','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-giang-sinh','bo-nam-moi','bo-mua-dong','bo-tet',...tourWear.map(i=>i.id)];
+const boVe=['bo-san-co-co-dien','bo-neon-dem','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-giang-sinh','bo-nam-moi','bo-mua-dong','bo-tet','bo-mua-xuan','bo-mua-he','bo-trung-thu','bo-halloween',...tourWear.map(i=>i.id)];
 const monTen=[...catalog,...seasonCatalog,...seasonGifts,...tourWear];
 const memo=new Map(),pending=new WeakMap();
 function image(path){
@@ -42,7 +42,7 @@ function image(path){
 }
 const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-song-dien','vot-dai-ngan-ha','vot-kem-cam','vot-hong-hac','vot-carbon-tho','vot-kevlar-da-lop','vot-kham-xa-cu','vot-rong-vang'];
 // Bóng có tranh nền trong riêng: tâm và bán kính quả bóng trong tranh. Mr.Pick cầm sẵn bóng nên thay quả trong tay, người khác thì bóng nảy phía trên vợt.
-const bongRieng={'bong-sang':[113,121,67.9],'vet-sao-bang':[79.5,190.5,63],'vet-lua':[83.6,186.3,64.8],'vet-phao-hoa':[63.2,196.6,61.9],'vet-hoa-giay':[42.3,226.4,47.8],'vet-bang-tuyet':[62.7,206.4,63.5],'vet-hoa-dao':[62.8,206.4,63.5]};
+const bongRieng={'bong-sang':[113,121,67.9],'vet-sao-bang':[79.5,190.5,63],'vet-lua':[83.6,186.3,64.8],'vet-phao-hoa':[63.2,196.6,61.9],'vet-hoa-giay':[42.3,226.4,47.8],'vet-bang-tuyet':[62.7,206.4,63.5],'vet-hoa-dao':[62.8,206.4,63.5],'bong-dua-hau':[127.5,127,127.5]};
 const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
 const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
 // Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.

@@ -95,9 +95,21 @@ def vai_3d(ma):
     quan = M.lay_vai(ma, 'quan', (l + r) / 2 + u * (r - l) / 2, yq, 2.); Image.fromarray(np.clip(np.concatenate([ao, quan]) + .5, 0, 255).astype(np.uint8)).save(GOC / f'site/neon/vai-{ma}.webp', quality=86, method=6); print(ma, (GOC / f'site/neon/vai-{ma}.webp').stat().st_size // 1024, 'KB')
 
 
+def dot5(nguon):
+    """Vợt, quà, hình bộ của Xuân, Hè, Trung Thu, Halloween. nguon: thư mục có vot-m.jpg, qua.jpg, ong.jpg (ảnh chụp Gemini, rộng 1330)."""
+    for i, ma in enumerate(('vot-canh-buom', 'vot-dua-hau', 'vot-den-ong-sao', 'vot-bi-ngo')):
+        x = 52 + 306 * i; cat(nguon / 'vot-m.jpg', ma, x, 118, x + 306, 642); q = Image.open(MAU / f'{ma}.png').rotate(-13.6, Image.BICUBIC, expand=True); q.crop(q.getbbox()).save(MAU / f'{ma}.png'); mat_vot(ma, None)
+    for ma, o in {'vo-hoa-cuc': (58, 215, 345, 532), 'bang-tho-ngoc': (378, 245, 646, 505), 'vo-phu-thuy': (674, 215, 962, 532), 'bong-dua-hau': (990, 232, 1274, 516)}.items(): cat(nguon / 'qua.jpg', ma, *o)
+    for ma, x in (('vo-hoa-cuc', 246), ('vo-phu-thuy', 792)): cat(nguon / 'ong.jpg', f'{ma}-ong', x, 58, x + 294, 672); ong_vo(ma)
+    q = Image.open(MAU / 'bang-tho-ngoc.png'); q.resize((round(q.width * 282 / q.height), 282), Image.LANCZOS).save(GOC / 'mau/deo/bang-tho-ngoc.png')
+    for ma in ('bo-mua-xuan', 'bo-mua-he', 'bo-trung-thu', 'bo-halloween'):
+        im = Image.open(MAU / f'{ma}.webp').convert('RGB'); im.save('/tmp/ao.png'); cat('/tmp/ao.png', ma, 236, 0, 1072, im.height); q = Image.open(MAU / f'{ma}.png'); q.thumbnail((760, 1100), Image.LANCZOS); q.save(MAU / f'{ma}.png'); vai_3d(ma)
+
+
 if __name__ == '__main__':
     if sys.argv[1:2] == ['cat']: cat(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:8]), mo=(sys.argv[8:] or [False])[0])
+    elif sys.argv[1:2] == ['dot5']: dot5(Path(sys.argv[2]))
     else:
-        for m in ('vot-keo-gay', 'vot-dem-nguoc', 'vot-suong-nui', 'vot-li-xi'): mat_vot(m, None)
-        if (MAU / 'vo-tuan-loc-ong.png').exists(): ong_vo('vo-tuan-loc')
+        for m in ('vot-keo-gay', 'vot-dem-nguoc', 'vot-suong-nui', 'vot-li-xi', 'vot-canh-buom', 'vot-dua-hau', 'vot-den-ong-sao', 'vot-bi-ngo'): mat_vot(m, None)
+        for m in ('vo-tuan-loc', 'vo-hoa-cuc', 'vo-phu-thuy'): ong_vo(m)
         for m in importlib.import_module('hoa_tiet_mua').VAI: vai_3d(m)  # cả đồ mùa lẫn mười hai bộ World Tour

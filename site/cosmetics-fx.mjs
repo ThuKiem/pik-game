@@ -98,14 +98,14 @@ export function createFx(g) {
     if(!id || maps.has(id))return;
     const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
     const x=canvas.getContext('2d'),melon=id==='bong-dua-hau',pink=id==='bong-keo-hong';
-    const colors=melon?['#29954d','#98dd39']:pink?['#ff68a6','#ffe6ee']:
+    const colors=melon?['#7fc06a','#eef9c4']:pink?['#ff68a6','#ffe6ee']:
       id==='bong-cau-vong'?['#ff4848','#ff9c29','#ffed42','#55ee67','#44caff','#5569ef','#b557ff']:
       id==='bong-da-quang'?['#75ffb6']:['#d6ff24'];
     for(let y=0;y<128;y++)for(let i=0;i<256;i++){
       const u=melon?i/32+.06*Math.sin(y*.24):pink?i/64+.22*Math.sin(y*.06):(y+i*.5)/128;
       x.fillStyle=colors[Math.floor(u*colors.length+colors.length)%colors.length];x.fillRect(i,y,1,1);
     }
-    x.fillStyle=melon?'#fa414c':'#152a504f';
+    x.fillStyle=melon?'#e2604f':'#152a504f';
     for(let j=1;j<6;j++)for(let i=0;i<8;i++){
       x.beginPath();x.ellipse(8+i*32+16*(j%2),j*21,6,5,0,0,Math.PI*2);x.fill();
     }
