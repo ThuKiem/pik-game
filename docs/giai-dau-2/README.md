@@ -1,41 +1,47 @@
 # PIK! Giải đấu 2.0 · Bắt đầu tại đây
 
-**24/12/2026 · Bản thiết kế 01 đã sẵn sàng để xem. Chưa lập trình chức năng.**  
-Nhánh bàn giao `codex/giai-dau-2-ui-handoff` · Mốc main ban đầu `fc4bd3b4f88539578bfe273ef19a82c1f8e86e6e`.
+**Thiết kế 02 · Chờ phản hồi giao diện. Chưa lập trình chức năng.**  
+Nhánh `codex/giai-dau-2-ui-handoff` · [PR #267](https://github.com/ThuKiem/pik-game/pull/267) · [Kế hoạch đã duyệt](MASTER-PLAN.md)
 
-![Sảnh, tạo giải và sơ đồ thi đấu trên điện thoại](mobile.png)
+![Bố cục máy tính](desktop-02.png)
 
-## Trạng thái đã xác nhận
+[Điện thoại dọc](phone-02.png) · [Điện thoại ngang](landscape-02.png) · [Mẫu HTML 02](preview-02.html)
 
-- [x] Chủ dự án duyệt giữ ba cúp, tắt cộng chỉ số trang bị Giải nhóm, mặc định Nhanh 11 cho giải nhóm mới và bắt đầu kỹ thuật bằng Đợt 0.
-- [x] Chỉ dẫn mới nhất của chủ dự án là thiết kế giao diện trước khi code chức năng và lưu tiến độ trên GitHub. Thứ tự này thay cho lời giao việc ở cuối bản kế hoạch ban đầu.
-- [x] [Master Plan](MASTER-PLAN.md) và [17 màn hình minh họa](preview.html) dùng tài nguyên trong site. Không có JavaScript, truy cập mạng hay ghi dữ liệu trong mẫu.
-- [ ] Nhận phản hồi cho giao diện 01. Chưa coi bản vẽ này là giao diện đã được duyệt.
-- [ ] Hoàn thiện các trạng thái còn thiếu theo phản hồi. Ưu tiên phòng chờ thiếu người, bảng điểm vòng tròn, suất miễn đấu, hiển thị ngang thấp và tên dài.
-- [ ] Đợt 0 chưa bắt đầu. Chưa sửa game, SQL, chạy migration hay triển khai. Không có thay đổi môi trường thật trong PR này.
+## Tiếp quản bản mới nhất
 
-## Xem và tiếp quản
+1. Đọc PR, kiểm tra nhánh và phiên bản main. Mốc ban đầu là fc4bd3b4f88539578bfe273ef19a82c1f8e86e6e. Dùng worktree riêng nếu có công việc chưa commit.
+2. Trong bản sao đầy đủ của repo, mở docs/giai-dau-2/preview-02.html bằng Chrome. Không cần cài gói. GitHub chỉ hiện mã khi bấm link HTML. Bản này dùng ảnh, sân và font từ site. JavaScript chỉ chuyển màn hình minh họa dựa trên địa chỉ sau dấu #. Không gọi API, không lưu tài khoản hay ghi điểm thật.
+3. Bấm **28 màn hình** ở chân trang hoặc mở #menu để xem mọi trạng thái. Không dùng preview.html của bản 01 làm mốc mới.
+4. Tiếp theo là nhận phản hồi giao diện, kiểm tra cảm ứng và vùng an toàn trên thiết bị thật. Xem hướng dẫn Đợt 0 trong kế hoạch khi chuyển sang chức năng. Chưa sửa site, src, SQL, chưa triển khai.
+5. Cập nhật nhật ký cuối tài liệu khi bàn giao. Ghi nhánh, thay đổi, kiểm thử, phần chưa thử và bước kế tiếp. Giữ thay đổi chức năng riêng khỏi PR thiết kế.
 
-1. Đọc trao đổi mới nhất trên PR và so sánh với main trước khi làm. Kiểm tra thay đổi chưa commit tại máy của bạn. Dùng worktree mới nếu đang làm việc khác.
-2. Trong bản sao repo, chạy `git fetch origin codex/giai-dau-2-ui-handoff`, sau đó `git worktree add --detach ../pik-ui-review origin/codex/giai-dau-2-ui-handoff`. Nếu cần chỉnh sửa, tạo nhánh mới từ đó bằng `git switch -c <ten-nhanh-moi>` trong worktree mới.
-3. Mở docs/giai-dau-2/preview.html từ bản sao đầy đủ của repo trong Chrome. GitHub hiển thị mã HTML khi xem file trực tiếp. Không cần cài gói, máy chủ hay tài khoản. Bản rộng là bảng so sánh nhiều màn hình, bản hẹp tối đa 710 px chuyển từng màn hình bằng liên kết.
-4. Kiểm tra các hành trình bên dưới. Các nút chỉ dẫn tới tình huống tĩnh, tên và mã là dữ liệu ví dụ. Không gửi lời mời hay thử mã trên dịch vụ thật.
-5. Khi tiếp tục phần kỹ thuật, đối chiếu lại commit hiện hành. Đọc MASTER-PLAN.md mục 3, 6, 7. Giữ riêng thay đổi giao diện và thay đổi logic. Không dùng nhận định từ v.141 làm kết quả kiểm thử của bản hiện tại.
+## Quyết định và quy cách
 
-| Hành trình | Màn hình |
+- Đã duyệt giữ ba cúp và mở Pro, trang bị chỉ thay đổi ngoại hình trong Giải nhóm, luật Nhanh 11 mặc định cho giải mới và Đợt 0 trước khi mở rộng chức năng. Chủ dự án yêu cầu thiết kế trước khi code.
+- Bản 02 thay bảng so sánh bằng một màn hình game tại mỗi thời điểm. Mỗi màn chỉ có một hành động chính màu xanh chanh. Dùng Be Vietnam Pro, bảng màu Sport, sân và nhân vật của repo. Vàng dùng cho cúp, mã mời và tình huống cần chú ý.
+- Dọc hẹp dưới 720 px xếp một cột. Ngang thấp từ 480 px đến chiều cao 550 px dùng bố cục gọn hai cột. Máy tính dùng hai cột, giới hạn độ rộng nội dung và căn giữa. Màn ngắn cho cuộn dọc để không cắt mất thao tác. Khoảng cách co giãn, nút chính cao ít nhất 44 px, có vùng đệm safe-area.
+- Chủ giải mẫu dùng bốn người, đánh đơn, loại trực tiếp. Các thẻ chỉ minh họa trạng thái. Nhập mã, chia sẻ, quay lại, bốc thăm, luật, khôi phục và kết quả không đại diện cho hoạt động của game thật.
+
+## Các đường dẫn xem nhanh
+
+| Nhóm | Màn hình sau dấu # |
 |---|---|
-| Chủ giải | 07 sảnh trống → 02 tạo nhanh ↔ 10 tùy chỉnh → 03 phòng chờ → 04 bốc thăm |
-| Người nhận | 11 lời mời → 08 nhập mã → 12 phòng chờ khách hoặc 16 mã sai |
-| Thi đấu | 01 đến lượt → 05 trước trận → 13 chung kết → 06 vô địch → 02 tái đấu |
-| Sự cố | 05 → 14 mất mạng → 15 tranh chấp |
-| Cúp cá nhân | 09 chọn cúp → 17 tiếp tục cúp |
+| Sảnh | home, empty, history, cup, cupdetail |
+| Tạo giải | create, standard, advanced, standardLobby |
+| Phòng chờ | waiting, lobby, guest, long, invite |
+| Tham gia | join, error, full, finished |
+| Theo dõi giải | draw, bye, standings, groups |
+| Trận đấu | match, final, win, lost, dispute, forfeit |
 
-**Phạm vi kiểm tra.** Đã rà đích liên kết tĩnh, xem bố cục Chrome trên máy tính và các khung 375, 320, 390 px tương ứng ảnh trên. Chưa thử thiết bị thật, chưa chạy game hay đo thời gian thao tác. Mẫu dùng bốn người đánh đơn loại trực tiếp để minh họa. Mục tiêu tạo nhanh 15 giây chưa được đo.
+## Kiểm tra và giới hạn
 
-## Nhật ký cho người tiếp quản
+Chrome headless trên Windows, 28 trạng thái và danh mục ở 30 khung. Đo chiều rộng vùng hiển thị và nội dung, rà liên kết đến màn có tồn tại. Không thấy tràn ngang hay liên kết thiếu đích trong lần chạy cuối. Đã xem trực quan một số ảnh đại diện. Chưa thử iOS, Android, trình duyệt trong Zalo, kích thước chữ hệ thống lớn hay thi đấu thật.
 
-| Mốc | Đã làm | Tiếp theo |
+Khung đã đo (px): 280×653, 300×640, 310×680, 311×630, 320×568, 360×740, 375×812, 390×844, 430×932, 480×320, 540×360, 540×720, 568×320, 600×360, 667×375, 720×540, 720×1280, 740×360, 768×1024, 812×375, 844×390, 915×412, 932×430, 1024×768, 1280×800, 1366×768, 1440×900, 1920×1080, 2560×1440, 3440×1440.
+
+## Nhật ký
+
+| Mốc | Công việc | Tiếp theo |
 |---|---|---|
-| 24/12/2026 · 01 | Chốt bốn quyết định, thiết kế 17 trạng thái, ảnh xem nhanh và kế hoạch | Xem phản hồi UI và bổ sung trạng thái còn thiếu trước khi code chức năng |
-
-Khi bàn giao, cập nhật trạng thái và thêm một dòng nhật ký trong cùng PR hoặc PR kế tiếp. Ghi rõ nhánh, commit đã kiểm tra, file thay đổi, kết quả kiểm thử, phần chưa thử, quyết định của chủ dự án và bước tiếp theo. Dùng liên kết PR hoặc commit thay cho đường dẫn máy cá nhân. Không lưu khóa hay vé tham gia thật.
+| 01 | Chốt bốn quyết định, [17 màn hình tĩnh](preview.html), [ảnh cũ](mobile.png) | Hoàn thiện UI trước chức năng |
+| 02 | 28 trạng thái, thêm phòng thiếu người, tên dài, sơ đồ nhánh, suất miễn, bảng điểm, mã lỗi, xác nhận bỏ cuộc, kiểm tra co giãn | Phản hồi giao diện và thử thiết bị thật |
