@@ -157,3 +157,8 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Sáu bộ × chín người trong `site/full/bo/` dựng lại bằng `scripts/tu-do/dung-bo-do.py`: tách tranh gốc thành bóng × màu vải nên nếp vải liền, không còn vết sọc, hình in cũ; nét viền ngoài liền. Ảnh bộ đặt chồng bằng `source-atop`.
 - Viền vợt của Minh, Lan kẻ theo hình (`portrait-paddle.mjs`), hết răng cưa khi mặt vợt viền sáng.
 - Kiểm: `node scripts/tu-do/kiem-sanh-mac-do.mjs [thư mục ảnh]`.
+
+### Kích đúp để tháo, sảnh không hiện bóng (Trung 25/12)
+- Kích đúp ô bên nhân vật (hoặc phím Delete) thì tháo món ở ô đó, ở cả ba thẻ. Bấm một lần vẫn mở đúng loại. Món Cửa hàng tháo ra thì món vốn có cùng ô hiện lại, kích đúp lần nữa thì tháo nốt. Vợt gỗ, Bóng phát sáng, Bộ Basic và Lối chơi là mặc định, không tháo.
+- Sảnh chỉ hiện đồ mang trên người: bỏ bóng, vệt bóng và hiệu ứng (`anhSanh()`). Quả bóng Mr.Pick cầm sẵn thuộc tranh gốc nên vẫn còn.
+- Kiểm: `node scripts/tu-do/kiem-thao-do.mjs`, `node scripts/tu-do/kiem-sanh-mac-do.mjs`.
