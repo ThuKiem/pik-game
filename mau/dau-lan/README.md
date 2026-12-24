@@ -1,9 +1,14 @@
-# Đầu mới của Lan
+# Đầu của Lan, bản gói Pro
 
-Dùng trong PR này. Thân, xương và mặt nạ trang phục giữ nguyên, chỉ thay đầu và tóc.
+Thay bản dựng ngày 23/12/2026 (Tripo gói miễn phí nên là mô hình công khai). Thân, xương và mặt nạ trang phục giữ nguyên.
 
-- Ảnh ba góc: Gemini, tài khoản của Trung, 23/12/2026.
-- `lan-dau-v1.glb`: Tripo Smart Mesh P2.0, gói miễn phí nên là mô hình công khai. Dựng lại bằng gói trả phí trước khi mở bán.
-- `ghep.py`: ghép đầu vào `lan-goc.glb` (Lan cũ), ra `lan-moi.glb`, rồi chép thành `site/lan.glb`. Cần numpy, scipy, opencv, pillow và gói node meshoptimizer. Chạy tại gốc kho.
-- Đo trong game: sáu điểm chạm lệch tối đa 0,03 mm. 18.597 tam giác (bản cũ 19.504), 1,025 MB (bản cũ 1,126 MB).
-- Còn lại: thử điện thoại thật và đấu mạng hai máy.
+- `truoc.png`, `trai.png`, `sau.png`: ba góc nhìn 2K, tạo bằng Gemini từ tranh Lan trong game, tài khoản của Trung, 24/12/2026.
+- `dau-v1.glb`: Tripo Smart Mesh P2.0, tài khoản gói Pro, chế độ Private, 24/12/2026.
+- `goc.glb`: Lan trước khi thay đầu, để quay lui. `so-sanh.jpg`: trước và sau.
+
+Dựng lại bằng bộ mã dùng chung, xem `mau/dau-chung/README.md`:
+
+    MESHOPT=<thư mục> python3 mau/dau-chung/ghep.py lan mau/dau-lan site/neon/lan.mask.png site/lan.glb
+    node scripts/tai-nguyen.mjs
+
+Kính râm trên mũ là phần dựng bằng mã (`kinh_ram` trong `cauhinh.py`), không nằm trong khối Tripo.
