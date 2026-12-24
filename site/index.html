@@ -531,7 +531,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
  <button class="camb" id="bMore" aria-label="Hiện các nút chức năng" title="Hiện các nút chức năng" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><g class="more-mo" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></g><path class="more-dong" d="m5 15 7-7 7 7"/></svg></button>
  <button class="camb setb" id="bSetM" hidden aria-label="Cài đặt và tạm dừng trận"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
  <button class="camb" id="bCam" hidden aria-label="Đổi góc camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-linejoin="round" stroke-width="1.8" d="M2 8q0-1 1-1h4l2-3h6l2 3h4q1 0 1 1v11q0 1-1 1H3q-1 0-1-1Z"/><circle cx="12" cy="13" r="4.1" stroke-width="1.8"/></svg><span id="camN">Sau lưng</span></button>
- <button class="camb" id="bRotateM" aria-label="Xoay màn hình" title="Xoay màn hình" hidden><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><g class="rotate-wide"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-40 12 12)"/><path d="M2 10a10 10 0 0 1 9-8M7 1l4 1-2 4M22 14a10 10 0 0 1-9 8m4 1-4-1 2-4"/></g><rect class="rotate-tall" x="6" y="2.5" width="12" height="19" rx="2" stroke-width="1.8"/><rect class="rotate-flat" x="2.5" y="6" width="19" height="12" rx="2" stroke-width="1.8"/></svg></button>
+ <button class="camb" id="bRotateM" data-xoay aria-label="Xoay màn hình" title="Xoay màn hình" hidden><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><g class="rotate-wide"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-40 12 12)"/><path d="M2 10a10 10 0 0 1 9-8M7 1l4 1-2 4M22 14a10 10 0 0 1-9 8m4 1-4-1 2-4"/></g><rect class="rotate-tall" x="6" y="2.5" width="12" height="19" rx="2" stroke-width="1.8"/><rect class="rotate-flat" x="2.5" y="6" width="19" height="12" rx="2" stroke-width="1.8"/></svg></button>
  <button class="camb kswb" id="bKsw" hidden aria-label="Đổi kiểu nút 3 Nút / 5 Nút"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg></button>
  <button class="camb exb" id="bBackM" hidden aria-label="Thoát về màn trước khi vào trận"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 11 3v4c6 0 10 4 11 13-3-5-6-7-11-7v4Z"/></svg></button>
  <div class="hint" id="serveHelp" style="display:none" hidden></div>
@@ -837,7 +837,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
     <summary>Camera và nút trong trận</summary>
     <div class="group-content">
      <p><b>Camera.</b> Chạm <b>⋯</b> rồi nút máy ảnh để đổi góc. Tách hoặc chụm hai ngón trên sân để phóng to hoặc thu nhỏ. Chạm đúp nút máy ảnh để về 100%. Mỗi góc nhớ mức zoom riêng khi xoay máy.</p>
-     <p><b>Nút chức năng trong trận.</b> Chạm <b>⋯</b> ở góc phải để hiện, chạm lần nữa để ẩn. Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Máy ảnh: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). Khung điện thoại: xoay màn hình. <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
+     <p><b>Nút chức năng trong trận.</b> Chạm <b>⋯</b> ở góc phải để hiện, chạm lần nữa để ẩn. Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Máy ảnh: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). Khung điện thoại: xoay màn hình; ngoài trận, nút này ở sảnh và đầu mỗi màn, hướng đã chọn giữ nguyên tới khi bấm lại. <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
     </div>
    </details>
   </div>
@@ -989,6 +989,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
     <div class="group-content">
      <button id="bCamS">Góc camera: Sau lưng</button>
      <button id="bThS">Giao diện: Xanh trời</button>
+     <button id="bXoayS" class="nut-xoay-cd" data-xoay="chu">Hướng màn hình: Dọc</button>
      <button class="bNt" id="bNtS">Thông báo: Tinh gọn</button>
      <div class="tgs" id="displaySwitches"></div>
     </div>
@@ -1009,7 +1010,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.259</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.260</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1067,6 +1068,7 @@ import {paintOutfit} from './outfit.mjs';
 import {itemStats,matchStats,lookBonus,gearParts,covered,bonusText} from './chi-so-do.mjs';
 import * as TD from './tu-do-chung.mjs';
 import {taoDang,khepVong,khepSo} from './dang-nguoi.mjs'; // dáng người: thân, chân, đầu, tay, vợt
+import {taoXoay} from './xoay-man.mjs';
 import {parkArt} from './park-art.mjs';
 import {nenTranh} from './san-tranh.mjs';
 import * as HVL from './hoc-vien.mjs';
@@ -2958,44 +2960,10 @@ $('bHowOk').onclick=()=>{$('how').hidden=true;if($('how')._set){$('how')._set=fa
 $('bExit').onclick=()=>toHome();
 // Trung 13/12: nút thoát trận cạnh nút camera. Chạm lần đầu chỉ hỏi lại (nút đỏ, chữ "Chạm lần nữa để thoát"), chạm lần hai trong 3 giây thì về màn trước khi vào trận.
 function exitPrev(){if(typeof MPX!=='undefined'&&MPX.on){toHome();return}const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}}
-// Nút xoay: mỗi lần bấm là một lượt mới, lượt sau thay lượt trước. Không khóa nút trong lúc chờ trình duyệt: khi requestFullscreen() hoặc
-// lock() không trả lời, trước đây nút kẹt từ lần bấm thứ hai (Trung 24/12).
-let rotateTurn=0, rotateAt=-1e4, matchLocked=false, matchFullscreen=false;
-const screenTall=()=>matchMedia('(orientation: portrait)').matches, rotateHelp=()=>say(matchMedia('(pointer: coarse)').matches?'Bật tự động xoay rồi xoay thiết bị':'Máy tính không xoay được màn hình',2.5);
-function releaseMatchRotation(){
- rotateTurn++;
- if(matchLocked){screen.orientation?.unlock?.();matchLocked=false}
- if(matchFullscreen&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
- matchFullscreen=false;
-}
+// Xoay màn hình: site/xoay-man.mjs. Nút trong trận (#bRotateM), ở sảnh, đầu mỗi màn và trong Cài đặt đều có data-xoay và làm cùng một việc.
+// Rời trận không trả hướng nữa: màn giữ nguyên tới khi người chơi tự bấm đổi (Trung 24/12).
+const XOAY=window.PIK_XOAY=taoXoay({bao:t=>{if(state!=='menu'&&$('settings').hidden)return say(t,2.5);toast8(t);document.body.lastElementChild.style.zIndex=300}}); // nổi trên cả World Tour, Cửa hàng
 $('bRotateM').addEventListener('pointerdown',e=>e.stopPropagation());
-$('bRotateM').addEventListener('click',async e=>{
- e.stopPropagation();
- if(state==='menu'||performance.now()-rotateAt<400)return; // chỉ bỏ qua bấm đúp
- rotateAt=performance.now();
- const turn=++rotateTurn,target=screenTall()?'landscape':'portrait';
- try{
-  if(!screen.orientation?.lock)throw Error();
-  // Ứng dụng Android đã ẩn thanh hệ thống và xoay qua vỏ ứng dụng (may-app.js), không cần toàn màn hình.
-  if(!window.PIK_APP&&!document.fullscreenElement&&document.fullscreenEnabled&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
-   matchFullscreen=true;const full=document.documentElement.requestFullscreen().then(()=>{if(state==='menu'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
-   await Promise.race([full,new Promise(r=>setTimeout(r,1500))]);
-   if(turn!==rotateTurn||state==='menu')return;
-  }
-  matchLocked=true;
-  // Máy nhận lệnh mà màn không đổi (vài máy tính bảng): sau 3 giây chỉ cách xoay tay, nút vẫn bấm lại được.
-  setTimeout(()=>{if(turn===rotateTurn&&state!=='menu'&&screenTall()!==(target==='portrait'))rotateHelp()},3000);
-  await screen.orientation.lock(target);
- }catch{
-  if(turn!==rotateTurn)return; // lượt bấm sau hoặc việc thoát trận đã thay lượt này
-  releaseMatchRotation();
-  // Không khóa được hướng: iPhone/iPad (Safari không cho khóa) và máy tính. Báo cách xoay tay, biểu tượng vẫn theo hướng thật.
-  if(state!=='menu')rotateHelp();
- }
-});
-// Trung 20/12: biểu tượng là điện thoại dọc khi màn dọc, nằm ngang khi màn ngang; nhãn nói việc nút sẽ làm.
-function rotateLabel(){const p=screenTall(),t=p?'Xoay ngang màn hình':'Xoay dọc màn hình';$('bRotateM').setAttribute('aria-label',t);$('bRotateM').title=t}
-matchMedia('(orientation: portrait)').addEventListener('change',rotateLabel);rotateLabel();
 $('bBackM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;const b=$('bBackM');
  if(!b.classList.contains('arm')){b.classList.add('arm');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('arm'),3000);return}
  clearTimeout(b._t);b.classList.remove('arm');exitPrev()});
@@ -3348,7 +3316,7 @@ function stepTranh(vis,portrait,cm){
 }
 function stepCam(dt){
  const h=P.holder.position,k=1-Math.exp(-dt*6),portrait=stage.clientHeight>stage.clientWidth;
- const vis=state!=='menu';if($('bMore').hidden===vis){$('bMore').hidden=!vis;moNut(false)}if($('bRotateM').hidden===vis){$('bRotateM').hidden=!vis;if(!vis)releaseMatchRotation()}if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';{const kh=state==='menu'||!document.body.classList.contains('kswon');if($('bKsw').hidden!==kh)$('bKsw').hidden=kh}if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode(),doiTranh=stepTranh(vis,portrait,cm);if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
+ const vis=state!=='menu';if($('bMore').hidden===vis){$('bMore').hidden=!vis;moNut(false)}if($('bRotateM').hidden===vis){$('bRotateM').hidden=!vis}if($('bCam').hidden===vis)$('bCam').hidden=!vis;if($('bSetM').hidden===(state!=='menu'))$('bSetM').hidden=state==='menu';{const kh=state==='menu'||!document.body.classList.contains('kswon');if($('bKsw').hidden!==kh)$('bKsw').hidden=kh}if($('bBackM').hidden===(state!=='menu')){$('bBackM').hidden=state==='menu';$('bBackM').classList.remove('arm')}const cm=camMode(),doiTranh=stepTranh(vis,portrait,cm);if(camShown!==cm+portrait+autoP){camShown=cm+portrait+autoP;camLabel()}
  parkHorizon.visible=!!parkHorizon.material.map&&vis&&!tranhOn&&portrait&&venue==='park'&&(cm==='back'||cm==='close');
  const snap=vis&&(!wasPlaying||doiTranh);
  if(!vis&&wasPlaying){
@@ -7265,6 +7233,11 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   }catch{ /* Keep the original outfit if cosmetics are unavailable. */ }
  };
 }
+// nút xoay màn hình ở sảnh, đầu mỗi màn, Tủ đồ và Cửa hàng (World Tour tự đặt trong world-tour-ui.mjs)
+$('hSet').insertAdjacentHTML('beforebegin',XOAY.maNut('xo-sanh'));
+document.querySelectorAll('.scr.sp-sub > .col > .top, #locker .lk-top .hdr-end').forEach(t=>t.insertAdjacentHTML('beforeend',XOAY.maNut()));
+if($('shopPreview'))XOAY.khung($('shopPreview'),'.hdr-end');
+XOAY.tenNut();
 if(!HASH.startsWith('#test')){(function frame(){requestAnimationFrame(frame); // đặt trước: một khung hỏng không làm đứng cả game
  const dt=Math.min(.05,clock.getDelta());VE.khung++;update(dt*TS);stepCam(dt);if(canVe()){VE.ve++;R.render(scene,cam)}})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}

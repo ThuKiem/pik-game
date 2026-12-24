@@ -418,3 +418,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 }
 /* ngang mà hẹp: bỏ chữ phụ cạnh đội hình, nhãn bản đồ gọn lại */
 @media (orientation:landscape) and (max-width:700px){.wt-crew small{display:none}.wt-map.vn .pin span{font-size:12px;padding:3px 6px}.wt-table>div{font-size:18px}}
+/* nút xoay màn hình (nut-sanh.css): cùng màu với nút Quay lại của World Tour */
+.wt-app .nut-xoay.nut-xoay.nut-xoay{color:var(--navy);width:var(--cham);height:var(--cham);min-width:var(--cham);min-height:var(--cham);margin-left:-4px}
+.wt-app .nut-xoay.nut-xoay::before{inset:0;border-radius:12px;border:1px solid var(--edge);background:linear-gradient(180deg,#ffffffe6,#dceffcd9);box-shadow:0 3px 8px #2f6aa033}
+@media(orientation:portrait) and (max-width:389px){.wt-app header{gap:7px;padding-inline:6px}.wt-app .wt-score{padding-inline:7px}.wt-app .nut-xoay.nut-xoay.nut-xoay{width:38px;min-width:38px;margin-left:-3px}}

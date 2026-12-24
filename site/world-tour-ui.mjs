@@ -132,7 +132,7 @@ export function mountTour(root,initial,actions,opts={}){
    root.innerHTML=`<section class="wt-app wt-p-${page}${night?' night':''}" style="--bg:url(san/wt-bg-${bg}.jpg)">
     <div class="wt-top"><header><button class="wt-back" data-action="${nav?'exit':'back'}" aria-label="Quay lại">${backIc}</button>
      <div class="wt-title"><small><b>PIK!</b> ✦ MÙA 01 <i aria-hidden="true">✦</i></small><h1>WORLD <em>TOUR</em></h1></div>
-     <div class="wt-score">${starIc}<span><b><strong>${number(model.points)}</strong> điểm</b><small>${model.titles} danh hiệu</small></span></div>
+     <div class="wt-score">${starIc}<span><b><strong>${number(model.points)}</strong> điểm</b><small>${model.titles} danh hiệu</small></span></div>${globalThis.PIK_XOAY?.maNut()||''}
     </header>
     ${nav?`<nav>${tab('map','Bản đồ',page==='map',1)}${tab('list','Danh sách',page==='list',1)}${tab('passport','Hộ chiếu',page==='passport',1)}</nav>`:''}</div>
     <div class="wt-body">
