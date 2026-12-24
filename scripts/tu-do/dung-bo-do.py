@@ -277,34 +277,26 @@ def nam_moi(A):
     q = vang(vang(q, np.abs(A.gau_q - 7), 3.1), np.abs(A.gau_q - 14.5), .9); return o, vang(q, A.eo, 6)
 
 
+def in_tranh(A, ma, neo_=.5, sang=1.0, hep=.82):
+    """Kéo tranh in trên bộ đồ Gemini vẽ sang áo, tay áo, quần của nhân vật. neo_: áo ngắn thì giữ phần nào của tranh (0 trên, 1 dưới)."""
+    d, q = M.VAI[ma]['ao'], M.VAI[ma]['quan']; rong = float((A.lr[2] - A.lr[1]).mean()); y_ = np.linspace(d['co'], d['gau'], 60); tr = float((M.noi_moc(d['R'], y_) - M.noi_moc(d['L'], y_)).mean()); z = tr / rong
+    cao = d['gau'] - d['co']; doc = (A.y1 - A.yn) * z / cao; dung = cao if doc >= hep else cao * doc / hep
+    y = d['co'] + neo_ * (cao - dung) + A.v * dung - d['vong'] * np.clip(A.u, -1.1, 1.1) ** 2 * np.clip(A.v, 0, 1); l, r = M.noi_moc(d['L'], y), M.noi_moc(d['R'], y); x = (l + r) / 2 + np.clip(A.u, -1.15, 1.15) * (r - l) / 2 * .965
+    o = M.lay_vai(ma, 'ao', x, y, z / S)
+    for t, (tx, ty) in zip(A.tay, d['tay']):
+        if t.any(): ys, xs = np.where(t & A.ao3); o = np.where(t[..., None], M.lay_vai(ma, 'ao', tx + (A.X - A.X[0, xs].mean()) * z * .97, ty + (A.Y - A.Y[ys, 0].mean()) * z * .97, z / S), o)
+    v = np.clip(A.vq, -.05, 1.05); yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(A.uq, -1.1, 1.1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq); xq = (l + r) / 2 + np.clip(A.uq, -1.1, 1.1) * (r - l) / 2 * .965
+    return o * sang, M.lay_vai(ma, 'quan', xq, yq, z / S) * sang
+
+
 def mua_dong(A):
-    """Trắng kem vân len vặn thừng, sọc xanh băng ở tay, gấu áo và gấu quần hoặc váy."""
-    nua = float((A.lr[2] - A.lr[1]).mean()) / 2; z = M.LEN_NUA / nua; than = ~(A.tay[0] | A.tay[1]); bang = rgb(M.BANG)
-    k = M.van_len(A.u * M.LEN_NUA * .985, (A.Y - A.yn) * z, z / S)
-    for t in A.tay:
-        if t.any(): ys, xs = np.where(t & A.ao3); g = np.polyfit(A.Y[ys, 0], A.X[0, xs], 1); k = np.where(t, M.van_len((A.X - np.polyval(g, A.Y)) * z * .95 + 108, (A.Y - A.yn) * z + 40, z / S), k)  # một bím chạy dọc giữa tay áo
-    gau = np.where(than, (1 - A.v) * (A.y1 - A.yn), 99); k = np.where(gau < 21, 1 + .035 * np.sin(A.X * 2.1), k); o = son(A, M.KEM) * k[..., None]  # gấu áo dệt gân
-    gan = lambda o, d, a, b: to(o, bang * (.93 + .07 * np.clip(k, .8, 1.1))[..., None], mem(np.abs(d - (a + b) / 2), (b - a) / 2))
-    if 'vai' in A.d: o = gan(gan(o, A.tay_gau, 10, 14.5), A.tay_gau, 18, 22.5); o = to(o, rgb(M.KEM) * .97, mem(A.tay_gau, 8.5))
-    else: o = gan(o, A.tay_gau, 2.4, 5.2)
-    o = gan(gan(o, gau, 6.5, 10.5), gau, 14, 18)
-    o = to(o, bang * 1.08 if A.k == 'ian' else rgb(M.KEM), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .85), np.full(A.X.shape, .85)  # vải trắng: bóng nhạt hơn cho khỏi xám
-    q = son(A, M.KEM); q = to(to(q, bang, mem(np.abs(A.gau_q - 11.5), 3.4)), bang, mem(np.abs(A.gau_q - 20.5), 1.9)); return o, to(q, bang, mem(np.abs(A.eo - 5), 1.6))
+    """Len hóa cực quang: nửa áo len vặn thừng bung sợi thành dải cực quang trên trời đêm; quần hoặc váy là núi tuyết và con cáo ngủ."""
+    o, q = in_tranh(A, 'bo-mua-dong', .35, 1.04); o = to(o, rgb(M.KEM), A.vien_co[..., None]); A.nhe = np.where(A.vien_co, .8, .45), np.full(A.X.shape, .5); return o, q
 
 
 def tet(A):
-    """Hồng đào ở vai chuyển đỏ son ở gấu, cành mai vàng chạy chéo từ gấu trái lên vai phải, quần hoặc váy đỏ son rắc hoa."""
-    dao, son_ = rgb(M.DAO), rgb(M.SON_); nua = float((A.lr[2] - A.lr[1]).mean()) / 2; z = M.MAI_NUA / nua; than = ~(A.tay[0] | A.tay[1])
-    t = np.clip((A.v - .12) / .74, 0, 1); t = t * t * (3 - 2 * t); t = np.where(than, t, np.clip((A.Y - A.yn) / (A.y1 - A.yn) * .75 - .02, 0, .42)); o = dao + (son_ - dao) * t[..., None]
-    dai = (A.y1 - A.yn) * z; doc = max(1., (M.MAI_GAU - 62) / max(dai, 1)) if dai < 330 else (M.MAI_GAU - 62) / dai; doc = float(np.clip(doc, .84, 1.12))  # co giãn dọc rất ít, hoa không bị bẹp
-    x = M.MAI_TAM + A.u * M.MAI_NUA * .97; y = M.MAI_GAU - (A.y1 - A.Y) * z * doc; k = M.dan(o, M.canh_mai(), x, y, z / S); o = np.where(than[..., None], k, o)
-    w = A.d['w'] or 11; o = to(o, rgb('#e2857c') if A.k == 'ian' else dao * 1.02, A.vien_co[..., None]); o = to(o, dao, mem(A.tay_gau, 7.5 if 'vai' in A.d else 4)); o = to(o, rgb('#a8423c'), mem(np.abs(A.tay_gau - (7.5 if 'vai' in A.d else 4)), .45) * .55)
-    A.nhe = np.maximum(A.vien_co * .5, (A.tay_gau < 7.5) * .4), (A.gau_q < 9) * .5
-    q = son(A, M.SON_); ys, xs = np.where(A.phuq > .5); X0, X1, Y0, Y1 = xs.min(), xs.max(), ys.min(), ys.max(); f = (X1 - X0) / 470; R = np.random.default_rng(5)
-    for i, (px, py, g) in enumerate(((.13, .62, .2), (.88, .55, -.3), (.70, .80, .5), (.05, .83, -.2), (.36, .74, .9), (.55, .58, .1), (.26, .42, .4), (.77, .34, -.6), (.44, .90, .3), (.94, .82, .7))):
-        h = M.hoa_mai()[[0, 1, 2, 3, 0, 2, 3, 2, 4, 5][i]]; n = h.shape[0]; s_ = f * (.92 if i < 2 else 1.05); dx, dy = (A.X - (X0 + px * (X1 - X0))) / s_, (A.Y - (Y0 + py * (Y1 - Y0))) / s_; c, s1 = math.cos(g), math.sin(g)
-        q = M.dan(q, h, dx * c + dy * s1 + n / 2, -dx * s1 + dy * c + n / 2, 1 / s_ / S)
-    return o, to(to(q, dao, mem(A.gau_q, 8.5)), rgb('#a8332a'), mem(np.abs(A.gau_q - 8.5), .5) * .6)
+    """Múa lân: đầu lân lớn nằm lệch trên áo, bờm bông xù tràn từ vai xuống gấu; quần hoặc váy là vảy lân, mỗi vảy một hoa văn."""
+    o, q = in_tranh(A, 'bo-tet', .45, 1.03); o = to(o, rgb(M.SAN_HO), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .55), np.full(A.X.shape, .55); return o, q
 
 
 BO = {'bo-mua-dong': mua_dong, 'bo-tet': tet, 'bo-giang-sinh': giang_sinh, 'bo-nam-moi': nam_moi, 'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}

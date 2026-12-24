@@ -11,8 +11,7 @@ def hinh(ma): return np.asarray(Image.open(MAU / f'{ma}.png').convert('RGBA')).a
 def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
 DO, THONG, BONG = '#cb343a', '#27694a', '#fbf8f4'          # Giáng Sinh: đỏ dâu, xanh thông, trắng bông
 DEM, SAM, BAC = '#1c2447', '#e9c67c', '#f3f0e6'            # Năm Mới: xanh đêm, vàng sâm panh, bạc
-KEM, BANG = '#f9eede', '#8fb4d8'                           # Mùa Đông: trắng kem, xanh băng
-DAO, SON_ = '#f3b7af', '#c54a3d'                           # Tết: hồng đào, đỏ son
+KEM, SAN_HO = '#efe8dc', '#d87270'                         # Mùa Đông: len kem. Tết: hồng san hô
 
 # Mỗi ký tự là một mũi len, '#' là sợi trắng.
 # Bông tuyết tám cánh kiểu Bắc Âu, giữa hai bông có hình thoi nhỏ (như tranh Gemini của Bộ Giáng Sinh).
@@ -87,42 +86,34 @@ def kim_tuyen(shape, mat_do, S=3, hat=11, co=(.55, 1.5), n=5200):
     return mau, phu
 
 
-# ===== Mùa Đông: vân len vặn thừng lấy thẳng từ thân áo trong tranh Gemini, bỏ bóng lớn để bóng của tranh nhân vật quyết định =====
-LEN_TAM, LEN_NUA = 268., 148.      # tâm và nửa bề rộng thân áo trong bo-mua-dong.png (điểm ảnh)
-@lru_cache(1)
-def len_van_thung():
-    """Hệ số sáng của vân len quanh 1, cỡ như tranh gốc; trên dưới nối liền nhau để kéo dài được."""
-    a = hinh('bo-mua-dong')[98:446, 118:418, :3].mean(-1); nen = cv2.GaussianBlur(a, (0, 0), 17); t = a / nen
-    n = 46; k = np.linspace(0, 1, n)[:, None]; t = np.concatenate([t[:n] * k + t[-n:] * (1 - k), t[n:-n]]); return np.clip(1 + (t - 1) * 1.15, .55, 1.16).astype(np.float32)
+
+# ===== Bộ in tranh lớn (Trung 24/12: phá cách, họa tiết lớn, không viền sọc) =====
+# Gemini vẽ bộ đồ nhìn thẳng, ảnh phóng to từng món ở mau/theo-mua/vai. Mốc đo trên ảnh đó: mép thân trái, phải theo hàng (y, x), đáy cổ, gấu,
+# vùng cổ áo bỏ đi, tâm hai ống tay; quần hoặc váy cũng vậy. dung-bo-do.py kéo từng phần sang áo quần của chín người.
+VAI = {
+ 'bo-mua-dong': dict(
+  ao=dict(L=[(60, 262), (125, 250), (300, 282), (440, 304), (690, 334), (820, 320)], R=[(60, 900), (135, 905), (300, 874), (440, 852), (690, 820), (820, 836)], co=196, gau=846, vong=28, bo=[(395, 0), (400, 70), (425, 130), (470, 172), (530, 194), (577, 199), (630, 194), (690, 172), (735, 128), (757, 70), (760, 0)], tay=[(203, 318), (952, 318)]),
+  quan=dict(L=[(170, 306), (240, 285), (400, 222), (560, 182), (700, 150), (800, 150)], R=[(170, 850), (240, 872), (400, 928), (560, 966), (700, 1004), (800, 1004)], tren=176, gau=790, vong=(0, 0))),
+ 'bo-tet': dict(
+  ao=dict(L=[(160, 262), (300, 292), (440, 311), (650, 342), (850, 318)], R=[(160, 892), (300, 865), (440, 843), (650, 815), (850, 838)], co=218, gau=888, vong=28, bo=[(408, 0), (412, 95), (438, 152), (478, 194), (530, 216), (577, 222), (630, 216), (682, 194), (718, 152), (744, 95), (748, 0)], tay=[(222, 340), (938, 340)]),
+  quan=dict(L=[(180, 312), (240, 292), (400, 240), (560, 196), (650, 172), (790, 158)], R=[(180, 846), (240, 862), (400, 914), (560, 962), (650, 986), (790, 1000)], tren=214, gau=786, vong=(34, 82))),
+}
 
 
-def van_len(x, y, co=1.):
-    """x: điểm ảnh tranh Gemini tính từ giữa thân, y: xuống dưới. co: độ thu nhỏ khi vẽ, để làm mịn trước."""
-    t = len_van_thung(); t = cv2.GaussianBlur(np.tile(t, (3, 1)), (0, 0), max(.1, co * .45)); h = t.shape[0] // 3
-    return cv2.remap(t, np.clip(LEN_NUA - np.abs(np.mod(x + LEN_NUA, 4 * LEN_NUA) - 2 * LEN_NUA) + LEN_NUA + 2, 0, t.shape[1] - 1).astype(np.float32), (np.mod(y, h) + h).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+@lru_cache(8)
+def vai(ma, phan):
+    """Ảnh vải đã bỏ nền, nét viền ngoài và cổ áo; chỗ bỏ được lấp bằng vải gần nhất để lấy mẫu ở đâu cũng ra vải."""
+    a = np.asarray(Image.open(MAU / f'vai/{ma}-{phan}.webp').convert('RGB')).astype(np.float32); B = np.median(np.concatenate([a[:6].reshape(-1, 3), a[-6:].reshape(-1, 3), a[:, :6].reshape(-1, 3)]), 0)
+    gan = (np.abs(a - B).max(-1) < 14).astype(np.uint8); n, nh, st, _ = cv2.connectedComponentsWithStats(gan, connectivity=4); ngoai = np.isin(nh, [i for i in range(1, n) if st[i, 4] > 3000]); d = VAI[ma][phan]
+    vat = cv2.erode((~ngoai).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); y0, y1 = (0, d['gau'] + 4) if phan == 'ao' else (d['tren'] - 6, d['gau'] + 14); vat[:y0] = 0; vat[y1:] = 0
+    if 'bo' in d: cv2.fillPoly(vat, [np.int32(d['bo'])], 0)
+    _, nh = cv2.distanceTransformWithLabels(1 - vat, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(vat > 0); tra = np.zeros((nh.max() + 1, 3), np.float32); tra[nh[ys, xs]] = a[ys, xs]; ra = tra[nh]
+    mo = cv2.GaussianBlur(ra, (0, 0), 7); return np.where(vat[..., None] > 0, ra, mo)
 
 
-# ===== Tết: cành mai và hoa rơi lấy thẳng từ tranh Gemini =====
-MAI_TAM, MAI_NUA, MAI_GAU = 262., 152., 522.
-def _tach_hoa(v):
-    r, g, b = v[..., 0], v[..., 1], v[..., 2]; vang = np.clip((g - b - 36) / 22, 0, 1); go = np.clip((118 - v[..., :3].mean(-1)) / 24, 0, 1) * np.clip((72 - (r - g)) / 22, 0, 1); al = np.maximum(vang, go) * (v[..., 3] > 200)
-    loi = cv2.morphologyEx((al > .45).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))); n, nh, st, _ = cv2.connectedComponentsWithStats(loi); loi = np.isin(nh, [i for i in range(1, n) if st[i, 4] > 40]).astype(np.float32)
-    al = np.maximum(al * cv2.dilate(loi, np.ones((3, 3))), cv2.GaussianBlur(loi, (0, 0), .7)); return np.dstack([v[..., :3] * al[..., None], al])
+def lay_vai(ma, phan, x, y, co=1.):
+    a = vai(ma, phan); a = cv2.GaussianBlur(a, (0, 0), max(.1, co * .4)) if co > .8 else a
+    return cv2.remap(a, x.astype(np.float32), y.astype(np.float32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE).clip(0, 255)
 
 
-@lru_cache(1)
-def canh_mai():
-    a = hinh('bo-tet').copy(); a[546:] = 0; a[:, 432:] = 0; a[:, :84] = 0; a[:96, 80:330] = 0; a[500:, 130:] = 0; return _tach_hoa(a)
-
-
-@lru_cache(1)
-def hoa_mai():
-    """Bốn bông và hai cánh rời trên váy, mỗi bông một ô vuông."""
-    a = hinh('bo-tet'); ra = []
-    for x, y, r in ((109, 727, 24), (416, 712, 25), (356, 753, 15), (48, 698, 13), (101, 682, 10), (165, 760, 9)): ra.append(_tach_hoa(a[y - r:y + r, x - r:x + r]))
-    return ra
-
-
-def dan(o, t, x, y, co=1.):
-    """Dán hình đã nhân độ phủ t (H x W x 4) lên vải o tại toạ độ ảnh x, y; co: độ thu nhỏ."""
-    t = cv2.GaussianBlur(t, (0, 0), max(.1, co * .42)); k = cv2.remap(t, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0); return o * (1 - k[..., 3:]) + k[..., :3]
+def noi_moc(ds, y): p = np.array(ds, float); return np.interp(y, p[:, 0], p[:, 1])
