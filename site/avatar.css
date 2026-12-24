@@ -1,0 +1,78 @@
+/* Hình đại diện: nền navy, điểm nhấn turquoise và xanh neon, chữ và bo góc theo các màn con của game. */
+dialog.pik-editor {
+  --lime:#c5ff3e; --aqua:#2fd6c0; --deep:#0b162f; --card:#152c4d; --hair:#9cc0e847;
+  position:fixed; margin:auto; width:min(100%,480px); height:100%; max-width:100%; max-height:100dvh;
+  border:0; padding:var(--st,0px) 0 var(--sb,0px); background:var(--deep); color:#f3f7ff; overflow:hidden;
+  font:600 14px/1.3 "Be Vietnam Pro",system-ui,sans-serif;
+}
+dialog.pik-editor[open]{display:flex;flex-direction:column}
+.pik-editor::backdrop{background:#070e22e0}
+dialog.pik-editor button{border:0;border-radius:var(--sp-rad,12px);background:none;color:inherit;font:inherit;box-shadow:none;padding:0;min-height:44px;-webkit-tap-highlight-color:transparent}
+dialog.pik-editor button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.pik-editor svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+.pik-editor header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:6px 12px;background:#0a172e;border-bottom:1px solid var(--hair)}
+.pik-editor header strong{text-align:center;font:800 italic 21px/1.15 "Exo 2","Be Vietnam Pro",sans-serif}
+dialog.pik-editor .pa-back{background:var(--card);border:1px solid var(--hair);display:grid;place-items:center}
+
+.pa-stage{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:6px;padding:10px 8px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(ellipse 60% 90% at 50% 50%,#1d5574,transparent),radial-gradient(circle,#1a5a80 1px,transparent 1.6px) 0 0/8px 8px}
+.pa-stage:before,.pa-stage:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(153deg,transparent 30%,var(--aqua) 30% 32%,transparent 32% 41%,var(--lime) 41% 45%,transparent 45%);clip-path:inset(0 62% 0 0)}
+.pa-stage:after{transform:rotate(180deg)}
+.pa-view{display:block;width:min(200px,28dvh);aspect-ratio:1;border-radius:50%;border:4px solid var(--aqua);box-shadow:0 0 0 4px #0b162f,0 10px 26px #0009;background:#1a2c5b}
+dialog.pik-editor .pa-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:70px;min-height:60px;background:#10264a;border:1.5px solid var(--aqua);font-size:11.5px;line-height:1.15;font-weight:700}
+dialog.pik-editor .pa-side:active{transform:scale(.96)}
+dialog.pik-editor .pa-side:disabled{color:#6f86a8;border-color:#33507a}
+.pa-random svg{stroke-width:2.200}
+
+.pik-editor nav{display:flex;border-block:1px solid var(--hair);background:#0a172e}
+dialog.pik-editor nav button{position:relative;flex:1 1 0;min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0;border-bottom:3px solid transparent;color:#a9bfdc;font-size:11.5px;font-weight:700;white-space:nowrap}
+dialog.pik-editor nav button:nth-child(5){flex-grow:1.35}
+dialog.pik-editor nav button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#c5ff3e12}
+.pik-editor nav .pa-locked:after{content:"";position:absolute;top:5px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--aqua);border:2px solid #0a172e}
+
+.pik-editor section{scrollbar-width:thin;scrollbar-color:#3f6394 transparent;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 12px 12px}
+.pik-editor .pa-row{display:flex;align-items:center;justify-content:space-between}
+.pik-editor .pa-row b,.pik-editor .pa-palette b{font:800 italic 17px/1.2 "Exo 2","Be Vietnam Pro",sans-serif}
+dialog.pik-editor .pa-lock{display:flex;align-items:center;gap:5px;padding:0 4px;color:#a9bfdc;font-size:13px;font-weight:700}
+.pik-editor .pa-lock svg{width:18px;height:18px}
+dialog.pik-editor .pa-lock[aria-pressed=true]{color:var(--aqua)}
+.pik-editor .pa-full{display:flex;align-items:center;gap:8px;min-height:36px;margin:-4px 0 6px;font-size:13px;color:#d5e2f5}
+.pik-editor .pa-full[hidden]{display:none}
+.pik-editor .pa-full input{accent-color:var(--lime);width:20px;height:20px;margin:0}
+.pik-editor .pa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pik-editor .pa-grid[data-k=e],.pik-editor .pa-grid[data-k=m]{grid-template-columns:repeat(3,1fr)}
+dialog.pik-editor .pa-grid button{position:relative;overflow:hidden;background:#33578a;border:2px solid #4a6da0;aspect-ratio:1;font-size:12.5px;font-weight:700}
+dialog.pik-editor .pa-grid[data-k=e] button,dialog.pik-editor .pa-grid[data-k=m] button{aspect-ratio:5/3}
+.pik-editor .pa-grid img{display:block;width:100%;height:100%;object-fit:cover}
+dialog.pik-editor .pa-grid .pa-none{background:var(--card)}
+dialog.pik-editor .pa-grid [aria-pressed=true]{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime),0 4px 14px #c5ff3e40}
+.pik-editor .pa-grid [aria-pressed=true]:after{content:"✓";position:absolute;bottom:3px;right:3px;width:20px;height:20px;font:900 13px/20px sans-serif;text-align:center;background:var(--lime);color:var(--deep);border-radius:50%}
+.pik-editor .pa-palette{display:grid;grid-template-columns:repeat(8,1fr);gap:0}
+.pik-editor .pa-palette b{grid-column:1/-1;margin:0;font-size:13px;color:#a9bfdc}
+.pik-editor .pa-palette:not(:empty){margin-bottom:8px}
+dialog.pik-editor .pa-palette button{display:grid;place-items:center}
+.pik-editor .pa-palette button:before{content:"";width:34px;height:34px;border-radius:50%;border:2px solid #ffffffb0;background:linear-gradient(145deg,#fff5,transparent 50%,#0003) var(--mau)}
+.pik-editor .pa-palette .pa-strand:before{background:linear-gradient(125deg,#0005 5%,transparent 32%,#fff7 44%,transparent 55%,#0006) var(--mau)}
+.pik-editor .pa-palette [aria-pressed=true]:before{border-color:var(--deep);box-shadow:0 0 0 3px var(--lime)}
+.pik-editor footer{padding:10px 12px;background:#0a172e;border-top:1px solid var(--hair)}
+dialog.pik-editor footer .cta{width:100%;min-height:52px;background:linear-gradient(100deg,var(--lime),#d6ff63,var(--lime));color:#10210c;font:800 italic 20px/1 "Exo 2","Be Vietnam Pro",sans-serif;box-shadow:inset 0 1px 0 #ffffff8c,0 6px 18px #c5ff3e38}
+@media(max-height:620px){.pa-view{width:22dvh}.pa-stage{padding:6px 8px}dialog.pik-editor nav button{min-height:46px}}
+
+/* Màn ngang: hình bên trái, lựa chọn bên phải để vẫn thấy nhiều ô. */
+@media(orientation:landscape) and (max-height:560px){
+ dialog.pik-editor[open]{display:grid;width:min(100%,860px);grid-template:auto auto minmax(0,1fr) auto/minmax(230px,34%) minmax(0,1fr)}
+ .pik-editor header{grid-column:1/-1;padding-block:3px}
+ .pa-stage{grid-row:2/4;grid-template:auto auto/1fr 1fr;align-content:center;gap:10px;border-right:1px solid var(--hair)}
+ .pa-stage .pa-view{grid-area:1/1/2/3;width:min(150px,38dvh)}
+ dialog.pik-editor .pa-side{min-height:46px;width:96px}
+ .pik-editor nav{grid-column:2}
+ .pik-editor section{grid-column:2;grid-row:3/5}
+ .pik-editor footer{grid-column:1;grid-row:4;border-right:1px solid var(--hair);padding:8px 10px}
+ .pik-editor .pa-grid{grid-template-columns:repeat(5,1fr)}
+ .pik-editor .pa-grid[data-k=e],.pik-editor .pa-grid[data-k=m]{grid-template-columns:repeat(4,1fr)}
+}
+
+#acc .acc-me button.pa-edit{position:relative;border:0;background:none;padding:0;flex:none;box-shadow:none}
+.pa-edit img{display:block}
+#acc .pa-invite{display:flex;gap:6px;flex-wrap:wrap}
+#acc .pa-invite b{width:100%}

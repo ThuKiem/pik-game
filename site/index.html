@@ -499,6 +499,9 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <link rel="stylesheet" href="fonts/local.css">
 <link rel="stylesheet" href="nut-sanh.css">
 <link rel="stylesheet" href="sport-b.css">
+<link rel="stylesheet" href="avatar.css">
+<script defer src="avatar-art.js"></script>
+<script defer src="avatar.js"></script>
 <link rel="stylesheet" href="sport-man-con.css">
 <link rel="stylesheet" href="hoc-vien.css">
 <link rel="stylesheet" href="sport-tran-dau.css">
@@ -1009,7 +1012,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.266</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.263</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2733,6 +2736,8 @@ let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu',mate:p
 diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';
 let paused=false;
 const IMG=k=>'cards/'+k+'.jpg',AV=k=>'av/'+k+'.png',SCR=['home','pick','setup','prac','khoa','sotay'];
+const avatarCode=()=>window.PikAvatar?.decode(prefs.avatar)?prefs.avatar:undefined;
+const avatarSrc=(ch,code)=>window.PikAvatar?.image(code,AV(ch))||AV(ch);
 const myName=()=>(prefs.name||'').trim()||CH[pick.me].name;
 const srvBox=new THREE.Mesh(new THREE.PlaneGeometry(W/2,L/2-K),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.28,depthWrite:false}));srvBox.rotation.x=-Math.PI/2;srvBox.visible=false;scene.add(srvBox);
 // Nhớ đường đi giữa các màn để nút ‹ và nút Back luôn về đúng màn vừa rời. Về trang chủ thì xóa đường đi.
@@ -4499,7 +4504,7 @@ async function mpJoin(code,role){
  renderMp()}
 async function mpLeave(){clearInterval(MP.tick);MP.unsub.forEach(f=>{try{f()}catch(e){}});MP.unsub=[];if(MP.room){try{await MP.room.leave()}catch(e){}}MP.room=null;MP.peers=[];MP.rtt=null;MP.pongFor=null}
 function mpPresence(){if(!MP.room)return;
- MP.room.presence({app:'pik',v:1,role:MP.role,name:myName().slice(0,14),ch:pick.me,ready:MP.ready,ping:MP.ping||0,pong:MP.pongFor||0,wave:MP.wave}).catch(()=>{})}
+ MP.room.presence({app:'pik',v:1,role:MP.role,name:myName().slice(0,14),ch:pick.me,avatar:GRP.cur?undefined:avatarCode(),ready:MP.ready,ping:MP.ping||0,pong:MP.pongFor||0,wave:MP.wave}).catch(()=>{})}
 function mpOther(){return MP.peers.find(p=>!p.isMe)}
 function mpOnPeers(){const o=mpOther();if(!o)return;const pr=o.presence;
  // đo độ trễ: mình gửi ping (giờ của mình), máy kia trả lại đúng số đó trong pong
@@ -4534,7 +4539,7 @@ $('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';goBack('ho
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
 {const b=$('bMp0');b.id='bMp';b.disabled=false;if(!b.classList.contains('sp-card'))b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
- d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=AV(ch);
+ d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=avatarSrc(ch,GRP.cur?null:me?avatarCode():pr.avatar);
  d.querySelector('b').textContent=String(pr.name||'Người chơi').slice(0,14)+' · '+CH[ch].name+(me?' (bạn)':'');
  const r=d.querySelector('.r');r.textContent=role==='host'?'Chủ phòng':pr.ready?'✓ Sẵn sàng':'Chưa sẵn sàng';if(role!=='host'&&!pr.ready)r.className='r w';return d}
 function mpNet(){const net=$('mpNet');if(!net)return;const o=mpOther();
@@ -5245,7 +5250,9 @@ function mpRoomInfo(add){if(!MP.room)return;
 function mpGo(){const o=mpOther();if(!o||!o.presence.ready)return;
  if(!MP.room||!MP.room.send){MP.status='Trận 2 máy chỉ chạy trên trang web riêng (pik-game.pages.dev), chưa chạy trong bản thử trên claude.ai.';renderMp();return}
  const gc=CH[o.presence.ch]?o.presence.ch:Object.keys(CH).find(k=>k!==pick.me);
- const cfg={v:1,id:Math.random().toString(36).slice(2,8),diff,rules,venue:myCourt(),hc:pick.me,gc,...mpDblCfg(gc),hn:myName().slice(0,14),gn:String(o.presence.name||CH[gc].name).slice(0,14)};
+ const cfg={v:1,id:Math.random().toString(36).slice(2,8),diff,rules,venue:myCourt(),hc:pick.me,gc,...mpDblCfg(gc),
+  ha:GRP.cur?undefined:avatarCode(),ga:!GRP.cur&&window.PikAvatar?.decode(o.presence.avatar)?o.presence.avatar:undefined,
+  hn:myName().slice(0,14),gn:String(o.presence.name||CH[gc].name).slice(0,14)};
  mpSend({t:'go',cfg});mpBegin(cfg,true)}
 // Trung 14/12: phòng 2 máy có Đơn | Đôi. Trận đôi: mỗi người một đồng đội máy (hm của chủ phòng, gm của người vào), máy chủ phòng tính cả hai đồng đội.
 const mpDblOn=()=>GRP.cur?!!GRP.cur.dbl:!!prefs.dbl;
@@ -5982,7 +5989,7 @@ function accFresh(){if(!ACC.s)return Promise.resolve();if(ACC.s.exp-Date.now()/1
 async function accSignIn(email,pw){const j=await accFetch('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:pw}});accTake(j);await accAfterLogin()}
 async function accSignUp(email,pw,name){
  const j=await accFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(accBack()),{method:'POST',body:{email,password:pw,data:{name}}});
- if(j&&j.access_token){accTake(j);await accAfterLogin();return true}
+ if(j&&j.access_token){accTake(j);await accAfterLogin(false,true);return true}
  // máy chủ bật xác nhận email: chờ người dùng bấm link trong thư
  ACC.msg='Đã gửi thư xác nhận tới '+email+'. Mở thư và bấm link trong đó là xong (xem cả mục Spam).';return false}
 function accGoogle(){try{sessionStorage.setItem('pik_auth_back','')}catch(e){}
@@ -6005,7 +6012,7 @@ async function accCallback(){let cb=null;try{cb=sessionStorage.getItem('pik_auth
   accTake({access_token:at,refresh_token:q.get('refresh_token'),expires_at:q.get('expires_at'),expires_in:q.get('expires_in'),user:u});
   if(q.get('type')==='recovery'){ACC.view='newpw';ACC.msg='Đặt mật khẩu mới cho '+(u.email||'tài khoản')+'.';return true}
   ACC.msg=q.get('type')==='signup'&&ACC.s.prov==='email'?'Đã xác nhận email. Chào mừng tới PIK!':'';
-  await accAfterLogin();return true}
+  await accAfterLogin(false,q.get('type')==='signup');return true}
  catch(e){ACC.err=e.message;return true}}
 
 // ---------- tiến độ: chụp, so, áp ----------
@@ -6015,6 +6022,7 @@ function accSnap(){const d={};for(const k of ACC_KEYS){const v=LS.get(k,undefine
 function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||{};
  return{cups:(+c.easy||0)+(+c.mid||0)+(+c.hard||0),items:(d.pik_items||[]).length,drills:Object.values(dr).reduce((a,b)=>a+(+b||0),0),wins:+d.pik_wins||0,hoc:Object.values((d.pik_hoc_vien&&d.pik_hoc_vien.b)||{}).filter(x=>x&&x.h>0).length}}
 function accHas(d){
+ if(d?.pik3d?.avatar||d?.pik3d?.avatarSeen)return true;
  const s=accSum(d);
  return s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
   ['pik_tour','pik_gn','pik_colors','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0)||
@@ -6039,6 +6047,13 @@ function accGop(a,b){if(a===undefined)return b;if(b===undefined)return a;
  if(m(a)&&m(b)){const o={};for(const k of new Set([...Object.keys(b),...Object.keys(a)]))o[k]=accGop(a[k],b[k]);return o}
  return b}
 function accGopHo(a,b){const o=Object.assign({},a,b);
+ // Bản khác có thể chưa biết đến avatar. Giữ mã mới hơn khi gộp ngoại tuyến.
+ if(a.pik3d&&b.pik3d){
+  const x=a.pik3d,y=b.pik3d;
+  o.pik3d={...y};
+  if(x.avatarSeen)o.pik3d.avatarSeen=true;
+  if(x.avatar&&(!y.avatar||(x.avatarAt||0)>(y.avatarAt||0)))Object.assign(o.pik3d,{avatar:x.avatar,avatarAt:x.avatarAt||0});
+ }
  for(const k of['pik_cups','pik_wins','pik_items','pik_colors','pik_drill_paid','pik_hoc_vien','pik_gn','pik_wtr'])if(a[k]!==undefined&&b[k]!==undefined)o[k]=accGop(a[k],b[k]);
  if(a.pik_hoc_vien&&b.pik_hoc_vien){const n=b.pik_hoc_vien.ngay||a.pik_hoc_vien.ngay;if(n)o.pik_hoc_vien.ngay=n}
  if(a.pik_wt&&b.pik_wt){o.pik_wt=Object.assign({},b.pik_wt);for(const k of['ev','mas','used','open'])o.pik_wt[k]=accGop(a.pik_wt[k],b.pik_wt[k])}
@@ -6047,7 +6062,7 @@ function accGopHo(a,b){const o=Object.assign({},a,b);
 function accCho(uid){const c=LS.get('pik_luu_cho',{});c[uid]={d:accSnap()};LS.set('pik_luu_cho',c)}
 // Trả lại lịch sử khách. Máy chưa từng cất lịch sử khách thì bắt đầu mới, chỉ giữ cài đặt (điều khiển, âm thanh, góc nhìn).
 function accVeKhach(){if(!LS.get('pik_luu_cua',null))return;let g=LS.get('pik_luu_khach',null);
- if(!g){const c=Object.assign({},LS.get('pik3d',{}));for(const k of['name','drills','practiceHistory'])delete c[k];g={pik3d:c}}
+ if(!g){const c=Object.assign({},LS.get('pik3d',{}));for(const k of['name','drills','practiceHistory','avatar','avatarAt','avatarSeen'])delete c[k];g={pik3d:c}}
  store&&store.removeItem('pik_luu_cua');accApply(g);store&&store.removeItem('pik_luu_khach')}
 // Khóa ghi tới lúc tải lại trang: bản cũ còn trong bộ nhớ không được đè lên lịch sử vừa mở.
 function accReload(){ACC.khoa=true;clearTimeout(accTimer);ACC.st='Đang mở tiến độ…';try{if(ACC.msg||ACC.err)sessionStorage.setItem('pik_acc_bao',ACC.err||ACC.msg)}catch(e){}renderAcc();setTimeout(()=>location.reload(),350)}
@@ -6135,7 +6150,7 @@ function accDirty(){if(!accChu()||ACC.applying)return; // lịch sử khách kh�
  Storage.prototype.removeItem=function(k){const t=this===store&&theo(k);if(t&&ACC.khoa)return;ri.call(this,k);if(t)accDirty()}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ACC.s&&ACC.sync&&ACC.sync.dirty){clearTimeout(accTimer);accPush(true).catch(()=>{})}});
 // Sau đăng nhập và mỗi lần mở game khi đã đăng nhập: mở lịch sử của tài khoản, không hỏi người chơi (Trung 23/12).
-async function accAfterLogin(atStart){if(!ACC.s||ACC.khoa)return;const uid=ACC.s.uid,khac=()=>!ACC.s||ACC.s.uid!==uid||ACC.khoa; // khac(): đã đổi người hoặc sắp tải lại trong lúc chờ, bỏ kết quả này
+async function accAfterLogin(atStart,created=false){if(!ACC.s||ACC.khoa)return;const uid=ACC.s.uid,khac=()=>!ACC.s||ACC.s.uid!==uid||ACC.khoa; // khac(): đã đổi người hoặc sắp tải lại trong lúc chờ, bỏ kết quả này
  ACC.view='me';accHomeBtn();walAttach();const cu=accChu();
  if(cu)await walOpen().then(walFlush).catch(()=>{}); // ví mở trước khi đọc/ghi hồ sơ; mất mạng thì dùng số đã lưu
  if(khac())return;
@@ -6146,14 +6161,18 @@ async function accAfterLogin(atStart){if(!ACC.s||ACC.khoa)return;const uid=ACC.s
  const cho=LS.get('pik_luu_cho',{}),con=cho[uid]&&cho[uid].d,ten=()=>{const m=ACC.s.meta||{},n=String(m.name||m.full_name||'').slice(0,14);if(!prefs.name&&n){prefs.name=n;savePrefs()}};
  if(!cu){ // đang là lịch sử khách (hoặc của tài khoản khác): cất đi rồi mở của tài khoản
   const chu=LS.get('pik_luu_cua',null),khach=accSnap(),co=row&&accHas(row.data)||con;
+  // Tài khoản đã có chỉ nhận hình khách nếu người chơi đồng ý.
+  const carry=!chu&&created&&khach.pik3d?.avatar;
+  const clearAvatar=p=>{delete p.avatar;delete p.avatarAt;delete p.avatarSeen};
   if(!chu)LS.set('pik_luu_khach',khach);else{cho[chu]={d:khach};LS.set('pik_luu_cho',cho)}
   LS.set('pik_luu_cua',uid);
   if(co){let d=row?row.data:{};if(con){d=accGopHo(con,d);delete cho[uid];LS.set('pik_luu_cho',cho)}
    mo(d,{at:row?row.updated_at:null,dirty:!!con||accThieuWt(uid,d)});accReload();return}
   if(!chu&&!LS.get('pik_khach_da_dua',null)){ // tài khoản mới, còn trống: nhận tiến độ khách, chỉ một lần
+   if(!carry&&khach.pik3d?.avatar){clearAvatar(prefs);savePrefs()}
    LS.set('pik_khach_da_dua',uid);for(const k in ACC_WT){const v=LS.get(ACC_WT[k]+'guest',undefined);if(v!==undefined&&LS.get(ACC_WT[k]+'u:'+uid,undefined)===undefined)LS.set(ACC_WT[k]+'u:'+uid,v)}
    ACC.sync={uid,at:row?row.updated_at:null,dirty:true};accSaveSync();{const m=ACC.s.meta||{},n=String(m.name||m.full_name||'').slice(0,14);if(n&&n!==prefs.name){prefs.name=n;savePrefs()}}await walOpen().then(walFlush).catch(()=>{});if(khac())return;await accPush().catch(()=>{});if(typeof wtRefresh==='function')wtRefresh();return}
-  const c=Object.assign({},khach.pik3d);for(const k of['name','drills','practiceHistory'])delete c[k];const m=ACC.s.meta||{},n=String(m.name||m.full_name||'').slice(0,14);if(n)c.name=n;
+  const c=Object.assign({},khach.pik3d);if(!carry)clearAvatar(c);for(const k of['name','drills','practiceHistory'])delete c[k];const m=ACC.s.meta||{},n=String(m.name||m.full_name||'').slice(0,14);if(n)c.name=n;
   mo({pik3d:c},{at:row?row.updated_at:null,dirty:true});accReload();return}
  ten();const S=ACC.sync,local=accSnap();
  if(!row){await accPush().catch(()=>{});return}
@@ -6227,7 +6246,46 @@ function renderAcc(){if(!$('acc')||$('acc').hidden)return;const B=accB();
  if(ACC.err)B.insertAdjacentHTML('afterbegin',`<div class="acc-err" role="alert">${accEsc(ACC.err)}</div>`);
  else if(ACC.msg)B.insertAdjacentHTML('afterbegin',`<div class="acc-msg" role="status">${accEsc(ACC.msg)}</div>`);
  accEyes()}
+// Sau khi game đã đặt ảnh nhân vật mặc định. Giải nhóm và máy chủ giữ nguyên.
+function avatarResult(){
+ if(GRP.play||GRP.cur||SVX.on||autoP)return;
+ const mine=avatarCode();
+ if(mine)$('oMe').src=avatarSrc(pick.me,mine);
+ const peer=MPX.on&&(MPX.host?MPX.cfg?.ga:MPX.cfg?.ha);
+ if(peer)$('oAi').src=avatarSrc(pick.ai,peer);
+}
+onHook('over',avatarResult);
+function accAvatar(name,email){
+ const uid=ACC.s?.uid;
+ const box=accAdd('<div class="acc-box"><div class="acc-me"><button type="button" class="pa-edit" aria-label="Chỉnh hình đại diện"><img alt=""></button><div><b></b><small></small></div></div></div>');
+ const button=box.querySelector('button');
+ box.querySelector('b').textContent=name;
+ box.querySelector('small').textContent=email||'Chạm hình để chỉnh đại diện';
+ box.querySelector('img').src=avatarSrc(pick.me,prefs.avatar);
+ const allowed=()=>!ACC.khoa&&!ACC.busy&&uid===ACC.s?.uid&&(uid?accChu():!LS.get('pik_luu_cua',null));
+ button.disabled=!allowed()||!window.PikAvatar;
+ if(button.disabled)return;
+ function save(code){
+  if(!allowed())return;
+  if(code){prefs.avatar=code;prefs.avatarAt=Date.now()}
+  prefs.avatarSeen=true;
+  savePrefs();renderAcc();
+  if(MP.room)mpPresence();
+ }
+ button.onclick=()=>PikAvatar.edit(prefs.avatar,save);
+ if(uid&&!prefs.avatar&&!prefs.avatarSeen){
+  const guest=LS.get('pik_luu_khach',{})?.pik3d?.avatar;
+  const use=PikAvatar.decode(guest);
+  const invite=document.createElement('div');
+  invite.className='pa-invite';
+  invite.innerHTML='<b>'+(use?'Dùng hình khách trên máy này?':'Tạo hình đại diện của riêng bạn!')+'</b><button>'+(use?'Dùng hình khách':'Tạo ngay')+'</button><button>Để sau</button>';
+  invite.children[1].onclick=()=>{if(use)save(guest);else{save();PikAvatar.edit(null,save)}};
+  invite.children[2].onclick=()=>save();
+  box.append(invite);
+ }
+}
 function accViewIn(up){
+ accAvatar(myName());
  accAdd(`<div class="muted" style="text-align:left">Không cần tài khoản vẫn chơi bình thường. ${up?'Tài khoản mới nhận luôn tiến độ đang có trên máy này, riêng Sao bắt đầu từ ★ 0.':'Đăng nhập thì game mở tiến độ của tài khoản. Tiến độ chơi khách vẫn cất riêng trên máy này, đăng xuất là có lại.'}</div>`);
  const sg=accAdd(`<div class="seg" role="radiogroup"><button role="radio" data-k="in" aria-checked="${!up}">Đăng nhập</button><button role="radio" data-k="up" aria-checked="${up}">Đăng ký</button></div>`);
  sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{ACC.view=b.dataset.k;ACC.err=ACC.msg='';renderAcc()});
@@ -6256,7 +6314,7 @@ function accViewNewPw(){
  f.onsubmit=e=>{e.preventDefault();const pw=$('accPw').value;if(pw.length<6){ACC.err='Mật khẩu cần ít nhất 6 ký tự.';renderAcc();return}
   accRun(async()=>{await accFetch('/auth/v1/user',{method:'PUT',auth:true,body:{password:pw}});ACC.view='me';await accAfterLogin();ACC.msg='Đã đổi mật khẩu.'})()}}
 function accViewMe(){const s=ACC.s,nm=myName();
- accAdd(`<div class="acc-box"><div class="acc-me"><img src="${AV(pick.me)}" alt=""><div><b>${accEsc(nm)}</b><small>${accEsc(s.email)}${s.prov==='google'?' · Google':''}</small></div></div></div>`);
+ accAvatar(nm,s.email+(s.prov==='google'?' · Google':''));
  {const f=accAdd(`<form class="acc-box acc-name" novalidate><label class="lbl" for="accNameMe">Tên hiện trên bảng điểm</label><div class="acc-name-row"><input class="acc-in" id="accNameMe" maxlength="14" autocomplete="nickname" placeholder="${accEsc(CH[pick.me].name)}" value="${accEsc(prefs.name||'')}"><button type="submit" ${ACC.busy?'disabled':''}>Lưu tên</button></div></form>`);
   f.onsubmit=e=>{e.preventDefault();const v=accVal('accNameMe').slice(0,14);if(v===(prefs.name||'').trim())return;prefs.name=v;savePrefs();if(typeof renderHome==='function')renderHome();accRun(async()=>{await accPush();ACC.msg='Đã đổi tên.'})()}}
  const S=ACC.sync,t=S&&S.at?new Date(S.at):null;
