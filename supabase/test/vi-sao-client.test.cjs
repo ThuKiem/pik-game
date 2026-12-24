@@ -377,9 +377,10 @@ test('mọi chỗ cộng trừ Sao trong game đi qua STAR; mọi yêu cầu ví
   // chỉ còn: hai nhánh ví khách trong STAR và addStars (cộng sao bài tập cũ một lần lúc mở game, trước khi gắn ví máy chủ)
   assert.equal(direct.length, 3, direct.join('\n---\n'));
   assert.ok(direct.every(s => /STAR\.remote|addStars/.test(s)), direct.join('\n---\n'));
-  // cấp món sau khi đổi Sao chỉ qua STAR.own; còn một chỗ đổi là vật phẩm (đổi màu bằng Sao bỏ ở v.233)
-  assert.equal([...game.matchAll(/STAR\.spend\(/g)].length, 1);
-  assert.equal([...game.matchAll(/STAR\.own\(/g)].length, 1);
+  // Từ v.256 trang bị thuê, mua ở Cửa hàng (pik_shop_buy, máy chủ trừ Sao và giữ kho): game không còn chỗ nào tự đổi món bằng Sao.
+  // STAR.spend, STAR.own còn lại cho ví: trả lại món tài khoản đã đổi theo giá cũ.
+  assert.equal([...game.matchAll(/STAR\.spend\(/g)].length, 0);
+  assert.equal([...game.matchAll(/STAR\.own\(/g)].length, 0);
   const wal = section('// ===VÍ SAO BẮT ĐẦU===', '// ===VÍ SAO HẾT===');
   const calls = [...wal.matchAll(/accFetch\([^)]*\)/g)].map(m => m[0]);
   assert.equal(calls.length, 3);
