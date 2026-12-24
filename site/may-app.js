@@ -3,6 +3,7 @@
    - window.PIK_APP: {native, platform, origin, exit()}. origin là địa chỉ web thật để tạo link mời, link đăng nhập,
      gọi /api/ice, vì trong ứng dụng location.origin là https://localhost hoặc capacitor://localhost.
    - Rung: navigator.vibrate(ms) gọi Haptics (iPhone không có navigator.vibrate).
+   - Xoay màn hình: WebView Android không có screen.orientation.lock(), nên lock()/unlock() gọi plugin ManHinh của vỏ ứng dụng (ManHinhPlugin.java).
    - Nút Quay lại của Android: lùi lịch sử để game tự xử lý (game đã có luồng popstate); hết lịch sử thì thu nhỏ ứng dụng.
    - Ứng dụng chuyển xuống nền: phát sự kiện 'pik:nen' để game tạm dừng trận.
    Gọi plugin bằng Capacitor.nativePromise/nativeCallback của cầu nối (không cần gói @capacitor/core trong trang). */
@@ -19,6 +20,9 @@ var app={native:true,platform:C.getPlatform(),origin:'https://pik-game.pages.dev
 W.PIK_APP=app;
 if(has('Haptics'))try{Object.defineProperty(navigator,'vibrate',{configurable:true,value:function(ms){
  var n=Array.isArray(ms)?ms[0]:+ms;if(n>0)call('Haptics','impact',{style:n>=25?'MEDIUM':'LIGHT'});return true}})}catch(_){}
+if(has('ManHinh')&&W.screen&&screen.orientation)try{
+ Object.defineProperty(screen.orientation,'lock',{configurable:true,writable:true,value:function(h){return C.nativePromise('ManHinh','khoa',{huong:String(h)})}});
+ Object.defineProperty(screen.orientation,'unlock',{configurable:true,writable:true,value:function(){call('ManHinh','khoa',{huong:''})}})}catch(_){}
 if(has('App')){
  listen('App','backButton',function(d){if(d.canGoBack)history.back();else app.exit()});
  listen('App','appStateChange',function(d){if(d.isActive===false)W.dispatchEvent(new Event('pik:nen'))});

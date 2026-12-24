@@ -1008,7 +1008,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.248</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.247</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2932,8 +2932,12 @@ $('bHowOk').onclick=()=>{$('how').hidden=true;if($('how')._set){$('how')._set=fa
 $('bExit').onclick=()=>toHome();
 // Trung 13/12: nút thoát trận cạnh nút camera. Chạm lần đầu chỉ hỏi lại (nút đỏ, chữ "Chạm lần nữa để thoát"), chạm lần hai trong 3 giây thì về màn trước khi vào trận.
 function exitPrev(){if(typeof MPX!=='undefined'&&MPX.on){toHome();return}const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}}
-let rotationBusy=false, matchLocked=false, matchFullscreen=false;
+// Nút xoay: mỗi lần bấm là một lượt mới, lượt sau thay lượt trước. Không khóa nút trong lúc chờ trình duyệt: khi requestFullscreen() hoặc
+// lock() không trả lời, trước đây nút kẹt từ lần bấm thứ hai (Trung 24/12).
+let rotateTurn=0, rotateAt=-1e4, matchLocked=false, matchFullscreen=false;
+const screenTall=()=>matchMedia('(orientation: portrait)').matches, rotateHelp=()=>say(matchMedia('(pointer: coarse)').matches?'Bật tự động xoay rồi xoay thiết bị':'Máy tính không xoay được màn hình',2.5);
 function releaseMatchRotation(){
+ rotateTurn++;
  if(matchLocked){screen.orientation?.unlock?.();matchLocked=false}
  if(matchFullscreen&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});
  matchFullscreen=false;
@@ -2941,24 +2945,30 @@ function releaseMatchRotation(){
 $('bRotateM').addEventListener('pointerdown',e=>e.stopPropagation());
 $('bRotateM').addEventListener('click',async e=>{
  e.stopPropagation();
- if(state==='menu'||rotationBusy)return;
- const target=matchMedia('(orientation: portrait)').matches?'landscape':'portrait';
- rotationBusy=true;
+ if(state==='menu'||performance.now()-rotateAt<400)return; // chỉ bỏ qua bấm đúp
+ rotateAt=performance.now();
+ const turn=++rotateTurn,target=screenTall()?'landscape':'portrait';
  try{
   if(!screen.orientation?.lock)throw Error();
-  if(!document.fullscreenElement&&document.fullscreenEnabled&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
-   await document.documentElement.requestFullscreen();matchFullscreen=true;
+  // Ứng dụng Android đã ẩn thanh hệ thống và xoay qua vỏ ứng dụng (may-app.js), không cần toàn màn hình.
+  if(!window.PIK_APP&&!document.fullscreenElement&&document.fullscreenEnabled&&!matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches){
+   matchFullscreen=true;const full=document.documentElement.requestFullscreen().then(()=>{if(state==='menu'&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+   await Promise.race([full,new Promise(r=>setTimeout(r,1500))]);
+   if(turn!==rotateTurn||state==='menu')return;
   }
-  await screen.orientation.lock(target);matchLocked=true;
-  if(state==='menu')releaseMatchRotation();
+  matchLocked=true;
+  // Máy nhận lệnh mà màn không đổi (vài máy tính bảng): sau 3 giây chỉ cách xoay tay, nút vẫn bấm lại được.
+  setTimeout(()=>{if(turn===rotateTurn&&state!=='menu'&&screenTall()!==(target==='portrait'))rotateHelp()},3000);
+  await screen.orientation.lock(target);
  }catch{
+  if(turn!==rotateTurn)return; // lượt bấm sau hoặc việc thoát trận đã thay lượt này
   releaseMatchRotation();
   // Không khóa được hướng: iPhone/iPad (Safari không cho khóa) và máy tính. Báo cách xoay tay, biểu tượng vẫn theo hướng thật.
-  if(state!=='menu')say(matchMedia('(pointer: coarse)').matches?'Bật tự động xoay rồi xoay thiết bị':'Máy tính không xoay được màn hình',2.5);
- }finally{rotationBusy=false;rotateLabel()}
+  if(state!=='menu')rotateHelp();
+ }
 });
 // Trung 20/12: biểu tượng là điện thoại dọc khi màn dọc, nằm ngang khi màn ngang; nhãn nói việc nút sẽ làm.
-function rotateLabel(){const p=matchMedia('(orientation: portrait)').matches,t=p?'Xoay ngang màn hình':'Xoay dọc màn hình';$('bRotateM').setAttribute('aria-label',t);$('bRotateM').title=t}
+function rotateLabel(){const p=screenTall(),t=p?'Xoay ngang màn hình':'Xoay dọc màn hình';$('bRotateM').setAttribute('aria-label',t);$('bRotateM').title=t}
 matchMedia('(orientation: portrait)').addEventListener('change',rotateLabel);rotateLabel();
 $('bBackM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;const b=$('bBackM');
  if(!b.classList.contains('arm')){b.classList.add('arm');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('arm'),3000);return}
