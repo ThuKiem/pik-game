@@ -35,14 +35,31 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - 28 món vốn có dùng hình mới `site/items/<mã>.webp` 459 × 348, cùng nền kem, bệ tròn, góc nghiêng và cỡ với vợt, giày trong site/shop/03-vot-giay.png. Giày bám sân đủ đôi. Vẽ lại Bóng phát sáng, Băng cẳng tay theo cùng kiểu.
 - Dựng lại bằng `python3 scripts/tu-do/dung-hinh-trang-bi.py [mã]`. Ảnh nguồn nền trong đã chuyển sang mau/trang-bi/. Món mới: thêm ảnh nguồn, thêm một dòng trong `tat_ca()`, chạy lại rồi `node scripts/tai-nguyen.mjs`.
 - `paintItem` trong site/shop-art.mjs vẽ hình ở Cửa hàng, `itemArt` trong site/tu-do-chung.mjs ở Tủ đồ. Gói tải ngoại tuyến giảm từ 54,8 xuống 50,1 MB.
-- Khung thử luôn là nhân vật: cầm được bảy vợt vốn có và mang Giày bám sân. Băng tay, vớ, kính và áo vốn có chưa vẽ lên ảnh nhân vật. Hình trong trận 3D không đổi.
+- Khung thử luôn là nhân vật, món nào cũng hiện lên người (xem mục dưới). Hình trong trận 3D không đổi.
 
 - Bộ Basic của chín nhân vật chỉ còn quần áo: `site/items/bo-basic-<mã>.webp`. Tách từ tranh từng người, Gemini vẽ lại nét, đặt lên bệ bằng `scripts/tu-do/dung-bo-basic.py`, nguồn ở mau/bo-basic/. Nhân vật mới cần thêm một ảnh nguồn.
 
 ### Ô bên nhân vật
 
-- Ô Áo hiện bộ quần áo đang mặc ở Ngoại hình, kể cả Bộ Basic. Bấm vào mở phần Bộ đồ. Bộ mới thêm vào danh mục (nhóm Trang phục) tự hiện, không cần sửa ô. Món Áo đội cũ không còn hiện ở ô này.
-- Tên ô có hàng riêng ở đáy, hình cắt bớt nền thừa để không bị chữ đè (`.lk-o .wd-art` trong site/fitting.css).
+- Ô Áo hiện bộ quần áo đang mặc ở Ngoại hình, kể cả Bộ Basic. Bấm vào mở phần Bộ đồ. Bộ mới thêm vào danh mục (nhóm Trang phục) tự hiện, không cần sửa ô.
+- Tên ô có hàng riêng ở đáy, không đè lên hình.
+- Trong ô chỉ có món đồ, nền trong, không bệ: `site/items/o/<mã>.webp`, dựng bằng `scripts/tu-do/dung-hinh-o.py`. Món mới chưa có tệp ở đây thì ô tự dùng hình có bệ (`TD.oArt`).
+
+### Món nào cũng hiện trên nhân vật (PR #256)
+
+Trung yêu cầu 24/12: thử ở Cửa hàng hay đeo ở Tủ đồ thì nhân vật phải đổi theo, chi tiết, không lem. Đủ 53 món × 9 nhân vật.
+
+- **Băng tay, vớ, kính**: mảnh dựng sẵn theo đúng dáng từng người, `site/full/deo/<nhân vật>.webp`, vị trí trong `site/portrait-deo.mjs` (sinh tự động, đừng sửa tay). Dựng bằng `scripts/tu-do/dung-do-deo.py` từ ảnh nhìn thẳng ở mau/deo/ (Gemini vẽ). Vớ bám mép chân và nằm sau lưỡi giày, băng phủ kín băng có sẵn trong tranh, kính nghiêng theo mắt. Kính của Mr.Pick thay gọng cũ.
+- **Sáu bộ quần áo**: `site/full/bo/<nhân vật>-<bộ>.webp`, dựng bằng `scripts/tu-do/dung-bo-do.py`, họa tiết theo đúng hình món, giữ nếp gấp và bóng của tranh gốc. Các bộ khác (danh mục 69 món) vẫn tô bằng portrait-kit.mjs.
+- **Bóng và vệt bóng**: nảy phía trên vợt; Mr.Pick cầm sẵn bóng nên thay quả trong tay.
+- **Giày bám sân, Giày gạch bông**: tô lại cho sát hình món. **Vợt gỗ** nay cũng hiện trên tay, trước đây nhân vật cầm vợt riêng dù ô ghi Vợt gỗ. **Vợt Lá dừa** đổi sang nền bạc hà như hình món.
+- Nhân vật mới: thêm mốc đo vào `NGUOI` (dung-do-deo.py) và `D` (dung-bo-do.py), chạy lại hai công cụ rồi `node scripts/tai-nguyen.mjs`. Thứ tự chạy khi đổi hình món: dung-hinh-trang-bi.py → dung-hinh-o.py → dung-do-deo.py.
+- Kiểm bằng `scripts/tu-do/kiem-mang-do.mjs`: mỗi món phải đổi hình cả chín người, không thiếu tệp nào.
+
+### Ba món thiết kế lại, bỏ Áo đội (PR #256)
+
+- Giày bám sân, Băng tay, Băng cẳng tay có hình mới cùng kiểu với Cửa hàng. Giữ mã, giá, chỉ số và quyền sở hữu.
+- Bỏ Áo đội khỏi Trang bị vì không còn ô và không có chỉ số. Quà điểm danh 7 ngày bỏ món này, bắt đầu từ Băng tay. Mã ao-doi trong kho người đã có vẫn nằm yên, không xóa dữ liệu, không hoàn Sao. Bảng giá máy chủ còn dòng ao-doi 20 Sao, không ảnh hưởng vì máy khách không bán nữa.
 
 ### Bóng mặc định
 
@@ -50,7 +67,13 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - Đã bỏ hẳn Bóng sao (`vet-sao`). Ai đang chọn sẽ về Bóng phát sáng. Vệt Sao băng trong Cửa hàng là món khác, giữ nguyên.
 - Bảng giá máy chủ vẫn còn dòng bong-sang 10 Sao, không ảnh hưởng vì máy khách không bán nữa. Không hoàn Sao cho người đã mua (Trung quyết định 24/12).
 
-### Kiểm tra đợt này (dữ liệu giả)
+### Kiểm tra PR #256 (dữ liệu giả)
+
+- 333 kiểm thử Node trong src/ đạt. `kiem-mang-do.mjs` 53 món × 9 nhân vật, `kiem-o-trang-bi.mjs` (bảy cỡ màn), `kiem-o-bong.mjs`, `kiem-chi-so-tran.mjs`, `kiem-phu-kien.mjs` đạt. `kiem-giao-dien.mjs` 149/149.
+- `kiem-khong-doi-tran.mjs` báo 27/36, giống hệt trước đợt này: từ PR #254 vợt và giày Cửa hàng có chỉ số nên hai trận không còn trùng tuyệt đối. Kịch bản đó cần viết lại.
+- Chưa kiểm bằng tài khoản thật hay máy thật.
+
+### Kiểm tra PR #254 (dữ liệu giả)
 
 - 345 kiểm thử Node (src/ và phần máy khách của ví) đạt.
 - `kiem-giao-dien.mjs`: chức năng 31/31, phần mới `trang-bi` 56/56 trên 390 × 844 và 1366 × 768 với kho trống (thứ tự mục, đủ mười món, lọc, thuê, mua đứt, khuyến mãi, số Sao, trùng ô, quay lại từ Tủ đồ), cỡ màn 60/60 trên mười cỡ.

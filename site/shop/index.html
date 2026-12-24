@@ -157,7 +157,6 @@ function showGear(item){
  const b=el('#buyBtn'),info=el('#info'),ok=el('#confirmYes');
  el('#prog').hidden=true;
  info.textContent=benefit(item)?'Đấu máy · '+benefit(item):'Chỉ đổi hình';
- if(item.t==='kinh')info.textContent+=' · Kính không hiện trên nhân vật';
  b.disabled=!item.price||buyingGear||shop.state.buying||quoting||offline;
  b.textContent=item.price?'Đổi '+fmt(item.price):item.how;
  b.onclick=()=>{
@@ -392,8 +391,8 @@ const lobbyArt=host?.ownerDocument.getElementById('hBig');
 const wardrobe=host?.wardrobe;
 const key=wardrobe?.current?.()||lobbyArt?.dataset.k||'moon';
 let worn={},tried={},current=null;
-// Ô trên nhân vật của món đang thử. Băng tay, vớ, kính và áo vốn có không vẽ lên ảnh.
-const fitSlot=i=>i.gear?({vot:'vot',giay:'giay'})[i.t]:slotOf(i.id);
+// Ô trên nhân vật của món đang thử: món vốn có dùng chung tên ô (vot, giay, tay, vo, kinh, bong) với portrait-205.mjs.
+const fitSlot=i=>i.gear?i.t:slotOf(i.id);
 function showFit(){
  const items={...worn,...tried};
  if(current&&fitSlot(current))items[fitSlot(current)]=current.id;

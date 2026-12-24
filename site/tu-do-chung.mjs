@@ -42,6 +42,8 @@ export function card({ f, id, cls, art, name, phu, thuong, state, onclick }) {
   return b;
 }
 export function itemArt(id) { const a = mk('span', 'wd-art'); paintItem(a, id); return a; }
+// Hình trong ô bên nhân vật: chỉ món đồ, nền trong. Món mới chưa có hình riêng thì dùng hình có bệ.
+export function oArt(id, duPhong) { const a = imgArt('items/o/' + id + '.webp'); a.firstChild.onerror = () => a.replaceWith(duPhong()); return a; }
 export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img'); i.src = src; i.alt = ''; i.draggable = false; a.append(i); return a; }
 
 // Hai hàng ô đồ hai bên nhân vật (Trung 23/12: giữ như cũ, theo ảnh và nền mới). Mỗi hàng bốn ô.

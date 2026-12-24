@@ -76,7 +76,12 @@ try {
   await page.locator('[data-f=loai8]').selectOption('all');
   assert.equal(await page.locator('.wd-grid [data-id$="-song"]').count(),0);
   assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),100);
-  for(const f of ['vot','bong','giay','tay','vo','kinh'])assert.equal(await hero.locator('[data-f=o-'+f+'] .wd-art').evaluate(hinh),'459x348',f);
+  // Trong ô chỉ có món đồ, nền trong, không bệ.
+  for(const f of ['vot','bong','giay','ao','tay','vo','kinh']){
+    const o=await hero.locator('[data-f=o-'+f+'] .wd-art img').evaluate(async i=>{await i.decode();const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);
+      return {src:new URL(i.src).pathname,goc:[[0,0],[c.width-1,c.height-1]].map(p=>x.getImageData(...p,1,1).data[3])}});
+    assert.match(o.src,/\/items\/o\//,f);assert.ok(Math.min(...o.goc)<40,f+' '+o.goc);
+  }
   assert.match(await page.locator('#locker .wd-bar').innerText(),/Đang mang 6 món\s*Không cộng chỉ số/);
   if(process.argv[2])await page.screenshot({path:process.argv[2]});
   await page.locator('#lkToShop').click();

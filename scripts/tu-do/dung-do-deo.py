@@ -1,0 +1,190 @@
+"""Băng tay, vớ, kính đeo trên tranh nhân vật: dựng sẵn từng mảnh nền trong cho chín người, portrait-205.mjs chỉ việc đặt vào.
+Chạy sau dung-hinh-o.py. Nguồn: mau/deo/*.png (nhìn thẳng), site/items/o (bóng Mr.Pick cầm), site/full/<mã>.webp, <mã>-m.png, <mã>-g.png.
+Ra: site/full/deo/<mã>.webp (mọi mảnh của một người) và site/portrait-deo.mjs (vị trí). Dùng: python3 scripts/tu-do/dung-do-deo.py
+"""
+import json, math, re
+from pathlib import Path
+import cv2, numpy as np
+from PIL import Image
+
+GOC = Path(__file__).resolve().parents[2]
+MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
+S = 3  # dựng to gấp ba rồi thu lại cho mép mịn
+# mat: tâm hai mắt. tay: từng cổ tay (tâm x, y, rộng, cao, góc độ). chan: hai ống chân (x trong ống, y mép vớ sẵn có).
+NGUOI = {
+ 'moon': dict(mat=(336, 152, 396, 150), tay=[(511, 577, 46, 47, -7), (220.5, 571.5, 47, 45, 20)], chan=[(320, 1017), (500, 1026)]),
+ 'truu': dict(mat=(330, 112, 380.5, 110.5), tay=[(501.5, 574, 49, 47, 9)], chan=[(300, 994), (470, 1003)]),
+ 'lyn': dict(mat=(346, 154, 416.5, 142.5), tay=[(536.5, 582, 49, 48, -12)], chan=[(340, 999), (508, 1006)]),
+ 'su': dict(mat=(340, 229, 436, 226), tay=[(545, 661, 58, 50, 0)], chan=[(332, 1004), (501, 1012)]),
+ 'ian': dict(mat=(279, 151.5, 337, 143.5), tay=[(466.5, 571, 36, 38, -15)], chan=[(258, 1001), (440, 1010)]),
+ 'kens': dict(mat=(311, 140, 369, 135), tay=[(488, 600, 50, 49, 7)], chan=[(288, 1015), (454, 1021)]),
+ 'minh': dict(mat=(311, 111, 360, 108), tay=[(508.5, 576, 56, 57, 5)], chan=[(274, 1047), (450, 1057)]),
+ 'lan': dict(mat=(333, 132, 390, 128), tay=[(518, 598, 44, 47, -4), (203.5, 593.5, 44, 43, 18)], chan=[(319, 1073), (492, 1081)]),
+ 'mrpick': dict(mat=(278, 100, 321, 94), tay=[(135, 546.5, 50, 50, 8)], chan=[(189, 983), (361, 980)]),
+}
+BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8)}
+# phần thêm phía trên mép vớ sẵn có, đậm nét viền
+VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12}
+KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5)}
+# tâm và bán kính quả bóng trong site/items/o, góc xoay để vệt sáng hướng lên
+BONG = {'bong-sang': ((91, 97), 54.5, 0), 'vet-sao-bang': ((58, 139), 46, -52), 'vet-lua': ((62, 138), 48, -48), 'vet-phao-hoa': ((46, 143), 45, -56)}
+VIEN = np.array([38, 32, 44], np.float32)
+
+
+def doc(p): return np.asarray(Image.open(p).convert('RGBA')).astype(np.float32)
+def lay(t, x, y): return cv2.remap(t, x.astype(np.float32), y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+def thu(t, rong): return cv2.resize(t, None, fx=rong / t.shape[1], fy=rong / t.shape[1], interpolation=cv2.INTER_AREA) if t.shape[1] > rong else t
+def muot(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+class Tranh:
+    def __init__(s, k):
+        s.k = k; s.a = doc(FULL / f'{k}.webp'); s.H, s.W = s.a.shape[:2]; s.duc = s.a[..., 3] > 128
+        o = json.loads(re.search(r" %s:\[(\d+,\d+)," % k, (GOC / 'site/portrait-shoe.mjs').read_text(encoding='utf-8')).group(1).join('[]'))
+        g = np.asarray(Image.open(FULL / f'{k}-g.png').convert('RGB'))[..., 0] > 12; s.giay = np.zeros((s.H, s.W), bool); s.giay[o[1]:o[1] + g.shape[0], o[0]:o[0] + g.shape[1]] = g[:s.H - o[1], :s.W - o[0]]
+        toi = s.a[..., :3].max(-1) < 120; gan = cv2.dilate(s.giay.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+        s.giay |= toi & gan & s.duc
+
+    def va(s):
+        """Tranh Mr.Pick đã bỏ gọng kính, kèm mặt nạ chỗ vá. Toạ độ đo trên ảnh cắt (240, 70) phóng 12 lần."""
+        net = [[(222, 410), (245, 455), (285, 520), (340, 542), (440, 532), (560, 500), (615, 460), (640, 400), (645, 300)], [(780, 290), (795, 360), (815, 410), (855, 448), (930, 460), (1050, 440), (1140, 405), (1172, 340), (1190, 215)], [(215, 335), (300, 300), (420, 278), (600, 282), (660, 298), (750, 285), (850, 225), (1000, 190), (1180, 190)]]
+        m = np.zeros((s.H * 4, s.W * 4), np.uint8)
+        for d, day in zip(net, (15, 15, 17)): cv2.polylines(m, [np.int32([((x / 12 + 240) * 4, (y / 12 + 70) * 4) for x, y in d])], False, 255, day)
+        m = cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_AREA); a = cv2.inpaint(s.a[..., :3].astype(np.uint8), (m > 20).astype(np.uint8), 3, cv2.INPAINT_TELEA).astype(np.float32)
+        return a, np.clip(m / 255 * 1.6, 0, 1)
+
+
+def manh(im, x0, y0):
+    """Ảnh gấp S lần, đã nhân alpha -> mảnh cắt sát, kèm vị trí."""
+    h, w = im.shape[0] // S, im.shape[1] // S; b = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA); al = b[..., 3]
+    ys, xs = np.where(al > .01); t, d, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; b = b[t:d, l:r]
+    c = np.where(b[..., 3:] > .003, b[..., :3] / np.maximum(b[..., 3:], .003), 0)
+    return Image.fromarray(np.clip(np.dstack([c, b[..., 3] * 255]) + .5, 0, 255).astype(np.uint8)), x0 + int(l), y0 + int(t)
+
+
+def mang_vo(T, ten):
+    them = VO[ten]; tex = thu(doc(MAU / f'{ten}.png'), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = min(c[1] for c in NGUOI[T.k]['chan']) - them - 16, T.H
+    W, H = T.W * S, (y1 - y0) * S; ra = np.zeros((H, W, 4), np.float32); xoa = np.zeros((H, W), np.float32)
+    for xg, ym in NGUOI[T.k]['chan']:
+        hang = np.arange(ym - them - 14, min(T.H, ym + 130)); L, R = {}, {}
+        for y in hang:
+            d = T.duc[y]; x = xg + (y - ym) * 0
+            # ống chân nghiêng: bám theo tâm hàng trước
+            if L: x = int((L[max(L)] + R[max(R)]) / 2)
+            if not d[x]: continue
+            a = x; b = x
+            while a > 0 and d[a - 1]: a -= 1
+            while b < T.W - 1 and d[b + 1]: b += 1
+            if T.giay[y, a:b + 1].any(): break
+            L[y], R[y] = a, b + 1
+        ys = np.array(sorted(L)); l = np.array([L[y] for y in ys], float); r = np.array([R[y] for y in ys], float); cham = ys[-1]
+        if them > 20:  # vớ cao: nối thẳng qua gờ mép vớ cũ
+            g = (ys < ym - 5) | (ys > ym + 16); l, r = np.interp(ys, ys[g], l[g]), np.interp(ys, ys[g], r[g])
+        lam = lambda v: cv2.GaussianBlur(np.pad(v, 12, 'edge')[None].astype(np.float32), (0, 0), 2.2)[0][12:-12]
+        l, r = lam(l), lam(r); m = min(18, len(ys) // 2); kl, kr = np.polyfit(ys[-m:], l[-m:], 1), np.polyfit(ys[-m:], r[-m:], 1)
+        day = cham + 46; Y, X = np.mgrid[0:H, 0:W].astype(np.float32); Y = (Y + .5) / S + y0; X = (X + .5) / S
+        yy = np.arange(int(ys[0]), T.H + 1); Lf = np.where(yy <= cham, np.interp(yy, ys, l), l[-1] + np.clip(kl[0], -.3, .3) * (yy - cham)); Rf = np.where(yy <= cham, np.interp(yy, ys, r), r[-1] + np.clip(kr[0], -.3, .3) * (yy - cham))
+        lx, rx = np.interp(Y, yy, Lf), np.interp(Y, yy, Rf); tren = ym - them; go = 1.6 * (1 - muot(tren + 6, tren + 14, Y)); lx, rx = lx - go, rx + go
+        u = (X - lx) / (rx - lx); vong = 5.5 * (1 - np.clip(2 * u - 1, -1, 1) ** 2); song = 1.6 * np.sin(u * math.pi * 7) if ten == 'vo-song' else 0
+        dinh = tren + vong + song; v = (Y - dinh) / (cham + 16 - tren)
+        mau = lay(tex[..., :3], (.05 + np.clip(u, 0, 1) * .9) * tw, (.012 + np.clip(v, 0, .985)) * th)
+        sang = 1 - .20 * muot(.66, .84, u) - .07 * (1 - muot(.04, .2, u)); mau = mau * sang[..., None]
+        # nét viền quanh mép
+        dx = np.minimum(X - lx, rx - X); dt = Y - dinh; net = np.clip(2.5 - np.minimum(dx, dt * 1.05), 0, 1)[..., None]; mau = mau * (1 - net) + VIEN * net
+        phu = np.clip(dx * 1.6 + .5, 0, 1) * np.clip(dt * 1.6 + .5, 0, 1) * (Y < day)
+        if them > 20:  # xoá gờ mép vớ cũ thò ra ngoài ống vớ mới
+            xoa = np.maximum(xoa, np.clip(-dx * 1.6 + .3, 0, 1) * (dx > -12) * (Y > ym - 9) * (Y < min(ym + 22, cham - 4)))
+        ra = ra * (1 - phu[..., None]) + np.dstack([mau, np.ones_like(phu)]) * phu[..., None]
+    giay = cv2.resize(T.giay[y0:y1].astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); ngoai = cv2.resize(T.duc[y0:y1].astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    duoi = np.arange(H)[:, None] / S + y0 > min(c[1] for c in NGUOI[T.k]['chan']) + 25
+    ra *= np.clip(1.4 - giay * 1.9, 0, 1)[..., None] * np.where(duoi, np.clip(ngoai * 2, 0, 1), 1)[..., None]
+    ket = [manh(ra, 0, y0)]
+    if xoa.any(): ket.append(manh(np.dstack([xoa * 0] * 3 + [xoa]), 0, y0))
+    return ket
+
+
+def mep_tay(T, cx, cy, ux, uy):
+    """Đo hai mép cánh tay theo phương ngang của băng: từ giữa ra tới hết màu da rồi hết nét viền."""
+    a = T.a; ra = []
+    for d in (-1, 1):
+        n = 0; het = None
+        while n < 60:
+            x, y = int(round(cx + d * ux * n)), int(round(cy + d * uy * n))
+            if not (0 <= x < T.W and 0 <= y < T.H) or a[y, x, 3] < 128: break
+            r, g, b = a[y, x, :3]; da = r > 150 and r > g > b * .95
+            if het is None and not da: het = n
+            if het is not None and n - het >= 3: break
+            n += 1
+        ra.append(n)
+    return ra
+
+
+def deo_tay(T, ten):
+    luu = []
+    for cx, cy, w, h, goc in NGUOI[T.k]['tay']:
+        tex = thu(doc(MAU / f'{ten}.png'), 150); th, tw = tex.shape[:2]; f = th / (385 if ten == 'bang-tran' else 282); g = math.radians(goc)
+        x0, y0 = int(cx - 80), int(cy - 130); N = 200; Y, X = np.mgrid[0:N * S, 0:160 * S].astype(np.float32); X = (X + .5) / S + x0 - cx; Y = (Y + .5) / S + y0 - cy
+        p, q = X * math.cos(g) + Y * math.sin(g), -X * math.sin(g) + Y * math.cos(g)  # p ngang, q dọc theo tay
+        tren, duoi = -h / 2, h / 2; trai = np.full_like(p, -w / 2); phai = np.full_like(p, w / 2)
+        if ten == 'bang-tran':  # ống dài: bám theo hai mép cẳng tay phía trên băng
+            tren = -h / 2 - 1.05 * h; qs = np.arange(-h / 2 - 4, tren - 4, -3.); do = [mep_tay(T, cx + math.sin(g) * -s_ * 1 + 0, cy + math.cos(g) * s_, math.cos(g), math.sin(g)) for s_ in qs]
+            l = np.array([-d[0] for d in do], float); r = np.array([d[1] for d in do], float); kl, kr = np.polyfit(qs, l, 2), np.polyfit(qs, r, 2)
+            m = muot(-h / 2 + 10, -h / 2 - 12, q) if False else 1 - muot(-h / 2 - 10, -h / 2 + 14, q)
+            trai = trai * (1 - m) + (np.polyval(kl, np.clip(q, tren - 6, -h / 2)) - 1.2) * m; phai = phai * (1 - m) + (np.polyval(kr, np.clip(q, tren - 6, -h / 2)) + 1.2) * m
+        u = (p - trai) / (phai - trai); cung = 5.2 * w / 46 * (1 - np.clip(2 * u - 1, -1, 1) ** 2); t0, b0 = tren + 3 - cung, duoi + 2 - cung * .85; v = (q - t0) / (b0 - t0)
+        e = np.sqrt(np.clip(1 - (2 * np.clip(u, 0, 1) - 1) ** 2, 0, 1)); mieng, canh = BANG[ten]; yt = (canh + (mieng - canh) * e) * f; yb = th - (3 + 15 * (1 - e)) * f
+        mau = lay(tex[..., :3], (.03 + np.clip(u, 0, 1) * .94) * tw, yt + np.clip(v, 0, 1) * (yb - yt)); bong = 1 - .16 * muot(.7, .95, u) - .06 * (1 - muot(.03, .16, u)); mau = mau * bong[..., None]
+        dm = np.minimum(np.minimum(p - trai, phai - p), np.minimum(q - t0, b0 - q)); goc_tron = np.hypot(np.clip(4 - np.minimum(p - trai, phai - p), 0, 4), np.clip(4 - np.minimum(q - t0, b0 - q), 0, 4)); dm = np.minimum(dm, 4 - goc_tron)
+        net = np.clip(2.4 - dm, 0, 1)[..., None]; mau = mau * (1 - net) + VIEN * net; phu = np.clip(dm * 1.6 + .5, 0, 1)
+        luu.append(manh(np.dstack([mau, np.ones_like(phu)]) * phu[..., None], x0, y0))
+    return luu
+
+
+def deo_kinh(T, ten):
+    x1, y1, x2, y2 = NGUOI[T.k]['mat']; giua, ti, _ = KINH[ten]; kc = math.hypot(x2 - x1, y2 - y1); rong = kc * ti; g = math.atan2(y2 - y1, x2 - x1)
+    t = doc(MAU / f'{ten}.png'); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); th, tw = t.shape[:2]; s = rong * S / tw
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + kc * .02; N = int(rong * 1.3); x0, y0 = int(cx - N / 2), int(cy - N / 2)
+    t = cv2.GaussianBlur(t, (0, 0), max(.01, .42 / s)) if s < .8 else t
+    M = np.float32([[s * math.cos(g), -s * math.sin(g), 0], [s * math.sin(g), s * math.cos(g), 0]]); c = M[:, :2] @ np.array([tw / 2, th * giua]); M[:, 2] = [(cx - x0) * S - c[0], (cy - y0) * S - c[1]]
+    k = np.clip(cv2.warpAffine(t, M, (N * S, N * S), flags=cv2.INTER_LINEAR), 0, 255); k[..., 3] = np.clip(k[..., 3], 0, 1)
+    # bóng mờ của gọng trên da
+    b = cv2.GaussianBlur(np.roll(k[..., 3], int(2.2 * S), 0), (0, 0), 1.6 * S) * .3; da = cv2.resize(T.a[max(0, y0):y0 + N, max(0, x0):x0 + N, 3] / 255, (N * S, N * S)) if y0 >= 0 and x0 >= 0 and x0 + N <= T.W else 1
+    b = b * da * (1 - k[..., 3]); ra = k.copy(); ra[..., :3] += np.array([92, 44, 34]) * b[..., None]; ra[..., 3] += b
+    if T.k == 'mrpick':  # gọng kính sẵn có của Mr.Pick: vá bằng màu da rồi mới đặt kính mới lên
+        va, m = T.va(); v = np.dstack([va * m[..., None], m])[y0:y0 + N, x0:x0 + N]; v = cv2.resize(v, (N * S, N * S), interpolation=cv2.INTER_LINEAR); ra = v * (1 - ra[..., 3:]) + ra
+    return manh(ra, x0, y0)
+
+
+def cam_bong(T, ten, tam, r, xoay):
+    """Mr.Pick cầm bóng sẵn: thay đúng quả trong tay, ngón tay vẫn ở trước; vệt sáng bay thẳng lên từ lòng bàn tay."""
+    bx, by, br = 516.3, 341, 29.6; t = doc(GOC / f'site/items/o/{ten}.webp'); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); s = br / r * S; g = math.radians(xoay)
+    N = 340; x0, y0 = int(bx - N / 2), int(by - N / 2 - 40); M = np.float32([[s * math.cos(g), -s * math.sin(g), 0], [s * math.sin(g), s * math.cos(g), 0]]); c = M[:, :2] @ np.array(tam); M[:, 2] = [(bx - x0) * S - c[0], (by - y0) * S - c[1]]
+    k = np.clip(cv2.warpAffine(t, M, (N * S, N * S), flags=cv2.INTER_LINEAR), 0, 255); k[..., 3] = np.clip(k[..., 3], 0, 1)
+    a = np.zeros((s_ := T.H, T.W + 200, 4), np.float32); a[:, :T.W] = T.a; o = a[y0:y0 + N, x0:x0 + N]; Y, X = np.mgrid[0:N, 0:N]; tr = np.hypot(X + x0 + .5 - bx, Y + y0 + .5 - by)
+    # điểm thuộc quả bóng cũ: xanh chanh trong vòng tròn, cộng nét viền và lỗ bóng không dính ngón tay
+    chanh = (o[..., 1] > o[..., 0] * .93) & (o[..., 1] > o[..., 2] * 1.25) & (tr < br + 1.5); da = (o[..., 0] > o[..., 1] * 1.12) & (o[..., 0] > 130); tay = cv2.dilate(da.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & (o[..., :3].max(-1) < 130) | da
+    qua = ((tr < br + 1.5) & ~tay) | chanh; qua = cv2.morphologyEx(qua.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); ngoai = o[..., 3] < 128
+    m = np.where(ngoai, 1 - o[..., 3] / 255, qua).astype(np.float32); m = np.where(qua > 0, 1, m); m = cv2.GaussianBlur(cv2.resize(m.astype(np.float32), (N * S, N * S), interpolation=cv2.INTER_LINEAR), (0, 0), 1)
+    return manh(k * m[..., None], x0, y0)
+
+
+def dung():
+    RA.mkdir(exist_ok=True); vi_tri = {}
+    for k in NGUOI:
+        T = Tranh(k); L = []
+        for t in VO: L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
+        for t in BANG: L += [(t, *m) for m in deo_tay(T, t)]
+        for t in KINH: L.append((t, *deo_kinh(T, t)))
+        if k == 'mrpick': L += [(t, *cam_bong(T, t, *v)) for t, v in BONG.items()]
+        # xếp mảnh vào một tấm
+        L.sort(key=lambda m: -m[1].height); W = 640; x = y = cao = 0; dat = []
+        for ten, im, px, py in L:
+            if x + im.width > W: x, y, cao = 0, y + cao + 2, 0
+            dat.append((ten, im, px, py, x, y)); x += im.width + 2; cao = max(cao, im.height)
+        tam = Image.new('RGBA', (W, y + cao)); v = {}
+        for ten, im, px, py, x, y in dat: tam.paste(im, (x, y)); v.setdefault(ten, []).append([x, y, im.width, im.height, px, py])
+        tam.save(RA / f'{k}.webp', quality=90, method=6, exact=False); vi_tri[k] = v; print(k, tam.size, (RA / f'{k}.webp').stat().st_size // 1024, 'KB')
+    (GOC / 'site/portrait-deo.mjs').write_text('// Sinh bằng scripts/tu-do/dung-do-deo.py. Mỗi mảnh: chỗ cắt trong full/deo/<mã>.webp (x, y, rộng, cao) rồi chỗ đặt trên tranh (x, y).\nexport const deo = {\n' + ',\n'.join(' ' + k + ': ' + json.dumps(v, separators=(',', ':')) for k, v in vi_tri.items()) + '\n};\n', encoding='utf-8')
+
+
+if __name__ == '__main__': dung()
