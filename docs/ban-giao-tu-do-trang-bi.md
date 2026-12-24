@@ -39,6 +39,11 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 
 - Bộ Basic của chín nhân vật chỉ còn quần áo: `site/items/bo-basic-<mã>.webp`. Tách từ tranh từng người, Gemini vẽ lại nét, đặt lên bệ bằng `scripts/tu-do/dung-bo-basic.py`, nguồn ở mau/bo-basic/. Nhân vật mới cần thêm một ảnh nguồn.
 
+### Ô bên nhân vật
+
+- Ô Áo hiện bộ quần áo đang mặc ở Ngoại hình, kể cả Bộ Basic. Bấm vào mở phần Bộ đồ. Bộ mới thêm vào danh mục (nhóm Trang phục) tự hiện, không cần sửa ô. Món Áo đội cũ không còn hiện ở ô này.
+- Tên ô có hàng riêng ở đáy, hình cắt bớt nền thừa để không bị chữ đè (`.lk-o .wd-art` trong site/fitting.css).
+
 ### Bóng mặc định
 
 - Bóng phát sáng là đồ có sẵn: giá 0, không cộng chỉ số (trước đây 10 Sao, Khoảng Chuẩn +1%), không còn bán. Ô Bóng luôn dùng món này khi không chọn vệt bóng, như Vợt gỗ ở ô Vợt, nên mọi trận đều có bóng sáng. Vệt thuê hết hạn thì về Bóng phát sáng.

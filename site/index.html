@@ -4819,8 +4819,11 @@ function lkOVatPham(){const e=S8.equip,b=lcBuild(),toi=(tab,loai)=>()=>{S8.tab=t
  const o=(ten,id,t,f)=>({ten,f,mon:owned(id)&&IT(id).name,art:owned(id)?TD.itemArt(id):null,chon:S8.tab==='do'&&S8.loai===t,bam:toi('do',t)}),lc=TD.mk('span','wd-art hinh');lc.innerHTML=lcIco(b.playstyle,LCI[b.playstyle]);
  const look=activeLook(),dang=lookGear();
  // Ô hiện món đang có tác dụng: món của Cửa hàng còn hạn, không có thì món trong Vật phẩm.
+ // Ô Áo hiện bộ quần áo đang mặc ở Ngoại hình: bộ của Cửa hàng còn hạn, không có thì Bộ Basic của nhân vật. Bộ mới trong danh mục tự có.
+ const boDo=ballStore?.outfits.find(i=>i.id===look.bo);
+ const aoO={ten:'Áo',f:'ao',mon:boDo?ballStore.itemName(boDo):'Bộ Basic',art:boDo?lookArt(boDo.id):TD.itemArt('bo-basic-'+pick.me),chon:S8.tab==='mau'&&S8.oMau==='bo',bam:()=>{S8.oMau='bo';S8.locBo=true;S8.tab='mau';S8.msg='';S8.xem=null;$('lkGrid').scrollTop=0;renderLocker()}};
  const oGop=(ten,slot,id)=>{const t=LOOK8[slot],x=o(ten,id,t,t),i=dang.find(i=>i.id===look[slot]);if(i){x.mon=ballStore.itemName(i);x.art=lookArt(i.id)}return x};
- TD.fillSlots($('locker').querySelector('.lk-hero'),[{ten:'Lối chơi',f:'loi',mon:PLAYSTYLES[b.playstyle].name,art:lc,chon:S8.tab==='loi',bam:toi('loi')},oGop('Vợt','vot',e.vot),oGop('Bóng','vet',bongDung(e)),oGop('Giày','giay',e.giay),o('Áo',e.ao,'ao','ao'),o('Băng tay',e.pk[0],'tay','tay'),o('Vớ',e.pk[1],'vo','vo'),o('Kính',e.kinh,'kinh','kinh')])}
+ TD.fillSlots($('locker').querySelector('.lk-hero'),[{ten:'Lối chơi',f:'loi',mon:PLAYSTYLES[b.playstyle].name,art:lc,chon:S8.tab==='loi',bam:toi('loi')},oGop('Vợt','vot',e.vot),oGop('Bóng','vet',bongDung(e)),oGop('Giày','giay',e.giay),aoO,o('Băng tay',e.pk[0],'tay','tay'),o('Vớ',e.pk[1],'vo','vo'),o('Kính',e.kinh,'kinh','kinh')])}
 let lkCu='',lkVe=()=>{}; // lkVe: vẽ nhân vật mặc đúng đồ ngoại hình, gắn ở đoạn phòng thử cuối tệp
 // Tủ đồ: ba thẻ chung một khung. Nhân vật và thanh việc cần làm ở trên, danh sách cuộn riêng ở dưới.
 function renderLocker(){
@@ -7143,7 +7146,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
    loadWardrobe().then(async w=>{
     await w.refresh();if(!con())return;
     if(before!==lookGear().map(i=>i.id).join()){renderLocker();return}
-    ve()
+    ve();lkOVatPham()
    }).catch(()=>{})
   }
  };
@@ -7156,8 +7159,8 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   box.prepend(panel);
   const fail=()=>{panel.textContent='Chưa mở được phần Ngoại hình. ';const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>renderLocker();panel.append(b)};
   Promise.all([loadWardrobe(),import('./wardrobe-ui.mjs')]).then(([w,ui])=>{
-   if(focusKit){ui.focusItem(focusKit);focusKit=null}
-   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:lkOVatPham,previewLook:gearLook,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),
+   if(focusKit){ui.focusItem(focusKit);focusKit=null}else if(S8.locBo)ui.showSlot('bo');S8.locBo=false;
+   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:slot=>{S8.oMau=slot;lkOVatPham()},previewLook:gearLook,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),
     // Màu áo quần đã phối từ trước (phần phối màu bỏ 23/12) vẫn giữ; đây là đường về màu gốc.
     datMau:l=>{if(l)looks[key]=l;else delete looks[key];LS.set('pik_looks',looks)},
     active:()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid(),

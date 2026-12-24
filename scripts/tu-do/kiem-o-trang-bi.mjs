@@ -19,6 +19,14 @@ try {
         cols.map(c => [...c.querySelectorAll('button .ten')].filter(e => e.getClientRects().length).map(e => e.textContent)));
       assert.deepEqual(actual, labels, width + 'x' + height + ' ' + tab);
     }
+    // Phần hình còn thấy (sau khi cắt nền thừa) phải nằm trên hàng chữ và trong ô.
+    const de = await hero.locator('.lk-o button').evaluateAll(a => a.map(b => {
+      const art = b.querySelector('.wd-art'), r = art.getBoundingClientRect(), c = getComputedStyle(art).clipPath.match(/inset\(([\d.]+)% \S+ ([\d.]+)%/);
+      const t = document.createRange(); t.selectNodeContents(b.querySelector('.ten'));
+      const day = c ? r.bottom - r.height * c[2] / 100 : (art.querySelector('img,svg') || art).getBoundingClientRect().bottom, tren = c ? r.top + r.height * c[1] / 100 : r.top;
+      return art.classList.contains('cong') ? 0 : Math.max(day - t.getBoundingClientRect().top - 2, b.getBoundingClientRect().top - tren - 1);
+    }));
+    assert.ok(de.every(n => n <= .5), width + 'x' + height + ' ' + de);
     await hero.locator('[data-f=o-vot]').click();
     assert.equal(await page.locator('[data-f=loai8]').inputValue(), 'vot');
     await hero.locator('[data-f=o-loi]').click();
@@ -36,6 +44,13 @@ try {
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
   assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
+  // Ô Áo hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
+  const oAo=hero.locator('[data-f=o-ao]');
+  assert.equal(await oAo.getAttribute('title'),'Áo: Bộ Basic');
+  await oAo.click();
+  await page.locator('.wd [data-f=slot]').waitFor();
+  assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'bo');
+  await page.locator('.wd [data-f=slot]').selectOption('all');
   await page.evaluate(()=>window.__pik.items.setWallet(100));
   await hero.locator('[data-f=o-bong]').click();
   // Bóng phát sáng là bóng mặc định: có sẵn trong ô, bấm lại không tháo.

@@ -454,7 +454,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  #locker .lc>.lc-note{grid-column:1/-1}
 }
 
-/* Hai hàng ô đồ hai bên nhân vật (Trung 24/12): hình món phủ kín cả ô, tên nằm trên nền kem của hình ở mép dưới. */
+/* Hai hàng ô đồ hai bên nhân vật (Trung 24/12): hình món ở trên, tên ở hàng riêng dưới cùng, không đè lên nhau. */
 #locker.sp-sub .lk-hero .lk-o{
  position:absolute;z-index:2;top:5px;bottom:57px;display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,1.8cqh,14px);
  width:clamp(68px,18cqw,108px)
@@ -465,13 +465,13 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  position:relative;container-type:size;overflow:hidden;flex:1 1 0;min-height:40px;max-height:calc(clamp(68px,18cqw,108px)/1.2);width:100%;min-width:0;padding:0;
  border:2px solid #fdf8ea;border-radius:11px;background:#fdf8ea;color:#0b1c36;box-shadow:0 1px 4px #0b1c3666
 }
-/* Ảnh món có sẵn nền và bệ, phải giữ tỷ lệ 1,32: phóng cho kín bề ngang, phần bệ ở dưới nằm sau tên. */
-#locker .lk-o .wd-art{position:absolute;top:0;left:50%;width:max(100cqw,132cqh - 10px);max-width:none;aspect-ratio:1.32;transform:translateX(-50%);background-color:#fdf8ea;background-repeat:no-repeat}
-/* Ô dẹt (máy nhỏ, máy tính bảng): thu hình để thấy trọn món trên tên, mép hình hòa vào nền kem của ô. */
-@container (min-aspect-ratio:27/20){#locker .lk-o .wd-art:not(.hinh,.cong){width:calc(132cqh - 9px);-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}}
-#locker .lk-o .wd-art:is(.hinh,.cong){inset:0;width:auto;aspect-ratio:auto;transform:none}
+/* Tên có hàng riêng 17px ở đáy ô. Hình giữ tỉ lệ 1,32 và nằm trọn phía trên, chỉ được tràn phần nền kem hai bên; mép hình hòa vào nền ô. */
+#locker .lk-o .wd-art{position:absolute;top:calc((100cqh - 17px)/2);left:50%;width:min(132cqh - 22px,115cqw);max-width:none;aspect-ratio:1.32;--k:1.17;--tren:3.5%;--day:11%;transform-origin:50% calc(50% + (var(--tren) - var(--day))/2);transform:translate(-50%,calc(-50% + (var(--day) - var(--tren))/2)) scale(var(--k));clip-path:inset(var(--tren) 0 var(--day));background-color:#fdf8ea;background-repeat:no-repeat;border-radius:0;-webkit-mask-image:linear-gradient(90deg,#0000,#000 10%,#000 90%,#0000);mask-image:linear-gradient(90deg,#0000,#000 10%,#000 90%,#0000)}
+/* Phóng món lên bằng cách bớt nền thừa trên dưới. Món thấp phóng nhiều hơn vợt và bộ quần áo. */
+#locker .lk-o button:is([data-f=o-giay],[data-f=o-tay],[data-f=o-vo],[data-f=o-kinh]) .wd-art{--k:1.35;--tren:10%;--day:16%}
+#locker .lk-o .wd-art:is(.hinh,.cong){clip-path:none;inset:0;width:auto;aspect-ratio:auto;transform:none;-webkit-mask-image:none;mask-image:none}
 #locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;top:2px;left:2px;width:calc(100% - 4px);height:calc(100% - 17px);object-fit:contain}
-#locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:5px 0 2px;background:linear-gradient(#fdf8ea00,#fdf8eaeb 6px);font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
+#locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:0 0 3px;font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
 /* Ô trống nền đặc, viền dày bằng ô có đồ: cùng màu, cùng chỗ chữ ở cả ba thẻ dù sau lưng là trời hay cỏ (Trung 24/12). */
 #locker.sp-sub .lk-hero .lk-o button.trong{border:2px dashed #7f9cc4;background:#17304f;color:#fff}
 #locker .lk-o .trong .ten{background:none}
