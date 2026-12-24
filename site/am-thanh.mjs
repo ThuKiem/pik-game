@@ -1,6 +1,7 @@
 // Âm thanh PIK! (Trung 24/12): không cầu kỳ, chuẩn tiếng pickleball, mỗi màn và mỗi sân một nét riêng.
 // Mọi tiếng tạo bằng công thức ngay trên máy người chơi; tệp thu âm duy nhất là sfx/crowd-clap.mp3 (sân có khán đài).
-// Phần trên (tongHop, taoNen, notNhac, soanNhac) chỉ là phép tính, chạy được trong Node để kiểm thử.
+// Game không có nhạc nền và không có nhạc chào sân (Trung 24/12): nét riêng nằm ở khung cảnh, khán giả và tiếng nút.
+// Phần trên (tongHop, voTay, taoNen) chỉ là phép tính, chạy được trong Node để kiểm thử.
 // Phần dưới (taoAmThanh) là lớp phát, nhận AudioContext từ game. Không đọc DOM, không sửa trạng thái trận.
 
 const TAU = Math.PI * 2, hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -88,6 +89,8 @@ const VE = {
   sai: [.36, .30, b => b.not(0, hz(64), hz(64), .16, .8, .06, .15).not(.13, hz(60), hz(59.6), .22, .8, .08, .15)],
   lenCap: [1.1, .46, b => [72, 76, 79, 84].forEach((m, i) => b.chuong(i * .1, hz(m), .9 - i * .1, .8, i === 3 ? .28 : .12, [[1, 1], [2, .3], [3.9, .15]]))],
   sao: [.6, .34, b => [88, 91, 95, 100].forEach((m, i) => b.chuong(i * .055, hz(m), .35, .7, .09))],
+  thang: [1.7, .60, b => { [72, 76, 79, 84].forEach((m, i) => b.chuong(i * .11, hz(m), i === 3 ? 1.3 : .5, .8, i === 3 ? .45 : .14, [[1, 1], [2, .3], [3.93, .2]])); b.not(.33, hz(48), hz(48), 1.2, .6, .4, .2) }],
+  thua: [1.6, .42, b => { [67, 64, 60].forEach((m, i) => b.not(i * .28, hz(m), hz(m), i === 2 ? 1 : .45, .7, i === 2 ? .4 : .2, .12, .01)); b.not(.56, hz(48), hz(48), 1, .5, .35, .2) }],
   giayRit: [.12, .30, b => { b.not(0, 1750, 2350, .055, .8, .04, .5, .008).not(.045, 2250, 1900, .06, .5, .03, .4, .006) }],
   // điểm xuyết của sân (phát thưa, ngẫu nhiên)
   chim: [.9, .30, b => { for (let i = 0; i < 4; i++) b.not(i * .17 + .02 * b.r(), 3300 + 400 * b.r(), 4300 + 500 * b.r(), .09, .8, .05, 0, .012) }],
@@ -153,124 +156,40 @@ export function taoNen(lop, seed = 1, sr = NEN_SR) {
   return k;
 }
 
-// ---------- 4. Nhạc cụ ----------
-export const NHAC_SR = 32000;
-const gay = (sr, m, dai, sang, tat, seed) => { // dây gảy (Karplus-Strong)
-  const f = hz(m), N = Math.max(2, Math.floor(sr / f - .5)), fr = sr / f - .5 - N, r = ngau(seed), b = new Float32Array(N + 1), o = new Float32Array(Math.floor(sr * dai)); let l = 0;
-  for (let i = 0; i <= N; i++) { l += (r() - l) * sang; b[i] = l } let tb = 0; for (const v of b) tb += v / b.length; for (let i = 0; i <= N; i++) b[i] -= tb;
-  const k = .001 ** (1 / (tat * f)); let j = 0, z = 0;
-  for (let i = 0; i < o.length; i++) { const p = (j + 1) % (N + 1), a = b[j] * fr + b[p] * (1 - fr), v = k * (a + z) / 2; z = a; o[i] = a; b[j] = v; j = p } return o };
-const cong = (sr, m, dai, bac, tat, vao = .003) => { const f = hz(m), o = new Float32Array(Math.floor(sr * dai)); for (const [k, a, d = 1] of bac) if (f * k < sr * .45) for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] += a * Math.sin(TAU * f * k * t) * (tat ? Math.exp(-t / (tat * d)) : 1) * Math.min(1, t / vao) } return o };
-const NC = { // [hàm tạo, độ dài mẫu, ngân (true: giữ tiếng theo độ dài nốt)]
-  uke:     (sr, m) => gay(sr, m, .9, .55, .9, m), tranh: (sr, m) => gay(sr, m, 1.8, .95, 2.4, m), koto: (sr, m) => gay(sr, m, 1.3, .85, 1.3, m),
-  marimba: (sr, m) => cong(sr, m, .8, [[1, 1], [3.93, .28, .3], [9.2, .08, .12]], .22, .0015),
-  vib:     (sr, m) => { const o = cong(sr, m, 1.8, [[1, 1], [4, .16, .4], [10, .03, .15]], .7, .002); for (let i = 0; i < o.length; i++) o[i] *= 1 + .16 * Math.sin(TAU * 5.2 * i / sr); return o },
-  ep:      (sr, m) => { const f = hz(m), o = new Float32Array(Math.floor(sr * 1.6)); for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] = Math.exp(-t / .55) * Math.min(1, t / .003) * Math.sin(TAU * f * t + (1.3 * Math.exp(-t / .22)) * Math.sin(TAU * f * t) + .25 * Math.exp(-t / .03) * Math.sin(TAU * f * 14 * t)) } return o },
-  piano:   (sr, m) => cong(sr, m, 1.8, [[1, 1], [2.001, .5, .7], [3.003, .28, .5], [4.007, .16, .4], [5.013, .08, .3], [6.02, .05, .25]], .6, .002),
-  sao:     (sr, m) => { const f = hz(m), r = ngau(m), o = new Float32Array(Math.floor(sr * 2)); let p = 0, l = 0; for (let i = 0; i < o.length; i++) { const t = i / sr; p += TAU * f * (1 + .006 * Math.min(1, t / .5) * Math.sin(TAU * 5 * t)) / sr; l += (r() - l) * .3; o[i] = Math.min(1, t / .05) * (Math.sin(p) + .22 * Math.sin(2 * p) + .07 * Math.sin(3 * p) + .10 * l) } return o },
-  phong:   (sr, m) => { const f = hz(m), o = new Float32Array(Math.floor(sr * 2)); for (const c of [.9965, 1.0035]) for (let k = 1; k < 13 && f * k < sr * .42; k++) for (let i = 0; i < o.length; i++) o[i] += Math.sin(TAU * f * c * k * i / sr + k) / k ** 1.15 * Math.min(1, i / sr / .04); return o }, // phong cầm
-  ken:     (sr, m) => { const f = hz(m), o = new Float32Array(Math.floor(sr * 1.6)); for (let k = 1; k < 15 && f * k < sr * .42; k++) for (let i = 0; i < o.length; i++) { const t = i / sr, e = Math.min(1, t / .03); o[i] += Math.sin(TAU * f * k * t + .3 * k) / k * Math.min(1, e * 6 / k) ** 2 * (.7 + .3 * Math.exp(-t / .12)) * e } return o },
-  tram:    (sr, m) => cong(sr, m, 1, [[1, 1], [2, .35, .5], [3, .12, .3]], .32, .004),
-};
-const NGAN = new Set(['sao', 'phong', 'ken']);
-const BO_GO = { // bộ gõ, không cao độ
-  trong: b => b.not(0, 130, 48, .22, 1, .08), lac: b => b.gio(0, 7500, 7500, .06, 1, .15, .8), vo: b => b.gio(0, 1500, 1300, .10, 1, .06, .5), choi: b => b.gio(0, 5000, 3800, .16, 1, .2, .9),
-  daiCo: b => b.not(0, 105, 62, .6, 1, .18).gio(0, 900, 400, .06, .5, .1, .8), phach: b => b.not(0, 1150, 1100, .06, 1, .012).not(0, 2300, 2250, .03, .4, .006),
-};
-export const NHAC_CU = Object.freeze([...Object.keys(NC), ...Object.keys(BO_GO)]);
-export function notNhac(sr, nc, midi) { if (BO_GO[nc]) { const b = but(sr, nc === 'daiCo' ? .62 : .24, 5); BO_GO[nc](b); return chuan(b.o, .7) } const o = NC[nc](sr, midi), e = Math.floor(sr * .02); for (let i = 0; i < e; i++) o[o.length - 1 - i] *= i / e; return chuan(o, .7) }
-
-// ---------- 5. Nhạc từng màn: nốt viết tay "cao độ:số phách", r = nghỉ ----------
-const doc = (s, t0 = 0) => { const o = []; let t = t0; for (const x of s.trim().split(/\s+/)) { if (x === '|') continue; const [m, d] = x.split(':'); if (m !== 'r') for (const k of m.split('+')) o.push([t, +k, +d]); t += +d } return o };
-const HA = { C: [48, 64, 67, 72], F: [41, 65, 69, 72], G: [43, 62, 67, 71], Am: [45, 64, 69, 72], Em: [40, 64, 67, 71], D: [50, 66, 69, 74], Dm7: [50, 65, 69, 72], G7: [43, 65, 71, 74], CM7: [48, 64, 67, 71], A7: [45, 61, 67, 73], Bm: [47, 62, 66, 71], A: [45, 64, 69, 73], GM7: [43, 66, 71, 74], Em7: [40, 62, 67, 71], CM9: [48, 64, 67, 74], D6: [50, 66, 69, 71] };
-const BAI = {
-  // Sảnh: tươi sáng, vòng hòa âm quen tai của nhạc anime, marimba dẫn
-  sanh: { bpm: 112, hop: 'F G Em Am F G C C F G Em Am F G C C', giai: ['marimba', .50, '76:.5 79:.5 81:1 79:.5 76:.5 74:1 | 74:.5 76:.5 79:1.5 76:.5 74:1 | 76:.5 79:.5 83:1 79:.5 76:.5 79:1 | 81:1.5 79:.5 76:2 | 72:.5 74:.5 76:1 74:.5 72:.5 69:1 | 71:.5 74:.5 79:1.5 74:.5 76:1 | 76:.5 74:.5 72:1 67:.5 72:.5 74:1 | 72:3 r:1'],
-    dem: [['uke', .30, [0, 1.5, 2.5, 3.5]]], tram: [0, 1.5, 2, 3.5], go: [['lac', .10, [0, .5, 1, 1.5, 2, 2.5, 3, 3.5]], ['trong', .26, [0, 2]], ['vo', .12, [1, 3]]] },
-  // Chọn người, chọn sân: chắc nhịp, sắp vào trận
-  chuanBi: { bpm: 124, hop: 'Am F C G Am F C G', giai: ['ep', .32, '69:.5 72:.5 76:.5 69:.5 r:.5 74:.5 72:1 | 69:.5 72:.5 77:.5 69:.5 r:.5 76:.5 72:1 | 67:.5 72:.5 76:.5 67:.5 r:.5 79:.5 76:1 | 67:.5 71:.5 74:.5 67:.5 r:.5 76:.5 74:1 | 69:.5 72:.5 76:.5 81:.5 r:.5 79:.5 76:1 | 77:.5 76:.5 72:.5 69:.5 r:.5 72:.5 74:1 | 76:1 79:1 76:.5 74:.5 72:1 | 74:1.5 71:.5 67:2'],
-    dem: [], tram: [0, .5, 1.5, 2, 2.5, 3.5], go: [['trong', .27, [0, 1, 2, 3]], ['vo', .17, [1, 3]], ['lac', .12, [.5, 1.5, 2.5, 3.5]]] },
-  // Học viện: chậm, thoáng, dễ tập trung
-  hocVien: { bpm: 82, hop: 'GM7 Em7 CM9 D6 GM7 Em7 CM9 D6', giai: ['vib', .40, '74:2 71:1 69:1 | 71:3 r:1 | 76:2 74:1 71:1 | 69:3 r:1 | 74:1 76:1 78:2 | 79:2 76:2 | 74:1.5 71:.5 67:2 | 69:4'],
-    rai: ['marimba', .40, [1, 2, 3, 2, 1, 2, 3, 2]], dem: [], tram: [0], go: [['lac', .05, [1, 3]]] },
-  // Cửa hàng, Tủ đồ: bossa nhẹ, thong thả ngắm đồ
-  cuaHang: { bpm: 118, hop: 'Dm7 G7 CM7 A7 Dm7 G7 CM7 CM7', giai: ['vib', .30, 'r:.5 77:.5 76:.5 74:1.5 72:1 | 71:1 74:.5 77:1.5 r:1 | r:.5 76:.5 74:.5 71:1.5 67:1 | 69:1 73:.5 76:1.5 r:1 | r:.5 77:.5 81:.5 79:1.5 77:1 | 76:1 74:.5 71:1.5 74:1 | 72:2.5 71:.5 67:1 | 64:3 r:1'],
-    dem: [['ep', .24, [0, 1.5, 3]]], tram: [0, 1.5, 2, 3.5], go: [['choi', .09, [0, 1, 2, 3]], ['phach', .10, [0, 1.5, 3]]] },
-  // World Tour: lên đường, ukulele và sáo
-  duLich: { bpm: 106, hop: 'D A Bm G D A G A', giai: ['sao', .24, '78:1 81:1 78:.5 76:.5 74:1 | 76:1.5 73:.5 69:2 | 74:1 78:1 81:.5 78:.5 74:1 | 71:1.5 74:.5 79:2 | 78:1 81:1 86:1.5 81:.5 | 83:1 81:1 76:2 | 79:.5 78:.5 76:.5 74:.5 71:1 74:1 | 76:3 r:1'],
-    dem: [['uke', .32, [0, 1, 1.5, 2.5, 3]]], tram: [0, 2], go: [['trong', .24, [0, 2]], ['vo', .13, [1, 3]], ['lac', .09, [.5, 1.5, 2.5, 3.5]]] },
-};
-export const MAN_NHAC = Object.freeze(Object.keys(BAI));
-/** Bản nhạc thành danh sách nốt đã xếp theo giờ: {giay, not:[[giây, nhạc cụ, cao độ, giây ngân, độ to]]} */
-export function soanNhac(id) {
-  const B = BAI[id], p = 60 / B.bpm, not = [], hop = B.hop.split(' ');
-  hop.forEach((h, i) => { const c = HA[h], t = i * 4;
-    for (const [nc, v, nh] of B.dem) for (const x of nh) c.slice(1).forEach((m, k) => not.push([(t + x) * p + k * (nc === 'uke' ? .014 : 0), nc, m, .8 * p, v * (x ? .62 : .8)]));
-    if (B.rai) B.rai[2].forEach((k, j) => not.push([(t + j * .5) * p, B.rai[0], c[k], .5 * p, B.rai[1] * (j % 4 ? .7 : 1)]));
-    for (const x of B.tram) not.push([(t + x) * p, 'tram', x % 2 === 1.5 ? c[0] + 7 : c[0], .9 * p, .42]);
-    for (const [nc, v, nh] of B.go) for (const x of nh) not.push([(t + x) * p, nc, 60, .2, v * (x % 2 ? .85 : 1)]) });
-  // Bài dài hơn giai điệu thì nửa sau giai điệu lùi lại nhường phần đệm
-  const g = doc(B.giai[2]); for (const [t, m, d] of g) not.push([t * p, B.giai[0], m, d * p, B.giai[1]]);
-  if (hop.length > 8) for (const [t, m, d] of g) if (t < 4 || t % 8 >= 4) not.push([(t + 32) * p, 'vib', m, d * p, .20]);
-  return { giay: hop.length * 4 * p, not: not.sort((a, b) => a[0] - b[0]) };
-}
-
-// ---------- 6. Mười một sân ----------
+// ---------- 4. Mười một sân ----------
 // nen: lớp nền và độ to; to: âm lượng nền; diem: tiếng điểm xuyết; nay: mặt sân; vang: độ vang; khan: khán giả
-// chao: câu nhạc chào sân [nhịp/phút, [nhạc cụ, độ to, nốt]...]; thắng trận cũng ngân lại bằng nhạc cụ của sân
 export const SAN = {
-  park:     { nen: { gio: .35, la: .5 }, to: .10, diem: ['chim', 'chimNho', 'tuHu'], nay: 'nayCung', vang: 0, khan: { nguoi: 6 },
-    chao: [126, ['uke', .5, '60+64+67:.5 60+64+67:.5 65+69+72:.5 67+71+74:1 67+72+76:1.5'], ['sao', .28, '79:.5 76:.5 81:.5 79:1 84:1.5']] },
-  hall:     { nen: { phong: .6, riRam: .35 }, to: .12, diem: ['tieng_vang', 'giayRit'], nay: 'nayNha', vang: .34, khan: { mp3: 1, rr: 1 },
-    chao: [132, ['daiCo', .7, '60:.5 60:.5 60:.25 60:.25 60:.5 60:1.5'], ['vo', .4, 'r:2 60:.5 60:1'], ['ken', .30, 'r:2 60+67:.5 65+72:.5 67+74:1.5']] },
-  lantern:  { nen: { de: .5, nuoc: .3, gio: .2 }, to: .10, diem: ['cheo', 'phongLinh', 'cheo'], nay: 'nayCung', vang: .06, khan: { mp3: .5, rr: .4 },
-    chao: [88, ['tranh', .68, '62:.25 67:.25 69:.25 74:.25 76:.5 74:.5 79:1.5'], ['sao', .32, 'r:1 81:.75 79:.25 74:1.5']] },
-  ciputra:  { nen: { dai: .4, la: .3, gio: .2 }, to: .07, diem: ['chimNho', 'chim'], nay: 'nayCung', vang: .03, khan: { nguoi: 5 },
-    chao: [104, ['piano', .42, '60+67:.5 64:.5 71:.5 74:.5 72+76+79:2']] },
-  hanoi:    { nen: { nuoc: .4, la: .35, pho: .25 }, to: .10, diem: ['chuongXe', 'chim', 'chuongXe'], nay: 'nayCung', vang: .04, khan: { mp3: .7, rr: .5 },
-    chao: [96, ['tranh', 1.04, '81:.5 79:.25 76:.25 74:.5 76:.25 79:.25 81:.5 86:1.5'], ['tranh', .57, '62:1 69:1 67:.5 62+69:1.5'], ['phach', .57, '60:1 60:.5 60:.5 60:.5 60:1']] },
-  singapore:{ nen: { ve: .35, dai: .3, gio: .2 }, to: .09, diem: ['tuHu', 'coiTau'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 },
-    chao: [116, ['vib', .45, '72:.5 76:.5 79:.5 83:.5 86:.5 84:1.5'], ['marimba', .4, '60:.5 67:.5 64:.5 71:.5 67:.5 60+72:1.5']] },
-  tokyo:    { nen: { gio: .35, la: .25 }, to: .09, diem: ['phongLinh', 'chimNho', 'phongLinh'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .45 },
-    chao: [92, ['koto', .96, '76:.25 77:.25 81:.5 82:.25 81:.25 77:.5 76:1.5'], ['koto', .56, '57:1 64:1 57+64+69:1.5'], ['daiCo', .64, 'r:2 60:1.5']] },
-  paris:    { nen: { nuoc: .4, gio: .2, pho: .2 }, to: .09, diem: ['chuongNhaTho', 'chuongXe', 'chim'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 },
-    chao: [168, ['phong', .32, '76:1 81:1 80:1 81:1 83:1 84:1 81:3'], ['phong', .16, 'r:1 60+64:1 60+64:1 r:1 59+62:1 59+62:1 57+60+64:3'], ['tram', .5, '45:3 40:3 45:3']] },
-  danang:   { nen: { song: 1, gio: .2 }, to: .13, diem: ['haiAu', 'haiAu', 'coiTau'], nay: 'nayCung', vang: 0, khan: { mp3: .7, rr: .5 },
-    chao: [120, ['marimba', .5, '77:.5 r:.25 81:.25 84:.5 81:.5 r:.25 79:.25 82:.5 81:1.5'], ['uke', .4, '65+69+72:.75 65+69+72:.75 65+69+72:.5 67+70+76:1 65+69+72:1.5']] },
-  hcm:      { nen: { pho: .7, gio: .35 }, to: .11, diem: ['coiXe', 'mayXe', 'mayXe'], nay: 'nayTang', vang: .04, khan: { mp3: .8, rr: .6 },
-    chao: [112, ['ep', .28, '64+67+71+74:.75 64+67+71+74:.25 r:.5 66+69+73+76:.5 67+71+74+78:1.5'], ['tram', .33, '40:.75 40:.25 43:.5 45:.5 40:1.5'], ['trong', .28, '60:1 60:.5 60:.5 60:1'], ['vo', .19, 'r:.5 60:1 60:1']] },
-  newyork:  { nen: { pho: .8, riRam: .25 }, to: .11, diem: ['tauDien', 'coiXa'], nay: 'nayTang', vang: .10, khan: { mp3: 1, rr: 1 },
-    chao: [138, ['ken', .26, 'r:.5 65+70+74:.5 r:.33 65+70+74:.67 67+72+75:.67 68+72+77:.33 70+74+77+82:2'], ['tram', .43, '46:1 50:1 53:1 46:2'], ['choi', .22, '60:1 60:.67 60:.33 60:1 60:.67 60:1']] },
+  park:     { nen: { gio: .35, la: .5 }, to: .10, diem: ['chim', 'chimNho', 'tuHu'], nay: 'nayCung', vang: 0, khan: { nguoi: 6 } },
+  hall:     { nen: { phong: .6, riRam: .35 }, to: .12, diem: ['tieng_vang', 'giayRit'], nay: 'nayNha', vang: .34, khan: { mp3: 1, rr: 1 } },
+  lantern:  { nen: { de: .5, nuoc: .3, gio: .2 }, to: .10, diem: ['cheo', 'phongLinh', 'cheo'], nay: 'nayCung', vang: .06, khan: { mp3: .5, rr: .4 } },
+  ciputra:  { nen: { dai: .4, la: .3, gio: .2 }, to: .07, diem: ['chimNho', 'chim'], nay: 'nayCung', vang: .03, khan: { nguoi: 5 } },
+  hanoi:    { nen: { nuoc: .4, la: .35, pho: .25 }, to: .10, diem: ['chuongXe', 'chim', 'chuongXe'], nay: 'nayCung', vang: .04, khan: { mp3: .7, rr: .5 } },
+  singapore:{ nen: { ve: .35, dai: .3, gio: .2 }, to: .09, diem: ['tuHu', 'coiTau'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 } },
+  tokyo:    { nen: { gio: .35, la: .25 }, to: .09, diem: ['phongLinh', 'chimNho', 'phongLinh'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .45 } },
+  paris:    { nen: { nuoc: .4, gio: .2, pho: .2 }, to: .09, diem: ['chuongNhaTho', 'chuongXe', 'chim'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 } },
+  danang:   { nen: { song: 1, gio: .2 }, to: .13, diem: ['haiAu', 'haiAu', 'coiTau'], nay: 'nayCung', vang: 0, khan: { mp3: .7, rr: .5 } },
+  hcm:      { nen: { pho: .7, gio: .35 }, to: .11, diem: ['coiXe', 'mayXe', 'mayXe'], nay: 'nayTang', vang: .04, khan: { mp3: .8, rr: .6 } },
+  newyork:  { nen: { pho: .8, riRam: .25 }, to: .11, diem: ['tauDien', 'coiXa'], nay: 'nayTang', vang: .10, khan: { mp3: 1, rr: 1 } },
 };
-export function soanChao(san, thang = false) {
-  const [bpm, ...be] = SAN[san].chao, p = 60 / bpm, not = [];
-  for (const [nc, v, s] of be) for (const [t, m, d] of doc(s)) not.push([t * p, nc, m, d * p, v]);
-  const het = Math.max(...not.map(x => x[0] + x[3]));
-  if (thang) { const nc = be.find(b => NC[b[0]])[0]; [72, 76, 79, 84].forEach((m, i) => not.push([het + i * .11, nc, m, i === 3 ? 1.2 : .11, .5])) ; not.push([het + .33, 'tram', 48, 1, .5]) }
-  return not.sort((a, b) => a[0] - b[0]);
-}
-const THUA = [[0, 'ep', 67, .5, .3], [.28, 'ep', 64, .5, .3], [.56, 'ep', 60, 1.1, .32], [.56, 'tram', 48, 1, .3]];
 
-// ---------- 7. Lớp phát ----------
-const BAM = { sanh: 'bamGo', chuanBi: 'bamGo', cuaHang: 'bamKinh', hocVien: 'bamMo', duLich: 'bamDau', tran: 'bamTran' };
-/** Lớp phát âm thanh. bat() trả {tieng, nhac, canh}: ba công tắc trong Cài đặt. */
+// ---------- 5. Lớp phát ----------
+export const BAM = { sanh: 'bamGo', chuanBi: 'bamGo', cuaHang: 'bamKinh', hocVien: 'bamMo', duLich: 'bamDau', tran: 'bamTran' };
+/** Lớp phát âm thanh. bat() trả {tieng, canh}: hai công tắc trong Cài đặt. */
 export function taoAmThanh(AC, { bat, tai = u => fetch(u).then(r => r.ok ? r.arrayBuffer() : null) }) {
   const G = (v, ra) => { const g = AC.createGain(); g.gain.value = v; g.connect(ra); return g }, kho = new Map(), dem = new Map();
   // Chặn đỉnh không trễ: dưới 0,7 giữ nguyên, trên đó bo cong, không bao giờ vượt 0,97
   const chan = AC.createWaveShaper(), cong_ = new Float32Array(8193); for (let i = 0; i < 8193; i++) { const x = (i / 4096 - 1) * 4, a = Math.abs(x); cong_[i] = Math.sign(x) * (a < .7 ? a : .7 + .27 * Math.tanh((a - .7) / .27)) } chan.curve = cong_; chan.connect(AC.destination);
   const tong = G(.25, chan); // đường cong phủ tới ±4
-  const nhom = { hieu: G(1, tong), khan: G(1, tong), canh: G(1.7, tong), nhac: G(.45, tong) };
-  let vang = null, vangG = null, san = null, man = null, nen = null, ri = null, hen = 0, bai = null, clap = null, dangTai = false, tat = false, dimT = 0;
+  const nhom = { hieu: G(1, tong), khan: G(1, tong), canh: G(1.7, tong) };
+  let vang = null, vangG = null, san = null, man = null, nen = null, ri = null, hen = 0, clap = null, dangTai = false, tat = false, dimT = 0;
   const buf = (k, sr, f) => { let b = kho.get(k); if (!b) { const d = f(); b = AC.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); kho.set(k, b) } return b };
   const mau = (id, bt = 1) => { const n = (dem.get(id) || 0) + 1; dem.set(id, n); const s = 1 + n % bt; return buf(id + s, AC.sampleRate, () => tongHop(AC.sampleRate, id, s)) };
   const chay = () => AC.state === 'running' && !tat;
-  function phat(b, g, ra, { rate = 1, pan = 0, luc = 0, dai = 0, v = 0 } = {}) {
-    const s = AC.createBufferSource(), e = AC.createGain(), t = Math.max(AC.currentTime, luc); s.buffer = b; s.playbackRate.value = rate; s.connect(e); let o = e;
+  function phat(b, g, ra, { rate = 1, pan = 0, v = 0 } = {}) {
+    const s = AC.createBufferSource(), e = AC.createGain(), t = AC.currentTime; s.buffer = b; s.playbackRate.value = rate; s.connect(e); let o = e;
     if (pan && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = Math.max(-.7, Math.min(.7, pan)); e.connect(p); o = p } o.connect(ra); if (v && vang) o.connect(vangG);
-    e.gain.setValueAtTime(g, t); if (dai) { e.gain.setValueAtTime(g, t + dai); e.gain.setTargetAtTime(0, t + dai, .05) }
-    s.start(t); if (dai) s.stop(t + dai + .35); s.onended = () => { try { o.disconnect(); e.disconnect() } catch (_) { } }; return { s, e } }
-  const not = ([, nc, m, dai, v], t, ra) => { const goc = BO_GO[nc] ? 60 : Math.round(m / 5) * 5, b = buf('n' + nc + goc, NHAC_SR, () => notNhac(NHAC_SR, nc, goc)); return phat(b, v, ra, { rate: 2 ** ((m - goc) / 12), luc: t, dai: NGAN.has(nc) ? dai : Math.max(dai, .5) }) };
-  const cau = (ds, ra, a) => { const t = AC.currentTime + .06; for (const n of ds) not([n[0], n[1], n[2], n[3], n[4] * a], t + n[0], ra) };
+    e.gain.setValueAtTime(g, t);
+    s.start(t); s.onended = () => { try { o.disconnect(); e.disconnect() } catch (_) { } }; return { s, e } }
   // vang trong nhà: một đáp ứng ngắn tạo bằng nhiễu tắt dần
   function datVang(a) { if (!a) { if (vangG) vangG.gain.value = 0; return } if (!vang) { const sr = AC.sampleRate, n = Math.floor(sr * .9), b = AC.createBuffer(2, n, sr); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), r = ngau(c + 3); let l = 0; for (let i = 0; i < n; i++) { const t = i / sr; l += (r() - l) * (.55 - .4 * i / n); d[i] = t < .012 ? 0 : l * Math.exp(-t / .2) } } vang = AC.createConvolver(); vang.buffer = b; vang.connect(tong); vangG = G(0, vang) } vangG.gain.value = a }
   function lap(lop, seed) { const b = buf('nen' + JSON.stringify(lop), NEN_SR, () => taoNen(lop, seed)), g = G(0, nhom.canh), nguon = [];
@@ -280,11 +199,6 @@ export function taoAmThanh(AC, { bat, tai = u => fetch(u).then(r => r.ok ? r.arr
   function diem() { clearTimeout(hen); const S = san && SAN[san]; if (!S || !nen) return;
     hen = setTimeout(() => { if (nen && chay() && bat().canh && bat().tieng) phat(mau(S.diem[Math.floor(Math.random() * S.diem.length)], 2), .32, nhom.canh, { pan: Math.random() * 1.2 - .6, rate: .96 + Math.random() * .08, v: 1 }); diem() }, 5000 + Math.random() * 9000) }
   function moNen() { const S = SAN[san]; if (!S || nen || !bat().canh || !bat().tieng) return; nen = lap(S.nen, 7); nen.g.gain.setTargetAtTime(S.to, AC.currentTime, .8); diem() }
-  // máy xếp nốt: mỗi 120 ms đặt trước 0,5 giây nhạc, nên lặp liền mạch và gần như không tốn máy
-  function choi(id) { if (bai && bai.id === id) return; ngung(); if (!id) return; const s = soanNhac(id), g = G(0, nhom.nhac); g.gain.setTargetAtTime(1, AC.currentTime, .25); const b = bai = { id, s, g, t0: AC.currentTime + .15, i: 0, hen: 0 };
-    const xep = () => { if (bai !== b) return; const den = AC.currentTime + .5; if (b.t0 + s.not[b.i][0] < AC.currentTime - 1) { b.t0 = AC.currentTime + .1 - s.not[b.i][0] } // vừa thức dậy: chơi tiếp, không dồn nốt
-      for (let k = 0; k < 400 && b.t0 + s.not[b.i][0] < den; k++) { not(s.not[b.i], b.t0 + s.not[b.i][0], g); if (++b.i >= s.not.length) { b.i = 0; b.t0 += s.giay } } b.hen = setTimeout(xep, 120) }; xep() }
-  function ngung() { if (!bai) return; const b = bai; bai = null; clearTimeout(b.hen); b.g.gain.setTargetAtTime(0, AC.currentTime, .18); setTimeout(() => { try { b.g.disconnect() } catch (_) { } }, 1400) }
   function taiVo() { if (clap || dangTai) return; dangTai = true; Promise.resolve(tai('sfx/crowd-clap.mp3')).then(a => a && AC.decodeAudioData(a)).then(b => { clap = b || null }).catch(() => { }).finally(() => { dangTai = false }) }
   const co = () => chay() && bat().tieng;
 
@@ -304,17 +218,17 @@ export function taoAmThanh(AC, { bat, tai = u => fetch(u).then(r => r.ok ? r.arr
       s.connect(g); s.start(t, Math.max(0, Math.min(clap.duration - len - .3, .2 + Math.random() * .35))); s.stop(t + len + 1.2) },
     /** Pha bóng dài: tiếng rì rầm khán đài lớn dần từ cú thứ 7. hits = 0 khi pha bóng hết. */
     pha(hits) { const rr = SAN[san]?.khan.rr; if (!rr || !chay() || !nen) return; if (hits < 7 && !ri) return; ri = ri || lap({ riRam: 1 }, 11); ri.g.gain.setTargetAtTime(hits < 7 ? 0 : rr * Math.min(.22, .05 + (hits - 7) * .017), AC.currentTime, hits ? .5 : .35) },
-    /** Vào sân: đổi nền, độ vang, mặt sân và chơi câu chào sân. */
-    vaoSan(k) { if (!SAN[k]) k = 'park'; if (san !== k || !nen) { tatNen(); san = k; datVang(SAN[k].vang) } man = 'tran'; ngung(); if (!SAN[k].khan.nguoi) taiVo(); if (!chay()) return; moNen(); if (bat().nhac && bat().tieng) cau(soanChao(k), nhom.hieu, .55) },
-    ketThuc(thang) { this.pha(0); if (co() && bat().nhac) cau(thang ? soanChao(san || 'park', true) : THUA, nhom.hieu, .6) },
-    /** Màn đang mở: 'tran' hoặc một tên trong MAN_NHAC. Gọi đều đặn cũng được, chỉ đổi khi cần. */
-    vaoMan(m) { if (!chay()) return; const b = bat(); if (m !== 'tran' && nen) tatNen(); man = m; choi(m !== 'tran' && b.nhac && b.tieng ? m : null); if (m === 'tran') { if (!b.canh || !b.tieng) { if (nen) tatNen() } else if (san) moNen() } },
+    /** Vào sân: đổi nền, độ vang, mặt sân. */
+    vaoSan(k) { if (!SAN[k]) k = 'park'; if (san !== k || !nen) { tatNen(); san = k; datVang(SAN[k].vang) } man = 'tran'; if (!SAN[k].khan.nguoi) taiVo(); if (chay()) moNen() },
+    ketThuc(thang) { this.pha(0); this.keu(thang ? 'thang' : 'thua') },
+    /** Màn đang mở: 'tran' hoặc một tên trong BAM; quyết định chất tiếng nút. Gọi đều đặn cũng được, chỉ đổi khi cần. */
+    vaoMan(m) { if (!chay()) return; const b = bat(); if (m !== 'tran' && nen) tatNen(); man = m; if (m === 'tran') { if (!b.canh || !b.tieng) { if (nen) tatNen() } else if (san) moNen() } },
     /** Tạm dừng trận hoặc mở bảng: nền nhỏ đi. */
     nho(on) { const v = on ? .6 : 1.7; if (dimT !== v) { dimT = v; nhom.canh.gain.setTargetAtTime(v, AC.currentTime, .15) } },
     dung() { tat = true; if (AC.state === 'running') AC.suspend().catch(() => { }) },
     tiep() { tat = false },
-    huy() { ngung(); tatNen(); kho.clear() },
-    trangThai: () => ({ san, man, nhac: bai && bai.id, nen: !!nen, riRam: !!ri, mau: kho.size, clap: !!clap }),
+    huy() { tatNen(); kho.clear() },
+    trangThai: () => ({ san, man, nen: !!nen, riRam: !!ri, mau: kho.size, clap: !!clap }),
     ra: { tong, chan, nhom },
   };
 }

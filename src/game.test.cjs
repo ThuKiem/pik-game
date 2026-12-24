@@ -145,20 +145,17 @@ test('Âm thanh: mọi tiếng tạo tại máy, hợp lệ, không vỡ và m�
   for(const [,ten] of html.matchAll(/sfx\([^()]*?,'(\w+)'\)/g))assert.ok(A.TIENG.includes(ten),ten);
 });
 
-test('Âm thanh: đủ 11 sân, mỗi sân có nền và câu nhạc chào riêng; bài nhạc của các màn hợp lệ',async()=>{
+test('Âm thanh: đủ 11 sân, mỗi sân một khung cảnh riêng; không có nhạc nền hay nhạc chào sân (Trung 24/12)',async()=>{
   const A=await import('../site/am-thanh.mjs');
   const san=[...html.match(/const COURTS_INFO=\{([\s\S]*?)\}\};/)[1].matchAll(/^ (\w+):\{name/gm)].map(m=>m[1]);
   assert.equal(san.length,11);assert.deepEqual(Object.keys(A.SAN).sort(),san.sort());
-  const chao=new Set(),nen=new Set();
-  for(const k of san){const S=A.SAN[k];nen.add(JSON.stringify(S.nen));chao.add(JSON.stringify(A.soanChao(k)));
-    for(const t of S.diem)assert.ok(A.TIENG.includes(t),t);assert.ok(A.TIENG.includes(S.nay));
-    for(const n of [...A.soanChao(k),...A.soanChao(k,true)])assert.ok(A.NHAC_CU.includes(n[1])&&n.every(v=>v===v&&v!==undefined));
-    assert.ok(Math.max(...A.soanChao(k).map(n=>n[0]+n[3]))<4,k)}
-  assert.equal(chao.size,11);assert.equal(nen.size,11);
+  for(const k of san){const S=A.SAN[k];for(const t of [...S.diem,S.nay])assert.ok(A.TIENG.includes(t),t);assert.equal(S.chao,undefined)}
+  assert.equal(new Set(san.map(k=>JSON.stringify(A.SAN[k].nen))).size,11);
   assert.deepEqual(A.SAN.park.khan,{nguoi:6}); // Công viên không khán đài (Trung 24/12)
   for(const v of A.taoNen(A.SAN.danang.nen,7))assert.ok(Math.abs(v)<=.81);
-  for(const id of A.MAN_NHAC){const s=A.soanNhac(id);assert.ok(s.giay>10&&s.not.length>50);for(const n of s.not)assert.ok(n[0]>=0&&n[0]<s.giay&&A.NHAC_CU.includes(n[1])&&n.every(v=>v===v&&v!==undefined),id+n)}
-  assert.ok(fs.existsSync('site/sfx/crowd-clap.mp3'));
+  for(const t of Object.values(A.BAM))assert.ok(A.TIENG.includes(t),t);
+  for(const [,m] of html.match(/const AM_MAN=\{([^}]*)\}/)[1].matchAll(/:'(\w+)'/g))assert.ok(A.BAM[m],m);
+  assert.ok(!/Nhạc nền/.test(html));assert.ok(fs.existsSync('site/sfx/crowd-clap.mp3'));
 });
 
 test('Lối chơi: Xoáy và Tay đập đổi lần nảy đầu, Vua bao sân lao người có hồi chiêu', () => {

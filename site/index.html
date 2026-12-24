@@ -2562,14 +2562,14 @@ R.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==IN.pid||!IN.hel
 {const up=e=>{if(e.pointerId!==IN.pid)return;IN.pid=null;release()};
  R.domElement.addEventListener('pointerup',up);R.domElement.addEventListener('pointercancel',up)}
 // ---------- sound ----------
-// Tiếng, nhạc, khung cảnh nằm ở am-thanh.mjs; ở đây chỉ báo việc gì vừa xảy ra.
+// Tiếng và khung cảnh nằm ở am-thanh.mjs; ở đây chỉ báo việc gì vừa xảy ra.
 // iPhone đổi AC.state thành 'interrupted' khi có cuộc gọi, nên bật lại với mọi trạng thái khác running; vẫn kẹt thì tạo mới.
 let AC=null,AM=null,acKet=0;
 function audioOn(){
  if(AC&&AC.state!=='running'&&AC.state!=='closed'){AM.tiep();try{const q=AC.resume();if(q&&q.catch)q.catch(()=>{})}catch(e){}
   const t=performance.now();if(!acKet)acKet=t;else if(t-acKet>3000&&!document.hidden){acKet=0;try{AM.huy();AC.close().catch(()=>{})}catch(e){}AC=AM=null}else return}
  else acKet=0;
- if(!AC||AC.state==='closed'){try{AC=new AudioContext();AM=taoAmThanh(AC,{bat:()=>({tieng:!!prefs.sound,nhac:prefs.nhac!==false,canh:prefs.canh!==false})})}catch(e){AC=AM=null}}}
+ if(!AC||AC.state==='closed'){try{AC=new AudioContext();AM=taoAmThanh(AC,{bat:()=>({tieng:!!prefs.sound,canh:prefs.canh!==false})})}catch(e){AC=AM=null}}}
 // p, v giữ để máy bạn chơi còn bản cũ vẫn kêu bíp; ten: tên tiếng trong am-thanh.mjs
 function sfx(p=1,v=.12,ten){if(AM)AM.keu(ten||(p>=1?'dung':'sai'))}
 // ---------- HUD ----------
@@ -2726,7 +2726,7 @@ function shotUI5(kind,rec){const pk=$('pk'),rc=$('rec'),r5=rec?REC5(rec):'';
 // ---------- screens: home, pick, setup, pause, explanation, result ----------
 const store=(()=>{try{return window.localStorage}catch(e){return null}})();
 const loiGhi=(ma,e)=>{window.PIK_LOI&&window.PIK_LOI.ghi(ma,e)}; // nhật ký lỗi trên máy (nhat-ky.js), không gửi đi đâu
-const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,nhac:true,canh:true,vib:false,skl:true,ctl:'shot',ring:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
+const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',ring:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){loiGhi('ghi-pik3d',e)}}
 let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu',mate:prefs.mate,ai2:prefs.ai2};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
 diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';
@@ -2887,18 +2887,18 @@ $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
 $('bWatch').onclick=()=>{savePick();autoP=true;startMatch()};
 // switches (same values in pause and settings)
-const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['nhac','Nhạc nền'],['canh','Khán giả và khung cảnh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)'],['ring','Vòng canh nhịp quanh bóng'],['gan','Màn ngang nhìn gần hơn (thử)']];
+const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['canh','Khán giả và khung cảnh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)'],['ring','Vòng canh nhịp quanh bóng'],['gan','Màn ngang nhìn gần hơn (thử)']];
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false)}skUI();
 function syncToggles(){document.querySelectorAll('.tg').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-checked',k==='assist'?asOn():!!prefs[k]);
  if(k==='assist')b.firstChild.textContent='Hỗ trợ chạy (mức '+DIFF[diff].name+')';else if(k==='autosw')b.firstChild.textContent=diff==='pro'?'Tự canh nhịp (không dùng ở Pro)':'Tự canh nhịp (kiểu 5 nút)'})}
-const switchGroup={sound:'soundSwitches',nhac:'soundSwitches',canh:'soundSwitches',vib:'soundSwitches',skl:'displaySwitches',ring:'displaySwitches',gan:'displaySwitches'};
+const switchGroup={sound:'soundSwitches',canh:'soundSwitches',vib:'soundSwitches',skl:'displaySwitches',ring:'displaySwitches',gan:'displaySwitches'};
 for(const[k,t]of TOG)for(const el of k==='gan'?[$('displaySwitches')]:[$('tgsP'),$(switchGroup[k]||'tgsS')]){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
  b.onclick=()=>{if(k==='assist'){prefs.asst=Object.assign({},prefs.asst,{[diff]:!asOn()})}else prefs[k]=!prefs[k];if(k==='sound'&&prefs.sound)audioOn();savePrefs();syncToggles();skUI()};el.append(b)}
 syncToggles();
 // lựa chọn đang dùng, ghi ngay dưới tên nhóm để khỏi mở ra xem
 function stVals(){const v=id=>($(id).textContent.split(': ')[1]||'').trim();
  $('stV1').textContent=v('bCtlS')+' · cỡ '+v('bSzS').toLowerCase();$('stV2').textContent=v('bCamS')+' · báo '+v('bNtS').toLowerCase();
- $('stV3').textContent='Âm thanh '+(prefs.sound?'bật':'tắt')+(prefs.sound&&prefs.nhac?' · có nhạc':'')+' · rung '+(prefs.vib?'bật':'tắt');$('stV4').textContent=(v('bAccS')||'chưa đăng nhập').replace(/^./,c=>c.toUpperCase())}
+ $('stV3').textContent='Âm thanh '+(prefs.sound?'bật':'tắt')+' · rung '+(prefs.vib?'bật':'tắt');$('stV4').textContent=(v('bAccS')||'chưa đăng nhập').replace(/^./,c=>c.toUpperCase())}
 $('settings').addEventListener('click',()=>setTimeout(stVals));
 function openSettings(fromMatch){
  $('matchMenu').hidden=!fromMatch;
@@ -3048,7 +3048,7 @@ function amMan(){if(state!=='menu')return'tran';const mo=id=>{const e=$(id);retu
 let amSan=null;
 function amNhip(){if(!AM||AC.state!=='running')return;acKet=0;const m=amMan();if(m!=='tran')amSan=null;else if(amSan!==venue){amSan=venue;AM.vaoSan(venue)}
  AM.vaoMan(m);AM.nho(paused||state==='over')}
-setInterval(amNhip,250);onHook('start',()=>{amSan=null}); // trận mới: chơi lại câu nhạc chào sân
+setInterval(amNhip,250);
 function amPha(n){if(AM)AM.pha(autoP||!drill?n:0)}
 onHook('point',()=>amPha(0));onHook('over',w=>{if(AM)AM.ketThuc(w===0||autoP)});
 // bước chân và tiếng giày rít khi đổi hướng gấp; chỉ đọc vận tốc, không đụng tới chuyển động
