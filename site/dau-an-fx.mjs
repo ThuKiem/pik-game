@@ -8,7 +8,7 @@ import { vienVot } from './cosmetics-3d.mjs';
 export const HIEU_UNG = {
   'vot-vang': { dang: 'bui', hat: ['#d9b45c', '#efdca6'] },
   'vot-bon-mua': { dang: 'la', hat: ['#eab3b5', '#8fa77c', '#d39a52', '#b3cad8'] },
-  'vot-phuong-hoang': { dang: 'long', hat: ['#c0694f', '#d7a19c'] },
+  'vot-phuong-hoang': { dang: 'long', hat: ['#8f353c', '#cf9a96'] },
   'vot-su-tu-bien': { vong: '#a9d8c8' },
   'vot-trang-luoi': { vong: '#eef2f5' },
   'vot-legend': { tam: '#d3ad63' },

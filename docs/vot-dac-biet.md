@@ -53,7 +53,7 @@ Các thành tích này do máy người chơi ghi, nên không dùng vợt cho x
 - `site/vot-dac-biet.mjs`: danh mục, mốc, tiến độ. Không chạm DOM.
 - `site/dau-an-fx.mjs`: hiệu ứng. `vienVot` trong `site/cosmetics-3d.mjs`: viền vợt sáng.
 - `site/index.html`: `votVao`, `votNhan`, `votMoi`, `dsTour`, `daCau`, `daMuon`, `daBao`.
-- Hình: `site/items/<mã>.webp` (mặt vợt), `site/items/o/<mã>.webp` (hình trong ô). Gốc Gemini Pro đã tách nền: `mau/world-tour`. Dựng lại: `python3 scripts/tu-do/do_tour.py <thư mục ảnh> vot`, rồi `python3 scripts/tu-do/dung-hinh-o.py mua`.
+- Hình: `site/items/<mã>.webp` (mặt vợt), `site/items/o/<mã>.webp` (hình trong ô). Gốc Gemini Pro đã tách nền: `mau/world-tour`. Trung chọn mẫu ngày 25/12/2026: LEGEND là gốm đen vá vàng, Phượng Hoàng là lông đuôi nét mực, Thủ Khoa là cá chép vượt sóng. Dựng lại: `python3 scripts/tu-do/do_tour.py <thư mục ảnh> vot`, rồi `python3 scripts/tu-do/dung-hinh-o.py mua`.
 - Kiểm: `node --test src/vot-dac-biet.test.mjs`, `node scripts/tu-do/kiem-vot-dac-biet.mjs <thư mục ảnh>`.
 
 ## Quay lui

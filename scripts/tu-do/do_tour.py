@@ -56,7 +56,8 @@ def ve_thu(p, ra):
 CAT = {
  'vot-binh-minh-ho-tay': ('vot-a', 100, 85, 455, 665), 'vot-anh-kim-paris': ('vot-a', 880, 85, 1235, 665),
  'vot-su-tu-bien': ('vot-b', 48, 110, 338, 610), 'vot-world-tour': ('vot-b', 340, 110, 628, 610), 'vot-bon-mua': ('vot-b', 628, 110, 918, 610), 'vot-ban-do-sao': ('vot-b', 918, 110, 1208, 610),
- 'vot-legend': ('vot-c', 105, 80, 440, 625), 'vot-phuong-hoang': ('vot-c', 458, 80, 792, 625), 'vot-thu-khoa': ('vot-c', 808, 80, 1142, 690),
+ # Trung chọn 25/12/2026 từ bảng ba phương án: 9C, 10B, 11C
+ 'vot-legend': ('vot-9', 874, 94, 1234, 659), 'vot-phuong-hoang': ('vot-10', 522, 118, 824, 646), 'vot-thu-khoa': ('vot-11', 878, 61, 1240, 695),
  'vot-ba-muoi-ngay': ('vot-d', 185, 50, 585, 650), 'vot-trang-luoi': ('vot-d', 665, 50, 1062, 650),
  'nhan-ho-guom': ('ky-a', 70, 125, 402, 422), 'nhan-hoa-dang': ('ky-a', 435, 145, 768, 402), 'nhan-vinh-sang': ('ky-a', 800, 128, 1138, 420), 'nhan-thap-eiffel': ('ky-a', 1182, 108, 1482, 435),
  'buu-thiep-cau-rong': ('ky-b', 52, 360, 420, 645), 'buu-thiep-bach-dang': ('ky-b', 420, 360, 785, 645), 'buu-thiep-tokyo-dem': ('ky-b', 785, 360, 1150, 645), 'buu-thiep-dai-lo': ('ky-b', 1150, 360, 1516, 645),
@@ -80,13 +81,13 @@ def bien_ten(p, chu='LEGEND'):
 def dat_vot(D, ds):
     """Gemini dựng vợt nghiêng 13 tới 25 độ, hình vợt của game nghiêng 28 độ: xoay thêm cho đủ rồi đặt mặt vợt vào khung chung."""
     for ma in ds:
-        q = Image.open(MAU / f'{ma}.png').rotate({'vot-a': -11.3, 'vot-b': -15.1, 'vot-c': -8.8, 'vot-d': -3.6}[CAT[ma][0]], Image.BICUBIC, expand=True); q.crop(q.getbbox()).save(MAU / f'{ma}.png'); D.mat_vot(ma, None)
+        q = Image.open(MAU / f'{ma}.png').rotate({'vot-a': -11.3, 'vot-b': -15.1, 'vot-9': -5.6, 'vot-10': -15.1, 'vot-11': -15.1, 'vot-d': -3.6}[CAT[ma][0]], Image.BICUBIC, expand=True); q.crop(q.getbbox()).save(MAU / f'{ma}.png'); D.mat_vot(ma, None)
 
 
 def vot_dac_biet(nguon):
-    """Chỉ năm vợt đặc biệt mới (vot-dac-biet.mjs), không đụng tới các món đã dựng. nguon: thư mục có vot-c.png, vot-d.png."""
+    """Chỉ năm vợt đặc biệt mới (vot-dac-biet.mjs), không đụng tới các món đã dựng. nguon: thư mục có vot-9.png, vot-10.png, vot-11.png, vot-d.png."""
     import importlib, sys
-    sys.path.insert(0, str(Path(__file__).parent)); D = importlib.import_module('dung-do-mua'); D.MAU = MAU; ds = [k for k in CAT if CAT[k][0] in ('vot-c', 'vot-d')]
+    sys.path.insert(0, str(Path(__file__).parent)); D = importlib.import_module('dung-do-mua'); D.MAU = MAU; ds = [k for k in CAT if CAT[k][0] in ('vot-9', 'vot-10', 'vot-11', 'vot-d')]
     for ma in ds: D.cat(Path(nguon) / f'{CAT[ma][0]}.png', ma, *CAT[ma][1:])
     dat_vot(D, ds)
 
