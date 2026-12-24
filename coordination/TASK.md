@@ -11,10 +11,10 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
 **Thứ tự**
 
 1. Dọn nền. Xong: chuỗi FIX-197, #224, #226–#232 đã vào bản chính, v.232. Còn [#223](https://github.com/ThuKiem/pik-game/pull/223) chờ Trung gộp.
-2. Nhân vật. Xong: cả tám người đã có bản mới trong bản chính, v.245 (9b62987), Trung duyệt gộp 07:00 ngày 24/12.
+2. Nhân vật. Xong: cả chín người đã có trong bản chính, v.250 (53ad1e3). Tám người đầu Trung duyệt gộp 07:00, Mr.Pick 09:33 ngày 24/12.
    - [#225](https://github.com/ThuKiem/pik-game/pull/225) Lan, [#234](https://github.com/ThuKiem/pik-game/pull/234) Su, [#239](https://github.com/ThuKiem/pik-game/pull/239) Lynh cột tóc, [#242](https://github.com/ThuKiem/pik-game/pull/242) Moon, Hân, Hưng, Trung, Minh.
    - [#243](https://github.com/ThuKiem/pik-game/pull/243) tranh 2D của Lynh, [#244](https://github.com/ThuKiem/pik-game/pull/244) gỡ thư viện VRM, [#245](https://github.com/ThuKiem/pik-game/pull/245) sửa bài thử APK.
-   - Mr.Pick, người thứ chín: Trung giao Claude làm tiếp nhánh `codex/mr-pick` lúc 07:13 ngày 24/12. Xong 3D, tranh 2D, chiêu Soft Reset, cân bằng E-20, chờ Trung duyệt gộp [#250](https://github.com/ThuKiem/pik-game/pull/250). Codex không đẩy thêm lên `codex/mr-pick`.
+   - Mr.Pick, người thứ chín: đã gộp [#250](https://github.com/ThuKiem/pik-game/pull/250) lúc 10:18 ngày 24/12, sau #251 và #252 nên số bản lùi từ v.252 về v.250. 3D, tranh 2D, chiêu Soft Reset, chỉ số E-20. Nhánh `codex/mr-pick` đã xong việc, không đẩy thêm. Còn lại: thử trên điện thoại thật.
 3. Dựng lại đầu Lan bằng gói Pro, vì khối hiện tại tạo lúc còn gói miễn phí.
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
