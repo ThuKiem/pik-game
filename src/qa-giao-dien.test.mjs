@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MAN } from '../scripts/qa/chup.mjs';
-test('đủ 12 màn, 6 bài Dink, 5 trạng thái trận', () => {
+test('đủ 12 màn, 6 bài Dink, 6 trạng thái trận', () => {
   const k = Object.keys(MAN);
   assert.equal(k.filter(x => !/^(dink|tran)-/.test(x)).length, 12);
-  assert.equal(k.filter(x => x.startsWith('dink-')).length, 6); assert.equal(k.filter(x => x.startsWith('tran-')).length, 5);
+  assert.equal(k.filter(x => x.startsWith('dink-')).length, 6); assert.equal(k.filter(x => x.startsWith('tran-')).length, 6);
 });
 test('mỗi ngoại lệ trỏ tới một màn, một cỡ và một loại lỗi có thật', () => {
   const { loi } = JSON.parse(readFileSync('docs/qa/ngoai-le-qa.json', 'utf8'));

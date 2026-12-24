@@ -488,11 +488,10 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
  #hint.serveHelp{display:none}
  #serveHelp:not([hidden]){display:block!important;position:absolute;bottom:calc(4px + var(--sb));left:50%;transform:translateX(-50%);font-size:12px;padding:3px 8px;pointer-events:none}
 }
+/* Màn ngang rất thấp: giữa đáy là nút Slice, nên lời nhắc giao bóng nằm trong dải thông báo giữa sân. */
 @media (orientation:landscape) and (max-height:340px){
- body.s5 #serveHelp:not([hidden]){left:calc(138px + var(--sl));right:calc(282px * var(--bz5,1) + var(--sr));transform:none;margin:auto;width:auto;max-width:210px;text-wrap:balance}
-}
-@media (orientation:landscape) and (max-height:340px) and (max-width:549px){
- body.s5 #serveHelp:not([hidden]){left:50%;right:auto;transform:translateX(-50%);bottom:auto;top:calc(70px + var(--st))}
+ #hint.serveHelp{display:block}
+ #serveHelp:not([hidden]){display:none!important}
 }
 </style>
 <link rel="stylesheet" href="sport-ui.css">
@@ -534,9 +533,8 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
  <button class="camb" id="bRotateM" aria-label="Xoay màn hình" title="Xoay màn hình" hidden><svg viewBox="0 0 24 24" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"><g class="rotate-wide"><rect x="7" y="4" width="10" height="16" rx="2" transform="rotate(-40 12 12)"/><path d="M2 10a10 10 0 0 1 9-8M7 1l4 1-2 4M22 14a10 10 0 0 1-9 8m4 1-4-1 2-4"/></g><rect class="rotate-tall" x="6" y="2.5" width="12" height="19" rx="2" stroke-width="1.8"/><rect class="rotate-flat" x="2.5" y="6" width="19" height="12" rx="2" stroke-width="1.8"/></svg></button>
  <button class="camb kswb" id="bKsw" hidden aria-label="Đổi kiểu nút 3 Nút / 5 Nút"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg></button>
  <button class="camb exb" id="bBackM" hidden aria-label="Thoát về màn trước khi vào trận"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10 11 3v4c6 0 10 4 11 13-3-5-6-7-11-7v4Z"/></svg></button>
- <div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div>
  <div class="hint" id="serveHelp" style="display:none" hidden></div>
- <div class="notes" id="notes"><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div><div class="srvc" id="srvc" hidden></div><div class="sbar" id="sbar" hidden><span class="sz" id="sbz"></span><span class="sd" id="sbd"></span></div></div>
+ <div class="notes" id="notes"><div class="ptc" id="ptc" aria-live="polite"><svg id="ptcV" viewBox="-150 -120 300 240" aria-hidden="true"></svg><div class="tx"><i id="ptcT"></i><b id="ptcB"></b><small id="ptcS"></small></div></div><div class="toast" id="toast" hidden></div><div class="hint" id="hint" hidden></div><div class="srvc" id="srvc" hidden></div><div class="sbar" id="sbar" hidden><span class="sz" id="sbz"></span><span class="sd" id="sbd"></span></div></div>
  <div class="tcue" id="tcue" hidden><i class="rg"></i></div>
  <div class="pops" id="pops"></div>
  <div class="joyzone" id="joyzone" aria-label="Cần điều khiển: chạm và kéo để tự chạy" hidden><div class="joybase rest" id="joybase"><div class="joyknob" id="joyknob"></div></div></div>
@@ -2570,7 +2568,9 @@ function ptCall(kind,big,sub,gp,tt){const el=$('ptc');$('ptcV').innerHTML=ptBurs
  if(kind==='me'||kind==='win'){const C=['#ff5d8f','#3ec1f3','#ffd23f','#7ee081','#ff8c42','#b98cff'];for(let i=0;i<(kind==='win'?16:8);i++){const c=document.createElement('span'),a=Math.random()*Math.PI*2,r=130+Math.random()*70;c.className='cf';c.style.background=C[i%C.length];
   c.style.setProperty('--dx',(Math.cos(a)*r).toFixed(0)+'px');c.style.setProperty('--dy',(Math.sin(a)*r*.7+40).toFixed(0)+'px');c.style.setProperty('--rt',((Math.random()-.5)*720).toFixed(0)+'deg');el.insertBefore(c,el.querySelector('.tx'))}}
  el.style.setProperty('--d',kind==='win'||kind==='lose'?'1.9s':'1.6s');el.style.setProperty('--r0',(Math.random()<.5?-1:1)*(8+Math.random()*8)+'deg');
- el.className='ptc k-'+(kind==='lose'?'op':kind);void el.offsetWidth;el.classList.add('on')}
+ el.className='ptc k-'+(kind==='lose'?'op':kind);void el.offsetWidth;el.classList.add('on');
+ // hết hiệu ứng thì rút khỏi dải thông báo, nhường chỗ cho lời nhắc của lượt giao sau
+ el.onanimationend=e=>{if(e.target===el)el.classList.remove('on')}}
 let toastT=0;function say(t,d,cls){const el=$('toast');el.textContent=t;el.className='toast'+(cls?' '+cls:'');el.hidden=false;toastT=d}
 // how many in-match notices to show (Cài đặt > Thông báo): 2 Đầy đủ, 1 Tinh gọn (default), 0 Tắt. Drills are lessons and keep theirs.
 const NL=()=>prefs.notif==='full'?2:prefs.notif==='off'?0:1;
@@ -2591,7 +2591,7 @@ function pop(text,wp,cls,shot){
 }
 // Trung 13/12: hai chữ nổi cùng lúc (ví dụ "Chuẩn!" và "Perfect Shot!") không đè nhau, và không đè bảng điểm, thông báo hay nút
 function popFit(el){const box=$('pops').getBoundingClientRect(),others=[...$('pops').children].filter(o=>o!==el).map(o=>o.getBoundingClientRect());
- for(const id of['hud','meter','tourTag','toast','hint','dailyTag','bSetM','bCam','bKsw','bRotateM','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
+ for(const id of['hud','meter','tourTag','ptc','toast','hint','dailyTag','bSetM','bCam','bKsw','bRotateM','bBackM','pk','rec','fanT']){const e=$(id);if(e&&!e.hidden){const r=e.getBoundingClientRect();if(r.width)others.push(r)}}
  document.querySelectorAll('#pads:not([hidden]) .it,#pads:not([hidden]) .s5b').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)others.push(r)});
  let y=parseFloat(getComputedStyle(el).top)||0;const r0=el.getBoundingClientRect(),h=r0.height,top0=r0.top-y;
  const free=yy=>{const a={left:r0.left,right:r0.right,top:top0+yy,bottom:top0+yy+h};return a.top>=box.top&&a.bottom<=box.bottom&&!others.some(o=>rOv(a,o))};
