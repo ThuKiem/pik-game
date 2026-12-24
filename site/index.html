@@ -1070,6 +1070,7 @@ import {paintOutfit} from './outfit.mjs';
 import {itemStats,matchStats,lookBonus,gearParts,covered,bonusText} from './chi-so-do.mjs';
 import * as TD from './tu-do-chung.mjs';
 import {quaTour,tourGear,NHOM as NHOM_TOUR,datKhung} from './do-tour.mjs';
+import {DAU_AN_MO,taoDauAn} from './dau-an.mjs';
 import {taoDang,khepVong,khepSo} from './dang-nguoi.mjs'; // dáng người: thân, chân, đầu, tay, vợt
 import {taoXoay} from './xoay-man.mjs';
 import {parkArt} from './park-art.mjs';
@@ -2054,6 +2055,8 @@ let stats=newStats();let pointWait=1.7;const seenRule=new Set(),hintN={};
 let now=0,state='menu',stT=0,server=0,score=[0,0],rallyMax=0,totalHits=0;
 let TARGET=11;
 let duoActive=false,duoRoster=null;
+// Dấu ấn của vợt đặc biệt (dau-an.mjs), đang TẮT. cur: Dấu ấn của trận này, he: hệ số đang có, goc: chỉ số chưa nhân, thu: mã vợt khi mô phỏng.
+const DA={mo:DAU_AN_MO,cur:null,he:null,goc:null,thu:null,muon:null,truoc:null};
 const HOOKS={},onHook=(e,f)=>(HOOKS[e]=HOOKS[e]||[]).push(f),fire=(e,...a)=>duoActive&&['hit','point','over'].includes(e)?undefined:(HOOKS[e]||[]).forEach(f=>f(...a));
 // three intents: the game picks the actual shot from the situation and names it
 const INTENT={giu:{name:'Giữ bóng',col:0x1d4ed8,css:'#1d4ed8'},tan:{name:'Tấn công',col:0xc2410c,css:'#c2410c'},bat:{name:'Bất ngờ',col:0x7e22ce,css:'#7e22ce'}};
@@ -2123,14 +2126,15 @@ function startSwing(A,n){A.swing={n,done:false};if(A===P&&!autoP){botRead(AI,A);
 // Trung 14/12: giao bóng có chấm nhịp từ mức Khó (cả luyện tập, trừ trận 2 máy). Nhấn giữ: chấm chạy trong 1 giây; thả lúc chấm ở ô vàng là Chuẩn. Vừa và Dễ giao luôn vào.
 const SPER=1,SSW=.65,SZ={hard:.12,pro:.08},SMISS={hard:{ok:.02,off:.3},pro:{ok:.03,off:.4}},SRISK={giu:.6,tan:1,bat:1.3}; // Bất ngờ (giao góc) rủi ro nhất
 const serveTimed=()=>isHard()&&!autoP&&!MPX.on;
-function serveGrade(){if(!serveTimed())return null;const z=SZ[diff]||.08,d=((now-IN.t0)%SPER)-SSW;
+const oVang=()=>(SZ[diff]||.08)*(DA.he?.giao||1); // ô vàng khi giao bóng, Dấu ấn Quen sân nới thêm
+function serveGrade(){if(!serveTimed())return null;const z=oVang(),d=((now-IN.t0)%SPER)-SSW;
  return Math.abs(d)<=z?{g:'ok',ov:IN.ovRel}:d<0?{g:'early',e:-d-z,ov:IN.ovRel}:{g:'late',dt:d-z,ov:IN.ovRel}}
 function serveMissWhy(g,k){const M=SMISS[diff];if(!M||!g)return null;const r=SRISK[k]||1;
  if(g.ov>0&&Math.random()<Math.min(.95,g.ov*1.6))return'wide';
  if(g.g==='ok'&&drill)return null;
  return Math.random()<(g.g==='ok'?M.ok:M.off)*r?(g.g==='early'?'long':g.g==='late'?'net':Math.random()<.5?'long':'net'):null}
 function sbarUI(){const on=serveTimed()&&state==='serve'&&SV()===P&&!!P.srv&&!P.srv.started&&IN.held&&!paused,el=$('sbar');if(el.hidden===on)el.hidden=!on;if(!on)return;
- const z=SZ[diff]||.08;$('sbz').style.left=((SSW-z)/SPER*100)+'%';$('sbz').style.width=(2*z/SPER*100)+'%';$('sbd').style.left=(((now-IN.t0)%SPER)/SPER*100)+'%'}
+ const z=oVang();$('sbz').style.left=((SSW-z)/SPER*100)+'%';$('sbz').style.width=(2*z/SPER*100)+'%';$('sbd').style.left=(((now-IN.t0)%SPER)/SPER*100)+'%'}
 function doServe(k='giu',aim=0,sg=null){const S=SV();if(state!=='serve'||!S.srv||S.srv.started)return;
  if(S.drib){if(!S.drib.pend)S.drib.pend=[k,aim];return}
  if(!S.srv.planned)S.srv=planServe(S);Object.assign(S.srv,{started:true,t:0,k,aim,g:S===P?sg:null});
@@ -4680,8 +4684,30 @@ function aiLoadout(){ // Giải Khó: máy mang cùng số món tăng chỉ số
 function applyStats(A,ids,look={}){
  const local=lcLocal(),s=matchStats(partsOf(ids,look),local,S8.fair,autoP);
  const T=applyBuild(TRAIT[A.C.key],A===P&&local?lcBuild(A.C.key):null,s); // gốc nhân vật × (1 + lối chơi + đồ), nhân một lần
- A.T=T;A.maxSp=RUN_BASE*RUN_L4*T.speed
+ A.T=T;A.maxSp=RUN_BASE*RUN_L4*T.speed;
+ if(A===P){DA.goc=T;daNhan()}
 }
+// ---- Dấu ấn: nhân hệ số vào chỉ số của người chơi đúng lúc tình huống xảy ra, hết thì trả về như cũ
+function daNhan(){
+ if(!DA.cur){DA.he=null;return}
+ const h=DA.cur.he(),T=DA.goc;if(!T||JSON.stringify(h)===JSON.stringify(DA.he)&&P.T!==T&&P.T.goc===T)return;
+ DA.he=h;P.T={...T,speed:T.speed*h.toc,power:T.power*h.luc,reach:T.reach*h.tam,win:T.win*h.chuan,goc:T};P.maxSp=RUN_BASE*RUN_L4*P.T.speed}
+function daO(n){if(!n||P.spReady||drill)return;P.meter=Math.min(5,(P.meter||0)+n);if(P.meter>=5)P.spReady=true;meterUI()}
+function daVao(){
+ DA.cur=null;DA.he=null;DA.truoc=null;if(DA.goc&&P.T?.goc===DA.goc){P.T=DA.goc;P.maxSp=RUN_BASE*RUN_L4*P.T.speed}
+ if(!DA.mo||!lcLocal()||S8.fair||autoP||drill)return;
+ const e=S8.equip,id=DA.thu||activeLook().vot||e.vot;let san=myCourt();if(WTX.on&&WTX.m&&COURTS_INFO[WTX.m.court])san=WTX.m.court;
+ DA.cur=taoDauAn(id,{doi:dbl,san:DA.san||san,muc:diff,to:TARGET,muon:DA.muon});if(!DA.cur)return;
+ if(!DA.goc)DA.goc=P.T;daO(DA.cur.vao());daNhan()}
+onHook('start',daVao);
+onHook('hit',(A,kind,n,gr,special)=>{
+ const c=DA.cur,truoc=DA.truoc;DA.truoc={doi:A.idx,kind};if(!c)return;
+ if(B.hits<=1)c.tiSo(score[0],score[1]); // móc 'point' chạy trước khi cộng điểm nên tỉ số lấy ở cú giao
+ c.cham(B.hits);
+ if(A===P&&kind!=='serve'&&B.hits>1)daO(c.danh({chuan:gr?.g==='ok',doSmash:!!truoc&&truoc.doi!==P.idx&&truoc.kind==='smash',dayRoi:P.spReady||!!special}));
+ daNhan()});
+onHook('point',()=>{DA.truoc=null;if(DA.cur){DA.cur.hetPha();daNhan()}});
+window.__pik.dauAn=DA;
 function applyItems(A){
  const ids=A===P?eqIds():(A===AI?(S8.aiIds=aiLoadout()):[]);
  applyStats(A,ids);
@@ -7383,7 +7409,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   if(A!==P||!owner||!mine(e.outfits)&&!mine(e.cosmetics)&&!thue)return;
   try{
    const w=await loadWardrobe();if(thue)await w.refresh();const got=await w.matchAll(key),{bo:id,...rest}=got;
-   if(A.C===c&&owner===walUid()){const ids=eqIds();ballLook(ids.includes('bong-sang'));applyStats(A,ids,rest);dress(c,ids)} // quyền vừa tải xong: vớ, băng tay cũng phải hiện ngay trận đầu
+   if(A.C===c&&owner===walUid()){const ids=eqIds();ballLook(ids.includes('bong-sang'));applyStats(A,ids,rest);if(DA.mo&&!DA.cur&&state!=='menu'&&!(score[0]+score[1])&&!B.live)daVao();dress(c,ids)} // quyền vừa tải xong: vớ, băng tay cũng phải hiện ngay trận đầu
    // Mỗi phần tự lùi về mặc định nếu lỗi, không kéo theo phần khác.
    const extras=async()=>{
     if(!Object.keys(rest).length)return;
@@ -7424,11 +7450,11 @@ window.__pik.hvSim=async o=>{const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))
   if(IN.held&&!IN.consumed&&now>=rel){IN.aim=clamp(aim,-1,1);IN.ov=Math.max(0,Math.abs(aim)-1)*.4;release()}
   update(1/60)}
  const R=drill.hv;return{muc:R.lv,xong:state==='over',giay:Math.round(i/60),qua:R.qua,diem:R.diem(),net:R.log.filter(x=>x.net!=null).map(x=>+(x.net-HVL.LUOI).toFixed(2)),why:R.log.filter(x=>!x.ok).map(x=>x.why),x:R.cham.map(c=>c.x),noi:HVL.nhanXet(R),log:R.log}};
-window.__pik.sim=async o=>{diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;if(o.mate)pick.mate=o.mate;if(o.ai2)pick.ai2=o.ai2;autoP=!!o.auto;if(!o.auto)prefs.asst={easy:true,mid:true,hard:true,pro:true};LS.set('pik_build',o.build||null);
+window.__pik.sim=async o=>{DA.mo=!!o.dauAn;DA.thu=o.dauAn||null;DA.muon=o.muon||null;DA.san=o.san||null;diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;if(o.mate)pick.mate=o.mate;if(o.ai2)pick.ai2=o.ai2;autoP=!!o.auto;if(!o.auto)prefs.asst={easy:true,mid:true,hard:true,pro:true};LS.set('pik_build',o.build||null);
  const ly=window.__simLy={};if(!window.__simMoc){window.__simMoc=1;onHook('point',(w,why)=>{const k=(w===0?'A ':'B ')+String(why||'').replace(/[0-9,.]+/g,'#').slice(0,60);window.__simLy[k]=(window.__simLy[k]||0)+1})}
  await startMatch();const t0=now;if(o.giao===1){server=1;if(dbl){DB.sv=AI;DB.num=2}setupServe()}if(o.tySo){score=o.tySo.slice();if(o.giao!==1)setupServe()}
  for(let i=0;i<(o.steps||60000);i++){update(1/60);stepCam(1/60);if(state==='over')break}
- return{score:score.slice(),over:state==='over',kinds:stats.kinds,grades:stats.grades,dive:stats.dive||0,rallies:stats.rallies.length,dai:stats.rallies.slice(),giay:Math.round(now-t0),ly,miss:stats.miss}};
+ return{da:DA.cur?DA.cur.daBat():null,score:score.slice(),over:state==='over',kinds:stats.kinds,grades:stats.grades,dive:stats.dive||0,rallies:stats.rallies.length,dai:stats.rallies.slice(),giay:Math.round(now-t0),ly,miss:stats.miss}};
  autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();
  const N=+steps||600;for(let i=0;i<N;i++){update(1/60);stepCam(1/60);if(window.__stopAt&&window.__stopAt())break}for(let i=0;i<60;i++)stepCam(1/60);setTimeout(()=>console.log('CALLS',R.info.render.calls,R.info.render.triangles),1500);if(HASH.includes('camside')){const A=FETCH&&FETCH.C&&FETCH.ph==='pick'?FETCH.C:FETCH&&(FETCH.ph==='toss'||FETCH.ph==='fly')?serveSpots().R:SV(),h=A.holder.position;cam.position.set(h.x+(HASH.includes('camR')?-3.4:3.4),1.2,h.z-A.s*.6);cam.lookAt(h.x,.7,h.z);cam.fov=50;cam.updateProjectionMatrix()}if(HASH.includes('camtop')){cam.position.set(0,24,L/2+5);cam.lookAt(0,0,-.5);cam.fov=55;cam.updateProjectionMatrix()}console.log('POS',ATH.map(A=>(A===P?'P':A===P2?'P2':A===AI?'AI':'AI2')+':'+A.holder.position.x.toFixed(1)+','+A.holder.position.z.toFixed(1)).join(' '),'state',state,'sv',SV()===P?'P':SV()===P2?'P2':SV()===AI?'AI':'AI2',DB.num);(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log('DBG',JSON.stringify(window.__dbg()),P.holder.position.toArray().map(v=>v.toFixed(2)).join(' '))}
 }
