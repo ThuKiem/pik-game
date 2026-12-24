@@ -30,7 +30,8 @@ await Promise.all([1, 2, 3, 4].map(async () => { for (let q; (q = queue.shift())
   await page.locator('#stk > button').click({ timeout: 5000 }); R.check(k + ': bảng sticker mở', await page.locator('#stk [role=menu]').isVisible()); await page.locator('#stk [role=menuitem]').first().click();
   R.check(k + ': bong bóng sticker hiện, nút nghỉ', await until(() => document.querySelector('#stkB')?.offsetWidth > 0 && document.querySelector('#stk > button').disabled, 1500)); await snap();
   R.check(k + ': nút sticker không đè nút khác, bong bóng nằm trong sân', ...await page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(), a = r('#stk > button'), b = r('#stkB'), hit = ['#bCam', '#bSetM', '#bKsw', '#bBackM', '#bRotateM'].some(id => { const c = r(id); return c.width && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1; }); return [!hit && b.top > innerHeight * .2 && b.bottom < innerHeight, { hit, a: a.toJSON(), cam: r('#bCam').toJSON(), b: b.toJSON() }]; }));
-  R.check(k + ': ăn mừng khi thắng pha', await until(() => window.__pik.wear.fx().info().mung > .45, 60000)); await snap();
+  // chờ tới khi mình thắng một pha: có lượt thua liền ba pha, 60 giây chưa đủ
+  R.check(k + ': ăn mừng khi thắng pha', await until(() => window.__pik.wear.fx().info().mung > .45, 150000)); await snap();
   R.check(k + ': vợt và thân trở lại sau ăn mừng', await until(() => { const P = window.__pik.items.three().P; return window.__pik.wear.fx().info().mung === null && P.C.wrap.position.length() < .001; }, 8000));
   R.check(k + ': không có lỗi trang', !errs.length, errs);
   rows[k] = { label: k, shots }; await context.close();
