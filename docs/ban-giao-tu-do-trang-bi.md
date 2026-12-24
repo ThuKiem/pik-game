@@ -4,7 +4,7 @@ Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến đ
 
 ## Trạng thái hiện tại (Claude, 24/12)
 
-Hai yêu cầu Codex bàn giao đã xong, thêm hai góp ý của Trung trong lúc làm (đồng bộ hình trang bị, nút Đổi cân đối). Nhánh đã ghép main tới #252 (có Mr.Pick). Tiếp tục trên nhánh **codex/tu-do-trang-bi**, đọc AGENTS.md và xem [bản thử của nhánh](https://codex-tu-do-trang-bi.pik-game.pages.dev/). Chờ Trung quyết định gộp vào main.
+Hai yêu cầu Codex bàn giao đã xong, thêm bốn góp ý của Trung trong lúc làm (đồng bộ hình trang bị, nút Đổi cân đối, Bóng phát sáng mặc định, Bộ Basic chỉ có quần áo). Nhánh đã ghép main tới #252 (có Mr.Pick). Tiếp tục trên nhánh **codex/tu-do-trang-bi**, đọc AGENTS.md và xem [bản thử của nhánh](https://codex-tu-do-trang-bi.pik-game.pages.dev/). Chờ Trung quyết định gộp vào main.
 
 ### Cửa hàng
 
@@ -32,19 +32,27 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 
 ### Hình trang bị một kiểu
 
-- 29 món vốn có dùng hình mới `site/items/<mã>.webp` 459 × 348, cùng nền kem, bệ tròn, góc nghiêng và cỡ với vợt, giày trong site/shop/03-vot-giay.png. Giày bám sân đủ đôi. Vẽ lại Bóng phát sáng, Bóng sao, Băng cẳng tay theo cùng kiểu.
+- 28 món vốn có dùng hình mới `site/items/<mã>.webp` 459 × 348, cùng nền kem, bệ tròn, góc nghiêng và cỡ với vợt, giày trong site/shop/03-vot-giay.png. Giày bám sân đủ đôi. Vẽ lại Bóng phát sáng, Băng cẳng tay theo cùng kiểu.
 - Dựng lại bằng `python3 scripts/tu-do/dung-hinh-trang-bi.py [mã]`. Ảnh nguồn nền trong đã chuyển sang mau/trang-bi/. Món mới: thêm ảnh nguồn, thêm một dòng trong `tat_ca()`, chạy lại rồi `node scripts/tai-nguyen.mjs`.
 - `paintItem` trong site/shop-art.mjs vẽ hình ở Cửa hàng, `itemArt` trong site/tu-do-chung.mjs ở Tủ đồ. Gói tải ngoại tuyến giảm từ 54,8 xuống 50,1 MB.
-- Khung thử luôn là nhân vật: cầm được bảy vợt vốn có, mang Giày bám sân, có Bóng phát sáng và Bóng sao cạnh tay. Băng tay, vớ, kính và áo vốn có chưa vẽ lên ảnh nhân vật. Hình trong trận 3D không đổi.
+- Khung thử luôn là nhân vật: cầm được bảy vợt vốn có và mang Giày bám sân. Băng tay, vớ, kính và áo vốn có chưa vẽ lên ảnh nhân vật. Hình trong trận 3D không đổi.
+
+- Bộ Basic của chín nhân vật chỉ còn quần áo: `site/items/bo-basic-<mã>.webp`. Tách từ tranh từng người, Gemini vẽ lại nét, đặt lên bệ bằng `scripts/tu-do/dung-bo-basic.py`, nguồn ở mau/bo-basic/. Nhân vật mới cần thêm một ảnh nguồn.
+
+### Bóng mặc định
+
+- Bóng phát sáng là đồ có sẵn: giá 0, không cộng chỉ số (trước đây 10 Sao, Khoảng Chuẩn +1%), không còn bán. Ô Bóng luôn dùng món này khi không chọn vệt bóng, như Vợt gỗ ở ô Vợt, nên mọi trận đều có bóng sáng. Vệt thuê hết hạn thì về Bóng phát sáng.
+- Đã bỏ hẳn Bóng sao (`vet-sao`). Ai đang chọn sẽ về Bóng phát sáng. Vệt Sao băng trong Cửa hàng là món khác, giữ nguyên.
+- Bảng giá máy chủ vẫn còn dòng bong-sang 10 Sao, không ảnh hưởng vì máy khách không bán nữa. Chưa hoàn Sao cho người đã mua, chờ Trung quyết định.
 
 ### Kiểm tra đợt này (dữ liệu giả)
 
-- 330 kiểm thử Node trong src/ đạt.
+- 345 kiểm thử Node (src/ và phần máy khách của ví) đạt.
 - `kiem-giao-dien.mjs`: chức năng 31/31, phần mới `trang-bi` 56/56 trên 390 × 844 và 1366 × 768 với kho trống (thứ tự mục, đủ mười món, lọc, thuê, mua đứt, khuyến mãi, số Sao, trùng ô, quay lại từ Tủ đồ), cỡ màn 60/60 trên mười cỡ.
 - `kiem-chi-so-tran.mjs`: chín nhân vật, thêm năm ca trùng ô (còn hạn, mua đứt, hết hạn, đã tháo, chỉ thay vợt), mỗi ca so với đấu công bằng.
 - `kiem-o-trang-bi.mjs`, `kiem-o-bong.mjs` đạt. `scripts/qa/chup.mjs` cho sảnh, thiết lập, Tủ đồ, Cửa hàng: 28 lượt, 0 lỗi mới.
 - Trình duyệt thử nay bị chặn mọi kết nối ra ngoài máy, không chỉ các yêu cầu đi qua page.route.
-@@MOPHONG@@
+- Mô phỏng `can-bang-trang-bi.mjs`, 21 trận cùng hạt giống ở ba mức trong 29 phút: không cộng thắng 16, Vợt carbon + Giày bám sân thắng 17, vợt + giày Cửa hàng thắng 16. Hiệu số điểm so với không cộng: +0,19 ± 1,81 và +0,52 ± 2,27 điểm mỗi trận. Không thấy lệch lớn, nhưng mẫu quá nhỏ để kết luận cân bằng. Nên chạy mẫu lớn trước khi phát hành.
 - Chưa kiểm bằng tài khoản thật, đấu người trực tiếp hay máy thật.
 
 ## Trước khi phát hành
