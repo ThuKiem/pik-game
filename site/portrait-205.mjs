@@ -42,6 +42,8 @@ function image(path){
 const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-song-dien','vot-dai-ngan-ha','vot-kem-cam','vot-hong-hac','vot-carbon-tho','vot-kevlar-da-lop','vot-kham-xa-cu','vot-rong-vang'];
 // Bóng có tranh nền trong riêng: tâm và bán kính quả bóng trong tranh. Mr.Pick cầm sẵn bóng nên thay quả trong tay, người khác thì bóng nảy phía trên vợt.
 const bongRieng={'bong-sang':[113,121,67.9],'vet-sao-bang':[79.5,190.5,63],'vet-lua':[83.6,186.3,64.8],'vet-phao-hoa':[63.2,196.6,61.9],'vet-hoa-giay':[42.3,226.4,47.8]};
+// Chỗ bóng nằm trên mặt đất (Trung 25/12): thẳng dưới mặt vợt, đáy bóng ngang đế giày bên đó. Số là chiều cao đế giày / chiều cao tranh. Mr.Pick cầm bóng trên tay nên không có ở đây.
+const datBong={moon:.972,truu:.967,lyn:.971,su:.968,ian:.97,kens:.972,minh:.963,lan:.973};
 const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
 const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
 // Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.
@@ -98,8 +100,11 @@ export async function portrait(canvas,key,items={},base={}){
  if(co('xoa-'+items.vo)){c.globalCompositeOperation='destination-out';dan('xoa-'+items.vo);c.globalCompositeOperation='source-over'}
  for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id))dan(id);
  if(anhBong){
-  const [bx,by,r]=bongRieng[qua],[vx,vy]=anchors[key],k=w*.056/r;
-  c.globalCompositeOperation='destination-over';c.drawImage(anhBong,vx*w/250*.56-bx*k,(vy-61)*h/320-by*k,anhBong.naturalWidth*k,anhBong.naturalHeight*k);c.globalCompositeOperation='source-over';
+  const [bx,by,r]=bongRieng[qua],R=w*.056,k=R/r,x=anchors[key][0]*w/250,y=(datBong[key]||.985)*h-R;
+  c.globalCompositeOperation='destination-over';c.drawImage(anhBong,x-bx*k,y-by*k,anhBong.naturalWidth*k,anhBong.naturalHeight*k);
+  // bóng đổ mỏng để quả bóng nằm hẳn xuống mặt sân
+  c.save();c.translate(x+R*.12,y+R*.95);c.scale(1,.24);const g=c.createRadialGradient(0,0,R*.25,0,0,R*1.15);g.addColorStop(0,'rgba(8,32,20,.5)');g.addColorStop(1,'rgba(8,32,20,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,R*1.15,0,7);c.fill();c.restore();
+  c.globalCompositeOperation='source-over';
  }
  c.scale(w/250,h/320);
  const [px,py,lx,ly,rx,ry,cx,cy]=anchors[key];
