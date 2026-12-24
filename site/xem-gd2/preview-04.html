@@ -131,7 +131,7 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 /* Hai người đứng đối xứng qua chữ VS: cùng cao, đỉnh đầu cùng vạch, trục người trùng giữa ô tên, cùng quay vào nhau.
    --nguoi là chiều cao cả người, tính theo chỗ có được; mỗi ảnh tự trừ lề của nó bằng số đo trong HINH (man-hinh.js). */
 .san-giua:not(.mot){container-type:size;margin-inline:var(--p);gap:8px}
-.vdv{--nguoi:max(200cqh,min(150cqw,max(220cqh,330px)));-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%)}
+.vdv{--nguoi:max(190cqh,min(140cqw,max(215cqh,320px)));-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%)}
 .vdv img{position:absolute;left:50%;top:0;width:auto;max-width:none;height:calc(var(--nguoi)*var(--cao-hinh));transform-origin:var(--truc) 0;transform:translate(calc(-1*var(--truc)),calc(-1*var(--dinh)));filter:drop-shadow(0 6px 12px #050c1c99)}
 .vdv img.lat{transform:translate(calc(-1*var(--truc)),calc(-1*var(--dinh))) scaleX(-1)}
 .vdv.vang img{filter:grayscale(.75) brightness(.62)}
@@ -291,14 +291,15 @@ const ic=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cur
 const NV={moon:'Moon',lan:'Lan',su:'Su',minh:'Minh',ian:'Ian',lyn:'Lynh',kens:'Kens',truu:'Truu'};
 const P={ha:['Hà','moon'],binh:['Bình','lan'],chi:['Chi','su'],dung:['Dũng','minh'],khoa:['Khoa','ian'],linh:['Linh','lyn'],nam:['Nam','kens'],vy:['Vy','truu']};
 // Cân hình: tệp ảnh có vợt chìa sang trái và lề trên khác nhau, nên canh theo khung ảnh thì người bị lệch.
+// co: thu nhỏ nhân vật đầu to (Su, Lynh) để hai người trông ngang cỡ, đỉnh đầu vẫn cùng vạch.
 // than: [rộng, cao của tệp, đỉnh đầu, gót chân, trục người]; mat: ảnh vuông nhỏ, chia cho 300: [trục mặt, đỉnh đầu, cằm].
-const HINH={moon:{than:[570,1200,5,1194,366],mat:[160,8,240]},lan:{than:[563,1280,13,1266,375],mat:[161,18,262]},su:{than:[580,1200,5,1194,390],mat:[152,8,250]},
- minh:{than:[552,1280,13,1261,342],mat:[163,25,228]},ian:{than:[506,1200,8,1191,338],mat:[161,22,245]},lyn:{than:[599,1200,4,1194,381],mat:[151,25,235]},
+const HINH={moon:{than:[570,1200,5,1194,366],mat:[160,8,240]},lan:{than:[563,1280,13,1266,375],mat:[161,18,262]},su:{co:.86,than:[580,1200,5,1194,390],mat:[152,8,250]},
+ minh:{than:[552,1280,13,1261,342],mat:[163,25,228]},ian:{than:[506,1200,8,1191,338],mat:[161,22,245]},lyn:{co:.95,than:[599,1200,4,1194,381],mat:[151,25,235]},
  kens:{than:[533,1200,4,1195,349],mat:[150,2,240]},truu:{than:[546,1200,5,1194,357],mat:[150,2,240]}};
 // ?nv=su,lyn : thử cặp nhân vật khác ở mọi màn hai người
 {const nv=(new URLSearchParams(location.search).get('nv')||'').split(',');if(HINH[nv[0]]&&HINH[nv[1]]){P.ha[1]=nv[0];P.binh[1]=P.chi[1]=nv[1]}}
-const TOAN=(p,lat)=>{const k=P[p][1],[w,h,dinh,got,truc]=HINH[k].than,f=x=>+x.toFixed(4);
- return`<img class="${lat?'lat':''}" src="/full/${k}.webp" alt="" data-nv="${k}" style="--cao-hinh:${f(h/(got-dinh))};--truc:${f(truc/w*100)}%;--dinh:${f(dinh/h*100)}%">`};
+const TOAN=(p,lat)=>{const k=P[p][1],[w,h,dinh,got,truc]=HINH[k].than,co=HINH[k].co||1,f=x=>+x.toFixed(4);
+ return`<img class="${lat?'lat':''}" src="/full/${k}.webp" alt="" data-nv="${k}" style="--co:${co};--cao-hinh:${f(co*h/(got-dinh))};--truc:${f(truc/w*100)}%;--dinh:${f(dinh/h*100)}%">`};
 // ảnh mặt trong hàng: mọi mặt cùng cỡ, giữa khung; không bao giờ hở nền
 const AV=p=>{const k=P[p][1],[t,d,c]=HINH[k].mat.map(x=>x/300),q=Math.max(t,1-t),z=Math.min(1.24,Math.max(.88/(c-d),.5/(1-q))),kep=(x,lo)=>Math.min(0,Math.max(lo,x)),f=x=>(x*100).toFixed(1)+'%';
  return`<span class="av"><img src="/av/${k}.png" alt="" style="width:${f(z)};height:${f(z)};left:${f(kep(.5-t*z,1-z))};top:${f(kep(.03-d*z,1-z))}"></span>`};

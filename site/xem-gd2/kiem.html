@@ -21,7 +21,7 @@ function do1(W,s,c){const D=W.document,w=W.innerWidth,h=W.innerHeight,R=D.scroll
  // CAN-DOI: hai người cùng cao, đỉnh đầu cùng vạch, trục người giữa ô tên và cách VS bằng nhau (lệch quá 1 px là lỗi)
  for(const g of root.querySelectorAll('.san-giua:not(.mot)')){const im=[...g.querySelectorAll('.vdv img')];if(im.length!==2)continue;
   const vs=g.querySelector('.vs').getBoundingClientRect(),tenO=[...g.parentElement.querySelectorAll('.bien')].map(e=>e.getBoundingClientRect()),k=(vs.width/g.querySelector('.vs').offsetWidth)||1;
-  const o=im.map(e=>{const r=e.getBoundingClientRect(),y=getComputedStyle(e),so=v=>parseFloat(y.getPropertyValue(v)),t=so('--truc')/100,d=so('--dinh')/100;return{x:r.left+r.width*(e.className==='lat'?1-t:t),y:r.top+r.height*d,cao:r.height/so('--cao-hinh')}}),v=(vs.left+vs.right)/2;
+  const o=im.map(e=>{const r=e.getBoundingClientRect(),y=getComputedStyle(e),so=v=>parseFloat(y.getPropertyValue(v)),t=so('--truc')/100,d=so('--dinh')/100;return{x:r.left+r.width*(e.className==='lat'?1-t:t),y:r.top+r.height*d,cao:r.height/so('--cao-hinh')*k}}),v=(vs.left+vs.right)/2;
   const l=[['cao',o[0].cao-o[1].cao],['đỉnh đầu',o[0].y-o[1].y],['cách VS',(v-o[0].x)-(o[1].x-v)],...o.map((p,i)=>['giữa ô tên '+(i+1),p.x-(tenO[i].left+tenO[i].right)/2])];
   for(const[n,x]of l)if(Math.abs(x)>1.01)ghi('CAN-DOI',s,c,n+' lệch '+x.toFixed(1)+'px')}
  const T=D.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const chuoi=[];
