@@ -2727,7 +2727,7 @@ function shotUI5(kind,rec){const pk=$('pk'),rc=$('rec'),r5=rec?REC5(rec):'';
 // ---------- screens: home, pick, setup, pause, explanation, result ----------
 const store=(()=>{try{return window.localStorage}catch(e){return null}})();
 const loiGhi=(ma,e)=>{window.PIK_LOI&&window.PIK_LOI.ghi(ma,e)}; // nhật ký lỗi trên máy (nhat-ky.js), không gửi đi đâu
-const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',ring:true,xoay:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
+const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',ring:true,sanhDo:false,xoay:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){loiGhi('ghi-pik3d',e)}}
 let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu',mate:prefs.mate,ai2:prefs.ai2};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
 diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';
@@ -6984,10 +6984,10 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   const big=$('hBig');
   big.alt=c.name;
   const req=++sportHeroReq,key=pick.me;
-  // Nhân vật ngoài sảnh mặc đúng đồ đang dùng trong Tủ đồ (Trung 24/12). Chờ ảnh mặc đồ tối đa 0,4 giây, chưa xong thì hiện tranh gốc trước.
+  // Tích "Hiện ngoài sảnh" trong Tủ đồ (prefs.sanhDo) thì nhân vật ngoài sảnh mặc đúng đồ đang dùng, không tích thì mặc đồ gốc (Trung 24/12). Chờ ảnh mặc đồ tối đa 0,4 giây, chưa xong thì hiện tranh gốc trước.
   const dat=u=>{if(req!==sportHeroReq||pick.me!==key||!u)return;big.dataset.k=key;if(big.getAttribute('src')!==u)big.src=u},goc=FULL.has(key)?artSrc(key):IMG(key);
   if(!big.dataset.k)dat(goc);else if(big.dataset.k!==key)setTimeout(()=>{if(big.dataset.k!==key)dat(goc)},400);
-  if(FULL.has(key)&&!$('home').hidden)(anhSanh?anhSanh(key):artLook(key,looks[key])).then(dat).catch(()=>dat(goc));
+  if(FULL.has(key)&&!$('home').hidden)(prefs.sanhDo&&anhSanh?anhSanh(key):artLook(key,looks[key])).then(dat).catch(()=>dat(goc));
   const st=homeStatsModel(TRAIT[key]?.bar,c.name);
   if($('hStats'))$('hStats').setAttribute('aria-label',st.ariaLabel);
   $('pcHero').textContent=c.name;
@@ -7172,7 +7172,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   const fail=()=>{panel.textContent='Chưa mở được phần Ngoại hình. ';const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>renderLocker();panel.append(b)};
   Promise.all([loadWardrobe(),import('./wardrobe-ui.mjs')]).then(([w,ui])=>{
    if(focusKit){ui.focusItem(focusKit);focusKit=null}else if(S8.locBo)ui.showSlot('bo');S8.locBo=false;
-   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:slot=>{S8.oMau=slot;lkOVatPham()},previewLook:gearLook,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),
+   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:slot=>{S8.oMau=slot;lkOVatPham()},previewLook:gearLook,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),sanh:{on:()=>!!prefs.sanhDo,doi:()=>{prefs.sanhDo=!prefs.sanhDo;savePrefs()}},
     // Màu áo quần đã phối từ trước (phần phối màu bỏ 23/12) vẫn giữ; đây là đường về màu gốc.
     datMau:l=>{if(l)looks[key]=l;else delete looks[key];LS.set('pik_looks',looks)},
     active:()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid(),

@@ -14,7 +14,15 @@ export const iconBtn = (icon, text, f, onclick, cls) => { const b = btn('', oncl
 export const mainBtn = (text, label, f, onclick) => { const b = btn(text, onclick, 'wd-rent'); b.dataset.f = f; b.setAttribute('aria-label', label); return b; };
 
 // Thanh dưới nhân vật: một câu nói đang mặc, đang xem gì, và việc làm được ngay. say = { ten, gia, loi } hoặc chuỗi.
+// say.tich = { ten, on, doi }: cả ô thành nút tích, câu trạng thái (say.phu) nằm dòng dưới (Trung duyệt phương án 1, 24/12).
 export function fillBar(bar, say, ...buttons) {
+  if (say.tich) {
+    const b = btn('', say.tich.doi, 'wd-tich'), chu = mk('span'), phu = mk('small', '', say.phu);
+    b.dataset.f = 'tich'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(!!say.tich.on)); b.setAttribute('aria-label', say.tich.ten);
+    b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
+    phu.setAttribute('role', 'status'); chu.append(mk('b', '', say.tich.ten), phu); b.append(chu);
+    bar.replaceChildren(b, ...buttons.filter(Boolean)); return;
+  }
   const text = mk('div', 'wd-say'); text.setAttribute('role', 'status');
   if (typeof say === 'string') text.textContent = say;
   else {

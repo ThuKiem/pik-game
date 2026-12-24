@@ -150,3 +150,10 @@ Băng tay trắng, Vớ trắng, Kính, Giày trắng, Vợt gỗ và Bóng sao 
 ### Trang phục mặc định và giày sân pickleball
 Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Chọn bộ này bỏ trang phục và màu áo quần đã phối, giữ giày, vợt, phụ kiện và hiệu ứng. Không ghi mã bo-basic vào kho máy chủ. Giày trắng đã thay biểu tượng bằng hình giày sân pickleball tạo bằng ImageGen, giữ mã giay-basic và không cộng chỉ số. Đã kiểm 69 bài Node, 30 bài chức năng và kịch bản 7 cỡ màn hình.
 Đổi tên hiển thị thành Vợt Ngân hà qua itemName, giữ mã vot-dai-ngan-ha, giá và dữ liệu máy chủ. Đã kiểm tìm không dấu, thẻ và chi tiết trong Cửa hàng.
+
+### Hiện đồ ngoài sảnh (Trung duyệt phương án 1, 24/12)
+- Nút tích "Hiện ngoài sảnh" nằm ở thanh dưới nhân vật, thẻ Ngoại hình của Tủ đồ. Dùng chung cho chín nhân vật, lưu ở `prefs.sanhDo`, mặc định không tích: sảnh giữ tranh gốc như trước. Đang thử món chưa có thì thanh tạm nhường chỗ cho giá và nút Thuê.
+- Có tích thì `anhSanh()` trong `site/index.html` vẽ bằng chính `portrait-205.mjs`, cắt về đúng khổ tranh gốc nên chỗ đứng và bóng chân không đổi. Món hết hạn, tài khoản khác hoặc khách thì không mặc.
+- Sáu bộ × chín người trong `site/full/bo/` dựng lại bằng `scripts/tu-do/dung-bo-do.py`: tách tranh gốc thành bóng × màu vải nên nếp vải liền, không còn vết sọc, hình in cũ; nét viền ngoài liền. Ảnh bộ đặt chồng bằng `source-atop`.
+- Viền vợt của Minh, Lan kẻ theo hình (`portrait-paddle.mjs`), hết răng cưa khi mặt vợt viền sáng.
+- Kiểm: `node scripts/tu-do/kiem-sanh-mac-do.mjs [thư mục ảnh]`.
