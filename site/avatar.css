@@ -35,4 +35,3 @@ dialog.pik-editor.scr.sp-sub footer button.cta{background:linear-gradient(100deg
 #acc .pa-invite{display:flex;gap:6px;flex-wrap:wrap}
 #acc .pa-invite b{width:100%}
 @media(max-height:700px){.pik-editor main>img{width:21dvh}dialog.pik-editor .pa-grid button{aspect-ratio:1.36}}
-
