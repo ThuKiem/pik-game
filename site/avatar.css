@@ -1,0 +1,38 @@
+/* Avatar — dùng cùng bán kính và chiều cao CTA của màn Tài khoản. */
+dialog.pik-editor.scr.sp-sub {
+  --lime:#c4ff37; --aqua:#48e7dd; --deep:#0b162f;
+  position:fixed; margin:auto; width:min(100%,480px); height:100%;
+  max-width:100%; max-height:100dvh; border:none; padding:var(--st) 0 var(--sb);
+  background:var(--deep); color:white; overflow:hidden; font:700 16px "Be Vietnam Pro",sans-serif;
+}
+dialog.pik-editor[open]{display:flex;flex-direction:column}
+.pik-editor::backdrop{background:#070e22df}
+.pik-editor header,.pik-editor .pa-row,.pik-editor .pa-tools,.pik-editor nav{display:flex;align-items:center;justify-content:space-between}
+.pik-editor header{padding:4px 12px;border-bottom:1px solid #457594;font-size:18px}
+.pik-editor header i{font:900 italic 21px sans-serif;color:var(--lime)}
+.pik-editor main{flex:1;overflow:auto;overscroll-behavior:contain;padding:0 12px 8px;background:radial-gradient(ellipse 60% 35% at 50% 15%,#1d4460,transparent)}
+.pik-editor main>img{display:block;width:min(53%,29dvh);min-width:110px;margin:6px auto;border-radius:50%;border:3px solid var(--aqua)}
+dialog.pik-editor button:not(.cta){border:none;border-radius:var(--sp-rad);color:white;background:transparent;padding:0 5px;min-height:40px;box-shadow:none}
+dialog.pik-editor header button{font:36px/1 sans-serif;width:42px}
+.pik-editor .pa-tools{justify-content:center;gap:10px}
+dialog.pik-editor .pa-tools button{border:2px solid var(--aqua);padding:0 14px}
+dialog.pik-editor .pa-tools button+button{font-size:23px}
+.pik-editor nav{border-bottom:1px solid #486494;margin:4px -6px}
+dialog.pik-editor nav button{padding:0 2px;font-size:clamp(11px,3.15vw,14px);border-radius:0;border-bottom:3px solid transparent;flex:auto}
+dialog.pik-editor nav button[aria-pressed=true]{color:var(--lime);border-color:var(--lime)}
+dialog.pik-editor .pa-row button{color:var(--lime);font-size:13px}
+.pik-editor .pa-grid,.pik-editor .pa-palette{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+dialog.pik-editor .pa-grid button{aspect-ratio:1.12;overflow:hidden;background:#304870;border:2px solid #5575a0;padding:0}
+.pik-editor .pa-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.pik-editor .pa-palette{grid-template-columns:repeat(8,1fr);margin-top:10px}
+.pik-editor .pa-palette b{grid-column:1/-1;margin-bottom:4px}
+dialog.pik-editor .pa-palette button{aspect-ratio:1;min-height:0;border-radius:50%;border:1px solid #fff9;background-image:linear-gradient(145deg,#fff5,transparent 55%,#0004)}
+dialog.pik-editor section div:not(.pa-row) button[aria-pressed=true]{outline:3px solid var(--lime);outline-offset:-1px}
+.pik-editor footer{padding:8px 12px}
+dialog.pik-editor.scr.sp-sub footer button.cta{background:linear-gradient(100deg,var(--lime),#d4ff47,var(--lime));color:var(--deep);font-size:20px;height:52px}
+#acc .acc-me button.pa-edit{border:0;background:none;padding:0;flex:none;box-shadow:none}
+.pa-edit img{display:block}
+#acc .pa-invite{display:flex;gap:6px;flex-wrap:wrap}
+#acc .pa-invite b{width:100%}
+@media(max-height:700px){.pik-editor main>img{width:21dvh}dialog.pik-editor .pa-grid button{aspect-ratio:1.36}}
+
