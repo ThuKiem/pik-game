@@ -101,14 +101,15 @@ const cut=(from,to)=>{const i=HTML.indexOf(from);assert.ok(i>=0,from);return HTM
 const BASE=cut('function showOver(w){','\nfunction missRow(');
 const DUO=cut('let svxOverLabels=null;','\n{const f=showOver;showOver=w=>{if(SVX.on)');
 const WRAP=cut('{const f=showOver;showOver=w=>{if(SVX.on)','\n{const f=pauseGame');
-function page(){
+// meAv: hình của chính người chơi (site/index.html); mặc định là ảnh nhân vật như khách
+function page(hinh){
  const els={},sets=[];
  const $=id=>els[id]??=(()=>{const e={id,hidden:false,style:{visibility:''},_src:'',_html:'',textContent:'',
   get src(){return this._src},set src(v){sets.push(id);this._src=v},getAttribute(k){return k==='src'?this._src:null},
   get innerHTML(){return this._html},set innerHTML(v){this._html=v;this._b=[...v.matchAll(/<b>(.*?)<\/b>/g)].map(m=>({textContent:m[1]}))},
   querySelectorAll(){return this._b||[]}};return e})();
  const CH={kens:{name:'Kens'},moon:{name:'Moon'},truu:{name:'Trửu'},cipu:{name:'Cipu'}};
- const ctx={$,CH,AV:k=>'av/'+k+'.png',pick:{me:'kens',mate:'moon',ai:'truu',ai2:'cipu'},score:[0,11],stats:{by:[7,5],won:[2,1],winners:[1,1],grades:{ok:3},pFaults:{},mc:{}},
+ const ctx={$,CH,AV:k=>'av/'+k+'.png',meAv:hinh||((k=ctx.pick.me)=>'av/'+k+'.png'),pick:{me:'kens',mate:'moon',ai:'truu',ai2:'cipu'},score:[0,11],stats:{by:[7,5],won:[2,1],winners:[1,1],grades:{ok:3},pFaults:{},mc:{}},
   rallyMax:4,dbl:true,autoP:false,RULES:{std:{name:'Chuẩn'}},DIFF:{mid:{name:'Vừa'}},rules:'std',diff:'mid',myName:()=>'An',
   missRow(){},tip:()=>'',fire(){},SVX:{on:false},svxOpp:()=>'',xhShowResult(){},svxOverLabels:null,overLabels,els,sets};
  vm.runInNewContext(BASE+';'+DUO+';'+WRAP+';svxOverLabels=overLabels;this.go=w=>showOver(w);this.set=f=>f({SVX,pick,stats,get dbl(){return dbl},set dbl(v){dbl=v}})',ctx);
@@ -133,6 +134,15 @@ test('Màn kết quả 2v2 ở bốn ghế: ẩn thống kê từng người, t�
   assert.deepEqual(P.sets,['oMe','oAi','oMe2','oAi2'],'ảnh không bị gán lại khi roster đã đúng');
   assert.equal($('oMe').style.visibility+$('oAi').style.visibility,'');
  }
+});
+test('Màn kết quả: có hình đại diện thì chỉ ô của mình đổi, 2v2 và đấu với máy; xem máy đấu vẫn là nhân vật',()=>{
+ const players=roster(ROWS,Object.values(CHAR));
+ for(const me of ['A1','B2']){
+  const P=page(()=>'data:hinh'),o=viewFor(me).order;online(P,me,players);P.go(1);
+  assert.deepEqual(['oMe','oAi','oMe2','oAi2'].map(k=>P.$(k).src),['data:hinh',...[1,2,3].map(i=>'av/'+CHAR[o[i]]+'.png')]);
+ }
+ const Q=page(()=>'data:hinh');Q.go(0);
+ assert.equal(Q.$('oMe').src,'data:hinh');assert.equal(Q.$('oAi').src,'av/truu.png');assert.equal(Q.$('oMe2').src,'av/moon.png');
 });
 test('Màn kết quả 2v2 thiếu roster: không tên nhân vật, ẩn ảnh, vẫn ẩn thống kê',()=>{
  for(const players of [{},{A1:{name:'An',char:'kens'}}]){
