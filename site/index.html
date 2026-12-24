@@ -4700,7 +4700,7 @@ function dress(c,ids){
 // ---- giao diện Tủ đồ (vẽ lại theo bản thiết kế Gemini 12/12) ----
 const NAVY='#1d1f33';
 const IMG8=new Set(['vot-go','vot-song','vot-huong','vot-sam','vot-carbon','vot-nham','vot-vang','bong-sang','giay-bam','bang-tran','bang-tay','ao-doi']);
-const itemSrc=i=>'items/'+(i.art||i.id)+(i.art||!IMG8.has(i.id)?'.svg':'.png');
+const itemSrc=i=>'items/'+(i.art||i.id)+(i.kit||IMG8.has(i.id)&&!i.art?'.png':'.svg');
 
 const SLOTN={vot:1,bong:1,giay:1,ao:1,pk:2},TABT={vot:['vot'],bong:['bong'],pk:['giay','ao','pk']};
 document.head.insertAdjacentHTML('beforeend',`<style>
