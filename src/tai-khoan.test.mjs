@@ -154,3 +154,23 @@ test('nâng từ v.196: mọi khóa cũ còn nguyên qua một vòng lưu và t�
   const m2 = may({local: {pik3d: {bsz: 0.9}}, bang: S.bang}); await m2.ctx.accAfterLogin();
   assert.deepEqual(JSON.parse(J(m2.ctx.accSnap())), {...cu, pik3d: p3}); assert.equal(m2.ctx.LS.get('pik3d').bsz, 0.9);
 });
+
+test('Avatar khách theo đăng ký, đồng bộ sang máy khác và tách khi đăng xuất',async()=>{
+ const avatar='v1-f1-s1-h01-c1-e1-m1-a4-t1-b1'
+ const first=may({cua:null,local:{pik3d:{avatar}}})
+ await first.ctx.accAfterLogin(false,true)
+ assert.equal(first.S.bang.A.data.pik3d.avatar,avatar)
+ const second=may({cua:null,bang:first.S.bang,local:{pik3d:{avatar:'v2-guest'}}})
+ await second.ctx.accAfterLogin()
+ assert.equal(second.ctx.accSnap().pik3d.avatar,avatar)
+ second.ctx.accVeKhach()
+ assert.equal(second.ctx.accSnap().pik3d.avatar,'v2-guest')
+})
+test('Gộp không làm mất mã chưa hỗ trợ, không phục hồi hình tài khoản sang khách',()=>{
+ const {ctx}=may({local:{pik3d:{avatar:'v2-new'}}})
+ const merged=ctx.accGopHo({pik3d:{avatar:'v2-new',avatarAt:15}},{pik3d:{name:'Lan',avatar:'v1-old',avatarAt:11}})
+ assert.equal(merged.pik3d.avatar,'v2-new')
+ assert.equal(merged.pik3d.name,'Lan')
+ ctx.accVeKhach()
+ assert.equal(ctx.accSnap().pik3d.avatar,undefined)
+})

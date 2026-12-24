@@ -86,6 +86,13 @@ export const PADDLES = {
     for (let i = 0; i < 1500; i++) { const t = rnd() * 4.2, arm = i % 2 * Math.PI, r = 22 + t * 52 + (rnd() - .5) * 34, a = t * 1.35 + arm + (rnd() - .5) * .3; x.globalAlpha = .75 - t * .13; x.fillStyle = ['#ffd9f4', '#c08bff', '#79c4ff', '#ff9ede'][i % 4]; x.beginPath(); x.arc(Math.cos(a) * r, Math.sin(a) * r, 2 + rnd() * 6, 0, TAU); x.fill(); }
     x.globalAlpha = 1; const c = x.createRadialGradient(0, 0, 0, 0, 0, 62); c.addColorStop(0, '#fffbe8'); c.addColorStop(.4, '#ffd0ec'); c.addColorStop(1, 'rgba(200,120,255,0)'); x.fillStyle = c; x.beginPath(); x.arc(0, 0, 62, 0, TAU); x.fill(); x.restore();
     x.fillStyle = '#fff'; for (let i = 0; i < 90; i++) { x.beginPath(); x.arc(rnd() * S, rnd() * S, 1 + rnd() * 2.6, 0, TAU); x.fill(); } } },
+  // Vợt theo mùa: hình thật nằm ở items/<mã>.webp, nét vẽ ở đây là dự phòng khi ảnh chưa tải được.
+  'vot-keo-gay': { rim: '#c8303a', grip: '#4f8f5a', glow: .34, own: true, draw(x) {
+    fill(x, '#fbf4ea'); x.save(); x.translate(256, 256); x.rotate(-.42); for (let y = -420; y < 420; y += 118) { x.fillStyle = '#cf3a3c'; x.fillRect(-420, y, 840, 52); x.fillStyle = '#4f9a5e'; x.fillRect(-420, y + 80, 840, 9); } x.restore(); } },
+  'vot-dem-nguoc': { rim: '#d9b263', grip: '#27305c', rimGlow: .25, glow: .5, metal: .1, own: true, draw(x) {
+    fill(x, ramp(x, [[0, '#1b2350'], [1, '#141a3a']])); x.strokeStyle = '#e3c077'; x.lineWidth = 16; x.beginPath(); x.arc(256, 270, 150, 0, TAU); x.stroke();
+    x.lineWidth = 8; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.beginPath(); x.moveTo(256 + Math.cos(a) * 112, 270 + Math.sin(a) * 112); x.lineTo(256 + Math.cos(a) * 132, 270 + Math.sin(a) * 132); x.stroke(); }
+    x.lineCap = 'round'; x.lineWidth = 13; x.beginPath(); x.moveTo(256, 270); x.lineTo(256, 168); x.moveTo(256, 270); x.lineTo(224, 200); x.stroke(); } },
 };
 const paddleMats = new Map();
 // Lấy mặt vợt từ tranh gốc. Dùng nét vẽ dự phòng nếu tải ảnh thất bại.
@@ -108,6 +115,10 @@ function paddleLook(id) {
       x.drawImage(faceSheet,-(cell%4*256+140),-(Math.floor(cell/4)*256+90));
       x.restore();map.needsUpdate=true;
     }).catch(()=>{ /* giữ nét vẽ dự phòng */ });
+  }
+  if (p.own) { // cùng phép cắt với ô của mon-1.webp, đo trong khung gearCut của portrait-paddle.mjs
+    const k = 300 / 256, sheet = new Image(); sheet.src = new URL('./items/' + id + '.webp', import.meta.url).href;
+    sheet.decode().then(() => { x.save(); x.translate(256, 256); x.scale(512 / 108 / k, 512 / 137 / k); x.rotate(-.54); x.drawImage(sheet, -(73 + 140 * k), -(6 + 90 * k)); x.restore(); map.needsUpdate = true; }).catch(() => { /* giữ nét vẽ dự phòng */ });
   }
   const mk = (color, glow) => new T.MeshStandardMaterial({ color, roughness: .5, emissive: glow ? color : 0, emissiveIntensity: glow || 0 });
   const face = new T.MeshStandardMaterial({ map, roughness: p.rough ?? .45, metalness: p.metal || 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: p.glow || .3 }); // tự sáng nhẹ để họa tiết đọc được khi mặt vợt khuất đèn

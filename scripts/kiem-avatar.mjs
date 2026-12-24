@@ -1,0 +1,85 @@
+// Kiểm trình tạo hình đại diện trên trang thật trong Chromium, không chèn mã vào game.
+// - 320, 360, 412 px và màn ngang: không tràn ngang, nút Lưu luôn thấy, vùng chạm từ 44 px (hàng thẻ và bảng màu từ 40 px bề ngang).
+// - Ngẫu nhiên giữ phần đã khóa, hoàn tác nhiều bước, chọn mẫu kèm hoặc không kèm tóc, mắt, miệng.
+// - Lưu của khách còn sau khi tải lại. Ví Sao và tiến độ không đổi. Không lỗi trang.
+// - Thời gian mở và đổi thẻ khi CPU chậm 6 lần.
+// Chạy: node scripts/kiem-avatar.mjs [thư mục ảnh]  (CHROME=<đường dẫn Chrome>, PLAYWRIGHT=<thư mục gói playwright>)
+import { createServer } from 'node:http';
+import { readFile, mkdir } from 'node:fs/promises';
+import { extname, join, resolve } from 'node:path';
+const { chromium } = await import(process.env.PLAYWRIGHT ? join(process.env.PLAYWRIGHT, 'index.mjs') : 'playwright');
+const SITE = resolve(new URL('../site', import.meta.url).pathname), OUT = process.argv[2];
+if (OUT) await mkdir(OUT, { recursive: true });
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' };
+const srv = createServer(async (q, r) => { try { const p = join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); const b = await readFile(p); r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
+await new Promise((k) => srv.listen(0, k));
+const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const out = {}; let fail = 0;
+const check = (name, ok, info) => { out[name] = ok ? 'ĐẠT' : { 'KHÔNG ĐẠT': info }; if (!ok) fail++; };
+const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('pik3d')).avatar);
+const locks = [];
+for (const [w, h] of [[360, 740], [320, 568], [412, 915], [740, 360]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage(), errs = [], tag = `${w}×${h}`;
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.route(/peerjs|supabase\.co|accounts\.google|fonts\.googleapis/, (r) => r.abort());
+  await page.addInitScript(() => { if (!sessionStorage.getItem('gieo')) { localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, me: 'moon' })); localStorage.setItem('pik_wins', '7'); sessionStorage.setItem('gieo', '1'); } });
+  const open = async () => {
+    await page.goto(`http://localhost:${srv.address().port}/index.html`);
+    await page.waitForFunction(() => window.PikAvatar && document.querySelector('#pcRoster button'), null, { timeout: 120000 });
+    await page.evaluate(() => document.getElementById('hAcc').click());
+    await page.waitForSelector('.pa-edit:not([disabled])');
+  };
+  await open();
+  const keep = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k !== 'pik3d').sort().map((k) => [k, localStorage[k]])));
+  await page.click('.pa-edit');
+  for (let i = 1; i <= 7; i++) {
+    await page.click(`.pik-editor nav button:nth-child(${i})`);
+    await page.waitForFunction(() => [...document.querySelectorAll('.pik-editor img')].every((m) => m.complete && m.naturalWidth));
+    const bad = await page.evaluate(() => {
+      const d = document.querySelector('.pik-editor'), r = [];
+      if (d.scrollWidth > d.clientWidth) r.push('tràn ngang');
+      for (const b of d.querySelectorAll('button')) { const c = b.getBoundingClientRect(); if (c.height < 44 && !b.closest('.pa-palette') || c.height < 40 || c.width < 36) r.push((b.getAttribute('aria-label') || b.textContent) + ` ${c.width | 0}×${c.height | 0}`); if (b.scrollWidth > b.clientWidth + 1) r.push('chữ tràn: ' + b.textContent); }
+      const c = d.querySelector('.cta').getBoundingClientRect(); if (c.bottom > innerHeight || c.top < 0) r.push('nút Lưu khuất');
+      return r;
+    });
+    check(`${tag} thẻ ${i}: bố cục`, !bad.length, bad);
+    if (OUT) await page.screenshot({ path: join(OUT, `${w}-${i}.png`) });
+  }
+  if (w === 360) {
+    const view = () => page.getAttribute('.pa-view', 'src');
+    await page.click('.pik-editor nav button:nth-child(2)');
+    await page.click('.pa-grid button:nth-child(5)'); await page.click('.pa-palette button:nth-of-type(3)');
+    const before = await view(); await page.click('.pa-lock');
+    for (let i = 0; i < 8; i++) await page.click('.pa-random');
+    locks.push(await page.getAttribute('.pa-grid button:nth-child(5)', 'aria-pressed'), await page.getAttribute('.pa-palette button:nth-of-type(3)', 'aria-pressed'));
+    check('ngẫu nhiên giữ kiểu và màu tóc đã khóa', locks.every((x) => x === 'true'), locks);
+    let n = 0; while (n < 20 && await view() !== before) { await page.click('.pa-undo'); n++; }
+    check('hoàn tác nhiều bước về đúng hình cũ', await view() === before, n);
+    await page.click('.pik-editor nav button:nth-child(1)'); await page.click('.pa-grid button:nth-child(8)');
+    await page.click('.pik-editor nav button:nth-child(2)');
+    check('chọn mẫu không đụng phần đã khóa', await page.getAttribute('.pa-grid button:nth-child(5)', 'aria-pressed') === 'true');
+    // Món ở cuối danh sách: chọn xong không nhảy về đầu, ảnh ô không trống
+    await page.click('.pik-editor nav button:nth-child(5)');
+    await page.waitForFunction(() => [...document.querySelectorAll('.pa-grid img')].every((m) => m.complete && m.naturalWidth));
+    await page.locator('.pa-grid button').last().scrollIntoViewIfNeeded(); const y0 = await page.evaluate(() => document.querySelector('.pik-editor section').scrollTop);
+    await page.locator('.pa-grid button').nth(13).click();
+    const sau = await page.evaluate(() => ({ y: document.querySelector('.pik-editor section').scrollTop, trong: [...document.querySelectorAll('.pa-grid img')].filter((m) => !m.src).length, chon: [...document.querySelectorAll('.pa-grid button')].findIndex((b) => b.getAttribute('aria-pressed') === 'true') }));
+    check('chọn món cuối danh sách: giữ chỗ đang cuộn, không ô trống', y0 > 0 && Math.abs(sau.y - y0) < 2 && !sau.trong && sau.chon === 13, { y0, ...sau });
+    if (OUT) await page.screenshot({ path: join(OUT, '360-phu-kien-cuoi.png') });
+    await page.click('.pik-editor footer button');
+    const code = await saved(page); check('lưu mã v1', /^v1-f08-s\d-h05-c3-/.test(code), code);
+    check('hình mới hiện ở Tài khoản', (await page.getAttribute('.pa-edit img', 'src')).startsWith('data:image/svg+xml'));
+    check('chỉ đổi hồ sơ hình đại diện', await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter((k) => k !== 'pik3d').sort().map((k) => [k, localStorage[k]]))) === keep);
+    if (OUT) await page.screenshot({ path: join(OUT, '360-da-luu.png') });
+    await open(); check('còn sau khi tải lại', await saved(page) === code);
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    const time = async (sel) => { const t = Date.now(); await page.click(sel); await page.waitForFunction(() => { const m = [...document.querySelectorAll('.pik-editor img')]; return m.length && m.every((x) => x.complete && x.naturalWidth); }); await page.evaluate(() => new Promise((k) => requestAnimationFrame(() => requestAnimationFrame(k)))); return Date.now() - t; };
+    const ms = [await time('.pa-edit')]; for (let i = 2; i <= 7; i++) ms.push(await time(`.pik-editor nav button:nth-child(${i})`));
+    out['CPU chậm 6 lần: mở và đổi thẻ (ms)'] = ms.join(', '); check('mở và đổi thẻ dưới 2,5 giây khi CPU chậm 6 lần', Math.max(...ms) < 2500, ms);
+  }
+  check(`${tag}: không lỗi trang`, !errs.length, errs);
+  await ctx.close();
+}
+await browser.close(); srv.close();
+console.log(JSON.stringify(out, null, 1)); console.log(fail ? `KHÔNG ĐẠT ${fail}` : 'ĐẠT HẾT'); process.exit(fail ? 1 : 0);

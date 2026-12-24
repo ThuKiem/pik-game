@@ -8,6 +8,7 @@ on:
       - 'supabase/**'
       - 'site/shop-catalog.mjs'
       - 'site/gia-trang-bi.mjs'
+      - 'site/do-mua.mjs'
       - '.github/workflows/kiem-cua-hang.yml'
 permissions:
   contents: read
@@ -37,6 +38,8 @@ jobs:
           node-version: 22
       - name: Kiểm cửa hàng trên cơ sở dữ liệu
         run: node --test supabase/test/cua-hang.test.mjs
+      - name: Kiểm bán theo mùa và quà mùa trên cơ sở dữ liệu
+        run: node --test supabase/test/ban-theo-mua.test.mjs
       - name: Kiểm xóa tài khoản
         run: node --test supabase/test/xoa-tai-khoan.test.mjs
       - name: Kiểm nhiệm vụ, thắng đầu ngày, quà tân thủ, Pickle Pass trên cơ sở dữ liệu

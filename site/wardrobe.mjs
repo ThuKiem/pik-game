@@ -1,7 +1,10 @@
 import {catalog, dailyIds, quote} from './shop-catalog.mjs';
 import {gearPrice} from './gia-trang-bi.mjs';
+import {seasonCatalog, seasonGifts} from './do-mua.mjs';
 
-export const outfits = catalog.filter(item => item.group === 'Trang phục');
+// Món đeo ở thẻ Ngoại hình: danh mục, đồ theo mùa và vệt bóng tặng theo mùa. Vớ tặng theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
+const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => i.group === 'Vệt bóng')], gifts = new Set(seasonGifts.map(i => i.id));
+export const outfits = all.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
 const storedSlots = [
   ['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['dau', 'Đầu'], ['mat', 'Mắt'],
@@ -19,12 +22,12 @@ const BY_ID = {
   'an-mung-xoay-vot': 'mung', 'an-mung-nhay-cang': 'mung', 'giao-bong-tung-cao': 'giao', 'intro-buoc-ra-san': 'intro',
 };
 export const hiddenHead = id => ['dau','mat'].includes(BY_ID[id]);
-export const SLOTS = storedSlots.filter(([k]) => !['dau','mat'].includes(k) && catalog.some(i => itemSlotFor(i) === k));
+export const SLOTS = storedSlots.filter(([k]) => !['dau','mat'].includes(k) && all.some(i => itemSlotFor(i) === k));
 function itemSlotFor(i){return BY_ID[i.id] || BY_GROUP[i.group]}
 export const itemSlot = itemSlotFor;
-const slots = new Map(catalog.map(i => [i.id, itemSlot(i)]).filter(([, s]) => s));
+const slots = new Map(all.map(i => [i.id, itemSlot(i)]).filter(([, s]) => s));
 export const slotOf = id => slots.get(id) || null;
-export const wearables = catalog.filter(i => slots.has(i.id));
+export const wearables = all.filter(i => slots.has(i.id));
 export const SETS = 3;
 const known = id => slots.has(id);
 const isOutfit = id => slots.get(id) === 'bo';
@@ -46,7 +49,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     request.promise = Promise.resolve().then(() => read(owner)).then(data => {
       if (request !== pending || owner !== uid()) return false;
       if (!Number.isFinite(data?.now) || !Array.isArray(data.inventory)) throw Error('inventory');
-      const entries = new Map(data.inventory.filter(e => known(e?.id) || gearPrice.has(e?.id)).map(e => [e.id, e]));
+      const entries = new Map(data.inventory.filter(e => known(e?.id) || gearPrice.has(e?.id) || gifts.has(e?.id)).map(e => [e.id, e]));
       snapshot = {owner, entries, at: now(), server: data.now, deals: data.deals?.ids, catalog: data.catalog};
       return true;
     }).catch(() => {

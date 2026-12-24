@@ -48,6 +48,7 @@ import {lookBonus,bonusText} from '../chi-so-do.mjs';
 import {hiddenHead,slotOf} from '../wardrobe.mjs';
 import {catalog as baseCatalog, dailyIds, quote} from '../shop-catalog.mjs';
 import {gearPrice} from '../gia-trang-bi.mjs';
+import {localSeasons, seasonCatalog, seasonGifts} from '../do-mua.mjs';
 import {portrait} from '../portrait-205.mjs';
 import {paintArt, paintItem, plain, gridKeys, itemName} from '../shop-art.mjs';
 import {createShopClient, entryStatus, formatShopError} from '../shop-api.mjs';
@@ -74,24 +75,33 @@ const previewIds=new Set(trial?baseCatalog.slice(30).map(i=>i.id):[]);
 const tabLabels=trial?['Trang phục','Vợt','Giày','Phụ kiện','Hiệu ứng','Biểu cảm','Giảm giá']:['Thời trang','Hiệu ứng','Giảm giá'];
 const dealsTab=tabLabels.length-1,gearTab=tabLabels.length;
 if(!trial||api?.gear)tabLabels.push('Trang bị');
-const tabOrder=trial?[...tabLabels.keys()]:[0,gearTab,1,dealsTab];
+// Theo mùa: chỉ bày khi có mùa đang mở, đứng đầu. Đăng nhập rồi thì theo máy chủ, chưa thì theo lịch đi kèm bản game.
+const seasonTab=tabLabels.length,maMua=new Set([...seasonCatalog,...seasonGifts].map(i=>i.id));
+if(!trial)tabLabels.push('Theo mùa');
+const getSeasons=()=>trial?[]:shop.state.seasons||(isLoggedIn()&&shop.state.loaded?[]:localSeasons(shop.serverNow()));
+// Món bán của các mùa đang mở, rồi món tặng (nhận nốt được vài ngày sau khi mùa đóng nếu đã thắng đủ trận).
+const monMua=()=>getSeasons().flatMap(s=>[...s.items.map(i=>({...i,tab:seasonTab,mua:s})),...(s.open||s.progress>=s.target&&!s.claimed?[{...s.gift,tab:seasonTab,mua:s,tang:true}]:[])]);
+// endsAt trống là bán mãi: không nhãn, không ghi chú ngày.
+const hetMua=s=>{const d=new Date(s.endsAt-1+7*3600000);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)}; // ngày bán cuối, giờ Việt Nam
+const tabOrder=()=>trial?[...tabLabels.keys()]:[...(monMua().length?[seasonTab]:[]),0,gearTab,1,dealsTab];
 // Vợt và giày của danh mục bày ở Trang bị cùng các món vốn có. Báo giá, thuê, mua đứt và quyền vẫn theo danh mục.
 const tabOf=i=>!trial&&['vot','giay'].includes(slotOf(i.id))?gearTab:i.tab;
 // Trang bị: phụ kiện theo bộ đứng đầu, rồi tới từng loại.
 const gearOrder=['Vợt','Giày','Băng tay','Áo'],gearRank=i=>gearOrder.indexOf(i.group);
 // Món chỉ nhận từ thành tích (Vợt vàng): không có giá.
-const thanhTich=i=>i.gear&&!i.buy;
-const benefit=i=>bonusText(i.gear?i.st:lookBonus(i.id,slotOf(i.id)));
+const thanhTich=i=>i.gear&&!i.buy||i.tang;
+const monGame=id=>api?.gear?.().find(i=>i.id===id); // món tặng thuộc Vật phẩm: ô đeo và chỉ số lấy từ game
+const benefit=i=>bonusText(i.gear?i.st:i.tang&&!slotOf(i.id)?monGame(i.id)?.st||{}:lookBonus(i.id,slotOf(i.id)));
 let tab=0,term='week',selectedId=baseCatalog[1].id;
 // Bộ lọc và chỗ đang xem giữ trong phiên, để quay lại từ Tủ đồ không phải lọc lại.
 const VIEW='pik_shop_view',STATES=[['all','Tất cả'],['none','Chưa có'],['can','Đủ Sao'],['rent','Đang thuê'],['soon','Sắp hết hạn'],['exp','Hết hạn'],['own','Vĩnh viễn']];
 let find='',kind='all',state='all';
 try{
  const v=JSON.parse(sessionStorage.getItem(VIEW)||'null');
- if(v){tab=Object.hasOwn(tabLabels,v.tab)&&Number.isInteger(v.tab)?v.tab:0;if(['week','month','buy'].includes(v.term))term=v.term;find=String(v.find||'').slice(0,40);kind=String(v.kind||'all');if(STATES.some(s=>s[0]===v.state))state=v.state;if(baseCatalog.some(i=>i.id===v.id)||gearPrice.has(v.id))selectedId=v.id}
+ if(v){tab=Object.hasOwn(tabLabels,v.tab)&&Number.isInteger(v.tab)?v.tab:0;if(['week','month','buy'].includes(v.term))term=v.term;find=String(v.find||'').slice(0,40);kind=String(v.kind||'all');if(STATES.some(s=>s[0]===v.state))state=v.state;if(baseCatalog.some(i=>i.id===v.id)||gearPrice.has(v.id)||maMua.has(v.id))selectedId=v.id}
 }catch{}
 // Mở từ Tủ đồ kèm mã món: tới thẳng món đó.
-{const want=baseCatalog.find(i=>i.id===host?.focusItem);if(want){tab=tabOf(want);selectedId=want.id;find='';kind=state='all'}if(host)host.focusItem=null}
+{const want=baseCatalog.find(i=>i.id===host?.focusItem);if(want){tab=tabOf(want);selectedId=want.id;find='';kind=state='all'}else if(maMua.has(host?.focusItem)){tab=seasonTab;selectedId=host.focusItem;find='';kind=state='all'}if(host)host.focusItem=null}
 if(host?.ballTab){tab=baseCatalog.find(i=>slotOf(i.id)==='vet').tab;host.ballTab=false;find='';kind='Vệt bóng';state='all'}
 if(host?.gearTab){tab=gearTab;host.gearTab=false;find='';kind=state='all'}
 const keepView=()=>{try{sessionStorage.setItem(VIEW,JSON.stringify({tab,term,find,kind,state,id:selectedId}))}catch{}};
@@ -102,8 +112,8 @@ let justBought=null;
 function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
 function getCatalog(){const list=(shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog).filter(i=>!hiddenHead(i.id)),ban=shop.state.gear?new Map(shop.state.gear.map(i=>[i.id,i])):gearPrice; // chưa hỏi máy chủ thì xem giá đi kèm bản game
  const all=list.map(i=>({...i,tab:tabOf(i),group:slotOf(i.id)==='vet'?'Vệt bóng':i.group}));
- const gear=(api?.gear?.()||[]).map(i=>{const g=ban.get(i.id)||gearPrice.get(i.id);return {...i,...g&&{week:g.week,month:g.month,buy:g.buy,chuaBan:!ban.has(i.id)},tab:gearTab}}).concat(all.filter(i=>i.tab===gearTab));
- return all.filter(i=>i.tab!==gearTab).concat(gear.sort((a,b)=>gearRank(a)-gearRank(b)))}
+ const gear=(api?.gear?.()||[]).filter(i=>!maMua.has(i.id)).map(i=>{const g=ban.get(i.id)||gearPrice.get(i.id);return {...i,...g&&{week:g.week,month:g.month,buy:g.buy,chuaBan:!ban.has(i.id)},tab:gearTab}}).concat(all.filter(i=>i.tab===gearTab));
+ return monMua().concat(all.filter(i=>i.tab!==gearTab)).concat(gear.sort((a,b)=>gearRank(a)-gearRank(b)))}
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
 // Món của mục đang mở, chưa lọc; đang gõ tìm thì quét cả cửa hàng. Món đã có vĩnh viễn chỉ hiện khi lọc "Vĩnh viễn".
 const inTab=(item,deals)=>!!find.trim()||(tab===dealsTab?deals.includes(item.id):item.tab===tab);
@@ -151,7 +161,22 @@ function art(e,item){
  if(e.closest('.gear-grid')){e.classList.add('cat');e=e.appendChild(document.createElement('i'))}
  if(item.gear)paintItem(e,item.id);else paintArt(e,item.id);
 }
+// Món tặng của mùa: thắng đủ trận thì nhận, máy chủ đếm.
+function showGift(item){
+ const b=el('#buyBtn'),s=item.mua,du=s.progress>=s.target,logged=isLoggedIn();
+ el('#prog').hidden=true;clearConfirm();
+ ghiChu(item,'Thắng '+s.target+' trận '+(s.endsAt?'trước hết '+hetMua(s)+' ':'')+'để nhận.');
+ b.hidden=false;b.onclick=null;b.disabled=logged&&(offline||shop.state.buying||!du);
+ b.textContent=!logged?'Đăng nhập để nhận':offline?'Cần có mạng':shop.state.buying?'Đang nhận…':du?'Nhận quà':'Đã thắng '+s.progress+'/'+s.target+' trận';
+ if(!logged)b.onclick=()=>api?.openLogin?.();else if(!b.disabled)b.onclick=async()=>{
+  const cho=shop.claimGift(s.id);setStatus('Đang nhận quà…');render();
+  const r=await cho;if(r.stale)return;
+  if(r.ok)justBought=item.id;
+  setStatus(r.ok?'Đã nhận '+item.name+'! Mở Tủ đồ để đeo.':formatShopError(r,fmt),!r.ok);render();
+ };
+}
 function showGear(item){
+ if(item.tang)return showGift(item);
  const b=el('#buyBtn');
  el('#prog').hidden=true;clearConfirm();
  ghiChu(item,benefit(item)?'':'Chỉ đổi hình');
@@ -181,7 +206,9 @@ function renderLocker(){
 }
 
 function render(){
- const scroll=el('#grid').scrollTop;renderTools();
+ const scroll=el('#grid').scrollTop,thuTu=tabOrder();
+ if(tab===seasonTab&&!thuTu.includes(seasonTab)){tab=0;kind=state='all'}
+ renderTools();
  const now=shop.serverNow(),deals=getDeals(),inv=shop.state.inventory,items=getList();
  const logged=isLoggedIn();
  el('#bal').toggleAttribute('data-wallet',logged);el('#bal').toggleAttribute('data-sao',logged);
@@ -191,7 +218,7 @@ function render(){
  if(selected)selectedId=selected.id;
 
  for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
- tabOrder.forEach(i=>btn('nav',tabLabels[i],tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0}));
+ thuTu.forEach(i=>btn('nav',tabLabels[i],tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0}));
 
  keepView();
  el('#grid').classList.toggle('gear-grid',tab===gearTab&&!find.trim()||items.some(i=>i.gear)); // theo cả danh sách, đổi món đang chọn không làm nhảy hàng
@@ -236,7 +263,8 @@ function render(){
  else if(conThue)ghiChu(selected);
  else{
   const tag=isDeal&&document.createElement('b');if(tag)tag.textContent='Giảm '+(shop.state.deals?.pct||20)+'%';
-  ghiChu(selected,tag,tag&&' · ',term==='buy'||previewQ.permanent?'Sở hữu vĩnh viễn.':isDeal?'Tiền thuê trừ vào giá mua đứt.':'Sau khi thuê, còn '+fmt(previewQ.left)+' để mua đứt.');
+  if(selected.mua?.endsAt)ghiChu(selected,'Chỉ bán tới hết '+hetMua(selected.mua)+'.');
+  else ghiChu(selected,tag,tag&&' · ',term==='buy'||previewQ.permanent?'Sở hữu vĩnh viễn.':isDeal?'Tiền thuê trừ vào giá mua đứt.':'Sau khi thuê, còn '+fmt(previewQ.left)+' để mua đứt.');
  }
 
  const onlyTry=previewIds.has(selected.id)||!!selected.chuaBan;
@@ -299,10 +327,10 @@ function render(){
   const e=inv[i.id]||null,est=entryStatus(e,now);
   const p=thanhTich(i)?null:quote(i,term,now,deals,e||{});
   const badge=est.kind==='active'?'<span class="badge'+(est.warn?' warn':'')+'">'+est.label+'</span>':
-   est.kind==='expired'?'<span class="badge exp">Hết hạn</span>':'';
+   est.kind==='expired'?'<span class="badge exp">Hết hạn</span>':i.mua?.endsAt?'<span class="badge mua">Tới '+hetMua(i.mua)+'</span>':'';
   const previewOnly=previewIds.has(i.id)||!!i.chuaBan;
   const period=!p?'':p.permanent||term==='buy'?'Mua đứt':term==='week'?'7 ngày':'30 ngày';
-  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(previewOnly?'Thử đồ':p?fmt(p.cost)+' <small>'+period+'</small>':i.gear?'Thành tích':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;const o=fitSlot(i);if(o)tried[o]=i.id;justBought=null;clearConfirm();setStatus('');render()});
+  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(previewOnly?'Thử đồ':p?fmt(p.cost)+' <small>'+period+'</small>':i.tang?i.mua.progress>=i.mua.target?'Nhận quà':'Tặng <small>'+i.mua.progress+'/'+i.mua.target+' trận</small>':i.gear?'Thành tích':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;const o=fitSlot(i);if(o)tried[o]=i.id;justBought=null;clearConfirm();setStatus('');render()});
   b.className='item';b.dataset.id=i.id;art(b.firstChild,i);
  }
  el('#grid').scrollTop=scroll;
@@ -363,7 +391,7 @@ const wardrobe=host?.wardrobe;
 const key=wardrobe?.current?.()||lobbyArt?.dataset.k||'moon';
 let worn={},tried={},current=null;
 // Ô trên nhân vật của món đang thử: món vốn có dùng chung tên ô (vot, giay, tay, vo, kinh, bong) với portrait-205.mjs.
-const fitSlot=i=>i.gear?i.t:slotOf(i.id);
+const fitSlot=i=>i.gear?i.t:slotOf(i.id)||i.tang&&(monGame(i.id)?.t||'vo');
 function showFit(){
  const items={...worn,...tried};
  if(current&&fitSlot(current))items[fitSlot(current)]=current.id;
@@ -394,7 +422,7 @@ el('#grid [aria-pressed=true]')?.scrollIntoView({block:'nearest'});
 if(isLoggedIn())loadShop();
 setInterval(()=>{
  const now=shop.serverNow();
- if(isLoggedIn()&&shop.state.deals?.endsAt&&now>=shop.state.deals.endsAt){
+ if(isLoggedIn()&&(shop.state.deals?.endsAt&&now>=shop.state.deals.endsAt||shop.state.seasons?.some(s=>s.open&&s.endsAt&&now>=s.endsAt))){
   shop.loadState().then(()=>render()).catch(()=>{});
  }else if(!isLoggedIn()){
   const next=dailyIds(now);

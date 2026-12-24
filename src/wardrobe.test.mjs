@@ -10,10 +10,10 @@ function fixture(read){
  return {w,state};
 }
 const [first,second]=outfits.map(x=>x.id);
-test('6 bộ × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
+test('8 bộ (6 thường, 2 theo mùa) × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
  const {w,state}=fixture();
  const keys=['moon','su','truu','lyn','ian','kens','minh','lan','mrpick'];
- assert.equal(outfits.length,6);
+ assert.equal(outfits.length,8);
  state.rows=outfits.map(({id})=>({id,permanent:true}));
  await w.refresh();
  for(const key of keys){
@@ -27,7 +27,7 @@ test('6 bộ × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',asy
  assert.equal(await w.match('su'),null);
  assert.equal(w.selected('moon'),outfits.at(-1).id);
  assert.equal(state.eq.ao,'ao-doi');assert.deepEqual(state.eq.pk,['band']);
- assert.equal(state.saved,55);
+ assert.equal(state.saved,8*9+1);
 });
 test('Thuê dùng giờ máy chủ, hết hạn, gia hạn và mua đứt',async()=>{
  const {w,state}=fixture();
@@ -59,9 +59,9 @@ test('Bỏ phản hồi cũ sau khi mở cửa hàng, khi mất mạng dùng đ�
 });
 
 const all=wearables.map(({id})=>({id,permanent:true}));
-test('Mỗi món trong 30 món có đúng một ô, ô lạ bị từ chối',async()=>{
+test('Mỗi món trong 35 món (30 thường, 4 bán theo mùa, 1 vệt bóng tặng) có đúng một ô, ô lạ bị từ chối',async()=>{
  const {w,state}=fixture();state.rows=all;await w.refresh();
- assert.equal(wearables.length,30);
+ assert.equal(wearables.length,35);
  for(const {id} of wearables)assert.equal(w.put('moon',slotOf(id),id),!['dau','mat'].includes(slotOf(id)),id);
  assert.equal(Object.keys(w.active('moon')).length,SLOTS.length);
  assert.equal(w.put('moon','dau','vot-la-dua'),false);
