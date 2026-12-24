@@ -3,8 +3,10 @@
 name: Thử ứng dụng
 on:
   workflow_dispatch:
+    inputs:
+      chi_xoay: { description: 'Chỉ thử nút xoay màn hình trên Android', type: boolean, default: false }
   pull_request:
-    paths: ['app/**', 'scripts/dong-goi.mjs', 'scripts/thu-apk.mjs', 'site/may-app.js', '.github/workflows/thu-app.yml']
+    paths: ['app/**', 'scripts/dong-goi.mjs', 'scripts/thu-apk.mjs', 'scripts/thu-xoay.mjs', 'site/may-app.js', '.github/workflows/thu-app.yml']
 permissions:
   contents: read
 concurrency:
@@ -17,15 +19,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34]
+        api: ${{ fromJSON(inputs.chi_xoay && '[34]' || '[30, 34]') }}
+        viec: ${{ fromJSON(inputs.chi_xoay && '["xoay-apk","xoay-chrome"]' || '["apk","xoay-apk","xoay-chrome"]') }}
+        exclude: # API 30 có Chrome 83, quá cũ để chạy game nên không thử nút xoay
+          - { api: 30, viec: xoay-apk }
+          - { api: 30, viec: xoay-chrome }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 21, cache: gradle, cache-dependency-path: 'app/android/**/*.gradle*' } # nhiều việc cùng dựng APK, đỡ bị Maven chặn vì tải dồn dập
       - name: Dựng hai APK cùng khóa thử, mã bản 1 và mã bản hiện tại
+        if: matrix.viec != 'xoay-chrome'
         working-directory: app
         run: |
           npm ci --no-audit --no-fund
@@ -47,13 +54,21 @@ jobs:
           timeout 600 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done'
           adb shell settings put global window_animation_scale 0; adb shell input keyevent 82
       - name: Thử APK
+        if: matrix.viec == 'apk'
         run: node scripts/thu-apk.mjs "$RUNNER_TEMP/cu.apk" "$RUNNER_TEMP/moi.apk" anh-apk
+      - name: Thử nút xoay màn hình trong trận
+        if: matrix.viec != 'apk'
+        env: { VIEC: '${{ matrix.viec }}' }
+        run: |
+          if [ "$VIEC" = xoay-apk ]; then adb install -r "$RUNNER_TEMP/moi.apk"; fi
+          timeout 1200 node scripts/thu-xoay.mjs "${VIEC#xoay-}" anh-apk
       - if: always()
-        run: cat anh-apk/ket-qua.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
+        run: cat anh-apk/ket-qua*.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'android-${{ matrix.api }}', path: anh-apk/, retention-days: 14 }
+        with: { name: 'android-${{ matrix.api }}-${{ matrix.viec }}', path: anh-apk/, retention-days: 14 }
   ios:
+    if: ${{ !inputs.chi_xoay }}
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
