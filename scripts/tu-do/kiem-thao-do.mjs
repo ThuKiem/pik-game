@@ -36,10 +36,9 @@ try {
     for (const f of ['giay', 'tay', 'vo']) { await dup(f); assert.equal((await mang())[f], null, f); assert.ok(await o(f).evaluate(e => e.classList.contains('trong')), f + ': ô chưa trống'); }
     if (out) await p.screenshot({ path: `${out}/thao-${size[0]}.png` });
     await o('kinh').focus(); await p.keyboard.press('Delete'); await p.waitForTimeout(500); assert.equal((await mang()).kinh, null);
-    // Đồ mặc định cũng tháo được: Bóng phát sáng, Bộ Basic. Lối chơi về ban đầu.
+    // Đồ mặc định cũng tháo được: Bóng phát sáng, Bộ Basic. Khung tám ô không có ô Lối chơi (Trung chốt 25/12/2026).
     await dup('bong'); assert.ok(await trong('bong')); await dup('ao'); assert.ok(await trong('ao'));
-    await p.evaluate(() => window.__pik.lc.save({ playstyle: 'banger', paddle: 'power' }, 'lan')); await dup('loi');
-    assert.deepEqual(await p.evaluate(() => { const b = window.__pik.lc.build('lan'); return [b.playstyle, b.paddle]; }), ['allcourt', 'balanced']);
+    assert.equal(await o('loi').count(), 0); assert.ok(await trong('mu'));
     assert.deepEqual(await p.evaluate(() => window.__pik.items.eqIds()), []);
     if (out) await p.screenshot({ path: `${out}/thao-het-${size[0]}.png` });
     // Ô đã trống: kích đúp không đổi gì. Tải lại trang vẫn nhớ, vào trận vẫn có vợt.

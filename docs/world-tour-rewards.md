@@ -40,9 +40,9 @@ Hàm này không suy ra cặp đôi hay trận lội ngược dòng.
 
 ## Slot
 
-`outfit`, `paddle`, `frame`, `socks`, `glasses`, `wrist`, `bag`. Ba món đội đầu cũ đổi thành vớ, băng tay, kính (Trung duyệt 24/12/2026), giữ nguyên mã. Giá trị `null` là vật sưu tập để trưng trong Hộ chiếu (nhãn dán, bưu thiếp, huy chương, cúp, huy hiệu, danh hiệu, hộ chiếu), không mặc được.
+`outfit`, `paddle`, `frame`, `socks`, `glasses`, `wrist`, `bag`, `shoes`, `ball`, `hat`. Ba món đội đầu cũ đổi thành vớ, băng tay, kính (Trung duyệt 24/12/2026), giữ nguyên mã. Giá trị `null` là vật sưu tập để trưng trong Hộ chiếu (nhãn dán, bưu thiếp, huy chương, cúp, huy hiệu, danh hiệu, hộ chiếu), không mặc được.
 
-## Danh mục (42 vật phẩm)
+## Danh mục (50 vật phẩm)
 
 Mỗi chặng có ba mốc: đấu trận đầu, thắng trận đầu, vô địch.
 
@@ -56,6 +56,8 @@ Mỗi chặng có ba mốc: đấu trận đầu, thắng trận đầu, vô đ�
 | tokyo-masters | buu-thiep-tokyo-dem | khung-neon (frame) | ao-tia-chop-tokyo (outfit) |
 | paris-invitational | nhan-thap-eiffel | mu-hoang-hon (glasses) | vot-anh-kim-paris (paddle) |
 | world-finals | buu-thiep-dai-lo | khung-anh-den (frame) | cup-vang (null) + ao-nha-vo-dich (outfit) |
+
+Vô địch mỗi chặng còn nhận thêm một món của bộ vô địch: vớ, mũ, băng tay, kính, bóng, giày, vợt, áo quần theo thứ tự tám chặng. Xem [Bộ vô địch](bo-vo-dich.md).
 
 Mốc toàn mùa:
 
