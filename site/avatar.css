@@ -30,7 +30,7 @@ dialog.pik-editor nav button:nth-child(5){flex-grow:1.35}
 dialog.pik-editor nav button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#c5ff3e12}
 .pik-editor nav .pa-locked:after{content:"";position:absolute;top:5px;left:calc(50% + 9px);width:9px;height:9px;border-radius:50%;background:var(--aqua);border:2px solid #0a172e}
 
-.pik-editor section{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 12px 12px}
+.pik-editor section{scrollbar-width:thin;scrollbar-color:#3f6394 transparent;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 12px 12px}
 .pik-editor .pa-row{display:flex;align-items:center;justify-content:space-between}
 .pik-editor .pa-row b,.pik-editor .pa-palette b{font:800 italic 17px/1.2 "Exo 2","Be Vietnam Pro",sans-serif}
 dialog.pik-editor .pa-lock{display:flex;align-items:center;gap:5px;padding:0 4px;color:#a9bfdc;font-size:13px;font-weight:700}
