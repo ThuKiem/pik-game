@@ -1,24 +1,73 @@
 # PIK! Giải đấu 2.0 · Bắt đầu tại đây
 
-**Thiết kế 03 · Chờ phản hồi giao diện. Chưa lập trình chức năng.**  
+**Thiết kế 04 · Chờ Trung duyệt giao diện. Chưa lập trình chức năng mới.**  
 Nhánh `codex/giai-dau-2-ui-handoff` · [PR #267](https://github.com/ThuKiem/pik-game/pull/267) · [Kế hoạch đã duyệt](MASTER-PLAN.md)
 
-![Bố cục máy tính · Thiết kế 03](desktop-03.png)
+![Các màn chính trên điện thoại · Thiết kế 04](phone-04.png)
 
-![Tổng quan các màn hình chính · Thiết kế 03](showcase-03.png)
-
-[Điện thoại dọc 03](phone-03.png) · [Điện thoại ngang 03](landscape-03.png) · [Mẫu HTML 03](preview-03.html)  
-So sánh bản cũ: [Bản 02](preview-02.html) ([máy tính 02](desktop-02.png) · [dọc 02](phone-02.png) · [ngang 02](landscape-02.png)) · [Bản 01](preview.html) ([ảnh cũ](mobile.png))
+[Trước và sau](truoc-sau-04.png) · [Tình huống khó](tinh-huong-04.png) · [Điện thoại ngang](landscape-04.png) · [Máy tính](desktop-04.png) · [Mẫu bấm được](preview-04.html)  
+Bản cũ để so sánh: [03](preview-03.html) ([ảnh](showcase-03.png)) · [02](preview-02.html) ([ảnh](phone-02.png)) · [01](preview.html) ([ảnh](mobile.png))
 
 ## Tiếp quản bản mới nhất
 
-1. Đọc PR, kiểm tra nhánh và phiên bản `main`. Mốc ban đầu là `fc4bd3b4f88539578bfe273ef19a82c1f8e86e6e`. Dùng worktree riêng nếu có công việc chưa commit.
-2. Trong bản sao đầy đủ của repo, mở `docs/giai-dau-2/preview-03.html` bằng Chrome. Không cần cài gói. GitHub chỉ hiện mã khi bấm link HTML. Bản này dùng ảnh nhân vật, ảnh vô địch, ảnh sân và bộ font nội bộ (`Exo 2` + `Be Vietnam Pro`) từ `site/`. JavaScript chỉ chuyển màn hình minh họa theo `#hash` và đổi trạng thái chọn thử trong bộ nhớ; không gọi API, không lưu tài khoản hay ghi điểm thật.
-3. Bấm **30 màn hình** ở góc dưới bên phải (hoặc nút `<` `>` chuyển nhanh, hoặc mở `#menu`) để xem đủ 30 trạng thái. Không dùng `preview.html` (01) hay `preview-02.html` (02) làm mốc mới.
-4. Tiếp theo là nhận phản hồi giao diện Thiết kế 03 và kiểm tra cảm ứng, vùng an toàn trên thiết bị thật. Khi duyệt giao diện mới chuyển sang Đợt 0 theo [MASTER-PLAN.md](MASTER-PLAN.md) trên nhánh riêng. Chưa sửa `site/`, `src/`, `supabase/`, chưa triển khai.
-5. Cập nhật nhật ký cuối tài liệu sau mỗi đợt bàn giao. Ghi rõ nhánh, thay đổi, kiểm thử, phần chưa thử và bước kế tiếp. Giữ thay đổi chức năng riêng khỏi PR thiết kế.
+1. Đọc PR và kiểm tra nhánh, phiên bản `main`. Dùng worktree riêng nếu có công việc chưa commit.
+2. Mở `docs/giai-dau-2/preview-04.html` từ bản sao đầy đủ của repo (GitHub chỉ hiện mã). Ảnh, sân và phông lấy từ `site/`. JavaScript chỉ chuyển màn theo `#tên-màn` và đổi lựa chọn thử trong bộ nhớ, không gọi máy chủ, không lưu gì.
+3. Thanh sáng ở đáy là **thanh xem mẫu**, không thuộc game: bấm `‹ ›` để đi lần lượt, **Danh mục** để xem đủ 48 màn (★ là đường đi chính). Thêm `?anh` trước dấu `#` để ẩn thanh này, `?chu=1.3` để thử chữ hệ thống phóng to 130%.
+4. Sửa thiết kế trong `nguon-04/kieu.css` và `nguon-04/man-hinh.js`, rồi chạy `python3 docs/giai-dau-2/nguon-04/dung.py` để ghép lại. Không sửa tay `preview-04.html`.
+5. Đo lại bằng `kiem.html` và xem nhiều cỡ một lúc bằng `xem.html`. Hai trang này phải mở qua máy chủ web, ví dụ `python3 -m http.server` ở gốc repo.
+6. Cập nhật nhật ký cuối tài liệu sau mỗi đợt. Giữ thay đổi chức năng ở nhánh và PR riêng.
 
-## Quyết định đã duyệt và quy cách Thiết kế 03
+## Bốn quyết định đã duyệt, giữ nguyên
+
+- Cúp cá nhân giữ ba mức Dễ, Vừa, Khó, tiến độ Đơn và Đôi riêng, giữ điều kiện mở mức Pro.
+- Trong Giải nhóm, trang bị chỉ để ngắm và không cộng chỉ số cho bên nào.
+- Nhanh 11 là mặc định, có lựa chọn Chuẩn. Cách xử lý hòa 10–10 được báo trước khi bắt đầu.
+- Hoàn thiện giao diện trước, rồi mới tới Đợt 0 và chức năng.
+
+## Thiết kế 04 khác gì bản 03
+
+| Chỗ chưa đạt ở 03 | Cách làm ở 04 |
+|---|---|
+| Nút chính màu chanh, trong khi game dùng vàng cam cho nút chính và chanh cho lựa chọn đang bật | Theo đúng quy ước trong `site/sport-man-con.css` |
+| Nhiều màn dọc và ngang phải cuộn mới thấy nút chính | Nút chính luôn nằm trong màn hình; phần nội dung tự cuộn riêng |
+| Sơ đồ 8 người ép ba cột vào điện thoại dọc | Điện thoại dọc xem từng vòng, màn rộng xem cả sơ đồ |
+| Khung nhỏ nằm giữa nền tối trống trên máy tính | Hai cột: xem bên trái, chọn và bấm bên phải |
+| Chữ dành cho người thiết kế lẫn trong màn game | Tách hết ra thanh xem mẫu |
+| Tên người chơi trùng tên nhân vật (Moon, Lan, Su) | Người chơi có tên riêng, nhân vật ghi dòng dưới |
+| Mã có chữ I, tên sân và link không có thật, thiếu 15 và 21 điểm, cỡ giải sai theo thể thức | Lấy đúng từ mã nguồn game: bảng chữ của mã, 11 sân, điểm chạm, cỡ giải từng thể thức |
+| Thiếu các tình huống dễ gây cãi nhau | Thêm đối thủ vắng, chờ xác nhận, người trung lập phân xử, tranh chấp quá hạn, mất mạng ở sảnh, giải bị hủy, tái đấu, vòng tròn đang đánh, không có mạng |
+
+## 48 màn hình của Thiết kế 04
+
+| Nhóm | Tên màn sau dấu `#` |
+|---|---|
+| 1. Sảnh Giải đấu (8) | `home`, `rivalaway`, `empty`, `invited`, `offline`, `history`, `cup`, `cupdetail` |
+| 2. Tạo giải (3) | `create`, `standard`, `advanced` |
+| 3. Phòng chờ (10) | `waiting`, `lobby`, `standardLobby`, `lobbylost`, `guest`, `guestready`, `long`, `invite`, `manage`, `cancelled` |
+| 4. Vào bằng mã (6) | `join`, `found`, `error`, `full`, `started`, `finished` |
+| 5. Sơ đồ và bảng điểm (7) | `draw`, `bracket8`, `bracket8xong`, `bye`, `rrlive`, `standings`, `groups` |
+| 6. Trận đấu và sự cố (14) | `match`, `waitroom`, `absent`, `final`, `advance`, `pending`, `lost`, `dispute`, `resolve`, `unresolved`, `forfeit`, `eliminated`, `win`, `rematch` |
+
+## Lựa chọn đã làm thay Trung, đổi được
+
+1. Nút chính màu vàng cam thay cho chanh của bản 03, vì toàn bộ game đang dùng như vậy.
+2. Giải nhóm vẫn hiện hình nhân vật, chưa dùng hình đại diện tự tạo của PR 263. Trong trận người chơi điều khiển nhân vật, nên hình khớp với người trên sân.
+3. Phòng chờ có bước **Sẵn sàng** và bốc thăm được từ 3 người, khỏi phải chờ người chưa vào.
+4. Giữ đủ lựa chọn 11, 15, 21 điểm và 11 sân, nhưng gom vào màn tùy chỉnh để màn tạo nhanh ngắn.
+5. Hạn chờ (20:30, 21:00, 60 giây) là số minh họa. Chốt số thật sau khi thử mạng ở Đợt 1.
+6. Tranh chấp quá hạn thì đánh lại hoặc bỏ kết quả trận, không ai được tự nhận thắng. Chủ giải đang đấu trận đó không được tự phân xử.
+
+## Kiểm tra và giới hạn (Thiết kế 04)
+
+- `kiem.html` mở 48 màn ở 34 cỡ, từ 280×653 tới 3440×1440, mỗi loại chữ **1.632 lượt**. Đo tràn ngang, nút chính bị khuất, chữ bị cắt hoặc đè nhau, nút nhỏ hơn 44 px, chữ nhỏ hơn 12 px, hơn một nút chính, link sai, ảnh hỏng.
+  - Chữ thường và chữ 130%: **0 lỗi bố cục**. Màn ngang rất thấp giới hạn chữ ở 112%.
+  - Máy đo có báo vài lần ảnh chưa tải xong trong 4 giây vì mở nhiều khung cùng lúc (3 lần ở chữ thường, 13 lần ở chữ 130%); các tệp ảnh đều có trong `site/`.
+- Xem bằng mắt ở 320×568, 390×844, 768×1024, 844×390, 1366×768, 1920×1080.
+- **Chưa thử:** điện thoại thật, iOS Safari, Android Chrome, trình duyệt trong Zalo, cảm ứng thật, người chơi thật.
+
+<details><summary>Ghi chép của Thiết kế 03 (bản cũ)</summary>
+
+### Quy cách 03
 
 - **Tôn trọng 4 quyết định đã duyệt:** Giữ 3 hạng Cúp cá nhân (Dễ, Vừa, Khó · riêng Đơn/Đôi) cùng điều kiện mở mức Pro; trang bị chỉ hiển thị ngoại hình và tắt cộng chỉ số cho cả hai bên trong Giải nhóm; luật mặc định Nhanh 11 (có tùy chọn Chuẩn, công bố rõ cách xử lý hòa 10–10 trước khi bắt đầu); hoàn thiện thiết kế giao diện trước khi lập trình Đợt 0.
 - **Nâng cấp trực quan & cân đối ở Bản 03:**
@@ -27,7 +76,7 @@ So sánh bản cũ: [Bản 02](preview-02.html) ([máy tính 02](desktop-02.png)
   - Sửa lỗi kỹ thuật bản 02 (như lỗi dính chữ `Số người3/4` ở `#join`, khung `Giải gần đây` bị ẩn ruột trên màn ngang, thiếu nút hành động chính ở `#waiting`, `footer` lệch khi xoay ngang).
   - Làm rõ và trực quan hóa từng màn cốt lõi: mã mời dạng **6 ô tách biệt**, **Cúp cá nhân** có công tắc Đơn/Đôi + huy chương Đồng/Bạc/Vàng + thanh tiến trình 4 vòng + khóa mức Pro, màn **Vô địch** dùng ảnh thật Moon nâng cúp (`site/san/wt-thang-moon.png`), màn **Tạo giải / Nâng cao** có ảnh sân thật (`site/courts/*.jpg`) và tương tác chọn thử, màn **Xung đột tỷ số** hiển thị đối chiếu 2 tỷ số cạnh nhau, màn **Mất mạng / Bỏ cuộc** có bảng tỷ số trực tiếp, bổ sung 2 màn theo Master Plan là **Sơ đồ 8 người (`#bracket8`)** và **Đã dừng bước (`#eliminated`)**.
 
-## Các đường dẫn xem nhanh (30 màn hình)
+### 30 màn hình của 03
 
 | Nhóm | Màn hình sau dấu `#` |
 |---|---|
@@ -38,7 +87,7 @@ So sánh bản cũ: [Bản 02](preview-02.html) ([máy tính 02](desktop-02.png)
 | 5. Theo dõi & Sơ đồ (5) | `draw`, `bracket8`, `bye`, `standings`, `groups` |
 | 6. Trận đấu & Sự cố (7) | `match`, `final`, `win`, `eliminated`, `lost`, `dispute`, `forfeit` |
 
-## Kiểm tra và giới hạn (Thiết kế 03)
+### Kiểm tra 03
 
 - **Kiểm tra tự động:** Chrome headless (CDP, `deviceScaleFactor: 1`) trên Windows, quét đủ **31 đường dẫn** (30 màn hình + `#menu`) × **30 kích thước khung hình** = **930 tổ hợp**. Kết quả lần chạy cuối:
   - Tràn ngang (`scrollWidth > innerWidth`): **0**
@@ -51,6 +100,8 @@ So sánh bản cũ: [Bản 02](preview-02.html) ([máy tính 02](desktop-02.png)
 
 Khung đã đo (px): 280×653, 300×640, 310×680, 311×630, 320×568, 360×740, 375×812, 390×844, 430×932, 480×320, 540×360, 540×720, 568×320, 600×360, 667×375, 720×540, 720×1280, 740×360, 768×1024, 812×375, 844×390, 915×412, 932×430, 1024×768, 1280×800, 1366×768, 1440×900, 1920×1080, 2560×1440, 3440×1440.
 
+</details>
+
 ## Nhật ký bàn giao
 
 | Mốc | Nhánh / Phạm vi | Công việc & Kiểm thử | Phần chưa thử / Tiếp theo |
@@ -58,3 +109,4 @@ Khung đã đo (px): 280×653, 300×640, 310×680, 311×630, 320×568, 360×740,
 | 01 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` | Chốt 4 quyết định, [17 màn hình tĩnh](preview.html), [ảnh cũ](mobile.png) | Hoàn thiện UI trước chức năng |
 | 02 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` | [28 trạng thái](preview-02.html), phòng thiếu người, tên dài, sơ đồ nhánh, suất miễn, bảng điểm, mã lỗi, xác nhận bỏ cuộc; kiểm tra co giãn 30 khung | Phản hồi giao diện và thử thiết bị thật |
 | 03 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` (chưa sửa `site/`, `src/`, `supabase/`) | Chỉnh sửa toàn diện giao diện [Thiết kế 03](preview-03.html): 30 màn hình (thêm `#bracket8`, `#eliminated`), đồng bộ Sport B (`Exo 2` + `Be Vietnam Pro`), sửa lỗi bản 02 (`#join`, màn ngang, cân đối 2 cột), nâng cấp Cúp cá nhân, mã 6 ô, bảng tỷ số sự cố, đối chiếu tranh chấp, ảnh vô địch & ảnh sân thật; đạt 930/930 kiểm tra tự động (0 tràn ngang, 0 lỗi ảnh/link, ≥ 44 px) + rà soát 28 ảnh chụp | Chưa thử máy thật (iOS/Android/Zalo) và cỡ chữ lớn. Tiếp theo: chờ phản hồi Thiết kế 03; sau khi chốt UI mới tách nhánh thực hiện Đợt 0 theo `MASTER-PLAN.md` |
+| 04 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` | [Thiết kế 04](preview-04.html): 48 màn, theo đúng màu, khuôn và dữ liệu của game; nút chính luôn trong màn; thêm các tình huống vắng mặt, phân xử, mất mạng, hủy, tái đấu. Có nguồn và công cụ đo để người sau làm tiếp. Đo 1.632 lượt mỗi loại chữ | Chưa thử máy thật. Chờ Trung duyệt giao diện. Đợt 0 làm song song ở [PR #268](https://github.com/ThuKiem/pik-game/pull/268), chưa gộp |
