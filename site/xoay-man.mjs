@@ -14,7 +14,7 @@ const GIU=450,CHO_MAY=900; // cầm yên bao lâu mới tính là đổi hướn
 export function taoXoay({W=window,bao,theo=()=>true}){
  const D=W.document,manDoc=W.matchMedia('(orientation: portrait)'),gio=()=>W.performance.now();
  const rieng=!!W.PIK_APP||W.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches; // bản cài hoặc ứng dụng: khóa hướng được ngay, không cần toàn màn hình
- const tuXoay=W.matchMedia('(pointer: coarse)').matches&&!!(W.screen.orientation&&W.screen.orientation.lock);
+ const tuXoay=W.navigator.maxTouchPoints>0&&!!(W.screen.orientation&&W.screen.orientation.lock); // không hỏi (pointer: coarse): có máy Android trả lời sai (máy ảo API 34)
  let luot=0,chon=null,cho=false,tuMo=false,xinLai=-1e5,dong=false,hong=false;
  const doc=()=>manDoc.matches;
  /** Thôi giữ hướng: trả màn hình lại cho máy, thoát toàn màn hình nếu do game mở. */

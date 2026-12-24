@@ -9,8 +9,8 @@ function may({caiDat=false,khoa=true,theo=true,mayTuXoay=false}={}){
  const hen=[],m={doc:true,theo,goi:[],bao:[],gio:1000,dk:new Map()},nghe=(t,k,f)=>{m.dk.set(t+k,[...(m.dk.get(t+k)||[]),f])};
  const D={hidden:false,fullscreenEnabled:true,fullscreenElement:null,querySelectorAll:()=>[],addEventListener:(k,f)=>nghe('D',k,f),
   documentElement:{requestFullscreen:async()=>{m.goi.push('toan');D.fullscreenElement=D.documentElement;m.phat('D','fullscreenchange')}},exitFullscreen:async()=>{m.goi.push('thoat');D.fullscreenElement=null;m.phat('D','fullscreenchange')}};
- const W={document:D,performance:{now:()=>m.gio},setTimeout:(f,t)=>{hen.push([m.gio+t,f]);return hen.length},addEventListener:(k,f)=>nghe('W',k,f),
-  matchMedia:q=>({get matches(){return/display-mode/.test(q)?caiDat:/coarse/.test(q)?true:m.doc},addEventListener(){}}),
+ const W={document:D,navigator:{maxTouchPoints:5},performance:{now:()=>m.gio},setTimeout:(f,t)=>{hen.push([m.gio+t,f]);return hen.length},addEventListener:(k,f)=>nghe('W',k,f),
+  matchMedia:q=>({get matches(){return/display-mode/.test(q)?caiDat:/coarse/.test(q)?false:m.doc},addEventListener(){}}),
   screen:{orientation:khoa?{lock:async h=>{m.goi.push(h);m.doc=h==='portrait'},unlock:()=>{m.goi.push('mo');m.doc=true}}:{}}};
  m.phat=(t,k,e={})=>{for(const f of m.dk.get(t+k)||[])f(e)};m.D=D;m.W=W;
  m.cham=async()=>{m.phat('W','pointerup',{target:{closest:()=>null}});await cho()};
