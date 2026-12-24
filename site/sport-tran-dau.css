@@ -276,8 +276,9 @@ body.mo-nut #bMore .more-mo,body:not(.mo-nut) #bMore .more-dong{display:none}
 /* Nút sticker đứng ngay dưới nút ⋯, nhường chỗ khi năm nút đang mở. */
 body.mo-nut #stk{display:none}
 @media (prefers-reduced-motion:no-preference){
- body.mo-nut button.camb[id]:not(#bMore){animation:hien-nut .16s ease-out}
- @keyframes hien-nut{from{translate:0 -10px;clip-path:inset(0 0 100% 0)}}
+ /* chỉ phần hình trượt ra, vùng bấm có tác dụng ngay */
+ body.mo-nut button.camb[id]:not(#bMore) svg,body.mo-nut button.camb[id]:not(#bMore)::before{animation:hien-nut .16s ease-out}
+ @keyframes hien-nut{from{opacity:0;translate:0 -8px}}
 }
 body button.camb[id]::before{
  content:"";position:absolute;inset:4px;min-width:0;min-height:0;width:auto;height:auto;transform:none;pointer-events:none;
