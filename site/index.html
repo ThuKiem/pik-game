@@ -1009,7 +1009,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.256</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.261</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2565,12 +2565,13 @@ let AC=null;function audioOn(){if(!AC){try{AC=new AudioContext()}catch(e){}}else
 function sfx(pitch=1,vol=.12){if(!AC||AC.state!=='running'||!prefs.sound)return;const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=520*pitch;g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.1)}
 // ---------- HUD ----------
 function hud(){$('sP').textContent=score[0];$('sA').textContent=score[1];$('srvP').hidden=server!==0;$('srvA').hidden=server!==1;
- // Chỉ đôi Chuẩn có lượt giao thứ hai.
+ // Chỉ đôi Chuẩn có lượt giao thứ hai, nên đánh đơn và luật Nhanh ẩn ô này, vẫn chừa khoảng trống để hai cánh không dồn vào (Trung 24/12).
  const turn=$('callL').parentElement;
  turn.hidden=false;
+ turn.classList.toggle('trong',!(rules==='std'&&dbl));
  turn.classList.add('serve-turn');
  $('callL').textContent='Lượt giao';
- $('call').textContent=String(rules==='std'&&dbl?DB.num:1);
+ $('call').textContent=String(dbl?DB.num:1);
 }
 // big score call in the middle of the screen (about 1 s, no taps, gone before the next serve)
 // kind: me (you scored), op (computer scored), so (side out), win / lose (match over). Comic burst drawn in SVG, text from the game font.
