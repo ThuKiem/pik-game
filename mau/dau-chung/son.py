@@ -1,5 +1,5 @@
 # ================= SƠN ĐẦU: chiếu tranh vẽ lên khối, vẽ ở cỡ gấp đôi rồi thu lại =================
-KP=khop(c_['ten'],D+'dau-v1.glb',D);KK,HM2=2*K,2*HM;NEN,SAM=np.array(c_['toc']['nen'],float),np.array(c_['toc']['sam'],float)
+KP=khop(c_['ten'],D+'dau-v1.glb',D,trang=bool(c_.get('mu_trang')),moc=c_.get('moc'));KK,HM2=2*K,2*HM;NEN,SAM=np.array(c_['toc']['nen'],float),np.array(c_['toc']['sam'],float)
 def uvr(uv,F,H,W):
     fid=-np.ones((H,W),np.int64);l1=np.zeros((H,W));l2=np.zeros((H,W));_ras(uv[:,0],uv[:,1],np.zeros(len(uv)),F.astype(np.int64),H,W,np.full((H,W),-1e9),fid,l1,l2);return fid,l1,l2
 def lay(I,px):
@@ -8,7 +8,7 @@ nau=NEN[0]-NEN[2]>25                                   # tóc nâu (Moon) hay t�
 def la_toc(I,mu=False):
     I=I.astype(int);s=I.sum(2);r,g,b=I[...,0],I[...,1],I[...,2]
     if nau:return (r<200)&(r-b>12)&(r-b<115)&(s<440)
-    return (s<(260 if mu else c_.get('tocmax',430)))&(r-b<(40 if mu else 15))
+    return (s<(260 if mu else c_.get('tocmax',430)))&(r-b<(40 if mu else 15))&(b-r<c_.get('xanh',99))
 def chuanbi(mu=False):
     o={}
     for g in GOC:
@@ -19,9 +19,9 @@ def chuanbi(mu=False):
         d,ix=distance_transform_edt(~ok,return_indices=True);o[g]=(KP[g][ix[0],ix[1]].astype(np.float32),d.astype(np.float32))
     return o
 ALL=np.concatenate([G[~bo]]);ZB={g:ras(H0,ALL,g)[0] for g in GOC}
-def son_toc(pos,nor,bo_tranh):
+def son_toc(pos,nor,bo_tranh,nen0=None):
     """màu tóc từ bốn hướng nhìn: hướng nào nhìn thẳng và thấy được thì lấy nhiều"""
-    T=np.zeros((len(pos),3));WW=np.full(len(pos),2e-4);T+=(SAM*.7+NEN*.3)*2e-4
+    T=np.zeros((len(pos),3));WW=np.full(len(pos),2e-4);T+=(SAM*.7+NEN*.3 if nen0 is None else nen0)*2e-4
     for g in GOC:
         I,dd=bo_tranh[g];i,s,k,t=GOC[g];px=diem(pos,g);zz=lay(np.where(ZB[g]>-1e8,ZB[g],9).astype(np.float32),px);vis=1-ss((zz-pos[:,k]*t-.012)/.035);vis=np.where(zz>5,.3,vis);w=np.clip(nor[:,k]*t,0,1)**5*np.maximum(vis,1e-3)*(1-.98*ss((lay(dd,px)-8)/22))
         T+=lay(I,px)*w[:,None];WW+=w
@@ -31,7 +31,9 @@ pos=noi(H0A,FU,fid,l1,l2)[co];nor=noi(NG2,FU,fid,l1,l2)[co];nor/=np.linalg.norm(
 T2k=T2 if T2.shape[0]==KK else cv2.resize(T2,(KK,KK),interpolation=cv2.INTER_AREA);goc=T2k[co].astype(float);L=lop(goc)
 dv=KP['truoc_A'].reshape(-1,3).astype(int);dv=dv[(dv[:,0]>220)&(dv[:,0]-dv[:,2]>30)&(dv[:,0]-dv[:,2]<115)];FLd=np.median(dv,0).astype(np.float32)
 tranh=chuanbi();mau=np.zeros((len(pos),3));toc=np.isin(L,iTOC)
-la_da=np.isin(L,iDA);la=np.where(nh_==2,la_da|toc,toc);mau[la]=son_toc(pos[la],nor[la],tranh)      # tóc
+la_da=np.isin(L,iDA)
+if c_.get('toc_lien'):m=(nh_==1)&(pos[:,1]<c_['mat'][0][3]);toc&=~m;la_da|=m
+la=np.where(nh_==2,la_da|toc,toc);mau[la]=son_toc(pos[la],nor[la],tranh)      # tóc
 g=la_da&(nh_==1);ref=np.median(goc[g&(goc[:,0]>215)],0);l=np.clip(goc[g].sum(1)/ref.sum(),.6,1);l=np.where(l>.955,1,l/.955);ax=abs(pos[g,0]-cx0);tai=(ax>c_.get('tai_x',.225))&(pos[g,1]>c_['mieng'][3]-.02)&(pos[g,1]<c_['mat'][0][3]+.08)&(pos[g,2]<.11);mau[g]=FL
 ig=np.flatnonzero(g)[tai]
 for sx,gn in((1,'trai'),(-1,'phai')):      # nét vành tai lấy từ tranh nghiêng, dời cho trùng tai của khối
@@ -42,10 +44,18 @@ for sx,gn in((1,'trai'),(-1,'phai')):      # nét vành tai lấy từ tranh ngh
     c=lay(KP[gn+'_A'],pq+[dx,dy]);zz=lay(np.where(ZB[gn]>-1e8,ZB[gn],9).astype(np.float32),pq);w=ss((nor[q,0]*sx+.35)/.3)*(1-ss((zz-pos[q,0]*sx-.016)/.03));df=abs(c-FLd).max(1);w*=ss((df-8)/20)*(c[:,0]>70)*(c[:,0]-c[:,2]>18);mau[q]=mau[q]*(1-w[:,None])+(c*FL/FLd)*w[:,None]
 if 'rau' in c_:g=(L==c_['rau'])&(nh_==1)&(pos[:,1]<c_['mieng'][2]);t=son_toc(pos[g],nor[g],tranh);k=ss((420-t.sum(1))/110)[:,None];mau[g]=t*(1-k)+np.array([190,188,190.])*k;print('  râu dưới cằm',g.sum(),'điểm')      # râu ở phần cằm không nằm trong mặt chiếu thẳng
 tranh_mu=chuanbi(True) if c_.get('mu') else None
+if c_.get('mu_net'):      # mũ trắng: lấy nét gấp và bóng nhạt từ tranh
+    tranh_mu={}
+    for gn in GOC:
+        I=KP[gn].astype(int);nen_=(I.min(2)>=251).astype(np.uint8);_,lb=cv2.connectedComponents(nen_);nen_=lb==lb[2,2];tr_=(I.min(2)>178)&(I.max(2)-I.min(2)<34)&~nen_;tr_[int((Y1-c_['mu_net'])*Q):]=0;nl_,lb,st,_c=cv2.connectedComponentsWithStats(tr_.astype(np.uint8),connectivity=4)
+        for i in range(1,nl_):
+            if st[i,4]<2500:tr_[lb==i]=0
+        ok=cv2.morphologyEx(tr_.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((13,13),np.uint8));ok=cv2.erode(ok,np.ones((11,11),np.uint8))>0;d,ix=distance_transform_edt(~ok,return_indices=True);J_=KP[gn][ix[0],ix[1]];J_=(cv2.morphologyEx(J_,cv2.MORPH_CLOSE,np.ones((17,17),np.uint8)) if gn=='sau' else J_).astype(np.float32);J_=250-(250-J_)*.2 if gn=='sau' else J_;l_=J_.mean(2,keepdims=True);J_=np.clip(l_+(J_-l_)*.6+4,0,252);tranh_mu[gn]=(J_,d.astype(np.float32))
 for i,m in enumerate(loai):
     if isinstance(m,str):continue
     g=L==i;m=np.array(m,float)
-    if c_.get('mu'):mau[g]=son_toc(pos[g],nor[g],tranh_mu)
+    if c_.get('mu_net'):t=son_toc(pos[g],nor[g],tranh_mu,m*.95);k=ss((-nor[g,1]-.45)/.3)[:,None];mau[g]=np.maximum(t,96)*(1-k)+np.array([212,212,222.])*k
+    elif c_.get('mu'):mau[g]=son_toc(pos[g],nor[g],tranh_mu)
     else:mau[g]=m*(1-.13*ss((-nor[g,1]-.25)/.35))[:,None]      # mũ, dây buộc: màu phẳng, mặt dưới tối nhẹ
 Tn[:KK][co]=mau
 # ---- mặt chiếu thẳng
@@ -77,11 +87,19 @@ if isinstance(c_['may'],str):
     for t in GMAY:cv2.fillPoly(m,[np.round(pg[t]*16).astype(np.int32)],255,cv2.LINE_8,4)
     m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((7,7),np.uint8));a=ss((cv2.GaussianBlur(m,(0,0),5).astype(np.float32)/255-.36)/.28)[...,None];IM=IM*(1-a)+np.array(c_['mau_may'],np.float32)*a
 else:
+    IM0=IM.copy()
     for h in c_['may']:q=lech(h,.02);print('  mày lệch',np.round(q,4));dan(h,q[0],q[1])
+    if c_.get('may_guong'):      # mày bên kia bị mái che trong tranh: lấy đối xứng của mày này
+        d=np.abs(IM-IM0).max(2)>1;d=cv2.dilate(d.astype(np.uint8),np.ones((5,5),np.uint8))[:,::-1]>0;IM[d]=IM[:,::-1][d]
 q=lech(c_['mieng']);print('  miệng lệch',np.round(q,4));q=q if q[2]>.45 else (0,0,0);dan(c_['mieng'],q[0],q[1]);dan(c_['mui'],c_.get('dmui',(0,0))[0],c_.get('dmui',(0,0))[1],sang=.35)
 Tn[KK:]=IM;co=np.concatenate([co,np.ones((HM2,KK),bool)])
 ix=distance_transform_edt(~co[:KK],return_distances=False,return_indices=True);Tn[:KK]=Tn[:KK][ix[0],ix[1]]
 fr=~co;fr[:28]=0;fr[:,:28]=fr[:,-28:]=0;fr=cv2.erode(fr.astype(np.uint8),np.ones((40,40),np.uint8));SW={}
-for n_,m in dict(da=tuple(FL),mi=(36,28,30),**({'kinh':c_['kinh']['mau']} if 'kinh' in c_ else {})).items():
+for n_,m in dict(da=tuple(FL),mi=(36,28,30),**({'kinh':c_['kinh']['mau']} if 'kinh' in c_ else {}),**(c_['kinh_ram']['mau'] if 'kinh_ram' in c_ else {})).items():
     yy,xx=np.unravel_index(np.argmax(fr),fr.shape);assert fr[yy,xx],'hết chỗ trống';Tn[yy-19:yy+19,xx-19:xx+19]=m;fr[max(0,yy-44):yy+44,max(0,xx-44):xx+44]=0;SW[n_]=(xx/KK,yy/(2*KH))
 Tn=BU(cv2.resize(Tn,(K,KH),interpolation=cv2.INTER_AREA));FL0=FL;FL=BU(FL);Image.fromarray(Tn.clip(0,255).astype(np.uint8)).save('/tmp/tn-%s.png'%K_)
+
+if c_.get('thu_uv'):      # mảng ảnh dán nằm sát nhau: rút mép vào trong một điểm để không dính màu mảng bên cạnh
+    m=(lop_[FA]>=1).all(1);f=FA[m];e,cn=np.unique(np.sort(edges(f),1),axis=0,return_counts=True);bv0=np.unique(e[cn==1]);up=VA[:,6:8]*[K,KH];tm=up[f].mean(1);tg=np.zeros((len(VA),2));dem=np.zeros(len(VA))
+    for i in range(3):np.add.at(tg,f[:,i],tm);np.add.at(dem,f[:,i],1)
+    d=tg[bv0]/dem[bv0][:,None]-up[bv0];l=np.linalg.norm(d,axis=1).clip(1e-6);up[bv0]+=d/l[:,None]*np.minimum(c_['thu_uv'],l*.4)[:,None];VA[bv0,6:8]=up[bv0]/[K,KH];print('rút mép ảnh dán',len(bv0),'đỉnh')
