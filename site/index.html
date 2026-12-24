@@ -1066,6 +1066,7 @@ import * as THREE from 'three';
 import {paintOutfit} from './outfit.mjs';
 import {itemStats,matchStats,lookBonus,gearParts,covered,bonusText} from './chi-so-do.mjs';
 import * as TD from './tu-do-chung.mjs';
+import {taoDang,khepVong,khepSo} from './dang-nguoi.mjs'; // dáng người: thân, chân, đầu, tay, vợt
 import {parkArt} from './park-art.mjs';
 import {nenTranh} from './san-tranh.mjs';
 import * as HVL from './hoc-vien.mjs';
@@ -1545,16 +1546,17 @@ const loader=new GLTFLoader();
 // đầu rời (.glb, chất liệu tên 'dau'): xương toc0..n cho tóc đung đưa, mi0/mi1 cho mí mắt. Các xương này nằm ngoài C.order nên đấu mạng vẫn khớp số xương.
 const isDauBone=o=>/^(toc|mi)\d+$/.test(o.name),DAU={k:190,c:15,len:.055,max:.45};
 function dauPrep(C){const toc=[],mi=[];C.model.traverse(o=>{if(isDauBone(o))(o.name[0]==='t'?toc:mi).push({b:o,q0:o.quaternion.clone(),s0:o.scale.x,x:new THREE.Vector3(),v:new THREE.Vector3(),ok:false})});return toc.length||mi.length?{toc,mi}:null}
-const _d1=new THREE.Vector3(),_d2=new THREE.Vector3(),_d3=new THREE.Vector3(),_d4=new THREE.Quaternion(),_d5=new THREE.Quaternion();
+const _d1=new THREE.Vector3(),_d2=new THREE.Vector3(),_d3=new THREE.Vector3(),_d4=new THREE.Quaternion(),_d5=new THREE.Quaternion(),_d6=new THREE.Quaternion(),_d7=new THREE.Vector3();
 function dauTick(A,dt){const C=A.C,D=C.dau,hd=C.B.Head;hd.updateWorldMatrix(true,false);hd.getWorldQuaternion(_d4);const sc=hd.getWorldScale(_d1).x,L=DAU.len*sc,h=Math.min(dt,.05),n=Math.max(1,Math.ceil(h/.012)),e=h/n;
+ _d3.set(0,0,1).applyQuaternion(_d4);const thang=_d6.setFromAxisAngle(_d7.set(0,1,0),Math.atan2(_d3.x,_d3.z)); // đầu cúi hay ngửa thì tóc vẫn rủ xuống một nửa
  for(const t of D.toc){const p=_d1.copy(t.b.position).applyMatrix4(hd.matrixWorld);
-  _d5.copy(_d4).multiply(t.q0);const r=_d2.set(0,-L,0).applyQuaternion(_d5).add(p); // chỗ nghỉ của ngọn tóc
+  _d5.copy(_d4).multiply(t.q0);const a=new THREE.Vector3(0,-1,0).applyQuaternion(_d5),r=_d2.set(0,-1,0).applyQuaternion(t.q0).applyQuaternion(thang).lerp(a,.45).setLength(L).add(p); // chỗ nghỉ của ngọn tóc
   if(!t.ok||t.x.distanceToSquared(r)>L*L*9){t.x.copy(r);t.v.set(0,0,0);t.ok=true}
   for(let i=0;i<n;i++){t.v.addScaledVector(_d3.copy(r).sub(t.x),DAU.k*e).multiplyScalar(Math.exp(-DAU.c*e));t.x.addScaledVector(t.v,e)}
   _d3.copy(t.x).sub(r);const m=L*DAU.max,l=_d3.length();if(l>m){_d3.multiplyScalar(m/l);t.x.copy(r).add(_d3)}
   // lọn tóc chỉ được ép nhẹ vào phía cổ
   const o=hd.getWorldPosition(new THREE.Vector3()).sub(p).negate();o.addScaledVector(_d2.clone().sub(p).normalize(),-o.dot(_d2.clone().sub(p).normalize())).normalize();const k=_d3.dot(o);if(k<0)_d3.addScaledVector(o,-k*.7);
-  const a=_d2.clone().sub(p).normalize(),b=_d2.clone().add(_d3).sub(p).normalize(),w=new THREE.Quaternion().setFromUnitVectors(a,b).multiply(_d5);t.b.quaternion.copy(_d4.clone().invert().multiply(w))}
+  const b=_d2.clone().add(_d3).sub(p).normalize(),w=new THREE.Quaternion().setFromUnitVectors(a,b).multiply(_d5);t.b.quaternion.copy(_d4.clone().invert().multiply(w))}
  if(D.mi.length){C.blink=(C.blink??2+Math.random()*3)-dt;const t=-C.blink,y=t>0?Math.max(0,1-Math.abs(t-.07)/.07):0;if(t>.14)C.blink=2+Math.random()*4;for(const m of D.mi)y>.02?m.b.scale.set(1,y,1):m.b.scale.setScalar(m.s0)}}
 const grad=(()=>{const t=new THREE.DataTexture(new Uint8Array([105,180,255]),3,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.NearestFilter;t.needsUpdate=true;return t})();
 const outlineMat=new THREE.MeshBasicMaterial({color:0x2b2030,side:THREE.BackSide});
@@ -1659,7 +1661,9 @@ async function buildChar(key){
  const hs=B.RightHand.getWorldScale(new THREE.Vector3()).x;padG.scale.setScalar(.01*Math.max(.8,Math.min(1,k))/hs);
  const dev=gripHand(B,padG,.01*Math.max(.8,Math.min(1,k)));if(dev)corr.RightHand.CR.multiply(dev);
  const helper=new THREE.SkeletonHelper(model);helper.visible=false;scene.add(helper);
- return {key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,dau:dauPrep({model})};
+ const C1={key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,dau:dauPrep({model})};
+ try{C1.than=DANG.hinhThan(C1);C1.tiLeThan=s}catch(e){C1.than=null;loiGhi('dang-nguoi',e)}
+ return C1;
 }
 
 // ================= MATCH =================
@@ -1672,9 +1676,9 @@ const dlog=(...a)=>{if(DBGLOG)console.log(...a)};
 const ONCE=['forehand','volley','smash','backhand','bvolley','dink'],STROKES=ONCE,GROUND={forehand:1,backhand:1,dink:1};
 const clips={};
 for(const[name,c]of Object.entries(data.clips)){
- const times=Array.from({length:c.n},(_,i)=>i*c.dt),tracks=[];
- JN.forEach((j,ji)=>tracks.push(new THREE.QuaternionKeyframeTrack(j.name+'.quaternion',times,c.q[ji].flat())));
- tracks.push(new THREE.VectorKeyframeTrack('Hips.position',times,c.root.flatMap(p=>[0,p[1],0])));
+ const times=Array.from({length:c.n},(_,i)=>i*c.dt),tracks=[],lap=!ONCE.includes(name),cao=c.root.map(p=>p[1]);
+ JN.forEach((j,ji)=>tracks.push(new THREE.QuaternionKeyframeTrack(j.name+'.quaternion',times,(lap?khepVong(c.q[ji]):c.q[ji]).flat())));
+ tracks.push(new THREE.VectorKeyframeTrack('Hips.position',times,(lap?khepSo(cao):cao).flatMap(y=>[0,y,0])));
  clips[name]=new THREE.AnimationClip(name,c.dt*(c.n-1),tracks);
 }
 function makeAthlete(idx){
@@ -1688,8 +1692,12 @@ function makeAthlete(idx){
  return A;
 }
 function play(A,n,fade=.25){const a=A.actions[n];if(A.cur===a&&!ONCE.includes(n))return a;
- a.reset();a.setEffectiveTimeScale(1);a.setEffectiveWeight(1);a.play();
- if(A.cur&&A.cur!==a)A.cur.crossFadeTo(a,fade,false);else a.fadeIn(fade);A.cur=a;A.curName=n;return a}
+ // chuyển từ đúng tỷ lệ đang hiện: đổi động tác giữa chừng không giật về đầy tỷ lệ rồi mới mờ đi
+ const tl=x=>x.isScheduled()&&x.enabled?x.getEffectiveWeight():0,w0=tl(a);
+ for(const m in A.actions){const o=A.actions[m];if(o===a||!o.isScheduled()||!o.enabled)continue;const w=tl(o);if(w>0&&fade>0){o.setEffectiveWeight(w);o.fadeOut(fade)}else o.stop()} // cả động tác vừa gọi trong cùng khung hình (còn 0%) cũng phải dừng
+ if(ONCE.includes(n)||w0<.02)a.reset();else a.stopFading();
+ a.setEffectiveTimeScale(1);a.setEffectiveWeight(1);a.play();if(fade>0){a._scheduleFading(fade,w0,1);a._effectiveWeight=w0}
+ A.cur=a;A.curName=n;return a}
 const _hq=new Q4(),_v=new V3(),Qs={},Wq=new Map();
 for(const j of JN)Qs[j.name]=new Q4();
 function sync(A){
@@ -1712,6 +1720,7 @@ function measure(A){
   A.holder.position.set(0,0,0);A.holder.rotation.y=0;sync(A);A.holder.updateMatrixWorld(true);
   const p=new V3();A.C.padG.userData.face.getWorldPosition(p);A.contact[n]={p};a.stop();
  }
+ if(A.C.than&&A.C.than.hoChay===undefined){A.mixer.stopAllAction();A.holder.position.set(0,0,0);A.holder.rotation.y=0;DANG.doChay(A,sync,clips.run.duration)}
  A.mixer.stopAllAction();A.holder.position.copy(hp);A.holder.rotation.y=hr;A.cur=null;
 }
 async function setAthChar(A,key){
@@ -1768,6 +1777,7 @@ function ik2(up,lo,hand,T,pole,wgt,handQ){
  if(wgt<.999){up.quaternion.copy(q0u.slerp(up.quaternion,wgt));lo.quaternion.copy(q0l.slerp(lo.quaternion,wgt));hand.quaternion.copy(q0h.slerp(hand.quaternion,wgt))}
  up.updateMatrixWorld(true);
 }
+const DANG=taoDang(THREE,{ik2,setWorldQ,STROKES});
 const dirW=(A,v)=>v.clone().applyQuaternion(A.holder.quaternion);
 const ptW=(A,v)=>A.holder.localToWorld(v.clone());
 
@@ -1817,7 +1827,7 @@ const READY={wrist:[-.02,.67,.4],left:[.16,-.03,-.02],pole:[-.7,-1,-.2],cock:12,
 function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.getEffectiveWeight():0},w=Math.min(1,wt('ready')+wt('shuffle'))*(A.readyW??1);if(w<.01)return;
  const Bn=A.C.B,k=A.H/1.62,sRw=Bn.RightArm.getWorldPosition(new V3());if(!Bn.RightHandMiddle1)return;
  const q0=Bn.RightHand.getWorldQuaternion(new Q4());
- ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,ptW(A,new V3(READY.wrist[0]*k,READY.wrist[1]*A.H,READY.wrist[2]*k)),sRw.clone().add(dirW(A,new V3(...READY.pole))),w,null);
+ ik2(Bn.RightArm,Bn.RightForeArm,Bn.RightHand,ptW(A,new V3(READY.wrist[0]*k,READY.wrist[1]*A.H-(A.dTut||0),READY.wrist[2]*k)),sRw.clone().add(dirW(A,new V3(...READY.pole))),w,null);
  setWorldQ(Bn.RightHand,q0); // keep the clip's hand for a moment; it is replaced below
  // the hand: fingers along the forearm, cocked up a little toward the thumb, thumb on top, palm turned slightly down
  const a=wristAngles(A),fa=a.fa,up=dirW(A,new V3(0,1,0));let sT=up.clone().addScaledVector(fa,-up.dot(fa)).normalize();
@@ -1829,7 +1839,7 @@ function readyIK(A){const wt=n=>{const a=A.actions[n];return a&&a.isRunning()?a.
  // blend the arm and hand back toward the clip by (1-w)
  if(w<.999){const cur=Bn.RightHand.getWorldQuaternion(new Q4());setWorldQ(Bn.RightHand,cur.slerp(want,w))}else setWorldQ(Bn.RightHand,want)
  // off hand out in front too, beside the paddle hand (not while it holds the ball)
- if(B.held!==A&&!A.drib){const k2=A.H/1.62,lw=ptW(A,new V3((READY.wrist[0]+READY.left[0])*k2,READY.wrist[1]*A.H+READY.left[1]*k2,READY.wrist[2]*k2+READY.left[2]*k2));
+ if(B.held!==A&&!A.drib){const k2=A.H/1.62,lw=ptW(A,new V3((READY.wrist[0]+READY.left[0])*k2,READY.wrist[1]*A.H-(A.dTut||0)+READY.left[1]*k2,READY.wrist[2]*k2+READY.left[2]*k2));
   ik2(Bn.LeftArm,Bn.LeftForeArm,Bn.LeftHand,lw,Bn.LeftArm.getWorldPosition(new V3()).add(dirW(A,new V3(.7,-1,-.2))),w*.85,null)}}
 // keep the wrist inside a human range: bent toward the palm or back at most ~70°, toward the little finger ~35°, toward the thumb ~20°;
 // anything beyond that is taken out of the hand (the paddle turns with it), so the wrist never looks broken
@@ -1844,12 +1854,12 @@ function wristLimit(A,L=WLIM){const Bn=A.C.B;if(!Bn.RightHandMiddle1||!Bn.RightH
 function postIK(A){
  const S=A.srv,rc=A.reach;if(!A.C)return;
  const Bn=A.C.B;
- if(!(S&&S.planned))readyIK(A);
+ if(!(S&&S.planned)||S.w0<.3)readyIK(A); // vào thế giao bóng từ thế chờ, không nhảy tay trong một khung hình
  if(S&&S.planned){
-  const t=S.t,ramp=Math.min(1,S.w0/.3);
+  const t=S.t,ramp=ss(S.w0/.3);
   // after contact the mocap follow-through (which turns with the torso) takes over within .3 s
   // follow-through: the paddle rises to chest height toward the target, then the arm hands back to the mocap
-  const wR=(S.started?(t<S.tc+.75?1:1-ss((t-S.tc-.75)/.35)):1)*ramp;
+  const wR=(S.started?(t<S.tc+.7?1:1-ss((t-S.tc-.7)/.28)):1)*ramp;
   const wL=!S.released?ramp:Math.max(0,1-(t-S.trel-.12)/.3);
   const th=S.started?serveTheta(t,S.tc):SRV.ready,rq=new Q4().setFromAxisAngle(SAXIS,th);
   // knees bend into the contact (photo step 5): the mocap stands taller at its hit frame than the ready pose the serve was planned in,
@@ -1887,11 +1897,11 @@ function postIK(A){
  if(rc){
   const left=rc.Tc-now,w=left>0?ss(1-left/.3):Math.max(0,1+left/.22);
   if(left<-.22)A.reach=null;
-  else if(w>.01&&rc.d.lengthSq()>1e-4){
+  else if(w>.01&&(rc.d.lengthSq()>1e-4||(A.dF&&A.dF.lengthSq()>1e-4))){
    const cr=clamp(-rc.d.y-.42,0,.3)*w;if(cr>.01)crouch(A,cr);
    // move the paddle face by d; if the arm cannot reach, tilt the paddle toward the ball (head lower than the wrist for low balls)
    const Wr=Bn.RightHand.getWorldPosition(new V3()),E=Bn.RightForeArm.getWorldPosition(new V3()),Sh=Bn.RightArm.getWorldPosition(new V3()),hq=Bn.RightHand.getWorldQuaternion(new Q4());
-   const Fc=A.C.padG.userData.face.getWorldPosition(new V3()),Lp=Fc.distanceTo(Wr),u=Fc.clone().sub(Wr).normalize(),Fd=Fc.addScaledVector(rc.d,w);
+   const Fc=A.C.padG.userData.face.getWorldPosition(new V3()),Lp=Fc.distanceTo(Wr),u=Fc.clone().sub(Wr).normalize(),Fd=Fc.addScaledVector(rc.d,w);if(A.dF)Fd.addScaledVector(A.dF,w);if(cr>.01)Fd.y+=cr;A._cham=w; // dF: phần dáng người đã dời mặt vợt, trả lại để vợt vẫn tới đúng bóng
    const aR=Sh.distanceTo(E)+E.distanceTo(Wr),toB=Fd.clone().sub(Sh).normalize();let uj=u,wj=Fd.clone().addScaledVector(u,-Lp);
    for(let j=1;j<=8&&wj.distanceTo(Sh)>aR*.98;j++){uj=u.clone().lerp(toB,j/8).normalize();wj=Fd.clone().addScaledVector(uj,-Lp)}
    const hq2=new Q4().setFromUnitVectors(u,uj).multiply(hq);
@@ -1918,11 +1928,15 @@ function crouch(A,c){const Bn=A.C.B,ft=[],legs=[['LeftUpLeg','LeftLeg','LeftFoot
  const hw=Bn.Hips.getWorldPosition(new V3());hw.y-=c;Bn.Hips.parent.updateWorldMatrix(true,false);Bn.Hips.position.copy(Bn.Hips.parent.worldToLocal(hw));Bn.Hips.updateMatrixWorld(true);
  const fw=dirW(A,new V3(0,0,1));
  legs.forEach(([u,l,f],i)=>ik2(Bn[u],Bn[l],Bn[f],ft[i][0],ft[i][2].clone().addScaledVector(fw,.5),1,ft[i][1]))}
+let _dtDang=1/60;
+// tay và vợt ra khỏi thân, trừ lúc vợt đang chạm bóng (cú đánh và giao bóng) hoặc tay trái đang cầm, nhặt bóng
+function dangXong(A,dt){const S=A.srv,g=S&&S.planned&&S.started?Math.max(0,1-Math.abs(S.t-S.tc)/.14):0;A._cam=B.held===A||(FETCH&&FETCH.C===A&&FETCH.ph==='pick');DANG.dangTay(A,dt,Math.max(A.reach?A._cham:0,g))}
 function postIK2(A){if(!A.C||state==='menu')return;
  if(B.held===A)curlFingers(A);
  fetchIK(A);if(A.drib)dribIK(A);
  const t=now-(A.split||-9);if(state==='rally'&&t<.32&&!(A.swing&&!A.swing.done))crouch(A,.07*Math.sin(Math.PI*t/.32));
  // head follows the ball
+ if(A.C.than&&DANG.dangDau(A,B.p,_dtDang))return;
  const hd=A.C.B.Head;if(!hd)return;const hp=hd.getWorldPosition(new V3()),to=B.p.clone().sub(hp);if(to.lengthSq()<.04)return;to.normalize();
  const fw=dirW(A,new V3(0,-.15,1)).normalize(),ang=fw.angleTo(to),k=ang>1.1?1.1/ang:1;
  const q=new Q4().slerp(new Q4().setFromUnitVectors(fw,to),k*.75);A.lookQ=(A.lookQ||new Q4()).slerp(q,.25);
@@ -2453,7 +2467,7 @@ function moveAth(A,dt){
   want.set(0,0,0);
   if(A.plan&&A.plan.D){const tz=!GROUND[A.plan.n]&&Math.abs(A.plan.D.z)<VOLLEY_STAND?A.s*VOLLEY_STAND:A.plan.D.z;
    const d=new V3(A.plan.D.x-h.x,0,tz-h.z),left=Math.max(.06,A.plan.T-now),sp=Math.min(MS*1.4*(isBotA(A)&&!mpRemote(A)?DIFF[diff].sp:1),d.length()/left);if(d.length()>.01)want.copy(d.setLength(sp))}
-  if(A.reach&&!A.reach.frozen&&A.plan){const exp=A.contact[A.swing.n].p.clone().applyAxisAngle(UP,A.face).add(h);A.reach.d.copy(A.plan.P).sub(exp);const rd=A.reach.d;rd.y=clamp(rd.y,-.85,.4);const hz=Math.hypot(rd.x,rd.z),hm=.5*A.T.reach;if(hz>hm){rd.x*=hm/hz;rd.z*=hm/hz}A.reach.Tc=A.plan.T}
+  if(A.reach&&!A.reach.frozen&&A.plan){const exp=A.contact[A.swing.n].p.clone().applyAxisAngle(UP,A.face).add(h);A.reach.d.copy(A.plan.P).sub(exp);const rd=A.reach.d;rd.y=clamp(rd.y,-1.15,.4);const hz=Math.hypot(rd.x,rd.z),hm=.5*A.T.reach;if(hz>hm){rd.x*=hm/hz;rd.z*=hm/hz}A.reach.Tc=A.plan.T}
  }
  if(A.srv&&A.srv.started&&(!A.srv.hit||A.srv.t<A.srv.tc+.6))want.set(0,0,0); // finish the follow-through before moving
  const acc=1-Math.exp(-dt*(swinging?16:10));A.vel.lerp(want,acc);
@@ -3899,7 +3913,7 @@ function update(dt){
  now+=dt;stT+=dt;
  const inGame=state!=='menu'&&P.C&&AI.C&&(!dbl||(P2.C&&AI2.C));
  if(inGame){if(TESTBOT&&!autoP)testBot();for(const A of ATH){stepServe(A,dt);if(A.drib)dribStep(A,dt)}}
- for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.dau)dauTick(A,dt)}
+ _dtDang=dt;for(const A of ATH){if(!A.C)continue;A.mixer.update(dt);sync(A);A._cham=0;DANG.dangThan(A,dt);postIK(A);postIK2(A);dangXong(A,dt);if(A.C.dau){dauTick(A,dt);DANG.dangToc(A)}}
  if(window.__film){const S=SV();if(S&&S.C&&S.srv&&S.srv.started&&S.srv.t<1.5){const c=bodyClear(S);console.log('CLR',S.srv.t.toFixed(2),c.d.toFixed(3),c.pn,c.cn,String(window.__dbgS),S.C.B.RightHand.getWorldPosition(new V3()).distanceTo(S.C.B.RightArm.getWorldPosition(new V3())).toFixed(2));
   const f=Math.round(S.srv.t*100);if(f%10===0&&f!==window.__lastF){window.__lastF=f;const h=S.holder.position,fw=dirW(S,new V3(0,0,1)),rt=dirW(S,new V3(-1,0,0));
    for(const[nm,o]of[['front',fw.clone().multiplyScalar(2.6).addScaledVector(rt,1.2)],['right',rt.clone().multiplyScalar(2.6).addScaledVector(fw,.3)]]){cam.position.copy(h).add(o);cam.position.y=1.2*hs(S);cam.lookAt(h.x,.8*hs(S),h.z);cam.fov=45;cam.updateProjectionMatrix();R.render(scene,cam);console.log('IMG',nm,f,R.domElement.toDataURL('image/jpeg',.8))}}}}

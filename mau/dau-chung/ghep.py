@@ -82,8 +82,18 @@ for x in np.unique(c):
         bo|=m
 print('mảnh rời trên mặt bỏ',bo.sum(),'trong đó lông mày',may_.sum());GMAY=G[may_]
 x_,y_,z_=cg.T;lad=np.zeros(len(G),bool)
+TOCL=np.zeros(len(G),bool)
+if c_.get('toc_lien'):      # tóc là một khối liền chứa đỉnh đầu: cả khối là tóc, kể cả ngọn bị Tripo tô màu da
+    for x in np.unique(c):
+        m=c==x
+        if H0[G[m]][:,:,1].max()>H0[:,1].max()-.02:TOCL|=m
+    lad|=TOCL;print('khối tóc liền',TOCL.sum(),'trong đó ngọn tô màu da',(TOCL&(sd>.45)).sum())
 for fn in c_['duoi']:lad|=fn(x_,y_,z_)      # đuôi tóc: mặt trong sát cổ bị Tripo tô màu da, vẫn là tóc
 skG=~bo&(sd>.45)&~lad
+if c_.get('toc_lien'):      # khối da liền (mặt, tai, cổ): vệt tối Tripo tô trên cổ vẫn là da
+    for x in np.unique(c):
+        m=(c==x)&~TOCL
+        if m.sum()>1500 and sd[m].mean()>.4:m&=((cg[:,2]<.05)|(cg[:,1]<c_['cam'][1]-.01))&~((cg[:,2]>-.12)&np.any([elip(cg[:,0],cg[:,1],h)<(2.8 if h is c_['mieng'] else 1.9) for h in hop],0));skG|=m&~bo;print('khối da liền',m.sum(),'trong đó tô tối',(m&(sd<=.45)).sum())
 # mắt và miệng: mảng lưới sát mặt da nằm trong hộp thì coi là da
 sk=H0[np.unique(G[skG&(cg[:,2]>.12)])];_,u1=np.unique(np.round(sk[:,:2],4),axis=0,return_index=True);zs=NearestNDInterpolator(sk[u1][:,:2],sk[u1][:,2]);trh=np.zeros(len(G),bool)
 for h in hop:trh|=elip(cg[:,0],cg[:,1],h)<1.05
@@ -97,6 +107,7 @@ if 'manh_z' in c_:m=~bo&~skG&(elip(cg[:,0],cg[:,1],c_['mieng'])<2.2)&(cg[:,2]>.0
 trh[:]=0
 for h in c_['mat']:trh|=elip(cg[:,0],cg[:,1],h)<1.75
 sang=np.median(samp(T2,np.einsum('kc,fcd->fkd',BC,U2[G])).sum(2),1);tb=bang[iTOC].sum(1).max();gai=~bo&~skG&trh&(cg[:,2]>.05)&(sang<tb*c_.get('gai',.74));print('gai đuôi mi bỏ',gai.sum());bo|=gai
+if c_.get('toc_lien'):m=~bo&~skG&~TOCL&trh&(cg[:,2]>.05)&np.isin(LG,iTOC).mean(1).__gt__(.3);bo|=m;print('mi dựng khối bỏ',m.sum())
 if 'may_sat' in c_ and len(GMAY):      # mẩu tóc dính sát lông mày
     q=H0[np.unique(GMAY)]
     for sx in(-1,1):
