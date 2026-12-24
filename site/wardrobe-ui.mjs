@@ -48,7 +48,7 @@ export function renderWardrobe(panel, ctx) {
     const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);
     const note = mk('div', 'wd-note err', msg); note.setAttribute('role', 'alert');
     const customColors = !!(ctx.colors?.shirt || ctx.colors?.bottom);
-    const basic = !on.bo && !customColors;
+    const basic = !on.bo && !customColors && !ctx.aoTrong?.();
     drawBar(on, saved, basic);
     // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
     const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, (on[k] || (k==='bo' && basic)) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
@@ -68,13 +68,14 @@ export function renderWardrobe(panel, ctx) {
         f:'i-bo-basic', id:'bo-basic', name:'Bộ Basic', art:itemArt('bo-basic-'+key),
         cls:basic?'on':'', thuong:'Mặc định', state:basic?'✓ Đang dùng':'Có sẵn',
         onclick:()=>{
-          if(!ctx.active() || (!saved.bo && !customColors))return;
+          if(!ctx.active() || (!saved.bo && !customColors && !ctx.aoTrong?.()))return;
           if(saved.bo && !w.equip(key,null))return;
           if(customColors){
             const {shirt,bottom,...other}=ctx.colors;
             ctx.colors=Object.keys(other).length?other:undefined;
             ctx.datMau?.(ctx.colors);
           }
+          ctx.macBasic?.();
           msg='Đã mặc Bộ Basic.';bad=false;mauCu=null;
           draw('i-bo-basic');ctx.changed?.();
         }
