@@ -140,3 +140,12 @@ body #tour .gbt button{min-height:44px;font-size:14px;padding:0 2px}
 body #home.sp-home .sp-stage{padding-bottom:calc(calc(3*var(--vh,1vh)) + 24px)}
 /* H3 · bản thử tải sân từng phần */
 #settings .sgoi{display:flex;flex-direction:column;gap:6px}
+
+/* Khung ảnh World Tour quanh ảnh tròn (veKhung trong index.html) và hàng quà mới ở màn kết quả */
+.khung-anh{position:absolute;z-index:2;pointer-events:none;background:center/100% 100% no-repeat}
+#over .o-team.is-me{position:relative}
+.wt-qua{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:44px;margin-top:6px;cursor:pointer;border-radius:12px}
+.wt-qua img{width:48px;height:42px;object-fit:contain;border-radius:8px;background:#fdf8ea;padding:3px;box-sizing:border-box}
+.wt-qua em{font:700 13px "Be Vietnam Pro",sans-serif;color:#c5fc42;white-space:nowrap}
+.wt-qua:focus-visible{outline:3px solid #80e6eb;outline-offset:2px}
+@media (orientation:landscape){#over #tourOver>button{align-self:center}}

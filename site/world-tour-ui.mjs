@@ -105,7 +105,7 @@ export function mountTour(root,initial,actions,opts={}){
  }
  function passport(){
    const any=model.events.some(e=>e.best>0);
-   return `<div class="wt-pass"><div class="wt-dau"><span class="wt-wings" aria-hidden="true">${starIc}</span><h2>Hộ chiếu mùa 1</h2><p>${model.events.filter(e=>e.best>0).length} / 8 sân đã thi đấu</p></div><div class="wt-o">${model.events.map(e=>`<button data-event="${esc(e.id)}" class="t${e.tier} ${e.titles?'stamped win':e.best?'stamped':''}" aria-label="${esc(e.city+' · '+(e.titles?'Vô địch':e.best?'Đã tham dự':'Chưa có dấu'))}"><i>${seq(e.tier)}</i><b>${esc(e.city)}</b>${e.best?seal(!!e.titles):any?'':'<span class="wt-frame" aria-hidden="true"></span>'}${e.best?'':'<small>Chưa có dấu</small>'}</button>`).join('')}</div></div>`;
+   return `<div class="wt-pass"><div class="wt-dau"><span class="wt-wings" aria-hidden="true">${starIc}</span><h2>Hộ chiếu mùa 1</h2><p>${model.events.filter(e=>e.best>0).length} / 8 sân đã thi đấu</p>${actions.qua?`<button class="wt-qua-nut" data-action="qua">${starIc}Quà đã có <b>${actions.qua.co}/${actions.qua.tong}</b> ›</button>`:''}</div><div class="wt-o">${model.events.map(e=>`<button data-event="${esc(e.id)}" class="t${e.tier} ${e.titles?'stamped win':e.best?'stamped':''}" aria-label="${esc(e.city+' · '+(e.titles?'Vô địch':e.best?'Đã tham dự':'Chưa có dấu'))}"><i>${seq(e.tier)}</i><b>${esc(e.city)}</b>${e.best?seal(!!e.titles):any?'':'<span class="wt-frame" aria-hidden="true"></span>'}${e.best?'':'<small>Chưa có dấu</small>'}</button>`).join('')}</div></div>`;
  }
  function finish(){
    const e=current(),champ=result.status==='vo-dich',who=result.mastery?.char||e.lockedChar||actions.defaultChar||'moon';
@@ -167,6 +167,7 @@ export function mountTour(root,initial,actions,opts={}){
      chosen=b.dataset.event;region=current().tier>4?1:0;
      if(page!=='map'){origin=page==='result'?'map':page;page='room';}
    }else if(a==='exit')return actions.exit();
+   else if(a==='qua')return actions.qua?.mo();
    else if(a==='reset')reset(actions.reset());
    else if(a==='sample'){
      const out=actions.example();result=out.result;model=out.summary;page='result';

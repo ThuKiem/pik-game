@@ -100,4 +100,4 @@ if __name__ == '__main__':
     else:
         for m in ('vot-keo-gay', 'vot-dem-nguoc', 'vot-suong-nui', 'vot-li-xi'): mat_vot(m, None)
         if (MAU / 'vo-tuan-loc-ong.png').exists(): ong_vo('vo-tuan-loc')
-        for m in importlib.import_module('hoa_tiet_mua').VAI: vai_3d(m)
+        for m in importlib.import_module('hoa_tiet_mua').VAI: vai_3d(m)  # cả đồ mùa lẫn mười hai bộ World Tour

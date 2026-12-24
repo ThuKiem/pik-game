@@ -1,6 +1,6 @@
 // World Tour · phần thưởng Mùa 1 (WT3, Issue #122). Hợp đồng do Codex xác nhận trên #122 ngày 19/12/2026.
 // Danh mục và mốc theo coordination/WORLD-TOUR-8.md mục 6–8, là CẤU HÌNH THỬ chờ Trung duyệt.
-// Không chạm DOM, không gọi mạng, không ghi ví Sao, không tăng chỉ số. Chưa có tài sản hình ảnh: id và slot để Tủ đồ, Hộ chiếu nối vào.
+// Không chạm DOM, không gọi mạng, không ghi ví Sao, không tăng chỉ số. Hình và cách mặc: do-tour.mjs nối theo id và slot. Ba món đội đầu cũ đổi thành vớ, băng tay, kính (24/12/2026), giữ mã để ai đã nhận không mất món.
 // Chỉ nhận kết quả hợp lệ từ lõi WT1 (site/world-tour.mjs): lượt bỏ giải, mất kết nối hay tải lại giữa trận không cấp gì.
 
 import { SEASON } from './world-tour.mjs';
@@ -29,28 +29,28 @@ export const CATALOG = Object.freeze([
   it('bang-co-tay-la-sau', 'Băng cổ tay Lá Sấu', 'accessory', 'wrist', ev('firstWin', 'cipu-open')),
   it('vot-binh-minh-ho-tay', 'Vợt Bình Minh Hồ Tây', 'paddle', 'paddle', ev('champion', 'cipu-open'), 'hiem'),
   it('buu-thiep-cau-rong', 'Bưu thiếp Cầu Rồng', 'postcard', null, ev('firstMatch', 'park-series')),
-  it('mu-song-bien', 'Mũ Sóng Biển', 'accessory', 'head', ev('firstWin', 'park-series')),
+  it('mu-song-bien', 'Vớ Sóng Biển', 'accessory', 'socks', ev('firstWin', 'park-series')),
   it('tui-vot-rong-song-han', 'Túi vợt Rồng Sông Hàn', 'bag', 'bag', ev('champion', 'park-series'), 'hiem'),
   it('nhan-hoa-dang', 'Nhãn dán Hoa Đăng', 'sticker', null, ev('firstMatch', 'lantern-masters')),
   it('khung-den-long', 'Khung ảnh Đèn Lồng', 'frame', 'frame', ev('firstWin', 'lantern-masters')),
-  it('ao-dem-pho-hoi', 'Bộ đôi áo Đêm Phố Hội', 'outfit', 'outfit', ev('champion', 'lantern-masters'), 'hiem'),
+  it('ao-dem-pho-hoi', 'Bộ Đêm Phố Hội', 'outfit', 'outfit', ev('champion', 'lantern-masters'), 'hiem'),
   it('buu-thiep-bach-dang', 'Bưu thiếp Bến Bạch Đằng', 'postcard', null, ev('firstMatch', 'arena-finals')),
-  it('bang-tran-sao-vang', 'Băng trán Sao Vàng', 'accessory', 'head', ev('firstWin', 'arena-finals')),
-  it('ao-tuyen-viet-nam', 'Trang phục tuyển Việt Nam', 'outfit', 'outfit', ev('champion', 'arena-finals'), 'hiem'),
+  it('bang-tran-sao-vang', 'Băng tay Sao Vàng', 'accessory', 'wrist', ev('firstWin', 'arena-finals')),
+  it('ao-tuyen-viet-nam', 'Bộ tuyển Việt Nam', 'outfit', 'outfit', ev('champion', 'arena-finals'), 'hiem'),
   it('nhan-vinh-sang', 'Nhãn dán Vịnh Sáng', 'sticker', null, ev('firstMatch', 'singapore-open')),
   it('khan-ngoc-bich', 'Khăn thể thao Ngọc Bích', 'accessory', 'wrist', ev('firstWin', 'singapore-open')),
   it('vot-su-tu-bien', 'Vợt Sư Tử Biển', 'paddle', 'paddle', ev('champion', 'singapore-open'), 'hiem'),
   it('buu-thiep-tokyo-dem', 'Bưu thiếp Tokyo Đêm', 'postcard', null, ev('firstMatch', 'tokyo-masters')),
   it('khung-neon', 'Khung ảnh Neon', 'frame', 'frame', ev('firstWin', 'tokyo-masters')),
-  it('ao-tia-chop-tokyo', 'Trang phục Tia Chớp Tokyo', 'outfit', 'outfit', ev('champion', 'tokyo-masters'), 'hiem'),
+  it('ao-tia-chop-tokyo', 'Bộ Tia Chớp Tokyo', 'outfit', 'outfit', ev('champion', 'tokyo-masters'), 'hiem'),
   it('nhan-thap-eiffel', 'Nhãn dán Tháp Eiffel', 'sticker', null, ev('firstMatch', 'paris-invitational')),
-  it('mu-hoang-hon', 'Mũ Hoàng Hôn', 'accessory', 'head', ev('firstWin', 'paris-invitational')),
+  it('mu-hoang-hon', 'Kính Hoàng Hôn', 'accessory', 'glasses', ev('firstWin', 'paris-invitational')),
   it('vot-anh-kim-paris', 'Vợt Ánh Kim Paris', 'paddle', 'paddle', ev('champion', 'paris-invitational'), 'hiem'),
   it('buu-thiep-dai-lo', 'Bưu thiếp Đại Lộ', 'postcard', null, ev('firstMatch', 'world-finals')),
   it('khung-anh-den', 'Khung ảnh Ánh Đèn', 'frame', 'frame', ev('firstWin', 'world-finals')),
   // bộ đăng quang World Finals = cúp vàng + trang phục nhà vô địch (mục 6, 7, 8)
   it('cup-vang', 'Cúp vàng World Finals', 'trophy', null, ev('champion', 'world-finals'), 'huyen-thoai'),
-  it('ao-nha-vo-dich', 'Trang phục Nhà vô địch thế giới', 'outfit', 'outfit', ev('champion', 'world-finals'), 'huyen-thoai'),
+  it('ao-nha-vo-dich', 'Bộ Nhà vô địch', 'outfit', 'outfit', ev('champion', 'world-finals'), 'huyen-thoai'),
   // mục 6
   it('huy-chuong-dau-tien', 'Huy chương đầu tiên', 'medal', null, { type: 'firstTitle' }),
   it('vot-world-tour', 'Vợt World Tour', 'paddle', 'paddle', { type: 'firstIntlTitle' }, 'hiem'),
@@ -58,21 +58,21 @@ export const CATALOG = Object.freeze([
   // mục 7: sáu vật phẩm đặc biệt
   it('ho-chieu-bac', 'Hộ chiếu Bạc', 'passport', null, { type: 'playAll', region: 'vn' }, 'hiem'),
   it('vot-bon-mua', 'Vợt Bốn Mùa', 'paddle', 'paddle', { type: 'champAll', region: 'vn' }, 'hiem'),
-  it('khung-song-hanh', 'Song Hành', 'frame', 'frame', { type: 'pairWinAllDbl' }, 'hiem'),
-  it('huy-hieu-nguoc-dong', 'Ngược Dòng', 'badge', null, { type: 'comeback', n: 1 }, 'hiem'),
+  it('khung-song-hanh', 'Khung Song Hành', 'frame', 'frame', { type: 'pairWinAllDbl' }, 'hiem'),
+  it('huy-hieu-nguoc-dong', 'Huy hiệu Ngược Dòng', 'badge', null, { type: 'comeback', n: 1 }, 'hiem'),
   it('vot-ban-do-sao', 'Vợt Bản Đồ Sao', 'paddle', 'paddle', { type: 'playAll' }, 'hiem'),
-  it('hao-quang-legend', 'Hào Quang LEGEND', 'frame', 'frame', { type: 'champAll' }, 'huyen-thoai'),
+  it('hao-quang-legend', 'Khung Hào Quang LEGEND', 'frame', 'frame', { type: 'champAll' }, 'huyen-thoai'),
   // mục 8: trang phục (bốn bộ trùng mục 7 đã có ở trên)
-  it('ao-binh-minh-ho-tay', 'Trang phục Bình Minh Hồ Tây', 'outfit', 'outfit', ev('firstMatch', 'cipu-open')),
-  it('ao-rong-song-han', 'Trang phục Rồng Sông Hàn', 'outfit', 'outfit', ev('reachFinal', 'park-series')),
-  it('ao-ngoc-vinh', 'Trang phục Ngọc Vịnh', 'outfit', 'outfit', ev('firstWin', 'singapore-open')),
-  it('ao-hoang-hon-paris', 'Trang phục Hoàng Hôn Paris', 'outfit', 'outfit', ev('reachFinal', 'paris-invitational')),
-  it('ao-phuong-hoang', 'Trang phục Phượng Hoàng', 'outfit', 'outfit', { type: 'comeback', n: 3 }, 'huyen-thoai'),
-  it('ao-song-kiem', 'Trang phục Song Kiếm', 'outfit', 'outfit', { type: 'pairChampAllDbl' }, 'huyen-thoai'),
-  it('ao-tam-mien', 'Trang phục Hộ Chiếu Tám Miền', 'outfit', 'outfit', { type: 'playAll' }, 'hiem'),
-  it('ao-legend', 'Trang phục LEGEND', 'outfit', 'outfit', { type: 'champAll' }, 'huyen-thoai'),
+  it('ao-binh-minh-ho-tay', 'Bộ Bình Minh Hồ Tây', 'outfit', 'outfit', ev('firstMatch', 'cipu-open')),
+  it('ao-rong-song-han', 'Bộ Rồng Sông Hàn', 'outfit', 'outfit', ev('reachFinal', 'park-series')),
+  it('ao-ngoc-vinh', 'Bộ Ngọc Vịnh', 'outfit', 'outfit', ev('firstWin', 'singapore-open')),
+  it('ao-hoang-hon-paris', 'Bộ Hoàng Hôn Paris', 'outfit', 'outfit', ev('reachFinal', 'paris-invitational')),
+  it('ao-phuong-hoang', 'Bộ Phượng Hoàng', 'outfit', 'outfit', { type: 'comeback', n: 3 }, 'huyen-thoai'),
+  it('ao-song-kiem', 'Bộ Song Kiếm', 'outfit', 'outfit', { type: 'pairChampAllDbl' }, 'huyen-thoai'),
+  it('ao-tam-mien', 'Bộ Tám Miền', 'outfit', 'outfit', { type: 'playAll' }, 'hiem'),
+  it('ao-legend', 'Bộ LEGEND', 'outfit', 'outfit', { type: 'champAll' }, 'huyen-thoai'),
 ].map(Object.freeze));
-export const SLOTS = Object.freeze(['outfit', 'paddle', 'frame', 'head', 'wrist', 'bag']);
+export const SLOTS = Object.freeze(['outfit', 'paddle', 'frame', 'socks', 'glasses', 'wrist', 'bag']);
 const CAT = new Map(CATALOG.map(x => [x.id, x]));
 
 export const rewardsKey = owner => 'pik_wtr_v1:' + (owner && /^u:./.test(owner) ? owner : 'guest');

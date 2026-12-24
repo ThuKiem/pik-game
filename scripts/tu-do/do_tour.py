@@ -2,7 +2,7 @@
 Ảnh ở mau/world-tour/ao-*.webp: rộng 1306, áo cổ tròn ngắn tay ở trên, váy trơn ở dưới, nền tím nhạt phẳng, trục giữa x = 653."""
 from pathlib import Path
 import cv2, numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 MAU = Path(__file__).resolve().parents[2] / 'mau/world-tour'
 GIUA = 653
@@ -50,3 +50,47 @@ def ve_thu(p, ra):
     for x, y in d['ao']['tay']: cv2.circle(a, (int(x), int(y)), 9, (255, 120, 0), -1)
     for y, m in ((d['ao']['co'], (0, 160, 0)), (d['ao']['gau'], (255, 0, 120)), (d['quan']['tren'], (0, 90, 255)), (d['quan']['gau'], (0, 90, 255))): cv2.line(a, (560, y), (746, y), m, 3)
     Image.fromarray(a).save(ra)
+
+
+# ===== Cắt 42 món khỏi các ảnh chụp Gemini. Mỗi dòng: ảnh, khung x0 y0 x1 y1. Ảnh chụp để ngoài kho; bản đã tách nền nằm ở mau/world-tour/*.png. =====
+CAT = {
+ 'vot-binh-minh-ho-tay': ('vot-a', 100, 85, 455, 665), 'vot-anh-kim-paris': ('vot-a', 880, 85, 1235, 665),
+ 'vot-su-tu-bien': ('vot-b', 48, 110, 338, 610), 'vot-world-tour': ('vot-b', 340, 110, 628, 610), 'vot-bon-mua': ('vot-b', 628, 110, 918, 610), 'vot-ban-do-sao': ('vot-b', 918, 110, 1208, 610),
+ 'nhan-ho-guom': ('ky-a', 70, 125, 402, 422), 'nhan-hoa-dang': ('ky-a', 435, 145, 768, 402), 'nhan-vinh-sang': ('ky-a', 800, 128, 1138, 420), 'nhan-thap-eiffel': ('ky-a', 1182, 108, 1482, 435),
+ 'buu-thiep-cau-rong': ('ky-b', 52, 360, 420, 645), 'buu-thiep-bach-dang': ('ky-b', 420, 360, 785, 645), 'buu-thiep-tokyo-dem': ('ky-b', 785, 360, 1150, 645), 'buu-thiep-dai-lo': ('ky-b', 1150, 360, 1516, 645),
+ 'bang-co-tay-la-sau': ('pk-a', 118, 125, 348, 370), 'bang-tran-sao-vang': ('pk-a', 485, 125, 715, 370), 'khan-ngoc-bich': ('pk-a', 850, 125, 1088, 370), 'mu-hoang-hon': ('pk-a', 1172, 165, 1502, 330),
+ 'mu-song-bien': ('pk-b', 90, 310, 375, 625), 'tui-vot-rong-song-han': ('pk-b', 478, 308, 724, 628), 'cup-vang': ('pk-b', 842, 318, 1096, 624), 'huy-chuong-dau-tien': ('pk-b', 1252, 310, 1420, 624),
+ 'khung-den-long': ('kh-a', 82, 102, 396, 418), 'khung-neon': ('kh-a', 442, 102, 752, 405), 'khung-anh-den': ('kh-a', 812, 102, 1120, 405), 'khung-song-hanh': ('kh-a', 1182, 102, 1488, 432),
+ 'hao-quang-legend': ('kh-b', 72, 342, 396, 666), 'ho-chieu-bac': ('kh-b', 485, 355, 718, 650), 'huy-hieu-nguoc-dong': ('kh-b', 822, 355, 1114, 648), 'danh-hieu-legend': ('kh-b', 1172, 430, 1496, 574),
+ 'mu-hoang-hon-kinh': ('kinh-vo', 66, 262, 574, 444), 'mu-song-bien-ong': ('kinh-vo', 814, 102, 1066, 602),
+}
+
+
+def bien_ten(p, chu='LEGEND'):
+    """Chữ khắc trên biển tên, màu đồng như hai cành nguyệt quế."""
+    im = Image.open(p).convert('RGBA'); f = ImageFont.truetype('/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf', round(im.height * .30)); g = im.height * .035; w = sum(f.getlength(c) + g for c in chu) - g; d = ImageDraw.Draw(im)
+    for dx, dy, m in ((0, 1.6, '#15161c'), (0, 0, '#b89b6c')):
+        x = (im.width - w) / 2
+        for c in chu: d.text((x + dx, im.height * .49 + dy), c, font=f, fill=m, anchor='lm'); x += f.getlength(c) + g
+    im.save(p)
+
+
+def cat_het(nguon):
+    """Tách nền mọi món rồi dựng đồ đeo. nguon: thư mục có vot-a.jpg, vot-b.jpg, ky-a.jpg…"""
+    import importlib, sys
+    sys.path.insert(0, str(Path(__file__).parent)); D = importlib.import_module('dung-do-mua'); D.MAU = MAU; deo = MAU.parent / 'deo'
+    for ma, (tep, *o) in CAT.items(): D.cat(Path(nguon) / f'{tep}.jpg', ma, *o)
+    for p in sorted(MAU.glob('ao-*.webp')):
+        im = Image.open(p).convert('RGB'); Image.fromarray(np.asarray(im)).save('/tmp/ao.png'); D.cat('/tmp/ao.png', p.stem, 236, 0, 1072, im.height)
+        q = Image.open(MAU / f'{p.stem}.png'); q.thumbnail((760, 1100), Image.LANCZOS); q.save(MAU / f'{p.stem}.png')
+    for ma in ('bang-co-tay-la-sau', 'bang-tran-sao-vang', 'khan-ngoc-bich'): q = Image.open(MAU / f'{ma}.png'); q.resize((round(q.width * 282 / q.height), 282), Image.LANCZOS).save(deo / f'{ma}.png')
+    q = Image.open(MAU / 'mu-hoang-hon-kinh.png'); q.resize((640, round(q.height * 640 / q.width)), Image.LANCZOS).save(deo / 'mu-hoang-hon.png'); (MAU / 'mu-hoang-hon-kinh.png').unlink()
+    for ma in [k for k in CAT if k.startswith('vot-')]:  # Gemini dựng vợt nghiêng 13 tới 17 độ, hình vợt của game nghiêng 28 độ
+        q = Image.open(MAU / f'{ma}.png').rotate(-11.3 if CAT[ma][0] == 'vot-a' else -15.1, Image.BICUBIC, expand=True); q.crop(q.getbbox()).save(MAU / f'{ma}.png'); D.mat_vot(ma, None)
+    bien_ten(MAU / 'danh-hieu-legend.png')
+    D.ong_vo('mu-song-bien')
+
+
+if __name__ == '__main__':
+    import sys
+    cat_het(sys.argv[1])

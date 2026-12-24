@@ -1,9 +1,11 @@
 import {catalog, dailyIds, quote} from './shop-catalog.mjs';
 import {gearPrice} from './gia-trang-bi.mjs';
 import {seasonCatalog, seasonGifts} from './do-mua.mjs';
+import {tourWear} from './do-tour.mjs';
 
+// Áo và vợt World Tour (do-tour.mjs) không nằm trong kho máy chủ: quyền dùng do phần thưởng World Tour giữ (tham số tour).
 // Món đeo ở thẻ Ngoại hình: danh mục, đồ theo mùa và vệt bóng tặng theo mùa. Vớ tặng theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
-const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => i.group === 'Vệt bóng')], gifts = new Set(seasonGifts.map(i => i.id));
+const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => i.group === 'Vệt bóng'), ...tourWear], gifts = new Set(seasonGifts.map(i => i.id));
 export const outfits = all.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
 const storedSlots = [
@@ -29,11 +31,12 @@ const slots = new Map(all.map(i => [i.id, itemSlot(i)]).filter(([, s]) => s));
 export const slotOf = id => slots.get(id) || null;
 export const wearables = all.filter(i => slots.has(i.id));
 export const SETS = 3;
-const known = id => slots.has(id);
+const quaTour = new Set(tourWear.map(i => i.id));
+const known = id => slots.has(id) && !quaTour.has(id);
 const isOutfit = id => slots.get(id) === 'bo';
 
 // Only preferences go into pik_equip. Rights never come from the profile.
-export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
+export function createWardrobe({uid, read, equipment, save, now = Date.now, tour = () => null}) {
   let snapshot, pending;
   function invalidate() { snapshot = pending = undefined; }
   function current() {
@@ -59,6 +62,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     return request.promise;
   }
   function status(id) {
+    if (quaTour.has(id)) return uid() && tour()?.has(id) ? {allowed:true, label:'Vĩnh viễn'} : {allowed:false, label:'Chưa có'};
     const s = current(), e = s?.entries.get(id);
     if (!e) return {allowed:false, label:'Chưa có'};
     if (e.permanent === true) return {allowed:true, label:'Vĩnh viễn'};

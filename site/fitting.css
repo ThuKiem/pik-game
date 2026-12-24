@@ -549,3 +549,8 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
  main:has(#fitArt) .shop-actions{--chu:30px;--nut:44px;--dong:11px}
  main:has(#fitArt) .chu-mon #info i{display:none}
 }
+
+/* Thẻ World Tour: món chưa có mờ đi nhưng vẫn rõ hình, món LEGEND viền đồng. */
+#locker .wd .wd-grid button.khoa:not(.trying) .wd-art{filter:grayscale(.5) opacity(.72)}
+#locker .wd .wd-grid button.khoa:not(.trying) small{color:#9fb6d2}
+#locker .wd .wd-grid button.quy:not(.on,.trying){border-color:#a98c5c}
