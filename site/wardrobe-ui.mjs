@@ -5,7 +5,7 @@ import {portrait} from './portrait-205.mjs';
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
 const wearables=allItems.filter(i=>!hiddenHead(i.id)&&slotOf(i.id)!=='vet');
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
-import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt } from './tu-do-chung.mjs';
+import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt, tichMu } from './tu-do-chung.mjs';
 
 const SOON = 3; // còn từ 3 ngày trở xuống là sắp hết hạn, như Cửa hàng
 export const STATES = [
@@ -88,13 +88,15 @@ export function renderWardrobe(panel, ctx) {
         phu:bonusText(lookBonus(id,slot)),cls: [worn && 'on', id === view.focus && 'focus', matches('soon', st) && 'soon'].filter(Boolean).join(' '),
         state: worn ? '✓ Đang dùng' + (kind === 'own' ? '' : ' · ' + st.label) : st.label,
         onclick: () => {
+          if (slot === 'mu' && !worn && ctx.mu && !ctx.mu.on()) ctx.mu.doi(); // vừa đội mũ thì cho hiện
           change(() => w.put(key, slot, worn ? null : id), (worn ? 'Đã tháo ' : 'Đã mặc ') + name + '.', 'i-' + id);
         } });
       grid.append(b);
     }
-    if (!grid.children.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
+    if (!grid.children.length) { const e = mk('div', 'wd-empty', view.slot === 'mu' && !wearables.some(i => slotOf(i.id) === 'mu' && w.status(i.id).allowed) ? 'Chưa có mũ. Mũ là quà vô địch World Tour. ' : 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
     gridKeys(grid); gridKeys(sets);
-    panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, grid, sets, ...(open ? [open] : []));
+    const mu = on.mu && ctx.mu && ['all', 'mu'].includes(view.slot) ? [tichMu({ on: ctx.mu.on, doi: () => { ctx.mu.doi(); msg = ''; bad = false; draw('hien-mu'); } })] : [];
+    panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, ...mu, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
     if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)?0:top;
     const pick = k => hero?.querySelector(`[data-f="${k}"]`) || panel.querySelector(`[data-f="${k}"]`);

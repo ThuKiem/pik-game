@@ -25,6 +25,14 @@ const gach=(u,v,nen)=>{const a=u*5.6,b=v*4,x=a-Math.floor(a)-.5,y=b-Math.floor(b
  if(Math.max(Math.abs(x),Math.abs(y))>.465)return rgb('#8fb4cd');return r<.1?rgb('#c9774c'):r<.13+.27*c?rgb('#3f6da6'):Math.abs(x)+Math.abs(y)>.78?rgb('#7fa9c8'):nen};
 const may=[[.1,.8,.06],[.25,.68,.055],[.4,.86,.05],[.53,.62,.06],[.66,.8,.055],[.72,.46,.065],[.86,.62,.05],[.93,.36,.045],[.34,.52,.045]];
 const bong=(u,v)=>may.some(([a,b,r])=>[[0,0,1],[-.9,.25,.7],[.95,.2,.72]].some(([x,y,k])=>Math.hypot(u-a-x*r,(v-b-y*r)*.72)<r*k*.82));
+// Bộ vô địch World Tour: sóng và núi Phú Sĩ ở má giày.
+const phuSi=(p,u,v,ngang,nen,dam,nhat)=>{
+ if(p!=='than'||!ngang)return nen;
+ const song=.72+.035*Math.sin(u*30)+.015*Math.sin(u*67),nui=.42+Math.abs(u-.64)*1.1;
+ if(u<.36||u>.86)return nen;
+ if(v>song)return v<song+.035?[250,250,250]:rgb(dam);
+ return v>nui?v<nui+.085?[252,252,252]:rgb(nhat):nen;
+};
 const MAU={
  'giay-basic':{than:'#f4f6fb',co:'#273953',got:'#21314b',day:'#ffffff',giua:'#ffffff',ngoai:'#afb9c9'},
  'giay-bam':{than:'#f6f6f8',co:'#d8433c',got:'#d8433c',luoi:'#fbfbfc',day:'#ffffff',giua:'#fbfbfc',ngoai:'#cf3a36',vom:'#cf3a36',
@@ -33,6 +41,8 @@ const MAU={
    // viền đỏ ôm mũi giày, thấp dần về giữa thân
    return (ngang?v>.6+.42*Math.max(0,u-.06)&&u<.62:v>.66+.13*(2*u-1)**2)?DO:nen;
   }},
+ 'giay-vo-dich':{than:'#f3eee3',co:'#2f3d58',got:'#2f3d58',luoi:'#f7f3ea',day:'#fbf8f1',giua:'#f8f4ea',ngoai:'#2b3850',vom:'#ece5d7',ve:(p,u,v,ngang,nen)=>phuSi(p,u,v,ngang,nen,'#2f3d58','#8296b8')},
+ 'giay-muc':{than:'#f7f4ec',co:'#39393b',got:'#39393b',luoi:'#faf8f2',day:'#ffffff',giua:'#fbf9f3',ngoai:'#2c2c2e',vom:'#efebe0',ve:(p,u,v,ngang,nen)=>phuSi(p,u,v,ngang,nen,'#39393b','#9d9b97')},
  'giay-trang-tinh':{than:'#fdfdfc',giua:'#f7f8fa',ngoai:'#eceff3'},
  'giay-de-neon':{than:'#2b3157',co:'#c3ee3e',day:'#c3ee3e',giua:'#bdea38',ngoai:'#f2468f',vom:'#2f8a93',
   ve(p,u,v,ngang,nen){
