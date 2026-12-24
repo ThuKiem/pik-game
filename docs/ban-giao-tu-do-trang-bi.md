@@ -85,7 +85,7 @@ Trước đây chỉ mua đứt 15 đến 30 Sao. Nay thuê 7 ngày, 30 ngày ho
 
 - Lý do: vợt và giày 2% bằng giá món thuê 1% + 1% cùng ô. Trần Sao từ trận là 200 mỗi ngày.
 - Bảng giá ở `site/gia-trang-bi.mjs`, máy chủ ở `supabase/migrations/20261224150000_gia_trang_bi.sql`. Đổi giá thì sửa cả hai (`src/shop.test.mjs` so khớp).
-- **Chưa chạy SQL này trên Supabase thật.** Phải chạy cùng lúc phát hành. Chưa chạy thì Cửa hàng ghi "Sắp mở bán" cho 20 món, không ai mua được giá cũ hay giá mới trong bản game này.
+- Đã chạy SQL này trên Supabase thật ngày 24/12/2026, ngay trước khi gộp PR #256: 30 dòng giá cũ và 20 dòng giá mới, không còn giá cũ nào đang bán; đồ người chơi đã mua giữ nguyên.
 - Ai đã đổi món theo giá cũ thì giữ vĩnh viễn. Không ưu đãi ngày cho 20 món này, vòng giảm giá 30 món cũ không đổi.
 - Khách chưa đăng nhập không mua trang bị bằng Sao trên máy nữa, vì thuê cần giờ và ví máy chủ. Món khách đã đổi vẫn dùng được.
 - Quà điểm danh 7 ngày vẫn tặng vĩnh viễn Băng tay rồi Giày bám sân, nay trị giá 1.500 và 1.800 Sao. Chờ Trung quyết định có đổi quà không.

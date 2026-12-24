@@ -208,3 +208,5 @@ Theo `AGENTS.md` và nhánh `coordination`: mỗi sân một PR, `appVer` bằng
 Đo trên bản thử một góc, Chromium trên máy chủ không có card đồ họa. Chưa đo khung hình trên điện thoại thật.
 
 Ảnh gốc 2K của Công viên chưa lưu trong kho; còn trong lịch sử Gemini Pro của Trung. Bản trong `site/san/` đã nén, đừng dùng để nén lại.
+
+Cầu Rồng (Trung 24/12): đầu rồng luôn quay về bên trái ở mọi tranh Đà Nẵng. Tranh `da-nang-back-ngang` sửa bằng `scripts/quay-dau-rong.py`, ghép con rồng của góc `close-ngang`; nền World Tour `wt-bg-da-nang.jpg` đã lật ngang.
