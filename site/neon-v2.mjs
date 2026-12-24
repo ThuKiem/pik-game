@@ -3,7 +3,7 @@ import * as T from 'three';
 export const fits={
  truu:{title:'Áo thể thao · Short dài',cut:[.515,.845,.339,.515],cuff:[.723,.51]},
  lyn:{title:'Áo raglan · Short viền đôi',cut:[.53,.812,.374,.531],cuff:[.718,.62]},
- ian:{title:'Áo tay rộng · Váy xếp ly',cut:[.55,.837,.464,.553],cuff:[.773,0]},
+ ian:{title:'Áo cổ chữ V · Váy xếp ly',cut:[.56,.812,.447,.566],cuff:[.721,.79]},
  kens:{title:'Áo polo · Short thể thao',cut:[.493,.836,.326,.493],cuff:[.696,.27]},
  minh:{title:'Áo thi đấu · Short dài',cut:[.518,.838,.35,.518],cuff:[.713,.45]},
  lan:{title:'Áo sát nách · Váy tennis',cut:[.556,.827,.452,.558]},
@@ -33,7 +33,7 @@ uniform sampler2D clothMask,printMap;
 uniform vec4 cut;
 uniform float junior,collection;
 uniform vec2 sleeve;
-uniform float isLynh,adapted;
+uniform float adapted;
 varying vec3 bindPoint;
 float band(float x,float width){
  float aa=max(.0001,fwidth(x)*.52);
@@ -46,8 +46,8 @@ vec3 kit(vec3 base, vec2 uv){
  float a=abs(p.x), side=a/mix(.075,.098,junior);
  vec3 navy=vec3(.008,.021,.054), blue=vec3(.021,.077,.16);
  vec3 mint=vec3(.103,.91,.63),white=vec3(.78,.95,1.);
- float front=smoothstep(-.005,.027,p.z+isLynh*.016);
- front=mix(front,smoothstep(-.014,.005,p.z+isLynh*.016),adapted);
+ float front=smoothstep(-.005,.027,p.z);
+ front=mix(front,smoothstep(-.014,.005,p.z),adapted);
  float seam=t+p.x*mix(1.92,1.48,junior)+.046*sin(14.*p.x);
  float panel=smoothstep(.73,.77,side+.12*sin(t*3.14));
  vec3 top=mix(navy,blue,.22+.55*smoothstep(.3,.9,t));
@@ -59,10 +59,10 @@ vec3 kit(vec3 base, vec2 uv){
  top=mix(top,mint,chest*band(seam-.338,.006));
  top=mix(top,mint,(1.-front)*band(t-.152-a*1.12,.014)*(1.-smoothstep(.73,.86,side)));
  // Independent cuff coordinates keep the diagonal graphic on the torso.
- float cuff=mix((p.y-sleeve.x)-sleeve.y*(a-.127),a-.168,isLynh);
+ float cuff=(p.y-sleeve.x)-sleeve.y*(a-.127);
  top=mix(top,mint,junior*smoothstep(.092,.103,a)*band(cuff,.004));
  vec2 face=vec2((p.x-mix(.039,.033,junior))/mix(.042,.06,junior)+.5,(t-mix(.653,.715,junior))*mix(2.85,3.25,junior)+.84);
- vec2 back=vec2(.5-p.x/.124,(t-.548+isLynh*.36)*1.63+.5);
+ vec2 back=vec2(.5-p.x/.124,(t-.548)*1.63+.5);
  float emblem=texture2D(printMap,face).a*step(.70,face.y);
  float backLogo=texture2D(printMap,back).a;
  top=mix(top,white,front*emblem);
@@ -180,7 +180,7 @@ function materialFor(c,body){
    setup(shader);
    Object.assign(shader.uniforms,{
     collection,printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
-    adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},isLynh:{value:key==='ian'?1:0},bindHeight:{value:height}
+    adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},bindHeight:{value:height}
    });
    if(c.vrm){
      shader.vertexShader=shader.vertexShader.replace('void main() {','uniform float bindHeight; varying vec3 bindPoint;\nvoid main() {bindPoint=position/bindHeight;');
@@ -197,10 +197,12 @@ function materialFor(c,body){
  };
  return mat;
 }
+// Thân là lưới nhiều đỉnh nhất, trừ lưới đầu rời (chất liệu tên 'dau'): đầu Lynh nhiều đỉnh hơn thân.
+export const bodyOf=c=>c.meshes.filter(m=>[].concat(m.userData.pbr)[0]?.name!=='dau').reduce((a,b)=>a.geometry.attributes.position.count>b.geometry.attributes.position.count?a:b);
 export function neon(c,on,id='bo-neon-dem'){
  if(on&&!styles.has(id))throw Error('Trang phục không hợp lệ: '+id);
  if(!fits[c.key])return;
- const body=c.meshes.reduce((a,b)=>a.geometry.attributes.position.count>b.geometry.attributes.position.count?a:b);
+ const body=bodyOf(c);
  // Retain the silhouette but reduce the inverted hull over the jersey folds.
  for(const edge of c.outlines){
    if(edge.geometry.attributes._vien)continue; // đầu mới có viền riêng, giữ nguyên

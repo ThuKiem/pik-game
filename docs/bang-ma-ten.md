@@ -8,7 +8,7 @@ Mã là ID dùng trong mã nguồn, tên tệp và dữ liệu đã lưu của n
 | `truu` | Trung | `truu.glb` | Thunder Smash |
 | `lyn` | Hân | `lyn.glb` | Flash Volley |
 | `su` | Su | `su.glb` | Net Dink |
-| `ian` | Lynh | `ian.vrm` | Speed Up |
+| `ian` | Lynh | `ian.glb` | Speed Up |
 | `kens` | Hưng | `kens.glb` | Rocket Drive |
 | `minh` | Minh | `minh.glb` | Iron Wall |
 | `lan` | Lan | `lan.glb` | Ernie |

@@ -1,4 +1,4 @@
-// Hoa văn 12 bộ đồ canh theo chiều cao cả người. Nhân vật có đầu là lưới riêng (Lan, Su) phải ra đúng chiều cao như người liền một lưới.
+// Hoa văn 12 bộ đồ canh theo chiều cao cả người. Nhân vật có đầu là lưới riêng (Lan, Su, Lynh) phải ra đúng chiều cao như người liền một lưới.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,6 +24,14 @@ test('Lan và Su: chiều cao cả người giữ như bản trước khi thay �
     const h = bindHeight({ meshes: y.map(luoi) });
     assert.ok(Math.abs(h - .98) < .003, `${tep} ${h}`); assert.ok(y[0] < .83, `${tep} thân ${y[0]}`);
   }
+});
+
+test('Lynh: đầu nhiều đỉnh hơn thân, bộ đồ vẫn mặc vào thân', () => {
+  const b = readFileSync(new URL('../site/ian.glb', import.meta.url)), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)));
+  const m = src.match(/export const bodyOf=(.*?);\n/)[1], bodyOf = new Function('return ' + m)();
+  const luoi = j.meshes[0].primitives.map(p => ({ ten: j.materials[p.material].name, userData: { pbr: { name: j.materials[p.material].name } }, geometry: { attributes: { position: { count: j.accessors[p.attributes.POSITION].count } } } }));
+  assert.deepEqual(luoi.map(x => x.ten), ['than', 'dau']); assert.ok(luoi[1].geometry.attributes.position.count > luoi[0].geometry.attributes.position.count);
+  assert.equal(bodyOf({ meshes: luoi }).ten, 'than'); assert.equal(bodyOf({ meshes: [...luoi].reverse() }).ten, 'than');
 });
 
 test('bộ đồ dùng chiều cao cả người và không đụng viền riêng của đầu', () => {

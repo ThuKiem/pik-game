@@ -16,7 +16,6 @@ const BO = [
   /(^|\/)(LICENSE|NGUON\.md)$/, /\.(md|py|map)$/,
   /^world-tour-preview\.(html|mjs)$/, // trang xem thử màn Tour, game không dùng
   /^do-may\.js$/, // chế độ đo ?do=1, chỉ người làm game dùng
-  /^ian\.glb$/, // game nạp ian.vrm (bản có xương VRM); ian.glb không được dùng
 ];
 // Thứ tự tải: phần cần để mở game và vào trận trước, mô hình nhân vật sau, ảnh cuối.
 const NHOM = [

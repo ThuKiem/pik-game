@@ -53,10 +53,10 @@ jobs:
                       if apk.read(key) != path.read_bytes():
                           raise SystemExit(f'Sai nội dung: {key}')
               co = {n for n in apk.namelist() if n.startswith('assets/public/')}
-              for bo in ('ian.glb', 'sw.js', 'world-tour-preview.html', 'do-may.js'):
+              for bo in ('ian.vrm', 'sw.js', 'world-tour-preview.html', 'do-may.js'):
                   if 'assets/public/' + bo in co:
                       raise SystemExit(f'Còn tệp phải bỏ: {bo}')
-              for can in ('ian.vrm', 'shop/index.html', 'shop/02-trang-phuc.png', 'shop/03-vot-giay.png', 'shop/04-hieu-ung.png'):
+              for can in ('ian.glb', 'shop/index.html', 'shop/02-trang-phuc.png', 'shop/03-vot-giay.png', 'shop/04-hieu-ung.png'):
                   if 'assets/public/' + can not in co:
                       raise SystemExit(f'Thiếu tệp: {can}')
           print('APK', tep_apk.stat().st_size, 'byte,', len(co), 'tệp web')

@@ -302,10 +302,10 @@ test('tai-nguyen.json có đủ thứ cần để chơi offline: Three.js, mọi
     assert.ok(!/^(api\/|_|sw\.js$|shop\/|rewards\/)/.test(p),p);
     assert.ok(!/^https?:|\.\./.test(p),p);
   }
-  assert.ok(!P.has('ian.glb'),'ian.glb không dùng');
+  assert.ok(P.has('ian.glb'),'mô hình Lynh');assert.ok(!P.has('ian.vrm'),'ian.vrm đã bỏ');
 });
 
-const listed=['lib/three/0.170.0/build/three.module.min.js','moon.glb','ian.vrm'];
+const listed=['lib/three/0.170.0/build/three.module.min.js','moon.glb','ian.glb'];
 async function withList(s){
   const ca=await s.caches.open('pik-v2');
   await ca.put(new Request(ORIGIN+'/tai-nguyen.json'),basic(JSON.stringify({tep:listed.map(p=>[p,1])})));
