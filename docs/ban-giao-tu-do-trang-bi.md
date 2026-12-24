@@ -30,20 +30,19 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - Tủ đồ, thẻ Vật phẩm: vợt và giày đang có quyền chọn được cùng chỗ với món vốn có, như vệt bóng. Ô bên nhân vật hiện món đang có tác dụng. Chọn món vốn có thì món Cửa hàng cùng ô được tháo.
 - Giải Khó: máy mang cùng số món tăng chỉ số như người chơi, nay đếm cả món Cửa hàng đang mang.
 
-### Hình trang bị một kiểu
+### Hình món, không bệ (Trung 24/12)
 
-- 28 món vốn có dùng hình mới `site/items/<mã>.webp` 459 × 348, cùng nền kem, bệ tròn, góc nghiêng và cỡ với vợt, giày trong site/shop/03-vot-giay.png. Giày bám sân đủ đôi. Vẽ lại Bóng phát sáng, Băng cẳng tay theo cùng kiểu.
-- Dựng lại bằng `python3 scripts/tu-do/dung-hinh-trang-bi.py [mã]`. Ảnh nguồn nền trong đã chuyển sang mau/trang-bi/. Món mới: thêm ảnh nguồn, thêm một dòng trong `tat_ca()`, chạy lại rồi `node scripts/tai-nguyen.mjs`.
-- `paintItem` trong site/shop-art.mjs vẽ hình ở Cửa hàng, `itemArt` trong site/tu-do-chung.mjs ở Tủ đồ. Gói tải ngoại tuyến giảm từ 54,8 xuống 50,1 MB.
+- Mọi thẻ món trong Cửa hàng, Tủ đồ và ô bên nhân vật dùng chung `site/items/o/<mã>.webp`: chỉ món đồ, nền trong, đặt giữa khung kem (`paintItem` trong site/shop-art.mjs). Đã bỏ bệ trắng ở tất cả, kể cả Hiệu ứng, động tác và sticker.
+- Dựng lại bằng `python3 scripts/tu-do/dung-hinh-o.py`. Nguồn ở mau/trang-bi, mau/bo-basic, mau/o-do, mau/cua-hang. Món mới bắt buộc có hình ở đây, `kiem-mang-do.mjs` báo nếu thiếu.
+- `site/items/vot-*.webp` chỉ còn dùng làm mặt vợt trên tranh nhân vật (`dung-hinh-trang-bi.py`). Hai bảng tranh có bệ chuyển từ site/shop sang mau/cua-hang.
+- Bộ Basic: áo ngắn của Moon tách khỏi quần một khe nhỏ. Nhân vật mới cần thêm một ảnh nguồn ở mau/bo-basic/.
 - Khung thử luôn là nhân vật, món nào cũng hiện lên người (xem mục dưới). Hình trong trận 3D không đổi.
-
-- Bộ Basic của chín nhân vật chỉ còn quần áo: `site/items/bo-basic-<mã>.webp`. Tách từ tranh từng người, Gemini vẽ lại nét, đặt lên bệ bằng `scripts/tu-do/dung-bo-basic.py`, nguồn ở mau/bo-basic/. Áo ngắn của Moon tách khỏi quần một khe nhỏ (Trung 24/12). Nhân vật mới cần thêm một ảnh nguồn.
 
 ### Ô bên nhân vật
 
 - Ô Áo hiện bộ quần áo đang mặc ở Ngoại hình, kể cả Bộ Basic. Bấm vào mở phần Bộ đồ. Bộ mới thêm vào danh mục (nhóm Trang phục) tự hiện, không cần sửa ô.
 - Tên ô có hàng riêng ở đáy, không đè lên hình.
-- Trong ô chỉ có món đồ, nền trong, không bệ: `site/items/o/<mã>.webp`, dựng bằng `scripts/tu-do/dung-hinh-o.py`. Món mới chưa có tệp ở đây thì ô tự dùng hình có bệ (`TD.oArt`).
+- Hình trong ô cùng tệp với thẻ món (`TD.oArt`).
 
 ### Món nào cũng hiện trên nhân vật (PR #256)
 
@@ -53,7 +52,7 @@ Trung yêu cầu 24/12: thử ở Cửa hàng hay đeo ở Tủ đồ thì nhân
 - **Sáu bộ quần áo**: `site/full/bo/<nhân vật>-<bộ>.webp`, dựng bằng `scripts/tu-do/dung-bo-do.py`, họa tiết theo đúng hình món, giữ nếp gấp và bóng của tranh gốc. Các bộ khác (danh mục 69 món) vẫn tô bằng portrait-kit.mjs.
 - **Bóng và vệt bóng**: nảy phía trên vợt; Mr.Pick cầm sẵn bóng nên thay quả trong tay.
 - **Giày bám sân, Giày gạch bông**: tô lại cho sát hình món. **Vợt gỗ** nay cũng hiện trên tay, trước đây nhân vật cầm vợt riêng dù ô ghi Vợt gỗ. **Vợt Lá dừa** đổi sang nền bạc hà như hình món.
-- Nhân vật mới: thêm mốc đo vào `NGUOI` (dung-do-deo.py) và `D` (dung-bo-do.py), chạy lại hai công cụ rồi `node scripts/tai-nguyen.mjs`. Thứ tự chạy khi đổi hình món: dung-hinh-trang-bi.py → dung-hinh-o.py → dung-do-deo.py.
+- Nhân vật mới: thêm mốc đo vào `NGUOI` (dung-do-deo.py) và `D` (dung-bo-do.py), chạy lại hai công cụ rồi `node scripts/tai-nguyen.mjs`. Đổi hình bóng thì chạy dung-hinh-o.py rồi dung-do-deo.py.
 - Kiểm bằng `scripts/tu-do/kiem-mang-do.mjs`: mỗi món phải đổi hình cả chín người, không thiếu tệp nào.
 
 ### Ba món thiết kế lại, bỏ Áo đội (PR #256)

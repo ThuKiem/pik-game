@@ -134,9 +134,9 @@ async function trangBi() {
     R.check(`${n}: khung ảnh vợt cùng cỡ, chọn món khác không nhảy hàng`, JSON.stringify(k1) === JSON.stringify(k2) && new Set(k1.map(k => k[2])).size === 1, [k1, k2]);
     const cat = await the('vot-dai-ngan-ha').locator('.art > i').evaluate(e => { const r = e.getBoundingClientRect(), c = e.parentNode.getBoundingClientRect(); return { tiLe: r.width / r.height, lot: r.width <= c.width + 1 && r.height <= c.height + 1 }; });
     R.check(`${n}: ảnh vợt giữ tỉ lệ cắt`, Math.abs(cat.tiLe - 1.32) < .03 && cat.lot, cat);
-    // Món vốn có dùng cùng kiểu hình với món danh mục: cùng cỡ, cùng tỉ lệ khung.
-    const hinh = await page.evaluate(() => Promise.all(window.__pik.items.ITEMS.map(async i => { const m = new Image(); m.src = 'items/' + i.id + '.webp'; try { await m.decode(); return m.naturalWidth === 459 && m.naturalHeight === 348 ? '' : i.id; } catch { return i.id; } })));
-    R.check(`${n}: mọi món vốn có đều có hình cùng khung với món danh mục`, !hinh.some(Boolean), hinh.filter(Boolean));
+    // Mọi món dùng chung một kiểu hình: nền trong, không bệ, từ items/o.
+    const hinh = await page.evaluate(() => Promise.all(window.__pik.items.ITEMS.map(async i => { const m = new Image(); m.src = 'items/o/' + i.id + '.webp'; try { await m.decode(); return ''; } catch { return i.id; } })));
+    R.check(`${n}: mọi món vốn có đều có hình không bệ`, !hinh.some(Boolean), hinh.filter(Boolean));
     await loai('Giày'); const canh = await f.locator('#grid .item .art > i').evaluateAll(a => a.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), !!getComputedStyle(e).backgroundImage.match(/url/)].join(); }));
     R.check(`${n}: Giày bám sân và bốn đôi còn lại cùng cỡ hình`, canh.length === 5 && new Set(canh).size === 1, canh);
     await the('giay-bam').click(); await f.locator('#fitArt[aria-label]').waitFor(); R.check(`${n}: thử giày vốn có ngay trên nhân vật`, await f.locator('#fitArt').isVisible() && await f.locator('#untry').isVisible());

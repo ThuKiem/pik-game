@@ -1,4 +1,4 @@
-"""Sáu bộ quần áo của Cửa hàng mặc trên tranh chín nhân vật, họa tiết theo đúng hình món (site/shop/02-trang-phuc.png).
+"""Sáu bộ quần áo của Cửa hàng mặc trên tranh chín nhân vật, họa tiết theo đúng hình món (mau/cua-hang/02-trang-phuc.png).
 Giữ nguyên nét vẽ, nếp gấp, bóng của tranh gốc; chỉ thay vải. Nguồn: site/full/<mã>.webp và mặt nạ <mã>-m.png.
 Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên. Dùng: python3 scripts/tu-do/dung-bo-do.py [mã ...]
 """

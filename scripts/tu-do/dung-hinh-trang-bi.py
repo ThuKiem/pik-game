@@ -1,6 +1,7 @@
-"""Dựng hình các món Trang bị vốn có theo đúng kiểu vợt, giày của Cửa hàng (site/shop/03-vot-giay.png):
+"""Dựng hình các món Trang bị vốn có theo đúng kiểu vợt, giày của Cửa hàng (mau/cua-hang/03-vot-giay.png):
 nền kem, bệ tròn, bóng đổ mềm, vợt nghiêng 28 độ, giày đủ đôi mũi quay trái.
 Nguồn: mau/trang-bi/*.png (nền trong). Ra: site/items/<mã>.webp, 459 x 348 (tỉ lệ 1.32 như ô ảnh Cửa hàng).
+Từ 24/12 thẻ món không còn bệ (dung-hinh-o.py). Tệp này chỉ còn xuất bảy vợt, dùng làm mặt vợt trên tranh nhân vật (portrait-paddle.mjs).
 Dùng: python3 scripts/tu-do/dung-hinh-trang-bi.py [mã ...]   (cần numpy, opencv, pillow)
 """
 import math, sys
@@ -20,7 +21,7 @@ rng = np.random.default_rng(205)
 
 def nen():
     """Ô trống có bệ: lấy bệ thật trong bảng tranh, xóa vợt và bóng của vợt trên mặt bệ."""
-    sheet = np.asarray(Image.open(GOC / 'site/shop/03-vot-giay.png').convert('RGB')).astype(np.float32)
+    sheet = np.asarray(Image.open(GOC / 'mau/cua-hang/03-vot-giay.png').convert('RGB')).astype(np.float32)
     x0, y0 = int(TAM[0] - 153), int(TAM[1] - 116)
     o = sheet[y0:y0 + 248, x0:x0 + 306].copy()
     yy, xx = np.mgrid[0:248, 0:306].astype(np.float32)
@@ -174,4 +175,4 @@ def tat_ca():
 
 if __name__ == '__main__':
     viec = tat_ca()
-    for t in sys.argv[1:] or viec: viec[t]()
+    for t in sys.argv[1:] or [t for t in viec if t.startswith('vot-')]: viec[t]()

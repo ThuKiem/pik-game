@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { launch, openGame, fakeServer, SIZES, KEYS } from './gia-lap.mjs';
 
 const env = await launch();
-// Hình món là nền của khung .art hoặc .wd-art: đọc địa chỉ rồi giải mã để chắc tệp có thật và đúng cỡ chung.
-const hinh = e => { const u = getComputedStyle(e).backgroundImage.match(/url\("?(.+?)"?\)/)[1], i = new Image(); i.src = u; return i.decode().then(() => i.naturalWidth + 'x' + i.naturalHeight); };
+// Hình món là nền của khung .art hoặc .wd-art: đọc địa chỉ rồi giải mã. Trả 'sach' khi hình chỉ có món đồ: từ items/o, bốn góc và mép dưới trong suốt (không còn bệ).
+const hinh = e => { const u = getComputedStyle(e).backgroundImage.match(/url\("?(.+?)"?\)/)[1], i = new Image(); i.src = u; return i.decode().then(() => { const c = document.createElement('canvas'), w = c.width = i.naturalWidth, h = c.height = i.naturalHeight, x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, h - 1, w, 1).data; let n = 0; for (let k = 3; k < d.length; k += 4) n += d[k] > 200; return /\/items\/o\//.test(u) && n < w * .4 && Math.min(w, h) > 80 ? 'sach' : u + ' ' + n + '/' + w; }); };
 try {
   const { page, errs } = await openGame(env, fakeServer(), { uid: null });
   page.setDefaultTimeout(5000);
@@ -37,9 +37,9 @@ try {
   await page.locator('[data-f=the-mau]').click();
   await page.locator('.wd [data-f=slot]').selectOption('all');
   const basic=page.locator('[data-id=bo-basic]');
-  assert.equal(await basic.locator('.wd-art').evaluate(hinh),'459x348');
+  assert.equal(await basic.locator('.wd-art').evaluate(hinh),'sach');
   assert.equal(await basic.locator('img').count(),0); // chỉ quần áo, không có hình người
-  for(const k of KEYS)assert.equal(await page.evaluate(async k=>{const i=new Image();i.src='items/bo-basic-'+k+'.webp';await i.decode();return i.naturalWidth},k),459,k);
+  for(const k of KEYS)assert.equal(await page.evaluate(async k=>{const i=new Image();i.src='items/o/bo-basic-'+k+'.webp';await i.decode();return i.naturalHeight>150},k),true,k);
   assert.equal(await basic.getAttribute('aria-pressed'),'true');
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
@@ -88,7 +88,7 @@ try {
   assert.equal(await shop.locator('#grid [data-id$="-basic"]').count(),0);
   for(const kit of ['song','sao','set','lua'])for(const part of ['bang','vo','kinh']){
    const item=shop.locator('[data-id='+part+'-'+kit+']');
-   assert.equal(await item.locator('.art i').evaluate(hinh),'459x348');
+   assert.equal(await item.locator('.art i').evaluate(hinh),'sach');
   }
   await shop.locator('#fitArt').waitFor({state:'visible'});
   for(const width of [320,390,430,768,1366,390]){

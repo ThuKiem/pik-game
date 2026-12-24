@@ -13,9 +13,9 @@ try {
       const goc = await ve(k, {});
       for (const [id, o] of mon) { const a = await ve(k, { [o]: id }); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - goc[i]) + Math.abs(a[i + 1] - goc[i + 1]) + Math.abs(a[i + 2] - goc[i + 2]) + Math.abs(a[i + 3] - goc[i + 3]) > 40) n++; ra.push([k, id, n]); }
     }
-    // hình trong ô: mọi món và Bộ Basic của chín người
+    // hình không bệ: mọi món đang bày và Bộ Basic của chín người
     const thieu = [];
-    for (const id of [...mon.filter(m => ['bo', 'vot', 'giay', 'vet', 'bong', 'tay', 'vo', 'kinh'].includes(m[1])).map(m => m[0]), ...KEYS.map(k => 'bo-basic-' + k)]) { const i = new Image(); i.src = '/items/o/' + id + '.webp'; await i.decode().catch(() => thieu.push(id)); }
+    for (const id of [...mon.map(m => m[0]), ...KEYS.map(k => 'bo-basic-' + k)]) { const i = new Image(); i.src = '/items/o/' + id + '.webp'; await i.decode().catch(() => thieu.push(id)); }
     return { ra, thieu, so: mon.length };
   }, KEYS);
   assert.deepEqual(kq.thieu, [], 'thiếu hình trong ô');

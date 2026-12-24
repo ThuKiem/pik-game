@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { chia } from '../scripts/dong-goi.mjs';
 const { giu, bo } = chia(), co = new Set(giu);
 test('giữ đủ Cửa hàng, thử đồ, tám nhân vật, danh sách offline', () => {
-  for (const f of ['index.html', 'tai-nguyen.json', 'shop/index.html', 'shop/try-on.mjs', 'shop/02-trang-phuc.png', 'shop/03-vot-giay.png', 'shop/04-hieu-ung.png', 'shop-api.mjs', 'shop-catalog.mjs', 'rewards/index.html',
+  for (const f of ['index.html', 'tai-nguyen.json', 'shop/index.html', 'shop/try-on.mjs', 'items/o/bo-cipu.webp', 'items/o/vot-carbon.webp', 'shop/04-hieu-ung.png', 'shop-api.mjs', 'shop-catalog.mjs', 'rewards/index.html',
     'ian.glb', 'moon.glb', 'truu.glb', 'lyn.glb', 'su.glb', 'kens.glb', 'minh.glb', 'lan.glb']) assert.ok(co.has(f), f);
   for (const [f] of JSON.parse(fs.readFileSync('site/tai-nguyen.json', 'utf8')).tep) assert.ok(f === './' || co.has(f), 'gói thiếu tệp offline ' + f);
 });

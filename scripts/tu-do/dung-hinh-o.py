@@ -1,8 +1,7 @@
-"""Hình nhỏ cho các ô bên nhân vật trong Tủ đồ: chỉ vật phẩm, nền trong, không bệ, không bóng đổ.
-Ra: site/items/o/<mã>.webp (tối đa 240 x 200). Chạy sau dung-hinh-trang-bi.py và dung-bo-basic.py:
-  python3 scripts/tu-do/dung-hinh-o.py
-Nguồn: món vốn có dựng lại từ mau/trang-bi, Bộ Basic từ mau/bo-basic, giày và vệt bóng của Cửa hàng từ mau/o-do, quần áo và vợt thuê cắt từ bảng tranh site/shop/0*.png.
-Món mới chưa có hình ở đây thì ô tự dùng hình có bệ.
+"""Hình của mọi món trong Cửa hàng, Tủ đồ và ô bên nhân vật: chỉ món đồ, nền trong, không bệ, không bóng đổ.
+Ra: site/items/o/<mã>.webp (tối đa 330 x 270), shop-art.mjs đặt vào giữa khung kem. Dùng: python3 scripts/tu-do/dung-hinh-o.py
+Nguồn: món vốn có dựng từ mau/trang-bi, Bộ Basic từ mau/bo-basic, giày và vệt bóng từ mau/o-do, quần áo và vợt thuê cắt từ
+bảng tranh mau/cua-hang, Pock!, động tác và sticker từ site/shop/mon-4.webp, mon-5.webp. Món mới phải có hình ở đây.
 """
 import importlib, sys
 from pathlib import Path
@@ -17,7 +16,7 @@ RA = T.RA / 'o'
 def luu(ma, c, al):
     ys, xs = np.where(al > .04); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     im = np.dstack([np.clip(c, 0, 255), al * 255])[y0:y1, x0:x1]
-    im = Image.fromarray(np.clip(im + .5, 0, 255).astype(np.uint8)); im.thumbnail((240, 200), Image.LANCZOS)
+    im = Image.fromarray(np.clip(im + .5, 0, 255).astype(np.uint8)); im.thumbnail((330, 270), Image.LANCZOS)
     im.save(RA / f'{ma}.webp', quality=88, method=6)
 
 
@@ -60,7 +59,7 @@ def cat(o, sang=150):
 
 
 def o_tranh(tep, x, y, h, w=None):
-    s = np.asarray(Image.open(T.GOC / 'site/shop' / tep).convert('RGB')).astype(np.float32); w = w or h * 1.32
+    s = np.asarray(Image.open(T.GOC / 'mau/cua-hang' / tep).convert('RGB')).astype(np.float32); w = w or h * 1.32
     return s[max(0, int(y - h / 2)):int(y + h / 2), max(0, int(x - w / 2)):int(x + w / 2)]
 
 
@@ -72,8 +71,15 @@ def danh_muc():
         luu(ma, *cat(o_tranh('03-vot-giay.png', [251, 532, 813, 1094][i % 4], [163, 403][i // 4], [232, 228][i // 4], 262)))
 
 
+def dong_tac():
+    # ô 256 x 256 trong bảng nền trong, cùng thứ tự với effects, poses của site/portrait-205.mjs
+    o = [('mon-4.webp', 3, 'pock')] + [('mon-5.webp', i, m) for i, m in enumerate('an-mung-xoay-vot an-mung-nhay-cang giao-bong-tung-cao intro-buoc-ra-san sticker-bieu-cam-6-nhan-vat sticker-cau-cua-mieng-san-pickleball'.split())]
+    for tep, i, ma in o:
+        a = np.asarray(Image.open(T.GOC / 'site/shop' / tep).convert('RGBA').crop((i % 4 * 256, i // 4 * 256, i % 4 * 256 + 256, i // 4 * 256 + 256))).astype(np.float32); luu(ma, a[..., :3], a[..., 3] / 255)
+
+
 if __name__ == '__main__':
-    RA.mkdir(exist_ok=True); danh_muc()
+    RA.mkdir(exist_ok=True); danh_muc(); dong_tac()
     # Bộ Basic, bốn đôi giày và ba vệt bóng của Cửa hàng có tranh nền trong riêng
     for thu_muc, dau in (('bo-basic', 'bo-basic-'), ('o-do', '')):
         for p in (T.GOC / 'mau' / thu_muc).glob('*.png'):

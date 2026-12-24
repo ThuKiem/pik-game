@@ -27,7 +27,7 @@ BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang
 VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12}
 KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5)}
 # tâm và bán kính quả bóng trong site/items/o, góc xoay để vệt sáng hướng lên
-BONG = {'bong-sang': ((91, 97), 54.5, 0), 'vet-sao-bang': ((58, 139), 46, -52), 'vet-lua': ((62, 138), 48, -48), 'vet-phao-hoa': ((46, 143), 45, -56)}
+BONG = {'bong-sang': ((113, 121), 67.9, 0), 'vet-sao-bang': ((79.5, 190.5), 63, -52), 'vet-lua': ((83.6, 186.3), 64.8, -48), 'vet-phao-hoa': ((63.2, 196.6), 61.9, -56)}
 VIEN = np.array([38, 32, 44], np.float32)
 
 
