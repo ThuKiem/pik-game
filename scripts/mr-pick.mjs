@@ -1,4 +1,7 @@
 // Chỉ biến đổi bản trả về localhost, không sửa game phát hành.
+// Từ v.246 Mr.Pick có mô hình thật và chiêu Soft Reset nằm trong game (mức 20). Script chỉ còn gắn bộ đếm, không nạp bản sao Minh nữa.
+// Dữ liệu mr-pick*.jsonl trước đó chạy với bản sao Minh; muốn chạy lại đúng lịch cũ thì lấy script ở commit 202cc77.
+// Đo lại với mô hình thật: THAT=1 PICK=D-20 OUT=<tệp>.jsonl (seed 110000), thêm FULL=1 để chạy đủ hoạt ảnh.
 import {readFileSync,appendFileSync,existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
@@ -38,6 +41,11 @@ if(env.FRESH){
  for(const [x,b] of ids.entries())for(let i=0;i<52;i++)
   pair(i<28?'double':'verify','D',20,'mrpick',b,i,60000+x*100+i,i<28);
 }
+if(env.THAT){
+ if(env.PICK!=='D-20'||env.FRESH||env.CHECK||!env.OUT)throw Error('THAT cần PICK=D-20 và OUT riêng');
+ jobs.length=0;const n=+env.THAT>1?+env.THAT:20;
+ for(let i=0;i<n;i++)for(const [x,b] of ids.entries())pair(i%2?'double':'verify','D',20,'mrpick',b,i>>1,110000+x*100+i,!!(i%2));
+}
 if(env.CHECK){
  if(!env.FULL||!env.PICK||!env.OUT||env.OUT.includes('docs/mr-pick.jsonl'))throw Error('CHECK cần FULL, PICK và OUT riêng');
  const subset=jobs.filter(j=>j.stage==='verify'&&j.seed%100===20+ids.indexOf(j.me==='mrpick'?j.ai:j.me)%4);
@@ -75,20 +83,12 @@ if(!pending.length)process.exit(0);
 let html=readFileSync(root+'index.html','utf8');
 function edit(a,b){if(html.split(a).length!==2)throw Error(a);html=html.replace(a,()=>b)}
 edit("import {CH,TRAIT} from './nhan-vat.mjs';",`import {CH,TRAIT} from './nhan-vat.mjs';
-CH.mrpick={...CH.minh,name:'Mr.Pick',age:'52 tuổi',h:1.71};
-TRAIT.mrpick={...TRAIT.minh,sp:'softreset',spName:'Soft Reset'};
-let mpLog,mpLevel=0,mpSide,mpUsed=false,mpAttack=false;
+let mpLog,mpSide,mpUsed=false,mpAttack=false;
 function mpFast(B){return ['drive','smash'].includes(B.shot?.kind)||B.special==='speedup'}`);
-edit("else if(sp==='lowdink'&&r<.7)","else if(sp==='softreset'&&mpLevel&&mpFast(B)&&r<.7)intent='giu';else if(sp==='lowdink'&&r<.7)");
 edit("let special=null;",`let special=null;
  if(mpLog&&!serve&&A.C.key==='mrpick'&&mpFast(B)){mpLog.returns++;
  if(A.spReady&&intent==='giu')mpLog.chances++}`);
-edit("if(sp==='thunder'&&(kind==='drive'",`if(sp==='softreset'&&mpLevel&&mpFast(B)&&intent==='giu'&&!lunge&&!dive&&['dink','drop'].includes(kind)){
- special=sp;const reduction=mpLevel/100;
- tx=clamp(tx*(1-reduction),-W/2+.6,W/2-.6);tz=o*K*(.65-reduction*.4);
- T=Math.min(1.25,T/(1-reduction));w=-22;clr=.08;
- mpLog.activations++;mpUsed=true;
- }else if(sp==='thunder'&&(kind==='drive'`);
+edit("{special=sp;tx=clamp(tx*.8,","{special=sp;if(mpLog){mpLog.activations++;mpUsed=true}tx=clamp(tx*.8,");
 edit("B.special=special;B.tHit",`if(mpLog&&A.idx!==mpSide&&['drive','smash'].includes(kind)){mpLog.attacks++;mpAttack=true}
  B.special=special;B.tHit`);
 edit("fire('point',w,why);dlog",`if(mpLog){mpLog.points[w]++;
@@ -99,7 +99,7 @@ edit("fire('point',w,why);dlog",`if(mpLog){mpLog.points[w]++;
 edit('window.__pik.sim=async o=>{',`window.__pik.sim=async o=>{
  const [reach,speed,power,win]=o.params;
  Object.assign(TRAIT.mrpick,{reach,speed,power,win});
- mpSide=o.me==='mrpick'?0:1;mpLevel=o.level;mpUsed=mpAttack=false;
+ mpSide=o.me==='mrpick'?0:1;if(o.level!==20)throw Error('Soft Reset trong game chỉ có mức 20');mpUsed=mpAttack=false;
  mpLog={points:[0,0],returns:0,chances:0,activations:0,resetRallies:0,resetWins:0,attacks:0,underPressure:0,saved:0};`);
 edit('return{score:score.slice(),over:state===', 'return{...mpLog,score:score.slice(),over:state===');
 edit('(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log(\'DBG\'', "window.mpReady=true;console.log('DBG'");
@@ -109,7 +109,7 @@ if(env.LOCKER)edit('await startMatch();const t0=now;',`await startMatch();
  mpLog.shift=P.T.shift;const t0=now;`);
 if(!env.FULL){
  // Chỉ cập nhật tư thế tại tiếp xúc và nhả bóng. Giữ nhịp di chuyển, va chạm, vật lý 60 Hz.
- edit('A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.vrm)vrmTick(A,dt);else if(A.C.dau)dauTick(A,dt)',`A.mixer.update(dt);
+ edit('A.mixer.update(dt);sync(A);postIK(A);postIK2(A);if(A.C.dau)dauTick(A,dt)',`A.mixer.update(dt);
  if((A.swing&&!A.swing.done&&A.cur.time>=data.clips[A.swing.n].hit)||(A.srv?.started&&!A.srv.hit&&A.srv.t>=A.srv.tc-A.srv.drop-dt*2)){sync(A);postIK(A);postIK2(A)}`);
  edit('stepKitchen();stepCues();stepHudExtras();stepBallFx();stepStandDot();stepMeRing();','');
  edit("update(1/60);stepCam(1/60);if(state==='over')","update(1/60);if(state==='over')");

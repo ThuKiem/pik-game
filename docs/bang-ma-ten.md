@@ -12,5 +12,6 @@ Mã là ID dùng trong mã nguồn, tên tệp và dữ liệu đã lưu của n
 | `kens` | Hưng | `kens.glb` | Rocket Drive |
 | `minh` | Minh | `minh.glb` | Iron Wall |
 | `lan` | Lan | `lan.glb` | Ernie |
+| `mrpick` | Mr.Pick | `mrpick.glb` | Soft Reset |
 
 Cú giao: `giu` Giao sâu, `tan` Giao mạnh, `bat` Giao góc.

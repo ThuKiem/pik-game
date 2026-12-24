@@ -131,7 +131,7 @@ export function homeSlotModel({
 export function resolveRosterAfterMeChange(orig = {}, nextMe = DEFAULT_CHAR, charKeys = [], isDoubles = false) {
   const keys = Array.isArray(charKeys) && charKeys.length
     ? charKeys
-    : ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan'];
+    : ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'];
   const me = keys.includes(nextMe) ? nextMe : (orig.me || keys[0]);
   const fallbackPool = [];
   if (orig.me && orig.me !== me && keys.includes(orig.me)) fallbackPool.push(orig.me);
