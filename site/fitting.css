@@ -367,6 +367,21 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker .wd-phu{font-size:11.5px;line-height:1.24;color:#b7cee8;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 #locker .wd-cost+.wd-phu{display:inline}
 #locker .wd-say:has(.wd-cost+.wd-phu) .wd-cost{display:inline;margin-right:8px}
+/* Nút tích Hiện ngoài sảnh: ô lớn bên trái thanh, tên ở trên, đang mặc gì ở dưới */
+#locker.sp-sub .lk-hero .wd-bar:has(.wd-tich){padding-left:6px}
+#locker .wd-bar button.wd-tich{flex:1 1 0;min-width:0;justify-content:flex-start;gap:10px;padding:0 10px;text-align:left}
+#locker .wd-tich i{box-sizing:border-box;flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid #9fb6d6;border-radius:7px;background:#0b1a33}
+#locker .wd-bar .wd-tich svg{display:none;width:16px;height:16px;stroke:#0d1c33;stroke-width:3.4}
+#locker .wd-tich[aria-checked=true] i{border-color:#c5ff3e;background:#c5ff3e}
+#locker .wd-bar .wd-tich[aria-checked=true] svg{display:block}
+#locker .wd-bar .wd-tich span{display:block;min-width:0;max-height:42px;overflow:hidden}
+#locker .wd-tich b{display:block;font-size:14px;font-weight:800;line-height:1.15}
+#locker .wd-tich small{display:block;margin-top:1px;overflow:hidden;color:#b7cee8;font-size:11.5px;font-weight:600;line-height:1.24;text-overflow:ellipsis;white-space:nowrap}
+@container (max-width:330px){
+ #locker .wd-bar button.wd-tich{gap:7px;padding:0 7px}
+ #locker .wd-tich b{font-size:12.5px}
+ #locker .wd-tich small{font-size:11px}
+}
 #locker .wd-bar button.tron{padding:0;width:44px}
 #locker .wd-bar button.tron span{display:none}
 /* Thẻ món: hình trên nền kem, tên, chỉ số, trạng thái */

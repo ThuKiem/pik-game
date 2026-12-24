@@ -3,6 +3,7 @@ Giữ nguyên nét vẽ, nếp gấp, bóng của tranh gốc; chỉ thay vải.
 Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên. Dùng: python3 scripts/tu-do/dung-bo-do.py [mã ...]
 """
 import math, sys
+from itertools import combinations
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
@@ -257,19 +258,104 @@ def vot_la_dua():
     Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(GOC / 'site/items/vot-la-dua.webp', quality=90, method=6)
 
 
+# ===== Bóng vải và nét viền (Trung 24/12: sảnh hiện nhân vật rất rõ nên phải thật nét) =====
+# Tách tranh gốc thành bóng s × màu vải: s là một trường liên tục, không vá, không đứt ở chỗ sọc hay hình in cũ. Rìa giáp nền trống luôn có nét viền liền.
+MAUGOC={ # màu vải gốc của áo: mỗi điểm ảnh = bóng × pha trộn các màu này
+ 'moon':[(251,214,92),(232,122,84)],'truu':[(141,58,73),(246,243,246)],'lyn':[(252,251,247),(160,226,203)],'su':[(245,138,71),(253,250,240)],
+ 'kens':[(243,244,243),(66,140,205)],'minh':[(124,143,93),(240,240,235)],'lan':[(250,126,120),(140,80,190),(247,244,250)],'mrpick':[(29,105,103),(240,242,242)],'ian':[(246,244,242),(50,54,72)]}
+MAUQUAN={'ian':[(50,54,72),(245,245,250)],'kens':[(55,63,83),(245,245,250)]}
+def tach(rgb,mau,tran=9):
+    """Bóng s sao cho màu = s × (pha trộn không âm của các màu vải)."""
+    P=rgb.reshape(-1,3).astype(np.float64);best=np.full(len(P),1e18);S=np.zeros(len(P))
+    for n in (1,2):
+        for bo in combinations(mau,n):
+            M=np.array(bo,float).T;x=np.linalg.lstsq(M,P.T,rcond=None)[0];ok=(x>=-1e-6).all(0)&((x.sum(0)<tran)|(n==1))
+            e=((M@x-P.T)**2).sum(0)+(0 if n==1 else 4);d=ok&(e<best);best[d]=e[d];S[d]=x.sum(0)[d]
+    return S.reshape(rgb.shape[:2]).astype(np.float32)
+def e(n):return cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
+def cach(mang):
+    """Khoảng cách tới mép ngoài của mảng, mép đã làm trơn, đo ở lưới gấp bốn để nét không bậc thang."""
+    n=4;h,w=mang.shape;to=cv2.resize(mang.astype(np.float32),(w*n,h*n),interpolation=cv2.INTER_CUBIC);to=cv2.GaussianBlur(to,(0,0),1.1*n)>.5
+    return cv2.resize(cv2.distanceTransform(to.astype(np.uint8),cv2.DIST_L2,5)/n,(w,h),interpolation=cv2.INTER_AREA)
+def truong(k,c,m):
+    v,g,b=m[...,0],m[...,1],m[...,2];art=c['art'];duc=art[...,3]>0;out=[];R,G_,B_=[art[...,i] for i in range(3)]
+    da=(R-B_>45)&(R>140)&(R-G_>18)                       # da: không bao giờ phủ vải
+    vung=[(p>0)&duc for p in (c['phu'],c['phuq'])]
+    if k=='ian':                                         # váy: sọc trắng, chữ, nếp trong cũng là vải
+        q=cv2.morphologyEx(vung[1].astype(np.uint8),cv2.MORPH_CLOSE,e(21))>0;vung[1]=q&duc&~vung[0]&~da&(np.mgrid[0:q.shape[0],0:q.shape[1]][0]>505);c=dict(c,phuq=np.where(vung[1],1,0).astype(np.float32))
+        q=cv2.morphologyEx(vung[0].astype(np.uint8),cv2.MORPH_CLOSE,e(9))>0;vung[0]=q&duc&~vung[1]&~da;c['phu']=np.where(vung[0],np.maximum(c['phu'],1*(~((c['phu']>0)&(c['phu']<1)))),0).astype(np.float32)
+    if k=='moon':                                        # viền cam ở cổ, nách: phủ tới sát nét nâu, không lọt đốm đỏ
+        cam=(R>118)&(R-G_>52)&(R-B_>62)&(G_<150)&duc&(cv2.dilate(vung[0].astype(np.uint8),e(5))>0)&~vung[1];vung[0]=vung[0]|cam;c=dict(c,phu=np.where(cam,1,c['phu']).astype(np.float32))
+    U=vung[0]|vung[1];kin=(cv2.morphologyEx(U.astype(np.uint8),cv2.MORPH_CLOSE,e(5))>0)&duc
+    lo=kin&~U&~(da if k not in ('su','moon','lan') else da&False)
+    if k in ('moon','lan','su'):lo&=art[...,:3].mean(-1)<110
+    U2=U|lo;dU=cv2.distanceTransform(U2.astype(np.uint8),cv2.DIST_L2,5)
+    gan_ao=cv2.distanceTransform((~vung[0]).astype(np.uint8),cv2.DIST_L2,3)<=cv2.distanceTransform((~vung[1]).astype(np.uint8),cv2.DIST_L2,3)
+    net_ngoai=cach(duc)                                  # mép giáp nền trống: luôn có nét viền
+    vien_=cv2.findContours(cv2.morphologyEx(U2.astype(np.uint8),cv2.MORPH_CLOSE,e(9)),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0];dac=np.zeros(U2.shape,np.uint8);cv2.drawContours(dac,vien_,-1,1,-1)
+    net_U=cach(dac>0)
+    muc_ngoai=cv2.dilate(((art[...,:3].mean(-1)<62)&~U2&duc).astype(np.uint8),e(7))>0   # sát mép đã có nét viền sẵn: không kẻ thêm
+    muc_ngoai=cv2.GaussianBlur(muc_ngoai.astype(np.float32),(0,0),1)
+    for i,(ten,phu,bong) in enumerate((('ao',c['phu'],c['bong']),('quan',c['phuq'],c['bongq']))):
+        goc=vung[i]|(lo&(gan_ao if i==0 else ~gan_ao));phu=np.where(lo&goc,1,phu)
+        s=1+np.where(bong<128,.94*(bong-128)/127,(bong-128)/127*.5)
+        if (ten=='ao' and k in MAUGOC) or (ten=='quan' and k=='ian'):
+            s=tach(cv2.bilateralFilter(art[...,:3].astype(np.float32),5,14,1.2),(MAUGOC if ten=='ao' else MAUQUAN)[k],1.03 if k=='ian' else 9);s=np.where(s>1,1+np.minimum(s-1,.3)*.5,s)
+            if k=='moon':cam=cv2.dilate(((R-G_>52)&(G_<150)&(R>118)).astype(np.uint8),e(3))>0;s=np.where(cam,cv2.medianBlur(np.minimum(s,1).astype(np.float32),5),s)
+            if k=='ian':
+                s=np.minimum(s,1);lum=art[...,:3].mean(-1)
+                vet=((lum<100)&(B_-R>9)) if ten=='ao' else (lum>120)      # áo trắng: viền, chữ xanh đen. Váy xanh đen: sọc, chữ trắng.
+                vet=cv2.morphologyEx((vet&goc).astype(np.uint8),cv2.MORPH_OPEN,np.ones((2,2),np.uint8));in_=(cv2.dilate(vet,e(9))>0)&(net_U>3.2)
+                t=np.where(goc,s,1).astype(np.float32);dong=np.minimum(1,cv2.GaussianBlur(cv2.morphologyEx(t,cv2.MORPH_CLOSE,e(11)),(0,0),1.3))
+                kv=in_&(dong-s<(.62 if ten=='ao' else .5));n,nh,st,_=cv2.connectedComponentsWithStats((in_&(t<.9)).astype(np.uint8),connectivity=8);kv|=cv2.dilate((np.isin(nh,[q for q in range(1,n) if st[q,4]<60])&in_).astype(np.uint8),e(3))>0
+                kv=cv2.GaussianBlur(kv.astype(np.float32),(0,0),.8);s=s*(1-kv)+dong*kv
+                s=cv2.bilateralFilter(s.astype(np.float32),5,.12,1.5)
+            if k in ('minh','mrpick','su'):       # hình in, sọc không có nét viền: xóa dấu mép mảnh còn sót, giữ nét mực đậm
+                r=15 if k=='mrpick' else 13
+                in_=np.isin(v,(42,20)) if k=='mrpick' else v==42
+                in_=cv2.dilate(in_.astype(np.uint8),e(9 if k=='mrpick' else 5))>0
+                s=np.minimum(s,1);t=np.where(goc,s,1).astype(np.float32);dong=cv2.morphologyEx(t,cv2.MORPH_CLOSE,e(r));dong=np.minimum(1,cv2.GaussianBlur(dong,(0,0),1.2))
+                kv=in_&((dong-s<.42)|((dU>5) if k=='mrpick' else False))
+                n,nh,st,_=cv2.connectedComponentsWithStats((in_&(t<.93)).astype(np.uint8),connectivity=8);nho=np.isin(nh,[q for q in range(1,n) if st[q,4]<(320 if k=='minh' else 130)])&(dU>4);kv|=cv2.dilate(nho.astype(np.uint8),e(3))>0
+                kv=cv2.GaussianBlur(kv.astype(np.float32),(0,0),.7);s=s*(1-kv)+dong*kv
+                if k=='mrpick':                  # chỗ con sóng: giữ mảng bóng lớn, bỏ vệt vụn
+                    song=in_&(np.mgrid[0:s.shape[0],0:s.shape[1]][0]>400)&(dU>6);tr=cv2.medianBlur(np.clip(np.where(goc,s,1)*255,0,255).astype(np.uint8),21).astype(np.float32)/255
+                    kv=cv2.GaussianBlur(song.astype(np.float32),(0,0),2.5);s=s*(1-kv)+tr*kv
+                for x0,y0,rx,ry in {'mrpick':[(302,478,44,34)],'minh':[(346,374,34,18)]}.get(k,[]):   # dấu móc sóng, dấu sọc còn mờ
+                    kv=np.zeros(s.shape,np.uint8);cv2.ellipse(kv,(x0,y0),(rx,ry),0,0,360,1,-1);kv=cv2.GaussianBlur(kv.astype(np.float32),(0,0),4);s=s*(1-kv)+np.maximum(s,1)*kv
+        else:
+            s=np.where(lo&goc,np.clip(art[...,:3].mean(-1)/np.median(art[...,:3].mean(-1)[vung[i]&(dU>5)]),0,1),s)
+            s=cv2.bilateralFilter(s.astype(np.float32),9,.10,3)
+        # nét viền ở rìa: phía ngoài nét luôn là mực, không hở vải sáng
+        t=np.where(goc,s,9).astype(np.float32);s=np.where(dU<1.6,cv2.erode(t,e(5)),np.where(dU<2.6,cv2.erode(t,e(3)),s))
+        s=np.where((s<1)&(s>.94),1-(1-s)*np.clip((1-s)/.06,0,1),s) # vệt loang rất nhạt: bỏ
+        muc=np.clip(2.7-net_ngoai+.5,0,1)
+        if ten=='quan' and k not in ('lyn','lan'):muc=np.maximum(muc,np.clip(2.7-net_U+.5,0,1)*(1-muc_ngoai)) # quần tối: nét viền chìm vào vải, kẻ lại theo mép
+        s=s*(1-muc)+np.minimum(s,.09)*muc
+        out.append([s,goc,phu])
+    return out
+def phu_vai(c,P,vai):
+    rgb=np.zeros_like(c['art'][...,:3]);A=np.zeros(rgb.shape[:2],np.float32)
+    for (s,co,phu),vv in zip(P,vai):
+        s=s[...,None];mau=np.where(s<1,vv*s,vv+(s-1)*2*(55+(255-vv)*.56)).clip(0,255)
+        w=(phu*(1-A))[...,None];rgb=np.where(w>0,(rgb*A[...,None]+mau*w)/np.maximum(A[...,None]+w,1e-4),rgb);A=np.maximum(A,phu)
+    return rgb,A
+
+
 def dung(k):
     A = Ao(k); A.ao3 = cv2.resize(A.ao.astype(np.uint8), (A.W * S, A.H * S), interpolation=cv2.INTER_NEAREST) > 0
+    m = np.asarray(Image.open(FULL / f'{k}-m.png').convert('RGBA')).astype(np.float32); c = dict(art=A.art, phu=A.phu, phuq=A.phuq, bong=A.bong, bongq=A.bongq); P = truong(k, c, m)
     for ten, ham in BO.items():
-        ra = A.art[..., :3].copy()
-        for vai, phu, bong in zip(ham(A), (A.phu, A.phuq), (A.bong, A.bongq)):
-            if k == 'ian' and phu is A.phu: d = np.abs(cv2.distanceTransform((~A.vien_co).astype(np.uint8), cv2.DIST_L2, 5) / S - .6); vai = to(vai, vai * .3, mem(np.where(A.co > 7, d, 99), .55) * .8)
-            vai = cv2.resize(vai.astype(np.float32), (A.W, A.H), interpolation=cv2.INTER_AREA); s = ((bong - 128) / 127)[..., None]
-            mau = np.minimum(255, vai + s * np.where(s < 0, vai * .94, 55 + (255 - vai) * .56)); ra += phu[..., None] * (mau - ra)
-        al = np.where((A.phu > 0) | (A.phuq > 0), A.art[..., 3], 0); Image.fromarray(np.clip(np.dstack([ra, al]) + .5, 0, 255).astype(np.uint8)).save(RA / f'{k}-{ten}.webp', quality=90, method=6)
+        o, q = ham(A)
+        if k == 'ian': d = np.abs(cv2.distanceTransform((~A.vien_co).astype(np.uint8), cv2.DIST_L2, 5) / S - .6); o = to(o, o * .3, mem(np.where(A.co > 7, d, 99), .55) * .8)
+        ra, al = phu_vai(c, P, [cv2.resize(x.astype(np.float32), (A.W, A.H), interpolation=cv2.INTER_AREA) for x in (o, q)])
+        # nền trong là độ phủ của vải; portrait-205.mjs đặt chồng bằng source-atop nên mép nhân vật giữ nguyên độ mịn của tranh gốc
+        ra = np.where(al[..., None] > 0, ra, A.art[..., :3]); Image.fromarray(np.clip(np.dstack([ra, al * 255]) + .5, 0, 255).astype(np.uint8)).save(RA / f'{k}-{ten}.webp', quality=94, method=6, use_sharp_yuv=True, exact=True)
     print(k, sum(f.stat().st_size for f in RA.glob(k + '-*')) // 1024, 'KB', flush=True)
 
 
 if __name__ == '__main__':
     RA.mkdir(exist_ok=True)
     if not sys.argv[1:]: vot_la_dua()
-    for k in sys.argv[1:] or D: dung(k)
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(2) as e2: list(e2.map(dung, sys.argv[1:] or list(D)))
