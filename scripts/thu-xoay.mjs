@@ -16,9 +16,13 @@ async function noi(ms = 120000) {
   try { ws?.close(); } catch {} const het = Date.now() + ms;
   while (Date.now() < het) { try {
     const o = kieu === 'apk' ? 'webview_devtools_remote_' + sh('pidof', GOI) : 'chrome_devtools_remote'; adb('forward', 'tcp:9334', 'localabstract:' + o);
-    const t = (await (await fetch('http://127.0.0.1:9334/json', { signal: AbortSignal.timeout(8000) })).json()).find(x => x.type === 'page' && /localhost/.test(x.url)); if (!t) throw 0;
-    ws = new WebSocket(t.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, 'ws://127.0.0.1:9334')); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
-    ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { doi.get(m.id)?.(m); doi.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') loiTrang.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); };
+    const ds = (await (await fetch('http://127.0.0.1:9334/json', { signal: AbortSignal.timeout(8000) })).json()).filter(x => x.type === 'page' && /localhost/.test(x.url)); let duoc = false;
+    for (const t of ds) { // Chrome có thể còn thẻ cũ chạy nền: chỉ nhận thẻ đang hiện
+      ws = new WebSocket(t.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, 'ws://127.0.0.1:9334')); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
+      ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { doi.get(m.id)?.(m); doi.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') loiTrang.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); };
+      if (await Promise.race([js('document.visibilityState').catch(() => ''), ngu(10000)]) === 'visible') { duoc = true; break; } ws.close();
+    }
+    if (!duoc) throw 0;
     await lenh('Runtime.enable'); return; } catch { await ngu(1500); } }
   const thu = f => { try { return f(); } catch (e) { return 'lỗi ' + e.message.split('\n')[0]; } };
   console.log('ổ devtools:', thu(() => sh('cat /proc/net/unix')).split('\n').filter(l => /devtools/.test(l)).join(' ')); console.log('trang:', JSON.stringify(await fetch('http://127.0.0.1:9334/json', { signal: AbortSignal.timeout(5000) }).then(r => r.json()).then(l => l.map(x => [x.type, x.url])).catch(e => e.message)));
@@ -39,7 +43,7 @@ let may;
 if (kieu === 'chrome') {
   const GOC = path.resolve('site'), LOAI = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', wasm: 'application/wasm', glb: 'model/gltf-binary' };
   may = http.createServer((q, r) => { let f = path.join(GOC, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(GOC)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': LOAI[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8099);
-  adb('reverse', 'tcp:8099', 'tcp:8099'); sh('am', 'set-debug-app', '--persistent', GOI); sh(`echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-notifications --remote-allow-origins=*' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
+  adb('reverse', 'tcp:8099', 'tcp:8099'); sh('pm', 'clear', GOI); try { sh('pm', 'grant', GOI, 'android.permission.POST_NOTIFICATIONS'); } catch {} sh('am', 'set-debug-app', '--persistent', GOI); sh(`echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-notifications --remote-allow-origins=*' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
 }
 sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
 const mo = () => { sh('am', 'force-stop', GOI); kieu === 'apk' ? sh('am', 'start', '-W', '-n', GOI + '/.MainActivity') : sh('am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:8099/', '-n', GOI + '/com.google.android.apps.chrome.Main'); };
@@ -56,8 +60,8 @@ try {
     let dat = 0; const day = [truoc.co];
     for (let i = 1; i <= LAN; i++) { const trung = await cham('#bRotateM'); await ngu(3500); const s = await xem(); console.log(ten, 'lần', i, trung ? '' : 'NÚT BỊ CHE', JSON.stringify(s)); if (i < 4) anh(`${tuXoay === '1' ? 'tu-xoay' : 'khoa-xoay'}-${i}`); if (s.ngang !== truoc.ngang && s.hien && s.hud && !s.tamDung) dat++; day.push(s.co); truoc = s; }
     ghi(`${ten}: bấm ${LAN} lần đổi hướng ${LAN} lần, trận không dừng`, dat === LAN, `${dat}/${LAN}: ` + day.join(' → '));
-    // về Sảnh thì trả lại hướng của máy (đang dọc)
-    if (!truoc.ngang) { await cham('#bRotateM'); await ngu(3500); } const VE = `!document.querySelector('#home').hidden`; for (let i = 0; i < 6 && !await js(VE); i++) { await cham('#bBackM'); await cho(`document.querySelector('#bBackM').classList.contains('arm')||` + VE, 2500); if (!await js(VE)) await cham('#bBackM'); await cho(VE, 2500); } await ngu(4000); // nút hỏi lại chỉ chờ 3 giây, máy ảo chậm có thể lỡ nhịp const ve = JSON.parse(await js(`JSON.stringify([!document.querySelector('#home').hidden,innerWidth<innerHeight,!!document.fullscreenElement])`)); console.log('về sảnh', ve, JSON.stringify((await xem()).nk)); ghi(ten + ': thoát trận lúc đang ngang thì Sảnh về dọc', ve[0] && ve[1] && !ve[2], ve.join());
+    // về Sảnh thì trả lại hướng của máy (đang dọc). Nút thoát chỉ chờ lần chạm hai trong 3 giây nên máy ảo chậm có thể lỡ nhịp: thử vài lượt.
+    if (!truoc.ngang) { await cham('#bRotateM'); await ngu(3500); } const VE = `!document.querySelector('#home').hidden`; for (let i = 0; i < 6 && !await js(VE); i++) { await cham('#bBackM'); await cho(`document.querySelector('#bBackM').classList.contains('arm')||` + VE, 2500); if (!await js(VE)) await cham('#bBackM'); await cho(VE, 2500); } await ngu(4000); const ve = JSON.parse(await js(`JSON.stringify([!document.querySelector('#home').hidden,innerWidth<innerHeight,!!document.fullscreenElement])`)); console.log('về sảnh', ve, JSON.stringify((await xem()).nk)); ghi(ten + ': thoát trận lúc đang ngang thì Sảnh về dọc', ve[0] && ve[1] && !ve[2], ve.join());
   }
 } catch (e) { ghi('Chạy hết kịch bản', false, e.message); }
 ghi('Không lỗi trang', !loiTrang.length, [...new Set(loiTrang)].slice(0, 3).join(' · '));
