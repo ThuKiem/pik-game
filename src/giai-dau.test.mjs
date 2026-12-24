@@ -6,11 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const TEP = path.resolve(process.env.GD_GOC || new URL('../site/index.html', import.meta.url).pathname);
-const HTML = fs.readFileSync(TEP, 'utf8');
-const CSS = fs.readFileSync(path.join(path.dirname(TEP), 'sport-man-con.css'), 'utf8');
+const TEP = path.resolve(process.env.GD_GOC || fileURLToPath(new URL('../site/index.html', import.meta.url)));
+const docTep = f => fs.readFileSync(f, 'utf8').replaceAll('\r\n', '\n'); // Windows lấy tệp về có thể đổi dấu xuống dòng
+const HTML = docTep(TEP);
+const CSS = docTep(path.join(path.dirname(TEP), 'sport-man-con.css'));
 const SANH = await import(pathToFileURL(path.join(path.dirname(TEP), 'sanh-sport.mjs')));
 
 function doan(dau, cuoi) {
