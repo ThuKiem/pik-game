@@ -4,7 +4,7 @@ Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến đ
 
 ## Trạng thái hiện tại (Claude, 24/12)
 
-Hai yêu cầu Codex bàn giao đã xong, thêm bốn góp ý của Trung trong lúc làm (đồng bộ hình trang bị, nút Đổi cân đối, Bóng phát sáng mặc định, Bộ Basic chỉ có quần áo). Nhánh đã ghép main tới #252 (có Mr.Pick). Tiếp tục trên nhánh **codex/tu-do-trang-bi**, đọc AGENTS.md và xem [bản thử của nhánh](https://codex-tu-do-trang-bi.pik-game.pages.dev/). Chờ Trung quyết định gộp vào main.
+Hai yêu cầu Codex bàn giao đã xong, thêm bốn góp ý của Trung trong lúc làm (đồng bộ hình trang bị, nút Đổi cân đối, Bóng phát sáng mặc định, Bộ Basic chỉ có quần áo). Nhánh đã ghép main tới #252 (có Mr.Pick). Tiếp tục trên nhánh **codex/tu-do-trang-bi**, đọc AGENTS.md và xem [bản thử của nhánh](https://codex-tu-do-trang-bi.pik-game.pages.dev/). Trung đồng ý gộp vào main ngày 24/12.
 
 ### Cửa hàng
 
@@ -13,9 +13,9 @@ Hai yêu cầu Codex bàn giao đã xong, thêm bốn góp ý của Trung trong 
 - Trang bị xếp phụ kiện theo bộ trước, rồi Vợt, Giày, Bóng, Băng tay, Áo.
 - Món không có gói thuê thì nút Đổi rộng hết khung. Vừa thuê 7 ngày không còn ghi "Còn 8 ngày" do đồng hồ máy khách trễ. Đổi món vốn có xong thì số Sao của các món thuê cập nhật ngay.
 
-### Chỉ số mười món (Claude chọn, Trung đổi được trong site/chi-so-do.mjs)
+### Chỉ số mười món (Trung duyệt 24/12, bảng ở site/chi-so-do.mjs)
 
-Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằng món tốt nhất cùng ô mua bằng Sao riêng (Vợt carbon, Giày bám sân), nên thay món dưới không bị thiệt tổng điểm và cũng không hơn. Mười cặp không trùng nhau, giày luôn có Tốc độ, vợt không có Tốc độ. Codex từng đề xuất tổng 1 điểm (0,5 + 0,5), chưa chốt.
+Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằng món tốt nhất cùng ô mua bằng Sao riêng (Vợt carbon, Giày bám sân), nên thay món dưới không bị thiệt tổng điểm và cũng không hơn. Mười cặp không trùng nhau, giày luôn có Tốc độ, vợt không có Tốc độ.
 
 | Món | Chỉ số | Món | Chỉ số |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 
 - Bóng phát sáng là đồ có sẵn: giá 0, không cộng chỉ số (trước đây 10 Sao, Khoảng Chuẩn +1%), không còn bán. Ô Bóng luôn dùng món này khi không chọn vệt bóng, như Vợt gỗ ở ô Vợt, nên mọi trận đều có bóng sáng. Vệt thuê hết hạn thì về Bóng phát sáng.
 - Đã bỏ hẳn Bóng sao (`vet-sao`). Ai đang chọn sẽ về Bóng phát sáng. Vệt Sao băng trong Cửa hàng là món khác, giữ nguyên.
-- Bảng giá máy chủ vẫn còn dòng bong-sang 10 Sao, không ảnh hưởng vì máy khách không bán nữa. Chưa hoàn Sao cho người đã mua, chờ Trung quyết định.
+- Bảng giá máy chủ vẫn còn dòng bong-sang 10 Sao, không ảnh hưởng vì máy khách không bán nữa. Không hoàn Sao cho người đã mua (Trung quyết định 24/12).
 
 ### Kiểm tra đợt này (dữ liệu giả)
 
