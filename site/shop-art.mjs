@@ -1,12 +1,14 @@
 // Hình món trong Cửa hàng và Tủ đồ: một món một tệp nền trong, không bệ (scripts/tu-do/dung-hinh-o.py), nằm giữa khung kem.
 import { catalog } from './shop-catalog.mjs';
+import { seasonCatalog, seasonGifts } from './do-mua.mjs';
 
 export function paintItem(e, id) {
   Object.assign(e.style, { backgroundImage: 'url(' + new URL('./items/o/' + id + '.webp', import.meta.url).href + ')',
     backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundOrigin: 'content-box', boxSizing: 'border-box', padding: '4% 6%' });
 }
-const order = new Map(catalog.map((item, i) => [item.id, i]));
+const order = new Map(catalog.map((item, i) => [item.id, i])), mua = new Set([...seasonCatalog, ...seasonGifts].map(i => i.id));
 export function paintArt(e, id) {
+  if (mua.has(id)) { paintItem(e, id); return true; }
   const n = order.get(id) ?? -1;
   if (n < 0) return false;
   // Danh mục thử 69 món: hình nằm trong sáu bảng mon-<tab>.webp.

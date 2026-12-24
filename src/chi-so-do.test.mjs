@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {seasonCatalog} from '../site/do-mua.mjs';
 import { itemStats, matchStats, lookBonus, lookStats, gearParts, bonusText } from '../site/chi-so-do.mjs';
 import { catalog } from '../site/shop-catalog.mjs';
 import { slotOf } from '../site/wardrobe.mjs';
@@ -16,7 +17,10 @@ test('Không có lợi thế vì quần áo, đấu người, xem máy hoặc đ
 });
 test('Sáu vợt và bốn đôi giày: mỗi món 2 điểm, chia hai chỉ số, không trùng cặp',()=>{
  assert.equal(moved.length,10);
- assert.deepEqual(Object.keys(lookStats).sort(),moved.map(i=>i.id).sort());
+ // hai vợt theo mùa cũng 2 điểm; sáu cặp chỉ số của vợt đã dùng hết nên được trùng cặp với vợt thường
+ const mua=seasonCatalog.filter(i=>slotOf(i.id)==='vot');
+ assert.deepEqual(Object.keys(lookStats).sort(),[...moved,...mua].map(i=>i.id).sort());
+ for(const i of mua)assert.deepEqual(Object.values(lookBonus(i.id,'vot')),[1,1],i.id);
  const pairs=new Set();
  for(const i of moved){
   const st=lookBonus(i.id,slotOf(i.id));

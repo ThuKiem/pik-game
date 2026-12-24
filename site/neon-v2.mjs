@@ -12,7 +12,7 @@ export const fits={
  mrpick:{title:'Áo polo · Short dài',cut:[.486,.85,.325,.488],cuff:[.676,.56]}
 };
 const cache=new WeakMap(), edges=new WeakMap(), inputs={};
-const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-bo-vang','bo-ke-ca-ro','bo-xo-thom','bo-hoang-hon','bo-ao-gio-duong-pho','bo-nha-vo-dich'].map((id,i)=>[id,i]));
+const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-bo-vang','bo-ke-ca-ro','bo-xo-thom','bo-hoang-hon','bo-ao-gio-duong-pho','bo-nha-vo-dich','bo-giang-sinh','bo-nam-moi'].map((id,i)=>[id,i]));
 const uniforms=new WeakMap();
 let sharedLogo;
 export async function prepare(key,src){
@@ -39,6 +39,12 @@ varying vec3 bindPoint;
 float band(float x,float width){
  float aa=max(.0001,fwidth(x)*.52);
  return 1.-smoothstep(width-aa,width+aa,abs(x));
+}
+// Hoa tuyết tám cánh dệt len, ô lưới 15 x 15 (cùng hoa văn với scripts/tu-do/hoa_tiet_mua.py). Ở xa, ô nhỏ hơn điểm ảnh thì nhòe thành một màu cho khỏi nhấp nháy.
+float knitStar(vec2 k,float blur){
+ vec2 g=abs(floor(k)); float b=max(g.x,g.y), s=min(g.x,g.y);
+ float leaf=step(max(1.,b-4.)-.1,s)*step(s,min(3.,b-1.)+.1)*step(b,7.1);
+ return mix(max(leaf,step(b,.1)),.42*step(max(abs(k.x-.5),abs(k.y-.5)),7.5),blur);
 }
 vec3 kit(vec3 base, vec2 uv){
  vec2 coverage=texture2D(clothMask,uv).rg;
@@ -132,6 +138,42 @@ vec3 kit(vec3 base, vec2 uv){
      bottom=mix(vec3(.008,.17,.115),pine,smoothstep(.05,.76,h));
      bottom=mix(bottom,vec3(.275,.847,.522),band(h-.18-.09*side,.047));
      bottom=mix(bottom,ink,smoothstep(.80,.85,h));
+   }else if(collection>12.5){
+     // New Year: midnight cloth, glitter falling from the shoulders, gold binding.
+     trim=vec3(.815,.565,.202); ink=trim;
+     vec3 night=vec3(.0105,.0165,.066);
+     vec2 grain=vec2(p.x+p.z*.7,p.y)*230.;
+     vec2 spot=floor(grain); float dice=fract(sin(dot(spot,vec2(12.9898,78.233)))*43758.5453);
+     float near=1.-smoothstep(.45,1.3,fwidth(grain.y));
+     float dot_=(1.-smoothstep(.22,.46,length(fract(grain)-.5)))*near+.16*(1.-near);
+     vec3 glint=mix(trim,vec3(.93,.95,1.),step(.5,fract(dice*17.)));
+     float fall=smoothstep(.22,.98,t);
+     top=mix(night*1.25,night,fall);
+     top=mix(top,glint,dot_*mix(step(1.-.42*fall*fall,dice),.42*fall*fall,1.-near));
+     top=mix(top,trim,band(t-.035,.02));
+     bottom=mix(night,night*1.3,smoothstep(.1,.9,h));
+     bottom=mix(bottom,glint,dot_*step(.93+.07*smoothstep(.1,.6,h),dice)*near);
+     bottom=mix(bottom,trim,max(band(h-.05,.026),band(h-.135,.010)));
+   }else if(collection>11.5){
+     // Christmas: red knit with a Nordic snowflake belt, fleece on every edge.
+     trim=vec3(.93,.905,.86); ink=trim;
+     vec3 berry=vec3(.597,.030,.040), fir=vec3(.017,.150,.070);
+     float wool=.004*sin(p.x*900.+p.z*700.)+.004*sin(p.x*410.-p.y*530.);
+     vec2 knit=vec2(p.x+sign(p.x)*max(0.,.03-abs(p.z))*.35,p.y-mix(cut.x,cut.y,.40))/.0029;
+     float far=smoothstep(.55,1.5,fwidth(knit.y));
+     float col=mod(knit.x+10.,20.)-10., row=abs(floor(knit.y));
+     float flake=knitStar(vec2(col+.5,knit.y+.5),far);
+     vec2 gem=abs(floor(vec2(mod(knit.x,20.)-9.5,knit.y+.5)));
+     flake=max(flake,(1.-far)*step(gem.x+gem.y,1.1)*step(.9,gem.x+gem.y));
+     float zig=step(abs(row-10.-step(2.,mod(floor(knit.x),4.))),.6);
+     float edge=step(abs(row-13.),.1);
+     float belt=step(abs(knit.y),14.);
+     top=mix(berry*.82,berry,smoothstep(.02,.7,t));
+     top=mix(top,trim,belt*max(flake,max(mix(zig,.5*step(9.,row)*step(row,12.),far),edge*.9)));
+     bottom=mix(fir*.8,fir,smoothstep(.05,.8,h));
+     bottom=mix(bottom,trim*(1.+wool*18.),1.-smoothstep(.10,.125,h+wool*3.));
+     top=mix(top,trim*(1.+wool*18.),junior*smoothstep(.092,.103,a)*band(cuff+wool*.35,.0105));
+     top=mix(top,trim*(1.+wool*18.),smoothstep(.925,.95,t+wool*2.)*(1.-smoothstep(.55,.72,side)));
    }else{
      trim=ivory; ink=pine;
      if(collection<6.5){

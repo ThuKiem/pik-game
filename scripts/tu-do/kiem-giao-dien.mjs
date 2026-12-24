@@ -121,7 +121,8 @@ async function trangBi() {
     let f = await openShop(page); await page.waitForTimeout(500);
     const tab = ten => f.locator('nav button', { hasText: ten }).click(), loai = k => f.locator('#kindSel').selectOption(k), the = id => f.locator(`#grid [data-id="${id}"]`);
     const sao = async () => Number((await f.locator('#bal').innerText()).replace(/\D/g, ''));
-    R.check(`${n}: bốn mục đúng thứ tự`, (await f.locator('nav button').allInnerTexts()).join() === 'Thời trang,Trang bị,Hiệu ứng,Giảm giá', await f.locator('nav button').allInnerTexts());
+    // Theo mùa đứng đầu và chỉ có khi mùa đang mở (kiem-do-mua.mjs kiểm riêng)
+    R.check(`${n}: bốn mục đúng thứ tự`, (await f.locator('nav button').allInnerTexts()).filter((t, i) => i || t !== 'Theo mùa').join() === 'Thời trang,Trang bị,Hiệu ứng,Giảm giá', await f.locator('nav button').allInnerTexts());
     await tab('Thời trang');
     R.check(`${n}: Thời trang chỉ có sáu bộ quần áo`, (await ids(f)).join() === catalog.filter(i => i.group === 'Trang phục').map(i => i.id).join(), await ids(f));
     R.check(`${n}: ô lọc của Thời trang không còn Vợt, Giày`, (await f.locator('#kindSel option').allInnerTexts()).join() === 'Chọn loại,Trang phục');

@@ -24,10 +24,10 @@ NGUOI = {
 }
 BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền
-VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12}
+VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12, 'vo-tuan-loc': 78}
 KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5)}
 # tâm và bán kính quả bóng trong site/items/o, góc xoay để vệt sáng hướng lên
-BONG = {'bong-sang': ((113, 121), 67.9, 0), 'vet-sao-bang': ((79.5, 190.5), 63, -52), 'vet-lua': ((83.6, 186.3), 64.8, -48), 'vet-phao-hoa': ((63.2, 196.6), 61.9, -56)}
+BONG = {'bong-sang': ((113, 121), 67.9, 0), 'vet-sao-bang': ((79.5, 190.5), 63, -52), 'vet-lua': ((83.6, 186.3), 64.8, -48), 'vet-phao-hoa': ((63.2, 196.6), 61.9, -56), 'vet-hoa-giay': ((42.3, 226.4), 47.8, -50)}
 VIEN = np.array([38, 32, 44], np.float32)
 
 

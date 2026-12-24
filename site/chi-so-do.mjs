@@ -14,6 +14,9 @@ export const lookStats = {
   'vot-guong-bac': {power: 1, vreflex: 1},
   'vot-song-dien': {power: 1, reach: 1},
   'vot-dai-ngan-ha': {power: 1, win: 1},
+  // Vợt theo mùa (do-mua.mjs) cũng 2 điểm, để người dùng đồ lễ không bị thiệt so với vợt cùng ô.
+  'vot-keo-gay': {power: 1, reach: 1},
+  'vot-dem-nguoc': {win: 1, vreflex: 1},
   'giay-trang-tinh': {speed: 1, win: 1},
   'giay-de-neon': {speed: 1, power: 1},
   'giay-gach-bong': {speed: 1, reach: 1},
