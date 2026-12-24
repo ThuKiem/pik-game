@@ -19,7 +19,7 @@ Thay mọi phần phân công bên dưới, gồm bảng Neon đêm V2 (b8291a4)
    - Sân Công viên: bỏ khán đài và biển quảng cáo, chỉ còn người chơi đứng xem và người dạo công viên, [#255](https://github.com/ThuKiem/pik-game/pull/255), Trung duyệt gộp 13:14 ngày 24/12. Bản chính v.255 (5413982), gồm cả #254 (Tủ đồ, Cửa hàng).
    - Cử động chín người: thân không đổ quá 13 độ, tay và vợt không xuyên người, hết giật ở động tác lặp, [#258](https://github.com/ThuKiem/pik-game/pull/258), Trung duyệt gộp 14:43 ngày 24/12. Bản chính v.258 (c2f06da), điểm chạm không đổi. Công cụ đo ở `mau/dang-nguoi/`.
    - Xoay màn hình: mọi màn tự xoay theo cách cầm máy, bỏ nút xoay trong trận, công tắc trong Cài đặt, [#260](https://github.com/ThuKiem/pik-game/pull/260), Trung cho gộp 16:08 ngày 24/12. Bản chính v.260 (be9de2f), gộp sau #261 và #262 nên số bản lùi. Mục `android (34, apk)` của máy ảo hỏng ngẫu nhiên khoảng một phần ba số lần, kể cả khi không đọc cảm biến.
-   - Thanh tỷ số trong hơn, viền xanh đỏ hai đội, thanh Hứng khởi vát góc như cánh điểm, [#264](https://github.com/ThuKiem/pik-game/pull/264), nhánh `claude/thanh-ty-so`. Trung duyệt thiết kế 24/12, PR đã mở, mọi kiểm tra tự động đạt, chờ Trung ghi "gộp".
+   - Thanh tỷ số trong hơn, viền xanh đỏ hai đội, thanh Hứng khởi vát góc như cánh điểm, [#264](https://github.com/ThuKiem/pik-game/pull/264), nhánh `claude/thanh-ty-so`. Trung duyệt thiết kế và cho gộp 19:17 ngày 24/12. Bản chính v.264 (f879259).
 3. Đầu Lan bằng gói Pro. Xong: [#257](https://github.com/ThuKiem/pik-game/pull/257), gộp cùng lúc với #258 (ae31a29).
 4. Giảm tải điện thoại, chuyển động mềm hơn, sáu bộ đồ còn lại.
 5. Thử với người thật.
