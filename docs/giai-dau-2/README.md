@@ -37,6 +37,19 @@ Bản cũ để so sánh: [03](preview-03.html) ([ảnh](showcase-03.png)) · [0
 | Mã có chữ I, tên sân và link không có thật, thiếu 15 và 21 điểm, cỡ giải sai theo thể thức | Lấy đúng từ mã nguồn game: bảng chữ của mã, 11 sân, điểm chạm, cỡ giải từng thể thức |
 | Thiếu các tình huống dễ gây cãi nhau | Thêm đối thủ vắng, chờ xác nhận, người trung lập phân xử, tranh chấp quá hạn, mất mạng ở sảnh, giải bị hủy, tái đấu, vòng tròn đang đánh, không có mạng |
 
+### Chỉnh theo góp ý của Trung sáng 25/12: hình hai người bị lệch
+
+![Trước và sau khi cân hình](can-hinh-04.png)
+
+Ảnh nhân vật trong `site/full/` có tay vợt chìa sang trái, nên giữa khung ảnh không phải giữa người. Canh theo khung thì cả hai cùng lệch sang phải: trên điện thoại 390 px, Hà cách chữ VS 64 px còn Bình cách 120 px. Nay canh theo thân người và mỗi bên cách VS 84 px.
+
+- Áp dụng cho `home`, `rivalaway`, `invited`, `match`, `waitroom`, `absent`, `final`. Hai người cùng cao, đỉnh đầu cùng một vạch, đứng giữa ô tên của mình.
+- Người bên trái được lật ảnh để hai người quay vào nhau.
+- Su và Lynh là nhân vật đầu to, được thu còn 86% và 95% để hai bên trông ngang cỡ.
+- Ảnh mặt nhỏ trong mọi hàng, bảng, sơ đồ và màn kết quả cũng được canh lại quanh khuôn mặt, cùng cỡ đầu.
+- Số đo từng nhân vật nằm trong `HINH` ở `nguon-04/man-hinh.js`. Khi lập trình thật cần mang bảng này sang, và đo thêm Mr. Pick nếu cho chọn trong giải.
+- Thử cặp khác bằng `?nv=su,lyn` trước dấu `#`.
+
 ## 48 màn hình của Thiết kế 04
 
 | Nhóm | Tên màn sau dấu `#` |
@@ -110,3 +123,4 @@ Khung đã đo (px): 280×653, 300×640, 310×680, 311×630, 320×568, 360×740,
 | 02 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` | [28 trạng thái](preview-02.html), phòng thiếu người, tên dài, sơ đồ nhánh, suất miễn, bảng điểm, mã lỗi, xác nhận bỏ cuộc; kiểm tra co giãn 30 khung | Phản hồi giao diện và thử thiết bị thật |
 | 03 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` (chưa sửa `site/`, `src/`, `supabase/`) | Chỉnh sửa toàn diện giao diện [Thiết kế 03](preview-03.html): 30 màn hình (thêm `#bracket8`, `#eliminated`), đồng bộ Sport B (`Exo 2` + `Be Vietnam Pro`), sửa lỗi bản 02 (`#join`, màn ngang, cân đối 2 cột), nâng cấp Cúp cá nhân, mã 6 ô, bảng tỷ số sự cố, đối chiếu tranh chấp, ảnh vô địch & ảnh sân thật; đạt 930/930 kiểm tra tự động (0 tràn ngang, 0 lỗi ảnh/link, ≥ 44 px) + rà soát 28 ảnh chụp | Chưa thử máy thật (iOS/Android/Zalo) và cỡ chữ lớn. Tiếp theo: chờ phản hồi Thiết kế 03; sau khi chốt UI mới tách nhánh thực hiện Đợt 0 theo `MASTER-PLAN.md` |
 | 04 | `codex/giai-dau-2-ui-handoff` · `docs/giai-dau-2/`, và số phiên bản v.267 theo quy ước mỗi PR | [Thiết kế 04](preview-04.html): 48 màn, theo đúng màu, khuôn và dữ liệu của game; nút chính luôn trong màn; thêm các tình huống vắng mặt, phân xử, mất mạng, hủy, tái đấu. Có nguồn và công cụ đo để người sau làm tiếp. Đo 1.632 lượt mỗi loại chữ | Chưa thử máy thật. Chờ Trung duyệt giao diện. Đợt 0 làm song song ở [PR #268](https://github.com/ThuKiem/pik-game/pull/268), chưa gộp |
+| 04, chỉnh 25/12 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` | Cân hình hai người quanh chữ VS và ảnh mặt nhỏ theo góp ý của Trung; `kiem.html` có thêm phép đo `CAN-DOI`, đo đủ 34 cỡ và 8 nhân vật | Chờ Trung xem lại và duyệt. Chưa thử máy thật |

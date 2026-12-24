@@ -8,8 +8,8 @@ figure{margin:0}figcaption{padding:2px 4px}div.o{overflow:hidden;background:#000
 const q=new URLSearchParams(location.search),f=q.get('f')||'preview-04.html',z=+(q.get('z')||.5),chu=+(q.get('chu')||1);
 const S=(q.get('s')||'home').split(','),C=(q.get('c')||'390x844').split(',');
 const TEP=q.get('nhan');if(TEP)document.body.style.background='#101a2c';
-setTimeout(()=>{for(const c of C)for(const s0 of S){const m=s0.split(':'),s=m.pop(),t=m[0]?'preview-'+m[0]+'.html':f,[w,h]=c.split('x').map(Number),g=document.createElement('figure');
- g.innerHTML=`<figcaption>${s} · ${c}${chu>1?' · chữ '+chu*100+'%':''}</figcaption><div class="o" style="width:${w*z}px;height:${h*z}px"><iframe aria-hidden="true" tabindex="-1" style="width:${w}px;height:${h}px;transform:scale(${z})" src="${t}?${q.has('thanh')?'x':'anh'}${chu>1?'&chu='+chu:''}#${s}"></iframe></div>`;
- if(TEP){const F=g.querySelector('iframe'),k=g.querySelector('figcaption');k.style.cssText='font-size:14px;padding:4px 2px 6px';k.textContent=m[0]==='03'?'Trước (Thiết kế 03)':m[0]==='04'?'Sau (Thiết kế 04)':' ';if(!m[0])F.onload=()=>{k.textContent=F.contentDocument.title.split(' · ')[0]}}
+setTimeout(()=>{for(const c of C)for(const s0 of S){const m=s0.split('@')[0].split(':'),s=m.pop(),nv=s0.split('@')[1]?.replace('-',','),t=m[0]?'preview-'+m[0]+'.html':f,[w,h]=c.split('x').map(Number),g=document.createElement('figure');
+ g.innerHTML=`<figcaption>${s} · ${c}${chu>1?' · chữ '+chu*100+'%':''}</figcaption><div class="o" style="width:${w*z}px;height:${h*z}px"><iframe aria-hidden="true" tabindex="-1" style="width:${w}px;height:${h}px;transform:scale(${z})" src="${t}?${q.has('thanh')?'x':'anh'}${chu>1?'&chu='+chu:''}${nv||q.has('nv')?'&nv='+(nv||q.get('nv')):''}#${s}"></iframe></div>`;
+ if(TEP){const F=g.querySelector('iframe'),k=g.querySelector('figcaption');k.style.cssText='font-size:14px;padding:4px 2px 6px';k.textContent=m[0]==='04cu'?'Trước khi cân':q.has('can')?'Sau khi cân':m[0]==='03'?'Trước (Thiết kế 03)':m[0]==='04'?'Sau (Thiết kế 04)':' ';if(!m[0]&&!q.has('can'))F.onload=()=>{k.textContent=F.contentDocument.title.split(' · ')[0]}}
  k.append(g)}},1500)
 </script></html>
