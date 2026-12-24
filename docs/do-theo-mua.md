@@ -1,0 +1,44 @@
+# Đồ theo mùa
+
+Trung duyệt ngày 24/12/2026 (đợt 1 của kế hoạch vật phẩm đặc biệt và trang phục sự kiện). Cửa hàng có thêm mục **Theo mùa**, đứng đầu, chỉ hiện khi có mùa đang mở.
+
+## Món đợt 1
+
+Mở bán 24/12/2026, bán tới hết 10/1/2027 (giờ Việt Nam).
+
+| Mùa | Món | Loại | Chỉ số | 7 ngày | 30 ngày | Mua đứt |
+|---|---|---|---|---|---|---|
+| Giáng Sinh | Bộ Giáng Sinh | Trang phục | không | 525 | 1.500 | 4.500 |
+| Giáng Sinh | Vợt Kẹo Gậy | Vợt | Lực +1%, Tầm với +1% | 375 | 1.050 | 3.150 |
+| Giáng Sinh | Vớ Tuần Lộc | Vớ, tặng | Tốc độ +1% | | | |
+| Năm Mới | Bộ Năm Mới | Trang phục | không | 525 | 1.500 | 4.500 |
+| Năm Mới | Vợt Đếm Ngược | Vợt | Khoảng Chuẩn +1%, Phản xạ vô lê +1% | 375 | 1.050 | 3.150 |
+| Năm Mới | Vệt Hoa Giấy | Vệt bóng, tặng | Khoảng Chuẩn +1% | | | |
+
+- Giá cao hơn món thường 50%, mua đứt bằng 3 lần giá 30 ngày. Không vào vòng ưu đãi ngày.
+- Chỉ số theo trần chung: mỗi loại tối đa 2%, tổng tối đa 5%, chỉ khi đấu máy.
+- Quà mùa: thắng đủ 5 trận có thưởng Sao trong mùa thì nhận vĩnh viễn, mỗi mùa một lần. Thắng đủ rồi mà chưa nhận thì còn nhận được 7 ngày sau khi mùa đóng.
+- Đồ đang thuê khi mùa đóng vẫn dùng tới hết hạn. Hết mùa thì không gia hạn và không mua đứt được nữa.
+- Chưa đăng nhập: xem và thử đồ theo lịch đi kèm bản game, chưa mua hay nhận quà được.
+
+## Nằm ở đâu
+
+- Danh sách, giá, ngày mở phía máy khách: `site/do-mua.mjs`. Máy chủ: `supabase/migrations/20261224210000_ban_theo_mua.sql` (bảng `pik_event`, `pik_event_claim`, cột mùa trong bảng giá, hàm `pik_event_claim`). `supabase/test/ban-theo-mua.test.mjs` so khớp hai bên.
+- Máy chủ quyết định mùa đang mở, giá và số trận thắng (đếm trong sổ cái Sao: `ai_win`, `bot_win`, `ranked_win`). Bản game mở trước khi chạy SQL thì mục Theo mùa không hiện cho người đã đăng nhập.
+- Hình gốc do Gemini Pro vẽ: `mau/theo-mua/*.png`, đã tách nền. Từ đó dựng ra hình món (`site/items/o`), mặt vợt (`site/items/vot-*.webp`), vớ (`site/items/vo-tuan-loc.webp`, `site/full/deo`).
+- Tranh nhân vật mặc hai bộ: `site/full/bo`, chín người, hoa văn theo hình Gemini.
+- Trong trận: áo ở `neon-v2.mjs`, vợt ở `cosmetics-3d.mjs`, vệt giấy vụn ở `cosmetics-fx.mjs`, vớ ở hàm `ongVo` trong `site/index.html`.
+
+## Thêm một mùa
+
+1. Thêm mùa và món vào `site/do-mua.mjs`, viết tệp SQL mới thêm dòng vào `pik_event` và bảng giá. Không sửa tệp SQL đã chạy.
+2. Tách nền hình mới: `python3 scripts/tu-do/dung-do-mua.py cat <ảnh> <mã> x0 y0 x1 y1`, rồi thêm vợt hoặc vớ vào cuối tệp đó và chạy lại không tham số.
+3. Hình món: `python3 scripts/tu-do/dung-hinh-o.py mua`. Bộ quần áo: thêm hàm vào `dung-bo-do.py` rồi chạy với `--bo=<mã>`. Vớ, vệt bóng: thêm dòng vào `dung-do-deo.py` rồi chạy lại.
+4. Thêm họa tiết trong trận và chỉ số vợt (`chi-so-do.mjs`).
+5. Chạy `node --test src/do-mua.test.mjs`, `supabase/test/ban-theo-mua.test.mjs`, `scripts/tu-do/kiem-do-mua.mjs`, `scripts/tu-do/kiem-mang-do.mjs`, rồi `node scripts/tai-nguyen.mjs`.
+
+## Quay lui
+
+- Chỉ giao diện: gộp PR hoàn tác. Đồ người chơi đã có vẫn nằm trong kho máy chủ, bản cũ bỏ qua mã lạ.
+- Dừng bán ngay: đặt `ends_at` của mùa về hiện tại. Không xóa dòng, để người thắng đủ trận vẫn nhận được quà.
+- Gỡ cả phần máy chủ: xem cuối tệp SQL.

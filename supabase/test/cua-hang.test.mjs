@@ -17,7 +17,7 @@ const FILES = [
   'supabase/migrations/20261215140000_ve_vao_tran.sql', 'supabase/migrations/20261216100000_mua_xep_hang_sao.sql',
   'supabase/migrations/20261217100000_cua_hang.sql',
   'supabase/migrations/20261224080000_bo_phu_kien.sql', 'supabase/migrations/20261224110000_bo_song.sql',
-  'supabase/migrations/20261224150000_gia_trang_bi.sql',
+  'supabase/migrations/20261224150000_gia_trang_bi.sql', 'supabase/migrations/20261224210000_ban_theo_mua.sql',
 ];
 const DB = 'pik_cua_hang_test_' + process.pid;
 const skip = !process.env.PGHOST && 'đặt PGHOST để chạy kiểm thử cơ sở dữ liệu';
@@ -88,7 +88,7 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
 
   await t.test('đúng 30 món của shop-catalog.mjs và 20 món của gia-trang-bi.mjs, không có cột chỉ số', async () => {
     const rows = J(await owner(`select json_agg(json_build_object('id', item_id, 'name', name, 'group', grp, 'tab', tab,
-      'week', price_7d, 'month', price_30d, 'buy', price_buy) order by ord nulls last, item_id)::text from pik_shop_catalog where active;`));
+      'week', price_7d, 'month', price_30d, 'buy', price_buy) order by ord nulls last, item_id)::text from pik_shop_catalog where active and season_id is null;`));
     const theoMa = [...gearCatalog].sort((a, b) => a.id < b.id ? -1 : 1), ban = [...catalog, ...theoMa];
     assert.equal(gearCatalog.length, 20);
     assert.deepEqual(rows, ban.map(i => ({ ...i })).map(({ id, name, group, tab, week, month, buy }) => ({ id, name, group, tab, week, month, buy })));
@@ -451,7 +451,7 @@ test('cửa hàng Sao trên máy chủ', { skip }, async t => {
     await bad('authenticated', u, `select public.pik_inventory_active('${u}', '${neon.id}');`, /permission denied/);
     await bad('authenticated', u, `update pik_wallet set inv_rev = 0 where user_id='${u}';`, /permission denied/);
     // khách chưa đăng nhập: đọc danh mục, không mua, không đọc trạng thái
-    assert.equal(await ok('anon', null, `select count(*) from pik_shop_catalog;`), '50');
+    assert.equal(await ok('anon', null, `select count(*) from pik_shop_catalog;`), '54'); // 30 món thường, 20 trang bị, 4 món theo mùa
     await bad('anon', null, `select public.pik_shop_state();`, /permission denied/);
     await bad('anon', null, `select public.pik_shop_buy('${neon.id}', 'week', '${key()}');`, /permission denied/);
     await bad('anon', null, `select * from pik_inventory;`, /permission denied/);

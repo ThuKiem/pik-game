@@ -1,0 +1,55 @@
+// Đồ theo mùa: danh sách món, giá, hình, chỉ số và luồng nhận quà của máy khách. Phần SQL ở supabase/test/ban-theo-mua.test.mjs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { seasons, seasonCatalog, seasonGifts, localSeasons } from '../site/do-mua.mjs';
+import { catalog, dailyIds, quote } from '../site/shop-catalog.mjs';
+import { gearCatalog } from '../site/gia-trang-bi.mjs';
+import { slotOf } from '../site/wardrobe.mjs';
+import { lookStats } from '../site/chi-so-do.mjs';
+import { createShopClient, formatShopError } from '../site/shop-api.mjs';
+
+const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
+
+test('Món theo mùa không trùng mã cũ, không vào ưu đãi ngày, giá cao hơn món thường 50%', () => {
+  const cu = new Set([...catalog, ...gearCatalog].map(i => i.id));
+  for (const i of [...seasonCatalog, ...seasonGifts]) assert.ok(!cu.has(i.id), i.id);
+  for (let d = 0; d < 60; d++) assert.ok(!dailyIds(seasons[0].from + d * 86400000).some(id => seasonCatalog.some(i => i.id === id)));
+  const thuong = { 'Trang phục': 'bo-cipu', 'Vợt': 'vot-la-dua' };
+  for (const i of seasonCatalog) {
+    const g = catalog.find(x => x.id === thuong[i.group]); assert.equal(i.week, g.week * 1.5, i.id); assert.equal(i.month, g.month * 1.5, i.id); assert.equal(i.buy, i.month * 3, i.id);
+    assert.equal(quote(i, 'week', seasons[0].from, [], {}).cost, i.week);
+  }
+});
+test('Mỗi mùa có một bộ, một vợt, một quà; mở đúng ngày giờ Việt Nam', () => {
+  for (const s of seasons) {
+    assert.deepEqual(seasonCatalog.filter(i => i.season === s.id).map(i => i.group), ['Trang phục', 'Vợt']); assert.ok(seasonGifts.some(g => g.id === s.gift));
+    const co = t => localSeasons(t).some(x => x.id === s.id); assert.ok(co(s.from) && co(s.to - 1) && !co(s.from - 1) && !co(s.to));
+  }
+  assert.equal(new Date(seasons[0].to).toISOString(), '2027-01-10T17:00:00.000Z'); // hết 10/1 giờ Việt Nam
+});
+test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa tiết trong trận', () => {
+  for (const i of [...seasonCatalog, ...seasonGifts]) assert.ok(co('items/o/' + i.id + '.webp'), i.id);
+  const neon = doc('neon-v2.mjs'), vot = doc('cosmetics-3d.mjs'), fx = doc('cosmetics-fx.mjs'), tranh = doc('portrait-205.mjs');
+  for (const { id } of seasonCatalog) {
+    if (slotOf(id) === 'bo') { for (const k of KEYS) assert.ok(co(`full/bo/${k}-${id}.webp`), k + id); assert.ok(neon.includes(`'${id}'`) && tranh.includes(`'${id}'`), id); }
+    else { assert.equal(slotOf(id), 'vot'); assert.ok(co('items/' + id + '.webp') && vot.includes(`'${id}': {`), id); assert.equal(Object.values(lookStats[id]).reduce((a, b) => a + b, 0), 2, id); }
+  }
+  assert.ok(fx.includes("'vet-hoa-giay': {")); assert.equal(slotOf('vet-hoa-giay'), 'vet');
+  const vo = doc('index.html').match(/\{id:'vo-tuan-loc'[^}]*\}[^}]*\}/)[0]; assert.match(vo, /speed:1/); assert.doesNotMatch(vo, /price:/); assert.ok(co('items/vo-tuan-loc.webp'));
+});
+test('Nhận quà: máy chủ quyết định, chưa đủ thì báo số trận, nhận xong vào tủ đồ, đổi tài khoản giữa chừng thì bỏ', async () => {
+  let uid = 'a', tra; const goi = [], mua = () => localSeasons(seasons[0].from);
+  const shop = createShopClient({ getUid: () => uid, nowFn: () => seasons[0].from, rpc: async (fn, b) => { goi.push([fn, b]); return fn === 'pik_shop_state' ? { now: seasons[0].from, catalog, inventory: [], inv_rev: 1, wallet: { stars: 5, rev: 1 }, seasons: mua() } : tra(); } });
+  assert.equal(shop.state.seasons, null); await shop.loadState(); assert.equal(shop.state.seasons.length, 2);
+  const s = seasons[0]; tra = () => ({ ok: false, reason: 'not_done', progress: 3, target: 5, wallet: { stars: 5, rev: 1 }, inv_rev: 1 });
+  let r = await shop.claimGift(s.id); assert.equal(formatShopError(r), 'Mới thắng 3/5 trận trong mùa.'); assert.equal(shop.state.seasons[0].progress, 3);
+  tra = () => ({ ok: true, item: s.gift, entry: { id: s.gift, permanent: true, active: true }, wallet: { stars: 5, rev: 1 }, inv_rev: 2 });
+  r = await shop.claimGift(s.id); assert.ok(r.ok && shop.state.inventory[s.gift]?.permanent && shop.state.seasons[0].claimed); assert.deepEqual(goi.at(-1), ['pik_event_claim', { p_event: s.id }]);
+  tra = () => { uid = 'b'; return { ok: true, item: 'x' }; }; assert.ok((await shop.claimGift(seasons[1].id)).stale);
+  uid = 'a'; tra = () => { throw Error('mất mạng'); }; assert.equal((await shop.claimGift(seasons[1].id)).reason, 'error'); assert.equal(shop.state.buying, false);
+});
+test('Máy chủ chưa có bán theo mùa: danh sách mùa rỗng', async () => {
+  const shop = createShopClient({ getUid: () => 'a', nowFn: () => seasons[0].from, rpc: async () => ({ now: seasons[0].from, catalog, inventory: [], inv_rev: 1, wallet: { stars: 0, rev: 1 } }) });
+  await shop.loadState(); assert.deepEqual(shop.state.seasons, []);
+});

@@ -6,8 +6,8 @@ try {
   const { page, errs } = await openGame(env, fakeServer(), { uid: null });
   const hong = []; page.on('response', r => r.status() >= 400 && hong.push(r.url()));
   const kq = await page.evaluate(async KEYS => {
-    const { portrait } = await import('/portrait-205.mjs'), { catalog } = await import('/shop-catalog.mjs'), { slotOf, hiddenHead } = await import('/wardrobe.mjs');
-    const mon = [...window.__pik.items.ITEMS.map(i => [i.id, i.t]), ...catalog.filter(i => slotOf(i.id) && !hiddenHead(i.id)).map(i => [i.id, slotOf(i.id)])], ra = [];
+    const { portrait } = await import('/portrait-205.mjs'), { catalog } = await import('/shop-catalog.mjs'), { seasonCatalog, seasonGifts } = await import('/do-mua.mjs'), { slotOf, hiddenHead } = await import('/wardrobe.mjs');
+    const mon = [...window.__pik.items.ITEMS.map(i => [i.id, i.t]), ...[...catalog, ...seasonCatalog, ...seasonGifts].filter(i => slotOf(i.id) && !hiddenHead(i.id)).map(i => [i.id, slotOf(i.id)])], ra = [];
     const ve = async (k, items) => { const c = document.createElement('canvas'); await portrait(c, k, items, {}); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; };
     for (const k of KEYS) {
       const goc = await ve(k, {});

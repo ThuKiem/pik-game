@@ -4,6 +4,7 @@ import {paintPaddle,gearPaddles} from './portrait-paddle.mjs';
 import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {deo} from './portrait-deo.mjs';
 import {catalog} from './shop-catalog.mjs';
+import {seasonCatalog,seasonGifts} from './do-mua.mjs';
 import {itemName} from './shop-art.mjs';
 
 // Điểm neo trên chín tranh toàn thân gốc, theo lưới 250 × 320.
@@ -27,8 +28,9 @@ const kits={
  'bo-xo-thom':['#8eb69c','#4f8467','#fff2ca'],'bo-hoang-hon':['#ff7755','#fd674f','#ffda61'],
  'bo-ao-gio-duong-pho':['#212432','#181e25','#c4fc42'],'bo-nha-vo-dich':['#fffaf1','#f9f5ee','#e7ad29']
 };
-// Sáu bộ của Cửa hàng có tranh mặc sẵn cho từng người, đúng họa tiết hình món (scripts/tu-do/dung-bo-do.py). Bộ khác tô bằng portrait-kit.mjs.
-const boVe=['bo-san-co-co-dien','bo-neon-dem','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi'];
+// Sáu bộ của Cửa hàng và các bộ theo mùa có tranh mặc sẵn cho từng người, đúng họa tiết hình món (scripts/tu-do/dung-bo-do.py). Bộ khác tô bằng portrait-kit.mjs.
+const boVe=['bo-san-co-co-dien','bo-neon-dem','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-giang-sinh','bo-nam-moi'];
+const monTen=[...catalog,...seasonCatalog,...seasonGifts];
 const memo=new Map(),pending=new WeakMap();
 function image(path){
  if(!memo.has(path)){
@@ -39,7 +41,7 @@ function image(path){
 }
 const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-song-dien','vot-dai-ngan-ha','vot-kem-cam','vot-hong-hac','vot-carbon-tho','vot-kevlar-da-lop','vot-kham-xa-cu','vot-rong-vang'];
 // Bóng có tranh nền trong riêng: tâm và bán kính quả bóng trong tranh. Mr.Pick cầm sẵn bóng nên thay quả trong tay, người khác thì bóng nảy phía trên vợt.
-const bongRieng={'bong-sang':[113,121,67.9],'vet-sao-bang':[79.5,190.5,63],'vet-lua':[83.6,186.3,64.8],'vet-phao-hoa':[63.2,196.6,61.9]};
+const bongRieng={'bong-sang':[113,121,67.9],'vet-sao-bang':[79.5,190.5,63],'vet-lua':[83.6,186.3,64.8],'vet-phao-hoa':[63.2,196.6,61.9],'vet-hoa-giay':[42.3,226.4,47.8]};
 const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
 const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
 // Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.
@@ -127,5 +129,5 @@ export async function portrait(canvas,key,items={},base={}){
  for(const [slot,y] of [['mung',60],['giao',107],['intro',244]])cell(pose,poses.indexOf(items[slot]),3,y,44);
  if(pose&&items.sticker)sticker(c,w,h,pose,items.sticker);
  canvas.dataset.ready=key;
- canvas.setAttribute('aria-label',[key,...Object.values(items).map(id=>{const i=catalog.find(i=>i.id===id);return i&&itemName(i)})].filter(Boolean).join(' · '));
+ canvas.setAttribute('aria-label',[key,...Object.values(items).map(id=>{const i=monTen.find(i=>i.id===id);return i&&itemName(i)})].filter(Boolean).join(' · '));
 }

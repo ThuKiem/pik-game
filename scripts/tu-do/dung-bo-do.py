@@ -1,11 +1,15 @@
 """Sáu bộ quần áo của Cửa hàng mặc trên tranh chín nhân vật, họa tiết theo đúng hình món (mau/cua-hang/02-trang-phuc.png).
 Giữ nguyên nét vẽ, nếp gấp, bóng của tranh gốc; chỉ thay vải. Nguồn: site/full/<mã>.webp và mặt nạ <mã>-m.png.
-Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên. Dùng: python3 scripts/tu-do/dung-bo-do.py [mã ...]
+Hai bộ theo mùa lấy họa tiết từ hoa_tiet_mua.py. Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên.
+Dùng: python3 scripts/tu-do/dung-bo-do.py [mã ...] [--bo=<bộ> ...]
 """
 import math, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent))
+import hoa_tiet_mua as M
 
 GOC = Path(__file__).resolve().parents[2]; FULL, RA = GOC / 'site/full', GOC / 'site/full/bo'; S = 3
 # co: mép trong cổ áo, bề rộng viền cổ. vai: đường tay áo (vai xuống nách) trái, phải. rag: đường ráp-lăng. nach: áo ba lỗ, đường viền nách trái, phải.
@@ -248,7 +252,31 @@ def mua(A):
     o = lay(520, 60); o = np.where(A.tay[0][..., None], lay(300, 420), np.where(A.tay[1][..., None], lay(820, 700), o)); o = to(o, M, mem(A.tay_gau, 10 if 'vai' in A.d else 7)); o = to(o, M, A.vien_co[..., None]); return o, to(lay(120, 380), M, mem(A.eo, 8))
 
 
-BO = {'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}
+def giang_sinh(A):
+    """Đỏ dâu, viền trắng bông, dải hoa tuyết dệt len ngang ngực, quần hoặc váy xanh thông."""
+    o = son(A, M.DO); o = o * (1 - .10 * np.clip(A.v, 0, 1)[..., None]); trang, go = M.bong_len(A.X.shape, S)
+    rong = float((A.lr[2] - A.lr[1]).mean()); c = max(2.2, rong / 70); cong = np.arcsin(np.clip(A.u, -.985, .985)) * rong / 2 * .92
+    giua = A.yn + (A.y1 - A.yn) * (.50 if A.polo else .47); than = ~(A.tay[0] | A.tay[1])
+    k = M.dai_len(cong + 7.5 * c, A.Y - giua - 5.5 * (1 - A.u ** 2), c); o = to(o, rgb(M.BONG), (k * than * .97)[..., None])
+    tay = mem(A.tay_gau - go * (1 if 'vai' in A.d else .35), 12.5 if 'vai' in A.d else 7.5); gau = mem(A.gau_q - go, 11.5)
+    o = to(o, trang, tay); o = to(o, trang, A.vien_co[..., None]); A.nhe = np.maximum(tay[..., 0], A.vien_co * (1.45 if A.k == 'ian' else 1)), gau[..., 0]
+    q = son(A, M.THONG); q = q * (1 - .08 * np.clip(A.vq, 0, 1)[..., None]); q = to(q, trang, gau); return o, to(q, rgb(M.THONG) * .72, mem(A.eo, 7))
+
+
+def nam_moi(A):
+    """Xanh đêm, kim tuyến bạc đổ từ vai xuống, viền vàng sâm panh."""
+    vang = lambda o, d, w: to(to(o, rgb('#8a6424'), mem(d, w + .9) * .55), rgb(M.SAM), mem(d, w)); o = son(A, M.DEM); w = A.d['w'] or 11
+    v = np.clip(A.v, -.3, 1.3); song = .10 * np.sin(A.X / 23.) + .07 * np.sin(A.X / 11. + 2)
+    mat = np.clip(1.02 - (v + song) * 1.62, 0, 1) ** 1.5; m, p = M.kim_tuyen(A.X.shape, mat, S, 11, n=int(A.X.size / 95)); quang = np.clip(mat, 0, 1) * .20
+    o = to(o, rgb('#6f7fc0'), quang[..., None]); o = to(o, m, p[..., None])
+    o = to(o, rgb(M.SAM), A.vien_co[..., None]); A.nhe = np.maximum(A.vien_co * .8, (A.tay_gau < 9) * .8), np.maximum(A.gau_q < 15, A.eo < 6) * .8
+    if not A.polo: o = vang(o, np.abs(A.co - w), .5)
+    o = vang(o, np.abs(A.tay_gau - (6 if 'vai' in A.d else 4)), 3.2 if 'vai' in A.d else 2.2)
+    q = son(A, M.DEM); mq = np.clip((A.vq - .52) * 1.5, 0, 1) ** 1.6 * .62; m, p = M.kim_tuyen(A.X.shape, mq, S, 12, n=int(A.X.size / 95)); q = to(q, m, p[..., None])
+    q = vang(vang(q, np.abs(A.gau_q - 7), 3.1), np.abs(A.gau_q - 14.5), .9); return o, vang(q, A.eo, 6)
+
+
+BO = {'bo-giang-sinh': giang_sinh, 'bo-nam-moi': nam_moi, 'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}
 
 
 def vot_la_dua():
@@ -257,13 +285,15 @@ def vot_la_dua():
     Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(GOC / 'site/items/vot-la-dua.webp', quality=90, method=6)
 
 
-def dung(k):
+def dung(k, chi=()):
     A = Ao(k); A.ao3 = cv2.resize(A.ao.astype(np.uint8), (A.W * S, A.H * S), interpolation=cv2.INTER_NEAREST) > 0
     for ten, ham in BO.items():
-        ra = A.art[..., :3].copy()
-        for vai, phu, bong in zip(ham(A), (A.phu, A.phuq), (A.bong, A.bongq)):
+        if chi and ten not in chi: continue
+        ra = A.art[..., :3].copy(); A.nhe = None; mon = ham(A); nhe = A.nhe or (None, None)  # nhe: chỗ viền sáng màu, bóng của tranh gốc chỉ lấy một phần cho khỏi xỉn
+        for vai, phu, bong, sg in zip(mon, (A.phu, A.phuq), (A.bong, A.bongq), nhe):
             if k == 'ian' and phu is A.phu: d = np.abs(cv2.distanceTransform((~A.vien_co).astype(np.uint8), cv2.DIST_L2, 5) / S - .6); vai = to(vai, vai * .3, mem(np.where(A.co > 7, d, 99), .55) * .8)
             vai = cv2.resize(vai.astype(np.float32), (A.W, A.H), interpolation=cv2.INTER_AREA); s = ((bong - 128) / 127)[..., None]
+            if sg is not None: sg = cv2.resize(np.asarray(sg, np.float32), (A.W, A.H), interpolation=cv2.INTER_AREA)[..., None]; s = s * (1 - .62 * sg) + .05 * sg
             mau = np.minimum(255, vai + s * np.where(s < 0, vai * .94, 55 + (255 - vai) * .56)); ra += phu[..., None] * (mau - ra)
         al = np.where((A.phu > 0) | (A.phuq > 0), A.art[..., 3], 0); Image.fromarray(np.clip(np.dstack([ra, al]) + .5, 0, 255).astype(np.uint8)).save(RA / f'{k}-{ten}.webp', quality=90, method=6)
     print(k, sum(f.stat().st_size for f in RA.glob(k + '-*')) // 1024, 'KB', flush=True)
@@ -271,5 +301,6 @@ def dung(k):
 
 if __name__ == '__main__':
     RA.mkdir(exist_ok=True)
+    chi = [a[5:] for a in sys.argv[1:] if a.startswith('--bo=')]; ng = [a for a in sys.argv[1:] if not a.startswith('--')]
     if not sys.argv[1:]: vot_la_dua()
-    for k in sys.argv[1:] or D: dung(k)
+    for k in ng or D: dung(k, chi)
