@@ -23,11 +23,11 @@ on conflict (id) do update set name = excluded.name, starts_at = excluded.starts
 insert into public.pik_shop_catalog(item_id, name, grp, tab, ord, price_7d, price_30d, price_buy, season_id, is_limited) values
   ('bo-mua-xuan', 'Bộ Cúc Dại', 'Trang phục', 0, null, 525, 1500, 4500, 'mua-xuan-2027', false),
   ('vot-canh-buom', 'Vợt Cánh Bướm', 'Vợt', 0, null, 375, 1050, 3150, 'mua-xuan-2027', false),
-  ('bo-mua-he', 'Bộ Nắng Biển', 'Trang phục', 0, null, 525, 1500, 4500, 'mua-he-2027', false),
+  ('bo-mua-he', 'Bộ Cá Đuối', 'Trang phục', 0, null, 525, 1500, 4500, 'mua-he-2027', false),
   ('vot-dua-hau', 'Vợt Dưa Hấu', 'Vợt', 0, null, 375, 1050, 3150, 'mua-he-2027', false),
   ('bo-trung-thu', 'Bộ Trăng Rằm', 'Trang phục', 0, null, 525, 1500, 4500, 'trung-thu-2027', false),
   ('vot-den-ong-sao', 'Vợt Đèn Ông Sao', 'Vợt', 0, null, 375, 1050, 3150, 'trung-thu-2027', false),
-  ('bo-halloween', 'Bộ Đồng Bí', 'Trang phục', 0, null, 525, 1500, 4500, 'halloween-2027', false),
+  ('bo-halloween', 'Bộ Mèo Đêm', 'Trang phục', 0, null, 525, 1500, 4500, 'halloween-2027', false),
   ('vot-bi-ngo', 'Vợt Bí Ngô', 'Vợt', 0, null, 375, 1050, 3150, 'halloween-2027', false)
 on conflict (item_id) do update set name = excluded.name, grp = excluded.grp, tab = excluded.tab, ord = excluded.ord,
   price_7d = excluded.price_7d, price_30d = excluded.price_30d, price_buy = excluded.price_buy,

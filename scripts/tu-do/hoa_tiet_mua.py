@@ -107,7 +107,7 @@ VAI = {
 TOUR = {'ao-binh-minh-ho-tay': (.85, 1, .8), 'ao-rong-song-han': (.4, 0, .2), 'ao-dem-pho-hoi': (.85, 1, .9), 'ao-tuyen-viet-nam': (.55, -1, 1.), 'ao-ngoc-vinh': (1., -1, .8), 'ao-tia-chop-tokyo': (.2, -1, .5),
         'ao-hoang-hon-paris': (.9, 1, 0.), 'ao-nha-vo-dich': (.55, 1, .9), 'ao-phuong-hoang': (.5, 0, .3), 'ao-song-kiem': (.75, -1, .7), 'ao-tam-mien': (.5, 1, .6), 'ao-legend': (.75, -1, .4)}
 # Bộ mùa Xuân, Hè, Trung Thu, Halloween (đợt 5): cùng cách, ảnh ở mau/theo-mua/bo-*.webp.
-TOUR.update({'bo-mua-xuan': (.35, -1, .8), 'bo-mua-he': (.95, 1, .2), 'bo-trung-thu': (.95, 1, 1.), 'bo-halloween': (1., -1, .9)})
+TOUR.update({'bo-mua-xuan': (.35, -1, .8), 'bo-mua-he': (.55, 1, .8), 'bo-trung-thu': (.95, -1, .9), 'bo-halloween': (1., 1, .9)})
 VAI.update({p.stem: do_tour.do_moc(p) for p in sorted(do_tour.MAU.glob('ao-*.webp')) + sorted(MAU.glob('bo-*.webp'))})
 
 

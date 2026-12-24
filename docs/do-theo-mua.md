@@ -39,17 +39,19 @@ Bán luôn như các mùa trước, mỗi mùa chỉ hiện trên Cửa hàng t�
 | Xuân | 1/3/2027 | Bộ Cúc Dại | Trang phục | không | một bông cúc lớn mọc từ gấu áo |
 | Xuân | | Vợt Cánh Bướm | Vợt | Khoảng Chuẩn +1%, Phản xạ vô lê +1% | một cánh bướm cắt ở viền |
 | Xuân | | Vớ Hoa Cúc | Vớ, tặng | Tốc độ +1% | |
-| Hè | 1/6/2027 | Bộ Nắng Biển | Trang phục | không | bãi biển nhìn từ trên cao, một chiếc dù nhỏ |
+| Hè | 1/6/2027 | Bộ Cá Đuối | Trang phục | không | một con cá đuối lớn loang màu nước |
 | Hè | | Vợt Dưa Hấu | Vợt | Lực +1%, Tầm với +1% | một miếng dưa cắt ở viền |
 | Hè | | Bóng Dưa Hấu | Bóng, tặng | Khoảng Chuẩn +1% | |
-| Trung Thu | 1/9/2027 | Bộ Trăng Rằm | Trang phục | không | trăng tròn lớn, một dải mây |
+| Trung Thu | 1/9/2027 | Bộ Trăng Rằm | Trang phục | không | trăng soi mặt nước, một búp sen |
 | Trung Thu | | Vợt Đèn Ông Sao | Vợt | Khoảng Chuẩn +1%, Tầm với +1% | đèn ông sao giấy ngà |
 | Trung Thu | | Băng tay Thỏ Ngọc | Băng tay, tặng | Phản xạ vô lê +1% | |
-| Halloween | 15/10/2027 | Bộ Đồng Bí | Trang phục | không | một quả bí và dây leo, không khắc mặt |
+| Halloween | 15/10/2027 | Bộ Mèo Đêm | Trang phục | không | mèo đen nhìn từ sau lưng, vầng trăng |
 | Halloween | | Vợt Bí Ngô | Vợt | Lực +1%, Phản xạ vô lê +1% | mạng nhện ở một góc |
 | Halloween | | Vớ Phù Thủy | Vớ, tặng | Tốc độ +1% | |
 
 SQL: `supabase/migrations/20261225120000_bon_mua_2027.sql`, chỉ thêm dòng. Bóng Dưa Hấu trong trận sáng màu hơn hình món để nhìn rõ trên mặt sân.
+
+Trung chọn mẫu ngày 25/12/2026 từ bảng ba phương án: bộ Hè, Trung Thu, Halloween theo phương án 2C, 3C, 4A; các mẫu còn lại giữ bản đầu.
 
 Ảnh nhìn thẳng của bốn bộ nằm ở `mau/theo-mua/bo-*.webp`, mép vải đo tự động (`do_tour.do_moc`), nên thêm bộ mới chỉ cần một ảnh và một dòng trong bảng `TOUR` của `hoa_tiet_mua.py`. Vợt, quà cắt bằng `python3 scripts/tu-do/dung-do-mua.py dot5 <thư mục ảnh>`.
 

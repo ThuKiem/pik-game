@@ -27,11 +27,11 @@ export const seasonCatalog = [
   mon('tet-2027', 'vot-li-xi', 'Vợt Lì Xì', 'Vợt', 375, 1050),
   mon('mua-xuan-2027', 'bo-mua-xuan', 'Bộ Cúc Dại', 'Trang phục', 525, 1500),
   mon('mua-xuan-2027', 'vot-canh-buom', 'Vợt Cánh Bướm', 'Vợt', 375, 1050),
-  mon('mua-he-2027', 'bo-mua-he', 'Bộ Nắng Biển', 'Trang phục', 525, 1500),
+  mon('mua-he-2027', 'bo-mua-he', 'Bộ Cá Đuối', 'Trang phục', 525, 1500),
   mon('mua-he-2027', 'vot-dua-hau', 'Vợt Dưa Hấu', 'Vợt', 375, 1050),
   mon('trung-thu-2027', 'bo-trung-thu', 'Bộ Trăng Rằm', 'Trang phục', 525, 1500),
   mon('trung-thu-2027', 'vot-den-ong-sao', 'Vợt Đèn Ông Sao', 'Vợt', 375, 1050),
-  mon('halloween-2027', 'bo-halloween', 'Bộ Đồng Bí', 'Trang phục', 525, 1500),
+  mon('halloween-2027', 'bo-halloween', 'Bộ Mèo Đêm', 'Trang phục', 525, 1500),
   mon('halloween-2027', 'vot-bi-ngo', 'Vợt Bí Ngô', 'Vợt', 375, 1050),
 ];
 export const seasonGifts = [
