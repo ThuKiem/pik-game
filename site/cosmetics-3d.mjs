@@ -225,7 +225,6 @@ export function createDresser({ grad, base, heights, look }) {
       if (mat !== [].concat(body.userData.toon)[0] && mat !== [].concat(body.userData.pbr)[0]) {
         const mk = (src, dim, like) => { const cv = document.createElement('canvas'); cv.width = L.W; cv.height = L.H; const x = cv.getContext('2d'), d = new ImageData(new Uint8ClampedArray(src.data), L.W, L.H); c.shoes8(d.data, dim); x.putImageData(d, 0, 0); const t = new T.CanvasTexture(cv); for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT']) t[k] = like[k]; t.anisotropy = 4; return t; };
         const map = mk(L.src, 1, L.mp), was = mat.map; mat.map = map; undo.push(() => { if (mat.map === map) mat.map = was; map.dispose(); });
-        if (L.sh && mat.shadeMultiplyTexture) { const sh = mk(L.sh.src, .86, L.sh.map), old = mat.shadeMultiplyTexture; mat.shadeMultiplyTexture = sh; undo.push(() => { if (mat.shadeMultiplyTexture === sh) mat.shadeMultiplyTexture = old; sh.dispose(); }); }
       }
     }
   }

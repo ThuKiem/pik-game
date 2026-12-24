@@ -290,7 +290,7 @@ test('tai-nguyen.json khớp các tệp trong site/ (lệch thì chạy: node sc
 });
 test('tai-nguyen.json có đủ thứ cần để chơi offline: Three.js, mọi nhân vật, sân, âm thanh; không có API hay tệp máy chủ',()=>{
   const P=new Set(TN.tep.map(e=>e[0])),HTML=fs.readFileSync(new URL('index.html',SITE),'utf8');
-  for(const p of ['./','cai-game.js','manifest.webmanifest','clips.json','shared/pik-shared.js','lib/three-vrm.module.min.js',
+  for(const p of ['./','cai-game.js','manifest.webmanifest','clips.json','shared/pik-shared.js',
     'lib/three/0.170.0/build/three.module.min.js','lib/three/0.170.0/examples/jsm/loaders/GLTFLoader.js','lib/three/0.170.0/examples/jsm/utils/BufferGeometryUtils.js'])
     assert.ok(P.has(p),p);
   // mọi mô hình, ảnh sân và âm thanh mà index.html nhắc tới
@@ -302,7 +302,7 @@ test('tai-nguyen.json có đủ thứ cần để chơi offline: Three.js, mọi
     assert.ok(!/^(api\/|_|sw\.js$|shop\/|rewards\/)/.test(p),p);
     assert.ok(!/^https?:|\.\./.test(p),p);
   }
-  assert.ok(P.has('ian.glb'),'mô hình Lynh');assert.ok(!P.has('ian.vrm'),'ian.vrm đã bỏ');
+  assert.ok(P.has('ian.glb'),'mô hình Lynh');assert.ok(![...P].some(p=>/vrm/i.test(p)),'không còn mô hình hay thư viện VRM');
 });
 
 const listed=['lib/three/0.170.0/build/three.module.min.js','moon.glb','ian.glb'];
