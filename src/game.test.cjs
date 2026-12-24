@@ -133,17 +133,32 @@ test('Tạm dừng, tiếp tục và tập lại khi chỉ thanh luyện tập �
   assert.equal(ctx.paused,true);
 });
 
-test('Tạo âm thanh bóng tại máy và chỉ tải tệp khán giả có sẵn',()=>{
-  const files=[],samples=[];
-  const ctx={AC:{sampleRate:44100,createBuffer(){return {copyToChannel(data){
-    samples.push(data.some(v=>v!==0)&&data.every(Number.isFinite));
-  }}}},fetch(url){files.push(url);return Promise.resolve({ok:false})}};
-  vm.runInNewContext(section('const SND={}', 'function snd(kind')+
-    section('let CROWD=null;', 'function crowd(kind)')+'sndInit();sndInit();',ctx);
-  assert.deepEqual(files,['sfx/crowd-clap.mp3']);
-  assert.ok(fs.existsSync('site/'+files[0]));
-  assert.equal(samples.length,16);
-  assert.ok(samples.every(Boolean));
+test('Âm thanh: mọi tiếng tạo tại máy, hợp lệ, không vỡ và mỗi cú đánh một tiếng riêng',async()=>{
+  const A=await import('../site/am-thanh.mjs'),sr=48000;
+  for(const id of A.TIENG){const x=A.tongHop(sr,id,1);let m=0;for(const v of x){assert.ok(Number.isFinite(v),id);m=Math.max(m,Math.abs(v))}
+    assert.ok(m>.1&&m<=.93,id+' '+m);assert.ok(Math.abs(x[x.length-1])<.02,id+' cụt đuôi')}
+  // cao độ chính của từng cú khác nhau rõ (đếm năng lượng từng tần số)
+  const dinh=id=>{const x=A.tongHop(sr,id,1);let b=0,f0=0;for(let f=300;f<3000;f+=10){let c=0,s=0;for(let i=0;i<x.length;i++){c+=x[i]*Math.cos(6.283185*f*i/sr);s+=x[i]*Math.sin(6.283185*f*i/sr)}const p=c*c+s*s;if(p>b){b=p;f0=f}}return f0};
+  const d=['lob','dink','slice','drive','smash'].map(k=>dinh(A.TIENG_DANH[k]));for(let i=1;i<d.length;i++)assert.ok(d[i]>d[i-1]*1.03,d.join(' '));
+  for(const k of ['dink','drop','drive','lob','smash','short','slice','serve'])assert.ok(A.TIENG.includes(A.TIENG_DANH[k]),k);
+  for(const [,sp] of html.match(/const BALLC=\{([^}]*)\}/)[1].matchAll(/(\w+):0x/g))assert.ok(A.CHIEU.includes(sp)&&A.TIENG.includes(sp),'chiêu '+sp);
+  for(const [,ten] of html.matchAll(/sfx\([^()]*?,'(\w+)'\)/g))assert.ok(A.TIENG.includes(ten),ten);
+});
+
+test('Âm thanh: đủ 11 sân, mỗi sân có nền và câu nhạc chào riêng; bài nhạc của các màn hợp lệ',async()=>{
+  const A=await import('../site/am-thanh.mjs');
+  const san=[...html.match(/const COURTS_INFO=\{([\s\S]*?)\}\};/)[1].matchAll(/^ (\w+):\{name/gm)].map(m=>m[1]);
+  assert.equal(san.length,11);assert.deepEqual(Object.keys(A.SAN).sort(),san.sort());
+  const chao=new Set(),nen=new Set();
+  for(const k of san){const S=A.SAN[k];nen.add(JSON.stringify(S.nen));chao.add(JSON.stringify(A.soanChao(k)));
+    for(const t of S.diem)assert.ok(A.TIENG.includes(t),t);assert.ok(A.TIENG.includes(S.nay));
+    for(const n of [...A.soanChao(k),...A.soanChao(k,true)])assert.ok(A.NHAC_CU.includes(n[1])&&n.every(v=>v===v&&v!==undefined));
+    assert.ok(Math.max(...A.soanChao(k).map(n=>n[0]+n[3]))<4,k)}
+  assert.equal(chao.size,11);assert.equal(nen.size,11);
+  assert.deepEqual(A.SAN.park.khan,{nguoi:6}); // Công viên không khán đài (Trung 24/12)
+  for(const v of A.taoNen(A.SAN.danang.nen,7))assert.ok(Math.abs(v)<=.81);
+  for(const id of A.MAN_NHAC){const s=A.soanNhac(id);assert.ok(s.giay>10&&s.not.length>50);for(const n of s.not)assert.ok(n[0]>=0&&n[0]<s.giay&&A.NHAC_CU.includes(n[1])&&n.every(v=>v===v&&v!==undefined),id+n)}
+  assert.ok(fs.existsSync('site/sfx/crowd-clap.mp3'));
 });
 
 test('Lối chơi: Xoáy và Tay đập đổi lần nảy đầu, Vua bao sân lao người có hồi chiêu', () => {
