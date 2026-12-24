@@ -48,7 +48,8 @@ if (kieu === 'chrome') {
 sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
 const mo = () => { sh('am', 'force-stop', GOI); kieu === 'apk' ? sh('am', 'start', '-W', '-n', GOI + '/.MainActivity') : sh('am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:8099/', '-n', GOI + '/com.google.android.apps.chrome.Main'); };
 try {
-  mo(); try { await noi(60000); } catch { anh('khong-noi'); mo(); await noi(); } // Chrome lần đầu có thể tự khởi động lại await cho(`!!document.querySelector('#load')`, 120000); const ban = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]'), API = sh('getprop', 'ro.build.version.sdk');
+  // Chrome lần đầu có thể tự khởi động lại nên được mở lần hai
+  mo(); try { await noi(60000); } catch { anh('khong-noi'); mo(); await noi(); } await cho(`!!document.querySelector('#load')`, 120000); const ban = await js('navigator.userAgent.match(/Chrome\\/([\\d.]+)/)?.[1]'), API = sh('getprop', 'ro.build.version.sdk');
   kq.unshift(`Nút xoay, ${kieu === 'apk' ? 'APK (WebView ' : 'Chrome ('}${ban}), API ${API}.`, '', '| Ca | Kết quả | Ghi chú |', '|---|---|---|');
   if (await js('!!window.PIK_MAY_CU')) { loiTrang.length = 0; console.log('bỏ qua: trình duyệt quá cũ', ban); kq.push('| Trình duyệt quá cũ, game không chạy | bỏ qua | |'); }
   else for (const tuXoay of ['1', '0']) {
