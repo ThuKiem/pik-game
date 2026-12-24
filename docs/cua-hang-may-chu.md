@@ -156,7 +156,7 @@ Các kiểm thử ví và xếp hạng cũ chạy lại vẫn qua (sổ cái nh�
 
 - Chưa có hàm mặc đồ (`equip-loadout`) và đồ dự phòng trên máy chủ; trang bị vẫn nằm trong hồ sơ do máy khách ghi. `pik_inventory_active` sẵn để dùng khi làm.
 - Chưa có nhắc gia hạn và tác vụ hẹn giờ (`reminded_at` để sẵn).
-- Đồ chỉ số v.82 theo giá mới, màu lẻ mua thêm, đổi tên và đồ mùa lễ hội chưa bán ở đây (ngoài 30 món).
+- Đồ chỉ số v.82 theo giá mới, màu lẻ mua thêm và đổi tên chưa bán ở đây (ngoài 30 món). Đồ theo mùa: [do-theo-mua.md](do-theo-mua.md).
 - Chưa chạy trên Supabase thật.
 
 ## Quay lui

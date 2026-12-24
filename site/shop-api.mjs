@@ -22,6 +22,9 @@ export function formatShopError(res, fmt = (n) => '★ ' + Number(n || 0).toLoca
     const next = res.quote && Number.isFinite(+res.quote.cost) ? fmt(res.quote.cost) : 'mức mới';
     return 'Giá đã đổi thành ' + next + ', bấm lại để xác nhận mua.';
   }
+  if (reason === 'season') return 'Món này đã hết mùa bán.';
+  if (reason === 'closed') return 'Mùa này đã đóng.';
+  if (reason === 'not_done') return 'Mới thắng ' + (res.progress || 0) + '/' + res.target + ' trận trong mùa.';
   if (reason === 'busy') return 'Đang xử lý giao dịch trước…';
   if (reason === 'auth') return 'Đăng nhập để thuê hoặc mua đồ trong cửa hàng.';
   return (res && res.message) || 'Không thể hoàn tất giao dịch. Thử lại nhé.';
@@ -74,6 +77,7 @@ export function createShopClient(opts = {}) {
     maxDays: 60,
     catalog: fallbackCatalog.slice(),
     gear: null,
+    seasons: null, // null: chưa hỏi máy chủ; []: không có mùa nào hoặc máy chủ chưa có bán theo mùa
     inventory: {},
     legacy: { item: [], color: [] },
     stars: 0,
@@ -92,6 +96,7 @@ export function createShopClient(opts = {}) {
     state.buying = false;
     state.clockOffset = 0;
     state.inventory = {};
+    state.seasons = null;
     state.legacy = { item: [], color: [] };
     state.stars = 0;
     state.walletRev = null;
@@ -166,6 +171,7 @@ export function createShopClient(opts = {}) {
       if (Number.isFinite(+r.maxDays)) state.maxDays = +r.maxDays;
       if (Array.isArray(r.catalog) && r.catalog.length) state.catalog = r.catalog;
       state.gear = Array.isArray(r.gear) ? r.gear : []; // giá trang bị; máy chủ chưa mở bán thì rỗng
+      state.seasons = Array.isArray(r.seasons) ? r.seasons : [];
       applyWallet(uid, r.wallet);
       applyInventoryList(uid, r.inventory, r.inv_rev, r.legacy);
       state.loaded = true;
@@ -236,8 +242,33 @@ export function createShopClient(opts = {}) {
     }
   }
 
+  // Nhận món tặng của mùa. Máy chủ tự đếm trận thắng và chỉ cấp một lần, nên gửi lại sau khi mất mạng là an toàn.
+  async function claimGift(eventId) {
+    const uid = ensureUid();
+    if (!uid || !rpc) return { ok: false, reason: 'auth' };
+    if (state.buying) return { ok: false, reason: 'busy' };
+    const l = luot;
+    state.buying = true;
+    try {
+      const r = await rpc('pik_event_claim', { p_event: eventId }, uid);
+      if (uid !== getUid()) return { ok: false, stale: true };
+      if (r && r.wallet) applyWallet(uid, r.wallet);
+      const s = (state.seasons || []).find(x => x.id === eventId);
+      if (r && r.ok) {
+        if (r.entry) applyInventoryEntry(uid, r.entry, r.inv_rev);
+        if (s) s.claimed = true;
+      } else if (s && r && Number.isFinite(+r.progress)) s.progress = +r.progress;
+      return { ...(r || {}), ok: !!(r && r.ok) };
+    } catch (err) {
+      return { ok: false, reason: 'error', message: (err && err.message) || 'Mất kết nối máy chủ. Bấm nhận lại nhé.' };
+    } finally {
+      if (l === luot) state.buying = false;
+    }
+  }
+
   return {
     state,
+    claimGift,
     serverNow,
     loadState,
     quoteItem,
