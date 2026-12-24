@@ -1,5 +1,5 @@
 """Đồ theo mùa: tách từng món khỏi ảnh Gemini Pro (nền tím nhạt phẳng) rồi dựng mặt vợt và ống vớ đeo trên người.
-Bước 1  python3 scripts/tu-do/dung-do-mua.py cat <ảnh> <mã> <x0> <y0> <x1> <y1> [mo]   -> mau/theo-mua/<mã>.png, nền trong. mo: món có vệt sáng mờ.
+Bước 1  python3 scripts/tu-do/dung-do-mua.py cat <ảnh> <mã> <x0> <y0> <x1> <y1> [mo|sang]   -> mau/theo-mua/<mã>.png, nền trong. mo: quầng sáng vàng và mảnh đặc; sang: vệt sáng loang.
 Bước 2  python3 scripts/tu-do/dung-do-mua.py                                             -> site/items/<vợt>.webp, mau/deo/<vớ>.png từ mau/theo-mua.
 Sau đó chạy dung-hinh-o.py (hình thẻ món) và dung-do-deo.py (vớ trên chân chín người).
 """
@@ -15,7 +15,14 @@ O = importlib.import_module('dung-hinh-o'); GOC = O.T.GOC; MAU = GOC / 'mau/theo
 def cat(anh, ma, x0, y0, x1, y1, mo=False):
     a = np.asarray(Image.open(anh).convert('RGB')).astype(np.float32)[y0:y1, x0:x1]; a = cv2.resize(a, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC).clip(0, 255)
     vien = np.concatenate([a[:8].reshape(-1, 3), a[-8:].reshape(-1, 3), a[:, :8].reshape(-1, 3), a[:, -8:].reshape(-1, 3)]); B = np.median(vien, 0)
-    if mo:  # hai lớp: giấy màu, bóng (đặc, có nét viền) nằm trên quầng sáng vàng mờ
+    if mo == 'sang':  # vệt sáng loang: độ phủ theo độ lệch với nền, màu tách khỏi nền; bóng, hoa có nét viền thì đặc
+        e = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); d = np.abs(cv2.bilateralFilter(a, 7, 9, 3) - B).max(-1); al = np.clip((d - 5) / 20, 0, 1); al = al * al * (3 - 2 * al); al = np.maximum(al, .85 * cv2.GaussianBlur(cv2.morphologyEx(al, cv2.MORPH_CLOSE, e(17)), (0, 0), 1.2))  # vá lỗ trong vệt
+        n, nh, st, _ = cv2.connectedComponentsWithStats((al > .12).astype(np.uint8)); al *= np.isin(nh, [i for i in range(1, n) if st[i, 4] > 14])
+        net = (a.mean(-1) < B.mean() - 38).astype(np.uint8); ds, _ = cv2.findContours(cv2.morphologyEx(net, cv2.MORPH_CLOSE, e(3)), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); dac = np.zeros_like(net)
+        cv2.drawContours(dac, [q for q in ds if cv2.contourArea(q) > 60], -1, 1, -1); yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]; qua = vong(a, B)
+        if qua: dac |= (np.hypot(xx - qua[0], yy - qua[1]) < qua[2]).astype(np.uint8)
+        al = np.maximum(al, cv2.GaussianBlur(dac.astype(np.float32), (0, 0), .8)); c = np.clip(B + (a - B) / np.maximum(al, .25)[..., None], 0, 255)
+    elif mo:  # hai lớp: giấy màu, bóng (đặc, có nét viền) nằm trên quầng sáng vàng mờ
         d = np.abs(a - B).max(-1); e = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); vang = np.clip((B[2] - a[..., 2]) / 95, 0, 1) * (a[..., 0] > B[0] - 6) * (a[..., 1] > B[1] - 14)
         dac = ((d > 34) & (vang < .92) & ((a[..., 0] < B[0] - 8) | (a[..., 1] < B[1] - 22))).astype(np.uint8); dac = cv2.morphologyEx(dac, cv2.MORPH_CLOSE, e(7))
         ds, _ = cv2.findContours(dac, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); dac[:] = 0; cv2.drawContours(dac, [q for q in ds if cv2.contourArea(q) > 230], -1, 1, -1)
@@ -80,7 +87,7 @@ def ong_vo(ma):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['cat']: cat(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:8]), mo='mo' in sys.argv[8:])
+    if sys.argv[1:2] == ['cat']: cat(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:8]), mo=(sys.argv[8:] or [False])[0])
     else:
-        for m in ('vot-keo-gay', 'vot-dem-nguoc'): mat_vot(m, None)
+        for m in ('vot-keo-gay', 'vot-dem-nguoc', 'vot-pha-le-bang', 'vot-li-xi'): mat_vot(m, None)
         if (MAU / 'vo-tuan-loc-ong.png').exists(): ong_vo('vo-tuan-loc')
