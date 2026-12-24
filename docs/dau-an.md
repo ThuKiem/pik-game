@@ -45,7 +45,7 @@ Bốn đợt đo, mỗi đợt dưới 30 phút. Chín Dấu ấn đo được �
 | Ngược dòng | 301 | không đo được | | Cần người thật thử |
 | Đa tài (LEGEND) | | mượn của vợt khác | | Theo Dấu ấn được mượn |
 
-Nhiều Dấu ấn gần như không làm người giả lập thắng nhiều hơn. Người thật tận dụng được tốc độ và ô Hứng khởi tốt hơn máy bấm nút, nên vẫn cần chơi thử trước khi mở.
+Số cặp trận mỗi Dấu ấn từ 264 tới 927, ít hơn mốc 1.000 trong kế hoạch; sai số đã đủ nhỏ để kết luận nên không đo thêm. Người giả lập bấm nút, chưa biết khai thác Dấu ấn, nên người thật có thể được lợi nhiều hơn các số trên: vẫn cần chơi thử trước khi mở.
 
 Giới hạn: người giả lập bấm nút ngẫu nhiên nên gần như không phản ứng với Khoảng Chuẩn. **Ngược dòng** và một phần **Quen sân** cần người thật thử.
 
