@@ -52,7 +52,7 @@ Bản cũ để so sánh: [03](preview-03.html) ([ảnh](showcase-03.png)) · [0
 
 ### Tranh mới và hình đại diện (25/12)
 
-![Tranh mới và avatar cạnh tên](tranh-moi-04.png)
+Xem ảnh đầu tài liệu, [tình huống khó](tinh-huong-04.png) và [điện thoại ngang](landscape-04.png). Ảnh `truoc-sau-04.png` và `can-hinh-04.png` chụp trước khi có tranh mới.
 
 - **Tranh vẽ lại bằng Gemini Pro:** ba cúp đồng, bạc, vàng; sân pickleball đêm sau hai người chơi, bản riêng cho Chung kết; nền màn dọc; hình cho mười một màn báo tình huống trước đây chỉ có chữ; ô sân Ngẫu nhiên. Tranh dùng trong thiết kế ở `tranh/`, bản lớn, danh sách và cách làm ở [`mau/giai-dau-2`](../../mau/giai-dau-2/README.md).
 - **Cúp Pro** đã vẽ sẵn nhưng chưa gắn vào màn nào, vì quyết định đã duyệt chỉ có ba hạng cúp.
