@@ -11,7 +11,7 @@ const root=fileURLToPath(new URL('../site/',import.meta.url)), env=process.env;
 const req=createRequire(env.PLAYWRIGHT?resolve(env.PLAYWRIGHT,'x.js'):import.meta.url);
 const {chromium}=req('playwright-core');
 const ids='moon truu lyn su ian kens minh lan'.split(' ');
-const variants={A:[1.06,.96,.96,1.25],B:[1.04,.99,.94,1.30],C:[1.08,.93,.98,1.35],D:[1.08,1,1,1.35]};
+const variants={A:[1.06,.96,.96,1.25],B:[1.04,.99,.94,1.30],C:[1.08,.93,.98,1.35],D:[1.08,1,1,1.35],E:[1.10,1.02,1.01,1.40]};
 const jobs=[];
 function pair(stage,v,level,a,b,i,seed,dbl=false){
  const others=ids.filter(x=>x!==a&&x!==b), j=(i*2)%others.length;
@@ -42,9 +42,9 @@ if(env.FRESH){
   pair(i<28?'double':'verify','D',20,'mrpick',b,i,60000+x*100+i,i<28);
 }
 if(env.THAT){
- if(env.PICK!=='D-20'||env.FRESH||env.CHECK||!env.OUT)throw Error('THAT cần PICK=D-20 và OUT riêng');
+ if(!['D-20','E-20'].includes(env.PICK)||env.FRESH||env.CHECK||!env.OUT)throw Error('THAT cần PICK=D-20 hoặc E-20 và OUT riêng');
  jobs.length=0;const n=+env.THAT>1?+env.THAT:20;
- for(let i=0;i<n;i++)for(const [x,b] of ids.entries())pair(i%2?'double':'verify','D',20,'mrpick',b,i>>1,110000+x*100+i,!!(i%2));
+ for(let i=0;i<n;i++)for(const [x,b] of ids.entries())pair(i%2?'double':'verify',env.PICK[0],20,'mrpick',b,i>>1,110000+x*100+i,!!(i%2));
 }
 if(env.CHECK){
  if(!env.FULL||!env.PICK||!env.OUT||env.OUT.includes('docs/mr-pick.jsonl'))throw Error('CHECK cần FULL, PICK và OUT riêng');
