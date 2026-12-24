@@ -11,7 +11,7 @@ const legacy={playstyle:'banger',paddle:'power'};
 let data=legacy;
 const LS={get:()=>data,set:(k,v)=>{assert.equal(k,'pik_build');data=v}};
 const {lcTips,lcBuild,lcSave}=Function('LS','normalizeBuild',html.slice(html.indexOf('const lcTips='),html.indexOf('const lcLocal='))+';return {lcTips,lcBuild,lcSave}')(LS,normalizeBuild);
-const roster={...TRAIT,mrpick:{reach:1.08,speed:1,power:1,win:1.35}};
+const roster={...TRAIT,mrpick:{...TRAIT.mrpick}};
 let n=0;
 for(const [key,t] of Object.entries(roster)){
  assert.deepEqual(lcBuild(key),legacy);

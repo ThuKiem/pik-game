@@ -1,7 +1,7 @@
 // Chỉ biến đổi bản trả về localhost, không sửa game phát hành.
 // Từ v.246 Mr.Pick có mô hình thật và chiêu Soft Reset nằm trong game (mức 20). Script chỉ còn gắn bộ đếm, không nạp bản sao Minh nữa.
 // Dữ liệu mr-pick*.jsonl trước đó chạy với bản sao Minh; muốn chạy lại đúng lịch cũ thì lấy script ở commit 202cc77.
-// Đo lại với mô hình thật: THAT=1 PICK=D-20 OUT=<tệp>.jsonl (seed 110000), thêm FULL=1 để chạy đủ hoạt ảnh.
+// Đo lại với mô hình thật: THAT=40 PICK=E-20 OUT=<tệp>.jsonl (seed 110000, đổi bằng SEED=), thêm FULL=1 để chạy đủ hoạt ảnh.
 import {readFileSync,appendFileSync,existsSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {createServer} from 'node:http';
@@ -44,7 +44,7 @@ if(env.FRESH){
 if(env.THAT){
  if(!['D-20','E-20'].includes(env.PICK)||env.FRESH||env.CHECK||!env.OUT)throw Error('THAT cần PICK=D-20 hoặc E-20 và OUT riêng');
  jobs.length=0;const n=+env.THAT>1?+env.THAT:20;
- for(let i=0;i<n;i++)for(const [x,b] of ids.entries())pair(i%2?'double':'verify',env.PICK[0],20,'mrpick',b,i>>1,110000+x*100+i,!!(i%2));
+ for(let i=0;i<n;i++)for(const [x,b] of ids.entries())pair(i%2?'double':'verify',env.PICK[0],20,'mrpick',b,i>>1,(+env.SEED||110000)+x*100+i,!!(i%2));
 }
 if(env.CHECK){
  if(!env.FULL||!env.PICK||!env.OUT||env.OUT.includes('docs/mr-pick.jsonl'))throw Error('CHECK cần FULL, PICK và OUT riêng');

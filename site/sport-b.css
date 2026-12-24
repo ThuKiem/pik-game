@@ -612,9 +612,10 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
  #pick.sp-sub #cards .card {aspect-ratio:1/1.04;scroll-margin-block:72px}
  #pick.sp-sub #cards .card img,#pick.sp-sub #cards .card[aria-pressed=true] img {transform:none}
 }
-@media (orientation:landscape) and (max-height:540px) and (min-width:640px) {
+@media (orientation:landscape) and (max-height:540px) and (min-width:780px) {
  #pick.sp-sub #cards {grid-template-columns:repeat(9,minmax(0,1fr));max-width:none;gap:7px}
  #pick.sp-sub #cards .card,#pick.sp-sub #cards .card:nth-child(6) {grid-column:auto;aspect-ratio:1/1.12;padding-inline:4px}
+ html body #pick.sp-sub #cards .card b {font-size:12.5px;letter-spacing:-.2px}
 }
 @media (prefers-reduced-motion:reduce) {#pick.sp-sub #cards .card img {transition:none}}
 

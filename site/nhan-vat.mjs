@@ -20,5 +20,5 @@ export const TRAIT={
  // Minh, Lan (Trung duyệt 21/12): chỉ số chốt sau mô phỏng scripts/mo-phong-nhan-vat.mjs (Khó, đấu hai chiều với 6 nhân vật cũ): Minh 51% điểm, Lan 50%
  minh:{reach:1.07,speed:1.0,power:1.0,win:1.15,bar:[80,60,64],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi: cú chặn gần lưới đẩy bóng sâu cuối sân.',note:'Phòng thủ chắc, chặn lưới vững'},
  lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi: Volley sát lưới cắm góc, không kịp thì chéo sân.',note:'Khéo léo, đánh góc từ lưới'},
- // Mr.Pick (mẫu 09, Trung duyệt): bộ D-20 của docs/mr-pick.md. Soft Reset: đỡ Drive, Smash hoặc Speed Up bằng Dink, Drop thì bóng bay chậm hơn 20%, xoáy ngược, rơi êm vào bếp.
- mrpick:{reach:1.08,speed:1.0,power:1.0,win:1.35,bar:[82,60,64],sp:'softreset',spName:'Soft Reset',spDesc:'Đầy Hứng khởi: đỡ Drive, Smash thành Dink, Drop êm vào bếp.',note:'Điềm tĩnh, hóa giải bóng mạnh'}};
+ // Mr.Pick (mẫu 09, Trung duyệt): bộ E-20 của docs/mr-pick.md, đo lại bằng mô hình thật (D-20 đo bằng bản sao Minh thì hơi yếu). Soft Reset: đỡ Drive, Smash hoặc Speed Up bằng Dink, Drop thì bóng bay chậm hơn 20%, xoáy ngược, rơi êm vào bếp.
+ mrpick:{reach:1.10,speed:1.02,power:1.01,win:1.40,bar:[86,65,68],sp:'softreset',spName:'Soft Reset',spDesc:'Đầy Hứng khởi: đỡ Drive, Smash thành Dink, Drop êm vào bếp.',note:'Điềm tĩnh, hóa giải bóng mạnh'}};
