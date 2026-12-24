@@ -65,7 +65,7 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 [data-k^=ngang] .dock{grid-area:d;background:none;border:0;padding:0}
 [data-k^=ngang] .cot>.gian,[data-k^=ngang] .cot>:only-child{flex:1 0 auto}
 [data-k=ngangto]{--g:16px;--p:20px;--r:18px;--nut:56px;--nut2:48px}
-[data-k=ngangto] .than{flex:0 1 640px;max-width:1160px;margin:auto}
+[data-k=ngangto] .than{flex:0 1 580px;max-width:1160px;margin:auto}
 [data-k=ngangto] .dau{min-height:66px}[data-k=ngangto] .dau h1{font-size:calc(24px*var(--c))}
 [data-k=docto]{--g:14px;--p:20px;--nut:56px}
 [data-k=docto] .cuon{padding-inline:max(24px,calc(50% - 300px))}[data-k=docto] .dock{padding-inline:max(24px,calc(50% - 300px))}
@@ -255,6 +255,9 @@ svg{display:block;flex:none;width:20px;height:20px}img{display:block}
 [data-k^=ngang] #khung[data-mot="1"] .than{grid-template:minmax(0,1fr) auto/1fr;grid-template-areas:"m" "d"}.mot-cot{grid-area:m}
 [data-k=ngangto] #khung[data-mot="1"] .dock{flex-direction:row;justify-content:center}[data-k=ngangto] #khung[data-mot="1"] .dock>*{flex:0 1 460px}
 [data-k=ngang] .hang{gap:8px}
+.doi{display:flex;flex-direction:column;gap:9px}[data-k=ngang] .doi{flex-direction:row}[data-k=ngang] .doi>*{flex:1}[data-k=ngang] .doi>.primary{flex:1.6}
+[data-k=ngang] .dock>.hang{flex:1.5}[data-k=ngang] .dock>.btn.primary:has(+.hang){flex:1}[data-k=ngang] .dock>.hang:only-child{flex:1}[data-k=ngang] .hang .btn{padding-inline:7px;font-size:calc(13.5px*var(--c))}
+.vong:not(:last-child) .o:only-child::after{top:50%;bottom:auto;height:0;margin-top:-1px;border-right:0;border-bottom:0;border-top:2px solid #9cc0e87a;border-radius:0}
 </style>
 </head>
 <body>
@@ -325,7 +328,7 @@ nhom('1. Sảnh Giải đấu');
 const sanhPhai=(them='')=>`${them}${loiTat()}${the(`<h3 class="h3">Đang tham gia</h3><div class="ds">${dong('draw','ha','Cúp cuối tuần','Bán kết · đến lượt bạn')}${dong('guest','binh','Kèo tối thứ Sáu','Phòng chờ · 3/4 người')}</div>`)}
  ${the(`<div class="ngang2"><h3 class="h3">Giải gần đây</h3>${lk('history','Xem tất cả'+ic('toi'),'lien')}</div><div class="ds">${dong('bracket8xong','chi','Cúp sân Bờ Hồ','Chi vô địch · 8 người')}</div>`,'gian an-ngang')}`;
 x('home','Có trận, đối thủ đã vào phòng','Giải đấu','empty',()=>({trai:san({nhan:vien('ban','Đến lượt bạn','nay'),ten:'Cúp cuối tuần · Bán kết',c:doi4,doi:'binh',dx:'✓ Đã vào phòng',chan:chinh('match','Vào trận')}),phai:sanhPhai()}),{tab:'nhom',chinh:1});
-x('rivalaway','Có trận, đối thủ chưa vào','Giải đấu','home',()=>({trai:san({nhan:vien('cho','Chờ Bình vào phòng','gio'),ten:'Cúp cuối tuần · Bán kết',c:doi4,doi:'binh',dx:'Chưa mở game',vang:1,chan:`<div class="nho" style="text-align:center">Bạn vào trước cũng được. Trận mở khi đủ hai người.</div>${chinh('waitroom','Vào phòng đấu')}${phu('rivalaway',ic('thu')+'Nhắn Bình')}`}),phai:sanhPhai()}),{tab:'nhom'});
+x('rivalaway','Có trận, đối thủ chưa vào','Giải đấu','home',()=>({trai:san({nhan:vien('cho','Chờ Bình vào phòng','gio'),ten:'Cúp cuối tuần · Bán kết',c:doi4,doi:'binh',dx:'Chưa mở game',vang:1,chan:`<div class="nho an-ngang" style="text-align:center">Bạn vào trước cũng được. Trận mở khi đủ hai người.</div><div class="doi">${chinh('waitroom','Vào phòng đấu')}${phu('rivalaway',ic('thu')+'Nhắn Bình')}</div>`}),phai:sanhPhai()}),{tab:'nhom'});
 x('empty','Chưa tham gia giải nào','Giải đấu','home',()=>({trai:the(`${cup('vang')}<h2 class="h1">Rủ bạn tranh cúp</h2><p class="phu">Tạo giải, gửi mã cho nhóm, ai thắng tới cuối là vô địch.</p>`,'cup giua gian'),
  phai:the(`<h3 class="h3">Ba bước là đấu được</h3>${[['Tạo giải','Bốn người, luật Nhanh 11, đổi được'],['Gửi mã cho nhóm','Bạn bè bấm link hoặc nhập 6 ký tự'],['Bốc thăm rồi đấu','Kết quả tự ghi vào sơ đồ']].map(([a,b],i)=>`<div class="buoc"><i>${i+1}</i><div><div class="h3">${a}</div><div class="nho">${b}</div></div></div>`).join('')}`,'gian'),
  dock:chinh('create','Tạo giải nhanh')+phu('join',ic('so')+'Tôi có mã giải')}),{tab:'nhom',chinh:1});
@@ -367,7 +370,7 @@ const theMa=(m,t,o='')=>the(`<span class="nhan">Mã giải</span>${ma(m)}<h2 cla
 const cho4=`<div class="ng"><span class="o-trong">${ic('cong')}</span><span class="t"><b>Còn 1 chỗ</b><small>Chờ người vào</small></span></div>`;
 const SS=vien('ok','Sẵn sàng','tich'),CSS_=vien('cho','Chưa sẵn sàng','gio');
 const dsNg=(n,r)=>the(`<div class="ngang2"><h3 class="h3">Người chơi</h3>${n}</div><div class="ds">${r}</div>`,'gian');
-x('waiting','Chủ giải, còn thiếu người','Phòng chờ','create',()=>({trai:theMa('PKB247',U.ten,act('chep','',ic(U.chep?'tich':'chep')+(U.chep?'Đã chép link':'Chép link mời'),'lien')),phai:dsNg(vien('cho','3/4 người'),ng('ha','Chủ giải · Moon',SS)+ng('binh','Lan',SS)+ng('chi','Su',CSS_)+cho4),dock:chinh('invite','Gửi lời mời','Còn thiếu 1 người')+tat('Bốc thăm, bắt đầu','Chờ Chi sẵn sàng. Từ 3 người là bắt đầu được')}),{quan:1,chinh:1});
+x('waiting','Chủ giải, còn thiếu người','Phòng chờ','create',()=>({trai:theMa('PKB247',U.ten,act('chep','',ic(U.chep?'tich':'chep')+(U.chep?'Đã chép link':'Chép link mời'),'lien')),phai:dsNg(vien('cho','3/4 người'),ng('ha','Chủ giải · Moon',SS)+ng('binh','Lan',SS)+ng('chi','Su',CSS_)+cho4+'<p class="nho an-ngang" style="padding-top:6px">Từ 3 người sẵn sàng là bốc thăm được.</p>'),dock:chinh('invite','Gửi lời mời','Còn thiếu 1 người')+tat('Bốc thăm, bắt đầu','Chờ Chi sẵn sàng')}),{quan:1,chinh:1});
 x('lobby','Chủ giải, đủ người','Phòng chờ','waiting',()=>({trai:theMa('PKB247',U.ten),phai:dsNg(vien('ok','4/4 sẵn sàng','tich'),ng('ha','Chủ giải · Moon',SS)+ng('binh','Lan',SS)+ng('chi','Su',SS)+ng('dung','Minh',SS)),dock:chinh('draw','Bốc thăm, bắt đầu','4 người · 3 trận')}),{quan:1,chinh:1});
 x('standardLobby','Đủ người, luật Chuẩn','Phòng chờ','standard',()=>{U.std=true;return PAGES.lobby.f()},{quan:1});
 x('lobbylost','Có người mất mạng','Phòng chờ','lobby',()=>({trai:theMa('PKB247',U.ten),phai:dsNg(vien('cho','3/4 sẵn sàng'),ng('ha','Chủ giải · Moon',SS)+ng('binh','Lan',SS)+ng('chi','Rớt mạng 2 phút trước, vẫn giữ chỗ',vien('xau','Mất mạng','matsong'),'vang')+ng('dung','Minh',SS))+bao('gio','Chi vào lại bằng link cũ là có chỗ ngay. Mời Chi ra thì còn 3 người, vẫn bắt đầu được.'),dock:chinh('invite','Nhắn Chi vào lại')+`<div class="hang">${phu('manage','Mời Chi ra','xau')}</div>`}),{quan:1});
@@ -394,7 +397,7 @@ x('started','Giải đã bắt đầu','Cúp cuối tuần','join',()=>({trai:th
 x('finished','Giải đã kết thúc','Cúp cuối tuần','join',()=>({trai:the(`${cup('vang')}${vien('v','Đã trao cúp','cup')}<h2 class="h1">Chi vô địch</h2><p class="phu">4 người · Loại trực tiếp · 24/12</p>`,'cup giua gian'),phai:the(`<h3 class="h3">Kết quả</h3><div class="nhanh">${vong('Bán kết',[tr('khoa','binh',{sa:6,sb:11,w:2}),tr('chi','dung',{sa:11,sb:8,w:1})])}${vong('Chung kết',[tr('binh','chi',{c:'cup',sa:9,sb:11,w:2})],1)}</div>`,'gian'),dock:chinh('create','Tạo giải của bạn')+phu('join','Nhập mã khác')}));
 
 nhom('5. Sơ đồ và bảng');
-x('draw','Sơ đồ 4 người, đến lượt bạn',()=>U.ten,'home',()=>({trai:the(`${dauThe('Trận của bạn · Bán kết',vien('ban','Đến lượt bạn','nay'))}<div class="ds">${ng('ha','Moon')}${ng('binh','Đang chờ trong phòng đấu',vien('ok','Đã vào','tich'))}</div>${chips(doi4)}<p class="nho cuoi">Thắng trận này là vào Chung kết gặp Chi. Hạn đấu: 21:00 tối nay.</p>`,'gian'),phai:the(nhanh4(),'gian'),dock:chinh('match','Vào trận','Gặp Bình · Nhanh 11')}),{chinh:1});
+x('draw','Sơ đồ 4 người, đến lượt bạn',()=>U.ten,'home',()=>({trai:the(`${dauThe('Trận của bạn · Bán kết',vien('ban','Đến lượt bạn','nay'))}<div class="ds">${ng('ha','Moon')}${ng('binh','Đang chờ trong phòng đấu',vien('ok','Đã vào','tich'))}</div>${chips(doi4)}<p class="nho">Thắng trận này là vào Chung kết gặp Chi. Hạn đấu: 21:00 tối nay.</p>`,'gian'),phai:the(nhanh4(),'gian'),dock:chinh('match','Vào trận','Gặp Bình · Nhanh 11')}),{chinh:1});
 const TK=[tr('ha','khoa',{c:'toi',sa:11,sb:6,w:1}),tr('binh','nam',{sa:11,sb:8,w:1}),tr('chi','linh',{sa:11,sb:7,w:1}),tr('dung','vy',{sa:11,sb:9,w:1})];
 const s8=(bk,ck)=>{const h=[['tk','Tứ kết',TK],['bk','Bán kết',bk],['ck','Chung kết',ck]],n={tk:'Đã xong cả 4 trận.',bk:'Người thắng hai trận này gặp nhau ở Chung kết.',ck:'Trận cuối, ai thắng là vô địch.'};
  return K==='doc'?the(`<div class="tab" role="radiogroup" aria-label="Vòng đấu">${h.map(([k,t])=>act('vong',k,t,'',`role="radio" aria-checked="${U.vong===k}"`)).join('')}</div><div class="xep">${h.find(([k])=>k===U.vong)[2].join('')}</div><p class="nho">${n[U.vong]}</p>`,'gian'):the(`<div class="nhanh bon">${h.map(([k,t,a])=>vong(t,a,k==='ck')).join('')}</div>`,'gian')};
@@ -402,7 +405,7 @@ x('bracket8','Sơ đồ 8 người, đang đấu','Giải khu phố','draw',()=>
 x('bracket8xong','Sơ đồ 8 người, xem lại','Cúp sân Bờ Hồ','history',()=>({mot:s8([tr('ha','binh',{c:'toi',sa:8,sb:11,w:2}),tr('chi','dung',{sa:11,sb:8,w:1})],[tr('binh','chi',{c:'cup',sa:8,sb:11,w:2})]),dock:`<div class="hang">${phu('history','Về danh sách')}${phu('rematch',ic('lap')+'Tái đấu nhóm này')}</div>`}));
 x('bye','Được miễn, chờ đối thủ','Cúp cuối tuần','draw',()=>({trai:the(`${vien('ok','Bạn được miễn vòng đầu','tich')}<h2 class="h1">Bạn vào thẳng Chung kết</h2><p class="phu">Giải có 3 người nên bốc thăm chọn một người nghỉ vòng đầu, lần này là bạn.</p>`,'giua gian'),
  phai:the(`${dauThe('Trận quyết định đối thủ của bạn',vien('cho','Đang đấu','gio'))}<div class="nhanh">${vong('Bán kết',[tr('binh','chi')])}${vong('Chung kết',[tr('ha',null,{c:'cup',cho:'Thắng Bình/Chi'})],1)}</div>`,'gian'),dock:tat('Vào trận Chung kết','Nút sáng lên khi Bình và Chi đấu xong')}));
-x('rrlive','Vòng tròn, đang đấu','Giao hữu thứ Bảy','home',()=>({trai:the(`${dauThe('Trận của bạn · còn 2 trận',vien('ban','Đến lượt bạn','nay'))}<div class="ds">${ng('dung','Đang chờ trong phòng đấu',vien('ok','Đã vào','tich'))}${ng('chi','Chưa mở game',vien('cho','Để sau','gio'))}${ng('binh','Đã xong',vien('ok','Thắng 11–9','tich'))}</div><p class="nho cuoi">Đánh trận nào trước cũng được.</p>`,'gian'),
+x('rrlive','Vòng tròn, đang đấu','Giao hữu thứ Bảy','home',()=>({trai:the(`${dauThe('Trận của bạn · còn 2 trận',vien('ban','Đến lượt bạn','nay'))}<div class="ds">${ng('dung','Đang chờ trong phòng đấu',vien('ok','Đã vào','tich'))}${ng('chi','Chưa mở game',vien('cho','Để sau','gio'))}${ng('binh','Đã xong',vien('ok','Thắng 11–9','tich'))}</div><p class="nho">Đánh trận nào trước cũng được.</p>`,'gian'),
  phai:the(`${dauThe('Bảng xếp hạng · 3/6 trận')}${bang([['ha',1,0,2],['chi',1,0,4],['binh',1,1,1],['dung',0,2,-7]].sort((a,b)=>b[1]-a[1]||a[2]-b[2]||b[3]-a[3]))}<p class="nho">Bằng số trận thắng thì xét trận đối đầu, rồi tới hiệu số điểm.</p>`,'gian'),dock:chinh('match','Đấu với Dũng','Nhanh 11 · sân Công viên')}));
 x('standings','Vòng tròn, đã xong','Giao hữu thứ Bảy','history',()=>({trai:the(`<div class="buc"><div><span class="hang-so">2</span><img src="${AV('binh')}" alt=""><b>Bình</b><small>2 trận thắng</small></div><div class="nhat"><span class="hang-so">1</span><img src="${AV('ha')}" alt=""><b>Hà (bạn)</b><small>3 trận thắng</small></div><div><span class="hang-so">3</span><img src="${AV('chi')}" alt=""><b>Chi</b><small>1 trận thắng</small></div></div><h2 class="h1">Bạn vô địch</h2><p class="phu">Thắng cả 3 trận, hiệu số +13</p>`,'cup giua gian'),
  phai:the(`${dauThe('Bảng xếp hạng cuối',vien('ok','Xong 6/6 trận','tich'))}${bang([['ha',3,0,13],['binh',2,1,5],['chi',1,2,-6],['dung',0,3,-12]])}<p class="nho">Bằng số trận thắng thì xét trận đối đầu, rồi tới hiệu số điểm.</p>`,'gian'),dock:chinh('rematch','Tái đấu nhóm này')+phu('history','Về danh sách')}));
@@ -433,11 +436,11 @@ x('rematch','Tái đấu, giải mới','Tái đấu','history',()=>({trai:the(`
 /* ---------- vẽ màn ---------- */
 const ORDER=NHOM.flatMap(g=>g.ids);window.PAGES_IDS=ORDER;
 const kh=document.getElementById('khung'),R=document.documentElement;let K='doc',cu='';
-R.style.setProperty('--c',CHU);if(ANH)R.dataset.anh='';
+if(ANH)R.dataset.anh='';
 // cùng cách tính với tiLe() trong site/index.html: mỗi khuôn một cỡ thiết kế, màn lớn thì phóng cả khung, không thu nhỏ
 const tiLe=(w,h)=>{const v=(a,b)=>Math.min(3,Math.max(1,Math.min(w/a,h/b)));if(h>=w)return w<600?1:v(600,950);if(h<541)return v(844,390);return w>=1100&&h>=690?v(1366,768):v(1000,620)};
 function co(){const w=innerWidth,H=innerHeight,h=H-(ANH?0:50),z=Math.round(tiLe(w,H)*1000)/1000;K=H>=w?(w<600?'doc':'docto'):H<541?'ngang':'ngangto';
- R.dataset.k=K;kh.style.zoom=z;kh.style.width=w/z+'px';kh.style.height=h/z+'px';R.style.setProperty('--cao',h/z+'px');R.toggleAttribute('data-hep',K==='doc'&&w<=350)}
+ R.dataset.k=K;kh.style.zoom=z;kh.style.width=w/z+'px';kh.style.height=h/z+'px';R.style.setProperty('--cao',h/z+'px');R.style.setProperty('--c',CHU*(K==='ngangto'?1.08:1));R.toggleAttribute('data-hep',K==='doc'&&w<=350)}
 function ve(giu){const id=location.hash.slice(1),p=PAGES[id]||PAGES.home,o=p.f(),td=typeof p.td==='function'?p.td():p.td,cuon=giu?[...kh.querySelectorAll('.cuon,.cot')].map(e=>e.scrollTop):[];
  const phai=p.quan?`<a class="tron" href="#manage" aria-label="Quản lý giải">${ic('chinh')}</a>`:'<span class="tron trong"></span>',t=p.tab?tab(p.tab):'',trongDau=p.tab&&K==='ngang';
  kh.innerHTML=`<header class="dau ${trongDau?'co-tab':''}"><a class="tron" href="#${p.ve}" aria-label="Quay lại">${ic('lui')}</a><h1>${td}</h1>${trongDau?t.replace(' to"','"'):''}${phai}</header>${trongDau?'':t}
