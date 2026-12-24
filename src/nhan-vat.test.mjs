@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { CH, TRAIT } from '../site/nhan-vat.mjs';
-test('giữ đủ 8 mã cũ, tên đúng, tệp mô hình có thật', () => {
-  assert.deepEqual(Object.fromEntries(Object.entries(CH).map(([k, v]) => [k, v.name])), { moon: 'Moon', truu: 'Trung', lyn: 'Hân', su: 'Su', ian: 'Lynh', kens: 'Hưng', minh: 'Minh', lan: 'Lan' });
+test('giữ đủ 9 mã, tên đúng, tệp mô hình có thật', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(CH).map(([k, v]) => [k, v.name])), { moon: 'Moon', truu: 'Trung', lyn: 'Hân', su: 'Su', ian: 'Lynh', kens: 'Hưng', minh: 'Minh', lan: 'Lan', mrpick: 'Mr.Pick' });
   assert.deepEqual(Object.keys(TRAIT).sort(), Object.keys(CH).sort());
   const doc = fs.readFileSync('docs/bang-ma-ten.md', 'utf8');
   for (const k in CH) { assert.ok(fs.existsSync('site/' + CH[k].file)); assert.ok(doc.includes(`| \`${k}\` | ${CH[k].name} | \`${CH[k].file}\` | ${TRAIT[k].spName} |`), k); }

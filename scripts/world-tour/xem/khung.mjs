@@ -1,7 +1,7 @@
 // Một khung = một cỡ màn. Dựng màn World Tour thật trên lõi thật, tiến trình giả trong bộ nhớ.
 import { createTourMatch } from '/world-tour-tran.mjs';
 import { tourModel } from '/world-tour-app.mjs';
-const CHARS = [['ian', 'Ian'], ['kens', 'Kens'], ['lan', 'Lan'], ['lyn', 'Lynh'], ['minh', 'Minh'], ['moon', 'Moon'], ['su', 'Su'], ['truu', 'Truu']];
+const CHARS = [['ian', 'Ian'], ['kens', 'Kens'], ['lan', 'Lan'], ['lyn', 'Lynh'], ['minh', 'Minh'], ['moon', 'Moon'], ['mrpick', 'Mr.Pick'], ['su', 'Su'], ['truu', 'Truu']];
 const TT = 'cipu-open park-series lantern-masters arena-finals singapore-open tokyo-masters paris-invitational world-finals'.split(' ');
 // xong n chặng (vô địch), rồi dở giải thứ n+1 nếu cần
 const DAI = new URLSearchParams(globalThis.location?.search || '').has('dai'); // &dai: số và tên dài nhất

@@ -143,9 +143,10 @@ export function restCloud(c) {
 
 // ================= GIÀY: tô lại điểm ảnh vùng giày theo vị trí 3D trên bàn chân =================
 // sole = mép đế, heel/toe = cổ giày ở gót và mũi (phần của chiều cao nhân vật).
+// mang = độ sáng của mảng màu có sẵn trên thân giày trắng: chia bớt để thay giày không còn in hình mảng cũ (gót và hai gợn sóng của Mr.Pick).
 export const FEET = {
   moon: { sole: .018, heel: .075, toe: .055 }, truu: { sole: .018, heel: .07, toe: .055 }, lyn: { sole: .02, heel: .075, toe: .06 }, su: { sole: .026, heel: .085, toe: .065 },
-  ian: { sole: .016, heel: .06, toe: .05 }, kens: { sole: .018, heel: .07, toe: .055 }, minh: { sole: .018, heel: .07, toe: .055 }, lan: { sole: .018, heel: .07, toe: .055 },
+  ian: { sole: .016, heel: .06, toe: .05 }, kens: { sole: .018, heel: .07, toe: .055 }, minh: { sole: .018, heel: .07, toe: .055 }, lan: { sole: .018, heel: .07, toe: .055 }, mrpick: { sole: .020, heel: .072, toe: .055, mang: .36 },
 };
 let tile; const tileAt = (u, v) => { if (!tile) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }); tilePattern(x, 64, 128); tile = x.getImageData(0, 0, 128, 128).data; } const p = (((v % 1 + 1) % 1 * 128 | 0) * 128 + ((u % 1 + 1) % 1 * 128 | 0)) * 4; return [tile[p], tile[p + 1], tile[p + 2]]; };
 const CLOUDS = [[.1, .5, 1], [.32, .75, -1], [.5, .35, 1], [.72, .6, -1], [.86, .3, 1], [.2, .25, -1], [.6, .9, 1], [.42, .3, -1], [.9, .75, -1], [.05, .9, 1]];
@@ -185,7 +186,7 @@ function footTexels(c, L, H) {
       out.push({ arc, height, i, sole, y: py / (F.sole * H), z: zn, top: 1 - Math.min(1, Math.abs(dx)), up: sole ? 0 : side + (1 - Math.min(1, Math.abs(dx))) * .6, side: dx * s > 0 ? 1 : -1 });
     }
   }
-  const s = L.src.data, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255, med = k => { const a = out.filter(p => p.sole === k).map(p => lum(p.i)).sort((x, y) => x - y); return a[a.length * .6 | 0] || .6; };
+  const s = L.src.data, bot = i => { if (!F.mang) return 1; const a = Math.max(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), b = Math.min(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), f = clamp((a - b) / (a || 1) / .56, 0, 1); return 1 - f + f * F.mang; }, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255 / bot(i), med = k => { const a = out.filter(p => p.sole === k).map(p => lum(p.i)).sort((x, y) => x - y); return a[a.length * .6 | 0] || .6; };
   const base = [med(false), med(true)]; for (const p of out) p.k = clamp(Math.pow(lum(p.i) / base[+p.sole], .6), .38, 1.12);
   footData.set(c, out); return out;
 }

@@ -251,6 +251,7 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home .pc-roster [data-char=kens]{--tint:#c1e2ff}
  #home .pc-roster [data-char=minh]{--tint:#cdeec0}
  #home .pc-roster [data-char=lan]{--tint:#ffd0dc}
+ #home .pc-roster [data-char=mrpick]{--tint:#bfe8e0}
  #home .pc-roster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0%;border-radius:0;z-index:-2;transform:scale(1.03);transform-origin:50% 4%}
  #home .pc-roster button::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 55%,#05112050 68%,#031027f5 100%),linear-gradient(90deg,var(--tint),transparent 42% 58%,var(--tint));mix-blend-mode:multiply}
  #home .pc-roster button[aria-pressed=true]{border-color:var(--lime);color:var(--lime)}
@@ -596,13 +597,25 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 #pick.sp-sub #cards .card[aria-pressed=true] img {transform:scale(1.12)}
 #pick.sp-sub #cards .card[aria-pressed=true] b {color:#c5ff3e}
 #pick.sp-sub #cards .card[aria-pressed=true]::after {box-shadow:inset 0 0 0 2px #c5ff3e}
-@media (min-width:600px) {
- #pick.sp-sub #cards {grid-template-columns:repeat(4,minmax(0,1fr))}
+/* chín người: máy dọc 3 × 3; máy ngang và máy tính 5 + 4, hàng dưới nằm giữa; điện thoại ngang đủ rộng thì một hàng chín ô */
+#pick.sp-sub #cards {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (min-width:600px) and (orientation:portrait) {
+ #pick.sp-sub #cards {max-width:540px;width:100%;align-self:center}
+}
+@media (orientation:landscape) {
+ #pick.sp-sub #cards {grid-template-columns:repeat(10,minmax(0,1fr))}
+ #pick.sp-sub #cards .card {grid-column:span 2}
+ #pick.sp-sub #cards .card:nth-child(6) {grid-column:2/span 2}
 }
 @media (orientation:landscape) and (max-height:540px) {
- #pick.sp-sub #cards {grid-template-columns:repeat(4,minmax(0,1fr));max-width:630px;width:100%;align-self:center}
+ #pick.sp-sub #cards {max-width:630px;width:100%;align-self:center}
  #pick.sp-sub #cards .card {aspect-ratio:1/1.04;scroll-margin-block:72px}
  #pick.sp-sub #cards .card img,#pick.sp-sub #cards .card[aria-pressed=true] img {transform:none}
+}
+@media (orientation:landscape) and (max-height:540px) and (min-width:780px) {
+ #pick.sp-sub #cards {grid-template-columns:repeat(9,minmax(0,1fr));max-width:none;gap:7px}
+ #pick.sp-sub #cards .card,#pick.sp-sub #cards .card:nth-child(6) {grid-column:auto;aspect-ratio:1/1.12;padding-inline:4px}
+ html body #pick.sp-sub #cards .card b {font-size:12.5px;letter-spacing:-.2px}
 }
 @media (prefers-reduced-motion:reduce) {#pick.sp-sub #cards .card img {transition:none}}
 

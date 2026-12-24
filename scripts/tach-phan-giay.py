@@ -1,8 +1,8 @@
-# Tách giày trên tám tranh toàn thân thành từng phần (thân, cổ, lưỡi gà, dây, đế giữa, đế ngoài, gót, vòm)
+# Tách giày trên chín tranh toàn thân thành từng phần (thân, cổ, lưỡi gà, dây, đế giữa, đế ngoài, gót, vòm)
 # để site/portrait-shoe.mjs tô đúng theo ảnh món. Ghi site/full/<key>-g.png, chỉ gồm khung quanh hai chiếc giày:
 #   đỏ = mã phần × 25, lục = độ sáng × 200 (nét mực, nếp, bóng giữ từ tranh), lam = chân (0 bên trái, 255 bên phải).
 # Chạy tại gốc kho mã: python3 scripts/tach-phan-giay.py. Cần numpy, pillow. In ra bảng toạ độ để dán vào portrait-shoe.mjs.
-# Tranh nhân vật đổi thì chạy lại. Sáu nhân vật đầu cùng kiểu giày, Minh và Lan cùng kiểu: điểm mồi viết theo Truu và Minh,
+# Tranh nhân vật đổi thì chạy lại. Sáu nhân vật đầu cùng kiểu giày, Minh và Lan cùng kiểu (Mr.Pick có điểm mồi riêng): điểm mồi viết theo Truu và Minh,
 # các nhân vật khác suy ra từ những điểm mốc; ranh giới tự bám nét mực nên điểm mồi chỉ cần nằm trong mảng.
 import heapq, json
 import numpy as np
@@ -17,7 +17,8 @@ MOC_NGANG = {
  'ian': [(167,1143),(235.5,1084),(284.5,1067.5),(300.5,1112.5),(203,1165.5),(232,1068)],
  'kens': [(174.5,1143.3),(252.5,1081.2),(312,1065.3),(324.5,1112.8),(218.7,1169),(251.2,1062.8)],
  'minh': [(144,1205.7),(232.5,1135.2),(300.3,1122.7),(317.8,1176.8),(180.3,1234.8),(247,1115.7)],
- 'lan': [(195.3,1217.7),(280.3,1145.7),(345.7,1133.2),(361,1191.8),(237.3,1247.7),(295.7,1125.7)]}
+ 'lan': [(195.3,1217.7),(280.3,1145.7),(345.7,1133.2),(361,1191.8),(237.3,1247.7),(295.7,1125.7)],
+ 'mrpick': [(472,1143),(391,1070),(331,1059),(317,1112),(420,1172),(384,1049)]}
 # đỉnh lưỡi gà, nút dây, (góc mũi trái, phải | đáy), mép phải, mép trái, hai đầu dây dưới cùng
 MOC_THANG = {
  'truu': [(488.5,1067.3),(489.8,1090.3),(488.5,1174.8),(516,1173),(540.5,1170.7),(456.8,1170.7),(478,1135.7),(514.3,1134.3)],
@@ -27,7 +28,8 @@ MOC_THANG = {
  'ian': [(451.5,1080.5),(452.5,1099.5),(440,1175.5),(467.5,1175.5),(493.5,1167),(417,1167),(436.5,1136.5),(469,1136.5)],
  'kens': [(467.2,1073.2),(468.5,1095),(468,1175),(493.8,1173.7),(518.3,1170.3),(435.5,1170.3),(456.3,1138.3),(493.3,1137)],
  'minh': [(469,1131.3),(470.7,1155.2),(519.5,1239.3),(427.7,1239.3),(473.2,1261.8),(451.5,1203),(493.2,1202.7)],
- 'lan': [(506.5,1137.2),(509,1161.8),(555.2,1249.3),(468.7,1249.3),(511.5,1266.3),(490.2,1211),(531.5,1210.7)]}
+ 'lan': [(506.5,1137.2),(509,1161.8),(555.2,1249.3),(468.7,1249.3),(511.5,1266.3),(490.2,1211),(531.5,1210.7)],
+ 'mrpick': [(168,1058),(167,1081),(150,1190),(178,1186),(191,1172),(102,1172),(131,1128),(169,1131)]}
 # điểm mồi trên ảnh phóng 6 lần: (gốc ảnh x, giá trị x, gốc ảnh y, giá trị y)
 O = {'tn': (138,200,66,1050), 'tt': (1354,500,66,1050), 'mn': (408,200,294,1150), 'mt': (1666,500,294,1150)}
 MOI = {
@@ -56,6 +58,16 @@ DE_IAN = [((0,0,0,0), [(960,6882),(1020,6894),(1128,6918),(1164,6954),(1230,6966
  ((0,0,0,0), [(2472,6960),(2514,7032),(2562,7086),(2616,7101),(2646,7080),(2802,7080),(2832,7101),(2892,7086),(2940,7038),(2988,6960),(2988,7200),(2472,7200)])]
 # khung quy về 0..1 của giày mẫu: mũi, gót, đỉnh, đáy
 KHUNG = {'tn': (181,341,1050,1164), 'tt': (456,541,1067,1190), 'mn': (139,321,1115,1236), 'mt': (427,520,1131,1262)}
+# Mr.Pick: giày nhìn ngang nằm bên phải ảnh, mũi quay phải; kiểu giày khác hẳn nên điểm mồi và vùng dây ghi thẳng theo tọa độ ảnh
+RIENG = {'mrpick': dict(giua=264, moi=[
+ {THAN: [(325,1078),(345,1092),(370,1096),(352,1106),(362,1115),(390,1135),(410,1146),(440,1146),(430,1130),(455,1136),(396,1116),(378,1122),(360,1081),(386,1107),(464,1143),(340,1106),(352,1120)],
+  GOT: [(325,1105),(335,1117),(324,1096)], CO: [(328,1068),(332,1079),(341,1084),(354,1076),(363,1073)], LUOI: [(385,1060),(375,1065),(395,1062),(385,1051),(365,1060)], TAT: [(350,1060),(340,1070),(345,1050)],
+  GIUA: [(320,1120),(340,1132),(360,1138),(380,1148),(400,1156),(420,1158),(318,1125)], NGOAI: [(320,1135),(345,1146),(370,1148),(385,1158),(410,1165),(440,1163),(465,1157),(470,1153)]},
+ {THAN: [(125,1145),(150,1160),(175,1150),(112,1155),(150,1143),(181,1118),(150,1136),(186,1113),(194,1101),(205,1096),(201,1113),(196,1127),(188,1122),(190,1112),(178,1140),(126,1132),(148,1080)],
+  GOT: [(206,1115),(204,1122),(208,1108)], CO: [(206,1080),(204,1088),(196,1083),(151,1075),(188,1082)], LUOI: [(170,1068),(180,1075),(160,1070),(170,1061),(155,1066),(192,1074)], TAT: [(175,1055),(196,1070),(200,1080),(197,1075),(198,1079)],
+  GIUA: [(107,1167),(176,1173),(186,1164),(203,1138),(208,1130),(194,1148)], NGOAI: [(120,1175),(150,1178),(180,1182),(108,1178),(200,1153),(210,1146)]}],
+ day=[[[(365,1094),(363,1082),(380,1071),(388,1066),(398,1066),(412,1073),(419,1083),(425,1098),(433,1108),(439,1117),(428,1121),(408,1120.5),(403,1117),(409,1112),(398,1111.5),(394,1108),(398,1101),(388,1102.5),(385,1098),(390,1092),(383,1088),(377,1112),(370,1111),(375,1097)]],
+  [[(133,1101),(132,1091),(140,1084),(160,1076),(175,1076),(196,1092),(194,1107),(186,1102),(180,1104),(182,1114),(176,1114),(174,1118),(176,1124),(170,1124),(171,1134),(129,1133),(130,1122),(137,1108),(146,1098)]]])}
 def mo(b, r):   # bỏ nét mảnh hơn 2r+1 điểm
     im = Image.fromarray((b*255).astype('uint8')); return np.asarray(im.filter(ImageFilter.MinFilter(2*r+1)).filter(ImageFilter.MaxFilter(2*r+1))) > 127
 def xy(o, p): a, x, b, y = O[o]; return x + (p[0]-a)/6, y + (p[1]-b)/6
@@ -79,17 +91,17 @@ for k in MOC_NGANG:
     a = im[y0:y1, x0:x1]; L = a[..., :3] @ [.299, .587, .114]; dac = a[..., 3] > 40
     mx, mn = a[..., :3].max(-1), a[..., :3].min(-1); sat = (mx-mn)/np.maximum(mx, 1)
     phan = np.zeros(L.shape, 'uint8'); chan = np.zeros(L.shape, 'uint8'); ma = []
-    giua = int((MOC_NGANG[k][3][0] + MOC_THANG[k][5 if kieu == 't' else 3][0]) / 2) - x0
+    rieng_ = RIENG.get(k); giua = (rieng_['giua'] if rieng_ else int((MOC_NGANG[k][3][0] + MOC_THANG[k][5 if kieu == 't' else 3][0]) / 2)) - x0
     for s, (o, moc) in enumerate([(kieu+'n', MOC_NGANG), (kieu+'t', MOC_THANG)]):
         M = khop(moc[goc], moc[k]); N = khop(moc[k], moc[goc]); u0, u1, v0, v1 = KHUNG[o]
         ma.append([[round(float(c), 6) for c in (N[0,0]/(u1-u0), N[1,0]/(u1-u0), (N[2,0]-u0)/(u1-u0))], [round(float(c), 6) for c in (N[0,1]/(v1-v0), N[1,1]/(v1-v0), (N[2,1]-v0)/(v1-v0))]])
         yy, xx = np.mgrid[y0:y1, x0:x1]; cx = xx*N[0,0]+yy*N[1,0]+N[2,0]; cy = xx*N[0,1]+yy*N[1,1]+N[2,1]
         do = lambda p: tuple(np.r_[xy(o, p), 1] @ M - [x0, y0])
-        o1 = np.zeros(L.shape, bool); o1[:, :giua] = s == 0; o1[:, giua:] = s == 1
+        o1 = np.zeros(L.shape, bool); o1[:, :giua] = s == (1 if rieng_ else 0); o1[:, giua:] = s == (0 if rieng_ else 1)
         moi = np.zeros(L.shape, 'int16')
-        for ph, ds in MOI[o].items():
+        for ph, ds in (rieng_['moi'][s] if rieng_ else MOI[o]).items():
             for p in ds:
-                x, y = do(p); x, y = int(round(x)), int(round(y))
+                x, y = (p[0]-x0, p[1]-y0) if rieng_ else do(p); x, y = int(round(x)), int(round(y))
                 if not (0 <= y < L.shape[0] and 0 <= x < L.shape[1]): continue
                 # dời mồi tới điểm ít nét mực nhất quanh đó
                 c = L[max(0,y-2):y+3, max(0,x-2):x+3]; j = np.unravel_index(c.argmax(), c.shape) if ph not in (NGOAI, CO, GOT) else (min(2,y), min(2,x))
@@ -107,10 +119,10 @@ for k in MOC_NGANG:
             if k in ('truu', 'su', 'kens') and s == 0: nhan[mau & (sat > .38) & (L > 45) & (cx > 270) & (cx < 325)] = VOM
         # cổ giày vốn có màu: phần trắng dính theo là thân. Nét viền tất ở trên cổ giày thì bỏ
         trang = (nhan == CO) & (L > 175) & (sat < .12) & ~((kieu == 'm') & (cy < 1137)); nhan[trang] = THAN
-        tran = {'tn': 1052, 'tt': 1079, 'mn': 1113, 'mt': 1145}[o]
-        nhan[(nhan != LUOI) & (cy < tran)] = 0; nhan[(nhan == LUOI) & (cy < KHUNG[o][2]-1.5)] = 0
-        for poly in VUNG_DAY[o]:
-            t = Image.new('1', (L.shape[1], L.shape[0])); ImageDraw.Draw(t).polygon([do(p) for p in poly], fill=1); t = np.asarray(t)
+        tran = {'tn': 1052, 'tt': 1079, 'mn': 1113, 'mt': 1145}[o] if not rieng_ else -9e3
+        nhan[(nhan != LUOI) & (cy < tran)] = 0; nhan[(nhan == LUOI) & (cy < KHUNG[o][2]-1.5) & (not rieng_)] = 0
+        for poly in (rieng_['day'][s] if rieng_ else VUNG_DAY[o]):
+            t = Image.new('1', (L.shape[1], L.shape[0])); ImageDraw.Draw(t).polygon([(p[0]-x0, p[1]-y0) if rieng_ else do(p) for p in poly], fill=1); t = np.asarray(t)
             nhan[t & (L > 214) & (sat < .12) & (nhan > 0)] = DAY
         for _ in range(2):   # điểm lẻ (ít hơn 3 láng giềng cùng phần) theo phần đông nhất quanh nó
             dem = np.stack([sum(np.roll(np.pad(nhan == q, 1), (i, j), (0, 1))[1:-1, 1:-1].astype(int) for i in (-1,0,1) for j in (-1,0,1) if i or j) for q in range(9)])

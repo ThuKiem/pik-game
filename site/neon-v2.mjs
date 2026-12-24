@@ -8,7 +8,8 @@ export const fits={
  minh:{title:'Áo thi đấu · Short dài',cut:[.518,.838,.35,.518],cuff:[.713,.45]},
  lan:{title:'Áo sát nách · Váy tennis',cut:[.556,.827,.452,.558]},
  moon:{title:'Áo sát nách · Short cạp cao',cut:[.61,.781,.429,.583]},
- su:{cuff:[.689,.56],title:'Áo thun · Short rộng',cut:[.482,.79,.321,.487]}
+ su:{cuff:[.689,.56],title:'Áo thun · Short rộng',cut:[.482,.79,.321,.487]},
+ mrpick:{title:'Áo polo · Short dài',cut:[.486,.85,.325,.488],cuff:[.676,.56]}
 };
 const cache=new WeakMap(), edges=new WeakMap(), inputs={};
 const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-bo-vang','bo-ke-ca-ro','bo-xo-thom','bo-hoang-hon','bo-ao-gio-duong-pho','bo-nha-vo-dich'].map((id,i)=>[id,i]));

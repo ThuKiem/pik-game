@@ -5,16 +5,19 @@ import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {itemName} from './shop-art.mjs';
 
-// Điểm neo trên tám tranh toàn thân gốc, theo lưới 250 × 320.
+// Điểm neo trên chín tranh toàn thân gốc, theo lưới 250 × 320.
 const anchors={
  moon:[41,200,94,152,222,153,153,77],truu:[41,193,94,158,228,151,165,70],
  lyn:[41,200,100,153,224,154,161,80],su:[47,226,107,173,235,176,164,103],
  ian:[42,195,81,152,231,156,157,76],kens:[40,205,91,166,229,160,167,77],
- minh:[42,199,91,151,227,146,161,68],lan:[42,194,90,147,230,151,163,69]
+ minh:[42,199,91,151,227,146,161,68],lan:[42,194,90,147,230,151,163,69],
+ mrpick:[36,204,60,146,219,105,139,68]
 };
 // Trục thân (trung bình đầu, eo, hai chân) theo bề ngang tranh. Vợt chìa sang trái nên thân lệch phải;
 // khung vẽ được nới bên phải để trục này nằm đúng giữa khung ở Tủ đồ và Cửa hàng.
-const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.636,kens:.645,minh:.611,lan:.654};
+const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.636,kens:.645,minh:.611,lan:.654,mrpick:.535};
+// Mr.Pick gập tay cầm bóng và cầm vợt chếch, nên băng tay và quấn cán đặt riêng: hai băng (x, y → x, y), rồi sáu vòng quấn (gốc, bước, chiều dài, bề dày).
+const rieng={mrpick:{tay:[[49.5,143.8,70.6,147],[211,102.6,219.6,112.6]],can:[48.6,176.8,1.63,-1.78,10.3,3.6,2.1]}};
 const kits={
  'bo-san-co-co-dien':['#fffceb','#f9f7ef','#177652'],'bo-neon-dem':['#122453','#14234b','#60fcf9'],
  'bo-pho-den-long':['#ee3932','#9e1722','#ffd676'],'bo-cipu':['#135fca','#f6faff','#f9bd36'],
@@ -69,7 +72,7 @@ export async function portrait(canvas,key,items={},base={}){
   c.drawImage(mask,0,0,w,h);const m=c.getImageData(0,0,w,h).data;
   c.clearRect(0,0,w,h);c.drawImage(art,0,0);
   const pixels=c.getImageData(0,0,w,h);
-  if(kit){wholeShirt(m,w,key==='minh');palette[0]=kitFabric(items.bo,m,w,h)}
+  if(kit){wholeShirt(m,w,key==='minh'||key==='mrpick');palette[0]=kitFabric(items.bo,m,w,h)}
   tintPixels(pixels.data,m,palette);
   c.putImageData(pixels,0,0);
  }else c.drawImage(art,0,0);
@@ -90,9 +93,12 @@ export async function portrait(canvas,key,items={},base={}){
  }
  if(items.can){
   const colors=items.can==='quan-can-chanh'?['#d4ff32']:['#ff5460','#ffa738','#ffe533','#4ed875','#46d4ff','#7958fa'];
-  for(let i=0;i<6;i++)line(lx-17+i*3,ly+20-i*1.5,lx-23+i*3,ly+16-i*1.5,colors[i%colors.length],2.7);
+  const q=rieng[key]?.can;
+  for(let i=0;i<6;i++)if(q)line(q[0]+i*q[2],q[1]+i*q[3],q[0]+i*q[2]+q[4],q[1]+i*q[3]+q[5],colors[i%colors.length],q[6]);
+  else line(lx-17+i*3,ly+20-i*1.5,lx-23+i*3,ly+16-i*1.5,colors[i%colors.length],2.7);
  }
- if(items.tay){line(lx-8,ly-2,lx+9,ly+2,'#ff7064',9);line(rx-10,ry+1,rx+9,ry-1,'#25c9b4',9)}
+ if(items.tay&&rieng[key]){const [a,b]=rieng[key].tay;line(...a,'#ff7064',11);line(...b,'#25c9b4',9)}
+ else if(items.tay){line(lx-8,ly-2,lx+9,ly+2,'#ff7064',9);line(rx-10,ry+1,rx+9,ry-1,'#25c9b4',9)}
  if(items.tui){
   const sling=items.tui==='tui-deo-cheo';
   line(cx+29,cy-6,cx-42,cy+58,sling?'#138d8c':'#263952',5);

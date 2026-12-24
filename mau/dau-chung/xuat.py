@@ -18,6 +18,25 @@ for si,(cx,cy,rx,ry) in enumerate(MIM):
         FA=np.concatenate([FA,np.asarray(F_)+len(VA)]);VA=np.concatenate([VA,np.concatenate([P_,np.broadcast_to(n_,P_.shape),np.broadcast_to(np.array(SW[c]),(len(P_),2)),np.zeros((len(P_),3))],1)]);w=np.zeros((len(P_),nj+nt+2));w[:,nj+nt+si]=1;W2=np.concatenate([W2,w])
     them(P3,[f for a in range(nv-1) for b in range(nu-1) for f in([a*nu+b,(a+1)*nu+b,a*nu+b+1],[a*nu+b+1,(a+1)*nu+b,(a+1)*nu+b+1])],'da');them(np.concatenate([l2_,lash]),[f for b in range(nu-1) for f in([b,nu+b,b+1],[b+1,nu+b,nu+b+1])],'mi');mp_.append([cx,cy+ry,float(z.mean())])
 bp=np.concatenate([bp,np.array(mp_)])
+# ================= KÍNH: gọng hai mắt, cầu mũi, hai càng ra tai =================
+if 'kinh' in c_:
+    kn=c_['kinh'];zb0=ras(H0,G[~bo],'truoc')[0];zm=lambda x,y:np.max([zb0[((Y1-(y+b))*Q).astype(int).clip(0,N-1),((x+a-X0)*Q).astype(int).clip(0,N-1)] for a in(-.008,0,.008) for b in(-.008,0,.008)],0)
+    def ong(ds,rong,cao,kin):
+        """ống chữ nhật chạy theo đường ds; rong: bề dày nhìn thẳng (từng điểm), cao: bề dày theo chiều sâu"""
+        n_=len(ds);tg=(np.roll(ds,-1,0)-np.roll(ds,1,0)) if kin else np.gradient(ds,axis=0);tg/=np.linalg.norm(tg,axis=1,keepdims=True);nga=np.cross(tg,[0,0,1.]) if kin or abs(tg[:,2]).max()<.9 else np.tile([0,1.,0],(n_,1));nga/=np.linalg.norm(nga,axis=1,keepdims=True);sau=np.cross(tg,nga);r=np.broadcast_to(rong,(n_,))[:,None]/2;V=np.concatenate([ds+nga*r+sau*cao/2,ds+nga*r-sau*cao/2,ds-nga*r-sau*cao/2,ds-nga*r+sau*cao/2]);F_=[]
+        for a in range(4):
+            for i in range(n_ if kin else n_-1):b=(i+1)%n_;c=(a+1)%4;F_+=[[a*n_+i,a*n_+b,c*n_+i],[c*n_+i,a*n_+b,c*n_+b]]
+        F_=np.array(F_);tm=np.tile(ds,(4,1));d=((V[F_].mean(1)-tm[F_].mean(1))*pmat(V,F_)).sum(1);F_[d<0]=F_[d<0][:,::-1];return V,F_
+    t=np.linspace(0,2*np.pi,44,endpoint=False);sq=lambda c:np.sign(c)*abs(c)**.42;zk=lambda x:-2.1*(x-cx0)**2;gong=[];z0=-1
+    for sx in(-1,1):
+        x=cx0+sx*(kn['x']+kn['rx']*sq(np.cos(t)));y=kn['y']+kn['ry']*sq(np.sin(t))*(1+.10*np.cos(t)*(np.sin(t)>0));gong.append((x,y));z0=max(z0,(zm(x,y)+.012-zk(x)).max())
+    print('kính: mặt gọng ở z',round(z0,3),'mép ngoài',round(float(z0+zk(np.array(cx0+kn['x']+kn['rx']))),3));VK,FK=[],[]
+    def gop(V,F_):FK.append(F_+sum(len(v) for v in VK));VK.append(V)
+    for x,y in gong:gop(*ong(np.stack([x,y,z0+zk(x)],1),.009+.009*ss((np.sin(t)-.25)/.4),.010,True))
+    u=np.linspace(-1,1,7);xb=cx0+u*(kn['x']-kn['rx']+.004);gop(*ong(np.stack([xb,kn['y']+kn['ry']*.52+.012*(1-u**2),np.maximum(z0+zk(xb),zm(xb,np.full(7,kn['y']+kn['ry']*.6))+.012)],1),.013,.010,False))
+    for sx in(-1,1):
+        xo=kn['x']+kn['rx']-.002;x=cx0+sx*np.array([xo-.004,xo+.022,xo+.030,xo+.034,xo+.030]);zo=z0+zk(np.array(xo+cx0));V,F_=ong(np.stack([x,kn['y']+kn['ry']*np.array([.62,.62,.58,.45,.25]),np.array([zo,zo-.016,zo-.09,zo-.18,-.04])],1),.014,.010,False);gop(V,F_)
+    VK=np.concatenate(VK);FK=np.concatenate(FK);PK=VK*S+OFF;nk=ptmin(PK,FK,1);nk=nk*.35+np.array([0,.12,.9]);nk/=np.linalg.norm(nk,axis=1,keepdims=True);FA=np.concatenate([FA,FK+len(VA)]);VA=np.concatenate([VA,np.concatenate([PK,nk,np.broadcast_to(np.array(SW['kinh']),(len(PK),2)),np.zeros((len(PK),3))],1)]);w=np.zeros((len(PK),nj+nt+2));w[:,iH]=1;W2=np.concatenate([W2,w]);print('kính',len(FK),'tam giác')
 # ================= VIỀN RIÊNG CHO ĐẦU =================
 def luoi():return trimesh.Trimesh(VA[:nh,:3],FA[(FA<nh).all(1)],process=False)
 g=(FA<nh).all(1);g[g]=(dV[FA[g]]>=0).all(1);hf=np.flatnonzero(g)
@@ -62,11 +81,11 @@ if K_=='kens':      # lót cổ áo: vệt da lẫn trong vải trả về màu 
     vC=np.zeros((KB,KB),np.uint8);fc=FB[(tc[:,1]>Yc-.050)&(rc<.075)&~dam]
     for t3 in fc:cv2.fillConvexPoly(vC,np.round(UB[t3]).astype(np.int32),255)
     a=(vC>0)&(CO[...,0]<.5);vai_=a&(o_[...,0]-o_[...,2]<8)&(sm>560);mv=np.median(o_[vai_],0);ban=a&((o_[...,0]-o_[...,2]>=8)|((sm<430)&(cv2.blur((o_[...,0]-o_[...,2]>=8).astype(np.float32),(15,15))>.2)));ban=cv2.GaussianBlur(cv2.dilate(ban.astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.2)[...,None]*a[...,None];OB=OB*(1-ban)+mv*ban;print('vệt da trong cổ áo',int((ban>.5).sum()),'màu vải',mv)
-iNM=M0['normalTexture']['index'];NM=anh(j,B,iNM).astype(np.float32);wn=cv2.resize(wk,(NM.shape[1],NM.shape[0]),interpolation=cv2.INTER_AREA)[:,:,None];NM=NM*(1-wn)+np.array([128,128,255.])*wn
 def web(a,q):f=io.BytesIO();Image.fromarray(a.clip(0,255).astype(np.uint8)).save(f,'WEBP',quality=q,method=6);return f.getvalue()
-nguon=lambda t:j['textures'][t].get('extensions',{}).get('EXT_texture_webp',{}).get('source',j['textures'][t].get('source'));RE={nguon(iBC):web(OB,88),nguon(iNM):web(NM,80)}
+nguon=lambda t:j['textures'][t].get('extensions',{}).get('EXT_texture_webp',{}).get('source',j['textures'][t].get('source'));RE={nguon(iBC):web(OB,88)}
+if 'normalTexture' in M0:iNM=M0['normalTexture']['index'];NM=anh(j,B,iNM).astype(np.float32);wn=cv2.resize(wk,(NM.shape[1],NM.shape[0]),interpolation=cv2.INTER_AREA)[:,:,None];NM=NM*(1-wn)+np.array([128,128,255.])*wn;RE[nguon(iNM)]=web(NM,80)
 # ================= GIẢM LƯỚI THÂN =================
-muc=min(len(FB),len(F)-len(FA));DT=tempfile.mkdtemp(dir=os.environ.get('MESHOPT','.'))+'/';V1[:,:8].astype(np.float32).tofile(DT+'v.bin');FB.astype(np.uint32).tofile(DT+'f.bin')
+muc=min(len(FB),c_.get('than_tg',len(F)-len(FA)));DT=tempfile.mkdtemp(dir=os.environ.get('MESHOPT','.'))+'/';V1[:,:8].astype(np.float32).tofile(DT+'v.bin');FB.astype(np.uint32).tofile(DT+'f.bin')
 open(DT+'gon.mjs','w').write('''import {MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'node:fs';await S.ready;const D=process.argv[2],b=n=>{const x=fs.readFileSync(D+n);return x.buffer.slice(x.byteOffset,x.byteOffset+x.length)};const V=new Float32Array(b('v.bin')),I=new Uint32Array(b('f.bin')),n=V.length/8,P=new Float32Array(n*3),A=new Float32Array(n*5),L=new Uint8Array(n),Y=+process.argv[4];for(let i=0;i<n;i++){for(let k=0;k<3;k++)P[i*3+k]=V[i*8+k];for(let k=0;k<5;k++)A[i*5+k]=V[i*8+3+k];if(P[i*3+1]>Y&&Math.hypot(P[i*3],P[i*3+2])<.06)L[i]=1}const [ix,e]=S.simplifyWithAttributes(I,P,3,A,5,[.3,.3,.3,1,1],L,+process.argv[3]*3,.02,[]);console.log('thân',I.length/3,'->',ix.length/3,'sai số',e);fs.writeFileSync(D+'g.bin',Buffer.from(ix.buffer,ix.byteOffset,ix.byteLength))''')
 q=subprocess.run(['node',DT+'gon.mjs',DT,str(muc),str(Yc-.022)],capture_output=True,text=True);print(q.stdout.strip(),q.stderr[-400:]);FB=np.fromfile(DT+'g.bin',np.uint32).reshape(-1,3).astype(int);subprocess.run(['rm','-rf',DT])
 # ================= GHI GLB =================

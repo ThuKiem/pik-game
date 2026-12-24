@@ -19,7 +19,7 @@
 <script src="may-app.js"></script>
 <script src="ngoai-tuyen.js"></script>
 <meta name="description" content="PIK! là game pickleball 3D chơi trên điện thoại và máy tính: đánh đơn, đánh đôi với máy ở bốn mức, World Tour, giải đấu và Học viện 60 bài.">
-<meta name="claude:search" content="Game pickleball 3D PIK!: chọn một trong tám nhân vật (Moon, Trung, Hân, Su, Lynh, Hưng, Minh, Lan), nhập tên, đánh đơn hoặc đánh đôi với máy ở bốn mức Dễ, Vừa, Khó, Pro, luật chuẩn hoặc luật nhanh. World Tour 8 chặng, giải đấu, Học viện 10 khoa 60 bài. Toàn màn hình, chơi dọc hoặc xoay ngang, điều khiển 3 nút hoặc 5 nút, có phím tắt trên máy tính. Chơi được khi không có mạng.">
+<meta name="claude:search" content="Game pickleball 3D PIK!: chọn một trong chín nhân vật (Moon, Trung, Hân, Su, Lynh, Hưng, Minh, Lan, Mr.Pick), nhập tên, đánh đơn hoặc đánh đôi với máy ở bốn mức Dễ, Vừa, Khó, Pro, luật chuẩn hoặc luật nhanh. World Tour 8 chặng, giải đấu, Học viện 10 khoa 60 bài. Toàn màn hình, chơi dọc hoặc xoay ngang, điều khiển 3 nút hoặc 5 nút, có phím tắt trên máy tính. Chơi được khi không có mạng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1008,7 +1008,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.252</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.250</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2210,6 +2210,7 @@ function setHome(A,kind,F){let z;
  if(dbl){const M=mateOf(A);setLanes(A);const sh=Q&&!Q.out?clamp(Q.P.x*.2,-.45,.45):clamp(F.x*.12,-.3,.3); // trận đôi: hai người cùng đội đứng ngang hàng, mỗi người giữ nửa sân
   A.home.set(A.lane*LANEX+sh,0,A.s*z);M.home.set(M.lane*LANEX+sh,0,A.s*z);return}
  A.home.set(x,0,A.s*z)}
+const bongManh=()=>B.shot&&(B.shot.kind==='drive'||B.shot.kind==='smash')||B.special==='speedup'; // cú đang tới là bóng mạnh (Soft Reset)
 function hitBall(A,n){
  const F=new V3();A.C.padG.userData.face.getWorldPosition(F);
  const serve=n==='serve',d=DIFF[diff];let O=foe(A);const human=A===P&&!autoP||mpRemote(A); // mpRemote: người ở máy kia (trận 2 máy)
@@ -2233,7 +2234,7 @@ function hitBall(A,n){
  if(serve){intent=A.srv.k;ax=human&&Math.abs(A.srv.aim)>.2?A.srv.aim:0}
  else if(human){gr=A===P?gradeHit():mpGrade(A);intent=gr.k;ax=Math.abs(gr.aim)>.2?gr.aim:diff==='easy'||(drill&&drill.learn)?autoAim(A,true):straightAx(Bc);if(A===P)stats.grades[gr.g]=(stats.grades[gr.g]||0)+1}
  else{intent=drill&&drill.hv?'giu':B.shot&&B.shot.weak?'tan':aiIntent(A);ax=autoAim(A,false); // bóng đỡ vụng thì máy đập
-  if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if((sp==='ironwall'||sp==='ernie')&&Math.abs(A.holder.position.z)<K+1.2&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7)intent='giu'}}
+  if(A.spReady){const sp=A.T.sp,r=Math.random();if((sp==='thunder'||sp==='rocket'||(sp==='speedup'&&Math.abs(A.holder.position.z)<K+1.5))&&r<.7)intent='tan';else if((sp==='ironwall'||sp==='ernie')&&Math.abs(A.holder.position.z)<K+1.2&&r<.7)intent='tan';else if(sp==='lowdink'&&r<.7||sp==='softreset'&&bongManh()&&r<.7)intent='giu'}}
  const kind=serve?'serve':dive||lunge?'lob':human&&gr.g==='weak'?'lob':human&&gr.g==='wild'?'drive':human&&gr.g!=='auto'?(gr.shot?kind5(A,gr.shot,Bc):humanKind(A,intent,n,Bc,gr.alt)):chooseKind(A,intent,n,Bc);
  let{tx,tz,T,w}=shotTarget(A,kind,intent,ax,Bc);const o=-A.s;let clr=shotClr(kind,clrRng,CLRM),netV=null,miss=null; // vượt lưới tối thiểu theo cấu hình (packages/shared shotClr), cùng máy chủ
  if(drill&&A===AI&&serve&&drill.cur().feed)({tx,tz,T,w}=drillFeed());
@@ -2257,7 +2258,9 @@ function hitBall(A,n){
   // Iron Wall (Minh): volley chặn gần lưới, đẩy sâu về cuối sân đối thủ, luôn cùng phía với hướng đánh trống
   else if(sp==='ironwall'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;tx=clamp(ox*W*.36,-W/2+.3,W/2-.3);tz=o*(L/2-.5);T=Math.max(.9,T);w=60}
   // Ernie (Lan): volley sát lưới cắm thẳng góc sân nếu kịp lách ra biên (lệch ≤ 1,1 m); không kịp thì thành volley chéo sân
-  else if(sp==='ernie'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;const side=ox*W*.44,kip=Math.abs(A.holder.position.x-side)<=1.1;tx=kip?side:-side;tz=o*(K+.6+Math.random()*.6);T=Math.max(.32,T*.7);w=20}}
+  else if(sp==='ernie'&&(n==='volley'||n==='bvolley')&&Math.abs(Bc.z)<K+1.2){special=sp;const side=ox*W*.44,kip=Math.abs(A.holder.position.x-side)<=1.1;tx=kip?side:-side;tz=o*(K+.6+Math.random()*.6);T=Math.max(.32,T*.7);w=20}
+  // Soft Reset (Mr.Pick): Giữ bóng trước Drive, Smash hoặc Speed Up thành Dink, Drop bay chậm hơn 20%, xoáy ngược, rơi trong bếp. Mức chốt sau mô phỏng ở docs/mr-pick.md
+  else if(sp==='softreset'&&bongManh()&&intent==='giu'&&!lunge&&!dive&&(kind==='dink'||kind==='drop')){special=sp;tx=clamp(tx*.8,-W/2+.6,W/2-.6);tz=o*K*.57;T=Math.min(1.25,T/.8);w=-22;clr=.08}}
  if(special||dive||lunge||(drill&&(A===AI||drill.hv&&A===AI2))){}
  else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93;
   if(serve&&A===P&&A.srv.g){const why=serveMissWhy(A.srv.g,intent);if(why){const q={tx,tz,T,w};shotMiss(why,kind,o,Bc,q,A.srv.aim);netV=q.netV;({tx,tz,T,w}=q);miss={why,g:A.srv.g.g,e:A.srv.g.e,dt:A.srv.g.dt,t:now};dlog('SMISS',why,A.srv.g.g)}}
@@ -3112,7 +3115,7 @@ window.__pik={showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>sta
 // ---------- special shot effects and the Hứng khởi meter ----------
 let shakeT=0;
 function spFx(A,sp,at){if(NL())pop(A.T.spName+'!',at.clone().add(new V3(0,.9,0)),'cheer sp');sfx(2.2,.16);if(sp==='thunder')shakeT=.45}
-const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d,ironwall:0xc9d6e8,ernie:0xffd27f};
+const BALLC={thunder:0xfff070,perfect:0xffffff,flash:0x9ef0ff,lowdink:0xffb3e6,speedup:0xc8a0ff,rocket:0xff6a3d,ironwall:0xc9d6e8,ernie:0xffd27f,softreset:0x7fe3c4};
 function stepBallFx(){const c=B.special&&B.live?BALLC[B.special]:null;ball.material.emissive.set(c?c:0x3a4400);ball.material.emissiveIntensity=c?.9:1;trail.material.color.set(c||0xffffff);trail.material.opacity=c?.95:.55;ball.scale.setScalar(c?1.25:1)}
 function meterUI(){const el=$('meter');const show=!autoP&&state!=='menu'&&!drill;if(el.hidden===show)el.hidden=!show;if(!show||!P.T)return;
  el.classList.toggle('full',!!P.spReady);el.setAttribute('aria-valuenow',P.meter);el.querySelectorAll('i').forEach((p,i)=>p.classList.toggle('on',i<P.meter));el.title=P.T.spName}
@@ -4614,14 +4617,33 @@ function aiLoadout(){ // Giải Khó: máy mang cùng số món tăng chỉ số
 function applyItems(A){
  const ids=A===P?eqIds():(A===AI?(S8.aiIds=aiLoadout()):[]),s=S8.fair?{}:statsOf(ids);
  // chỉ số gốc nhân vật × (1 + lối chơi + đồ), nhân một lần (packages/shared/src/playstyle.ts); lối chơi chỉ cho bạn
- const T=applyBuild(TRAIT[A.C.key],A===P&&lcLocal()?lcBuild():null,s);
+ const T=applyBuild(TRAIT[A.C.key],A===P&&lcLocal()?lcBuild(A.C.key):null,s);
  A.T=T;A.maxSp=RUN_BASE*RUN_L4*T.speed;dress(A.C,ids);if(A===P)ballLook(ids.includes('bong-sang'))}
 // ---- Lối chơi (Ngày 4): phong cách chơi + lõi vợt, số liệu ở packages/shared/src/playstyle.ts (docs/loi-choi.md).
 // Lưu ở pik_build {playstyle,paddle}, đi theo tài khoản như pik_equip. Hồ sơ cũ thiếu khóa này là Toàn diện + Cân bằng.
 // Chỉ áp cho bạn, chốt lúc dựng nhân vật vào trận (đổi trong Tủ đồ có hiệu lực từ trận sau). Máy và đồng đội máy giữ chuẩn.
 // Học chơi và các bài Luyện tập có kỷ lục giữ chuẩn để thành tích so được với nhau.
 // Trận online (máy chủ, 2 máy, Giải nhóm) chưa gửi lối chơi qua vé vào trận nên dùng Toàn diện + Cân bằng cho cả hai bên.
-const lcBuild=()=>normalizeBuild(LS.get('pik_build',null)),lcSave=b=>LS.set('pik_build',normalizeBuild(b));
+// pik_build giữ cấu hình cũ làm mặc định và lưu riêng theo mã nhân vật.
+const lcTips={
+ moon:['allcourt','power','Tận dụng nhịp Chuẩn rộng để đổi bớt kiểm soát lấy lực đánh.'],
+ truu:['banger','control','Drive nảy cao, lõi kiểm soát bù một phần độ khó canh nhịp.'],
+ lyn:['dinker','balanced','Tăng độ nhanh tay khi Hân vô lê sát lưới.'],
+ su:['allcourt','balanced','Giữ lực đánh và tốc chạy để Su chuyển từ cuối sân lên bỏ nhỏ.'],
+ ian:['allcourt','balanced','Giữ tốc chạy và độ nhanh tay khi Lynh tăng tốc ở gần lưới.'],
+ kens:['banger','balanced','Tăng lực và xoáy cho Drive từ cuối sân.'],
+ minh:['dinker','power','Thấy vòng nhịp sớm khi đỡ Smash, giảm bớt phần lực mất đi.'],
+ lan:['speedster','balanced','Tăng tốc chạy để Lan kịp ra biên đánh Ernie.'],
+ mrpick:['allcourt','balanced','Giữ bộ chỉ số đã thử với Soft Reset để điều bóng vào bếp.']
+};
+function lcBuild(key=pick.me){
+ const old=LS.get('pik_build',null);
+ return normalizeBuild(old?.byCharacter?.[key]??old);
+}
+function lcSave(b,key=pick.me){
+ const old=LS.get('pik_build',null);
+ LS.set('pik_build',{...normalizeBuild(old),byCharacter:{...old?.byCharacter,[key]:normalizeBuild(b)}});
+}
 const lcLocal=()=>!(duoActive||drill||MPX.on||SVX.on||GRP.cur||GRP.pending&&GRP.play); // Học chơi và Luyện tập (có kỷ lục) cũng giữ chuẩn
 function lcShot(A,kind,q,o){const T=A.T,pv=T.passive;
  if(T.spin!==1&&(kind==='drive'||kind==='dink'||kind==='drop'))q.w*=T.spin;
@@ -4814,7 +4836,7 @@ let looks=LS.get('pik_looks',{}),wins=LS.get('pik_wins',0),ownC=LS.get('pik_colo
 onHook('over',w=>{if(S8.kind==='match'&&w===0){wins++;LS.set('pik_wins',wins)}});
 const ZREF={hand:['LeftHand','RightHand'],head:['Head','Neck']};
 // ranh giới vùng theo chiều cao từng nhân vật (đo trên mô hình đứng thẳng): eo, gấu quần/váy, cổ giày
-const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.562,hem:.446,sh:.072},kens:{w:.49,hem:.32,sh:.085},minh:{w:.528,hem:.372,sh:.092},lan:{w:.555,hem:.444,sh:.089}};
+const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.562,hem:.446,sh:.072},kens:{w:.49,hem:.32,sh:.085},minh:{w:.528,hem:.372,sh:.092},lan:{w:.555,hem:.444,sh:.089},mrpick:{w:.488,hem:.324,sh:.086}};
 const ZB={shoes:['LeftFoot','RightFoot','LeftToeBase','RightToeBase','LeftToe_End','RightToe_End'],bottom:['Hips','LeftUpLeg','RightUpLeg','LeftLeg','RightLeg'],shirt:['Spine','Spine1','Spine2','LeftShoulder','RightShoulder','LeftArm','RightArm']};
 const rgb2hsl=(r,g,b)=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]};
 const hue2=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p};
@@ -4842,7 +4864,8 @@ function lookPrep(c){if(c.look8)return c.look8;
  const zAt=(x,y)=>{const q=((y*S/H|0)*S+(x*S/W|0))*4,r=zd[q],g2=zd[q+1],b=zd[q+2];return r>128&&g2>128&&b<128?'hand':r<128&&g2>128&&b>128?'head':r>128?1:g2>128?2:b>128?3:0};
  for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){const z=zAt(x,y);if(z==='hand'||z==='head'){const k=fk(...px(x,y));ref[z].set(k,(ref[z].get(k)||0)+1)}}
  const top=(m,n,skip)=>[...m].filter(([k])=>!(skip&&skip.has(k))).sort((a,b)=>b[1]-a[1]).slice(0,n).map(a=>a[0]);
- const skinK=new Set(top(new Map([...ref.hand].filter(([k])=>k[0]==='c')),9)),hairK=new Set(top(ref.head,2,skinK)),bad=new Set([...skinK,...hairK]);
+ // màu da: chỉ nhận màu chiếm từ 0,4 % vùng bàn tay, để vệt vải lẫn vào không thành màu da (váy Lynh, quần Mr.Pick). Đầu là mảng lưới riêng thì vùng cổ còn lại là cổ áo, không phải tóc
+ const nTay=[...ref.hand.values()].reduce((x,y)=>x+y,0),skinK=new Set(top(new Map([...ref.hand].filter(([k,v])=>k[0]==='c'&&v>nTay*.004)),9)),hairK=new Set(lDau(c)?[]:top(ref.head,2,skinK)),bad=new Set([...skinK,...hairK]);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const zi=zAt(x,y);if(typeof zi!=='number'||!zi)continue;const hs=px(x,y),k=fk(...hs);if((skinK.has(k)&&chr(hs[1],hs[2])<.42)||(zi===1&&hairK.has(k)))continue;zone[y*W+x]=zi;if(((x+y)&7)===0)hist[ZK[zi]].push(hs)}
  const base={};for(const z in hist){const cnt=new Map();for(const[h,s,l]of hist[z]){const k=chr(s,l)<.1?'n'+Math.round(l*5):'c'+Math.round(h*18)%18;cnt.set(k,(cnt.get(k)||0)+1)}
   const srt=[...cnt].sort((a,b)=>b[1]-a[1]),mk=k=>{const mem=hist[z].filter(([h,s,l])=>(chr(s,l)<.1?'n'+Math.round(l*5):'c'+Math.round(h*18)%18)===k);
@@ -4871,7 +4894,7 @@ function lookFor(A){if(A===P)return looks[A.C.key]||null;if(T2.playing){const p=
 // Số liệu lấy thẳng từ packages/shared/src/playstyle.ts (PLAYSTYLES, PADDLE_MODELS, buildShift), không chép lại ở đây.
 // Bấm thẻ chỉ đổi lựa chọn đang xem (S8.lcSel); "Dùng lối chơi này" mới lưu pik_build, có hiệu lực từ trận sau.
 const LCN={power:'Lực',control:'Kiểm soát',spin:'Xoáy',speed:'Tốc chạy',agility:'Nhanh tay'};
-const LCD={allcourt:'Giữ chỉ số gốc.',banger:'Drive nảy cao, Dink rơi xa lưới.',dinker:'Canh nhịp sớm khi đỡ Smash.',speedster:'Tự lao cứu bóng góc chết.'};
+const LCD={allcourt:'Phong cách này không đổi chỉ số.',banger:'Drive nảy cao, Dink rơi xa lưới.',dinker:'Vòng nhịp hiện sớm 0,15 giây khi đỡ Smash.',speedster:'Tự lao cứu bóng thành bóng bổng, nghỉ một pha sau khi lao.'};
 const LCI={allcourt:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fde047" stroke="${NAVY}" stroke-width="2.6"/><circle cx="24" cy="24" r="10" fill="#fff" stroke="${NAVY}" stroke-width="2.4"/><circle cx="24" cy="24" r="4" fill="${NAVY}"/></svg>`,
  banger:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#fb7185" stroke="${NAVY}" stroke-width="2.6"/><path d="M27 9l-10 16h7l-4 14 12-18h-7l4-12z" fill="#fde047" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round"/></svg>`,
  dinker:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="#6ee7b7" stroke="${NAVY}" stroke-width="2.6"/><path d="M8 28h32" stroke="${NAVY}" stroke-width="2.6"/><g stroke="${NAVY}" stroke-width="1.2" opacity=".55"><path d="M12 28v8M18 28v9M24 28v9M30 28v9M36 28v8"/></g><path d="M13 25q11-17 22 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-dasharray="3 3"/><circle cx="35" cy="24" r="3.4" fill="#fde047" stroke="${NAVY}" stroke-width="1.8"/></svg>`,
@@ -4895,14 +4918,18 @@ const lcSame=(a,b)=>a.playstyle===b.playstyle&&a.paddle===b.paddle;
 // 4 cung xoáy đối xứng quanh tâm (200,200): 1 đường cánh gốc quay 0°, 90°, 180°, 270°
 const LC_BLADE='M 214 14 A 186 186 0 0 1 386 186 C 324 208 260 178 214 150 Q 194 140 198 122 C 218 82 222 46 214 14 Z';
 const LC_QPOS={allcourt:{rot:-90,fx:44,fy:54,cx:160,cy:56},banger:{rot:0,fx:222,fy:64,cx:244,cy:48},dinker:{rot:180,fx:44,fy:212,cx:156,cy:344},speedster:{rot:90,fx:220,fy:218,cx:248,cy:344}};
-function renderLoi(){const g=$('lkGrid');g.innerHTML='';const now=lcBuild(),sel=S8.lcSel=normalizeBuild(S8.lcSel||now),w=document.createElement('div');w.className='lc';g.append(w);
+function renderLoi(){
+ if(S8.lcKey!==pick.me){S8.lcKey=pick.me;S8.lcSel=null;S8.lcOk=false}
+ const [playstyle,paddle,why]=lcTips[pick.me]||['allcourt','balanced','Giữ chỉ số gốc.'];
+ const tip={playstyle,paddle},hero=CH[pick.me].name;
+ const g=$('lkGrid');g.innerHTML='';const now=lcBuild(),sel=S8.lcSel=normalizeBuild(S8.lcSel||now),w=document.createElement('div');w.className='lc';g.append(w);
  const padCard=(id,ic,name,core,sh)=>{const on=sel.paddle===id,cur=now.paddle===id;
   const ks=Object.keys(LCN).filter(k=>sh[k]),stHtml=ks.length?ks.map(k=>`<span class="lc-v ${sh[k]>0?'up':'dn'}">${LCN[k]} ${lcPct(sh[k])}</span>`).join(''):'<span class="lc-v z">Không đổi</span>';
   return`<button class="lc-c${cur?' on':on?' trying':''}" role="radio" aria-checked="${on}" data-g="paddle" data-id="${id}" data-f="lc-${id}"><div class="lc-ico">${ic}</div><b>${name}</b><span class="lc-core">${core}</span><div class="lc-c-st">${stHtml}</div><small>${cur?'✓ Đang dùng':on?'Đang xem':'Chọn'}</small></button>`};
- let h='<h4 class="lc-hd">Phong cách chơi</h4><div class="lc-wheel-wrap"><svg class="lc-wsvg" viewBox="0 0 400 400" role="radiogroup" aria-label="Phong cách chơi">';
+ let h='<div class="lc-hd lc-intro"><button type="button" data-f="lc-tip" class="lc-tip"><b></b><span></span><small></small></button>Phong cách chơi</div><div class="lc-wheel-wrap"><svg class="lc-wsvg" viewBox="0 0 400 400" role="radiogroup" aria-label="Phong cách chơi">';
  for(const id in PLAYSTYLES){const ps=PLAYSTYLES[id],on=sel.playstyle===id,cur=now.playstyle===id,p=LC_QPOS[id];
-  h+=`<g class="lc-c lc-q${cur?' on':on?' trying':''}" role="radio" tabindex="0" aria-checked="${on}" aria-label="${ps.name}" data-g="playstyle" data-id="${id}"><path class="lc-blade" d="${LC_BLADE}" transform="rotate(${p.rot} 200 200)"/>`;
-  h+=`<foreignObject x="${p.fx}" y="${p.fy}" width="132" height="122" style="pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" class="lc-qf"><div class="lc-qic">${lcIco(id,LCI[id])}</div><b>${ps.name}</b>${cur?'<span class="qnow">✓ Đang dùng</span>':on?'<span class="qnow xem">Đang xem</span>':''}</div></foreignObject></g>`}
+  h+=`<g class="lc-c lc-q${cur?' on':on?' trying':''}" role="radio" tabindex="0" aria-checked="${on}" aria-label="${ps.name}${id===playstyle?', gợi ý':''}" data-g="playstyle" data-id="${id}"><path class="lc-blade" d="${LC_BLADE}" transform="rotate(${p.rot} 200 200)"/>`;
+  h+=`<foreignObject x="${p.fx}" y="${p.fy}" width="132" height="122" style="pointer-events:none"><div xmlns="http://www.w3.org/1999/xhtml" class="lc-qf"><div class="lc-qic">${id===playstyle?'<span class="lc-star" aria-hidden="true">★</span>':''}${lcIco(id,LCI[id])}</div><b>${ps.name}</b>${cur?'<span class="qnow">✓ Đang dùng</span>':on?'<span class="qnow xem">Đang xem</span>':''}</div></foreignObject></g>`}
  h+=`<g class="lc-hub-g" aria-hidden="true"><circle class="lc-hub-ring" cx="200" cy="200" r="39"/><circle class="lc-hub-in" cx="200" cy="200" r="33"/><foreignObject x="167" y="167" width="66" height="66"><div xmlns="http://www.w3.org/1999/xhtml" class="lc-hub-f">${lcIco(sel.playstyle,LCI[sel.playstyle])}</div></foreignObject></g></svg></div>`;
  const sp=PLAYSTYLES[sel.playstyle];
  h+=`<div class="lc-det"><div class="lc-det-top"><strong>${sp.name}</strong></div><div class="lc-det-st">${lcStatLine(sp.shift,'Giữ nguyên chỉ số gốc')}</div><div class="lc-det-pv">Nội tại: ${LCD[sel.playstyle]}</div></div>`;
@@ -4911,15 +4938,20 @@ function renderLoi(){const g=$('lkGrid');g.innerHTML='';const now=lcBuild(),sel=
  h+='</div>';
  // xem trước: tổng dời của lựa chọn đang xem so với lối chơi đang dùng (đã kẹp ±10%)
  const a=buildShift(now),b=buildShift(sel),same=lcSame(now,sel);
- h+=`<h4 class="lc-hd">Chỉ số sau khi dùng</h4><div class="lc-pv">`;
+ h+=`<h4 class="lc-hd">Thay đổi do lối chơi và lõi vợt</h4><div class="lc-pv">`;
  for(const k in LCN){const v=b[k],wd=Math.min(50,Math.abs(v)*500),cl=v>0?'up':v<0?'dn':'';
   h+=`<div class="lc-row"><span>${LCN[k]}</span><div class="lc-bar"><i></i>${v?`<b class="${cl}" style="${v>0?'left:50%':'right:50%'};width:${wd}%"></b>`:''}</div><em>${a[k]!==v?'<span class="was">'+(a[k]?lcPct(a[k]):'0%')+' → </span>':''}<span class="${cl||'z'}">${v?lcPct(v):'0%'}</span></em></div>`}
  h+=`</div>
- <div class="lc-note">Áp dụng từ trận sau. Trận Online, Giải nhóm, Học chơi và Học viện luôn dùng Toàn diện + Cân bằng.</div>`;
+ <div class="lc-note">Lưu riêng cho từng nhân vật từ trận sau. Trận Online, Giải nhóm, Học chơi và Học viện luôn dùng Toàn diện + Cân bằng.</div>`;
  w.innerHTML=h;
+ const btn=w.querySelector('.lc-tip');
+ btn.querySelector('b').textContent='★ Gợi ý cho '+hero+' · '+PLAYSTYLES[playstyle].name+' + '+PADDLE_MODELS[paddle].name;
+ btn.querySelector('span').textContent=why;
+ btn.querySelector('small').textContent=lcSame(tip,sel)?(lcSame(tip,now)?'✓ Đang dùng':'Đang xem · Bấm Dùng để lưu'):'Xem thử →';
+ btn.onclick=()=>{S8.lcOk=false;S8.lcSel=tip;renderLocker()};
  const ten=PLAYSTYLES[sel.playstyle].name+' + '+PADDLE_MODELS[sel.paddle].name,ve=lcSame(sel,DEFAULT_BUILD)?null:TD.iconBtn('lai','Mặc định','def',()=>{S8.lcOk=false;S8.lcSel={...DEFAULT_BUILD};renderLocker()});
  if(same)lkBar({ten,phu:S8.lcOk?'✓ Đã lưu, áp dụng từ trận sau':'Đang dùng'},ve);
- else lkBar({ten,xem:true,phu:'Đang xem, chưa lưu'},ve,TD.mainBtn('Dùng','Dùng lối chơi này','use',()=>{lcSave(sel);S8.lcSel=null;S8.lcOk=true;renderLocker()}));
+ else lkBar({ten,xem:true,phu:'Chưa lưu cho '+hero},ve,TD.mainBtn('Dùng','Dùng lối chơi này','use',()=>{lcSave(sel);S8.lcSel=null;S8.lcOk=true;renderLocker()}));
  const pickEl=c=>{S8.lcOk=false;S8.lcSel={...sel,[c.dataset.g]:c.dataset.id};renderLocker()};
  w.onclick=ev=>{const c=ev.target.closest('.lc-c');if(c)pickEl(c)};
  w.onkeydown=ev=>{
@@ -4934,7 +4966,7 @@ document.head.insertAdjacentHTML('beforeend','<style>.ic8{width:100%;height:100%
 let renderMau=()=>{}; // cần tủ đồ ngoại hình, gắn ở đoạn phòng thử cuối tệp
 // xem trước: dựng nhân vật vào một cảnh nhỏ, chụp ra ảnh
 let pv=null;
-const FULL_OK=['moon','truu','lyn','su','ian','kens','minh','lan'];
+const FULL_OK=['moon','truu','lyn','su','ian','kens','minh','lan','mrpick'];
 // đổi màu áo, quần, giày ngay trên ảnh vẽ. full/<key>-m.png (tạo bằng src/tach_vung_ao.py):
 // R = vùng (85 áo, 170 quần/váy, 255 giày), G = độ phủ (mép mịn), B = 128 + độ đậm nhạt so với màu gốc. Giữ nếp vải, đổi sắc theo màu chọn.
 const artImg={},artOut=new Map();
