@@ -22,3 +22,4 @@ Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql cho bảng g
 ## Hình phụ kiện mới
 Đã thay 12 SVG bằng PNG nền trong suốt tạo bằng ImageGen cho bộ Sóng, Sao, Sét và Lửa. Dùng chung ảnh trong Cửa hàng, Tủ đồ và ô trang bị. Không đổi chỉ số, giá, quyền mua hay mô hình 3D. Đã sinh lại danh sách ngoại tuyến, đạt 31 kiểm thử Node và kịch bản kiem-o-trang-bi trên 7 cỡ. Đã xem ảnh chụp PC và điện thoại.
 nKhung ảnh khi chọn phụ kiện theo bộ chỉ giữ nhân vật. Các món nằm trong lưới. Đã kiểm tra điện thoại và PC. Bản thử https://codex-tu-do-trang-bi.pik-game.pages.dev/
+Cân đều khung ảnh Trang bị bằng CSS. Đã đo chiều cao ảnh, vị trí tên và giá cùng hàng ở 320, 390, 430, 768 và 1366 px trong kiem-o-trang-bi.mjs.

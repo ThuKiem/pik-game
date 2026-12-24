@@ -273,3 +273,7 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
  main #grid.gear-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
  main #grid.gear-grid .item .art{height:min(15vh,160px);aspect-ratio:auto}
 }
+
+/* Kích thước ảnh gốc không được đẩy tên món và giá lệch hàng. */
+#grid .item .art:has(> img){position:relative;flex:none;aspect-ratio:1;overflow:hidden}
+#grid .item .art > img{position:absolute;inset:0;display:block;padding:4%;box-sizing:border-box}

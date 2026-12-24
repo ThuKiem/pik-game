@@ -49,6 +49,18 @@ try {
   await shop.locator('#fitArt').waitFor({state:'visible'});
     assert.equal(await shop.locator('#gearArt').isVisible(),false);
     assert.equal(await shop.locator('#gearArt img').count(),0);
+  for(const width of [320,390,430,768,1366,390]){
+    await page.setViewportSize({width,height:width===1366?920:844});
+    const rows=await shop.locator('#grid .item').evaluateAll(cards=>cards.slice(0,9).map(card=>{
+      const art=card.querySelector('.art').getBoundingClientRect();
+      const range=document.createRange();
+      range.selectNodeContents(card.querySelector('.art').nextSibling);
+      return [card.offsetTop,art.height,range.getBoundingClientRect().top,card.querySelector('.price').getBoundingClientRect().top];
+    }));
+    for(const row of rows)for(const other of rows.filter(r=>r[0]===row[0])){
+      assert.ok(row.every((n,i)=>Math.abs(n-other[i])<=1),width+'px '+JSON.stringify([row,other]));
+    }
+  }
   if(process.argv[3])await page.screenshot({path:process.argv[3]});
   if(process.argv[4]){
     await page.setViewportSize({width:1366,height:920});
