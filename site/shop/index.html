@@ -80,7 +80,7 @@ const tabOrder=trial?[...tabLabels.keys()]:[0,gearTab,1,dealsTab];
 // Vợt và giày của danh mục bày ở Trang bị cùng các món vốn có. Báo giá, thuê, mua đứt và quyền vẫn theo danh mục.
 const tabOf=i=>!trial&&['vot','giay'].includes(slotOf(i.id))?gearTab:i.tab;
 // Trang bị: phụ kiện theo bộ đứng đầu, rồi tới từng loại.
-const gearOrder=['Vợt','Giày','Bóng','Băng tay','Áo'],gearRank=i=>gearOrder.indexOf(i.group);
+const gearOrder=['Vợt','Giày','Băng tay','Áo'],gearRank=i=>gearOrder.indexOf(i.group);
 let buyingGear=false;
 const gearQuote=i=>i.price?{cost:i.price,permanent:true}:null;
 const benefit=i=>bonusText(i.gear?i.st:lookBonus(i.id,slotOf(i.id)));
@@ -332,7 +332,7 @@ function render(){
    est.kind==='expired'?'<span class="badge exp">Hết hạn</span>':'';
   const previewOnly=previewIds.has(i.id);
   const period=!p?'':p.permanent||term==='buy'?'Mua đứt':term==='week'?'7 ngày':'30 ngày';
-  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(previewOnly?'Thử đồ':p?fmt(p.cost)+' <small>'+period+'</small>':i.gear?'Thành tích':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;const o=fitSlot(i);if(o){if(o==='vet'||o==='bong'&&i.gear){delete tried.vet;delete tried.bong}tried[o]=i.id}justBought=null;clearConfirm();setStatus('');render()});
+  const b=btn('#grid','<span class="art"></span>'+itemName(i)+'<span class="price">'+(previewOnly?'Thử đồ':p?fmt(p.cost)+' <small>'+period+'</small>':i.gear?'Thành tích':'Đã có')+'</span><span class="item-meta">'+badge+(p&&p.discount?'<span class="sale">−'+p.discount+'%</span>':'')+'</span>',i.id===selected.id,()=>{selectedId=i.id;const o=fitSlot(i);if(o)tried[o]=i.id;justBought=null;clearConfirm();setStatus('');render()});
   b.className='item';b.dataset.id=i.id;art(b.firstChild,i);
  }
  el('#grid').scrollTop=scroll;
@@ -393,12 +393,10 @@ const wardrobe=host?.wardrobe;
 const key=wardrobe?.current?.()||lobbyArt?.dataset.k||'moon';
 let worn={},tried={},current=null;
 // Ô trên nhân vật của món đang thử. Băng tay, vớ, kính và áo vốn có không vẽ lên ảnh.
-const fitSlot=i=>i.gear?({vot:'vot',giay:'giay',bong:'bong'})[i.t]:slotOf(i.id);
+const fitSlot=i=>i.gear?({vot:'vot',giay:'giay'})[i.t]:slotOf(i.id);
 function showFit(){
  const items={...worn,...tried};
  if(current&&fitSlot(current))items[fitSlot(current)]=current.id;
- // Ô Bóng chỉ hiện một món: bóng vốn có hoặc vệt bóng, tùy món vừa thử.
- if(items.vet&&!slotOf(items.bong))delete items[tried.bong||current&&fitSlot(current)==='bong'?'vet':'bong'];
  portrait(el('#fitArt'),key,items,wardrobe?.colors?.());
  el('#untry').hidden=!(current&&fitSlot(current))&&!Object.keys(tried).length;
 }

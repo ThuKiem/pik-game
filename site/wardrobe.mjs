@@ -137,7 +137,6 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
   function put(key, slot, id) {
     if (['dau','mat'].includes(slot) || !uid() || (id !== null && (slotOf(id) !== slot || !status(id).allowed))) return false;
     if(slot!=='vet')remember(key);
-    else if(id)equipment().bong=null;
     const items = wearing(key);
     if (id) items[slot] = id; else delete items[slot];
     write(key, items, slot==='vet');

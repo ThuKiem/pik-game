@@ -123,7 +123,7 @@ async function trangBi() {
     R.check(`${n}: Thời trang chỉ có sáu bộ quần áo`, (await ids(f)).join() === catalog.filter(i => i.group === 'Trang phục').map(i => i.id).join(), await ids(f));
     R.check(`${n}: ô lọc của Thời trang không còn Vợt, Giày`, (await f.locator('#kindSel option').allInnerTexts()).join() === 'Chọn loại,Trang phục');
     await tab('Trang bị'); const tatCa = await ids(f);
-    R.check(`${n}: Trang bị đủ mười món chuyển sang cùng món vốn có`, mon.every(i => tatCa.includes(i)) && ['bang-song', 'vot-carbon', 'giay-bam', 'bong-sang'].every(i => tatCa.includes(i)) && new Set(tatCa).size === tatCa.length, tatCa);
+    R.check(`${n}: Trang bị đủ mười món chuyển sang cùng món vốn có`, mon.every(i => tatCa.includes(i)) && ['bang-song', 'vot-carbon', 'giay-bam'].every(i => tatCa.includes(i)) && !tatCa.some(i => ['bong-sang', 'vet-sao'].includes(i)) && new Set(tatCa).size === tatCa.length, tatCa);
     await loai('Vợt'); R.check(`${n}: lọc Vợt gồm vợt vốn có và sáu vợt chuyển sang`, (await ids(f)).filter(i => vot.includes(i)).length === 6 && (await ids(f)).every(i => i.startsWith('vot-')), await ids(f));
     // Khung ảnh bằng nhau, đổi món đang chọn không làm nhảy hàng.
     const khung = () => f.locator('#grid .item').evaluateAll(a => a.map(e => { const g = e.parentNode, r = e.getBoundingClientRect(), t = e.querySelector('.art').getBoundingClientRect(); return [r.top + g.scrollTop, r.height, t.height].map(Math.round); }));
@@ -175,7 +175,7 @@ async function trangBi() {
     await mo(giam).click(); await mo(giam).click();
     R.check(`${n}: bấm lại để tháo món thuê, Vợt carbon có tác dụng lại`, (await o('vot').getAttribute('title')).includes('carbon') && (await xem()).includes('Lực +2%'), await xem());
     await o('giay').click(); await mo('giay-bam').click(); await mo(thuong).click();
-    R.check(`${n}: ô Giày cũng chỉ tính một món`, (await xem()).includes('Đang mang 2 món') && !(await xem()).includes('Tốc độ +2%') && (await xem()).includes('Tốc độ +1%'), await xem());
+    R.check(`${n}: ô Giày cũng chỉ tính một món`, (await xem()).includes('Đang mang 3 món') && !(await xem()).includes('Tốc độ +2%') && (await xem()).includes('Tốc độ +1%'), await xem());
     // Quay lại Cửa hàng từ Vật phẩm: mở đúng Trang bị.
     await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
     R.check(`${n}: từ Vật phẩm quay lại đúng mục Trang bị`, await f.locator('nav [aria-pressed=true]').innerText() === 'Trang bị');

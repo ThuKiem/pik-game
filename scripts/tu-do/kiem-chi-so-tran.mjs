@@ -9,17 +9,17 @@ try {
   const results=await page.evaluate(async me=>{
    const {sim,items}=window.__pik;
    const run=async (fair,pk)=>{
-    items.S8.equip.giay=pk.length?'giay-basic':null;items.S8.equip.bong=pk.length?'vet-sao':null;items.S8.fair=fair;items.S8.equip.pk=pk;items.S8.equip.kinh=pk.length?'kinh-basic':null;
+    items.S8.equip.giay=pk.length?'giay-basic':null;items.S8.fair=fair;items.S8.equip.pk=pk;items.S8.equip.kinh=pk.length?'kinh-basic':null;
     await sim({me,ai:me==='truu'?'moon':'truu',steps:2,diff:'mid',rules:'std'});
     const gear=items.dressOf();
     if(Object.keys(gear).some(k=>k.includes('kinh')))throw Error('Kính không được vẽ trên mặt');
-    return {traits:items.P(),arm:gear['bang-basic']?.visible,leg:Object.keys(gear).filter(k=>k.startsWith('vo-basic-')&&gear[k].visible).length,trail:items.S8.vetSao}
+    return {traits:items.P(),arm:gear['bang-basic']?.visible,leg:Object.keys(gear).filter(k=>k.startsWith('vo-basic-')&&gear[k].visible).length,glow:items.S8.glow}
    };
    const pk=['bang-basic','vo-basic'];
    return [await run(false,pk),await run(true,pk),await run(false,[])];
   },me);
   const [on,fair,off]=results;
-  assert.ok(on.arm&&on.leg===6&&on.trail&&!off.arm&&!off.leg&&!off.trail);
+  assert.ok(on.arm&&on.leg===6&&on.glow&&!off.arm&&!off.leg&&off.glow);
   assert.deepEqual(on.traits,off.traits);
   assert.deepEqual(fair.traits,off.traits);
   console.log(me,'OK');

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { launch, openGame, fakeServer, SIZES } from './gia-lap.mjs';
+import { launch, openGame, fakeServer, SIZES, KEYS } from './gia-lap.mjs';
 
 const env = await launch();
 // Hình món là nền của khung .art hoặc .wd-art: đọc địa chỉ rồi giải mã để chắc tệp có thật và đúng cỡ chung.
@@ -29,15 +29,20 @@ try {
   await page.locator('[data-f=the-mau]').click();
   await page.locator('.wd [data-f=slot]').selectOption('all');
   const basic=page.locator('[data-id=bo-basic]');
-  await basic.locator('img').evaluate(i=>i.decode());
+  assert.equal(await basic.locator('.wd-art').evaluate(hinh),'459x348');
+  assert.equal(await basic.locator('img').count(),0); // chỉ quần áo, không có hình người
+  for(const k of KEYS)assert.equal(await page.evaluate(async k=>{const i=new Image();i.src='items/bo-basic-'+k+'.webp';await i.decode();return i.naturalWidth},k),459,k);
   assert.equal(await basic.getAttribute('aria-pressed'),'true');
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
-  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng sao'].map(n=>[n,{}]));
+  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
   await page.evaluate(()=>window.__pik.items.setWallet(100));
   await hero.locator('[data-f=o-bong]').click();
-  await page.locator('.wd-grid [data-id=vet-sao]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).bong),'vet-sao');
+  // Bóng phát sáng là bóng mặc định: có sẵn trong ô, bấm lại không tháo.
+  const bong=page.locator('.wd-grid [data-id=bong-sang]');
+  assert.equal(await bong.getAttribute('aria-pressed'),'true');
+  await bong.click();
+  assert.equal(await bong.getAttribute('aria-pressed'),'true');
   await hero.locator('[data-f=o-giay]').click();
   await page.locator('.wd-grid [data-id=giay-basic]').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).giay),'giay-basic');
@@ -49,8 +54,7 @@ try {
   }
   const pk=()=>page.evaluate(()=>JSON.parse(localStorage.pik_equip).pk);
   assert.deepEqual(await pk(),slots);
-  assert.equal(await page.locator('.wd-grid [data-id=vet-sao]').count(),0);
-  assert.match(await hero.locator('[data-f=o-bong]').getAttribute('title'),/Bóng sao/);
+  assert.match(await hero.locator('[data-f=o-bong]').getAttribute('title'),/Bóng phát sáng/);
   await hero.locator('[data-f=o-kinh]').click();
   await page.locator('.wd-grid [data-id=kinh-basic]').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
@@ -130,7 +134,7 @@ try {
   assert.deepEqual(eq.pk,['bang-basic','vo-song']);
   assert.equal(eq.kinh,'kinh-basic');
   assert.equal(eq.giay,'giay-bam');
-  assert.equal(eq.bong,'vet-sao');
+  assert.ok((await old.page.evaluate(()=>window.__pik.items.eqIds())).includes('bong-sang')); // Bóng sao đã bỏ, về bóng mặc định
   assert.deepEqual(old.errs,[]);
   console.log('Giữ đúng món đã mua khi đổi từ Sóng sang Basic');
 } finally { await env.close(); }

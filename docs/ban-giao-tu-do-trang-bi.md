@@ -2,37 +2,64 @@
 
 Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến độ và ghi chú lên GitHub để AI khác tiếp quản. Chưa gộp hay phát hành. Không cập nhật appVer cho đến khi có số PR.
 
-## Claude tiếp quản từ đây
+## Trạng thái hiện tại (Claude, 24/12)
 
-Mốc mã nguồn [77d1b42](https://github.com/ThuKiem/pik-game/commit/77d1b4271e071641b990201a5261a65b7ff1a6ee) đã đổi tên Vợt Ngân hà. Người dùng yêu cầu dừng trước khi sửa hai việc dưới đây. **Cả hai việc vẫn chưa triển khai.** Tiếp tục trên nhánh **codex/tu-do-trang-bi**, đọc AGENTS.md và xem [bản thử của nhánh](https://codex-tu-do-trang-bi.pik-game.pages.dev/).
+Hai yêu cầu Codex bàn giao đã xong, thêm hai góp ý của Trung trong lúc làm (đồng bộ hình trang bị, nút Đổi cân đối). Nhánh đã ghép main tới #252 (có Mr.Pick). Tiếp tục trên nhánh **codex/tu-do-trang-bi**, đọc AGENTS.md và xem [bản thử của nhánh](https://codex-tu-do-trang-bi.pik-game.pages.dev/). Chờ Trung quyết định gộp vào main.
 
-### Yêu cầu còn lại trong Cửa hàng
+### Cửa hàng
 
-1. Xếp các tab từ trái sang phải theo thứ tự **Thời trang → Trang bị → Hiệu ứng → Giảm giá**.
-2. Thời trang chỉ chứa quần áo. Chuyển cả 6 vợt và 4 đôi giày của danh mục hiện tại sang Trang bị cùng các món vốn có. Tính lại chỉ số cho phù hợp. Giữ giá, quyền thuê, mua đứt, quyền sở hữu và điều kiện mở khóa. Duy trì tìm kiếm toàn cửa hàng và khuyến mãi theo ngày.
+- Bốn mục theo thứ tự **Thời trang → Trang bị → Hiệu ứng → Giảm giá**. Mã mục lưu trong phiên và cột tab của danh mục không đổi (0, 3, 1, 2), chỉ thứ tự bày ra nằm riêng ở `tabOrder`. `tabOf` là chỗ duy nhất quyết định món thuộc mục nào, dùng chung cho danh sách và đường vào từ Tủ đồ. Danh mục thử 69 món giữ nguyên các mục của nó.
+- Thời trang chỉ còn sáu bộ quần áo. Sáu vợt và bốn đôi giày nằm ở Trang bị cùng món vốn có, vẫn đi luồng báo giá, thuê 7 ngày, 30 ngày, mua đứt, khuyến mãi và quyền của danh mục. Không gắn cờ `gear` cho mười món này. Giữ mã, giá và thứ tự trong shop-catalog.mjs.
+- Trang bị xếp phụ kiện theo bộ trước, rồi Vợt, Giày, Bóng, Băng tay, Áo.
+- Món không có gói thuê thì nút Đổi rộng hết khung. Vừa thuê 7 ngày không còn ghi "Còn 8 ngày" do đồng hồ máy khách trễ. Đổi món vốn có xong thì số Sao của các món thuê cập nhật ngay.
 
-### Các điểm cần chú ý khi sửa
+### Chỉ số mười món (Claude chọn, Trung đổi được trong site/chi-so-do.mjs)
 
-- Trong site/shop/index.html, tách thứ tự hiển thị của nav khỏi mã tab lưu trong phiên và dữ liệu máy chủ. Dùng chung cách xác định tab cho getCatalog và host.focusItem. Kiểm tra đường vào từ host.gearTab và host.ballTab để ô Bóng vẫn mở đúng bộ lọc Vệt bóng. Giữ riêng danh mục thử 69 món.
-- Mười món chuyển tab vẫn dùng báo giá và giao dịch thuê/mua của danh mục. Cờ gear dùng cho luồng mua bằng Sao riêng. Gán cờ này cho mười món sẽ làm mất tùy chọn thuê. Giữ mã và thứ tự gốc trong site/shop-catalog.mjs vì site/shop-art.mjs dùng thứ tự để cắt ảnh. Kiểm tra site/shop/shop.css để ảnh vợt và giày không bị cắt lệch hoặc làm nhảy hàng khi đổi lựa chọn.
-- Trong site/chi-so-do.mjs, slotBonus hiện mặc định cộng 1% Lực cho vợt và 1% Tốc độ cho giày. Đề xuất ban đầu chưa chốt là giữ tổng 1 điểm phần trăm mỗi món mới chuyển, có thể chia 0,5 + 0,5 theo đặc tính. Dùng cùng bảng theo mã món trong Cửa hàng, site/wardrobe-ui.mjs và site/index.html. Ghi lại bảng đã chọn và kết quả mô phỏng.
-- Kiểm tra partsOf trong site/index.html vì hiện hàm này cộng cả trang bị và ngoại hình. Thử lắp Vợt carbon cùng Vợt Lá dừa, Giày bám sân cùng Giày Trắng tinh. Mỗi ô chỉ tính một lần. Có thể ưu tiên món ngoại hình còn quyền sử dụng và trở lại món bên dưới khi tháo hoặc hết hạn.
-- Giữ trần 2% từng chỉ số và 5% tổng. Chỉ áp dụng khi đấu máy thông thường. Quần áo, Bộ Basic và sáu món miễn phí liệt kê bên dưới đều không cộng chỉ số.
+Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằng món tốt nhất cùng ô mua bằng Sao riêng (Vợt carbon, Giày bám sân), nên thay món dưới không bị thiệt tổng điểm và cũng không hơn. Mười cặp không trùng nhau, giày luôn có Tốc độ, vợt không có Tốc độ. Codex từng đề xuất tổng 1 điểm (0,5 + 0,5), chưa chốt.
 
-### Kiểm tra trước khi bàn giao tiếp
+| Món | Chỉ số | Món | Chỉ số |
+|---|---|---|---|
+| Vợt Gạch bông | Khoảng Chuẩn 1%, Tầm với 1% | Vợt Sóng điện | Lực 1%, Tầm với 1% |
+| Vợt Đèn lồng | Khoảng Chuẩn 1%, Phản xạ vô lê 1% | Vợt Ngân hà | Lực 1%, Khoảng Chuẩn 1% |
+| Vợt Lá dừa | Tầm với 1%, Phản xạ vô lê 1% | Giày Trắng tinh | Tốc độ 1%, Khoảng Chuẩn 1% |
+| Vợt Gương bạc | Lực 1%, Phản xạ vô lê 1% | Giày Đế neon | Tốc độ 1%, Lực 1% |
+| Giày Gạch bông | Tốc độ 1%, Tầm với 1% | Giày Mây trắng | Tốc độ 1%, Phản xạ vô lê 1% |
 
-- Chạy `node --test src/game.test.cjs` trước và sau khi sửa. Sau thay đổi trong site chạy `node scripts/tai-nguyen.mjs` rồi `node --test src/chi-so-do.test.mjs src/shop.test.mjs src/wardrobe*.test.mjs src/tu-do-sport.test.mjs src/sw.test.mjs`.
-- Cập nhật scripts/tu-do/kiem-giao-dien.mjs vì bài cũ lọc Giày trong Thời trang. Kiểm tra đúng thứ tự bốn tab, sáu bộ quần áo, đủ mười món chuyển tab với kho giả trống, lọc Vợt và Giày, thuê và mua, khuyến mãi, mở lại từ Tủ đồ. Kiểm tra cả trên điện thoại và máy tính.
-- Dùng PLAYWRIGHT và CHROME theo scripts/tu-do/gia-lap.mjs. Chạy `node scripts/tu-do/kiem-giao-dien.mjs ../test`, `node scripts/tu-do/kiem-o-trang-bi.mjs`, `node scripts/tu-do/kiem-o-bong.mjs` và `node scripts/tu-do/kiem-chi-so-tran.mjs`. Bổ sung ca trùng ô, hết hạn và đấu công bằng. Các kết quả ở phần dưới chỉ áp dụng cho công việc trước đây.
-- Chỉ dùng dữ liệu giả. Cập nhật tài liệu này và đẩy tiến độ lên nhánh GitHub sau mỗi mốc. Gửi Trung link bản thử, kết quả và phần chưa kiểm. Chờ Trung quyết định gộp vào main.
+- Bảng `lookStats` theo mã món dùng chung cho Cửa hàng, Tủ đồ và trận đấu. Vợt hoặc giày chưa có trong bảng thì không cộng.
+- Mỗi ô tính một lần (`gearParts`). Món Cửa hàng còn quyền dùng thay món vốn có cùng ô; tháo ra hoặc hết hạn thì món vốn có tác dụng lại. Trần 2% từng chỉ số, 5% tổng và các chế độ không cộng giữ nguyên.
+- Tủ đồ, thẻ Vật phẩm: vợt và giày đang có quyền chọn được cùng chỗ với món vốn có, như vệt bóng. Ô bên nhân vật hiện món đang có tác dụng. Chọn món vốn có thì món Cửa hàng cùng ô được tháo.
+- Giải Khó: máy mang cùng số món tăng chỉ số như người chơi, nay đếm cả món Cửa hàng đang mang.
 
-## Đã làm
+### Hình trang bị một kiểu
+
+- 29 món vốn có dùng hình mới `site/items/<mã>.webp` 459 × 348, cùng nền kem, bệ tròn, góc nghiêng và cỡ với vợt, giày trong site/shop/03-vot-giay.png. Giày bám sân đủ đôi. Vẽ lại Bóng phát sáng, Bóng sao, Băng cẳng tay theo cùng kiểu.
+- Dựng lại bằng `python3 scripts/tu-do/dung-hinh-trang-bi.py [mã]`. Ảnh nguồn nền trong đã chuyển sang mau/trang-bi/. Món mới: thêm ảnh nguồn, thêm một dòng trong `tat_ca()`, chạy lại rồi `node scripts/tai-nguyen.mjs`.
+- `paintItem` trong site/shop-art.mjs vẽ hình ở Cửa hàng, `itemArt` trong site/tu-do-chung.mjs ở Tủ đồ. Gói tải ngoại tuyến giảm từ 54,8 xuống 50,1 MB.
+- Khung thử luôn là nhân vật: cầm được bảy vợt vốn có, mang Giày bám sân, có Bóng phát sáng và Bóng sao cạnh tay. Băng tay, vớ, kính và áo vốn có chưa vẽ lên ảnh nhân vật. Hình trong trận 3D không đổi.
+
+### Kiểm tra đợt này (dữ liệu giả)
+
+- 330 kiểm thử Node trong src/ đạt.
+- `kiem-giao-dien.mjs`: chức năng 31/31, phần mới `trang-bi` 56/56 trên 390 × 844 và 1366 × 768 với kho trống (thứ tự mục, đủ mười món, lọc, thuê, mua đứt, khuyến mãi, số Sao, trùng ô, quay lại từ Tủ đồ), cỡ màn 60/60 trên mười cỡ.
+- `kiem-chi-so-tran.mjs`: chín nhân vật, thêm năm ca trùng ô (còn hạn, mua đứt, hết hạn, đã tháo, chỉ thay vợt), mỗi ca so với đấu công bằng.
+- `kiem-o-trang-bi.mjs`, `kiem-o-bong.mjs` đạt. `scripts/qa/chup.mjs` cho sảnh, thiết lập, Tủ đồ, Cửa hàng: 28 lượt, 0 lỗi mới.
+- Trình duyệt thử nay bị chặn mọi kết nối ra ngoài máy, không chỉ các yêu cầu đi qua page.route.
+@@MOPHONG@@
+- Chưa kiểm bằng tài khoản thật, đấu người trực tiếp hay máy thật.
+
+## Trước khi phát hành
+Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql và supabase/migrations/20261224110000_bo_song.sql cho bảng giá 12 món khi được phép triển khai. Chưa chạy trên máy chủ. Không dùng tài khoản thật trong kiểm thử.
+
+
+## Các đợt trước (Codex)
+
+### Đã làm
 - Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Hai ô phụ kiện đổi thành Băng tay và Vớ. Bấm ô để lọc, chọn món thay thế hoặc nhấn lại để tháo.
 - Bộ Basic (băng tay, vớ, kính), Giày trắng lắp riêng và Bóng sao có sẵn. Chuyển dữ liệu cũ theo nhóm khi nạp, nếu trùng nhóm giữ món đầu, giữ quyền sở hữu các món còn lại. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
 - Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng. Bốn bộ Sóng, Sao, Sét và Lửa có cùng chỉ số với nhau, mỗi bộ ba món mua lẻ 15 Sao/món. Mua đủ sẽ có nút mặc bộ. Có thể phối lẻ, không thưởng thêm khi đủ bộ.
 - site/chi-so-do.mjs dùng chung cho Cửa hàng, Tủ đồ và trận gặp máy. Mỗi món 1–2 điểm phần trăm. Chặn 2% mỗi chỉ số, nếu vượt tổng 5% thì giảm theo tỷ lệ và làm tròn xuống đến 0,01%. Áo, bộ đồ, biểu cảm không cộng. Giày và vợt được tính là trang bị. Quyền đồ ngoại hình kiểm tra lại khi vào trận qua matchAll. Chế độ đấu người, luyện tập, xem máy, đấu công bằng không cộng chỉ số vật phẩm.
 
-## Kiểm tra
+### Kiểm tra
 - Chạy node scripts/tai-nguyen.mjs sau khi sửa site. Dùng biến PLAYWRIGHT và CHROME theo scripts/tu-do/gia-lap.mjs. Chỉ dùng dữ liệu giả.
 - node scripts/tu-do/kiem-o-trang-bi.mjs kiểm ba tab trên bảy cỡ, mua bằng Sao với ví giả, thay đúng ô. Đã đạt.
 - node scripts/tu-do/kiem-chi-so-tran.mjs kiểm tám nhân vật, vớ hai chân, bật tắt chỉ số và tháo đồ. Đã đạt.
@@ -40,25 +67,22 @@ Mốc mã nguồn [77d1b42](https://github.com/ThuKiem/pik-game/commit/77d1b4271
 - node --test src/chi-so-do.test.mjs src/game.test.cjs src/wardrobe*.test.mjs src/tu-do-sport.test.mjs kiểm 3.125 tổ hợp và hồi quy.
 - Đã đạt 69 kiểm thử Node và 80 kiểm thử ngoại tuyến. Đã kiểm tra hai cờ đấu mạng, kho giả có quyền vợt và giày và thiếu quyền vệt bóng. node scripts/tu-do/can-bang-trang-bi.mjs 4 chạy bốn cặp cùng hạt giống, thắng 3/4 khi tắt và 2/4 khi bật. Mẫu nhỏ, chưa thể kết luận cân bằng theo tỷ lệ thắng. Nên chạy thêm mẫu lớn trước khi phát hành. Chưa kiểm tài khoản thật hay đấu người trực tiếp.
 
-## Trước khi phát hành
-Cần áp dụng supabase/migrations/20261224080000_bo_phu_kien.sql và supabase/migrations/20261224110000_bo_song.sql cho bảng giá 12 món khi được phép triển khai. Chưa chạy trên máy chủ. Không dùng tài khoản thật trong kiểm thử.
-
-## Hình phụ kiện mới
+### Hình phụ kiện mới
 Đã thay 12 SVG bằng PNG nền trong suốt tạo bằng ImageGen cho bộ Sóng, Sao, Sét và Lửa. Dùng chung ảnh trong Cửa hàng, Tủ đồ và ô trang bị. Không đổi chỉ số, giá, quyền mua hay mô hình 3D. Đã sinh lại danh sách ngoại tuyến, đạt 31 kiểm thử Node và kịch bản kiem-o-trang-bi trên 7 cỡ. Đã xem ảnh chụp PC và điện thoại.
 nKhung ảnh khi chọn phụ kiện theo bộ chỉ giữ nhân vật. Các món nằm trong lưới. Đã kiểm tra điện thoại và PC. Bản thử https://codex-tu-do-trang-bi.pik-game.pages.dev/
 Cân đều khung ảnh Trang bị bằng CSS. Đã đo chiều cao ảnh, vị trí tên và giá cùng hàng ở 320, 390, 430, 768 và 1366 px trong kiem-o-trang-bi.mjs.
 
-## Phân nhóm mới nhất
+### Phân nhóm mới nhất
 - Ô Bóng dùng một trong Bóng phát sáng, Bóng sao miễn phí và các vệt bóng đã mua hoặc thuê còn hạn. Bóng sao không bán. Lựa chọn vệt thuê/mua tiếp tục lưu theo nhân vật, không bị thay khi đổi bộ Ngoại hình. Hiệu ứng chạm bóng vẫn độc lập trong Ngoại hình.
 - Băng tay và băng cẳng tay dùng chung một ô. Vớ, Giày, Kính riêng. Phối bộ không đổi Bóng. Chỉ số và trần không đổi.
 - 69 kiểm thử Node, 28 kiểm thử chức năng, kịch bản kiem-o-bong.mjs, kiem-o-trang-bi.mjs và kiem-chi-so-tran.mjs đạt với dữ liệu giả. Chưa triển khai bảng giá hoặc gộp main.
 
-## Basic và Sóng
+### Basic và Sóng
 Đã tạo 4 ảnh Basic bằng ImageGen. Món Sóng miễn phí đang lắp trong dữ liệu cũ sẽ đổi sang đúng món Basic khi mở game, trừ món đã mua. Giày trắng không cộng chỉ số. Đã thử mua từng món Sóng trên ví giả và kiểm lại dữ liệu cũ. Không chạy SQL trên máy chủ.
 
-## Đồ có sẵn
+### Đồ có sẵn
 Băng tay trắng, Vớ trắng, Kính, Giày trắng, Vợt gỗ và Bóng sao đều không cộng chỉ số. Giữ nguyên mã cũ. Đã so sánh chỉ số trong trận trên tám nhân vật và kiểm tra tên, trạng thái, số món đang dùng.
 
-## Trang phục mặc định và giày sân pickleball
+### Trang phục mặc định và giày sân pickleball
 Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Chọn bộ này bỏ trang phục và màu áo quần đã phối, giữ giày, vợt, phụ kiện và hiệu ứng. Không ghi mã bo-basic vào kho máy chủ. Giày trắng đã thay biểu tượng bằng hình giày sân pickleball tạo bằng ImageGen, giữ mã giay-basic và không cộng chỉ số. Đã kiểm 69 bài Node, 30 bài chức năng và kịch bản 7 cỡ màn hình.
 Đổi tên hiển thị thành Vợt Ngân hà qua itemName, giữ mã vot-dai-ngan-ha, giá và dữ liệu máy chủ. Đã kiểm tìm không dấu, thẻ và chi tiết trong Cửa hàng.

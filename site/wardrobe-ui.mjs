@@ -5,7 +5,7 @@ import {portrait} from './portrait-205.mjs';
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
 const wearables=allItems.filter(i=>!hiddenHead(i.id)&&slotOf(i.id)!=='vet');
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
-import { mk, btn, iconBtn, fillBar, pickBox, card, imgArt } from './tu-do-chung.mjs';
+import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt } from './tu-do-chung.mjs';
 
 const SOON = 3; // còn từ 3 ngày trở xuống là sắp hết hạn, như Cửa hàng
 export const STATES = [
@@ -64,7 +64,7 @@ export function renderWardrobe(panel, ctx) {
     // Bộ gốc là trạng thái mặc định của chính nhân vật, không cần quyền từ cửa hàng.
     if (['all','bo'].includes(view.slot) && matches(view.state,{allowed:true,label:'Vĩnh viễn'},basic)) {
       grid.append(card({
-        f:'i-bo-basic', id:'bo-basic', name:'Bộ Basic', art:imgArt('full/'+key+'.webp'),
+        f:'i-bo-basic', id:'bo-basic', name:'Bộ Basic', art:itemArt('bo-basic-'+key),
         cls:basic?'on':'', thuong:'Mặc định', state:basic?'✓ Đang dùng':'Có sẵn',
         onclick:()=>{
           if(!ctx.active() || (!saved.bo && !customColors))return;
