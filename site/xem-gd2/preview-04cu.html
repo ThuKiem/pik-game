@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>PIK! Giải đấu 2.0 · Thiết kế 04</title>
+<style>
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:500;src:url('/fonts/be-vietnam-pro-vietnamese-500-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:500;src:url('/fonts/be-vietnam-pro-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:700;src:url('/fonts/be-vietnam-pro-vietnamese-700-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:700;src:url('/fonts/be-vietnam-pro-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:800;src:url('/fonts/be-vietnam-pro-vietnamese-800-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Be Vietnam Pro';font-style:normal;font-display:swap;font-weight:800;src:url('/fonts/be-vietnam-pro-latin-800-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:100 900;src:url('/fonts/exo-2-vietnamese-wght-normal.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'Exo 2';font-style:normal;font-display:swap;font-weight:100 900;src:url('/fonts/exo-2-latin-wght-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* ===== 1. Bảng màu, phông: lấy đúng bộ biến của game (site/sport-man-con.css) =====
+   vàng cam = hành động chính, cúp · chanh = đang chọn, đang bật, là bạn · xanh lá = đã xong, đã nối
+   xanh trời = đang chờ · đỏ san hô = lỗi, mất nối, bỏ cuộc. Chữ luôn đi kèm màu, không dùng màu một mình. */
+:root{
+ color-scheme:dark;--c:1;
+ --night:#081428;--deep:#0c1d38;--card:#152c4d;--card-hi:#1b3860;--well:#0a1a33;
+ --hair:#9cc0e829;--hair-2:#9cc0e847;--txt:#f3f7ff;--sub:#b4c8e2;--mut:#8fa6c6;
+ --lime:#c5ff3e;--on:#10210c;--gold:#ffc83d;--cta:linear-gradient(160deg,#ffd84a,#ff9a1f 85%);--cta-ink:#3d2300;
+ --ok:#58e08e;--sky:#7cc0ff;--bad:#ff9a92;
+ --sheen:linear-gradient(180deg,#ffffff0f,#ffffff00 46%);
+ --lift:inset 0 1px 0 #ffffff17,0 10px 22px #04091266;
+ --well-in:inset 0 2px 6px #00000059,inset 0 0 0 1px #00000026;
+ --glow:inset 0 1px 0 #ffffff8c,0 0 0 1px #c5ff3e73,0 6px 16px #c5ff3e2e;
+ --head:"Exo 2","Be Vietnam Pro",system-ui,sans-serif;--body:"Be Vietnam Pro",system-ui,sans-serif;
+ --g:12px;--p:16px;--r:16px;--nut:52px;--nut2:46px}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--txt);-webkit-text-size-adjust:none}
+body{font:500 calc(14px*var(--c))/1.45 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul{margin:0;padding:0}a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:is(a,button,input):focus-visible{outline:2.5px solid var(--lime);outline-offset:2px}
+svg{display:block;flex:none;width:20px;height:20px}img{display:block}
+
+/* ===== 2. Khung màn: bốn khuôn như game (tiLe trong index.html), JS đặt data-k và --cao ===== */
+#khung{display:flex;flex-direction:column;position:relative;overflow:hidden;isolation:isolate}
+#khung::before{content:"";position:absolute;inset:0;z-index:-1;background:
+ linear-gradient(180deg,#0814284d 0,#0c1d38b8 120px,#0c1d38ee 260px,#0c1d38f7 420px,var(--night) 100%),
+ url(/san/park-sun.webp) center top/max(100%,720px) auto no-repeat,var(--night)}
+.dau{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;min-height:60px;
+ padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:#0a172ecc;border-bottom:1px solid var(--hair)}
+.dau h1{font:800 italic calc(21px*var(--c))/1.15 var(--head);text-align:center;letter-spacing:.2px;overflow-wrap:anywhere}
+.tron{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#0a172ecc;border:1px solid var(--hair-2)}
+.tron.trong{visibility:hidden}
+.than{flex:1;min-height:0;display:flex;flex-direction:column}
+.cuon{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--g);padding:var(--g) max(14px,env(safe-area-inset-right)) var(--g) max(14px,env(safe-area-inset-left));scrollbar-width:none}
+.cuon::-webkit-scrollbar,.cot::-webkit-scrollbar{display:none}
+.cot{display:flex;flex-direction:column;gap:var(--g);flex:none}
+.dock{flex:none;display:flex;flex-direction:column;gap:9px;padding:11px max(14px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#0a172ef2;border-top:1px solid var(--hair)}
+.hang{display:flex;gap:9px}.hang>*{flex:1 1 0}
+
+/* hai cột: xem bên trái, chọn và bấm bên phải; mỗi cột tự cuộn nên nút chính luôn nằm trong màn */
+[data-k^=ngang] .than{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1.08fr) minmax(0,1fr);grid-template-areas:"t p" "t d";gap:var(--g);width:100%;
+ padding:var(--g) max(16px,env(safe-area-inset-right)) max(var(--g),env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+[data-k^=ngang] .cuon{display:contents}
+[data-k^=ngang] .cot{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;border-radius:var(--r)}
+[data-k^=ngang] .trai{grid-area:t}[data-k^=ngang] .phai{grid-area:p}
+[data-k^=ngang] .than.khong .phai{grid-row:1/3}
+[data-k^=ngang] .dock{grid-area:d;background:none;border:0;padding:0}
+[data-k^=ngang] .cot>.gian,[data-k^=ngang] .cot>:only-child{flex:1 0 auto}
+[data-k=ngangto]{--g:16px;--p:20px;--r:18px;--nut:56px;--nut2:48px}
+[data-k=ngangto] .than{flex:0 1 580px;max-width:1160px;margin:auto}
+[data-k=ngangto] .dau{min-height:66px}[data-k=ngangto] .dau h1{font-size:calc(24px*var(--c))}
+[data-k=docto]{--g:14px;--p:20px;--nut:56px}
+[data-k=docto] .cuon{padding-inline:max(24px,calc(50% - 300px))}[data-k=docto] .dock{padding-inline:max(24px,calc(50% - 300px))}
+[data-k=ngang]{--g:9px;--p:11px;--r:13px;--nut:46px;--nut2:44px}
+[data-k=ngang] .dau{min-height:50px;padding-block:3px}[data-k=ngang] .dau h1{font-size:calc(17px*var(--c))}
+[data-k=ngang] .dock{flex-direction:row;gap:8px;align-items:stretch}
+[data-k=ngang] .dock>.btn.primary{flex:1.5 1 0}[data-k=ngang] .dock>*{flex:1 1 0}
+[data-k=ngang] .an-ngang{display:none}
+
+/* ===== 3. Tab, thẻ, chữ ===== */
+.tab{display:flex;gap:3px;padding:3px;border-radius:13px;background:var(--well);border:1px solid var(--hair);box-shadow:var(--well-in)}
+.tab>*{flex:1 1 0;min-height:44px;padding:5px 8px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;font-weight:800;font-size:calc(14px*var(--c));line-height:1.2;color:var(--sub)}
+.tab [aria-current=page],.tab [aria-checked=true]{background:linear-gradient(180deg,#d8ff6e,var(--lime) 60%);color:var(--on);box-shadow:var(--glow)}
+.tab svg{width:18px;height:18px}
+.tab.to{flex:none;margin:var(--g) 14px 0}[data-k=docto] .tab.to{margin-inline:max(24px,calc(50% - 300px))}
+[data-k=ngangto] .tab.to{width:460px;margin:14px auto 0}
+[data-k=ngang] .dau.co-tab{grid-template-columns:auto auto minmax(0,1fr) auto}[data-k=ngang] .dau .tab{justify-self:end;width:min(100%,330px)}[data-k=ngang] .dau.co-tab .tron.trong{display:none}
+[data-k=ngang] .dau .tab>*{font-size:calc(13px*var(--c))}
+.the{position:relative;border-radius:var(--r);border:1px solid var(--hair);background:var(--sheen),linear-gradient(175deg,var(--card-hi),var(--card) 60%);box-shadow:var(--lift);padding:var(--p);display:flex;flex-direction:column;gap:12px;flex:none}
+.the.cup{border-color:#ffc83d73;background:var(--sheen),linear-gradient(150deg,#3b3216,#1b3356 62%)}
+.the.toi{border-color:#c5ff3e8c}
+.the.loi{border-color:#ff9a9273;background:var(--sheen),linear-gradient(150deg,#43202f,#1a2c4c 66%)}
+.the.giua{align-items:center;text-align:center;justify-content:center}
+[data-k=ngang] .the{gap:8px}
+.h2{font:800 italic calc(20px*var(--c))/1.2 var(--head);overflow-wrap:anywhere}.h1{font:800 italic calc(25px*var(--c))/1.16 var(--head);overflow-wrap:anywhere}
+.h3{font-weight:800;font-size:calc(15px*var(--c));line-height:1.3}
+[data-k=ngang] .h1{font-size:calc(19px*var(--c))}[data-k=ngang] .h2{font-size:calc(17px*var(--c))}
+.nhan{font-weight:700;font-size:calc(12.5px*var(--c));line-height:1.3;color:var(--sub)}.nhan.v{color:var(--gold)}
+.phu{color:var(--sub);font-size:calc(13.5px*var(--c))}.nho{color:var(--sub);font-size:calc(12.5px*var(--c));line-height:1.4}
+.ngang2{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
+.xep{display:flex;flex-direction:column;gap:8px}.cuoi{margin-top:auto}
+.vien{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;font-size:calc(12px*var(--c));line-height:1.25;font-weight:800;background:#0a1a33d9;border:1px solid var(--hair-2);color:var(--sub);flex:none;max-width:100%}
+.vien svg{width:14px;height:14px;stroke-width:2.6}.vien::before{content:none}
+.vien.ok{color:var(--ok);border-color:#58e08e66;background:#0d2b2fe0}.vien.cho{color:var(--sky);border-color:#7cc0ff66;background:#0d2446e0}
+.vien.v{color:var(--gold);border-color:#ffc83d73;background:#2b2413e0}.vien.xau{color:var(--bad);border-color:#ff9a9273;background:#351a29e0}.vien.ban{color:var(--lime);border-color:#c5ff3e73;background:#1b3020e0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.giua .chips{justify-content:center}
+.chip{padding:4px 9px;border-radius:9px;font-size:calc(12.5px*var(--c));line-height:1.3;font-weight:700;color:#dce8fa;background:#0a1a33b8;border:1px solid var(--hair-2)}
+.lom{padding:11px 13px;border-radius:12px;background:var(--well);border:1px solid var(--hair);box-shadow:var(--well-in);font-size:calc(13.5px*var(--c));color:var(--sub)}
+.lom b{color:var(--txt)}
+.bao{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;background:#0a1a33b8;border:1px solid var(--hair-2);font-size:calc(13px*var(--c));line-height:1.45;color:var(--sub);text-align:left}
+.bao b{color:var(--txt)}.bao svg{width:19px;height:19px;color:var(--sky);margin-top:1px}
+.bao.v{background:#ffc83d14;border-color:#ffc83d66}.bao.v svg{color:var(--gold)}.bao.ok{background:#58e08e14;border-color:#58e08e59}.bao.ok svg{color:var(--ok)}.bao.xau{background:#ff9a9214;border-color:#ff9a9266}.bao.xau svg{color:var(--bad)}
+[data-k=ngang] :is(.bao,.lom){padding:8px 10px;font-size:calc(12.5px*var(--c))}
+
+/* ===== 4. Nút ===== */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--nut2);padding:8px 13px;border-radius:13px;font-weight:800;font-size:calc(14.5px*var(--c));line-height:1.2;text-align:center;background:var(--sheen),var(--card);border:1px solid var(--hair-2);box-shadow:var(--lift);transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.12)}.btn:active{transform:translateY(1.5px)}
+.btn.primary{min-height:var(--nut);flex-direction:column;gap:2px;border:0;background:var(--cta);color:var(--cta-ink);font:800 italic calc(20px*var(--c))/1.1 var(--head);box-shadow:inset 0 1px 0 #fff9,inset 0 -2px 0 #c2580a59,0 8px 20px #ff8a0a47}
+.btn.primary small{font:700 calc(12px*var(--c))/1.25 var(--body);color:#4a2d02}
+[data-k=ngang] .btn.primary{font-size:calc(17px*var(--c))}
+.btn.trong{background:#0a1a3380;box-shadow:none}.btn.xau{color:#ffc9c4;border-color:#ff9a9273;background:#3a1d2c;box-shadow:none}
+.btn[aria-disabled=true]{background:#22385a;color:var(--sub);box-shadow:none;border:1px solid var(--hair-2);cursor:default;filter:none;transform:none;flex-direction:column;gap:2px}
+.btn small{font-weight:600;font-size:calc(12px*var(--c));color:var(--sub)}
+.lien{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding:0 4px;font-weight:800;font-size:calc(13.5px*var(--c));color:var(--sky)}.lien svg{width:16px;height:16px}
+
+/* ===== 5. Sân đấu hai người ===== */
+.san{position:relative;overflow:hidden;border-radius:var(--r);border:1px solid #9cc0e866;box-shadow:var(--lift);display:flex;flex-direction:column;flex:none;isolation:isolate;
+ background:linear-gradient(180deg,#0a1f42e0 0,#123d73a6 46%,#0b1c38f2 88%),url(/san/sanh-sport.svg) center 58%/cover no-repeat,#123d73}
+.san.cup{border-color:#ffc83d99;background:radial-gradient(ellipse 80% 55% at 50% 22%,#ffc83d47,transparent 66%),linear-gradient(180deg,#1b2440e0 0,#1c3c6ba6 46%,#0b1c38f2 88%),url(/san/sanh-sport.svg) center 58%/cover no-repeat,#1c3c6b}
+.san-dau{padding:var(--p) var(--p) 0;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.san-giua{position:relative;flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;height:var(--hinh);min-height:var(--hinh);--hinh:clamp(84px,calc(var(--cao)*.29 - (var(--c) - 1)*300px),270px);margin-top:8px}
+.vdv{position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.vdv img{position:absolute;inset:0;margin:0 auto;height:100%;width:min(100%,250px);object-fit:cover;object-position:50% 0;-webkit-mask-image:linear-gradient(#000 74%,transparent 99%);mask-image:linear-gradient(#000 74%,transparent 99%);filter:drop-shadow(0 6px 12px #050c1c99)}
+.vdv.vang img{filter:grayscale(.75) brightness(.62)}
+.san-giua.mot{grid-template-columns:1fr}.mot .vdv img{object-fit:contain;object-position:50% 100%;width:100%;-webkit-mask-image:none;mask-image:none}
+.vs{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#0b1a35;border:2px solid var(--gold);box-shadow:0 0 0 5px #ffc83d24,0 8px 18px #030814a6;font:900 italic 19px/1 var(--head);color:var(--gold);padding-right:2px}
+.ten2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 var(--p);margin-top:-20px;position:relative}
+.bien{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:6px 8px;border-radius:12px;background:#0a172eeb;border:1px solid var(--hair-2)}
+.bien b{font-weight:800;font-size:calc(15px*var(--c));line-height:1.2;overflow-wrap:anywhere}.bien small{font-size:calc(12px*var(--c));font-weight:700;color:var(--sub);line-height:1.25}
+.bien.toi{border-color:#c5ff3e8c}.bien.toi b{color:var(--lime)}.bien .ok{color:var(--ok)}.bien .cho{color:var(--sky)}
+.san-chan{padding:11px var(--p) var(--p);display:flex;flex-direction:column;gap:9px}
+[data-k=ngang] .san-dau{gap:4px;padding-top:9px}[data-k=ngang] .san-giua{height:auto;min-height:84px;margin-top:3px}[data-k=ngang] .vdv img{width:min(100%,160px)}
+[data-k=ngang] .vs{width:38px;height:38px;font-size:15px}[data-k=ngang] .ten2{margin-top:-12px}[data-k=ngang] .bien{padding:3px 7px;gap:0}[data-k=ngang] .bien b{font-size:calc(13.5px*var(--c))}
+[data-k=ngang] .san-chan{padding:7px var(--p) var(--p);gap:6px}
+[data-k=ngangto] .san-giua{height:auto;min-height:200px}[data-k=ngangto] .vdv img{width:min(100%,290px)}
+
+/* ===== 6. Người chơi, danh sách ===== */
+.ds{display:flex;flex-direction:column}
+.ng{display:flex;align-items:center;gap:11px;min-height:56px;padding:7px 8px;border-radius:12px;border:1px solid transparent}
+.ng+.ng{border-top-color:var(--hair);border-top-left-radius:0;border-top-right-radius:0}
+.ng.toi{background:#c5ff3e14;border:1px solid #c5ff3e66;border-radius:12px}.ng.toi+.ng{border-top-color:transparent}
+.ng img,.o-trong{width:40px;height:40px;border-radius:10px;object-fit:cover;object-position:50% 8%;flex:none;background:#dbe3f0}
+.o-trong{background:none;border:1.5px dashed #9cc0e880;display:grid;place-items:center;color:var(--sub)}
+.ng .t{flex:1 1 60px}.ng .t b{display:block;font-weight:800;font-size:calc(14.5px*var(--c));line-height:1.25;overflow-wrap:anywhere}.ng.toi .t b{color:var(--lime)}
+.ng .t small{display:block;font-size:calc(12.5px*var(--c));line-height:1.3;color:var(--sub)}.ng.vang img{filter:grayscale(.8) brightness(.7)}
+.ng>svg{width:18px;height:18px;color:var(--sub)}
+.x{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;background:#0a1a33b8;border:1px solid var(--hair-2);flex:none}.x svg{width:16px;height:16px}
+[data-k=ngang] .ng{min-height:46px;padding:4px 7px;gap:9px}[data-k=ngang] :is(.ng img,.o-trong){width:32px;height:32px;border-radius:8px}
+.lua{display:flex;gap:10px}.lua>*{flex:1 1 0}
+.o-vao{display:flex;align-items:center;justify-content:center;gap:9px;min-height:60px;padding:9px 10px;border-radius:14px;background:var(--sheen),linear-gradient(175deg,var(--card-hi),var(--card) 60%);border:1px solid var(--hair-2);box-shadow:var(--lift);font-weight:800;font-size:calc(15px*var(--c));line-height:1.2}
+.o-vao svg{color:var(--sky)}[data-k=ngang] .o-vao{min-height:46px;font-size:calc(13.5px*var(--c))}
+
+/* ===== 7. Mã giải ===== */
+.ma{display:grid;grid-template-columns:repeat(6,minmax(0,48px));justify-content:center;gap:6px;width:100%;position:relative}
+.ma i{height:54px;border-radius:12px;display:grid;place-items:center;font:800 italic 27px/1 var(--head);color:var(--lime);background:var(--well);border:1px solid var(--hair-2);box-shadow:var(--well-in)}
+.ma i.con{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}.ma.loi i{color:var(--bad);border-color:#ff9a9280}.ma.tat i{color:var(--sub)}
+.ma input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text}
+.ma:focus-within{outline:2.5px solid var(--lime);outline-offset:5px;border-radius:12px}
+[data-k=ngang] .ma i{height:44px;font-size:22px}[data-k=ngang] .ma{grid-template-columns:repeat(6,minmax(0,40px));gap:5px}
+
+/* ===== 8. Ô nhập, lựa chọn ===== */
+.nhap{width:100%;min-height:48px;padding:9px 13px;border-radius:12px;background:var(--well);border:1px solid var(--hair-2);box-shadow:var(--well-in);font-weight:800;font-size:max(16px,calc(16px*var(--c)))}
+.chon{display:flex;flex-direction:column;gap:3px;width:100%;padding:11px 13px;border-radius:13px;background:#0a1a33a6;border:1.5px solid var(--hair-2);text-align:left;min-height:52px}
+.chon b{font-weight:800;font-size:calc(15px*var(--c));line-height:1.25}.chon small{font-size:calc(12.5px*var(--c));line-height:1.38;color:var(--sub)}
+.chon[aria-checked=true]{border-color:var(--lime);background:linear-gradient(170deg,#c5ff3e24,#0a1a33c9 70%);box-shadow:0 0 0 1px #c5ff3e59}
+.chon[aria-checked=true] b{color:var(--lime)}
+.dongb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cham{width:19px;height:19px;border-radius:50%;border:2px solid var(--mut);flex:none}.chon[aria-checked=true] .cham{border:6px solid var(--lime)}
+.nut-chon{display:flex;flex-wrap:wrap;gap:7px}
+.nut-chon button{flex:1 1 56px;min-height:44px;padding:6px 10px;border-radius:11px;font-weight:800;font-size:calc(14px*var(--c));text-align:center;background:#0a1a33a6;border:1px solid var(--hair-2);color:var(--sub);line-height:1.2}
+.nut-chon [aria-checked=true]{background:linear-gradient(180deg,#d8ff6e,var(--lime) 60%);color:var(--on);border-color:transparent;box-shadow:var(--glow)}
+.sans{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(84px*var(--c)),1fr));gap:7px}
+.sans button{position:relative;height:58px;border-radius:11px;overflow:hidden;border:1.5px solid var(--hair-2);background:var(--well)}
+.sans img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.sans span{position:absolute;inset:auto 0 0;padding:14px 4px 4px;text-align:center;font-weight:800;font-size:calc(12px*var(--c));line-height:1.15;background:linear-gradient(transparent,#06101f 62%)}
+.sans [aria-checked=true]{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime)}.sans [aria-checked=true] span{color:var(--lime)}.sans [aria-checked=true] img{opacity:1}
+.gat{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 13px;border-radius:12px;background:#0a1a33a6;border:1px solid var(--hair-2);text-align:left}
+.gat span{flex:1}.gat b{display:block;font-weight:800;font-size:calc(14.5px*var(--c))}.gat small{font-size:calc(12.5px*var(--c));color:var(--sub);line-height:1.35;display:block}
+.gat i{width:46px;height:26px;border-radius:13px;background:#4a6186;position:relative;flex:none}.gat i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.gat[aria-checked=true] i{background:var(--lime)}.gat[aria-checked=true] i::after{left:23px;background:var(--on)}
+.tom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border-radius:12px;overflow:hidden;background:var(--hair-2);border:1px solid var(--hair-2)}
+.tom div{background:#0d2040;padding:8px 11px}.tom small{display:block;font-size:calc(12px*var(--c));color:var(--sub);line-height:1.3}.tom b{display:block;font-weight:800;font-size:calc(14px*var(--c));line-height:1.3;overflow-wrap:anywhere}
+.anh-san{position:relative;min-height:74px;border-radius:12px;overflow:hidden;display:flex;align-items:flex-end;padding:9px 12px;border:1px solid var(--hair-2)}
+.anh-san img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.anh-san::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#08142ee6,#08142e66)}.anh-san>:not(img){position:relative;z-index:1}
+:is([data-k=doc],[data-k=ngang]) .anh-san{display:none}
+.buoc{display:flex;align-items:center;gap:11px}.buoc i{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;font:800 italic 16px/1 var(--head);color:var(--gold);background:#ffc83d1f;border:1px solid #ffc83d59}
+.so{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;text-align:center}.so button{height:44px;border-radius:11px;background:var(--card);border:1px solid var(--hair-2);font-weight:800;font-size:20px;text-align:center}
+.so b{font:800 calc(28px*var(--c))/1 var(--head)}
+
+/* ===== 9. Sơ đồ, bảng, tỷ số ===== */
+.nhanh{display:flex;gap:24px;flex:1 1 auto}.vong{flex:1 1 0;display:flex;flex-direction:column}.vong>.nhan{min-height:22px}
+.o{flex:1 1 0;display:flex;align-items:center;position:relative;padding:5px 0}.o>.tr{width:100%}
+.vong:not(:last-child) .o::after{content:"";position:absolute;right:-13px;width:12px;border:2px solid #9cc0e87a;border-left:0}
+.vong:not(:last-child) .o:nth-child(even)::after{top:50%;bottom:0;border-bottom:0;border-top-right-radius:7px}
+.vong:not(:last-child) .o:nth-child(odd)::after{top:0;bottom:50%;border-top:0;border-bottom-right-radius:7px}
+.vong+.vong .o::before{content:"";position:absolute;left:-12px;width:11px;top:50%;height:2px;margin-top:-1px;background:#9cc0e87a}
+.tr{border-radius:12px;background:var(--well);border:1px solid var(--hair-2);overflow:hidden}.tr.toi{border-color:#c5ff3e99;box-shadow:0 0 0 1px #c5ff3e33}.tr.cup{border-color:#ffc83d99}
+.tr p{display:flex;align-items:center;gap:7px;padding:6px 9px;min-height:36px;font-size:calc(13.5px*var(--c));line-height:1.2}.tr p+p{border-top:1px solid var(--hair)}
+.tr p span{flex:1;font-weight:700;overflow-wrap:anywhere}.tr p strong{font:800 calc(16px*var(--c))/1 var(--head);color:var(--mut)}.tr p.thang span,.tr p.thang strong{color:#fff;font-weight:800}.tr p.thua span{color:var(--mut)}.tr p.me span{color:var(--lime);font-weight:800}
+.tr img,.tr em{width:24px;height:24px;border-radius:7px;object-fit:cover;object-position:50% 8%;flex:none;background:#dbe3f0}.tr em{display:grid;place-items:center;font:800 13px/1 var(--head);background:#22385a;color:var(--sub)}
+.tr.hep p{min-height:30px;padding:3px 8px}[data-k=ngang] .tr p{min-height:28px;padding:3px 7px;font-size:calc(12.5px*var(--c));gap:6px}[data-k=ngang] .tr :is(img,em){width:20px;height:20px}[data-k=ngang] .tr p strong{font-size:calc(14px*var(--c))}
+[data-k=ngang] .o{padding:3px 0}
+[data-k=ngang] .bon .tr p{min-height:23px;padding:1px 7px}
+.bang{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:calc(14px*var(--c))}
+.bang th{font-size:calc(12px*var(--c));font-weight:800;color:var(--gold);text-align:center;padding:4px 4px 8px;border-bottom:1px solid var(--hair-2)}.bang th:nth-child(2){text-align:left}
+.bang td{padding:7px 4px;text-align:center;border-bottom:1px solid var(--hair);font-weight:700}.bang td:nth-child(2){text-align:left;width:60%}.bang tr:last-child td{border-bottom:0}
+.bang td div{display:flex;align-items:center;gap:9px}.bang img{width:32px;height:32px;border-radius:9px;object-fit:cover;object-position:50% 8%;background:#dbe3f0;flex:none}
+.bang td b{font-weight:800;overflow-wrap:anywhere}.bang .me td{background:#c5ff3e14}.bang .me b{color:var(--lime)}.bang .cat td{border-bottom:2px dashed #58e08e99}
+[data-k=ngang] .bang td{padding:4px}[data-k=ngang] .bang img{width:26px;height:26px}
+.bs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;width:100%;padding:14px 10px;border-radius:15px;background:#0a1a33d9;border:1px solid var(--hair-2)}
+.bs>div{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}.bs img{width:54px;height:54px;border-radius:13px;object-fit:cover;object-position:50% 8%;background:#dbe3f0}
+.bs b{font-weight:800;font-size:calc(14.5px*var(--c));line-height:1.2;overflow-wrap:anywhere}.bs .me{color:var(--lime)}.bs small{font-size:calc(12px*var(--c));color:var(--sub);font-weight:700;line-height:1.25}
+.diem{font:800 calc(38px*var(--c))/1 var(--head);font-variant-numeric:tabular-nums;white-space:nowrap}.diem i{font-style:normal;color:var(--mut);font-size:.72em;padding:0 5px}.diem .kem{color:var(--mut)}
+[data-k=ngang] .bs{padding:8px}[data-k=ngang] .bs img{width:38px;height:38px}[data-k=ngang] .diem{font-size:calc(28px*var(--c))}
+.haibao{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bao-cao{padding:11px 8px;border-radius:13px;background:#0a1a33a6;border:1.5px solid var(--hair-2);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;width:100%}
+.bao-cao .diem{font-size:calc(27px*var(--c))}.bao-cao img{width:36px;height:36px;border-radius:10px;object-fit:cover;object-position:50% 8%;background:#dbe3f0}.bao-cao small{font-size:calc(12.5px*var(--c));color:var(--sub);line-height:1.35}.bao-cao b{font-weight:800;font-size:calc(13.5px*var(--c))}
+.bao-cao[aria-checked=true]{border-color:var(--lime);background:linear-gradient(170deg,#c5ff3e24,#0a1a33c9 70%)}
+.buc{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end}.buc>div{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:11px 5px;border-radius:13px;background:#0a1a33a6;border:1px solid var(--hair-2)}
+.buc .nhat{border-color:#ffc83d99;background:linear-gradient(180deg,#ffc83d33,#0a1a33c9);padding-block:17px}.buc img{width:46px;height:46px;border-radius:12px;object-fit:cover;object-position:50% 8%;background:#dbe3f0}.buc .nhat img{width:58px;height:58px}
+.buc b{font-weight:800;font-size:calc(14px*var(--c));line-height:1.2;overflow-wrap:anywhere}.buc small{font-size:calc(12px*var(--c));color:var(--sub);line-height:1.25}.buc .hang-so{font:800 italic calc(16px*var(--c))/1 var(--head);color:var(--gold)}
+[data-k=ngang] .buc>div{padding-block:7px}[data-k=ngang] .buc img{width:34px;height:34px}[data-k=ngang] .buc .nhat img{width:40px;height:40px}
+
+/* ===== 10. Cúp cá nhân ===== */
+.cup-ve{width:96px;height:96px}[data-k=ngangto] .cup-ve{width:128px;height:128px}[data-k=ngang] .cup-ve{width:58px;height:58px}
+.duong{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%}
+.duong div{padding:8px 3px;border-radius:10px;background:#0a1a33a6;border:1px solid var(--hair-2);font-weight:800;font-size:calc(12px*var(--c));line-height:1.2;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}
+.duong svg{width:15px;height:15px}.duong .xong{color:var(--ok);border-color:#58e08e66}.duong .nay{color:var(--lime);border-color:var(--lime)}
+.hc{width:44px;height:44px;flex:none}[data-k=ngang] .hc{width:34px;height:34px}
+.muc{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:9px 12px;border-radius:13px;background:#0a1a33a6;border:1.5px solid var(--hair-2);min-height:58px}
+.muc .t{flex:1}.muc b{display:block;font-weight:800;font-size:calc(15px*var(--c));line-height:1.25}.muc small{font-size:calc(12.5px*var(--c));color:var(--sub);line-height:1.3;display:block}
+.muc[aria-checked=true]{border-color:var(--lime);background:linear-gradient(170deg,#c5ff3e24,#0a1a33c9 70%);box-shadow:0 0 0 1px #c5ff3e59}.muc[aria-checked=true] b{color:var(--lime)}[data-k=ngang] .muc{min-height:46px;padding:5px 10px}
+
+/* ===== 11. Máy hẹp ===== */
+[data-hep]{--p:12px;--g:10px}[data-hep] .dau h1{font-size:calc(18px*var(--c))}[data-hep] .h1{font-size:calc(22px*var(--c))}[data-hep] .ma i{height:48px;font-size:23px}[data-hep] .ma{gap:4px}[data-hep] .tab svg{display:none}
+[data-hep] .cuon,[data-hep] .dock{padding-inline:10px}[data-hep] .tab.to{margin-inline:10px}[data-hep] .btn.primary{font-size:calc(18px*var(--c))}
+
+/* ===== 12. Thanh xem mẫu: không thuộc game, nền sáng để không lẫn với giao diện ===== */
+#thanh{position:fixed;inset:auto 0 0;height:50px;z-index:9;display:flex;align-items:center;gap:6px;padding:0 8px;background:#e8edf5;color:#14233d;font:700 13px/1.15 system-ui,sans-serif;border-top:2px solid #b8c4d6}
+#thanh a,#thanh button{min-height:40px;min-width:42px;padding:0 11px;border-radius:9px;background:#fff;border:1px solid #b8c4d6;display:grid;place-items:center;font-weight:800;color:#14233d}
+#thanh span{flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}[data-anh] #thanh{display:none}
+#muc{position:fixed;inset:0 0 50px;z-index:8;overflow:auto;background:#e8edf5;color:#14233d;padding:16px;font:600 14px/1.4 system-ui,sans-serif}
+#muc[hidden]{display:none}#muc h2{font:800 20px/1.2 system-ui;margin-bottom:4px}#muc section{margin-top:16px}#muc h3{font:800 14px/1.2 system-ui;margin-bottom:7px;color:#41557a}
+#muc ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:6px}#muc li a{display:flex;gap:9px;align-items:center;min-height:44px;padding:6px 11px;border-radius:9px;background:#fff;border:1px solid #c6d0df;color:#14233d}
+#muc em{font-style:normal;font-weight:800;color:#5b6f92;min-width:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[data-k^=ngang] #khung[data-mot="1"] .than{grid-template:minmax(0,1fr) auto/1fr;grid-template-areas:"m" "d"}.mot-cot{grid-area:m}
+[data-k=ngangto] #khung[data-mot="1"] .dock{flex-direction:row;justify-content:center}[data-k=ngangto] #khung[data-mot="1"] .dock>*{flex:0 1 460px}
+[data-k=ngang] .hang{gap:8px}
+.doi{display:flex;flex-direction:column;gap:9px}[data-k=ngang] .doi{flex-direction:row}[data-k=ngang] .doi>*{flex:1}[data-k=ngang] .doi>.primary{flex:1.6}
+[data-k=ngang] .dock>.hang{flex:1.5}[data-k=ngang] .dock>.btn.primary:has(+.hang){flex:1}[data-k=ngang] .dock>.hang:only-child{flex:1}[data-k=ngang] .hang .btn{padding-inline:7px;font-size:calc(13.5px*var(--c))}
+.vong:not(:last-child) .o:only-child::after{top:50%;bottom:auto;height:0;margin-top:-1px;border-right:0;border-bottom:0;border-top:2px solid #9cc0e87a;border-radius:0}
+/* màn ngang: thẻ sân đấu co phần hình, không bao giờ đẩy nút chính ra khỏi màn */
+[data-k^=ngang] .trai:has(>.san){overflow:hidden}[data-k^=ngang] .cot>.san{flex:1 1 0;min-height:0;height:100%}[data-k^=ngang] .san-giua{flex:1 1 0;min-height:0}
+[data-thap] .san .chips{display:none}.muc .t{flex:1 1 74px}.muc{flex-wrap:wrap;row-gap:4px}
+[data-hep][data-lon] .an-ngang{display:none}
+[data-thap] .ng{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div id="khung" data-khung></div>
+<div id="muc" hidden></div>
+<footer id="thanh"><a id="tr" aria-label="Màn trước">‹</a><span id="ten"></span><button type="button" id="dm">Danh mục</button><a id="sau" aria-label="Màn sau">›</a></footer>
+<script>
+// PIK! Giải đấu 2.0 · Thiết kế 04. Mẫu giao diện tĩnh: không gọi mạng, không lưu gì, bấm thử chỉ đổi trạng thái trong bộ nhớ.
+// Thêm ?anh vào địa chỉ để ẩn thanh xem mẫu khi chụp ảnh, ?chu=1.3 để thử cỡ chữ hệ thống 130%.
+const Q=new URLSearchParams(location.search),ANH=Q.has('anh'),CHU=Math.min(2,Math.max(1,+Q.get('chu')||1));
+const V={lui:'M15 5l-7 7 7 7',toi:'M9 5l7 7-7 7',nhom:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
+ cup:'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M5 21h14M12 15v6M18 3H6v6a6 6 0 0 0 12 0V3Z',cong:'M12 5v14M5 12h14',so:'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18',
+ tich:'M5 13l4 4L19 7',khien:'M12 2 4 5v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V5l-8-3Zm-3 10 2 2 4-4',gio:'M12 7v5l3 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z',
+ bao:'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0ZM12 9v4M12 17h.01',khoa:'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z',matsong:'M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.8a10 10 0 0 1 5-2.5M15.3 10.6a10 10 0 0 1 3.7 2.2M12 20h.01',
+ song:'M8.5 16.5a5 5 0 0 1 7 0M5 12.8a10 10 0 0 1 14 0M1.7 9a15 15 0 0 1 20.6 0M12 20h.01',xoa:'M6 6l12 12M18 6 6 18',chinh:'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',thu:'M3 6h18v12H3zM3 7l9 7 9-7',
+ chep:'M9 9h11v11H9zM5 15H4V4h11v1',lap:'M17 2l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',nay:'M7 4l12 8-12 8z'};
+const ic=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${V[k]}"/></svg>`;
+
+// Người chơi và nhân vật là hai thứ khác nhau: tên do người chơi đặt (tối đa 14 ký tự), ảnh là nhân vật họ chọn.
+const NV={moon:'Moon',lan:'Lan',su:'Su',minh:'Minh',ian:'Ian',lyn:'Lynh',kens:'Kens',truu:'Truu'};
+const P={ha:['Hà','moon'],binh:['Bình','lan'],chi:['Chi','su'],dung:['Dũng','minh'],khoa:['Khoa','ian'],linh:['Linh','lyn'],nam:['Nam','kens'],vy:['Vy','truu']};
+const AV=p=>`/av/${P[p][1]}.png`,TOAN=p=>`/full/${P[p][1]}.webp`,ten=(p,b=1)=>P[p][0]+(p==='ha'&&b?' (bạn)':''),nv=p=>NV[P[p][1]];
+const SAN={park:'Công viên',ciputra:'Cipu',lantern:'Phố đèn lồng',hall:'Nhà thi đấu',hanoi:'Hà Nội',singapore:'Singapore',tokyo:'Tokyo',paris:'Paris',danang:'Đà Nẵng',hcm:'TP.HCM',newyork:'New York'};
+const TT={ko:{ten:'Loại trực tiếp',y:'Thua là dừng, nhanh tìm ra vô địch',so:[4,8,16]},rr:{ten:'Vòng tròn',y:'Ai cũng gặp nhau',so:[4,5,6,7,8]},gko:{ten:'Bảng + loại',y:'Đánh vòng bảng, nhất nhì bảng vào vòng loại',so:[8,12,16]}};
+const soTran=(f,n)=>f==='ko'?n-1:f==='rr'?n*(n-1)/2:n===8?15:n===12?19:31;
+const moiNguoi=(f,n)=>f==='ko'?'1 đến '+Math.log2(n):f==='rr'?String(n-1):n===8?'3 đến 5':n===12?'2 đến 5':'3 đến 6';
+const U={ten:'Cúp cuối tuần',std:false,fmt:'ko',so:4,cham:11,san:'park',may:false,muc:'Vừa',doi:false,cupDoi:true,cup:'vua',bang:'A',vong:'bk',ma:'KE9',ss:false,chep:false,a:11,b:8,chon:'',hoi:'lai',moi:{}};
+const GOI=['Cúp cuối tuần','Kèo tối thứ Sáu','Giải sân Công viên','Ai trùm hôm nay'];
+const luat=()=>(U.std?'Chuẩn ':'Nhanh ')+U.cham,hoa=n=>`Hòa ${n-1}–${n-1} thì đánh tiếp, ai hơn 2 điểm trước là thắng.`;
+
+/* ---------- mảnh dùng chung ---------- */
+const lk=(id,h,c='')=>`<a class="${c}" href="#${id}">${h}</a>`;
+const chinh=(id,h,s='')=>lk(id,`<span>${h}</span>${s?`<small>${s}</small>`:''}`,'btn primary');
+const phu=(id,h,c='')=>lk(id,h,'btn trong '+c);
+const act=(a,v,h,c='',at='')=>`<button type="button" class="${c}" data-a="${a}" data-v="${v}" ${at}>${h}</button>`;
+const tat=(h,s)=>`<button type="button" class="btn" aria-disabled="true"><span>${h}</span><small>${s}</small></button>`;
+const vien=(c,h,i)=>`<span class="vien ${c}">${i?ic(i):''}${h}</span>`;
+const bao=(i,h,c='')=>`<div class="bao ${c}">${ic(i)}<span>${h}</span></div>`;
+const chips=a=>`<div class="chips">${a.map(x=>`<span class="chip">${x}</span>`).join('')}</div>`;
+const ma=(s,c='')=>`<div class="ma ${c}" role="img" aria-label="Mã giải ${s}">${[...s].map(x=>`<i>${x}</i>`).join('')}</div>`;
+const cong=()=>bao('khien','<b>Công bằng:</b> đồ mặc chỉ để ngắm, trong giải nhóm không cộng chỉ số cho ai.');
+const ng=(p,s='',r='',c='',t='')=>`<div class="ng ${p==='ha'?'toi':''} ${c}"><img src="${AV(p)}" alt=""><span class="t"><b>${t||ten(p)}</b>${s?`<small>${s}</small>`:''}</span>${r}</div>`;
+const dong=(id,p,b,s,r='')=>lk(id,`<img src="${AV(p)}" alt=""><span class="t"><b>${b}</b><small>${s}</small></span>${r}${ic('toi')}`,'ng');
+const tom=a=>`<div class="tom">${a.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`;
+const the=(h,c='')=>`<section class="the ${c}">${h}</section>`;
+const dauThe=(n,r='',c='')=>`<div class="ngang2"><span class="nhan ${c}">${n}</span>${r}</div>`;
+const CUPM={dong:['#e7a56e','#b0602a','#ffd9b5'],bac:['#dfe9f7','#93a8c6','#ffffff'],vang:['#ffd94d','#f59e12','#fff3b0']};
+const cup=(m,c='cup-ve')=>{const[a,b,d]=CUPM[m];return`<svg class="${c}" viewBox="0 0 80 80" aria-hidden="true"><path d="M23 16H9q-1 23 20 22M57 16h14q1 23-20 22" fill="none" stroke="${b}" stroke-width="6" stroke-linecap="round"/><path fill="${b}" d="M34 42h12v17l11 5v5H23v-5l11-5z"/><path fill="${a}" d="M18 9h44q0 42-22 42T18 9"/><path fill="${b}" opacity=".55" d="M40 9h22q0 42-22 42z"/><path fill="${d}" d="M40 16l3.8 8.3 9.2 1-7 6.5 2 9.2L40 36l-8 5 2-9.2-7-6.5 9.2-1z"/><rect x="20" y="67" width="40" height="6" rx="3" fill="${b}"/></svg>`};
+const san=({nhan,ten:t,c=[],doi,dx='',chan='',cup:g,vang,mot})=>`<section class="san gian ${g?'cup':''}"><div class="san-dau">${nhan}<h2 class="h1">${t}</h2>${c.length?chips(c):''}</div>
+ <div class="san-giua ${mot?'mot':''}">${mot?`<div class="vdv"><img src="/san/wt-thang-moon.png" alt="Moon nâng cúp"></div>`:`<div class="vdv"><img src="${TOAN('ha')}" alt=""></div><div class="vdv ${vang?'vang':''}"><img src="${TOAN(doi)}" alt=""></div><span class="vs" aria-hidden="true">VS</span>`}</div>
+ ${mot?'':`<div class="ten2"><div class="bien toi"><b>${ten('ha')}</b><small>${nv('ha')}</small></div><div class="bien"><b>${ten(doi)}</b><small class="${vang?'cho':'ok'}">${dx}</small></div></div>`}
+ <div class="san-chan">${chan}</div></section>`;
+const tr=(a,b,o={})=>{const h=(p,d,k)=>p?`<p class="${p==='ha'?'me':''} ${o.w===k?'thang':o.w?'thua':''}"><img src="${AV(p)}" alt=""><span>${ten(p,0)}</span><strong>${d??''}</strong></p>`:`<p class="thua"><em>?</em><span>${o.cho||'Chưa rõ'}</span><strong></strong></p>`;
+ return`<div class="tr ${o.c||''}">${h(a,o.sa,1)}${h(b,o.sb,2)}</div>`};
+const vong=(n,a,g)=>`<div class="vong"><span class="nhan ${g?'v':''}">${n}</span>${a.map(x=>`<div class="o">${x}</div>`).join('')}</div>`;
+const nhanh4=(o={})=>`<div class="nhanh">${vong('Bán kết',[tr('ha','binh',{c:'toi',...o.bk1}),tr('chi','dung',{sa:11,sb:8,w:1,...o.bk2})])}${vong('Chung kết',[tr(o.ck1||null,o.ck2===undefined?'chi':o.ck2,{c:'cup',cho:o.cho||'Thắng Hà/Bình',...o.ck})],1)}</div>`;
+const bang=(r,cat)=>`<table class="bang"><thead><tr><th>#</th><th>Tay vợt</th><th>T–B</th><th>Hiệu số</th></tr></thead><tbody>${r.map(([p,w,l,d],i)=>`<tr class="${p==='ha'?'me':''} ${cat===i+1?'cat':''}"><td>${i+1}</td><td><div><img src="${AV(p)}" alt=""><b>${ten(p)}</b></div></td><td>${w}–${l}</td><td>${d>0?'+'+d:d<0?'−'+-d:0}</td></tr>`).join('')}</tbody></table>`;
+const bs=(p,x,q,y,gi,o={})=>`<div class="bs"><div><img src="${AV(p)}" alt=""><b class="${p==='ha'?'me':''}">${ten(p)}</b>${o.p?`<small>${o.p}</small>`:''}</div><div><span class="diem"><span class="${x<y&&!o.dang?'kem':''}">${x}</span><i>–</i><span class="${y<x&&!o.dang?'kem':''}">${y}</span></span><small>${gi}</small></div><div><img src="${AV(q)}" alt=""><b class="${q==='ha'?'me':''}">${ten(q)}</b>${o.q?`<small>${o.q}</small>`:''}</div></div>`;
+const tab=on=>`<nav class="tab to" aria-label="Loại giải">${lk('home',ic('nhom')+'Giải nhóm').replace('<a',on==='nhom'?'<a aria-current="page"':'<a')}${lk('cup',ic('cup')+'Cúp cá nhân').replace('<a',on==='cup'?'<a aria-current="page"':'<a')}</nav>`;
+const loiTat=()=>`<div class="lua">${lk('create',ic('cong')+'Tạo nhanh','o-vao')}${lk('join',ic('so')+'Nhập mã','o-vao')}</div>`;
+const doi4=['Đơn','Nhanh 11','Sân Công viên'];
+
+/* ---------- các màn: x(mã, tên trong danh mục, tiêu đề, quay lại, hàm vẽ, tùy chọn) ---------- */
+const PAGES={},NHOM=[];const nhom=t=>NHOM.push({t,ids:[]});
+const x=(id,mt,td,ve,f,o={})=>{PAGES[id]={id,mt,td,ve,f,...o};NHOM[NHOM.length-1].ids.push(id)};
+
+nhom('1. Sảnh Giải đấu');
+const sanhPhai=(them='')=>`${them}${loiTat()}${the(`<h3 class="h3">Đang tham gia</h3><div class="ds">${dong('draw','ha','Cúp cuối tuần','Bán kết · đến lượt bạn')}${dong('guest','binh','Kèo tối thứ Sáu','Phòng chờ · 3/4 người')}</div>`)}
+ ${the(`<div class="ngang2"><h3 class="h3">Giải gần đây</h3>${lk('history','Xem tất cả'+ic('toi'),'lien')}</div><div class="ds">${dong('bracket8xong','chi','Cúp sân Bờ Hồ','Chi vô địch · 8 người')}</div>`,'gian an-ngang')}`;
+x('home','Có trận, đối thủ đã vào phòng','Giải đấu','empty',()=>({trai:san({nhan:vien('ban','Đến lượt bạn','nay'),ten:'Cúp cuối tuần · Bán kết',c:doi4,doi:'binh',dx:'✓ Đã vào phòng',chan:chinh('match','Vào trận')}),phai:sanhPhai()}),{tab:'nhom',chinh:1});
+x('rivalaway','Có trận, đối thủ chưa vào','Giải đấu','home',()=>({trai:san({nhan:vien('cho','Chờ Bình vào phòng','gio'),ten:'Cúp cuối tuần · Bán kết',c:doi4,doi:'binh',dx:'Chưa mở game',vang:1,chan:`<div class="nho an-ngang" style="text-align:center">Bạn vào trước cũng được. Trận mở khi đủ hai người.</div><div class="doi">${chinh('waitroom','Vào phòng đấu')}${phu('rivalaway',ic('thu')+'Nhắn Bình')}</div>`}),phai:sanhPhai()}),{tab:'nhom'});
+x('empty','Chưa tham gia giải nào','Giải đấu','home',()=>({trai:the(`${cup('vang')}<h2 class="h1">Rủ bạn tranh cúp</h2><p class="phu">Tạo giải, gửi mã cho nhóm, ai thắng tới cuối là vô địch.</p>`,'cup giua gian'),
+ phai:the(`<h3 class="h3">Ba bước là đấu được</h3>${[['Tạo giải','Bốn người, luật Nhanh 11, đổi được'],['Gửi mã cho nhóm','Bạn bè bấm link hoặc nhập 6 ký tự'],['Bốc thăm rồi đấu','Kết quả tự ghi vào sơ đồ']].map(([a,b],i)=>`<div class="buoc"><i>${i+1}</i><div><div class="h3">${a}</div><div class="nho">${b}</div></div></div>`).join('')}`,'gian'),
+ dock:chinh('create','Tạo giải nhanh')+phu('join',ic('so')+'Tôi có mã giải')}),{tab:'nhom',chinh:1});
+x('invited','Được mời lúc đang đấu dở','Giải đấu','home',()=>({trai:san({nhan:vien('ban','Đến lượt bạn','nay'),ten:'Cúp cuối tuần · Bán kết',c:doi4,doi:'binh',dx:'✓ Đã vào phòng',chan:chinh('match','Vào trận')}),
+ phai:sanhPhai(the(`${dauThe('Lời mời đến lúc bạn đang đấu',vien('cho','Vừa giữ lại','thu'))}<div class="h3">Vy mời bạn vào Giải văn phòng</div><div class="nho">Vòng tròn · 5/6 người · còn 1 chỗ</div><div class="hang">${phu('found','Xem lời mời')}${phu('home','Để sau')}</div>`,'toi'))}),{tab:'nhom',truoc:1});
+x('offline','Không tải được giải','Giải đấu','home',()=>({trai:the(`${vien('xau','Chưa kết nối được','matsong')}<h2 class="h1">Chưa tải được giải của bạn</h2><p class="phu">Kiểm tra mạng rồi thử lại. Kết quả đã xác nhận vẫn còn nguyên trên máy chủ.</p>`,'giua gian loi'),
+ phai:the(`${dauThe('Bản đã lưu lúc 20:05',vien('','Có thể đã cũ','gio'))}<div class="ds">${ng('ha','Bán kết · đến lượt bạn','','','Cúp cuối tuần').replace('toi','')}${ng('binh','Phòng chờ · 3/4 người','','','Kèo tối thứ Sáu')}</div>${bao('cup','Trong lúc chờ mạng, <b>Cúp cá nhân</b> vẫn chơi được bình thường.')}`,'gian'),
+ dock:chinh('home','Thử lại')+phu('cup','Chơi Cúp cá nhân')}),{tab:'nhom'});
+x('history','Giải đã xong','Giải gần đây','home',()=>({trai:the(`${dauThe('18/12 · 8 người · Loại trực tiếp')}<h2 class="h2">Cúp sân Bờ Hồ</h2><div class="ds">${ng('chi','Thắng Bình 11–8 ở Chung kết',vien('v','Vô địch','cup'))}${ng('ha','Dừng ở Bán kết, thua Bình 8–11')}</div><div class="hang cuoi">${phu('bracket8xong','Xem sơ đồ')}${phu('rematch',ic('lap')+'Tái đấu')}</div>`,'gian'),
+ phai:the(`${dauThe('12/12 · 4 người · Vòng tròn')}<h2 class="h2">Giao hữu thứ Bảy</h2><div class="ds">${ng('ha','Thắng cả 3 trận, hiệu số +13',vien('v','Vô địch','cup'))}${ng('binh','Hạng nhì, thắng 2 trận')}</div><div class="hang cuoi">${phu('standings','Xem bảng')}${phu('rematch',ic('lap')+'Tái đấu')}</div>`,'gian')}));
+const CUPS=()=>U.cupDoi?{de:['dong','Mức Dễ','Cúp đồng','ok','Đã có cúp'],vua:['bac','Mức Vừa','Cúp bạc','ban','Đang ở Tứ kết'],kho:['vang','Mức Khó','Cúp vàng','','Chưa chơi']}:{de:['dong','Mức Dễ','Cúp đồng','ok','Đã có cúp'],vua:['bac','Mức Vừa','Cúp bạc','ban','Vòng bảng, lượt 2'],kho:['vang','Mức Khó','Cúp vàng','','Chưa chơi']};
+x('cup','Cúp cá nhân','Giải đấu','home',()=>{const C=CUPS(),k=U.cup,[m,muc,tc,,tt]=C[k],b=k==='de'?4:k==='kho'?-1:U.cupDoi?1:0;
+ return{trai:the(`${cup(m)}<div><h2 class="h1">${tc} · ${muc.toLowerCase()}</h2><p class="phu">${U.cupDoi?'16 cặp, bạn đánh cùng Lan':'16 tay vợt'} · luật Chuẩn 11</p></div><div class="duong">${['Vòng bảng','Tứ kết','Bán kết','Chung kết'].map((v,i)=>`<div class="${i<b?'xong':i===b?'nay':''}">${ic(i<b?'tich':i===b?'nay':'khoa')}${v}</div>`).join('')}</div><p class="nho">${k==='de'?'Bạn đã vô địch mức này. Chơi lại lúc nào cũng được.':k==='kho'?'Vô địch mức Khó để mở mức Pro khi đấu với máy.':U.cupDoi?'Trận tới: gặp Khoa và Long. Còn 1 lần đánh lại.':'Trận tới: gặp Vy. Vòng bảng không đánh lại.'}</p>`,'cup giua gian'),
+  phai:`<div class="tab" role="radiogroup" aria-label="Kiểu đánh">${act('cupDoi','0','Đơn','','role="radio" aria-checked="'+!U.cupDoi+'"')}${act('cupDoi','1','Đôi cùng máy','','role="radio" aria-checked="'+U.cupDoi+'"')}</div>${the(`<div class="xep" role="radiogroup" aria-label="Chọn mức">${Object.entries(C).map(([i,[mm,a,c,cl,t]])=>act('cup',i,`${cup(mm,'hc')}<span class="t"><b>${a}</b><small>${c}</small></span>${vien(cl,t)}`,'muc',`role="radio" aria-checked="${i===k}"`)).join('')}</div>${bao('khoa','<b>Mức Pro đang khóa.</b> Vô địch mức Khó để mở. Giải đơn và giải đôi lưu riêng.')}`,'gian')}`,
+  dock:chinh('cupdetail',k==='de'?'Chơi giải mới':k==='kho'?'Bắt đầu mức Khó':U.cupDoi?'Vào Tứ kết':'Đánh tiếp vòng bảng')}},{tab:'cup'});
+x('cupdetail','Cúp cá nhân, đường tới cúp','Cúp bạc · đôi','cup',()=>({trai:the(`${dauThe('Đường tới cúp',vien('v','Còn 1 lần đánh lại','lap'))}<div class="ds">${ng('linh','Lượt 1 · sân Cipu',vien('ok','11–5','tich'),'','Linh và Hân')}${ng('nam','Lượt 2 · sân Cipu',vien('ok','11–7','tich'),'','Nam và Sơn')}${ng('vy','Lượt 3 · sân Cipu',vien('xau','9–11'),'','Vy và Diệp')}${ng('khoa','Tứ kết · sân Công viên',vien('ban','Trận tới','nay'),'','Khoa và Long')}</div><div class="ngang2"><span class="nho">Bán kết: Phố đèn lồng</span><span class="nho">Chung kết: Nhà thi đấu</span></div>`,'gian'),
+ phai:the(`${dauThe('Bảng A · hai cặp đầu đi tiếp',vien('ok','Đã vào Tứ kết','tich'))}${bang([['vy',2,1,3],['ha',2,1,8],['nam',1,2,-4],['linh',1,2,-7]],2)}`,'gian'),dock:chinh('cup','Vào trận Tứ kết','Bạn và Lan gặp Khoa và Long')}));
+
+nhom('2. Tạo giải');
+const tao=()=>({trai:the(`<label class="nhan" for="tg">Tên giải</label><input class="nhap" id="tg" maxlength="40" value="${U.ten}" autocomplete="off">${act('goi','',ic('lap')+'Gợi ý tên khác','lien','style="align-self:flex-start;margin:-6px 0 -8px"')}
+  <div class="anh-san gian"><img src="/courts/${U.san==='random'?'park':U.san}.jpg" alt=""><div class="h3">${U.san==='random'?'Sân ngẫu nhiên':'Sân '+SAN[U.san]}</div></div>
+  ${tom([['Thể thức',TT[U.fmt].ten],['Số người',U.so+' người'],['Kiểu đánh',U.doi?'Đôi cùng máy':'Đơn'],['Thiếu người',U.may?'Thêm máy':'Không thêm máy']])}${lk('advanced',ic('chinh')+'Đổi thể thức, số người, sân','btn trong')}`,'gian'),
+ phai:the(`<span class="nhan">Cách tính điểm</span><div class="xep" role="radiogroup" aria-label="Cách tính điểm">${[[0,'create','Nhanh '+U.cham,'Pha nào thắng cũng được 1 điểm. Trận gọn, dễ theo dõi.'],[1,'standard','Chuẩn '+U.cham,'Chỉ bên đang giao bóng mới được điểm. Trận dài hơn.']].map(([s,id,a,b])=>`<a class="chon" href="#${id}" role="radio" aria-checked="${!!s===U.std}"><span class="dongb"><b>${a}${s?'':' · mặc định'}</b><i class="cham"></i></span><small>${b}</small></a>`).join('')}</div>${bao('bao',`<b>${hoa(U.cham).split(',')[0]},</b>${hoa(U.cham).split(',').slice(1).join(',')} Luật khóa lại khi bốc thăm.`,'v')}${cong()}`,'gian'),
+ dock:chinh('waiting','Tạo giải và nhận mã',`${U.so} người · ${soTran(U.fmt,U.so)} trận`)});
+x('create','Tạo nhanh, luật Nhanh 11','Tạo giải nhanh','home',()=>{U.std=false;return tao()},{chinh:1});
+x('standard','Tạo giải, luật Chuẩn','Tạo giải nhanh','home',()=>{U.std=true;return tao()});
+x('advanced','Đổi thể thức, số người, sân','Tùy chỉnh giải','create',()=>({trai:the(`<span class="nhan">Thể thức</span><div class="xep" role="radiogroup" aria-label="Thể thức">${Object.entries(TT).map(([k,t])=>act('fmt',k,`<span class="dongb"><b>${t.ten}</b><i class="cham"></i></span><small>${t.y}</small>`,'chon',`role="radio" aria-checked="${U.fmt===k}"`)).join('')}</div>
+  <span class="nhan">Số người</span><div class="nut-chon" role="radiogroup" aria-label="Số người">${TT[U.fmt].so.map(n=>act('so',n,n,'',`role="radio" aria-checked="${U.so===n}"`)).join('')}</div>${tom([['Tổng số trận',soTran(U.fmt,U.so)+' trận'],['Mỗi người đánh',moiNguoi(U.fmt,U.so)+' trận']])}`,'gian'),
+ phai:the(`<span class="nhan">Kiểu đánh</span><div class="nut-chon" role="radiogroup" aria-label="Kiểu đánh">${act('doi','0','Đơn','','role="radio" aria-checked="'+!U.doi+'"')}${act('doi','1','Đôi, mỗi người 1 máy','','role="radio" aria-checked="'+U.doi+'"')}</div>
+  <span class="nhan">Trận chạm</span><div class="nut-chon" role="radiogroup" aria-label="Trận chạm">${[11,15,21].map(n=>act('cham',n,n+' điểm','',`role="radio" aria-checked="${U.cham===n}"`)).join('')}</div>
+  <span class="nhan">Sân đấu</span><div class="sans" role="radiogroup" aria-label="Sân đấu">${Object.entries(SAN).map(([k,t])=>act('san',k,`<img src="/courts/${k}.jpg" alt=""><span>${t}</span>`,'',`role="radio" aria-checked="${U.san===k}"`)).join('')}${act('san','random',`<span>Ngẫu nhiên</span>`,'',`role="radio" aria-checked="${U.san==='random'}"`)}</div>
+  ${act('may','',`<span><b>Thiếu người thì thêm máy</b><small>Đang ${U.may?'bật':'tắt'}. Trận gặp máy đánh ngay trên máy của bạn.</small></span><i></i>`,'gat',`role="switch" aria-checked="${U.may}"`)}
+  ${U.may||U.doi?`<span class="nhan">Mức của máy</span><div class="nut-chon" role="radiogroup" aria-label="Mức của máy">${['Dễ','Vừa','Khó','Pro'].map(n=>act('muc',n,n,'',`role="radio" aria-checked="${U.muc===n}"`)).join('')}</div>`:''}`,'gian'),
+ dock:chinh(U.std?'standard':'create','Dùng cài đặt này')}));
+
+nhom('3. Phòng chờ và mời');
+const luatDong=()=>`${chips([TT.ko.ten,'4 người','Đơn',U.std?'Chuẩn 11':'Nhanh 11','Sân Công viên'])}<p class="nho">${hoa(11)}</p>`;
+const theMa=(m,t,o='')=>the(`<span class="nhan">Mã giải</span>${ma(m)}<h2 class="h1">${t}</h2>${luatDong()}${o}`,'giua gian');
+const cho4=`<div class="ng"><span class="o-trong">${ic('cong')}</span><span class="t"><b>Còn 1 chỗ</b><small>Chờ người vào</small></span></div>`;
+const SS=vien('ok','Sẵn sàng','tich'),CSS_=vien('cho','Chưa sẵn sàng','gio');
+const dsNg=(n,r)=>the(`<div class="ngang2"><h3 class="h3">Người chơi</h3>${n}</div><div class="ds">${r}</div>`,'gian');
+x('waiting','Chủ giải, còn thiếu người','Phòng chờ','create',()=>({trai:theMa('PKB247',U.ten,act('chep','',ic(U.chep?'tich':'chep')+(U.chep?'Đã chép link':'Chép link mời'),'lien')),phai:dsNg(vien('cho','3/4 người'),ng('ha','Chủ giải · Moon',SS)+ng('binh','Lan',SS)+ng('chi','Su',CSS_)+cho4+'<p class="nho an-ngang" style="padding-top:6px">Từ 3 người sẵn sàng là bốc thăm được.</p>'),dock:chinh('invite','Gửi lời mời','Còn thiếu 1 người')+tat('Bốc thăm, bắt đầu','Chờ Chi sẵn sàng')}),{quan:1,chinh:1});
+x('lobby','Chủ giải, đủ người','Phòng chờ','waiting',()=>({trai:theMa('PKB247',U.ten),phai:dsNg(vien('ok','4/4 sẵn sàng','tich'),ng('ha','Chủ giải · Moon',SS)+ng('binh','Lan',SS)+ng('chi','Su',SS)+ng('dung','Minh',SS)),dock:chinh('draw','Bốc thăm, bắt đầu','4 người · 3 trận')}),{quan:1,chinh:1});
+x('standardLobby','Đủ người, luật Chuẩn','Phòng chờ','standard',()=>{U.std=true;return PAGES.lobby.f()},{quan:1});
+x('lobbylost','Có người mất mạng','Phòng chờ','lobby',()=>({trai:theMa('PKB247',U.ten),phai:dsNg(vien('cho','3/4 sẵn sàng'),ng('ha','Chủ giải · Moon',SS)+ng('binh','Lan',SS)+ng('chi','Rớt mạng 2 phút trước, vẫn giữ chỗ',vien('xau','Mất mạng','matsong'),'vang')+ng('dung','Minh',SS))+bao('gio','Chi vào lại bằng link cũ là có chỗ ngay. Mời Chi ra thì còn 3 người, vẫn bắt đầu được.'),dock:chinh('invite','Nhắn Chi vào lại')+`<div class="hang">${phu('manage','Mời Chi ra','xau')}</div>`}),{quan:1});
+const khach=ss=>({trai:theMa('KE9668','Kèo tối thứ Sáu'),phai:dsNg(vien('cho','3/4 người'),ng('binh','Chủ giải · Lan',SS)+ng('ha','Moon',ss?SS:CSS_)+ng('dung','Minh',SS)+cho4)+(ss?bao('tich','<b>Bạn đã sẵn sàng.</b> Bình bốc thăm là giải bắt đầu, sơ đồ tự hiện ra.','ok'):'')});
+x('guest','Khách, chưa sẵn sàng','Phòng chờ','found',()=>({...khach(0),dock:chinh('guestready','Tôi sẵn sàng')+`<div class="hang">${phu('home','Đổi nhân vật')}${phu('home','Rời giải')}</div>`}));
+x('guestready','Khách, đang chờ bốc thăm','Phòng chờ','guest',()=>({...khach(1),dock:`<div class="hang">${phu('guest','Khoan, chưa sẵn sàng')}${phu('home','Rời giải')}</div>`}));
+x('long','Tên dài hết cỡ','Phòng chờ','waiting',()=>({trai:theMa('PKB247','Giải giao hữu câu lạc bộ Hồ Tây tháng 12'),phai:dsNg(vien('cho','3/4 người'),ng('ha','Chủ giải · Moon',SS,'','Hoàng Minh Thư (bạn)')+ng('binh','Lan',SS,'','Nguyễn Phương')+ng('chi','Su',CSS_,'','Trương Nghiêng')+cho4),dock:chinh('invite','Gửi lời mời','Còn thiếu 1 người')+tat('Bốc thăm, bắt đầu','Chờ Trương Nghiêng sẵn sàng')}),{quan:1});
+x('invite','Gửi lời mời','Mời vào giải','waiting',()=>({trai:the(`${cup('vang')}<span class="nhan">Bình, Chi và cả nhóm sẽ thấy</span><h2 class="h1">${U.ten}</h2>${ma('PKB247')}${luatDong()}`,'cup giua gian'),
+ phai:the(`<h3 class="h3">Lời nhắn gửi đi</h3><div class="lom">Vào <b>${U.ten}</b> đánh pickleball với mình nhé! Bấm link là vào thẳng phòng chờ, hoặc mở PIK! nhập mã <b>PKB247</b>.<br><span style="color:var(--sky)">pik-game.pages.dev/#giai-PKB247</span></div>${bao('thu','Ai đang đấu dở mà bấm link thì lời mời được giữ lại, đấu xong sẽ thấy.')}`,'gian'),
+ dock:chinh('waiting','Gửi qua Zalo, Messenger')+act('chep','',ic(U.chep?'tich':'chep')+(U.chep?'Đã chép lời nhắn':'Chép lời nhắn'),'btn trong')}));
+x('manage','Chủ giải quản lý phòng','Quản lý giải','lobby',()=>({trai:the(`<h3 class="h3">Mời ra khỏi giải</h3><div class="ds">${['binh','chi','dung'].map(p=>ng(p,nv(p),lk('manage',ic('xoa'),'x').replace('<a',`<a aria-label="Mời ${P[p][0]} ra"`))).join('')}</div><p class="nho">Người bị mời ra vẫn vào lại được nếu có mã.</p>`,'gian'),
+ phai:the(`<h3 class="h3">Giao quyền chủ giải</h3><p class="nho">Chủ giải bốc thăm, mời ra và phân xử. Giao lại khi bạn phải đi trước.</p><div class="nut-chon" role="radiogroup" aria-label="Chủ giải mới">${['binh','chi','dung'].map(p=>act('chon',p,P[p][0],'',`role="radio" aria-checked="${U.chon===p}"`)).join('')}</div>${U.chon?lk('guestready','Giao quyền cho '+P[U.chon][0],'btn'):''}`)+the(`<h3 class="h3">Hủy giải</h3><p class="nho">Mọi người sẽ thấy giải đã hủy. Không khôi phục được.</p>${lk('cancelled','Hủy giải này','btn xau')}`,'gian'),dock:phu('lobby','Về phòng chờ')}));
+x('cancelled','Giải đã bị hủy','Kèo tối thứ Sáu','home',()=>({trai:the(`${vien('xau','Đã hủy','xoa')}<h2 class="h1">Bình đã hủy giải này</h2><p class="phu">Giải chưa bốc thăm nên không ai bị tính thắng thua.</p>`,'giua gian loi'),phai:the(`<h3 class="h3">Vẫn muốn đấu?</h3><p class="phu">Tạo giải mới rồi mời lại đúng nhóm này. Mọi người phải bấm vào thì mới có tên.</p><div class="ds">${ng('binh','Lan')}${ng('dung','Minh')}</div>`,'gian'),dock:chinh('create','Tạo giải mới')+phu('home','Về Giải đấu')}));
+
+nhom('4. Vào giải bằng mã');
+const oMa=()=>{const s=U.ma.padEnd(6);return`<div class="ma">${[...s].map((c,i)=>`<i class="${i===U.ma.length?'con':''}">${c.trim()}</i>`).join('')}<input id="om" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Mã giải 6 ký tự" value="${U.ma}"></div>`};
+x('join','Đang nhập mã','Nhập mã giải','home',()=>({trai:the(`<h2 class="h2">Mã giải có 6 ký tự</h2>${oMa()}<p class="nho">Gõ chữ thường cũng được. Có link mời thì bấm thẳng vào link, không cần nhập mã.</p>`,'giua gian'),phai:the(`<h3 class="h3">Mã nằm ở đâu?</h3><p class="phu">Trong tin nhắn chủ giải gửi, hoặc trên phòng chờ của chủ giải.</p>${bao('so','Mã không bao giờ có chữ <b>I, L, O</b> hay số <b>0, 1</b>, nên không lo nhìn nhầm.')}`,'gian'),
+ dock:U.ma.length===6?chinh(U.ma==='PKB274'?'error':U.ma==='PKB247'?'full':'found','Tìm giải'):tat('Tìm giải',`Còn thiếu ${6-U.ma.length} ký tự`)}));
+x('found','Tìm thấy giải','Lời mời vào giải','join',()=>({trai:the(`${dauThe('Bình mời bạn vào',vien('ok','Còn 2 chỗ','tich'))}<h2 class="h1">Kèo tối thứ Sáu</h2>${tom([['Thể thức','Loại trực tiếp'],['Luật','Nhanh 11'],['Kiểu đánh','Đơn'],['Sân','Công viên']])}<p class="nho">${hoa(11)}</p>${cong()}`,'gian'),
+ phai:the(`<div class="ngang2"><h3 class="h3">Đã vào</h3>${vien('cho','2/4 người')}</div><div class="ds">${ng('binh','Chủ giải · Lan')}${ng('dung','Minh')}</div>`)+the(`<span class="nhan">Bạn sẽ vào với</span>${ng('ha','Nhân vật Moon',phu('found','Đổi'))}`,'gian'),dock:chinh('guest','Vào giải')+phu('join','Nhập mã khác')}));
+x('error','Mã sai','Nhập mã giải','join',()=>({trai:the(`${ma('PKB274','loi')}<h2 class="h2">Không có giải nào mang mã này</h2><p class="phu">Có thể gõ nhầm một ký tự, hoặc chủ giải đã hủy giải.</p>`,'giua gian loi'),phai:the(`<h3 class="h3">Thử cách này</h3>${[['So lại từng ký tự','Hay nhầm nhất là hai ký tự đổi chỗ'],['Xin link mời','Bấm link là vào thẳng, không cần mã']].map(([a,b],i)=>`<div class="buoc"><i>${i+1}</i><div><div class="h3">${a}</div><div class="nho">${b}</div></div></div>`).join('')}`,'gian'),dock:chinh('join','Nhập lại mã')+phu('create','Tạo giải của bạn')}));
+x('full','Giải đã đủ người','Cúp cuối tuần','join',()=>({trai:the(`${ma('PKB247','tat')}<h2 class="h2">Giải đã đủ 4 người</h2><p class="phu">Có người rời phòng thì bạn vào được ngay bằng mã này.</p>`,'giua gian'),phai:the(`<div class="ngang2"><h3 class="h3">Đang chờ bốc thăm</h3>${vien('v','4/4 người')}</div><div class="ds">${['binh','chi','dung','khoa'].map((p,i)=>ng(p,i?nv(p):'Chủ giải · '+nv(p))).join('')}</div>`,'gian'),dock:chinh('create','Tạo giải của bạn')+phu('join','Nhập mã khác')}));
+x('started','Giải đã bắt đầu','Cúp cuối tuần','join',()=>({trai:the(`${vien('cho','Đang đấu','nay')}<h2 class="h1">Giải đã bốc thăm rồi</h2><p class="phu">Không vào thêm được, nhưng bạn xem sơ đồ và kết quả được.</p>`,'giua gian'),phai:the(`<h3 class="h3">Sơ đồ hiện giờ</h3>${`<div class="nhanh">${vong('Bán kết',[tr('khoa','binh'),tr('chi','dung',{sa:11,sb:8,w:1})])}${vong('Chung kết',[tr(null,'chi',{c:'cup',cho:'Thắng Khoa/Bình'})],1)}</div>`}`,'gian'),dock:chinh('create','Tạo giải của bạn')+phu('join','Nhập mã khác')}));
+x('finished','Giải đã kết thúc','Cúp cuối tuần','join',()=>({trai:the(`${cup('vang')}${vien('v','Đã trao cúp','cup')}<h2 class="h1">Chi vô địch</h2><p class="phu">4 người · Loại trực tiếp · 24/12</p>`,'cup giua gian'),phai:the(`<h3 class="h3">Kết quả</h3><div class="nhanh">${vong('Bán kết',[tr('khoa','binh',{sa:6,sb:11,w:2}),tr('chi','dung',{sa:11,sb:8,w:1})])}${vong('Chung kết',[tr('binh','chi',{c:'cup',sa:9,sb:11,w:2})],1)}</div>`,'gian'),dock:chinh('create','Tạo giải của bạn')+phu('join','Nhập mã khác')}));
+
+nhom('5. Sơ đồ và bảng');
+x('draw','Sơ đồ 4 người, đến lượt bạn',()=>U.ten,'home',()=>({trai:the(`${dauThe('Trận của bạn · Bán kết',vien('ban','Đến lượt bạn','nay'))}<div class="ds">${ng('ha','Moon')}${ng('binh','Đang chờ trong phòng đấu',vien('ok','Đã vào','tich'))}</div>${chips(doi4)}<p class="nho">Thắng trận này là vào Chung kết gặp Chi. Hạn đấu: 21:00 tối nay.</p>`,'gian'),phai:the(nhanh4(),'gian'),dock:chinh('match','Vào trận','Gặp Bình · Nhanh 11')}),{chinh:1});
+const TK=[tr('ha','khoa',{c:'toi',sa:11,sb:6,w:1}),tr('binh','nam',{sa:11,sb:8,w:1}),tr('chi','linh',{sa:11,sb:7,w:1}),tr('dung','vy',{sa:11,sb:9,w:1})];
+const s8=(bk,ck)=>{const h=[['tk','Tứ kết',TK],['bk','Bán kết',bk],['ck','Chung kết',ck]],n={tk:'Đã xong cả 4 trận.',bk:'Người thắng hai trận này gặp nhau ở Chung kết.',ck:'Trận cuối, ai thắng là vô địch.'};
+ return K==='doc'?the(`<div class="tab" role="radiogroup" aria-label="Vòng đấu">${h.map(([k,t])=>act('vong',k,t,'',`role="radio" aria-checked="${U.vong===k}"`)).join('')}</div><div class="xep">${h.find(([k])=>k===U.vong)[2].join('')}</div><p class="nho">${n[U.vong]}</p>`,'gian'):the(`<div class="nhanh bon">${h.map(([k,t,a])=>vong(t,a,k==='ck')).join('')}</div>`,'gian')};
+x('bracket8','Sơ đồ 8 người, đang đấu','Giải khu phố','draw',()=>({mot:s8([tr('ha','binh',{c:'toi'}),tr('chi','dung',{sa:11,sb:8,w:1})],[tr(null,'chi',{c:'cup',cho:'Thắng Hà/Bình'})]),dock:chinh('match','Vào trận Bán kết','Gặp Bình · đã vào phòng')}));
+x('bracket8xong','Sơ đồ 8 người, xem lại','Cúp sân Bờ Hồ','history',()=>({mot:s8([tr('ha','binh',{c:'toi',sa:8,sb:11,w:2}),tr('chi','dung',{sa:11,sb:8,w:1})],[tr('binh','chi',{c:'cup',sa:8,sb:11,w:2})]),dock:`<div class="hang">${phu('history','Về danh sách')}${phu('rematch',ic('lap')+'Tái đấu nhóm này')}</div>`}));
+x('bye','Được miễn, chờ đối thủ','Cúp cuối tuần','draw',()=>({trai:the(`${vien('ok','Bạn được miễn vòng đầu','tich')}<h2 class="h1">Bạn vào thẳng Chung kết</h2><p class="phu">Giải có 3 người nên bốc thăm chọn một người nghỉ vòng đầu, lần này là bạn.</p>`,'giua gian'),
+ phai:the(`${dauThe('Trận quyết định đối thủ của bạn',vien('cho','Đang đấu','gio'))}<div class="nhanh">${vong('Bán kết',[tr('binh','chi')])}${vong('Chung kết',[tr('ha',null,{c:'cup',cho:'Thắng Bình/Chi'})],1)}</div>`,'gian'),dock:tat('Vào trận Chung kết','Nút sáng lên khi Bình và Chi đấu xong')}));
+x('rrlive','Vòng tròn, đang đấu','Giao hữu thứ Bảy','home',()=>({trai:the(`${dauThe('Trận của bạn · còn 2 trận',vien('ban','Đến lượt bạn','nay'))}<div class="ds">${ng('dung','Đang chờ trong phòng đấu',vien('ok','Đã vào','tich'))}${ng('chi','Chưa mở game',vien('cho','Để sau','gio'))}${ng('binh','Đã xong',vien('ok','Thắng 11–9','tich'))}</div><p class="nho">Đánh trận nào trước cũng được.</p>`,'gian'),
+ phai:the(`${dauThe('Bảng xếp hạng · 3/6 trận')}${bang([['ha',1,0,2],['chi',1,0,4],['binh',1,1,1],['dung',0,2,-7]].sort((a,b)=>b[1]-a[1]||a[2]-b[2]||b[3]-a[3]))}<p class="nho">Bằng số trận thắng thì xét trận đối đầu, rồi tới hiệu số điểm.</p>`,'gian'),dock:chinh('match','Đấu với Dũng','Nhanh 11 · sân Công viên')}));
+x('standings','Vòng tròn, đã xong','Giao hữu thứ Bảy','history',()=>({trai:the(`<div class="buc"><div><span class="hang-so">2</span><img src="${AV('binh')}" alt=""><b>Bình</b><small>2 trận thắng</small></div><div class="nhat"><span class="hang-so">1</span><img src="${AV('ha')}" alt=""><b>Hà (bạn)</b><small>3 trận thắng</small></div><div><span class="hang-so">3</span><img src="${AV('chi')}" alt=""><b>Chi</b><small>1 trận thắng</small></div></div><h2 class="h1">Bạn vô địch</h2><p class="phu">Thắng cả 3 trận, hiệu số +13</p>`,'cup giua gian'),
+ phai:the(`${dauThe('Bảng xếp hạng cuối',vien('ok','Xong 6/6 trận','tich'))}${bang([['ha',3,0,13],['binh',2,1,5],['chi',1,2,-6],['dung',0,3,-12]])}<p class="nho">Bằng số trận thắng thì xét trận đối đầu, rồi tới hiệu số điểm.</p>`,'gian'),dock:chinh('rematch','Tái đấu nhóm này')+phu('history','Về danh sách')}));
+x('groups','Bảng + loại, xong vòng bảng','Giải khu phố','draw',()=>({trai:the(`<div class="tab" role="radiogroup" aria-label="Chọn bảng">${['A','B'].map(b=>act('bang',b,'Bảng '+b,'',`role="radio" aria-checked="${U.bang===b}"`)).join('')}</div>${U.bang==='A'?bang([['ha',3,0,13],['binh',2,1,5],['chi',1,2,-6],['dung',0,3,-12]],2):bang([['vy',3,0,11],['khoa',2,1,4],['linh',1,2,-5],['nam',0,3,-10]],2)}<p class="nho">Hai người trên vạch xanh vào Bán kết.</p>`,'gian'),
+ phai:the(`${dauThe('Nhất bảng này gặp nhì bảng kia',vien('ok','Bạn đi tiếp','tich'))}<div class="nhanh">${vong('Bán kết',[tr('ha','khoa',{c:'toi'}),tr('vy','binh')])}${vong('Chung kết',[tr(null,null,{c:'cup',cho:'Chờ Bán kết'})],1)}</div>`,'gian'),dock:chinh('match','Vào trận Bán kết','Gặp Khoa, nhì bảng B')}));
+
+nhom('6. Trận đấu, kết quả, sự cố');
+const thongTin=the(`<span class="nhan">Bán kết · Cúp cuối tuần</span>${tom([['Luật','Nhanh 11'],['Sân','Công viên'],['Kiểu đánh','Đơn'],['Đường truyền','Tốt']])}<p class="nho">${hoa(11)}</p>${cong()}`,'gian');
+x('match','Phòng đấu, đủ hai người','Phòng đấu','draw',()=>({trai:san({nhan:vien('ok','Hai máy đã nối','song'),ten:'Bán kết',doi:'binh',dx:'✓ Sẵn sàng'}),phai:thongTin,dock:chinh('advance','Vào sân')+phu('draw','Rời phòng')}),{chinh:1});
+x('waitroom','Phòng đấu, chờ đối thủ','Phòng đấu','rivalaway',()=>({trai:san({nhan:vien('cho','Đang chờ Bình','gio'),ten:'Bán kết',doi:'binh',dx:'Chưa vào phòng',vang:1}),phai:the(`<h3 class="h3">Bạn đã vào phòng</h3><p class="phu">Bình vào là hai máy tự nối. Bạn cứ để màn này mở.</p>${tom([['Chờ từ','20:12'],['Giữ chỗ tới','20:30']])}${bao('gio','Quá 20:30 mà Bình chưa vào, bạn có thể nhờ xử vắng. Giờ này đã báo cho cả hai.')}`,'gian'),dock:chinh('waitroom','Nhắn Bình vào phòng')+phu('home','Rời phòng')}));
+x('absent','Đối thủ vắng quá hạn','Phòng đấu','waitroom',()=>({trai:san({nhan:vien('v','Đã quá 20:30','gio'),ten:'Bán kết · Kèo tối thứ Sáu',doi:'chi',dx:'Vắng mặt',vang:1}),phai:the(`<h3 class="h3">Chi vẫn chưa vào phòng</h3><p class="phu">Bạn có mặt từ 20:12. Bình là chủ giải và không đấu trận này nên quyết được.</p>${bao('khien','Máy chủ hoặc mạng của cả hai cùng lỗi thì không ai bị xử thua, trận dời lại.')}`,'gian'),dock:chinh('pending','Nhờ Bình xử vắng')+phu('waitroom','Chờ thêm')}));
+x('final','Trận Chung kết','Cúp cuối tuần','draw',()=>({trai:san({nhan:vien('v','Trận tranh cúp','cup'),ten:'Chung kết',c:doi4,doi:'chi',dx:'✓ Đã vào phòng',cup:1,chan:chinh('win','Vào trận Chung kết')}),phai:the(`<h3 class="h3">Đường tới Chung kết</h3>${nhanh4({bk1:{sa:11,sb:7,w:1},ck1:'ha'})}`,'gian')+the(`<p class="nho">${hoa(11)}</p>`,'an-ngang')}),{chinh:1});
+x('advance','Thắng Bán kết','Kết quả trận','draw',()=>({trai:the(`${vien('ok','Hai máy đã xác nhận','tich')}${bs('ha',11,'binh',7,'Bán kết')}<h2 class="h1">Bạn vào Chung kết!</h2>`,'giua gian toi'),phai:the(`${dauThe('Trận tới · Chung kết',vien('ok','Đã rõ đối thủ','tich'))}<div class="ds">${ng('chi','Thắng Dũng 11–8 ở Bán kết',vien('ok','Đã vào phòng'))}</div><p class="nho">Nghỉ một chút cũng được, Chung kết chỉ mở khi cả hai cùng vào.</p>`,'gian'),dock:chinh('final','Tới Chung kết')+phu('draw','Xem sơ đồ')}),{chinh:1});
+x('pending','Chờ máy kia xác nhận','Kết quả trận','draw',()=>({trai:the(`${vien('cho','Mới có một máy báo','gio')}${bs('ha',11,'binh',7,'Bạn đã gửi')}<h2 class="h2">Đang chờ máy của Bình</h2>`,'giua gian'),phai:the(`<h3 class="h3">Kết quả chưa chốt</h3><p class="phu">Máy của Bình gửi cùng tỷ số là bạn vào Chung kết ngay. Bạn rời màn này cũng không mất kết quả.</p>${bao('khien','Quá 60 giây, game so với mốc điểm hai máy đã cùng lưu. Bình im lặng không có nghĩa là đồng ý, thiếu căn cứ thì chờ người phân xử.')}`,'gian'),dock:chinh('advance','Gửi lại kết quả')+phu('draw','Về sơ đồ')}));
+x('lost','Mất mạng giữa trận','Trận tạm dừng','match',()=>({trai:the(`${vien('xau','Mất kết nối với Bình','matsong')}${bs('ha',6,'binh',4,'Đã lưu',{p:'Đang giao bóng',dang:1})}<h2 class="h2">Đang tự nối lại…</h2>`,'giua gian'),phai:the(`<h3 class="h3">Không phải đánh lại từ đầu</h3><p class="phu">Nối được là đấu tiếp từ <b style="color:var(--txt)">6–4</b>, bạn giao bóng. Trận giữ chỗ tới 20:24.</p>${bao('khien','Cả hai cùng rớt mạng, hoặc máy chủ lỗi, thì trận chỉ tạm dừng, không ai bị xử thua.')}`,'gian'),dock:chinh('match','Thử nối ngay')+phu('forfeit','Bỏ cuộc','xau')}));
+const so=(k,p)=>`<div><div class="nho" style="text-align:center;margin-bottom:5px">${ten(p)}</div><div class="so">${act(k,'-1','−','','aria-label="Bớt 1"')}<b>${U[k]}</b>${act(k,'1','+','','aria-label="Thêm 1"')}</div></div>`;
+x('dispute','Hai máy báo khác nhau','Kết quả chưa chốt','draw',()=>({trai:the(`${dauThe('Bán kết · Cúp cuối tuần',vien('xau','Tạm dừng nhánh này','bao'))}<h2 class="h2">Hai máy báo tỷ số khác nhau</h2><div class="haibao"><div class="bao-cao"><img src="${AV('ha')}" alt=""><b>Máy của bạn</b><span class="diem">11<i>–</i>8</span><small>Hà thắng</small></div><div class="bao-cao"><img src="${AV('binh')}" alt=""><b>Máy của Bình</b><span class="diem">9<i>–</i>11</span><small>Bình thắng</small></div></div><p class="nho">Game giữ cả hai tỷ số, chưa tính ai thắng.</p>`,'loi gian'),
+ phai:the(`<h3 class="h3">Cùng nhập lại tỷ số đúng</h3><div class="haibao">${so('a','ha')}${so('b','binh')}</div><p class="nho">Bình cũng nhập trên máy của Bình. Hai bên giống nhau là chốt.</p>${bao('khien','Bạn là chủ giải nhưng đang đấu trận này, nên không tự chốt được.')}`,'gian'),dock:chinh('pending',`Gửi ${U.a}–${U.b}`)+phu('resolve','Nhờ Chi phân xử')}));
+x('resolve','Người trung lập phân xử','Phân xử trận','dispute',()=>({trai:the(`${dauThe('Bạn không đấu trận này nên được chọn')}<h2 class="h2">Tỷ số nào đúng?</h2><div class="haibao" role="radiogroup" aria-label="Tỷ số đúng">${[['chi','11<i>–</i>8','Chi thắng'],['dung','9<i>–</i>11','Dũng thắng']].map(([p,d,t])=>act('chon',p,`<img src="${AV(p)}" alt=""><b>Máy của ${P[p][0]}</b><span class="diem">${d}</span><small>${t}</small>`,'bao-cao',`role="radio" aria-checked="${U.chon===p}"`)).join('')}</div>${bao('gio','Mốc cuối hai máy cùng lưu: <b>Chi 9–7</b>, lúc 20:13.')}`,'gian'),
+ phai:the(`<label class="h3" for="ld">Vì sao bạn chọn vậy?</label><input class="nhap" id="ld" maxlength="80" placeholder="Ví dụ: tôi đứng xem trận này" autocomplete="off"><p class="nho">Lý do hiện cho cả hai và nằm lại trong lịch sử giải.</p>${bao('khien','Không chắc thì cho đánh lại, đừng đoán.')}`,'gian'),dock:(U.chon==='chi'||U.chon==='dung'?chinh('draw','Chốt '+P[U.chon][0]+' thắng'):tat('Chốt kết quả','Chọn một tỷ số trước'))+phu('unresolved','Cho đánh lại')}));
+x('unresolved','Quá hạn, chủ giải quyết định','Cần bạn quyết định','draw',()=>({trai:the(`${vien('v','Đã quá hạn thống nhất','gio')}<h2 class="h1">Trận Chi gặp Dũng chưa có kết quả</h2><p class="phu">Hai bên không thống nhất được trước 21:00, hạn đã báo khi bốc thăm. Game không tự cho ai thắng.</p>`,'giua gian'),
+ phai:the(`<h3 class="h3">Chọn cách đi tiếp</h3><div class="xep" role="radiogroup" aria-label="Cách đi tiếp">${[['lai','Đánh lại trận này','Bắt đầu từ 0–0, hai bên có hạn mới'],['huy','Bỏ trận này','Không ai đi tiếp từ trận này, người chờ ở vòng sau được miễn']].map(([k,a,b])=>act('hoi',k,`<span class="dongb"><b>${a}</b><i class="cham"></i></span><small>${b}</small>`,'chon',`role="radio" aria-checked="${U.hoi===k}"`)).join('')}</div><p class="nho">Cả nhóm sẽ nhận được lý do.</p>`,'gian'),dock:chinh('draw',U.hoi==='lai'?'Cho đánh lại':'Bỏ trận này')}));
+x('forfeit','Hỏi lại trước khi bỏ cuộc','Bỏ cuộc?','match',()=>({trai:the(`${vien('xau','Trận đang đấu dở','bao')}${bs('ha',6,'binh',4,'Bán kết',{dang:1})}<h2 class="h2">Bạn đang dẫn điểm</h2>`,'giua gian loi'),phai:the(`<h3 class="h3">Bỏ cuộc thì sao?</h3><p class="phu">Bình thắng và vào Chung kết, dù bạn đang dẫn. Lịch sử giải vẫn ghi 6–4 và ghi rõ là bạn bỏ cuộc.</p>${bao('matsong','Chỉ bị rớt mạng thì không cần bỏ cuộc. Trận tự giữ chỗ cho bạn.')}`,'gian'),dock:chinh('match','Đấu tiếp')+phu('eliminated','Bỏ cuộc','xau')}));
+x('eliminated','Thua, còn theo dõi giải','Kết quả trận','home',()=>({trai:the(`${vien('','Dừng ở Bán kết')}${bs('ha',8,'binh',11,'Bán kết')}<h2 class="h1">Hẹn bạn trận sau!</h2><p class="phu">Bạn đồng hạng 3. Hai máy đã xác nhận kết quả.</p>`,'giua gian'),phai:the(`${dauThe('Giải vẫn đang diễn ra',vien('cho','Sắp Chung kết','gio'))}${nhanh4({bk1:{sa:8,sb:11,w:2},ck1:'binh'})}<p class="nho">Giải xong là có nút Tái đấu cho cả nhóm.</p>`,'gian'),dock:chinh('draw','Theo dõi Chung kết')+phu('home','Về Giải đấu')}));
+x('win','Vô địch','Kết quả giải','home',()=>({trai:san({nhan:vien('v','Nhà vô địch','cup'),ten:U.ten,mot:1,cup:1,chan:`<div class="bien toi"><b>${ten('ha')}</b><small>Thắng 2 trận, hiệu số +6</small></div>${chinh('rematch','Tái đấu nhóm này')}`}),phai:the(`<h3 class="h3">Kết quả giải</h3>${nhanh4({bk1:{sa:11,sb:7,w:1},ck1:'ha',ck:{sa:11,sb:9,w:1}})}<div class="hang">${phu('home','Về Giải đấu')}${phu('history','Giải gần đây')}</div>`,'gian')}),{chinh:1});
+x('rematch','Tái đấu, giải mới','Tái đấu','history',()=>({trai:the(`${vien('ban','Giải mới, mã mới','lap')}${ma('T7RX4M')}<h2 class="h1">Cúp cuối tuần · lần 2</h2>${luatDong()}<p class="nho">Giải cũ vẫn nằm trong Giải gần đây.</p>`,'giua gian'),phai:the(`<h3 class="h3">Nhóm lần trước</h3><div class="ds">${ng('ha','Chủ giải',SS)}${['binh','chi','dung'].map(p=>ng(p,'Chưa vào giải mới',vien('cho','Chờ mời','thu'))).join('')}</div><p class="nho">Không ai bị tự thêm vào. Bạn gửi lời mời, ai bấm vào thì mới có tên.</p>`,'gian'),dock:chinh('invite','Gửi lời mời cho cả nhóm')+phu('advanced','Đổi thể thức, sân')}));
+
+/* ---------- vẽ màn ---------- */
+const ORDER=NHOM.flatMap(g=>g.ids);window.PAGES_IDS=ORDER;
+const kh=document.getElementById('khung'),R=document.documentElement;let K='doc',cu='';
+if(ANH)R.dataset.anh='';
+// cùng cách tính với tiLe() trong site/index.html: mỗi khuôn một cỡ thiết kế, màn lớn thì phóng cả khung, không thu nhỏ
+const tiLe=(w,h)=>{const v=(a,b)=>Math.min(3,Math.max(1,Math.min(w/a,h/b)));if(h>=w)return w<600?1:v(600,950);if(h<541)return v(844,390);return w>=1100&&h>=690?v(1366,768):v(1000,620)};
+function co(){const w=innerWidth,H=innerHeight,h=H-(ANH?0:50),z=Math.round(tiLe(w,H)*1000)/1000;K=H>=w?(w<600?'doc':'docto'):H<541?'ngang':'ngangto';
+ R.dataset.k=K;kh.style.zoom=z;kh.style.width=w/z+'px';kh.style.height=h/z+'px';R.style.setProperty('--cao',h/z+'px');R.style.setProperty('--c',K==='ngangto'?CHU*1.08:K==='ngang'&&(h/z<350||w/z<600)?Math.min(CHU,1.12):CHU);R.toggleAttribute('data-lon',CHU>1.1);R.toggleAttribute('data-thap',K==='ngang'&&h/z<350);R.toggleAttribute('data-hep',K==='doc'&&w<=350)}
+function ve(giu){const id=location.hash.slice(1),p=PAGES[id]||PAGES.home,o=p.f(),td=typeof p.td==='function'?p.td():p.td,cuon=giu?[...kh.querySelectorAll('.cuon,.cot')].map(e=>e.scrollTop):[];
+ const phai=p.quan?`<a class="tron" href="#manage" aria-label="Quản lý giải">${ic('chinh')}</a>`:'<span class="tron trong"></span>',t=p.tab?tab(p.tab):'',trongDau=p.tab&&K==='ngang';
+ kh.innerHTML=`<header class="dau ${trongDau?'co-tab':''}"><a class="tron" href="#${p.ve}" aria-label="Quay lại">${ic('lui')}</a><h1>${td}</h1>${trongDau?t.replace(' to"','"'):''}${phai}</header>${trongDau?'':t}
+ <main class="than ${o.dock?'':'khong'}">${o.mot?`<div class="cuon"><div class="cot mot-cot">${o.mot}</div></div>`:`<div class="cuon"><div class="cot trai">${o.trai}</div><div class="cot phai">${o.phai}</div></div>`}${o.dock?`<div class="dock">${o.dock}</div>`:''}</main>`;
+ kh.dataset.mot=o.mot?1:'';if(giu)[...kh.querySelectorAll('.cuon,.cot')].forEach((e,i)=>e.scrollTop=cuon[i]||0);
+ const i=ORDER.indexOf(p.id);document.getElementById('ten').textContent=`${i+1}/${ORDER.length} · ${p.mt}`;document.getElementById('tr').href='#'+ORDER[(i+ORDER.length-1)%ORDER.length];document.getElementById('sau').href='#'+ORDER[(i+1)%ORDER.length];document.title=p.mt+' · Thiết kế 04';cu=p.id}
+const muc=document.getElementById('muc');let dem=0;
+muc.innerHTML=`<h2>PIK! Giải đấu 2.0 · Thiết kế 04</h2><div>Dữ liệu minh họa. Màn có dấu ★ là đường chính từ lúc tạo giải tới lúc nhận cúp, nên xem trước.</div>${NHOM.map(g=>`<section><h3>${g.t}</h3><ul>${g.ids.map(id=>`<li><a href="#${id}"><em>${++dem}</em>${PAGES[id].chinh?'★ ':''}${PAGES[id].mt}</a></li>`).join('')}</ul></section>`).join('')}`;
+document.getElementById('dm').onclick=()=>muc.hidden=!muc.hidden;muc.onclick=e=>{if(e.target.closest('a'))muc.hidden=true};
+kh.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target.closest('a[href="#'+cu+'"]'))e.preventDefault();return}const a=b.dataset.a,v=b.dataset.v;
+ if(a==='goi')U.ten=GOI[(GOI.indexOf(U.ten)+1)%GOI.length];else if(a==='fmt'){U.fmt=v;if(!TT[v].so.includes(U.so))U.so=TT[v].so[0]}else if(a==='so'||a==='cham')U[a]=+v;else if(a==='doi'||a==='cupDoi')U[a]=v==='1';else if(a==='may'||a==='chep')U[a]=!U[a];
+ else if(a==='a'||a==='b')U[a]=Math.min(30,Math.max(0,U[a]+ +v));else U[a]=v;ve(1)});
+kh.addEventListener('input',e=>{if(e.target.id==='tg')U.ten=e.target.value.replace(/[<>&"]/g,'')||'Cúp cuối tuần';if(e.target.id==='om'){U.ma=e.target.value.toUpperCase().replace(/[^A-HJKMNP-Z2-9]/g,'').slice(0,6);ve(1);const m=document.getElementById('om');m.focus();m.setSelectionRange(6,6)}});
+kh.addEventListener('focusin',e=>{if(e.target.id==='om'&&U.ma==='KE9'){U.ma='KE9'}});
+const vaoMan=()=>{muc.hidden=true;U.vong=location.hash==='#bracket8xong'?'ck':'bk';U.chep=false;ve()};addEventListener('hashchange',vaoMan);addEventListener('resize',()=>{co();ve(1)});co();vaoMan();
+</script>
+</body>
+</html>
