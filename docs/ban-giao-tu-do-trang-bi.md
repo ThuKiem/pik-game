@@ -37,7 +37,7 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 - `paintItem` trong site/shop-art.mjs vẽ hình ở Cửa hàng, `itemArt` trong site/tu-do-chung.mjs ở Tủ đồ. Gói tải ngoại tuyến giảm từ 54,8 xuống 50,1 MB.
 - Khung thử luôn là nhân vật, món nào cũng hiện lên người (xem mục dưới). Hình trong trận 3D không đổi.
 
-- Bộ Basic của chín nhân vật chỉ còn quần áo: `site/items/bo-basic-<mã>.webp`. Tách từ tranh từng người, Gemini vẽ lại nét, đặt lên bệ bằng `scripts/tu-do/dung-bo-basic.py`, nguồn ở mau/bo-basic/. Nhân vật mới cần thêm một ảnh nguồn.
+- Bộ Basic của chín nhân vật chỉ còn quần áo: `site/items/bo-basic-<mã>.webp`. Tách từ tranh từng người, Gemini vẽ lại nét, đặt lên bệ bằng `scripts/tu-do/dung-bo-basic.py`, nguồn ở mau/bo-basic/. Áo ngắn của Moon tách khỏi quần một khe nhỏ (Trung 24/12). Nhân vật mới cần thêm một ảnh nguồn.
 
 ### Ô bên nhân vật
 

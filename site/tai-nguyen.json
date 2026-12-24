@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 54909784,
+ "byte": 54908824,
  "so_tep": 569,
- "bam_ds": "975ae80496e05484",
+ "bam_ds": "4f203318db67021d",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["chi-so-do.mjs",2906,"e21e9937e4a7a3c7"],
@@ -447,7 +447,7 @@
   ["items/bo-basic-lan.webp",7666,"0d23d1b5fb4f0ee8"],
   ["items/bo-basic-lyn.webp",7638,"80a86b2187a14cf9"],
   ["items/bo-basic-minh.webp",6888,"b1a8f5e671fe52a4"],
-  ["items/bo-basic-moon.webp",7300,"fbdf3761c2dd0b0b"],
+  ["items/bo-basic-moon.webp",7022,"da0998004b7d57c7"],
   ["items/bo-basic-mrpick.webp",7324,"34637718528e77b7"],
   ["items/bo-basic-su.webp",6992,"9d1b8fcbd09b0a85"],
   ["items/bo-basic-truu.webp",6590,"31e364f2167c1628"],
@@ -479,7 +479,7 @@
   ["items/o/bo-basic-lan.webp",8688,"63482a7609bdee22"],
   ["items/o/bo-basic-lyn.webp",9702,"071221aa9fa399b3"],
   ["items/o/bo-basic-minh.webp",8502,"6dc94c8180174605"],
-  ["items/o/bo-basic-moon.webp",8952,"3b8673fa287d02ba"],
+  ["items/o/bo-basic-moon.webp",8270,"815302d8247144a1"],
   ["items/o/bo-basic-mrpick.webp",7384,"35f8e6faeba5a079"],
   ["items/o/bo-basic-su.webp",8398,"413fc808eed72d7c"],
   ["items/o/bo-basic-truu.webp",8246,"9c149c6cae4ad033"],
