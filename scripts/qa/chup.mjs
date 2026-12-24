@@ -1,4 +1,4 @@
-// Bộ QA giao diện (M4, FIX-197): 12 màn × 7 cỡ, 5 trạng thái trận × 7 cỡ, 6 bài Dink × 7 cỡ.
+// Bộ QA giao diện (M4, FIX-197): 12 màn × 7 cỡ, 6 trạng thái trận × 7 cỡ, 6 bài Dink × 7 cỡ.
 //   npm i --no-save playwright && npx playwright install chromium
 //   node scripts/qa/chup.mjs                       đo tất cả, so với docs/qa/ngoai-le-qa.json, lỗi mới thì thoát mã 1
 //   node scripts/qa/chup.mjs --man=sanh,worldtour  chỉ vài màn      --co=568x320  chỉ vài cỡ
@@ -38,6 +38,11 @@ export const MAN = {
 const vaoTran = [bam('#bQuick'), p => p.waitForFunction(() => !document.querySelector('#hud').hidden && document.querySelector('#loading,#load')?.hidden !== false, null, { timeout: 120000 }), cho(3500)];
 for (const [k, them, goc] of [['giao', [], '#stage'], ['giuapha', [async p => { const r = await p.evaluate(() => { const b = [...document.querySelectorAll('#pads button')].pop().getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await p.mouse.move(...r); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); }, cho(900)], '#stage'], ['tamdung', [bam('#bPause'), cho(300)], '#pause'],
   ['ketqua', [p => p.evaluate(() => { __pik.score([11, 8]); __pik.showOver(0); }), cho(900)], '#over']]) MAN['tran-' + k] = { vao: [...vaoTran, ...them], goc, tran: true };
+// Báo điểm phải nằm giữa sân, dưới bảng điểm (Trung 24/12: màn ngang từng bị lệch ra góc trái)
+MAN['tran-baodiem'] = { vao: vaoTran, goc: '#notes', tran: true, truoc: () => __pik.ptCall('op', '0 – 1', 'Quá 10 giây chưa giao'), them: () => {
+  const o = i => document.getElementById(i).getBoundingClientRect(), n = o('ptcS'), lech = Math.round((n.left + n.right - innerWidth) / 2);
+  return [...(n.width && Math.abs(lech) <= 4 ? [] : [{ loai: 'LECH-GIUA', ai: '#ptc', so: n.width ? lech : 'không hiện' }]), ...(o('ptcT').top >= o('hud').bottom ? [] : [{ loai: 'DE-BANG-DIEM', ai: '#ptc', so: Math.round(o('hud').bottom - o('ptcT').top) }])];
+} };
 MAN['tran-hocchoi'] = { vao: [bam('#bPrac'), cho(200), bam('#bLearn'), cho(5000)], goc: '#stage', tran: true };
 for (let i = 1; i <= 6; i++) MAN['dink-' + i] = { vao: [bam('#bPrac'), cho(200), bam('#hvKhoa [data-k=dink]'), cho(200), bam(`#khBai [data-id=dink-${i}]`), cho(300)], goc: '#dsheet', ls: { pik_hoc_vien: { v: 1, cap: 9, b: Object.fromEntries([1, 2, 3, 4, 5, 6].map(j => ['dink-' + j, { h: 3, d: { mid: 2 }, ng: [], tot: {}, n: 3 }])), so: {}, nx: 6, tt: {} } } };
 
@@ -67,10 +72,12 @@ async function chay() {
     } catch (e) { moi.push([k, '-', { loai: 'KHONG-VAO-DUOC', ai: k, so: e.message.split('\n')[0] }]); await ctx.close(); continue; }
     for (const [w, h] of CO) {
       luot++; await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(m.tran ? 700 : 250);
+      if (m.truoc) { await p.evaluate(m.truoc); await p.waitForTimeout(400); }
       const noi = m.khung ? p.frames().find(f => m.khung.test(f.url())) : p;
       const anh = () => p.screenshot({ path: path.join(RA, `${k}-${w}x${h}.png`) });
       if (co('anh')) await anh();
       let d = noi ? await noi.evaluate(doMan, m.goc) : [{ loai: 'THIEU-MAN', ai: k, so: 0 }];
+      if (m.them) d = d.concat(await noi.evaluate(m.them));
       if (m.mo) { for (let i = 0; ; i++) { const con = await noi.evaluate(([s, i]) => { const a = document.querySelectorAll(s); a.forEach((x, j) => { x.open = j === i; }); return i < a.length; }, [m.mo, i]); if (!con) break; await p.waitForTimeout(80); d = d.concat(await noi.evaluate(doMan, m.goc)); } }
       const la = `${k} ${w}x${h}`, cu = new Set(nl[la] || []), co1 = [...new Map(d.map(x => [khoa(x, m), x]))];
       thay[la] = co1.map(x => x[0]).sort();
