@@ -24,12 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --prefix "$RUNNER_TEMP/pw" --no-save --ignore-scripts playwright-core@1.56.1
-      # Đợt này chỉ đánh đôi để đo Đồng đội, Dấu ấn còn chưa chắc sau ba đợt. Chạy lại một lượt là hạt giống mới.
+      # 14 phần đo mọi Dấu ấn, 2 phần cuối chỉ đánh đôi để có đủ trận cho Đồng đội. Chạy lại một lượt là hạt giống mới.
       - run: node scripts/tu-do/can-bang-dau-an.mjs chay "ra-$PHAN.jsonl" $(((LAN * 10 + THU) * 1000 + PHAN * 60)) 60 4 24 "$VOT"
         env:
           THU: ${{ github.run_attempt }}
-          DOI: '1'
-          VOT: vot-su-tu-bien
+          DOI: ${{ matrix.phan >= 14 && '1' || '0' }}
+          VOT: ${{ matrix.phan >= 14 && 'vot-su-tu-bien' || '' }}
           PHAN: ${{ matrix.phan }}
           LAN: ${{ github.run_number }}
           CHROME: /usr/bin/google-chrome
