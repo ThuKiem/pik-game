@@ -9,13 +9,13 @@ try {
   const results=await page.evaluate(async me=>{
    const {sim,items}=window.__pik;
    const run=async (fair,pk)=>{
-    items.S8.fair=fair;items.S8.equip.pk=pk;items.S8.equip.kinh=pk.length?'kinh-song':null;
+    items.S8.fair=fair;items.S8.equip.pk=pk;items.S8.equip.kinh=pk.length?'kinh-basic':null;
     await sim({me,ai:me==='truu'?'moon':'truu',steps:2,diff:'mid',rules:'std'});
     const gear=items.dressOf();
     if(Object.keys(gear).some(k=>k.includes('kinh')))throw Error('Kính không được vẽ trên mặt');
-    return {speed:items.P().speed,win:items.P().win,arm:gear['bang-song']?.visible,leg:Object.keys(gear).filter(k=>k.startsWith('vo-song-')&&gear[k].visible).length,trail:items.S8.vetSao}
+    return {speed:items.P().speed,win:items.P().win,arm:gear['bang-basic']?.visible,leg:Object.keys(gear).filter(k=>k.startsWith('vo-basic-')&&gear[k].visible).length,trail:items.S8.vetSao}
    };
-   const pk=['bang-song','vo-song'];
+   const pk=['bang-basic','vo-basic'];
    items.S8.equip.bong='vet-sao';await run(false,[]);items.S8.equip.bong=null;
    if(!items.S8.vetSao)throw Error('Thiếu vệt bóng');
    return [await run(false,pk),await run(true,pk),await run(false,[])];

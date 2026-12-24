@@ -25,6 +25,7 @@ const gach=(u,v,nen)=>{const a=u*6.6,b=v*4.7,x=a-Math.floor(a)-.5,y=b-Math.floor
 const may=[[.1,.8,.06],[.25,.68,.055],[.4,.86,.05],[.53,.62,.06],[.66,.8,.055],[.72,.46,.065],[.86,.62,.05],[.93,.36,.045],[.34,.52,.045]];
 const bong=(u,v)=>may.some(([a,b,r])=>[[0,0,1],[-.9,.25,.7],[.95,.2,.72]].some(([x,y,k])=>Math.hypot(u-a-x*r,(v-b-y*r)*.72)<r*k*.82));
 const MAU={
+ 'giay-basic':{than:'#f4f6fb',co:'#273953',got:'#21314b',day:'#ffffff',giua:'#ffffff',ngoai:'#afb9c9'},
  'giay-trang-tinh':{than:'#fdfdfc',giua:'#f7f8fa',ngoai:'#eceff3'},
  'giay-de-neon':{than:'#2b3157',co:'#c3ee3e',day:'#c3ee3e',giua:'#bdea38',ngoai:'#f2468f',vom:'#2f8a93',
   ve(p,u,v,ngang,nen){

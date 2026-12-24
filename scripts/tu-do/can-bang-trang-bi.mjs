@@ -13,7 +13,7 @@ try{
    const me=keys[n%keys.length],ai=keys[(n+1+Math.floor(n/keys.length)%(keys.length-1))%keys.length];
    const o={me,ai,diff:n%4<2?'mid':'hard',giao:n%2,rules:'fast'};
    items.give('vot-carbon');items.give('giay-bam');
-   Object.assign(items.S8.equip,{vot:'vot-carbon',giay:'giay-bam',pk:['vo-song','bang-song'],kinh:'kinh-song'});
+   Object.assign(items.S8.equip,{vot:'vot-carbon',giay:'giay-bam',pk:['vo-basic','bang-basic'],kinh:'kinh-basic'});
    await sim({...o,steps:1});
    const pair=[];
    for(const fair of [true,false]){

@@ -4567,7 +4567,8 @@ if(/[?&]do=1/.test(location.search))import('./do-may.js').then(m=>m.batDau(windo
 // ================= ĐỢT 2 · BƯỚC 8: VẬT PHẨM, SAO, TỦ ĐỒ ==========// Danh mục là bảng dữ liệu: thêm món chỉ cần thêm một dòng. t: vot | bong | pk (phụ kiện). st: chỉ số cộng (0.05 = +5%).
 // Món tăng chỉ số chỉ nhận bằng sao hoặc mốc; xu (đợt 3) chỉ mua đồ trang trí.
 const kits8=[
- {id:'song',name:'Sóng',col:'#13c9bb',edge:'#226bb4',price:0},
+ {id:'basic',name:'Basic',col:'#f6f8fc',edge:'#203452',price:0},
+ {id:'song',name:'Sóng',col:'#13c9bb',edge:'#226bb4',price:15},
  {id:'sao',name:'Sao',col:'#ff9825',edge:'#aa3b22',price:15},
  {id:'set',name:'Sét',col:'#9663ee',edge:'#40228e',price:15},
  {id:'lua',name:'Lửa',col:'#ff6246',edge:'#9a174e',price:15}
@@ -4579,6 +4580,7 @@ const kitItems=kits8.flatMap(({id,name,col,price})=>[
 ].map(i=>({...i,price,kit:name})));
 const ITEMS=[
  ...kitItems,
+ {id:'giay-basic',t:'giay',name:'Giày Basic',st:{speed:1},price:0,col:'#f2f4fa',desc:'Giày có sẵn'},
  {id:'vot-go',t:'vot',name:'Vợt gỗ Classic',st:{},price:0,col:'#d8b27a',pat:'wood',desc:'Vợt có sẵn'},
  {id:'vot-song',t:'vot',name:'Vợt Sóng Biển',st:{power:1},price:15,col:'#38bdf8',pat:'wave'},
  {id:'vot-carbon',t:'vot',name:'Vợt carbon',st:{power:2},price:20,col:'#334155',pat:'weave'},
@@ -4597,7 +4599,13 @@ const TABS8=[['mau','Ngoại hình'],['do','Vật phẩm'],['loi','Lối chơi']
 const IT=id=>ITEMS.find(x=>x.id===id),owned=id=>{const i=IT(id);return !!i&&(i.price===0||items.includes(id))};
 // Dữ liệu cũ lưu phụ kiện theo thứ tự bấm. Giữ mã sở hữu, cố định băng tay ở vị trí 0 và vớ ở vị trí 1.
 function normalizeEquipment(e){
- const legacy=(Array.isArray(e.pk)?e.pk:[]).map(id=>id==='dai-chan'?'vo-song':id);
+ const replaceFree=id=>{
+  if(id==='dai-chan')return 'vo-basic';
+  if(IT(id)?.kit==='Sóng'&&!owned(id))return id.replace('-song','-basic');
+  return id
+ };
+ const legacy=(Array.isArray(e.pk)?e.pk:[]).map(replaceFree);
+ e.kinh=replaceFree(e.kinh);
  for(const t of ['giay','ao','bong','kinh']){
   if(IT(e[t])?.t!==t)e[t]=legacy.find(id=>IT(id)?.t===t)||null
  }
@@ -4717,7 +4725,7 @@ function dress(c,ids){
  }}
 // ---- giao diện Tủ đồ (vẽ lại theo bản thiết kế Gemini 12/12) ----
 const NAVY='#1d1f33';
-const IMG8=new Set(['vot-go','vot-song','vot-huong','vot-sam','vot-carbon','vot-nham','vot-vang','bong-sang','giay-bam','bang-tran','bang-tay','ao-doi']);
+const IMG8=new Set(['giay-basic','vot-go','vot-song','vot-huong','vot-sam','vot-carbon','vot-nham','vot-vang','bong-sang','giay-bam','bang-tran','bang-tay','ao-doi']);
 const itemSrc=i=>'items/'+(i.art||i.id)+(i.kit||IMG8.has(i.id)&&!i.art?'.png':'.svg');
 
 document.head.insertAdjacentHTML('beforeend',`<style>
@@ -4904,7 +4912,8 @@ function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W
  if(!L.tex){L.tex=new THREE.CanvasTexture(L.cv);const m0=c.meshes[0].userData.pbr.map;L.tex.flipY=m0.flipY;L.tex.colorSpace=m0.colorSpace;L.tex.wrapS=m0.wrapS;L.tex.wrapT=m0.wrapT;L.tex.anisotropy=4;
   for(const o2 of c.meshes){if(o2===lDau(c))continue;o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
  L.tex.needsUpdate=true}
-function lookFor(A){if(A===P)return looks[A.C.key]||null;if(T2.playing){const p=PALS[rnd(PALS.length)];return{shirt:p.c[0],bottom:p.c[1],shoes:p.c[2]}}return null}
+function basicShoes(look){return S8.equip.giay==='giay-basic'?{giay:'giay-basic',...look}:look}
+function lookFor(A){if(A===P)return S8.equip.giay==='giay-basic'?{...looks[A.C.key],shoes:IT('giay-basic').col}:looks[A.C.key]||null;if(T2.playing){const p=PALS[rnd(PALS.length)];return{shirt:p.c[0],bottom:p.c[1],shoes:p.c[2]}}return null}
 {const f=applyItems;applyItems=function(A){f(A);const lk=lookFor(A);if(lk||A.C.look8)applyLook8(A.C,lk)}}
 // ---- thẻ Lối chơi trong Tủ đồ (Ngày 4): chọn phong cách chơi + lõi vợt, xem trước thay đổi rồi mới lưu ----
 // Số liệu lấy thẳng từ packages/shared/src/playstyle.ts (PLAYSTYLES, PADDLE_MODELS, buildShift), không chép lại ở đây.
@@ -7064,7 +7073,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  lkVe=()=>{
   if(S8.tab==='mau')return;
   const key=pick.me,owner=walUid(),con=()=>!$('locker').hidden&&S8.tab!=='mau'&&pick.me===key&&owner===walUid();
-  const ve=()=>import('./portrait-205.mjs').then(m=>{if(con())m.portrait($('lkArt'),key,kho?.active(key)||{},looks[key]||{})}).catch(()=>{});
+  const ve=()=>import('./portrait-205.mjs').then(m=>{if(con())m.portrait($('lkArt'),key,basicShoes(kho?.active(key)||{}),looks[key]||{})}).catch(()=>{});
   ve();
   if(owner){
    const before=trails().map(i=>i.id).join();
@@ -7080,12 +7089,12 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   const panel=document.createElement('section');
   const hero=$('locker').querySelector('.lk-hero');
   const art=$('lkArt');
-  import('./portrait-205.mjs').then(m=>{if(panel.isConnected&&!panel.querySelector('.wd-grid'))m.portrait(art,key,kho?.active(key)||{},looks[key])});
+  import('./portrait-205.mjs').then(m=>{if(panel.isConnected&&!panel.querySelector('.wd-grid'))m.portrait(art,key,basicShoes(kho?.active(key)||{}),looks[key])});
   box.prepend(panel);
   const fail=()=>{panel.textContent='Chưa mở được phần Ngoại hình. ';const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>renderLocker();panel.append(b)};
   Promise.all([loadWardrobe(),import('./wardrobe-ui.mjs')]).then(([w,ui])=>{
    if(focusKit){ui.focusItem(focusKit);focusKit=null}
-   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:lkOVatPham,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),
+   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:lkOVatPham,previewLook:basicShoes,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),
     // Màu áo quần đã phối từ trước (phần phối màu bỏ 23/12) vẫn giữ; đây là đường về màu gốc.
     datMau:l=>{if(l)looks[key]=l;else delete looks[key];LS.set('pik_looks',looks)},
     active:()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid(),
@@ -7164,7 +7173,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
      if(A.C===c&&owner===walUid())fx.set(show);
     }
     dresser??=(await import('./cosmetics-3d.mjs')).createDresser({grad,base:M,heights:Object.fromEntries(Object.entries(CH).map(([k,v])=>[k,v.h])),
-     look:{prep:lookPrep,repaint:c=>applyLook8(c,c===P.C?looks[c.key]||null:null)}});
+     look:{prep:lookPrep,repaint:c=>applyLook8(c,c===P.C?lookFor(P):null)}});
     if(A.C===c&&owner===walUid()){worn=rest;dresser.dress(c,rest)}
    };
    delete rest.tui; // Túi chỉ dùng trên ảnh thử.

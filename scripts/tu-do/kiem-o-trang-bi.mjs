@@ -28,7 +28,10 @@ try {
   await hero.locator('[data-f=o-bong]').click();
   await page.locator('.wd-grid [data-id=vet-sao]').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).bong),'vet-sao');
-  const slots=['bang-song','vo-song'];
+  await hero.locator('[data-f=o-giay]').click();
+  await page.locator('.wd-grid [data-id=giay-basic]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).giay),'giay-basic');
+  const slots=['bang-basic','vo-basic'];
   for(const k of [0,1]){
     await hero.locator('[data-f=o-'+['tay','vo'][k]+']').click();
     assert.equal(await page.locator('.wd-grid [data-id=bang-tay]').count(),0);
@@ -39,15 +42,18 @@ try {
   assert.equal(await page.locator('.wd-grid [data-id=vet-sao]').count(),0);
   assert.match(await hero.locator('[data-f=o-bong]').getAttribute('title'),/Vệt bóng Sao/);
   await hero.locator('[data-f=o-kinh]').click();
-  await page.locator('.wd-grid [data-id=kinh-song]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-song');
+  await page.locator('.wd-grid [data-id=kinh-basic]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
   await page.locator('[data-f=loai8]').selectOption('all');
+  assert.equal(await page.locator('.wd-grid [data-id$="-song"]').count(),0);
+  assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),100);
   await hero.locator('img').evaluateAll(a=>Promise.all(a.map(i=>i.decode())));
   if(process.argv[2])await page.screenshot({path:process.argv[2]});
   await page.locator('#lkToShop').click();
   const shop=page.frameLocator('#shopPreview');
-  await shop.locator('[data-id=bang-sao]').waitFor();
-  for(const kit of ['sao','set','lua'])for(const part of ['bang','vo','kinh']){
+  await shop.locator('[data-id=bang-song]').waitFor();
+  assert.equal(await shop.locator('#grid [data-id$="-basic"]').count(),0);
+  for(const kit of ['song','sao','set','lua'])for(const part of ['bang','vo','kinh']){
    const item=shop.locator('[data-id='+part+'-'+kit+']');
    await item.locator('img').evaluate(i=>i.decode());
   }
@@ -56,7 +62,7 @@ try {
     assert.equal(await shop.locator('#gearArt img').count(),0);
   for(const width of [320,390,430,768,1366,390]){
     await page.setViewportSize({width,height:width===1366?920:844});
-    const rows=await shop.locator('#grid .item').evaluateAll(cards=>cards.slice(0,9).map(card=>{
+    const rows=await shop.locator('#grid .item').evaluateAll(cards=>cards.slice(0,12).map(card=>{
       const art=card.querySelector('.art').getBoundingClientRect();
       const range=document.createRange();
       range.selectNodeContents(card.querySelector('.art').nextSibling);
@@ -87,25 +93,37 @@ try {
   await shop.locator('#locker').click();
   await hero.locator('[data-f=o-tay]').click();
   await page.locator('.wd-grid [data-id=bang-tay]').click();
-  assert.deepEqual(await pk(),['bang-tay','vo-song']);
-  await page.locator('[data-kit=song]').click();
+  assert.deepEqual(await pk(),['bang-tay','vo-basic']);
+  await page.locator('[data-kit=basic]').click();
   assert.deepEqual(await pk(),slots);
   await page.locator('#lkToShop').click();
   for(const part of ['bang','vo','kinh']){
-    const item=shop.locator('[data-id='+part+'-sao]');
+    const item=shop.locator('[data-id='+part+'-song]');
     await item.click();
     await shop.locator('#buyBtn').click();
     await shop.locator('#confirmYes').click();
     await item.waitFor({state:'detached'});
   }
   await shop.locator('#locker').click();
-  await page.locator('[data-kit=sao]').click();
-  assert.deepEqual(await pk(),['bang-sao','vo-sao']);
+  await page.locator('[data-kit=song]').click();
+  assert.deepEqual(await pk(),['bang-song','vo-song']);
   await hero.locator('[data-f=o-kinh]').click();
-  await page.locator('[data-id=kinh-song]').click();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-song');
-  assert.deepEqual(await pk(),['bang-sao','vo-sao']);
+  await page.locator('[data-id=kinh-basic]').click();
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).kinh),'kinh-basic');
+  assert.deepEqual(await pk(),['bang-song','vo-song']);
   assert.equal(await page.evaluate(()=>window.__pik.items.wallet()),40);
   console.log('Mua lẻ, mặc bộ, phối kính riêng OK');
   assert.deepEqual(errs, []);
+  // Bộ Sóng miễn phí của phiên bản cũ đổi sang Basic, không đổi đồ đã mua.
+  const old=await openGame(env,fakeServer(),{uid:null,seed:{
+    pik_equip:{vot:'vot-go',giay:'giay-bam',pk:['bang-song','vo-song'],kinh:'kinh-song',bong:'vet-sao'},
+    pik_items:['giay-bam','vo-song']
+  }});
+  const eq=await old.page.evaluate(()=>window.__pik.items.S8.equip);
+  assert.deepEqual(eq.pk,['bang-basic','vo-song']);
+  assert.equal(eq.kinh,'kinh-basic');
+  assert.equal(eq.giay,'giay-bam');
+  assert.equal(eq.bong,'vet-sao');
+  assert.deepEqual(old.errs,[]);
+  console.log('Giữ đúng món đã mua khi đổi từ Sóng sang Basic');
 } finally { await env.close(); }

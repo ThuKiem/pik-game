@@ -43,7 +43,7 @@ export function renderWardrobe(panel, ctx) {
     const on = w.active(key), saved = w.wearing(key);
     delete on.vet;delete saved.vet;ctx.refreshSlots?.();
     const scroller=panel.closest('#lkGrid'),top=scroller?.scrollTop||0;
-    if(ctx.art)portrait(ctx.art,key,on,ctx.colors);
+    if(ctx.art)portrait(ctx.art,key,ctx.previewLook?.(on)??on,ctx.colors);
     const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);
     const note = mk('div', 'wd-note err', msg); note.setAttribute('role', 'alert');
     drawBar(on, saved);
