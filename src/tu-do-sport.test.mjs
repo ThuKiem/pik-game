@@ -26,7 +26,8 @@ test('2. Cô lập phạm vi CSS trong sport-ui.css: không ghi đè toàn cục
 test('3. Hồi quy Tủ đồ Sport: đủ class sp-sub/sp-sheet/sp-toast, định dạng Sao và đồng bộ tên menu mới', () => {
   assert.ok(HTML.includes('<section class="scr sp-sub" id="locker" hidden>'), '#locker phải gắn class sp-sub');
   const sheets = HTML.match(/className='lk-sheet sp-sheet'/g) || [];
-  assert.equal(sheets.length, 2, 'Cả 2 hộp thoại .lk-sheet (giải thích, vật phẩm) đều phải gắn sp-sheet');
+  assert.equal(sheets.length, 1, 'Tủ đồ chỉ còn hộp giải thích, xác nhận đổi Sao nằm ở Cửa hàng');
+  assert.ok(!HTML.includes('function muaItem('));
   assert.ok(HTML.includes("d.className='toast8 sp-toast'"), 'toast8 phải gắn sp-toast');
   assert.ok(HTML.includes("'<span class=\"st\">★</span> '+formatStars(wallet)"), '#lkWal phải định dạng số Sao qua formatStars');
   assert.ok(HTML.includes('Kiếm sao: Học viện, Thử thách, thắng máy'), 'Hộp giải thích #lkInfo phải dùng tên Học viện & Thử thách');

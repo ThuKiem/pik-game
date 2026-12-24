@@ -4976,6 +4976,7 @@ function drawPreview8(c,key,cv,angle){
  pane.drawModel=(canvas,angle)=>{if(model&&!pane.hidden)drawPreview8(model,pick.me,canvas,angle)};
  pane.closeShop=()=>{if(!pane.hidden)goBack(from)};
  pane.shopApi={
+  gearBalance:()=>wallet,
   gear:()=>ITEMS.filter(i=>!owned(i.id)).map(i=>({...i,gear:true,group:LOAI8.find(([k])=>k===i.t)[1],src:'../'+itemSrc(i)})),
   buyGear:async id=>{
    const i=IT(id);

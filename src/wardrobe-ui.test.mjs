@@ -10,7 +10,7 @@ const exp = { allowed: false, label: 'Hết hạn' }, none = { allowed: false, l
 test('Bộ lọc Tủ đồ: mỗi trạng thái vào đúng nhóm', () => {
   assert.deepEqual([own, rent, soon, exp, none].map(kindOf), ['own', 'rent', 'rent', 'exp', 'none']);
   const hit = f => [own, rent, soon, exp, none].map(s => matches(f, s, s === rent) ? 1 : 0).join('');
-  assert.deepEqual(STATES.map(([k]) => [k, hit(k)]), [['all', '11111'], ['on', '01000'], ['rent', '01100'], ['soon', '00100'], ['own', '10000'], ['exp', '00010'], ['none', '00001']]);
+  assert.deepEqual(STATES.map(([k]) => [k, hit(k)]), [['all', '11100'], ['on', '01000'], ['rent', '01100'], ['soon', '00100'], ['own', '10000']]);
 });
 test('Tìm không dấu, kể cả chữ Đ', () => {
   assert.equal(plain('  Vợt Lá dừa '), 'vot la dua');

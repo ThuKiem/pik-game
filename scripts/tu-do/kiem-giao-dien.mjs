@@ -56,7 +56,7 @@ async function chucNang() {
   // Giữ bộ lọc khi sang Tủ đồ rồi quay lại
   await f.locator('#kindSel').selectOption('Giày'); await openLocker(page, f);
   await page.locator('.wd [data-f=slot]').selectOption('all');
-  R.check('thẻ Ngoại hình 26 món, bỏ nhóm đầu', await page.locator('.wd-grid button[data-id]').count() === 26,[errs,await page.locator('.wd-grid').innerText()]);
+  R.check('Ngoại hình chỉ hiện hai món vĩnh viễn và hai món còn hạn', await page.locator('.wd-grid button[data-id]').count() === 4,[errs,await page.locator('.wd-grid').innerText()]);
   await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);
@@ -74,7 +74,7 @@ async function chucNang() {
   await page.locator('.wd-set button', { hasText: 'Mặc bộ này' }).click(); R.check('mặc lại bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && (await saved(page)).giay === 'giay-trang-tinh');
   await page.screenshot({ path: join(dir, 'tu-do-bo-da-luu.png') });
   // Trạng thái
-  await page.locator('.wd [data-f=state]').selectOption('exp'); R.check('lọc hết hạn', await page.locator('.wd-grid button[data-id]').count() === 1 && /Hết hạn/.test(await it('pock').innerText()));
+  R.check('ẩn món hết hạn và chưa có', await it('pock').count() === 0 && await it('vot-song-dien').count() === 0);
   await page.locator('.wd [data-f=state]').selectOption('soon'); R.check('lọc sắp hết hạn trong Tủ đồ', await it('giay-de-neon').count() === 1 && await page.locator('.wd-grid button[data-id]').count() === 1);
   await page.locator('.wd [data-f=state]').selectOption('all');
   await page.locator('.wd-grid button').first().focus(); await page.keyboard.press('ArrowDown');
@@ -82,13 +82,10 @@ async function chucNang() {
   // Tải lại trang: lựa chọn còn
   await page.reload(); await page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick);
   R.check('tải lại trang vẫn còn đồ và bộ đã lưu', (await saved(page)).vot === 'vot-la-dua' && await page.evaluate(() => JSON.parse(localStorage.getItem('pik_equip')).cosmetics.sets.moon[0].name) === 'Đi biển');
-  // Món chưa có: từ Tủ đồ sang đúng món ở Cửa hàng
-  f = await openShop(page); await openLocker(page, f); await page.locator('.wd [data-f=slot]').selectOption('all'); await it('vot-song-dien').click(); R.check('thử tại chỗ, không ghi thiết bị',await it('vot-song-dien').evaluate(e=>e.classList.contains('trying')) && (await saved(page)).vot==='vot-la-dua');
-  const bar = await page.locator('.wd-bar').innerText(); R.check('đang thử thì thấy tên, giá và nút thuê dưới nhân vật', /Đang thử Vợt Sóng điện/.test(bar) && /★\s\d+ \/ 7\sngày/.test(bar) && await page.locator('.wd-bar [data-f=rent]').isVisible(), bar);
-  const mau = id => it(id).evaluate(e => getComputedStyle(e).borderTopColor + getComputedStyle(e).borderTopStyle); R.check('đang dùng và đang thử khác viền', await mau('vot-la-dua') !== await mau('vot-song-dien'));
-  await page.locator('.wd-bar [data-f=reset]').click(); R.check('Bỏ thử về món đang mặc', !await page.locator('.wd-grid .trying').count() && (await saved(page)).vot === 'vot-la-dua');
-  await it('vot-song-dien').click(); await page.locator('.wd-bar [data-f=rent]').click(); f = page.frameLocator('#shopPreview');
-  await f.locator('#grid .item[aria-pressed=true]').waitFor(); R.check('món chưa có mở đúng món ở Cửa hàng', await f.locator('#grid .item[aria-pressed=true]').getAttribute('data-id') === 'vot-song-dien');
+  // Món chưa có chỉ thử trong Cửa hàng
+  f = await openShop(page); await f.locator('#kindSel').selectOption('Vợt');
+  await f.locator('[data-id=vot-song-dien]').click();
+  R.check('thử vợt ở Cửa hàng không đổi vợt đang mặc', (await saved(page)).vot==='vot-la-dua' && (await f.locator('#info').innerText()).includes('Đấu máy'));
   // Lỗi mạng
   await openLocker(page, f); srv.down = true; await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview');
   await f.locator('#status button', { hasText: 'Tải lại' }).waitFor({ timeout: 20000 }); R.check('Cửa hàng mất mạng có nút Tải lại, khóa mua, không hiện ví 0 Sao', await f.locator('#buyBtn').isDisabled() && !/0/.test(await f.locator('#bal').innerText())); await page.screenshot({ path: join(dir, 'cua-hang-mat-mang.png') });
