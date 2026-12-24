@@ -60,13 +60,24 @@ export const oArt = id => imgArt('items/o/' + id + '.webp'); // hình trong ô b
 export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img'); i.src = src; i.alt = ''; i.draggable = false; a.append(i); return a; }
 
 // Hai hàng ô đồ hai bên nhân vật (Trung 23/12: giữ như cũ, theo ảnh và nền mới). Mỗi hàng bốn ô.
-// o = { ten, mon, art, f, chon: đang lọc loại này, xem: đang thử, bam }. Không có art là ô trống.
+// o = { ten, mon, art, f, chon: đang lọc loại này, xem: đang thử, bam, thao }. Không có art là ô trống.
+// Kích đúp ô (hoặc phím Delete) để tháo món đang mang (Trung 25/12). Lần bấm đầu đã vẽ lại hàng ô nên không dùng được dblclick của trình duyệt: tự đo hai lần bấm vào cùng một ô.
+const KICH_DUP = 400;
+let bamTruoc = { f: '', luc: -1e4 };
+// Bấm chỗ khác xen giữa thì hai lần bấm vào ô không còn là kích đúp.
+globalThis.document?.addEventListener?.('click', e => { if (!e.target.closest?.('.lk-o')) bamTruoc = { f: '', luc: -1e4 }; }, true);
 export function fillSlots(hero, list) {
   let cot = hero.querySelectorAll('.lk-o');
   if (cot.length < 2) { cot.forEach(e => e.remove()); cot = ['trai', 'phai'].map(k => { const e = mk('div', 'lk-o ' + k); e.setAttribute('role', 'group'); e.setAttribute('aria-label', k === 'trai' ? 'Đồ đang dùng, hàng trái' : 'Đồ đang dùng, hàng phải'); hero.append(e); return e; }); }
   const nut = o => {
-    const b = btn('', o.bam, [o.art ? '' : 'trong', o.xem && 'trying', o.chon && 'chon'].filter(Boolean).join(' '));
-    b.dataset.f = 'o-' + o.f; b.title = o.mon ? o.ten + ': ' + o.mon : o.ten; b.setAttribute('aria-label', o.ten + ': ' + (o.mon || 'chưa chọn'));
+    const bam = e => {
+      const dup = o.thao && bamTruoc.f === o.f && e.timeStamp - bamTruoc.luc <= KICH_DUP;
+      bamTruoc = dup ? { f: '', luc: -1e4 } : { f: o.f, luc: e.timeStamp };
+      (dup ? o.thao : o.bam)();
+    };
+    const b = btn('', bam, [o.art ? '' : 'trong', o.xem && 'trying', o.chon && 'chon'].filter(Boolean).join(' '));
+    b.dataset.f = 'o-' + o.f; b.title = o.mon ? o.ten + ': ' + o.mon : o.ten; b.setAttribute('aria-label', o.ten + ': ' + (o.mon || 'chưa chọn') + (o.thao ? ', kích đúp để tháo' : ''));
+    if (o.thao) { b.title += ' (kích đúp để tháo)'; b.onkeydown = e => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); o.thao(); } }; }
     b.append(o.art || mk('span', 'wd-art cong'), mk('span', 'ten', o.ten)); return b;
   };
   const giu = hero.contains(document.activeElement) && document.activeElement.dataset.f;

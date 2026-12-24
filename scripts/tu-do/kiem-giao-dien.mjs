@@ -75,7 +75,7 @@ async function chucNang() {
   await page.locator('.wd-bar [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).giay);
   await it('giay-trang-tinh').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
   await it('bo-cipu').click();
-  const oAo=()=>page.locator('#locker [data-f=o-ao]').getAttribute('title');
+  const oAo=()=>page.locator('#locker [data-f=o-ao]').getAttribute('title').then(t=>t.replace(' (kích đúp để tháo)',''));
   R.check('ô Áo đổi theo bộ vừa mặc',await oAo()==='Áo quần: Bộ Cipu',await oAo());
   R.check('Bộ Basic không được đánh dấu khi mặc bộ khác',await it('bo-basic').getAttribute('aria-pressed')==='false');
   await it('bo-basic').click();

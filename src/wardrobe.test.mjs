@@ -28,7 +28,7 @@ test('23 bộ (6 thường, 4 theo mùa, 13 World Tour) × 9 nhân vật, chỉ 
  assert.equal(await w.match('su'),null);
  assert.equal(w.selected('moon'),outfits.at(-1).id);
  assert.equal(state.eq.ao,'ao-doi');assert.deepEqual(state.eq.pk,['band']);
- assert.equal(state.saved,22*9+1);
+ assert.equal(state.saved,23*9+1);
 });
 test('Thuê dùng giờ máy chủ, hết hạn, gia hạn và mua đứt',async()=>{
  const {w,state}=fixture();

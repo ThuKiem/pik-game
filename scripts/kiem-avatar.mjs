@@ -2,6 +2,7 @@
 // - 320, 360, 412 px và màn ngang: không tràn ngang, nút Lưu luôn thấy, vùng chạm từ 44 px (hàng thẻ và bảng màu từ 40 px bề ngang).
 // - Ngẫu nhiên giữ phần đã khóa, hoàn tác nhiều bước, chọn mẫu kèm hoặc không kèm tóc, mắt, miệng.
 // - Lưu của khách còn sau khi tải lại. Ví Sao và tiến độ không đổi. Không lỗi trang.
+// - Sảnh: đăng nhập và có hình đại diện thì luôn hiện hình đó khi đổi nhân vật, tải lại; khách và tài khoản chưa có hình vẫn theo nhân vật.
 // - Thời gian mở và đổi thẻ khi CPU chậm 6 lần.
 // Chạy: node scripts/kiem-avatar.mjs [thư mục ảnh]  (CHROME=<đường dẫn Chrome>, PLAYWRIGHT=<thư mục gói playwright>)
 import { createServer } from 'node:http';
@@ -80,6 +81,51 @@ for (const [w, h] of [[360, 740], [320, 568], [412, 915], [740, 360]]) {
   }
   check(`${tag}: không lỗi trang`, !errs.length, errs);
   await ctx.close();
+}
+// Sảnh: phiên đăng nhập giả trong máy, mọi lời gọi máy chủ bị chặn nên không đụng dữ liệu thật.
+{
+  const MA = 'v1-f05-s1-h17-c3-e05-m05-a13-t4-b5';
+  for (const [ten, dangNhap, ma] of [['tài khoản có hình', true, MA], ['tài khoản chưa có hình', true, ''], ['khách có hình', false, MA], ['khách chưa có hình', false, '']]) {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage(), errs = []; page.on('pageerror', (e) => errs.push(e.message));
+    await page.route((u) => u.hostname !== 'localhost', (r) => r.abort());
+    await page.addInitScript(([dangNhap, ma]) => {
+      if (localStorage.getItem('pik3d')) return;
+      localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, learned: true, me: 'moon', ...(ma ? { avatar: ma, avatarAt: 1 } : {}) }));
+      if (dangNhap) { localStorage.setItem('pik_acc', JSON.stringify({ at: 'x', rt: 'x', exp: 4e9, uid: 'u-thu', email: 'thu@pik.test', prov: 'email', meta: {} })); localStorage.setItem('pik_luu_cua', JSON.stringify('u-thu')); }
+    }, [dangNhap, ma]);
+    const mo = async () => { await page.goto(`http://localhost:${srv.address().port}/index.html`); await page.waitForFunction(() => window.PikAvatar && document.querySelector('#pcRoster button') && document.getElementById('hMeImg').src, null, { timeout: 120000 }); };
+    const hinh = () => page.evaluate((ma) => { const s = document.getElementById('hMeImg').getAttribute('src'); return ma && s === PikAvatar.image(ma) ? 'avatar' : s; }, ma);
+    const giu = dangNhap && !!ma;
+    await mo(); const h = [await hinh()];
+    if (OUT) await page.screenshot({ path: join(OUT, `sanh-${dangNhap ? 'tk' : 'khach'}-${ma ? 'co' : 'chua'}-1.png`) });
+    for (let i = 0; i < 3; i++) { await page.evaluate(() => document.getElementById('hNextCh').click()); h.push(await hinh()); }
+    await page.waitForTimeout(700); if (OUT) await page.screenshot({ path: join(OUT, `sanh-${dangNhap ? 'tk' : 'khach'}-${ma ? 'co' : 'chua'}-2.png`) });
+    await mo(); h.push(await hinh());
+    check(`sảnh, ${ten}`, giu ? h.every((x) => x === 'avatar') : !h.includes('avatar') && new Set(h.slice(0, 4)).size === 4 && h[4] === h[3], h.map((x) => String(x).slice(0, 40)));
+    { // các màn khác: hình đối đầu, bảng đấu, bảng tỉ số trong trận, màn kết quả
+      const xem = (sel) => page.evaluate(([sel, ma]) => { const e = document.querySelector(sel), s = e && e.getAttribute('src'); return ma && s === PikAvatar.image(ma) ? 'avatar' : s; }, [sel, ma]);
+      const chup = async (n) => { if (OUT) { await page.waitForTimeout(500); await page.screenshot({ path: join(OUT, `man-${dangNhap ? 'tk' : 'khach'}-${ma ? 'co' : 'chua'}-${n}.png`) }); } };
+      const bam = (id) => page.evaluate((id) => document.getElementById(id).click(), id), r = {};
+      await bam('bVsAI'); r.doiDau = await xem('#vsMe'); r.mayDoiDau = await xem('#vsAi'); await chup('doi-dau');
+      await mo(); await bam('bTour'); await page.waitForSelector('#tour .gr.you img'); r.giaiDau = await xem('#tour .gr.you img'); r.nguoiKhac = await xem('#tour .gr:not(.you) img'); await chup('giai-dau');
+      await mo(); await bam('bQuick'); await page.waitForFunction(() => !document.getElementById('hud').hidden && document.querySelector('#hud .hav'), null, { timeout: 180000 }); await page.waitForTimeout(3000);
+      r.trongTran = await xem('#hud .hud-faces .hav'); r.mayTrongTran = await page.evaluate(() => [...document.querySelectorAll('#hud .hud-faces')].at(-1).querySelector('img').getAttribute('src')); await chup('trong-tran');
+      await page.evaluate(() => { __pik.score([11, 8]); __pik.showOver(0); }); r.ketQua = await xem('#oMe'); r.mayKetQua = await xem('#oAi'); await chup('ket-qua');
+      const cua = ['doiDau', 'giaiDau', 'trongTran', 'ketQua'], may = ['mayDoiDau', 'nguoiKhac', 'mayTrongTran', 'mayKetQua'];
+      // khách có hình: như trước, chỉ màn kết quả hiện hình đã tạo
+      check(`mọi màn, ${ten}`, cua.every((k) => (giu || (ma && k === 'ketQua')) ? r[k] === 'avatar' : /^av\//.test(r[k])) && may.every((k) => /^av\//.test(r[k])), Object.fromEntries(Object.entries(r).map(([k, v]) => [k, String(v).slice(0, 30)])));
+      await mo();
+    }
+    if (giu) { // tạo hình mới rồi quay ra: sảnh đổi theo ngay
+      await page.evaluate(() => document.getElementById('hAcc').click()); await page.waitForSelector('.pa-edit:not([disabled])'); await page.click('.pa-edit');
+      await page.click('.pik-editor nav button:nth-child(2)'); await page.click('.pa-grid button:nth-child(2)'); await page.click('.pik-editor footer button');
+      const moi = await saved(page); await page.evaluate(() => document.getElementById('accBk').click());
+      await page.waitForFunction(() => !document.getElementById('home').hidden, null, { timeout: 5000 });
+      check('sảnh đổi ngay sau khi sửa hình', moi !== ma && await page.evaluate((m) => document.getElementById('hMeImg').getAttribute('src') === PikAvatar.image(m), moi), moi);
+    }
+    check(`sảnh, ${ten}: không lỗi trang`, !errs.length, errs); await ctx.close();
+  }
 }
 await browser.close(); srv.close();
 console.log(JSON.stringify(out, null, 1)); console.log(fail ? `KHÔNG ĐẠT ${fail}` : 'ĐẠT HẾT'); process.exit(fail ? 1 : 0);

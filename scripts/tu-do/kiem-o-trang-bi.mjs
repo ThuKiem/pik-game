@@ -47,7 +47,7 @@ try {
   assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
   // Ô Áo quần hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
   const oAo=hero.locator('[data-f=o-ao]');
-  assert.equal(await oAo.getAttribute('title'),'Áo quần: Bộ Basic');
+  assert.match(await oAo.getAttribute('title'),/^Áo quần: Bộ Basic/);
   await oAo.click();
   await page.locator('.wd [data-f=slot]').waitFor();
   assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'bo');

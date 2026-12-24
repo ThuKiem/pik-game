@@ -18,6 +18,17 @@ const HTML = fs.readFileSync(new URL('../site/index.html', import.meta.url), 'ut
 const BASE_CSS = fs.readFileSync(new URL('../site/sport-ui.css', import.meta.url), 'utf8');
 const CSS = BASE_CSS + '\n' + fs.readFileSync(new URL('../site/sanh-sport.css', import.meta.url), 'utf8');
 
+test('Hình ở sảnh: đăng nhập và có hình đại diện thì giữ hình đó khi đổi nhân vật, khách vẫn theo nhân vật', () => {
+  const ma = 'v1-f03-s2-h03-c1-e03-m03-a00-t1-b1', acc = { uid: 'u1', email: 'tu@pik.test' };
+  for (const charKey of ['moon', 'ian', 'lan']) {
+    assert.equal(homeTopModel({ acc, charKey, avatarCode: ma }).avatarCode, ma);
+    assert.equal(homeTopModel({ acc: null, charKey, avatarCode: ma }).avatarCode, '');
+    assert.equal(homeTopModel({ acc: null, charKey, avatarCode: ma }).avatarKey, charKey);
+    assert.equal(homeTopModel({ acc, charKey }).avatarCode, '');
+    assert.equal(homeTopModel({ acc, charKey }).avatarKey, charKey);
+  }
+});
+
 test('1. Thanh trên: phân tách tên người chơi với nhân vật, khách thấy lối đăng nhập, định dạng 1.250 Sao', () => {
   const guest = homeTopModel({ prefsName: '', acc: null, charKey: 'moon', wallet: 0, pend: 0 });
   assert.equal(guest.displayName, 'Khách');
