@@ -1550,6 +1550,13 @@ for(const s of['Left','Right'])MAP.push([s+'Shoulder',s+'Arm',s+'ForeArm'],[s+'E
 // ---------- anime characters (Tripo GLB, Mixamo rig) ----------
 const loader=new GLTFLoader();
 // đầu rời (.glb, chất liệu tên 'dau'): xương toc0..n cho tóc đung đưa, mi0/mi1 cho mí mắt. Các xương này nằm ngoài C.order nên đấu mạng vẫn khớp số xương.
+// Răng, lưỡi trong miệng của Hân và Hưng lỡ đi theo xương tóc mái: tóc đung đưa là chúng lòi ra thành vệt đen quanh miệng. Trả các điểm đó về xương đầu.
+function miengVeDau(m){
+ const g=m.geometry,P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,b=m.skeleton?.bones;if(!g.attributes._vien||!b)return;
+ const ten=b.map(x=>x.name),dau=ten.findIndex(n=>/Head$/.test(n)),mi=ten.map((n,i)=>/^mi\d/.test(n)?i:-1);if(dau<0)return;
+ let mat=9;for(let i=0;i<P.count;i++)if(mi.includes(S.getX(i)))mat=Math.min(mat,P.getY(i));
+ for(let i=0;i<P.count;i++){if(P.getY(i)>mat-.008||Math.abs(P.getX(i))>.03||P.getZ(i)<.02)continue;for(let k=0;k<4;k++)if(W.getComponent(i,k)>0&&/^toc/.test(ten[S.getComponent(i,k)])){S.setXYZW(i,dau,0,0,0);W.setXYZW(i,1,0,0,0);break}}
+}
 const isDauBone=o=>/^(toc|mi)\d+$/.test(o.name),DAU={k:190,c:15,len:.055,max:.45};
 function dauPrep(C){const toc=[],mi=[];C.model.traverse(o=>{if(isDauBone(o))(o.name[0]==='t'?toc:mi).push({b:o,q0:o.quaternion.clone(),s0:o.scale.x,x:new THREE.Vector3(),v:new THREE.Vector3(),ok:false})});return toc.length||mi.length?{toc,mi}:null}
 const _d1=new THREE.Vector3(),_d2=new THREE.Vector3(),_d3=new THREE.Vector3(),_d4=new THREE.Quaternion(),_d5=new THREE.Quaternion(),_d6=new THREE.Quaternion(),_d7=new THREE.Vector3();
@@ -1657,7 +1664,7 @@ async function buildChar(key){
   corr[t]={src:sj,CR:q.multiply(b.userData.restW)}}
  const meshes=[],outlines=[];
  model.traverse(o=>{if(o.isSkinnedMesh){meshes.push(o)}});
- for(const o of meshes){o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
+ for(const o of meshes){miengVeDau(o);o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
   o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
   const ol=new THREE.SkinnedMesh(o.geometry,o.geometry.attributes._vien?outlineDau:outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}

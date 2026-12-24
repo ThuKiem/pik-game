@@ -21,8 +21,10 @@ export function shoot(page, views, { w = 300, h = 300, who = 'P', rest = false }
     for (const v of views) {
       const face=A.C.padG.userData.face, handle=face.parent.children.find(o=>o.isMesh);
       const c = v.part==='grip'?handle.getWorldPosition(new T.Vector3()):v.part === 'head' ? at('Head').add(new T.Vector3(0, H * .07, 0)) : v.part === 'feet' ? at('LeftFoot').add(at('RightFoot')).multiplyScalar(.5).setY(H * .05)
+        : v.part === 'torso' ? at('Hips').add(new T.Vector3(0, H * .13, 0)) : A.C.B[v.part] ? at(v.part)
         : v.part === 'pad' ? A.C.padG.userData.face.getWorldPosition(new T.Vector3()) : A.holder.position.clone().setY(H * .52);
-      const d = v.dist ?? { head: H * .85, feet: H * .8, pad: H * .75, body: H * 2.3 }[v.part];
+      if (v.dy) c.y += v.dy * H;
+      const d = v.dist ?? ({ head: H * .85, feet: H * .8, pad: H * .75, body: H * 2.3, torso: H * 1.05 }[v.part] ?? H * .5);
       const a = (v.yaw || 0) * Math.PI / 180 + A.holder.rotation.y;
       cam.position.set(c.x + Math.sin(a) * d, c.y + (v.up ?? .12) * d, c.z + Math.cos(a) * d); if(v.part==='pad'||v.part==='grip'){
         const normal=new T.Vector3(0,0,1).applyQuaternion(face.getWorldQuaternion(new T.Quaternion()));
