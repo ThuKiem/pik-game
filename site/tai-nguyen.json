@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 54180594,
+ "byte": 55790801,
  "so_tep": 436,
- "bam_ds": "055dc7d60b4d3a79",
+ "bam_ds": "c9aea75aea0c9ffc",
  "tep": [
   ["cai-game.js",22836,"cf298ab19d8aca21"],
   ["chi-so-do.mjs",1332,"994bfddeeff8e8c3"],
@@ -26,7 +26,7 @@
   ["sanh-sport.mjs",7506,"9c79df9136fc3473"],
   ["shop-art.mjs",3206,"5bdfb6ce05bbc411"],
   ["tu-do-chung.mjs",4468,"8d2f877e737f405e"],
-  ["wardrobe-ui.mjs",10108,"4f7c1258f000c3e2"],
+  ["wardrobe-ui.mjs",11042,"9ba6f5f203ce35f5"],
   ["wardrobe.mjs",9433,"36855a02a11b4167"],
   ["world-tour-app.mjs",1042,"79ac72a5e9648589"],
   ["world-tour-rewards.mjs",15600,"6a94cfeda27fe0b1"],
@@ -376,7 +376,7 @@
   ["items/bang-tran.png",24551,"3c434413bec18462"],
   ["items/bong-sang.png",38463,"dfc02f97643f4080"],
   ["items/giay-bam.png",33397,"e65bdecc5a2bf9b6"],
-  ["items/giay-basic.png",341801,"b04c85072733c3d6"],
+  ["items/giay-basic.png",1951074,"e886a59526929f0a"],
   ["items/kinh-basic.png",181464,"b49b1765b44834e9"],
   ["items/kinh-lua.png",137359,"7d9766b0c4fc7f31"],
   ["items/kinh-mat.png",19913,"71f78c92d4ca9118"],

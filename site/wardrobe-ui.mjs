@@ -5,7 +5,7 @@ import {portrait} from './portrait-205.mjs';
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
 const wearables=allItems.filter(i=>!hiddenHead(i.id)&&slotOf(i.id)!=='vet');
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
-import { mk, btn, iconBtn, fillBar, pickBox, card } from './tu-do-chung.mjs';
+import { mk, btn, iconBtn, fillBar, pickBox, card, imgArt } from './tu-do-chung.mjs';
 
 const SOON = 3; // còn từ 3 ngày trở xuống là sắp hết hạn, như Cửa hàng
 export const STATES = [
@@ -46,9 +46,11 @@ export function renderWardrobe(panel, ctx) {
     if(ctx.art)portrait(ctx.art,key,ctx.previewLook?.(on)??on,ctx.colors);
     const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);
     const note = mk('div', 'wd-note err', msg); note.setAttribute('role', 'alert');
-    drawBar(on, saved);
+    const customColors = !!(ctx.colors?.shirt || ctx.colors?.bottom);
+    const basic = !on.bo && !customColors;
+    drawBar(on, saved, basic);
     // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
-    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, on[k] ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
+    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, (on[k] || (k==='bo' && basic)) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
     const state = pickBox('state', 'Lọc theo trạng thái', STATES.map(([k, n]) => [k, k === 'all' ? 'Trạng thái' : n]), view.state, k => { view.state = k; msg = ''; draw('state'); });
 
     const sets = mk('div', 'wd-row wd-sets'), list = w.sets(key);
@@ -59,6 +61,24 @@ export function renderWardrobe(panel, ctx) {
 
     const grid = mk('div', 'wd-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-label', 'Món ngoại hình');
     const items = wearables.filter(({ id }) => (view.slot === 'all' || slotOf(id) === view.slot) && matches(view.state, w.status(id), on[slotOf(id)] === id));
+    // Bộ gốc là trạng thái mặc định của chính nhân vật, không cần quyền từ cửa hàng.
+    if (['all','bo'].includes(view.slot) && matches(view.state,{allowed:true,label:'Vĩnh viễn'},basic)) {
+      grid.append(card({
+        f:'i-bo-basic', id:'bo-basic', name:'Bộ Basic', art:imgArt('full/'+key+'.webp'),
+        cls:basic?'on':'', thuong:'Mặc định', state:basic?'✓ Đang dùng':'Có sẵn',
+        onclick:()=>{
+          if(!ctx.active() || (!saved.bo && !customColors))return;
+          if(saved.bo && !w.equip(key,null))return;
+          if(customColors){
+            const {shirt,bottom,...other}=ctx.colors;
+            ctx.colors=Object.keys(other).length?other:undefined;
+            ctx.datMau?.(ctx.colors);
+          }
+          msg='Đã mặc Bộ Basic.';bad=false;mauCu=null;
+          draw('i-bo-basic');ctx.changed?.();
+        }
+      }));
+    }
     for (const { id } of items) {
       const name = names.get(id);
       const slot = slotOf(id), st = w.status(id), kind = kindOf(st), worn = on[slot] === id;
@@ -71,8 +91,7 @@ export function renderWardrobe(panel, ctx) {
         } });
       grid.append(b);
     }
-    if (!items.length && view.slot==='all' && view.state==='all') { const e=mk('div','wd-empty','Chưa có đồ ngoại hình. ');e.append(btn('Mở Cửa hàng',ctx.openShop));grid.append(e); }
-    else if (!items.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
+    if (!grid.children.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
     gridKeys(grid); gridKeys(sets);
     panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
@@ -85,11 +104,11 @@ export function renderWardrobe(panel, ctx) {
     if (view.focus && !refocus && w.status(view.focus).allowed) panel.querySelector('.focus')?.scrollIntoView({ block: 'center' });
     if (refocus) view.focus = null;
   }
-  function drawBar(on, saved) {
-    const n = Object.keys(on).length, coMau = Object.keys(ctx.colors || {}).length > 0;
+  function drawBar(on, saved, basic) {
+    const n = Object.keys(on).length + Number(basic), coMau = Object.keys(ctx.colors || {}).length > 0;
     // Đã về mặc định mà áo quần còn màu phối từ trước thì cho về màu gốc, lui lại được.
     const datMau = (mau, ok) => () => { mauCu = mau ? null : ctx.colors; ctx.colors = mau; ctx.datMau?.(mau); msg = ok; bad = false; draw('reset'); };
-    fillBar(bar, !bad && msg || (n ? 'Đang mặc ' + n + ' món' : 'Chọn món đã có để mặc'),
+    fillBar(bar, !bad && msg || (basic && n===1 ? 'Đang mặc Bộ Basic' : n ? 'Đang mặc ' + n + ' món' : 'Chọn món đã có để mặc'),
       mauCu ? iconBtn('lui', 'Hoàn tác', 'undo', datMau(mauCu, 'Đã lấy lại màu cũ.')) : !ctx.guest && w.canUndo(key) && iconBtn('lui', 'Hoàn tác', 'undo', () => change(() => w.undo(key), 'Đã hoàn tác.')),
       Object.keys(saved).some(k => !['dau', 'mat'].includes(k)) && iconBtn('lai', 'Về mặc định', 'reset', () => change(() => w.clear(key), 'Đã tháo hết đồ ngoại hình.'))
         || coMau && iconBtn('lai', 'Về màu gốc', 'reset', datMau(undefined, 'Đã về màu gốc.')));

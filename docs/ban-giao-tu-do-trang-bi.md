@@ -34,3 +34,6 @@ Cân đều khung ảnh Trang bị bằng CSS. Đã đo chiều cao ảnh, vị 
 
 ## Đồ có sẵn
 Băng tay trắng, Vớ trắng, Kính, Giày trắng, Vợt gỗ và Bóng sao đều không cộng chỉ số. Giữ nguyên mã cũ. Đã so sánh chỉ số trong trận trên tám nhân vật và kiểm tra tên, trạng thái, số món đang dùng.
+
+## Trang phục mặc định và giày sân pickleball
+Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Chọn bộ này bỏ trang phục và màu áo quần đã phối, giữ giày, vợt, phụ kiện và hiệu ứng. Không ghi mã bo-basic vào kho máy chủ. Giày trắng đã thay biểu tượng bằng hình giày sân pickleball tạo bằng ImageGen, giữ mã giay-basic và không cộng chỉ số. Đã kiểm 69 bài Node, 30 bài chức năng và kịch bản 7 cỡ màn hình.

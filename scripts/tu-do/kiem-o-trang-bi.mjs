@@ -24,6 +24,12 @@ try {
     console.log(width, height, 'OK');
   }
   await page.setViewportSize({width:390,height:844});
+  await page.locator('[data-f=the-mau]').click();
+  await page.locator('.wd [data-f=slot]').selectOption('all');
+  const basic=page.locator('[data-id=bo-basic]');
+  await basic.locator('img').evaluate(i=>i.decode());
+  assert.equal(await basic.getAttribute('aria-pressed'),'true');
+  if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
   assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng sao'].map(n=>[n,{}]));
   await page.evaluate(()=>window.__pik.items.setWallet(100));

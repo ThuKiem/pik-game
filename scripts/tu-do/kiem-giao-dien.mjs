@@ -56,7 +56,7 @@ async function chucNang() {
   // Giữ bộ lọc khi sang Tủ đồ rồi quay lại
   await f.locator('#kindSel').selectOption('Giày'); await openLocker(page, f);
   await page.locator('.wd [data-f=slot]').selectOption('all');
-  R.check('Ngoại hình chỉ hiện ba món vĩnh viễn và một món thuê ngoài ô Bóng', await page.locator('.wd-grid button[data-id]').count() === 4,[errs,await page.locator('.wd-grid').innerText()]);
+  R.check('Ngoại hình có bộ mặc định, ba món vĩnh viễn và một món thuê', await page.locator('.wd-grid button[data-id]').count() === 5,[errs,await page.locator('.wd-grid').innerText()]);
   await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);
@@ -67,6 +67,10 @@ async function chucNang() {
   R.check('mặc hai món, lưu đúng ô', JSON.stringify(await saved(page)) === JSON.stringify({ vot: 'vot-la-dua', giay: 'giay-trang-tinh' }), await saved(page));
   await page.locator('.wd-bar [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).giay);
   await it('giay-trang-tinh').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
+  await it('bo-cipu').click();
+  R.check('Bộ Basic không được đánh dấu khi mặc bộ khác',await it('bo-basic').getAttribute('aria-pressed')==='false');
+  await it('bo-basic').click();
+  R.check('Về Bộ Basic vẫn giữ vợt và giày',await it('bo-basic').getAttribute('aria-pressed')==='true' && (await saved(page)).vot==='vot-la-dua' && (await saved(page)).giay==='giay-trang-tinh');
   // Bộ đã lưu
   await page.locator('.wd [data-f=set0]').click(); await page.locator('.wd-set input').fill('Đi biển'); await page.locator('.wd-set button').first().click();
   R.check('lưu bộ có tên', await page.locator('.wd [data-f=set0]').innerText() === 'Đi biển');
