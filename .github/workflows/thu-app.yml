@@ -32,6 +32,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - name: Dựng hai APK cùng khóa thử, mã bản 1 và mã bản hiện tại
+        if: matrix.viec != 'xoay-chrome'
         working-directory: app
         run: |
           npm ci --no-audit --no-fund
@@ -59,7 +60,7 @@ jobs:
         if: matrix.viec != 'apk'
         env: { VIEC: '${{ matrix.viec }}' }
         run: |
-          adb install -r "$RUNNER_TEMP/moi.apk"
+          if [ "$VIEC" = xoay-apk ]; then adb install -r "$RUNNER_TEMP/moi.apk"; fi
           timeout 1200 node scripts/thu-xoay.mjs "${VIEC#xoay-}" anh-apk
       - if: always()
         run: cat anh-apk/ket-qua*.md >> "$GITHUB_STEP_SUMMARY" || tail -50 "$RUNNER_TEMP/emu.log"

@@ -16,10 +16,13 @@ async function noi(ms = 120000) {
   try { ws?.close(); } catch {} const het = Date.now() + ms;
   while (Date.now() < het) { try {
     const o = kieu === 'apk' ? 'webview_devtools_remote_' + sh('pidof', GOI) : 'chrome_devtools_remote'; adb('forward', 'tcp:9334', 'localabstract:' + o);
-    const t = (await (await fetch('http://127.0.0.1:9334/json')).json()).find(x => x.type === 'page' && /localhost/.test(x.url)); if (!t) throw 0;
+    const t = (await (await fetch('http://127.0.0.1:9334/json', { signal: AbortSignal.timeout(8000) })).json()).find(x => x.type === 'page' && /localhost/.test(x.url)); if (!t) throw 0;
     ws = new WebSocket(t.webSocketDebuggerUrl.replace(/ws:\/\/[^/]*/, 'ws://127.0.0.1:9334')); await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
     ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { doi.get(m.id)?.(m); doi.delete(m.id); } else if (m.method === 'Runtime.exceptionThrown') loiTrang.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); };
     await lenh('Runtime.enable'); return; } catch { await ngu(1500); } }
+  const thu = f => { try { return f(); } catch (e) { return 'lỗi ' + e.message.split('\n')[0]; } };
+  console.log('ổ devtools:', thu(() => sh('cat /proc/net/unix')).split('\n').filter(l => /devtools/.test(l)).join(' ')); console.log('trang:', JSON.stringify(await fetch('http://127.0.0.1:9334/json', { signal: AbortSignal.timeout(5000) }).then(r => r.json()).then(l => l.map(x => [x.type, x.url])).catch(e => e.message)));
+  console.log('cửa sổ:', thu(() => sh('dumpsys', 'window')).split('\n').filter(l => /mCurrentFocus|mFocusedApp/.test(l)).join(' ')); thu(() => sh('uiautomator', 'dump', '/sdcard/ui.xml')); console.log('chữ trên màn:', [...thu(() => sh('cat', '/sdcard/ui.xml')).matchAll(/ text="([^"]+)"/g)].map(m => m[1]).join(' | '));
   throw Error('không nối được trang');
 }
 const cham = async q => { const [x, y, trung] = JSON.parse(await js(`(()=>{const e=document.querySelector('${q}'),b=e.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,t=document.elementFromPoint(x,y);return JSON.stringify([x,y,!!t&&(t===e||e.contains(t))])})()`));
@@ -36,7 +39,7 @@ let may;
 if (kieu === 'chrome') {
   const GOC = path.resolve('site'), LOAI = { html: 'text/html; charset=utf-8', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', woff2: 'font/woff2', wasm: 'application/wasm', glb: 'model/gltf-binary' };
   may = http.createServer((q, r) => { let f = path.join(GOC, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname))); if (!f.startsWith(GOC)) { r.writeHead(403); return r.end(); } if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html'); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': LOAI[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(8099);
-  adb('reverse', 'tcp:8099', 'tcp:8099'); sh('am', 'set-debug-app', '--persistent', GOI); sh(`echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-notifications' > /data/local/tmp/chrome-command-line`);
+  adb('reverse', 'tcp:8099', 'tcp:8099'); sh('am', 'set-debug-app', '--persistent', GOI); sh(`echo '_ --disable-fre --no-default-browser-check --no-first-run --disable-notifications --remote-allow-origins=*' > /data/local/tmp/chrome-command-line; chmod 644 /data/local/tmp/chrome-command-line`);
 }
 sh('settings', 'put', 'secure', 'immersive_mode_confirmations', 'confirmed');
 const mo = () => { sh('am', 'force-stop', GOI); kieu === 'apk' ? sh('am', 'start', '-W', '-n', GOI + '/.MainActivity') : sh('am', 'start', '-W', '-a', 'android.intent.action.VIEW', '-d', 'http://localhost:8099/', '-n', GOI + '/com.google.android.apps.chrome.Main'); };
