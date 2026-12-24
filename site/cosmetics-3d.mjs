@@ -142,6 +142,8 @@ function paddleLook(id) {
   const rim = mk(p.rim, p.rimGlow), out = { face: [rim, face, face], rim, grip: mk(p.grip) };
   paddleMats.set(id, out); return out;
 }
+// Viền vợt sáng khi Dấu ấn đang bật (dau-an-fx.mjs). k từ 0 tới 1, 0 là như cũ.
+export function vienVot(id, k) { const m = paddleMats.get(id)?.rim, p = PADDLES[id]; if (!m) return; m.emissive.set(k || p.rimGlow ? p.rim : 0); m.emissiveIntensity = (p.rimGlow || 0) + k * 1.1; }
 function wearPaddle(c, id, base) {
   const fg = c.padG.userData.face, [face, rim] = fg.children, handle = fg.parent.children.find(o => o.isMesh), look = id && PADDLES[id] ? paddleLook(id) : null;
   face.material = look ? look.face : c.dress8?.pm || base.pad;

@@ -30,7 +30,6 @@ Giới hạn: người giả lập bấm nút ngẫu nhiên nên gần như khô
 
 ## Còn thiếu trước khi mở
 
-- Hiệu ứng riêng của từng vợt lúc ghi điểm và lúc thắng trận (kế hoạch, mục Vật phẩm từ giải đấu và thành tựu). Hiện mới có nhãn báo Dấu ấn đang bật.
 - Người thật thử Ngược dòng và Quen sân.
 
-Năm vợt mới, chỗ chọn Dấu ấn mượn và nhãn trong trận: xem [Năm vợt đặc biệt mới](vot-dac-biet.md).
+Năm vợt mới, chỗ chọn Dấu ấn mượn, nhãn và hiệu ứng trong trận: xem [Năm vợt đặc biệt mới](vot-dac-biet.md).

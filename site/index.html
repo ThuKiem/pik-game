@@ -4717,6 +4717,15 @@ onHook('over',w=>{daBao();if(!DA.mo||autoP||drill||!lcLocal())return;
  const ds=votMoi();if(ds.length)$('oSub').insertAdjacentHTML('afterend',votBao(ds))});
 onHook('hocvienCap',()=>{const ds=votMoi();if(ds.length)setTimeout(()=>$('hvTop').insertAdjacentHTML('afterend',votBao(ds)))});
 window.__pik.dauAn=DA;
+// Hiệu ứng riêng của vợt đặc biệt (dau-an-fx.mjs): chỉ tải khi trận có Dấu ấn, không có thì vòng lặp trận không tốn gì
+function daFx(){if(DA.fx||DA.tai||!DA.cur||HASH.startsWith('#test'))return; // mô phỏng (#test) không vẽ: tạo vật thể three.js gọi Math.random, làm lệch hạt giống
+ DA.tai=true;import('./dau-an-fx.mjs').then(m=>{DA.fx=m.taoHieuUng(scene)}).catch(()=>{})}
+onHook('start',()=>{DA.fx?.xoa();DA.diem=0;daFx()});
+onHook('over',w=>{if(w===0&&DA.cur)DA.fx?.thang(DA.cur.id,P.holder.position,P.H)});
+{const f=update;update=dt=>{f(dt);const F=DA.fx;if(!F||paused)return;
+ if(state==='menu'||!DA.cur){if(F.dem())F.xoa();return}
+ if(score[0]>DA.diem)F.diem(DA.cur.id,P.holder.position,P.H);DA.diem=score[0];
+ F.bat(DA.cur.id,!$('daChip').hidden);F.buoc(dt,cam)}}
 // Năm vợt đặc biệt mới (vot-dac-biet.mjs): cùng thẻ World Tour trong Tủ đồ, chỉ khi công tắc Dấu ấn mở
 function votVao(q){const t=tienDoVot({champs:q.champs,comebacks:q.comebacks,tn:!!hvData().tn,tong:LS.get('pik_daily',{})?.tong,items}),co=votDaCo(t);Object.assign(q.progress,t);for(const id of co)WTX.co.add(id);DA.co??=new Set(co)}
 function dsTour(){return DA.mo?[...quaTour,...VOT_DB]:quaTour}

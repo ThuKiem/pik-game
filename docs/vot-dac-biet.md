@@ -19,6 +19,21 @@ Phần còn lại của đợt 4 trong kế hoạch vật phẩm đặc biệt (
 - Trong trận, nhãn nhỏ dưới thanh Hứng khởi hiện khi Dấu ấn đang bật. Nhãn không che bóng hay dòng nhắc giao bóng, máy bật giảm chuyển động thì nhãn đứng yên.
 - Không bán, không thuê, không hết hạn, không bày ở Cửa hàng.
 
+## Hiệu ứng trong trận
+
+`site/dau-an-fx.mjs`, chỉ tải khi trận có Dấu ấn. Màu lấy từ chính cây vợt, ít hạt, tan trong khoảng một giây rưỡi. Máy bật giảm chuyển động thì chỉ còn viền vợt sáng.
+
+| Lúc | Vợt | Hiệu ứng |
+|---|---|---|
+| Dấu ấn đang bật | cả 12, trừ Vợt vàng | viền vợt sáng lên |
+| Ghi điểm | Vợt vàng | bụi vàng |
+| | Bốn Mùa | hoa lá bốn màu |
+| | Phượng Hoàng | lông vũ |
+| | Sư Tử Biển, Trắng Lưới | vòng sóng lan dưới chân |
+| Thắng trận | LEGEND | tám đốm sáng lần lượt |
+
+Khác kế hoạch: Bốn Mùa chưa cho tự chọn màu theo thành phố. Các chi tiết trên mặt vợt (ngôi sao, vạch khắc, dấu tích sáng lần lượt) gộp chung thành viền vợt sáng cho nhẹ và đỡ rối.
+
 ## Lưu ở đâu
 
 Không thêm kho lưu mới, không cần SQL.
@@ -36,6 +51,7 @@ Các thành tích này do máy người chơi ghi, nên không dùng vợt cho x
 ## Nằm ở đâu
 
 - `site/vot-dac-biet.mjs`: danh mục, mốc, tiến độ. Không chạm DOM.
+- `site/dau-an-fx.mjs`: hiệu ứng. `vienVot` trong `site/cosmetics-3d.mjs`: viền vợt sáng.
 - `site/index.html`: `votVao`, `votNhan`, `votMoi`, `dsTour`, `daCau`, `daMuon`, `daBao`.
 - Hình: `site/items/<mã>.webp` (mặt vợt), `site/items/o/<mã>.webp` (hình trong ô). Gốc Gemini Pro đã tách nền: `mau/world-tour`. Dựng lại: `python3 scripts/tu-do/do_tour.py <thư mục ảnh> vot`, rồi `python3 scripts/tu-do/dung-hinh-o.py mua`.
 - Kiểm: `node --test src/vot-dac-biet.test.mjs`, `node scripts/tu-do/kiem-vot-dac-biet.mjs <thư mục ảnh>`.

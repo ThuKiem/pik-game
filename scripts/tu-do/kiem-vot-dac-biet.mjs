@@ -21,7 +21,7 @@ const DAT = { tour: { champs: TAM, comebacks: ['a', 'b', 'c'] }, seed: { pik_dai
   R.check('tắt: vẫn 42 món, không có vợt mới', await page.locator('#lkGrid .wd-grid button').count() === 42 && !await the(page, 'vot-legend').count() && /\d+\/42/.test(await cau(page)), await cau(page));
   R.check('tắt: không nhắc tới Dấu ấn', !/Dấu ấn/.test(await page.locator('#locker').innerText())); await page.click('#lkBack'); await startMatch(page); await page.waitForTimeout(700);
   R.check('tắt: trong trận không có nhãn', await nhan(page) === ''); await page.evaluate(() => { const s = window.__dbg().score; s[0] = 11; s[1] = 0; window.__pik.gn.api().over(0); }); await page.waitForTimeout(500);
-  R.check('tắt: thắng 11–0 không ghi gì', !((await luu(page, 'pik_items')) || []).length && !await page.locator('#over .dDone').count()); R.check('tắt: không lỗi trang', !errs.length, errs); await context.close();
+  R.check('tắt: thắng 11–0 không ghi gì', !((await luu(page, 'pik_items')) || []).length && !await page.locator('#over .dDone').count()); R.check('tắt: không tải hiệu ứng', !await page.evaluate(() => performance.getEntriesByType('resource').some(x => /dau-an-fx/.test(x.name)))); R.check('tắt: không lỗi trang', !errs.length, errs); await context.close();
 }
 { // mở công tắc: tiến độ, cầm LEGEND, mượn Dấu ấn
   const { page, context, errs } = await mo('a', { ...DAT, prefs: { me: 'truu' } }); await vaoThe(page);
@@ -43,6 +43,12 @@ const DAT = { tour: { champs: TAM, comebacks: ['a', 'b', 'c'] }, seed: { pik_dai
 for (const [vot, ten] of [['vot-binh-minh-ho-tay', 'Khởi động Tốc độ +5%'], ['vot-world-tour', 'Lấy đà +1 Hứng khởi'], ['vot-phuong-hoang', '']]) { // nhãn trong trận
   const { page, context, errs } = await mo(null, { prefs: { me: 'truu' } }); await page.evaluate(v => { window.__pik.dauAn.thu = v; }, vot); await startMatch(page); await page.waitForTimeout(600); const n = await nhan(page);
   R.check(`${vot}: nhãn lúc vào trận`, n === ten, n); if (vot === 'vot-world-tour') { await page.waitForTimeout(3200); R.check('nhãn cộng ô Hứng khởi tự ẩn', await nhan(page) === ''); } R.check(`${vot}: không lỗi trang`, !errs.length, errs); await context.close();
+}
+for (const [vot, ten, giam] of [['vot-bon-mua', 'hoa lá rơi', false], ['vot-su-tu-bien', 'vòng sóng', false], ['vot-binh-minh-ho-tay', 'không có hạt', false], ['vot-bon-mua', 'máy giảm chuyển động', true]]) { // hiệu ứng ghi điểm
+  const uid = 'fx' + vot + giam, { page, context, errs } = await mo(uid, { tour: { champs: TAM }, prefs: { me: 'su' }, seed: { pik_equip: { vot: 'vot-go', bong: null, giay: null, kinh: null, pk: [], cosmetics: { owner: uid, v: 1, byCharacter: { su: { vot } } } } } });
+  if (giam) await page.emulateMedia({ reducedMotion: 'reduce' }); await page.evaluate(() => window.__pik.wt.rewards('su')); await startMatch(page); await page.waitForFunction(() => window.__pik.dauAn.fx, null, { timeout: 15000 }).catch(() => {});
+  const n = await page.evaluate(async () => { const F = window.__pik.dauAn.fx, ra = [F?.dem()]; window.__dbg().score[0]++; await new Promise(r => setTimeout(r, 500)); ra.push(F?.dem()); await new Promise(r => setTimeout(r, 6000)); ra.push(F?.dem()); return ra; }), co = !giam && vot !== 'vot-binh-minh-ho-tay';
+  R.check(`${vot}, ${ten}: ghi điểm ${co ? 'có hiệu ứng rồi tan hết' : 'không có hạt'}`, n[0] === 0 && (co ? n[1] > 0 && n[1] < 20 : n[1] === 0) && n[2] === 0, n); R.check(`${vot}, ${ten}: không lỗi trang`, !errs.length, errs); await context.close();
 }
 for (const size of SIZES) { // nhãn không đè dòng nhắc giao bóng, bảng điểm, nút; Tủ đồ không tràn chữ
   const { page, context } = await mo('a', { ...DAT, size, prefs: { me: 'truu' } }); await vaoThe(page); await the(page, 'vot-legend').click(); await page.waitForTimeout(300); await page.locator('#lkTabs button', { hasText: 'Lối chơi' }).click(); await page.locator('#lkTabs button', { hasText: 'World Tour' }).click(); await page.waitForTimeout(400);
