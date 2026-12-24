@@ -1009,7 +1009,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.260</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.265</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2727,7 +2727,7 @@ function shotUI5(kind,rec){const pk=$('pk'),rc=$('rec'),r5=rec?REC5(rec):'';
 // ---------- screens: home, pick, setup, pause, explanation, result ----------
 const store=(()=>{try{return window.localStorage}catch(e){return null}})();
 const loiGhi=(ma,e)=>{window.PIK_LOI&&window.PIK_LOI.ghi(ma,e)}; // nhật ký lỗi trên máy (nhat-ky.js), không gửi đi đâu
-const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',ring:true,xoay:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
+const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',sanhDo:false,ring:true,xoay:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){loiGhi('ghi-pik3d',e)}}
 let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu',mate:prefs.mate,ai2:prefs.ai2};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
 diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';
@@ -4631,7 +4631,7 @@ function normalizeEquipment(e){
  return e
 }
 const S8={equip:normalizeEquipment(LS.get('pik_equip',{vot:'vot-go',bong:null,giay:null,pk:[]})),fair:LS.get('pik_fair',false),tab:'mau',filt:'all',loai:'all',xem:null,kind:'',aiIds:[],msg:''};
-let activeLook=()=>({});
+let activeLook=()=>({}),anhSanh=null; // anhSanh(key): ảnh nhân vật ngoài sảnh mặc đúng đồ trong Tủ đồ, gắn ở đoạn phòng thử cuối tệp
 // Bóng phát sáng có sẵn, luôn dùng khi không chọn vệt bóng (như Vợt gỗ ở ô Vợt).
 const bongDung=(e=S8.equip)=>owned(e.bong)?e.bong:'bong-sang';
 const eqIds=(e=S8.equip)=>[...new Set([e.vot,activeLook().vet?null:bongDung(e),e.giay,e.kinh,...(e.pk||[]).filter(id=>['tay','vo'].includes(IT(id)?.t))].filter(owned))];
@@ -7009,8 +7009,10 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   const big=$('hBig');
   big.alt=c.name;
   const req=++sportHeroReq,key=pick.me;
-  if(big.dataset.k!==key){big.dataset.k=key;big.src=FULL.has(key)?artSrc(key):IMG(key)}
-  if(FULL.has(key))artLook(key,looks[key]).then(u=>{if(req===sportHeroReq&&pick.me===key&&u)big.src=u});
+  // Tích "Hiện ngoài sảnh" trong Tủ đồ (prefs.sanhDo) thì nhân vật ngoài sảnh mặc đúng đồ đang dùng, không tích thì mặc đồ gốc (Trung 24/12). Chờ ảnh mặc đồ tối đa 0,4 giây, chưa xong thì hiện tranh gốc trước.
+  const dat=u=>{if(req!==sportHeroReq||pick.me!==key||!u)return;big.dataset.k=key;if(big.getAttribute('src')!==u)big.src=u},goc=FULL.has(key)?artSrc(key):IMG(key);
+  if(!big.dataset.k)dat(goc);else if(big.dataset.k!==key)setTimeout(()=>{if(big.dataset.k!==key)dat(goc)},400);
+  if(FULL.has(key)&&!$('home').hidden)(prefs.sanhDo&&anhSanh?anhSanh(key):artLook(key,looks[key])).then(dat).catch(()=>dat(goc));
   const st=homeStatsModel(TRAIT[key]?.bar,c.name);
   if($('hStats'))$('hStats').setAttribute('aria-label',st.ariaLabel);
   $('pcHero').textContent=c.name;
@@ -7141,6 +7143,35 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   }
  };
  let kho=null;activeLook=()=>kho?.active(pick.me)||{}; // tủ đồ ngoại hình đã tải, để các thẻ khác vẽ đúng đồ đang mặc ngay lần đầu
+ // Ảnh mặc đồ cho sảnh: cùng bộ vẽ với Tủ đồ, cắt về đúng khổ tranh gốc để chỗ đứng và bóng chân không đổi. Giữ sáu ảnh gần nhất.
+ const daVe=new Map();let hoiKho='';
+ anhSanh=key=>{
+  const owner=walUid(),e=S8.equip,cua=x=>x?.owner===owner&&Object.keys(x.byCharacter?.[key]||{}).length;
+  // Có đồ ngoại hình thì tải quyền dùng một lần cho mỗi tài khoản, xong vẽ lại sảnh.
+  if(owner&&hoiKho!==owner&&(cua(e.outfits)||cua(e.cosmetics))){
+   hoiKho=owner;
+   loadWardrobe().then(w=>w.refresh()).then(ok=>{if(!ok)throw Error('kho');if(owner===walUid())window.__pik.sportHome?.sync()}).catch(()=>setTimeout(()=>{hoiKho=''},30000)); // mất mạng: lần vẽ sảnh sau nửa phút hỏi lại
+  }
+  const items=gearLook(kho?.active(key)||{}),base=looks[key]||{},id=JSON.stringify([key,items,base]);
+  let anh=daVe.get(id);
+  if(anh)daVe.delete(id);
+  else{
+   anh=(async()=>{
+    const [{portrait},goc]=await Promise.all([import('./portrait-205.mjs'),loadI(artSrc(key))]),ve=document.createElement('canvas'),ra=document.createElement('canvas');
+    if(!goc)throw Error('art');
+    await portrait(ve,key,items,base);
+    if(ve.dataset.ready!==key)throw Error('portrait');
+    ra.width=goc.naturalWidth;ra.height=goc.naturalHeight;ra.getContext('2d').drawImage(ve,0,0);
+    const u=URL.createObjectURL(await new Promise((xong,loi)=>ra.toBlob(b=>b?xong(b):loi(Error('blob')))));
+    const i=new Image();i.src=u;await i.decode().catch(()=>{});
+    return u;
+   })();
+   anh.catch(()=>daVe.delete(id));
+  }
+  daVe.set(id,anh);
+  if(daVe.size>6){const [cu,a]=daVe.entries().next().value;daVe.delete(cu);a.then(u=>{if($('hBig').src!==u)URL.revokeObjectURL(u)}).catch(()=>{})}
+  return anh;
+ };
  // Nhân vật ở hai thẻ còn lại mặc đúng đồ ngoại hình đang dùng, như thẻ Ngoại hình.
  lkVe=()=>{
   if(S8.tab==='mau')return;
@@ -7166,7 +7197,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   const fail=()=>{panel.textContent='Chưa mở được phần Ngoại hình. ';const b=document.createElement('button');b.textContent='Thử lại';b.onclick=()=>renderLocker();panel.append(b)};
   Promise.all([loadWardrobe(),import('./wardrobe-ui.mjs')]).then(([w,ui])=>{
    if(focusKit){ui.focusItem(focusKit);focusKit=null}else if(S8.locBo)ui.showSlot('bo');S8.locBo=false;
-   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:slot=>{S8.oMau=slot;lkOVatPham()},previewLook:gearLook,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),
+   return ui.renderWardrobe(panel,{w,key,art,refreshSlots:slot=>{S8.oMau=slot;lkOVatPham()},previewLook:gearLook,guest:!owner,colors:looks[key],name:CH[key].name,openShop:()=>shopLink.click(),sanh:{on:()=>!!prefs.sanhDo,doi:()=>{prefs.sanhDo=!prefs.sanhDo;savePrefs()}},
     // Màu áo quần đã phối từ trước (phần phối màu bỏ 23/12) vẫn giữ; đây là đường về màu gốc.
     datMau:l=>{if(l)looks[key]=l;else delete looks[key];LS.set('pik_looks',looks)},
     active:()=>panel.isConnected&&!$('locker').hidden&&pick.me===key&&owner===walUid(),

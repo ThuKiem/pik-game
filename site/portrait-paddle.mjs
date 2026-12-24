@@ -24,6 +24,7 @@ const gearCut=[73,6,300,300];
 const turn=-17*Math.PI/180; // tranh món dựng 118°, vợt trong tay 135°; giữ họa tiết đứng
 const at=(list,angle)=>{const n=list.length,t=((angle/(2*Math.PI))%1+1)%1*n,i=Math.floor(t)%n;return list[i]+(list[(i+1)%n]-list[i])*(t-Math.floor(t))};
 
+const ve=new Set(['minh','lan']);
 export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
  const own=typeof n==='string'&&gearPaddles[n],[a,b,e,d,f,g,dark,mid]=fit[key],det=a*f-b*d,h=c.canvas.height;
  const cx=(-e*f+b*g)/det,cy=(-a*g+d*e)/det,r=250/Math.sqrt(det);
@@ -32,12 +33,24 @@ export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
  const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(sheet,...(own?gearCut:[n%4*256,Math.floor(n/4)*256,256,256]),0,0,256,256);
  const tex=s.getImageData(0,0,256,256).data,out=c.getImageData(x0,y0,W,H),q=out.data;
  const edge=(own||edges[n]).slice(1).match(/../g).map(v=>parseInt(v,16)),soft=Math.sqrt(det)*.8;
+ // Khung vợt của Minh, Lan trong tranh gốc tối và nhiều hạt: tô màu sáng theo độ sáng từng điểm thì viền rách. Hai người này kẻ viền theo hình: nét ngoài theo mép vợt, bóng khung lấy trung bình quanh điểm.
+ const goc=ve.has(key)&&new Uint8ClampedArray(q),lay=(x,y)=>x<0||y<0||x>=W||y>=H?-1:(y*W+x)*4;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=(y*W+x)*4;if(!q[i+3])continue;
   const X=x+x0+.5,Y=y+y0+.5,u=a*X+b*Y+e,v=d*X+f*Y+g,R=Math.hypot(u,v);if(R>226)continue;
   const angle=Math.atan2(v,u),out1=at(rim,angle);if(R>out1)continue;
   const inn=at(faces[key]||face,angle),light=(q[i]+q[i+1]+q[i+2])/3;
-  const k=Math.max(0,Math.min(1.3,(light-dark)/(mid-dark))),cover=Math.min(1,Math.max(0,(inn-R)/soft+.5));
+  let k=Math.max(0,Math.min(1.3,(light-dark)/(mid-dark)));const cover=Math.min(1,Math.max(0,(inn-R)/soft+.5));
+  if(goc&&cover<1){
+   let xa=9,tong=0,so=0;
+   for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+    const j=lay(x+dx,y+dy),cach=Math.hypot(dx,dy);if(j<0)continue;
+    if(goc[j+3]<128)xa=Math.min(xa,cach-goc[i+3]/255*.5);
+    else if(cach<=3){tong+=goc[j]+goc[j+1]+goc[j+2];so+=3}
+   }
+   const sang=Math.min(1,Math.max(0,(tong/so-dark*.7)/(mid*1.1-dark*.7))),trong=Math.max(0,1-Math.abs((R-inn)/soft-1.1)/1.1);
+   k=(.7+.36*sang)*Math.min(1,Math.max(0,xa-2.1))*(1-.62*trong);
+  }
   // Thu tranh món theo một tỉ lệ để nét thẳng vẫn thẳng, chỉ ép nhẹ sát mép cho không lấy nhầm viền.
   const t=angle+turn,edge0=at(print,t)-3,knee=edge0*.93,rest=edge0-knee;let m=R*.365;
   if(m>knee)m=knee+rest*(1-Math.exp((knee-m)/rest));

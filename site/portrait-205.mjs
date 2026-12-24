@@ -85,7 +85,7 @@ export async function portrait(canvas,key,items={},base={}){
   tintPixels(pixels.data,m,palette);
   c.putImageData(pixels,0,0);
  }else c.drawImage(art,0,0);
- if(anhBo)c.drawImage(anhBo,0,0);
+ if(anhBo){c.globalCompositeOperation='source-atop';c.drawImage(anhBo,0,0);c.globalCompositeOperation='source-over'}
  if(phanGiay){
   const o=document.createElement('canvas');o.width=phanGiay.naturalWidth;o.height=phanGiay.naturalHeight;
   const g=o.getContext('2d',{willReadFrequently:true});g.drawImage(phanGiay,0,0);
