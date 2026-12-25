@@ -1018,7 +1018,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.282</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.284</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -6946,7 +6946,7 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
  if(id!==may)LS.set(key,may);
  const chu=()=>ACC.khoa?null:accChu()?wtOwner():ACC.s||LS.get('pik_luu_cua',null)?null:'guest';
  const sn=SN.tao({doc:LS.get,ghi:LS.set,chu,may,cu:o=>({
-  wins,cups,items,learned:prefs.learned,hv:LS.get('pik_hoc_vien',{}),daily:LS.get('pik_daily',{}),
+  wins,cups,items,learned:prefs.learned,hv:LS.get('pik_hoc_vien',{}),daily:{streak:liveStreak({...LS.get('pik_daily',{}),day:dayKey()})},
   wt:LS.get(ACC_WT.pik_wt+o,{}),qua:LS.get(ACC_WT.pik_wtr+o,{})})});
  const nghe=(k,f)=>onHook(k,(...a)=>{try{f(...a)}catch(e){loiGhi('su-nghiep-'+k,e)}});
  nghe('start',()=>sn.start({kind:S8.kind,nhom:!!GRP.play||duoActive,me:pick.me,ai:pick.ai,mate:pick.mate,

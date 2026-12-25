@@ -125,9 +125,9 @@ export function tao({doc,ghi,chu,may,cu,gio=()=>new Date()}){
  function hit(kind,n,g,special){
   if(!r)return
   r.last={kind,n,special}
-  if(['ok','early','late'].includes(g)){
+  if(g){
    if(g==='ok'){r.ok++;r.run++;r.nhip=Math.max(r.nhip,r.run)}
-   else{r.lech++;r.run=0}
+   else{if(g==='early'||g==='late')r.lech++;r.run=0}
   }
   if(kind==='lob')r.lob++
   if(kind==='drive'||kind==='smash')r.manh++
@@ -156,7 +156,7 @@ export function tao({doc,ghi,chu,may,cu,gio=()=>new Date()}){
   if(why.includes('vùng bếp')&&fault)r.bep++
   if(why==='Chạm lưới'&&mine)r.net++
   if(why==='Quá 10 giây chưa giao'&&fault)r.tre++
-  if((mine&&hits===1&&!fault)||(!hits&&fault))r.giaoLoi++
+  if((mine&&hits===1&&['Giao hỏng','Chạm lưới','Ra ngoài','Lỗi'].includes(why))||(!hits&&fault))r.giaoLoi++
  }
  function over(w,[a,b],{by:[me,mate],winners:[myWins,otherWins]},dai){
   const x=r;r=null

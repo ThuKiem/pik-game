@@ -138,3 +138,25 @@ test('hỏng, hết chỗ, bậc giữ nguyên và khóa Pro',()=>{
  const a=tao({chu:()=> 'guest',may:'a',doc:()=>null,cu:()=>({}),ghi:()=>{throw Error('quota')}})
  assert.equal(a.ngay('2026-06-15'),null)
 })
+
+test('Dink hỏng, nhịp tự động, lỗi của đồng đội và cúp đôi đầu tiên',()=>{
+ const d={cups:{}},{play,read}=lap(d)
+ play({kind:'tour',lvl:'easy',dbl:true,final:true,run:a=>{
+  d.cups.easy=1
+  shot(14,'dink','ok')(a)
+  a.hit('dink','','late');a.point(1,'Chạm lưới',[1,1],true,false,4)
+  rep(3,()=>a.point(1,'Đà vào vùng bếp',[1,1],false,false,3))
+ }})
+ const {mo}=read()
+ assert.ok(mo['doi-easy']&&!mo['don-easy']&&!mo['tay-em']&&!mo['bep-truong'])
+ const b=lap()
+ b.play({run:a=>{shot(9,'lob','ok')(a);shot(1,'lob','auto')(a);shot(1,'lob','ok')(a)}})
+ assert.ok(!b.read().mo['nhip-vang'])
+})
+test('World Tour chỉ ghi khi kết quả được nhận, không cộng hai lần thắng cũ',()=>{
+ const d={wt:{mas:{moon:{m:5,w:5}}}},a=lap(d)
+ const p=a.play({kind:'wt',final:true,diff:'pro',run:x=>x.wt({eventId:'world-finals'})})
+ assert.equal(p.thang,5);assert.equal(p.finalPro,1)
+ assert.equal(a.api.docLai().thang,5)
+ assert.ok(a.read().mo['moon-5'])
+})
