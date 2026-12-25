@@ -261,7 +261,7 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 
 - Mục tiêu chính của Nhà vô địch còn Singapore và Tokyo, đều mức Khó. Paris đánh mức Pro từ #303 nên để người chơi tự chọn. Bậc đã đạt giữ nguyên, kho lưu không đổi.
 
-## Kiểm bố cục · 25/12/2026 · Claude
+## Kiểm bố cục · 25/12/2026 · Claude · PR #309
 
 - Quét 28 màn của Thành tựu ở 43 cỡ, từ 280×653 tới 4139×2327, gồm phóng to và thu nhỏ trình duyệt từ 33% tới 400%, với ba hồ sơ giả (mới, giữa đường, đủ mọi thứ). Đo tràn chữ, tràn nút, đè nhau, nút nhỏ, ảnh hỏng.
 - Đã sửa: màn lên bậc bị huy hiệu chiếm hết chỗ khi thu nhỏ; hàng bảy huy hiệu bị cắt ở máy hẹp hơn 320; tên màn dài chạm nút trở về; số trận từ 10.000 tràn ô; tên dài đè chữ trạng thái trong phòng 2 máy.
