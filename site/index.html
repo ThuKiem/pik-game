@@ -1038,11 +1038,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-<<<<<<< HEAD
   <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.310</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
-=======
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.313</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
->>>>>>> origin/main
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4306,12 +4302,8 @@ onHook('over',w=>{
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  let tx=(r.pointsGained>0?'+<b>'+r.pointsGained+'</b> điểm Tour · ':'')+'Tổng '+r.points+' điểm';
  if(r.mastery&&r.mastery.levelUp)tx+='<br>'+esc(CH[r.mastery.char]?CH[r.mastery.char].name:'')+' lên cấp thông thạo '+r.mastery.level;
-<<<<<<< HEAD
- if(out.newNames.length)tx+='<br>Quà mới: <b>'+out.newNames.map(esc).join(', ')+'</b><span class="wt-qua" role="button" tabindex="0" aria-label="Xem quà trong Tủ đồ">'+out.newIds.slice(0,4).map(id=>'<img alt="" src="items/o/'+esc(id)+'.webp">').join('')+'<em>'+(out.newIds.length>4?'+'+(out.newIds.length-4)+' · ':'')+'Tủ đồ ›</em></span>';
- if(m&&m.opp&&m.opp.an){const g=WTX.br.tour.wtGetSummary().an[m.opp.an];if(g)tx+='<br>'+esc(CH[m.opp.ch].name)+': đã gặp '+g.gap+' lần · thắng '+g.thang}
-=======
  if(out.newNames.length)tx+='<br>Quà mới: <b>'+out.newNames.map(esc).join(', ')+'</b><span class="wt-qua" role="button" tabindex="0" aria-label="Xem quà trong Tủ đồ">'+out.newIds.slice(0,4).map(id=>'<img alt="" src="'+esc(TD.hinhMon(id,pick.me))+'">').join('')+'<em>'+(out.newIds.length>4?'+'+(out.newIds.length-4)+' · ':'')+'Tủ đồ ›</em></span>';
->>>>>>> origin/main
+ if(m&&m.opp&&m.opp.an){const g=WTX.br.tour.wtGetSummary().an[m.opp.an];if(g)tx+='<br>'+esc(CH[m.opp.ch].name)+': đã gặp '+g.gap+' lần · thắng '+g.thang}
  if(!out.saveOk)tx+='<br>Máy hết chỗ lưu: kết quả giữ trong lần chơi này.';
  box.insertAdjacentHTML('beforeend','<div class="trw">'+tx+'</div>');
  if(r.status==='tiep')btn('Vòng tiếp: '+r.next.roundName,'ybtn',()=>wtPlay(r.eventId));
