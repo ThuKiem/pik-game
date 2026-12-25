@@ -1021,7 +1021,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.291</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.293</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1095,6 +1095,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,RUN_BASE,RUN_L4,LUNGE,LUNGE_REC,LUNGE_SLOW,LUNGE_SLOWBALL,LUNGE_SPREAD,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,tourKey,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
 import * as GD_UI from './tour/giai-dau-ui.mjs';
+import {computeGroupHistory,findLiveMatches,groupKeyOf} from './tour/nhom-lich-su.mjs';
+import {shareTourCard} from './tour/share-card.mjs';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -5628,7 +5630,7 @@ window.__pik.mpdbg=()=>({IN:{k:IN.k,held:IN.held,c:IN.consumed},pl:P.plan?+(P.pl
 // Thử cục bộ: thêm "gnlocal" vào đuôi # để gọi máy chủ giả ở localhost:8766 (Postgres cục bộ).
 const GN_SB=HASH.includes('gnlocal')?'http://localhost:8766':'https://hcelgesrwficvxidhgsa.supabase.co';
 const GN_KEY='sb_publishable_kgkRpiU6rvYhqJYAOro7yQ_JLcBXWZ7';
-const GN_FMT={rr:{name:'Vòng tròn',sub:'Ai cũng gặp nhau',min:3,max:8,sizes:[4,5,6,7,8]},ko:{name:'Loại trực tiếp',sub:'Thua là dừng',min:3,max:16,sizes:[4,8,16]},gko:{name:'Bảng + loại',sub:'Như giải lớn',min:8,max:16,sizes:[8,12,16]}};
+const GN_FMT={rr:{name:'Vòng tròn',sub:'Ai cũng gặp nhau',min:3,max:8,sizes:[4,5,6,7,8]},ko:{name:'Loại trực tiếp',sub:'Thua là dừng',min:3,max:16,sizes:[4,8,16]},ph:{name:'Phân hạng đầy đủ',sub:'8 người, đủ 3 trận',min:8,max:8,sizes:[8]},gko:{name:'Bảng + loại',sub:'Như giải lớn',min:8,max:16,sizes:[8,12,16]}};
 // sân của giải: các sân game có (thứ tự hiện trên màn tạo giải, sân thêm sau tự vào cuối). cfg.court='random': mỗi trận một sân ngẫu nhiên
 const GN_COURTS=[...new Set(['park','ciputra','lantern','hall',...Object.keys(COURTS_INFO)])].filter(k=>COURTS_INFO[k]);
 const GRP={view:'list',sub:'',code:'',T:null,mine:LS.get('pik_gn',{}),busy:false,err:'',listErr:false,poll:0,cur:null,play:null,saved:null,form:null,open:null,typed:'',preview:null,previewErr:'',invited:null,rematchFrom:null,tabVong:0,tabBang:0,ui:{},chot:{},pend:LS.get('pik_gn_pend',[]),locMoc:LS.get('pik_gn_moc',{}),tab:'t'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4),clk:0,homeT:0,syncErr:false,buoc:0};
@@ -5687,7 +5689,24 @@ function gnModel(T){
  if(f==='rr'){const R=gnRR(D,'r');R.forEach((ms,i)=>{ms.forEach(m=>m.res=fix(m));out.stages.push({name:'Lượt '+(i+1),ms})});
   const all=R.flat(),done=all.every(m=>m.res);out.tables.push({name:D.length+' người',rows:gnStand(T,D,all),up:done?1:0});
   if(done)out.champ=out.tables[0].rows[0].s}
- else if(f==='ko'){const P=Math.max(2,2**Math.ceil(Math.log2(D.length))),E=gnSeedOrder(P).map(s=>s<=D.length?D[s-1]:null);
+ else if(f==='ph'&&D.length===8){
+  const E=[D[0],D[7],D[3],D[4],D[1],D[6],D[2],D[5]];
+  const r0=[],w0=[-1,-1,-1,-1],l0=[-1,-1,-1,-1];
+  for(let i=0;i<4;i++){const m={k:'p0-'+i,a:E[2*i],b:E[2*i+1]};m.res=fix(m);r0.push(m);
+   if(m.res){const aw=m.res.sa>m.res.sb;w0[i]=aw?m.a:m.b;l0[i]=aw?m.b:m.a}}
+  const r1=[],w1=[-1,-1,-1,-1],l1=[-1,-1,-1,-1];
+  for(let i=0;i<4;i++){const a=i<2?w0[2*i]:l0[2*(i-2)],b=i<2?w0[2*i+1]:l0[2*(i-2)+1],k='p1-'+i;
+   if(a===-1||b===-1){r1.push({k,a:a===-1?null:a,b:b===-1?null:b,wait:true});continue}
+   const m={k,a,b};m.res=fix(m);r1.push(m);
+   if(m.res){const aw=m.res.sa>m.res.sb;w1[i]=aw?a:b;l1[i]=aw?b:a}}
+  const pairs=[[w1[0],w1[1]],[l1[0],l1[1]],[w1[2],w1[3]],[l1[2],l1[3]]],r2=[],ranks=[];let r2done=true;
+  for(let i=0;i<4;i++){const[a,b]=pairs[i],k='p2-'+i;
+   if(a===-1||b===-1){r2.push({k,a:a===-1?null:a,b:b===-1?null:b,wait:true});r2done=false;continue}
+   const m={k,a,b};m.res=fix(m);r2.push(m);
+   if(!m.res)r2done=false;else{const aw=m.res.sa>m.res.sb;ranks.push(aw?a:b,aw?b:a)}}
+  out.stages=[{name:'Vòng 1 · Tứ kết',ms:r0},{name:'Vòng 2 · Phân nhánh',ms:r1},{name:'Vòng 3 · Tranh hạng 1–8',ms:r2}];
+  if(r2done){out.champ=ranks[0];out.ranks=ranks}}
+ else if(f==='ko'||f==='ph'){const P=Math.max(2,2**Math.ceil(Math.log2(D.length))),E=gnSeedOrder(P).map(s=>s<=D.length?D[s-1]:null);
   const ko=gnKO(E,fix,'k');out.stages=ko.st;out.champ=ko.champ}
  else{const G=D.length<=11?2:4,groups=[...Array(G)].map(()=>[]);D.forEach((s,i)=>{const r=Math.floor(i/G),g=r%2?G-1-i%G:i%G;groups[g].push(s)});
   const gms=groups.map((g,gi)=>gnRR(g,'g'+gi+'-'));const rounds=Math.max(...gms.map(x=>x.length));
@@ -5854,7 +5873,7 @@ function gnGo(v,code,sub=''){
  if(v==='join'){GRP.preview=null;GRP.previewErr=''}
  if($('gn').hidden){NAV.back=NAV.cur==='tour';show('gn')}
  renderGn();
- if(v==='list'||v==='history')gnRefreshList();
+ if(v==='list'||v==='history'||v==='stats')gnRefreshList();
  if(v==='tour'&&GRP.code)gnRefresh();
 }
 {const f=show;show=function(id){f(id);$('gn').hidden=id!=='gn';if(id!=='gn')clearInterval(GRP.poll);else{clearInterval(GRP.poll);GRP.poll=setInterval(()=>{if(document.visibilityState==='visible'&&GRP.view==='tour'&&!$('gn').hidden)gnRefresh(true)},5000)}}}
@@ -5869,7 +5888,7 @@ async function gnRefresh(quiet){
  try{
   await gnFlush();let T=await gnLoad(GRP.code);GRP.err='';await gnGuiAv(T);await gnTuChot(T);
   if(GRP.T&&GRP.T.code===T.code)T=GRP.T;
-  const sig=JSON.stringify([T.ver,T.players.map(p=>[p.here,p.ready])]);
+  const sig=JSON.stringify([T.ver,T.players.map(p=>[p.here,p.ready]),(T.moc||[]).map(c=>[c.k,c.chung&&c.chung.buoc,c.a_cuoi&&c.a_cuoi.buoc,c.b_cuoi&&c.b_cuoi.buoc])]);
   if(quiet&&sig===GRP.sig)return;GRP.sig=sig;
   renderGn(quiet);
   if(GRP.mine[T.code])gnAutoSim().then(()=>{if(GRP.T&&GRP.T.ver!==T.ver)renderGn(true)});
@@ -5894,7 +5913,7 @@ async function gnRematchStart(oldCode){
  const baseName=String(oldT.name||'Cúp cuối tuần').replace(/\s*·\s*lần\s*\d+$/i,'').trim();
  const mLan=String(oldT.name||'').match(/lần\s*(\d+)$/i);
  const nextName=(baseName+' · lần '+(mLan?+mLan[1]+1:2)).slice(0,40);
- const cfg={fmt:oldT.cfg?.fmt||'ko',max:oldT.cfg?.max||4,to:oldT.cfg?.to||11,court:oldT.cfg?.court||'park',diff:oldT.cfg?.diff||'mid',bots:!!oldT.cfg?.bots,dbl:!!oldT.cfg?.dbl,rules:oldT.cfg?.rules||'fast',tb:'mini'};
+ const cfg={fmt:oldT.cfg?.fmt||'ko',max:oldT.cfg?.max||4,to:oldT.cfg?.to||11,court:oldT.cfg?.court||'park',diff:oldT.cfg?.diff||'mid',bots:!!oldT.cfg?.bots,dbl:!!oldT.cfg?.dbl,rules:oldT.cfg?.rules||'fast',tb:'mini',che_do:oldT.cfg?.che_do||'nhanh',nhom_id:groupKeyOf(oldT),lan:(oldT.cfg?.lan||1)+1};
  try{
   const r=await gnRpc('gt_create',{p_name:nextName,p_cfg:cfg,p_pname:myName(),p_ch:pick.me});
   GRP.mine[r.code]={key:r.key,owner:r.owner,slot:r.slot,name:nextName,t:Date.now()};gnSave();
@@ -5930,7 +5949,7 @@ async function gnTuChot(T){if(!T.sv||T.state!=='play'||!GRP.mine[T.code])return;
 function gnPlayerRow(T,p,me){return p?p.name:''}
 function gnForget(T,now){if(now){delete GRP.mine[T.code];gnSave()}}
 function gnEnsureForm(){
- if(!GRP.form)GRP.form={name:GD_UI.GD_GOI[0],fmt:'ko',max:4,to:11,court:'park',diff:DIFF[diff]?diff:'mid',bots:false,dbl:false,rules:'fast'};
+ if(!GRP.form)GRP.form={name:GD_UI.GD_GOI[0],fmt:'ko',max:4,to:11,court:'park',diff:DIFF[diff]?diff:'mid',bots:false,dbl:false,rules:'fast',che_do:'nhanh'};
  if(GRP.form.court!=='random'&&!COURTS_INFO[GRP.form.court])GRP.form.court=GN_COURTS[0];
  return GRP.form;
 }
@@ -5940,11 +5959,15 @@ function renderGn(keepScroll){
  const cuon=keepScroll?[...el.querySelectorAll('.gd-cuon,.gd-cot')].map(x=>x.scrollTop):[];
  const lay=GD_UI.gdApplyLayout(el);
  if(GRP.T&&GRP.mine[GRP.T.code])GRP.mine[GRP.T.code].name=GRP.T.name;
+ const allTours=(GRP.list||[]).slice();
+ if(GRP.T&&!allTours.some(x=>x&&x.code===GRP.T.code))allTours.push(GRP.T);
+ const groupStats=GRP.view==='stats'?computeGroupHistory(allTours,gnModel,myName()):null;
+ const liveMatches=GRP.view==='tour'&&GRP.T&&GRP.T.state==='play'?findLiveMatches(GRP.T,gnModel(GRP.T),gnNow()):[];
  el.innerHTML=GD_UI.buildGroupHtml({
   view:GRP.view,sub:GRP.sub,T:GRP.T,list:GRP.list||[],listErr:GRP.listErr,mine:GRP.mine,err:GRP.err,
   form:GRP.view==='new'?gnEnsureForm():GRP.form,typed:GRP.typed,preview:GRP.preview,previewErr:GRP.previewErr,
   invited:GRP.invited,rematchFrom:GRP.rematchFrom,tabVong:GRP.tabVong||0,tabBang:GRP.tabBang||0,
-  openMatch:GRP.open,uiState:GRP.ui,myName:myName(),myChar:pick.me,chMap:CH,courtsInfo:COURTS_INFO,
+  openMatch:GRP.open,uiState:GRP.ui,groupStats,liveMatches,myName:myName(),myChar:pick.me,chMap:CH,courtsInfo:COURTS_INFO,
   gnCourts:GN_COURTS,diffMap:DIFF,avFn:gnAv,modelFn:gnModel,meFn:gnMe,ownerSlotFn:gnOwnerSlot,
   isOwnerFn:gnIsOwner,trungLapFn:gnTrungLap,coTheXuThayFn:gnCoTheXuThay,alertOfFn:gnAlertOf,
   fmtSecFn:gnFmtSec,conFn:gnCon,nowMs:gnNow(),linkFn:gnLink,layoutK:lay.k
@@ -5977,10 +6000,11 @@ $('gn').addEventListener('click',async e=>{
   else if(a==='fBots'){const F=gnEnsureForm();F.bots=!F.bots;renderGn()}
   else if(a==='fDiff'){gnEnsureForm().diff=v;renderGn()}
   else if(a==='fRules'){gnEnsureForm().rules=v==='std'?'std':'fast';renderGn()}
+  else if(a==='fCheDo'){gnEnsureForm().che_do=v==='tu_do'?'tu_do':'nhanh';renderGn()}
   else if(a==='createGo'){
    if(GRP.busy)return;const F=gnEnsureForm(),nm=(F.name||'').trim()||GD_UI.GD_GOI[0];
    GRP.busy=true;b.disabled=true;
-   const r=await gnRpc('gt_create',{p_name:nm,p_cfg:{fmt:F.fmt,max:F.max,to:F.to,court:F.court,diff:F.diff,bots:!!F.bots,dbl:!!F.dbl,rules:F.rules||'fast',tb:'mini'},p_pname:myName(),p_ch:pick.me});
+   const r=await gnRpc('gt_create',{p_name:nm,p_cfg:{fmt:F.fmt,max:F.max,to:F.to,court:F.court,diff:F.diff,bots:!!F.bots,dbl:!!F.dbl,rules:F.rules||'fast',tb:'mini',che_do:F.che_do||'nhanh'},p_pname:myName(),p_ch:pick.me});
    GRP.mine[r.code]={key:r.key,owner:r.owner,slot:r.slot,name:nm,t:Date.now()};gnSave();
    GRP.busy=false;GRP.form=null;gnGo('tour',r.code);
   }
@@ -5998,6 +6022,13 @@ $('gn').addEventListener('click',async e=>{
   else if(a==='openInvite'){await gnOpenInvite(v)}
   else if(a==='dropInvite'){GRP.invited=null;renderGn()}
   else if(a==='goHistory'){gnGo('history')}
+  else if(a==='goStats'){gnGo('stats')}
+  else if(a==='shareImg'){
+   const TX=(T&&T.code===v?T:null)||(GRP.list||[]).find(x=>x&&x.code===v);if(!TX)return;
+   const allT=(GRP.list||[]).slice();if(T&&!allT.some(x=>x&&x.code===T.code))allT.push(T);
+   const st=computeGroupHistory(allT,gnModel,myName()),gInfo=st.groups.find(x=>x.id===groupKeyOf(TX));
+   await shareTourCard(TX,gnModel(TX),{cupStreak:gInfo?.cupHolder?.streak||0,seriesCount:gInfo?.seriesCount||1});
+  }
   else if(a==='retryList'){await gnRefreshList()}
   else if(a==='openTour'){gnGo('tour',v)}
   else if(a==='openTourMatch'){const[c,mk]=v.split('|');GRP.ui.pickM=mk;gnGo('tour',c)}
