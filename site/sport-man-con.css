@@ -113,6 +113,8 @@
 /* Giải nhóm: khung và chữ phụ theo nền đêm, trước đây còn màu của bản nền sáng */
 #gn {--mut:var(--mc-sub);--line:var(--mc-hair)}
 #gn .gn-code {font:800 italic 46px/1 var(--mc-head);color:var(--mc-lime);text-shadow:0 0 18px #c5ff3e40}
+/* ô đang chọn ở Tạo giải nhóm: phải kèm #gn, nếu không quy tắc nút chung của màn (có ID) đè mất màu */
+#gn .gn-chips button[aria-pressed=true] {background:linear-gradient(180deg,#d8ff6e,var(--mc-lime) 60%);color:var(--mc-on);border-color:transparent;box-shadow:var(--mc-glow-lime)}
 #gn .gn-slot .own {color:var(--mc-gold)}
 #gn .gn-slot .e {border-color:var(--mc-hair-2)}
 #gn .gn-my {background:var(--mc-sheen),linear-gradient(100deg,#3d3214,#1b3356 60%);border:1px solid #ffc83dcc;box-shadow:var(--mc-lift);color:var(--mc-txt)}
