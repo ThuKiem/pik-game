@@ -6,7 +6,10 @@ const face=[158,150,142,135,130,128,128,130,134,142,154,168,182,193,198,198,191,
 const rim=[173,166,158,152,146,144,144,146,152,160,172,187,200,210,216,219,216,211,208,210,213,214,212,206,198,188,175,166,159,156,155,158,163,171,181,188,195,198,200,204,222,224,222,212,194,187,183,179];
 // Vợt trong tranh Lynh, Mr.Pick có khung mỏng hơn mẫu nên mép trong đo riêng (mau/lynh/tranh2d.py, mau/mr-pick/tranh2d.py).
 const faces={ian:[160,152,143,136,130,130,129,130,134,142,152,165,180,192,199,200,197,192,190,191,196,198,198,192,182,169,155,148,140,138,137,140,144,150,162,173,181,183,185,188,198,222,219,192,174,170,168,164],
- mrpick:[156,146,138,132,126,124,125,128,134,142,155,173,188,198,204,200,194,189,186,188,192,193,191,185,178,168,154,145,138,135,134,134,138,146,156,166,175,182,186,191,196,222,219,192,182,175,171,165]};
+ mrpick:[156,146,138,132,126,124,125,128,134,142,155,173,188,198,204,200,194,189,186,188,192,193,191,185,178,168,154,145,138,135,134,134,138,146,156,166,175,182,186,191,196,222,219,192,182,175,171,165],
+ camille:[166,161,157,152,148,144,142,139,138,137,136,137,137,139,141,144,148,153,159,166,174,181,188,193,196,198,198,196,193,190,185,181,176,173,171,169,168,168,168,168,167,165,162,159,155,151,147,143,140,136,132,128,124,121,119,117,116,115,115,115,116,117,119,122,125,129,134,140,148,157,166,174,181,186,189,191,192,195,202,216,239,242,239,237,237,224,206,194,189,185,183,181,179,176,173,170]};
+// Vợt của Camille có dáng riêng (vai vuông, khung trên dày): mép ngoài cũng đo riêng.
+const rims={camille:[184,180,175,171,167,163,161,159,157,156,156,157,158,160,162,166,170,176,182,190,198,206,213,218,222,224,225,224,223,220,216,212,208,205,202,200,200,200,201,201,202,201,200,198,196,193,190,186,182,178,173,168,164,160,157,155,153,151,151,151,153,154,157,160,164,169,175,182,190,198,205,210,214,217,219,220,222,226,231,239,250,245,243,241,240,236,222,213,207,203,200,198,196,194,191,188]};
 const print=[62,58,54,51,51,52,54,57,60,62,63,64,65,65,65,65,65,65,65,66,67,68,68,66,62,58,56,54,53,53,54,57,60,64,68,69,70,69,68,67,67,69,71,72,72,70,67,65];
 // Tranh gốc → hệ chung quanh tâm mặt vợt (a b c, d e f), rồi độ sáng nét viền và độ sáng khung.
 const fit={
@@ -14,8 +17,9 @@ const fit={
  truu:[2.2825,.2356,-389.3,-.2989,2.2118,-1570.7,40,205],lyn:[2.0103,.06,-260.54,-.1032,2.0329,-1508.68,35,88],
  su:[1.8155,.0136,-226.55,-.0369,1.8212,-1528.06,30,75],kens:[2.3013,.0071,-221.39,.009,2.2336,-1716.19,30,75],
  minh:[2.3419,-.2687,-15.53,.2975,2.2428,-1807.69,69,176],lan:[2.3593,-.0356,-207.87,.0484,2.2339,-1742.39,53,83],
- mrpick:[2.2467,-0.7282,360.4624,1.0091,2.2048,-1765.4788,24,104]
+ mrpick:[2.2467,-0.7282,360.4624,1.0091,2.2048,-1765.4788,24,104],camille:[1.7761,-0.0372,-161.0463,0.0372,1.7761,-1812.2006,42,112]
 };
+const phong={camille:.312}; // mặt vợt vuông vai hơn ô tranh món: phóng họa tiết to hơn một chút để góc không bị kéo vệt
 const edges=['#4a75a6','#dba83f','#2f8a5f','#c3cbd6','#5ec8f0','#6a62bd','#f3dfb0','#f4f4f8','#3a3d46','#4a4443','#dca544','#dca840'];
 // Vợt vốn có trong Vật phẩm, vợt theo mùa và World Tour (dung-do-mua.py, do_tour.py), và Vợt Lá dừa (mặt vợt trong mon-1.webp khác tông với hình món): hình riêng items/<mã>.webp (scripts/tu-do/dung-hinh-trang-bi.py), kèm màu viền.
 // Khung cắt đưa mặt vợt về đúng chỗ và cỡ của một ô trong mon-1.webp.
@@ -37,8 +41,8 @@ export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
  const goc=ve.has(key)&&new Uint8ClampedArray(q),lay=(x,y)=>x<0||y<0||x>=W||y>=H?-1:(y*W+x)*4;
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=(y*W+x)*4;if(!q[i+3])continue;
-  const X=x+x0+.5,Y=y+y0+.5,u=a*X+b*Y+e,v=d*X+f*Y+g,R=Math.hypot(u,v);if(R>226)continue;
-  const angle=Math.atan2(v,u),out1=at(rim,angle);if(R>out1)continue;
+  const X=x+x0+.5,Y=y+y0+.5,u=a*X+b*Y+e,v=d*X+f*Y+g,R=Math.hypot(u,v);if(R>(rims[key]?256:226))continue;
+  const angle=Math.atan2(v,u),out1=at(rims[key]||rim,angle);if(R>out1)continue;
   const inn=at(faces[key]||face,angle),light=(q[i]+q[i+1]+q[i+2])/3;
   let k=Math.max(0,Math.min(1.3,(light-dark)/(mid-dark)));const cover=Math.min(1,Math.max(0,(inn-R)/soft+.5));
   if(goc&&cover<1){
@@ -52,7 +56,7 @@ export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
    k=(.7+.36*sang)*Math.min(1,Math.max(0,xa-2.1))*(1-.62*trong);
   }
   // Thu tranh món theo một tỉ lệ để nét thẳng vẫn thẳng, chỉ ép nhẹ sát mép cho không lấy nhầm viền.
-  const t=angle+turn,edge0=at(print,t)-3,knee=edge0*.93,rest=edge0-knee;let m=R*.365;
+  const t=angle+turn,edge0=at(print,t)-3,knee=edge0*.93,rest=edge0-knee;let m=R*(phong[key]||.365);
   if(m>knee)m=knee+rest*(1-Math.exp((knee-m)/rest));
   const px=140+m*Math.cos(t)-.5,py=90+m*Math.sin(t)-.5;
   const ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,j=(iy*256+ix)*4;
