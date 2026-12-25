@@ -1,5 +1,5 @@
 -- PIK! · Giải nhóm, Đợt 2: khôi phục mốc điểm, bỏ cuộc, xử vắng có nghĩa vụ, chuyển quyền chủ giải, phân xử thay, báo lượt và hạn (docs/giai-dau-2-dot-2.md).
--- CHƯA chạy trên Supabase thật: cần Trung đồng ý riêng cho tệp này.
+-- ĐÃ chạy trên Supabase thật ngày 25/12/2026, đối chiếu khớp cả 45 hàm gt_* và 7 bảng bật RLS.
 -- Chỉ thêm cột, thêm bảng gt_moc / gt_vang / gt_nhat_ky và thêm/thay hàm (giữ nguyên chữ ký các hàm cũ để bản Đợt 1 vẫn gọi được).
 -- Chạy lại được (idempotent). Tệp giai-nhom.sql đã gồm phần này.
 -- Quay lui: chạy lại supabase/test/giai-nhom-truoc-dot-2.sql. Cột và bảng mới để nguyên, không làm mất dữ liệu giải đang đánh.

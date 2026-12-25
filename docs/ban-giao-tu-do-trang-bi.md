@@ -168,3 +168,10 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Sảnh chỉ hiện đồ mang trên người: bỏ bóng, vệt bóng và hiệu ứng (`anhSanh()`). Quả bóng Mr.Pick cầm sẵn thuộc tranh gốc nên vẫn còn.
 - Kiểm: `node scripts/tu-do/kiem-thao-do.mjs`, `node scripts/tu-do/kiem-sanh-mac-do.mjs`.
 - Nhân vật thử (Tủ đồ, Cửa hàng) không hiện Bóng phát sáng, chỉ hiện vệt bóng có hiệu ứng. Vệt nằm trên mặt đất, thẳng dưới mặt vợt, đáy bóng ngang đế giày (`datBong` trong `portrait-205.mjs`). Mr.Pick hiện vệt ở quả bóng cầm trên tay.
+
+### Kích đúp thẻ vật phẩm, thanh Hứng khởi ngắn, công tắc tên phím (Trung 25/12)
+- Chạm hai lần (điện thoại) hoặc kích đúp (PC) vào thẻ món: chưa mặc thì mặc, đang mặc thì gỡ. Có ở Tủ đồ (Ngoại hình, Vật phẩm) và Cửa hàng. Cách nhận nằm ở `site/kich-dup.mjs`: tính theo trạng thái trước lần bấm đầu, trong 400 mili giây, bấm ba lần liền không đổi lại. Bấm một lần vẫn như cũ.
+- Ở Cửa hàng chỉ là mặc thử: gỡ rồi món vẫn đang chọn để mua, đồ thật trong Tủ đồ không đổi.
+- Thanh Hứng khởi trong trận còn 56% bề ngang cánh điểm, cùng nền, góc vát và góc bo với cánh, mảnh hơn (16 thay vì 19 đơn vị), viền cam nhạt có ánh sáng chạy qua (đứng yên khi máy bật giảm chuyển động). Đủ 5 ô thì phập phồng và tỏa sáng cam.
+- Cài đặt > Camera và hiển thị có công tắc "Tên phím trên nút" (`prefs.phim`, mặc định bật), chỉ hiện trên máy có chuột. Tắt thì ẩn nhãn phím và chữ W A S D, phím vẫn dùng được.
+- Kiểm: `node scripts/tu-do/kiem-kich-dup-the.mjs`, `node scripts/kiem-ten-phim.mjs`.
