@@ -5,6 +5,7 @@ import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {deo} from './portrait-deo.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {seasonCatalog,seasonGifts} from './do-mua.mjs';
+import {tourWear} from './do-tour.mjs';
 import {itemName} from './shop-art.mjs';
 
 // Điểm neo trên chín tranh toàn thân gốc, theo lưới 250 × 320.
@@ -29,8 +30,8 @@ const kits={
  'bo-ao-gio-duong-pho':['#212432','#181e25','#c4fc42'],'bo-nha-vo-dich':['#fffaf1','#f9f5ee','#e7ad29']
 };
 // Sáu bộ của Cửa hàng và các bộ theo mùa có tranh mặc sẵn cho từng người, đúng họa tiết hình món (scripts/tu-do/dung-bo-do.py). Bộ khác tô bằng portrait-kit.mjs.
-const boVe=['bo-san-co-co-dien','bo-neon-dem','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-giang-sinh','bo-nam-moi','bo-mua-dong','bo-tet'];
-const monTen=[...catalog,...seasonCatalog,...seasonGifts];
+const boVe=['bo-san-co-co-dien','bo-neon-dem','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-giang-sinh','bo-nam-moi','bo-mua-dong','bo-tet',...tourWear.map(i=>i.id)];
+const monTen=[...catalog,...seasonCatalog,...seasonGifts,...tourWear];
 const memo=new Map(),pending=new WeakMap();
 function image(path){
  if(!memo.has(path)){

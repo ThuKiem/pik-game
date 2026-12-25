@@ -196,6 +196,8 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-dau p{color:#3a5a88;font-weight:700;font-size:var(--chu)}
 .wt-o{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(var(--o-dau,128px),1fr);gap:7px}
 .wt-pass button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:0;padding:6px 2px;border:2px dashed #ffffffcc;border-radius:12px;background:#ffffff26;color:var(--ink)}
+.wt-pass button.wt-qua-nut{display:inline-flex;flex-direction:row;gap:6px;min-height:36px;margin-top:4px;padding:5px 14px;border:1.5px solid #e9c36a;border-radius:999px;background:#fffbea;color:#7a5410;font:700 13px "Be Vietnam Pro",sans-serif}
+.wt-pass button.wt-qua-nut b{font:inherit;font-weight:800}.wt-qua-nut .wt-star{width:16px;height:16px}
 .wt-pass button i{flex:none;display:grid;place-items:center;min-width:32px;height:22px;padding:0 6px;border-radius:7px;background:#ffffffb3;color:#5b6f8a;font:800 13px "Exo 2",sans-serif;font-style:normal;border:1px solid #fff}
 .wt-pass button b{flex:none;font:800 max(12.5px,calc(var(--chu) - 1px))/1.15 "Be Vietnam Pro",sans-serif}
 .wt-pass button:not(.stamped) i{margin-top:auto}

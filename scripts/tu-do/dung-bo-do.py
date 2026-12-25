@@ -277,11 +277,12 @@ def nam_moi(A):
     q = vang(vang(q, np.abs(A.gau_q - 7), 3.1), np.abs(A.gau_q - 14.5), .9); return o, vang(q, A.eo, 6)
 
 
-def in_tranh(A, ma, neo_=.5, sang=1.0, hep=.82):
-    """Kéo tranh in trên bộ đồ Gemini vẽ sang áo, tay áo, quần của nhân vật. neo_: áo ngắn thì giữ phần nào của tranh (0 trên, 1 dưới)."""
+def in_tranh(A, ma, neo_=.5, sang=1.0, hep=.82, ben=0, giu=0.):
+    """Kéo tranh in trên bộ đồ Gemini vẽ sang áo, tay áo, quần của nhân vật. neo_: áo ngắn thì giữ phần nào của tranh (0 trên, 1 dưới).
+    giu: người cao thì tranh bị kéo dọc, nên bớt bề ngang theo (0 không, 1 giữ đúng hình) và bám về phía ben (-1 trái, 1 phải) là phía có họa tiết."""
     d, q = M.VAI[ma]['ao'], M.VAI[ma]['quan']; rong = float((A.lr[2] - A.lr[1]).mean()); y_ = np.linspace(d['co'], d['gau'], 60); tr = float((M.noi_moc(d['R'], y_) - M.noi_moc(d['L'], y_)).mean()); z = tr / rong
-    cao = d['gau'] - d['co']; doc = (A.y1 - A.yn) * z / cao; dung = cao if doc >= hep else cao * doc / hep
-    y = d['co'] + neo_ * (cao - dung) + A.v * dung - d['vong'] * np.clip(A.u, -1.1, 1.1) ** 2 * np.clip(A.v, 0, 1); l, r = M.noi_moc(d['L'], y), M.noi_moc(d['R'], y); x = (l + r) / 2 + np.clip(A.u, -1.15, 1.15) * (r - l) / 2 * .965
+    cao = d['gau'] - d['co']; doc = (A.y1 - A.yn) * z / cao; dung = cao if doc >= hep else cao * doc / hep; f = max(1., doc) ** -giu; ua = A.u * f + ben * (1 - f)
+    y = d['co'] + neo_ * (cao - dung) + A.v * dung - d['vong'] * np.clip(ua, -1.1, 1.1) ** 2 * np.clip(A.v, 0, 1); l, r = M.noi_moc(d['L'], y), M.noi_moc(d['R'], y); x = (l + r) / 2 + np.clip(ua, -1.15, 1.15) * (r - l) / 2 * .965
     o = M.lay_vai(ma, 'ao', x, y, z / S)
     for t, (tx, ty) in zip(A.tay, d['tay']):
         if t.any(): ys, xs = np.where(t & A.ao3); o = np.where(t[..., None], M.lay_vai(ma, 'ao', tx + (A.X - A.X[0, xs].mean()) * z * .97, ty + (A.Y - A.Y[ys, 0].mean()) * z * .97, z / S), o)
@@ -299,7 +300,16 @@ def tet(A):
     o, q = in_tranh(A, 'bo-tet', .7, 1.01); o = to(o, rgb('#dda488' if A.k == 'ian' else M.NGA), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .8), np.full(A.X.shape, .5); return o, q
 
 
-BO = {'bo-mua-dong': mua_dong, 'bo-tet': tet, 'bo-giang-sinh': giang_sinh, 'bo-nam-moi': nam_moi, 'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}
+def tour(ma, neo_, ben, giu):
+    """Bộ World Tour: tranh lớn của từng giải kéo từ mau/world-tour/<mã>.webp. Cổ áo cùng màu vải; Lynh giữ cổ sẫm hơn một chút."""
+    def ve(A):
+        o, q = in_tranh(A, ma, neo_, 1.01, .82, ben, giu); d = M.VAI[ma]['ao']; m = np.median(M.vai(ma, 'ao')[d['co'] + 20:d['gau'] - 30, 560:640].reshape(-1, 3), 0)
+        o = to(o, m, (np.clip((np.abs(A.u) - 1.0) / .035, 0, 1) * A.ao3)[..., None])  # ngoài đường ráp nách là tay áo: họa tiết bị cắt ở sườn không tràn sang
+        o = to(o, m * .82 if A.k == 'ian' else m, A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .8), np.full(A.X.shape, .55); return o, q
+    return ve
+
+
+BO = {**{k: tour(k, *v) for k, v in M.TOUR.items() if k in M.VAI}, 'bo-mua-dong': mua_dong, 'bo-tet': tet, 'bo-giang-sinh': giang_sinh, 'bo-nam-moi': nam_moi, 'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}
 
 
 def vot_la_dua():

@@ -80,7 +80,7 @@ def dong_tac():
 
 def theo_mua():
     # đồ theo mùa Gemini vẽ, đã tách nền bằng dung-do-mua.py (tệp -ong là ống vớ để đeo, không phải hình món)
-    for p in (T.GOC / 'mau/theo-mua').glob('*.png'):
+    for p in [*(T.GOC / 'mau/theo-mua').glob('*.png'), *(T.GOC / 'mau/world-tour').glob('*.png')]:
         if p.stem.endswith('-ong'): continue
         a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32); luu(p.stem, a[..., :3], a[..., 3] / 255)
 
