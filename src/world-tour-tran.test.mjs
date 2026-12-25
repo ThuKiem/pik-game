@@ -81,7 +81,7 @@ test('WT6-6 đi trọn mùa qua cầu: 4600 điểm, đủ 8 cúp, quà không t
     let out; do { br.begin(E.id); br.track(0, 5); out = br.finish(true, 11, 5); for (const id of out.newIds) { assert.ok(!seen.has(id), id); seen.add(id); } } while (out.result.status === 'tiep');
   }
   const s = br.tour.wtGetSummary();
-  assert.equal(s.points, 4600); assert.equal(s.titles, 8); assert.equal(seen.size, 42);
+  assert.equal(s.points, 4600); assert.equal(s.titles, 8); assert.equal(seen.size, 50);
 });
 
 test('WT6-7 index.html: nối qua __pik.wt, nút sảnh chỉ sáng khi màn Tour đăng ký, không ghi ví Sao trong đoạn nối', () => {

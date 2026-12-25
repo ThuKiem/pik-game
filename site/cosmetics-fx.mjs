@@ -94,8 +94,20 @@ export function createFx(g) {
     if (!document.getElementById('stkCss')) { const c = document.createElement('style'); c.id = 'stkCss'; c.textContent = CSS; document.head.append(c); }
   const material=g.ball.material,original=material.color.clone(),baseMap=material.map;
   const maps=new Map();
+  // Bóng hoa lan của bộ vô địch World Tour: nền ngà, lỗ sẫm, ba đóa lan quanh quả bóng.
+  const BONG_LAN={'bong-vo-dich':['#f5f0e4','#8d7a5fb0'],'bong-muc':['#f7f4ea','#3a3a3cb0']};
+  function bongLan(id){
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
+    const x=canvas.getContext('2d'),[nen,lo]=BONG_LAN[id],map=new T.CanvasTexture(canvas);
+    x.fillStyle=nen;x.fillRect(0,0,512,256);x.fillStyle=lo;
+    for(let j=1;j<6;j++)for(let i=0;i<8;i++){x.beginPath();x.ellipse(16+i*64+32*(j%2),j*42,12,10,0,0,Math.PI*2);x.fill()}
+    map.colorSpace=T.SRGBColorSpace;maps.set(id,map);
+    const im=new Image();im.src=new URL('./items/'+id+'-hinh.webp',import.meta.url).href;
+    im.decode().then(()=>{for(let i=0;i<3;i++){const u=85+i*171;x.fillStyle=nen;x.beginPath();x.ellipse(u,128,44,40,0,0,Math.PI*2);x.fill();x.drawImage(im,u-46,128-42,92,84)}map.needsUpdate=true}).catch(()=>{});
+  }
   function buildBall(id){
     if(!id || maps.has(id))return;
+    if(BONG_LAN[id])return bongLan(id);
     const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
     const x=canvas.getContext('2d'),melon=id==='bong-dua-hau',pink=id==='bong-keo-hong';
     const colors=melon?['#29954d','#98dd39']:pink?['#ff68a6','#ffe6ee']:

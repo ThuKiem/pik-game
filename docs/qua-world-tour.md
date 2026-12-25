@@ -1,6 +1,6 @@
 # Quà World Tour trong Tủ đồ
 
-Đợt 2 của kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). Tủ đồ có thêm thẻ **World Tour** với đủ 42 món quà của mùa: món đã có đứng trước, món chưa có hiện cách nhận và tiến độ.
+Đợt 2 của kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). Tủ đồ có thêm thẻ **World Tour** với đủ 50 món quà của mùa (42 món đầu và tám món của [bộ vô địch](bo-vo-dich.md)): món đã có đứng trước, món chưa có hiện cách nhận và tiến độ.
 
 ## Người chơi thấy gì
 
@@ -15,7 +15,7 @@
 
 - Điều kiện nhận không đổi, vẫn do `site/world-tour-rewards.mjs` giữ. Ai đã đạt mốc thì thấy món ngay.
 - Không bán, không thuê, không hết hạn, không bày ở Cửa hàng.
-- Vợt cộng 2 điểm phần trăm như vợt tốt nhất ở Cửa hàng, chỉ khi đấu máy. Áo, phụ kiện, khung ảnh không cộng chỉ số.
+- Không cộng chỉ số, trừ tám món của bộ vô địch (Trung chốt 25/12/2026).
 - Quà lưu trong lịch sử của tài khoản (`pik_wtr`), do máy người chơi ghi. Không dùng quà này cho xếp hạng hay trận có Sao online.
 
 ## Nằm ở đâu

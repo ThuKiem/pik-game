@@ -11,10 +11,10 @@ function fixture(read){
  return {w,state};
 }
 const [first,second]=outfits.map(x=>x.id);
-test('22 bộ (6 thường, 4 theo mùa, 12 World Tour) × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
+test('23 bộ (6 thường, 4 theo mùa, 13 World Tour) × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
  const {w,state}=fixture();
  const keys=['moon','su','truu','lyn','ian','kens','minh','lan','mrpick'];
- assert.equal(outfits.length,22);
+ assert.equal(outfits.length,23);
  state.rows=outfits.map(({id})=>({id,permanent:true}));
  await w.refresh();
  for(const key of keys){
@@ -28,7 +28,7 @@ test('22 bộ (6 thường, 4 theo mùa, 12 World Tour) × 9 nhân vật, chỉ 
  assert.equal(await w.match('su'),null);
  assert.equal(w.selected('moon'),outfits.at(-1).id);
  assert.equal(state.eq.ao,'ao-doi');assert.deepEqual(state.eq.pk,['band']);
- assert.equal(state.saved,22*9+1);
+ assert.equal(state.saved,23*9+1);
 });
 test('Thuê dùng giờ máy chủ, hết hạn, gia hạn và mua đứt',async()=>{
  const {w,state}=fixture();
@@ -60,11 +60,13 @@ test('Bỏ phản hồi cũ sau khi mở cửa hàng, khi mất mạng dùng đ�
 });
 
 const all=wearables.map(({id})=>({id,permanent:true}));
-test('Mỗi món trong 59 món (30 thường, 8 bán theo mùa, 3 vệt bóng tặng, 18 World Tour) có đúng một ô, ô lạ bị từ chối',async()=>{
+test('Mỗi món trong 64 món (30 thường, 8 bán theo mùa, 3 vệt bóng tặng, 23 World Tour) có đúng một ô, ô lạ bị từ chối',async()=>{
  const {w,state}=fixture();state.rows=all;await w.refresh();
- assert.equal(wearables.length,59);
+ assert.equal(wearables.length,64);
  for(const {id} of wearables)assert.equal(w.put('moon',slotOf(id),id),!['dau','mat'].includes(slotOf(id)),id);
- assert.equal(Object.keys(w.active('moon')).length,SLOTS.length);
+ // bóng vô địch và vệt bóng dùng chung ô Bóng trong khung: mặc bóng sau cùng thì vệt bóng được tháo, chọn lại vệt bóng thì bóng được tháo
+ assert.equal(Object.keys(w.active('moon')).length,SLOTS.length-1);assert.equal(w.active('moon').vet,undefined);assert.equal(w.active('moon').bong,'bong-vo-dich');
+ assert.ok(w.put('moon','vet','vet-lua'));assert.equal(w.active('moon').bong,undefined);assert.equal(w.active('moon').vet,'vet-lua');
  assert.equal(w.put('moon','dau','vot-la-dua'),false);
  assert.equal(w.put('moon','la','x'),false);
  assert.equal(w.equip('moon','vot-la-dua'),false);
