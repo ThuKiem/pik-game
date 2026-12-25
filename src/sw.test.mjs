@@ -1090,3 +1090,35 @@ test('H3: hai tab, tab bản cũ còn mở vẫn nhận đúng tranh của bản
   assert.equal(await a.get('san/cipu-back-doc.webp'),'cipu-back-doc.webp-1');const c=await w.openPage();assert.equal(await c.get('san/cipu-back-doc.webp'),'cipu-2');
   assert.equal(await a.get('san/hall-back-doc.webp'),'hall-back-doc.webp-1');
 });
+
+function taiGD1(connection){
+ const ctx={N:{connection},Promise};
+ vm.runInNewContext(NTJS.slice(NTJS.indexOf('function pool('),NTJS.indexOf('function each(')),ctx);
+ return ctx;
+}
+test('Tải nền: mạng di động cần đồng ý, tiết kiệm và 2G luôn dừng',()=>{
+ const c={type:'cellular'},x=taiGD1(c);
+ assert.equal(x.blocked(),'di-dong');x.allowMobile=true;assert.equal(x.blocked(),'');
+ c.saveData=true;assert.equal(x.blocked(),'tiet-kiem');
+ c.saveData=false;c.effectiveType='slow-2g';assert.equal(x.blocked(),'tiet-kiem');
+ assert.equal(x.lanes(c),2);assert.equal(x.lanes({type:'wifi'}),6);
+ assert.equal(x.lanes({effectiveType:'4g'}),4);assert.equal(x.lanes(),2);
+});
+test('Tải nền: giới hạn đồng thời, không trùng và chờ luồng còn lại khi lỗi',async()=>{
+ const {pool}=taiGD1();let active=0,peak=0;const seen=[];
+ await pool(Array.from({length:25},(_,i)=>i),async i=>{
+  seen.push(i);peak=Math.max(peak,++active);await new Promise(r=>setImmediate(r));active--;
+ },4);
+ assert.equal(peak,4);assert.equal(new Set(seen).size,25);assert.equal(seen.length,25);
+ const done=[];
+ await assert.rejects(pool([1,2,3],async i=>{
+  if(i===1)throw Error('stop');await new Promise(r=>setImmediate(r));done.push(i);
+ },2),/stop/);assert.deepEqual(done,[2]);
+});
+test('Sảnh: giới hạn dung lượng gốc trang và kiểm đường dẫn nạp sớm',()=>{
+ const html=fs.readFileSync(new URL('index.html',SITE),'utf8');
+ assert.ok(Buffer.byteLength(html)<800000);
+ const links=[...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)];
+ assert.ok(links.length>0&&links.length<=8);
+ assert.ok(links.reduce((n,m)=>n+fs.statSync(new URL(m[1],SITE)).size,0)<900000);
+});

@@ -18,15 +18,15 @@ export const bo={
  gioiOi:'nam-cham tiec-som trung-ngong oan-gia va-luoi bep-truong tuong-dai khai-mac moi-co di-nhe troi-do lo-tay khach-moi ganh sai-nguoi thay-ban ghe-nhua duong-sinh tuan-loc cat-toc'.split(' '),
  keVot:[...CATALOG.filter(x=>x.slot==='paddle').map(x=>x.id),'vot-vang','vot-legend','vot-phuong-hoang','vot-thu-khoa','vot-ba-muoi-ngay','vot-trang-luoi']
 }
-// Mỗi dòng gồm tên, mục tiêu chính và năm mục tiêu phụ.
+// Mỗi dòng gồm tên, mục tiêu chính và năm mục tiêu phụ. Bậc đã đạt giữ nguyên khi mốc đổi.
 export const bac=[
  ['Tân binh'],
  ['Phong trào',{thang:3},{hoc:1},{ngay:1},{bai:3},{wt:1},{choi:2}],
- ['Bán chuyên',{easy:1},{thang:20},{cap:2},{hn:1},{nhanVat:3},{san:4}],
- ['Vận động viên',{mid:1},{thang:60},{cap:3},{chang:2},{doi:10},{ngay:10}],
- ['Tuyển thủ',{vn:4},{thang:150},{cap:4},{hard:1},{khoanhKhac:5},{the:9}],
- ['Nhà vô địch',{quocTe:3},{thang:300},{cap:5},{cup:6},{san:san.length},{ngay:30}],
- ['Huyền thoại',{finalPro:1},{thang:500},{tn:1},{bo:3},{theVang:3},{khoanhKhac:10}]
+ ['Bán chuyên',{easy:1},{thang:50},{cap:3},{hn:1},{the:5},{san:8}],
+ ['Vận động viên',{mid:1},{thang:150},{cap:4},{chang:3},{doi:30},{ngay:20}],
+ ['Tuyển thủ',{vn:4},{thang:350},{cap:5},{cup:6},{khoanhKhac:8},{theBac:9}],
+ ['Nhà vô địch',{quocTe:3},{thang:750},{tn:1},{bo:3},{theVang:5},{ngay:90}],
+ ['Huyền thoại',{finalPro:1},{thang:1500},{vang:30},{bo:5},{theVang:9},{ngay:180}]
 ]
 // Các kỷ lục mới chỉ cần một giá trị lớn nhất, không lưu lịch sử trận.
 const kyLuc=['nhip-vang','tay-em','bua-ta','tuong-thep','giao-diem','tuyet-ky']
@@ -102,10 +102,10 @@ export function tienDo(s,d={},t=Date.now()){
  for(const [id,k,n] of [['nam-cham','trung',5],['lo-tay','nem',5],['sai-nguoi','sai',3],['ghe-nhua','xem',5]])moNeu(id,tong(s,k)>=n)
  const ngay=Object.values(s.ngay).reduce((n,x)=>n+x.toString(2).replaceAll('0','').length,0)
  const count=arr=>arr.filter(co).length, titles=arr=>arr.filter(e=>co(e.id)).length
- const p={thang,nhanVat,ngay,chuoi:so(d.daily?.streak),hoc:+!!d.learned,bai:demHuy(hv,1),cap:hv.cap,tn:+!!hv.tn,
+ const p={thang,nhanVat,ngay,chuoi:so(d.daily?.streak),hoc:+!!d.learned,bai:demHuy(hv,1),cap:hv.cap,tn:+!!hv.tn,vang:demHuy(hv,4),
   wt:+co('wt'),choi:count(nv.map(k=>'choi-'+k)),hn:+co('cipu-open'),chang:titles(chang),vn:titles(chang.slice(0,4)),quocTe:titles(chang.slice(4,7)),
   finalPro:+co('finalPro'),doi:tong(s,'doi'),cup:count(bo.cup),san:count(bo.dauSan),khoanhKhac:count(bo.khoanhKhac),
-  the:count(nv.map(k=>k+'-5')),theVang:count(nv.map(k=>k+'-50')),
+  the:count(nv.map(k=>k+'-5')),theBac:count(nv.map(k=>k+'-15')),theVang:count(nv.map(k=>k+'-50')),
   bo:Object.keys(bo).filter(k=>k!=='gioiOi'&&bo[k].every(co)).length}
  for(const k of muc)p[k]=+(co('don-'+k)||co('doi-'+k))
  const dat=o=>Object.keys(o).every(k=>p[k]>=o[k])

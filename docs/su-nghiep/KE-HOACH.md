@@ -57,15 +57,15 @@ Muốn lên bậc cần xong **mục tiêu chính** và **3 trong 5 mục tiêu 
 | --- | --- | --- | --- |
 | 1. Tân binh | Bậc khởi đầu |  | 0 |
 | 2. Phong trào | Thắng 3 trận | Xong Học chơi · Xong 1 Thử thách ngày · Đạt 3 bài Học viện · Đấu trận World Tour đầu tiên · Đấu với 2 nhân vật khác nhau | 4 |
-| 3. Bán chuyên | Vô địch Giải Dễ | Thắng 20 trận · Lên Cấp 2 Học viện · Vô địch chặng Hà Nội · Thắng với 3 nhân vật · Thắng ở 4 sân | 25 |
-| 4. Vận động viên | Vô địch Giải Vừa | Thắng 60 trận · Lên Cấp 3 Học viện · Vô địch 2 chặng World Tour · Thắng 10 trận đôi · Xong 10 Thử thách ngày | 80 |
-| 5. Tuyển thủ | Vô địch cả 4 chặng Việt Nam | Thắng 150 trận · Lên Cấp 4 Học viện · Vô địch Giải Khó · Có 5 ô Khoảnh khắc · Có đủ 9 thẻ nhân vật nấc 1 | 200 |
-| 6. Nhà vô địch | Vô địch Singapore, Tokyo và Paris | Thắng 300 trận · Lên Cấp 5 Học viện · Đủ Tủ cúp · Đủ Dấu sân · Xong 30 Thử thách ngày | 410 |
-| 7. Huyền thoại | Vô địch World Finals ở New York | Thắng 500 trận · Tốt nghiệp Học viện · Đủ 3 bộ sưu tập, trừ bộ hài · 3 thẻ nhân vật nấc 3 · Có 10 ô Khoảnh khắc | Chưa ước được |
+| 3. Bán chuyên | Vô địch Giải Dễ | Thắng 50 trận · Lên Cấp 3 Học viện · Vô địch chặng Hà Nội · 5 thẻ nhân vật nấc 1 · Thắng ở 8 sân | 30–70 |
+| 4. Vận động viên | Vô địch Giải Vừa | Thắng 150 trận · Lên Cấp 4 Học viện · Vô địch 3 chặng World Tour · Thắng 30 trận đôi · Xong 20 Thử thách ngày | 135–180 |
+| 5. Tuyển thủ | Vô địch cả 4 chặng Việt Nam | Thắng 350 trận · Lên Cấp 5 Học viện · Đủ Tủ cúp · Có 8 ô Khoảnh khắc · 9 thẻ nhân vật nấc 2 | 250–660 |
+| 6. Nhà vô địch | Vô địch Singapore, Tokyo và Paris | Thắng 750 trận · Tốt nghiệp Học viện · Đủ 3 bộ sưu tập, trừ bộ hài · 5 thẻ nhân vật nấc 3 · Xong 90 Thử thách ngày | 620–1.530 |
+| 7. Huyền thoại | Vô địch World Finals ở New York | Thắng 1.500 trận · 30 huy chương Vàng Học viện · Đủ 5 bộ sưu tập, trừ bộ hài · 9 thẻ nhân vật nấc 3 · Xong 180 Thử thách ngày | Chưa ước được |
 
-Người chơi đều (7 trận mỗi ngày, 6 ngày mỗi tuần) lên Bán chuyên trong tuần đầu, Vận động viên sau khoảng 2 tuần, Tuyển thủ sau khoảng 5 tuần và Nhà vô địch sau khoảng 10 tuần. Người chơi nhẹ (3 trận, 5 ngày) mất gấp gần ba lần.
+Trung yêu cầu kéo dài ngày 25/12/2026; bảng trên là mốc mới. Người chơi đều (7 trận mỗi ngày, 6 ngày mỗi tuần), chơi tự nhiên và không tập Học viện, lên Bán chuyên sau khoảng 2 tuần, Vận động viên 4 tuần, Tuyển thủ 16 tuần, Nhà vô địch 36 tuần. Người nhắm thẳng mục tiêu và có tập Học viện cần khoảng 1, 3, 6 và 15 tuần. Người chơi nhẹ (3 trận, 5 ngày) mất gấp gần ba lần. Bậc đã đạt giữ nguyên.
 
-Số trận tính cho mục tiêu chính và mốc trận thắng, từ mô hình 4.000 lượt chơi với tỉ lệ thắng 96% ở Dễ, 75% ở Vừa, 53% ở Khó. Hai số sau lấy theo các đợt mô phỏng đã có trong kho mã, số ở Dễ là giả định.
+Số trận tính cho mục tiêu chính và ba mục tiêu phụ xong sớm nhất, trung vị của 600 lượt chơi mỗi kiểu người chơi, chưa tính lần máy sắp khó lên. Tốc độ mở ô Khoảnh khắc và lên cấp Học viện là giả định. Tỉ lệ thắng 96% ở Dễ, 75% ở Vừa, 53% ở Khó. Hai số sau lấy theo các đợt mô phỏng đã có trong kho mã, số ở Dễ là giả định.
 
 - **Mỗi bậc tặng** một khung ảnh đại diện, một danh hiệu và một bộ màu áo quần. Bộ màu chỉ là ba mã màu nên không tốn công vẽ.
 - **Bậc không bao giờ tụt.** Đây là hành trình, khác với hạng online sau này là trình độ hiện tại.
