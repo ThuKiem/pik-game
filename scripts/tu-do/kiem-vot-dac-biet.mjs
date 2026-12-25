@@ -59,4 +59,12 @@ for (const size of SIZES) { // nhãn không đè dòng nhắc giao bóng, bảng
     const c = document.querySelector('#daChip').getBoundingClientRect(); if (c.left < 0 || c.right > innerWidth || !c.width) return ['ra ngoài màn hình']; return ['serveHelp', 'hint', 'toast', 'meter', 'nP', 'sP', 'bMore', 'bPause', 'tourTag', 'dailyTag'].filter(i => { const e = document.getElementById(i); if (!e || e.hidden) return; const r = document.createRange(); r.selectNodeContents(e); const b = i === 'serveHelp' || i === 'hint' ? r.getBoundingClientRect() : e.getBoundingClientRect(); return b.width && b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top; }); });
   R.check(`${size.join('×')}: nhãn Dấu ấn không đè lên gì`, !de.length, de); await page.screenshot({ path: join(dir, `nhan-${size.join('x')}.png`) }); await context.close();
 }
+{ // Kệ vợt trong Thành tựu: năm vợt đã mở, vợt suy từ thành tích cũng được tính, nút Đi ngay tới đúng chỗ
+  const { page, context, errs } = await mo('ke', { tour: { champs: TAM }, seed: { pik_luu_cua: 'ke', pik_items: ['vot-trang-luoi'] } }); await page.waitForTimeout(500);
+  const ke = async () => { await page.click('#snHome'); await page.locator('[data-bo="all"]').click(); await page.locator('[data-bo="keVot"]').first().click(); await page.waitForSelector('[data-o="vot-legend"]'); };
+  await ke(); const o = id => page.locator(`[data-o="${id}"]`), t = await page.locator('[data-btpage="bo"]').innerText();
+  R.check('kệ: không còn vợt “Sắp có”', !/Sắp có/.test(t)); R.check('kệ: LEGEND và Trắng Lưới đã có, Thủ Khoa chưa', /Đã có/.test(await o('vot-legend').innerText()) && /Đã có/.test(await o('vot-trang-luoi').innerText()) && !/Đã có/.test(await o('vot-thu-khoa').innerText()));
+  R.check('kệ: đủ hình', await page.locator('[data-btpage="bo"] img').evaluateAll(x => x.every(i => i.complete && i.naturalWidth > 0))); await page.screenshot({ path: join(dir, 'ke-vot.png') });
+  await o('vot-thu-khoa').click(); await page.locator('[data-di="vot-thu-khoa"]').click(); await page.waitForTimeout(600); R.check('kệ: Thủ Khoa dẫn tới Học viện', await page.locator('#prac').isVisible()); R.check('kệ: không lỗi trang', !errs.length, errs); await context.close();
+}
 await env.close(); R.end();
