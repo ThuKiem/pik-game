@@ -123,7 +123,7 @@ Trước đây chỉ mua đứt 15 đến 30 Sao. Nay thuê 7 ngày, 30 ngày ho
 ## Các đợt trước (Codex)
 
 ### Đã làm
-- Từ 25/12/2026 khung là Áo quần, Vợt, Bóng, Giày và Mũ, Băng tay, Vớ, Kính; xem `bo-vo-dich.md`.
+- Từ 25/12/2026 khung là Áo, Vợt, Bóng, Giày và Mũ, Băng tay, Vớ, Kính; xem `bo-vo-dich.md`.
 - Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Hai ô phụ kiện đổi thành Băng tay và Vớ. Bấm ô để lọc, chọn món thay thế hoặc nhấn lại để tháo.
 - Bộ Basic (băng tay, vớ, kính), Giày trắng lắp riêng và Bóng sao có sẵn. Chuyển dữ liệu cũ theo nhóm khi nạp, nếu trùng nhóm giữ món đầu, giữ quyền sở hữu các món còn lại. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
 - Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng. Bốn bộ Sóng, Sao, Sét và Lửa có cùng chỉ số với nhau, mỗi bộ ba món mua lẻ 15 Sao/món. Mua đủ sẽ có nút mặc bộ. Có thể phối lẻ, không thưởng thêm khi đủ bộ.
@@ -169,3 +169,10 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Sảnh chỉ hiện đồ mang trên người: bỏ bóng, vệt bóng và hiệu ứng (`anhSanh()`). Quả bóng Mr.Pick cầm sẵn thuộc tranh gốc nên vẫn còn.
 - Kiểm: `node scripts/tu-do/kiem-thao-do.mjs`, `node scripts/tu-do/kiem-sanh-mac-do.mjs`.
 - Nhân vật thử (Tủ đồ, Cửa hàng) không hiện Bóng phát sáng, chỉ hiện vệt bóng có hiệu ứng. Vệt nằm trên mặt đất, thẳng dưới mặt vợt, đáy bóng ngang đế giày (`datBong` trong `portrait-205.mjs`). Mr.Pick hiện vệt ở quả bóng cầm trên tay.
+
+### Kích đúp thẻ vật phẩm, thanh Hứng khởi ngắn, công tắc tên phím (Trung 25/12)
+- Chạm hai lần (điện thoại) hoặc kích đúp (PC) vào thẻ món: chưa mặc thì mặc, đang mặc thì gỡ. Có ở Tủ đồ (Ngoại hình, Vật phẩm) và Cửa hàng. Cách nhận nằm ở `site/kich-dup.mjs`: tính theo trạng thái trước lần bấm đầu, trong 400 mili giây, bấm ba lần liền không đổi lại. Bấm một lần vẫn như cũ.
+- Ở Cửa hàng chỉ là mặc thử: gỡ rồi món vẫn đang chọn để mua, đồ thật trong Tủ đồ không đổi.
+- Thanh Hứng khởi trong trận còn 56% bề ngang cánh điểm, cùng nền, góc vát và góc bo với cánh, mảnh hơn (16 thay vì 19 đơn vị), viền cam nhạt có ánh sáng chạy qua (đứng yên khi máy bật giảm chuyển động). Đủ 5 ô thì phập phồng và tỏa sáng cam.
+- Cài đặt > Camera và hiển thị có công tắc "Tên phím trên nút" (`prefs.phim`, mặc định bật), chỉ hiện trên máy có chuột. Tắt thì ẩn nhãn phím và chữ W A S D, phím vẫn dùng được.
+- Kiểm: `node scripts/tu-do/kiem-kich-dup-the.mjs`, `node scripts/kiem-ten-phim.mjs`.
