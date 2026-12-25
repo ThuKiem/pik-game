@@ -10,9 +10,9 @@ import { lookStats } from '../site/chi-so-do.mjs';
 import { gearPaddles } from '../site/portrait-paddle.mjs';
 
 const co = d => votDaCo(tienDoVot(d));
-test('đủ 6 vợt có Dấu ấn: Vợt vàng và năm vợt đặc biệt; vợt World Tour không có Dấu ấn, không mã nào trùng', () => {
+test('Dấu ấn: Vợt vàng và ba vợt đặc biệt; LEGEND, Phượng Hoàng và vợt World Tour không có, không mã nào trùng', () => {
   const tour = CATALOG.filter(x => x.slot === 'paddle').map(x => x.id), moi = VOT_DB.map(v => v.id);
-  assert.deepEqual(['vot-vang', ...moi].sort(), Object.keys(DAU_AN).sort());
+  assert.deepEqual(['vot-vang', ...moi.filter(id => !['vot-legend', 'vot-phuong-hoang'].includes(id))].sort(), Object.keys(DAU_AN).sort());
   assert.equal(moi.filter(id => tour.includes(id)).length, 0);
 });
 test('mỗi vợt nhận đúng một mốc, chưa tới mốc thì chưa có', () => {

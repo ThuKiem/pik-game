@@ -1,47 +1,39 @@
 // Dấu ấn: chỉ số riêng của vợt đặc biệt, bật lên đúng một tình huống trong trận (Trung duyệt kế hoạch 24/12/2026, đợt 4).
-// ĐANG TẮT: DAU_AN_MO = false thì trận đấu không đổi gì. Chỉ mở khi mô phỏng đạt mức cân bằng (docs/dau-an.md) và Trung cho phép.
+// ĐANG TẮT: DAU_AN_MO = false thì trận đấu không đổi gì. Chỉ mở khi Trung cho phép (docs/dau-an.md).
 // Mỗi trận chỉ một Dấu ấn, chỉ khi đấu máy. Đấu công bằng, online, Giải nhóm, xếp hạng, Học viện đều không có.
-// Vợt World Tour không có Dấu ấn (Trung chốt 25/12/2026), cũng như không cộng chỉ số.
+// Bốn Dấu ấn. Trung bỏ ngày 25/12/2026: Dấu ấn của vợt World Tour, Quen sân và Ngược dòng.
 // Không chạm DOM. index.html báo diễn biến trận, tệp này trả về hệ số nhân và số ô Hứng khởi thêm.
 export const DAU_AN_MO = false;
 
 const satThang = s => [[s.ta, s.ban], [s.ban, s.ta]].some(([x, y]) => x + 1 >= s.to && x + 1 - y >= 2);
-// he(s): hệ số nhân (toc tốc độ, luc lực đánh, tam tầm với, chuan khoảng Chuẩn, giao ô vàng khi giao bóng); null là chưa bật.
-// o: số ô Hứng khởi thêm khi đủ ba cú Chuẩn liên tiếp (ba).
+// he(s): hệ số nhân khi tình huống xảy ra (toc tốc độ, luc lực đánh). ba: số ô Hứng khởi thêm khi đủ ba cú Chuẩn liên tiếp.
 export const DAU_AN = Object.freeze({
   'vot-vang': { ten: 'Bản lĩnh', khi: 'Một bên còn 1 điểm là thắng', tac: 'Tốc độ +5%', he: s => satThang(s) && { toc: 1.05 } },
-  // LEGEND có sẵn Quen sân, hoặc mượn Dấu ấn của một vợt đặc biệt khác đang có.
-  'vot-legend': { ten: 'Quen sân', khi: 'Giao bóng ở mức Khó, Pro', tac: 'Ô vàng rộng thêm 10%', gon: 'Ô vàng +10%', he: s => ['hard', 'pro'].includes(s.muc) && { giao: 1.1 } },
-  'vot-phuong-hoang': { ten: 'Ngược dòng', khi: 'Đang bị dẫn từ 3 điểm', tac: 'Khoảng Chuẩn +8%', gon: 'Chuẩn +8%', he: s => s.ban - s.ta >= 3 && { chuan: 1.08 } },
-  'vot-thu-khoa': { ten: 'Bài bản', khi: 'Ba cú Chuẩn liên tiếp', tac: 'Thêm 1 ô Hứng khởi', gon: '+1 Hứng khởi', o: { ba: 1 } },
+  'vot-thu-khoa': { ten: 'Bài bản', khi: 'Ba cú Chuẩn liên tiếp', tac: 'Thêm 1 ô Hứng khởi', gon: '+1 Hứng khởi', ba: 1 },
   'vot-ba-muoi-ngay': { ten: 'Bền pha', khi: 'Từ cú thứ 10 của một pha', tac: 'Tốc độ +5%', he: s => s.cham >= 10 && { toc: 1.05 } },
   'vot-trang-luoi': { ten: 'Chốt hạ', khi: 'Đang dẫn từ 5 điểm', tac: 'Lực +5%', he: s => s.ta - s.ban >= 5 && { luc: 1.05 } },
 });
-export const HE_GOC = Object.freeze({ toc: 1, luc: 1, tam: 1, chuan: 1, giao: 1 });
+export const HE_GOC = Object.freeze({ toc: 1, luc: 1 });
 
-/** Dấu ấn của một trận. muon: mã vợt mà LEGEND mượn Dấu ấn, để trống thì dùng Dấu ấn của chính nó. Vợt không có Dấu ấn thì trả về null. */
-export function taoDauAn(id, { doi = false, san = '', muc = 'mid', to = 11, muon = null } = {}) {
-  const ma = id === 'vot-legend' && Object.hasOwn(DAU_AN, muon || '') ? muon : id, d = Object.hasOwn(DAU_AN, ma || '') ? DAU_AN[ma] : null;
+/** Dấu ấn của một trận. LEGEND không có Dấu ấn riêng, chỉ mượn của vợt khác: muon là mã vợt được mượn. Không có Dấu ấn thì trả về null. */
+export function taoDauAn(id, { to = 11, muon = null } = {}) {
+  const ma = id === 'vot-legend' ? muon : id, d = Object.hasOwn(DAU_AN, ma || '') ? DAU_AN[ma] : null;
   if (!d) return null;
-  const s = { ta: 0, ban: 0, to, pha: 1, cham: 0, doi, san, muc }; let chuoi = 0, da = false;
-  const dem = (k, ok = true) => { if (!ok || !d.o?.[k]) return 0; da = true; return d.o[k]; };
+  const s = { ta: 0, ban: 0, to, cham: 0 }; let chuoi = 0, da = false;
   return {
     id, ma, ten: d.ten, tac: d.tac, khi: d.khi, gon: d.gon || d.tac, // gon: câu ngắn cho nhãn trong trận
-    vao: () => dem('vao'), // ô Hứng khởi có sẵn khi vào trận
     /** Hệ số đang có tác dụng. */
     he() { const h = d.he?.(s); if (h) da = true; return h ? { ...HE_GOC, ...h } : HE_GOC; },
     /** Một cú chạm bóng của bất kỳ ai: số thứ tự trong pha, cú giao là 1. */
     cham(n) { s.cham = n; },
-    /** Cú đánh của người chơi (không tính giao bóng). chuan: thả đúng nhịp. doSmash: bóng tới là Smash. dayRoi: thanh đã đầy. Trả về số ô thêm. */
-    danh({ chuan = false, doSmash = false, dayRoi = false } = {}) {
-      chuoi = chuan ? chuoi + 1 : 0; let o = 0;
-      if (doSmash) o += dem('do', !dayRoi);
-      if (chuoi === 3) { chuoi = 0; o += dem('ba', !dayRoi); }
-      return o;
+    /** Cú đánh của người chơi (không tính giao bóng). chuan: thả đúng nhịp. dayRoi: thanh Hứng khởi đã đầy. Trả về số ô thêm. */
+    danh({ chuan = false, dayRoi = false } = {}) {
+      chuoi = chuan ? chuoi + 1 : 0; if (chuoi < 3) return 0;
+      chuoi = 0; if (dayRoi || !d.ba) return 0; da = true; return d.ba;
     },
     /** Tỉ số lúc giao bóng. */
     tiSo(ta, ban) { s.ta = ta; s.ban = ban; },
-    hetPha() { s.pha++; s.cham = 0; },
+    hetPha() { s.cham = 0; },
     daBat: () => da, trangThai: () => ({ ...s, chuoi }),
   };
 }
