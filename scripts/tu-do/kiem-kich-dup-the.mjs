@@ -38,16 +38,16 @@ try {
     if (out) await p.screenshot({ path: `${out}/dup-tu-${size[0]}.png` });
     await p.locator('[data-f=o-ao]').click(); await p.waitForTimeout(700); await hai('bo-basic', 'Bộ Basic'); if (uid) await hai('bo-cipu', 'bộ Cipu');
     await p.locator('#lkToShop').click(); const f = p.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor(); await p.waitForTimeout(900);
-    const nhan = () => f.locator('#fitArt').getAttribute('aria-label'), kho = () => p.evaluate(() => JSON.stringify(window.__pik.items.S8.equip)), truoc = await kho();
+    const nhan = () => f.locator('#fitArt').getAttribute('aria-label'), hinh = () => f.locator('#fitArt').evaluate(c => c.toDataURL()), kho = () => p.evaluate(() => JSON.stringify(window.__pik.items.S8.equip)), truoc = await kho();
     for (const tab of [0, 1, 2]) {
       await f.locator('nav button').nth(tab).click(); await p.waitForTimeout(500);
       // Món không phải món đang chọn sẵn, có vẽ lên nhân vật.
       const i = f.locator('#grid .item[title]:not([aria-pressed=true])').first(), id = await i.getAttribute('data-id'), x = f.locator('#grid [data-id=' + id + ']');
       const ten = await p.evaluate(async id => { const m = await import('./shop-catalog.mjs'), a = await import('./shop-art.mjs'), i = m.catalog.find(i => i.id === id); return i && a.itemName(i); }, id);
-      await bam(x); const thu = await nhan(); if (ten) assert.ok(thu.includes(ten), `${id}: chưa thử (${thu})`);
+      await bam(x); await p.waitForTimeout(500); const thu = await nhan(), thuHinh = await hinh(); if (ten) assert.ok(thu.includes(ten), `${id}: chưa thử (${thu})`);
       assert.equal(await x.getAttribute('aria-pressed'), 'true');
-      await bam(x); const go = await nhan(); if (ten) assert.ok(!go.includes(ten), `${id}: chưa gỡ (${go})`);
-      assert.notEqual(go, thu, id + ': kích đúp mà hình không đổi');
+      await bam(x); await p.waitForTimeout(500); const go = await nhan(); if (ten) assert.ok(!go.includes(ten), `${id}: chưa gỡ (${go})`);
+      assert.notEqual(await hinh(), thuHinh, id + ': kích đúp mà hình không đổi'); // so hình vẽ: tên món không phải lúc nào cũng nằm trong nhãn
       assert.equal(await x.getAttribute('aria-pressed'), 'true', 'gỡ xong vẫn đang chọn để mua');
       await bam(x, 1); assert.equal(await nhan(), thu, id + ': bấm một lần không thử lại');
       console.log('  cửa hàng', tab, id, ten || '(trang bị)');
