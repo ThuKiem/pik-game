@@ -234,6 +234,8 @@ body #how button {
 @media (orientation:landscape) {
  #hud.sb .da-chip {left:auto;right:100%;top:2px;white-space:nowrap}
 }
+@media (orientation:portrait) and (max-width:340px) {#hud.sb .da-chip {max-width:80px;padding:2px 4px 3px;font-size:9.5px;white-space:nowrap}}
+@media (orientation:portrait) and (min-width:700px) {#hud.sb .da-chip {top:calc(100% + 26 * var(--unit,.5px) + 52px)}} /* máy tính bảng dọc: dưới dòng nhắc */
 
 #hud.sb #tourTag.ttag {
  position:absolute;
