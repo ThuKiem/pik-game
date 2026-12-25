@@ -165,3 +165,29 @@ body #mp.sp-sub>.col:has(#mpTabs:not([hidden])){
 #mp .mpol li{text-wrap:balance;padding:.73em 0 .73em 2.67em}
 #mp .mpol li::before{font-size:.94em;width:1.85em;height:1.85em;top:.64em}
 #mp .mpol b{white-space:nowrap}
+
+/* Thanh trên của sảnh ở máy dọc: thu gọn bốn nút bên phải, nhường chỗ cho tên và chữ Đăng nhập (Trung 25/12) */
+@media (orientation:portrait) and (max-width:599px){
+ body #home.sp-home .sp-top{gap:3px}
+ body #home.sp-home .sp-top-r{gap:3px;flex:none}
+ body #home.sp-home .sp-acc{flex:1 1 0;min-width:0;max-width:none;padding-right:1px;gap:5px}
+ body #home.sp-home .sp-acc-txt{flex:1 1 0;min-width:0}
+ body #home.sp-home .sp-acc #hMeName{overflow-wrap:anywhere}
+ body #home.sp-home #hStar.sp-star{min-width:0;padding-inline:8px;gap:3px}
+ body #home.sp-home #hStar #hStarVal{font-size:clamp(12px,calc(3.4*var(--vw,1vw)),16px)}
+ body #home.sp-home #hWal.sp-wardrobe,body #home.sp-home #hShop.sp-shop{min-width:0;width:44px;padding-inline:0;justify-content:center}
+ body #home.sp-home #hSet.sp-set{width:42px}
+}
+@media (orientation:portrait) and (max-width:374px){
+ body #home.sp-home .sp-top,body #home.sp-home .sp-top-r{gap:1px}
+ body #home.sp-home #hStar.sp-star{padding-inline:5px;gap:2px}
+ body #home.sp-home #hStar #hStarVal{letter-spacing:-.3px}
+ body #home.sp-home #hWal.sp-wardrobe,body #home.sp-home #hShop.sp-shop,body #home.sp-home #hSet.sp-set{width:40px}
+}
+/* Màn ngang rất hẹp hoặc phóng to trình duyệt: hai nút chỉ còn hình, tên được hai dòng */
+@media (orientation:landscape) and (max-width:559px){
+ body #home.sp-home :is(#hWal,#hShop)>span{display:none}
+ body #home.sp-home #hWal.sp-wardrobe,body #home.sp-home #hShop.sp-shop{min-width:0;width:46px;padding-inline:0;justify-content:center}
+}
+@media (orientation:portrait) and (max-width:299px){body #home.sp-home #hStar .portrait-star,body #home.sp-home .sp-acc-hint{display:none}}
+@media (orientation:portrait) and (max-width:329px){body #home.sp-home #hStar.sp-star{padding-inline:4px}body #home.sp-home #hStar #hStarVal{letter-spacing:-.5px}}
