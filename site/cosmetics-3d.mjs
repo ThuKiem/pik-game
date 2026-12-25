@@ -105,6 +105,12 @@ export const PADDLES = {
   'vot-world-tour': { rim: '#8ba3bf', grip: '#2f4664', glow: .34, own: true, draw(x) { fill(x, '#38506f'); } },
   'vot-bon-mua': { rim: '#dcb387', grip: '#dcb387', glow: .34, own: true, draw(x) { fill(x, '#f8f0dd'); } },
   'vot-ban-do-sao': { rim: '#8d7fa0', grip: '#544f77', glow: .34, own: true, draw(x) { fill(x, '#504c72'); } },
+  // Năm vợt đặc biệt mới (vot-dac-biet.mjs)
+  'vot-legend': { rim: '#c39d54', grip: '#3b3c3d', glow: .34, own: true, draw(x) { fill(x, '#2d2f2f'); } },
+  'vot-phuong-hoang': { rim: '#8f353c', grip: '#973b3d', glow: .34, own: true, draw(x) { fill(x, '#ece8dc'); } },
+  'vot-thu-khoa': { rim: '#6c8299', grip: '#5a7189', glow: .34, own: true, draw(x) { fill(x, '#475a6c'); } },
+  'vot-ba-muoi-ngay': { rim: '#8c5d3f', grip: '#94623f', glow: .34, own: true, draw(x) { fill(x, '#efe4cf'); } },
+  'vot-trang-luoi': { rim: '#9aa3a8', grip: '#a3abaf', glow: .34, own: true, draw(x) { fill(x, '#e8ecf0'); } },
   'vot-vo-dich': { rim: '#e9e2d4', grip: '#2f3b52', glow: .34, own: true, draw(x) { fill(x, '#2c3a54'); } },
   'vot-muc': { rim: '#3a3a3c', grip: '#3d3d3f', glow: .34, own: true, draw(x) { fill(x, '#f3efe2'); } },
   'vot-dem-nguoc': { rim: '#d9b263', grip: '#27305c', rimGlow: .25, glow: .5, metal: .1, own: true, draw(x) {
@@ -143,6 +149,8 @@ function paddleLook(id) {
   const rim = mk(p.rim, p.rimGlow), out = { face: [rim, face, face], rim, grip: mk(p.grip) };
   paddleMats.set(id, out); return out;
 }
+// Viền vợt sáng khi Dấu ấn đang bật (dau-an-fx.mjs). k từ 0 tới 1, 0 là như cũ.
+export function vienVot(id, k) { const m = paddleMats.get(id)?.rim, p = PADDLES[id]; if (!m) return; m.emissive.set(k || p.rimGlow ? p.rim : 0); m.emissiveIntensity = (p.rimGlow || 0) + k * 1.1; }
 function wearPaddle(c, id, base) {
   const fg = c.padG.userData.face, [face, rim] = fg.children, handle = fg.parent.children.find(o => o.isMesh), look = id && PADDLES[id] ? paddleLook(id) : null;
   face.material = look ? look.face : c.dress8?.pm || base.pad;

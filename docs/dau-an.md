@@ -47,4 +47,4 @@ Giới hạn: các số trên là người giả lập, không phải người t
 ## Còn thiếu trước khi mở
 
 - Trung cho phép mở công tắc.
-- Năm vợt mới, chỗ chọn Dấu ấn mượn, nhãn và hiệu ứng trong trận: ở #272.
+- Năm vợt mới, chỗ chọn Dấu ấn mượn, nhãn và hiệu ứng trong trận: xem [Năm vợt đặc biệt mới](vot-dac-biet.md).
