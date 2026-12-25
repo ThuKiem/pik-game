@@ -1,6 +1,6 @@
 // Dữ liệu tham chiếu cho bản xem trước. Chỉ máy chủ được quyết định giá và trừ Sao.
 export const DAY = 86400000;
-export const tabs = ['Thời trang', 'Hiệu ứng và biểu cảm', 'Hôm nay'];
+export const tabs = ['Trang phục', 'Hiệu ứng và biểu cảm', 'Hôm nay'];
 const groups = [
   [0, 'Trang phục', 350, 1000, ['Bộ Sân cỏ cổ điển', 'Bộ Neon đêm', 'Bộ Phố đèn lồng', 'Bộ Cipu', 'Bộ Retro 80', 'Bộ Mưa nhiệt đới']],
   [0, 'Vợt', 250, 700, ['Vợt Gạch bông', 'Vợt Đèn lồng', 'Vợt Lá dừa', 'Vợt Gương bạc', 'Vợt Sóng điện', 'Vợt Dải ngân hà']],

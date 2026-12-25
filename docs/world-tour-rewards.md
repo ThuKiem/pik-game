@@ -2,7 +2,7 @@
 
 Lõi `site/world-tour-rewards.mjs`, kiểm thử `src/world-tour-rewards.test.mjs`. Hợp đồng do Codex chốt trên #122. Danh mục và mốc lấy từ `coordination/WORLD-TOUR-8.md` mục 6–8, hiện là **cấu hình thử**, chờ Trung duyệt.
 
-Phần này không chạm DOM, mạng, ví Sao, cửa hàng hay chỉ số nhân vật. Chưa có tài sản hình ảnh: Tủ đồ và Hộ chiếu (WT4, WT2) gắn hình theo `id`.
+Phần này không chạm DOM, mạng, ví Sao, cửa hàng hay chỉ số nhân vật. Hình và cách mặc nằm ở `site/do-tour.mjs`, xem [Quà World Tour trong Tủ đồ](qua-world-tour.md).
 
 ## Giao diện
 
@@ -40,22 +40,24 @@ Hàm này không suy ra cặp đôi hay trận lội ngược dòng.
 
 ## Slot
 
-`outfit`, `paddle`, `frame`, `head`, `wrist`, `bag`. Giá trị `null` là vật sưu tập để trưng trong Hộ chiếu (nhãn dán, bưu thiếp, huy chương, cúp, huy hiệu, danh hiệu, hộ chiếu), không mặc được.
+`outfit`, `paddle`, `frame`, `socks`, `glasses`, `wrist`, `bag`, `shoes`, `ball`, `hat`. Ba món đội đầu cũ đổi thành vớ, băng tay, kính (Trung duyệt 24/12/2026), giữ nguyên mã. Giá trị `null` là vật sưu tập để trưng trong Hộ chiếu (nhãn dán, bưu thiếp, huy chương, cúp, huy hiệu, danh hiệu, hộ chiếu), không mặc được.
 
-## Danh mục (42 vật phẩm)
+## Danh mục (50 vật phẩm)
 
 Mỗi chặng có ba mốc: đấu trận đầu, thắng trận đầu, vô địch.
 
 | Chặng | Trận đầu (null) | Thắng đầu | Vô địch |
 |---|---|---|---|
 | cipu-open | nhan-ho-guom | bang-co-tay-la-sau (wrist) | vot-binh-minh-ho-tay (paddle) |
-| park-series | buu-thiep-cau-rong | mu-song-bien (head) | tui-vot-rong-song-han (bag) |
+| park-series | buu-thiep-cau-rong | mu-song-bien (socks) | tui-vot-rong-song-han (bag) |
 | lantern-masters | nhan-hoa-dang | khung-den-long (frame) | ao-dem-pho-hoi (outfit) |
-| arena-finals | buu-thiep-bach-dang | bang-tran-sao-vang (head) | ao-tuyen-viet-nam (outfit) |
+| arena-finals | buu-thiep-bach-dang | bang-tran-sao-vang (wrist) | ao-tuyen-viet-nam (outfit) |
 | singapore-open | nhan-vinh-sang | khan-ngoc-bich (wrist) | vot-su-tu-bien (paddle) |
 | tokyo-masters | buu-thiep-tokyo-dem | khung-neon (frame) | ao-tia-chop-tokyo (outfit) |
-| paris-invitational | nhan-thap-eiffel | mu-hoang-hon (head) | vot-anh-kim-paris (paddle) |
+| paris-invitational | nhan-thap-eiffel | mu-hoang-hon (glasses) | vot-anh-kim-paris (paddle) |
 | world-finals | buu-thiep-dai-lo | khung-anh-den (frame) | cup-vang (null) + ao-nha-vo-dich (outfit) |
+
+Vô địch mỗi chặng còn nhận thêm một món của bộ vô địch: vớ, mũ, băng tay, kính, bóng, giày, vợt, áo quần theo thứ tự tám chặng. Xem [Bộ vô địch](bo-vo-dich.md).
 
 Mốc toàn mùa:
 

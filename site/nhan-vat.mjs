@@ -22,3 +22,31 @@ export const TRAIT={
  lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi: Volley sát lưới cắm góc, không kịp thì chéo sân.',note:'Khéo léo, đánh góc từ lưới'},
  // Mr.Pick (mẫu 09, Trung duyệt): bộ E-20 của docs/mr-pick.md, đo lại bằng mô hình thật (D-20 đo bằng bản sao Minh thì hơi yếu). Soft Reset: đỡ Drive, Smash hoặc Speed Up bằng Dink, Drop thì bóng bay chậm hơn 20%, xoáy ngược, rơi êm vào bếp.
  mrpick:{reach:1.10,speed:1.02,power:1.01,win:1.40,bar:[86,65,68],sp:'softreset',spName:'Soft Reset',spDesc:'Đầy Hứng khởi: đỡ Drive, Smash thành Dink, Drop êm vào bếp.',note:'Điềm tĩnh, hóa giải bóng mạnh'}};
+
+// ---- Nhân vật ẩn (Trung duyệt 25/12/2026): chỉ gặp ở giải đấu, người chơi chưa chọn được. Để dành cho đợt ra mắt nhân vật mới.
+// Ghi vào CH và TRAIT ở dạng không liệt kê: Object.keys/entries(CH) vẫn là chín người, nên màn chọn, Cúp, Luyện tập, Giải nhóm,
+// đấu mạng, hạt giống các giải đang dở không đổi. CH[mã] và TRAIT[mã] vẫn đọc được để dựng trận.
+// Dữ liệu từ ngoài (đã lưu, đấu mạng) phải hỏi chonDuoc(mã), không hỏi CH[mã]. Tệp nằm riêng ở site/an/, không tải trước.
+// Chỉ số đặt cao hơn chín người; số đo và cân lại khi ra mắt: docs/nhan-vat-an.md.
+const themAn=(bang,them)=>{for(const k in them)Object.defineProperty(bang,k,{value:them[k],enumerable:false})};
+const camille={name:'Camille',age:'45 tuổi',h:1.80,an:1};
+themAn(CH,{
+ serene:{name:'Serene',age:'28 tuổi',h:1.66,file:'an/serene.glb',an:1},
+ ren:{name:'Ren',age:'20 tuổi',h:1.74,file:'an/ren.glb',an:1},
+ camille:{...camille,file:'an/camille.glb'},
+ 'camille-ck':{...camille,file:'an/camille-ck.glb'}, // cùng người, đầm mận chín cho chung kết
+ marcus:{name:'Marcus',age:'31 tuổi',h:1.94,file:'an/marcus.glb',an:1},
+ luiza:{name:'Luiza',age:'24 tuổi',h:1.78,file:'an/luiza.glb',an:1}});
+const chieu=k=>({sp:TRAIT[k].sp,spName:TRAIT[k].spName,spDesc:TRAIT[k].spDesc}); // bản đầu dùng lại chiêu có sẵn
+const camilleT={reach:1.10,speed:1.05,power:1.02,win:1.3,bar:[86,70,68],...chieu('su'),note:'Bỏ nhỏ, đánh góc rất hiểm'};
+themAn(TRAIT,{
+ serene:{reach:1.06,speed:1.08,power:1.02,win:1.25,vreflex:.78,bar:[80,82,68],...chieu('lyn'),note:'Bắt vô lê, chặn lưới rất nhanh'},
+ ren:{reach:1.13,speed:1.13,power:1.04,win:1.5,bar:[82,86,64],...chieu('mrpick'),note:'Bền bỉ, gần như không tự hỏng'},
+ camille:camilleT,'camille-ck':camilleT,
+ marcus:{reach:1.17,speed:1.04,power:1.15,win:1.25,bar:[94,62,94],...chieu('truu'),note:'Giao mạnh, đập uy lực'},
+ luiza:{reach:1.11,speed:1.16,power:1.08,win:1.35,bar:[80,92,75],...chieu('ian'),note:'Chạy rất nhanh, phản công gắt'}});
+export const chonDuoc=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
+// nha: chặng World Tour là sân nhà. Không có nha: khách mời lưu động (Luiza, hiếm nhất). ck: mã mặc ở trận chung kết.
+export const AN={
+ serene:{nha:'singapore-open',que:'Singapore'},ren:{nha:'tokyo-masters',que:'Tokyo'},
+ camille:{nha:'paris-invitational',que:'Paris',ck:'camille-ck'},marcus:{nha:'world-finals',que:'New York'},luiza:{que:'Rio de Janeiro'}};

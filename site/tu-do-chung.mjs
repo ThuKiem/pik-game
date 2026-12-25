@@ -1,6 +1,8 @@
 // Phần dùng chung của mọi thẻ trong Tủ đồ: thanh dưới nhân vật, hai ô lọc, thẻ món.
 // Bốn thẻ (Ngoại hình, Màu, Vật phẩm, Lối chơi) đều dựng từ đây để cùng một kiểu. Kiểu dáng nằm trong fitting.css.
-import { paintItem } from './shop-art.mjs';
+import { taoKichDup } from './kich-dup.mjs';
+import { paintItem, hinhMon } from './shop-art.mjs';
+export { hinhMon };
 export const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 export const btn = (text, onclick, cls) => { const b = mk('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
 export const stars = n => '★\u00a0' + Number(n).toLocaleString('vi-VN');
@@ -14,17 +16,32 @@ export const iconBtn = (icon, text, f, onclick, cls) => { const b = btn('', oncl
 export const mainBtn = (text, label, f, onclick) => { const b = btn(text, onclick, 'wd-rent'); b.dataset.f = f; b.setAttribute('aria-label', label); return b; };
 
 // Thanh dưới nhân vật: một câu nói đang mặc, đang xem gì, và việc làm được ngay. say = { ten, gia, loi } hoặc chuỗi.
-// say.tich = { ten, on, doi }: cả ô thành nút tích, câu trạng thái (say.phu) nằm dòng dưới (Trung duyệt phương án 1, 24/12).
+// Hai lựa chọn ngoài sảnh dùng chung dòng trạng thái.
 export function fillBar(bar, say, ...buttons) {
   if (say.tich) {
-    const b = btn('', say.tich.doi, 'wd-tich'), chu = mk('span'), phu = mk('small', '', say.phu);
-    b.dataset.f = 'tich'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(!!say.tich.on)); b.setAttribute('aria-label', say.tich.ten);
-    b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
-    phu.setAttribute('role', 'status'); chu.append(mk('b', '', say.tich.ten), phu); b.append(chu);
-    bar.replaceChildren(b, ...buttons.filter(Boolean)); return;
+    const group = mk('div', 'wd-sanh'), status = mk('small', '', say.phu);
+    group.setAttribute('role', 'group'); group.setAttribute('aria-label', 'Hiện ngoài sảnh');
+    for (const {ten, f, on, doi} of say.tich) {
+      const b = btn('', doi, 'wd-tich');
+      b.dataset.f = f; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(on));
+      b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
+      b.append(mk('b', '', ten)); group.append(b);
+    }
+    status.setAttribute('role', 'status'); group.append(status);
+    bar.replaceChildren(group, ...buttons.filter(Boolean)); return;
   }
   const text = mk('div', 'wd-say'); text.setAttribute('role', 'status');
-  if (typeof say === 'string') text.textContent = say;
+  if (say.stats) {
+    text.classList.add('wd-stats');
+    for (const [label, value] of say.stats) {
+      if (!value) continue;
+      const stat = mk('span', '', label + ' ');
+      stat.append(mk('strong', value > 0 ? 'plus' : 'minus', (value > 0 ? '+' : '−') + Math.abs(value) + '%'));
+      text.append(stat);
+    }
+    if (!text.childElementCount) text.textContent = 'Không cộng chỉ số';
+  }
+  else if (typeof say === 'string') text.textContent = say;
   else {
     if (say.loi) text.classList.add('err');
     if (say.ten) text.append(mk('b', say.xem ? 'xem' : '', say.ten));
@@ -32,6 +49,12 @@ export function fillBar(bar, say, ...buttons) {
     if (say.phu) text.append(mk('span', 'wd-phu', say.phu));
   }
   bar.replaceChildren(text, ...buttons.filter(Boolean));
+}
+
+// Tích "Hiện mũ": bỏ tích thì nhân vật để đầu như thường, mũ vẫn là đồ đang mang nên giữ chỉ số.
+export function tichMu(mu) {
+  const b = btn('', mu.doi, 'wd-tich wd-mu'), chu = mk('span'); b.dataset.f = 'hien-mu'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(mu.on()));
+  b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>'; chu.append(mk('b', '', 'Hiện mũ'), mk('small', '', 'Bỏ tích thì ẩn mũ, vẫn giữ chỉ số')); b.append(chu); return b;
 }
 
 // Ô chọn lọc. Đang lọc thì có viền chanh.
@@ -42,15 +65,19 @@ export function pickBox(f, label, options, value, set) {
 }
 
 // Thẻ món: hình, tên, dòng phụ (phu: chỉ số cộng thêm, thuong: lời thường), trạng thái. cls: on (đang dùng), trying (đang xem), off (chưa có).
-export function card({ f, id, cls, art, name, phu, thuong, state, onclick }) {
-  const b = btn('', onclick, cls); b.dataset.f = f; if (id) b.dataset.id = id;
+// Bấm một lần hay kích đúp vào thẻ đều đổi đúng một lượt: chưa mặc thì mặc, đang mặc thì gỡ.
+// thao: cách gỡ của món mà bấm một lần không gỡ (vợt, bóng, Bộ Basic), chỉ chạy khi kích đúp lúc món đang mặc.
+const kichDup = taoKichDup('.wd-grid');
+export function card({ f, id, cls, art, name, phu, thuong, state, onclick, thao }) {
+  const on = /\bon\b/.test(cls || '');
+  const b = btn('', e => { const d = kichDup(e, f, on); if (!d) onclick(e); else if (d.on) thao?.(); }, cls); b.dataset.f = f; if (id) b.dataset.id = id;
   b.setAttribute('aria-pressed', String(/\bon\b/.test(cls || '')));
   b.append(art, name); if (phu || thuong) b.append(mk('em', phu ? 'wd-so' : 'wd-so thuong', phu || thuong));
   if (state != null) b.append(typeof state === 'string' ? mk('small', '', state) : state);
   return b;
 }
-export function itemArt(id) { const a = mk('span', 'wd-art'); paintItem(a, id); return a; }
-export const oArt = id => imgArt('items/o/' + id + '.webp'); // hình trong ô bên nhân vật
+export function itemArt(id, nguoi) { const a = mk('span', 'wd-art'); paintItem(a, id, nguoi); return a; }
+export const oArt = (id, nguoi) => imgArt(hinhMon(id, nguoi)); // hình trong ô bên nhân vật
 export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img'); i.src = src; i.alt = ''; i.draggable = false; a.append(i); return a; }
 
 // Hai hàng ô đồ hai bên nhân vật (Trung 23/12: giữ như cũ, theo ảnh và nền mới). Mỗi hàng bốn ô.

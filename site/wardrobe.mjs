@@ -1,18 +1,20 @@
 import {catalog, dailyIds, quote} from './shop-catalog.mjs';
 import {gearPrice} from './gia-trang-bi.mjs';
 import {seasonCatalog, seasonGifts} from './do-mua.mjs';
+import {tourWear, laVoDich} from './do-tour.mjs';
 
-// Món đeo ở thẻ Ngoại hình: danh mục, đồ theo mùa và vệt bóng tặng theo mùa. Vớ tặng theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
-const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => i.group === 'Vệt bóng')], gifts = new Set(seasonGifts.map(i => i.id));
+// Áo và vợt World Tour (do-tour.mjs) không nằm trong kho máy chủ: quyền dùng do phần thưởng World Tour giữ (tham số tour).
+// Món đeo ở thẻ Ngoại hình: danh mục, đồ theo mùa, vệt bóng và bóng tặng theo mùa. Vớ, băng tay tặng theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
+const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => ['Vệt bóng', 'Bóng'].includes(i.group)), ...tourWear], gifts = new Set(seasonGifts.map(i => i.id));
 export const outfits = all.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
 const storedSlots = [
-  ['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['dau', 'Đầu'], ['mat', 'Mắt'],
+  ['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['mu', 'Mũ'], ['dau', 'Đầu'], ['mat', 'Mắt'],
   ['vet', 'Vệt bóng'], ['cham', 'Chạm bóng'], ['mung', 'Ăn mừng'], ['giao', 'Giao bóng'],
   ['tay','Băng tay'], ['can','Quấn cán'], ['tui','Túi'], ['bong','Bóng'],
   ['intro', 'Ra sân'], ['sticker', 'Sticker'],
 ];
-const BY_GROUP = { 'Túi':'tui', 'Bóng':'bong', 'Vệt bóng':'vet', 'Trang phục': 'bo', 'Vợt': 'vot', 'Giày': 'giay', 'Sticker': 'sticker' };
+const BY_GROUP = { 'Mũ':'mu', 'Túi':'tui', 'Bóng':'bong', 'Vệt bóng':'vet', 'Trang phục': 'bo', 'Vợt': 'vot', 'Giày': 'giay', 'Sticker': 'sticker' };
 const BY_ID = {
   'visor-trang-san':'dau','visor-bo-vang':'dau','kinh-trang-guong':'mat',
   'bang-tay-doi':'tay','quan-can-chanh':'can','quan-can-cau-vong':'can',
@@ -29,11 +31,12 @@ const slots = new Map(all.map(i => [i.id, itemSlot(i)]).filter(([, s]) => s));
 export const slotOf = id => slots.get(id) || null;
 export const wearables = all.filter(i => slots.has(i.id));
 export const SETS = 3;
-const known = id => slots.has(id);
+const quaTour = new Set(tourWear.map(i => i.id));
+const known = id => slots.has(id) && !quaTour.has(id);
 const isOutfit = id => slots.get(id) === 'bo';
 
 // Only preferences go into pik_equip. Rights never come from the profile.
-export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
+export function createWardrobe({uid, read, equipment, save, now = Date.now, tour = () => null}) {
   let snapshot, pending;
   function invalidate() { snapshot = pending = undefined; }
   function current() {
@@ -59,6 +62,7 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     return request.promise;
   }
   function status(id) {
+    if (quaTour.has(id)) return uid() && tour()?.has(id) ? {allowed:true, label:'Vĩnh viễn'} : {allowed:false, label:'Chưa có'};
     const s = current(), e = s?.entries.get(id);
     if (!e) return {allowed:false, label:'Chưa có'};
     if (e.permanent === true) return {allowed:true, label:'Vĩnh viễn'};
@@ -143,7 +147,11 @@ export function createWardrobe({uid, read, equipment, save, now = Date.now}) {
     if(slot!=='vet')remember(key);
     const items = wearing(key);
     if (id) items[slot] = id; else delete items[slot];
-    write(key, items, slot==='vet');
+    // Bóng vô địch và vệt bóng dùng chung ô Bóng trong khung: chọn món này thì tháo món kia.
+    const bongCup=slot==='bong'&&laVoDich(id);
+    if(bongCup)delete items.vet;
+    if(slot==='vet'&&id&&laVoDich(items.bong))delete items.bong;
+    write(key, items, slot==='vet'||bongCup);
     return true;
   }
   const canUndo = key => history.some(h => h.owner === uid() && h.key === key);

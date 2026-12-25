@@ -12,14 +12,14 @@ import { gearCatalog } from '../../site/gia-trang-bi.mjs';
 import { seasons, seasonCatalog, seasonGifts } from '../../site/do-mua.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const MOI = 'supabase/migrations/20261224210000_ban_theo_mua.sql';
+const MOI = ['supabase/migrations/20261224210000_ban_theo_mua.sql', 'supabase/migrations/20261225090000_dong_va_tet.sql', 'supabase/migrations/20261225120000_bon_mua_2027.sql'];
 const FILES = ['supabase/test/gia-supabase.sql', 'supabase/tai-khoan.sql',
   ...'20261215100000_vi_sao_may_chu 20261215120000_xep_hang_mmr 20261215140000_ve_vao_tran 20261216100000_mua_xep_hang_sao 20261217100000_cua_hang 20261224080000_bo_phu_kien 20261224110000_bo_song 20261224150000_gia_trang_bi'
-    .split(' ').map(f => `supabase/migrations/${f}.sql`), MOI];
+    .split(' ').map(f => `supabase/migrations/${f}.sql`), ...MOI];
 const DB = 'pik_theo_mua_test_' + process.pid, skip = !process.env.PGHOST && 'đặt PGHOST để chạy kiểm thử cơ sở dữ liệu';
 
 test('SQL và site/do-mua.mjs cùng tên, giá, ngày, món tặng', () => {
-  const sql = readFileSync(path.join(ROOT, MOI), 'utf8'), gio = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + '+07';
+  const sql = MOI.map(f => readFileSync(path.join(ROOT, f), 'utf8')).join('\n'), gio = ms => new Date(ms + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') + '+07';
   for (const s of seasons) assert.ok(sql.includes(`('${s.id}', '${s.name}', '${gio(s.from)}', ${s.to == null ? 'null' : `'${gio(s.to)}'`}, ${s.target}, '${s.gift}')`), s.id);
   for (const i of seasonCatalog) assert.ok(sql.includes(`('${i.id}', '${i.name}', '${i.group}', ${i.tab}, null, ${i.week}, ${i.month}, ${i.buy}, '${i.season}', false)`), i.id);
   for (const i of seasonGifts) assert.ok(sql.includes(`('${i.id}', '${i.name}', '${i.group}', 'event')`), i.id);
@@ -53,7 +53,7 @@ test('bán theo mùa trên máy chủ', { skip }, async t => {
   await psql(['-d', 'postgres', '-c', `drop database if exists ${DB}`]);
   assert.equal((await psql(['-d', 'postgres', '-c', `create database ${DB}`])).code, 0);
   t.after(() => psql(['-d', 'postgres', '-c', `drop database if exists ${DB} with (force)`]));
-  for (const f of [...FILES, MOI, MOI]) { const r = await psql(['-d', DB, '-f', f]); assert.equal(r.code, 0, f + ': ' + r.err); }
+  for (const f of [...FILES, ...MOI, ...MOI]) { const r = await psql(['-d', DB, '-f', f]); assert.equal(r.code, 0, f + ': ' + r.err); }
 
   await t.test('không có ngày đóng: mười năm sau vẫn bán, vẫn đếm trận, vẫn nhận quà', async () => {
     assert.equal(await owner(`select count(*)::text from pik_event where ends_at is null;`), String(seasons.length));
@@ -61,13 +61,19 @@ test('bán theo mùa trên máy chủ', { skip }, async t => {
     const u = await user(9000), i = seasonCatalog[0], s = await state(u); assert.ok(s.seasons.every(x => x.open && x.endsAt === null && x.items.length === 2));
     assert.equal((await buy(u, i.id, 'week')).ok, true); await thang(u, 5, 3000); assert.equal((await claim(u, GS)).ok, true);
   });
-  await mua(GS, -3, 10); await mua(NM, -3, 10);
+  for (const s of seasons) await mua(s.id, -3, 10);
+
+  await t.test('mùa chưa tới ngày: không hiện trên Cửa hàng, không mua được', async () => {
+    const x = seasons.at(-1), i = seasonCatalog.find(i => i.season === x.id), u = await user(9000); await mua(x.id, 2, 10);
+    assert.deepEqual((await state(u)).seasons.map(s => s.id).sort(), seasons.slice(0, -1).map(s => s.id).sort()); assert.equal((await buy(u, i.id, 'week')).reason, 'season');
+    await mua(x.id, -3, 10); assert.equal((await buy(u, i.id, 'week')).ok, true);
+  });
 
   await t.test('bản game cũ vẫn thấy đúng 30 món và 20 món; mùa nằm ở khóa riêng', async () => {
     const s = await state(await user());
     assert.deepEqual(s.catalog.map(i => i.id), catalog.map(i => i.id)); assert.equal(s.gear.length, gearCatalog.length);
     assert.ok(!s.gear.some(i => seasonCatalog.some(x => x.id === i.id)));
-    assert.deepEqual(s.seasons.map(x => [x.id, x.open, x.target, x.progress, x.claimed, x.gift.id]), seasons.map(x => [x.id, true, 5, 0, false, x.gift]).sort((a, b) => a[0] < b[0] ? -1 : 1));
+    assert.deepEqual(s.seasons.map(x => [x.id, x.open, x.target, x.progress, x.claimed, x.gift.id]).sort((a, b) => a[0] < b[0] ? -1 : 1), seasons.map(x => [x.id, true, 5, 0, false, x.gift]).sort((a, b) => a[0] < b[0] ? -1 : 1));
     for (const x of s.seasons) assert.deepEqual(x.items.map(({ id, name, group, tab, week, month, buy }) => ({ id, name, group, tab, week, month, buy })),
       seasonCatalog.filter(i => i.season === x.id).map(({ id, name, group, tab, week, month, buy }) => ({ id, name, group, tab, week, month, buy })));
     for (let d = 0; d < 40; d++) assert.ok(!J(await owner(`select public.pik_shop_deals(current_date + ${d})::text;`)).ids.some(i => seasonCatalog.some(x => x.id === i)));

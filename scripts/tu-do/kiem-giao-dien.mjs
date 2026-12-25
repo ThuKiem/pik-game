@@ -75,7 +75,7 @@ async function chucNang() {
   await page.locator('.wd-bar [data-f=undo]').click(); R.check('hoàn tác bỏ món vừa mặc', !(await saved(page)).giay);
   await it('giay-trang-tinh').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
   await it('bo-cipu').click();
-  const oAo=()=>page.locator('#locker [data-f=o-ao]').getAttribute('title');
+  const oAo=()=>page.locator('#locker [data-f=o-ao]').getAttribute('title').then(t=>t.replace(' (kích đúp để tháo)',''));
   R.check('ô Áo đổi theo bộ vừa mặc',await oAo()==='Áo: Bộ Cipu',await oAo());
   R.check('Bộ Basic không được đánh dấu khi mặc bộ khác',await it('bo-basic').getAttribute('aria-pressed')==='false');
   await it('bo-basic').click();
@@ -109,7 +109,7 @@ async function chucNang() {
   R.check('không có lỗi trang', !errs.length, errs); await context.close();
 }
 
-// Mười món chuyển từ Thời trang sang Trang bị, thử trên điện thoại và máy tính với kho trống.
+// Mười món chuyển từ Trang phục sang Trang bị, thử trên điện thoại và máy tính với kho trống.
 async function trangBi() {
   const vot = catalog.filter(i => i.group === 'Vợt').map(i => i.id), giay = catalog.filter(i => i.group === 'Giày').map(i => i.id), mon = [...vot, ...giay];
   // Chọn ngày có khuyến mãi cả vợt lẫn giày để kiểm giá giảm.
@@ -121,11 +121,11 @@ async function trangBi() {
     let f = await openShop(page); await page.waitForTimeout(500);
     const tab = ten => f.locator('nav button', { hasText: ten }).click(), loai = k => f.locator('#kindSel').selectOption(k), the = id => f.locator(`#grid [data-id="${id}"]`);
     const sao = async () => Number((await f.locator('#bal').innerText()).replace(/\D/g, ''));
-    // Theo mùa đứng đầu và chỉ có khi mùa đang mở (kiem-do-mua.mjs kiểm riêng)
-    R.check(`${n}: bốn mục đúng thứ tự`, (await f.locator('nav button').allInnerTexts()).filter((t, i) => i || t !== 'Theo mùa').join() === 'Thời trang,Trang bị,Hiệu ứng,Giảm giá', await f.locator('nav button').allInnerTexts());
-    await tab('Thời trang');
-    R.check(`${n}: Thời trang chỉ có sáu bộ quần áo`, (await ids(f)).join() === catalog.filter(i => i.group === 'Trang phục').map(i => i.id).join(), await ids(f));
-    R.check(`${n}: ô lọc của Thời trang không còn Vợt, Giày`, (await f.locator('#kindSel option').allInnerTexts()).join() === 'Chọn loại,Trang phục');
+    // New đứng đầu và chỉ có khi mùa đang mở (kiem-do-mua.mjs kiểm riêng)
+    R.check(`${n}: bốn mục đúng thứ tự`, (await f.locator('nav button').allInnerTexts()).filter((t, i) => i || t !== 'New').join() === 'Trang phục,Trang bị,Hiệu ứng,Giảm giá', await f.locator('nav button').allInnerTexts());
+    await tab('Trang phục');
+    R.check(`${n}: Trang phục chỉ có sáu bộ quần áo`, (await ids(f)).join() === catalog.filter(i => i.group === 'Trang phục').map(i => i.id).join(), await ids(f));
+    R.check(`${n}: ô lọc của Trang phục không còn Vợt, Giày`, (await f.locator('#kindSel option').allInnerTexts()).join() === 'Chọn loại,Trang phục');
     await tab('Trang bị'); const tatCa = await ids(f);
     R.check(`${n}: Trang bị đủ mười món chuyển sang cùng món vốn có`, mon.every(i => tatCa.includes(i)) && ['bang-song', 'vot-carbon', 'giay-bam'].every(i => tatCa.includes(i)) && !tatCa.some(i => ['bong-sang', 'vet-sao'].includes(i)) && new Set(tatCa).size === tatCa.length, tatCa);
     await loai('Vợt'); R.check(`${n}: lọc Vợt gồm vợt vốn có và sáu vợt chuyển sang`, (await ids(f)).filter(i => vot.includes(i)).length === 6 && (await ids(f)).every(i => i.startsWith('vot-')), await ids(f));

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sự nghiệp</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="../../../site/fonts/local.css">
+<style>
+body{margin:0}
+a{color:#c5ff3e;text-decoration:none}a:hover{color:#dcff8a}
+button{font-family:inherit;cursor:pointer}
+.bg{background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 110px,#0c1d38f2 210px,#0c1d38 290px,#081428 100%),url(hinh/khac/nen-san.webp) center top/720px auto no-repeat,#081428}
+.hoian{background:linear-gradient(90deg,#0c1d38f2 0,#0c1d38b3 55%,#0c1d3826 100%),url(hinh/khac/san-hoi-an.webp) center 60%/cover}
+</style>
+</head>
+<body>
+<template id="mau">
+<div class="bg" style="width: 390px; min-height: 1068px; box-sizing: border-box; color: #f3f7ff; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 10px 12px; background: #0a172ecc; border-bottom: 1px solid #9cc0e829">
+    <a href="sanh.html" aria-label="Quay lại sảnh" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #9cc0e829; background: #152c4d; color: #f3f7ff; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1 style="margin: 0; text-align: center; font: italic 800 22px/1.15 'Exo 2', sans-serif">Sự nghiệp</h1>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px; padding: 12px">
+    <nav aria-label="Ba phần" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; background: #0a1a33; border: 1px solid #9cc0e829; border-radius: 12px; font-size: 14px; font-weight: 800; text-align: center">
+      <span aria-current="page" style="min-height: 44px; display: grid; place-items: center; border-radius: 9px; background: linear-gradient(180deg, #d8ff6e, #c5ff3e 60%); color: #10210c">Sự nghiệp</span>
+      <a href="bo-suu-tap.html" style="min-height: 44px; display: grid; place-items: center; border-radius: 9px; color: #a9bfdc">Bộ sưu tập</a>
+      <a href="the-tay-vot.html" style="min-height: 44px; display: grid; place-items: center; border-radius: 9px; color: #a9bfdc">Thẻ tay vợt</a>
+    </nav>
+
+    <section style="background: linear-gradient(175deg, #1b3860, #152c4d 65%); border: 1px solid #9cc0e847; border-radius: 16px; padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 22px #04091266">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <img src="{{ v.img }}" alt="" style="width: 128px; height: 128px; flex: none; filter: {{ v.loc }}">
+        <div style="display: flex; flex-direction: column; gap: 5px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 700; color: #a9bfdc">{{ v.nho }}</span>
+          <strong style="font: italic 800 27px/1.1 'Exo 2', sans-serif">{{ v.ten }}</strong>
+          <span style="font-size: 13px; font-weight: 600; line-height: 1.45; color: #d6e3f5">{{ v.mo }}</span>
+        </div>
+      </div>
+      <div style="position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+        <span style="position: absolute; left: 24px; right: 24px; top: 21px; height: 4px; border-radius: 2px; background: #0a1a33"></span>
+        <span style="position: absolute; left: 24px; width: 162px; top: 21px; height: 4px; border-radius: 2px; background: #c5ff3e"></span>
+        <sc-for list="{{ bac }}" as="b" hint-placeholder-count="7">
+          <button onClick="{{ b.chon }}" aria-label="{{ b.ten }}" aria-pressed="{{ b.on }}" style="position: relative; height: 46px; padding: 0; border: 0; background: transparent; display: grid; place-items: center"><span style="width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: {{ b.nen }}; box-shadow: {{ b.vien }}"><img src="{{ b.img }}" alt="" style="width: 36px; height: 36px; filter: {{ b.loc }}"></span></button>
+        </sc-for>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px -4px">
+      <h2 style="margin: 0; font: italic 800 19px/1.2 'Exo 2', sans-serif">Lên bậc Tuyển thủ</h2>
+      <span style="font-size: 13px; font-weight: 700; color: #c5ff3e">còn 2 chặng, 1 mục tiêu phụ</span>
+    </div>
+
+    <section class="hoian" style="border: 1px solid #ffc83d80; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-direction: column; gap: 3px">
+        <span style="font-size: 12.5px; font-weight: 700; color: #ffd76b">Mục tiêu chính</span>
+        <b style="font: italic 800 20px/1.2 'Exo 2', sans-serif">Vô địch cả 4 chặng Việt Nam</b>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 12.5px; font-weight: 700; text-align: center">
+        <sc-for list="{{ chang }}" as="c" hint-placeholder-count="4">
+          <span style="min-height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 4px; background: {{ c.nen }}; color: {{ c.mau }}; border: 1px solid {{ c.vien }}"><sc-if value="{{ c.ok }}" hint-placeholder-val="{{ true }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg></sc-if>{{ c.t }}</span>
+        </sc-for>
+      </div>
+      <button style="min-height: 54px; border: 0; border-radius: 15px; background: linear-gradient(160deg, #ffd84a, #ff9a1f 85%); color: #3d2300; font: italic 800 20px/1.1 'Exo 2', sans-serif; box-shadow: inset 0 1px 0 #fff9, 0 8px 20px #ff8a0a47">Đấu chặng Hội An</button>
+    </section>
+
+    <section style="background: #152c4d; border: 1px solid #9cc0e829; border-radius: 16px; padding: 12px 12px 4px; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 6px">
+        <b style="font: italic 800 17px/1.2 'Exo 2', sans-serif">Mục tiêu phụ</b>
+        <span style="font-size: 12.5px; font-weight: 600; color: #a9bfdc">cần 3 trong 5, đã xong 2</span>
+      </div>
+      <sc-for list="{{ phu }}" as="p" hint-placeholder-count="5">
+        <div style="min-height: 48px; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; border-top: 1px solid #9cc0e81f">
+          <span style="width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: {{ p.nen }}; color: #06302b; box-shadow: inset 0 0 0 1px {{ p.vien }}"><sc-if value="{{ p.ok }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg></sc-if></span>
+          <span style="display: flex; flex-direction: column; gap: 5px; padding: 8px 0"><span style="font-size: 14px; font-weight: 700">{{ p.t }}</span><sc-if value="{{ p.chua }}" hint-placeholder-val="{{ false }}"><span style="height: 5px; border-radius: 3px; background: #0a1a33; display: block"><span style="display: block; height: 5px; border-radius: 3px; background: #2fd6c0; width: {{ p.w }}"></span></span></sc-if></span>
+          <span style="font-size: 13px; font-weight: 700; color: {{ p.mau }}; font-variant-numeric: tabular-nums">{{ p.s }}</span>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="background: #0a1a33; border: 1px solid #9cc0e829; border-radius: 16px; padding: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+      <b style="grid-column: 1 / -1; text-align: left; font: italic 800 17px/1.2 'Exo 2', sans-serif">Quà khi lên bậc</b>
+      <span style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #d6e3f5"><img src="hinh/khung/5-tuyen-thu.webp" alt="" style="width: 76px; height: 76px">Khung ảnh</span>
+      <span style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #d6e3f5"><span style="height: 76px; display: grid; place-items: center"><b style="padding: 9px 11px; border-radius: 10px; background: linear-gradient(175deg, #a3202f, #6d1220); border: 1px solid #ffc83d; color: #ffe9b0; font: italic 800 16px/1 'Exo 2', sans-serif; white-space: nowrap">Tuyển thủ</b></span>Danh hiệu</span>
+      <span style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #d6e3f5"><span style="height: 76px; display: flex; align-items: center"><span style="width: 34px; height: 34px; border-radius: 50%; background: #c62b3c; border: 2px solid #f3f7ff"></span><span style="width: 34px; height: 34px; border-radius: 50%; background: #ffc83d; border: 2px solid #f3f7ff; margin-left: -10px"></span><span style="width: 34px; height: 34px; border-radius: 50%; background: #fff3dc; border: 2px solid #f3f7ff; margin-left: -10px"></span></span>Màu áo mới</span>
+    </section>
+  </div>
+</div>
+</template>
+<div id="man"></div>
+<script src="chay-mau.js"></script>
+<script>
+class Man extends Mau {
+state = { sel: 3 };
+renderVals() {
+  const B = [
+    ['hinh/bac/1-tan-binh.webp', 'Tân binh', 'Ai cũng bắt đầu từ đây.'],
+    ['hinh/bac/2-phong-trao.webp', 'Tay vợt phong trào', 'Thắng 3 trận.'],
+    ['hinh/bac/3-cau-lac-bo.webp', 'Tay vợt câu lạc bộ', 'Vô địch Giải Dễ.'],
+    ['hinh/bac/4-van-dong-vien.webp', 'Vận động viên', 'Vô địch Giải Vừa.'],
+    ['hinh/bac/5-tuyen-thu.webp', 'Tuyển thủ', 'Vô địch cả 4 chặng Việt Nam.'],
+    ['hinh/bac/6-nha-vo-dich.webp', 'Nhà vô địch', 'Vô địch Singapore và Tokyo.'],
+    ['hinh/bac/7-huyen-thoai.webp', 'Huyền thoại', 'Vô địch World Finals ở New York.']
+  ];
+  const s = this.state.sel, nay = 3;
+  return {
+    v: {
+      img: B[s][0], ten: B[s][1],
+      loc: s > nay ? 'grayscale(.75) brightness(.7)' : 'drop-shadow(0 8px 14px #0409128c)',
+      nho: s === nay ? 'Bậc 4 trong 7, bạn ở đây' : s < nay ? 'Bậc ' + (s + 1) + ', đã qua' : 'Bậc ' + (s + 1) + ', chưa tới',
+      mo: s === nay ? 'Kiêm Bếp trưởng. Bậc kế tiếp là Tuyển thủ.' : B[s][2]
+    },
+    bac: B.map((b, i) => ({
+      img: b[0], ten: b[1], on: i === s, chon: () => this.setState({ sel: i }),
+      nen: i <= nay ? '#1b3860' : '#0f213d',
+      vien: i === s ? '0 0 0 2.5px #c5ff3e' : i < nay ? '0 0 0 1.5px #7fa51f' : '0 0 0 1.5px #35527d',
+      loc: i > nay ? 'grayscale(.75) brightness(.72)' : 'none'
+    })),
+    chang: [['Hà Nội', 1], ['Đà Nẵng', 1], ['Hội An', 0], ['TP.HCM', 0]].map(([t, ok]) => ({ t, ok: !!ok, nen: ok ? '#0e4a49e6' : '#0a1a33d9', mau: ok ? '#8ff5e6' : '#d6e3f5', vien: ok ? '#2fd6c0' : '#9cc0e847' })),
+    phu: [
+      ['Lên Cấp 4 Học viện', 1, 'Xong'], ['Có 5 ô Khoảnh khắc', 1, 'Xong'],
+      ['Thắng 150 trận', 0, '96/150', '64%'], ['Đủ 9 thẻ nhân vật', 0, '6/9', '67%'], ['Vô địch Giải Khó', 0, '0/1', '0%']
+    ].map(([t, ok, so, w]) => ({ t, ok: !!ok, chua: !ok, s: so, w, nen: ok ? '#2fd6c0' : '#0a1a33', vien: ok ? '#2fd6c0' : '#9cc0e861', mau: ok ? '#7ff0df' : '#d6e3f5' }))
+  };
+}
+}
+new Man();
+</script>
+</body>
+</html>

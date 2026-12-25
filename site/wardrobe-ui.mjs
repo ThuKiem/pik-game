@@ -5,7 +5,7 @@ import {portrait} from './portrait-205.mjs';
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
 const wearables=allItems.filter(i=>!hiddenHead(i.id)&&slotOf(i.id)!=='vet');
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
-import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt } from './tu-do-chung.mjs';
+import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt, tichMu } from './tu-do-chung.mjs';
 
 const SOON = 3; // còn từ 3 ngày trở xuống là sắp hết hạn, như Cửa hàng
 export const STATES = [
@@ -66,7 +66,7 @@ export function renderWardrobe(panel, ctx) {
     if (['all','bo'].includes(view.slot) && matches(view.state,{allowed:true,label:'Vĩnh viễn'},basic)) {
       grid.append(card({
         f:'i-bo-basic', id:'bo-basic', name:'Bộ Basic', art:itemArt('bo-basic-'+key),
-        cls:basic?'on':'', thuong:'Mặc định', state:basic?'✓ Đang dùng':'Có sẵn',
+        cls:basic?'on':'', thuong:'Mặc định', state:basic?'✓ Đang dùng':'Có sẵn',thao:()=>ctx.thaoBasic?.(),
         onclick:()=>{
           if(!ctx.active() || (!saved.bo && !customColors && !ctx.aoTrong?.()))return;
           if(saved.bo && !w.equip(key,null))return;
@@ -84,18 +84,20 @@ export function renderWardrobe(panel, ctx) {
     for (const { id } of items) {
       const name = names.get(id);
       const slot = slotOf(id), st = w.status(id), kind = kindOf(st), worn = on[slot] === id;
-      const art = mk('span', 'wd-art'); paintArt(art, id);
+      const art = mk('span', 'wd-art'); paintArt(art, id, key);
       const b = card({ f: 'i-' + id, id, art, name,
         phu:bonusText(lookBonus(id,slot)),cls: [worn && 'on', id === view.focus && 'focus', matches('soon', st) && 'soon'].filter(Boolean).join(' '),
         state: worn ? '✓ Đang dùng' + (kind === 'own' ? '' : ' · ' + st.label) : st.label,
         onclick: () => {
+          if (slot === 'mu' && !worn && ctx.mu && !ctx.mu.on()) ctx.mu.doi(); // vừa đội mũ thì cho hiện
           change(() => w.put(key, slot, worn ? null : id), (worn ? 'Đã tháo ' : 'Đã mặc ') + name + '.', 'i-' + id);
         } });
       grid.append(b);
     }
-    if (!grid.children.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
+    if (!grid.children.length) { const e = mk('div', 'wd-empty', view.slot === 'mu' && !wearables.some(i => slotOf(i.id) === 'mu' && w.status(i.id).allowed) ? 'Chưa có mũ. Mũ là quà vô địch World Tour. ' : 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
     gridKeys(grid); gridKeys(sets);
-    panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, grid, sets, ...(open ? [open] : []));
+    const mu = on.mu && ctx.mu && ['all', 'mu'].includes(view.slot) ? [tichMu({ on: ctx.mu.on, doi: () => { ctx.mu.doi(); msg = ''; bad = false; draw('hien-mu'); } })] : [];
+    panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, ...mu, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
     if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)?0:top;
     const pick = k => hero?.querySelector(`[data-f="${k}"]`) || panel.querySelector(`[data-f="${k}"]`);
@@ -111,7 +113,10 @@ export function renderWardrobe(panel, ctx) {
     // Đã về mặc định mà áo quần còn màu phối từ trước thì cho về màu gốc, lui lại được.
     const datMau = (mau, ok) => () => { mauCu = mau ? null : ctx.colors; ctx.colors = mau; ctx.datMau?.(mau); msg = ok; bad = false; draw('reset'); };
     const cau = !bad && msg || (basic && n===1 ? 'Đang mặc Bộ Basic' : n ? 'Đang mặc ' + n + ' món' : 'Chọn món đã có để mặc');
-    fillBar(bar, ctx.sanh ? { phu: cau, tich: { ten: 'Hiện ngoài sảnh', on: ctx.sanh.on(), doi: () => { ctx.sanh.doi(); msg = ''; bad = false; draw('tich'); } } } : cau,
+    const tich = (slot, ten) => ({ ten, f: 'sanh-' + slot, on: ctx.sanh.on(slot), doi: () => {
+      ctx.sanh.doi(slot); msg = ''; bad = false; draw('sanh-' + slot);
+    } });
+    fillBar(bar, ctx.sanh ? { phu: cau, tich: [tich('mu', 'Hiện mũ'), tich('kinh', 'Hiện kính')] } : cau,
       mauCu ? iconBtn('lui', 'Hoàn tác', 'undo', datMau(mauCu, 'Đã lấy lại màu cũ.')) : !ctx.guest && w.canUndo(key) && iconBtn('lui', 'Hoàn tác', 'undo', () => change(() => w.undo(key), 'Đã hoàn tác.')),
       Object.keys(saved).some(k => !['dau', 'mat'].includes(k)) && iconBtn('lai', 'Về mặc định', 'reset', () => change(() => w.clear(key), 'Đã tháo hết đồ ngoại hình.'))
         || coMau && iconBtn('lai', 'Về màu gốc', 'reset', datMau(undefined, 'Đã về màu gốc.')));

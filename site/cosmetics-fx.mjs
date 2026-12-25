@@ -10,12 +10,12 @@ const hex = (...a) => a.map(c => { const k = new T.Color(c); return [k.r, k.g, k
 
 // ================= VỆT BÓNG: một cụm điểm dùng lại, một lần vẽ =================
 const MAX = 220;
-// step = số mét bay giữa hai hạt; mỗi hạt: màu, cỡ (mét), đời (giây), độ tản, lực dâng, kiểu (0 tròn mờ, 1 ngôi sao, 2 trở lên là giấy vụn, phần lẻ là góc xoay)
+// step = số mét bay giữa hai hạt; mỗi hạt: màu, cỡ (mét), đời (giây), độ tản, lực dâng, kiểu (0 tròn mờ, 1 ngôi sao, 2 giấy vụn, 3 cánh hoa, 4 bông tuyết, phần lẻ là góc xoay)
 export const TRAILS = {
   'vet-cau-vong': {step:.025,cols:hex('#ff3861','#ffb325','#fff562','#49ff7d','#46caff','#9655ff'),size:.095,life:.42,wide:.023,rise:.05,star:.06},
-  'vet-bang-tuyet': {step:.04,cols:hex('#fffaff','#5bdfff','#a0e5ff'),size:.09,life:.53,wide:.04,rise:-.7,star:.72},
+  'vet-bang-tuyet': {step:.045,cols:hex('#ffffff','#e3ecf3','#c4d5e2','#a9c0d1'),size:.14,life:.8,wide:.06,rise:-.5,star:0,paper:.4,manh:4},
   'vet-sam-set': {step:.018,cols:hex('#fff842','#fafaff','#8b65ff'),size:.07,life:.22,wide:.033,rise:.12,star:.27},
-  'vet-hoa-dao': {step:.035,cols:hex('#ffa4b6','#ff4371','#ffd7db'),size:.11,life:.65,wide:.055,rise:-.9,star:.35},
+  'vet-hoa-dao': {step:.05,cols:hex('#efb0b4','#e59aa2','#f8dcd8','#f3c6c4'),size:.15,life:.9,wide:.075,rise:-.75,star:0,paper:.7,manh:3},
   'vet-rong-lua': {step:.023,cols:hex('#ffa212','#ff3a0b','#d62031'),size:.165,life:.48,wide:.043,rise:1.2,star:.13},
   'vet-sao-bang': { step: .045, cols: hex('#e9fbff', '#8fdcff', '#4aa8ff'), size: .1, life: .42, wide: .018, rise: 0, star: .1 },
   'vet-lua': { step: .035, cols: hex('#fff2a8', '#ffb02e', '#ff6a1f', '#d92c12'), size: .13, life: .38, wide: .03, rise: .9, star: 0 },
@@ -31,7 +31,7 @@ function trailPool() {
     vertexShader: 'attribute vec3 color,look;varying vec3 vC;varying vec2 vL;uniform float scale;void main(){vC=color;vL=look.yz;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=clamp(look.x*scale/-p.z,0.,64.);gl_Position=projectionMatrix*p;}',
     // hạt mờ hẳn quanh quả bóng: bóng luôn đọc được, kể cả khi vệt nằm giữa bóng và camera
     fragmentShader: `varying vec3 vC;varying vec2 vL;uniform vec3 ballAt;uniform vec2 view;
-      void main(){vec2 q=gl_PointCoord*2.-1.;float d=length(q),w=fract(vL.y)*6.2832,a=vL.y>1.5?step(abs(q.x*cos(w)-q.y*sin(w)),.12+.46*abs(sin(w*2.+vC.g*9.)))*step(abs(q.x*sin(w)+q.y*cos(w)),.34):vL.y>.5?max(1.-smoothstep(.0,.16,abs(q.x*q.y)*4.),0.)*(1.-smoothstep(.6,1.,d)):1.-smoothstep(.15,1.,d);
+      void main(){vec2 q=gl_PointCoord*2.-1.;float d=length(q),w=fract(vL.y)*6.2832;vec2 r=vec2(q.x*cos(w)-q.y*sin(w),q.x*sin(w)+q.y*cos(w));float g6=mod(atan(r.y,r.x)+.5236,1.0472)-.5236,nh=abs(d*sin(g6)),a=vL.y>3.5?max(step(nh,.075)*step(d,.92),step(abs(nh-(.62-d)*.6),.06)*step(.3,d)*step(d,.62)):vL.y>2.5?step(length(vec2(r.x/(.16+.34*abs(sin(w*2.+vC.g*9.))),(r.y+.1*r.x*r.x)/.62)),1.):vL.y>1.5?step(abs(q.x*cos(w)-q.y*sin(w)),.12+.46*abs(sin(w*2.+vC.g*9.)))*step(abs(q.x*sin(w)+q.y*cos(w)),.34):vL.y>.5?max(1.-smoothstep(.0,.16,abs(q.x*q.y)*4.),0.)*(1.-smoothstep(.6,1.,d)):1.-smoothstep(.15,1.,d);
       float b=distance(gl_FragCoord.xy,ballAt.xy);a*=vL.x*smoothstep(ballAt.z*1.05,ballAt.z*2.1,b);if(a<.01)discard;gl_FragColor=vec4(vC,a);
       #include <colorspace_fragment>
       }`,
@@ -94,18 +94,30 @@ export function createFx(g) {
     if (!document.getElementById('stkCss')) { const c = document.createElement('style'); c.id = 'stkCss'; c.textContent = CSS; document.head.append(c); }
   const material=g.ball.material,original=material.color.clone(),baseMap=material.map;
   const maps=new Map();
+  // Bóng hoa lan của bộ vô địch World Tour: nền ngà, lỗ sẫm, ba đóa lan quanh quả bóng.
+  const BONG_LAN={'bong-vo-dich':['#f5f0e4','#8d7a5fb0'],'bong-muc':['#f7f4ea','#3a3a3cb0']};
+  function bongLan(id){
+    const canvas=document.createElement('canvas');canvas.width=512;canvas.height=256;
+    const x=canvas.getContext('2d'),[nen,lo]=BONG_LAN[id],map=new T.CanvasTexture(canvas);
+    x.fillStyle=nen;x.fillRect(0,0,512,256);x.fillStyle=lo;
+    for(let j=1;j<6;j++)for(let i=0;i<8;i++){x.beginPath();x.ellipse(16+i*64+32*(j%2),j*42,12,10,0,0,Math.PI*2);x.fill()}
+    map.colorSpace=T.SRGBColorSpace;maps.set(id,map);
+    const im=new Image();im.src=new URL('./items/'+id+'-hinh.webp',import.meta.url).href;
+    im.decode().then(()=>{for(let i=0;i<3;i++){const u=85+i*171;x.fillStyle=nen;x.beginPath();x.ellipse(u,128,44,40,0,0,Math.PI*2);x.fill();x.drawImage(im,u-46,128-42,92,84)}map.needsUpdate=true}).catch(()=>{});
+  }
   function buildBall(id){
     if(!id || maps.has(id))return;
+    if(BONG_LAN[id])return bongLan(id);
     const canvas=document.createElement('canvas');canvas.width=256;canvas.height=128;
     const x=canvas.getContext('2d'),melon=id==='bong-dua-hau',pink=id==='bong-keo-hong';
-    const colors=melon?['#29954d','#98dd39']:pink?['#ff68a6','#ffe6ee']:
+    const colors=melon?['#7fc06a','#eef9c4']:pink?['#ff68a6','#ffe6ee']:
       id==='bong-cau-vong'?['#ff4848','#ff9c29','#ffed42','#55ee67','#44caff','#5569ef','#b557ff']:
       id==='bong-da-quang'?['#75ffb6']:['#d6ff24'];
     for(let y=0;y<128;y++)for(let i=0;i<256;i++){
       const u=melon?i/32+.06*Math.sin(y*.24):pink?i/64+.22*Math.sin(y*.06):(y+i*.5)/128;
       x.fillStyle=colors[Math.floor(u*colors.length+colors.length)%colors.length];x.fillRect(i,y,1,1);
     }
-    x.fillStyle=melon?'#fa414c':'#152a504f';
+    x.fillStyle=melon?'#e2604f':'#152a504f';
     for(let j=1;j<6;j++)for(let i=0;i<8;i++){
       x.beginPath();x.ellipse(8+i*32+16*(j%2),j*21,6,5,0,0,Math.PI*2);x.fill();
     }
@@ -136,7 +148,7 @@ export function createFx(g) {
       if (from && from.distanceTo(s.ball) < 3) {
         const d = from.distanceTo(s.ball), n = Math.min(14, Math.floor(d / (k.step * slow) + rnd()));
         for (let i = 0; i < n; i++) { const u = (i + rnd()) / n; v.copy(from).lerp(s.ball, u); v.x += spread() * k.wide; v.y += spread() * k.wide; v.z += spread() * k.wide;
-          add(v, w.set(spread() * .12, spread() * .12, spread() * .12), k.cols[Math.min(k.cols.length - 1, rnd() * k.cols.length | 0)], k.size * (.6 + rnd() * .6), k.life * (.6 + rnd() * .7), k.paper && rnd() < k.paper ? 2 + rnd() : rnd() < k.star ? 1 : 0, k.rise); }
+          add(v, w.set(spread() * .12, spread() * .12, spread() * .12), k.cols[Math.min(k.cols.length - 1, rnd() * k.cols.length | 0)], k.size * (.6 + rnd() * .6), k.life * (.6 + rnd() * .7), k.paper && rnd() < k.paper ? (k.manh || 2) + rnd() : rnd() < k.star ? 1 : 0, k.rise); }
         burstT -= dt; const b = k.burst;
         if (b && !quiet() && burstT <= 0) { burstT = b.every; const c = b.cols[rnd() * b.cols.length | 0]; for (let i = 0; i < b.n; i++) { const a = i / b.n * TAU, e = spread() * .6, r = Math.cos(e) * b.speed; add(from, w.set(Math.cos(a) * r, Math.sin(a) * r + .25, Math.sin(e) * b.speed), i % 3 ? c : [1, 1, .85], .055, .42, i % 4 ? 0 : 1, -1.4); } }
       }
@@ -144,7 +156,7 @@ export function createFx(g) {
     from = live ? (from || new V()).copy(s.ball) : null;
     const P = pool.g.attributes, l = pool.list; let n = 0;
     for (let i = l.length - 1; i >= 0; i--) { const p = l[i]; p.t += dt; if (p.t >= p.life) { l.splice(i, 1); continue; } p.vy += p.rise * dt; p.x += p.vx * dt; p.y = Math.max(.02, p.y + p.vy * dt); p.z += p.vz * dt; }
-    for (const p of l) { const a = 1 - p.t / p.life; P.position.setXYZ(n, p.x, p.y, p.z); P.color.setXYZ(n, ...p.col); const giay = p.star >= 2; P.look.setXYZ(n, p.size * (giay ? 1 : p.star ? 1.5 : .45 + a * .55), giay ? Math.min(1, a * 3) : a * .85, giay ? 2 + (p.star + p.t * 1.3) % 1 : p.star); n++; }
+    for (const p of l) { const a = 1 - p.t / p.life; P.position.setXYZ(n, p.x, p.y, p.z); P.color.setXYZ(n, ...p.col); const giay = p.star >= 2; P.look.setXYZ(n, p.size * (giay ? 1 : p.star ? 1.5 : .45 + a * .55), giay ? Math.min(1, a * 3) : a * .85, giay ? Math.floor(p.star) + (p.star + p.t * 1.3) % 1 : p.star); n++; }
     for (const a in P) P[a].needsUpdate = true; pool.g.setDrawRange(0, n); pool.o.visible = n > 0;
     if (n) { const c = g.canvas, u = pool.m.uniforms; u.scale.value = c.height / (2 * Math.tan(g.cam.fov * Math.PI / 360)); v.copy(g.ball.position); const dist = v.distanceTo(g.cam.position); v.project(g.cam); u.ballAt.value.set((v.x + 1) / 2 * c.width, (v.y + 1) / 2 * c.height, v.z < 1 ? .045 * u.scale.value / dist : 0); }
   }

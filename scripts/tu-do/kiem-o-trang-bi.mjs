@@ -9,7 +9,7 @@ try {
   page.setDefaultTimeout(5000);
   await page.evaluate(() => document.querySelector('#hWal').click());
   const hero = page.locator('#locker .lk-hero');
-  const labels = [['Lối chơi', 'Vợt', 'Bóng', 'Giày'], ['Áo', 'Băng tay', 'Vớ', 'Kính']];
+  const labels = [['Áo', 'Vợt', 'Bóng', 'Giày'], ['Mũ', 'Băng tay', 'Vớ', 'Kính']];
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     for (const tab of ['do', 'loi', 'mau']) {
@@ -29,8 +29,9 @@ try {
     assert.ok(de.every(n => n <= .5), width + 'x' + height + ' ' + de);
     await hero.locator('[data-f=o-vot]').click();
     assert.equal(await page.locator('[data-f=loai8]').inputValue(), 'vot');
-    await hero.locator('[data-f=o-loi]').click();
-    assert.equal(await page.locator('#lkTabs [aria-checked=true]').textContent(), 'Lối chơi');
+    await hero.locator('[data-f=o-mu]').click();
+    assert.equal(await page.locator('.wd [data-f=slot]').inputValue(), 'mu');
+    assert.match(await page.locator('.wd-empty').innerText(), /Chưa có mũ/);
     console.log(width, height, 'OK');
   }
   await page.setViewportSize({width:390,height:844});

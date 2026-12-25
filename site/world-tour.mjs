@@ -10,18 +10,18 @@ export const WT_PUBLIC = true; // Trung duyệt mở 19/12 19:21. Nút sảnh ch
 // court: sân của chặng; courtTest: sân hiện có dùng thử khi chưa có sân quốc tế (WT5) — game chọn theo danh sách sân có thật.
 // unlock: points (tổng điểm), done (đã hoàn thành chặng: kết thúc một lượt bằng thắng hoặc thua trên sân),
 //         titles (danh hiệu Tour bất kỳ), titlesIntl (danh hiệu ở chặng quốc tế).
-// Chặng 4 giữ ID arena-finals của lõi cũ, đổi tên Vietnam Finals. Pro chỉ dùng ở World Finals, không cần mở Pro ở Cúp.
+// Chặng 4 giữ ID arena-finals của lõi cũ, đổi tên Vietnam Finals. Trung 25/12: chặng 1–2 Vừa, 3–6 Khó, 7–8 Pro; Pro ở Tour không cần mở Pro ở Cúp.
 export const SEASON = {
   id: 'mua-1',
   name: 'Mùa 1 · Từ sân nhà ra thế giới',
   events: [
     { id: 'cipu-open', name: 'Cipu Open', place: 'Hà Nội', region: 'vn', tier: 1, court: 'hanoi', courtTest: 'ciputra', dbl: false, diff: 'mid', size: 4, pts: [40, 70, 100], unlock: {} },
     { id: 'park-series', name: 'Park Series', place: 'Đà Nẵng', region: 'vn', tier: 2, court: 'danang', courtTest: 'park', dbl: false, diff: 'mid', size: 8, pts: [50, 110, 165, 200], unlock: { done: ['cipu-open'] } },
-    { id: 'lantern-masters', name: 'Lantern Masters', place: 'Hội An', region: 'vn', tier: 3, court: 'lantern', dbl: true, diff: 'mid', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
+    { id: 'lantern-masters', name: 'Lantern Masters', place: 'Hội An', region: 'vn', tier: 3, court: 'lantern', dbl: true, diff: 'hard', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
     { id: 'arena-finals', name: 'Vietnam Finals', place: 'TP.HCM', region: 'vn', tier: 4, court: 'hcm', courtTest: 'hall', dbl: false, diff: 'hard', size: 8, pts: [120, 270, 410, 500], unlock: { points: 500, titles: 1 } },
     { id: 'singapore-open', name: 'Singapore Open', place: 'Singapore', region: 'intl', tier: 5, court: 'singapore', courtTest: 'hall', dbl: true, diff: 'hard', size: 8, pts: [140, 320, 480, 600], unlock: { points: 900, done: ['arena-finals'] } },
     { id: 'tokyo-masters', name: 'Tokyo Masters', place: 'Nhật Bản', region: 'intl', tier: 6, court: 'tokyo', courtTest: 'lantern', dbl: false, diff: 'hard', size: 8, pts: [170, 400, 600, 750], unlock: { points: 1350, done: ['singapore-open'] } },
-    { id: 'paris-invitational', name: 'Paris Invitational', place: 'Pháp', region: 'intl', tier: 7, court: 'paris', courtTest: 'park', dbl: true, diff: 'hard', size: 8, pts: [200, 480, 720, 900], unlock: { points: 1950, done: ['tokyo-masters'] } },
+    { id: 'paris-invitational', name: 'Paris Invitational', place: 'Pháp', region: 'intl', tier: 7, court: 'paris', courtTest: 'park', dbl: true, diff: 'pro', size: 8, pts: [200, 480, 720, 900], unlock: { points: 1950, done: ['tokyo-masters'] } },
     { id: 'world-finals', name: 'World Finals', place: 'New York, Hoa Kỳ', region: 'intl', tier: 8, court: 'newyork', courtTest: 'hall', dbl: false, diff: 'pro', size: 8, pts: [250, 640, 960, 1200], unlock: { points: 2600, done: ['paris-invitational'], titlesIntl: 1 } },
   ],
 };
@@ -30,10 +30,10 @@ export const COURTS_NOW = ['park', 'hall', 'lantern', 'ciputra', 'hanoi', 'singa
 // Thành thạo nhân vật (đề xuất): XP mỗi trận và mốc cấp 1..5
 export const MASTERY = { win: 10, loss: 3, title: 20, levels: [0, 50, 150, 300, 500] };
 // Máy mạnh dần qua các vòng (cùng hệ số với Cúp: Tứ kết, Bán kết, Chung kết); vòng sớm hơn Tứ kết dùng mức Tứ kết
-const RAMP = {
-  'Chung kết': { err: 0.8, react: 0.85, sp: 1.04, lv: 1.1 },
-  'Bán kết': { err: 0.95, react: 0.95, sp: 1.02, lv: 1 },
-  'Tứ kết': { err: 1.05, react: 1.05, sp: 1, lv: 0.9 },
+const RAMP = { // Trung 25/12: vòng đầu của mỗi chặng nhẹ hơn, chung kết đúng sức
+  'Chung kết': { err: 1, react: 1, sp: 1, lv: 1 },
+  'Bán kết': { err: 1.15, react: 1.1, sp: 0.99, lv: 0.9 },
+  'Tứ kết': { err: 1.4, react: 1.25, sp: 0.96, lv: 0.75 },
 };
 const TO = 11; // mọi trận chạm 11 như Cúp
 const BOT1 = ['Khoa', 'Vy', 'Bảo', 'Linh', 'Nam', 'Thảo', 'Quân', 'Mai', 'Tú', 'Hà', 'Phong', 'Ngân', 'Đức', 'Trâm', 'Huy', 'Yến'];
@@ -61,13 +61,13 @@ const pickOf = (R, a) => a[Math.floor(R() * a.length)];
 function shuffled(R, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 // ---- trạng thái lưu
-function fresh() { return { v: 2, season: SEASON.id, ev: {}, run: {}, mas: {}, last: null, used: [], open: [], mates: {} }; }
+function fresh() { return { v: 2, season: SEASON.id, ev: {}, run: {}, mas: {}, last: null, used: [], open: [], mates: {}, an: { gap: {}, cho: {} } }; }
 // mùa thử 4 chặng (v:1, thu-1) nâng lên Mùa 1: giữ điểm, danh hiệu, hoàn thành, giải dở, thành thạo (cùng ID chặng)
 function upgrade(s) { return isObj(s) && s.v === 1 && s.season === 'thu-1' ? { ...s, v: 2, season: SEASON.id, open: [], mates: {} } : s; }
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = x => (Number.isFinite(x) && x >= 0 ? x : 0);
 // dữ liệu hỏng hay khác phiên bản: bỏ phần hỏng, không ném lỗi
-function clean(s, chars) {
+function clean(s, chars, an = {}) {
   s = upgrade(s);
   if (!isObj(s) || s.v !== 2 || s.season !== SEASON.id) return fresh();
   const o = fresh(), ids = new Set(SEASON.events.map(e => e.id));
@@ -76,6 +76,10 @@ function clean(s, chars) {
     const E = evById(id);
     if (!E || !isObj(r) || !chars.includes(r.char) || (E.dbl && (!chars.includes(r.mate) || r.mate === r.char))) continue;
     if (!Number.isInteger(r.seed) || !Number.isInteger(r.round) || r.round < 0 || r.round >= roundCount(E.size) || !Array.isArray(r.res)) continue;
+    if (r.an !== undefined) { // người ẩn không còn trong bảng, vòng sai: bỏ, về đối thủ thường
+      const a = r.an, ok = isObj(a) && Object.hasOwn(an, a.ma) && E.region === 'intl' && Number.isInteger(a.r) && a.r >= roundCount(E.size) - 2 && a.r < roundCount(E.size);
+      if (!ok) delete r.an;
+    }
     o.run[id] = r;
   }
   for (const [k, m] of Object.entries(isObj(s.mas) ? s.mas : {})) if (chars.includes(k) && isObj(m)) o.mas[k] = { m: num(m.m), w: num(m.w), titles: num(m.titles), xp: num(m.xp) };
@@ -83,7 +87,28 @@ function clean(s, chars) {
   o.used = Array.isArray(s.used) ? s.used.filter(x => typeof x === 'string').slice(-USED_MAX) : [];
   o.open = Array.isArray(s.open) ? s.open.filter(id => ids.has(id)) : [];
   for (const [k, m] of Object.entries(isObj(s.mates) ? s.mates : {})) if (chars.includes(k) && chars.includes(m) && m !== k) o.mates[k] = m;
+  if (isObj(s.an)) for (const k of Object.keys(an)) {
+    if (isObj(s.an.gap) && isObj(s.an.gap[k])) o.an.gap[k] = { g: num(s.an.gap[k].g), t: num(s.an.gap[k].t) };
+    if (isObj(s.an.cho) && num(s.an.cho[k])) o.an.cho[k] = num(s.an.cho[k]);
+  }
   return o;
+}
+// ---- nhân vật ẩn (Trung duyệt 25/12/2026, docs/nhan-vat-an.md). Bảng AN ở nhan-vat.mjs, truyền vào qua tham số `an`; không truyền thì không có ai.
+// Chỉ ở chặng quốc tế, từ bán kết, mỗi lượt giải nhiều nhất một người. Chốt ngay lúc vào giải trong run.an = {ma, r}: tải lại không đổi,
+// giải đang dở từ bản trước không có run.an nên giữ nguyên đối thủ.
+export const AN_TI_LE = { nha: 0.35, khach: 0.10, luiza: 0.5, baoHiem: 2 };
+export function chonAn(E, an, cho, random) {
+  if (E.region !== 'intl') return null;
+  const ks = Object.keys(an || {}), nha = ks.find(k => an[k].nha === E.id), ban = roundCount(E.size) - 2;
+  const r = () => (random() < 0.5 ? ban : ban + 1);
+  // hai lần vào bán kết sân nhà mà chưa gặp: lần này chắc chắn gặp, ngay ở bán kết
+  if (nha && num((cho || {})[nha]) >= AN_TI_LE.baoHiem) return { ma: nha, r: ban };
+  const x = random();
+  if (nha && x < AN_TI_LE.nha) return { ma: nha, r: r() };
+  if (x >= (nha ? AN_TI_LE.nha : 0) + AN_TI_LE.khach) return null;
+  const luu = ks.filter(k => !an[k].nha), khac = ks.filter(k => an[k].nha && k !== nha);
+  const nhom = luu.length && (!khac.length || random() < AN_TI_LE.luiza) ? luu : khac;
+  return nhom.length ? { ma: pickOf(random, nhom), r: r() } : null;
 }
 const evById = id => SEASON.events.find(e => e.id === id) || null;
 
@@ -103,7 +128,7 @@ function slotsOf(E, run, chars) {
   return { S, order, R };
 }
 // sơ đồ các vòng: ko[r] = các ô còn lại theo thứ tự cặp; trận của người chơi lấy từ run.res
-function bracketOf(E, run, chars) {
+function bracketOf(E, run, chars, opts) {
   const { S, order } = slotsOf(E, run, chars), rounds = roundCount(E.size), ko = [order], games = [];
   for (let r = 0; r < rounds && r <= run.round; r++) {
     const cur = ko[r], nx = [], gm = [], R = rng(run.seed + 7919 * (r + 1));
@@ -117,16 +142,22 @@ function bracketOf(E, run, chars) {
     games.push(gm);
     if (r < rounds - 1) ko.push(nx);
   }
+  // người ẩn thay chỗ đối thủ của vòng đã chốt; trước vòng đó sơ đồ vẫn hiện đối thủ thường
+  const a = run.an, an = opts && opts.an;
+  if (a && an && an[a.ma] && run.round >= a.r && ko[a.r]) {
+    const i = ko[a.r].indexOf(0), s = i < 0 ? null : ko[a.r][i ^ 1];
+    if (s) S[s] = { ...S[s], name: opts.ten(a.ma), ch: a.r === rounds - 1 && an[a.ma].ck ? an[a.ma].ck : a.ma, an: a.ma, thay: { name: S[s].name, ch: S[s].ch } };
+  }
   return { S, ko, games, rounds };
 }
-function oppOf(E, run, chars) {
-  const { S, ko } = bracketOf(E, run, chars), cur = ko[run.round], i = cur.indexOf(0);
+function oppOf(E, run, chars, opts) {
+  const { S, ko } = bracketOf(E, run, chars, opts), cur = ko[run.round], i = cur.indexOf(0);
   return i < 0 ? null : S[cur[i ^ 1]];
 }
 
-export function createWorldTour({ storage, owner = 'guest', chars, now = () => Date.now(), random = Math.random, courts = COURTS_NOW } = {}) {
+export function createWorldTour({ storage, owner = 'guest', chars, now = () => Date.now(), random = Math.random, courts = COURTS_NOW, an = {}, tenAn = k => k } = {}) {
   if (!Array.isArray(chars) || !chars.length) throw new Error('world-tour: cần danh sách nhân vật');
-  const key = storageKey(owner);
+  const key = storageKey(owner), opts = { an, ten: tenAn };
   let mem = null, saveOk = true;
   // đọc lại trước mỗi thay đổi: tab khác có thể vừa ghi. Lần lưu trước hỏng (hết dung lượng) thì bản trong phiên mới hơn
   // bản đã lưu: dùng bản trong phiên, kẻo mất trận đang chờ hay kết quả vừa tính.
@@ -134,7 +165,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (!saveOk && mem) return mem;
     let s = null;
     try { const t = storage && storage.getItem(key); s = t ? JSON.parse(t) : null; } catch (_) { s = null; }
-    mem = clean(s ?? mem, chars);
+    mem = clean(s ?? mem, chars, an);
     return mem;
   }
   function save(s) {
@@ -171,10 +202,10 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
   }
   const courtOf = E => (courts.includes(E.court) ? E.court : E.courtTest || E.court);
   function matchCfg(E, run) {
-    const opp = oppOf(E, run, chars), rn = roundName(E.size, run.round);
+    const opp = oppOf(E, run, chars, opts), rn = roundName(E.size, run.round);
     return { court: courtOf(E), courtTarget: E.court, diff: E.diff, to: TO, dbl: E.dbl, roundIdx: run.round, roundName: rn, ramp: RAMP[rn] || RAMP['Tứ kết'],
       me: run.char, mate: E.dbl ? run.mate : undefined,
-      opp: opp && { name: opp.name, ch: opp.ch, ...(E.dbl ? { name2: opp.name2, ch2: opp.ch2 } : {}) } };
+      opp: opp && { name: opp.name, ch: opp.ch, ...(opp.an && run.round === run.an.r ? { an: opp.an, nha: an[opp.an].nha === E.id, que: an[opp.an].que, thay: opp.thay } : {}), ...(E.dbl ? { name2: opp.name2, ch2: opp.ch2 } : {}) } };
   }
 
   function wtGetSummary() {
@@ -183,6 +214,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
       titles: titles(s), titlesVN: titles(s, 'vn'), titlesIntl: titles(s, 'intl'), activeEventId: activeId(s), nextEventId: nextId(s), mates: { ...s.mates },
       events: SEASON.events.map(E => ({ id: E.id, name: E.name, place: E.place, region: E.region, tier: E.tier, court: courtOf(E), courtTarget: E.court, dbl: E.dbl, diff: E.diff, status: status(s, E), titles: s.ev[E.id] ? s.ev[E.id].titles : 0, best: s.ev[E.id] ? s.ev[E.id].best : 0, max: E.pts[E.pts.length - 1], ...lockInfo(s, E),
         lockedChar: s.run[E.id] ? s.run[E.id].char : null, lockedMate: s.run[E.id] && E.dbl ? s.run[E.id].mate : null, roundName: s.run[E.id] ? roundName(E.size, s.run[E.id].round) : null })),
+      an: Object.fromEntries(Object.keys(an).filter(k => s.an.gap[k]).map(k => [k, { gap: s.an.gap[k].g, thang: s.an.gap[k].t }])), // đã gặp, đã thắng; chưa có thưởng
       mastery: masView(s), saveOk, publicOpen: WT_PUBLIC };
   }
   function wtGetEvent(id) {
@@ -191,7 +223,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     const run = s.run[id], rounds = roundCount(E.size);
     let bracket = null, nextMatch = null;
     if (run) {
-      const b = bracketOf(E, run, chars);
+      const b = bracketOf(E, run, chars, opts);
       const view = i => (b.S[i].me ? { me: true, ch: b.S[i].ch, ch2: b.S[i].ch2 } : { name: b.S[i].name, ch: b.S[i].ch, name2: b.S[i].name2, ch2: b.S[i].ch2 });
       bracket = b.ko.map((slots, r) => ({ name: roundName(E.size, r), matches: (b.games[r] || []).map(g => ({ a: view(g.a), b: view(g.b), ...(g.w !== undefined ? { winner: g.w === g.a ? 'a' : 'b', sa: g.sa, sb: g.sb } : {}) })) }));
       nextMatch = matchCfg(E, run);
@@ -211,6 +243,8 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (!chars.includes(char) || (E.dbl && (!chars.includes(mate) || mate === char))) return { ok: false, why: 'nhan-vat' };
     s.run[id] = { id: id + '-' + now().toString(36) + '-' + Math.floor(random() * 1e6).toString(36), eventId: id, char, ...(E.dbl ? { mate } : {}),
       seed: Math.floor(random() * 2 ** 31), round: 0, res: [], pend: null, n: 0, t: now() };
+    const nv = chonAn(E, an, s.an.cho, random);
+    if (nv) s.run[id].an = nv;
     if (E.dbl) s.mates[char] = mate; // gợi ý đồng đội cũ ở giải đôi sau (Singapore mời lại cặp Hội An)
     markOpen(s);
     save(s);
@@ -226,6 +260,19 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     run.t = now();
     save(s);
     return { token, eventId: id, ...matchCfg(E, run) };
+  }
+  // người ẩn đã vào sân thật (mô hình tải được): ghi "đã gặp", một lần mỗi lượt giải
+  function wtGapAn(token) {
+    const s = load(), run = Object.values(s.run).find(r => r.pend && r.pend.token === token);
+    if (!run || !run.an || run.round !== run.an.r) return false;
+    if (!run.an.g) { run.an.g = 1; (s.an.gap[run.an.ma] ||= { g: 0, t: 0 }).g++; save(s); }
+    return true;
+  }
+  // kết thúc lượt giải: đếm số lần vào tới bán kết sân nhà mà chưa gặp chủ nhà (bảo hiểm lần thứ ba)
+  function demCho(s, E, run) {
+    const nha = Object.keys(an).find(k => an[k].nha === E.id);
+    if (!nha || run.round < roundCount(E.size) - 2) return;
+    if (run.an && run.an.g && run.an.ma === nha) delete s.an.cho[nha]; else s.an.cho[nha] = num(s.an.cho[nha]) + 1;
   }
   // một kết quả chỉ tính một lần: token phải khớp trận đang chờ và chưa từng dùng
   function wtFinishMatch(token, kq) {
@@ -245,7 +292,8 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     const xp = (won ? MASTERY.win : MASTERY.loss) + (champ ? MASTERY.title : 0);
     mas.m++; if (won) mas.w++; if (champ) mas.titles++; mas.xp += xp;
     if (champ) ev.titles++;
-    if (ended) { ev.done = 1; delete s.run[id]; } else { run.round++; run.t = now(); }
+    if (won && run.an && run.an.g && run.an.r === r) s.an.gap[run.an.ma].t++;
+    if (ended) { ev.done = 1; demCho(s, E, run); delete s.run[id]; } else { run.round++; run.t = now(); }
     const unlocked = newlyOpen(s, was);
     markOpen(s);
     const res = { eventId: id, eventName: E.name, won, sa, sb, roundName: rn, status: champ ? 'vo-dich' : won ? 'tiep' : 'dung',
@@ -262,6 +310,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (!E || !run) return null;
     // Mùa 1: bỏ giải giữ điểm đã đạt, không cấp hoàn thành mới (không mở chặng cần 'đấu xong'), không xóa hoàn thành đã có
     const was = openSet(s), ev = evState(s, id);
+    demCho(s, E, run);
     delete s.run[id];
     const unlocked = newlyOpen(s, was);
     markOpen(s);
@@ -272,5 +321,5 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     return res;
   }
   const wtGetLastResult = () => load().last;
-  return { key, wtGetSummary, wtGetEvent, wtStartEvent, wtPlayNextMatch, wtFinishMatch, wtAbandonEvent, wtGetLastResult };
+  return { key, wtGetSummary, wtGetEvent, wtStartEvent, wtPlayNextMatch, wtGapAn, wtFinishMatch, wtAbandonEvent, wtGetLastResult };
 }

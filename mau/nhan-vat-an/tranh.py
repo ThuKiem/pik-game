@@ -1,0 +1,47 @@
+# Tranh 2D của nhân vật ẩn: từ tranh mẫu Trung duyệt (tranh/*.jpg, Gemini) ra site/an/full, cards, av.
+# Chạy ở gốc repo: python3 mau/nhan-vat-an/tranh.py
+#   1. làm sạch nền trắng   2. src/tach_vung_ao.py tách nền và mặt nạ áo, quần, giày   3. cắt thẻ 320 và hình đại diện 192
+import subprocess,sys,tempfile
+from pathlib import Path
+import cv2,numpy as np
+from PIL import Image
+D=Path(__file__).parent;R=D.parent.parent;OUT=str(R/'site/an')
+
+def nen(TAM):
+    F={'serene':'serene.jpg','ren':'ren.jpg','marcus':'marcus.jpg','luiza':'luiza.jpg','camille':'camille.jpg','camille-ck':'camille-ck.jpg'}
+    for k,f in F.items():
+        a=cv2.imread(str(D/'tranh'/f));mn=a.min(2);C=a.max(2)-mn
+        if a.shape[0]<2000:a=cv2.resize(a,None,fx=2,fy=2,interpolation=cv2.INTER_CUBIC);mn=a.min(2)
+        w=(mn>=236).astype(np.uint8);n,l,s,_=cv2.connectedComponentsWithStats(w,connectivity=4)
+        b=set(np.unique(np.r_[l[0],l[-1],l[:,0],l[:,-1]]))-{0};H,W=mn.shape
+        out=np.isin(l,list(b));print(k,a.shape)
+        for i in range(1,n):
+            if i in b or s[i,4]<120:continue
+            m=l==i
+            tay=s[i,4]<600 and 900<s[i,1]*2109/a.shape[0]<1350 and s[i,0]>400      # khe hở trong bàn tay trái
+            if min(np.median(a[m],0))>=(248 if s[i,4]>=600 or tay else 251):out|=m
+        out=cv2.dilate(out.astype(np.uint8),np.ones((3,3)))*(mn>225)>0;a[out]=255;cv2.imwrite(f'{TAM}/{k}.png',a)
+
+def khe(k):
+    # khe trắng nhỏ trong bàn tay trái còn sót sau khi tách nền
+    p=f'{OUT}/full/{k}.webp';a=np.array(Image.open(p).convert('RGBA'));w=((a[...,:3].min(2)>=249)&(a[...,3]>250)).astype(np.uint8);w[:560]=0;w[760:]=0;w[:,:a.shape[1]//2+150]=0
+    n,l,s,_=cv2.connectedComponentsWithStats(w,connectivity=4);b=np.isin(l,[i for i in range(1,n) if 12<s[i,4]<260 and s[i,3]>1.5*s[i,2]]);b=cv2.dilate(b.astype(np.uint8),np.ones((3,3)))>0
+    a[...,3][b&(a[...,:3].min(2)>205)]=0;print(k,'khe',int(b.sum()));Image.fromarray(a).save(p,quality=90,method=6)
+
+def the():
+    # tâm mặt x, đỉnh đầu y, cỡ khung thẻ, cỡ khung hình đại diện, tính theo tranh cao 1200
+    T={'serene':(332,2,356,262),'ren':(323,2,370,270),'marcus':(340,2,392,286),'luiza':(332,2,392,296),'camille':(306,2,356,258),'camille-ck':(206,2,356,258)}
+    nen=(233,236,244)
+    for k,(cx,y,c,v) in T.items():
+        a=Image.open(f'{OUT}/full/{k}.webp').convert('RGBA')
+        for ten,co,ra,ep in (('cards',c,320,.075),('av',v,192,.05)):
+            k0=Image.new('RGBA',(co*2,co*2),nen+(255,));x0=cx-co//2;y0=y-int(co*ep)
+            k1=Image.new('RGBA',a.size,nen+(255,));k1.alpha_composite(a)
+            im=Image.new('RGB',(co,co),nen);im.paste(k1.convert('RGB'),(-x0,-y0));im=im.resize((ra,ra),Image.LANCZOS)
+            if ten=='cards':im.save(f'{OUT}/cards/{k}.jpg',quality=88,optimize=True)
+            else:im.save(f'{OUT}/av/{k}.png',optimize=True)
+
+with tempfile.TemporaryDirectory() as t:
+    nen(t);subprocess.run([sys.executable,str(R/'src/tach_vung_ao.py'),t,OUT+'/full','serene,ren,marcus,luiza,camille,camille-ck'],check=True)
+for k in('serene','ren','marcus','luiza','camille'):khe(k)
+the()

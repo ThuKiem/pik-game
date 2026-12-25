@@ -1,7 +1,9 @@
+import {boMau,BO_VO_DICH,demBo,duBo,quaTour} from '../site/do-tour.mjs';
+import {VOT_DB} from '../site/vot-dac-biet.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {seasonCatalog} from '../site/do-mua.mjs';
-import { itemStats, matchStats, lookBonus, lookStats, gearParts, bonusText } from '../site/chi-so-do.mjs';
+import { itemStats, matchStats, lookBonus, lookStats, gearParts, bonusText, THUONG_BO } from '../site/chi-so-do.mjs';
 import { catalog } from '../site/shop-catalog.mjs';
 import { slotOf } from '../site/wardrobe.mjs';
 
@@ -17,9 +19,9 @@ test('Không có lợi thế vì quần áo, đấu người, xem máy hoặc đ
 });
 test('Sáu vợt và bốn đôi giày: mỗi món 2 điểm, chia hai chỉ số, không trùng cặp',()=>{
  assert.equal(moved.length,10);
- // hai vợt theo mùa cũng 2 điểm; sáu cặp chỉ số của vợt đã dùng hết nên được trùng cặp với vợt thường
+ // vợt theo mùa cũng 2 điểm; sáu cặp chỉ số của vợt đã dùng hết nên được trùng cặp với vợt thường
  const mua=seasonCatalog.filter(i=>slotOf(i.id)==='vot');
- assert.deepEqual(Object.keys(lookStats).sort(),[...moved,...mua].map(i=>i.id).sort());
+ assert.deepEqual(Object.keys(lookStats).sort(),[...[...moved,...mua].map(i=>i.id),...VOT_DB.map(v=>v.id),...Object.values(BO_VO_DICH),...Object.values(boMau('muc'))].sort());
  for(const i of mua)assert.deepEqual(Object.values(lookBonus(i.id,'vot')),[1,1],i.id);
  const pairs=new Set();
  for(const i of moved){
@@ -67,4 +69,17 @@ test('Mọi tổ hợp 0–4 điểm ở năm chỉ số đều nằm trong tr�
   assert.ok(total<=.05000001);
   if(capped>5)assert.ok(total>=.0495);
  }
+});
+test('Đồ World Tour không cộng chỉ số, trừ tám món vô địch; mặc đủ tám món thì mỗi chỉ số cộng thêm 5%',()=>{
+ for(const x of quaTour)assert.equal(Object.hasOwn(lookStats,x.id),Object.values(BO_VO_DICH).includes(x.id),x.id);
+ const {tay,vo,kinh,...look}=BO_VO_DICH,ids=[tay,vo,kinh],items=ids.map((id,i)=>({t:['tay','vo','kinh'][i],st:lookStats[id]})),mot={power:.01,win:.01,speed:.01,reach:.01,vreflex:.01},sau=Object.fromEntries(Object.keys(mot).map(k=>[k,.06]));
+ assert.equal(THUONG_BO,.05);assert.deepEqual(itemStats(gearParts(items,look)),mot);
+ assert.ok(duBo(ids,look));assert.deepEqual(itemStats(gearParts(items,look),true),sau);
+ // thiếu một món bất kỳ, hoặc vệt bóng chiếm ô Bóng: chưa đủ bộ
+ for(const o of Object.keys(look)){const {[o]:_,...thieu}=look;assert.equal(demBo(ids,thieu),7,o);assert.equal(duBo(ids,thieu),false,o)}
+ for(const id of ids)assert.equal(duBo(ids.filter(x=>x!==id),look),false,id);
+ assert.equal(duBo(ids,{...look,vet:'vet-lua'}),false);
+ // đấu người, đấu công bằng, xem máy đấu: không có thưởng
+ for(const f of [[false,false,false],[true,true,false],[true,false,true]])assert.deepEqual(matchStats(gearParts(items,look),...f,true),{});
+ assert.deepEqual(matchStats(gearParts(items,look),true,false,false,true),sau);
 });

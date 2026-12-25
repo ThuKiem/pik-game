@@ -156,53 +156,69 @@ body #how button {
  radial-gradient(circle at 24% 35%,var(--lo)),linear-gradient(125deg,#f3ff8c,#b5e02f);
 }
 
-#hud.sb #meter.meter {
- position:absolute;
- left:0;
- right:auto;
- top:calc(100% + 5px);
- width:min(240px,calc(50% - 42px));
- height:11px;
- padding:2px 4px;
- background:#09162b;
- border:1px solid #3f628a;
- border-radius:4px;
- box-shadow:0 4px 10px #02081673;
- transform:skewX(-10deg);
- zoom:1;
+/* Hứng khởi 02: mỗi ô giữ một sắc vàng cam riêng. */
+#hud.sb #meter.meter{
+ position:absolute;right:auto;zoom:1;transform:skewX(-10deg);
+ padding:0;border:0;background:none;box-shadow:none
+}
+#hud.sb #meter.meter b{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+ width:100%;height:100%;gap:max(2px,calc(4 * var(--unit,1px)))
+}
+#hud.sb #meter.meter i{
+ box-sizing:border-box;width:auto;height:100%;border:1px solid #fff6b3;
+ border-radius:1.5px;background:#10233bea;box-shadow:0 1px 2px #0a162b70
+}
+#hud.sb #meter.meter i:nth-child(1){--fill:#fff07a}
+#hud.sb #meter.meter i:nth-child(2){--fill:#ffd23f}
+#hud.sb #meter.meter i:nth-child(3){--fill:#ffab1a}
+#hud.sb #meter.meter i:nth-child(4){--fill:#f57c00}
+#hud.sb #meter.meter i:nth-child(5){--fill:#cc4e00}
+#hud.sb #meter.meter i.on{background:var(--fill)}
+#hud.sb #meter.meter.full{animation:none}
+#hud.sb #meter.meter.full b{filter:drop-shadow(0 0 3px #ffcf40b3)}
+@media(prefers-reduced-motion:no-preference){
+ #hud.sb #meter.meter.full b{animation:hung-khoi-day 1.8s ease-in-out infinite}
+}
+@keyframes hung-khoi-day{
+ 0%,100%{filter:drop-shadow(0 0 2px #ffcf4099)}
+ 50%{filter:drop-shadow(0 0 5px #ffcf40) brightness(1.09)}
 }
 
-#hud.sb #meter.meter b {
- display:grid;
- grid-template-columns:repeat(5,minmax(0,1fr));
- gap:3px;
- width:100%;
- height:100%;
- align-items:stretch;
-}
-
-#hud.sb #meter.meter i {
- width:auto;
- height:100%;
- border:0;
- border-radius:1.5px;
- background:#1e3657;
-}
-
-#hud.sb #meter.meter i.on {
- background:linear-gradient(#daff87,#95d94b);
- box-shadow:0 0 6px #c5ff3e8c;
-}
-
-#hud.sb #meter.meter.full {
- border-color:#c5ff3e;
- box-shadow:0 0 12px #c5ff3e66;
-}
-
-/* Đầy 5 ô: phập phồng mà vẫn giữ góc vát */
-@keyframes hung-khoi-day{from{transform:skewX(-10deg)}to{transform:skewX(-10deg) scale(1.025,1.12)}}
 
 /* Nhãn vòng giải đấu dưới bảng điểm */
+/* Dấu ấn đang bật (dau-an.mjs): nhãn nhỏ dưới thanh Hứng khởi ở màn dọc, bên trái bảng điểm ở màn ngang để không đè dòng nhắc luật */
+#hud.sb .da-chip {
+ position:absolute;
+ left:10px;
+ top:calc(100% + max(20px,26 * var(--unit,.5px) + 4px)); /* dưới thanh Hứng khởi, thanh cao theo --unit ở màn lớn */
+ /* hẹp hơn chỗ trống bên trái dòng nhắc giao bóng, ở mọi cỡ màn hình */
+ max-width:min(98px,27vw);
+ display:flex;
+ flex-direction:column;
+ padding:2px 6px 3px;
+ background:#09162be6;
+ border:1px solid #c5ff3e8c;
+ border-radius:7px;
+ color:#dfeaf8;
+ font:600 10px/1.3 "Be Vietnam Pro",sans-serif;
+ pointer-events:none;
+ animation:da-chip .22s ease-out;
+}
+#hud.sb .da-chip[hidden] {display:none}
+#hud.sb .da-chip b {color:#c5ff3e;font-weight:800;font-size:11px}
+@keyframes da-chip {from {opacity:0;transform:translateX(-10px)}}
+@media (prefers-reduced-motion:reduce) {#hud.sb .da-chip {animation:none}}
+@media (min-width:700px) and (min-height:600px) {
+ #hud.sb .da-chip {max-width:150px;padding:4px 10px 5px;font-size:13px}
+ #hud.sb .da-chip b {font-size:14.5px}
+}
+@media (orientation:landscape) {
+ #hud.sb .da-chip {left:auto;right:100%;top:2px;white-space:nowrap}
+}
+@media (orientation:portrait) and (max-width:340px) {#hud.sb .da-chip {max-width:80px;padding:2px 4px 3px;font-size:9.5px;white-space:nowrap}}
+@media (orientation:portrait) and (min-width:700px) {#hud.sb .da-chip {top:calc(100% + 26 * var(--unit,.5px) + 52px)}} /* máy tính bảng dọc: dưới dòng nhắc */
+
 #hud.sb #tourTag.ttag {
  position:absolute;
  left:50%;
@@ -1136,21 +1152,13 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb .serve-turn small::after{content:":"}
  #hud.sb .mid b{font:800 calc(30 * var(--unit))/1 "Be Vietnam Pro",sans-serif}
  #hud.sb .serve-turn b::before{width:calc(24 * var(--unit));height:calc(24 * var(--unit))}
- /* Thanh Hứng khởi vát chéo như cánh điểm phía trên (Trung 24/12): cùng góc 10 độ, cùng viền đội mình, góc bo nhỏ theo tỷ lệ, rộng đúng bằng cánh (cột 1 của lưới).
-    --lech kéo thanh theo cạnh vát, để hai mép nằm trên một đường thẳng với cánh. Thanh luôn kết thúc ở 26 * --unit. */
+ /* --lech kéo thanh theo cạnh vát, để mép trái nằm trên một đường thẳng với mép cánh. Thanh luôn kết thúc ở 26 * --unit. */
  #hud.sb #meter.meter{
-  --cao:max(10px,calc(19 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
+  --cao:max(5.4px,calc(9.6 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
   --lech:calc((var(--canh) / 2 + 26 * var(--unit) - var(--cao) / 2) * -.1763);
-  grid-area:1/1/2/2;left:var(--lech);width:100%;box-sizing:border-box;
+  grid-area:1/1/2/2;left:var(--lech);width:56%;box-sizing:border-box;
   top:calc(100% + 26 * var(--unit) - var(--cao));height:var(--cao);
-  padding:calc(2.6 * var(--unit)) calc(3 * var(--unit));transform:skewX(-10deg);
-  border:max(1px,calc(1.8 * var(--unit))) solid var(--doi-ta);border-radius:calc(4 * var(--unit));
-  background:linear-gradient(110deg,#0d2338cc,#143456bf);box-shadow:0 1px 3px #0a1e3840;
  }
- #hud.sb #meter.meter b{gap:calc(3.5 * var(--unit))}
- #hud.sb #meter.meter i{background:#ffffff38;border-radius:calc(1.6 * var(--unit))}
- #hud.sb #meter.meter.full{border-color:#c5ff3e;transform-origin:center;animation-name:hung-khoi-day}
- #hud.sb #meter.meter i.on{background:linear-gradient(#cefc71,#98d841)}
  body button.camb[id],body button.camb[id]:not(.arm){
   width:var(--tools-step)!important;height:var(--tools-step)!important;
  }

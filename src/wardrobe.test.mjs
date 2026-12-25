@@ -2,18 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWardrobe,outfits,wearables,slotOf,SLOTS} from '../site/wardrobe.mjs';
 import {readFileSync} from 'node:fs';
+import {tourWear} from '../site/do-tour.mjs';
 
 function fixture(read){
- const state={user:'a',time:10,eq:{ao:'ao-doi',pk:['band']},saved:0,rows:[]};
+ const state={tour:new Set(tourWear.map(i=>i.id)),user:'a',time:10,eq:{ao:'ao-doi',pk:['band']},saved:0,rows:[]};
  const w=createWardrobe({uid:()=>state.user,equipment:()=>state.eq,save:()=>state.saved++,
-  now:()=>state.time,read:read||(()=>({now:1000,inventory:state.rows}))});
+  now:()=>state.time,tour:()=>state.tour,read:read||(()=>({now:1000,inventory:state.rows}))});
  return {w,state};
 }
 const [first,second]=outfits.map(x=>x.id);
-test('8 bộ (6 thường, 2 theo mùa) × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
+test('27 bộ (6 thường, 8 theo mùa, 13 World Tour) × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
  const {w,state}=fixture();
  const keys=['moon','su','truu','lyn','ian','kens','minh','lan','mrpick'];
- assert.equal(outfits.length,8);
+ assert.equal(outfits.length,27);
  state.rows=outfits.map(({id})=>({id,permanent:true}));
  await w.refresh();
  for(const key of keys){
@@ -27,7 +28,7 @@ test('8 bộ (6 thường, 2 theo mùa) × 9 nhân vật, chỉ ghi lựa chọn
  assert.equal(await w.match('su'),null);
  assert.equal(w.selected('moon'),outfits.at(-1).id);
  assert.equal(state.eq.ao,'ao-doi');assert.deepEqual(state.eq.pk,['band']);
- assert.equal(state.saved,8*9+1);
+ assert.equal(state.saved,27*9+1);
 });
 test('Thuê dùng giờ máy chủ, hết hạn, gia hạn và mua đứt',async()=>{
  const {w,state}=fixture();
@@ -59,11 +60,13 @@ test('Bỏ phản hồi cũ sau khi mở cửa hàng, khi mất mạng dùng đ�
 });
 
 const all=wearables.map(({id})=>({id,permanent:true}));
-test('Mỗi món trong 35 món (30 thường, 4 bán theo mùa, 1 vệt bóng tặng) có đúng một ô, ô lạ bị từ chối',async()=>{
+test('Mỗi món trong 78 món (30 thường, 16 bán theo mùa, 3 vệt bóng và 1 bóng tặng, 23 World Tour, 5 vợt đặc biệt) có đúng một ô, ô lạ bị từ chối',async()=>{
  const {w,state}=fixture();state.rows=all;await w.refresh();
- assert.equal(wearables.length,35);
+ assert.equal(wearables.length,78);
  for(const {id} of wearables)assert.equal(w.put('moon',slotOf(id),id),!['dau','mat'].includes(slotOf(id)),id);
- assert.equal(Object.keys(w.active('moon')).length,SLOTS.length);
+ // bóng vô địch và vệt bóng dùng chung ô Bóng trong khung: mặc bóng sau cùng thì vệt bóng được tháo, chọn lại vệt bóng thì bóng được tháo
+ assert.equal(Object.keys(w.active('moon')).length,SLOTS.length-1);assert.equal(w.active('moon').vet,undefined);assert.equal(w.active('moon').bong,'bong-vo-dich');
+ assert.ok(w.put('moon','vet','vet-lua'));assert.equal(w.active('moon').bong,undefined);assert.equal(w.active('moon').vet,'vet-lua');
  assert.equal(w.put('moon','dau','vot-la-dua'),false);
  assert.equal(w.put('moon','la','x'),false);
  assert.equal(w.equip('moon','vot-la-dua'),false);

@@ -1,7 +1,9 @@
 # PIK! Giải đấu 2.0 · Bắt đầu tại đây
 
-**Thiết kế 04 · Chờ Trung duyệt giao diện. Chưa lập trình chức năng mới.**  
-Nhánh `codex/giai-dau-2-ui-handoff` · [PR #267](https://github.com/ThuKiem/pik-game/pull/267) · [Kế hoạch đã duyệt](MASTER-PLAN.md)
+> **Người tiếp quản đọc [BAN-GIAO.md](BAN-GIAO.md) trước.** Đợt 0, Đợt 1, Đợt 2 và Đợt 3 (Thiết kế 04) đã gộp và đã chạy SQL. Hoàn tất phạm vi Giải đấu 2.0; tiếp theo là thử nghiệm thực địa hoặc Đợt 4 (2.1).
+
+**Thiết kế 04 · Trung đã duyệt gộp ngày 25/12/2026.** Giao diện này chưa vào game, sẽ làm ở Đợt 3.  
+[PR #267](https://github.com/ThuKiem/pik-game/pull/267) · [Kế hoạch đã duyệt](MASTER-PLAN.md)
 
 ![Các màn chính trên điện thoại · Thiết kế 04](phone-04.png)
 
@@ -135,3 +137,9 @@ Khung đã đo (px): 280×653, 300×640, 310×680, 311×630, 320×568, 360×740,
 | 04 | `codex/giai-dau-2-ui-handoff` · `docs/giai-dau-2/`, và số phiên bản v.267 theo quy ước mỗi PR | [Thiết kế 04](preview-04.html): 48 màn, theo đúng màu, khuôn và dữ liệu của game; nút chính luôn trong màn; thêm các tình huống vắng mặt, phân xử, mất mạng, hủy, tái đấu. Có nguồn và công cụ đo để người sau làm tiếp. Đo 1.632 lượt mỗi loại chữ | Chưa thử máy thật. Chờ Trung duyệt giao diện. Đợt 0 làm song song ở [PR #268](https://github.com/ThuKiem/pik-game/pull/268), chưa gộp |
 | 04, chỉnh 25/12 | `codex/giai-dau-2-ui-handoff` · chỉ `docs/giai-dau-2/` | Cân hình hai người quanh chữ VS và ảnh mặt nhỏ theo góp ý của Trung; `kiem.html` có thêm phép đo `CAN-DOI`, đo đủ 34 cỡ và 8 nhân vật | Chờ Trung xem lại và duyệt. Chưa thử máy thật |
 | 04, tranh và avatar 25/12 | `codex/giai-dau-2-ui-handoff` · `docs/giai-dau-2/`, `mau/giai-dau-2/` | Vẽ lại cúp, nền sân, hình tình huống bằng Gemini Pro; đưa hình đại diện vào theo cách 1 Trung chọn. Đo lại 34 cỡ, chữ thường và 130% | Chờ Trung xem và duyệt. Avatar của đối thủ trong Giải nhóm cần thêm cột ở máy chủ, làm khi code. Chưa thử máy thật |
+| Đợt 0 · 25/12 | `claude/giai-dau-dot-0` · [PR #268](https://github.com/ThuKiem/pik-game/pull/268) | Sửa 7 lỗi có sẵn. Trung đã duyệt gộp PR #267 và #268, đã chạy `giai-nhom-dot-0.sql` trên máy chủ. Chi tiết: [Đợt 0](../giai-dau-2-dot-0.md) | Xong |
+| Đợt 1 · 25/12 | `claude/giai-dau-dot-1` · [PR #282](https://github.com/ThuKiem/pik-game/pull/282) | Hai máy cùng xác nhận kết quả, máy chủ tự tính lịch và nhà vô địch, sửa kết quả có lý do, cả nhóm thấy hình đại diện của nhau. So 27.000 giải mô phỏng giữa web và máy chủ, không lệch. Chi tiết: [Đợt 1](../giai-dau-2-dot-1.md) | Đã gộp và đã chạy SQL 25/12 |
+| Bàn giao · 25/12 | `claude/giai-dau-dot-2` · chỉ tài liệu | Trung giao Antigravity làm tiếp. [BAN-GIAO.md](BAN-GIAO.md) có trạng thái, quy tắc, đề xuất Đợt 2 và cách kiểm | Antigravity làm Đợt 2 trên chính nhánh này |
+| Đợt 2 · 25/12 | `claude/giai-dau-dot-2` · [PR #287](https://github.com/ThuKiem/pik-game/pull/287) | Khôi phục mốc điểm đơn/đôi/gặp máy, ẩn Chơi lại, bỏ cuộc lưu tỷ số thật, báo vắng có nghĩa vụ & chống ping-pong, chuyển quyền chủ giải 2 bước, phân xử thay có đối chiếu & nhật ký, chống 2 tab, báo lượt ưu tiên ở sảnh & danh sách giải. Chi tiết: [Đợt 2](../giai-dau-2-dot-2.md) | Đã gộp (v.287) và đã chạy SQL 25/12. Tiếp theo: Đợt 3 (`antigravity/giai-dau-dot-3`) |
+| Đợt 3 · 25/12 | `antigravity/giai-dau-dot-3` · [PR #290](https://github.com/ThuKiem/pik-game/pull/290) | Dựng Thiết kế 04 vào `site/tour/` và `site/index.html` (2 thẻ Giải nhóm / Cúp cá nhân, 1 bấm vào trận từ sảnh, tạo giải nhanh Nhanh 11 < 15s, mã 6 ô & link mời khi đang đấu, phòng chờ có Sẵn sàng, sơ đồ theo vòng, bảng phụ hòa 3+ người, tái đấu). Chi tiết: [Đợt 3](../giai-dau-2-dot-3.md) | Đã gộp (v.290) và đã chạy SQL 25/12. Tiếp theo: thử máy thật hoặc Đợt 4 · 2.1 (`antigravity/giai-dau-dot-4`) |
+| Đợt 4 · 25/12 | `antigravity/giai-dau-dot-4` · [PR #293](https://github.com/ThuKiem/pik-game/pull/293) | Bản 2.1: thể thức Phân hạng đầy đủ 8 người (12 trận, hạng 1–8), Lịch sử nhóm & Cúp truyền tay & H2H, Ảnh chia sẻ kết quả PNG, Bảng tỷ số trực tiếp, hai chế độ Giải nhanh / Giải tự do (`gt_han`). Chi tiết: [Đợt 4](../giai-dau-2-dot-4.md) | Chờ CI xanh, Trung duyệt gộp PR #293 và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` |

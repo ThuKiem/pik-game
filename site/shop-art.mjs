@@ -1,14 +1,22 @@
 // Hình món trong Cửa hàng và Tủ đồ: một món một tệp nền trong, không bệ (scripts/tu-do/dung-hinh-o.py), nằm giữa khung kem.
 import { catalog } from './shop-catalog.mjs';
 import { seasonCatalog, seasonGifts } from './do-mua.mjs';
+import { tourWear } from './do-tour.mjs';
 
-export function paintItem(e, id) {
-  Object.assign(e.style, { backgroundImage: 'url(' + new URL('./items/o/' + id + '.webp', import.meta.url).href + ')',
+// Mọi bộ quần áo đang bày, trừ Bộ Basic, có hai hình: <mã>.webp là bản nam (áo, quần short), <mã>-nu.webp là bản nữ (áo, váy).
+// Chỗ hiện không gắn với nhân vật nào (Bộ sưu tập, Thẻ tay vợt) dùng bản nam. Thêm nhân vật nữ thì thêm mã vào nhanVatNu.
+export const nhanVatNu = new Set(['moon', 'lyn', 'ian', 'lan']);
+export const haiHinh = new Set([...[...seasonCatalog, ...tourWear].filter(i => i.group === 'Trang phục').map(i => i.id),
+  'bo-san-co-co-dien', 'bo-neon-dem', 'bo-pho-den-long', 'bo-cipu', 'bo-retro-80', 'bo-mua-nhiet-doi']);
+/** Đường dẫn hình món. nguoi: mã nhân vật đang mặc hoặc đang thử, bỏ trống là bản nam. */
+export const hinhMon = (id, nguoi) => 'items/o/' + id + (nhanVatNu.has(nguoi) && haiHinh.has(id) ? '-nu' : '') + '.webp';
+export function paintItem(e, id, nguoi) {
+  Object.assign(e.style, { backgroundImage: 'url(' + new URL('./' + hinhMon(id, nguoi), import.meta.url).href + ')',
     backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundOrigin: 'content-box', boxSizing: 'border-box', padding: '4% 6%' });
 }
-const order = new Map(catalog.map((item, i) => [item.id, i])), mua = new Set([...seasonCatalog, ...seasonGifts].map(i => i.id));
-export function paintArt(e, id) {
-  if (mua.has(id)) { paintItem(e, id); return true; }
+const order = new Map(catalog.map((item, i) => [item.id, i])), mua = new Set([...seasonCatalog, ...seasonGifts, ...tourWear].map(i => i.id));
+export function paintArt(e, id, nguoi) {
+  if (mua.has(id)) { paintItem(e, id, nguoi); return true; }
   const n = order.get(id) ?? -1;
   if (n < 0) return false;
   // Danh mục thử 69 món: hình nằm trong sáu bảng mon-<tab>.webp.
@@ -19,7 +27,7 @@ export function paintArt(e, id) {
     e.style.backgroundPosition = cell % 4 * 100 / 3 + '% ' + Math.floor(cell / 4) * 100 / (Math.ceil(list.length / 4) - 1) + '%';
     return true;
   }
-  paintItem(e, id);
+  paintItem(e, id, nguoi);
   return true;
 }
 

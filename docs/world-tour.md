@@ -12,11 +12,12 @@
 ```
 { v:2, season:'mua-1',
   ev:  { <eventId>: { best, titles, done } },  // best = điểm cao nhất của chặng trong mùa
-  run: { <eventId>: { id, eventId, char, mate?, seed, round, res:[{won,sa,sb}], pend:{token,round}|null, n, t } },
+  run: { <eventId>: { id, eventId, char, mate?, seed, round, an?:{ma,r,g?}, res:[{won,sa,sb}], pend:{token,round}|null, n, t } },
   mas: { <charKey>: { m, w, titles, xp } },    // thành thạo riêng từng nhân vật
   last: Result|null, used:[token…],            // 64 token gần nhất đã tính
   open: [eventId…],                            // chặng đã từng mở: không khóa lại trong mùa
-  mates: { <charKey>: <mateKey> } }            // đồng đội giải đôi gần nhất, để gợi ý lại
+  mates: { <charKey>: <mateKey> },             // đồng đội giải đôi gần nhất, để gợi ý lại
+  an: { gap: { <mã>: { g, t } }, cho: { <mã>: n } } } // nhân vật ẩn: đã gặp, đã thắng; số lần vào bán kết sân nhà chưa gặp
 ```
 
 - **Dữ liệu hỏng, khác phiên bản hay khác mùa:** bỏ phần hỏng (giải dở có nhân vật lạ, vòng sai), không ném lỗi.
@@ -32,7 +33,9 @@
   - Thua: giải dừng.
   - Bỏ giải: giữ điểm theo vòng đã thắng; bỏ khi đã vào chung kết tính Á quân. **Mùa 1:** bỏ giải không cấp "hoàn thành" mới (không mở chặng cần đấu xong chặng đó), không xóa hoàn thành đã có. Mùa thử cũ tính bỏ sau một trận là đã đấu; các chặng đã hoàn thành theo cách cũ vẫn giữ.
   - Hoàn thành: kết thúc một lượt bằng thắng hoặc thua trên sân.
-- **Nhánh đấu:** dựng lại từ `seed` cộng kết quả đã có, nên tải lại không đổi đối thủ. Đối thủ không trùng nhân vật đã khóa. Máy mạnh dần qua các vòng (`ramp`, cùng hệ số với Cúp); mọi trận chạm 11.
+- **Nhánh đấu:** dựng lại từ `seed` cộng kết quả đã có, nên tải lại không đổi đối thủ. Đối thủ không trùng nhân vật đã khóa. Máy mạnh dần qua các vòng (`ramp`, cùng công thức `rampLevel` với Cúp); mọi trận chạm 11.
+
+- **Nhân vật ẩn** ở chặng quốc tế: xem [nhan-vat-an.md](nhan-vat-an.md). `createWorldTour` không nhận `an` thì không có ai, mọi thứ như cũ.
 
 ## Lịch Mùa 1 (coordination/WORLD-TOUR-8.md, Trung duyệt A–D)
 
@@ -42,17 +45,18 @@
 |---|---|---|---|---|---|---|
 | 1 | Cipu Open (`cipu-open`) | Hà Nội | Đơn 4 · Vừa | `hanoi` | 40 / 70 / 100 | Mở sẵn |
 | 2 | Park Series (`park-series`) | Đà Nẵng | Đơn 8 · Vừa | `danang` | 50 / 110 / 165 / 200 | Hoàn thành Cipu Open |
-| 3 | Lantern Masters (`lantern-masters`) | Hội An | Đôi 8 · Vừa | `lantern` | 80 / 180 / 280 / 350 | ≥ 235 điểm |
+| 3 | Lantern Masters (`lantern-masters`) | Hội An | Đôi 8 · Khó | `lantern` | 80 / 180 / 280 / 350 | ≥ 235 điểm |
 | 4 | Vietnam Finals (`arena-finals`, giữ ID cũ) | TP.HCM | Đơn 8 · Khó | `hcm` | 120 / 270 / 410 / 500 | ≥ 500 điểm và ≥ 1 danh hiệu Tour |
 | 5 | Singapore Open (`singapore-open`) | Singapore | Đôi 8 · Khó | `singapore` | 140 / 320 / 480 / 600 | ≥ 900 điểm, hoàn thành Vietnam Finals |
 | 6 | Tokyo Masters (`tokyo-masters`) | Nhật Bản | Đơn 8 · Khó | `tokyo` | 170 / 400 / 600 / 750 | ≥ 1.350 điểm, hoàn thành Singapore Open |
-| 7 | Paris Invitational (`paris-invitational`) | Pháp | Đôi 8 · Khó | `paris` | 200 / 480 / 720 / 900 | ≥ 1.950 điểm, hoàn thành Tokyo Masters |
+| 7 | Paris Invitational (`paris-invitational`) | Pháp | Đôi 8 · Pro | `paris` | 200 / 480 / 720 / 900 | ≥ 1.950 điểm, hoàn thành Tokyo Masters |
 | 8 | World Finals (`world-finals`) | New York | Đơn 8 · Pro | `newyork` | 250 / 640 / 960 / 1.200 | ≥ 2.600 điểm, hoàn thành Paris, ≥ 1 cúp quốc tế |
 
 - **Vô địch liên tiếp:** 23 trận (14 đơn, 9 đôi), tổng 4.600 (`MAX_POINTS`): Việt Nam 1.150, quốc tế 3.450.
 - **Cúp tách** trong nước (`titlesVN`) và quốc tế (`titlesIntl`). Cúp để vào World Finals phải từ chặng 5, 6 hoặc 7.
 - **Sân:** `createWorldTour({ courts })` nhận danh sách sân đang có (mặc định `COURTS_NOW`). Chưa có sân quốc tế (WT5) thì `nextMatch.court` là sân thử, `courtTarget` là sân của chặng.
-- **Pro** chỉ dùng ở World Finals, không cần mở Pro ở Cúp và không tự mở Pro cho chế độ khác: phần nối trận phải cho `diff:'pro'` khi chơi Tour.
+- **Mức máy** (Trung 25/12): chặng 1–2 Vừa, 3–6 Khó, 7–8 Pro. Trong mỗi chặng, Tứ kết và Bán kết nhẹ hơn, Chung kết đúng sức (`RAMP`, `rampLevel`).
+- **Pro** ở Tour không cần mở Pro ở Cúp và không tự mở Pro cho chế độ khác: phần nối trận phải cho `diff:'pro'` khi chơi Tour.
 - **Đồng đội:** `wtGetSummary().mates` và `wtGetEvent(id).suggestMate` (giải đôi) giữ đồng đội gần nhất của từng nhân vật để gợi ý lại (Singapore mời lại cặp Hội An).
 - **Điều kiện còn thiếu:** `unlockReason` (chữ) và `missing` (`{ points, done, titles, titlesIntl }`) để giao diện chỉ rõ.
 - **Không khóa lại:** chặng đã mở được ghi vào `open`.
