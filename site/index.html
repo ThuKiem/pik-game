@@ -522,6 +522,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
 <link rel="stylesheet" href="fitting.css">
 <link rel="stylesheet" href="./su-nghiep.css">
 <link rel="stylesheet" href="./bo-suu-tap.css">
+<link rel="stylesheet" href="tour/giai-dau.css">
 </head>
 <body>
 <div class="stage" id="stage">
@@ -1093,6 +1094,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {scorePoint,callBounce,serveFault,touchesKitchen,KITCHEN_STOP,FOOT_REACH,VOLLEY_STAND,MOMENTUM_WINDOW,LINE_MARGIN,shotClr,CLR_DEFAULT,RUN_BASE,RUN_L4,LUNGE,LUNGE_REC,LUNGE_SLOW,LUNGE_SLOWBALL,LUNGE_SPREAD,bodyCross,BODY_GRACE,BODY_TOL,COURT,PHYS,stepBall,aiLevels,pickIntent,pickServe,pickKind,Trajectory,SHOT_KINDS,normalizeBuild,applyBuild,buildShift,PLAYSTYLES,PADDLE_MODELS,DEFAULT_BUILD} from './shared/pik-shared.js'; // luật tính điểm Chuẩn/Nhanh, vật lý bóng, quyết định của máy và quỹ đạo bóng của trận qua máy chủ, mã nguồn ở packages/shared
 import {formatStars,homeTopModel,homeStatsModel,findActiveCup,tourKey,homeSlotModel,homePlayModel,homeModesModel,cycleCharKey,paddleLabel,resolveRosterAfterMeChange} from './sanh-sport.mjs';
+import * as GD_UI from './tour/giai-dau-ui.mjs';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
@@ -4283,23 +4285,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ttag{position:absolute;right:calc(62px + var(--sr));top:calc(64px + var(--st));z-index:4;background:rgba(29,31,51,.78);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 12px;pointer-events:none}
 .mode.new{position:relative}.mode.new::after{content:"MỚI";position:absolute;top:-8px;right:-4px;background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;border:2px solid var(--ink)}
 </style>`);
-$('home').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="tour" hidden><div class="col">
- <div class="top"><button class="rnd" data-back="home" id="tBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl">Giải đấu</div></div>
- <div class="seg3t" role="radiogroup" aria-label="Hạng giải" id="tLv"></div>
- <div class="seg" role="radiogroup" aria-label="Kiểu đánh" id="tDbl"><button role="radio" data-k="0">Giải đơn<small>1 đấu 1</small></button><button role="radio" data-k="1">Giải đôi<small>Cùng đồng đội máy</small></button></div>
- <div class="thead" id="tHead"></div>
- <div id="tPath"></div>
- <div class="grow"></div>
- <div class="muted" id="tNote" style="text-align:center;font-size:13px"></div>
- <button class="cta" id="tGo"></button>
-</div></section>`);
+$('home').insertAdjacentHTML('afterend',`<section class="scr sp-sub gd-scr" id="tour" hidden></section>`);
 $('over').querySelector('.panel').insertAdjacentHTML('beforeend','<div id="tourOver" hidden style="display:flex;flex-direction:column;gap:10px"></div>');
 $('hud').insertAdjacentHTML('beforeend','<div class="ttag" id="tourTag" hidden></div>');
-$('tBack').onclick=()=>goBack('home');
 SCR.push('tour');
 {const b=$('bTour')||[...document.querySelectorAll('#home .mode')].find(x=>x.textContent.startsWith('Đánh giải'));b.id='bTour';b.disabled=false;b.onclick=()=>show('tour')}
 if(!$('hCups'))$('hMe').insertAdjacentHTML('afterend','<div class="hcups" id="hCups"></div>');
-{const f=show;show=function(id){f(id);if(id==='tour'&&!$('tour').hidden)renderTour();if(id==='tour')for(const x of SCR)if(x!=='tour')$(x).hidden=true;if(id==='home')renderTourHome()}}
+{const f=show;show=function(id){f(id);if(id==='tour'&&!$('tour').hidden){T2.detail=false;renderTour()}if(id==='tour')for(const x of SCR)if(x!=='tour')$(x).hidden=true;if(id==='home')renderTourHome()}}
 function renderTourHome(){
  // Trung 20/12: Danh hiệu ở sảnh = cúp chế độ Giải đấu + danh hiệu World Tour (WTX.sum do wtRefresh đọc)
  {const nc=['easy','mid','hard'].reduce((n,k)=>n+(Number(cups[k])||0),0),nw=typeof WTX!=='undefined'&&WTX.sum&&Number(WTX.sum.titles)||0,el=$('hTitles');
@@ -4307,37 +4299,31 @@ function renderTourHome(){
  $('hCups').innerHTML=['easy','mid','hard'].filter(k=>cups[k]).map(k=>`<span title="${TOUR_LV[k].cup}">${TOUR_LV[k].ic}${cups[k]>1?'<i>'+cups[k]+'</i>':''}</span>`).join('');
  const sub=$('bTourSub');if(sub)sub.textContent='Cúp · Giải nhóm';
  else{const t=tours[tKey(T2.lvl,T2.dbl)];$('bTour').innerHTML='Đánh giải<small>'+(t&&t.groups&&t.state==='play'&&(t.round>0||t.retry<1)?TOUR_ROUNDS[t.round].name+' · '+TOUR_LV[t.lvl].name:'Vòng bảng + 3 vòng · giành cúp')+'</small>'}}
-// thẻ một trận của người chơi: tên đối thủ và nhân vật cùng cỡ chữ, cách nhau dấu chấm
-function tRow(t,r,res,cls,right){
- const R=TOUR_ROUNDS[r],o=res?res.b:oppSlot(t,r),known=o!=null&&(r<=t.round||t.state!=='play');
- const who=known?`<b>${slotName(t,o)}</b><small class="nv">nhân vật ${CH[slotCh(t,o)].name}</small>`:'<b class="ch">Chưa rõ</b>';
- const img=known?`<img src="${AV(slotCh(t,o))}" alt="">`:'<img alt="" style="background:#dbe3f0">';
- return `<div class="trow ${cls}">${img}<div class="l"><div class="r">${R.name} · ${R.to} điểm</div><div class="o">${who}</div><div class="c">Sân ${COURTS[TOUR_COURT[r]]}</div></div><div class="s">${right}</div></div>`}
-function rowState(t,r,res){if(res&&res.w===0)return['done','✓ '+res.sa+'–'+res.sb];if(res)return['lost','✗ '+res.sa+'–'+res.sb];if(r===t.round&&t.state==='play')return['cur','▶'];return['lock','🔒']}
-function gTable(t,g){
- const st=standings(t,g),played=t.gres.some(m=>grpOf(m.a)===g);
- return `<div class="gtab"><div class="gh"><span>Bảng ${GN[g]}</span><span>T–B</span><span>HS</span></div>${st.map((o,i)=>{const d=o.pf-o.pa;return `<div class="gr${i<2&&played?' up':''}${t.slots[o.s].me?' you':''}"><i>${played?i+1:''}</i><img src="${t.slots[o.s].me?meAv(slotCh(t,o.s)):AV(slotCh(t,o.s))}" alt=""><b>${slotName(t,o.s)}<small>nhân vật ${CH[slotCh(t,o.s)].name}</small></b><span>${o.w}–${o.l}</span><span>${d>0?'+':''}${d}</span></div>`}).join('')}</div>`}
 function renderTour(){
- const t=tourOf(T2.lvl),L=TOUR_LV[t.lvl];
- $('tLv').innerHTML='';
- for(const k of['easy','mid','hard']){const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',k===T2.lvl);
-  b.innerHTML=`${DIFF[k].name}<small>${TOUR_LV[k].cup}${cups[k]?' ✓':''}</small>`;b.onclick=()=>{T2.lvl=k;LS.set('pik_tour_lvl',k);renderTour()};$('tLv').append(b)}
- $('tDbl').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.k===(T2.dbl?'1':'0'));b.onclick=()=>{T2.dbl=b.dataset.k==='1';LS.set('pik_tour_dbl',T2.dbl);renderTour()}});
- $('tHead').innerHTML=`<div class="ic">${L.ic}</div><b>${L.name}${t.dbl?' · Đôi':''}</b><span>Luật chuẩn · ${t.dbl?'16 cặp · bạn và '+CH[t.mate].name:'16 tay vợt'} · 4 bảng · nhất, nhì bảng vào Tứ kết</span>`;
- const p=$('tPath');p.innerHTML='<div class="tsec">Vòng bảng · sân '+COURTS[TOUR_COURT[0]]+'</div><div class="seg gbt" role="radiogroup" aria-label="Chọn bảng">'+GN.slice(0,4).map((n,g)=>`<button role="radio" data-g="${g}" aria-checked="${g===(T2.bang||0)}">Bảng ${n}</button>`).join('')+'</div><div id="tBang">'+gTable(t,T2.bang||0)+'</div>';
- p.querySelectorAll('.gbt button').forEach(b=>b.onclick=()=>{T2.bang=+b.dataset.g;p.querySelectorAll('.gbt button').forEach(x=>x.setAttribute('aria-checked',x===b));$('tBang').innerHTML=gTable(t,T2.bang)});
- for(let r=0;r<NG;r++){const res=t.gres.find(m=>m.a===0&&m.d===r),[cls,right]=rowState(t,r,res);p.insertAdjacentHTML('beforeend',tRow(t,r,res,cls,right))}
- p.insertAdjacentHTML('beforeend','<div class="tsec">Loại trực tiếp</div>');
- for(let k=0;k<3;k++){const r=NG+k,res=t.res[k].find(m=>m.a===0),[cls,right]=rowState(t,r,res);
-  p.insertAdjacentHTML('beforeend',tRow(t,r,res,cls,right));
-  const others=t.res[k].filter(m=>m.a!==0);
-  if(others.length)p.insertAdjacentHTML('beforeend',`<div class="tsub">Nhánh khác: ${others.map(m=>`${slotName(t,m.w)} thắng ${slotName(t,m.w===m.a?m.b:m.a)} ${Math.max(m.sa,m.sb)}–${Math.min(m.sa,m.sb)}`).join(' · ')}</div>`)}
- const go=$('tGo');
- if(t.state==='play'){const R=TOUR_ROUNDS[t.round],o=oppSlot(t,t.round);go.innerHTML=`<span>Vào trận: ${R.name}</span><small>${myName()} đấu ${slotName(t,o)} · ${CH[slotCh(t,o)].name}</small>`;go.onclick=tourPlay;
-  $('tNote').textContent=t.round<NG?'Vòng bảng không đánh lại · Vòng loại trực tiếp được đánh lại 1 lần':t.retry>0?'Còn 1 lần đánh lại':'Hết lượt đánh lại: thua vòng này là dừng giải'}
- else{go.innerHTML=`<span>Giải mới</span><small>${t.state==='champ'?'Bạn đã vô địch '+L.name:'Bốc lại bảng đấu'}</small>`;go.onclick=()=>{tours[tKey(t.lvl,t.dbl)]=newTour(t.lvl,!!t.dbl);saveTours();renderTour()};
-  $('tNote').textContent=t.state==='champ'?L.cup+' đã vào tủ cúp ở trang chủ':'Giải đã dừng'}
+ const el=$('tour');if(!el)return;
+ const lay=GD_UI.gdApplyLayout(el);
+ const t=tourOf(T2.lvl);
+ el.innerHTML=GD_UI.buildCupHtml({
+  lvl:T2.lvl,dbl:!!T2.dbl,detail:!!T2.detail,bang:T2.bang||0,tour:t,cups,proOpen:proOpen(),
+  chMap:CH,courts:COURTS,tourLv:TOUR_LV,tourRounds:TOUR_ROUNDS,tourCourt:TOUR_COURT,
+  standingsFn:standings,oppSlotFn:oppSlot,slotNameFn:slotName,slotChFn:slotCh,
+  meAvFn:meAv,avFn:AV,tourOfFn:tourOf,myName:myName(),layoutK:lay.k
+ });
 }
+$('tour').addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v;
+ if(a==='back')goBack('home');
+ else if(a==='tab'&&v==='gn'){LS.set('pik_tour_tab','gn');gnGo('list')}
+ else if(a==='cupBack'){T2.detail=false;renderTour()}
+ else if(a==='cupDetail'){T2.detail=true;renderTour()}
+ else if(a==='cupLvl'){T2.lvl=v;LS.set('pik_tour_lvl',v);renderTour()}
+ else if(a==='cupDbl'){T2.dbl=v==='1';LS.set('pik_tour_dbl',T2.dbl);renderTour()}
+ else if(a==='cupBang'){T2.bang=+v;renderTour()}
+ else if(a==='cupPlay'){tourPlay()}
+ else if(a==='cupReset'){const t=tourOf(T2.lvl);tours[tKey(t.lvl,t.dbl)]=newTour(t.lvl,!!t.dbl);saveTours();renderTour()}
+});
+addEventListener('resize',()=>{const el=$('tour');if(el&&!el.hidden){const cu=el.dataset.k;if(GD_UI.gdApplyLayout(el).k!==cu)renderTour()}});
 if(!HASH.startsWith('#test'))renderTourHome();
 window.__pik.tour={target:()=>TARGET,T2,tours:()=>tours,cups:()=>cups,wallet:()=>wallet,newTour,simRound};
 
@@ -5644,8 +5630,8 @@ const GN_KEY='sb_publishable_kgkRpiU6rvYhqJYAOro7yQ_JLcBXWZ7';
 const GN_FMT={rr:{name:'Vòng tròn',sub:'Ai cũng gặp nhau',min:3,max:8,sizes:[4,5,6,7,8]},ko:{name:'Loại trực tiếp',sub:'Thua là dừng',min:3,max:16,sizes:[4,8,16]},gko:{name:'Bảng + loại',sub:'Như giải lớn',min:8,max:16,sizes:[8,12,16]}};
 // sân của giải: các sân game có (thứ tự hiện trên màn tạo giải, sân thêm sau tự vào cuối). cfg.court='random': mỗi trận một sân ngẫu nhiên
 const GN_COURTS=[...new Set(['park','ciputra','lantern','hall',...Object.keys(COURTS_INFO)])].filter(k=>COURTS_INFO[k]);
-const GRP={view:'list',code:'',T:null,mine:LS.get('pik_gn',{}),busy:false,err:'',poll:0,cur:null,play:null,saved:null,form:null,open:null,chot:{},pend:LS.get('pik_gn_pend',[]),locMoc:LS.get('pik_gn_moc',{}),tab:'t'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4),clk:0,homeT:0,syncErr:false,buoc:0};
-window.__pik.gn=GRP;GRP.api=()=>({over:w=>showOver(w),gnModel,gnReport,gnPlayBot,gnEnterRoom,gnLoad,renderGn,gnGo,gnMocCfg,gnApplyMoc,gnAlertOf,gnBestAlert,gnOwnerSlot,gnIsOwner,gnOwnerKey,gnTrungLap,gnCoTheXuThay,gnBoCuoc,gnVangBao,gnVangChot,gnMoLai,gnChuyenChu,gnNhanChu,gnXuThay,gnYeuCauXu,gnVaoTran,gnQuetHan});
+const GRP={view:'list',sub:'',code:'',T:null,mine:LS.get('pik_gn',{}),busy:false,err:'',listErr:false,poll:0,cur:null,play:null,saved:null,form:null,open:null,typed:'',preview:null,previewErr:'',invited:null,rematchFrom:null,tabVong:0,tabBang:0,ui:{},chot:{},pend:LS.get('pik_gn_pend',[]),locMoc:LS.get('pik_gn_moc',{}),tab:'t'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4),clk:0,homeT:0,syncErr:false,buoc:0};
+window.__pik.gn=GRP;GRP.api=()=>({over:w=>showOver(w),gnModel,gnReport,gnPlayBot,gnEnterRoom,gnLoad,renderGn,gnGo,gnMocCfg,gnApplyMoc,gnAlertOf,gnBestAlert,gnOwnerSlot,gnIsOwner,gnOwnerKey,gnTrungLap,gnCoTheXuThay,gnBoCuoc,gnVangBao,gnVangChot,gnMoLai,gnChuyenChu,gnNhanChu,gnXuThay,gnYeuCauXu,gnVaoTran,gnSsSanh,gnQuetHan});
 const gnSave=()=>LS.set('pik_gn',GRP.mine),gnSavePend=()=>LS.set('pik_gn_pend',GRP.pend),gnSaveMoc=()=>LS.set('pik_gn_moc',GRP.locMoc);
 async function gnRpc(fn,args){
  const r=await fetch(GN_SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:GN_KEY},body:JSON.stringify(args||{})});
@@ -5670,12 +5656,16 @@ function gnCourt(T,k){const c=T.cfg.court;if(c==='random')return GN_COURTS[gnHas
 const gnCourtName=T=>T.cfg.court==='random'?'Ngẫu nhiên':COURTS_INFO[T.cfg.court]?COURTS_INFO[T.cfg.court].name:'';
 function gnSeedOrder(P){let o=[1];while(o.length<P){const m=o.length*2;o=o.flatMap(s=>[s,m+1-s])}return o}
 function gnStand(T,slots,ms){
- const S=new Map(slots.map(s=>[s,{s,w:0,l:0,pf:0,pa:0,n:0}]));
+ const S=new Map(slots.map(s=>[s,{s,w:0,l:0,pf:0,pa:0,n:0,mw:0,md:0,mpf:0}]));
  for(const m of ms){if(!m.res)continue;const A=S.get(m.a),B=S.get(m.b);if(!A||!B)continue;const[sa,sb]=[m.res.sa,m.res.sb];
   A.n++;B.n++;A.pf+=sa;A.pa+=sb;B.pf+=sb;B.pa+=sa;if(sa>sb){A.w++;B.l++}else{B.w++;A.l++}}
- const L=[...S.values()],h2h=(x,y)=>{const m=ms.find(m=>m.res&&((m.a===x&&m.b===y)||(m.a===y&&m.b===x)));if(!m)return 0;const wx=(m.a===x)===(m.res.sa>m.res.sb);return wx?-1:1};
- const tie=o=>L.filter(p=>p.w===o.w).length;
- return L.sort((x,y)=>y.w-x.w||(tie(x)===2?h2h(x.s,y.s):0)||(y.pf-y.pa)-(x.pf-x.pa)||y.pf-x.pf||x.s-y.s)}
+ const L=[...S.values()],mini=!!(T&&T.cfg&&T.cfg.tb==='mini'&&(!T.sv||T.sv>=3));
+ for(const o of L){const grp=new Set(L.filter(p=>p.w===o.w).map(p=>p.s));
+  if((mini&&grp.size>=2)||(!mini&&grp.size===2)){
+   for(const m of ms){if(!m.res||!grp.has(m.a)||!grp.has(m.b)||(m.a!==o.s&&m.b!==o.s))continue;
+    const f=m.a===o.s?m.res.sa:m.res.sb,c=m.a===o.s?m.res.sb:m.res.sa;
+    if(f>c)o.mw++;if(mini){o.md+=f-c;o.mpf+=f}}}}
+ return L.sort((x,y)=>y.w-x.w||y.mw-x.mw||y.md-x.md||y.mpf-x.mpf||(y.pf-y.pa)-(x.pf-x.pa)||y.pf-x.pf||x.s-y.s)}
 const GN_KON=['Chung kết','Bán kết','Tứ kết','Vòng 1/8'];
 // loại trực tiếp từ danh sách vào vòng E (độ dài lũy thừa của 2, null = ô trống)
 function gnKO(E,fix,pre){const st=[];let cur=E,r=0,champ=null;const total=Math.log2(E.length);
@@ -5796,6 +5786,7 @@ const gnChuyenChu=async(T,toSlot)=>gnNhan(await gnRpc('gt_chuyen_chu',{p_code:T.
 const gnNhanChu=async(T,ok)=>gnNhan(await gnRpc('gt_nhan_chu',{p_code:T.code,p_key:GRP.mine[T.code].key,p_dong_y:!!ok}));
 const gnYeuCauXu=async(T,m,ly)=>gnNhan(await gnRpc('gt_yeu_cau_xu',{p_code:T.code,p_key:GRP.mine[T.code].key,p_mkey:m.k,p_ly_do:ly||null}));
 const gnVaoTran=async(T,m,ss)=>gnNhan(await gnRpc('gt_vao_tran',{p_code:T.code,p_key:GRP.mine[T.code].key,p_mkey:m.k,p_tab:GRP.tab,p_san_sang:!!ss}));
+const gnSsSanh=async(T,ss)=>gnNhan(await gnRpc('gt_ss_sanh',{p_code:T.code,p_key:GRP.mine[T.code].key,p_ss:!!ss}));
 const gnQuetHan=async T=>gnNhan(await gnRpc('gt_quet_han',{p_code:T.code,p_key:GRP.mine[T.code].key||gnOwnerKey(T)}));
 const gnXuThay=async(T,m,sa,sb,by,ly)=>gnNhan(await gnRpc('gt_xu_thay',{p_code:T.code,p_key:GRP.mine[T.code].key||gnOwnerKey(T),p_mkey:m.k,p_a:m.a,p_b:m.b,p_sa:sa,p_sb:sb,p_by:by,p_ly_do:ly||null}));
 async function gnReport(T,m,sa,sb,by,ly){
@@ -5849,128 +5840,67 @@ async function gnAutoSim(){for(let i=0;i<24;i++){const T=GRP.T;if(!T||T.state!==
 
 // ---------- giao diện ----------
 document.head.insertAdjacentHTML('beforeend',`<style>
-.gn-in{height:52px;border:3px solid var(--ink);border-radius:14px;padding:0 14px;font:700 17px "Be Vietnam Pro";background:#fff;width:100%;box-sizing:border-box;color:var(--ink)}
-.gn-chips{display:flex;gap:8px;flex-wrap:wrap}.gn-chips button{min-height:40px;padding:4px 14px;border-radius:12px}.gn-chips button[aria-pressed=true]{background:var(--ink);color:#fff}
-.gn-card{background:#fff;border:3px solid var(--ink);border-radius:18px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;width:100%;font-weight:400}
-.gn-card .ic{font-size:32px;flex:none}.gn-card b{font:800 19px/1.1 "Baloo 2";display:block}.gn-card small{font-size:12px;color:var(--mut);font-weight:600;display:block}.gn-card small.ok{color:#15803d}
-.gn-card .go{margin-left:auto;font:800 13px "Be Vietnam Pro";background:var(--y);border:2px solid var(--ink);border-radius:10px;padding:4px 8px;white-space:nowrap}
-.gn-card.old{opacity:.7}
-.gn-code{font:800 46px/1 "Baloo 2";letter-spacing:6px;text-align:center}
-.gn-slot{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:2px solid var(--line)}.gn-slot:first-of-type{border-top:0}
-.gn-slot img{width:40px;height:40px;border-radius:10px;border:2px solid var(--ink);object-fit:cover;object-position:50% 8%}
-.gn-slot .e{width:40px;height:40px;border-radius:10px;border:3px dashed #94a3b8;box-sizing:border-box}
-.gn-slot b{flex:1;font-size:15px}.gn-slot span{font-size:12px;font-weight:700;color:var(--mut)}.gn-slot .own{color:#b45309}
-.gn-slot .x{min-height:30px;width:30px;padding:0;border-radius:9px;font-size:14px;border-width:2px}
-.gn-m{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:8px 10px;width:100%;font-weight:400;min-height:0}
-.gn-m .p{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;min-width:0}.gn-m .p:last-child{justify-content:flex-end}.gn-m .p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gn-m img{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--ink);object-fit:cover;object-position:50% 8%;flex:none}
-.gn-m .s{font:800 18px "Baloo 2";text-align:center;min-width:56px}.gn-m .p.win{color:#15803d}.gn-m .s small{display:block;font:700 10px "Be Vietnam Pro";color:var(--mut)}
-.gn-m.you{box-shadow:0 0 0 3px #bfdbfe}
-.gn-ed{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:6px 0 2px}.gn-ed input{width:56px;height:40px;border:3px solid var(--ink);border-radius:10px;text-align:center;font:800 18px "Baloo 2"}
-.gn-ed button{min-height:38px;font-size:13px;padding:4px 10px;border-radius:10px}
-.gn-my{background:#fff7d6;border:3px solid var(--ink);border-radius:18px;padding:12px;box-shadow:0 0 0 4px var(--y)}
-.gn-my .h{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
-.gn-my .gvs{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.gn-my .gvs img{flex:none;width:52px;height:52px;border-radius:12px;border:2px solid var(--ink);object-fit:cover;object-position:50% 8%}
-.gn-my .gvs b{font:800 20px/1.1 "Baloo 2"}.gn-my .gn-st{font-size:13px;font-weight:700;color:var(--mut)}.gn-my .gn-st.on{color:#15803d}.gn-my .gn-st.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:5px}
-.gn-my .cta{height:54px;font-size:20px;width:100%}
-.gn-my .gn-lai{width:100%;min-height:44px;margin-top:8px;font-size:15px}.gn-ed .gn-ly{width:100%;font:700 15px "Be Vietnam Pro";text-align:left;height:44px}
-.gn-more{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.gn-more button{min-height:34px;font-size:12px;padding:2px 10px;border-radius:10px}
-.gn-tog{display:flex;align-items:center;gap:10px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;text-align:left;width:100%}
-.gn-tog i{margin-left:auto;width:46px;height:26px;border-radius:13px;background:#94a3b8;position:relative;flex:none}.gn-tog i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
-.gn-tog[aria-pressed=true] i{background:#16a34a}.gn-tog[aria-pressed=true] i::after{left:23px}
-.gn-tog small{display:block;font-size:11px;color:var(--mut);font-weight:600}
-.gn-err{text-align:center;font-size:14px;font-weight:700;color:#b91c1c}
-.gn-champ{text-align:center}.gn-champ .c{font-size:64px;line-height:1.1}.gn-champ b{font:800 24px "Baloo 2";display:block}
-.gn-tabs{margin-bottom:2px}
-.gn-alert{background:#fef3c7;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
-.gn-alert b{display:block;font:800 15px/1.2 "Be Vietnam Pro"}.gn-alert small{font-size:12px;color:var(--mut);font-weight:600}
-.gn-alert button{margin-left:auto;min-height:38px;padding:4px 12px;border-radius:10px;white-space:nowrap}
-.gn-ev{background:#f8fafc;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.45;color:var(--ink)}
-.gn-log{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-size:12px}
-.gn-log summary{font-weight:800;cursor:pointer}
-.gn-log ul{margin:6px 0 0;padding-left:16px;display:grid;gap:4px}
 #gnSyncBadge{position:absolute;left:50%;transform:translateX(-50%);top:calc(68px + var(--st));z-index:6;background:#b45309;color:#fff;font:700 11px "Be Vietnam Pro";padding:2px 10px;border-radius:999px;pointer-events:none}
 #gnOver{display:flex;flex-direction:column;gap:10px}
 </style>`);
-$('home').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="gn" hidden><div class="col">
- <div class="top"><button class="rnd" id="gnBack" aria-label="Quay lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ttl" id="gnTtl">Giải đấu</div></div>
- <div id="gnBody" style="display:flex;flex-direction:column;gap:12px;flex:1"></div>
-</div></section>`);
+$('home').insertAdjacentHTML('afterend',`<section class="scr sp-sub gd-scr" id="gn" hidden></section>`);
 SCR.push('gn');
 $('over').querySelector('.panel').insertAdjacentHTML('beforeend','<div id="gnOver" hidden></div>');
-// Màn Đánh giải: thêm ô chuyển "Đấu với máy | Giải nhóm"
-const gnSegHtml=on=>`<div class="seg gn-tabs" role="radiogroup"><button role="radio" data-k="bot" aria-checked="${on==='bot'}">Đấu với máy<small>Giành cúp</small></button><button role="radio" data-k="gn" aria-checked="${on==='gn'}">Giải nhóm<small>Đánh với bạn bè</small></button></div>`;
-$('tLv').insertAdjacentHTML('beforebegin',gnSegHtml('bot'));
-$('tour').querySelector('.gn-tabs [data-k=gn]').onclick=()=>gnGo('list');
-$('gnBack').onclick=()=>{if(GRP.view==='list')goBack('home');else gnGo('list')};
-function gnGo(v,code){GRP.view=v;GRP.err='';if(code!==undefined)GRP.code=code;if(v==='list')GRP.T=null,GRP.open=null;
- if($('gn').hidden){NAV.back=NAV.cur==='tour';show('gn')}renderGn();
- if(v==='list')gnRefreshList();if(v==='tour'&&GRP.code)gnRefresh()}
+function gnGo(v,code,sub=''){
+ GRP.view=v;GRP.sub=sub;GRP.err='';
+ if(code!==undefined)GRP.code=code;
+ if(v==='list'){GRP.T=null;GRP.open=null;GRP.preview=null;GRP.previewErr='';GRP.ui={}}
+ if(v==='join'){GRP.preview=null;GRP.previewErr=''}
+ if($('gn').hidden){NAV.back=NAV.cur==='tour';show('gn')}
+ renderGn();
+ if(v==='list'||v==='history')gnRefreshList();
+ if(v==='tour'&&GRP.code)gnRefresh();
+}
 {const f=show;show=function(id){f(id);$('gn').hidden=id!=='gn';if(id!=='gn')clearInterval(GRP.poll);else{clearInterval(GRP.poll);GRP.poll=setInterval(()=>{if(document.visibilityState==='visible'&&GRP.view==='tour'&&!$('gn').hidden)gnRefresh(true)},5000)}}}
 {const b=$('bTour');if(b){const f=b.onclick;b.onclick=e=>{if(LS.get('pik_tour_tab','bot')==='gn')gnGo('list');else f&&f(e)}}}
-async function gnRefreshList(){const codes=Object.keys(GRP.mine);if(!codes.length)return;
- try{const L=await gnRpc('gt_list',{p_codes:codes});GRP.list=L;renderGn()}catch(e){GRP.list=GRP.list||null}}
-async function gnRefresh(quiet){if(!GRP.code)return;
- try{await gnFlush();let T=await gnLoad(GRP.code);GRP.err='';await gnGuiAv(T);await gnTuChot(T);if(GRP.T&&GRP.T.code===T.code)T=GRP.T;
-  const sig=JSON.stringify([T.ver,T.players.map(p=>p.here)]);if(quiet&&sig===GRP.sig)return;GRP.sig=sig;
-  renderGn();if(GRP.mine[T.code])gnAutoSim().then(()=>{if(GRP.T&&GRP.T.ver!==T.ver)renderGn()})}
- catch(e){if(!quiet)gnErr(e)}}
-const gnB=()=>$('gnBody');
-function gnAdd(h){gnB().insertAdjacentHTML('beforeend',h);return gnB().lastElementChild}
-function gnBtn(h,fn,cls){const b=gnAdd(`<button class="${cls||''}">${h}</button>`);b.onclick=fn;return b}
-function renderGn(){if($('gn').hidden)return;const B=gnB();B.innerHTML='';
- $('gnTtl').textContent=GRP.view==='list'?'Giải đấu':GRP.view==='new'?'Tạo giải nhóm':GRP.T?GRP.T.name:'Giải nhóm';
- if(GRP.view==='list')gnViewList();else if(GRP.view==='new')gnViewNew();else gnViewTour();
- if(GRP.err)B.insertAdjacentHTML('afterbegin',`<div class="gn-err">${gnEsc(GRP.err)}</div>`)}
-function gnSum(T){const M=gnModel(T),me=gnMe(T),f=GN_FMT[T.cfg.fmt]||GN_FMT.rr,n=T.players.length;
- if(T.state==='cancel')return['❌','Đã hủy',''];
- if(T.state==='done'||M.champ!=null){const c=T.champ!=null?T.champ:M.champ;return[c===me?'🥇':'🏁','Đã xong · '+(c===me?'Bạn vô địch':gnEsc(gnP(T,c).name)+' vô địch'),'']}
- if(T.state==='lobby')return['⏳',f.name+' · đang chờ '+n+'/'+T.cfg.max+' người',T.owner_pend===me?'★ Mời nhận quyền chủ giải':gnIsOwner(T)?'Bạn là chủ giải':''];
- const dn=M.all.filter(m=>m.res).length,al=gnAlertOf(T);
- return[al&&al.urgent?'🔔':'🏆',f.name+' · '+n+' người · '+dn+'/'+M.all.filter(m=>!m.wait).length+' trận',al?gnEsc(al.label):'']}
-function gnViewList(){
- LS.set('pik_tour_tab','gn');
- const seg=gnAdd(gnSegHtml('gn'));seg.querySelector('[data-k=bot]').onclick=()=>{LS.set('pik_tour_tab','bot');NAV.back=true;show('tour')};
- const topAl=gnBestAlert(GRP.list,GRP.mine);
- if(topAl&&topAl.urgent){const T0=(GRP.list||[]).find(x=>x&&x.code===topAl.code);
-  const bx=gnAdd(`<div class="gn-alert"><div><b>${gnEsc(topAl.label)}</b><small>${gnEsc(T0?T0.name:topAl.code)}</small></div><button class="ybtn">Vào ngay</button></div>`);
-  bx.querySelector('button').onclick=()=>{if(topAl.mkey)GRP.pickM=topAl.mkey;gnGo('tour',topAl.code)}}
- gnAdd('<div class="muted">Một người tạo giải, gửi mã cho cả nhóm. Mỗi trận hai người cùng bấm Vào phòng đấu, đánh 2 máy như Tạo phòng chơi. Hết trận, hai máy cùng xác nhận thì kết quả ghi vào giải.</div>');
- const codes=Object.keys(GRP.mine).sort((a,b)=>(GRP.mine[b].t||0)-(GRP.mine[a].t||0));
- if(codes.length){gnAdd('<div class="tsec">Giải của bạn</div>');
-  for(const c of codes){const T=(GRP.list||[]).find(x=>x&&x.code===c);
-   const[ic,l1,l2]=T?gnSum(T):['⏳','Mã '+c,'Đang tải…'];
-   const b=gnBtn(`<span class="ic">${ic}</span><span><b>${gnEsc(T?T.name:GRP.mine[c].name||c)}</b><small>${l1}</small>${l2?`<small class="ok">${l2}</small>`:''}</span><span class="go">Vào ▶</span>`,()=>gnGo('tour',c),'gn-card'+(T&&/done|cancel/.test(T.state)?' old':''))}}
- // Trung 14/12: không đẩy ô nhập mã và nút Tạo giải mới xuống đáy màn, để ngay dưới phần trên
- gnAdd('<div class="lbl" style="text-align:center;margin-top:10px">Có mã giải của bạn bè?</div>');
- const w=gnAdd('<div style="display:flex;gap:8px"><input class="gn-in" id="gnCodeIn" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Mã giải 6 ký tự" style="letter-spacing:2px;text-align:center"><button style="flex:none">Vào</button></div>');
- const inp=w.querySelector('input'),go=w.querySelector('button');inp.value=GRP.typed||'';
- const ok=()=>/^[A-Z0-9]{6}$/.test(inp.value);go.disabled=!ok();
- inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);GRP.typed=inp.value;go.disabled=!ok()};
- go.onclick=()=>{if(ok())gnGo('tour',inp.value)};
- const c=gnBtn('Tạo giải mới<small>Bạn là chủ giải, mời cả nhóm</small>',()=>gnGo('new'),'cta')}
-function gnViewNew(){
- const F=GRP.form=GRP.form||{name:'Giải của '+myName(),fmt:'rr',max:6,to:11,court:'ciputra',diff:DIFF[diff]?diff:'mid',bots:true,dbl:false};
- if(F.court!=='random'&&!COURTS_INFO[F.court])F.court=GN_COURTS[0];
- gnAdd('<div class="lbl">Tên giải</div>');const n=gnAdd('<input class="gn-in" maxlength="40">');n.value=F.name;n.oninput=()=>F.name=n.value;
- gnAdd('<div class="lbl">Thể thức</div>');const s=gnAdd('<div class="seg3t" role="radiogroup"></div>');
- for(const[k,f]of Object.entries(GN_FMT)){const b=document.createElement('button');b.setAttribute('role','radio');b.setAttribute('aria-checked',F.fmt===k);b.innerHTML=`${f.name}<small>${f.sub}</small>`;
-  b.onclick=()=>{F.fmt=k;if(!f.sizes.includes(F.max))F.max=f.sizes[Math.min(1,f.sizes.length-1)];renderGn()};s.append(b)}
- const chips=(lbl,list,cur,set)=>{gnAdd(`<div class="lbl">${lbl}</div>`);const w=gnAdd('<div class="gn-chips"></div>');
-  for(const[v,t]of list){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',v===cur);b.onclick=()=>{set(v);renderGn()};w.append(b)}};
- const f=GN_FMT[F.fmt];
- chips('Số người tối đa',f.sizes.map(v=>[v,String(v)]),F.max,v=>F.max=v);
- chips('Kiểu đánh',[[false,'Đơn'],[true,'Đôi: mỗi người 1 đồng đội máy']],!!F.dbl,v=>F.dbl=v);
- chips('Mỗi trận chạm',[[11,'11 điểm'],[15,'15 điểm'],[21,'21 điểm']],F.to,v=>F.to=v);
- chips('Sân đấu',[...GN_COURTS.map(k=>[k,COURTS_INFO[k].name]),['random','Ngẫu nhiên']],F.court,v=>F.court=v);
- chips('Mức máy hỗ trợ (và máy đánh thay)',['easy','mid','hard','pro'].filter(k=>DIFF[k]).map(k=>[k,DIFF[k].name]),F.diff,v=>F.diff=v);
- const t=gnBtn(`<span>Thiếu người thì thêm máy<small>Trận gặp máy đánh trên máy mình, như Đấu với máy</small></span><i></i>`,()=>{F.bots=!F.bots;renderGn()},'gn-tog');t.setAttribute('aria-pressed',F.bots);
- gnAdd(`<div class="muted">Luật chuẩn. Bạn vào giải với tên <b>${gnEsc(myName())}</b> và nhân vật <b>${CH[pick.me].name}</b>.</div>`);
- gnAdd('<div class="grow"></div>');
- const go=gnBtn('Tạo giải<small>Nhận mã giải để gửi nhóm</small>',async()=>{if(GRP.busy)return;const nm=(F.name||'').trim();if(!nm){GRP.err='Đặt tên giải trước đã.';renderGn();return}
-  GRP.busy=true;go.disabled=true;
-  try{const r=await gnRpc('gt_create',{p_name:nm,p_cfg:{fmt:F.fmt,max:F.max,to:F.to,court:F.court,diff:F.diff,bots:F.bots,dbl:!!F.dbl},p_pname:myName(),p_ch:pick.me});
-   GRP.mine[r.code]={key:r.key,owner:r.owner,slot:r.slot,name:nm,t:Date.now()};gnSave();GRP.busy=false;GRP.form=null;gnGo('tour',r.code)}catch(e){gnErr(e)}},'cta')}
+async function gnRefreshList(){
+ const codes=Object.keys(GRP.mine);if(!codes.length){GRP.list=[];GRP.listErr=false;renderGn();return}
+ try{const L=await gnRpc('gt_list',{p_codes:codes});GRP.list=L;GRP.listErr=false;renderGn()}
+ catch(e){GRP.listErr=true;renderGn()}
+}
+async function gnRefresh(quiet){
+ if(!GRP.code)return;
+ try{
+  await gnFlush();let T=await gnLoad(GRP.code);GRP.err='';await gnGuiAv(T);await gnTuChot(T);
+  if(GRP.T&&GRP.T.code===T.code)T=GRP.T;
+  const sig=JSON.stringify([T.ver,T.players.map(p=>[p.here,p.ready])]);
+  if(quiet&&sig===GRP.sig)return;GRP.sig=sig;
+  renderGn(quiet);
+  if(GRP.mine[T.code])gnAutoSim().then(()=>{if(GRP.T&&GRP.T.ver!==T.ver)renderGn(true)});
+ }catch(e){if(!quiet)gnErr(e)}
+}
+async function gnOpenInvite(rawCode){
+ const c=GD_UI.gdCleanCode(rawCode);if(c.length!==6)return;
+ if(GRP.mine[c]){gnGo('tour',c);return}
+ GRP.typed=c;GRP.view='join';GRP.sub='';GRP.err='';GRP.preview=null;GRP.previewErr='';
+ if($('gn').hidden){NAV.back=NAV.cur==='tour';show('gn')}
+ renderGn();
+ try{
+  const T=await gnRpc('gt_get',{p_code:c});
+  if(!T){GRP.previewErr='Có thể gõ nhầm một ký tự, hoặc chủ giải đã hủy giải.';renderGn();return}
+  GRP.preview=T;renderGn();
+ }catch(e){GRP.previewErr=e&&e.message?e.message:'Không tải được giải này.';renderGn()}
+}
+async function gnRematchStart(oldCode){
+ const oldT=(GRP.T&&GRP.T.code===oldCode?GRP.T:null)||(GRP.list||[]).find(x=>x&&x.code===oldCode);
+ if(!oldT||GRP.busy)return;
+ GRP.busy=true;
+ const baseName=String(oldT.name||'Cúp cuối tuần').replace(/\s*·\s*lần\s*\d+$/i,'').trim();
+ const mLan=String(oldT.name||'').match(/lần\s*(\d+)$/i);
+ const nextName=(baseName+' · lần '+(mLan?+mLan[1]+1:2)).slice(0,40);
+ const cfg={fmt:oldT.cfg?.fmt||'ko',max:oldT.cfg?.max||4,to:oldT.cfg?.to||11,court:oldT.cfg?.court||'park',diff:oldT.cfg?.diff||'mid',bots:!!oldT.cfg?.bots,dbl:!!oldT.cfg?.dbl,rules:oldT.cfg?.rules||'fast',tb:'mini'};
+ try{
+  const r=await gnRpc('gt_create',{p_name:nextName,p_cfg:cfg,p_pname:myName(),p_ch:pick.me});
+  GRP.mine[r.code]={key:r.key,owner:r.owner,slot:r.slot,name:nextName,t:Date.now()};gnSave();
+  GRP.rematchFrom=oldT;GRP.busy=false;
+  gnGo('tour',r.code,'rematch');
+ }catch(e){gnErr(e)}
+}
 const gnAv=(p,me)=>{const ch=CH[p.ch]?p.ch:'moon';return p.slot===me?meAv(ch):avatarSrc(ch,p.av)}; // hình người chơi đã tạo, chưa có thì hình nhân vật
 // gửi mã hình của mình lên giải để máy khác cùng thấy (Trung 25/12). Mỗi mã chỉ gửi một lần mỗi lần mở game.
 async function gnGuiAv(T){const me=gnMe(T);if(!T.sv||me<0)return;const av=meCode()||null,k=T.code+'|'+av;
@@ -5996,199 +5926,168 @@ async function gnTuChot(T){if(!T.sv||T.state!=='play'||!GRP.mine[T.code])return;
   if(r.kieu!=='play'||(+s===m.a)===(r.sa>r.sb)||Date.now()-Date.parse(r.luc)<62000)continue;
   const k=T.code+m.k;if(Date.now()-(GRP.chot[k]||0)<30000)continue;GRP.chot[k]=Date.now();
   try{await gnGoi('gt_chot',T,m)}catch(e){}}}
-function gnPlayerRow(T,p,me){const own=p.slot===gnOwnerSlot(T);
- return `<div class="gn-slot"><img src="${gnAv(p,me)}" alt=""><b>${gnEsc(p.name)} · ${CH[p.ch]?CH[p.ch].name:''}${p.slot===me?' (bạn)':''}</b><span class="${own?'own':''}">${own?'Chủ giải':p.bot?'Máy':'✓'}</span>${gnIsOwner(T)&&!own&&T.state==='lobby'?`<button class="x" data-kick="${p.slot}" aria-label="Mời ra">✕</button>`:''}</div>`}
-function gnChuyenChuBox(T,me){
- if(!T.sv||T.sv<2||!['lobby','play'].includes(T.state))return;
- if(T.owner_pend===me){
-  const cu=gnP(T,gnOwnerSlot(T));
-  const bx=gnAdd(`<div class="gn-my"><div class="h">Chuyển quyền chủ giải</div><div class="gn-st" style="margin:6px 0 10px">${gnEsc(cu.name)} đề nghị chuyển quyền chủ giải cho bạn. Quyền chủ cũ sẽ tự thu hồi khi bạn đồng ý.</div></div>`);
-  const b1=document.createElement('button');b1.className='cta';b1.textContent='Nhận quyền chủ giải';
-  b1.onclick=async()=>{try{await gnNhanChu(T,true);renderGn()}catch(e){gnErr(e)}};
-  const b2=document.createElement('button');b2.className='gn-lai';b2.textContent='Từ chối';
-  b2.onclick=async()=>{try{await gnNhanChu(T,false);renderGn()}catch(e){gnErr(e)}};
-  bx.append(b1,b2);return}
- if(!gnIsOwner(T))return;
- const khac=(T.players||[]).filter(p=>!p.bot&&p.slot!==gnOwnerSlot(T));
- if(!khac.length)return;
- if(T.owner_pend!=null){
-  const bx=gnAdd(`<div class="gn-ev">Đã đề nghị chuyển quyền chủ giải cho <b>${gnEsc(gnP(T,T.owner_pend).name)}</b> (đang chờ đồng ý). </div>`);
-  const b=document.createElement('button');b.textContent='Hủy đề nghị';b.style.marginLeft='6px';
-  b.onclick=async()=>{try{await gnChuyenChu(T,null);renderGn()}catch(e){gnErr(e)}};
-  bx.append(b);return}
- const w=gnAdd('<div class="gn-more"><span class="lbl" style="width:100%">Chuyển quyền chủ giải cho</span></div>');
- for(const p of khac){
-  const hoi='chu'+p.slot,b=document.createElement('button');
-  b.textContent=GRP.confirm===hoi?'Bấm lần nữa để chuyển cho '+p.name:p.name;
-  b.onclick=async()=>{if(GRP.confirm!==hoi){GRP.confirm=hoi;renderGn();return}GRP.confirm='';try{await gnChuyenChu(T,p.slot);renderGn()}catch(e){gnErr(e)}};
-  w.append(b)}}
-function gnMocText(T,m){
- if(!m.moc)return'';const c=m.moc,a=gnP(T,m.a).name,b=gnP(T,m.b).name,ls=[];
- if(c.chung)ls.push(`Mốc chung cuối: <b>${gnEsc(a)} ${c.chung.sa}–${c.chung.sb} ${gnEsc(b)}</b> (bước ${c.chung.buoc})`);
- if(c.a_cuoi||c.b_cuoi)ls.push(`Mốc riêng: ${gnEsc(a)} ${c.a_cuoi?c.a_cuoi.sa+'–'+c.a_cuoi.sb:'chưa có'} · ${gnEsc(b)} ${c.b_cuoi?c.b_cuoi.sa+'–'+c.b_cuoi.sb:'chưa có'}`);
- if(c.rot_a||c.rot_b||c.lech_lan)ls.push(`Gián đoạn: ${gnEsc(a)} ${c.rot_a} lần, ${gnEsc(b)} ${c.rot_b} lần · Lệch mốc: ${c.lech_lan}`);
- return ls.join('<br>')}
-function gnLogBox(T){
- if(!T.nhat_ky||!T.nhat_ky.length)return;
- const ten=s=>s==null?'Hệ thống':gnEsc(gnP(T,s).name);
- const mo={san_sang:'xác nhận sẵn sàng',rot_mang:'báo mất kết nối',bo_cuoc:'bỏ cuộc',bao_vang:'báo đối thủ vắng',huy_vang:'hủy báo vắng',chot_vang:'chốt xử vắng',phan_xu:'phân xử',mo_lai:'mở lại trận',de_nghi_chu:'đề nghị chuyển quyền chủ giải',chuyen_chu:'nhận quyền chủ giải',tu_choi_chu:'từ chối quyền chủ giải',yeu_cau_xu:'yêu cầu phân xử bất thường',chot:'chốt kết quả'};
- const rows=T.nhat_ky.slice(0,20).map(n=>{const t=n.luc?new Date(n.luc).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'';
-  const ct=n.ct||{},extra=ct.ly?` (“${gnEsc(ct.ly)}”)`:ct.ta!=null&&ct.tb!=null?` (tỷ số thật ${ct.ta}–${ct.tb})`:ct.sa!=null&&ct.sb!=null?` (${ct.sa}–${ct.sb})`:'';
-  return `<li>${t?t+' · ':''}<b>${ten(n.s)}</b> ${mo[n.loai]||gnEsc(n.loai)}${n.k?' ['+gnEsc(n.k)+']':''}${extra}</li>`}).join('');
- gnAdd(`<details class="gn-log"><summary>Nhật ký giải đấu (${T.nhat_ky.length})</summary><ul>${rows}</ul></details>`)}
-function gnViewTour(){const T=GRP.T;
- if(!T||T.code!==GRP.code){gnAdd('<div class="muted">Đang tải giải '+gnEsc(GRP.code)+'…</div>');return}
- const me=gnMe(T),f=GN_FMT[T.cfg.fmt]||GN_FMT.rr,info=`${f.name}${T.cfg.dbl?' · Đôi (mỗi người 1 đồng đội máy)':''} · chạm ${T.cfg.to} · sân ${gnCourtName(T)}${T.cfg.court==='random'?' (mỗi trận một sân)':''} · mức ${DIFF[T.cfg.diff]?DIFF[T.cfg.diff].name:'Vừa'}`;
- if(GRP.mine[T.code])GRP.mine[T.code].name=T.name;
- if(T.state==='cancel'){gnAdd('<div class="gn-champ"><div class="c">❌</div><b>Chủ giải đã hủy giải này</b></div>');gnForget(T);return}
- if(T.state==='lobby')return gnViewLobby(T,me,info);
- const M=gnModel(T),champ=T.champ!=null?T.champ:M.champ;
- if(champ!=null){const p=gnP(T,champ);gnAdd(`<div class="gn-champ"><div class="c">${champ===me?'🥇':'🏆'}</div><b>${champ===me?'Bạn vô địch!':gnEsc(p.name)+' vô địch'}</b><div class="muted">${gnEsc(p.name)} · ${CH[p.ch]?CH[p.ch].name:''} · ${gnEsc(T.name)}</div></div>`)}
- if(T.state==='play'&&T.owner_pend===me)gnChuyenChuBox(T,me);
- if(T.state==='play')for(const m of M.all)if(m.cho&&(m.a===me||m.b===me))gnChoXacNhan(T,m,me);
- // trận của mình
- const mine=M.all.filter(m=>gnPlayable(m)&&(m.a===me||m.b===me));
- if(mine.length){const sel=mine.find(m=>m.k===GRP.pickM)||mine[0],o=gnP(T,sel.a===me?sel.b:sel.a);
-  const here=!o.bot&&o.here===sel.k,mc=sel.moc,vg=sel.vang,c=mc&&mc.chung;
-  const scTxt=c?(sel.a===me?c.sa+'–'+c.sb:c.sb+'–'+c.sa):'';
-  const ssMe=vg&&(sel.a===me?vg.ss_a:vg.ss_b),ssKia=vg&&(sel.a===me?vg.ss_b:vg.ss_a),hl=gnHan(T,'san_sang_hieu_luc',7200)*1000;
-  const bothReady=!!(ssMe&&ssKia&&gnNow()-Date.parse(ssMe)<=hl&&gnNow()-Date.parse(ssKia)<=hl);
-  let stLine=o.bot?(scTxt?`Đang dở ${scTxt} · bấm để đánh tiếp (không xóa điểm)`:'Máy đánh, bạn đánh ngay trên máy mình')
-   :here?gnEsc(o.name)+' đang chờ trong phòng đấu'+(scTxt?` · đánh tiếp ${scTxt}`:'')
-   :scTxt?`Đang dở mốc chung ${scTxt} · vào phòng để đánh tiếp`:bothReady?'Cả hai đã sẵn sàng · vào phòng đấu':ssKia?gnEsc(o.name)+' đã sẵn sàng · bấm Sẵn sàng hoặc Vào phòng':'Hẹn '+gnEsc(o.name)+' rồi cùng bấm Vào phòng đấu';
-  const box=gnAdd(`<div class="gn-my"><div class="h">Trận của bạn · ${gnEsc(sel.stage)}</div><div class="gvs"><img src="${gnAv(o,me)}" alt=""><div><b>${gnEsc(o.name)} · ${CH[o.ch]?CH[o.ch].name:''}</b><div class="gn-st ${here?'on':''}">${stLine}</div></div></div></div>`);
-  if(vg&&vg.bao_slot!=null&&vg.han){
-   const con=gnCon(vg.han),toiBao=vg.bao_slot===me;
-   const nb=document.createElement('div');nb.className='gn-ev';nb.style.marginBottom='8px';
-   nb.innerHTML=toiBao?`Đã báo vắng ${gnEsc(o.name)} · còn <b>${gnFmtSec(con)}</b> để đối thủ vào phòng.`:`⚠ <b>${gnEsc(o.name)} đã báo vắng bạn</b> · còn <b>${gnFmtSec(con)}</b>. Vào phòng đấu ngay để hủy báo vắng.`;
-   box.append(nb);
-   if(toiBao&&con===0){const bc=document.createElement('button');bc.className='cta';bc.textContent='Chốt xử vắng';bc.style.marginBottom='8px';
-    bc.onclick=async()=>{try{await gnVangChot(T,sel);renderGn()}catch(e){gnErr(e)}};box.append(bc)}}
-  const b=document.createElement('button');b.className='cta';b.innerHTML=o.bot?`${scTxt?'Đánh tiếp ('+scTxt+')':'Đánh với máy'}<small>Chạm ${T.cfg.to} · sân ${COURTS_INFO[gnCourt(T,sel.k)].name}</small>`:`${scTxt?'Vào phòng đánh tiếp ('+scTxt+')':'Vào phòng đấu'}<small>Không cần gõ mã · chạm ${T.cfg.to} · sân ${COURTS_INFO[gnCourt(T,sel.k)].name}</small>`;
-  b.onclick=()=>o.bot?gnPlayBot(T,sel):gnEnterRoom(T,sel);box.append(b);
-  if(T.sv>=2){
-   const act=document.createElement('div');act.className='gn-more';
-   if(!o.bot&&!bothReady&&!(vg&&vg.bat_dau)){
-    const bs=document.createElement('button');bs.textContent=ssMe?'✓ Bạn đã sẵn sàng':'Sẵn sàng đánh trận này';bs.disabled=!!ssMe;
-    bs.onclick=async()=>{try{await gnVaoTran(T,sel,true);renderGn()}catch(e){gnErr(e)}};act.append(bs)}
-   const to=T.cfg.to||11,hoi='bo2'+sel.k,ta=c?c.sa:0,tb=c?c.sb:0,dan=c&&((sel.a===me&&ta>tb)||(sel.b===me&&tb>ta));
-   const bb=document.createElement('button');
-   bb.textContent=GRP.confirm===hoi?(dan?`Bạn đang dẫn ${scTxt}, vẫn tính thua — bấm lần nữa`:`Nhận thua 0–${to}${scTxt?' (tỷ số thật '+scTxt+')':''} — bấm lần nữa`):'Bỏ cuộc';
-   bb.onclick=async()=>{if(GRP.confirm!==hoi){GRP.confirm=hoi;renderGn();return}GRP.confirm='';try{await gnBoCuoc(T,sel,ta,tb,null);renderGn()}catch(e){gnErr(e)}};
-   act.append(bb);
-   if(!o.bot&&mc&&(mc.lech_lan>=1||mc.rot_a+mc.rot_b>=2)){
-    const bx=document.createElement('button');bx.textContent='Yêu cầu phân xử bất thường';
-    bx.onclick=async()=>{try{await gnYeuCauXu(T,sel,'Bất thường kết nối / mốc điểm');renderGn()}catch(e){gnErr(e)}};
-    act.append(bx)}
-   box.append(act)}
-  if(mine.length>1){const w=document.createElement('div');w.className='gn-more';w.innerHTML='<span class="lbl" style="width:100%">Trận khác của bạn (đánh trận nào trước cũng được)</span>';
-   for(const m of mine){if(m===sel)continue;const x=document.createElement('button');x.textContent='Đấu '+gnP(T,m.a===me?m.b:m.a).name;x.onclick=()=>{GRP.pickM=m.k;renderGn()};w.append(x)}box.append(w)}}
- else if(me<0&&champ==null)gnAdd('<div class="muted">Bạn đang xem giải này. Giải đã bắt đầu nên không vào thêm được.</div>');
- else if(champ==null&&!M.all.some(m=>m.cho&&(m.a===me||m.b===me)))gnAdd('<div class="muted">Bạn chưa có trận nào để đánh lúc này. Chờ các trận khác xong nhé.</div>');
- for(const t of M.tables){gnAdd(`<div class="tsec">${M.tables.length>1?'Bảng xếp hạng · '+t.name:'Bảng xếp hạng'}</div>`);
-  gnAdd(`<div class="gtab"><div class="gh"><span>${t.name}</span><span>T–B</span><span>HS</span></div>${t.rows.map((o,i)=>{const p=gnP(T,o.s),d=o.pf-o.pa;return `<div class="gr${i<t.up?' up':''}${o.s===me?' you':''}"><i>${i+1}</i><img src="${gnAv(p,me)}" alt=""><b>${gnEsc(p.name)}<small>${CH[p.ch]?CH[p.ch].name:''}</small></b><span>${o.w}–${o.l}</span><span>${d>0?'+':''}${d}</span></div>`}).join('')}</div>`)}
- for(const s of M.stages){if(!s.ms.length)continue;gnAdd(`<div class="tsec">${gnEsc(s.name)}</div>`);for(const m of s.ms)gnMatchRow(T,m,me)}
- if(T.state==='play'&&T.owner_pend!==me)gnChuyenChuBox(T,me);
- gnLogBox(T);
- gnAdd(`<div class="muted">${info}<br>Mã giải ${T.code} · Chủ giải: ${gnEsc(gnP(T,gnOwnerSlot(T)).name)}${gnIsOwner(T)?' · '+(T.sv?'Chạm vào trận bạn không đánh để nhập tỷ số, xử bỏ cuộc hoặc cho đánh lại.':'Chạm vào một trận để xử thắng hoặc nhập tỷ số.'):''}</div>`);
- if(gnIsOwner(T)&&champ==null)gnBtn('Hủy giải',async()=>{if(GRP.confirm!=='cancel'){GRP.confirm='cancel';renderGn();return}GRP.confirm='';try{GRP.T=await gnRpc('gt_cancel',{p_code:T.code,p_owner:gnOwnerKey(T)});renderGn()}catch(e){gnErr(e)}},'').textContent=GRP.confirm==='cancel'?'Bấm lần nữa để hủy giải':'Hủy giải';
- if(champ!=null||me<0)gnBtn('Xóa khỏi danh sách của bạn',()=>{gnForget(T,true);gnGo('list')})}
+function gnPlayerRow(T,p,me){return p?p.name:''}
 function gnForget(T,now){if(now){delete GRP.mine[T.code];gnSave()}}
-// trận của mình đang chờ hai máy thống nhất
-function gnChoXacNhan(T,m,me){
- const kia=m.a===me?m.b:m.a,ten=gnEsc(gnP(T,kia).name),toi=m.bao[me],ho=m.bao[kia],ts=r=>m.a===me?r.sa+'–'+r.sb:r.sb+'–'+r.sa,laT=toi&&toi.kieu==='lai',laH=ho&&ho.kieu==='lai',laXu=m.cho==='xu';
- const noi=laXu?'Trận đang có yêu cầu phân xử bất thường kết nối / mốc điểm.'
-  :!ho?`Máy của bạn báo ${ts(toi)}. Chờ ${ten} mở giải để xác nhận.`
-  :!toi?`${ten} báo bạn ${ts(ho)}. Tỷ số này đúng không?`
-  :laT&&laH?'Hai bạn đã đồng ý đánh lại.':laH?`${ten} đề nghị đánh lại. Máy của bạn báo ${ts(toi)}.`
-  :laT?`Bạn đã đề nghị đánh lại, chờ ${ten} đồng ý. ${ten} báo bạn ${ts(ho)}.`:`Hai máy báo khác nhau: máy bạn ${ts(toi)}, máy ${ten} ${ts(ho)}.`;
- const own=gnOwnerSlot(T),coTL=(T.players||[]).some(p=>!p.bot&&p.slot!==m.a&&p.slot!==m.b);
- const tsAll=Object.values(m.bao||{}).map(x=>Date.parse(x.luc)||0).filter(Boolean),dau=tsAll.length?Math.min(...tsAll):0;
- const hanXn=dau?new Date(dau+gnHan(T,'cho_xac_nhan',1800)*1000).toISOString():null,conXn=hanXn?gnCon(hanXn):0;
- const box=gnAdd(`<div class="gn-my"><div class="h">${laXu?'Chờ phân xử':'Chờ xác nhận kết quả'} · ${gnEsc(m.stage)}</div><div class="gvs"><img src="${gnAv(gnP(T,kia),me)}" alt=""><div><b>Bạn đấu ${ten}</b><div class="gn-st">${noi}${m.cho==='lech'&&m.a!==own&&m.b!==own?' Chưa thống nhất được thì nhờ chủ giải phân xử.':''}${T.sv>=2&&hanXn?(conXn>0?` (Hạn còn ${gnFmtSec(conXn)})`:' (Đã quá hạn chờ xử lý)'):''}</div></div></div></div>`);
- const ev=gnMocText(T,m);if(ev){const d=document.createElement('div');d.className='gn-ev';d.style.marginBottom='8px';d.innerHTML=ev;box.append(d)}
- const nut=(h,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.innerHTML=h;b.onclick=async()=>{if(GRP.busy)return;GRP.busy=true;b.disabled=true;try{await fn();GRP.busy=false;renderGn()}catch(e){gnErr(e)}};box.append(b)};
- if(ho&&!laH&&ho.kieu==='play')nut(toi&&!laT?`Nhận ${ts(ho)} của ${ten}`:`Đúng, xác nhận ${ts(ho)}`,'cta',()=>gnReport(T,m,ho.sa,ho.sb,'play'));
- if(!laT&&!laXu)nut(laH?'Đồng ý đánh lại từ 0–0':ho&&!toi?'Không đúng, đề nghị đánh lại':'Đề nghị đánh lại từ 0–0',laH?'cta':'gn-lai',()=>gnGoi('gt_lai',T,m));
- if(T.sv>=2&&hanXn&&conXn===0&&!coTL){
-  const c=m.moc&&m.moc.chung;
-  nut(c?`Quá hạn · Đánh tiếp từ mốc chung ${m.a===me?c.sa+'–'+c.sb:c.sb+'–'+c.sa}`:'Quá hạn · Mở lại trận từ 0–0','cta',()=>gnMoLai(T,m,'tiep'))}}
-function gnMatchRow(T,m,me){
- const nm=s=>s==null?'Chưa rõ':gnEsc(gnP(T,s).name),im=s=>s==null?'<img alt="" style="background:#dbe3f0">':`<img src="${gnAv(gnP(T,s),me)}" alt="">`;
- const r=m.res,wa=r&&r.sa>r.sb,wb=r&&r.sb>r.sa;
- const c=m.moc&&m.moc.chung,vg=m.vang;
- const mid=r?`${r.sa}–${r.sb}${r.by==='forfeit'?'<small>bỏ cuộc</small>':r.by==='owner'?'<small>phân xử</small>':''}`
-  :m.cho?`<small>${m.cho==='xu'?'chờ phân xử':m.cho==='lech'?'chưa thống nhất':'chờ xác nhận'}</small>–`
-  :vg&&vg.bao_slot!=null?`<small>báo vắng ${gnFmtSec(gnCon(vg.han))}</small>–`
-  :m.wait?'<small>chờ</small>–'
-  :c?`<small>đang dở</small>${c.sa}–${c.sb}`
-  :gnP(T,m.a).here===m.k&&gnP(T,m.b).here===m.k?'<small>đang đánh</small>–':'<small>chưa đánh</small>–';
- const el=gnAdd(`<button class="gn-m${m.a===me||m.b===me?' you':''}"><div class="p ${wa?'win':''}">${im(m.a)}<span>${nm(m.a)}</span></div><div class="s">${mid}</div><div class="p ${wb?'win':''}"><span>${nm(m.b)}</span>${im(m.b)}</div></button>`);
- if(r&&r.by==='forfeit'&&r.bo!=null){
-  const thuc=r.ta!=null&&r.tb!=null?` · tỷ số thực tế ${r.ta}–${r.tb}, tính hạng ${r.sa}–${r.sb}`:'';
-  gnAdd(`<div class="muted">${gnEsc(gnP(T,r.bo).name)} bỏ cuộc${thuc}${r.ly?' · '+gnEsc(r.ly):''}</div>`)}
- else if(r&&r.ly){const ng=r.xu!=null?gnEsc(gnP(T,r.xu).name)+' phân xử':'Chủ giải sửa';gnAdd(`<div class="muted">${ng}: ${gnEsc(r.ly)}</div>`)}
- if(r&&r.by==='forfeit'&&T.sv>=2&&T.state==='play'&&(me===m.a||me===m.b)){
-  const daMo=vg&&(me===m.a?vg.mo_a:vg.mo_b),kiaMo=vg&&(me===m.a?vg.mo_b:vg.mo_a);
-  const w=gnAdd('<div class="gn-ed"></div>'),b=document.createElement('button');
-  b.textContent=daMo?'Đã đề nghị mở lại (chờ đối thủ)':kiaMo?'Đồng ý mở lại trận này':'Đề nghị mở lại trận';b.disabled=!!daMo;
-  b.onclick=async()=>{try{await gnMoLai(T,m,'lai');renderGn()}catch(e){gnErr(e)}};w.append(b)}
- const canXu=gnIsOwner(T)||gnCoTheXuThay(T,m,me);
- if(!canXu||m.wait||m.a==null||m.b==null){el.disabled=false;el.style.cursor='default';return}
- el.onclick=()=>{GRP.open=GRP.open===m.k?null:m.k;renderGn()};
- if(GRP.open!==m.k)return;
- if(m.cho)gnAdd(`<div class="muted">${Object.entries(m.bao).map(([s,x])=>gnEsc(gnP(T,+s).name)+(x.kieu==='lai'?' đề nghị đánh lại':x.kieu==='xu'?' yêu cầu phân xử':` báo ${x.sa}–${x.sb}`)).join(' · ')}</div>`);
- const ev=gnMocText(T,m);if(ev)gnAdd(`<div class="gn-ev">${ev}</div>`);
- if(gnIsOwner(T)&&!gnTrungLap(T,m)){ // chủ giải là một bên của trận
-  if(r||T.state!=='play'){gnAdd('<div class="muted">Bạn đánh trận này nên không tự sửa kết quả được.</div>');return}
-  gnAdd(`<div class="muted">Bạn đánh trận này nên không tự phân xử được. ${gnP(T,m.a===me?m.b:m.a).bot?'Đánh xong là kết quả tự ghi.':'Hai máy cùng xác nhận, hoặc người chơi trung lập phân xử khi có tranh chấp / quá hạn.'}</div>`);
-  const w=gnAdd('<div class="gn-ed"></div>'),b=document.createElement('button'),to=T.cfg.to||11,hoi='bo'+m.k;b.textContent=GRP.confirm===hoi?'Bấm lần nữa để nhận thua':'Tôi bỏ cuộc';
-  b.onclick=async()=>{if(GRP.confirm!==hoi){GRP.confirm=hoi;renderGn();return}GRP.confirm='';try{if(T.sv>=2)await gnBoCuoc(T,m,c?c.sa:0,c?c.sb:0,null);else await gnReport(T,m,m.a===me?0:to,m.a===me?to:0,'forfeit');GRP.open=null;renderGn()}catch(e){gnErr(e)}};w.append(b);return}
- if(T.state!=='play'&&T.sv)return;
- const laThay=!gnIsOwner(T);
- if(laThay)gnAdd('<div class="muted">Bạn không đánh trận này nên được quyền phân xử thay (ghi rõ lý do cho cả nhóm xem).</div>');
- const canLy=laThay||(T.sv&&(r||m.cho));let ly=null;
- if(canLy){const w=gnAdd('<div class="gn-ed"><input class="gn-in gn-ly" maxlength="80" placeholder="Lý do (cả nhóm đều đọc được)" aria-label="Lý do"></div>');ly=w.querySelector('input')}
- const go=GRP.go&&GRP.go.k===m.k?GRP.go:null,nhac=t=>{GRP.go={k:m.k,v:ly?ly.value:'',a:ia.value,b:ib.value,t};renderGn()};
- const xu=async(sa,sb,by)=>{const v=ly?ly.value.trim():'';if(canLy&&!v){nhac('Ghi lý do trước khi sửa hoặc phân xử.');return}
-  if(by!=='tiep'){
-   const T2=Object.assign({},T,{matches:(T.matches||[]).filter(x=>x.k!==m.k).concat(by==='lai'?[]:[{k:m.k,a:m.a,b:m.b,sa,sb,by}])}),con=new Set(gnModel(T2).all.filter(x=>x.res).map(x=>x.k)),mat=gnModel(T).all.filter(x=>x.res&&x.k!==m.k&&!con.has(x.k)),hoi=m.k+by+sa+'-'+sb;
-   if(mat.length&&GRP.confirm!==hoi){GRP.confirm=hoi;nhac(`Người vào vòng sau sẽ đổi, ${mat.length} trận đã đánh phải đánh lại. Bấm lần nữa để đồng ý.`);return}}
-  GRP.confirm='';GRP.err='';try{if(T.sv>=2&&(laThay||by==='tiep'))await gnXuThay(T,m,sa,sb,by,v);else await gnReport(T,m,sa,sb,by,v);GRP.open=null;GRP.go=null;renderGn()}catch(e){gnErr(e)}};
- const ed=gnAdd(`<div class="gn-ed"><input inputmode="numeric" maxlength="2" value="${r?r.sa:''}"><b>–</b><input inputmode="numeric" maxlength="2" value="${r?r.sb:''}"><button class="ybtn">Lưu tỷ số</button></div>`);
- const[ia,ib]=ed.querySelectorAll('input');
- if(go){if(ly)ly.value=go.v;ia.value=go.a;ib.value=go.b}
- for(const x of[ly,ia,ib])if(x)x.oninput=()=>{GRP.go={k:m.k,v:ly?ly.value:'',a:ia.value,b:ib.value,t:''}};
- ed.querySelector('button').onclick=async()=>{const sa=parseInt(ia.value,10),sb=parseInt(ib.value,10);if(!(sa>=0&&sb>=0&&sa!==sb)){nhac('Tỷ số cần hai số khác nhau.');return}
-  xu(sa,sb,'owner')};
- const fw=gnAdd('<div class="gn-ed"></div>'),to=T.cfg.to||11;
- for(const[w,l]of[[m.a,m.b],[m.b,m.a]]){const b=document.createElement('button');b.textContent=gnP(T,l).name+' bỏ cuộc';
-  b.onclick=()=>xu(w===m.a?to:0,w===m.a?0:to,'forfeit');fw.append(b)}
- if(T.sv>=2&&!r&&c){const b=document.createElement('button');b.textContent=`Đánh tiếp từ ${c.sa}–${c.sb}`;b.onclick=()=>xu(null,null,'tiep');fw.append(b)}
- if(canLy&&!(gnP(T,m.a).bot&&gnP(T,m.b).bot)){const b=document.createElement('button');b.textContent='Cho đánh lại 0–0';b.onclick=()=>xu(null,null,'lai');fw.append(b)}
- if(go&&go.t)gnAdd(`<div class="gn-err">${gnEsc(go.t)}</div>`)}
-function gnViewLobby(T,me,info){
- const link=gnLink(T.code);
- const bx=gnAdd(`<div class="mpbox"><div class="lbl">Mã giải</div><div class="gn-code">${T.code}</div><div class="mplink"></div></div>`);bx.querySelector('.mplink').textContent=link;
- const c=gnBtn('Gửi link mời<small>Chép link, dán vào nhóm Zalo</small>',async()=>{const txt='Vào giải "'+T.name+'" đánh pickleball với nhóm mình! Mã giải '+T.code+': '+link;
-  try{if(navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);c.innerHTML='Đã chép link<small>Dán vào nhóm Zalo để gửi</small>'}catch(e){c.innerHTML='Không chép được<small>Giữ ngón tay lên link ở trên để chép</small>'}},'cta');c.style.height='54px';c.style.fontSize='20px';
- const n=T.players.length,max=T.cfg.max;
- const L=gnAdd(`<div class="mpbox"><div class="lbl">Đã vào giải · ${n}/${max}</div>${T.players.map(p=>gnPlayerRow(T,p,me)).join('')}${[...Array(Math.max(0,max-n))].map(()=>`<div class="gn-slot"><div class="e"></div><b style="color:var(--mut)">Chờ người vào</b><span>${T.cfg.bots?'Máy nếu thiếu':''}</span></div>`).join('')}</div>`);
- L.querySelectorAll('[data-kick]').forEach(b=>b.onclick=async()=>{try{GRP.T=await gnRpc('gt_leave',{p_code:T.code,p_key:gnOwnerKey(T),p_slot:+b.dataset.kick});renderGn()}catch(e){gnErr(e)}});
- gnChuyenChuBox(T,me);
- gnAdd(`<div class="muted">${info}</div>`);
- gnAdd('<div class="grow"></div>');
- if(me<0){if(n>=max){gnAdd('<div class="gn-err">Giải đã đủ người.</div>');return}
-  gnAdd(`<div class="muted">Bạn vào giải với tên <b>${gnEsc(myName())}</b> và nhân vật <b>${CH[pick.me].name}</b>. Đổi ở Chọn nhân vật trước khi vào.</div>`);
-  const j=gnBtn('Vào giải<small>'+gnEsc(T.name)+'</small>',async()=>{if(GRP.busy)return;GRP.busy=true;j.disabled=true;
-   try{const r=await gnRpc('gt_join',{p_code:T.code,p_pname:myName(),p_ch:pick.me});GRP.mine[r.code]={key:r.key,slot:r.slot,name:T.name,t:Date.now()};gnSave();GRP.busy=false;await gnRefresh()}catch(e){gnErr(e)}},'cta');return}
- const mp=T.players.find(p=>p.slot===me);
- if(mp&&(mp.name!==myName()||mp.ch!==pick.me))gnBtn(`Cập nhật tên và nhân vật: ${gnEsc(myName())} · ${CH[pick.me].name}`,async()=>{try{GRP.T=await gnRpc('gt_me',{p_code:T.code,p_key:GRP.mine[T.code].key,p_pname:myName(),p_ch:pick.me});renderGn()}catch(e){gnErr(e)}});
- if(gnIsOwner(T)){const f=GN_FMT[T.cfg.fmt],nb=T.cfg.bots?Math.max(0,max-n):0,tot=n+nb,ok=tot>=f.min;
-  const nm=gnModel(Object.assign({},T,{draw:[...Array(tot).keys()],players:[...T.players,...[...Array(nb)].map((_,i)=>({slot:n+i,bot:true}))],matches:[]}));
-  const g=gnBtn(`Bốc thăm, bắt đầu giải<small>${ok?n+' người'+(nb?' + '+nb+' máy':'')+' · '+nm.all.filter(m=>!m.wait).length+' trận đầu':'Cần ít nhất '+f.min+' người'+(T.cfg.bots?'':' (hoặc bật thêm máy)')}</small>`,()=>gnStart(T),'cta');g.disabled=!ok}
- else{gnAdd('<div class="muted">Chờ chủ giải bốc thăm và bắt đầu.</div>');
-  gnBtn('Rời giải',async()=>{try{await gnRpc('gt_leave',{p_code:T.code,p_key:GRP.mine[T.code].key,p_slot:me});delete GRP.mine[T.code];gnSave();gnGo('list')}catch(e){gnErr(e)}})}}
+function gnEnsureForm(){
+ if(!GRP.form)GRP.form={name:GD_UI.GD_GOI[0],fmt:'ko',max:4,to:11,court:'park',diff:DIFF[diff]?diff:'mid',bots:false,dbl:false,rules:'fast'};
+ if(GRP.form.court!=='random'&&!COURTS_INFO[GRP.form.court])GRP.form.court=GN_COURTS[0];
+ return GRP.form;
+}
+function renderGn(keepScroll){
+ const el=$('gn');if(!el||el.hidden)return;
+ if(GRP.view==='list')LS.set('pik_tour_tab','gn');
+ const cuon=keepScroll?[...el.querySelectorAll('.gd-cuon,.gd-cot')].map(x=>x.scrollTop):[];
+ const lay=GD_UI.gdApplyLayout(el);
+ if(GRP.T&&GRP.mine[GRP.T.code])GRP.mine[GRP.T.code].name=GRP.T.name;
+ el.innerHTML=GD_UI.buildGroupHtml({
+  view:GRP.view,sub:GRP.sub,T:GRP.T,list:GRP.list||[],listErr:GRP.listErr,mine:GRP.mine,err:GRP.err,
+  form:GRP.view==='new'?gnEnsureForm():GRP.form,typed:GRP.typed,preview:GRP.preview,previewErr:GRP.previewErr,
+  invited:GRP.invited,rematchFrom:GRP.rematchFrom,tabVong:GRP.tabVong||0,tabBang:GRP.tabBang||0,
+  openMatch:GRP.open,uiState:GRP.ui,myName:myName(),myChar:pick.me,chMap:CH,courtsInfo:COURTS_INFO,
+  gnCourts:GN_COURTS,diffMap:DIFF,avFn:gnAv,modelFn:gnModel,meFn:gnMe,ownerSlotFn:gnOwnerSlot,
+  isOwnerFn:gnIsOwner,trungLapFn:gnTrungLap,coTheXuThayFn:gnCoTheXuThay,alertOfFn:gnAlertOf,
+  fmtSecFn:gnFmtSec,conFn:gnCon,nowMs:gnNow(),linkFn:gnLink,layoutK:lay.k
+ });
+ if(keepScroll)[...el.querySelectorAll('.gd-cuon,.gd-cot')].forEach((x,i)=>{x.scrollTop=cuon[i]||0});
+}
+$('gn').addEventListener('input',e=>{
+ if(e.target.id==='gdTenGiai'){gnEnsureForm().name=e.target.value.slice(0,40)}
+ else if(e.target.id==='gdCodeIn'){
+  const v=GD_UI.gdCleanCode(e.target.value);GRP.typed=v;renderGn();
+  const inp=$('gdCodeIn');if(inp){inp.focus();inp.setSelectionRange(v.length,v.length)}
+ }else if(e.target.id==='gdXuLy'){GRP.ui.xuLy=e.target.value.slice(0,80);GRP.ui.xuWarn=''}
+});
+$('gn').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,v=b.dataset.v,T=GRP.T;
+ try{
+  if(a==='back'){goBack('home')}
+  else if(a==='tab'&&v==='cup'){LS.set('pik_tour_tab','bot');NAV.back=true;show('tour')}
+  else if(a==='list'){gnGo('list')}
+  else if(a==='goNew'){GRP.form=null;gnGo('new')}
+  else if(a==='newAdv'){GRP.sub='advanced';renderGn()}
+  else if(a==='newSimple'){GRP.sub='';renderGn()}
+  else if(a==='fGoi'){const F=gnEnsureForm();const i=GD_UI.GD_GOI.indexOf(F.name);F.name=GD_UI.GD_GOI[(i+1)%GD_UI.GD_GOI.length];renderGn()}
+  else if(a==='fFmt'){const F=gnEnsureForm();F.fmt=v;const so=(GD_UI.GD_FMT_META[v]||GD_UI.GD_FMT_META.ko).so;if(!so.includes(F.max))F.max=so[0];renderGn()}
+  else if(a==='fMax'){gnEnsureForm().max=+v;renderGn()}
+  else if(a==='fDbl'){gnEnsureForm().dbl=v==='1';renderGn()}
+  else if(a==='fTo'){gnEnsureForm().to=+v;renderGn()}
+  else if(a==='fCourt'){gnEnsureForm().court=v;renderGn()}
+  else if(a==='fBots'){const F=gnEnsureForm();F.bots=!F.bots;renderGn()}
+  else if(a==='fDiff'){gnEnsureForm().diff=v;renderGn()}
+  else if(a==='fRules'){gnEnsureForm().rules=v==='std'?'std':'fast';renderGn()}
+  else if(a==='createGo'){
+   if(GRP.busy)return;const F=gnEnsureForm(),nm=(F.name||'').trim()||GD_UI.GD_GOI[0];
+   GRP.busy=true;b.disabled=true;
+   const r=await gnRpc('gt_create',{p_name:nm,p_cfg:{fmt:F.fmt,max:F.max,to:F.to,court:F.court,diff:F.diff,bots:!!F.bots,dbl:!!F.dbl,rules:F.rules||'fast',tb:'mini'},p_pname:myName(),p_ch:pick.me});
+   GRP.mine[r.code]={key:r.key,owner:r.owner,slot:r.slot,name:nm,t:Date.now()};gnSave();
+   GRP.busy=false;GRP.form=null;gnGo('tour',r.code);
+  }
+  else if(a==='goJoin'){GRP.typed='';gnGo('join')}
+  else if(a==='joinReset'){GRP.preview=null;GRP.previewErr='';GRP.err='';renderGn()}
+  else if(a==='joinLookup'){await gnOpenInvite(v||GRP.typed)}
+  else if(a==='joinConfirm'){
+   if(GRP.busy)return;GRP.busy=true;b.disabled=true;
+   const code=v||GRP.preview?.code||GRP.code,nm=GRP.preview?.name||T?.name||code;
+   const r=await gnRpc('gt_join',{p_code:code,p_pname:myName(),p_ch:pick.me});
+   GRP.mine[r.code]={key:r.key,slot:r.slot,name:nm,t:Date.now()};gnSave();
+   if(GRP.invited&&GRP.invited.code===code)GRP.invited=null;
+   GRP.busy=false;GRP.preview=null;gnGo('tour',r.code);
+  }
+  else if(a==='openInvite'){await gnOpenInvite(v)}
+  else if(a==='dropInvite'){GRP.invited=null;renderGn()}
+  else if(a==='goHistory'){gnGo('history')}
+  else if(a==='retryList'){await gnRefreshList()}
+  else if(a==='openTour'){gnGo('tour',v)}
+  else if(a==='openTourMatch'){const[c,mk]=v.split('|');GRP.ui.pickM=mk;gnGo('tour',c)}
+  else if(a==='quickPlay'){
+   const[c,mk]=v.split('|');const TX=(GRP.list||[]).find(x=>x&&x.code===c);if(!TX)return gnGo('tour',c);
+   GRP.T=TX;GRP.code=TX.code;const m=gnModel(TX).all.find(x=>x.k===mk);if(!m)return gnGo('tour',c);
+   const me=gnMe(TX),o=gnP(TX,m.a===me?m.b:m.a);
+   if(o.bot)gnPlayBot(TX,m);else gnEnterRoom(TX,m);
+  }
+  else if(a==='playMatch'&&T){
+   const m=gnModel(T).all.find(x=>x.k===v);if(!m)return;
+   const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);
+   if(o.bot)gnPlayBot(T,m);else gnEnterRoom(T,m);
+  }
+  else if(a==='sub'){GRP.sub=v;GRP.ui.copied=false;GRP.ui.confirm='';renderGn()}
+  else if(a==='subNone'){GRP.sub='';GRP.open=null;GRP.ui.xuWarn='';GRP.ui.confirm='';renderGn()}
+  else if(a==='copyLink'||a==='shareLink'){
+   const code=v||T?.code,nm=T?.name||code,link=gnLink(code);
+   const txt=`Vào giải "${nm}" đánh pickleball với nhóm mình! Bấm link vào thẳng phòng chờ hoặc nhập mã ${code}: ${link}`;
+   if(a==='shareLink'&&navigator.share&&/Android|iPhone|iPad/i.test(navigator.userAgent)){await navigator.share({text:txt});return}
+   if(navigator.clipboard)await navigator.clipboard.writeText(txt);
+   GRP.ui.copied=true;renderGn();
+  }
+  else if(a==='kick'&&T){GRP.T=await gnRpc('gt_leave',{p_code:T.code,p_key:gnOwnerKey(T),p_slot:+v});renderGn()}
+  else if(a==='pickTransfer'){GRP.ui.transferSlot=v;renderGn()}
+  else if(a==='transferGo'&&T){await gnChuyenChu(T,+v);GRP.ui.transferSlot=null;renderGn()}
+  else if(a==='transferCancel'&&T){await gnChuyenChu(T,null);renderGn()}
+  else if(a==='acceptOwner'&&T){await gnNhanChu(T,v==='1');renderGn()}
+  else if(a==='cancelTour'&&T){
+   if(GRP.ui.confirm!=='cancel'){GRP.ui.confirm='cancel';renderGn();return}
+   GRP.ui.confirm='';GRP.T=await gnRpc('gt_cancel',{p_code:T.code,p_owner:gnOwnerKey(T)});GRP.sub='';renderGn();
+  }
+  else if(a==='lobbyReady'&&T){await gnSsSanh(T,v==='1');renderGn()}
+  else if(a==='syncMe'&&T){GRP.T=await gnRpc('gt_me',{p_code:T.code,p_key:GRP.mine[T.code].key,p_pname:myName(),p_ch:pick.me});renderGn()}
+  else if(a==='leaveLobby'&&T){const me=gnMe(T);await gnRpc('gt_leave',{p_code:T.code,p_key:GRP.mine[T.code].key,p_slot:me});delete GRP.mine[T.code];gnSave();gnGo('list')}
+  else if(a==='startTour'&&T){await gnStart(T)}
+  else if(a==='forgetTour'){delete GRP.mine[v||T?.code];gnSave();gnGo('list')}
+  else if(a==='rematchStart'){await gnRematchStart(v||T?.code)}
+  else if(a==='openMatch'&&T){
+   const m=gnModel(T).all.find(x=>x.k===v);if(!m)return;
+   GRP.open=m.k;GRP.sub='matchDetail';
+   GRP.ui.xuA=m.res?m.res.sa:(T.cfg?.to||11);GRP.ui.xuB=m.res?m.res.sb:0;GRP.ui.xuLy='';GRP.ui.xuPick='';GRP.ui.xuWarn='';
+   renderGn();
+  }
+  else if(a==='openForfeit'){GRP.open=v;GRP.sub='forfeit';renderGn()}
+  else if(a==='doForfeit'&&T){
+   const m=gnModel(T).all.find(x=>x.k===v);if(!m)return;
+   const c=m.moc&&m.moc.chung;
+   if(T.sv>=2)await gnBoCuoc(T,m,c?c.sa:0,c?c.sb:0,null);
+   else{const me=gnMe(T),to=T.cfg.to||11;await gnReport(T,m,m.a===me?0:to,m.a===me?to:0,'forfeit')}
+   GRP.sub='';GRP.open=null;renderGn();
+  }
+  else if(a==='matchReady'&&T){const m=gnModel(T).all.find(x=>x.k===v);if(m){await gnVaoTran(T,m,true);renderGn()}}
+  else if(a==='vangChot'&&T){const m=gnModel(T).all.find(x=>x.k===v);if(m){await gnVangChot(T,m);renderGn()}}
+  else if(a==='askArbiter'&&T){const m=gnModel(T).all.find(x=>x.k===v);if(m){await gnYeuCauXu(T,m,'Bất thường kết nối / mốc điểm');renderGn()}}
+  else if(a==='pickMatch'){GRP.ui.pickM=v;renderGn()}
+  else if(a==='confirmScore'&&T){const[mk,sa,sb]=v.split('|');const m=gnModel(T).all.find(x=>x.k===mk);if(m){await gnReport(T,m,+sa,+sb,'play');renderGn()}}
+  else if(a==='askRematch'&&T){const m=gnModel(T).all.find(x=>x.k===v);if(m){await gnGoi('gt_lai',T,m);renderGn()}}
+  else if(a==='moLai'&&T){const[mk,kieu]=v.split('|');const m=gnModel(T).all.find(x=>x.k===mk);if(m){await gnMoLai(T,m,kieu);GRP.sub='';GRP.open=null;renderGn()}}
+  else if(a==='xuPick'&&T){
+   const m=gnModel(T).all.find(x=>x.k===GRP.open),b0=m&&m.bao&&m.bao[+v];
+   if(b0&&b0.kieu==='play'){GRP.ui.xuPick=v;GRP.ui.xuA=b0.sa;GRP.ui.xuB=b0.sb;renderGn()}
+  }
+  else if(a==='xuStep'){
+   const[k,d]=v.split(':');const key=k==='a'?'xuA':'xuB';
+   GRP.ui[key]=Math.min(99,Math.max(0,(GRP.ui[key]||0)+ +d));GRP.ui.xuWarn='';renderGn(true);
+  }
+  else if(a==='xuForfeit'||a==='xuAction'||a==='xuSave'){
+   if(!T)return;const m=gnModel(T).all.find(x=>x.k===GRP.open);if(!m)return;
+   const laThay=!gnIsOwner(T),canLy=laThay||(T.sv&&(m.res||m.cho)),ly=(GRP.ui.xuLy||'').trim();
+   if(canLy&&!ly){GRP.ui.xuWarn='Ghi lý do trước khi sửa hoặc phân xử.';renderGn(true);return}
+   let sa=GRP.ui.xuA,sb=GRP.ui.xuB,by='owner';
+   if(a==='xuForfeit'){const loser=+v,to=T.cfg?.to||11;sa=loser===m.a?0:to;sb=loser===m.b?0:to;by='forfeit'}
+   else if(a==='xuAction'){sa=null;sb=null;by=v}
+   else if(!(sa>=0&&sb>=0&&sa!==sb)){GRP.ui.xuWarn='Tỷ số cần hai số khác nhau.';renderGn(true);return}
+   if(by!=='tiep'){
+    const T2x=Object.assign({},T,{matches:(T.matches||[]).filter(x=>x.k!==m.k).concat(by==='lai'?[]:[{k:m.k,a:m.a,b:m.b,sa,sb,by}])});
+    const con=new Set(gnModel(T2x).all.filter(x=>x.res).map(x=>x.k));
+    const mat=gnModel(T).all.filter(x=>x.res&&x.k!==m.k&&!con.has(x.k));
+    const hoi=m.k+by+sa+'-'+sb;
+    if(mat.length&&GRP.ui.confirm!==hoi){GRP.ui.confirm=hoi;GRP.ui.xuWarn=`Người vòng sau đổi, ${mat.length} trận phải đánh lại. Bấm lần nữa để xác nhận.`;renderGn(true);return}
+   }
+   GRP.ui.confirm='';GRP.ui.xuWarn='';
+   if(T.sv>=2&&(laThay||by==='tiep'))await gnXuThay(T,m,sa,sb,by,ly);else await gnReport(T,m,sa,sb,by,ly);
+   GRP.sub='';GRP.open=null;renderGn();
+  }
+  else if(a==='tabVong'){GRP.tabVong=+v;renderGn()}
+  else if(a==='tabBang'){GRP.tabBang=+v;renderGn()}
+ }catch(err){gnErr(err)}
+});
+addEventListener('resize',()=>{const el=$('gn');if(el&&!el.hidden){const cu=el.dataset.k;if(GD_UI.gdApplyLayout(el).k!==cu)renderGn(true)}});
 async function gnStart(T){if(GRP.busy)return;GRP.busy=true;
  const n=T.players.length,nb=T.cfg.bots?Math.max(0,T.cfg.max-n):0,used=new Set(T.players.map(p=>p.ch)),all=Object.keys(CH),bots=[];
  for(let i=0;i<nb;i++){const free=all.filter(k=>!used.has(k)),ch=(free.length?free:all)[rnd((free.length?free:all).length)];used.add(ch);bots.push({name:'Máy '+(i+1),ch})}
@@ -6196,7 +6095,7 @@ async function gnStart(T){if(GRP.busy)return;GRP.busy=true;
  try{GRP.T=await gnRpc('gt_start',{p_code:T.code,p_owner:gnOwnerKey(T),p_bots:bots,p_draw:shuffle(slots)});GRP.busy=false;renderGn();await gnAutoSim();renderGn()}catch(e){gnErr(e)}}
 
 // ---------- đánh trận ----------
-function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,ai2:pick.ai2,mate:pick.mate,me:pick.me,diff,rules};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules='std'}
+function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,ai2:pick.ai2,mate:pick.mate,me:pick.me,diff,rules};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules=T&&T.cfg&&T.cfg.rules==='fast'?'fast':'std'}
 function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;pick.ai2=s.ai2;pick.mate=s.mate;if(s.me&&CH[s.me])pick.me=s.me;diff=s.diff;rules=s.rules}
 function gnTabBiChiem(code){
  clearInterval(GRP.hereT);GRP.play=null;GRP.cur=null;GRP.syncErr=false;
@@ -6243,7 +6142,7 @@ function gnMocGui(p,snap,ngay){
 function gnOnLost(){const p=GRP.play;if(!p||!p.mp)return;const b=(MPX.buoc||0);gnMocGui(p,gnMocSnap(p,b,true),true)}
 function gnPlayBot(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
  const phien=m.moc&&m.moc.phien||1;
- GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,phien,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,bot:true,dbl:!!T.cfg.dbl};
+ GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,phien,name:T.name,stage:m.stage,to:T.cfg.to,rules:T.cfg.rules||'std',court:gnCourt(T,m.k),oname:o.name,bot:true,dbl:!!T.cfg.dbl};
  const moc=gnMocCfg(GRP.play);
  const pCh=gnP(T,me).ch;if(moc&&moc.ct&&CH[moc.ct.me])pick.me=moc.ct.me;else if(CH[pCh])pick.me=pCh;
  GRP.pending=true;pick.ai=CH[o.ch]?o.ch:Object.keys(CH).find(k=>k!==pick.me);
@@ -6255,7 +6154,7 @@ const gnBotOn=()=>!!(GRP.play&&GRP.play.bot)&&(GRP.pending||!(drill||autoP||duoA
 DBLQ.push(()=>gnBotOn()?!!GRP.play.dbl:undefined);
 function gnEnterRoom(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
  const phien=m.moc&&m.moc.phien||1;
- GRP.cur={code:T.code,k:m.k,a:m.a,b:m.b,me,phien,name:T.name,stage:m.stage,to:T.cfg.to,court:gnCourt(T,m.k),oname:o.name,host:m.a===me,dbl:!!T.cfg.dbl};
+ GRP.cur={code:T.code,k:m.k,a:m.a,b:m.b,me,phien,name:T.name,stage:m.stage,to:T.cfg.to,rules:T.cfg.rules||'std',court:gnCourt(T,m.k),oname:o.name,host:m.a===me,dbl:!!T.cfg.dbl};
  if(T.sv>=2&&GRP.mine[T.code])gnVaoTran(T,m,false).catch(()=>{});
  MP.tab=GRP.cur.host?'host':'join';MP.sig='';show('mp');
  gnJoinRoom()}
@@ -6276,7 +6175,7 @@ function gnLeaveRoom(){const c=GRP.cur;clearInterval(GRP.hereT);if(c&&GRP.mine[c
  [...B.querySelectorAll('.cta')].forEach(x=>{if(/Gửi link mời/.test(x.textContent))x.remove()});
  [...B.querySelectorAll('.muted')].forEach(x=>{if(/Đổi mức, luật, sân|Tạo phòng để nhận mã|Bấm link mời/.test(x.textContent))x.remove()});
  const moc=gnMocCfg(c),scTxt=moc?(c.a===c.me?moc.sa+'–'+moc.sb:moc.sb+'–'+moc.sa):'';
- B.insertAdjacentHTML('afterbegin',`<div class="mpbox gn-mi" style="text-align:center"><div class="lbl">${gnEsc(c.name)} · ${gnEsc(c.stage)}</div><div style="font:800 24px 'Baloo 2'">${gnEsc(myName())} đấu ${gnEsc(c.oname)}</div><div class="muted">Chạm ${c.to} · sân ${COURTS_INFO[c.court]?COURTS_INFO[c.court].name:''} · luật chuẩn${scTxt?'<br><b>Đánh tiếp từ mốc chung '+scTxt+'</b>':''}${MP.room?'':'<br>'+(c.host?'Đang mở phòng đấu…':'Đang tìm '+gnEsc(c.oname)+' trong phòng đấu…')}</div></div>`);
+ B.insertAdjacentHTML('afterbegin',`<div class="mpbox gn-mi" style="text-align:center"><div class="lbl">${gnEsc(c.name)} · ${gnEsc(c.stage)}</div><div style="font:800 24px 'Baloo 2'">${gnEsc(myName())} đấu ${gnEsc(c.oname)}</div><div class="muted">Chạm ${c.to} · sân ${COURTS_INFO[c.court]?COURTS_INFO[c.court].name:''} · luật ${c.rules==='fast'?'nhanh':'chuẩn'}${scTxt?'<br><b>Đánh tiếp từ mốc chung '+scTxt+'</b>':''}${MP.room?'':'<br>'+(c.host?'Đang mở phòng đấu…':'Đang tìm '+gnEsc(c.oname)+' trong phòng đấu…')}</div></div>`);
  const T=GRP.T&&GRP.T.code===c.code?GRP.T:null;
  if(T&&T.sv>=2&&!mpOther()){
   const m=gnModel(T).all.find(x=>x.k===c.k),vg=m&&m.vang;
@@ -6348,8 +6247,19 @@ function gnMpQuiet(){const s=MPX.saved;if(s){pick.ai=s.ai;diff=s.diff;rules=s.ru
 // rời trận giữa chừng (về trang chủ) thì thôi chế độ giải nhóm
 {const f=toHome;toHome=function(){if(GRP.play&&!GRP.play.mp){GRP.play=null;GRP.syncErr=false;gnSyncUI();gnRestore()}f()}}
 for(const id of['bQuick','bGo','bWatch'])(b=>{if(!b)return;const f=b.onclick;b.onclick=e=>{GRP.play=null;GRP.pending=false;GRP.syncErr=false;gnSyncUI();gnRestore();f&&f(e)}})($(id));
-// mở link có #giai-XXXXXX thì vào thẳng giải
-{const m=(location.hash||'').match(/giai-([A-Z0-9]{6})/i);if(m&&!HASH.startsWith('#test'))gnGo('tour',m[1].toUpperCase())}
+// mở link có #giai-XXXXXX thì vào thẳng giải (kể cả khi game đang mở; nếu đang đấu dở thì giữ lời mời để xem sau)
+function gnHandleHash(){
+ const m=(location.hash||'').match(/giai-([A-Z0-9]{6})/i);
+ if(!m||HASH.startsWith('#test'))return;
+ const code=m[1].toUpperCase();
+ if(GRP.play||state==='play'||state==='serve'||state==='rally'){
+  GRP.invited={code,at:Date.now()};
+  return;
+ }
+ gnOpenInvite(code);
+}
+gnHandleHash();
+addEventListener('hashchange',gnHandleHash);
 // ===GIẢI NHÓM HẾT===
 // ===TÀI KHOẢN BẮT ĐẦU===
 // ================= ĐỢT 3 · BƯỚC 2: TÀI KHOẢN =================
