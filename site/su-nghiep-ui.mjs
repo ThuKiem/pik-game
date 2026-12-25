@@ -41,11 +41,11 @@ export function gan({api,go,avatar,name,courts,di}){
  let p,sel,prior
  function sanh(){
   const x=api.docLai()
-  if(!x){p=null;home.textContent='Sự nghiệp';home.disabled=true;$('snFrame').hidden=true;return}
+  if(!x){p=null;home.textContent='Thành tựu';home.disabled=true;$('snFrame').hidden=true;return}
   home.disabled=false
   p=x
   home.innerHTML='<b>'+ten(p.bac)+'</b>'+icon(p.bac)
-  home.setAttribute('aria-label','Danh hiệu '+ten(p.bac)+' · Bậc '+p.bac+' · Mở Sự nghiệp')
+  home.setAttribute('aria-label','Danh hiệu '+ten(p.bac)+' · Bậc '+p.bac+' · Mở Thành tựu')
   const frame=$('snFrame')
   frame.hidden=!p.khung
   if(p.khung)frame.src=anh(p.khung,'khung')
@@ -61,10 +61,10 @@ export function gan({api,go,avatar,name,courts,di}){
  }
  function tong(first){
   const n=p.bac
-  hien(`<section class="sn-prize"><div>${first?'Sự nghiệp của bạn tới nay':'<span id="snName"></span> đã lên bậc '+n}</div>
+  hien(`<section class="sn-prize"><div>${first?'Thành tựu của bạn tới nay':'<span id="snName"></span> đã lên bậc '+n}</div>
   <h1>${ten(n)}</h1>${icon(n)}<p>${first?'Bậc '+n+' trong 7 · '+p.thang+' trận thắng · '+p.chang+' chặng vô địch':n===2?'Bạn đã thắng 3 trận và hoàn thành 3 mục tiêu phụ.':keTiep(p,n).main.label+' · '+p.thang+' trận thắng'}</p>
   ${qua(n,avatar())}<button class="sn-gold" data-frame="${n}">Dùng khung mới</button>
-  <button data-view="${n}">${first?'Xem sự nghiệp':'Xem bậc kế tiếp'}</button><button data-close>Đóng</button></section>`,true)
+  <button data-view="${n}">${first?'Xem thành tựu':'Xem bậc kế tiếp'}</button><button data-close>Đóng</button></section>`,true)
   if(!first)$('snName').textContent=name()
   api.daXem(n)
  }
@@ -78,7 +78,7 @@ export function gan({api,go,avatar,name,courts,di}){
   }).join('')
   const status=n===p.bac?'bạn ở đây':n<p.bac?'đã đạt':'chưa đạt'
   const hint=n===p.bac?p.thang+' trận thắng · '+$('hTitles').textContent+' danh hiệu':n===1?'Ai cũng bắt đầu từ đây.':keTiep(p,n).main.label
-  hien(`<header><button data-close aria-label="Trở về">‹</button>Sự nghiệp</header>${tabs(false)}
+  hien(`<header><button data-close aria-label="Trở về">‹</button>Thành tựu</header>${tabs(false)}
   <main><div><section class="sn-card"><div class="sn-badge">${icon(n)}<div>Bậc ${n} trong 7, ${status}<h1>${ten(n)}</h1>${hint}</div></div>
   <div class="sn-ranks">${bac.map(([t],i)=>`<button data-view="${i+1}" aria-label="${t}" aria-pressed="${n===i+1}" class="${i>=p.bac?'locked':''}">${icon(i+1)}</button>`).join('')}</div>
   ${n<=p.bac?`<button class="sn-equip" data-frame="${p.khung===n?0:n}"><img src="${anh(n,'khung')}" alt="">${p.khung===n?'Tháo khung':'Dùng khung'} ${ten(n)}</button>`:''}</section>

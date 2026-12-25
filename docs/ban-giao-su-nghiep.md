@@ -4,6 +4,8 @@
 
 Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f7873f3`. Nhánh chỉ thêm tài liệu, không đổi game, chưa mở PR.
 
+**Tên hiện trong game (Trung chốt 25/12/2026):** màn này tên là **Thành tựu**, bậc 2 là **Phong trào**, bậc 3 là **Bán phong trào**. Tên tệp, mã và phần viết bên dưới vẫn dùng chữ Sự nghiệp.
+
 Đọc theo thứ tự: tài liệu này → [kế hoạch](su-nghiep/KE-HOACH.md) → [bản mẫu](#bản-mẫu). Quy tắc chung ở [AGENTS.md](../AGENTS.md). AGENTS.md ghi Codex lo kiểm thử; riêng việc này Trung đã giao Codex lập trình (25/12/2026).
 
 ## Đang ở đâu

@@ -56,14 +56,14 @@ Muốn lên bậc cần xong **mục tiêu chính** và **3 trong 5 mục tiêu 
 | Lên bậc | Mục tiêu chính | Mục tiêu phụ, chọn 3 | Số trận ước tính |
 | --- | --- | --- | --- |
 | 1. Tân binh | Bậc khởi đầu |  | 0 |
-| 2. Tay vợt phong trào | Thắng 3 trận | Xong Học chơi · Xong 1 Thử thách ngày · Đạt 3 bài Học viện · Đấu trận World Tour đầu tiên · Đấu với 2 nhân vật khác nhau | 4 |
-| 3. Tay vợt câu lạc bộ | Vô địch Giải Dễ | Thắng 20 trận · Lên Cấp 2 Học viện · Vô địch chặng Hà Nội · Thắng với 3 nhân vật · Thắng ở 4 sân | 25 |
+| 2. Phong trào | Thắng 3 trận | Xong Học chơi · Xong 1 Thử thách ngày · Đạt 3 bài Học viện · Đấu trận World Tour đầu tiên · Đấu với 2 nhân vật khác nhau | 4 |
+| 3. Bán phong trào | Vô địch Giải Dễ | Thắng 20 trận · Lên Cấp 2 Học viện · Vô địch chặng Hà Nội · Thắng với 3 nhân vật · Thắng ở 4 sân | 25 |
 | 4. Vận động viên | Vô địch Giải Vừa | Thắng 60 trận · Lên Cấp 3 Học viện · Vô địch 2 chặng World Tour · Thắng 10 trận đôi · Xong 10 Thử thách ngày | 80 |
 | 5. Tuyển thủ | Vô địch cả 4 chặng Việt Nam | Thắng 150 trận · Lên Cấp 4 Học viện · Vô địch Giải Khó · Có 5 ô Khoảnh khắc · Có đủ 9 thẻ nhân vật nấc 1 | 200 |
 | 6. Nhà vô địch | Vô địch Singapore, Tokyo và Paris | Thắng 300 trận · Lên Cấp 5 Học viện · Đủ Tủ cúp · Đủ Dấu sân · Xong 30 Thử thách ngày | 410 |
 | 7. Huyền thoại | Vô địch World Finals ở New York | Thắng 500 trận · Tốt nghiệp Học viện · Đủ 3 bộ sưu tập, trừ bộ hài · 3 thẻ nhân vật nấc 3 · Có 10 ô Khoảnh khắc | Chưa ước được |
 
-Người chơi đều (7 trận mỗi ngày, 6 ngày mỗi tuần) lên Tay vợt câu lạc bộ trong tuần đầu, Vận động viên sau khoảng 2 tuần, Tuyển thủ sau khoảng 5 tuần và Nhà vô địch sau khoảng 10 tuần. Người chơi nhẹ (3 trận, 5 ngày) mất gấp gần ba lần.
+Người chơi đều (7 trận mỗi ngày, 6 ngày mỗi tuần) lên Bán phong trào trong tuần đầu, Vận động viên sau khoảng 2 tuần, Tuyển thủ sau khoảng 5 tuần và Nhà vô địch sau khoảng 10 tuần. Người chơi nhẹ (3 trận, 5 ngày) mất gấp gần ba lần.
 
 Số trận tính cho mục tiêu chính và mốc trận thắng, từ mô hình 4.000 lượt chơi với tỉ lệ thắng 96% ở Dễ, 75% ở Vừa, 53% ở Khó. Hai số sau lấy theo các đợt mô phỏng đã có trong kho mã, số ở Dễ là giả định.
 

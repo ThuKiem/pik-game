@@ -1,7 +1,7 @@
 import {tapHop,sauTran} from './bo-suu-tap.mjs'
 
-export const tabs=active=>`<nav class="bt-tabs" aria-label="Sự nghiệp">
- <button data-view="0" aria-pressed="${!active}">Sự nghiệp</button>
+export const tabs=active=>`<nav class="bt-tabs" aria-label="Thành tựu">
+ <button data-view="0" aria-pressed="${!active}">Thành tựu</button>
  <button data-bo="all" aria-pressed="${active}">Bộ sưu tập</button></nav>`
 
 const track=(v,n)=>`<span class="sn-track"><i style="width:${100*v/n}%"></i></span>`
@@ -52,7 +52,7 @@ export function ganBo({box,hien,doc,courts,di}){
   if(!load())return
   bo=null
   const next=tap.nhom.flatMap(b=>b.ds).filter(x=>!x.co&&!x.an).sort((a,b)=>b.v/b.n-a.v/a.n)[0]
-  hien(`<header><button data-close aria-label="Trở về">‹</button>Sự nghiệp</header>${tabs(true)}
+  hien(`<header><button data-close aria-label="Trở về">‹</button>Thành tựu</header>${tabs(true)}
   <section class="bt-wrap"><div class="sn-card bt-total"><strong>${tap.co}</strong> trong ${tap.tong} ô
   ${track(tap.co,tap.tong)}<p>${tap.co===tap.tong?'Bạn đã sưu tầm đủ cả sáu bộ!':'Đủ mỗi bộ, bạn nhận một danh hiệu.'}</p></div>
   ${next?`<button class="bt-next" data-tip="${next.id}">${hinh(next)}<span>${next.dk}<small>${next.v}/${next.n} · ${next.ten}</small></span>›</button>`:''}
