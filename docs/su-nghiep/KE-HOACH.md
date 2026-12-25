@@ -60,7 +60,7 @@ Muốn lên bậc cần xong **mục tiêu chính** và **3 trong 5 mục tiêu 
 | 3. Bán chuyên | Vô địch Giải Dễ | Thắng 50 trận · Lên Cấp 3 Học viện · Vô địch chặng Hà Nội · 5 thẻ nhân vật nấc 1 · Thắng ở 8 sân | 30–70 |
 | 4. Vận động viên | Vô địch Giải Vừa | Thắng 150 trận · Lên Cấp 4 Học viện · Vô địch 3 chặng World Tour · Thắng 30 trận đôi · Xong 20 Thử thách ngày | 135–180 |
 | 5. Tuyển thủ | Vô địch cả 4 chặng Việt Nam | Thắng 350 trận · Lên Cấp 5 Học viện · Đủ Tủ cúp · Có 8 ô Khoảnh khắc · 9 thẻ nhân vật nấc 2 | 250–660 |
-| 6. Nhà vô địch | Vô địch Singapore, Tokyo và Paris | Thắng 750 trận · Tốt nghiệp Học viện · Đủ 3 bộ sưu tập, trừ bộ hài · 5 thẻ nhân vật nấc 3 · Xong 90 Thử thách ngày | 620–1.530 |
+| 6. Nhà vô địch | Vô địch Singapore và Tokyo | Thắng 750 trận · Tốt nghiệp Học viện · Đủ 3 bộ sưu tập, trừ bộ hài · 5 thẻ nhân vật nấc 3 · Xong 90 Thử thách ngày | 620–1.530 |
 | 7. Huyền thoại | Vô địch World Finals ở New York | Thắng 1.500 trận · 30 huy chương Vàng Học viện · Đủ 5 bộ sưu tập, trừ bộ hài · 9 thẻ nhân vật nấc 3 · Xong 180 Thử thách ngày | Chưa ước được |
 
 Trung yêu cầu kéo dài ngày 25/12/2026; bảng trên là mốc mới. Bậc đã đạt giữ nguyên.
@@ -70,10 +70,10 @@ Trung yêu cầu kéo dài ngày 25/12/2026; bảng trên là mốc mới. Bậc
 | Người chơi | Bán chuyên | Vận động viên | Tuyển thủ | Nhà vô địch | Huyền thoại |
 | --- | --- | --- | --- | --- | --- |
 | Giỏi | 1 / 1 | 3 / 4 | 5 / 12 | 15 / 28 | 30 / 39 |
-| Khá | 1 / 2 | 3 / 4 | 6 / 14 | 15 / 39 | 30 / 63 |
-| Trung bình | 1 / 2 | 3 / 6 | 10 / 20 | 102 / 149 | 210 / 447 |
+| Khá | 1 / 2 | 3 / 4 | 6 / 14 | 15 / 33 | 35 / 68 |
+| Trung bình | 1 / 2 | 3 / 6 | 10 / 20 | 17 / 47 | 191 / 455 |
 
-Trung vị của 100 lượt mỗi kiểu. Tỉ lệ thắng giả định ở Vừa, Khó, Pro: giỏi 97%, 80%, 60%; khá 90%, 50%, 15%; trung bình 65%, 30%, 8%. Mô hình chưa tính vòng đầu của giải nhẹ hơn, nên hai bậc cuối có thể nhanh hơn bảng. Người trung bình kẹt ở bậc 6 vì chặng Paris nay đánh mức Pro. Cột “Số trận ước tính” ở bảng mốc là số cũ, trước PR #303.
+Trung vị của 100 lượt mỗi kiểu. Tỉ lệ thắng giả định ở Vừa, Khó, Pro: giỏi 97%, 80%, 60%; khá 90%, 50%, 15%; trung bình 65%, 30%, 8%. Mô hình chưa tính vòng đầu của giải nhẹ hơn, nên hai bậc cuối có thể nhanh hơn bảng. Trung bỏ chặng Paris khỏi bậc 6 ngày 25/12/2026 vì chặng này nay đánh mức Pro; mức Pro chỉ còn bắt buộc ở bậc 7. Cột “Số trận ước tính” ở bảng mốc là số cũ, trước PR #303.
 
 - **Mỗi bậc tặng** một khung ảnh đại diện, một danh hiệu và một bộ màu áo quần. Bộ màu chỉ là ba mã màu nên không tốn công vẽ.
 - **Bậc không bao giờ tụt.** Đây là hành trình, khác với hạng online sau này là trình độ hiện tại.

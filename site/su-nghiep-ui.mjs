@@ -12,7 +12,7 @@ const nhan={
  cap:'Lên Cấp @ Học viện',hn:'Vô địch chặng Hà Nội',nhanVat:'Thắng với @ nhân vật',san:'Thắng ở @ sân',
  mid:'Vô địch Giải Vừa',chang:'Vô địch @ chặng World Tour',doi:'Thắng @ trận đôi',vn:'Vô địch cả 4 chặng Việt Nam',
  hard:'Vô địch Giải Khó',khoanhKhac:'Có @ ô Khoảnh khắc',the:'Có @ thẻ nhân vật nấc 1',theBac:'Có @ thẻ nhân vật nấc 2',
- quocTe:'Vô địch Singapore, Tokyo và Paris',cup:'Đủ Tủ cúp đơn và đôi',finalPro:'Vô địch World Finals mức Pro',
+ quocTe:'Vô địch Singapore và Tokyo',cup:'Đủ Tủ cúp đơn và đôi',finalPro:'Vô địch World Finals mức Pro',
  tn:'Tốt nghiệp Học viện',vang:'Đạt @ huy chương Vàng Học viện',
  bo:'Đủ @ bộ sưu tập ngoài bộ hài',theVang:'Có @ thẻ nhân vật nấc 3'
 }
@@ -75,7 +75,7 @@ export function gan({api,go,avatar,name,courts,di,cup,web,loi,khungDoi}){
  function xem(n){
   sel=n
   const {main,sub,done,target}=keTiep(p,Math.min(7,n+1))
-  const cities=main.k==='vn'?['Hà Nội','Đà Nẵng','Hội An','TP.HCM']:main.k==='quocTe'?['Singapore','Tokyo','Paris']:[]
+  const cities=main.k==='vn'?['Hà Nội','Đà Nẵng','Hội An','TP.HCM']:main.k==='quocTe'?['Singapore','Tokyo']:[]
   const chips=cities.map((city,i)=>{
    const ok=p.changDaDat.includes(SEASON.events[i+(main.k==='vn'?0:4)].id)
    return '<span class="'+(ok?'ok':'')+'">'+(ok?'✓ ':'')+city+'</span>'
