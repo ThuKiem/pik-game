@@ -537,6 +537,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
 <link rel="stylesheet" href="fitting.css">
 <link rel="stylesheet" href="./su-nghiep.css">
 <link rel="stylesheet" href="./bo-suu-tap.css">
+<link rel="stylesheet" href="./the-tay-vot.css">
 <link rel="stylesheet" href="tour/giai-dau.css">
 </head>
 <body>
@@ -1036,7 +1037,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.303</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.300</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1103,6 +1104,7 @@ import {taoXoay} from './xoay-man.mjs';
 import {parkArt} from './park-art.mjs';
 import {nenTranh} from './san-tranh.mjs';
 import {gan as ganSuNghiep} from './su-nghiep-ui.mjs';
+import {guiThe,nhanThe,anhKhung} from './the-tay-vot.mjs';
 import * as SN from './su-nghiep.mjs';
 import * as HVL from './hoc-vien.mjs';
 import {CH,TRAIT} from './nhan-vat.mjs';
@@ -4579,7 +4581,9 @@ async function mpJoin(code,role){
  renderMp()}
 async function mpLeave(){clearInterval(MP.tick);MP.unsub.forEach(f=>{try{f()}catch(e){}});MP.unsub=[];if(MP.room){try{await MP.room.leave()}catch(e){}}MP.room=null;MP.peers=[];MP.rtt=null;MP.pongFor=null}
 function mpPresence(){if(!MP.room)return;
- MP.room.presence({app:'pik',v:1,role:MP.role,name:myName().slice(0,14),ch:pick.me,avatar:GRP.cur?undefined:avatarCode(),ready:MP.ready,ping:MP.ping||0,pong:MP.pongFor||0,wave:MP.wave}).catch(()=>{})}
+ MP.room.presence({app:'pik',v:1,role:MP.role,name:myName().slice(0,14),ch:pick.me,avatar:GRP.cur?undefined:avatarCode(),the:GRP.cur?undefined:snThe(),ready:MP.ready,ping:MP.ping||0,pong:MP.pongFor||0,wave:MP.wave}).catch(()=>{})}
+// Mã thẻ gửi sang phòng 2 máy. Phần Sự nghiệp gán lại sau khi nạp xong.
+let snThe=()=>undefined;
 function mpOther(){return MP.peers.find(p=>!p.isMe)}
 function mpOnPeers(){const o=mpOther();if(!o)return;const pr=o.presence;
  // đo độ trễ: mình gửi ping (giờ của mình), máy kia trả lại đúng số đó trong pong
@@ -4594,6 +4598,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .mplink{font-size:12px;background:#f1f5f9;border-radius:10px;padding:8px;text-align:center;word-break:break-all;user-select:all}
 .mpwho{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid var(--line)}.mpwho:first-of-type{border-top:0}
 .mpwho img{width:44px;height:44px}.mpwho b{flex:1;font-size:16px}.mpwho .r{font-size:13px;font-weight:800;color:#16a34a}.mpwho .w{color:var(--mut)}
+.mpwho:has(.mpthe){flex-wrap:wrap}.mpav{position:relative;display:grid;place-items:center;width:52px;height:52px}
+#mp .mpwho .mpav .vien{position:absolute;inset:-9px;width:70px;height:70px;border:0;border-radius:0;background:none}
+.mpthe{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;line-height:1.35}.mpthe span{flex:1;min-width:0}
+#mp .mpwho .mpthe img{width:36px;height:36px;flex:none;object-fit:contain;border-radius:9px;border:0;background:#ffe2a6}
 .mpwho .dots{width:44px;height:44px;border-radius:50%;border:3px dashed #94a3b8}
 .mpin{display:flex;gap:8px;justify-content:center}.mpin input{width:100%;max-width:220px;height:60px;border:3px solid var(--ink);border-radius:14px;text-align:center;font:800 34px "Baloo 2";letter-spacing:10px}
 .mpnet{text-align:center;font-size:14px;font-weight:700}.mpnet i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#94a3b8}
@@ -4616,14 +4624,20 @@ $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab=
 function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
  d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=me&&GRP.cur?meAv(ch):avatarSrc(ch,GRP.cur?null:me?avatarCode():pr.avatar);
  d.querySelector('b').textContent=String(pr.name||'Người chơi').slice(0,14)+' · '+CH[ch].name+(me?' (bạn)':'');
- const r=d.querySelector('.r');r.textContent=role==='host'?'Chủ phòng':pr.ready?'✓ Sẵn sàng':'Chưa sẵn sàng';if(role!=='host'&&!pr.ready)r.className='r w';return d}
+ const r=d.querySelector('.r');r.textContent=role==='host'?'Chủ phòng':pr.ready?'✓ Sẵn sàng':'Chưa sẵn sàng';if(role!=='host'&&!pr.ready)r.className='r w';
+ // Thẻ tay vợt: máy kia chỉ gửi mã, tên và hình lấy từ danh mục trên máy này.
+ const t=GRP.cur?null:nhanThe(pr.the,COURTS_INFO);
+ if(t){const m=d.querySelector('.av'),k=document.createElement('span'),e=document.createElement('div');
+  k.className='mpav';m.replaceWith(k);k.append(m);if(t.khung)k.insertAdjacentHTML('beforeend','<img class="vien" alt="" src="'+anhKhung(t.khung)+'">');
+  e.className='mpthe';e.innerHTML='<span>'+t.ten+(t.kiem?' kiêm '+t.kiem:'')+'</span>'+t.ghim.map(g=>'<img alt="'+g.ten+'" title="'+g.ten+'" src="'+g.anh+'">').join('');d.append(e)}
+ return d}
 function mpNet(){const net=$('mpNet');if(!net)return;const o=mpOther();
  if(o&&MP.rtt!=null){net.className='mpnet '+(MP.rtt<150?'good':MP.rtt<300?'mid':'bad');net.querySelector('span').textContent='Kết nối '+(MP.rtt<150?'tốt':MP.rtt<300?'tạm':'chậm')+' · '+MP.rtt+' ms (đi và về)'}
  else{net.className='mpnet';net.querySelector('span').textContent=o?'Đang đo kết nối…':'Chưa có ai để đo kết nối'}}
 const mpSteps=(add,l)=>add('<ol class="mpol">'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>');
 function renderMp(){if($('mp').hidden)return;
  // chỉ vẽ lại khi có gì đổi, để nút không bị thay giữa lúc đang bấm
- const sig=JSON.stringify([MP.tab,MP.code,MP.role,MP.ready,MP.status,!!MP.room,MP.peers.map(p=>[p.isMe,p.presence.role,p.presence.name,p.presence.ch,p.presence.ready]),!!mpOther()]);
+ const sig=JSON.stringify([MP.tab,MP.code,MP.role,MP.ready,MP.status,!!MP.room,MP.peers.map(p=>[p.isMe,p.presence.role,p.presence.name,p.presence.ch,p.presence.ready,p.presence.the]),!!mpOther()]);
  if(sig===MP.sig){mpNet();return}MP.sig=sig;
  $('mpTabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.k===MP.tab));
  const B=$('mpBody');B.innerHTML='';const add=h=>{B.insertAdjacentHTML('beforeend',h);return B.lastElementChild};
@@ -4987,7 +5001,7 @@ async function tapTour(x){
  S8.msg='';const co=tourCo(x.id);
  if(!co||!x.mac){S8.xem=S8.xem===x.id?null:x.id;return renderLocker()}
  S8.xem=null;
- if(x.mac==='khung'){const r=WTX.br.rewards,dang=r.wtGetRewards(pick.me).equipped.frame===x.id;if(dang)r.wtUnequip(pick.me,'frame');else r.wtEquip(pick.me,x.id);
+ if(x.mac==='khung'){const r=WTX.br.rewards,dang=r.wtGetRewards(pick.me).equipped.frame===x.id;if(dang)r.wtUnequip(pick.me,'frame');else{r.wtEquip(pick.me,x.id);snBoKhung()}
   S8.msg=dang?'Đã tháo '+x.name+'.':x.name+' đã gắn quanh ảnh của '+CH[pick.me].name+' ở sảnh.';veKhung();return renderLocker()}
  if(macNgoaiHinh(x.mac)){
   if(!walUid()){S8.msg='Đăng nhập để mặc '+x.name+'.';return renderLocker()}
@@ -5004,8 +5018,10 @@ function macBoVoDich(){
   else{if(o==='kinh')e.kinh=id;else e.pk[o==='tay'?0:1]=id;n++}}
  saveEq();S8.xem=null;S8.msg=n===8?'Đã mặc đủ bộ vô địch: mỗi chỉ số +'+THUONG_BO*100+'% khi đấu máy.':'Đã mặc '+n+'/8 món của bộ vô địch.';renderLocker()}
 // Khung ảnh World Tour quanh ảnh tròn ở sảnh và màn kết quả. Hình khung to hơn ảnh nên nằm lớp riêng, không nhận chạm.
+let snBoKhung=()=>{};
 function veKhung(){
- const id=wtQua()?.equipped.frame;
+ // Mỗi lúc một khung: khung Thành tựu đang gắn thì khung World Tour nhường chỗ.
+ const id=$('snFrame').hidden?wtQua()?.equipped.frame:null;
  for(const m of ['hMeImg','oMe']){const img=$(m);if(!img)continue;const cha=img.parentElement;let k=cha.querySelector('.khung-anh[data-cho="'+m+'"]');
   const o=id&&!img.hidden&&img.offsetWidth?datKhung(id,img.offsetLeft,img.offsetTop,img.offsetWidth):null;
   if(!o){k?.remove();continue}
@@ -5055,7 +5071,8 @@ const PALS=[
  {id:'tet',name:'Tết',c:['#d62f3a','#f4c430','#d62f3a'],m:'streak7',mt:'7 ngày Thử thách liền'}];
 const ZN=[['shirt','Áo'],['bottom','Quần / váy'],['shoes','Giày']];
 let looks=LS.get('pik_looks',{}),wins=LS.get('pik_wins',0),ownC=LS.get('pik_colors',[]);
-onHook('over',w=>{if(S8.kind==='match'&&w===0){wins++;LS.set('pik_wins',wins)}});
+// Trận Giải nhóm chưa tính vào Thành tựu (Trung 25/12). Trận Xếp hạng đi theo kind 'rank' nên cũng không vào đây.
+onHook('over',w=>{if(S8.kind==='match'&&w===0&&!GRP.play){wins++;LS.set('pik_wins',wins)}});
 const ZREF={hand:['LeftHand','RightHand'],head:['Head','Neck']};
 // ranh giới vùng theo chiều cao từng nhân vật (đo trên mô hình đứng thẳng): eo, gấu quần/váy, cổ giày
 const HZ8={moon:{w:.615,hem:.43,sh:.095},truu:{w:.505,hem:.35,sh:.085},lyn:{w:.535,hem:.37,sh:.09},su:{w:.49,hem:.32,sh:.09},ian:{w:.562,hem:.446,sh:.072},kens:{w:.49,hem:.32,sh:.085},minh:{w:.528,hem:.372,sh:.092},lan:{w:.555,hem:.444,sh:.089},mrpick:{w:.488,hem:.324,sh:.086}};
@@ -7321,13 +7338,15 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
   if(!$('over').hidden)toHome();
   if(k==='cup'){const [loai,lv]=id.split('-');T2.dbl=loai==='doi';T2.lvl=lv;show('tour');return}
   if(k==='kyNang'){show('prac');openKhoa(id.slice(5));return}
+  if(k==='hoChieu'||k==='keVot'&&id!=='vot-vang'){wtOpenUI();return}
+  if(id==='vot-vang'){T2.lvl='hard';show('tour');return}
   if(k==='dauSan'){prefs.court=id.slice(4);courtUI();SG.them(prefs.court)}
   if(k==='doiHinh')Object.assign(pick,resolveRosterAfterMeChange(pick,id.split('-')[0],Object.keys(CH),!!prefs.dbl));
   if(id==='bo-doi')prefs.dbl=true;
   if(['nhip-vang','giao-diem'].includes(id)&&diff==='easy')diff='mid';
   if(id==='da-phong-cach'){S8.tab='loi';lkBack='home';show('locker');return}
   show('setup')
- },avatar:()=>meAv(),name:()=>myName(),go:k=>{
+ },avatar:()=>meAv(),name:()=>myName(),cup:()=>parseInt($('hTitles').textContent.replace(/\D/g,''),10)||0,web:new URL(PUB).host,khungDoi:()=>veKhung(),loi:e=>loiGhi('the-tay-vot',e),go:k=>{
   if(!$('over').hidden)toHome();
   if(['easy','mid','hard','cup'].includes(k)){if(k!=='cup')T2.lvl=k;show('tour');return}
   if(['wt','hn','chang','vn','quocTe','finalPro'].includes(k)){wtOpenUI();return}
@@ -7335,6 +7354,8 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
   $(['bai','cap','tn','vang'].includes(k)?'bPrac':k==='hoc'?'bLearn':k==='ngay'?'bDaily':'bVsAI').click()
  }});
  nghe('start',snUI.start);
+ snBoKhung=()=>{sn.khung(0);snUI.sanh()};
+ {let ma,luc=0;snThe=()=>{if(Date.now()-luc>5e3){luc=Date.now();const p=sn.docLai();ma=p?guiThe(p):undefined}return ma}}
  const truoc=renderHome;renderHome=function(){truoc();snUI.veSanh()}
 }
 

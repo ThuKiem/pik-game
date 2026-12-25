@@ -1,14 +1,19 @@
 import {bo,tongBo} from './su-nghiep.mjs'
 import {CH} from './nhan-vat.mjs'
 import {KHOA} from './hoc-vien.mjs'
+import {SEASON} from './world-tour.mjs'
+import {CATALOG} from './world-tour-rewards.mjs'
+import {quaTour} from './do-tour.mjs'
 
 // Thứ tự trong từng bộ theo danh mục ID, không phụ thuộc vào bản dịch.
 export const danhMuc={
+ hoChieu:['Hộ chiếu World Tour','ho-chieu','Vòng quanh thế giới','Mỗi chặng World Tour có quà riêng để mang về.'],
  cup:['Tủ cúp','tu-cup','Vua Giải đấu','Vô địch cả giải đơn và đôi ở ba mức.'],
  doiHinh:['Đội hình','doi-hinh','Huấn luyện viên','Mỗi nhân vật có 3 nấc thẻ ở mốc 5, 15 và 50 trận thắng.'],
  dauSan:['Dấu sân','dau-san','Khách quen mọi sân','Thắng một trận trên mỗi sân.'],
  kyNang:['Kỹ năng','ky-nang','Bậc thầy kỹ thuật','Mỗi khoa cần đủ 6 bài đạt Bạc trở lên.'],
  khoanhKhac:['Khoảnh khắc','khoanh-khac','Người của khoảnh khắc','Ghi lại những pha bóng và trận đấu đáng nhớ.'],
+ keVot:['Kệ vợt','ke-vot','Nhà sưu tầm','Vợt đặc biệt nhận từ các giải.'],
  gioiOi:['Giời ơi đất hỡi','gioi-oi','Thánh tấu hài','Thua đau hay đánh hỏng vẫn có thứ mang về khoe.']
 }
 const kk=[
@@ -50,7 +55,18 @@ const hai=[
 const san={park:'cong-vien',hall:'hall',lantern:'lantern',ciputra:'cipu',hanoi:'ha-noi',singapore:'singapore',tokyo:'tokyo',paris:'paris',danang:'da-nang',hcm:'tp-hcm',newyork:'new-york'}
 const muc={easy:'Dễ',mid:'Vừa',hard:'Khó'}
 
+const noi=Object.fromEntries(SEASON.events.map(e=>[e.id,e.place]))
+const chang=Object.fromEntries(CATALOG.map(x=>[x.id,noi[x.eventId]||'Cả mùa giải']))
+const qua=Object.fromEntries(quaTour.map(x=>[x.id,x]))
+// Năm vợt còn chờ mở (PR #272). Mở cây nào thì bỏ cây đó khỏi đây và thêm hình ở items/o/.
+export const sapCo={'vot-legend':'Vợt LEGEND','vot-phuong-hoang':'Vợt Phượng Hoàng','vot-thu-khoa':'Vợt Thủ Khoa','vot-ba-muoi-ngay':'Vợt Ba Mươi Ngày','vot-trang-luoi':'Vợt Trắng Lưới'}
+
 function noiDung(k,id,i,courts){
+ if(k==='hoChieu'||k==='keVot'){
+  if(sapCo[id])return {ten:sapCo[id],dk:'Cây vợt này sắp ra mắt.',sap:true,anh:null}
+  const x=qua[id]||{name:'Vợt vàng',cach:'Vô địch Giải Khó'}
+  return {ten:x.name,dk:x.cach,nhom:k==='hoChieu'?chang[id]:undefined,anh:'items/o/'+id+'.webp'}
+ }
  if(k==='khoanhKhac'){
   const [ten,dk,n,file,goi]=kk[i]
   return {ten,dk,n,goi,anh:'su-nghiep/khoanh-khac/'+(file||id)+'.webp'}
@@ -91,6 +107,15 @@ export function tapHop(p,courts,keys=Object.keys(danhMuc)){
   return {k,ten,hieu,dk,ds,co,tong,du:co===tong,anh:'su-nghiep/bia/'+file+'.webp'}
  })
  return {...tongBo(p.mo,keys),nhom}
+}
+
+// Một ô theo mã, dùng cho món ghim. Mã nhận từ máy khác phải qua đây, không có thì bỏ.
+export function oTheoMa(id,courts){
+ const k=Object.keys(danhMuc).find(k=>bo[k].includes(id))
+ if(!k||sapCo[id])return null
+ const a=noiDung(k,id,bo[k].indexOf(id),courts)
+ const ten=k==='cup'?'Cúp '+a.ten:k==='doiHinh'?a.ten+' · '+a.n+' trận':k==='dauSan'?'Sân '+a.ten:a.ten
+ return {k,id,ten,anh:a.anh}
 }
 
 // Chỉ xét ô vừa mở ở lần chốt trận này. Các ô hài mở cùng lúc đều vẫn có trong bộ.
