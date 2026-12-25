@@ -1,4 +1,4 @@
-// Kiểm năm vợt đặc biệt mới và nhãn Dấu ấn: tắt thì không thấy gì; mở công tắc (chỉ trong bài kiểm) thì đếm, nhận, cầm, mượn Dấu ấn, báo trong trận đúng. Máy chủ giả.
+// Kiểm năm vợt đặc biệt mới và nhãn Dấu ấn: tắt công tắc (chỉ trong bài kiểm) thì không thấy gì; mở thì đếm, nhận, cầm, mượn Dấu ấn, báo trong trận đúng. Máy chủ giả.
 // Dùng: node scripts/tu-do/kiem-vot-dac-biet.mjs <thư mục ảnh>
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,13 +10,13 @@ import { SEASON } from '../../site/world-tour.mjs';
 const dir = process.argv[2] || '.'; mkdirSync(dir, { recursive: true });
 const R = report('Vợt đặc biệt'), env = await launch(), srv = fakeServer(), TAM = SEASON.events.map(e => e.id);
 const wtr = o => ({ v: 1, season: 'mua-1', owned: { 'vot-binh-minh-ho-tay': 1 }, seen: ['vot-binh-minh-ho-tay'], eq: {}, applied: [], played: [], won: [], finals: [], champs: [], pairs: {}, comebacks: [], ...o });
-const mo = async (uid, { bat = true, tour = {}, seed = {}, ...o } = {}) => { const g = await openGame(env, srv, { uid, seed: { ['pik_wtr_v1:' + (uid ? 'u:' + uid : 'guest')]: wtr(tour), ...seed }, ...o }); if (bat) await g.page.evaluate(() => { window.__pik.dauAn.mo = true; }); return g; };
+const mo = async (uid, { bat = true, tour = {}, seed = {}, ...o } = {}) => { const g = await openGame(env, srv, { uid, seed: { ['pik_wtr_v1:' + (uid ? 'u:' + uid : 'guest')]: wtr(tour), ...seed }, ...o }); await g.page.evaluate(b => { window.__pik.dauAn.mo = b; }, bat); return g; };
 const vaoThe = async page => { await page.click('#hWal'); await page.locator('#lkTabs button', { hasText: 'World Tour' }).click(); await page.waitForSelector('#lkGrid [data-id="ao-legend"]'); await page.waitForTimeout(500); };
 const the = (page, id) => page.locator(`#lkGrid [data-id="${id}"]`), chu = async (page, id) => (await the(page, id).innerText()).replace(/\s+/g, ' '), cau = async page => (await page.locator('#locker .wd-bar').innerText()).replace(/\s+/g, ' ');
 const luu = (page, k) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k), nhan = page => page.evaluate(() => { const e = document.querySelector('#daChip'); return e.hidden ? '' : e.innerText.replace(/\s+/g, ' '); });
 const DAT = { tour: { champs: TAM, comebacks: ['a', 'b', 'c'] }, seed: { pik_daily: { day: '2026-12-01', prog: 0, done: false, streak: 1, last: '2026-12-01', tong: 12 } } };
 
-{ // công tắc tắt (bản phát hành): đủ điều kiện cũng không hiện, không báo, không ghi
+{ // công tắc tắt: đủ điều kiện cũng không hiện, không báo, không ghi
   const { page, context, errs } = await mo('a', { ...DAT, bat: false, prefs: { me: 'truu', diff: 'hard' } }); await vaoThe(page);
   R.check('tắt: vẫn 50 món, không có vợt mới', await page.locator('#lkGrid .wd-grid button').count() === 50 && !await the(page, 'vot-legend').count() && /\d+\/50/.test(await cau(page)), await cau(page));
   R.check('tắt: không nhắc tới Dấu ấn', !/Dấu ấn/.test(await page.locator('#locker').innerText())); await page.click('#lkBack'); await startMatch(page); await page.waitForTimeout(700);

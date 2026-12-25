@@ -1,4 +1,4 @@
-// Dấu ấn (đợt 4): đang tắt, mỗi Dấu ấn chỉ bật đúng tình huống của nó. Cân bằng đo bằng scripts/tu-do/can-bang-dau-an.mjs.
+// Dấu ấn (đợt 4): mỗi Dấu ấn chỉ bật đúng tình huống của nó. Cân bằng đo bằng scripts/tu-do/can-bang-dau-an.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,8 +6,8 @@ import { CATALOG } from '../site/world-tour-rewards.mjs';
 import { DAU_AN_MO, DAU_AN, HE_GOC, taoDauAn } from '../site/dau-an.mjs';
 
 const he = (d, k) => d.he()[k], diem = (d, a, b) => { d.hetPha(); d.tiSo(a, b); };
-test('Đang tắt, đủ 4 Dấu ấn, vợt Cửa hàng, vợt gỗ và Phượng Hoàng không có', () => {
-  assert.equal(DAU_AN_MO, false); assert.equal(Object.keys(DAU_AN).length, 4);
+test('Đang mở, đủ 4 Dấu ấn, vợt Cửa hàng, vợt gỗ và Phượng Hoàng không có', () => {
+  assert.equal(DAU_AN_MO, true); assert.equal(Object.keys(DAU_AN).length, 4);
   for (const d of Object.values(DAU_AN)) assert.ok(d.ten && d.khi && d.tac);
   for (const id of ['vot-go', 'vot-song-dien', 'vot-li-xi', 'vot-phuong-hoang', undefined, null, 'constructor']) assert.equal(taoDauAn(id), null);
   const html = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8'); assert.match(html, /const DA=\{mo:DAU_AN_MO,/); assert.match(html, /if\(!DA\.mo\|\|!lcLocal\(\)\|\|S8\.fair\|\|autoP\|\|drill\)return;/);

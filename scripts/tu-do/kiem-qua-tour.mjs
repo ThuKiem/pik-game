@@ -15,8 +15,8 @@ const the = (page, id) => page.locator(`#lkGrid [data-id="${id}"]`), bam = async
 
 { // đăng nhập: xem, mặc, xem thử, khung ảnh, sảnh
   const { page, context, errs } = await mo('a', { prefs: { me: 'truu', sanhDo: true } }); await vaoThe(page);
-  R.check('đủ 50 món, món đã có đứng trước', await page.locator('#lkGrid .wd-grid button').count() === quaTour.length && (await page.locator('#lkGrid .wd-grid button').evaluateAll(b => b.map(x => +x.classList.contains('khoa')).join('')).then(t => t === '0'.repeat(N) + '1'.repeat(50 - N))));
-  R.check('đếm đúng số món đã có', (await cau(page)).includes(N + '/50'), await cau(page)); R.check('tiến độ 2/8', /2\/8/.test(await the(page, 'vot-ban-do-sao').innerText())); R.check('món mới nhận có nhãn', /Mới nhận/.test(await the(page, CO[0]).innerText()));
+  R.check('đủ 55 món, món đã có đứng trước', await page.locator('#lkGrid .wd-grid button').count() === quaTour.length + 5 && (await page.locator('#lkGrid .wd-grid button').evaluateAll(b => b.map(x => +x.classList.contains('khoa')).join('')).then(t => t === '0'.repeat(N) + '1'.repeat(55 - N))));
+  R.check('đếm đúng số món đã có', (await cau(page)).includes(N + '/55'), await cau(page)); R.check('tiến độ 2/8', /2\/8/.test(await the(page, 'vot-ban-do-sao').innerText())); R.check('món mới nhận có nhãn', /Mới nhận/.test(await the(page, CO[0]).innerText()));
   for (const id of CO.slice(0, 6)) await bam(page, id);
   R.check('sáu món đang dùng', (await Promise.all(CO.slice(0, 6).map(id => the(page, id).innerText()))).every(t => /Đang dùng/.test(t)));
   await bam(page, 'nhan-ho-guom'); R.check('món sưu tập chỉ trưng bày', /trưng bày/.test(await cau(page)), await cau(page));
@@ -35,9 +35,9 @@ const the = (page, id) => page.locator(`#lkGrid [data-id="${id}"]`), bam = async
   await page.screenshot({ path: join(dir, 'trong-tran.png') }); R.check('không lỗi trang trong trận', !errs.length, errs); await context.close();
 }
 { // khách, tài khoản khác, hộ chiếu, Cửa hàng
-  let { page, context, errs } = await mo(null); await vaoThe(page); R.check('khách thấy quà của mình', (await cau(page)).includes(N + '/50')); await bam(page, CO[0]); R.check('khách bấm áo thì mời đăng nhập', /Đăng nhập/.test(await cau(page)), await cau(page));
+  let { page, context, errs } = await mo(null); await vaoThe(page); R.check('khách thấy quà của mình', (await cau(page)).includes(N + '/55')); await bam(page, CO[0]); R.check('khách bấm áo thì mời đăng nhập', /Đăng nhập/.test(await cau(page)), await cau(page));
   await bam(page, 'mu-song-bien'); R.check('khách vẫn đeo được vớ', /Đang dùng/.test(await the(page, 'mu-song-bien').innerText())); R.check('khách: không lỗi trang', !errs.length, errs); await context.close();
-  ({ page, context, errs } = await mo('c', { seed: { 'pik_wtr_v1:u:khac': wtr(quaTour.map(x => x.id)) } })); await vaoThe(page); R.check('không thấy quà của tài khoản khác', /0\/50/.test(await cau(page)), await cau(page));
+  ({ page, context, errs } = await mo('c', { seed: { 'pik_wtr_v1:u:khac': wtr(quaTour.map(x => x.id)) } })); await vaoThe(page); R.check('không thấy quà của tài khoản khác', /0\/55/.test(await cau(page)), await cau(page));
   await page.locator('#locker [data-f="toi-wt"]').click(); await page.waitForSelector('#wtScreen nav'); await page.locator('#wtScreen button', { hasText: 'Hộ chiếu' }).click(); await page.waitForTimeout(400); await page.screenshot({ path: join(dir, 'ho-chieu.png') });
   await page.locator('.wt-qua-nut').click(); await page.waitForTimeout(600); R.check('hộ chiếu mở được thẻ quà', await page.locator('#lkGrid [data-id="ao-legend"]').isVisible() && await page.evaluate(() => document.querySelector('#wtScreen').hidden)); await page.click('#lkBack'); await page.waitForTimeout(500);
   await page.click('#hShop'); await page.waitForTimeout(2500); const f = page.frames().find(x => /\/shop\//.test(x.url())); R.check('Cửa hàng không bày quà World Tour', !(await f.evaluate(ids => { const co = []; for (const b of document.querySelectorAll('nav button')) { b.click(); co.push(...[...document.querySelectorAll('#grid .item')].map(x => x.dataset.id)); } return co.filter(i => ids.includes(i)); }, quaTour.map(x => x.id))).length);
