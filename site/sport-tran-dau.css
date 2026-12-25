@@ -200,6 +200,8 @@ body #how button {
 }
 
 /* Đầy 5 ô: phập phồng mà vẫn giữ góc vát */
+@keyframes hung-khoi-anh{0%,35%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:no-preference){#hud.sb #meter.meter::before{animation:hung-khoi-anh 3.6s ease-in-out infinite}}
 @keyframes hung-khoi-day{from{transform:skewX(-10deg)}to{transform:skewX(-10deg) scale(1.025,1.12)}}
 
 /* Nhãn vòng giải đấu dưới bảng điểm */
@@ -1136,20 +1138,27 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb .serve-turn small::after{content:":"}
  #hud.sb .mid b{font:800 calc(30 * var(--unit))/1 "Be Vietnam Pro",sans-serif}
  #hud.sb .serve-turn b::before{width:calc(24 * var(--unit));height:calc(24 * var(--unit))}
- /* Thanh Hứng khởi vát chéo như cánh điểm phía trên (Trung 24/12): cùng góc 10 độ, cùng viền đội mình, góc bo nhỏ theo tỷ lệ, rộng đúng bằng cánh (cột 1 của lưới).
-    --lech kéo thanh theo cạnh vát, để hai mép nằm trên một đường thẳng với cánh. Thanh luôn kết thúc ở 26 * --unit. */
+ /* Thanh Hứng khởi cùng dáng với cánh điểm phía trên (Trung 25/12): cùng nền, cùng góc 10 độ, bốn góc bo tròn, mảnh, dài hơn nửa cánh; viền cam nhạt có ánh sáng chạy qua.
+    --lech kéo thanh theo cạnh vát, để mép trái nằm trên một đường thẳng với mép cánh. Thanh luôn kết thúc ở 26 * --unit. */
  #hud.sb #meter.meter{
-  --cao:max(10px,calc(19 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
+  --cao:max(9px,calc(16 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));--bo:calc(var(--cao) * .34);--vien:max(1.25px,calc(2.1 * var(--unit)));
   --lech:calc((var(--canh) / 2 + 26 * var(--unit) - var(--cao) / 2) * -.1763);
-  grid-area:1/1/2/2;left:var(--lech);width:100%;box-sizing:border-box;
+  grid-area:1/1/2/2;left:var(--lech);width:56%;box-sizing:border-box;
   top:calc(100% + 26 * var(--unit) - var(--cao));height:var(--cao);
-  padding:calc(2.6 * var(--unit)) calc(3 * var(--unit));transform:skewX(-10deg);
-  border:max(1px,calc(1.8 * var(--unit))) solid var(--doi-ta);border-radius:calc(4 * var(--unit));
-  background:linear-gradient(110deg,#0d2338cc,#143456bf);box-shadow:0 1px 3px #0a1e3840;
+  padding:var(--vien);transform:skewX(-10deg);border:0;border-radius:var(--bo);
+  background:var(--nen-bang);box-shadow:0 2px 5px #122e4930;
  }
- #hud.sb #meter.meter b{gap:calc(3.5 * var(--unit))}
- #hud.sb #meter.meter i{background:#ffffff38;border-radius:calc(1.6 * var(--unit))}
- #hud.sb #meter.meter.full{border-color:#c5ff3e;transform-origin:center;animation-name:hung-khoi-day}
+ /* viền vẽ riêng bằng dải màu, chỉ giữ phần rìa để nền trong vẫn thấy sân */
+ #hud.sb #meter.meter::before{
+  content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;padding:var(--vien);pointer-events:none;
+  background:linear-gradient(100deg,#ffb877 0 34%,#ffd9ae 43%,#fffaf0 50%,#ffd9ae 57%,#ffb877 66% 100%) 100% 0/300% 100%;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+ }
+ #hud.sb #meter.meter b{gap:0;border-radius:calc(var(--bo) - var(--vien));overflow:hidden}
+ #hud.sb #meter.meter i{background:none;border-radius:0;box-shadow:none}
+ #hud.sb #meter.meter i+i{border-left:max(1px,calc(1.6 * var(--unit))) solid #ffd9ae70}
+ #hud.sb #meter.meter.full{box-shadow:0 0 calc(12 * var(--unit)) #ffc58a99;transform-origin:center;animation-name:hung-khoi-day}
  #hud.sb #meter.meter i.on{background:linear-gradient(#cefc71,#98d841)}
  body button.camb[id],body button.camb[id]:not(.arm){
   width:var(--tools-step)!important;height:var(--tools-step)!important;
