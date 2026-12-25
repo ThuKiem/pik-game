@@ -27,6 +27,8 @@
 }
 .bt-covers,.bt-grid{display:grid;gap:9px;margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
 .bt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bt-hoChieu{--bt:#8fdcf5}
+.bt-keVot{--bt:#d9c4ff}
 .bt-cup{--bt:#ffc070}
 .bt-doiHinh{--bt:#ffad57}
 .bt-dauSan{--bt:#82deb3}
@@ -59,8 +61,8 @@
 .bt-doiHinh .bt-item img,.bt-dauSan .bt-item img{object-fit:cover}
 .bt-rule{font-size:12px;color:var(--sn-soft)}
 .bt-gioiOi .bt-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-#snDialog .bt-gioiOi h2{margin:16px 0 6px;display:flex;justify-content:space-between}
-.bt-gioiOi h2 small{color:#ffe585}
+#snDialog :is(.bt-gioiOi,.bt-hoChieu) h2{margin:16px 0 6px;display:flex;justify-content:space-between}
+:is(.bt-gioiOi,.bt-hoChieu) h2 small{color:#ffe585}
 #snDialog .bt-gioiOi .bt-item{font-size:12px}
 .bt-gioiOi .bt-item .bt-art{height:clamp(64px,21vw,100px)}
 #snDialog .bt-detail{text-align:center;max-width:460px;font-size:15px}
@@ -78,3 +80,5 @@
  .bt-doiHinh .bt-item img{object-fit:contain}
 }
 @media(max-width:355px){#snDialog .bt-wrap{padding:0 8px}.bt-gioiOi .bt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bt-grid{gap:6px}}
+
+#snDialog .bt-banner button{margin-top:8px;color:var(--sn-ink)}

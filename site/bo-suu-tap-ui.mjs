@@ -1,9 +1,12 @@
 import {tapHop,sauTran} from './bo-suu-tap.mjs'
+import {khungBo} from './su-nghiep.mjs'
 
-export const tabs=active=>`<nav class="bt-tabs" aria-label="Thành tựu">
- <button data-view="0" aria-pressed="${!active}">Thành tựu</button>
- <button data-bo="all" aria-pressed="${active}">Bộ sưu tập</button></nav>`
+export const tabs=o=>`<nav class="bt-tabs" aria-label="Thành tựu">
+ <button data-view="0" aria-pressed="${o==='bac'}">Thành tựu</button>
+ <button data-bo="all" aria-pressed="${o==='bo'}">Bộ sưu tập</button>
+ <button data-the aria-pressed="${o==='the'}">Thẻ tay vợt</button></nav>`
 
+const coKhung=k=>Object.values(khungBo).includes(k)
 const track=(v,n)=>`<span class="sn-track"><i style="width:${100*v/n}%"></i></span>`
 function hinh(x){
  return x.anh?`<img src="${x.anh}" alt="">`:'<span class="bt-question">?</span>'
@@ -15,7 +18,7 @@ function bia(b){
  ${b.du?'<small>✓ '+b.hieu+'</small>':''}</button>`
 }
 function card(x,extra=''){
- const progress=x.an?'Gợi ý ›':x.co?'✓ Đã có':x.v+'/'+x.n
+ const progress=x.sap?'Sắp có':x.an?'Gợi ý ›':x.co?'✓ Đã có':x.v+'/'+x.n
  return `<button class="bt-item ${x.co?'has':x.daCo?'part':''}" data-o="${x.id}">
  <span class="bt-art">${hinh(x)}</span>
  <b>${x.ten}</b>${extra}<small>${progress}</small></button>`
@@ -29,7 +32,7 @@ function grid(b){
   })
   return '<div class="bt-grid">'+cards.join('')+'</div>'
  }
- if(b.k==='gioiOi'){
+ if(b.ds[0].nhom){
   return [...new Set(b.ds.map(x=>x.nhom))].map(name=>{
    const ds=b.ds.filter(x=>x.nhom===name)
    return `<h2>${name}<small>${ds.filter(x=>x.co).length}/${ds.length}</small></h2>
@@ -39,7 +42,7 @@ function grid(b){
  return '<div class="bt-grid">'+b.ds.map(x=>card(x,b.k==='khoanhKhac'?'<span class="bt-rule">'+(x.goi&&!x.co?x.goi:x.dk)+'</span>':'')).join('')+'</div>'
 }
 
-export function ganBo({box,hien,doc,courts,di}){
+export function ganBo({box,hien,doc,courts,di,luiThe}){
  let tap,bo,viTri=0,cuon=0
  const back=label=>`<header><button data-btback aria-label="Trở về">‹</button>${label}</header>`
  const note=document.getElementById('snNew')
@@ -51,10 +54,10 @@ export function ganBo({box,hien,doc,courts,di}){
  function all(){
   if(!load())return
   bo=null
-  const next=tap.nhom.flatMap(b=>b.ds).filter(x=>!x.co&&!x.an).sort((a,b)=>b.v/b.n-a.v/a.n)[0]
-  hien(`<header><button data-close aria-label="Trở về">‹</button>Thành tựu</header>${tabs(true)}
+  const next=tap.nhom.flatMap(b=>b.ds).filter(x=>!x.co&&!x.an&&!x.sap).sort((a,b)=>b.v/b.n-a.v/a.n)[0]
+  hien(`<header><button data-close aria-label="Trở về">‹</button>Thành tựu</header>${tabs('bo')}
   <section class="bt-wrap"><div class="sn-card bt-total"><strong>${tap.co}</strong> trong ${tap.tong} ô
-  ${track(tap.co,tap.tong)}<p>${tap.co===tap.tong?'Bạn đã sưu tầm đủ cả sáu bộ!':'Đủ mỗi bộ, bạn nhận một danh hiệu.'}</p></div>
+  ${track(tap.co,tap.tong)}<p>${tap.co===tap.tong?'Bạn đã sưu tầm đủ mọi bộ!':'Đủ mỗi bộ, bạn nhận một danh hiệu.'}</p></div>
   ${next?`<button class="bt-next" data-tip="${next.id}">${hinh(next)}<span>${next.dk}<small>${next.v}/${next.n} · ${next.ten}</small></span>›</button>`:''}
   <div class="bt-covers">${tap.nhom.map(bia).join('')}</div></section>`)
  }
@@ -64,7 +67,7 @@ export function ganBo({box,hien,doc,courts,di}){
   if(!bo)return
   hien(back(bo.ten)+`<section class="bt-wrap bt-${bo.k}" data-btpage="bo">
   <div class="bt-banner">${hinh(bo)}<div><strong>${bo.co} trong ${bo.tong} ô</strong>
-  <p>${bo.dk}</p>${bo.du?'✓ ':'Đủ bộ nhận danh hiệu '}<b>${bo.hieu}</b></div></div>
+  <p>${bo.dk}</p>${bo.du?'✓ ':'Đủ bộ nhận danh hiệu '}<b>${bo.hieu}</b>${coKhung(bo.k)?' và khung ảnh':''}${bo.du?`<button data-the>Dùng trên Thẻ tay vợt</button>`:''}</div></div>
   ${grid(bo)}</section>`)
  }
  function detail(id){
@@ -74,7 +77,7 @@ export function ganBo({box,hien,doc,courts,di}){
   hien(back(bo.ten)+`<section class="bt-wrap bt-detail bt-${bo.k}" data-btpage="o">
    <div class="sn-card"><div class="bt-art ${x.co?'has':''}">${hinh(x)}</div>
    <h1>${x.ten}</h1>
-   ${x.an?'<p>'+x.goi+'</p>':`
+   ${x.an||x.sap?'<p>'+(x.goi||x.dk)+'</p>':`
    <p>${x.dk}</p>
    ${x.cau?'<blockquote>'+x.cau+'</blockquote>':''}
    ${steps.map(z=>'<div class="bt-step">Nấc '+(steps.indexOf(z)+1)+' · '+z.n+' trận <b>'+(z.co?'✓ Đã có':z.v+'/'+z.n)+'</b>'+track(z.v,z.n)+'</div>').join('')}
@@ -87,6 +90,7 @@ export function ganBo({box,hien,doc,courts,di}){
   const page=box.querySelector('[data-btpage]')?.dataset.btpage
   if(page==='o'){open(bo.k);box.scrollTop=cuon}
   else if(page==='bo'){all();box.scrollTop=viTri}
+  else if(page)luiThe()
   else box.close()
  }
  function click(d){
