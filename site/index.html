@@ -3485,7 +3485,7 @@ if(HASH.includes('stopaim'))window.__stopAt=()=>IN.held&&state==='rally'&&P.plan
 // Người giả lập có tay như người thật (chỉ dùng khi #test và đặt window.__tay): nhắm nhả nút giữa khoảng Chuẩn quen thuộc, lệch ngẫu nhiên theo phân phối chuẩn.
 // c: nhắm vào phần nào của khoảng Chuẩn (0 lúc chạm bóng, 1 mép sớm nhất), s: độ lệch tay khi đánh (giây), g: độ lệch tay khi giao bóng (giây).
 function tayBot(H){const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()),nut=()=>['giu','giu','tan','tan','bat'][Math.floor(Math.random()*5)],tb=tayBot;
- if(state==='serve'&&SV()===P&&P.srv&&!P.srv.started&&stT>1){if(!IN.held){press(nut(),0);tb.sv=serveTimed()?SSW+N()*H.g:0;tb.n=(tb.n||0)+1}else if(now-IN.t0>=tb.sv){IN.aim=(Math.random()-.5)*1.6;if(serveTimed()&&serveGrade().g==='ok')tb.ok=(tb.ok||0)+1;release()}return}
+ if(state==='serve'&&SV()===P&&P.srv&&!P.srv.started&&stT>1&&!P.drib?.pend){if(!IN.held){press(nut(),0);tb.sv=serveTimed()?SSW+N()*H.g:0;tb.n=(tb.n||0)+1}else if(now-IN.t0>=tb.sv){IN.aim=(Math.random()-.5)*1.6;if(serveTimed()&&serveGrade().g==='ok')tb.ok=(tb.ok||0)+1;release()}return}
  if(state!=='rally'||!P.plan||P.plan.out||!B.live||B.last!==1)return;
  if(tb.h!==totalHits){tb.h=totalHits;tb.d=-WIN[diff]*(P.T.goc||P.T).win*H.c+N()*H.s;tb.k=nut();tb.a=(Math.random()-.5)*1.7}
  const t=P.plan.T+tb.d;if(!IN.held&&!IN.k&&now>=t-.2&&now<P.plan.T){press(tb.k,0);IN.aim=tb.a}
