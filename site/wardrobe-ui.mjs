@@ -7,7 +7,7 @@ import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs
 const O_VAT_PHAM=['vot','bong','vet'];
 const wearables=allItems.filter(i=>!hiddenHead(i.id)&&!O_VAT_PHAM.includes(slotOf(i.id)));
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
-import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt, tichMu } from './tu-do-chung.mjs';
+import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt } from './tu-do-chung.mjs';
 
 const SOON = 3; // còn từ 3 ngày trở xuống là sắp hết hạn, như Cửa hàng
 export const STATES = [
@@ -115,8 +115,7 @@ export function renderWardrobe(panel, ctx) {
     grid.append(...[...grid.children].sort((a, b) => hang(a) - hang(b)));
     if (!grid.children.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
     gridKeys(grid); gridKeys(sets);
-    const mu = (on.mu || coSan.some(x => x.slot === 'mu' && x.on())) && ctx.mu && ['all', 'mu'].includes(view.slot) ? [tichMu({ on: ctx.mu.on, doi: () => { ctx.mu.doi(); msg = ''; bad = false; draw('hien-mu'); } })] : [];
-    panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, ...mu, grid, sets, ...(open ? [open] : []));
+    panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
     if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)?0:top;
     const pick = k => hero?.querySelector(`[data-f="${k}"]`) || panel.querySelector(`[data-f="${k}"]`);

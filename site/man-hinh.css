@@ -191,3 +191,7 @@ body #mp.sp-sub>.col:has(#mpTabs:not([hidden])){
 }
 @media (orientation:portrait) and (max-width:299px){body #home.sp-home #hStar .portrait-star,body #home.sp-home .sp-acc-hint{display:none}}
 @media (orientation:portrait) and (max-width:329px){body #home.sp-home #hStar.sp-star{padding-inline:4px}body #home.sp-home #hStar #hStarVal{letter-spacing:-.5px}}
+/* Khung Cửa hàng vẽ nghiêng, góc trên thò sang phải nửa chiều cao × tan 17°; nút Cài đặt đứng thẳng nên cần khe riêng để hai khung không chạm nhau (Trung 25/12/2026). */
+@media (orientation:portrait){body #home.sp-home #hSet.sp-set{margin-left:5px}}
+@media (orientation:portrait) and (max-width:599px){body #home.sp-home #hSet.sp-set{width:38px;margin-left:7px}}
+@media (orientation:portrait) and (max-width:374px){body #home.sp-home #hSet.sp-set{width:36px;margin-left:6px}}
