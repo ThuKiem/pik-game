@@ -489,7 +489,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  border:2px solid #dcf1fc;border-radius:11px;background:var(--o-nen);color:#fff;box-shadow:0 1px 4px #0b1c3666
 }
 #locker .lk-o .wd-art{position:absolute;inset:0;width:auto;max-width:none;aspect-ratio:auto;border-radius:0;background:none}
-#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;filter:drop-shadow(0 1.5px 1.5px #0b1c3673)}
+#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;inset:2.5px;width:calc(100% - 5px);height:calc(100% - 5px);object-fit:contain;filter:drop-shadow(0 1.5px 1.5px #0b1c3673)}
 #locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:0 0 3px;font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
 /* Ô trống nền đặc, viền dày bằng ô có đồ: cùng màu, cùng chỗ chữ ở cả ba thẻ dù sau lưng là trời hay cỏ (Trung 24/12). */
 #locker.sp-sub .lk-hero .lk-o button.trong{border:2px dashed #7f9cc4;background:#17304f;color:#fff}
