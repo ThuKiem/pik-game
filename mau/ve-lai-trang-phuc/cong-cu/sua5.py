@@ -18,3 +18,16 @@ def them(ma,o,dat,rong,manh,nguong):
 if __name__=='__main__':
     them('bo-mua-xuan',(455,812,655,1028),(222,520),112,.55,0)
     them('bo-tet',(268,768,552,1046),(214,512),114,.3,24)
+    # sóng nước (Cá Đuối), gợn nước (Trăng Rằm) trên quần nam: nét vẽ mảnh, đi dưới bóng và đường may
+    def net(ma,ve,manh):
+        p=f'mon/{ma}-nam.png';b=np.asarray(Image.open(p)).astype(np.float32).copy();H,W=b.shape[:2];S=4;m=np.zeros((H*S,W*S),np.uint8);ve(m,S)
+        m=cv2.resize(m,(W,H),interpolation=cv2.INTER_AREA)/255.;q=b[...,:3];g=q.mean(-1);v=g[520:660,60:380];base=np.median(v)
+        w=(m*np.clip((g/base-.5)/.2,0,1)*np.clip(1.6-g/base,0,1)**.3*(b[...,3]>250)*manh)[...,None];b[...,:3]=q*(1-w)+(q+(255-q)*.5)*w;Image.fromarray(b.clip(0,255).astype(np.uint8)).save(p)
+    def duong(m,S,d,day): cv2.polylines(m,[np.round(np.array(d)*S*16).astype(np.int32)],False,255,int(day*S),cv2.LINE_AA,4)
+    def song(m,S):
+        x=np.linspace(40,440,300);duong(m,S,np.stack([x,618+13*np.sin((x-40)/200*2*np.pi)+(x-240)**2*-.0002],1),3)
+        x=np.linspace(40,440,300);duong(m,S,np.stack([x,640+7*np.sin((x-10)/200*2*np.pi)+(x-240)**2*-.0002],1),2)
+    def gon(m,S):
+        for r,a0,a1 in ((14,0,360),(30,15,330),(48,-20,200),(48,225,310),(68,20,165),(68,200,290)):
+            t=np.radians(np.linspace(a0,a1,120));duong(m,S,np.stack([318+r*np.cos(t),596+r*.3*np.sin(t)],1),2.2)
+    net('bo-mua-he',song,.8);net('bo-trung-thu',gon,.6)
