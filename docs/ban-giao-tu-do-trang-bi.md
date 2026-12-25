@@ -162,3 +162,4 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kích đúp ô bên nhân vật (hoặc phím Delete) thì tháo món ở ô đó, ở cả ba thẻ. Bấm một lần vẫn mở đúng loại. Món Cửa hàng tháo ra thì món vốn có cùng ô hiện lại, kích đúp lần nữa thì tháo nốt. Đồ mặc định cũng tháo được, ô thành trống: Vợt gỗ (`equip.vot=null`), Bóng phát sáng (`equip.khongBong`), Bộ Basic (`equip.aoTrong[nhân vật]`); nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc. Kích đúp Lối chơi thì về Toàn diện + Cân bằng.
 - Sảnh chỉ hiện đồ mang trên người: bỏ bóng, vệt bóng và hiệu ứng (`anhSanh()`). Quả bóng Mr.Pick cầm sẵn thuộc tranh gốc nên vẫn còn.
 - Kiểm: `node scripts/tu-do/kiem-thao-do.mjs`, `node scripts/tu-do/kiem-sanh-mac-do.mjs`.
+- Nhân vật thử (Tủ đồ, Cửa hàng) không hiện Bóng phát sáng, chỉ hiện vệt bóng có hiệu ứng. Vệt nằm trên mặt đất, thẳng dưới mặt vợt, đáy bóng ngang đế giày (`datBong` trong `portrait-205.mjs`). Mr.Pick hiện vệt ở quả bóng cầm trên tay.

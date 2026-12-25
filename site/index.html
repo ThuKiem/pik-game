@@ -1018,7 +1018,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.277</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.278</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -5015,7 +5015,8 @@ function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W
   for(const o2 of c.meshes){if(o2===lDau(c))continue;o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
  L.tex.needsUpdate=true}
 // Đồ nhân vật mang trên ảnh: món trong Vật phẩm, rồi món của Cửa hàng đang thay cùng ô. Vợt gỗ giữ vợt sẵn có của tranh.
-function gearLook(look){const e=S8.equip,o={bong:bongDung(),vot:'vot-go'};for(const [k,id] of [['vot',e.vot],['giay',e.giay],['tay',e.pk[0]],['vo',e.pk[1]],['kinh',e.kinh]])if(owned(id))o[k]=id;return {...o,...look}}
+// Bóng thường không vẽ cạnh nhân vật; chỉ vệt bóng (hiệu ứng, ô vet trong look) mới hiện (Trung 25/12).
+function gearLook(look){const e=S8.equip,o={vot:'vot-go'};for(const [k,id] of [['vot',e.vot],['giay',e.giay],['tay',e.pk[0]],['vo',e.pk[1]],['kinh',e.kinh]])if(owned(id))o[k]=id;return {...o,...look}}
 function lookFor(A){if(A===P)return S8.equip.giay==='giay-basic'?{...looks[A.C.key],shoes:IT('giay-basic').col}:looks[A.C.key]||null;if(T2.playing){const p=PALS[rnd(PALS.length)];return{shirt:p.c[0],bottom:p.c[1],shoes:p.c[2]}}return null}
 {const f=applyItems;applyItems=function(A){f(A);const lk=lookFor(A);if(lk||A.C.look8)applyLook8(A.C,lk)}}
 // ---- thẻ Lối chơi trong Tủ đồ (Ngày 4): chọn phong cách chơi + lõi vợt, xem trước thay đổi rồi mới lưu ----
