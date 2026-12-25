@@ -1038,7 +1038,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.311</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.313</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4286,7 +4286,7 @@ onHook('over',w=>{
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  let tx=(r.pointsGained>0?'+<b>'+r.pointsGained+'</b> điểm Tour · ':'')+'Tổng '+r.points+' điểm';
  if(r.mastery&&r.mastery.levelUp)tx+='<br>'+esc(CH[r.mastery.char]?CH[r.mastery.char].name:'')+' lên cấp thông thạo '+r.mastery.level;
- if(out.newNames.length)tx+='<br>Quà mới: <b>'+out.newNames.map(esc).join(', ')+'</b><span class="wt-qua" role="button" tabindex="0" aria-label="Xem quà trong Tủ đồ">'+out.newIds.slice(0,4).map(id=>'<img alt="" src="items/o/'+esc(id)+'.webp">').join('')+'<em>'+(out.newIds.length>4?'+'+(out.newIds.length-4)+' · ':'')+'Tủ đồ ›</em></span>';
+ if(out.newNames.length)tx+='<br>Quà mới: <b>'+out.newNames.map(esc).join(', ')+'</b><span class="wt-qua" role="button" tabindex="0" aria-label="Xem quà trong Tủ đồ">'+out.newIds.slice(0,4).map(id=>'<img alt="" src="'+esc(TD.hinhMon(id,pick.me))+'">').join('')+'<em>'+(out.newIds.length>4?'+'+(out.newIds.length-4)+' · ':'')+'Tủ đồ ›</em></span>';
  if(!out.saveOk)tx+='<br>Máy hết chỗ lưu: kết quả giữ trong lần chơi này.';
  box.insertAdjacentHTML('beforeend','<div class="trw">'+tx+'</div>');
  if(r.status==='tiep')btn('Vòng tiếp: '+r.next.roundName,'ybtn',()=>wtPlay(r.eventId));
@@ -4746,7 +4746,7 @@ const eqIds=(e=S8.equip)=>[...new Set([e.vot,activeLook().vet||laVoDich(activeLo
 const LOOK8={vet:'bong',bong:'bong',vot:'vot',giay:'giay'};
 const lookGear=()=>ballStore?.gear.filter(i=>ballStore.status(i.id).allowed)||[];
 function lookArt(id){
- const art=TD.mk('span','wd-art');ballStore.paintArt(art,id);return art
+ const art=TD.mk('span','wd-art');ballStore.paintArt(art,id,pick.me);return art
 }
 function chooseLook(slot,id){
  if(!ballStore.put(pick.me,slot,activeLook()[slot]===id?null:id))S8.msg='Món này đã hết hạn.';
@@ -4959,7 +4959,7 @@ function lkOVatPham(){const e=S8.equip,toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg=''
  // Ô Áo hiện bộ quần áo đang mặc ở Trang phục: bộ của Cửa hàng còn hạn, không có thì Bộ Basic của nhân vật. Bộ mới trong danh mục tự có.
  const boDo=ballStore?.outfits.find(i=>i.id===look.bo);
  const oMau=(ten,f,slot,mon,art)=>({ten,f,mon,art,chon:S8.tab==='mau'&&S8.oMau===slot,bam:()=>{S8.oMau=S8.locO=slot;S8.tab='mau';S8.msg='';S8.xem=null;$('lkGrid').scrollTop=0;renderLocker()}});
- const aoO=oMau('Trang phục','ao','bo',boDo?ballStore.itemName(boDo):'Bộ Basic',TD.oArt(boDo?.id||'bo-basic-'+pick.me));
+ const aoO=oMau('Trang phục','ao','bo',boDo?ballStore.itemName(boDo):'Bộ Basic',TD.oArt(boDo?.id||'bo-basic-'+pick.me,pick.me));
  const mu=quaTour.find(x=>x.id===look.mu),muO=oMau('Mũ','mu','mu',mu?.name,mu?TD.oArt(mu.id):null);
  const oGop=(ten,slot,id)=>{const t=LOOK8[slot],x=o(ten,id,t,t),i=dang.find(i=>i.id===(look[slot]||slot==='vet'&&look.bong));if(i){x.mon=ballStore.itemName(i);x.art=TD.oArt(i.id)}return x};
  // Kích đúp ô để tháo: món của Cửa hàng tháo ra thì món vốn có cùng ô hiện lại. Tháo được cả đồ mặc định (Trung 25/12): ô trống, nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc.
@@ -5041,7 +5041,7 @@ function veQuaTour(){
  ds.sort((a,b)=>tourCo(b.id)-tourCo(a.id)||NHOM_TOUR.findIndex(n=>n[0]===a.nhom)-NHOM_TOUR.findIndex(n=>n[0]===b.nhom));
  const td=x=>{const p=q.progress[x.id];return p.target>1?p.current+'/'+p.target:''};
  for(const x of ds){const co=tourCo(x.id),on=dangMacTour(x,q),st=laVoDich(x.id)||VOT_DB.some(v=>v.id===x.id)?bonusText(lookBonus(x.id,x.mac)):'';
-  luoi.append(TD.card({f:'i-'+x.id,id:x.id,cls:[on&&'on',S8.xem===x.id&&!on&&'trying',!co&&'khoa',x.hiem&&'quy'].filter(Boolean).join(' '),art:TD.itemArt(x.id),name:x.name,phu:co?st+daTen(x.id):'',thuong:co?'':x.cach,
+  luoi.append(TD.card({f:'i-'+x.id,id:x.id,cls:[on&&'on',S8.xem===x.id&&!on&&'trying',!co&&'khoa',x.hiem&&'quy'].filter(Boolean).join(' '),art:TD.itemArt(x.id,pick.me),name:x.name,phu:co?st+daTen(x.id):'',thuong:co?'':x.cach,
    state:on?'✓ Đang dùng':co?S8.moiTour?.has(x.id)?'Mới nhận':x.mac?'Đã có':'Đã sưu tập':td(x)||'Chưa có',onclick:()=>tapTour(x)}))}
  if(!ds.length){const e=TD.mk('div','wd-empty','Không có món nào khớp bộ lọc. ');e.append(TD.btn('Bỏ lọc',()=>{S8.nhomTour='all';dat('coTour','all')}));luoi.append(e)}
  // Bộ vô địch: mặc một lượt mọi món đã có. Đủ tám món thì mỗi chỉ số được cộng thêm (chi-so-do.mjs).

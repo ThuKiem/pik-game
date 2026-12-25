@@ -75,7 +75,7 @@ Trung chọn mẫu ngày 25/12/2026 từ bảng ba phương án: bộ Hè, Trung
 
 1. Thêm mùa và món vào `site/do-mua.mjs`, viết tệp SQL mới thêm dòng vào `pik_event` và bảng giá. Không sửa tệp SQL đã chạy.
 2. Tách nền hình mới: `python3 scripts/tu-do/dung-do-mua.py cat <ảnh> <mã> x0 y0 x1 y1`, rồi thêm vợt hoặc vớ vào cuối tệp đó và chạy lại không tham số.
-3. Hình món: `python3 scripts/tu-do/dung-hinh-o.py mua`. Bộ quần áo: thêm hàm vào `dung-bo-do.py` rồi chạy với `--bo=<mã>`. Vớ, vệt bóng: thêm dòng vào `dung-do-deo.py` rồi chạy lại.
+3. Hình món: `python3 scripts/tu-do/dung-hinh-o.py mua`. Bộ quần áo có hình nam và nữ, nguồn ở `mau/trang-phuc`. Bộ quần áo: thêm hàm vào `dung-bo-do.py` rồi chạy với `--bo=<mã>`. Vớ, vệt bóng: thêm dòng vào `dung-do-deo.py` rồi chạy lại.
 4. Bộ có tranh lớn (không phải hoa văn lặp): lưu ảnh nhìn thẳng của áo và quần hoặc váy vào `mau/theo-mua/vai/<mã>-ao.webp`, `<mã>-quan.webp`, ghi các mốc mép vải vào bảng `VAI` trong `hoa_tiet_mua.py`, rồi viết hàm gọi `in_tranh` trong `dung-bo-do.py`. Hàm này kéo tranh theo đúng thân áo, tay áo, quần của từng người. `dung-do-mua.py` (không tham số) dựng tấm vải cho trận `site/neon/vai-<mã>.webp`; thêm mã vào `inTranh` trong `neon-v2.mjs` là áo trong trận có tranh.
 5. Thêm họa tiết trong trận và chỉ số vợt (`chi-so-do.mjs`).
 6. Chạy `node --test src/do-mua.test.mjs`, `supabase/test/ban-theo-mua.test.mjs`, `scripts/tu-do/kiem-do-mua.mjs`, `scripts/tu-do/kiem-mang-do.mjs`, rồi `node scripts/tai-nguyen.mjs`.
