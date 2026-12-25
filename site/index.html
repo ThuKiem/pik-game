@@ -1038,11 +1038,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-<<<<<<< HEAD
   <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.307</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
-=======
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.313</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
->>>>>>> origin/main
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4968,13 +4964,8 @@ function lkOVatPham(){const e=S8.equip,toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg=''
  // Ô Áo hiện bộ quần áo đang mặc ở Trang phục: bộ của Cửa hàng còn hạn, không có thì Bộ Basic của nhân vật. Bộ mới trong danh mục tự có.
  const boDo=ballStore?.outfits.find(i=>i.id===look.bo);
  const oMau=(ten,f,slot,mon,art)=>({ten,f,mon,art,chon:S8.tab==='mau'&&S8.oMau===slot,bam:()=>{S8.oMau=S8.locO=slot;S8.tab='mau';S8.msg='';S8.xem=null;$('lkGrid').scrollTop=0;renderLocker()}});
-<<<<<<< HEAD
- const aoO=oMau('Trang phục','ao','bo',boDo?ballStore.itemName(boDo):'Bộ Basic',TD.oArt(boDo?.id||'bo-basic-'+pick.me));
- const mu=quaTour.find(x=>x.id===look.mu),muB=!mu&&owned(e.mu)&&IT(e.mu),muO=oMau('Mũ','mu','mu',mu?.name||muB&&muB.name,mu?TD.oArt(mu.id):muB?TD.oArt(artMon(muB.id)):null);
-=======
  const aoO=oMau('Trang phục','ao','bo',boDo?ballStore.itemName(boDo):'Bộ Basic',TD.oArt(boDo?.id||'bo-basic-'+pick.me,pick.me));
- const mu=quaTour.find(x=>x.id===look.mu),muO=oMau('Mũ','mu','mu',mu?.name,mu?TD.oArt(mu.id):null);
->>>>>>> origin/main
+ const mu=quaTour.find(x=>x.id===look.mu),muB=!mu&&owned(e.mu)&&IT(e.mu),muO=oMau('Mũ','mu','mu',mu?.name||muB&&muB.name,mu?TD.oArt(mu.id):muB?TD.oArt(artMon(muB.id)):null);
  const oGop=(ten,slot,id)=>{const t=LOOK8[slot],x=o(ten,id,t,t),i=dang.find(i=>i.id===(look[slot]||slot==='vet'&&look.bong));if(i){x.mon=ballStore.itemName(i);x.art=TD.oArt(i.id)}return x};
  // Kích đúp ô để tháo: món của Cửa hàng tháo ra thì món vốn có cùng ô hiện lại. Tháo được cả đồ mặc định (Trung 25/12): ô trống, nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc.
  if(boDo&&e.aoTrong?.[pick.me]){delete e.aoTrong[pick.me];saveEq()}
