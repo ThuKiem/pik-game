@@ -118,6 +118,7 @@ test('AN-20 Camille có đủ hình mặc từng món, để sẵn cho lúc ra m
   assert.equal(thuMuc('camille'), 'an/full/'); assert.equal(thuMuc('moon'), 'full/'); assert.ok(HINH.camille); for (const id of Object.keys(MU)) anhMu(id, 'camille').forEach(co);
   for (const f of ['portrait-paddle', 'portrait-shoe', 'portrait-205']) assert.match(fs.readFileSync(`site/${f}.mjs`, 'utf8'), /camille:\[/, f);
   for (const m of [Object.keys(deo.camille)].flat()) for (const o of deo.camille[m]) assert.ok(o.every(Number.isInteger), m);
+});
 test('AN-21 Cúp: chỉ mức Khó, 10% mỗi giải, một người, Bán kết hoặc Chung kết, Luiza hiếm nhất', () => {
   const R = seo(11), n = 200000, d = {}, v = {};
   for (const lvl of ['easy', 'mid', 'pro', undefined]) for (let i = 0; i < 3000; i++) assert.equal(anChoCup(lvl, R), null);
