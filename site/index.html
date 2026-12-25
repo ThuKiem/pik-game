@@ -2180,7 +2180,7 @@ function serveMissWhy(g,k){const M=SMISS[diff];if(!M||!g)return null;const r=SRI
 function sbarUI(){const on=serveTimed()&&state==='serve'&&SV()===P&&!!P.srv&&!P.srv.started&&IN.held&&!paused,el=$('sbar');if(el.hidden===on)el.hidden=!on;if(!on)return;
  const z=oVang();$('sbz').style.left=((SSW-z)/SPER*100)+'%';$('sbz').style.width=(2*z/SPER*100)+'%';$('sbd').style.left=(((now-IN.t0)%SPER)/SPER*100)+'%'}
 function doServe(k='giu',aim=0,sg=null){const S=SV();if(state!=='serve'||!S.srv||S.srv.started)return;
- if(S.drib){if(!S.drib.pend)S.drib.pend=[k,aim];return}
+ if(S.drib){if(!S.drib.pend)S.drib.pend=[k,aim,sg];return}
  if(!S.srv.planned)S.srv=planServe(S);Object.assign(S.srv,{started:true,t:0,k,aim,g:S===P?sg:null});
  // the whole body serves, not just the arm: legs, hips and torso come from the mocap forehand, timed so its contact frame meets the ball
  {const a=play(S,'forehand',.25);a.time=Math.max(0,data.clips.forehand.hit-S.srv.tc)}if(S===P&&!autoP){hint('');resetIN()}}
@@ -2332,7 +2332,7 @@ function hitBall(A,n){
   else if(sp==='softreset'&&bongManh()&&intent==='giu'&&!lunge&&!dive&&(kind==='dink'||kind==='drop')){special=sp;tx=clamp(tx*.8,-W/2+.6,W/2-.6);tz=o*K*.57;T=Math.min(1.25,T/.8);w=-22;clr=.08}}
  if(special||dive||lunge||(drill&&(A===AI||drill.hv&&A===AI2))){}
  else if(human){const sp=serve?{giu:.05,tan:.12,bat:.14}[intent]:gr.sp;tx+=rn()*sp*SPM[kind];tz+=o*rn()*sp*SPM[kind];if(gr&&gr.g==='ok'&&(kind==='drive'||kind==='smash'))T*=.93;
-  if(serve&&A===P&&A.srv.g){const why=serveMissWhy(A.srv.g,intent);if(why){const q={tx,tz,T,w};shotMiss(why,kind,o,Bc,q,A.srv.aim);netV=q.netV;({tx,tz,T,w}=q);miss={why,g:A.srv.g.g,e:A.srv.g.e,dt:A.srv.g.dt,t:now};dlog('SMISS',why,A.srv.g.g)}}
+  if(serve&&A===P)(window.__sm||=[]).push([A.srv.g?.g||null]);if(serve&&A===P&&A.srv.g){const why=serveMissWhy(A.srv.g,intent);window.__sm.at(-1).push(why);if(why){const q={tx,tz,T,w};shotMiss(why,kind,o,Bc,q,A.srv.aim);netV=q.netV;({tx,tz,T,w}=q);miss={why,g:A.srv.g.g,e:A.srv.g.e,dt:A.srv.g.dt,t:now};dlog('SMISS',why,A.srv.g.g)}}
   if(!serve&&MISS[diff]&&!(drill&&drill.learn)&&!['weak','wild','auto'].includes(gr.g)){const why=missWhy(kind,gr),q={tx,tz,T,w};
    if(why){shotMiss(why,kind,o,Bc,q,gr.aim);netV=q.netV;if(A===P)miss={why,g:gr.g,e:gr.e,t:now};dlog('PMISS',why,gr.g,kind)}else shotSafe(q,o);
    ({tx,tz,T,w}=q)}}
@@ -3483,7 +3483,7 @@ if(HASH.includes('stopaim'))window.__stopAt=()=>IN.held&&state==='rally'&&P.plan
 // Người giả lập có tay như người thật (chỉ dùng khi #test và đặt window.__tay): nhắm nhả nút giữa khoảng Chuẩn quen thuộc, lệch ngẫu nhiên theo phân phối chuẩn.
 // c: nhắm vào phần nào của khoảng Chuẩn (0 lúc chạm bóng, 1 mép sớm nhất), s: độ lệch tay khi đánh (giây), g: độ lệch tay khi giao bóng (giây).
 function tayBot(H){const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()),nut=()=>['giu','giu','tan','tan','bat'][Math.floor(Math.random()*5)],tb=tayBot;
- if(state==='serve'&&SV()===P&&P.srv&&!P.srv.started&&stT>1){if(!IN.held){press(nut(),0);tb.sv=serveTimed()?SSW+N()*H.g:0;tb.n=(tb.n||0)+1}else if(now-IN.t0>=tb.sv){IN.aim=(Math.random()-.5)*1.6;if(serveTimed()&&serveGrade().g==='ok')tb.ok=(tb.ok||0)+1;release()}return}
+ if(state==='serve'&&SV()===P&&P.srv&&!P.srv.started&&stT>1&&!P.drib?.pend){if(!IN.held){press(nut(),0);tb.sv=serveTimed()?SSW+N()*H.g:0;tb.n=(tb.n||0)+1}else if(now-IN.t0>=tb.sv){IN.aim=(Math.random()-.5)*1.6;if(serveTimed()&&serveGrade().g==='ok')tb.ok=(tb.ok||0)+1;release()}return}
  if(state!=='rally'||!P.plan||P.plan.out||!B.live||B.last!==1)return;
  if(tb.h!==totalHits){tb.h=totalHits;tb.d=-WIN[diff]*(P.T.goc||P.T).win*H.c+N()*H.s;tb.k=nut();tb.a=(Math.random()-.5)*1.7}
  const t=P.plan.T+tb.d;if(!IN.held&&!IN.k&&now>=t-.2&&now<P.plan.T){press(tb.k,0);IN.aim=tb.a}
@@ -4757,7 +4757,7 @@ function applyStats(A,ids,look={}){
 // ---- Dấu ấn: nhân hệ số vào chỉ số của người chơi đúng lúc tình huống xảy ra, hết thì trả về như cũ
 function daNhan(){
  if(!DA.cur){DA.he=null;return}
- const h=DA.cur.he(),T=DA.goc;if(!T||JSON.stringify(h)===JSON.stringify(DA.he)&&P.T!==T&&P.T.goc===T)return;
+ const h=DA.cur.he(),T=DA.goc;if(window.__he)for(const k in window.__he)if(h[k]!==1)h[k]=window.__he[k];if(!T||JSON.stringify(h)===JSON.stringify(DA.he)&&P.T!==T&&P.T.goc===T)return;
  DA.he=h;P.T={...T,speed:T.speed*h.toc,power:T.power*h.luc,reach:T.reach*h.tam,win:T.win*h.chuan,goc:T};P.maxSp=RUN_BASE*RUN_L4*P.T.speed}
 function daO(n){if(!n||P.spReady||drill)return;P.meter=Math.min(5,(P.meter||0)+n);if(P.meter>=5)P.spReady=true;meterUI()}
 function daVao(){
@@ -5621,7 +5621,7 @@ function mpSendGrade(g,aim,alt,h=B.hits){dlog('MPGRADE',g.g,h,IN.k);if(!IN.k)ret
  if(IN.consumed){IN.k=null;IN.consumed=false}
  else if(state==='rally'&&B.last===1){if(P.plan)mpGradeAt(IN.rel);else MPX.gRel=IN.rel}
  padsUI()}}
-{const f=doServe;doServe=(k='giu',aim=0)=>{if(MPX.on&&!MPX.host){if(state==='serve'&&SV()===P&&P.srv)mpSend({t:'sv',k,m:r3(aim)});return}f(k,aim)}}
+{const f=doServe;doServe=(k='giu',aim=0,sg=null)=>{if(window.__cu)sg=null;if(MPX.on&&!MPX.host){if(state==='serve'&&SV()===P&&P.srv)mpSend({t:'sv',k,m:r3(aim)});return}f(k,aim,sg)}}
 {const f=update;update=dt=>{if(MPX.on&&!MPX.host){mpGuestUpdate(dt);return}f(dt);if(MPX.on&&MPX.host){mpHostTick();mpNetUI()}}}
 function mpNetUI(){const el=$('mpNetT');if(!el||el.hidden)return;const r=MP.rtt;const s=r==null?'…':r+' ms';if(el.textContent!==s){el.textContent=s;el.className=r==null?'':r<120?'good':r<250?'mid':'bad'}}
 // thông báo mất kết nối, số đo độ trễ trên bảng điểm
