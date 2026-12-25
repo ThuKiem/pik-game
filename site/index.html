@@ -2183,7 +2183,7 @@ function serveMissWhy(g,k){const M=SMISS[diff];if(!M||!g)return null;const r=SRI
 function sbarUI(){const on=serveTimed()&&state==='serve'&&SV()===P&&!!P.srv&&!P.srv.started&&IN.held&&!paused,el=$('sbar');if(el.hidden===on)el.hidden=!on;if(!on)return;
  const z=SZ[diff]||.08;$('sbz').style.left=((SSW-z)/SPER*100)+'%';$('sbz').style.width=(2*z/SPER*100)+'%';$('sbd').style.left=(((now-IN.t0)%SPER)/SPER*100)+'%'}
 function doServe(k='giu',aim=0,sg=null){const S=SV();if(state!=='serve'||!S.srv||S.srv.started)return;
- if(S.drib){if(!S.drib.pend)S.drib.pend=[k,aim];return}
+ if(S.drib){if(!S.drib.pend)S.drib.pend=[k,aim,sg];return}
  if(!S.srv.planned)S.srv=planServe(S);Object.assign(S.srv,{started:true,t:0,k,aim,g:S===P?sg:null});
  // the whole body serves, not just the arm: legs, hips and torso come from the mocap forehand, timed so its contact frame meets the ball
  {const a=play(S,'forehand',.25);a.time=Math.max(0,data.clips.forehand.hit-S.srv.tc)}if(S===P&&!autoP){hint('');resetIN()}}
@@ -5600,7 +5600,7 @@ function mpSendGrade(g,aim,alt,h=B.hits){dlog('MPGRADE',g.g,h,IN.k);if(!IN.k)ret
  if(IN.consumed){IN.k=null;IN.consumed=false}
  else if(state==='rally'&&B.last===1){if(P.plan)mpGradeAt(IN.rel);else MPX.gRel=IN.rel}
  padsUI()}}
-{const f=doServe;doServe=(k='giu',aim=0)=>{if(MPX.on&&!MPX.host){if(state==='serve'&&SV()===P&&P.srv)mpSend({t:'sv',k,m:r3(aim)});return}f(k,aim)}}
+{const f=doServe;doServe=(k='giu',aim=0,sg=null)=>{if(MPX.on&&!MPX.host){if(state==='serve'&&SV()===P&&P.srv)mpSend({t:'sv',k,m:r3(aim)});return}f(k,aim,sg)}} // sg: nhịp thả ở ô vàng, phải chuyển tiếp thì mức Khó và Pro mới tính Chuẩn hay hỏng
 {const f=update;update=dt=>{if(MPX.on&&!MPX.host){mpGuestUpdate(dt);return}f(dt);if(MPX.on&&MPX.host){mpHostTick();mpNetUI()}}}
 function mpNetUI(){const el=$('mpNetT');if(!el||el.hidden)return;const r=MP.rtt;const s=r==null?'…':r+' ms';if(el.textContent!==s){el.textContent=s;el.className=r==null?'':r<120?'good':r<250?'mid':'bad'}}
 // thông báo mất kết nối, số đo độ trễ trên bảng điểm
