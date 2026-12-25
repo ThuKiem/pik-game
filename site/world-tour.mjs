@@ -268,6 +268,14 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (!run.an.g) { run.an.g = 1; (s.an.gap[run.an.ma] ||= { g: 0, t: 0 }).g++; save(s); }
     return true;
   }
+  // gặp hoặc thắng người ẩn ở Cúp Khó (index.html): dùng chung sổ đã gặp, đã thắng với World Tour, không đụng tới lượt giải nào
+  function wtGhiAn(ma, thang) {
+    if (!Object.hasOwn(an || {}, ma)) return null;
+    const s = load(), x = (s.an.gap[ma] ||= { g: 0, t: 0 });
+    if (thang) x.t++; else x.g++;
+    save(s);
+    return { gap: x.g, thang: x.t };
+  }
   // kết thúc lượt giải: đếm số lần vào tới bán kết sân nhà mà chưa gặp chủ nhà (bảo hiểm lần thứ ba)
   function demCho(s, E, run) {
     const nha = Object.keys(an).find(k => an[k].nha === E.id);
@@ -321,5 +329,5 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     return res;
   }
   const wtGetLastResult = () => load().last;
-  return { key, wtGetSummary, wtGetEvent, wtStartEvent, wtPlayNextMatch, wtGapAn, wtFinishMatch, wtAbandonEvent, wtGetLastResult };
+  return { key, wtGetSummary, wtGetEvent, wtStartEvent, wtPlayNextMatch, wtGapAn, wtGhiAn, wtFinishMatch, wtAbandonEvent, wtGetLastResult };
 }
