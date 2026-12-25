@@ -151,3 +151,17 @@ body #home.sp-home .sp-stage{padding-bottom:calc(calc(3*var(--vh,1vh)) + 24px)}
 .wt-qua em{font:700 13px "Be Vietnam Pro",sans-serif;color:#c5fc42;white-space:nowrap}
 .wt-qua:focus-visible{outline:3px solid #80e6eb;outline-offset:2px}
 @media (orientation:landscape){#over #tourOver>button{align-self:center}}
+
+/* Tạo và vào phòng dùng chung chiều rộng và tỉ lệ chữ. */
+body #mp.sp-sub>.col:has(#mpTabs:not([hidden])){
+ max-width:560px;container-type:inline-size;
+ --mp-size:clamp(14px,3.41cqi,18px)
+}
+#mp #mpTabs:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex-shrink:0}
+#mp #mpTabs:not([hidden]) button{min-width:0;font-size:var(--mp-size);min-height:max(44px,2.94em);padding:2px}
+#mp #mpTabs button small{font-size:max(11px,.7333em)}
+#mp #mpTabs:not([hidden])~#mpBody>.cta{font-size:calc(1.4 * var(--mp-size));min-height:2.95em}
+#mp #mpTabs:not([hidden])~#mpBody>.mpol{font-size:var(--mp-size)}
+#mp .mpol li{text-wrap:balance;padding:.73em 0 .73em 2.67em}
+#mp .mpol li::before{font-size:.94em;width:1.85em;height:1.85em;top:.64em}
+#mp .mpol b{white-space:nowrap}
