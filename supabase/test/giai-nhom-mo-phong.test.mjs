@@ -25,7 +25,7 @@ function taoGiai(fmt, so) {
   const r = rng(HAT + so * 7919 + fmt.length * 104729), n0 = KHOANG[fmt][0] + Math.floor(r() * (KHOANG[fmt][1] - KHOANG[fmt][0] + 1));
   const rnd = n => Math.floor(r() * n), ghe = []; for (let s = 0; ghe.length < n0; s++) if (!s || r() > .15) ghe.push(s); // có ghế trống
   const draw = ghe.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-  const T = { code: 'S' + fmt[0] + so.toString(36).toUpperCase().padStart(4, '0'), cfg: { fmt, to: [11, 15, 21][rnd(3)], max: 16 }, draw, matches: [] };
+  const T = { code: 'S' + fmt[0] + so.toString(36).toUpperCase().padStart(4, '0'), cfg: { fmt, to: [11, 15, 21][rnd(3)], max: 16, ...(fmt !== 'ko' && r() < .5 ? { tb: 'mini' } : {}) }, draw, matches: [] };
   const tyso = () => { const to = T.cfg.to, lo = [0, 5, 9, to - 2, to - 1 + rnd(4)][rnd(5)], hi = lo >= to - 1 ? lo + 2 : to; return rnd(2) ? [hi, lo] : [lo, hi]; }; // ít giá trị để hay hòa điểm
   const dung = r() < .5 ? Infinity : rnd(30); let dem = 0;
   for (;;) {
