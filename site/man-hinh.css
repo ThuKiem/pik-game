@@ -159,8 +159,9 @@ body #mp.sp-sub>.col:has(#mpTabs:not([hidden])){
 }
 #mp #mpTabs:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex-shrink:0}
 #mp #mpTabs:not([hidden]) button{min-width:0;font-size:var(--mp-size);min-height:max(44px,2.94em);padding:2px}
-#mp #mpTabs button small{font-size:.7333em}
+#mp #mpTabs button small{font-size:max(11px,.7333em)}
 #mp #mpTabs:not([hidden])~#mpBody>.cta{font-size:calc(1.4 * var(--mp-size));min-height:2.95em}
 #mp #mpTabs:not([hidden])~#mpBody>.mpol{font-size:var(--mp-size)}
 #mp .mpol li{text-wrap:balance;padding:.73em 0 .73em 2.67em}
 #mp .mpol li::before{font-size:.94em;width:1.85em;height:1.85em;top:.64em}
+#mp .mpol b{white-space:nowrap}
