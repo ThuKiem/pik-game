@@ -165,7 +165,7 @@ export function createTourRewards({ storage, owner = 'guest', chars, now = () =>
     const s = load();
     const progress = Object.fromEntries(CATALOG.map(x => { const [current, target] = prog(s, x.condition); return [x.id, { current: Math.min(current, target), target }]; }));
     const ownedIds = CATALOG.filter(x => s.owned[x.id]).map(x => x.id);
-    return { ownedIds, unseenIds: ownedIds.filter(id => !s.seen.includes(id)), equipped: { ...(chars.includes(char) && s.eq[char] || {}) }, progress, saveOk };
+    return { ownedIds, unseenIds: ownedIds.filter(id => !s.seen.includes(id)), equipped: { ...(chars.includes(char) && s.eq[char] || {}) }, progress, saveOk, champs: s.champs.length, comebacks: s.comebacks.length };
   }
   function wtEquip(char, id) {
     const s = load(), x = CAT.get(id);
