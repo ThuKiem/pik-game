@@ -16,6 +16,8 @@ const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-ci
 // Bộ in tranh lớn: vải là ảnh neon/vai-<mã>.webp (scripts/tu-do/dung-do-mua.py), dùng chung một nhánh số 14. Thêm bộ mới chỉ cần thêm mã và ảnh.
 export const inTranh=['bo-mua-dong','bo-tet','bo-mua-xuan','bo-mua-he','bo-trung-thu','bo-halloween',
  'ao-binh-minh-ho-tay','ao-rong-song-han','ao-dem-pho-hoi','ao-tuyen-viet-nam','ao-ngoc-vinh','ao-tia-chop-tokyo','ao-hoang-hon-paris','ao-nha-vo-dich','ao-phuong-hoang','ao-song-kiem','ao-tam-mien','ao-legend','ao-vo-dich','ao-muc'];
+// Người cao, áo dài thì thấy cả tranh. Áo ngắn của Moon chỉ thấy một phần: 0 giữ phần trên, 1 giữ phần dưới (cùng số với TOUR trong hoa_tiet_mua.py).
+const GIU={'ao-binh-minh-ho-tay':.85,'ao-rong-song-han':.4,'ao-dem-pho-hoi':.85,'ao-tuyen-viet-nam':.55,'ao-ngoc-vinh':1,'ao-tia-chop-tokyo':.2,'ao-hoang-hon-paris':.9,'ao-nha-vo-dich':.55,'ao-phuong-hoang':.5,'ao-song-kiem':.75,'ao-tam-mien':.5,'ao-legend':.75,'ao-vo-dich':.9,'ao-muc':.9,'bo-mua-dong':.7,'bo-tet':.7,'bo-mua-xuan':.35,'bo-mua-he':.55,'bo-trung-thu':.95,'bo-halloween':1};
 for(const id of inTranh)styles.set(id,14);
 const tamVai=new Map();
 function vaiCua(id){
@@ -43,6 +45,9 @@ uniform sampler2D clothMask,printMap,tranhVai;
 uniform vec4 cut;
 uniform float junior,collection;
 uniform vec2 sleeve;
+uniform vec3 vongThan[12];
+uniform vec2 thay;
+varying float vTayAo;
 uniform float adapted;
 varying vec3 bindPoint;
 float band(float x,float width){
@@ -54,6 +59,15 @@ float knitStar(vec2 k,float blur){
  vec2 g=abs(floor(k)); float b=max(g.x,g.y), s=min(g.x,g.y);
  float leaf=step(max(1.,b-4.)-.1,s)*step(s,min(3.,b-1.)+.1)*step(b,7.1);
  return mix(max(leaf,step(b,.1)),.42*step(max(abs(k.x-.5),abs(k.y-.5)),7.5),blur);
+}
+// Vị trí quanh thân theo chiều dài vải: 0 giữa ngực, 1 đường may sườn trái, -1 sườn phải, 2 giữa lưng. vongThan: nửa bề ngang, nửa bề dày, tâm trước sau ở 12 độ cao.
+float quanhThan(vec3 p){
+ float k=clamp((p.y-cut.z)/(cut.y-cut.z),0.,1.)*10.999; int i=int(k); vec3 v=mix(vongThan[i],vongThan[min(i+1,11)],fract(k));
+ float g=atan(p.x/v.x,(p.z-v.z)/v.y), q=(v.x*v.x-v.y*v.y)/(4.*(v.x*v.x+v.y*v.y));
+ return (g+q*sin(2.*g))/1.5707963;
+}
+vec3 vaiTai(float s,float y,vec2 dx,vec2 dy){ // thân sau dùng lại tranh thân trước, xoay đúng chiều nhìn từ sau lưng
+ float u=abs(s)<1.?s:s-2.*sign(s); u=mix(u,sin(u*1.5707963),.5); return textureGrad(tranhVai,vec2((.5+.5*clamp(u,-.995,.995))*.941176,y),dx,dy).rgb;
 }
 vec3 kit(vec3 base, vec2 uv){
  vec2 coverage=texture2D(clothMask,uv).rg;
@@ -148,12 +162,16 @@ vec3 kit(vec3 base, vec2 uv){
      bottom=mix(bottom,vec3(.275,.847,.522),band(h-.18-.09*side,.047));
      bottom=mix(bottom,ink,smoothstep(.80,.85,h));
    }else if(collection>13.5){
-     // Large artwork projected flat from the front; the back continues it through the side seams.
+     // Tranh lớn in từ đường may sườn này sang sườn kia, cuốn theo vòng thân nên không giãn hình ở hông (scripts/tu-do/dung-do-mua.py, vai_3d).
      trim=vec3(0.); ink=trim;
-     float tall=clamp((cut.y-cut.x)/.27,.62,1.), y=.5+(abs(t)-.5)*tall; // cropped tops keep the middle of the picture; long hems fold back
-     vec2 onTop=vec2(.5+clamp(u/5.6,-.498,.498),1.-(1.-clamp(y,.004,.996))*.572917);
-     vec2 onLeg=vec2(.5+clamp(p.x/mix(.098,.113,junior)/(1.+.10*(1.-h))/2.24,-.498,.498),clamp(h,.006,.994)*.427083);
-     top=texture2D(tranhVai,onTop).rgb; bottom=texture2D(tranhVai,onLeg).rgb;
+     float s=quanhThan(p), dx=dFdx(s), dy=dFdy(s); dx-=4.*floor(dx/4.+.5); dy-=4.*floor(dy/4.+.5);
+     float ya=.354839+.645161*clamp(thay.y+abs(t)*thay.x,.004,.996), yq=.354839*clamp(h,.006,.994), ta=.645161*thay.x/(cut.y-cut.x), tq=.354839/(cut.w-cut.z);
+     vec2 px=vec2(dx*.470588,dFdx(p.y)), py=vec2(dy*.470588,dFdy(p.y));
+     top=vaiTai(s,ya,vec2(px.x,px.y*ta),vec2(py.x,py.y*ta)); bottom=vaiTai(s,yq,vec2(px.x,px.y*tq),vec2(py.x,py.y*tq));
+     vec3 tay=texture2D(tranhVai,vec2(.972,ya)).rgb; float laTay=smoothstep(.42,.58,vTayAo);
+     float suon=band(abs(s)-1.,.010); top*=1.-.22*suon; bottom*=1.-.18*suon; // đường may sườn
+     top=mix(top,tay,laTay);
+     top*=1.-.20*max((1.-laTay)*band(t-.045,.0035),junior*laTay*band(cuff-.0085,.0011)); // đường may gấu áo, gấu tay
      top=mix(bottom,top,smoothstep(-.03,-.022,t)); // the vest's cloth runs on under the skirt: colour it as skirt
    }else if(collection>12.5){
      // New Year: midnight cloth, glitter falling from the shoulders, gold binding.
@@ -230,22 +248,35 @@ export function bindHeight(c){
  for(const m of c.meshes){m.geometry.computeBoundingBox();height=Math.max(height,m.geometry.boundingBox.max.y);}
  return height;
 }
+// Đo vòng thân ở 12 độ cao từ gấu quần lên cổ áo (bỏ cánh tay), và ghi cho từng điểm lưới nó thuộc tay áo bao nhiêu phần.
+export function doThan(body,height,cut){
+ const g=body.geometry,P=g.attributes.position,S=g.attributes.skinIndex,W=g.attributes.skinWeight,ten=body.skeleton.bones.map(b=>/(Arm|Hand)/.test(b.name)&&!/Shoulder/.test(b.name)),tay=new Float32Array(P.count);
+ for(let i=0;i<P.count;i++)for(let k=0;k<4;k++)if(ten[S.getComponent(i,k)])tay[i]+=W.getComponent(i,k);
+ if(!g.attributes.tayAo)g.setAttribute('tayAo',new T.BufferAttribute(tay,1));
+ const [,y1,y0]=cut,v=[],n=12;
+ for(let j=0;j<n;j++){const y=y0+(y1-y0)*j/(n-1);let a=[9,-9,9,-9];for(let r=.012;a[0]>8||a[1]-a[0]<.05;r+=.008){if(r>.06)break;for(let i=0;i<P.count;i++){if(tay[i]>.35||Math.abs(P.getY(i)/height-y)>r)continue;const x=P.getX(i)/height,z=P.getZ(i)/height;a=[Math.min(a[0],x),Math.max(a[1],x),Math.min(a[2],z),Math.max(a[3],z)]}}
+  v.push(a[0]>8?null:[Math.max(-a[0],a[1]),(a[3]-a[2])/2,(a[3]+a[2])/2])}
+ for(let j=0;j<n;j++)v[j]??=v[j-1]||v.find(Boolean)||[.09,.06,0];
+ return v.map((x,j)=>{const a=v[Math.max(0,j-1)],b=v[Math.min(n-1,j+1)];return new T.Vector3(...x.map((q,k)=>(a[k]+2*q+b[k])/4))});
+}
 function materialFor(c,body){
  const key=c.key, source=[].concat(body.userData.toon)[0];
  const mat=source.clone(), {mask,logo}=inputs[key];
  const height=bindHeight(c);
- const collection={value:0},tranhVai={value:logo};
- uniforms.set(mat,{collection,tranhVai});
+ const collection={value:0},tranhVai={value:logo},cut=fits[key].cut,vong=doThan(body,height,cut),giua=vong[Math.min(11,Math.round(((cut[0]+cut[1])/2-cut[2])/(cut[1]-cut[2])*11))];
+ // phần chiều cao của tranh nhìn thấy trên áo, để hình không bị kéo: áo càng ngắn so với vòng thân thì thấy càng ít
+ const thay={value:new T.Vector2(1,0)},phan=Math.min(1,Math.max(.62,(cut[1]-cut[0])/(Math.PI*Math.sqrt((giua.x**2+giua.y**2)/2))*.66));
+ uniforms.set(mat,{collection,tranhVai,thay,phan});
  const setup=mat.onBeforeCompile.bind(mat);
- mat.customProgramCacheKey=()=> 'pik-neon-v2-'+key;
+ mat.customProgramCacheKey=()=> 'pik-neon-v3-'+key;
  mat.onBeforeCompile=shader=>{
    setup(shader);
    Object.assign(shader.uniforms,{
-    collection,tranhVai,printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
+    collection,tranhVai,thay,vongThan:{value:vong},printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
     adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},bindHeight:{value:height}
    });
-   shader.vertexShader='uniform float bindHeight; varying vec3 bindPoint;\n'+shader.vertexShader.replace(
-    '#include <begin_vertex>','#include <begin_vertex>\n bindPoint=position/bindHeight;');
+   shader.vertexShader='uniform float bindHeight; varying vec3 bindPoint; attribute float tayAo; varying float vTayAo;\n'+shader.vertexShader.replace(
+    '#include <begin_vertex>','#include <begin_vertex>\n bindPoint=position/bindHeight; vTayAo=tayAo;');
    shader.fragmentShader=shader.fragmentShader.replace('void main() {',pattern+'\nvoid main() {')
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,smoothstep(.1,.6,dot(texture2D(clothMask,vMapUv).rg,vec2(1.)))));')
     .replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=kit(diffuseColor.rgb,vMapUv);');
@@ -276,7 +307,7 @@ export function neon(c,on,id='bo-neon-dem'){
  if(on&&!cache.has(c))cache.set(c,materialFor(c,body));
  const mat=cache.get(c);
  if(on){
-   const bien=uniforms.get(mat);bien.collection.value=styles.get(id);if(inTranh.includes(id))bien.tranhVai.value=vaiCua(id);
+   const bien=uniforms.get(mat);bien.collection.value=styles.get(id);if(inTranh.includes(id)){bien.tranhVai.value=vaiCua(id);bien.thay.value.set(bien.phan,(1-bien.phan)*(1-(GIU[id]??.6)))}
    mat.map=c.look8?.mp || [].concat(body.userData.toon)[0].map;
    body.material=Array.isArray(body.userData.toon)?[mat,...body.userData.toon.slice(1)]:mat;
  }else if([].concat(body.material)[0]===mat)body.material=body.userData.toon;
