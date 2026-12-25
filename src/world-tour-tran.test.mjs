@@ -64,13 +64,15 @@ test('WT6-4 nhân vật: bốn người khác nhau, tự thay khi trùng hoặc 
   assert.equal(new Set(Object.values(p)).size, 4); assert.equal(p.mate, 'su');
 });
 
-test('WT6-5 độ khó theo vòng giống Cúp; Khó/Pro chỉ nới 35%', () => {
-  const D0 = { err: 0.1, react: 0.2, sp: 1, iq: 1, read: 0.9 }, R = { err: 1.05, react: 1.05, sp: 1, lv: 0.9 };
-  const e = tourDiff(D0, R, false), h = tourDiff(D0, R, true);
+test('WT6-5 độ khó theo vòng (Trung 25/12): vòng đầu nhẹ hơn, chung kết đúng sức; mức Dễ giữ cách cũ', () => {
+  const D0 = { err: 0, missEasy: 0.01, missForced: 0.2, react: 0.05, sp: 1.18, iq: 1.3, read: 0.97 };
+  const dau = tourDiff(D0, { err: 1.4, react: 1.25, sp: 0.96, lv: 0.75 }), cuoi = tourDiff(D0, { err: 0.8, react: 0.85, sp: 1.04, lv: 1.1 });
+  assert.ok(dau.missEasy > D0.missEasy && dau.missForced > D0.missForced && dau.react > D0.react && dau.sp < D0.sp && dau.iq < D0.iq);
+  assert.deepEqual(cuoi, D0);
+  const E0 = { err: 0.1, react: 0.2, sp: 1, iq: 1, read: 0.9 }, e = tourDiff(E0, { err: 1.05, react: 1.05, sp: 1, lv: 0.9 });
   assert.ok(Math.abs(e.err - 0.105) < 1e-9 && Math.abs(e.iq - 0.9) < 1e-9);
-  assert.ok(Math.abs(h.err - 0.1 * 1.0175) < 1e-9 && Math.abs(h.iq - 0.965) < 1e-9);
-  assert.ok(tourDiff({ ...D0, read: 0.97 }, { lv: 1.1 }, false).read <= 0.98);
-  assert.deepEqual(tourDiff(D0, null, false), { err: 0.1, react: 0.2, sp: 1, iq: 1, read: 0.9 });
+  assert.ok(tourDiff({ ...E0, read: 0.97 }, { lv: 1.1 }).read <= 0.98);
+  assert.deepEqual(tourDiff(E0, null), E0);
 });
 
 test('WT6-6 đi trọn mùa qua cầu: 4600 điểm, đủ 8 cúp, quà không trùng', () => {
