@@ -216,3 +216,4 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - QA chạy 175 lượt, phát hiện nút sảnh bị che ở 568×320. Đã sửa và chạy lại 21 lượt cho sảnh, Sự nghiệp và sau trận, không có lỗi mới. Thêm Sự nghiệp vào scripts/qa/chup.mjs.
 - Kiểm với giảm chuyển động ở 320×568, 360×740, 390×844, 412×915, 740×360, 844×390, 768×1024, 1366×768. Đã thử khách lên bậc 2 sau chiến thắng thứ ba, người cũ lên thẳng bậc 4, chọn khung và mở World Tour. Chưa thử điện thoại thật.
 - Danh hiệu theo bậc hiện tại. Bậc 7 vẫn khóa. Chưa có giao diện Bộ sưu tập, ghim thẻ hay danh hiệu kiêm. Không có SQL, không thay đổi Sao.
+- Nhập main `9db42f5` (#283 sửa kính Lan) vào nhánh Đợt 2, giữ v.285 và sinh lại danh mục 601 tệp.
