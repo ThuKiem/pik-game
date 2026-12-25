@@ -1,16 +1,14 @@
 // World Tour · nối trận (WT6). Cầu giữa trận 3D trong index.html với lõi WT1 (world-tour.mjs) và phần thưởng WT3 (world-tour-rewards.mjs).
 // Không chạm DOM. index.html gọi begin() trước trận, track() sau mỗi điểm, finish() khi hết trận.
 // Mở công khai (WT_PUBLIC=true, Trung duyệt 19/12): nút sảnh sáng khi giao diện Tour (#139) đăng ký qua window.__pik.wt.ui.
+import { rampLevel } from './shared/pik-shared.js';
 import { createWorldTour } from './world-tour.mjs';
 import { createTourRewards, CATALOG } from './world-tour-rewards.mjs';
 
 const NAME = Object.fromEntries(CATALOG.map(x => [x.id, x.name]));
 
-// độ khó của máy theo vòng, giống Cúp: ramp nhân vào chỉ số gốc; giải Khó, Pro chỉ nới 35% so với giải dễ hơn (Trung 19/12)
-export function tourDiff(D0, ramp, hard) {
-  const k = hard ? 0.35 : 1, m = x => 1 + ((Number.isFinite(x) ? x : 1) - 1) * k, R = ramp || {};
-  return { err: D0.err * m(R.err), react: D0.react * m(R.react), sp: D0.sp * m(R.sp), iq: D0.iq * m(R.lv), read: Math.min(0.98, D0.read * m(R.lv)) };
-}
+// độ khó của máy theo vòng, cùng công thức với Cúp (rampLevel): vòng đầu nhẹ hơn, chung kết đúng sức của mức
+export const tourDiff = (D0, ramp) => rampLevel(D0, ramp);
 
 // nhân vật cho trận: me, mate (đôi), ai, ai2 (đôi) đều khác nhau; thiếu thì lấy nhân vật còn trống
 export function tourPick(m, chars) {
