@@ -17,7 +17,7 @@ Phần còn lại của đợt 4 trong kế hoạch vật phẩm đặc biệt (
 - Ai đã vô địch đủ 8 giải, đã thắng ngược 5 trận hay đã tốt nghiệp thì có vợt ngay. Ba Mươi Ngày và Trắng Lưới tính từ ngày mở.
 - Vừa đạt thì màn kết quả báo một lần.
 - Cầm vợt có Dấu ấn thì thanh dưới nhân vật nói Dấu ấn làm gì. Cầm LEGEND mà đang có thêm vợt đặc biệt khác thì hiện ô **Chọn Dấu ấn**, để trống thì dùng Quen sân.
-- Trong trận, nhãn nhỏ dưới thanh Hứng khởi hiện khi Dấu ấn đang bật. Nhãn không che bóng hay dòng nhắc giao bóng, ẩn ngay khi trận ngã ngũ để khỏi đè chữ báo thắng thua, máy bật giảm chuyển động thì nhãn đứng yên.
+- Trong trận, nhãn nhỏ hiện khi Dấu ấn đang bật: màn dọc nằm dưới thanh Hứng khởi, màn ngang nằm bên trái bảng điểm. Nhãn không che bóng hay dòng nhắc giao bóng, ẩn ngay khi trận ngã ngũ để khỏi đè chữ báo thắng thua, máy bật giảm chuyển động thì nhãn đứng yên.
 - Không bán, không thuê, không hết hạn, không bày ở Cửa hàng.
 
 ## Hiệu ứng trong trận
