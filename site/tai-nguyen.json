@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 81937062,
+ "byte": 81936552,
  "so_tep": 1035,
- "bam_ds": "65a88565c370fce1",
+ "bam_ds": "7dcb664d2a4f1468",
  "tep": [
   ["am-thanh.mjs",26124,"3a1a28b3394f1b10"],
   ["avatar-art.js",852814,"def42ec624276236"],
@@ -807,7 +807,7 @@
   ["items/o/mu-basic-minh.webp",13622,"b6f7a97c448d8df5"],
   ["items/o/mu-basic-moon.webp",11214,"a318556d0a31a1a0"],
   ["items/o/mu-basic-mrpick.webp",12376,"120a0fb9384f95f8"],
-  ["items/o/mu-basic-su.webp",15354,"3460ed81621c8d1b"],
+  ["items/o/mu-basic-su.webp",14844,"0bd7e4307b181512"],
   ["items/o/mu-basic-truu.webp",13190,"4326a52c011a76a0"],
   ["items/o/mu-basic.webp",13190,"4326a52c011a76a0"],
   ["items/o/mu-hoang-hon.webp",11286,"aaef093033d02c56"],
