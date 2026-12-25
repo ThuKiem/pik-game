@@ -18,15 +18,15 @@ Mỗi lỗi có bài kiểm chạy đỏ trên bản cũ và xanh trên bản m�
 
 Về lỗi 4: đọc mã và chạy thử không thấy sân bị lưu sai lâu dài, vì cài đặt được trả lại ngay sau lệnh vào trận. Phần sửa bỏ hẳn việc mượn cài đặt để về sau không phát sinh.
 
-## SQL, chưa chạy trên Supabase thật
+## SQL, đã chạy trên Supabase thật ngày 25/12/2026
 
-Lỗi 3 cần thay một hàm trên máy chủ. `supabase/giai-nhom-dot-0.sql` chỉ thay `gt_start`, không đổi bảng, không đụng dữ liệu, chạy lại được. **Gộp PR không tự chạy tệp này.** Sau khi Trung duyệt riêng thì dán vào Supabase > SQL Editor và chạy một lần. Trang web và SQL lên trước hay sau đều được; khi chưa chạy SQL, lỗi 3 vẫn còn như hiện nay.
+Lỗi 3 cần thay một hàm trên máy chủ. `supabase/giai-nhom-dot-0.sql` chỉ thay `gt_start`, không đổi bảng, không đụng dữ liệu, chạy lại được. Trung duyệt ("Chạy tệp SQL"), đã chạy và đối chiếu: thân hàm trên máy chủ khớp tệp. Không chạy lại sau khi đã chạy tệp Đợt 1.
 
 Quay lui: chạy lại phần `gt_start` trong `supabase/giai-nhom.sql` ở commit `66cdd7c`.
 
-## Đã tái hiện, để Đợt 1
+## Đã tái hiện, sửa ở Đợt 1
 
-Ba bài kiểm đánh dấu `todo` giữ lại cách tái hiện, không tính là lỗi của bộ kiểm.
+Xem `docs/giai-dau-2-dot-1.md`. Ba bài kiểm `todo` cũ nay là bài kiểm thường.
 
 - Máy chủ tin `p_champ` do máy khách gửi: một người chơi có thể tự nhận vô địch khi giải chưa xong.
 - Chủ giải sửa tỷ số vòng trước, người vào vòng sau đổi, nhưng kết quả cũ của vòng sau bị gán cho cặp mới.
@@ -45,10 +45,11 @@ So với bản cũ: đặt `GD_GOC` là đường dẫn `site/index.html` cũ, `
 
 ## Chưa thử
 
-Điện thoại thật, trận hai máy thật qua mạng, và tệp SQL trên dự án Supabase của game.
+Điện thoại thật và trận hai máy thật qua mạng.
 
 ## Nhật ký
 
 | Ngày | Việc | Tiếp theo |
 |---|---|---|
 | 24/12/2026 | Sửa 7 lỗi, thêm 10 bài kiểm máy khách, 9 bài kiểm SQL và 3 bài `todo` | Trung duyệt gộp; duyệt riêng việc chạy SQL; sau đó Đợt 1 |
+| 25/12/2026 | Trung duyệt gộp PR #268 và duyệt chạy SQL; đã làm cả hai | Đợt 1 |
