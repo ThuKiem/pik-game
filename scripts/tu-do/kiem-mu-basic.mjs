@@ -20,7 +20,7 @@ try {
     await p.locator('#lkTabs button', { hasText: 'Vật phẩm' }).click(); await p.waitForTimeout(500); await p.locator('[data-kit=basic]').click(); await p.waitForTimeout(700);
     assert.equal(await p.locator('[data-kit=basic]').getAttribute('aria-pressed'), 'true'); assert.equal(await p.locator('#locker .lk-hero .lk-o img').count(), 8, 'chưa đủ tám ô');
     if (out) await p.screenshot({ path: `${out}/bo-${me}-${size[0]}.png` });
-    await the().click(); await p.waitForTimeout(500); assert.equal((await eq()).mu, null); await the().click(); await p.waitForTimeout(500); assert.equal((await eq()).mu, 'mu-basic');
+    await o('mu').click(); await p.waitForTimeout(600); await the().click(); await p.waitForTimeout(500); assert.equal((await eq()).mu, null); await the().click(); await p.waitForTimeout(500); assert.equal((await eq()).mu, 'mu-basic');
     assert.deepEqual(t.errs, []);
     // Tải lại vẫn nhớ, vào trận đội đúng mũ
     if (size[0] !== 780) {

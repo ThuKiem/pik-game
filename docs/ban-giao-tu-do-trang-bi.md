@@ -188,3 +188,12 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kiểm: `kiem-mu-basic.mjs` (tủ đồ, tám ô, khách, vào trận) và `kiem-hien-mu-tran.mjs` (tích Hiện mũ trong trận). Các mục không đạt còn lại ở `kiem-giao-dien`, `kiem-bo-vo-dich`, `kiem-kich-dup-the` giống hệt trên `main` sau #305 (đổi nhãn Áo thành Trang phục, đổi câu chỉ số).
 - Hàng Hiện mũ, Hiện kính dưới nhân vật chỉ có ô tích và chữ: không khung nút, không dòng "Đang mặc…" (Trung 25/12/2026). Câu trạng thái chỉ còn cho trình đọc màn hình.
 - Thẻ World Tour: lối sang World Tour ở thanh dưới nhân vật chỉ là chữ màu vàng cam, không nền; vùng chạm vẫn 44 px. Ô lọc loại ở cả ba thẻ ghi **Tất cả** (trước là Chọn loại). Cửa hàng vẫn ghi Chọn loại.
+
+## Chia món theo thẻ và ô đang mang (Trung 25/12/2026)
+
+- **Trang phục:** quần áo, giày, mũ (thẻ này vẫn chứa hiệu ứng, động tác, sticker). **Vật phẩm:** vợt, bóng, vệt bóng, băng tay (cả băng cẳng tay), vớ, kính.
+- Cùng một cách chia ở Tủ đồ (`LOAI_TP` trong `site/index.html`, `O_VAT_PHAM` trong `wardrobe-ui.mjs`), ô bên nhân vật, Cửa hàng (`tabOf`, `tabMon`; mục Trang bị đổi tên thành Vật phẩm) và bộ lọc quà World Tour (`nhomTheo` trong `do-tour.mjs`). Món vô địch hiện cả ở Bộ vô địch lẫn thẻ của nó.
+- **New** trộn mọi loại, món của New không lặp ở mục khác. Vệt bóng trong Cửa hàng vẫn ở Hiệu ứng.
+- Giày và mũ vốn có hay thuê (ITEMS) vào lưới Trang phục qua `ctx.coSan`; tháo món ngoại hình cùng ô thì món này hiện lại.
+- Tám ô: trái là Trang phục, Vợt, Bóng, Kính; phải là Mũ, Băng tay, Vớ, Giày. Ô trống có dấu cộng và tên. Ô đang mang không có chữ, hình chiếm trọn khung, nền kính trong suốt chung cho cả tám ô (không đổi màu theo món). Thẻ món trong lưới giữ nền cũ.
+- Kiểm: `kiem-chia-the.mjs`, `kiem-o-trang-bi.mjs`.

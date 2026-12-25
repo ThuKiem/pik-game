@@ -98,7 +98,8 @@ export function fillSlots(hero, list) {
     const b = btn('', bam, [o.art ? '' : 'trong', o.xem && 'trying', o.chon && 'chon'].filter(Boolean).join(' '));
     b.dataset.f = 'o-' + o.f; b.title = o.mon ? o.ten + ': ' + o.mon : o.ten; b.setAttribute('aria-label', o.ten + ': ' + (o.mon || 'chưa chọn') + (o.thao ? ', kích đúp để tháo' : ''));
     if (o.thao) { b.title += ' (kích đúp để tháo)'; b.onkeydown = e => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); o.thao(); } }; }
-    b.append(o.art || mk('span', 'wd-art cong'), mk('span', 'ten', o.ten)); return b;
+    // Ô trống mới có dấu cộng và chữ. Đang mang thì món đồ chiếm trọn ô, mọi ô chung một màu nền (Trung 25/12/2026).
+    b.append(...o.art ? [o.art] : [mk('span', 'wd-art cong'), mk('span', 'ten', o.ten)]); return b;
   };
   const giu = hero.contains(document.activeElement) && document.activeElement.dataset.f;
   [...cot].forEach((c, i) => c.replaceChildren(...list.slice(i * 4, i * 4 + 4).map(nut)));
