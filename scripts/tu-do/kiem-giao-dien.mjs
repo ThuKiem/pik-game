@@ -146,8 +146,9 @@ async function trangBi() {
     R.check(`${n}: vợt có chỉ số, đủ thuê 7 ngày, 30 ngày, mua đứt và thử trên nhân vật`, (await f.locator('#info').innerText()).includes('Lực +1% · Khoảng Chuẩn +1%') && await f.locator('.terms button').count() === 3 && await f.locator('#fitArt').isVisible(), await f.locator('#info').innerText());
     await the('vot-carbon').click(); R.check(`${n}: món vốn có cũng thuê 7 ngày, 30 ngày, mua đứt`, (await f.locator('.terms button').allInnerTexts()).map(t => t.replace(/\D/g, '')).join() === '7250,30700,2100', await f.locator('.terms button').allInnerTexts());
     await the('vot-vang').click(); R.check(`${n}: Vợt vàng chỉ nhận từ thành tích`, !await f.locator('.terms').isVisible() && await f.locator('#buyBtn').isDisabled() && (await f.locator('#buyBtn').innerText()).includes('Vô địch'));
-    const nut = await f.locator('body').evaluate(() => { const a = document.querySelector('.shop-actions').getBoundingClientRect(), b = document.querySelector('#buyBtn').getBoundingClientRect(); return [b.left - a.left, a.right - b.right].map(Math.round); });
-    R.check(`${n}: nút của món thành tích trải đều hai bên khung`, Math.abs(nut[0] - nut[1]) <= 1 && nut[0] < 16, nut);
+    const nut = await f.locator('body').evaluate(() => { const a = document.querySelector('.shop-actions').getBoundingClientRect(), b = document.querySelector('#buyBtn').getBoundingClientRect(); return [b.left - a.left, a.right - b.right, a.width].map(Math.round); });
+    const doc = size[0] < size[1] && size[0] < 900;
+    R.check(`${n}: nút của món thành tích đúng vị trí`, doc ? (nut[0] > nut[2] / 2 && nut[1] <= 16) : (Math.abs(nut[0] - nut[1]) <= 1 && nut[0] < 16), nut);
     // Thuê vợt đang giảm giá.
     const mua = async ten => { await f.locator('#buyBtn').click(); await f.locator('#confirmYes').click(); await f.locator('#status', { hasText: ten }).waitFor(); };
     let vi = me.stars; await the(giam).click(); await f.locator('.terms button').nth(0).click();
