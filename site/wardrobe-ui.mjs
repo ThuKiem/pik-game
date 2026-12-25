@@ -51,7 +51,7 @@ export function renderWardrobe(panel, ctx) {
     const basic = !on.bo && !customColors && !ctx.aoTrong?.();
     drawBar(on, saved, basic);
     // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
-    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, (on[k] || (k==='bo' && basic)) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
+    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, (on[k] || (k==='bo' && basic) || (k==='mu' && ctx.mu?.goc?.on())) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
     const state = pickBox('state', 'Lọc theo trạng thái', STATES.map(([k, n]) => [k, k === 'all' ? 'Trạng thái' : n]), view.state, k => { view.state = k; msg = ''; draw('state'); });
 
     const sets = mk('div', 'wd-row wd-sets'), list = w.sets(key);
@@ -81,6 +81,15 @@ export function renderWardrobe(panel, ctx) {
         }
       }));
     }
+    // Mũ Basic cũng có sẵn, nằm dưới mũ của Cửa hàng hay World Tour: tháo mũ kia ra thì mũ này hiện lại.
+    const goc = ctx.mu?.goc, mangGoc = !!goc && !on.mu && goc.on();
+    if (goc && ['all', 'mu'].includes(view.slot) && matches(view.state, { allowed: true, label: 'Vĩnh viễn' }, mangGoc)) grid.append(card({
+      f: 'i-mu-basic', id: 'mu-basic', name: goc.ten, art: itemArt(goc.art), cls: mangGoc ? 'on' : '', thuong: 'Mặc định', state: mangGoc ? '✓ Đang dùng' : 'Có sẵn',
+      onclick: () => {
+        if (!ctx.active() || on.mu && !w.put(key, 'mu', null)) return;
+        goc.dat(!mangGoc); if (!mangGoc && !ctx.mu.on()) ctx.mu.doi();
+        msg = (mangGoc ? 'Đã tháo ' : 'Đã mặc ') + goc.ten + '.'; bad = false; mauCu = null; draw('i-mu-basic'); ctx.changed?.();
+      } }));
     for (const { id } of items) {
       const name = names.get(id);
       const slot = slotOf(id), st = w.status(id), kind = kindOf(st), worn = on[slot] === id;
@@ -94,9 +103,9 @@ export function renderWardrobe(panel, ctx) {
         } });
       grid.append(b);
     }
-    if (!grid.children.length) { const e = mk('div', 'wd-empty', view.slot === 'mu' && !wearables.some(i => slotOf(i.id) === 'mu' && w.status(i.id).allowed) ? 'Chưa có mũ. Mũ là quà vô địch World Tour. ' : 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
+    if (!grid.children.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
     gridKeys(grid); gridKeys(sets);
-    const mu = on.mu && ctx.mu && ['all', 'mu'].includes(view.slot) ? [tichMu({ on: ctx.mu.on, doi: () => { ctx.mu.doi(); msg = ''; bad = false; draw('hien-mu'); } })] : [];
+    const mu = (on.mu || mangGoc) && ctx.mu && ['all', 'mu'].includes(view.slot) ? [tichMu({ on: ctx.mu.on, doi: () => { ctx.mu.doi(); msg = ''; bad = false; draw('hien-mu'); } })] : [];
     panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, ...mu, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
     if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)?0:top;

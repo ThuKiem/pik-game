@@ -176,3 +176,12 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Thanh Hứng khởi trong trận còn 56% bề ngang cánh điểm, cùng nền, góc vát và góc bo với cánh, mảnh hơn (16 thay vì 19 đơn vị), viền cam nhạt có ánh sáng chạy qua (đứng yên khi máy bật giảm chuyển động). Đủ 5 ô thì phập phồng và tỏa sáng cam.
 - Cài đặt > Camera và hiển thị có công tắc "Tên phím trên nút" (`prefs.phim`, mặc định bật), chỉ hiện trên máy có chuột. Tắt thì ẩn nhãn phím và chữ W A S D, phím vẫn dùng được.
 - Kiểm: `node scripts/tu-do/kiem-kich-dup-the.mjs`, `node scripts/kiem-ten-phim.mjs`.
+
+## Mũ Basic (25/12/2026)
+
+- Ai cũng có sẵn, kể cả khách, để bộ Basic đủ tám ô. Mỗi nhân vật một màu theo áo Basic của mình, thêu quả bóng pickleball. Hân là **Nơ Basic**, Lynh là **Băng đô Basic**, còn lại là **Mũ Basic**. Không dùng vải trắng hay gần trắng.
+- Lynh: hình món đồ là băng đô, khi đeo thì băng lẩn trong tóc như mũ World Tour (Trung chốt 25/12/2026), không đeo ngoài tóc.
+- Không tự đội. Bấm món để đội; nút **Bộ Basic** mặc đủ tám món. Có mũ World Tour thì mũ đó được ưu tiên.
+- Bỏ tích **Hiện mũ** thì trong trận cũng không đội mũ nào: nhân vật về hình mặc định, Moon, Lan, Minh hiện lại mũ gốc có sẵn. Chỉ số không đổi.
+- Màu: `BASIC` trong `site/portrait-mu.mjs`; mã `mu-basic` đổi thành `mu-basic-<nhân vật>` qua `maMu`. Dựng lại hình ô: `node scripts/tu-do/dung-mu-basic.mjs`.
+- Kiểm: `kiem-mu-basic.mjs` (tủ đồ, tám ô, khách, vào trận) và `kiem-hien-mu-tran.mjs` (tích Hiện mũ trong trận). `kiem-giao-dien.mjs` còn 7 mục không đạt đã có từ trước trên `main`, không do thay đổi này.

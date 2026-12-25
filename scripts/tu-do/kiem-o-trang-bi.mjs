@@ -31,7 +31,7 @@ try {
     assert.equal(await page.locator('[data-f=loai8]').inputValue(), 'vot');
     await hero.locator('[data-f=o-mu]').click();
     assert.equal(await page.locator('.wd [data-f=slot]').inputValue(), 'mu');
-    assert.match(await page.locator('.wd-empty').innerText(), /Chưa có mũ/);
+    assert.equal(await page.locator('.wd-grid [data-id=mu-basic]').count(), 1); // ai cũng có sẵn Mũ Basic
     console.log(width, height, 'OK');
   }
   await page.setViewportSize({width:390,height:844});
@@ -44,7 +44,7 @@ try {
   assert.equal(await basic.getAttribute('aria-pressed'),'true');
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
-  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
+  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Mũ Basic','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
   // Ô Áo hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
   const oAo=hero.locator('[data-f=o-ao]');
   assert.match(await oAo.getAttribute('title'),/^Áo: Bộ Basic/);

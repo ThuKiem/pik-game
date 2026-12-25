@@ -63,7 +63,7 @@ async function chucNang() {
   // Giữ bộ lọc khi sang Tủ đồ rồi quay lại
   await f.locator('#kindSel').selectOption('Giày'); await f.locator('[data-id=giay-may-trang]').click(); await openLocker(page, f);
   await page.locator('.wd [data-f=slot]').selectOption('all');
-  R.check('Ngoại hình có bộ mặc định, ba món vĩnh viễn và một món thuê', await page.locator('.wd-grid button[data-id]').count() === 5,[errs,await page.locator('.wd-grid').innerText()]);
+  R.check('Ngoại hình có bộ và mũ mặc định, ba món vĩnh viễn và một món thuê', await page.locator('.wd-grid button[data-id]').count() === 6,[errs,await page.locator('.wd-grid').innerText()]);
   await page.locator('#lkToShop').click(); f = page.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor();
   R.check('quay lại Cửa hàng còn nguyên bộ lọc', await f.locator('#kindSel').inputValue() === 'Giày');
   await openLocker(page, f);
