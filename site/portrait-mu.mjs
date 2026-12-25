@@ -25,7 +25,7 @@ export const HINH = {
  kens: [93, 54, 97, 1, 4],
  minh: [70, 35, 78, 3, 4],
  su: [172, 52, 134, 1, 7],
- lan: [82, 39, 66, 2, 3],
+ lan: [80, 32.5, 47, 1, 2],
  mrpick: [73, 38, 92, 0, 5],
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -42,21 +42,33 @@ export function nhuomVai(goc, mat, id) {
   }
   g.putImageData(P, 0, 0); k.getContext('2d').putImageData(che, 0, 0); return { o, che: k, M };
 }
+// Hình trên mũ, uốn theo vòm, cắt trong vùng vải che.
+function veHinh(g, key, hinh, che, w, h) {
+  for (const [cx, cy, rong, nghieng, vong] of Array.isArray(HINH[key][0]) ? HINH[key] : [HINH[key]]) {
+    const l = document.createElement('canvas'), q = l.getContext('2d'), cao = rong * hinh.naturalHeight / hinh.naturalWidth, N = Math.ceil(rong * 2), a = nghieng * Math.PI / 180;
+    l.width = w; l.height = h; q.imageSmoothingQuality = 'high'; q.translate(cx, cy); q.rotate(a);
+    // từng dải dọc hẹp, hai đầu võng xuống
+    for (let i = 0; i < N; i++) { const u = (i + .5) / N * 2 - 1; q.drawImage(hinh, i / N * hinh.naturalWidth, 0, hinh.naturalWidth / N, hinh.naturalHeight, -rong / 2 + i * rong / N, -cao / 2 + vong * (u * u - .4), rong / N + .35, cao); }
+    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-in'; q.drawImage(che, 0, 0);
+    g.drawImage(l, 0, 0);
+  }
+}
 /** Vẽ mũ lên tranh. goc: mảnh mũ trơn, mat: mặt nạ (đỏ vải, lục viền, lam chỗ xoá), hinh: hình trên mũ. */
 export function veMu(c, key, id, goc, mat, hinh) {
   const [x0, y0] = DAT[key], w = goc.naturalWidth, h = goc.naturalHeight, { o, che, M } = nhuomVai(goc, mat, id), g = o.getContext('2d'), xoa = new ImageData(w, h), z = document.createElement('canvas');
   for (let i = 0; i < M.length; i += 4) xoa.data[i + 3] = M[i + 2];
   z.width = w; z.height = h; z.getContext('2d').putImageData(xoa, 0, 0); c.save(); c.globalCompositeOperation = 'destination-out'; c.drawImage(z, x0, y0); c.restore();
-  if (hinh) {
-    for (const [cx, cy, rong, nghieng, vong] of Array.isArray(HINH[key][0]) ? HINH[key] : [HINH[key]]) {
-    const l = document.createElement('canvas'), q = l.getContext('2d'), cao = rong * hinh.naturalHeight / hinh.naturalWidth, N = Math.ceil(rong * 2), a = nghieng * Math.PI / 180;
-    l.width = w; l.height = h; q.imageSmoothingQuality = 'high'; q.translate(cx, cy); q.rotate(a);
-    // uốn hình theo vòm mũ: từng dải dọc hẹp, hai đầu võng xuống
-    for (let i = 0; i < N; i++) { const u = (i + .5) / N * 2 - 1; q.drawImage(hinh, i / N * hinh.naturalWidth, 0, hinh.naturalWidth / N, hinh.naturalHeight, -rong / 2 + i * rong / N, -cao / 2 + vong * (u * u - .4), rong / N + .35, cao); }
-    q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-in'; q.drawImage(che, 0, 0);
-    g.drawImage(l, 0, 0);
-    }
-  }
+  if (hinh) veHinh(g, key, hinh, che, w, h);
   // cộng thẳng vào chỗ vừa xoá: mép mờ của hai mặt nạ bù nhau, không để lại vết trong suốt
-  c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(o, x0, y0); c.restore();
+  c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(o, x0, y0); c.restore(); return che;
+}
+/** Kính gài trên mũ (Lan): mảnh kính có kèm phần vải mũ trắng quanh kính, nhuộm phần đó theo món mũ rồi vẽ, xong đặt lại hình trên mũ ở chỗ kính không che.
+ * manh, vai: [ảnh, x, y, rộng, cao, đặt x, đặt y]; che: vùng vải mũ do veMu trả về. */
+export function veKinhMu(c, key, id, manh, vai, hinh, che) {
+  const [anh, x, y, w, h, dx, dy] = manh, [, vx, vy, vw, vh, vdx, vdy] = vai, tao = (a, b) => { const o = document.createElement('canvas'); o.width = a; o.height = b; return o; }, o = tao(w, h), k = tao(w, h), g = o.getContext('2d', { willReadFrequently: true }), q = k.getContext('2d', { willReadFrequently: true });
+  g.drawImage(anh, x, y, w, h, 0, 0, w, h); q.drawImage(anh, vx, vy, vw, vh, vdx - dx, vdy - dy, vw, vh); const P = g.getImageData(0, 0, w, h), p = P.data, M = q.getImageData(0, 0, w, h).data, mau = rgb(MU[id].vai);
+  for (let i = 0; i < p.length; i += 4) { const f = M[i + 3] / 255; if (f < .01 || !p[i + 3]) continue; const t = Math.pow(Math.min(1.12, (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11) / 238), 1.25); for (let j = 0; j < 3; j++) p[i + j] = p[i + j] * (1 - f) + mau[j] * t * f; }
+  g.putImageData(P, 0, 0); c.drawImage(o, dx, dy); if (!hinh) return;
+  const [x0, y0] = DAT[key], L = tao(che.width, che.height), l = L.getContext('2d'), H = tao(che.width, che.height); l.drawImage(che, 0, 0); l.globalCompositeOperation = 'destination-out'; l.drawImage(anh, x, y, w, h, dx - x0, dy - y0, w, h); l.globalCompositeOperation = 'lighter'; l.drawImage(anh, vx, vy, vw, vh, vdx - x0, vdy - y0, vw, vh);
+  veHinh(H.getContext('2d'), key, hinh, L, che.width, che.height); c.drawImage(H, x0, y0);
 }

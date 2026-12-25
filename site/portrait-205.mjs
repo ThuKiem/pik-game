@@ -3,7 +3,7 @@ import {wholeShirt,kitFabric} from './portrait-kit.mjs';
 import {paintPaddle,gearPaddles} from './portrait-paddle.mjs';
 import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {deo} from './portrait-deo.mjs';
-import {coMu,anhMu,veMu} from './portrait-mu.mjs';
+import {coMu,anhMu,veMu,veKinhMu} from './portrait-mu.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {seasonCatalog,seasonGifts} from './do-mua.mjs';
 import {tourWear} from './do-tour.mjs';
@@ -96,14 +96,14 @@ export async function portrait(canvas,key,items={},base={}){
   const g=o.getContext('2d',{willReadFrequently:true});g.drawImage(phanGiay,0,0);
   const pixels=c.getImageData(0,0,w,h);paintShoe(pixels.data,w,g.getImageData(0,0,o.width,o.height),key,giay);c.putImageData(pixels,0,0);
  }
- if(muGoc&&muMat)veMu(c,key,mu,muGoc,muMat,muHinh);
+ const vaiMu=muGoc&&muMat&&veMu(c,key,mu,muGoc,muMat,muHinh);
  const n=Object.hasOwn(gearPaddles,items.vot||'')?items.vot:paddles.indexOf(items.vot);
  if(pad&&n!==-1)paintPaddle(c,key,pad,n,w);
  // Băng tay, vớ, kính: mảnh dựng sẵn cho đúng dáng từng người (scripts/tu-do/dung-do-deo.py).
  const dan=id=>{if(doDeo)for(const [x,y,mw,mh,dx,dy] of mang[id]||[])c.drawImage(doDeo,x,y,mw,mh,dx,dy,mw,mh)};
  // Lan gài kính trên mũ: mảnh kính của Lan thay cặp có sẵn trên mũ, mắt để trống.
  for(const id of [items.vo,items.kinh])if(co('xoa-'+id)){c.globalCompositeOperation='destination-out';dan('xoa-'+id);c.globalCompositeOperation='source-over'}
- for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id))dan(id);
+ for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id)){if(vaiMu&&doDeo&&id===items.kinh&&co('vai-'+id))veKinhMu(c,key,mu,[doDeo,...mang[id][0]],[doDeo,...mang['vai-'+id][0]],muHinh,vaiMu);else dan(id)}
  if(anhBong){
   const [bx,by,r]=bongRieng[qua],R=w*.056,k=R/r,x=anchors[key][0]*w/250,y=(datBong[key]||.985)*h-R;
   c.globalCompositeOperation='destination-over';c.drawImage(anhBong,x-bx*k,y-by*k,anhBong.naturalWidth*k,anhBong.naturalHeight*k);

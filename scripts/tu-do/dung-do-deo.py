@@ -29,7 +29,9 @@ KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': 
 # Kính gài trên mũ của Lan, đo trên mau/deo/lan/mu-khong-kinh.png: tên, tâm, bề rộng, độ dẹt vì kính ngả ra sau, màu càng (nét, thân, vệt sáng)
 KINH_MU = {'kinh-basic': ('Kính', (628, 218), 500, .92, ((24, 24, 38), (52, 53, 74), (104, 106, 134))), 'kinh-song': ('Sóng', (628, 222), 490, .86, ((22, 62, 92), (92, 190, 208), (196, 244, 246))),
         'kinh-sao': ('Sao', (628, 214), 512, .84, ((22, 24, 48), (46, 52, 92), (246, 196, 70))), 'kinh-set': ('Sét', (628, 224), 500, .84, ((20, 18, 30), (46, 42, 58), (176, 84, 240))),
-        'kinh-lua': ('Lửa', (628, 206), 520, .88, ((84, 22, 18), (226, 82, 28), (255, 190, 60)))}
+        'kinh-lua': ('Lửa', (628, 206), 520, .88, ((84, 22, 18), (226, 82, 28), (255, 190, 60))),
+        'mu-hoang-hon': ('Hoàng hôn', (628, 218), 500, .94, ((92, 78, 64), (236, 226, 208), (252, 248, 240))), 'kinh-vo-dich': ('Bến Thành', (628, 220), 506, .92, ((20, 24, 40), (44, 56, 84), (232, 226, 210))),
+        'kinh-muc': ('Bến Thành mực', (628, 220), 506, .92, ((40, 38, 38), (240, 236, 226), (255, 255, 252)))}
 # tâm và bán kính quả bóng trong site/items/o, góc xoay để vệt sáng hướng lên
 BONG = {'bong-sang': ((113, 121), 67.9, 0), 'vet-sao-bang': ((79.5, 190.5), 63, -52), 'vet-lua': ((83.6, 186.3), 64.8, -48), 'vet-phao-hoa': ((63.2, 196.6), 61.9, -56), 'vet-hoa-giay': ((42.3, 226.4), 47.8, -50), 'vet-bang-tuyet': ((62.7, 206.4), 63.5, -48), 'vet-hoa-dao': ((62.8, 206.4), 63.5, -48), 'bong-dua-hau': ((127.5, 127), 127.5, 0), 'bong-vo-dich': ((129.5, 130), 129, 0), 'bong-muc': ((130, 129.5), 129, 0)}
 VIEN = np.array([38, 32, 44], np.float32)
@@ -161,7 +163,7 @@ def deo_kinh(T, ten):
 
 def kinh_tren_mu(T, ten):
     """Lan gài kính trên mũ, không đeo vào mắt (Trung 25/12): bỏ cặp kính râm có sẵn trong tranh, đặt món đang mang vào đúng chỗ đó.
-    mau/deo/lan/mu-khong-kinh.png: đầu Lan không kính (Gemini Pro vẽ), đã khớp với tranh gốc, phóng 4 lần từ góc (200, 0). Ra: mảnh đè lên tranh và mảnh xoá phần kính cũ thò ra ngoài tóc."""
+    mau/deo/lan/mu-khong-kinh.png: đầu Lan không kính (Gemini Pro vẽ), đã khớp với tranh gốc, phóng 4 lần từ góc (200, 0). Ra: mảnh đè lên tranh, mảnh xoá phần kính cũ thò ra ngoài tóc, và vùng vải mũ trong mảnh."""
     Z, x0, y0 = 4, 200, 0; moi = np.asarray(Image.open(MAU / 'lan/mu-khong-kinh.png').convert('RGB')).astype(np.float32); H, W = moi.shape[:2]
     X, Y = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5)
     def da_giac(ds, mo=0.): m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [np.int32(np.array(ds) * 16)], 255, cv2.LINE_AA, 4); m = m.astype(np.float32) / 255; return cv2.GaussianBlur(m, (0, 0), mo) if mo else m
@@ -188,7 +190,10 @@ def kinh_tren_mu(T, ten):
     nen = moi * (1 - b[..., None]) + np.float32([70, 62, 104]) * b[..., None]; m = np.maximum(vung, cv2.GaussianBlur(cv2.dilate((b > .02).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3)); am = m * an
     ra = np.dstack([nen * am[..., None], am]); ra = ra * (1 - lop[..., 3:]) + lop; xoa = vung * (1 - an) * (1 - lop[..., 3])
     def thu4(im): return cv2.resize(im, (W * S // Z, H * S // Z), interpolation=cv2.INTER_AREA)
-    return manh(thu4(ra), x0, y0), manh(thu4(np.dstack([xoa * 0] * 3 + [xoa])), x0, y0)
+    # vải mũ lộ ra quanh kính: để nhuộm theo món Mũ đang đội (portrait-mu.mjs)
+    lo, hi = moi.min(-1), moi.max(-1); v = ((lo > 122) & (hi - lo < 62)).astype(np.uint8); v = cv2.morphologyEx(v, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); v = cv2.morphologyEx(v, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n_, nh_, tk_, _ = cv2.connectedComponentsWithStats(v); v = np.isin(nh_, [i for i in range(1, n_) if tk_[i, 4] > 1500]).astype(np.float32); v = cv2.GaussianBlur(v, (0, 0), 1.6) * (1 - lop[..., 3]) * (am > .01)
+    return manh(thu4(ra), x0, y0), manh(thu4(np.dstack([xoa * 0] * 3 + [xoa])), x0, y0), manh(thu4(np.dstack([v * 0] * 3 + [v])), x0, y0)
 
 
 def cam_bong(T, ten, tam, r, xoay):
@@ -211,7 +216,7 @@ def dung(chon):
         T = Tranh(k); L = []
         for t in VO: L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
         for t in BANG: L += [(t, *m) for m in deo_tay(T, t)]
-        for t in KINH: L += [(n, *m) for n, m in zip((t, 'xoa-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
+        for t in KINH: L += [(n, *m) for n, m in zip((t, 'xoa-' + t, 'vai-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
         if k == 'mrpick': L += [(t, *cam_bong(T, t, *v)) for t, v in BONG.items()]
         # xếp mảnh vào một tấm
         L.sort(key=lambda m: -m[1].height); W = 640; x = y = cao = 0; dat = []

@@ -200,7 +200,7 @@ const footData = new WeakMap();
 function footTexels(c, L, H) {
   if (footData.has(c)) return footData.get(c);
   const m = restCloud(c).meshes.find(x => x.sk === L.sk), g = L.sk.geometry, uv = g.attributes.uv, ix = g.index, F = FEET[c.key], W = L.W, HH = L.H, p = m.p;
-  const top = Math.max(F.heel, F.toe) * H * 1.15, box = { 1: [9, -9, 9, -9], '-1': [9, -9, 9, -9] };
+  const top = Math.max(F.heel, F.toe) * H + .046 * H, box = { 1: [9, -9, 9, -9], '-1': [9, -9, 9, -9] };
   for (let i = 0; i < p.length / 3; i++) if (p[i * 3 + 1] < F.sole * H) { const s = p[i * 3] > 0 ? 1 : -1, b = box[s]; b[0] = Math.min(b[0], p[i * 3]); b[1] = Math.max(b[1], p[i * 3]); b[2] = Math.min(b[2], p[i * 3 + 2]); b[3] = Math.max(b[3], p[i * 3 + 2]); }
   const seen = new Uint8Array(W * HH), out = [], n = ix ? ix.count : uv.count, wrap = v => v - Math.floor(v);
   for (let t = 0; t < n; t += 3) {
@@ -209,9 +209,13 @@ function footTexels(c, L, H) {
     for (let y = Math.max(0, Math.floor(Math.min(...Y)) - 1); y <= Math.min(HH - 1, Math.max(...Y) + 1); y++) for (let x = Math.max(0, Math.floor(Math.min(...X)) - 1); x <= Math.min(W - 1, Math.max(...X) + 1); x++) {
       let a = ((Y[1] - Y[2]) * (x + .5 - X[2]) + (X[2] - X[1]) * (y + .5 - Y[2])) / D, b = ((Y[2] - Y[0]) * (x + .5 - X[2]) + (X[0] - X[2]) * (y + .5 - Y[2])) / D, d = 1 - a - b;
       const e = 1.2 / Math.sqrt(Math.abs(D) + 1); if (a < -e || b < -e || d < -e) continue;
-      const i = y * W + x; if (seen[i] || L.zone[i] !== 3) continue;
+      const i = y * W + x; if (seen[i]) continue;
       const P = k => a * p[q[0] * 3 + k] + b * p[q[1] * 3 + k] + d * p[q[2] * 3 + k], px = P(0), py = P(1), pz = P(2), s = px > 0 ? 1 : -1, B = box[s], zn = clamp((pz - B[2]) / (B[3] - B[2]), 0, 1), half = (B[1] - B[0]) / 2, dx = (px - (B[0] + B[1]) / 2) / half;
-      const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H; if (py > cut) continue; seen[i] = 1;
+      const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H; if (py > cut) { // lưỡi gà và mép cổ giày nhô cao hơn: chỉ nhận chỗ đang mang màu giày cũ, không đụng vớ trắng hay da
+        if (py > cut + .045 * H || zn < .12 || zn > .8) continue; const [r, g, b] = [0, 1, 2].map(k => L.src.data[i * 4 + k]), hi = Math.max(r, g, b), lo = Math.min(r, g, b); if (hi - lo < hi * (hi === r ? .22 : .08)) continue;
+        const d = hi - lo, hue = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; if (hue > .12 && hue < .85 && (hi - lo) / hi < .68) continue; }
+      else if (L.zone[i] !== 3) continue;
+      seen[i] = 1;
       const sole = py < F.sole * H, side = clamp((py - F.sole * H) / (.05 * H), 0, 1);
       // Trải từ giữa gót sang hai bên theo cung tròn, nối tiếp dọc thân giày.
       // Ở gót, dùng chiều cao thật để họa tiết không bị kéo xiên theo mu giày.
@@ -222,8 +226,10 @@ function footTexels(c, L, H) {
       out.push({ arc, height, i, sole, y: py / (F.sole * H), z: zn, top: 1 - Math.min(1, Math.abs(dx)), up: sole ? 0 : side + (1 - Math.min(1, Math.abs(dx))) * .6, side: dx * s > 0 ? 1 : -1 });
     }
   }
-  const s = L.src.data, bot = i => { if (!F.mang) return 1; const a = Math.max(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), b = Math.min(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), f = clamp((a - b) / (a || 1) / .56, 0, 1); return 1 - f + f * F.mang; }, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255 / bot(i), med = k => { const a = out.filter(p => p.sole === k).map(p => lum(p.i)).sort((x, y) => x - y); return a[a.length * .6 | 0] || .6; };
-  const base = [med(false), med(true)]; for (const p of out) p.k = clamp(Math.pow(lum(p.i) / base[+p.sole], .6), .38, 1.12);
+  const s = L.src.data, bot = i => { if (!F.mang) return 1; const a = Math.max(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), b = Math.min(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), f = clamp((a - b) / (a || 1) / .56, 0, 1); return 1 - f + f * F.mang; }, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255 / bot(i), // Giày gốc có mảng màu (mũi đỏ, gót xanh…): mỗi mảng so sáng tối với chính nó, để giày mới không còn hằn mảng cũ.
+  nhom = p => { const a = Math.max(s[p.i * 4], s[p.i * 4 + 1], s[p.i * 4 + 2]), b = Math.min(s[p.i * 4], s[p.i * 4 + 1], s[p.i * 4 + 2]); return (p.sole ? 1 : 0) + (a - b > a * .24 ? 2 : a < 96 ? 4 : 0); }, tap = {};
+  for (const p of out) (tap[p.n = nhom(p)] ??= []).push(lum(p.i)); const base = {}; for (const k in tap) { const a = tap[k].sort((x, y) => x - y); base[k] = a[a.length * .6 | 0] || .6; }
+  for (const p of out) { p.k = clamp(Math.pow(lum(p.i) / base[p.n], p.n > 1 ? .42 : .6), p.n > 3 ? .8 : .5, 1.1); delete p.n; }
   footData.set(c, out); return out;
 }
 function paintShoes(c, L, id, H, data, dim = 1) {

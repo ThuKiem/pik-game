@@ -1,4 +1,4 @@
-"""Kính gài trên mũ của Lan trong trận (3D): năm món kính uốn theo mũ, càng ôm ra sau như cặp kính râm có sẵn.
+"""Kính gài trên mũ của Lan trong trận (3D): các món kính uốn theo mũ, càng ôm ra sau như cặp kính râm có sẵn.
 Đọc site/lan.glb (đầu, kính râm có sẵn) và mau/deo/kinh-*.png. Ra: site/kinh-lan.glb, mỗi món một lưới mang đúng mã món, toạ độ cùng khung với lưới đầu;
 đồng thời ghi scenes.extras.kinhMu vào lan.glb: các điểm màu của kính râm có sẵn, để game biết tam giác nào cần ẩn khi mang món khác.
 Cần numpy, opencv, Pillow, trimesh, embreex, shapely, mapbox_earcut. Dùng: python3 scripts/tu-do/dung-kinh-mu.py, rồi node scripts/tai-nguyen.mjs
@@ -14,7 +14,8 @@ from cauhinh import BU
 LAN, RA = GOC / 'site/lan.glb', GOC / 'site/kinh-lan.glb'
 # bề ngang, độ dẹt khi nhìn thẳng, mép dưới tròng, chỗ nối càng (tỷ lệ từ đỉnh xuống), màu càng (mặt ngoài, cạnh)
 KINH = {'kinh-basic': (.124, .90, .9335, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song': (.124, .88, .932, .42, (92, 190, 208), (24, 84, 116)), 'kinh-sao': (.127, .82, .932, .42, (46, 52, 92), (206, 150, 44)),
-        'kinh-set': (.126, .90, .933, .25, (58, 50, 78), (120, 54, 190)), 'kinh-lua': (.129, .86, .932, .47, (226, 82, 28), (112, 28, 18))}
+        'kinh-set': (.126, .90, .933, .25, (58, 50, 78), (120, 54, 190)), 'kinh-lua': (.129, .86, .932, .47, (226, 82, 28), (112, 28, 18)),
+        'mu-hoang-hon': (.124, .94, .9335, .30, (236, 226, 208), (176, 160, 138)), 'kinh-vo-dich': (.126, .90, .9325, .30, (44, 56, 84), (26, 32, 50)), 'kinh-muc': (.126, .90, .9325, .30, (240, 236, 226), (92, 90, 88))}  # ba món World Tour
 CT = {5120: np.int8, 5121: np.uint8, 5123: np.uint16, 5126: np.float32}
 O, DAY, KHE = 384, .006, .0035  # cỡ một ô ảnh, bề dày gọng, khe hở với mũ
 
@@ -75,14 +76,14 @@ def luoi(ds, dai):
     V, F = np.array(V), np.array(F); p, q = V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]; s = p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]; F[s < 0] = F[s < 0][:, ::-1]; return V, F[np.abs(s) > 1e-12]
 
 
-anh = Image.new('RGB', (O * 3, O), (30, 30, 44)); tam = np.asarray(anh).copy().astype(np.float32); W_, H_ = O * 3, O; hinh = []; o_mau = {}
+HANG = len(KINH) // 3 + 1; anh = Image.new('RGB', (O * 3, O // 2 * HANG), (30, 30, 44)); tam = np.asarray(anh).copy().astype(np.float32); W_, H_ = O * 3, O // 2 * HANG; hinh = []; o_mau = {}
 for i, (ten, (rong, dep, day, noi, ngoai, canh)) in enumerate(KINH.items()):
     k = Image.open(GOC / f'mau/deo/{ten}.png').convert('RGBA'); k = k.resize((O - 16, round((O - 16) * k.height / k.width)), Image.LANCZOS); a = np.asarray(k).astype(np.float32); al = (a[..., 3] > 128).astype(np.uint8)
     # kéo màu mép ra ngoài để viền không dính nền
     rgb = a[..., :3].copy()
     tr = cv2.erode((a[..., 3] > 235).astype(np.uint8), np.ones((3, 3), np.uint8)); _, nh = cv2.distanceTransformWithLabels(1 - tr, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(tr > 0); bang = np.zeros((nh.max() + 1, 3), np.float32); bang[nh[ys, xs]] = rgb[ys, xs]; rgb = np.where((tr > 0)[..., None], rgb, bang[nh])
     ox, oy = (i % 3) * O + 8, (i // 3) * (O // 2) + 6; h, w = al.shape; assert h + 12 <= O // 2; tam[oy:oy + h, ox:ox + w] = rgb
-    for n, m in (('ngoai', ngoai), ('canh', canh)): c = (O * 2 + 20 + i * 70 + (0 if n == 'ngoai' else 34), O // 2 + 150); o_mau[ten, n] = c; tam[c[1] - 14:c[1] + 14, c[0] - 14:c[0] + 14] = m
+    for n, m in (('ngoai', ngoai), ('canh', canh)): c = (O * 2 + 20 + i % 5 * 70 + (0 if n == 'ngoai' else 34), O // 2 * HANG - 90 + i // 5 * 50); o_mau[ten, n] = c; tam[c[1] - 14:c[1] + 14, c[0] - 14:c[0] + 14] = m
     ds = max(cv2.findContours(cv2.copyMakeBorder(al, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); ds = cv2.approxPolyDP(ds, .9, True)[:, 0].astype(float) - .5
     ty = rong / w; V2, F2 = luoi(np.stack([(ds[:, 0] - w / 2) * ty, -ds[:, 1] * ty * dep], 1), .0125); V2[:, 1] += day - V2[:, 1].min(); dinh_ = V2[:, 1].max(); cao = dinh_ - day
     uvm = np.stack([(V2[:, 0] / ty + w / 2 + ox) / W_, ((dinh_ - V2[:, 1]) / ty / dep + oy) / H_], 1)

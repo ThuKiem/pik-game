@@ -3,7 +3,7 @@
 import { writeFileSync } from 'node:fs';
 import { launch, openGame, fakeServer, report } from './gia-lap.mjs';
 import { startMatch, shoot } from './phong-chup.mjs';
-const [, , phan = 'ca', out] = process.argv, K = ['basic', 'song', 'sao', 'set', 'lua'].map(k => 'kinh-' + k), env = await launch(), r = report('Kính của Lan');
+const [, , phan = 'ca', out] = process.argv, K = ['kinh-basic', 'kinh-song', 'kinh-sao', 'kinh-set', 'kinh-lua'], env = await launch(), r = report('Kính của Lan');
 const luu = (ten, url) => out && writeFileSync(`${out}/${ten}`, Buffer.from(url.split(',')[1], 'base64'));
 const may = () => { const m = fakeServer(); for (const k of K.slice(1)) m.give('thu-a', k); return m; };
 const mang = (kinh, me = 'lan', them = {}) => ({ uid: 'thu-a', prefs: { me, sanhDo: true, ...them }, seed: { pik_equip: { mv: 1, vot: 'vot-go', bong: null, giay: null, kinh, pk: [null, null] } } });
@@ -23,6 +23,9 @@ try {
       return { ra, anh, moon: khac(moon, moonDeo, [300, 120, 132, 66]), sanh: khac(cat, tu, [200, 0, 300, 240]) };
     }, { K, MAT, MU });
     for (const [id, mat, mu, duoi] of so.ra) r.check(`ảnh ${id}: mắt trống, kính trên mũ đổi, phần dưới giữ nguyên`, mat === 0 && mu > 2500 && duoi === 0, { mat, mu, duoi });
+    // Đội món Mũ: vải mũ quanh kính phải cùng màu món, không còn mảng trắng của mũ gốc.
+    const trang = await page.evaluate(async K => { const { portrait } = await import('/portrait-205.mjs'), ra = []; for (const kinh of [...K, 'kinh-vo-dich', 'mu-hoang-hon']) { const c = document.createElement('canvas'); await portrait(c, 'lan', { kinh, mu: 'mu-vo-dich' }, {}); const p = c.getContext('2d').getImageData(300, 74, 90, 12).data; let n = 0; for (let i = 0; i < p.length; i += 4) if (Math.min(p[i], p[i + 1], p[i + 2]) > 225) n++; ra.push([kinh, n]); } return ra; }, K);
+    r.check('đội mũ vô địch: vải quanh kính không còn trắng', trang.every(([, n]) => n < 25), trang);
     r.check('ảnh Moon vẫn đeo kính ở mắt', so.moon > 1500, so.moon); r.check('sảnh cùng hình với Tủ đồ', so.sanh === 0, so.sanh);
     if (out) await page.screenshot({ path: `${out}/sanh.png` });
     for (const [t, u] of so.anh) luu(`anh-${t}.png`, u);
@@ -31,7 +34,7 @@ try {
   if (phan !== 'anh') {
     const { page, errs, context } = await openGame(env, may(), { ...mang(K[2], 'lan', { ai: 'moon' }), size: [844, 390] });
     await page.waitForTimeout(1200); await startMatch(page);
-    const doc = () => page.evaluate(() => { const C = window.__pik.items.three().P.C, d = C.meshes.find(m => [].concat(m.userData.pbr)[0].name === 'dau'), k = C.kinhMu; return { tam: d.geometry.index.count / 3, viet: C.outlines[C.meshes.indexOf(d)].geometry === d.geometry, dang: k?.dang, hien: Object.entries(k?.mon || {}).filter(([, m]) => m.visible).map(([id]) => id) }; });
+    const doc = () => page.evaluate(() => { const C = window.__pik.items.three().P.C, d = C.meshes.find(m => [].concat(m.userData.pbr)[0].name === 'dau'), k = C.kinhMu; return { tam: d.geometry.index.count / 3, viet: (n => n > 0 && n <= d.geometry.index.count)(C.outlines[C.meshes.indexOf(d)].geometry.index.count), dang: k?.dang, hien: Object.entries(k?.mon || {}).filter(([, m]) => m.visible).map(([id]) => id) }; });
     await page.waitForFunction(() => Object.keys(window.__pik.items.three().P.C.kinhMu?.mon || {}).length, null, { timeout: 15000 }).catch(() => {});
     const a = await doc(); r.check('vào trận: kính Sao trên mũ, cặp có sẵn ẩn', a.dang === K[2] && a.hien.join() === K[2] && a.tam === 10954 - 900 && a.viet, a);
     if (out) for (const [t, v] of [['truoc', { part: 'head', yaw: 0, dist: .75, up: .2 }], ['nghieng', { part: 'head', yaw: -38, dist: .75, up: .2 }]]) luu(`tran-${t}.jpg`, (await shoot(page, [v], { w: 600, h: 600, rest: true }))[0]);
