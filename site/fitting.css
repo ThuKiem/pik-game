@@ -604,7 +604,7 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
    dòng mô tả/thông báo giữ ở thanh tối mảnh dưới đáy để khung nhân vật luôn đứng yên. */
 @media(orientation:portrait) and (max-width:899px){
  main:has(#fitArt) #fitArt{height:95%;width:96%;transform:translateY(-.5%)}
- main:has(#fitArt) #untry{left:auto;right:clamp(6px,2%,14px);top:6px;width:38px;height:38px;min-width:38px;min-height:38px}
+ main:has(#fitArt) #untry{left:auto;right:clamp(6px,2%,14px);top:5px}
  main:has(#fitArt) .shop-actions{
   --bar-h:calc(var(--chu) + 9px);
   --side-x:clamp(6px,2%,14px);
@@ -657,11 +657,10 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
 @media(orientation:portrait) and (max-width:365px){
  main:has(#fitArt) .shop-actions{--bar-h:calc(var(--chu) + 7px);--side-l:74px;--side-r:82px;padding:3px 6px}
  main:has(#fitArt) .shop-actions .terms{gap:4px}
- main:has(#fitArt) .shop-actions .terms button{min-height:44px;padding:2px;font-size:10.5px}
+ main:has(#fitArt) .shop-actions .terms button{min-height:44px;padding:2px;font-size:11px}
  main:has(#fitArt) .shop-actions .terms button b{font-size:11.5px}
  main:has(#fitArt) .shop-actions #buyBtn,
  main:has(#fitArt) .shop-actions:has(.terms[hidden]) #buyBtn{min-height:50px;padding:6px 4px;font-size:12.5px}
- main:has(#fitArt) .shop-actions .crow{top:40px;gap:4px}
+ main:has(#fitArt) .shop-actions .crow{top:51px;bottom:calc(var(--bar-h) + 4px);gap:4px}
  main:has(#fitArt) .shop-actions .crow button{min-height:44px;font-size:13px}
- main:has(#fitArt) #untry{top:4px;width:34px;height:34px;min-width:34px;min-height:34px}
 }
