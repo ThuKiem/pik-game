@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 81606163,
+ "byte": 81606159,
  "so_tep": 1016,
- "bam_ds": "ea0b9991f6fba8d8",
+ "bam_ds": "51c50fdd3f83d158",
  "tep": [
   ["am-thanh.mjs",26124,"3a1a28b3394f1b10"],
   ["avatar-art.js",852814,"def42ec624276236"],
@@ -41,7 +41,7 @@
   ["sanh-sport.mjs",8251,"83c58f366670e0f3"],
   ["shop-art.mjs",2947,"1ec637389c6ba4f2"],
   ["su-nghiep-ui.mjs",7413,"6e72817755c3c522"],
-  ["su-nghiep.mjs",11059,"91f332c45ea88e56"],
+  ["su-nghiep.mjs",11055,"d48eb84314827efa"],
   ["tu-do-chung.mjs",7428,"47bc4d1694e8b38e"],
   ["wardrobe-ui.mjs",11867,"10b00b74da6ab8b8"],
   ["wardrobe.mjs",10611,"0a06eb0206b5ae46"],
