@@ -113,7 +113,10 @@ export function renderWardrobe(panel, ctx) {
     // Đã về mặc định mà áo quần còn màu phối từ trước thì cho về màu gốc, lui lại được.
     const datMau = (mau, ok) => () => { mauCu = mau ? null : ctx.colors; ctx.colors = mau; ctx.datMau?.(mau); msg = ok; bad = false; draw('reset'); };
     const cau = !bad && msg || (basic && n===1 ? 'Đang mặc Bộ Basic' : n ? 'Đang mặc ' + n + ' món' : 'Chọn món đã có để mặc');
-    fillBar(bar, ctx.sanh ? { phu: cau, tich: { ten: 'Hiện ngoài sảnh', on: ctx.sanh.on(), doi: () => { ctx.sanh.doi(); msg = ''; bad = false; draw('tich'); } } } : cau,
+    const tich = (slot, ten) => ({ ten, f: 'sanh-' + slot, on: ctx.sanh.on(slot), doi: () => {
+      ctx.sanh.doi(slot); msg = ''; bad = false; draw('sanh-' + slot);
+    } });
+    fillBar(bar, ctx.sanh ? { phu: cau, tich: [tich('mu', 'Hiện mũ'), tich('kinh', 'Hiện kính')] } : cau,
       mauCu ? iconBtn('lui', 'Hoàn tác', 'undo', datMau(mauCu, 'Đã lấy lại màu cũ.')) : !ctx.guest && w.canUndo(key) && iconBtn('lui', 'Hoàn tác', 'undo', () => change(() => w.undo(key), 'Đã hoàn tác.')),
       Object.keys(saved).some(k => !['dau', 'mat'].includes(k)) && iconBtn('lai', 'Về mặc định', 'reset', () => change(() => w.clear(key), 'Đã tháo hết đồ ngoại hình.'))
         || coMau && iconBtn('lai', 'Về màu gốc', 'reset', datMau(undefined, 'Đã về màu gốc.')));
