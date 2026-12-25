@@ -23,6 +23,9 @@ const luu = { pik3d: { name: 'Người chơi mới', sound: false, learned: true
 // vao: các bước vào màn; goc: vùng cần đo; khung: đo trong iframe
 export const MAN = {
   sunghiep: { vao: [bam('#snHome')], goc: '#snDialog' },
+  'sunghiep-bo': { vao: [bam('#snHome'), bam('[data-bo=all]')], goc: '#snDialog' },
+  'sunghiep-hochieu': { vao: [bam('#snHome'), bam('[data-bo=all]'), bam('[data-bo=hoChieu]')], goc: '#snDialog' },
+  'sunghiep-the': { vao: [bam('#snHome'), bam('[data-the]')], goc: '#snDialog' },
   sanh: { vao: [], goc: '#home' },
   nhanvat: { vao: [bam('#hMe'), cho(600)], goc: '#pick' },
   thietlap: { vao: [bam('#bVsAI')], goc: '#setup' },
