@@ -64,9 +64,7 @@ def o_tranh(tep, x, y, h, w=None):
 
 
 def danh_muc():
-    # tâm và cỡ ô như paintArt trong site/shop-art.mjs
-    for i, ma in enumerate('bo-san-co-co-dien bo-neon-dem bo-pho-den-long bo-cipu bo-retro-80 bo-mua-nhiet-doi'.split()):
-        luu(ma, *cat(o_tranh('02-trang-phuc.png', [266, 687, 1107][i % 3], [202, 553][i // 3], 304)))
+    # tâm và cỡ ô như paintArt trong site/shop-art.mjs. Sáu bộ quần áo lấy từ mau/trang-phuc (theo_mua)
     for i, ma in enumerate('vot-gach-bong vot-den-long vot-la-dua vot-guong-bac vot-song-dien vot-dai-ngan-ha'.split()):
         luu(ma, *cat(o_tranh('03-vot-giay.png', [251, 532, 813, 1094][i % 4], [163, 403][i // 4], [232, 228][i // 4], 262)))
 
@@ -80,7 +78,7 @@ def dong_tac():
 
 def theo_mua():
     # đồ theo mùa Gemini vẽ, đã tách nền bằng dung-do-mua.py (tệp -ong là ống vớ để đeo, không phải hình món)
-    # Bộ quần áo World Tour và sáu bộ mùa có hình riêng ở mau/trang-phuc/mon: <mã>-nam -> <mã>.webp, <mã>-nu -> <mã>-nu.webp
+    # Bộ quần áo World Tour, theo mùa và sáu bộ Cửa hàng có hình riêng ở mau/trang-phuc/mon: <mã>-nam -> <mã>.webp, <mã>-nu -> <mã>-nu.webp
     bo = sorted((T.GOC / 'mau/trang-phuc/mon').glob('*.webp')); co = {p.stem.rsplit('-', 1)[0] for p in bo}
     for p in bo: a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32); luu(p.stem.removesuffix('-nam'), a[..., :3], a[..., 3] / 255)
     for p in [*(T.GOC / 'mau/theo-mua').glob('*.png'), *(T.GOC / 'mau/world-tour').glob('*.png')]:
