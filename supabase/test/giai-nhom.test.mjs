@@ -88,15 +88,20 @@ test('giải nhóm', { skip }, async t => {
     const r = await Promise.allSettled([[0, 1, 3], [3, 1, 0]].map(d => rpc('gt_start', s.code, s.owner, [], d)));
     assert.deepEqual(r.map(x => x.status).sort(), ['fulfilled', 'rejected']);
   });
-  await t.test('bản máy chủ đang chạy + tệp Đợt 1 = giai-nhom.sql, chạy lại không đổi gì', { skip: process.env.GN_GOC && 'đang chạy trên bản khác' }, async () => {
+  await t.test('bản máy chủ đang chạy + tệp Đợt 2 = giai-nhom.sql, chạy lại không đổi gì (và nối Đợt 1 + Đợt 2 cũng khớp)', { skip: process.env.GN_GOC && 'đang chạy trên bản khác' }, async () => {
     const D2 = DB + '_cu', q = `select md5(string_agg(pg_get_functiondef(p.oid)||(select string_agg(x::text,',' order by x::text) from unnest(p.proacl) x),'' order by p.oid::regprocedure::text)) from pg_proc p where proname like 'gt\\_%'`;
     const cot = `select string_agg(table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,''),',' order by table_name,column_name) from information_schema.columns where table_name like 'gt\\_%'`;
-    assert.equal((await psql(['-d', 'postgres', '-c', `create database ${D2}`])).code, 0);
-    try {
-      const r = await psql(['-d', D2, '-f', 'supabase/test/gia-supabase.sql', '-c', 'create schema if not exists extensions', '-f', 'supabase/test/giai-nhom-truoc-dot-1.sql', '-f', 'supabase/giai-nhom-dot-1.sql', '-f', 'supabase/giai-nhom-dot-1.sql']);
-      assert.equal(r.code, 0, r.err);
-      for (const c of [q, cot]) { const [x, y] = await Promise.all([DB, D2].map(d => psql(['-d', d, '-c', c]))); assert.ok(x.out); assert.equal(x.out, y.out); }
-    } finally { await psql(['-d', 'postgres', '-c', `drop database if exists ${D2} with (force)`]); }
+    for (const chuoi of [
+      ['supabase/test/giai-nhom-truoc-dot-2.sql', 'supabase/giai-nhom-dot-2.sql', 'supabase/giai-nhom-dot-2.sql'],
+      ['supabase/test/giai-nhom-truoc-dot-1.sql', 'supabase/giai-nhom-dot-1.sql', 'supabase/giai-nhom-dot-2.sql'],
+    ]) {
+      assert.equal((await psql(['-d', 'postgres', '-c', `create database ${D2}`])).code, 0);
+      try {
+        const r = await psql(['-d', D2, '-f', 'supabase/test/gia-supabase.sql', '-c', 'create schema if not exists extensions', ...chuoi.flatMap(f => ['-f', f])]);
+        assert.equal(r.code, 0, r.err);
+        for (const c of [q, cot]) { const [x, y] = await Promise.all([DB, D2].map(d => psql(['-d', d, '-c', c]))); assert.ok(x.out); assert.equal(x.out, y.out); }
+      } finally { await psql(['-d', 'postgres', '-c', `drop database if exists ${D2} with (force)`]); }
+    }
   });
 
   // ---------- Đợt 1: hai máy cùng xác nhận, máy chủ tự tính nhà vô địch ----------
@@ -237,18 +242,240 @@ test('giải nhóm', { skip }, async t => {
     await assert.rejects(rpc('gt_av', s.code, 'vé giả', av), /vé/);
     assert.equal((await rpc('gt_av', s.code, s.nguoi[1].key, null)).players[1].av, null);
   });
-  await t.test('trang web không gọi được hàm bên trong và không đọc được bảng báo cáo', async () => {
-    for (const c of ["select gt_lich(gen_random_uuid())", "select gt_ghi(gen_random_uuid(),'k',0,1,1,0,'x',null)", 'select gt_tien(gen_random_uuid())', "select gt_sim('a','b',11)", 'select * from gt_bao', 'select * from gt_match', "insert into gt_bao(tour_id,mkey,slot,kieu,a,b) values(gen_random_uuid(),'k',0,'play',0,1)"]) {
+  await t.test('trang web không gọi được hàm bên trong và không đọc được bảng báo cáo, mốc, vắng, nhật ký', async () => {
+    for (const c of [
+      "select gt_lich(gen_random_uuid())",
+      "select gt_ghi(gen_random_uuid(),'k',0,1,1,0,'x',null)",
+      "select gt_ghi_ct(gen_random_uuid(),'k',0,1,1,0,'x',null,null,null,null,null,1)",
+      'select gt_tien(gen_random_uuid())',
+      "select gt_sim('a','b',11)",
+      "select gt_han('{}'::jsonb)",
+      "select gt_moc_khop('{}'::jsonb,'{}'::jsonb)",
+      "select gt_moc_reset(gen_random_uuid(),'k',0,1)",
+      "select gt_here_noi('A','k','m',null)",
+      'select * from gt_bao', 'select * from gt_match', 'select * from gt_moc', 'select * from gt_vang', 'select * from gt_nhat_ky',
+      "insert into gt_bao(tour_id,mkey,slot,kieu,a,b) values(gen_random_uuid(),'k',0,'play',0,1)",
+    ]) {
       const r = await psql(['-d', DB, '-f', '-'], `set role anon;\n${c};`); assert.notEqual(r.code, 0, c); assert.match(r.err, /permission denied/, c);
     }
   });
-  await t.test('giải đang đánh dở trên bản cũ: sau khi nâng cấp vẫn đánh tiếp và xong bình thường', { skip: process.env.GN_GOC && 'đang chạy trên bản khác' }, async () => {
-    await chay('supabase/test/giai-nhom-truoc-dot-1.sql'); // hạ về bản cũ (cũng là đường quay lui), tạo giải, rồi nâng lại
+  await t.test('giải đang đánh dở trên bản Đợt 1: nâng lên Đợt 2 vẫn đánh tiếp và quay lui được', { skip: process.env.GN_GOC && 'đang chạy trên bản khác' }, async () => {
+    await chay('supabase/test/giai-nhom-truoc-dot-2.sql');
     const s = await vao(4), cho = await sanh(3);
-    await bao(s, 0, 'k0-0', 0, 3, 11, 8); // bản cũ: một máy ghi là xong
-    await chay('supabase/giai-nhom-dot-1.sql');
-    let T = await rpc('gt_get', s.code); assert.deepEqual(kq(T, 'k0-0'), [0, 3, 11, 8, 'play']);
-    await hai(s, 'k0-1', 1, 2, 4, 11); T = await hai(s, 'k1-0', 0, 2, 9, 11); assert.deepEqual([T.state, T.champ], ['done', 2]);
+    await hai(s, 'k0-0', 0, 3, 11, 8);
+    await bao(s, 1, 'k0-1', 1, 2, 11, 5); // đang chờ xác nhận từ Đợt 1
+    await chay('supabase/giai-nhom-dot-2.sql');
+    let T = await rpc('gt_get', s.code);
+    assert.equal(T.sv, 2);
+    assert.deepEqual(kq(T, 'k0-0'), [0, 3, 11, 8, 'play']);
+    assert.equal(T.bao.length, 1);
+    T = await bao(s, 2, 'k0-1', 1, 2, 11, 5);
+    assert.deepEqual(kq(T, 'k0-1'), [1, 2, 11, 5, 'play']);
+    T = await hai(s, 'k1-0', 0, 1, 9, 11);
+    assert.deepEqual([T.state, T.champ], ['done', 1]);
     assert.equal((await rpc('gt_start', cho.code, cho.owner, [], [2, 1, 0])).state, 'play');
+  });
+
+  // ---------- Đợt 2: mốc điểm, bỏ cuộc, xử vắng, chuyển quyền, phân xử thay, chống 2 tab ----------
+  const moc = (s, i, k, ph, buoc, sa, sb, giao, ct = {}, tab = null) =>
+    rpc('gt_moc_luu', s.code, s.nguoi[i].key, k, ph, buoc, sa, sb, giao, ct, tab);
+  const luiBang = (s, bang, cot, giay) =>
+    psql(['-d', DB, '-c', `update ${bang} set ${cot}=${cot}-interval '${giay} seconds' where tour_id=(select id from gt_tour where code='${s.code}')`]);
+
+  await t.test('Đ2-1 lưu mốc điểm chung và riêng, không cho mốc cũ ghi đè mốc mới, đếm lệch và rớt mạng', async () => {
+    const s = await vao(4);
+    const ct = { sv: 1, dn: 2, ra: 1, rb: 0 };
+    // A gửi bước 8 (6-4), B gửi bước 8 giống hệt -> thành mốc chung
+    let r = await moc(s, 1, 'k0-1', 1, 8, 6, 4, 0, ct, 'tabA');
+    assert.equal(r.chung, null);
+    assert.equal(r.a_cuoi.sa, 6);
+    r = await moc(s, 2, 'k0-1', 1, 8, 6, 4, 0, ct, 'tabB');
+    assert.deepEqual([r.chung.buoc, r.chung.sa, r.chung.sb, r.chung.giao], [8, 6, 4, 0]);
+    // A ghi điểm lên 7-4 (bước 9), B mất mạng trước khi gửi -> chung vẫn là 6-4, mốc riêng của A là 7-4
+    r = await moc(s, 1, 'k0-1', 1, 9, 7, 4, 0, ct, 'tabA');
+    assert.equal(r.chung.buoc, 8);
+    assert.equal(r.a_cuoi.sa, 7);
+    // Mốc cũ bước 7 gửi đến sau không ghi đè bước 9
+    r = await moc(s, 1, 'k0-1', 1, 7, 5, 4, 0, ct, 'tabA');
+    assert.equal(r.a_cuoi.buoc, 9);
+    // B gửi bước 9 nhưng tỷ số khác (6-5) -> tăng lech_lan, cho phép yêu cầu phân xử
+    r = await moc(s, 2, 'k0-1', 1, 9, 6, 5, 1, { ...ct, rot: true }, 'tabB');
+    assert.equal(r.lech_lan, 1);
+    assert.equal(r.rot_b, 1);
+    const T = await rpc('gt_yeu_cau_xu', s.code, s.nguoi[1].key, 'k0-1', 'đối thủ ngắt mạng lệch mốc');
+    assert.equal(T.bao.some(b => b.k === 'k0-1' && b.kieu === 'xu'), true);
+    // Trận gặp máy: một máy lưu thành mốc chung ngay, đổi máy/xóa localStorage vẫn còn trên máy chủ
+    const sm = await sanh(1); await rpc('gt_start', sm.code, sm.owner, may(3), [0, 1, 2, 3]);
+    const rm = await moc(sm, 0, 'k0-0', 1, 5, 2, 7, 1, { me: 'moon' }, 'tab0');
+    assert.deepEqual([rm.chung.sa, rm.chung.sb], [2, 7]);
+  });
+
+  await t.test('Đ2-2 một máy báo kết quả và mốc chung khớp tỷ số cuối: tự chốt sau 30 giây, chưa đủ 30 giây thì chờ; thiếu mốc chung thì không tự chốt', async () => {
+    const s = await vao(4);
+    await moc(s, 1, 'k0-1', 1, 20, 11, 7, 0, {});
+    await moc(s, 2, 'k0-1', 1, 20, 11, 7, 0, {});
+    await rpc('gt_report_v2', s.code, s.nguoi[1].key, 'k0-1', 1, 1, 2, 11, 7);
+    assert.equal(kq(await rpc('gt_chot', s.code, s.nguoi[1].key, 'k0-1'), 'k0-1'), null); // mới 0 giây
+    await lui(s, 25);
+    assert.equal(kq(await rpc('gt_chot', s.code, s.nguoi[1].key, 'k0-1'), 'k0-1'), null); // chưa đủ 30 giây
+    await lui(s, 10);
+    assert.deepEqual(kq(await rpc('gt_quet_han', s.code, s.nguoi[0].key), 'k0-1'), [1, 2, 11, 7, 'play']);
+    // Trận k0-0: người thắng báo 11-4 nhưng mốc chung mới 8-4 -> quá 60 giây vẫn không tự chốt
+    await moc(s, 0, 'k0-0', 1, 12, 8, 4, 0, {});
+    await moc(s, 3, 'k0-0', 1, 12, 8, 4, 0, {});
+    await rpc('gt_report_v2', s.code, s.nguoi[0].key, 'k0-0', 1, 0, 3, 11, 4);
+    await lui(s, 120);
+    assert.equal(kq(await rpc('gt_quet_han', s.code, s.nguoi[0].key), 'k0-0'), null);
+  });
+
+  await t.test('Đ2-3 bỏ cuộc khi đang dẫn điểm: vẫn thua, lưu riêng tỷ số thực tế và tỷ số tính hạng', async () => {
+    const s = await vao(4);
+    const T = await rpc('gt_bo', s.code, s.nguoi[1].key, 'k0-1', 1, 8, 3, 'đau chân');
+    const m = T.matches.find(x => x.k === 'k0-1');
+    assert.deepEqual([m.sa, m.sb, m.by, m.bo, m.ta, m.tb, m.ly], [0, 11, 'forfeit', 1, 8, 3, 'đau chân']);
+    assert.equal(T.nhat_ky.some(n => n.loai === 'bo_cuoc' && n.s === 1), true);
+  });
+
+  await t.test('Đ2-4 báo vắng chặt chẽ: chặn báo khi chưa có nghĩa vụ; chống ping-pong; xử vắng quá hạn; quay lại sát hạn không bị xử oan', async () => {
+    const s = await vao(4);
+    // Chưa hẹn sẵn sàng và trận chưa bắt đầu: vào phòng 15 phút vẫn KHÔNG được báo vắng (chặn 2 giờ sáng)
+    await rpc('gt_here_v2', s.code, s.nguoi[1].key, 'k0-1', 't1');
+    await luiBang(s, 'gt_vang', 'a_tu', 900);
+    await assert.rejects(rpc('gt_vang_bao', s.code, s.nguoi[1].key, 'k0-1'), /chưa bắt đầu/);
+    // Cả hai bấm sẵn sàng -> phát sinh nghĩa vụ, cần chờ đủ 10 phút (600s)
+    await rpc('gt_vao_tran', s.code, s.nguoi[1].key, 'k0-1', 't1', true);
+    await rpc('gt_vao_tran', s.code, s.nguoi[2].key, 'k0-1', 't2', true);
+    await rpc('gt_here_v2', s.code, s.nguoi[1].key, 'k0-1', 't1');
+    await luiBang(s, 'gt_vang', 'a_tu', 300); // mới 5 phút < 10 phút -> từ chối
+    await assert.rejects(rpc('gt_vang_bao', s.code, s.nguoi[1].key, 'k0-1'), /10 phút/);
+    await luiBang(s, 'gt_vang', 'a_tu', 400); // đủ > 10 phút
+    let T = await rpc('gt_vang_bao', s.code, s.nguoi[1].key, 'k0-1');
+    assert.equal(T.vang.find(v => v.k === 'k0-1').bao_slot, 1);
+    // Đối thủ vào 1 giây rồi thoát (b_tu chưa đủ 20s) -> KHÔNG hủy báo vắng
+    let h = await rpc('gt_here_v2', s.code, s.nguoi[2].key, 'k0-1', 't2');
+    assert.equal(h.huy, false);
+    // Ở lại >= 20 giây -> hủy lần 1; lặp lại hủy lần 2; lần 3 KHÔNG hủy nữa (chống né xử vắng)
+    for (const lan of [1, 2]) {
+      await luiBang(s, 'gt_vang', 'b_tu', 25);
+      h = await rpc('gt_here_v2', s.code, s.nguoi[2].key, 'k0-1', 't2');
+      assert.equal(h.huy, true, 'hủy lần ' + lan);
+      // Báo vắng lại (lúc này trận đã có bat_dau nên chỉ cần 5 phút)
+      await luiBang(s, 'gt_vang', 'b_cuoi', 400);
+      await rpc('gt_here_v2', s.code, s.nguoi[1].key, 'k0-1', 't1');
+      await luiBang(s, 'gt_vang', 'a_tu', 400);
+      await rpc('gt_vang_bao', s.code, s.nguoi[1].key, 'k0-1');
+    }
+    // Lần 3: huy_lan đã bằng 2 -> vào phòng không reset đồng hồ ân hạn nữa
+    await rpc('gt_here_v2', s.code, s.nguoi[2].key, 'k0-1', 't2');
+    await luiBang(s, 'gt_vang', 'b_tu', 30);
+    h = await rpc('gt_here_v2', s.code, s.nguoi[2].key, 'k0-1', 't2');
+    assert.equal(h.huy, false);
+    // Hết hạn ân hạn -> chốt xử vắng cho người chờ (ghế 1 thắng 11-0, bo_slot = 2)
+    await luiBang(s, 'gt_vang', 'han', 1000);
+    await luiBang(s, 'gt_vang', 'bao_luc', 1000);
+    await luiBang(s, 'gt_vang', 'a_cuoi', 1000);
+    T = await rpc('gt_vang_chot', s.code, s.nguoi[1].key, 'k0-1');
+    const mk = T.matches.find(x => x.k === 'k0-1');
+    assert.deepEqual([mk.sa, mk.sb, mk.by, mk.bo], [11, 0, 'forfeit', 2]);
+
+    // Trận k0-0: đối thủ quay lại đúng sát hạn -> không bị xử oan; người báo mất kết nối > 60s -> không báo vắng được
+    await moc(s, 0, 'k0-0', 1, 4, 3, 2, 0, {});
+    await moc(s, 3, 'k0-0', 1, 4, 3, 2, 0, {});
+    await rpc('gt_here_v2', s.code, s.nguoi[0].key, 'k0-0', 't0');
+    await luiBang(s, 'gt_vang', 'a_cuoi', 120); // người báo cũng mất mạng > 60s
+    await assert.rejects(rpc('gt_vang_bao', s.code, s.nguoi[0].key, 'k0-0'), /đang có mặt/);
+    await rpc('gt_here_v2', s.code, s.nguoi[0].key, 'k0-0', 't0');
+    await luiBang(s, 'gt_vang', 'a_tu', 350);
+    await luiBang(s, 'gt_vang', 'b_cuoi', 350);
+    await rpc('gt_vang_bao', s.code, s.nguoi[0].key, 'k0-0');
+    // Đối thủ vừa ping lúc sát hạn (hạn vừa hết 5 giây nhưng đối thủ đang trực tuyến)
+    await luiBang(s, 'gt_vang', 'han', 905);
+    await luiBang(s, 'gt_vang', 'bao_luc', 905);
+    await luiBang(s, 'gt_vang', 'a_cuoi', 905);
+    await rpc('gt_here_v2', s.code, s.nguoi[3].key, 'k0-0', 't3');
+    T = await rpc('gt_vang_chot', s.code, s.nguoi[0].key, 'k0-0');
+    assert.equal(kq(T, 'k0-0'), null); // không xử oan khi đối thủ vừa quay lại sát hạn
+  });
+
+  await t.test('Đ2-5 mở lại trận: không có người trung lập thì đánh tiếp từ mốc chung (không xóa 10-2 về 0-0); đồng thuận mở lại chặn khi vòng sau đã bắt đầu', async () => {
+    // Giải 2 người thật + 2 máy (không còn ai trung lập cho trận 0 gặp 1)
+    const s = await sanh(2);
+    await rpc('gt_start', s.code, s.owner, may(2), [0, 2, 3, 1]); // k0-0: 0-1, k0-1: 2-3 (sim)
+    await moc(s, 0, 'k0-0', 1, 12, 10, 2, 0, {});
+    await moc(s, 1, 'k0-0', 1, 12, 10, 2, 0, {});
+    await bao(s, 0, 'k0-0', 0, 1, 11, 2);
+    await bao(s, 1, 'k0-0', 0, 1, 2, 11);
+    await assert.rejects(rpc('gt_mo_lai', s.code, s.nguoi[1].key, 'k0-0', 'tiep'), /chưa hết hạn/);
+    await lui(s, 1900);
+    const T = await rpc('gt_mo_lai', s.code, s.nguoi[1].key, 'k0-0', 'tiep');
+    assert.equal(T.bao.length, 0);
+    // Mốc chung 10-2 vẫn còn nguyên! Không bị xóa về 0-0
+    assert.deepEqual([T.moc[0].chung.sa, T.moc[0].chung.sb], [10, 2]);
+
+    // Đồng thuận mở lại trận bỏ cuộc: được khi vòng sau chưa bắt đầu, bị chặn khi vòng sau đã có mốc/kết quả
+    const s2 = await vao(4);
+    await rpc('gt_bo', s2.code, s2.nguoi[2].key, 'k0-1', 1, 4, 2, null);
+    await rpc('gt_mo_lai', s2.code, s2.nguoi[1].key, 'k0-1', 'lai');
+    let T2 = await rpc('gt_mo_lai', s2.code, s2.nguoi[2].key, 'k0-1', 'lai');
+    assert.equal(kq(T2, 'k0-1'), null); // đã mở lại thành công
+    // Bây giờ chốt k0-0, chốt bỏ cuộc k0-1, bắt đầu chung kết k1-0 (lưu mốc) -> không được tự mở lại k0-1 nữa
+    await hai(s2, 'k0-0', 0, 3, 11, 3);
+    await rpc('gt_bo', s2.code, s2.nguoi[2].key, 'k0-1', 1, 4, 2, null);
+    await moc(s2, 0, 'k1-0', 1, 2, 1, 1, 0, {});
+    await rpc('gt_mo_lai', s2.code, s2.nguoi[1].key, 'k0-1', 'lai');
+    await assert.rejects(rpc('gt_mo_lai', s2.code, s2.nguoi[2].key, 'k0-1', 'lai'), /vòng sau đã bắt đầu/);
+  });
+
+  await t.test('Đ2-6 chuyển quyền chủ giải 2 bước, thu hồi quyền chủ cũ và phân xử thay (gồm 2 người phân xử cùng lúc)', async () => {
+    const s = await vao(4);
+    await assert.rejects(rpc('gt_chuyen_chu', s.code, s.owner, 0), /đang là chủ giải/);
+    let T = await rpc('gt_chuyen_chu', s.code, s.owner, 2);
+    assert.equal(T.owner_pend, 2);
+    await assert.rejects(rpc('gt_nhan_chu', s.code, s.nguoi[1].key, true), /không phải người được đề nghị/);
+    T = await rpc('gt_nhan_chu', s.code, s.nguoi[2].key, true);
+    assert.deepEqual([T.owner_slot, T.owner_pend], [2, null]);
+    // Quyền chủ cũ (ghế 0) bị thu hồi ngay
+    await assert.rejects(rpc('gt_xu', s.code, s.owner, 'k0-1', 1, 2, 11, 5, 'owner', 'x'), /chủ giải/);
+    await assert.rejects(rpc('gt_cancel', s.code, s.owner), /chủ giải/);
+    // Chủ mới (ghế 2) không tự phân xử trận của mình (k0-1), nhưng phân xử được trận của chủ cũ (k0-0)
+    await assert.rejects(rpc('gt_xu', s.code, s.nguoi[2].key, 'k0-1', 1, 2, 5, 11, 'owner', 'x'), /chính mình/);
+    // Tranh chấp ở trận k0-1 (có chủ giải mới ghế 2): hai người trung lập (0 và 3) cùng phân xử đồng thời -> chỉ 1 người thành công
+    await bao(s, 1, 'k0-1', 1, 2, 11, 8);
+    await bao(s, 2, 'k0-1', 1, 2, 8, 11);
+    const rs = await Promise.allSettled([
+      rpc('gt_xu_thay', s.code, s.nguoi[0].key, 'k0-1', 1, 2, 11, 8, 'owner', 'xem trực tiếp'),
+      rpc('gt_xu_thay', s.code, s.nguoi[3].key, 'k0-1', 1, 2, 8, 11, 'owner', 'xem lại'),
+    ]);
+    assert.deepEqual(rs.map(x => x.status).sort(), ['fulfilled', 'rejected']);
+    // Trận k0-0 (chủ giải ghế 2 trung lập): người trung lập ghế 1 phải chờ chủ giải 30 phút mới được xử thay
+    await bao(s, 0, 'k0-0', 0, 3, 11, 6);
+    await bao(s, 3, 'k0-0', 0, 3, 6, 11);
+    await assert.rejects(rpc('gt_xu_thay', s.code, s.nguoi[1].key, 'k0-0', 0, 3, 11, 6, 'owner', 'sớm'), /chưa hết hạn/);
+    await lui(s, 1900);
+    T = await rpc('gt_xu_thay', s.code, s.nguoi[1].key, 'k0-0', 0, 3, 11, 6, 'owner', 'quá hạn chủ giải');
+    const m0 = T.matches.find(x => x.k === 'k0-0');
+    assert.deepEqual([m0.sa, m0.sb, m0.xu], [11, 6, 1]);
+  });
+
+  await t.test('Đ2-7 chống mở nhiều tab, tiếp quản thiết bị mới và gói tin phiên cũ bị bỏ qua', async () => {
+    const s = await vao(4);
+    await rpc('gt_vao_tran', s.code, s.nguoi[1].key, 'k0-1', 'tab1', false);
+    await moc(s, 1, 'k0-1', 1, 2, 2, 0, 0, {}, 'tab1');
+    // Tab 2 chưa tiếp quản gọi thẳng bị chặn
+    await assert.rejects(moc(s, 1, 'k0-1', 1, 3, 3, 0, 0, {}, 'tab2'), /thiết bị hoặc tab khác/);
+    await assert.rejects(rpc('gt_here_v2', s.code, s.nguoi[1].key, 'k0-1', 'tab2'), /thiết bị hoặc tab khác/);
+    // Thiết bị mới tiếp quản hợp lệ -> tab1 bị chặn ngay
+    await rpc('gt_vao_tran', s.code, s.nguoi[1].key, 'k0-1', 'tab2', false);
+    await moc(s, 1, 'k0-1', 1, 3, 3, 0, 0, {}, 'tab2');
+    await assert.rejects(moc(s, 1, 'k0-1', 1, 4, 4, 0, 0, {}, 'tab1'), /thiết bị hoặc tab khác/);
+    // Đánh lại từ đầu tăng phien lên 2 -> gói tin của phien=1 gửi muộn bị bỏ qua
+    await bao(s, 1, 'k0-1', 1, 2, 11, 4);
+    await rpc('gt_lai', s.code, s.nguoi[2].key, 'k0-1');
+    await rpc('gt_lai', s.code, s.nguoi[1].key, 'k0-1');
+    const rCu = await moc(s, 1, 'k0-1', 1, 10, 9, 8, 0, {}, 'tab2');
+    assert.equal(rCu.cu, true);
+    assert.equal(rCu.phien, 2);
+    const T = await rpc('gt_report_v2', s.code, s.nguoi[1].key, 'k0-1', 1, 1, 2, 11, 4);
+    assert.equal(T.bao.length, 0); // báo cáo phiên cũ bị bỏ qua
   });
 });
