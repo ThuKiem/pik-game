@@ -4849,11 +4849,11 @@ function ballLook(on){S8.glow=on;ball.material.emissive.set(on?0x9cff00:BALL0.e)
 {const f=meterUI;meterUI=function(){f();if(S8.glow&&!B.special)ballLook(true)}}
 const lDau=c=>c.meshes.find(m=>[].concat(m.userData.pbr)[0]?.name==='dau');
 // Băng tay, vớ: ống vải bọc sát da (boc-da-3d.mjs), vải trải từ chính hình món trên tranh.
-// Nhân vật có sẵn kính gài trên mũ (Lan): món Kính thay đúng cặp trên mũ, mắt để trống (Trung 25/12). Tháo món thì cặp có sẵn hiện lại.
+// Món Kính trong trận. Nhân vật có sẵn kính gài trên mũ (Lan): món Kính thay đúng cặp trên mũ, mắt để trống (Trung 25/12), tháo món thì cặp có sẵn hiện lại. Tám người kia đeo ở mắt (scripts/tu-do/dung-kinh-mat.py).
 // kinhMu trong <mã>.glb là các điểm màu của cặp có sẵn trên ảnh dán, kinh-<mã>.glb là các món, cùng khung toạ độ với lưới đầu (scripts/tu-do/dung-kinh-mu.py).
 const boKinh={};
 async function kinhMu(c,id){
- const diem=c.model.userData.kinhMu,sk=lDau(c);if(!diem||!sk)return;
+ const diem=c.model.userData.kinhMu,sk=lDau(c);if(!sk||!diem&&!id&&!c.kinhMu)return;
  const K=c.kinhMu||(c.kinhMu={dang:null,mon:{}});K.dang=id;
  if(id&&!K.mon[id]){
   try{
@@ -4867,13 +4867,14 @@ async function kinhMu(c,id){
     sk.parent.add(m);m.bind(sk.skeleton,sk.bindMatrix);K.mon[id]=m}
   }catch(e){delete boKinh[c.key];return} // chưa tải được thì giữ cặp có sẵn trên mũ
  }
+ for(const k in K.mon)K.mon[k].visible=k===K.dang;
+ if(!diem)return;
  const g=sk.geometry,net=c.outlines[c.meshes.indexOf(sk)];
  if(!K.goc){const uv=g.attributes.uv,laKinh=i=>diem.some(([u,v])=>Math.abs(uv.getX(i)-u)<1e-4&&Math.abs(uv.getY(i)-v)<1e-4),a=g.index.array,con=[];
   for(let i=0;i<a.length;i+=3)if(!(laKinh(a[i])&&laKinh(a[i+1])&&laKinh(a[i+2])))con.push(a[i],a[i+1],a[i+2]);
   K.goc=g.index;K.trong=new THREE.BufferAttribute(new a.constructor(con),1);K.vienGoc=net?.geometry}
  const mang=K.dang&&K.mon[K.dang];g.setIndex(mang?K.trong:K.goc);
- if(net&&K.vienGoc!==g){if(mang&&!K.vienTrong){_luoiVien.delete(g);K.vienTrong=luoiVien(g)}net.geometry=mang?K.vienTrong:K.vienGoc} // lưới viền có danh sách tam giác riêng (luoiVien)
- for(const k in K.mon)K.mon[k].visible=k===K.dang}
+ if(net&&K.vienGoc!==g){if(mang&&!K.vienTrong){_luoiVien.delete(g);K.vienTrong=luoiVien(g)}net.geometry=mang?K.vienTrong:K.vienGoc}} // lưới viền có danh sách tam giác riêng (luoiVien)
 function dress(c,ids){
  c.dress8=c.dress8||{};c.wrap.updateMatrixWorld(true);const wp=n=>c.B[n].getWorldPosition(new V3());
  // vợt: đổi màu mặt vợt
@@ -5080,7 +5081,7 @@ function tapItem(i){S8.msg='';const e=S8.equip;
   saveEq();renderLocker();return}
 }
 if(!HASH.startsWith('#test'))renderWal();
-window.__pik.items={S8,ITEMS,eqIds,statsOf,wallet:()=>wallet,setWallet:n=>{wallet=n;LS.set('pik_wallet',n)},give:id=>{items.push(id);LS.set('pik_items',items)},P:()=>P.T,AI:()=>AI.T,dressOf:()=>P.C&&P.C.dress8,three:()=>({cam,P,AI,ball})};
+window.__pik.items={S8,ITEMS,eqIds,statsOf,wallet:()=>wallet,setWallet:n=>{wallet=n;LS.set('pik_wallet',n)},give:id=>{items.push(id);LS.set('pik_items',items)},P:()=>P.T,AI:()=>AI.T,dressOf:()=>P.C&&P.C.dress8,three:()=>({cam,P,AI,ball}),kinhMu};
 
 // ================= BƯỚC 8 (tiếp): MÀU ÁO, QUẦN, GIÀY =================
 // Tách vùng trên ảnh bề mặt theo xương: tam giác gắn với bàn chân là giày, hông và chân là quần/váy, thân và bắp tay là áo.
