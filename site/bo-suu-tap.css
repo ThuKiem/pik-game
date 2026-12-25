@@ -12,6 +12,19 @@
 .bt-next img,#snNew img{width:50px;height:50px;object-fit:contain;border-radius:9px}
 #over #snNew:not([hidden]){color:#331a07;background:linear-gradient(120deg,#ffe78a,#fff1ce);border-color:#ffca43;width:100%;font:800 14px/1.3 "Be Vietnam Pro",sans-serif}
 #snNew[hidden]{display:none!important}
+/* Cột kết quả đã có gap. Chừa chỗ cho cả hai nút khi mở nhiều ô. */
+@media(max-height:600px){
+ #over #snNew:not([hidden]){margin:0;padding:4px 7px;gap:6px}
+ #over #snNew img{width:38px;height:38px}
+ #over #snNew small{margin-top:1px;line-height:1.25}
+ #over #snLine{margin-top:0;font-size:12px}
+ #over .panel:has(#snNew:not([hidden])){row-gap:5px}
+}
+@media(orientation:landscape) and (max-height:360px){
+ #over .panel:has(#snNew:not([hidden])){padding-block:6px}
+ #over .o-right:has(#snNew:not([hidden])){gap:4px}
+ #over #snNew:not([hidden]){font-size:13px}
+}
 .bt-covers,.bt-grid{display:grid;gap:9px;margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
 .bt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bt-cup{--bt:#ffc070}

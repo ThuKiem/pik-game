@@ -229,3 +229,11 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - Mốc 5 · Bàn giao tại `2c51378` trên `codex/su-nghiep-dot-3`. Giao diện đã nối ở `f13361c`, sửa phím quay lại và thẻ ở `38974d1`. Tài khoản tiếp theo lấy bản mới nhất của chính nhánh này và tiếp tục trên [PR #286](https://github.com/ThuKiem/pik-game/pull/286).
   - Đã chạy lại trên Windows với Node v26.15.0. Kiểm nền đạt 13/13, Sự nghiệp đạt 46/46. Lệnh trong `.github/workflows/kiem-game.yml` gồm cả hai nhóm trên, đạt 374/375, không lỗi. Bỏ qua một bài kiểm tra công cụ ghép cũ từ chối ghi vào `site/` vì môi trường kiểm thử không tìm thấy Python.
   - Còn kiểm trực tiếp màn kết quả sau trận, đối chiếu thông báo mở nhiều ô và thử mở lại để kiểm tra không báo trùng. Xem kết quả các workflow còn lại trên PR, kiểm bài bị bỏ qua ở môi trường có Python và cập nhật nhật ký trước khi chuyển PR khỏi nháp. Chưa gộp hay phát hành.
+
+### Mốc 6 · Màn kết quả sau trận
+
+- Cả 8 workflow GitHub Actions của `927605c` đã đạt, kể cả kiểm máy chủ, Windows và giao diện.
+- Chrome cục bộ, dữ liệu khách giả, chặn mạng ngoài. Dùng `__pik.score` và `__pik.showOver` để tạo kết quả sau khi vào trận nhanh. Thắng 11–8 mở ba ô, hiện “Đi nhẹ nói khẽ” và “và 2 món nữa”. Mở chi tiết, nhấn Escape qua bộ và danh sách để về kết quả. Đấu lại thắng 11–8, tải lại trang rồi thua 8–11 đều không báo trùng. Chưa thử trên điện thoại thật.
+- Khi hiện cả ô mới và mục tiêu, nút cuối bị cắt ở 320×568, hai nút cuối khuất ở 568×320. Đã thu gọn khoảng cách, cập nhật danh mục 642 tệp và thêm kiểm tra vị trí cùng khả năng bấm bốn nút trong `scripts/qa/chup.mjs`.
+- Chạy lại `node scripts/qa/chup.mjs --man=tran-ketqua --co=320x568,320x640,390x844,430x932,768x1024,568x320,844x390,1366x768 --anh` đạt 8/8, không lỗi trang. Chạy `node --test src/game.test.cjs src/su-nghiep.test.mjs src/qa-giao-dien.test.mjs` đạt 61/61.
+- Xem [CI của PR #286](https://github.com/ThuKiem/pik-game/pull/286/checks) theo commit mới nhất. Giữ PR nháp, chưa gộp.
