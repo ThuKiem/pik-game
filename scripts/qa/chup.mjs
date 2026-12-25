@@ -42,6 +42,14 @@ export const MAN = {
 const vaoTran = [bam('#bQuick'), p => p.waitForFunction(() => !document.querySelector('#hud').hidden && document.querySelector('#loading,#load')?.hidden !== false, null, { timeout: 120000 }), cho(3500)];
 for (const [k, them, goc] of [['giao', [], '#stage'], ['giuapha', [async p => { const r = await p.evaluate(() => { const b = [...document.querySelectorAll('#pads button')].pop().getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await p.mouse.move(...r); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); }, cho(900)], '#stage'], ['tamdung', [bam('#bPause'), cho(300)], '#pause'],
   ['ketqua', [p => p.evaluate(() => { __pik.score([11, 8]); __pik.showOver(0); }), cho(900)], '#over']]) MAN['tran-' + k] = { vao: [...vaoTran, ...them], goc, tran: true };
+// Thanh mục Cửa hàng: các nút rộng bằng nhau, cách đều nhau, chữ nằm gọn trong nút, kể cả khi thu phóng (Trung 25/12)
+MAN.cuahang.them = () => {
+  const o = e => e.getBoundingClientRect(), nut = [...document.querySelectorAll('nav button')], r = nut.map(o), l = [], lech = a => Math.max(...a) - Math.min(...a);
+  if (lech(r.map(x => x.width)) > .5) l.push({ loai: 'NUT-KHONG-DEU', ai: 'nav', so: r.map(x => Math.round(x.width)).join() });
+  if (lech(r.slice(1).map((x, i) => x.left - r[i].right)) > .5) l.push({ loai: 'KHE-KHONG-DEU', ai: 'nav', so: r.slice(1).map((x, i) => Math.round(x.left - r[i].right)).join() });
+  nut.forEach((b, i) => { const c = o(b.firstElementChild || b); if (c.left < r[i].left || c.right > r[i].right || c.top < r[i].top || c.bottom > r[i].bottom) l.push({ loai: 'CHU-TRAN-NUT', ai: 'nav "' + b.textContent + '"', so: Math.round(c.width) + '>' + Math.round(r[i].width) }); });
+  return l;
+};
 // Trận thắng đầu tiên có cả ô mới lẫn mục tiêu. Hai nút cuối phải hiện trọn ngay khi mở.
 MAN['tran-ketqua'].them = () => {
   const loi = [];
