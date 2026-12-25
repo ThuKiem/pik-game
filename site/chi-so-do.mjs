@@ -41,7 +41,7 @@ export const lookStats = {
   'giay-gach-bong': {speed: 1, reach: 1},
   'giay-may-trang': {speed: 1, vreflex: 1}
 };
-const labels = {power:'Lực', win:'Khoảng Chuẩn', speed:'Tốc độ', reach:'Tầm với', vreflex:'Phản xạ vô lê'};
+export const labels = {power:'Lực', win:'Khoảng Chuẩn', speed:'Tốc độ', reach:'Tầm với', vreflex:'Phản xạ vô lê'};
 export const lookBonus = (id, slot) => lookStats[id] || bonus[slot] || {};
 export const bonusText = points => Object.entries(points).map(([k,v]) => labels[k]+' +'+v+'%').join(' · ');
 
