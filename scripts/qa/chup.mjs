@@ -57,6 +57,15 @@ for (let i = 1; i <= 6; i++) MAN['dink-' + i] = { vao: [bam('#bPrac'), cho(200),
 const LOAI = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // trong trận, chữ trên nút đổi theo pha bóng nên chỉ so theo phần tử
 const khoa = (x, m) => x.loai + ' ' + (m.tran ? x.ai.replace(/ ".*$/, '').replace('small.r', 'small').replace('small.s', 'small') : x.ai);
+// Đo khi phông của game chưa tải xong là đo chữ dự phòng của máy, rộng hẹp khác hẳn: từng báo sai "Đăng nhập" bị cắt 7 px ở sảnh 320x640.
+// Vì vậy nạp đủ mọi phông khai trong trang rồi mới đo; phông không tải được thì báo thẳng, không đo sai trong im lặng.
+export async function duPhong() {
+  let hen; const hong = [], han = new Promise(k => { hen = setTimeout(k, 20000, 'han'); });
+  const xong = Promise.all([...document.fonts].map(f => f.load().catch(() => hong.push(f.family.replace(/["']/g, '') + ' ' + f.weight))));
+  if (await Promise.race([xong, han]) === 'han') hong.push('quá 20 giây');
+  clearTimeout(hen); await document.fonts.ready; await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));
+  return [...new Set(hong)];
+}
 async function chay() {
   const pw = await import(process.env.QA_PLAYWRIGHT ? pathToFileURL(process.env.QA_PLAYWRIGHT).href : 'playwright'), chromium = pw.chromium || pw.default.chromium;
   const sv = createServer(async (q, r) => { try { const f = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(SITE)) throw 0; const b = await readFile(f.endsWith(path.sep) ? f + 'index.html' : f); r.writeHead(200, { 'content-type': LOAI[path.extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
@@ -80,11 +89,13 @@ async function chay() {
     } catch (e) { moi.push([k, '-', { loai: 'KHONG-VAO-DUOC', ai: k, so: e.message.split('\n')[0] }]); await ctx.close(); continue; }
     for (const [w, h] of CO) {
       luot++; await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(m.tran ? 700 : 250);
-      if (m.truoc) { await p.evaluate(m.truoc); await p.waitForTimeout(400); }
       const noi = m.khung ? p.frames().find(f => m.khung.test(f.url())) : p;
+      const phong = noi ? await noi.evaluate(duPhong) : []; // trước m.truoc: thông báo ngắn trong trận không tắt mất lúc chờ
+      if (m.truoc) { await p.evaluate(m.truoc); await p.waitForTimeout(400); }
       const anh = () => p.screenshot({ path: path.join(RA, `${k}-${w}x${h}.png`) });
       if (co('anh')) await anh();
       let d = noi ? await noi.evaluate(doMan, m.goc) : [{ loai: 'THIEU-MAN', ai: k, so: 0 }];
+      if (phong.length) d = d.concat({ loai: 'PHONG-HONG', ai: 'phông chữ', so: phong.join(', ') });
       if (m.them) d = d.concat(await noi.evaluate(m.them));
       if (m.mo) { for (let i = 0; ; i++) { const con = await noi.evaluate(([s, i]) => { const a = document.querySelectorAll(s); a.forEach((x, j) => { x.open = j === i; }); return i < a.length; }, [m.mo, i]); if (!con) break; await p.waitForTimeout(80); d = d.concat(await noi.evaluate(doMan, m.goc)); } }
       const la = `${k} ${w}x${h}`, cu = new Set(nl[la] || []), co1 = [...new Map(d.map(x => [khoa(x, m), x]))];
