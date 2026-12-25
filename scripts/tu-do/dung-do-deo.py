@@ -1,6 +1,7 @@
 """Băng tay, vớ, kính đeo trên tranh nhân vật: dựng sẵn từng mảnh nền trong cho chín người, portrait-205.mjs chỉ việc đặt vào.
 Chạy sau dung-hinh-o.py. Nguồn: mau/deo/*.png (nhìn thẳng), site/items/o (bóng Mr.Pick cầm), site/full/<mã>.webp, <mã>-m.png, <mã>-g.png.
-Ra: site/full/deo/<mã>.webp (mọi mảnh của một người) và site/portrait-deo.mjs (vị trí). Dùng: python3 scripts/tu-do/dung-do-deo.py [mã nhân vật...], không ghi mã thì dựng cả chín người.
+Ra: site/full/deo/<mã>.webp (mọi mảnh của một người) và site/portrait-deo.mjs (vị trí). Dùng: python3 scripts/tu-do/dung-do-deo.py [mã nhân vật...], không ghi mã thì dựng cả chín người và Camille.
+Camille (nhân vật ẩn): tranh ở site/an/full cao gấp rưỡi. Mọi phép đo vẫn làm trên lưới 1200, mảnh xuất ra theo cỡ tranh thật (Z).
 """
 import json, math, re, sys
 from pathlib import Path
@@ -10,6 +11,9 @@ from PIL import Image
 GOC = Path(__file__).resolve().parents[2]
 MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
 S = 3  # dựng to gấp ba rồi thu lại cho mép mịn
+TI, Z = {'camille': 1.5}, 1
+def thu_muc(k): return GOC / 'site/an/full' if k in TI else FULL
+def chan(v): return int(v) if Z == 1 else int(v) // 2 * 2  # góc mảnh rơi đúng điểm ảnh khi phóng gấp rưỡi
 # mat: tâm hai mắt. tay: từng cổ tay (tâm x, y, rộng, cao, góc độ). chan: hai ống chân (x trong ống, y mép vớ sẵn có).
 NGUOI = {
  'moon': dict(mat=(336, 152, 396, 150), tay=[(511, 577, 46, 47, -7), (220.5, 571.5, 47, 45, 20)], chan=[(320, 1017), (500, 1026)]),
@@ -21,6 +25,7 @@ NGUOI = {
  'minh': dict(mat=(311, 111, 360, 108), tay=[(508.5, 576, 56, 57, 5)], chan=[(274, 1047), (450, 1057)]),
  'lan': dict(mat=(333, 132, 390, 128), tay=[(518, 598, 44, 47, -4), (203.5, 593.5, 44, 43, 18)], chan=[(319, 1073), (492, 1081)]),
  'mrpick': dict(mat=(278, 100, 321, 94), tay=[(135, 546.5, 50, 50, 8)], chan=[(189, 983), (361, 980)]),
+ 'camille': dict(mat=(269.3, 108.7, 317.3, 106.7), tay=[(152.5, 519, 29, 27, 18)], chan=[(254, 1071), (403, 1074)]),  # tay kia đã có găng và vòng vàng
 }
 BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền
@@ -45,9 +50,9 @@ def muot(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 *
 
 class Tranh:
     def __init__(s, k):
-        s.k = k; s.a = doc(FULL / f'{k}.webp'); s.H, s.W = s.a.shape[:2]; s.duc = s.a[..., 3] > 128
+        s.k = k; s.a = doc(thu_muc(k) / f'{k}.webp'); s.a = s.a if Z == 1 else cv2.resize(s.a, None, fx=1 / Z, fy=1 / Z, interpolation=cv2.INTER_AREA); s.H, s.W = s.a.shape[:2]; s.duc = s.a[..., 3] > 128
         o = json.loads(re.search(r" %s:\[(\d+,\d+)," % k, (GOC / 'site/portrait-shoe.mjs').read_text(encoding='utf-8')).group(1).join('[]'))
-        g = np.asarray(Image.open(FULL / f'{k}-g.png').convert('RGB'))[..., 0] > 12; s.giay = np.zeros((s.H, s.W), bool); s.giay[o[1]:o[1] + g.shape[0], o[0]:o[0] + g.shape[1]] = g[:s.H - o[1], :s.W - o[0]]
+        g = np.asarray(Image.open(thu_muc(k) / f'{k}-g.png').convert('RGB'))[..., 0] > 12; o = [round(v / Z) for v in o]; g = g if Z == 1 else cv2.resize(g.astype(np.uint8), None, fx=1 / Z, fy=1 / Z, interpolation=cv2.INTER_NEAREST) > 0; s.giay = np.zeros((s.H, s.W), bool); s.giay[o[1]:o[1] + g.shape[0], o[0]:o[0] + g.shape[1]] = g[:s.H - o[1], :s.W - o[0]]
         toi = s.a[..., :3].max(-1) < 120; gan = cv2.dilate(s.giay.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
         s.giay |= toi & gan & s.duc
 
@@ -62,14 +67,14 @@ class Tranh:
 
 def manh(im, x0, y0):
     """Ảnh gấp S lần, đã nhân alpha -> mảnh cắt sát, kèm vị trí."""
-    h, w = im.shape[0] // S, im.shape[1] // S; b = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA); al = b[..., 3]
+    h, w = round(im.shape[0] / S * Z), round(im.shape[1] / S * Z); x0, y0 = round(x0 * Z), round(y0 * Z); b = cv2.resize(im, (w, h), interpolation=cv2.INTER_AREA); al = b[..., 3]
     ys, xs = np.where(al > .01); t, d, l, r = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; b = b[t:d, l:r]
     c = np.where(b[..., 3:] > .003, b[..., :3] / np.maximum(b[..., 3:], .003), 0)
     return Image.fromarray(np.clip(np.dstack([c, b[..., 3] * 255]) + .5, 0, 255).astype(np.uint8)), x0 + int(l), y0 + int(t)
 
 
 def mang_vo(T, ten):
-    them = VO[ten]; tex = thu(doc(MAU / f'{ten}.png'), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = min(c[1] for c in NGUOI[T.k]['chan']) - them - 16, T.H
+    them = VO[ten]; tex = thu(doc(MAU / f'{ten}.png'), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
     W, H = T.W * S, (y1 - y0) * S; ra = np.zeros((H, W, 4), np.float32); xoa = np.zeros((H, W), np.float32)
     for xg, ym in NGUOI[T.k]['chan']:
         hang = np.arange(ym - them - 14, min(T.H, ym + 130)); L, R = {}, {}
@@ -129,7 +134,7 @@ def deo_tay(T, ten):
     luu = []
     for cx, cy, w, h, goc in NGUOI[T.k]['tay']:
         tex = thu(doc(MAU / f'{ten}.png'), 150); th, tw = tex.shape[:2]; f = th / (385 if ten == 'bang-tran' else 282); g = math.radians(goc)
-        x0, y0 = int(cx - 80), int(cy - 130); N = 200; Y, X = np.mgrid[0:N * S, 0:160 * S].astype(np.float32); X = (X + .5) / S + x0 - cx; Y = (Y + .5) / S + y0 - cy
+        x0, y0 = chan(cx - 80), chan(cy - 130); N = 200; Y, X = np.mgrid[0:N * S, 0:160 * S].astype(np.float32); X = (X + .5) / S + x0 - cx; Y = (Y + .5) / S + y0 - cy
         p, q = X * math.cos(g) + Y * math.sin(g), -X * math.sin(g) + Y * math.cos(g)  # p ngang, q dọc theo tay
         tren, duoi = -h / 2, h / 2; trai = np.full_like(p, -w / 2); phai = np.full_like(p, w / 2)
         if ten == 'bang-tran':  # ống dài: bám theo hai mép cẳng tay phía trên băng
@@ -149,7 +154,7 @@ def deo_tay(T, ten):
 def deo_kinh(T, ten):
     x1, y1, x2, y2 = NGUOI[T.k]['mat']; giua, ti, _ = KINH[ten]; kc = math.hypot(x2 - x1, y2 - y1); rong = kc * ti; g = math.atan2(y2 - y1, x2 - x1)
     t = doc(MAU / f'{ten}.png'); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); th, tw = t.shape[:2]; s = rong * S / tw
-    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + kc * .02; N = int(rong * 1.3); x0, y0 = int(cx - N / 2), int(cy - N / 2)
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + kc * .02; N = chan(rong * 1.3); x0, y0 = chan(cx - N / 2), chan(cy - N / 2)
     t = cv2.GaussianBlur(t, (0, 0), max(.01, .42 / s)) if s < .8 else t
     M = np.float32([[s * math.cos(g), -s * math.sin(g), 0], [s * math.sin(g), s * math.cos(g), 0]]); c = M[:, :2] @ np.array([tw / 2, th * giua]); M[:, 2] = [(cx - x0) * S - c[0], (cy - y0) * S - c[1]]
     k = np.clip(cv2.warpAffine(t, M, (N * S, N * S), flags=cv2.INTER_LINEAR), 0, 255); k[..., 3] = np.clip(k[..., 3], 0, 1)
@@ -210,10 +215,10 @@ def cam_bong(T, ten, tam, r, xoay):
 
 
 def dung(chon):
-    RA.mkdir(exist_ok=True); tep = GOC / 'site/portrait-deo.mjs'; cu = tep.read_text(encoding='utf-8') if tep.exists() else ''
+    global Z; RA.mkdir(exist_ok=True); tep = GOC / 'site/portrait-deo.mjs'; cu = tep.read_text(encoding='utf-8') if tep.exists() else ''
     vi_tri = {k: json.loads(v) for k, v in re.findall(r'^ (\w+): (\{.*\}),?$', cu, re.M)}
     for k in chon or NGUOI:
-        T = Tranh(k); L = []
+        Z = TI.get(k, 1); ra_ = thu_muc(k) / 'deo'; ra_.mkdir(exist_ok=True); T = Tranh(k); L = []
         for t in VO: L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
         for t in BANG: L += [(t, *m) for m in deo_tay(T, t)]
         for t in KINH: L += [(n, *m) for n, m in zip((t, 'xoa-' + t, 'vai-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
@@ -225,7 +230,7 @@ def dung(chon):
             dat.append((ten, im, px, py, x, y)); x += im.width + 2; cao = max(cao, im.height)
         tam = Image.new('RGBA', (W, y + cao)); v = {}
         for ten, im, px, py, x, y in dat: tam.paste(im, (x, y)); v.setdefault(ten, []).append([x, y, im.width, im.height, px, py])
-        tam.save(RA / f'{k}.webp', quality=90, method=6, exact=False); vi_tri[k] = v; print(k, tam.size, (RA / f'{k}.webp').stat().st_size // 1024, 'KB')
+        tam.save(ra_ / f'{k}.webp', quality=90 if Z == 1 else 94, method=6, exact=False); vi_tri[k] = v; print(k, tam.size, (ra_ / f'{k}.webp').stat().st_size // 1024, 'KB')
     tep.write_text('// Sinh bằng scripts/tu-do/dung-do-deo.py. Mỗi mảnh: chỗ cắt trong full/deo/<mã>.webp (x, y, rộng, cao) rồi chỗ đặt trên tranh (x, y).\nexport const deo = {\n' + ',\n'.join(' ' + k + ': ' + json.dumps(v, separators=(',', ':')) for k, v in vi_tri.items()) + '\n};\n', encoding='utf-8')
 
 

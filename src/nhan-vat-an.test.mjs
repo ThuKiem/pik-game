@@ -7,6 +7,8 @@ import { SEASON, createWorldTour, chonAn, AN_TI_LE } from '../site/world-tour.mj
 import { createTourMatch, tourPick, thayAn } from '../site/world-tour-tran.mjs';
 import { chuGioiThieu } from '../site/nhan-vat-an-ui.mjs';
 import { lap } from '../scripts/tai-nguyen.mjs';
+import { deo } from '../site/portrait-deo.mjs';
+import { MU, HINH, thuMuc, anhMu } from '../site/portrait-mu.mjs';
 
 const CHIN = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'], MA = Object.keys(AN), TEP = [...MA, 'camille-ck'];
 const ev = id => SEASON.events.find(e => e.id === id), QT = SEASON.events.filter(e => e.region === 'intl').map(e => e.id);
@@ -107,4 +109,13 @@ test('AN-12 chữ trên màn giới thiệu', () => {
   const m = { dbl: true, roundName: 'Bán kết', opp: { an: 'camille', ch: 'camille', nha: true, que: 'Paris', name2: 'Linh' } };
   assert.deepEqual(chuGioiThieu({ m, ten: 'Camille', note: 'n', chieu: 'c', giai: 'Paris Invitational', gap: { gap: 2, thang: 1 } }), { dau: 'Chủ nhà xuất hiện', ten: 'Camille & Linh', phu: 'Paris · Bán kết Paris Invitational', note: 'n', chieu: 'c', gap: 'Đã gặp 2 lần · thắng 1' });
   assert.equal(chuGioiThieu({ m: { ...m, dbl: false, opp: { ...m.opp, nha: false } }, ten: 'Luiza' }).gap, 'Lần đầu gặp');
+});
+test('AN-20 Camille có đủ hình mặc từng món, để sẵn cho lúc ra mắt, vẫn chưa chọn được', () => {
+  const co = f => assert.ok(fs.existsSync('site/' + f), f), bo = fs.readdirSync('site/full/bo').filter(f => f.startsWith('moon-')).map(f => f.slice(5));
+  assert.ok(!chonDuoc('camille')); assert.ok(bo.length >= 28); for (const b of bo) co('an/full/bo/camille-' + b);
+  for (const f of ['full/camille-g.png', 'full/mu/camille.webp', 'full/mu/camille-m.png', 'full/deo/camille.webp', 'san/wt-thang-camille.webp']) co('an/' + f);
+  const chung = Object.keys(deo.moon).filter(k => !k.startsWith('xoa-')); assert.ok(chung.length > 25); for (const k of chung) assert.ok(deo.camille[k]?.length, k);
+  assert.equal(thuMuc('camille'), 'an/full/'); assert.equal(thuMuc('moon'), 'full/'); assert.ok(HINH.camille); for (const id of Object.keys(MU)) anhMu(id, 'camille').forEach(co);
+  for (const f of ['portrait-paddle', 'portrait-shoe', 'portrait-205']) assert.match(fs.readFileSync(`site/${f}.mjs`, 'utf8'), /camille:\[/, f);
+  for (const m of [Object.keys(deo.camille)].flat()) for (const o of deo.camille[m]) assert.ok(o.every(Number.isInteger), m);
 });

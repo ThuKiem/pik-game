@@ -3,25 +3,26 @@ import {wholeShirt,kitFabric} from './portrait-kit.mjs';
 import {paintPaddle,gearPaddles} from './portrait-paddle.mjs';
 import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {deo} from './portrait-deo.mjs';
-import {coMu,anhMu,veMu,veKinhMu} from './portrait-mu.mjs';
+import {coMu,anhMu,thuMuc,veMu,veKinhMu} from './portrait-mu.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {seasonCatalog,seasonGifts} from './do-mua.mjs';
 import {tourWear} from './do-tour.mjs';
 import {itemName} from './shop-art.mjs';
 
-// Điểm neo trên chín tranh toàn thân gốc, theo lưới 250 × 320.
+// Điểm neo trên các tranh toàn thân gốc, theo lưới 250 × 320. Camille là nhân vật ẩn, chưa chọn được (docs/nhan-vat-an.md); tranh cao 1800.
 const anchors={
  moon:[41,200,94,152,222,153,153,77],truu:[41,193,94,158,228,151,165,70],
  lyn:[41,200,100,153,224,154,161,80],su:[47,226,107,173,235,176,164,103],
  ian:[42,195,81,152,231,156,157,76],kens:[40,205,91,166,229,160,167,77],
  minh:[42,199,91,151,227,146,161,68],lan:[42,194,90,147,230,151,163,69],
- mrpick:[36,204,60,146,219,105,139,68]
+ mrpick:[36,204,60,146,219,105,139,68],camille:[40.8,181,83,138.3,230,142,170.5,64.7]
 };
 // Trục thân (trung bình đầu, eo, hai chân) theo bề ngang tranh. Vợt chìa sang trái nên thân lệch phải;
 // khung vẽ được nới bên phải để trục này nằm đúng giữa khung ở Tủ đồ và Cửa hàng.
-const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.636,kens:.645,minh:.611,lan:.654,mrpick:.535};
+const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.636,kens:.645,minh:.611,lan:.654,mrpick:.535,camille:.655};
 // Mr.Pick gập tay cầm bóng và cầm vợt chếch, nên băng tay và quấn cán đặt riêng: hai băng (x, y → x, y), rồi sáu vòng quấn (gốc, bước, chiều dài, bề dày).
-const rieng={mrpick:{tay:[[49.5,143.8,70.6,147],[211,102.6,219.6,112.6]],can:[48.6,176.8,1.63,-1.78,10.3,3.6,2.1]}};
+const rieng={mrpick:{tay:[[49.5,143.8,70.6,147],[211,102.6,219.6,112.6]],can:[48.6,176.8,1.63,-1.78,10.3,3.6,2.1]},
+ camille:{tay:[[75.5,136.5,90,139.8],[222,141.5,240,143.5]],can:[69.9,156.6,1.6,-1.07,9.8,4.3,1.6]}};
 const kits={
  'bo-san-co-co-dien':['#fffceb','#f9f7ef','#177652'],'bo-neon-dem':['#122453','#14234b','#60fcf9'],
  'bo-pho-den-long':['#ee3932','#9e1722','#ffd676'],'bo-cipu':['#135fca','#f6faff','#f9bd36'],
@@ -45,7 +46,7 @@ const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-
 // Bóng có tranh nền trong riêng: tâm và bán kính quả bóng trong tranh. Mr.Pick cầm sẵn bóng nên thay quả trong tay, người khác thì bóng nảy phía trên vợt.
 const bongRieng={'bong-dua-hau':[127.5,127,127.5],'bong-vo-dich':[129.5,130,129],'bong-muc':[130,129.5,129],'bong-sang':[113,121,67.9],'vet-sao-bang':[79.5,190.5,63],'vet-lua':[83.6,186.3,64.8],'vet-phao-hoa':[63.2,196.6,61.9],'vet-hoa-giay':[42.3,226.4,47.8],'vet-bang-tuyet':[62.7,206.4,63.5],'vet-hoa-dao':[62.8,206.4,63.5]};
 // Chỗ bóng nằm trên mặt đất (Trung 25/12): thẳng dưới mặt vợt, đáy bóng ngang đế giày bên đó. Số là chiều cao đế giày / chiều cao tranh. Mr.Pick cầm bóng trên tay nên không có ở đây.
-const datBong={moon:.972,truu:.967,lyn:.971,su:.968,ian:.97,kens:.972,minh:.963,lan:.973};
+const datBong={moon:.972,truu:.967,lyn:.971,su:.968,ian:.97,kens:.972,minh:.963,lan:.973,camille:.98};
 const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
 const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
 // Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.
@@ -71,13 +72,13 @@ export async function portrait(canvas,key,items={},base={}){
  if(pending.get(canvas)===signature)return;
  pending.set(canvas,signature);
  const giay=Object.hasOwn(mauGiay,items.giay||'')&&items.giay;
- const mang=deo[key],co=id=>Object.hasOwn(mang,id||''),qua=items.vet||items.bong,coTranh=Object.hasOwn(bongRieng,qua||'');
+ const noi=thuMuc(key),mang=deo[key],co=id=>Object.hasOwn(mang,id||''),qua=items.vet||items.bong,coTranh=Object.hasOwn(bongRieng,qua||'');
  const mu=coMu(items.mu)&&items.mu,anhMuCho=mu?anhMu(mu,key).map(image):[];
- const [art,mask,phanGiay,pad,bag,fx,pose,doDeo,anhBong,anhBo,muGoc,muMat,muHinh]=await Promise.all([image('full/'+key+'.webp'),image('full/'+key+'-m.png'),giay&&image('full/'+key+'-g.png'),
+ const [art,mask,phanGiay,pad,bag,fx,pose,doDeo,anhBong,anhBo,muGoc,muMat,muHinh]=await Promise.all([image(noi+key+'.webp'),image(noi+key+'-m.png'),giay&&image(noi+key+'-g.png'),
   items.vot&&image(Object.hasOwn(gearPaddles,items.vot)?'items/'+items.vot+'.webp':'shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
   (qua&&!coTranh||items.cham)&&image('shop/mon-4.webp'),
   (items.mung||items.sticker||items.intro||items.giao)&&image('shop/mon-5.webp'),
-  [items.tay,items.vo,items.kinh,qua].some(co)&&image('full/deo/'+key+'.webp'),coTranh&&!co(qua)&&image('items/o/'+qua+'.webp'),boVe.includes(items.bo)&&image('full/bo/'+key+'-'+items.bo+'.webp'),...anhMuCho]);
+  [items.tay,items.vo,items.kinh,qua].some(co)&&image(noi+'deo/'+key+'.webp'),coTranh&&!co(qua)&&image('items/o/'+qua+'.webp'),boVe.includes(items.bo)&&image(noi+'bo/'+key+'-'+items.bo+'.webp'),...anhMuCho]);
  if(pending.get(canvas)!==signature||!art)return;
  const w=art.naturalWidth,h=canvas.height=art.naturalHeight;canvas.width=Math.round(w*2*truc[key]);
  const c=canvas.getContext('2d',{willReadFrequently:true});
@@ -113,8 +114,9 @@ export async function portrait(canvas,key,items={},base={}){
  }
  c.scale(w/250,h/320);
  const [px,py,lx,ly,rx,ry,cx,cy]=anchors[key];
+ const ti=key==='camille'?h*250/320/w:1.65; // tranh cao và hẹp hơn: giữ đúng dáng hình món
  function cell(sheet,n,x,y,size){
-  if(sheet&&n>=0)c.drawImage(sheet,n%4*256,Math.floor(n/4)*256,256,256,x,y,size*1.65,size);
+  if(sheet&&n>=0)c.drawImage(sheet,n%4*256,Math.floor(n/4)*256,256,256,x,y,size*ti,size);
  }
  function line(x,y,x1,y1,color,width){
   c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.strokeStyle=color;c.lineWidth=width;c.stroke();
