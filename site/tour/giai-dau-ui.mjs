@@ -40,6 +40,7 @@ export const GD_GOI = ['Cúp cuối tuần', 'Kèo tối thứ Sáu', 'Giải s�
 
 export const GD_FMT_META = {
   ko: { ten: 'Loại trực tiếp', y: 'Thua là dừng, nhanh tìm ra vô địch', so: [4, 8, 16], min: 3 },
+  ph: { ten: 'Phân hạng đầy đủ', y: '8 người, ai cũng đánh đủ 3 trận xếp hạng 1 đến 8', so: [8], min: 8 },
   rr: { ten: 'Vòng tròn', y: 'Ai cũng gặp nhau', so: [4, 5, 6, 7, 8], min: 3 },
   gko: { ten: 'Bảng + loại', y: 'Đánh vòng bảng, nhất nhì bảng vào vòng loại', so: [8, 12, 16], min: 8 },
 };
@@ -47,8 +48,8 @@ export const GD_FMT_META = {
 export const gdEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const gdIc = k => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${GD_IC[k] || ''}"/></svg>`;
 export const gdCleanCode = s => String(s || '').toUpperCase().replace(/[^A-HJKMNP-Z2-9]/g, '').slice(0, 6);
-export const gdSoTran = (f, n) => f === 'ko' ? Math.max(1, n - 1) : f === 'rr' ? n * (n - 1) / 2 : n <= 8 ? 15 : n <= 12 ? 19 : 31;
-export const gdMoiNguoi = (f, n) => f === 'ko' ? '1 đến ' + Math.max(1, Math.ceil(Math.log2(Math.max(2, n)))) : f === 'rr' ? String(Math.max(1, n - 1)) : n <= 8 ? '3 đến 5' : n <= 12 ? '2 đến 5' : '3 đến 6';
+export const gdSoTran = (f, n) => f === 'ph' ? 12 : f === 'ko' ? Math.max(1, n - 1) : f === 'rr' ? n * (n - 1) / 2 : n <= 8 ? 15 : n <= 12 ? 19 : 31;
+export const gdMoiNguoi = (f, n) => f === 'ph' ? '3' : f === 'ko' ? '1 đến ' + Math.max(1, Math.ceil(Math.log2(Math.max(2, n)))) : f === 'rr' ? String(Math.max(1, n - 1)) : n <= 8 ? '3 đến 5' : n <= 12 ? '2 đến 5' : '3 đến 6';
 export const gdHoaTxt = n => `Hòa ${(n || 11) - 1}–${(n || 11) - 1} thì đánh tiếp, ai hơn 2 điểm trước là thắng.`;
 export const gdLuatTxt = cfg => `${cfg && cfg.rules === 'fast' ? 'Nhanh' : 'Chuẩn'} ${(cfg && cfg.to) || 11}`;
 export const gdTieBreakTxt = cfg => cfg && cfg.tb === 'mini'
@@ -150,7 +151,7 @@ export function buildCupHtml(ctx) {
     const bangHtml = `<table class="gd-bang"><thead><tr><th>#</th><th>${t.dbl ? 'Cặp đấu' : 'Tay vợt'}</th><th>T–B</th><th>HS</th></tr></thead><tbody>${st.map((o, i) => {
       const ch = slotChFn(t, o.s), isMe = !!t.slots[o.s]?.me, d = o.pf - o.pa;
       const av = gdAvHtml(ch, isMe ? meAvFn(ch) : avFn(ch));
-      return `<tr class="${isMe ? 'me' : ''} ${i === 1 ? 'cat' : ''}"><td>${played ? i + 1 : '–'}</td><td><div>${av}<b>${gdEsc(slotNameFn(t, o.s))}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
+      return `<tr class="${isMe ? 'gd-me' : ''} ${i === 1 ? 'cat' : ''}"><td>${played ? i + 1 : '–'}</td><td><div>${av}<b>${gdEsc(slotNameFn(t, o.s))}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
     }).join('')}</tbody></table>`;
 
     const rows = [];
@@ -250,7 +251,7 @@ function buildBracketMatchCard(T, m, me, avFn, opts = {}) {
   const row = (s, sc, win, lose) => {
     if (s == null) return `<p class="thua"><em>?</em><span>${gdEsc(opts.waitTxt || 'Chưa rõ')}</span><strong></strong></p>`;
     const p = pOf(s);
-    return `<p class="${s === me ? 'me' : ''} ${win ? 'thang' : lose ? 'thua' : ''}">${playerAvatar(T, p, me, avFn)}<span>${gdEsc(p.name)}</span><strong>${sc != null ? sc : ''}</strong></p>`;
+    return `<p class="${s === me ? 'gd-me' : ''} ${win ? 'thang' : lose ? 'thua' : ''}">${playerAvatar(T, p, me, avFn)}<span>${gdEsc(p.name)}</span><strong>${sc != null ? sc : ''}</strong></p>`;
   };
   let ft = '';
   if (r && r.by === 'forfeit') ft = `<span>Bỏ cuộc${r.ta != null ? ` · thực tế ${r.ta}–${r.tb}` : ''}</span>`;
@@ -270,9 +271,9 @@ function buildScoreboard(T, m, sa, sb, subTxt, me, avFn, opts = {}) {
   const pOf = s => (T.players || []).find(p => p.slot === s) || { slot: s, name: '?', ch: 'moon' };
   const pa = pOf(m.a), pb = pOf(m.b);
   return `<div class="gd-bs">
-    <div>${playerAvatar(T, pa, me, avFn)}<b class="${m.a === me ? 'me' : ''}">${gdEsc(pa.name)}${m.a === me ? ' (bạn)' : ''}</b>${opts.p ? `<small>${gdEsc(opts.p)}</small>` : ''}</div>
+    <div>${playerAvatar(T, pa, me, avFn)}<b class="${m.a === me ? 'gd-me' : ''}">${gdEsc(pa.name)}${m.a === me ? ' (bạn)' : ''}</b>${opts.p ? `<small>${gdEsc(opts.p)}</small>` : ''}</div>
     <div><span class="gd-diem"><span class="${sa < sb && !opts.dang ? 'kem' : ''}">${sa}</span><i>–</i><span class="${sb < sa && !opts.dang ? 'kem' : ''}">${sb}</span></span><small>${gdEsc(subTxt)}</small></div>
-    <div>${playerAvatar(T, pb, me, avFn)}<b class="${m.b === me ? 'me' : ''}">${gdEsc(pb.name)}${m.b === me ? ' (bạn)' : ''}</b>${opts.q ? `<small>${gdEsc(opts.q)}</small>` : ''}</div>
+    <div>${playerAvatar(T, pb, me, avFn)}<b class="${m.b === me ? 'gd-me' : ''}">${gdEsc(pb.name)}${m.b === me ? ' (bạn)' : ''}</b>${opts.q ? `<small>${gdEsc(opts.q)}</small>` : ''}</div>
   </div>`;
 }
 
@@ -280,7 +281,7 @@ function buildStandTable(T, table, me, avFn) {
   const pOf = s => (T.players || []).find(p => p.slot === s) || { slot: s, name: '?', ch: 'moon' };
   return `<table class="gd-bang"><thead><tr><th>#</th><th>Tay vợt</th><th>T–B</th><th>Hiệu số</th></tr></thead><tbody>${table.rows.map((o, i) => {
     const p = pOf(o.s), d = o.pf - o.pa;
-    return `<tr class="${o.s === me ? 'me' : ''} ${table.up && i + 1 === table.up ? 'cat' : ''}"><td>${i + 1}</td><td><div>${playerAvatar(T, p, me, avFn)}<b>${gdEsc(p.name)}${o.s === me ? ' (bạn)' : ''}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
+    return `<tr class="${o.s === me ? 'gd-me' : ''} ${table.up && i + 1 === table.up ? 'cat' : ''}"><td>${i + 1}</td><td><div>${playerAvatar(T, p, me, avFn)}<b>${gdEsc(p.name)}${o.s === me ? ' (bạn)' : ''}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
 
@@ -308,6 +309,7 @@ export function buildGroupHtml(ctx) {
     view, sub = '', T, list = [], listErr = false, mine = {}, err = '', form = null,
     typed = '', preview = null, previewErr = '', invited = null, rematchFrom = null,
     tabVong = 0, tabBang = 0, openMatch = null, uiState = {},
+    groupStats = null, liveMatches = [],
     myName = 'Bạn', myChar = 'moon', chMap = {}, courtsInfo = {}, gnCourts = [], diffMap = {},
     avFn, modelFn, meFn, ownerSlotFn, isOwnerFn, trungLapFn, coTheXuThayFn, alertOfFn,
     fmtSecFn, conFn, nowMs = Date.now(), linkFn, layoutK = 'doc',
@@ -347,7 +349,12 @@ export function buildGroupHtml(ctx) {
           ${btn('fCourt', 'random', `<img class="xx" src="tour/tranh/xuc-xac.webp" alt=""><span>Ngẫu nhiên</span>`, '', `role="radio" aria-checked="${F.court === 'random'}"`)}
         </div>
         ${btn('fBots', '', `<span><b>Thiếu người thì thêm máy</b><small>Đang ${F.bots ? 'bật' : 'tắt'}. Trận gặp máy đánh ngay trên máy của bạn.</small></span><i></i>`, 'gd-gat', `role="switch" aria-checked="${!!F.bots}"`)}
-        ${F.bots || F.dbl ? `<span class="gd-nhan">Mức của máy</span><div class="gd-nut-chon" role="radiogroup" aria-label="Mức của máy">${['easy', 'mid', 'hard', 'pro'].filter(k => diffMap[k]).map(k => btn('fDiff', k, gdEsc(diffMap[k].name), '', `role="radio" aria-checked="${F.diff === k}"`)).join('')}</div>` : ''}`, 'gian');
+        ${F.bots || F.dbl ? `<span class="gd-nhan">Mức của máy</span><div class="gd-nut-chon" role="radiogroup" aria-label="Mức của máy">${['easy', 'mid', 'hard', 'pro'].filter(k => diffMap[k]).map(k => btn('fDiff', k, gdEsc(diffMap[k].name), '', `role="radio" aria-checked="${F.diff === k}"`)).join('')}</div>` : ''}
+        <span class="gd-nhan">Nhịp giải (hạn chờ vắng &amp; tranh chấp)</span>
+        <div class="gd-xep" role="radiogroup" aria-label="Nhịp giải">
+          ${btn('fCheDo', 'nhanh', `<span class="gd-dongb"><b>Giải nhanh · 1 buổi</b><i class="gd-cham"></i></span><small>Ân hạn vắng 15 phút, hạn tranh chấp 30 phút.</small>`, 'gd-chon', `role="radio" aria-checked="${F.che_do !== 'tu_do'}"`)}
+          ${btn('fCheDo', 'tu_do', `<span class="gd-dongb"><b>Giải tự do · nhiều ngày</b><i class="gd-cham"></i></span><small>Ân hạn vắng 30 phút, hạn tranh chấp 12 giờ.</small>`, 'gd-chon', `role="radio" aria-checked="${F.che_do === 'tu_do'}"`)}
+        </div>`, 'gian');
 
       return buildShellHtml({ title: 'Tùy chỉnh giải', backAction: 'newSimple', trai, phai, dock: chinh('newSimple', '', 'Dùng cài đặt này'), err, layoutK });
     }
@@ -426,6 +433,35 @@ export function buildGroupHtml(ctx) {
     return buildShellHtml({ title: 'Nhập mã giải', backAction: 'list', trai, phai, dock, err, layoutK });
   }
 
+  // 3a. MÀN LỊCH SỬ NHÓM, CÚP TRUYỀN TAY & ĐỐI ĐẦU (stats)
+  if (view === 'stats') {
+    const st = groupStats || { totalTours: 0, groups: [], h2h: [] };
+    const cupCards = st.groups.length
+      ? st.groups.map(g => {
+          const h = g.cupHolder;
+          const boardRows = g.board.slice(0, 6).map((r, i) => {
+            const d = r.pf - r.pa;
+            return `<tr><td>${i + 1}</td><td><div>${gdAvHtml(r.ch, '')}<b>${gdEsc(r.name)}</b></div></td><td>${r.titles}</td><td>${r.w}–${r.l} (${d >= 0 ? '+' + d : d})</td></tr>`;
+          }).join('');
+          return the(`${dauThe(`${g.seriesCount} giải đã đấu`, vien('v', h.streak >= 2 ? `Giữ cúp ${h.streak} lần liền` : 'Đang giữ cúp', 'cup'))}
+            <h2 class="gd-h2">${gdEsc(g.name)}</h2>
+            <div class="gd-ds"><div class="gd-ng toi">${gdAvHtml(h.ch, '')}<span class="t"><b>${gdEsc(h.name)}</b><small>Đang giữ cúp truyền tay · tổng ${h.totalTitles} cúp</small></span>${vien('v', 'Giữ cúp', 'cup')}</div></div>
+            <table class="gd-bang"><thead><tr><th>#</th><th>Tay vợt</th><th>Cúp</th><th>T–B (HS)</th></tr></thead><tbody>${boardRows}</tbody></table>
+            <div class="gd-hang">${phu('openTour', g.latestCode, 'Giải mới nhất')}${phu('rematchStart', g.latestCode, gdIc('lap') + 'Tái đấu nhóm')}</div>`, 'cup gian');
+        }).join('')
+      : the(`${cupImg('vang')}<h2 class="gd-h2">Chưa có lịch sử nhóm</h2><p class="gd-phu">Hoàn thành giải nhóm hoặc tái đấu cùng nhóm bạn để theo dõi Cúp truyền tay tại đây.</p>`, 'giua gian');
+
+    const h2hHtml = st.h2h.length
+      ? the(`<h3 class="gd-h3">Đối đầu của bạn (${gdEsc(myName)})</h3>
+          <table class="gd-bang"><thead><tr><th>#</th><th>Đối thủ</th><th>T–B</th><th>Hiệu số</th></tr></thead><tbody>${st.h2h.slice(0, 10).map((r, i) => {
+            const d = r.pf - r.pa;
+            return `<tr><td>${i + 1}</td><td><div>${gdAvHtml(r.ch, '')}<b>${gdEsc(r.name)}</b></div></td><td>${r.w}–${r.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
+          }).join('')}</tbody></table>`, 'gian')
+      : the(`<h3 class="gd-h3">Đối đầu của bạn</h3><p class="gd-phu">Hoàn thành trận đấu trong Giải nhóm để ghi thành tích đối đầu với từng người bạn.</p>`, 'gian');
+
+    return buildShellHtml({ title: 'Lịch sử nhóm & Cúp', backAction: 'goHistory', trai: cupCards, phai: h2hHtml, dock: phu('list', '', 'Về Giải đấu'), layoutK });
+  }
+
   // 3. MÀN GIẢI GẦN ĐÂY (history)
   if (view === 'history') {
     const done = (list || []).filter(x => x && (x.state === 'done' || x.state === 'cancel' || (x.state === 'play' && modelFn(x).champ != null)));
@@ -437,11 +473,12 @@ export function buildGroupHtml(ctx) {
       return the(`${dauThe(`${dStr ? dStr + ' · ' : ''}${x.players.length} người · ${f.ten}`)}
         <h2 class="gd-h2">${gdEsc(x.name)}</h2>
         ${x.state === 'cancel' ? `<p class="gd-phu">Giải đã hủy.</p>` : winP ? `<div class="gd-ds"><div class="gd-ng ${cSlot === me ? 'toi' : ''}">${playerAvatar(x, winP, me, avFn)}<span class="t"><b>${gdEsc(winP.name)}${cSlot === me ? ' (bạn)' : ''}</b><small>${gdLuatTxt(x.cfg)} · sân ${gdEsc(courtLabel(x, courtsInfo))}</small></span>${vien('v', 'Vô địch', 'cup')}</div></div>` : ''}
-        <div class="gd-hang gd-cuoi">${phu('openTour', x.code, x.cfg?.fmt === 'rr' ? 'Xem bảng' : 'Xem sơ đồ')}${x.state !== 'cancel' ? phu('rematchStart', x.code, gdIc('lap') + 'Tái đấu') : ''}</div>`, 'gian');
+        <div class="gd-hang gd-cuoi">${phu('openTour', x.code, x.cfg?.fmt === 'rr' ? 'Xem bảng' : 'Xem sơ đồ')}${x.state !== 'cancel' ? phu('shareImg', x.code, 'Ảnh kết quả') : ''}${x.state !== 'cancel' ? phu('rematchStart', x.code, gdIc('lap') + 'Tái đấu') : ''}</div>`, 'gian');
     });
     const trai = cards.filter((_, i) => i % 2 === 0).join('') || the('<h2 class="gd-h2">Chưa có giải đã xong</h2><p class="gd-phu">Hoàn thành một giải nhóm là kết quả lưu ở đây.</p>', 'giua gian');
     const phai = cards.filter((_, i) => i % 2 === 1).join('');
-    return buildShellHtml({ title: 'Giải gần đây', backAction: 'list', mot: phai ? '' : trai, trai: phai ? trai : '', phai, layoutK });
+    const dock = done.length ? chinh('goStats', '', 'Lịch sử nhóm & Cúp truyền tay', 'Xem thành tích đối đầu và người đang giữ cúp') : '';
+    return buildShellHtml({ title: 'Giải gần đây', backAction: 'list', mot: phai ? '' : trai, trai: phai ? trai : '', phai, dock, layoutK });
   }
 
   // 4. SẢNH GIẢI ĐẤU (list: home / rivalaway / empty / invited / offline)
@@ -543,7 +580,7 @@ export function buildGroupHtml(ctx) {
     const phai = `${invitedCard}
       <div class="gd-lua">${btn('goNew', '', gdIc('cong') + 'Tạo nhanh', 'gd-o-vao')}${btn('goJoin', '', gdIc('so') + 'Nhập mã', 'gd-o-vao')}</div>
       ${activeRows ? the(`<h3 class="gd-h3">Đang tham gia</h3><div class="gd-ds">${activeRows}</div>`) : ''}
-      ${recentRows ? the(`<div class="gd-ngang2"><h3 class="gd-h3">Giải gần đây</h3>${btn('goHistory', '', 'Xem tất cả' + gdIc('toi'), 'gd-lien')}</div><div class="gd-ds">${recentRows}</div>`, 'gian an-ngang') : ''}`;
+      ${recentRows ? the(`<div class="gd-ngang2"><h3 class="gd-h3">Giải gần đây</h3>${btn('goHistory', '', 'Xem tất cả' + gdIc('toi'), 'gd-lien')}</div><div class="gd-ds">${recentRows}</div>${btn('goStats', '', gdIc('cup') + 'Lịch sử nhóm & Cúp truyền tay', 'gd-lien')}`, 'gian an-ngang') : ''}`;
 
     return buildShellHtml({ title: 'Giải đấu', backAction: 'back', tab: 'gn', trai, phai, err, layoutK });
   }
@@ -749,7 +786,7 @@ export function buildGroupHtml(ctx) {
       }).join('')}</div>`;
       const trai = the(`${buc}<h2 class="gd-h1">${champ === me ? 'Bạn vô địch!' : gdEsc(winP.name) + ' vô địch'}</h2><p class="gd-phu">${T.players.length} người · ${fMeta.ten} · ${gdLuatTxt(T.cfg)}</p>`, 'cup giua gian');
       const phai = the(`${dauThe('Bảng xếp hạng cuối', vien('ok', `Xong ${M.all.length}/${M.all.length} trận`, 'tich'))}${buildStandTable(T, M.tables[0], me, avFn)}<p class="gd-nho">${gdTieBreakTxt(T.cfg)}</p>${buildLogHtml(T)}`, 'gian');
-      return buildShellHtml({ title: T.name, backAction: 'list', trai, phai, dock: chinh('rematchStart', T.code, 'Tái đấu nhóm này') + phu('list', '', 'Về Giải đấu'), err, layoutK });
+      return buildShellHtml({ title: T.name, backAction: 'list', trai, phai, dock: chinh('rematchStart', T.code, 'Tái đấu nhóm này') + `<div class="gd-hang">${phu('shareImg', T.code, 'Chia sẻ ảnh kết quả')}${phu('goStats', '', 'Cúp truyền tay')}</div>`, err, layoutK });
     }
     const winStats = M.all.filter(m => m.res && (m.a === champ || m.b === champ));
     const hs = winStats.reduce((s, m) => s + (m.a === champ ? m.res.sa - m.res.sb : m.res.sb - m.res.sa), 0);
@@ -761,9 +798,17 @@ export function buildGroupHtml(ctx) {
         ${chinh('rematchStart', T.code, 'Tái đấu nhóm này')}
       </div>
     </section>`;
+    const phRankHtml = T.cfg?.fmt === 'ph' && M.ranks && M.ranks.length
+      ? `<table class="gd-bang"><thead><tr><th>Hạng</th><th>Tay vợt</th><th>T–B</th></tr></thead><tbody>${M.ranks.map((s, idx) => {
+          const p = pOf(s);
+          const msP = M.all.filter(m => m.res && (m.a === s || m.b === s));
+          const wP = msP.filter(m => (m.a === s) === (m.res.sa > m.res.sb)).length;
+          return `<tr class="${s === me ? 'gd-me' : ''}"><td>#${idx + 1}</td><td><div>${playerAvatar(T, p, me, avFn)}<b>${gdEsc(p.name)}${s === me ? ' (bạn)' : ''}</b></div></td><td>${wP}–${msP.length - wP}</td></tr>`;
+        }).join('')}</tbody></table>`
+      : '';
     const koStages = M.stages.filter(s => !s.grp && s.ms.length);
     const bracketHtml = `<div class="gd-nhanh">${koStages.map((st, idx) => `<div class="gd-vong"><span class="gd-nhan ${idx === koStages.length - 1 ? 'v' : ''}">${gdEsc(st.name)}</span>${st.ms.map(m => `<div class="gd-o">${buildBracketMatchCard(T, m, me, avFn, { cup: idx === koStages.length - 1, clickable: true })}</div>`).join('')}</div>`).join('')}</div>`;
-    const phai = the(`<h3 class="gd-h3">Kết quả giải</h3>${bracketHtml}${buildLogHtml(T)}<div class="gd-hang">${phu('list', '', 'Về Giải đấu')}${phu('forgetTour', T.code, 'Xóa khỏi danh sách')}</div>`, 'gian');
+    const phai = the(`<h3 class="gd-h3">${phRankHtml ? 'Bảng xếp hạng 1–8' : 'Kết quả giải'}</h3>${phRankHtml || bracketHtml}${buildLogHtml(T)}<div class="gd-hang">${phu('shareImg', T.code, 'Chia sẻ ảnh kết quả')}${phu('goStats', '', 'Cúp truyền tay')}</div><div class="gd-hang">${phu('list', '', 'Về Giải đấu')}${phu('forgetTour', T.code, 'Xóa khỏi danh sách')}</div>`, 'gian');
     return buildShellHtml({ title: 'Kết quả giải', backAction: 'list', trai, phai, err, layoutK });
   }
 
@@ -880,13 +925,23 @@ export function buildGroupHtml(ctx) {
     dock = phu('list', '', 'Về Giải đấu');
   }
 
+  // Bảng tỷ số trực tiếp cho người đang theo dõi giải
+  const liveBox = liveMatches && liveMatches.length
+    ? the(`${dauThe('Đang diễn ra trực tiếp', `<span class="gd-vien ok"><i class="gd-live-dot"></i>TRỰC TIẾP</span>`)}
+        <div class="gd-xep">${liveMatches.map(lm => `<div class="gd-live-row">
+          <div class="gd-live-side">${playerAvatar(T, lm.pa, me, avFn)}<b>${gdEsc(lm.pa.name)}</b>${lm.giao === 0 ? '<i class="gd-srv-dot" aria-hidden="true"></i>' : ''}</div>
+          <div class="gd-live-sc"><strong>${lm.sa}–${lm.sb}</strong><small>${gdEsc(lm.stage)}</small></div>
+          <div class="gd-live-side">${lm.giao === 1 ? '<i class="gd-srv-dot" aria-hidden="true"></i>' : ''}<b>${gdEsc(lm.pb.name)}</b>${playerAvatar(T, lm.pb, me, avFn)}</div>
+        </div>`).join('')}</div>`, 'toi')
+    : '';
+
   // Xây phần Sơ đồ / Bảng điểm tùy thể thức
   let phai = '';
   if (T.cfg?.fmt === 'rr') {
     const t0 = M.tables[0];
     const doneN = M.all.filter(m => m.res).length;
     const otherMatches = M.all.filter(m => !m.wait).map(m => buildBracketMatchCard(T, m, me, avFn, { clickable: isOwn || coTheXuThayFn(T, m, me) || (m.res && m.res.by === 'forfeit' && (m.a === me || m.b === me)) })).join('');
-    phai = `${pendOwnerCard}${t0 ? the(`${dauThe(`Bảng xếp hạng · ${doneN}/${M.all.length} trận`)}${buildStandTable(T, t0, me, avFn)}<p class="gd-nho">${gdTieBreakTxt(T.cfg)}</p>`, 'gian') : ''}
+    phai = `${pendOwnerCard}${liveBox}${t0 ? the(`${dauThe(`Bảng xếp hạng · ${doneN}/${M.all.length} trận`)}${buildStandTable(T, t0, me, avFn)}<p class="gd-nho">${gdTieBreakTxt(T.cfg)}</p>`, 'gian') : ''}
       ${the(`<h3 class="gd-h3">Các trận đấu</h3><div class="gd-xep">${otherMatches}</div>${buildLogHtml(T)}`, 'gian')}`;
   } else if (T.cfg?.fmt === 'gko') {
     const gIdx = Math.max(0, Math.min(M.tables.length - 1, tabBang || 0));
@@ -895,9 +950,9 @@ export function buildGroupHtml(ctx) {
     const koSt = M.stages.filter(s => !s.grp);
     const koHtml = `<div class="gd-nhanh">${koSt.map((st, idx) => `<div class="gd-vong"><span class="gd-nhan ${idx === koSt.length - 1 ? 'v' : ''}">${gdEsc(st.name)}</span>${st.ms.map(m => `<div class="gd-o">${buildBracketMatchCard(T, m, me, avFn, { cup: idx === koSt.length - 1, clickable: !m.wait })}</div>`).join('')}</div>`).join('')}</div>`;
     const gMatches = M.all.filter(m => m.g === gIdx).map(m => buildBracketMatchCard(T, m, me, avFn, { clickable: !m.wait })).join('');
-    phai = `${pendOwnerCard}${the(gTableHtml + `<div class="gd-xep">${gMatches}</div>`, 'gian')}${the(`<h3 class="gd-h3">Vòng loại trực tiếp</h3>${koHtml}${buildLogHtml(T)}`, 'gian')}`;
+    phai = `${pendOwnerCard}${liveBox}${the(gTableHtml + `<div class="gd-xep">${gMatches}</div>`, 'gian')}${the(`<h3 class="gd-h3">Vòng loại trực tiếp</h3>${koHtml}${buildLogHtml(T)}`, 'gian')}`;
   } else {
-    // Loại trực tiếp (KO): 4 người hiện full nhánh; 8-16 người ở điện thoại dọc xem theo tab vòng, ngang/PC xem cả sơ đồ nhánh!
+    // Loại trực tiếp (KO) & Phân hạng đầy đủ (PH): 4 người hiện full nhánh; 8-16 người ở điện thoại dọc xem theo tab vòng, ngang/PC xem cả sơ đồ nhánh!
     const stages = M.stages.filter(s => s.ms.length);
     const manyRounds = stages.length >= 3;
     let brHtml = '';
@@ -905,11 +960,11 @@ export function buildGroupHtml(ctx) {
       const vi = Math.max(0, Math.min(stages.length - 1, tabVong || 0));
       const curSt = stages[vi];
       brHtml = `<div class="gd-tab" role="radiogroup" aria-label="Vòng đấu">${stages.map((st, i) => `<button type="button" role="radio" data-a="tabVong" data-v="${i}" aria-checked="${i === vi}">${gdEsc(st.name)}</button>`).join('')}</div>
-        <div class="gd-xep">${curSt.ms.map(m => buildBracketMatchCard(T, m, me, avFn, { cup: vi === stages.length - 1, clickable: !m.wait })).join('')}</div>`;
+        <div class="gd-xep">${curSt.ms.map(m => buildBracketMatchCard(T, m, me, avFn, { cup: vi === stages.length - 1 && m.k !== 'p2-1' && m.k !== 'p2-2' && m.k !== 'p2-3', clickable: !m.wait })).join('')}</div>`;
     } else {
-      brHtml = `<div class="gd-nhanh">${stages.map((st, idx) => `<div class="gd-vong"><span class="gd-nhan ${idx === stages.length - 1 ? 'v' : ''}">${gdEsc(st.name)}</span>${st.ms.map(m => `<div class="gd-o">${buildBracketMatchCard(T, m, me, avFn, { cup: idx === stages.length - 1, clickable: !m.wait })}</div>`).join('')}</div>`).join('')}</div>`;
+      brHtml = `<div class="gd-nhanh">${stages.map((st, idx) => `<div class="gd-vong"><span class="gd-nhan ${idx === stages.length - 1 ? 'v' : ''}">${gdEsc(st.name)}</span>${st.ms.map(m => `<div class="gd-o">${buildBracketMatchCard(T, m, me, avFn, { cup: idx === stages.length - 1 && m.k !== 'p2-1' && m.k !== 'p2-2' && m.k !== 'p2-3', clickable: !m.wait })}</div>`).join('')}</div>`).join('')}</div>`;
     }
-    phai = `${pendOwnerCard}${the(`<h3 class="gd-h3">Sơ đồ giải</h3>${brHtml}${buildLogHtml(T)}`, 'gian')}`;
+    phai = `${pendOwnerCard}${liveBox}${the(`<h3 class="gd-h3">${T.cfg?.fmt === 'ph' ? 'Phân hạng đầy đủ (12 trận)' : 'Sơ đồ giải'}</h3>${brHtml}${buildLogHtml(T)}`, 'gian')}`;
   }
 
   return buildShellHtml({ title: T.name, backAction: 'list', rightBtn: gearBtn, trai: myBox, phai, dock, err, layoutK });
