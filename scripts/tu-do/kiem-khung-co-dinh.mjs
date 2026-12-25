@@ -34,7 +34,7 @@ try {
     const ghi = async ten => kq.push([ten, await body.evaluate(chup)]), bam = async (tab, id, g) => { await s.locator('nav button', { hasText: tab }).click(); await s.locator('#grid [data-id=' + id + ']').click(); await s.locator('.terms button').nth(g).click(); };
     await bam('Trang bị', 'giay-gach-bong', 2); await s.locator('#buyBtn').click(); await s.locator('#confirmYes').waitFor(); await ghi('xác nhận');
     await s.locator('#confirmYes').click(); await s.locator('#status', { hasText: 'vĩnh viễn' }).waitFor(); await ghi('đã mua');
-    await bam('Thời trang', 'bo-mua-nhiet-doi', 1); srv.drop = 1; await s.locator('#buyBtn').click(); await s.locator('#confirmYes').click(); await s.locator('#status.err').waitFor(); await ghi('mất phản hồi');
+    await bam('Trang phục', 'bo-mua-nhiet-doi', 1); srv.drop = 1; await s.locator('#buyBtn').click(); await s.locator('#confirmYes').click(); await s.locator('#status.err').waitFor(); await ghi('mất phản hồi');
     await s.locator('#confirmNo').click().catch(() => {}); await s.locator('#buyBtn').click(); await s.locator('#confirmYes').waitFor(); await ghi('thử lại'); await s.locator('#confirmNo').click();
     srv.user(uid).stars = 10; await bam('Trang bị', 'vot-huong', 2); await s.locator('#buyBtn').click(); await s.locator('#confirmYes').click(); await s.locator('#status.err').waitFor(); await ghi('thiếu Sao');
     await s.locator('#q').fill('khong co mon nay'); await ghi('không thấy món'); await s.locator('#q').fill('');

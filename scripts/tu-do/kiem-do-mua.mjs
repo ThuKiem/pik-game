@@ -1,4 +1,4 @@
-// Kiểm mục Theo mùa của Cửa hàng, món tặng, Tủ đồ và đồ mùa trong trận, với máy chủ giả.
+// Kiểm mục New của Cửa hàng, món tặng, Tủ đồ và đồ mùa trong trận, với máy chủ giả.
 // Dùng: node scripts/tu-do/kiem-do-mua.mjs <thư mục ảnh>
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,12 +18,12 @@ async function cuaHang(srv, t, o) {
   await f.waitForSelector('#grid .item'); await g.page.waitForTimeout(700); return { ...g, f };
 }
 const muc = f => f.locator('nav button').allTextContents(), mon = f => f.locator('#grid .item').evaluateAll(b => b.map(x => x.dataset.id));
-const moMua = async g => { await g.f.locator('nav button', { hasText: 'Theo mùa' }).click(); await g.page.waitForTimeout(400); };
+const moMua = async g => { await g.f.locator('nav button', { hasText: 'New' }).click(); await g.page.waitForTimeout(400); };
 // Mùa mở sau đứng trước, cùng ngày mở thì theo thứ tự trong do-mua.mjs.
 const bay = t => seasons.filter(s => s.from <= t).sort((a, b) => b.from - a.from).flatMap(s => [...seasonCatalog.filter(i => i.season === s.id).map(i => i.id), s.gift]);
 
 { // khách: xem theo lịch đi kèm bản game
-  const g = await cuaHang(may(TRONG), TRONG, { uid: null }); R.check('khách thấy Theo mùa ở đầu', (await muc(g.f))[0] === 'Theo mùa', await muc(g.f));
+  const g = await cuaHang(may(TRONG), TRONG, { uid: null }); R.check('khách thấy New ở đầu', (await muc(g.f))[0] === 'New', await muc(g.f));
   await moMua(g); R.check('khách thấy đủ 3 món mỗi mùa, mùa mới nhất ở đầu', bay(TRONG).length === 3 * seasons.length && String(await mon(g.f)) === String(bay(TRONG)), await mon(g.f));
   R.check('khách bấm món thì mời đăng nhập', /Đăng nhập/.test(await g.f.locator('#buyBtn').textContent())); R.check('khách: không lỗi trang', !g.errs.length, g.errs); await g.context.close();
 }
@@ -31,11 +31,11 @@ for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2
   const g = await cuaHang(may(t), t, { uid: 'som' + n + t % 7 }); await moMua(g); const m = await mon(g.f); R.check(`${new Date(t + 7 * 3600e3).toISOString().slice(0, 10)}: bày đúng ${n} món`, m.length === n && String(m) === String(bay(t)), m); await g.context.close();
 }
 { // bán mãi, mùa có ngày đóng, và máy chủ chưa chạy SQL mới
-  let g = await cuaHang(may(SAU), SAU, { uid: 'lau' }); R.check('hơn một năm sau vẫn bày Theo mùa', (await muc(g.f))[0] === 'Theo mùa'); await moMua(g);
+  let g = await cuaHang(may(SAU), SAU, { uid: 'lau' }); R.check('hơn một năm sau vẫn bày New', (await muc(g.f))[0] === 'New'); await moMua(g);
   R.check('bán mãi thì không nhãn ngày, không ghi chú ngày', !await g.f.locator('.badge.mua').count() && !/tới hết|trước hết/.test(await g.f.locator('body').innerText())); await g.context.close();
   g = await cuaHang(may(TRONG, { mua: DONG }), TRONG, { uid: 'han' }); await moMua(g); R.check('mùa có ngày đóng: nhãn và ghi chú ngày bán cuối', await g.f.locator('.badge.mua').count() === 3 * seasons.length && new RegExp('tới hết ' + ngay(DONG - 1)).test(await g.f.locator('body').innerText())); await g.context.close();
-  g = await cuaHang(may(SAU, { mua: DONG }), SAU, { uid: 'het' }); R.check('mùa đã đóng thì mục Theo mùa biến mất', !(await muc(g.f)).includes('Theo mùa')); await g.context.close();
-  g = await cuaHang(may(TRONG, { mua: false }), TRONG, { uid: 'cu' }); R.check('máy chủ chưa có bán theo mùa thì không bày', !(await muc(g.f)).includes('Theo mùa')); R.check('các mục cũ vẫn đủ', (await muc(g.f)).length === 4, await muc(g.f)); await g.context.close();
+  g = await cuaHang(may(SAU, { mua: DONG }), SAU, { uid: 'het' }); R.check('mùa đã đóng thì mục New biến mất', !(await muc(g.f)).includes('New')); await g.context.close();
+  g = await cuaHang(may(TRONG, { mua: false }), TRONG, { uid: 'cu' }); R.check('máy chủ chưa có bán theo mùa thì không bày', !(await muc(g.f)).includes('New')); R.check('các mục cũ vẫn đủ', (await muc(g.f)).length === 4, await muc(g.f)); await g.context.close();
 }
 { // mua, nhận quà, đeo, vào trận
   const srv = may(TRONG, { stars: 1000 }), u = srv.user('a'); u.wins = 3;
