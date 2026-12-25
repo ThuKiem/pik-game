@@ -1,4 +1,4 @@
-// Kiểm năm vợt đặc biệt mới và nhãn Dấu ấn: tắt thì không thấy gì; mở công tắc (chỉ trong bài kiểm) thì đếm, nhận, cầm, mượn Dấu ấn, báo trong trận đúng. Máy chủ giả.
+// Kiểm năm vợt đặc biệt mới và nhãn Dấu ấn: tắt công tắc (chỉ trong bài kiểm) thì không thấy gì; mở thì đếm, nhận, cầm, mượn Dấu ấn, báo trong trận đúng. Máy chủ giả.
 // Dùng: node scripts/tu-do/kiem-vot-dac-biet.mjs <thư mục ảnh>
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,13 +10,13 @@ import { SEASON } from '../../site/world-tour.mjs';
 const dir = process.argv[2] || '.'; mkdirSync(dir, { recursive: true });
 const R = report('Vợt đặc biệt'), env = await launch(), srv = fakeServer(), TAM = SEASON.events.map(e => e.id);
 const wtr = o => ({ v: 1, season: 'mua-1', owned: { 'vot-binh-minh-ho-tay': 1 }, seen: ['vot-binh-minh-ho-tay'], eq: {}, applied: [], played: [], won: [], finals: [], champs: [], pairs: {}, comebacks: [], ...o });
-const mo = async (uid, { bat = true, tour = {}, seed = {}, ...o } = {}) => { const g = await openGame(env, srv, { uid, seed: { ['pik_wtr_v1:' + (uid ? 'u:' + uid : 'guest')]: wtr(tour), ...seed }, ...o }); if (bat) await g.page.evaluate(() => { window.__pik.dauAn.mo = true; }); return g; };
+const mo = async (uid, { bat = true, tour = {}, seed = {}, ...o } = {}) => { const g = await openGame(env, srv, { uid, seed: { ['pik_wtr_v1:' + (uid ? 'u:' + uid : 'guest')]: wtr(tour), ...seed }, ...o }); await g.page.evaluate(b => { window.__pik.dauAn.mo = b; }, bat); return g; };
 const vaoThe = async page => { await page.click('#hWal'); await page.locator('#lkTabs button', { hasText: 'World Tour' }).click(); await page.waitForSelector('#lkGrid [data-id="ao-legend"]'); await page.waitForTimeout(500); };
 const the = (page, id) => page.locator(`#lkGrid [data-id="${id}"]`), chu = async (page, id) => (await the(page, id).innerText()).replace(/\s+/g, ' '), cau = async page => (await page.locator('#locker .wd-bar').innerText()).replace(/\s+/g, ' ');
 const luu = (page, k) => page.evaluate(k => JSON.parse(localStorage.getItem(k)), k), nhan = page => page.evaluate(() => { const e = document.querySelector('#daChip'); return e.hidden ? '' : e.innerText.replace(/\s+/g, ' '); });
 const DAT = { tour: { champs: TAM, comebacks: ['a', 'b', 'c'] }, seed: { pik_daily: { day: '2026-12-01', prog: 0, done: false, streak: 1, last: '2026-12-01', tong: 12 } } };
 
-{ // công tắc tắt (bản phát hành): đủ điều kiện cũng không hiện, không báo, không ghi
+{ // công tắc tắt: đủ điều kiện cũng không hiện, không báo, không ghi
   const { page, context, errs } = await mo('a', { ...DAT, bat: false, prefs: { me: 'truu', diff: 'hard' } }); await vaoThe(page);
   R.check('tắt: vẫn 50 món, không có vợt mới', await page.locator('#lkGrid .wd-grid button').count() === 50 && !await the(page, 'vot-legend').count() && /\d+\/50/.test(await cau(page)), await cau(page));
   R.check('tắt: không nhắc tới Dấu ấn', !/Dấu ấn/.test(await page.locator('#locker').innerText())); await page.click('#lkBack'); await startMatch(page); await page.waitForTimeout(700);
@@ -58,5 +58,13 @@ for (const size of SIZES) { // nhãn không đè dòng nhắc giao bóng, bảng
   await page.click('#lkBack'); await page.evaluate(() => { window.__pik.dauAn.thu = 'vot-thu-khoa'; }); await startMatch(page); await page.waitForTimeout(1500); const de = await page.evaluate(() => { const n = document.getElementById('daChip'); n.innerHTML = '<b>Bài bản</b><span>+1 Hứng khởi</span>'; n.hidden = false; const h = document.getElementById('hint'); h.hidden = false; h.textContent = 'Bóng trả giao cũng phải nảy rồi mới được đánh.'; // dòng nhắc luật dài nhất trong pha
     const c = document.querySelector('#daChip').getBoundingClientRect(); if (c.left < 0 || c.right > innerWidth || !c.width) return ['ra ngoài màn hình']; return ['serveHelp', 'hint', 'toast', 'meter', 'nP', 'sP', 'bMore', 'bPause', 'tourTag', 'dailyTag'].filter(i => { const e = document.getElementById(i); if (!e || e.hidden) return; const r = document.createRange(); r.selectNodeContents(e); const b = i === 'serveHelp' || i === 'hint' ? r.getBoundingClientRect() : e.getBoundingClientRect(); return b.width && b.left < c.right && b.right > c.left && b.top < c.bottom && b.bottom > c.top; }); });
   R.check(`${size.join('×')}: nhãn Dấu ấn không đè lên gì`, !de.length, de); await page.screenshot({ path: join(dir, `nhan-${size.join('x')}.png`) }); await context.close();
+}
+{ // Kệ vợt trong Thành tựu: năm vợt đã mở, vợt suy từ thành tích cũng được tính, nút Đi ngay tới đúng chỗ
+  const { page, context, errs } = await mo('ke', { tour: { champs: TAM }, seed: { pik_luu_cua: 'ke', pik_items: ['vot-trang-luoi'] } }); await page.waitForTimeout(500);
+  const ke = async () => { await page.click('#snHome'); await page.locator('[data-bo="all"]').click(); await page.locator('[data-bo="keVot"]').first().click(); await page.waitForSelector('[data-o="vot-legend"]'); };
+  await ke(); const o = id => page.locator(`[data-o="${id}"]`), t = await page.locator('[data-btpage="bo"]').innerText();
+  R.check('kệ: không còn vợt “Sắp có”', !/Sắp có/.test(t)); R.check('kệ: LEGEND và Trắng Lưới đã có, Thủ Khoa chưa', /Đã có/.test(await o('vot-legend').innerText()) && /Đã có/.test(await o('vot-trang-luoi').innerText()) && !/Đã có/.test(await o('vot-thu-khoa').innerText()));
+  R.check('kệ: đủ hình', await page.locator('[data-btpage="bo"] img').evaluateAll(x => x.every(i => i.complete && i.naturalWidth > 0))); await page.screenshot({ path: join(dir, 'ke-vot.png') });
+  await o('vot-thu-khoa').click(); await page.locator('[data-di="vot-thu-khoa"]').click(); await page.waitForTimeout(600); R.check('kệ: Thủ Khoa dẫn tới Học viện', await page.locator('#prac').isVisible()); R.check('kệ: không lỗi trang', !errs.length, errs); await context.close();
 }
 await env.close(); R.end();

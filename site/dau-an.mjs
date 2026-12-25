@@ -1,9 +1,9 @@
 // Dấu ấn: chỉ số riêng của vợt đặc biệt, bật lên đúng một tình huống trong trận (Trung duyệt kế hoạch 24/12/2026, đợt 4).
-// ĐANG TẮT: DAU_AN_MO = false thì trận đấu không đổi gì. Chỉ mở khi Trung cho phép (docs/dau-an.md).
+// DAU_AN_MO = false thì trận đấu không đổi gì, game cũng không hiện năm vợt đặc biệt (docs/dau-an.md).
 // Mỗi trận chỉ một Dấu ấn, chỉ khi đấu máy. Đấu công bằng, online, Giải nhóm, xếp hạng, Học viện đều không có.
 // Bốn Dấu ấn. Trung bỏ ngày 25/12/2026: Dấu ấn của vợt World Tour, Quen sân và Ngược dòng.
 // Không chạm DOM. index.html báo diễn biến trận, tệp này trả về hệ số nhân và số ô Hứng khởi thêm.
-export const DAU_AN_MO = false;
+export const DAU_AN_MO = true;
 
 const satThang = s => [[s.ta, s.ban], [s.ban, s.ta]].some(([x, y]) => x + 1 >= s.to && x + 1 - y >= 2);
 // he(s): hệ số nhân khi tình huống xảy ra (toc tốc độ, luc lực đánh). ba: số ô Hứng khởi thêm khi đủ ba cú Chuẩn liên tiếp.

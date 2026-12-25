@@ -47,8 +47,8 @@ test('quyền cầm vợt do game hỏi lúc đó, không nằm ở kho máy ch�
   await w.refresh(); assert.equal(w.status('vot-legend').allowed, false);
   qua = new Set(['vot-legend']); assert.equal(w.status('vot-legend').allowed, true);
 });
-test('đang tắt: game chỉ đếm, cấp và hiện năm vợt khi công tắc Dấu ấn mở', () => {
-  assert.equal(DAU_AN_MO, false);
+test('đang mở, và game chỉ đếm, cấp và hiện năm vợt khi công tắc Dấu ấn mở', () => {
+  assert.equal(DAU_AN_MO, true);
   const s = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8');
   for (const x of ['if(DA.mo)votVao(q)', 'function dsTour(){return DA.mo?', 'function votNhan(id){if(!DA.mo||', 'if(DA.mo){s.tong=', 'function votMoi(){if(!DA.mo)']) assert.ok(s.includes(x), x);
 });

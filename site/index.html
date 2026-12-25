@@ -1038,7 +1038,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.272</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.301</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2124,7 +2124,7 @@ let stats=newStats();let pointWait=1.7;const seenRule=new Set(),hintN={};
 let now=0,state='menu',stT=0,server=0,score=[0,0],rallyMax=0,totalHits=0;
 let TARGET=11;
 let duoActive=false,duoRoster=null;
-// Dấu ấn của vợt đặc biệt (dau-an.mjs), đang TẮT. cur: Dấu ấn của trận này, he: hệ số đang có, goc: chỉ số chưa nhân, thu: mã vợt khi mô phỏng.
+// Dấu ấn của vợt đặc biệt (dau-an.mjs). cur: Dấu ấn của trận này, he: hệ số đang có, goc: chỉ số chưa nhân, thu: mã vợt khi mô phỏng.
 const DA={mo:DAU_AN_MO,cur:null,he:null,goc:null,thu:null,muon:null,vot:null,co:null};
 const HOOKS={},onHook=(e,f)=>(HOOKS[e]=HOOKS[e]||[]).push(f),fire=(e,...a)=>duoActive&&['hit','point','over'].includes(e)?undefined:(HOOKS[e]||[]).forEach(f=>f(...a));
 // three intents: the game picks the actual shot from the situation and names it
@@ -4939,7 +4939,7 @@ $('tour').insertAdjacentHTML('afterend',`<section class="scr sp-sub" id="locker"
 </div></section>`);
 SCR.push('locker');
 let lkBack='home';$('lkBack').onclick=()=>{S8.lcSel=null;S8.lcOk=false;S8.xem=null;S8.msg='';goBack(lkBack)};
-function lkGiai(){const d=document.createElement('div');d.className='lk-sheet sp-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Kích đúp ô bên nhân vật để tháo món đang mang, kích đúp vật phẩm bên dưới để mặc hoặc gỡ. Mỗi ô chỉ tính một món. Vợt, giày hoặc vệt bóng của Cửa hàng còn hạn thay món cùng ô, tháo ra hoặc hết hạn thì món cũ có tác dụng lại. Băng tay, vớ và kính có ô riêng. Mặc bộ hay phối lẻ đều cộng theo từng món, chỉ khi đấu máy. Mỗi chỉ số tối đa +2%, tổng tối đa +5%. Nếu vượt tổng, các mức cộng giảm theo tỷ lệ. Quần áo và đồ World Tour không cộng chỉ số, trừ bộ vô địch World Tour. Mặc đủ 8 món vô địch thì mỗi chỉ số cộng thêm 5%, tính ngoài mức tối đa ở trên.<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: Học viện, Thử thách, thắng máy (★1 đến ★3), vô địch Giải đấu.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)}
+function lkGiai(){const d=document.createElement('div');d.className='lk-sheet sp-sheet';d.innerHTML=`<div class="p"><b>Tủ đồ</b><div style="text-align:left;font-size:14px;line-height:1.5">Kích đúp ô bên nhân vật để tháo món đang mang, kích đúp vật phẩm bên dưới để mặc hoặc gỡ. Mỗi ô chỉ tính một món. Vợt, giày hoặc vệt bóng của Cửa hàng còn hạn thay món cùng ô, tháo ra hoặc hết hạn thì món cũ có tác dụng lại. Băng tay, vớ và kính có ô riêng. Mặc bộ hay phối lẻ đều cộng theo từng món, chỉ khi đấu máy. Mỗi chỉ số tối đa +2%, tổng tối đa +5%. Nếu vượt tổng, các mức cộng giảm theo tỷ lệ. Quần áo và đồ World Tour không cộng chỉ số, trừ bộ vô địch World Tour. Mặc đủ 8 món vô địch thì mỗi chỉ số cộng thêm 5%, tính ngoài mức tối đa ở trên.${DA.mo?'<br><b>Dấu ấn</b>: Vợt vàng, Thủ Khoa, Ba Mươi Ngày và Trắng Lưới có một chỉ số riêng, tự bật đúng lúc trong trận với máy. Vợt LEGEND mượn được Dấu ấn của các vợt đó. Cách nhận nằm ở thẻ World Tour.':''}<br><b>Đấu công bằng</b>: tắt hết chỉ số vật phẩm khi đấu, chỉ giữ hình.<br>Kiếm sao: Học viện, Thử thách, thắng máy (★1 đến ★3), vô địch Giải đấu.</div><button class="cta" data-a="no">Đã hiểu</button></div>`;d.onclick=ev=>{if(ev.target===d||ev.target.closest('button'))d.remove()};document.body.append(d)}
 if(!$('hWal'))$('hCups').insertAdjacentHTML('afterend','<button class="wal" id="hWal" aria-label="Tủ đồ"></button>');
 $('hWal').onclick=()=>{S8.tab='mau';lkBack='home';show('locker')};
 {const tl=[...document.querySelectorAll('#setup .tile')].find(x=>x.textContent.startsWith('Vật phẩm'));if(tl){tl.id='suItems';tl.setAttribute('aria-label','Tủ đồ');tl.disabled=false;tl.onclick=()=>{S8.tab='do';lkBack='setup';show('locker')}}}
@@ -7418,7 +7418,7 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
  if(id!==may)LS.set(key,may);
  const chu=()=>ACC.khoa?null:accChu()?wtOwner():ACC.s||LS.get('pik_luu_cua',null)?null:'guest';
  const sn=SN.tao({doc:LS.get,ghi:LS.set,chu,may,cu:o=>({
-  wins,cups,items,learned:prefs.learned,hv:LS.get('pik_hoc_vien',{}),daily:{streak:liveStreak({...LS.get('pik_daily',{}),day:dayKey()})},
+  wins,cups,items:DA.mo&&WTX.co?[...items,...VOT_DB.map(v=>v.id).filter(tourCo)]:items,learned:prefs.learned,hv:LS.get('pik_hoc_vien',{}),daily:{streak:liveStreak({...LS.get('pik_daily',{}),day:dayKey()})},
   wt:LS.get(ACC_WT.pik_wt+o,{}),qua:LS.get(ACC_WT.pik_wtr+o,{})})});
  const nghe=(k,f)=>onHook(k,(...a)=>{try{f(...a)}catch(e){loiGhi('su-nghiep-'+k,e)}});
  nghe('start',()=>sn.start({kind:S8.kind,nhom:!!GRP.play||duoActive,me:pick.me,ai:pick.ai,mate:pick.mate,
@@ -7435,6 +7435,9 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
   if(!$('over').hidden)toHome();
   if(k==='cup'){const [loai,lv]=id.split('-');T2.dbl=loai==='doi';T2.lvl=lv;show('tour');return}
   if(k==='kyNang'){show('prac');openKhoa(id.slice(5));return}
+  if(id==='vot-thu-khoa'){$('bPrac').click();return}
+  if(id==='vot-ba-muoi-ngay'){$('bDaily').click();return}
+  if(id==='vot-trang-luoi'){if(diff!=='pro')diff='hard';show('setup');return}
   if(k==='hoChieu'||k==='keVot'&&id!=='vot-vang'){wtOpenUI();return}
   if(id==='vot-vang'){T2.lvl='hard';show('tour');return}
   if(k==='dauSan'){prefs.court=id.slice(4);courtUI();SG.them(prefs.court)}

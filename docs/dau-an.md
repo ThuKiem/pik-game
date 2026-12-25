@@ -1,6 +1,6 @@
 # Dấu ấn của vợt đặc biệt
 
-Đợt 4 của kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). **Đang tắt**: `DAU_AN_MO = false` trong `site/dau-an.mjs`, trận đấu chạy y như chưa có. Chỉ bật khi mô phỏng đạt mức cân bằng và Trung cho phép.
+Đợt 4 của kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). **Đang mở** từ PR #301 (`DAU_AN_MO = true` trong `site/dau-an.mjs`). Đặt lại `false` là trận đấu chạy y như chưa có.
 
 ## Luật
 
@@ -44,7 +44,6 @@ Quen sân và Ngược dòng cũng đã đo bằng người giả lập có nh�
 
 Giới hạn: các số trên là người giả lập, không phải người thật.
 
-## Còn thiếu trước khi mở
+## Xem thêm
 
-- Trung cho phép mở công tắc.
 - Năm vợt mới, chỗ chọn Dấu ấn mượn, nhãn và hiệu ứng trong trận: xem [Năm vợt đặc biệt mới](vot-dac-biet.md).
