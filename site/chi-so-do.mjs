@@ -19,6 +19,10 @@ export const lookStats = {
   'vot-dem-nguoc': {win: 1, vreflex: 1},
   'vot-suong-nui': {win: 1, reach: 1},
   'vot-li-xi': {power: 1, vreflex: 1},
+  'vot-canh-buom': {win: 1, vreflex: 1},
+  'vot-dua-hau': {power: 1, reach: 1},
+  'vot-den-ong-sao': {win: 1, reach: 1},
+  'vot-bi-ngo': {power: 1, vreflex: 1},
   // Đồ World Tour (do-tour.mjs) không cộng chỉ số, trừ tám món quà vô địch dưới đây (Trung chốt 25/12/2026).
   // Vợt và giày 2 điểm như món tốt nhất trong Cửa hàng, sáu món kia 1 điểm: đủ tám món thì mỗi chỉ số đúng 2 điểm trước khi chia theo trần.
   // Hai mẫu cùng chỉ số: 'vo-dich' đang dùng, 'muc' dự phòng (MAU_BO trong world-tour-rewards.mjs).

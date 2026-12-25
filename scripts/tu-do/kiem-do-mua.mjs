@@ -10,6 +10,7 @@ const dir = process.argv[2] || '.'; mkdirSync(dir, { recursive: true });
 const R = report('Đồ theo mùa'), env = await launch(), MO = Math.max(...seasons.map(s => s.from)), TRONG = MO + 5 * 86400000, SAU = MO + 400 * 86400000, DONG = MO + 18 * 86400000;
 // Giờ máy khách và máy chủ giả đặt cố định, để kịch bản chạy lúc nào cũng cho cùng kết quả.
 const gio = t => `{const D=Date,l=${t}-D.now();window.Date=class extends D{constructor(...a){super(...(a.length?a:[D.now()+l]))}static now(){return D.now()+l}}}`;
+const ngay = t => { const d = new Date(t + 7 * 3600e3); return d.getUTCDate() + '/' + (d.getUTCMonth() + 1); };
 const may = (t, o = {}) => fakeServer({ now: () => t, ...o });
 async function cuaHang(srv, t, o) {
   const g = await openGame(env, srv, { init: gio(t), ...o }); await g.page.click('#hShop');
@@ -23,16 +24,16 @@ const bay = t => seasons.filter(s => s.from <= t).sort((a, b) => b.from - a.from
 
 { // khách: xem theo lịch đi kèm bản game
   const g = await cuaHang(may(TRONG), TRONG, { uid: null }); R.check('khách thấy Theo mùa ở đầu', (await muc(g.f))[0] === 'Theo mùa', await muc(g.f));
-  await moMua(g); R.check('khách thấy đủ 12 món, mùa mới nhất ở đầu', bay(TRONG).length === 12 && String(await mon(g.f)) === String(bay(TRONG)), await mon(g.f));
+  await moMua(g); R.check('khách thấy đủ 3 món mỗi mùa, mùa mới nhất ở đầu', bay(TRONG).length === 3 * seasons.length && String(await mon(g.f)) === String(bay(TRONG)), await mon(g.f));
   R.check('khách bấm món thì mời đăng nhập', /Đăng nhập/.test(await g.f.locator('#buyBtn').textContent())); R.check('khách: không lỗi trang', !g.errs.length, g.errs); await g.context.close();
 }
-for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2].from, 9], [seasons[3].from, 12]]) { // mùa chưa tới ngày thì chưa bày
+for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2].from, 9], [seasons[3].from, 12], [seasons[4].from - 1, 12], [seasons[4].from, 15], [seasons[7].from, 24]]) { // mùa chưa tới ngày thì chưa bày
   const g = await cuaHang(may(t), t, { uid: 'som' + n + t % 7 }); await moMua(g); const m = await mon(g.f); R.check(`${new Date(t + 7 * 3600e3).toISOString().slice(0, 10)}: bày đúng ${n} món`, m.length === n && String(m) === String(bay(t)), m); await g.context.close();
 }
 { // bán mãi, mùa có ngày đóng, và máy chủ chưa chạy SQL mới
   let g = await cuaHang(may(SAU), SAU, { uid: 'lau' }); R.check('hơn một năm sau vẫn bày Theo mùa', (await muc(g.f))[0] === 'Theo mùa'); await moMua(g);
   R.check('bán mãi thì không nhãn ngày, không ghi chú ngày', !await g.f.locator('.badge.mua').count() && !/tới hết|trước hết/.test(await g.f.locator('body').innerText())); await g.context.close();
-  g = await cuaHang(may(TRONG, { mua: DONG }), TRONG, { uid: 'han' }); await moMua(g); R.check('mùa có ngày đóng: nhãn và ghi chú ngày bán cuối', await g.f.locator('.badge.mua').count() === 12 && /tới hết 9\/2/.test(await g.f.locator('body').innerText())); await g.context.close();
+  g = await cuaHang(may(TRONG, { mua: DONG }), TRONG, { uid: 'han' }); await moMua(g); R.check('mùa có ngày đóng: nhãn và ghi chú ngày bán cuối', await g.f.locator('.badge.mua').count() === 3 * seasons.length && new RegExp('tới hết ' + ngay(DONG - 1)).test(await g.f.locator('body').innerText())); await g.context.close();
   g = await cuaHang(may(SAU, { mua: DONG }), SAU, { uid: 'het' }); R.check('mùa đã đóng thì mục Theo mùa biến mất', !(await muc(g.f)).includes('Theo mùa')); await g.context.close();
   g = await cuaHang(may(TRONG, { mua: false }), TRONG, { uid: 'cu' }); R.check('máy chủ chưa có bán theo mùa thì không bày', !(await muc(g.f)).includes('Theo mùa')); R.check('các mục cũ vẫn đủ', (await muc(g.f)).length === 4, await muc(g.f)); await g.context.close();
 }
@@ -48,7 +49,7 @@ for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2
   await g.page.screenshot({ path: join(dir, 'qua-chua-du.png') }); u.wins = 5; await g.context.close();
   g = await cuaHang(srv, TRONG, { uid: 'a' }); await moMua(g);
   for (const s of seasons) { await g.f.locator(`[data-id=${s.gift}]`).click(); await g.page.waitForTimeout(300); await g.f.locator('#buyBtn').click(); await g.page.waitForTimeout(500); }
-  R.check('đủ 5 trận thì nhận cả bốn quà', seasonGifts.every(q => u.inv[q.id]?.permanent), Object.keys(u.inv)); R.check('quà đã nhận rời khỏi mục', !(await mon(g.f)).some(i => seasonGifts.some(q => q.id === i)), await mon(g.f));
+  R.check('đủ 5 trận thì nhận đủ quà mọi mùa', seasonGifts.every(q => u.inv[q.id]?.permanent), Object.keys(u.inv)); R.check('quà đã nhận rời khỏi mục', !(await mon(g.f)).some(i => seasonGifts.some(q => q.id === i)), await mon(g.f));
   R.check('không lỗi trang ở Cửa hàng', !g.errs.length, g.errs); await g.context.close();
 
   srv.give('a', 'vot-keo-gay'); u.profile = u.at = null; // bỏ hồ sơ của lượt trước để dùng đồ đeo đặt sẵn bên dưới
@@ -56,6 +57,13 @@ for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2
   await startMatch(g.page); await g.page.waitForFunction(() => window.__pik.wear.fx()?.info().hat > 12, null, { timeout: 60000, polling: 'raf' }); await g.page.screenshot({ path: join(dir, 'trong-tran.png') });
   const c = await g.page.evaluate(() => { const c = window.__pik.items.three().P.C, d = c.dress8; return { vo: ['Left', 'Right'].every(s => d['vo-tuan-loc' + s]?.every(m => m.visible)), wear: window.__pik.wear.now(), ao: c.meshes.some(m => [].concat(m.material).some(x => /neon-v2/.test(x.customProgramCacheKey?.() || ''))) }; });
   R.check('trong trận: vớ, vợt, vệt, áo đều hiện từ trận đầu', c.vo && c.ao && c.wear.vot === 'vot-keo-gay' && c.wear.vet === 'vet-hoa-giay', c); R.check('không lỗi trang trong trận', !g.errs.length, g.errs); await g.context.close();
+}
+{ // đồ đợt 5 trong trận: bộ in tranh, vợt, băng tay, bóng
+  const srv = may(TRONG), id = 'he'; srv.user(id); for (const i of ['bo-mua-he', 'vot-dua-hau', 'bong-dua-hau', 'bang-tho-ngoc', 'vo-hoa-cuc']) srv.give(id, i);
+  const g = await openGame(env, srv, { uid: id, init: gio(TRONG), hash: '#bot', prefs: { diff: 'easy', me: 'truu' }, seed: { pik_equip: { vot: 'vot-go', bong: null, giay: null, kinh: null, pk: ['bang-tho-ngoc', 'vo-hoa-cuc'], outfits: { owner: id, byCharacter: { truu: 'bo-mua-he' } }, cosmetics: { owner: id, v: 1, byCharacter: { truu: { vot: 'vot-dua-hau', bong: 'bong-dua-hau' } } } } } });
+  await startMatch(g.page); await g.page.waitForTimeout(2500); await g.page.screenshot({ path: join(dir, 'trong-tran-he.png') });
+  const c = await g.page.evaluate(() => { const { P, ball } = window.__pik.items.three(), d = P.C.dress8; return { vo: ['Left', 'Right'].every(s => d['vo-hoa-cuc' + s]?.every(m => m.visible)), tay: !!d['bang-tho-ngoc']?.visible, wear: window.__pik.wear.now(), bong: window.__pik.wear.fx()?.items().bong, ao: P.C.meshes.some(m => [].concat(m.material).some(x => /neon-v2/.test(x.customProgramCacheKey?.() || ''))) }; });
+  R.check('đồ đợt 5 trong trận: áo, vợt, vớ, băng tay, bóng', c.vo && c.tay && c.ao && c.wear.vot === 'vot-dua-hau' && c.bong === 'bong-dua-hau', c); R.check('đồ đợt 5: không lỗi trang', !g.errs.length, g.errs); await g.context.close();
 }
 for (const size of SIZES) {
   const g = await cuaHang(may(TRONG), TRONG, { uid: 'b', size }); await moMua(g);

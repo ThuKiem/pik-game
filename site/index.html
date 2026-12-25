@@ -1021,7 +1021,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.279</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.273</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4632,6 +4632,9 @@ const ITEMS=[
  {id:'giay-bam',t:'giay',name:'Giày bám sân',st:{speed:2},col:'#ef4444',ic:'giay'},
  // Món tặng theo mùa (do-mua.mjs): không bán, nhận ở mục Theo mùa của Cửa hàng.
  {id:'vo-tuan-loc',t:'vo',name:'Vớ Tuần Lộc',st:{speed:1},how:'Quà mùa Giáng Sinh',col:'#c62a37',mua:1,ong:1},
+ {id:'vo-hoa-cuc',t:'vo',name:'Vớ Hoa Cúc',st:{speed:1},how:'Quà mùa Xuân',col:'#dfe8d0',mua:1,ong:1},
+ {id:'bang-tho-ngoc',t:'tay',name:'Băng tay Thỏ Ngọc',st:{vreflex:1},how:'Quà mùa Trung Thu',col:'#4c5b74',mua:1},
+ {id:'vo-phu-thuy',t:'vo',name:'Vớ Phù Thủy',st:{speed:1},how:'Quà mùa Halloween',col:'#735160',mua:1,ong:1},
  // Phụ kiện World Tour: không bán, chỉ có khi đạt mốc trong World Tour. Chỉ băng tay, vớ, kính của bộ vô địch có chỉ số.
  ...tourGear,
  // Giữ mã mua cũ để người đã đổi Băng trán không mất quyền và chỉ số.
@@ -4765,6 +4768,7 @@ function skinWear(c,bv,geo,o,ax,col){geo.applyQuaternion(new Q4().setFromUnitVec
 const daiDo=[
  ['bang-tay','LeftForeArm','LeftHand',.82,.20],
  ['bang-tran','LeftForeArm','LeftHand',.38,.32],
+ ['bang-tho-ngoc','RightForeArm','RightHand',.82,.20],
  ...tourGear.filter(i=>i.t==='tay').map(i=>[i.id,'RightForeArm','RightHand',.82,.20]),
  ...kits8.flatMap(({id,col,edge})=>[
   ['bang-'+id,'RightForeArm','RightHand',.82,.20],
