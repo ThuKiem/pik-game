@@ -43,16 +43,27 @@ def lam(ma, xem=None):
     m = cv2.cvtColor(d['mat'], cv2.COLOR_RGB2HSV_FULL).astype(np.float32) / 255; k = (m[..., 0] * 360 > 14) & (m[..., 0] * 360 < 34) & (m[..., 1] > .2) & (m[..., 1] < .62) & (m[..., 2] > .6); hd, sd, vd = [np.median(m[..., i][k]) for i in range(3)]
     H, Sa, Va = h[y, x], s[y, x], v[y, x]; da = (np.abs(H - hd) * 360 < 13) & (Sa > sd - .16) & (Sa < sd + .17) & (Va > vd - .30)
     cho = (nw > .5) & (Y > q0 - .006) & (Y < ao1 + .012); biet = r0 | g0; cay = cKDTree(P[biet][::3]); xa, gan = cay.query(P, distance_upper_bound=.022, workers=-1); gan_ = np.isfinite(xa)
-    vai = np.zeros((S, S), np.uint8); vai[y, x] = (cho & ~da & gan_) | (biet & ~(da & (Va > vd - .12))); phu = np.zeros((S, S), np.uint8); phu[y, x] = 1
+    vai = np.zeros((S, S), np.uint8)
+    if ma == 'moon':  # áo vàng viền cam sát da: chỉ da thật đều màu mới là da, và chỉ nhận vải ngay cạnh áo cũ
+        da = (np.abs(H - hd) * 360 < 8) & (np.abs(Sa - sd) < .10) & (Va > vd - .10); gan_ = xa < .011
+    bong = (H * 360 > 4) & (H * 360 < 36) & (Sa > .3) & (Sa < .62) & (Va < vd * .86) & (xa > (.0085 if ma == 'moon' else .003))   # bóng nâu trên da dưới mép áo, không phải vải
+    vai[y, x] = (cho & ~da & ~bong & gan_) | (biet & ~(da & (Va > vd - .12))); phu = np.zeros((S, S), np.uint8); phu[y, x] = 1
     # vá lỗ nhỏ, bỏ đốm lẻ giữa da
     vai = cv2.morphologyEx(vai, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) & phu; vai = cv2.morphologyEx(vai, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    if ma == 'moon': e = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); vai = cv2.dilate(cv2.morphologyEx(cv2.morphologyEx(vai, cv2.MORPH_CLOSE, e(17)), cv2.MORPH_OPEN, e(13)), e(5)) & phu
     n, nh, tk, _ = cv2.connectedComponentsWithStats(vai); lb = np.zeros(n); np.maximum.at(lb, nh[y, x], biet.astype(float)); sx = nh[y, x]; tb = np.bincount(sx, np.minimum(xa, .1), n) / np.maximum(np.bincount(sx, minlength=n), 1); vai[(lb[nh] == 0) & ((tk[nh, 4] < 400) | (tb[nh] > .005))] = 0
     n, nh, tk, _ = cv2.connectedComponentsWithStats((phu & (1 - vai)).astype(np.uint8)); lo = np.zeros((S, S), bool)   # lỗ nằm gọn giữa vải (đốm bóng, cúc áo): vá lại
     for i in range(1, n):
         if tk[i, 4] >= 1400: continue
         x0, y0, w0, h0 = tk[i, :4]; o = np.s_[max(0, y0 - 4):y0 + h0 + 4, max(0, x0 - 4):x0 + w0 + 4]; z = nh[o] == i; vong = (cv2.dilate(z.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~z
-        if vai[o][vong].mean() > .86: lo[o] |= z
+        trong = vong & (phu[o] > 0)
+        if trong.any() and vai[o][trong].mean() > .86 and trong.sum() > vong.sum() * (.06 if tk[i, 4] < 90 else .35 if tk[i, 4] < 200 else .6): lo[o] |= z
     vai[lo] = 1; V = vai[y, x] > 0
+    # vuốt trơn mép vải ngay trên người (qua cả chỗ nối các mảnh ảnh): lấy ý kiến đa số của các điểm da, vải chung quanh
+    tatca = np.flatnonzero(cho); k3 = tatca[::4]; tay = np.array([n.endswith('Arm') for n in d['xuong']], np.float32); tay = ((tay[d['sj'].astype(int)] * d['sw']).sum(1))[d['ix'][tam[y, x]]].mean(1)
+    if ma in ('moon', 'lan'): V &= (tay < .55) | r0 & (tay < .72)
+    cay3 = cKDTree(P[k3]); bk = .0075 if ma in ('moon', 'lan') else .004; dv, da_ = cKDTree(P[tatca[V[tatca]]][::4]), cKDTree(P[tatca[~V[tatca]]][::4]); gd = tatca[(np.where(V[tatca], da_.query(P[tatca], distance_upper_bound=bk, workers=-1)[0], dv.query(P[tatca], distance_upper_bound=bk, workers=-1)[0]) < bk)]
+    kc3, i3 = cay3.query(P[gd], k=48, distance_upper_bound=bk, workers=-1); co3 = np.isfinite(kc3); V[gd] = (np.where(co3, V[k3][np.minimum(i3, len(k3) - 1)], 0).sum(1) / np.maximum(co3.sum(1), 1)) > .5
     nhan = np.where(g0, 2, np.where(r0, 1, 0)); con = V & (nhan == 0); _, gi = cay.query(P[con], k=7, workers=-1); goc = np.where(g0, 2, 1)[biet][::3]; nhan[con] = np.where((goc[gi] == 2).mean(1) > .5, 2, 1)
     if ma == 'lan': tr = Sa < .16; nhan[V & tr & (Y < .572)] = 2; nhan[V & ~tr & (Y > .50)] = 1   # váy trắng, áo san hô và tím: viền trắng của áo nằm cao hơn cạp váy
     if ma in GAU:  # đường gấu áo: tìm độ cao tách áo với quần theo từng hướng quanh người rồi vuốt trơn, hết răng cưa và vệt chảy
@@ -63,7 +74,7 @@ def lam(ma, xem=None):
         hem = np.median([np.roll(hem, q) for q in range(-3, 4)], 0); hem = np.mean([np.roll(hem, q) for q in (-1, 0, 0, 1)], 0); f = (np.arctan2(P[:, 0], P[:, 2] - np.median(P[than, 2])) / (2 * np.pi) % 1) * 40 - .5; hh = np.interp(f % 40, np.arange(41), np.r_[hem, hem[0]]); nhan[than] = np.where(Y[than] > hh[than], 1, 2)
     ra = np.zeros((S, S, 3), np.uint8); ra[y, x, 0] = V & (nhan == 1); ra[y, x, 1] = V & (nhan == 2)
     # loang ra ngoài mảnh ảnh để mép mảnh không lộ màu cũ
-    _, nn = cv2.distanceTransformWithLabels(1 - phu, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); kc = cv2.distanceTransform(1 - phu, cv2.DIST_L2, 5); tra = np.zeros((nn.max() + 1, 3), np.uint8); tra[nn[y, x]] = ra[y, x]; ra = np.where((kc[..., None] > 0) & (kc[..., None] < 9), tra[nn], ra)
+    _, nn = cv2.distanceTransformWithLabels(1 - phu, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); kc = cv2.distanceTransform(1 - phu, cv2.DIST_L2, 5); tra = np.zeros((nn.max() + 1, 3), np.uint8); tra[nn[y, x]] = ra[y, x]; ra = np.where((kc[..., None] > 0) & (kc[..., None] < 44), tra[nn], ra)
     o = cv2.resize(cv2.GaussianBlur(ra.astype(np.float32) * 255, (0, 0), 1.1), (1024, 1024), interpolation=cv2.INTER_AREA); o = np.clip((o - 127.5) * 1.5 + 127.5, 0, 255).astype(np.uint8); o[..., 2] = 0; p = GOC / f'site/neon/{ma}.mask.png'; Image.fromarray(o // 17 * 17).save(p, optimize=True)
     print(ma, 'vải cũ', int(biet.sum()), 'mới', int(V.sum()), p.stat().st_size // 1024, 'KB', 'áo', round(float(ao0), 3), round(float(ao1), 3), 'quần', round(float(q0), 3), round(float(q1), 3))
     if xem:

@@ -95,7 +95,7 @@ export function deoVai(c, id, loai, grad) {
     mat.forEach((m, i) => { const x = new T.SkinnedMesh(ongVai(K, { ...o, H }, i ? .003 : 0), m), sk = K.sk; x.position.copy(sk.position); x.quaternion.copy(sk.quaternion); x.scale.copy(sk.scale); x.frustumCulled = false; x.castShadow = !i; sk.parent.add(x); x.bind(sk.skeleton, sk.bindMatrix); ra.push(x); });
   };
   if (loai === 'vo') for (const s of ['Left', 'Right']) dat(khuonChan(c, s).K, { t0: .50, t1: 1.02, vong: vongVo(['vo-tuan-loc', 'vo-lua', 'vo-hoa-cuc', 'vo-phu-thuy', 'vo-song'].includes(id) ? .20 : .14), vo: khuonChan(c, s), xoay: chieu(s) * .9 });
-  else if (id === 'bang-tran') dat(khucDa(c, 'LeftForeArm', 'LeftHand'), { t0: .14, t1: .56, vong: VONG_TAY, xoay: 1 });
+  else if (id === 'bang-tran') dat(khucDa(c, 'LeftForeArm', 'LeftHand'), { t0: .08, t1: .66, vong: VONG_TAY, xoay: 1 });
   else for (const [s, t0, t1] of CO_TAY[c.key] || [['Left', .76, 1]]) dat(khucDa(c, s + 'ForeArm', s + 'Hand'), { t0, t1, vong: VONG_TAY, xoay: chieu(s) * 1.1 });
   return ra;
 }
