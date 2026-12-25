@@ -16,7 +16,7 @@ function bia(b){
 }
 function card(x,extra=''){
  const progress=x.an?'Gợi ý ›':x.co?'✓ Đã có':x.v+'/'+x.n
- return `<button class="bt-item ${x.co?'has':''}" data-o="${x.id}">
+ return `<button class="bt-item ${x.co?'has':x.daCo?'part':''}" data-o="${x.id}">
  <span class="bt-art">${hinh(x)}</span>
  <b>${x.ten}</b>${extra}<small>${progress}</small></button>`
 }
@@ -25,7 +25,7 @@ function grid(b){
   const cards=b.ds.filter(x=>x.n===5).map(x=>{
    const steps=b.ds.filter(z=>z.key===x.key)
    const next=steps.find(z=>!z.co)||steps[steps.length-1]
-   return card(next,'<span class="bt-dots">'+steps.map(s=>s.co?'●':'○').join(' ')+'</span>'+track(next.v,next.n))
+   return card({...next,daCo:steps.some(x=>x.co)},'<span class="bt-dots">'+steps.map(s=>s.co?'●':'○').join(' ')+'</span>'+track(next.v,next.n))
   })
   return '<div class="bt-grid">'+cards.join('')+'</div>'
  }
@@ -91,10 +91,14 @@ export function ganBo({box,hien,doc,courts,di}){
  }
  function click(d){
   if(d.bo){viTri=box.scrollTop;d.bo==='all'?all():open(d.bo)}
+  if(d.tip)viTri=box.scrollTop
   if(d.o||d.tip){cuon=d.tip?0:box.scrollTop;detail(d.o||d.tip)}
   if('btback' in d)lui()
   if(d.di){box.close();di(bo.k,d.di)}
  }
+ document.addEventListener('keydown',e=>{
+  if(box.open&&e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)lui()}
+ },true)
  box.addEventListener('cancel',e=>{e.preventDefault();lui()})
  function bao(result){
   note.hidden=true

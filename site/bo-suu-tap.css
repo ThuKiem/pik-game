@@ -36,12 +36,12 @@
 .bt-item small,.bt-cover small{color:#82ebd6;font-size:12px}
 .bt-item small{margin-top:auto;color:#ffdb79}
 .bt-item.has small{color:#82ebd6}
-.bt-item:not(.has) .bt-art,.bt-detail .bt-art:not(.has){background:#0a1a33}
-.bt-item:not(.has) img,.bt-detail .bt-art:not(.has) img{filter:grayscale(1);opacity:.45}
-.bt-gioiOi .bt-art:not(.has) img,.bt-khoanhKhac .bt-art:not(.has) img{filter:brightness(0) invert(.4) sepia(.5) hue-rotate(175deg);opacity:.65}
-.bt-gioiOi .has .bt-art img,.bt-khoanhKhac .has .bt-art img{filter:none;opacity:1}
+.bt-item:not(.has):not(.part) .bt-art,.bt-detail .bt-art:not(.has){background:#0a1a33}
+.bt-item:not(.has):not(.part) img,.bt-detail .bt-art:not(.has) img{filter:grayscale(1);opacity:.45}
+.bt-gioiOi .bt-item:not(.has) img,.bt-khoanhKhac .bt-item:not(.has) img{filter:brightness(0) invert(.4) sepia(.5) hue-rotate(175deg);opacity:.65}
+.bt-item.part .bt-art{background:#f4cf90}
 .bt-question{font:italic 900 42px var(--sp-font-head,"Exo 2"),sans-serif;color:#ffdb79}
-.bt-dots{color:#ffcc85;letter-spacing:2px}
+.bt-dots{font-family:Arial,sans-serif;color:#ffcc85;letter-spacing:2px}
 .bt-doiHinh .bt-item .bt-art,.bt-dauSan .bt-item .bt-art{padding:0}
 .bt-doiHinh .bt-item img,.bt-dauSan .bt-item img{object-fit:cover}
 .bt-rule{font-size:12px;color:var(--sn-soft)}
