@@ -75,6 +75,8 @@ window.PikAvatar = (() => {
     '<g fill="none" stroke="#fff" stroke-width="7" opacity=".6"><path d="M120 60H392L520 470H-8Z"/><path d="M88 164H424M256 164V470"/></g>',
     slash('#fff',.34),rays+ball(430,110,38,.9)
   ]
+  // Khung cắt hình hoàn chỉnh: đầu to ngang ảnh nhân vật trong site/av/ (Trung 25/12). Nền vẽ theo cả khung nên không bị cắt theo.
+  const KHUNG=[51,34,410,410]
   const cache=new Map()
   // view: '' hình đầy đủ; 'f' 'h' 'a' ô chọn cả khuôn mặt; 'e' 'm' ô chọn phóng to đúng bộ phận.
   function draw(v,view=''){
@@ -105,9 +107,9 @@ window.PikAvatar = (() => {
       '<g filter="url(#ao)">'+art.t[v.f]+'</g>'+shade+
       move(eyeY-240,art.e[v.e])+move(mouthY-360,art.m[v.m])+
       hair(art.h[v.h])+worn
-    const box=view==='e'?[148,eyeY-62,216,130]:view==='m'?[176,mouthY-52,160,96]:view==='f'||view==='h'?[56,16,400,400]:view==='a'?(art.g[v.a]&&v.a!==10?[16,16,480,480]:[96,20,320,320]):[0,0,512,512]
+    const box=view==='e'?[148,eyeY-62,216,130]:view==='m'?[176,mouthY-52,160,96]:view==='f'||view==='h'?[56,16,400,400]:view==='a'?(art.g[v.a]&&v.a!==10?[16,16,480,480]:[96,20,320,320]):KHUNG
     const flat=view&&view!=='b'
-    const back=flat?'<rect width="512" height="512" fill="#33578a"/>':'<rect width="512" height="512" fill="#'+colors.b[v.b-1]+'"/><rect width="512" height="512" fill="url(#glow)"/>'+decor[v.b-1]
+    const back=flat?'<rect width="512" height="512" fill="#33578a"/>':'<g transform="translate('+KHUNG[0]+' '+KHUNG[1]+') scale('+KHUNG[2]/512+')"><rect width="512" height="512" fill="#'+colors.b[v.b-1]+'"/><rect width="512" height="512" fill="url(#glow)"/>'+decor[v.b-1]+'</g>'
     const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box.map(n=>Math.round(n)).join(' ')+'"><defs>'+defs.join('')+'</defs>'+back+body+'</svg>'
     const src='data:image/svg+xml;charset=utf-8,'+svg.replace(/[%#<>"\n]/g,encodeURIComponent)
     if(cache.size>=48)cache.delete(cache.keys().next().value)
