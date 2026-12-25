@@ -2,7 +2,7 @@
 Giữ nguyên nét vẽ, nếp gấp, bóng của tranh gốc; chỉ thay vải. Nguồn: site/full/<mã>.webp và mặt nạ <mã>-m.png.
 Các bộ theo mùa lấy họa tiết từ hoa_tiet_mua.py. Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên.
 Dùng: python3 scripts/tu-do/dung-bo-do.py [mã ...] [--bo=<bộ> ...]
-Camille (nhân vật ẩn) mặc đầm liền có cổ đứng và nơ ngà: tranh ở site/an/full cao gấp rưỡi (TI), vải và bóng lấy thẳng từ tranh gốc bằng mau/nhan-vat-an/camille.py; nơ, găng, vòng giữ nguyên ở mọi bộ.
+Mr.Pick nằm ở site/an/full. Camille mặc đầm liền có cổ đứng và nơ ngà: tranh ở site/full cao gấp rưỡi (TI), vải và bóng lấy thẳng từ tranh gốc bằng mau/nhan-vat-an/camille.py; nơ, găng, vòng giữ nguyên ở mọi bộ.
 """
 import math, sys
 from itertools import combinations
@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent)); sys.path.insert(1, str(Path(__fi
 import hoa_tiet_mua as M
 
 GOC = Path(__file__).resolve().parents[2]; FULL, RA = GOC / 'site/full', GOC / 'site/full/bo'; S = 3; TI = {'camille': 1.5}
-def thu_muc(k): return GOC / 'site/an/full' if k in TI else FULL
+def thu_muc(k): return GOC / 'site/an/full' if k == 'mrpick' else FULL
 def mo_anh(k, duoi, kieu): a = Image.open(thu_muc(k) / f'{k}{duoi}'); return np.asarray((a.resize((round(a.width / TI[k]), round(a.height / TI[k])), kieu) if k in TI else a).convert('RGBA')).astype(np.float32)
 # co: mép trong cổ áo, bề rộng viền cổ. vai: đường tay áo (vai xuống nách) trái, phải. rag: đường ráp-lăng. nach: áo ba lỗ, đường viền nách trái, phải.
 D = {
@@ -433,7 +433,7 @@ def dung(k, chi=()):
         Q = [[s if sg is None else np.where(s < 1, 1 - (1 - s) * (1 - .62 * np.clip(thu_(sg), 0, 1) * np.clip((s - .3) / .2, 0, 1)), s), co, phu] for (s, co, phu), sg in zip(P, nhe)]  # nhe: chỗ viền sáng màu lấy bóng nhạt hơn cho khỏi xỉn, nét mực giữ nguyên
         ra, al = phu_vai(c, Q, [thu_(o), thu_(q)])
         # nền trong là độ phủ của vải; portrait-205.mjs đặt chồng bằng source-atop nên mép nhân vật giữ nguyên độ mịn của tranh gốc
-        ra = np.where(al[..., None] > 0, ra, A.art[..., :3]); Image.fromarray(np.clip(np.dstack([ra, al * 255]) + .5, 0, 255).astype(np.uint8)).save(RA / f'{k}-{ten}.webp', quality=94, method=6, use_sharp_yuv=True, exact=True)
+        ra = np.where(al[..., None] > 0, ra, A.art[..., :3]); Image.fromarray(np.clip(np.dstack([ra, al * 255]) + .5, 0, 255).astype(np.uint8)).save(thu_muc(k) / 'bo' / f'{k}-{ten}.webp', quality=94, method=6, use_sharp_yuv=True, exact=True)
     print(k, sum(f.stat().st_size for f in (thu_muc(k) / 'bo').glob(k + '-*')) // 1024, 'KB', flush=True)
 
 

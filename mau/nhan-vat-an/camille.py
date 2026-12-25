@@ -1,11 +1,11 @@
 """Tranh toàn thân và mặt nạ của Camille, dựng thẳng từ tranh gốc 1530 x 2720 (tranh/camille.webp, Gemini): python3 mau/nhan-vat-an/camille.py (chạy tại gốc kho).
-Ra: site/an/full/camille.webp và camille-m.png, cao 1800 (chín người kia cao 1200) để hình mặc đồ thật nét. Số đo ghi trên lưới cao 1200, đổi sang ảnh bằng TI.
+Ra: site/full/camille.webp và camille-m.png, cao 1800 (chín người kia cao 1200) để hình mặc đồ thật nét. Số đo ghi trên lưới cao 1200, đổi sang ảnh bằng TI.
 Mặt nạ như src/tach_vung_ao.py: đỏ 85 áo, 170 váy, 255 giày; lục độ phủ; lam 128 + độ sáng lệch. Áo và váy chia ở đường may trên của cạp."""
 import sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
-D = Path(__file__).parent; R = D.parent.parent; RA = R / 'site/an/full'
+D = Path(__file__).parent; R = D.parent.parent; RA = R / 'site/full'
 W0, H0, TI = 458, 1200, 1.5; K = 2.08  # rộng, cao của lưới; ảnh xuất / lưới; tranh gốc / lưới
 CAP = [(215, 398), (229, 401.5), (245, 405), (262, 407.3), (282, 408.4), (302, 408), (322, 406.3), (340, 403.2), (355, 400), (372, 396)]  # đường may trên của cạp váy
 e = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n))

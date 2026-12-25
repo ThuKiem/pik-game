@@ -26,8 +26,8 @@ export function tourPick(m, chars) {
 // không tải được mô hình người ẩn (mất mạng): đánh với đối thủ thường của ô đó, không tính là đã gặp
 export const thayAn = m => { if (m && m.opp && m.opp.an) { const { an, nha, que, thay, ...o } = m.opp; m.opp = { ...o, ...thay }; } return m; };
 
-export function createTourMatch({ storage, owner = 'guest', chars, an, tenAn, random, now } = {}) {
-  const tour = createWorldTour({ storage, owner, chars, ...(an ? { an, tenAn } : {}), ...(random ? { random } : {}), ...(now ? { now } : {}) });
+export function createTourMatch({ storage, owner = 'guest', chars, ds, dsCu, an, tenAn, random, now } = {}) {
+  const tour = createWorldTour({ storage, owner, chars, ...(an ? { an, tenAn } : {}), ...(ds ? { ds } : {}), ...(dsCu ? { dsCu } : {}), ...(random ? { random } : {}), ...(now ? { now } : {}) });
   const rewards = createTourRewards({ storage, owner, chars, ...(now ? { now } : {}) });
   let cur = null; // { m, def }: trận đang đánh và điểm bị dẫn lớn nhất
   return {

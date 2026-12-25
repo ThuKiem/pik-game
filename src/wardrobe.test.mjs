@@ -13,7 +13,7 @@ function fixture(read){
 const [first,second]=outfits.map(x=>x.id);
 test('27 bộ (6 thường, 8 theo mùa, 13 World Tour) × 9 nhân vật, chỉ ghi lựa chọn, giữ trang bị cũ',async()=>{
  const {w,state}=fixture();
- const keys=['moon','su','truu','lyn','ian','kens','minh','lan','mrpick'];
+ const keys=['moon','su','truu','lyn','ian','kens','minh','lan','camille'];
  assert.equal(outfits.length,27);
  state.rows=outfits.map(({id})=>({id,permanent:true}));
  await w.refresh();

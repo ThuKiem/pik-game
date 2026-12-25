@@ -1,7 +1,7 @@
 """Ảnh gốc đội mũ của chín nhân vật: mỗi người một kiểu mũ riêng, vải trơn; hoa văn do món mũ đang trang bị quyết định (site/portrait-mu.mjs).
 Nguồn: mau/mu/tron-N.webp (Gemini Pro, mũ trắng trơn) và xanh-N.webp (cùng hình, mũ xanh đêm viền ngọc trai) để tách vùng vải, viền, chỗ đặt hình.
 Ra: site/full/mu/<mã>.webp (mảnh đầu đội mũ, nền trong), <mã>-m.png (đỏ: vải, lục: viền, lam: chỗ xoá trên tranh gốc) và bảng DAT trong site/portrait-mu.mjs.
-Camille (nhân vật ẩn): món mũ là chiếc nơ trên cổ, dựng bằng no() của mau/nhan-vat-an/camille.py ở cỡ tranh lớn hơn, ra site/an/full/mu.
+Mr.Pick ra site/an/full/mu. Camille: món mũ là chiếc nơ trên cổ, dựng bằng no() của mau/nhan-vat-an/camille.py ở cỡ tranh lớn hơn.
 Dùng: python3 scripts/tu-do/dung-mu.py [mã ...], không ghi mã thì dựng cả mười.
 """
 import json, re
@@ -10,6 +10,7 @@ import cv2, numpy as np
 from PIL import Image
 
 GOC = Path(__file__).resolve().parents[2]; MAU, FULL, RA = GOC / 'mau/mu', GOC / 'site/full', GOC / 'site/full/mu'
+def thu_muc(k): return GOC / 'site/an/full' if k == 'mrpick' else FULL
 # ảnh số mấy, ô thứ mấy, góc khung cắt trên tranh gốc, bề rộng và cao khung; mỗi ô 448 x 756 trong ảnh 1344 x 756
 # Hân thắt nơ ở gốc hai bím, Lynh đeo băng trán nằm trong tóc (Trung chốt 25/12/2026): ảnh 'hai', hai ô. Các kiểu khác đã vẽ còn giữ ở xanh-lyn, tron-lyn, xanh-ian, tron-ian (ba ô).
 O = {'moon': (1, 0, 224, -52, 300, 506), 'lyn': ('hai', 0, 89, -122, 600, 675), 'ian': ('hai', 1, 91, -55, 450, 506), 'truu': (2, 0, 213, -91, 300, 506), 'kens': (2, 1, 198, -65, 300, 506), 'minh': (2, 2, 194, -93, 300, 506),
@@ -26,7 +27,7 @@ def giu_lon(m, ti=.03):
 
 
 def o_anh(k, ep=True):
-    n, i, x0, y0, w, h = O[k]; a = np.asarray(Image.open(FULL / f'{k}.webp').convert('RGBA')).astype(np.float32); al = a[..., 3:] / 255; H, W = al.shape[:2]; B = 672 if n == 'hai' else 448; s = B / w
+    n, i, x0, y0, w, h = O[k]; a = np.asarray(Image.open(thu_muc(k) / f'{k}.webp').convert('RGBA')).astype(np.float32); al = a[..., 3:] / 255; H, W = al.shape[:2]; B = 672 if n == 'hai' else 448; s = B / w
     phang = a[..., :3] * al + NEN * (1 - al); goc = cv2.warpAffine(phang, np.float32([[s, 0, -x0 * s], [0, s, -y0 * s]]), (B, 756), flags=cv2.INTER_AREA, borderValue=[float(v) for v in NEN]); xam = lambda v: cv2.cvtColor(v.astype(np.float32), cv2.COLOR_RGB2GRAY); ra = []
     for t in ('tron', 'xanh'):
         b = np.asarray(Image.open(MAU / f'{t}-{n}.webp').convert('RGB')).astype(np.float32); b = cv2.resize(b, (1344, round(len(b) * 1344 / b.shape[1])), interpolation=cv2.INTER_CUBIC); b = np.concatenate([b, np.broadcast_to(NEN, (max(0, 756 - len(b)), 1344, 3))])[:756, i * B:(i + 1) * B]
@@ -65,9 +66,9 @@ def dung(k):
     q = lambda v, p: float(np.percentile(v, p)); dat = [q(xs, .5) / S, q(ys, .5) / S, q(xs, 99.5) / S, q(ys, 99.5) / S]
     thu = lambda m: cv2.resize(m.astype(np.float32), (W // S, H // S), interpolation=cv2.INTER_AREA)
     p = thu(np.dstack([mau * (a * thay)[..., None], a * thay])); f, v, xoa = thu(mem(vung, .7)), thu(mem(vien, .7)), thu(thay); ys, xs = np.where(np.maximum(p[..., 3], xoa) > .01); X0, X1, Y0, Y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-    p = p[Y0:Y1, X0:X1]; c = np.where(p[..., 3:] > .004, p[..., :3] / np.maximum(p[..., 3:], .004), 0); Image.fromarray(np.clip(np.dstack([c, p[..., 3] * 255]) + .5, 0, 255).astype(np.uint8)).save(RA / f'{k}.webp', quality=92, method=6)
-    Image.fromarray(np.clip(np.dstack([f, v, xoa])[Y0:Y1, X0:X1] * 255 + .5, 0, 255).astype(np.uint8)).save(RA / f'{k}-m.png', optimize=True)
-    print(k, (X1 - X0, Y1 - Y0), 'hình', [round(x) for x in dat], (RA / f'{k}.webp').stat().st_size // 1024 + (RA / f'{k}-m.png').stat().st_size // 1024, 'KB'); return [int(X0), int(Y0)] + [round(x - (X0, Y0)[i % 2], 1) for i, x in enumerate(dat)]
+    p = p[Y0:Y1, X0:X1]; c = np.where(p[..., 3:] > .004, p[..., :3] / np.maximum(p[..., 3:], .004), 0); Image.fromarray(np.clip(np.dstack([c, p[..., 3] * 255]) + .5, 0, 255).astype(np.uint8)).save(thu_muc(k) / 'mu' / f'{k}.webp', quality=92, method=6)
+    Image.fromarray(np.clip(np.dstack([f, v, xoa])[Y0:Y1, X0:X1] * 255 + .5, 0, 255).astype(np.uint8)).save(thu_muc(k) / 'mu' / f'{k}-m.png', optimize=True)
+    print(k, (X1 - X0, Y1 - Y0), 'hình', [round(x) for x in dat], (thu_muc(k) / 'mu' / f'{k}.webp').stat().st_size // 1024 + (thu_muc(k) / 'mu' / f'{k}-m.png').stat().st_size // 1024, 'KB'); return [int(X0), int(Y0)] + [round(x - (X0, Y0)[i % 2], 1) for i, x in enumerate(dat)]
 
 
 def no_han():

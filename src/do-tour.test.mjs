@@ -15,7 +15,7 @@ import { catalog } from '../site/shop-catalog.mjs';
 import { gearCatalog } from '../site/gia-trang-bi.mjs';
 import { seasonCatalog, seasonGifts } from '../site/do-mua.mjs';
 
-const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
+const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'camille'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
 
 test('Đủ 50 món, đúng nhóm, câu cách nhận không trống, không trùng mã với đồ Cửa hàng', () => {
   assert.equal(quaTour.length, 50); assert.equal(quaTour.length, CATALOG.length);

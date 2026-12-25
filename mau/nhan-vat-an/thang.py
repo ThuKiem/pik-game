@@ -18,4 +18,4 @@ N = 960; P = np.dstack([F * a[..., None], a * 255]).astype(np.float32)[t:, l:l +
 y = np.arange(N) / N; mo = np.interp(y, [.865, .985], [1, 0])[:, None]; vot = np.interp(y, [.695, .725], [0, 1])[None]  # cây vợt nằm trọn trong khung nên không mờ
 P *= (mo * (1 - vot) + vot)[..., None]; al = P[..., 3:]
 O = np.dstack([np.where(al > .5, P[..., :3] * 255 / np.maximum(al, .5), 0), al]).round().clip(0, 255).astype(np.uint8)
-os.makedirs('site/an/san', exist_ok=True); ra = 'site/an/san/wt-thang-camille.webp'; Image.fromarray(O).save(ra, quality=92, method=6); print(canh, l, t, os.path.getsize(ra) // 1024, 'KB')
+ra = 'site/san/wt-thang-camille.webp'; Image.fromarray(O).save(ra, quality=92, method=6); print(canh, l, t, os.path.getsize(ra) // 1024, 'KB')
