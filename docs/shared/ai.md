@@ -1,5 +1,7 @@
 # Quyết định của máy dùng chung (`packages/shared/src/ai.ts`)
 
+> Từ 25/12/2026, trận với máy trong game (chơi nhanh, Cúp, World Tour) dùng `packages/shared/src/ai-offline.ts` (`offlineLevels`, `pickPlay`, `pickAim`, `missChance`, `rampLevel`). `ai.ts` dưới đây giữ nguyên cho bot xếp hạng trên máy chủ. Xem `docs/do-kho-may.md`.
+
 Tách nguyên văn từ `site/index.html` của v77 (ở v.79 các đoạn này giống hệt v77): bảng độ khó `DIFF`, `aiIntent`, `aiServe`, `chooseKind`. Hệ số, nhánh và thứ tự lấy số ngẫu nhiên giữ như cũ, nên trận đấu trùng từng pha với v77 ở cả bốn mức Dễ, Vừa, Khó, Pro, đánh đơn và đánh đôi.
 
 Các hàm là hàm thuần: vị trí trên sân và nguồn ngẫu nhiên đều truyền vào, không đọc biến toàn cục, nên chạy được trong trình duyệt lẫn Node (máy chủ, bộ mô phỏng).
