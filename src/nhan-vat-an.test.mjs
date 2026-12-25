@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { CH, TRAIT, AN, chonDuoc } from '../site/nhan-vat.mjs';
+import { CH, TRAIT, AN, AN_CUP, anChoCup, chonDuoc } from '../site/nhan-vat.mjs';
 import { SEASON, createWorldTour, chonAn, AN_TI_LE } from '../site/world-tour.mjs';
 import { createTourMatch, tourPick, thayAn } from '../site/world-tour-tran.mjs';
 import { chuGioiThieu } from '../site/nhan-vat-an-ui.mjs';
@@ -118,4 +118,28 @@ test('AN-20 Camille có đủ hình mặc từng món, để sẵn cho lúc ra m
   assert.equal(thuMuc('camille'), 'an/full/'); assert.equal(thuMuc('moon'), 'full/'); assert.ok(HINH.camille); for (const id of Object.keys(MU)) anhMu(id, 'camille').forEach(co);
   for (const f of ['portrait-paddle', 'portrait-shoe', 'portrait-205']) assert.match(fs.readFileSync(`site/${f}.mjs`, 'utf8'), /camille:\[/, f);
   for (const m of [Object.keys(deo.camille)].flat()) for (const o of deo.camille[m]) assert.ok(o.every(Number.isInteger), m);
+});
+test('AN-21 Cúp: chỉ mức Khó, 10% mỗi giải, một người, Bán kết hoặc Chung kết, Luiza hiếm nhất', () => {
+  const R = seo(11), n = 200000, d = {}, v = {};
+  for (const lvl of ['easy', 'mid', 'pro', undefined]) for (let i = 0; i < 3000; i++) assert.equal(anChoCup(lvl, R), null);
+  for (let i = 0; i < n; i++) { const x = anChoCup('hard', R); if (x) { assert.ok(AN[x.ma]); d[x.ma] = (d[x.ma] || 0) + 1; v[x.r] = (v[x.r] || 0) + 1; } }
+  const tong = Object.values(d).reduce((a, b) => a + b, 0), gan = (a, b, s) => assert.ok(Math.abs(a - b) < s, a + ' ~ ' + b);
+  gan(tong / n, AN_CUP.tiLe, .004); assert.deepEqual(Object.keys(v), ['4', '5']); gan(v[4] / tong, .5, .02);
+  for (const k of MA) gan(d[k] / tong, k === 'luiza' ? 1 / 9 : 2 / 9, .015);
+});
+test('AN-22 Cúp: ghi đã gặp, đã thắng vào chung sổ với World Tour, không đụng lượt giải đang đánh', () => {
+  const S = kho(goc()), br = cau(S, () => .5); br.tour.wtStartEvent('tokyo-masters', 'moon'); const run = JSON.stringify(S.doc().run);
+  assert.deepEqual(br.tour.wtGhiAn('ren', false), { gap: 1, thang: 0 }); assert.deepEqual(br.tour.wtGhiAn('ren', true), { gap: 1, thang: 1 });
+  assert.deepEqual(br.tour.wtGetSummary().an.ren, { gap: 1, thang: 1 }); assert.equal(JSON.stringify(S.doc().run), run);
+  for (const x of ['moon', 'camille-ck', '__proto__', undefined]) assert.equal(br.tour.wtGhiAn(x, true), null);
+});
+test('AN-23 Cúp: giải lập từ bản trước không có người ẩn nên giữ nguyên đối thủ; sơ đồ chỉ đổi tên sau khi đã gặp', () => {
+  const h = fs.readFileSync('site/index.html', 'utf8'), doan = h.slice(h.indexOf('const anCua='), h.indexOf('const grpOf='));
+  const f = new Function('CH', 'AN', 'pick', 'myName', doan + ';return{slotName,slotCh,slotNv,anCua}')(CH, AN, { me: 'moon' }, () => 'Mình');
+  const t = o => ({ dbl: false, slots: [{ me: true }, ...Array.from({ length: 15 }, (_, i) => ({ name: 'N' + i, ch: 'su' }))], ...o });
+  const cu = t(); for (let i = 1; i < 16; i++) assert.deepEqual([f.slotName(cu, i), f.slotCh(cu, i)], ['N' + (i - 1), 'su']);
+  const chua = t({ an: { ma: 'camille', r: 5 } }); assert.deepEqual([f.slotName(chua, 8), f.slotCh(chua, 8)], ['N7', 'su']);
+  const gap = t({ an: { ma: 'camille', r: 5, g: 1, o: 8 } }); assert.deepEqual([f.slotName(gap, 8), f.slotCh(gap, 8), f.slotNv(gap, 8)], ['Camille', 'camille-ck', '']); assert.equal(f.slotName(gap, 9), 'N8');
+  assert.equal(f.anCua(t({ an: { ma: 'constructor', r: 4 } })), null); // dữ liệu lạ: coi như không có
+  assert.match(h, /const an=anChoCup\(lvl\)/); assert.ok(!/anChoCup/.test(fs.readFileSync('site/tour/giai-dau-ui.mjs', 'utf8')));
 });

@@ -1038,7 +1038,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.317</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.318</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1110,7 +1110,7 @@ import {gan as ganSuNghiep} from './su-nghiep-ui.mjs';
 import {guiThe,nhanThe,anhKhung} from './the-tay-vot.mjs';
 import * as SN from './su-nghiep.mjs';
 import * as HVL from './hoc-vien.mjs';
-import {CH,TRAIT,AN,chonDuoc} from './nhan-vat.mjs';
+import {CH,TRAIT,AN,chonDuoc,anChoCup} from './nhan-vat.mjs';
 import {taoAmThanh} from './am-thanh.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -4114,7 +4114,8 @@ function newTour(lvl,dbl2=T2.dbl){if(dbl2)return newTourD(lvl);
   let ch;if(i<4)ch=mine[i-1];else{const g=Math.floor(i/4)*4,used=slots.slice(g,i).map(s=>s.ch),free=all.filter(k=>!used.includes(k));ch=free.length?free[rnd(free.length)]:all[rnd(all.length)]}
   slots.push({name:names[i-1],ch,pw:i<4?.3+.12*i+Math.random()*.1:.3+Math.random()*.5});
  }
- return{lvl,size:16,groups:true,slots,round:0,retry:1,gres:[],ko:[],res:[[],[],[]],state:'play',made:Date.now()};
+ const an=anChoCup(lvl); // nhân vật ẩn chốt lúc lập giải; giải lập từ bản trước không có nên giữ nguyên đối thủ
+ return{lvl,size:16,groups:true,slots,round:0,retry:1,gres:[],ko:[],res:[[],[],[]],state:'play',made:Date.now(),...(an&&{an})};
 }
 function newTourD(lvl){const t=newTour(lvl,false),all=Object.keys(CH),n2=shuffle(BOTNAMES2.slice());if(!pick.mate||!chonDuoc(pick.mate)||pick.mate===pick.me)pick.mate=all.find(k=>k!==pick.me);
  t.dbl=true;t.mate=pick.mate;t.slots.forEach((s,i)=>{if(s.me)return;const free=all.filter(k=>k!==s.ch&&(i>=4||(k!==pick.me&&k!==pick.mate)));s.name2=n2[i-1];s.ch2=free[rnd(free.length)];
@@ -4126,8 +4127,11 @@ function tourOf(lvl){const k=tKey(lvl,T2.dbl);if(!tours[k]||!tours[k].groups)tou
   saveTours();
  }
  return t}
-const slotName=(t,i)=>t.slots[i].me?myName()+(t.dbl?' & '+CH[t.mate].name:''):t.slots[i].name+(t.dbl&&t.slots[i].name2?' & '+t.slots[i].name2:'');
-const slotCh=(t,i)=>t.slots[i].me?pick.me:t.slots[i].ch;
+// Nhân vật ẩn ở Giải Khó (docs/nhan-vat-an.md): t.an={ma,r}; gặp rồi thì có thêm g (đã gặp), o (ô thay vào), t (đã thắng). Chưa gặp thì sơ đồ vẫn ghi đối thủ thường.
+const anCua=t=>t.an&&Object.hasOwn(AN,t.an.ma)?t.an:null,anMa=a=>a.r===5&&AN[a.ma].ck||a.ma,laAn=(t,i)=>{const a=anCua(t);return!!(a&&a.g&&a.o===i)};
+const slotName=(t,i)=>t.slots[i].me?myName()+(t.dbl?' & '+CH[t.mate].name:''):(laAn(t,i)?CH[t.an.ma].name:t.slots[i].name)+(t.dbl&&t.slots[i].name2?' & '+t.slots[i].name2:'');
+const slotCh=(t,i)=>t.slots[i].me?pick.me:laAn(t,i)?anMa(t.an):t.slots[i].ch;
+const slotNv=(t,i)=>laAn(t,i)?'':' · '+CH[slotCh(t,i)].name; // tên nhân vật ghi sau tên đối thủ; người ẩn thì hai tên là một
 const grpOf=i=>Math.floor(i/4);
 // ô của đối thủ ở chặng r
 function oppSlot(t,r){if(r<NG)return GDAY[r][0][1];const k=t.ko[r-NG];if(!k)return null;const i=k.indexOf(0);return i<0?null:k[i^1]}
@@ -4151,16 +4155,28 @@ function simRound(t,r){const k=t.ko[r],to=TOUR_ROUNDS[NG+r].to,nx=[];
  if(nx.length>1)t.ko[r+1]=nx}
 
 // ---- vào trận của giải ----
-function tourPlay(){const t=tourOf(T2.lvl);if(t.state!=='play')return;
+// Trận có nhân vật ẩn: tải mô hình rồi hiện màn giới thiệu. Mất mạng thì đánh với đối thủ thường của ô đó, giải này thôi không có người ẩn. Trả false khi người chơi quay lại.
+async function tourAn(t){
+ const a=anCua(t),o=oppSlot(t,t.round);
+ if(grpOf(o)===0){delete t.an;saveTours();return true} // Chung kết gặp lại người cùng bảng: đã biết mặt, không thay
+ let gap=null;try{gap=(await wtBridge()).tour.wtGetSummary().an[a.ma]}catch(e){loiGhi('cup-an',e)}
+ const k=await anMo({eventId:'cup',dbl:!!t.dbl,roundName:TOUR_ROUNDS[t.round].name,opp:{an:a.ma,ch:anMa(a),nha:false,que:AN[a.ma].que,name2:t.slots[o].name2}},TOUR_LV[t.lvl].name,gap);
+ if(k==='thoi'||tours[tKey(t.lvl,t.dbl)]!==t)return false;
+ if(k==='ve'){toTour();return false}
+ if(k)T2.an=a.ma;else{delete t.an;saveTours()}
+ return true}
+const soAn=(ma,thang)=>{try{return WTX.br&&WTX.own===wtOwner()?WTX.br.tour.wtGhiAn(ma,thang):null}catch(e){loiGhi('cup-an',e);return null}};
+async function tourPlay(){const t=tourOf(T2.lvl);if(t.state!=='play'||T2.cho)return;
+ T2.an=null;if(anCua(t)&&t.round===t.an.r){T2.cho=true;try{if(!await tourAn(t))return}finally{T2.cho=false}}
  if(!T2.saved)T2.saved={mate:pick.mate,ai:pick.ai,ai2:pick.ai2,diff,rules};
- const o=oppSlot(t,t.round);pick.ai=slotCh(t,o);if(t.dbl){
+ const o=oppSlot(t,t.round);pick.ai=T2.an?anMa(t.an):slotCh(t,o);if(t.dbl){
   pick.mate=t.mate;
   pick.ai2=t.slots[o].ch2;
   if(pick.ai===pick.mate||pick.ai===pick.me)
    pick.ai=Object.keys(CH).find(k=>![pick.me,pick.mate,pick.ai2].includes(k));
  }diff=t.lvl;rules='std';
  T2.pending=true;autoP=false;startMatch()}
-function restoreFromTour(){T2.playing=false;T2.pending=false;
+function restoreFromTour(){T2.playing=false;T2.pending=false;T2.an=null;
  for(const k of Object.keys(DIFF0))Object.assign(DIFF[k],DIFF0[k]);
  if(T2.saved){pick.mate=T2.saved.mate;pick.ai=T2.saved.ai;pick.ai2=T2.saved.ai2;diff=T2.saved.diff;rules=T2.saved.rules;T2.saved=null}}
 onHook('start',()=>{
@@ -4170,6 +4186,7 @@ onHook('start',()=>{
  $('tourTag').hidden=!T2.playing;
  if(!T2.playing)return;
  const t=tourOf(T2.lvl),R=TOUR_ROUNDS[t.round],o=oppSlot(t,t.round);
+ if(T2.an&&!t.an.g){t.an.g=1;t.an.o=o;saveTours();soAn(T2.an,false)}
  TARGET=R.to;Object.assign(DIFF[diff],rampLevel(DIFF0[diff],R)); // Trung 25/12: vòng đầu nhẹ hơn, vòng cuối đúng sức của mức
  $('nA').textContent=slotName(t,o);
  $('tourTag').innerHTML=(R.sh?'<span class="tl">'+R.name.slice(0,-R.sh.length)+'</span>'+R.sh:R.name)+' · chạm '+R.to; // màn ngang chỉ hiện "Lượt 2 · chạm 11" cho vừa bảng tỷ số
@@ -4180,9 +4197,9 @@ onHook('over',w=>{
  if(!T2.playing){box.hidden=true;def.forEach(b=>b.hidden=false);return}
  def.forEach(b=>b.hidden=true);box.hidden=false;box.innerHTML='';
  const t=tourOf(T2.lvl),r=t.round,R=TOUR_ROUNDS[r],o=oppSlot(t,r),L=TOUR_LV[t.lvl],won=w===0;
- $('oSub').textContent=R.name+' · '+L.name+' · '+slotName(t,o)+' · '+CH[slotCh(t,o)].name;
+ $('oSub').textContent=R.name+' · '+L.name+' · '+slotName(t,o)+slotNv(t,o);
  const btn=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;box.append(b);return b};
- const vsTxt=(s,to)=>`Gặp <b>${slotName(t,s)}</b> · ${CH[slotCh(t,s)].name} · chạm ${to} điểm`;
+ const vsTxt=(s,to)=>`Gặp <b>${slotName(t,s)}</b>${slotNv(t,s)} · chạm ${to} điểm`;
  if(R.g){ // vòng bảng: thắng hay thua đều sang lượt sau, không đánh lại
   t.gres.push({a:0,b:o,w:won?0:o,sa:score[0],sb:score[1],d:r});simGroupDay(t,r);t.round++;
   if(t.round<NG){
@@ -4204,6 +4221,7 @@ onHook('over',w=>{
   saveTours();return;
  }
  const k=r-NG;
+ if(T2.an){const g=won&&!t.an.t?(t.an.t=1,soAn(T2.an,true)):WTX.br?.tour.wtGetSummary().an[T2.an];if(g)box.insertAdjacentHTML('beforeend',`<div class="trw">${CH[T2.an].name}: đã gặp ${g.gap} lần · thắng ${g.thang}</div>`)}
  t.res[k]=t.res[k].filter(m=>m.a!==0);t.res[k].unshift({a:0,b:o,w:won?0:o,sa:score[0],sb:score[1]});
  if(won&&k===2){
   const proNew=t.lvl==='hard'&&!cups.hard;t.state='champ';cups[t.lvl]=(cups[t.lvl]||0)+1;LS.set('pik_cups',cups);STAR.earn('tour_champ',t.lvl,L.stars);
@@ -4258,18 +4276,23 @@ setTimeout(wtRefresh,0);
 function wtOff(){if(!WTX.on&&!WTX.pending&&!WTX.saved)return;WTX.on=false;WTX.pending=false;$('tourTag').hidden=true;
  for(const k of Object.keys(DIFF0))Object.assign(DIFF[k],DIFF0[k]);
  if(WTX.saved){Object.assign(pick,WTX.saved.pick);diff=WTX.saved.diff;rules=WTX.saved.rules;WTX.saved=null}}
-// Nhân vật ẩn (docs/nhan-vat-an.md): tải mô hình trước, được thì hiện màn giới thiệu; mất mạng thì đánh với đối thủ thường của ô đó.
-// Trả false khi người chơi bấm Quay lại ở màn giới thiệu: trận vẫn chờ, mở lại gặp đúng người đó.
-async function wtAn(m,br){
+// Nhân vật ẩn (docs/nhan-vat-an.md), dùng chung cho World Tour và Cúp Khó: tải mô hình trước, được thì hiện màn giới thiệu.
+// Trả 'vao' (vào trận), 've' (bấm Quay lại), 'thoi' (đang vào trận mạng), null khi mất mạng hoặc tải quá 20 giây.
+async function anMo(m,giai,gap){
  $('loading').hidden=false;$('loading').textContent='Đang tải…';
  let ui=null;try{ui=(await Promise.race([Promise.all([import('./nhan-vat-an-ui.mjs'),loadCharacter(m.opp.ch),wtCss(),new Promise((r,j)=>{const i=new Image();i.onload=r;i.onerror=j;i.src='an/full/'+m.opp.ch+'.webp'})]),new Promise((_,j)=>setTimeout(()=>j(Error('chậm')),20000))]))[0]}catch(e){console.warn('nhan-vat-an',e)}
  $('loading').hidden=true;
- if(MPX.on)return false;
- if(!ui){wtLib.thayAn(m);return true}
+ if(MPX.on)return'thoi';
+ if(!ui)return null;
  let el=$('anGT');if(!el){el=document.createElement('div');el.id='anGT';el.hidden=true;document.body.append(el)}
- const S=br.tour.wtGetSummary(),T=TRAIT[m.opp.ch],vao=await ui.gioiThieu(el,{m,ten:CH[m.opp.ch].name,note:T.note,chieu:T.spName,giai:S.events.find(e=>e.id===m.eventId).name,gap:S.an[m.opp.an]});
- if(!vao){$('over').hidden=true;toHome();wtOpenUI()}
- return vao}
+ const T=TRAIT[m.opp.ch];
+ return await ui.gioiThieu(el,{m,ten:CH[m.opp.ch].name,note:T.note,chieu:T.spName,giai,gap})?'vao':'ve'}
+// World Tour: mất mạng thì đánh với đối thủ thường của ô đó. Trả false khi quay lại: trận vẫn chờ, mở lại gặp đúng người đó.
+async function wtAn(m,br){
+ const S=br.tour.wtGetSummary(),k=await anMo(m,S.events.find(e=>e.id===m.eventId).name,S.an[m.opp.an]);
+ if(!k)wtLib.thayAn(m);
+ if(k==='ve'){$('over').hidden=true;toHome();wtOpenUI()}
+ return!k||k==='vao'}
 function wtCss(){let l=document.querySelector('link[href="world-tour-ui.css"]');if(l)return l.sheet?null:new Promise(r=>{l.onload=l.onerror=r});
  return new Promise(r=>{l=document.createElement('link');l.rel='stylesheet';l.href='world-tour-ui.css';l.onload=l.onerror=r;document.head.append(l)})}
 async function wtPlay(id){
