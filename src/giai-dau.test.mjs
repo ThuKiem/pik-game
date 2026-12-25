@@ -33,7 +33,7 @@ function taoGame() {
   const luu = {}, goi = [];
   const ctx = {
     console, Math, JSON, Date, Promise, Error, Object, Array, Map, Set, String, Number, parseInt,
-    setTimeout: () => 0, setInterval: () => 0, clearInterval() {},
+    setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     HASH: '', PUB: '', SCR: [], NAV: { back: false, cur: '' }, location: { hash: '', pathname: '/' }, navigator: {},
     document: { visibilityState: 'visible', createElement: the, body: { classList: { toggle() {} } } },
     LS: { get: (k, d) => (k in luu ? JSON.parse(luu[k]) : d), set: (k, v) => { luu[k] = JSON.stringify(v); } },
@@ -303,4 +303,158 @@ test('GD1 hình đại diện: gửi lên giải một lần, máy khác thấy 
   assert.deepEqual(g.goi.map(([f, a]) => [f, a.p_key, a.p_av]), [['gt_av', 'k1', 'v1-a']]);
   g.T = GIAI(); doc(g, 'GRP.daAv=null'); await vm.runInContext('gnGuiAv(T)', g); assert.equal(g.goi.length, 1);
   const av = doc(g, 'gnAv'); assert.deepEqual([av({ slot: 1, ch: 'su' }, 1), av({ slot: 2, ch: 'kai', av: 'v1-b' }, 1), av({ slot: 3, ch: 'kai' }, 1)], ['toi', 'hinh:v1-b', 'av/kai']);
+});
+
+// ---------- Đợt 2: khôi phục mốc điểm, bỏ cuộc, xử vắng, chuyển quyền, phân xử thay, báo lượt ----------
+test('GD2 khôi phục mốc điểm đơn và đôi cho cả chủ trận và khách, không về 0–0 khi vào lại', async () => {
+  for (const host of [true, false]) {
+    const g = taoGame();
+    vm.runInContext("var server=0,P={id:'P'},P2={id:'P2'},AI={id:'AI'},AI2={id:'AI2'},DB={sv:P,num:2,right:[P,AI]};function hud(){}DBLQ.push(()=>MPX.on?!!(MPX.cfg&&MPX.cfg.dbl):undefined);", g);
+    const moc = { phien: 1, buoc: 14, sa: 8, sb: 5, giao: 1, ct: { sv: 1, dn: 2, ra: 1, rb: 0, hm: 'lynh', gm: 'kai' } };
+    g.T = { ...GIAI({ dbl: true }), sv: 2, moc: [{ k: 'k0-1', phien: 1, a: 1, b: 2, chung: moc }] };
+    const slot = host ? 1 : 2;
+    doc(g, `GRP.mine={AB3DEF:{key:'k${slot}',slot:${slot}}};GRP.T=T;GRP.cur={code:'AB3DEF',k:'k0-1',a:1,b:2,me:${slot},phien:1,name:'G',stage:'Bán kết',to:15,court:'hall',oname:'kia',host:${host},dbl:true}`);
+    if (host) {
+      doc(g, 'MP.room={send(){}};mpGo()');
+      assert.equal(g.guiDi[0].cfg.moc.sa, 8);
+      assert.equal(g.guiDi[0].cfg.moc.sb, 5);
+      assert.equal(g.guiDi[0].cfg.hm, 'lynh');
+      assert.equal(g.guiDi[0].cfg.gm, 'kai');
+    }
+    doc(g, `MPX.on=true;MPX.host=${host};MPX.cfg={moc:${JSON.stringify(moc)},dbl:1};startMatch()`);
+    await cho();
+    assert.deepEqual(thuan(doc(g, 'score')), host ? [8, 5] : [5, 8]);
+    assert.equal(doc(g, 'server'), host ? 1 : 0);
+    assert.equal(doc(g, 'DB.num'), 2);
+    assert.equal(doc(g, 'DB.sv.id'), host ? 'AI2' : 'P2');
+    assert.equal(doc(g, 'DB.right[0].id'), host ? 'P2' : 'P');
+    assert.equal(doc(g, 'DB.right[1].id'), host ? 'AI' : 'AI2');
+  }
+});
+
+test('GD2 trận gặp máy: ẩn Chơi lại, ưu tiên mốc máy chủ kể cả khi xóa localStorage và đồng bộ lại mốc máy khi mất mạng', async () => {
+  const g = taoGame();
+  vm.runInContext("var server=0;function pauseGame(){$('bRestart').hidden=false;$('pause').hidden=false}", g);
+  // nạp lại đoạn móc pauseGame vì pauseGame vừa mới được khai báo
+  vm.runInContext("const _fp=pauseGame;pauseGame=()=>{_fp();if(GRP.play&&$('bRestart'))$('bRestart').hidden=true}", g);
+  g.T = { ...GIAI(), sv: 2, moc: [{ k: 'k0-0', phien: 1, a: 0, b: 3, chung: { buoc: 10, sa: 4, sb: 7, giao: 1, ct: { me: 'moon' } } }] };
+  g.may = () => ({ phien: 1, chung: { buoc: 10, sa: 4, sb: 7, giao: 1 } });
+  doc(g, "GRP.mine={AB3DEF:{key:'k0',owner:'o',slot:0}};GRP.T=T;GRP.locMoc={};gnPlayBot(T,gnModel(T).all.find(m=>m.k==='k0-0'))");
+  await cho(); await cho();
+  assert.deepEqual(thuan(doc(g, 'score')), [4, 7]);
+  assert.equal(doc(g, 'server'), 1);
+  doc(g, 'pauseGame()');
+  assert.equal(g.$('bRestart').hidden, true);
+  // mất mạng đánh lên 5-7 trên máy rồi mở lại: mốc local (buoc 11) > mốc máy chủ (buoc 10) -> đánh tiếp 5-7 và đẩy lên máy chủ
+  g.goi.length = 0;
+  doc(g, "GRP.locMoc={'AB3DEF|k0-0':{phien:1,buoc:11,sa:5,sb:7,giao:0,ct:{me:'moon'}}};gnPlayBot(T,gnModel(T).all.find(m=>m.k==='k0-0'))");
+  await cho(); await cho();
+  assert.deepEqual(thuan(doc(g, 'score')), [5, 7]);
+  assert.ok(g.goi.some(([fn, a]) => fn === 'gt_moc_luu' && a.p_buoc === 11 && a.p_sa === 5 && a.p_sb === 7));
+});
+
+test('GD2 tự chốt sau 30 giây khi mốc chung khớp tỷ số cuối hoặc báo vắng quá hạn; thiếu mốc chung thì vẫn chờ', async () => {
+  const g = taoGame();
+  const luc = s => new Date(Date.now() - s * 1000).toISOString();
+  const chay = async extra => {
+    g.goi.length = 0;
+    g.T = { ...GIAI(), sv: 2, now: new Date().toISOString(), han: { tu_chot: 30 }, ...extra };
+    g.may = () => g.T;
+    await vm.runInContext("GRP.chot={};GRP.clk=0;GRP.mine={AB3DEF:{key:'k1',slot:1}};gnTuChot(T)", g);
+    return g.goi.map(x => x[0]);
+  };
+  // Người thắng báo 15-9 nhưng KHÔNG có mốc chung khớp -> không gọi gt_quet_han
+  assert.deepEqual(await chay({ bao: [{ k: 'k0-1', s: 1, a: 1, b: 2, sa: 15, sb: 9, kieu: 'play', luc: luc(40) }] }), []);
+  // Người thắng báo 15-9 VÀ mốc chung khớp 15-9, quá 32s -> gọi gt_quet_han
+  assert.deepEqual(await chay({
+    bao: [{ k: 'k0-1', s: 1, a: 1, b: 2, sa: 15, sb: 9, kieu: 'play', luc: luc(35) }],
+    moc: [{ k: 'k0-1', phien: 1, a: 1, b: 2, chung: { buoc: 24, sa: 15, sb: 9, giao: 0 } }],
+  }), ['gt_quet_han']);
+  // Chưa đủ 32s -> chưa gọi
+  assert.deepEqual(await chay({
+    bao: [{ k: 'k0-1', s: 1, a: 1, b: 2, sa: 15, sb: 9, kieu: 'play', luc: luc(20) }],
+    moc: [{ k: 'k0-1', phien: 1, a: 1, b: 2, chung: { buoc: 24, sa: 15, sb: 9, giao: 0 } }],
+  }), []);
+  // Báo vắng quá hạn -> gọi gt_quet_han
+  assert.deepEqual(await chay({
+    vang: [{ k: 'k0-1', a: 1, b: 2, bao_slot: 1, han: luc(5) }],
+  }), ['gt_quet_han']);
+});
+
+test('GD2 chuyển quyền chủ giải và điều kiện người trung lập phân xử thay', () => {
+  const g = taoGame();
+  const now = Date.now(), iso = s => new Date(now - s * 1000).toISOString();
+  const T = {
+    ...GIAI(), sv: 2, owner_slot: 2, han: { cho_xac_nhan: 1800, cho_chu_xu: 1800 },
+    bao: [
+      { k: 'k0-1', s: 1, a: 1, b: 2, sa: 15, sb: 9, kieu: 'play', luc: iso(60) },
+      { k: 'k0-1', s: 2, a: 1, b: 2, sa: 9, sb: 15, kieu: 'play', luc: iso(50) },
+      { k: 'k0-0', s: 0, a: 0, b: 3, sa: 15, sb: 4, kieu: 'play', luc: iso(2000) },
+    ],
+  };
+  g.T = T;
+  const M = doc(g, 'gnModel')(T);
+  const mOwn = M.all.find(m => m.k === 'k0-1'); // chủ giải mới là ghế 2, đang đánh trận này
+  const mOther = M.all.find(m => m.k === 'k0-0'); // chủ giải ghế 2 trung lập ở trận này
+  // Kiểm tra quyền chủ giải theo owner_slot=2 (không còn cứng ghế 0)
+  doc(g, "GRP.mine={AB3DEF:{key:'k0',owner:'o',slot:0}}");
+  assert.equal(doc(g, 'gnIsOwner(T)'), false);
+  doc(g, "GRP.mine={AB3DEF:{key:'k2',slot:2}}");
+  assert.equal(doc(g, 'gnIsOwner(T)'), true);
+  assert.equal(doc(g, 'gnOwnerKey(T)'), 'k2');
+  assert.equal(doc(g, 'gnTrungLap')(T, mOwn), false);
+  assert.equal(doc(g, 'gnTrungLap')(T, mOther), true);
+  // Ghế 0 (người chơi thật trung lập) được phân xử thay trận của chủ giải (ghế 2) NGAY KHI có tranh chấp
+  const coXu = doc(g, 'gnCoTheXuThay');
+  assert.equal(coXu(T, mOwn, 0, now), true);
+  assert.equal(coXu(T, mOwn, 1, now), false); // người trong trận không được phân xử
+  assert.equal(coXu(T, mOwn, 3, now), false); // máy không được phân xử
+  // Trận chủ giải trung lập: người trung lập ghế 1 chưa được xử thay khi mới quá hạn xác nhận 200s (cần thêm 1800s cho chủ giải)
+  assert.equal(coXu(T, mOther, 1, now), false);
+  assert.equal(coXu(T, mOther, 1, now + 2000 * 1000), true);
+});
+
+test('GD2 báo lượt ưu tiên đúng thứ tự khẩn cấp cho sảnh và danh sách giải', () => {
+  const g = taoGame();
+  const now = Date.now(), future = s => new Date(now + s * 1000).toISOString();
+  const alertOf = doc(g, 'gnAlertOf'), bestAlert = doc(g, 'gnBestAlert');
+  const mine = {
+    T1: { key: 'k', slot: 1 },
+    T2: { key: 'k', slot: 1 },
+    T3: { key: 'k', slot: 1 },
+  };
+  const T1 = { ...GIAI(), code: 'T1', sv: 2 }; // có trận thường
+  const T2 = { ...GIAI(), code: 'T2', sv: 2, players: GIAI().players.map(p => p.slot === 2 ? { ...p, here: 'k0-1' } : p) }; // đối thủ đang chờ trong phòng
+  const T3 = { ...GIAI(), code: 'T3', sv: 2, vang: [{ k: 'k0-1', a: 1, b: 2, bao_slot: 2, han: future(300) }] }; // bị đối thủ báo vắng
+  assert.match(alertOf(T1, mine, now).label, /Tới lượt/);
+  assert.equal(alertOf(T1, mine, now).urgent, false);
+  assert.match(alertOf(T2, mine, now).label, /đang chờ vào trận/);
+  assert.equal(alertOf(T2, mine, now).urgent, true);
+  assert.match(alertOf(T3, mine, now).label, /báo vắng/);
+  assert.equal(bestAlert([T1, T2, T3], mine, now).code, 'T3'); // báo vắng ưu tiên cao nhất
+  assert.equal(bestAlert([T1, T2], mine, now).code, 'T2'); // đối thủ đang chờ ưu tiên hơn trận thường
+});
+
+test('GD2 bỏ cuộc lưu tỷ số thực tế qua gt_bo và phát hiện xung đột 2 tab', async () => {
+  const g = taoGame();
+  g.T = { ...GIAI(), sv: 2 };
+  g.may = (fn) => {
+    if (fn === 'gt_here_v2') throw new Error('trận đang mở ở thiết bị hoặc tab khác');
+    return g.T;
+  };
+  doc(g, "GRP.mine={AB3DEF:{key:'k1',slot:1}};GRP.T=T");
+  await vm.runInContext("gnBoCuoc(T,{k:'k0-1',a:1,b:2,phien:1},8,4,'bận đột xuất')", g);
+  assert.deepEqual(g.goi.find(([f]) => f === 'gt_bo')[1], {
+    p_code: 'AB3DEF', p_key: 'k1', p_mkey: 'k0-1', p_phien: 1, p_thuc_a: 8, p_thuc_b: 4, p_ly_do: 'bận đột xuất',
+  });
+  // Mở 2 tab: gt_here_v2 báo lỗi thiết bị/tab khác -> tự rời phòng và ghi thông báo lỗi
+  g.fetch = async (u, o) => {
+    const fn = u.split('/').pop();
+    if (fn === 'gt_here_v2') return { ok: false, status: 400, json: async () => ({ message: 'trận đang mở ở thiết bị hoặc tab khác' }) };
+    return { ok: true, status: 200, json: async () => g.T };
+  };
+  doc(g, "GRP.cur={code:'AB3DEF',k:'k0-1',a:1,b:2,me:1};gnHere()");
+  await cho(); await cho();
+  assert.equal(doc(g, 'GRP.cur'), null);
+  assert.match(doc(g, 'GRP.err'), /thiết bị hoặc tab khác/);
 });

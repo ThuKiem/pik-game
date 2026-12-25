@@ -192,6 +192,7 @@ export function homePlayModel({
 
 export function homeModesModel({
   activeCup = null,
+  groupAlert = null,
   dailyState = null,
   dailyTask = null,
   worldTourOpen = false,
@@ -206,10 +207,14 @@ export function homeModesModel({
     dailySub = `Hôm nay · ${dailyState.prog}/${dailyTask.n}`;
   }
 
+  const hasGroup = !!(groupAlert && groupAlert.label);
   const cupBadge = !!activeCup;
-  const tourSub = cupBadge
-    ? '▶ Tiếp tục · ' + activeCup.roundName
-    : 'Cúp · Giải nhóm';
+  const tourBadge = hasGroup || cupBadge;
+  const tourSub = hasGroup
+    ? groupAlert.label
+    : cupBadge
+      ? '▶ Tiếp tục · ' + activeCup.roundName
+      : 'Cúp · Giải nhóm';
 
   return {
     online: {
@@ -220,7 +225,8 @@ export function homeModesModel({
     tour: {
       title: 'Giải đấu',
       sub: tourSub,
-      badge: cupBadge,
+      badge: tourBadge,
+      urgent: !!(hasGroup && groupAlert.urgent),
     },
     academy: {
       title: 'Học viện',

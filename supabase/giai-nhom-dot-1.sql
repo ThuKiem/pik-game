@@ -1,5 +1,5 @@
 -- PIK! · Giải nhóm, Đợt 1: hai máy cùng xác nhận kết quả, máy chủ tự tính lịch và nhà vô địch (docs/giai-dau-2-dot-1.md).
--- CHƯA chạy trên Supabase thật. Chỉ chạy sau khi Trung duyệt riêng: Supabase > SQL Editor, dán cả tệp, chạy một lần.
+-- ĐÃ chạy trên Supabase thật ngày 25/12/2026, đối chiếu khớp cả 23 hàm gt_*.
 -- Chỉ thêm cột, thêm bảng gt_bao và thay hàm. Không xóa, không sửa giải đã có. Chạy lại được. Tệp giai-nhom.sql đã gồm phần này.
 -- Trang web bản cũ và bản mới đều gọi được sau khi chạy.
 -- Quay lui: chạy lại supabase/test/giai-nhom-truoc-dot-1.sql (bản máy chủ trước đợt này). Cột và bảng mới để nguyên, không ảnh hưởng.
