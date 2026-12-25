@@ -1,6 +1,6 @@
 -- PIK! · Giải nhóm, sửa lỗi Đợt 0: bốc thăm được khi có người ở giữa sảnh đã rời.
--- CHƯA chạy trên Supabase thật. Chỉ chạy sau khi Trung duyệt: Supabase > SQL Editor, dán cả tệp, chạy một lần.
--- Chỉ thay một hàm gt_start, không đổi bảng, không đụng dữ liệu. Chạy lại được. Tệp giai-nhom.sql đã có cùng bản này.
+-- ĐÃ chạy trên Supabase thật ngày 25/12/2026. Đừng chạy lại sau khi đã chạy giai-nhom-dot-1.sql: gt_start sẽ lùi về bản cũ.
+-- Chỉ thay một hàm gt_start, không đổi bảng, không đụng dữ liệu. Chạy lại được.
 -- Quay lui: chạy lại phần gt_start của supabase/giai-nhom.sql ở commit 66cdd7c.
 
 -- chủ giải bắt đầu: thêm máy vào chỗ trống (p_bots: [{name,ch}]) và lưu thứ tự bốc thăm.

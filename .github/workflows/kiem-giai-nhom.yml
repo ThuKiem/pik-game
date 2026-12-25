@@ -1,10 +1,11 @@
-# Kiểm Giải nhóm trên Postgres trống của CI (docs/giai-dau-2-dot-0.md). Không nối tới Supabase của game.
+# Kiểm Giải nhóm trên Postgres trống của CI (docs/giai-dau-2-dot-0.md, docs/giai-dau-2-dot-1.md). Không nối tới Supabase của game.
 name: Kiểm Giải nhóm
 on:
   pull_request:
     paths:
       - 'supabase/giai-nhom*.sql'
-      - 'supabase/test/giai-nhom.test.mjs'
+      - 'supabase/test/giai-nhom*'
+      - 'site/index.html' # lịch đấu ở trang web và ở máy chủ phải luôn khớp
       - 'supabase/test/gia-supabase.sql'
       - '.github/workflows/kiem-giai-nhom.yml'
 permissions:
@@ -34,4 +35,4 @@ jobs:
         with:
           node-version: 22
       - name: Kiểm Giải nhóm trên cơ sở dữ liệu
-        run: node --test supabase/test/giai-nhom.test.mjs
+        run: node --test supabase/test/giai-nhom.test.mjs supabase/test/giai-nhom-mo-phong.test.mjs
