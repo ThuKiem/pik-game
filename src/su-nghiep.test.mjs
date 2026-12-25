@@ -213,18 +213,19 @@ import {tapHop,sauTran} from '../site/bo-suu-tap.mjs'
 import {tongBo} from '../site/su-nghiep.mjs'
 import {existsSync} from 'node:fs'
 const courts=Object.fromEntries(bo.dauSan.map(id=>[id.slice(4),{name:id}]))
-test('Đợt 3 · 86 ô thuộc sáu bộ, chỉ tính một lần khi vợt trùng Hộ chiếu',()=>{
+test('Đợt 5 · đủ tám bộ, chỉ tính một lần khi vợt trùng Hộ chiếu',()=>{
  const p=tienDo(gop()),tap=tapHop(p,courts)
- assert.equal(tap.tong,86)
+ assert.equal(tap.tong,CATALOG.length+92)
  assert.equal(tap.co,0)
- assert.equal(tap.nhom.length,6)
+ assert.equal(tap.nhom.length,8)
  const mo=Object.fromEntries(Object.values(bo).flat().map(id=>[id,1]))
  assert.deepEqual(tongBo(mo),{tong:CATALOG.length+92,co:CATALOG.length+92})
  const full=tapHop({...p,mo},courts)
- assert.equal(full.co,86)
+ assert.equal(full.co,CATALOG.length+92)
  for(const b of full.nhom){
   assert.ok(b.du&&b.hieu)
-  for(const x of [b,...b.ds])assert.ok(existsSync('site/'+x.anh),x.anh)
+  // Vợt chưa mở không có hình. Có hình trong items/o/ là phải bỏ khỏi danh sách sắp có.
+  for(const x of [b,...b.ds])assert.equal(existsSync('site/'+(x.anh||'items/o/'+x.id+'.webp')),!x.sap,x.id||x.anh)
   for(const x of b.ds)assert.ok(x.dk&&x.co&&x.v===x.n)
  }
 })
@@ -295,4 +296,62 @@ test('Mốc dài hơi · thẻ nấc 2 và huy chương Vàng đếm đúng',()=
  const b=Object.fromEntries(KHOA.dink.bai.map((x,i)=>[x.id,{h:i<2?4:3}]))
  const p=tienDo(gop(),{wt:{mas:{moon:{w:15},lyn:{w:14}}},hv:{b}})
  assert.equal(p.theBac,1);assert.equal(p.the,2);assert.equal(p.vang,2)
+})
+
+import {nhanThe,guiThe,theCua,anhKhung,tenKiem} from '../site/the-tay-vot.mjs'
+import {khungBo} from '../site/su-nghiep.mjs'
+import {readFileSync} from 'node:fs'
+const moHet=ds=>Object.fromEntries(ds.map((id,i)=>[id,i+1]))
+test('Khung đủ bộ · chỉ dùng được khi đủ, giữ qua gộp máy, bảy khung bậc như cũ',()=>{
+ for(const [n,k] of Object.entries(khungBo)){
+  assert.ok(existsSync('site/'+anhKhung(+n)))
+  const a=lap({qua:{owned:k==='hoChieu'?moHet(bo[k]):{}}})
+  a.api.docLai();a.api.khung(+n)
+  assert.equal(a.api.docLai().khung,k==='hoChieu'?+n:0)
+  if(k!=='hoChieu'){
+   const s={v:1,may:{},mo:moHet(bo[k].slice(1)),ngay:{},dai:0,bac:1,khung:+n,chonLuc:9}
+   assert.equal(tienDo(gop(s)).khung,0,'thiếu một ô')
+   s.mo=moHet(bo[k])
+   const p=tienDo(gop(gop(),s))
+   assert.equal(p.khung,+n)
+   assert.deepEqual(p.khungMo,[1,+n])
+  }
+ }
+ for(const x of [7,8,10,14,'11',null])assert.equal(gop({v:1,khung:x,chonLuc:5,bac:6}).khung,0)
+})
+test('Thẻ · tự lấy món mới nhất, chỉ nhận thứ đã mở, lần chọn sau thắng khi gộp',()=>{
+ const a=lap()
+ a.ctx.now=new Date(2026,5,1,9);a.play({score:[0,11],loss:true})
+ a.ctx.now=new Date(+a.ctx.now+1000)
+ a.play({san:'hall',run:x=>x.hit('drive')})
+ let p=a.api.docLai()
+ assert.equal(p.tv.kiem,'trung-ngong')
+ assert.ok(p.tv.ghim.includes('san-hall'))
+ a.api.the({ghim:['trung-ngong','san-hall','san-paris','trung-ngong','__proto__']})
+ assert.deepEqual(a.api.docLai().tv,{kiem:'trung-ngong',ghim:['trung-ngong','san-hall']})
+ a.api.the({kiem:'bep-truong'})
+ assert.equal(a.api.docLai().tv.kiem,'')
+ const cu=a.read()
+ a.api.the({kiem:'trung-ngong',ghim:[]})
+ for(const s of [gop(cu,a.read()),gop(a.read(),cu)])assert.deepEqual(tienDo(s).tv,{kiem:'trung-ngong',ghim:[]})
+ p=a.api.docLai()
+ const t=theCua(p,courts,4)
+ assert.equal(t.kiem,'Trứng ngỗng');assert.deepEqual(t.so.map(x=>x[0]),[p.thang,4,1])
+})
+test('Thẻ · máy kia gửi bậy thì bỏ, không nhận chữ hay đường dẫn',()=>{
+ for(const x of [undefined,null,'a',{},{b:0},{b:8},{b:'2'}])assert.equal(nhanThe(x,courts),null)
+ const t=nhanThe({b:4,k:'<img src=x>',g:['san-hanoi','san-hanoi','../x','bep-truong'],f:6,ten:'<b>'},courts)
+ assert.deepEqual([t.ten,t.kiem,t.khung,t.ghim.map(g=>g.id)],['Vận động viên','',0,['san-hanoi']])
+ assert.equal(nhanThe({b:4,k:'constructor',g:'abc',f:'x'},courts).kiem,'')
+ assert.equal(nhanThe({b:4,k:'gioiOi',f:13},courts).khung,13)
+ assert.equal(tenKiem('gioiOi'),'Thánh tấu hài')
+ const p=lap({cups:{easy:1}}).api.docLai()
+ assert.ok(nhanThe(JSON.parse(JSON.stringify(guiThe(p))),courts))
+})
+test('Trận Giải nhóm và Xếp hạng không vào Thành tựu',()=>{
+ const a=lap()
+ a.api.docLai()
+ for(const o of [{nhom:true},{nhom:true,kind:'mp'},{kind:'rank'}])assert.equal(a.play(o),undefined)
+ assert.equal(a.api.docLai().thang,0)
+ assert.match(readFileSync('site/index.html','utf8'),/S8\.kind==='match'&&w===0&&!GRP\.play\)\{wins\+\+/)
 })

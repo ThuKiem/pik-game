@@ -1,10 +1,11 @@
 import {tabs,ganBo} from './bo-suu-tap-ui.mjs'
+import {ganThe} from './the-tay-vot-ui.mjs'
+import {anhBac,anhKhung} from './the-tay-vot.mjs'
 import {bac} from './su-nghiep.mjs'
 import {SEASON} from './world-tour.mjs'
 
-const file=['tan-binh','phong-trao','cau-lac-bo','van-dong-vien','tuyen-thu','nha-vo-dich','huyen-thoai']
 const ten=n=>bac[n-1][0]
-const anh=(n,loai='bac')=>'su-nghiep/'+loai+'/'+n+'-'+file[n-1]+'.webp'
+const anh=(n,loai)=>loai?anhKhung(n):anhBac(n)
 const nhan={
  thang:'Thắng @ trận',hoc:'Hoàn thành Học chơi',ngay:'Xong @ Thử thách ngày',bai:'Đạt @ bài Học viện',
  wt:'Đấu trận World Tour đầu tiên',choi:'Chơi với @ nhân vật khác nhau',easy:'Vô địch Giải Dễ',
@@ -36,9 +37,10 @@ function hang(x){
  return `<button data-go="${x.k}" class="sn-row ${x.ok?'ok':''}" ${x.ok?'disabled':''}><i>${x.ok?'✓':''}</i>
  <span>${x.label}${x.ok?'':bar(x.ratio)}</span><small>${x.ok?'Xong':x.v+'/'+x.n+' ›'}</small></button>`
 }
-export function gan({api,go,avatar,name,courts,di}){
+export function gan({api,go,avatar,name,courts,di,cup,web,loi,khungDoi}){
  const $=id=>document.getElementById(id),box=$('snDialog'),home=$('snHome'),line=$('snLine')
- const bt=ganBo({box,hien,doc:api.docLai,courts,di})
+ const bt=ganBo({box,hien,doc:api.docLai,courts,di,luiThe:()=>the.lui()})
+ const the=ganThe({box,hien,api,courts,avatar,name,cup,web,sanh,loi})
  let p,sel,prior
  function sanh(){
   const x=api.docLai()
@@ -53,6 +55,7 @@ export function gan({api,go,avatar,name,courts,di}){
   const after=$('snAfter')
   after.hidden=!p.khung||line.hidden
   if(!after.hidden)after.src=frame.src
+  khungDoi()
  }
  function hien(html,celebrate=false){
   box.classList.toggle('sn-win',celebrate)
@@ -79,7 +82,7 @@ export function gan({api,go,avatar,name,courts,di}){
   }).join('')
   const status=n===p.bac?'bạn ở đây':n<p.bac?'đã đạt':'chưa đạt'
   const hint=n===p.bac?p.thang+' trận thắng · '+$('hTitles').textContent+' danh hiệu':n===1?'Ai cũng bắt đầu từ đây.':keTiep(p,n).main.label
-  hien(`<header><button data-close aria-label="Trở về">‹</button>Thành tựu</header>${tabs(false)}
+  hien(`<header><button data-close aria-label="Trở về">‹</button>Thành tựu</header>${tabs('bac')}
   <main><div><section class="sn-card"><div class="sn-badge">${icon(n)}<div>Bậc ${n} trong 7, ${status}<h1>${ten(n)}</h1>${hint}</div></div>
   <div class="sn-ranks">${bac.map(([t],i)=>`<button data-view="${i+1}" aria-label="${t}" aria-pressed="${n===i+1}" class="${i>=p.bac?'locked':''}">${icon(i+1)}</button>`).join('')}</div>
   ${n<=p.bac?`<button class="sn-equip" data-frame="${p.khung===n?0:n}"><img src="${anh(n,'khung')}" alt="">${p.khung===n?'Tháo khung':'Dùng khung'} ${ten(n)}</button>`:''}</section>
@@ -104,7 +107,7 @@ export function gan({api,go,avatar,name,courts,di}){
   if(!b||b.disabled)return
   const d=b.dataset
   if('close' in d)box.close()
-  bt.click(d)
+  bt.click(d);the.click(d)
   if(d.view){xem(+d.view||p.bac);box.querySelector('.sn-ranks [aria-pressed=true]').focus({preventScroll:true})}
   if('frame' in d){
    api.khung(+d.frame);sanh()
@@ -136,5 +139,5 @@ export function gan({api,go,avatar,name,courts,di}){
   if(near)line.innerHTML=icon(target)+'<span>'+near.label+' · '+near.v+'/'+near.n+bar(near.ratio)+'</span>›'
  }
  sanh()
- return {veSanh,start,fin,lui:bt.lui}
+ return {veSanh,sanh,start,fin,lui:bt.lui}
 }
