@@ -28,3 +28,14 @@ test('chờ đủ phông của game rồi mới đo hay chụp; phông hỏng th
     assert.deepEqual(await duPhong(), ['Be Vietnam Pro 700']);
   } finally { globalThis.document = cu.document; globalThis.requestAnimationFrame = cu.raf; }
 });
+test('hạn chờ bao gồm cả fonts.ready và khung hình sau khi tải', async () => {
+  const treo = new Promise(() => {});
+  const cu = { document: globalThis.document, raf: globalThis.requestAnimationFrame };
+  try {
+    globalThis.requestAnimationFrame = () => {};
+    for (const fonts of [[{ load: () => treo }], Object.assign([], { ready: treo }), []]) {
+      globalThis.document = { fonts };
+      assert.deepEqual(await duPhong(10), ['quá 0.01 giây']);
+    }
+  } finally { globalThis.document = cu.document; globalThis.requestAnimationFrame = cu.raf; }
+});

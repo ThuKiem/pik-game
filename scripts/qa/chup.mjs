@@ -59,12 +59,22 @@ const LOAI = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const khoa = (x, m) => x.loai + ' ' + (m.tran ? x.ai.replace(/ ".*$/, '').replace('small.r', 'small').replace('small.s', 'small') : x.ai);
 // Đo khi phông của game chưa tải xong là đo chữ dự phòng của máy, rộng hẹp khác hẳn: từng báo sai "Đăng nhập" bị cắt 7 px ở sảnh 320x640.
 // Vì vậy nạp đủ mọi phông khai trong trang rồi mới đo; phông không tải được thì báo thẳng, không đo sai trong im lặng.
-export async function duPhong() {
-  let hen; const hong = [], han = new Promise(k => { hen = setTimeout(k, 20000, 'han'); });
-  const xong = Promise.all([...document.fonts].map(f => f.load().catch(() => hong.push(f.family.replace(/["']/g, '') + ' ' + f.weight))));
-  if (await Promise.race([xong, han]) === 'han') hong.push('quá 20 giây');
-  clearTimeout(hen); await document.fonts.ready; await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));
-  return [...new Set(hong)];
+export async function duPhong(hanMs = 20000) {
+  let hen;
+  const han = new Promise(resolve => {
+    hen = setTimeout(() => resolve(['quá ' + hanMs / 1000 + ' giây']), hanMs);
+  });
+  async function nap() {
+    const ds = [...document.fonts];
+    const kq = await Promise.allSettled(ds.map(f => f.load()));
+    const hong = ds.filter((_, i) => kq[i].status === 'rejected');
+    if (hong.length) return [...new Set(hong.map(f => f.family.replace(/["']/g, '') + ' ' + f.weight))];
+    await document.fonts.ready;
+    await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));
+    return [];
+  }
+  try { return await Promise.race([nap(), han]); }
+  finally { clearTimeout(hen); }
 }
 async function chay() {
   const pw = await import(process.env.QA_PLAYWRIGHT ? pathToFileURL(process.env.QA_PLAYWRIGHT).href : 'playwright'), chromium = pw.chromium || pw.default.chromium;
@@ -91,11 +101,14 @@ async function chay() {
       luot++; await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(m.tran ? 700 : 250);
       const noi = m.khung ? p.frames().find(f => m.khung.test(f.url())) : p;
       const phong = noi ? await noi.evaluate(duPhong) : []; // trước m.truoc: thông báo ngắn trong trận không tắt mất lúc chờ
+      if (phong.length) {
+        moi.push([k, w + 'x' + h, { loai: 'PHONG-HONG', ai: 'phông chữ', so: phong.join(', ') }]);
+        break; // Không đo bằng phông dự phòng hoặc chờ lại cùng lỗi ở các cỡ sau.
+      }
       if (m.truoc) { await p.evaluate(m.truoc); await p.waitForTimeout(400); }
       const anh = () => p.screenshot({ path: path.join(RA, `${k}-${w}x${h}.png`) });
       if (co('anh')) await anh();
       let d = noi ? await noi.evaluate(doMan, m.goc) : [{ loai: 'THIEU-MAN', ai: k, so: 0 }];
-      if (phong.length) d = d.concat({ loai: 'PHONG-HONG', ai: 'phông chữ', so: phong.join(', ') });
       if (m.them) d = d.concat(await noi.evaluate(m.them));
       if (m.mo) { for (let i = 0; ; i++) { const con = await noi.evaluate(([s, i]) => { const a = document.querySelectorAll(s); a.forEach((x, j) => { x.open = j === i; }); return i < a.length; }, [m.mo, i]); if (!con) break; await p.waitForTimeout(80); d = d.concat(await noi.evaluate(doMan, m.goc)); } }
       const la = `${k} ${w}x${h}`, cu = new Set(nl[la] || []), co1 = [...new Map(d.map(x => [khoa(x, m), x]))];
@@ -107,7 +120,7 @@ async function chay() {
   await br.close(); sv.close();
   const het = Object.entries(nl).flatMap(([la, l]) => thay[la] ? l.filter(x => !thay[la].includes(x)).map(x => la + ': ' + x) : []);
   writeFileSync(path.join(RA, 'ket-qua.json'), JSON.stringify({ luot, moi, het, loiTrang, thay }, null, 1));
-  if (co('ghi-ngoai-le')) {
+  if (co('ghi-ngoai-le') && !moi.some(([, , x]) => x.loai === 'PHONG-HONG')) {
     const o = { ghiChu: 'Lỗi giao diện đã có, CI bỏ qua. Sửa xong lỗi nào thì xóa dòng đó (chạy lại với --ghi-ngoai-le). Không thêm dòng để che lỗi mới.', loi: { ...nl, ...thay } };
     for (const x in o.loi) if (!o.loi[x].length) delete o.loi[x]; writeFileSync(NL, JSON.stringify(o, null, 1) + '\n'); console.log('Đã ghi ' + Object.values(o.loi).flat().length + ' ngoại lệ');
     return 0;
