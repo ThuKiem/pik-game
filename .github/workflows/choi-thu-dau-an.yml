@@ -3,6 +3,8 @@
 name: Chơi thử Dấu ấn
 on:
   workflow_dispatch:
+  push:
+    branches: ['thu/dau-an']
 permissions:
   contents: read
 concurrency:
