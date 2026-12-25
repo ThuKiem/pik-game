@@ -255,4 +255,8 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - **Hộ chiếu và Kệ vợt** lấy tên, cách nhận và hình từ quà World Tour có sẵn. Năm vợt của PR #272 nằm trong `sapCo` ở `site/bo-suu-tap.mjs`, hiện “Sắp có”. Khi gộp #272 thì bỏ khỏi `sapCo` và thêm cách nhận; bài kiểm “đủ tám bộ” sẽ báo nếu quên.
 - **Trận Giải nhóm** thôi cộng vào `pik_wins`. Trận đã cộng trước đây giữ nguyên vì không tách ra được. Trận Xếp hạng vốn không tính.
 - Bản Android chưa có gói `@capacitor/share` nên nút gửi có thể không hiện, khi đó còn nút lưu ảnh. Chưa thử gửi Zalo trên điện thoại thật.
-- **Bậc Huyền thoại đã mở** theo lời Trung: vô địch World Finals mức Pro và 3 trong 5 mục tiêu phụ. Đã ước tính lại theo máy ở PR #303, xem [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp). Cần để ý bậc 6: chặng Paris nay là mức Pro nên người chơi trung bình có thể kẹt lâu.
+- **Bậc Huyền thoại đã mở** theo lời Trung: vô địch World Finals mức Pro và 3 trong 5 mục tiêu phụ. Đã ước tính lại theo máy ở PR #303, xem [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp).
+
+## Bậc 6 bỏ Paris · 25/12/2026 · Claude · PR #306
+
+- Mục tiêu chính của Nhà vô địch còn Singapore và Tokyo, đều mức Khó. Paris đánh mức Pro từ #303 nên để người chơi tự chọn. Bậc đã đạt giữ nguyên, kho lưu không đổi.

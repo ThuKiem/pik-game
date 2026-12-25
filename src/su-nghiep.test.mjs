@@ -367,3 +367,11 @@ test('Trận Giải nhóm và Xếp hạng không vào Thành tựu',()=>{
  assert.equal(a.api.docLai().thang,0)
  assert.match(readFileSync('site/index.html','utf8'),/S8\.kind==='match'&&w===0&&!GRP\.play\)\{wins\+\+/)
 })
+test('Nhà vô địch · cần Singapore và Tokyo, không cần Paris',()=>{
+ const ev=ds=>({wins:750,learned:true,cups:{easy:1,mid:1,hard:1},hv:{cap:5,b:{},tn:1},
+  wt:{mas:Object.fromEntries(chars.map(k=>[k,{w:50,m:50}])),ev:Object.fromEntries(ds.map(id=>[id,{titles:1}]))}})
+ const vn=['cipu-open','park-series','lantern-masters','arena-finals']
+ assert.equal(lap(ev([...vn,'singapore-open','paris-invitational'])).api.docLai().bac,5)
+ const p=lap(ev([...vn,'singapore-open','tokyo-masters'])).api.docLai()
+ assert.equal(p.bac,6);assert.equal(p.quocTe,2)
+})
