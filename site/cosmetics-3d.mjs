@@ -1,5 +1,6 @@
 // Ngoại hình chỉ dùng khi vẽ trận, không đổi điểm cầm hoặc va chạm.
 import * as T from 'three';
+import { doiMu } from './mu-3d.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2, clamp = T.MathUtils.clamp;
 const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -93,6 +94,10 @@ export const PADDLES = {
     fill(x, '#eef2f5'); [['#c3d0da', 300], ['#a5b8c6', 360], ['#8aa1b3', 420]].forEach(([m, y], i) => { x.fillStyle = m; x.beginPath(); x.moveTo(0, S); x.lineTo(0, y); x.quadraticCurveTo(140 + i * 90, y - 130, 300 + i * 40, y - 10); x.quadraticCurveTo(420, y - 70, S, y - 30); x.lineTo(S, S); x.fill(); }); } },
   'vot-li-xi': { rim: '#efe3cf', grip: '#a65f45', glow: .34, own: true, draw(x) {
     fill(x, '#d68b75'); x.fillStyle = '#f3e9d6'; x.beginPath(); x.moveTo(40, 0); x.lineTo(472, 0); x.lineTo(256, 220); x.fill(); x.fillStyle = '#e3b563'; x.beginPath(); x.arc(256, 210, 36, 0, TAU); x.fill(); } },
+  'vot-canh-buom': { rim: '#9aac84', grip: '#94a47c', glow: .34, own: true, draw(x) { fill(x, '#e2e7d3'); } },
+  'vot-dua-hau': { rim: '#3d5f45', grip: '#41634a', glow: .34, own: true, draw(x) { fill(x, '#f7efe4'); } },
+  'vot-den-ong-sao': { rim: '#988f8b', grip: '#43536b', glow: .34, own: true, draw(x) { fill(x, '#46536a'); } },
+  'vot-bi-ngo': { rim: '#3a3b40', grip: '#36373b', glow: .34, own: true, draw(x) { fill(x, '#c0694a'); } },
   // Vợt World Tour (do-tour.mjs)
   'vot-binh-minh-ho-tay': { rim: '#8aa68a', grip: '#efe9da', glow: .34, own: true, draw(x) { fill(x, '#f6f1e4'); } },
   'vot-su-tu-bien': { rim: '#b3bcc0', grip: '#6f9f8b', glow: .34, own: true, draw(x) { fill(x, '#cfe5da'); } },
@@ -106,6 +111,8 @@ export const PADDLES = {
   'vot-thu-khoa': { rim: '#6c8299', grip: '#5a7189', glow: .34, own: true, draw(x) { fill(x, '#475a6c'); } },
   'vot-ba-muoi-ngay': { rim: '#8c5d3f', grip: '#94623f', glow: .34, own: true, draw(x) { fill(x, '#efe4cf'); } },
   'vot-trang-luoi': { rim: '#9aa3a8', grip: '#a3abaf', glow: .34, own: true, draw(x) { fill(x, '#e8ecf0'); } },
+  'vot-vo-dich': { rim: '#e9e2d4', grip: '#2f3b52', glow: .34, own: true, draw(x) { fill(x, '#2c3a54'); } },
+  'vot-muc': { rim: '#3a3a3c', grip: '#3d3d3f', glow: .34, own: true, draw(x) { fill(x, '#f3efe2'); } },
   'vot-dem-nguoc': { rim: '#d9b263', grip: '#27305c', rimGlow: .25, glow: .5, metal: .1, own: true, draw(x) {
     fill(x, ramp(x, [[0, '#1b2350'], [1, '#141a3a']])); x.strokeStyle = '#e3c077'; x.lineWidth = 16; x.beginPath(); x.arc(256, 270, 150, 0, TAU); x.stroke();
     x.lineWidth = 8; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.beginPath(); x.moveTo(256 + Math.cos(a) * 112, 270 + Math.sin(a) * 112); x.lineTo(256 + Math.cos(a) * 132, 270 + Math.sin(a) * 132); x.stroke(); }
@@ -167,8 +174,11 @@ export function restCloud(c) {
     }
     return { sk, p };
   });
+  // Đường về cho mũ: từ toạ độ nhân vật vào xương đầu, và vào lưới đầu (điểm gắn trọn vào xương đầu).
+  const dau = meshes.find(m => [].concat(m.sk.userData.pbr)[0]?.name === 'dau'), vaoXuongDau = toChar.clone().multiply(c.B.Head.matrixWorld).invert(); let veDau;
+  if (dau) { const { sk } = dau, bi = sk.skeleton.bones.indexOf(c.B.Head); veDau = toChar.clone().multiply(sk.matrixWorld).multiply(sk.bindMatrixInverse).multiply(c.B.Head.matrixWorld).multiply(sk.skeleton.boneInverses[bi]).multiply(sk.bindMatrix).invert(); }
   c.order.forEach((b, i) => b.quaternion.copy(keep[i])); c.B.Hips.position.copy(hips); c.wrap.updateMatrixWorld(true);
-  const out = { meshes }; measured.set(c, out); return out;
+  const out = { meshes, dau, vaoXuongDau, veDau }; measured.set(c, out); return out;
 }
 
 // ================= GIÀY: tô lại điểm ảnh vùng giày theo vị trí 3D trên bàn chân =================
@@ -180,11 +190,15 @@ export const FEET = {
 };
 let tile; const tileAt = (u, v) => { if (!tile) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }); tilePattern(x, 64, 128); tile = x.getImageData(0, 0, 128, 128).data; } const p = (((v % 1 + 1) % 1 * 128 | 0) * 128 + ((u % 1 + 1) % 1 * 128 | 0)) * 4; return [tile[p], tile[p + 1], tile[p + 2]]; };
 const CLOUDS = [[.1, .5, 1], [.32, .75, -1], [.5, .35, 1], [.72, .6, -1], [.86, .3, 1], [.2, .25, -1], [.6, .9, 1], [.42, .3, -1], [.9, .75, -1], [.05, .9, 1]];
+const phuSi = (p, nen, dam, nhat) => { const song = .34 + .07 * Math.sin(p.z * 24) + .03 * Math.sin(p.z * 51), nui = .86 - Math.abs(p.z - .46) * 2.4; if (p.z < .13 || p.top > .74 && p.z > .34 && p.z < .7) return dam; if (p.z > .2 && p.z < .74) { if (p.height < song) return p.height > song - .05 ? [250, 250, 250] : dam; if (p.height < nui) return p.height > nui - .16 ? [252, 252, 252] : nhat; } return nen; };
 export const SHOES = {
   'giay-xo-thom': {sole:()=>[153,103,64],upper:p=>p.top>.68?[255,240,207]:[136,182,146]},
   'giay-hoang-hon': {sole:()=>[255,251,247],upper:p=>[255,82+100*p.z,85+50*p.z]},
   'giay-carbon-den': {sole:()=>[22,22,29],upper:p=>p.z>.84?[201,247,45]:[34,35,44]},
   'giay-vang-kim': {sole:()=>[235,170,38],upper:p=>p.up<.35||p.z<.25?[255,201,74]:[255,250,237]},
+  // Bộ vô địch: thân ngà, sóng và núi Phú Sĩ ở má ngoài, gót và đế sẫm.
+  'giay-vo-dich': { sole: p => p.y < .45 ? [43, 56, 80] : [246, 241, 232], upper: p => phuSi(p, [241, 236, 226], [47, 61, 88], [128, 148, 182]) },
+  'giay-muc': { sole: p => p.y < .45 ? [44, 44, 46] : [248, 246, 240], upper: p => phuSi(p, [246, 243, 235], [52, 52, 54], [158, 156, 152]) },
   'giay-trang-tinh': { sole: () => [236, 239, 244], upper: () => [252, 252, 252] },
   'giay-de-neon': { sole: p => p.z > .82 || p.y < .3 ? [255, 74, 148] : [190, 240, 40], upper: p => p.top > .7 && p.z > .3 && p.z < .72 ? [196, 244, 52] : p.z < .1 || Math.abs(p.up - .5 - .35 * Math.sin(p.z * 9)) < .05 ? [255, 74, 148] : [38, 45, 84] },
   'giay-gach-bong': { sole: () => [47, 93, 140], upper: p => p.top > .72 && p.z > .3 ? [240, 230, 205] : tileAt(p.arc * 3.2, p.height * 1.15) },
@@ -194,7 +208,7 @@ const footData = new WeakMap();
 function footTexels(c, L, H) {
   if (footData.has(c)) return footData.get(c);
   const m = restCloud(c).meshes.find(x => x.sk === L.sk), g = L.sk.geometry, uv = g.attributes.uv, ix = g.index, F = FEET[c.key], W = L.W, HH = L.H, p = m.p;
-  const top = Math.max(F.heel, F.toe) * H * 1.15, box = { 1: [9, -9, 9, -9], '-1': [9, -9, 9, -9] };
+  const top = Math.max(F.heel, F.toe) * H + .046 * H, box = { 1: [9, -9, 9, -9], '-1': [9, -9, 9, -9] };
   for (let i = 0; i < p.length / 3; i++) if (p[i * 3 + 1] < F.sole * H) { const s = p[i * 3] > 0 ? 1 : -1, b = box[s]; b[0] = Math.min(b[0], p[i * 3]); b[1] = Math.max(b[1], p[i * 3]); b[2] = Math.min(b[2], p[i * 3 + 2]); b[3] = Math.max(b[3], p[i * 3 + 2]); }
   const seen = new Uint8Array(W * HH), out = [], n = ix ? ix.count : uv.count, wrap = v => v - Math.floor(v);
   for (let t = 0; t < n; t += 3) {
@@ -203,9 +217,13 @@ function footTexels(c, L, H) {
     for (let y = Math.max(0, Math.floor(Math.min(...Y)) - 1); y <= Math.min(HH - 1, Math.max(...Y) + 1); y++) for (let x = Math.max(0, Math.floor(Math.min(...X)) - 1); x <= Math.min(W - 1, Math.max(...X) + 1); x++) {
       let a = ((Y[1] - Y[2]) * (x + .5 - X[2]) + (X[2] - X[1]) * (y + .5 - Y[2])) / D, b = ((Y[2] - Y[0]) * (x + .5 - X[2]) + (X[0] - X[2]) * (y + .5 - Y[2])) / D, d = 1 - a - b;
       const e = 1.2 / Math.sqrt(Math.abs(D) + 1); if (a < -e || b < -e || d < -e) continue;
-      const i = y * W + x; if (seen[i] || L.zone[i] !== 3) continue;
+      const i = y * W + x; if (seen[i]) continue;
       const P = k => a * p[q[0] * 3 + k] + b * p[q[1] * 3 + k] + d * p[q[2] * 3 + k], px = P(0), py = P(1), pz = P(2), s = px > 0 ? 1 : -1, B = box[s], zn = clamp((pz - B[2]) / (B[3] - B[2]), 0, 1), half = (B[1] - B[0]) / 2, dx = (px - (B[0] + B[1]) / 2) / half;
-      const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H; if (py > cut) continue; seen[i] = 1;
+      const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H; if (py > cut) { // lưỡi gà và mép cổ giày nhô cao hơn: chỉ nhận chỗ đang mang màu giày cũ, không đụng vớ trắng hay da
+        if (py > cut + .045 * H || zn < .12 || zn > .8) continue; const [r, g, b] = [0, 1, 2].map(k => L.src.data[i * 4 + k]), hi = Math.max(r, g, b), lo = Math.min(r, g, b); if (hi - lo < hi * (hi === r ? .22 : .08)) continue;
+        const d = hi - lo, hue = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; if (hue > .12 && hue < .85 && (hi - lo) / hi < .68) continue; }
+      else if (L.zone[i] !== 3) continue;
+      seen[i] = 1;
       const sole = py < F.sole * H, side = clamp((py - F.sole * H) / (.05 * H), 0, 1);
       // Trải từ giữa gót sang hai bên theo cung tròn, nối tiếp dọc thân giày.
       // Ở gót, dùng chiều cao thật để họa tiết không bị kéo xiên theo mu giày.
@@ -216,8 +234,10 @@ function footTexels(c, L, H) {
       out.push({ arc, height, i, sole, y: py / (F.sole * H), z: zn, top: 1 - Math.min(1, Math.abs(dx)), up: sole ? 0 : side + (1 - Math.min(1, Math.abs(dx))) * .6, side: dx * s > 0 ? 1 : -1 });
     }
   }
-  const s = L.src.data, bot = i => { if (!F.mang) return 1; const a = Math.max(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), b = Math.min(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), f = clamp((a - b) / (a || 1) / .56, 0, 1); return 1 - f + f * F.mang; }, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255 / bot(i), med = k => { const a = out.filter(p => p.sole === k).map(p => lum(p.i)).sort((x, y) => x - y); return a[a.length * .6 | 0] || .6; };
-  const base = [med(false), med(true)]; for (const p of out) p.k = clamp(Math.pow(lum(p.i) / base[+p.sole], .6), .38, 1.12);
+  const s = L.src.data, bot = i => { if (!F.mang) return 1; const a = Math.max(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), b = Math.min(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), f = clamp((a - b) / (a || 1) / .56, 0, 1); return 1 - f + f * F.mang; }, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255 / bot(i), // Giày gốc có mảng màu (mũi đỏ, gót xanh…): mỗi mảng so sáng tối với chính nó, để giày mới không còn hằn mảng cũ.
+  nhom = p => { const a = Math.max(s[p.i * 4], s[p.i * 4 + 1], s[p.i * 4 + 2]), b = Math.min(s[p.i * 4], s[p.i * 4 + 1], s[p.i * 4 + 2]); return (p.sole ? 1 : 0) + (a - b > a * .24 ? 2 : a < 96 ? 4 : 0); }, tap = {};
+  for (const p of out) (tap[p.n = nhom(p)] ??= []).push(lum(p.i)); const base = {}; for (const k in tap) { const a = tap[k].sort((x, y) => x - y); base[k] = a[a.length * .6 | 0] || .6; }
+  for (const p of out) { p.k = clamp(Math.pow(lum(p.i) / base[p.n], p.n > 1 ? .42 : .6), p.n > 3 ? .8 : .5, 1.1); delete p.n; }
   footData.set(c, out); return out;
 }
 function paintShoes(c, L, id, H, data, dim = 1) {
@@ -257,6 +277,7 @@ export function createDresser({ grad, base, heights, look }) {
       band.position.copy(c.B[side+'Hand'].position).multiplyScalar(.79);
       band.quaternion.setFromUnitVectors(new V(0,1,0),dir);
     }
+    if (items.mu) { const thao = doiMu(c, items.mu, { H, grad, nghi: { ...restCloud(c), H } }); if (thao) undo.push(thao); }
     if (SHOES[items.giay]) {
       const L = look.prep(c); c.shoes8 = (o, dim) => paintShoes(c, L, items.giay, H, o, dim); undo.push(() => { c.shoes8 = null; look.repaint(c); }); look.repaint(c);
       // đang mặc bộ: vật liệu riêng của bộ dùng ảnh gốc, nên cần một ảnh gốc có giày mới

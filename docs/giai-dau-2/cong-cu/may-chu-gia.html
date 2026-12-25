@@ -1,0 +1,17 @@
+<script>(()=>{ // bản xem thử: máy chủ giả, chỉ để nhìn màn hình
+const P=[['Hà','moon'],['Chi','su'],['Dũng','kai'],['Máy 1','minh',1]].map(([name,ch,bot],slot)=>({slot,name,ch,bot:!!bot,av:slot===2?'v1-f12-s3-h12-c6-e12-m12-a09-t8-b8':null,here:null}));
+const now=()=>new Date().toISOString(),G=(code,o)=>({code,name:'Cúp cuối tuần',cfg:{fmt:'ko',max:4,to:11,court:'park',diff:'mid',bots:true},state:'play',draw:[0,1,2,3],champ:null,ver:1,sv:1,players:P,matches:[],bao:[],...o});
+const b=(k,s,a,b,sa,sb,kieu='play')=>({k,s,a,b,sa,sb,kieu,luc:now()}),m=(k,a,b,sa,sb,by='play',ly=null)=>({k,a,b,sa,sb,by,ly});
+const T={
+CHAAAA:G('CHAAAA',{bao:[b('k0-1',1,1,2,11,7)]}),            // mình là Chi: đã gửi, chờ Dũng
+CHBBBB:G('CHBBBB',{bao:[b('k0-1',2,1,2,7,11)]}),            // Dũng báo, mình (Chi) xác nhận
+LECHAA:G('LECHAA',{bao:[b('k0-1',1,1,2,11,7),b('k0-1',2,1,2,9,11)]}),
+LAIAAA:G('LAIAAA',{bao:[b('k0-1',1,1,2,11,7),b('k0-1',2,1,2,null,null,'lai')]}),
+CHUAAA:G('CHUAAA',{bao:[b('k0-1',1,1,2,11,7),b('k0-1',2,1,2,9,11)]}), // mình là chủ giải, trung lập với trận lệch
+CHUBBB:G('CHUBBB',{matches:[m('k0-0',0,3,11,4),m('k0-1',1,2,11,7,'owner','Chi gửi video, bóng cuối trong sân'),m('k1-0',0,1,11,9)].slice(0,2)})};
+const me={CHAAAA:1,CHBBBB:1,LECHAA:1,LAIAAA:1,CHUAAA:0,CHUBBB:0},mine={};for(const c in T)mine[c]={key:'k',slot:me[c],name:'Cúp cuối tuần',t:1,...(me[c]?{}:{owner:'o'})};
+localStorage.setItem('pik_gn',JSON.stringify(mine));
+const f=window.fetch;window.fetch=(u,o)=>{const x=String(u?.url||u);if(!x.includes('/rpc/gt_'))return x.includes('supabase.co')?Promise.reject(Error('xem thử')):f(u,o);
+ const a=JSON.parse(o.body),c=a.p_code,r=x.endsWith('gt_list')?a.p_codes.map(c=>T[c]).filter(Boolean):T[c]||null;return Promise.resolve(new Response(JSON.stringify(r),{status:200,headers:{'Content-Type':'application/json'}}))};
+const mo=new URLSearchParams(location.search).get('mo');if(mo)setTimeout(function g(){const q=window.__pik?.gn;if(!q?.T)return setTimeout(g,300);q.open=mo;q.go=new URLSearchParams(location.search).get('nhac')?{k:mo,v:'',a:'11',b:'7',t:'Ghi lý do trước khi sửa hoặc phân xử.'}:null;q.api().renderGn();document.querySelector('.gn-ed')?.scrollIntoView({block:'center'})},800);
+})()</script>

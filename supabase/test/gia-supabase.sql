@@ -1,9 +1,11 @@
 -- Dựng phần tối thiểu của Supabase trên một Postgres trống, chỉ để kiểm thử cục bộ và trên CI.
 -- Không chạy tệp này trên dự án Supabase thật (ở đó đã có sẵn auth và các vai trò).
-do $$ begin
-  if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
-  if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
-  if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
+-- Vai trò dùng chung cho cả máy chủ Postgres: hai bộ kiểm chạy song song có thể cùng tạo một lúc, bên sau bỏ qua.
+do $$ declare r text; begin
+  foreach r in array array['anon nologin','authenticated nologin','service_role nologin bypassrls'] loop
+    if exists (select 1 from pg_roles where rolname = split_part(r,' ',1)) then continue; end if;
+    begin execute 'create role ' || r; exception when duplicate_object or unique_violation then null; end;
+  end loop;
 end $$;
 create schema if not exists auth;
 create table if not exists auth.users(id uuid primary key, email text);

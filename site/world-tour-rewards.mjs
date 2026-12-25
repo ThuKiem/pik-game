@@ -1,6 +1,6 @@
 // World Tour · phần thưởng Mùa 1 (WT3, Issue #122). Hợp đồng do Codex xác nhận trên #122 ngày 19/12/2026.
 // Danh mục và mốc theo coordination/WORLD-TOUR-8.md mục 6–8, là CẤU HÌNH THỬ chờ Trung duyệt.
-// Không chạm DOM, không gọi mạng, không ghi ví Sao, không tăng chỉ số. Hình và cách mặc: do-tour.mjs nối theo id và slot. Ba món đội đầu cũ đổi thành vớ, băng tay, kính (24/12/2026), giữ mã để ai đã nhận không mất món.
+// Không chạm DOM, không gọi mạng, không ghi ví Sao. Chỉ số của tám món vô địch nằm ở chi-so-do.mjs. Hình và cách mặc: do-tour.mjs nối theo id và slot. Ba món đội đầu cũ đổi thành vớ, băng tay, kính (24/12/2026), giữ mã để ai đã nhận không mất món.
 // Chỉ nhận kết quả hợp lệ từ lõi WT1 (site/world-tour.mjs): lượt bỏ giải, mất kết nối hay tải lại giữa trận không cấp gì.
 
 import { SEASON } from './world-tour.mjs';
@@ -20,6 +20,9 @@ const byId = id => EV.find(e => e.id === id) || null;
 //   pairWinAllDbl / pairChampAllDbl: cùng một cặp (không kể thứ tự) thắng một trận / vô địch ở cả 3 giải đôi
 //   comeback (n): thắng n trận Tour khác nhau sau khi bị dẫn ≥ COMEBACK điểm
 export const COMEBACK = 5;
+// Mẫu của bộ vô địch, là đuôi mã của tám món. 'vo-dich': xanh đêm, viền vàng (Trung chọn 25/12/2026). 'muc': mực nước trên nền trắng, bộ dự phòng đã đủ hình,
+// đổi giá trị này là cả game chuyển sang; ai đã vô địch chặng nào vẫn có món của chặng đó vì quà tính lại theo danh hiệu.
+export const MAU_BO = 'vo-dich';
 const it = (id, name, kind, slot, condition, rarity = 'thuong') => ({ id, name, kind, slot, eventId: condition.eventId || null, condition, rarity });
 const ev = (type, eventId) => ({ type, eventId });
 
@@ -71,8 +74,17 @@ export const CATALOG = Object.freeze([
   it('ao-song-kiem', 'Bộ Song Kiếm', 'outfit', 'outfit', { type: 'pairChampAllDbl' }, 'huyen-thoai'),
   it('ao-tam-mien', 'Bộ Tám Miền', 'outfit', 'outfit', { type: 'playAll' }, 'hiem'),
   it('ao-legend', 'Bộ LEGEND', 'outfit', 'outfit', { type: 'champAll' }, 'huyen-thoai'),
+  // bộ vô địch: mỗi chặng một món mang hoa văn của nơi tổ chức, đủ tám chặng thành một bộ (Trung chốt 25/12/2026). Chỉ số và thưởng đủ bộ: chi-so-do.mjs
+  it('vo-' + MAU_BO, 'Vớ Sen Hồ Tây', 'accessory', 'socks', ev('champion', 'cipu-open'), 'hiem'),
+  it('mu-' + MAU_BO, 'Mũ Cầu Rồng', 'accessory', 'hat', ev('champion', 'park-series'), 'hiem'),
+  it('bang-' + MAU_BO, 'Băng tay Đèn Lồng', 'accessory', 'wrist', ev('champion', 'lantern-masters'), 'hiem'),
+  it('kinh-' + MAU_BO, 'Kính Bến Thành', 'accessory', 'glasses', ev('champion', 'arena-finals'), 'hiem'),
+  it('bong-' + MAU_BO, 'Bóng Hoa Lan', 'ball', 'ball', ev('champion', 'singapore-open'), 'hiem'),
+  it('giay-' + MAU_BO, 'Giày Phú Sĩ', 'shoes', 'shoes', ev('champion', 'tokyo-masters'), 'hiem'),
+  it('vot-' + MAU_BO, 'Vợt Tháp Eiffel', 'paddle', 'paddle', ev('champion', 'paris-invitational'), 'huyen-thoai'),
+  it('ao-' + MAU_BO, 'Bộ Nữ Thần Tự Do', 'outfit', 'outfit', ev('champion', 'world-finals'), 'huyen-thoai'),
 ].map(Object.freeze));
-export const SLOTS = Object.freeze(['outfit', 'paddle', 'frame', 'socks', 'glasses', 'wrist', 'bag']);
+export const SLOTS = Object.freeze(['outfit', 'paddle', 'frame', 'socks', 'glasses', 'wrist', 'bag', 'shoes', 'ball', 'hat']);
 const CAT = new Map(CATALOG.map(x => [x.id, x]));
 
 export const rewardsKey = owner => 'pik_wtr_v1:' + (owner && /^u:./.test(owner) ? owner : 'guest');

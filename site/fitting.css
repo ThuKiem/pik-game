@@ -374,9 +374,12 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker.sp-sub .lk-hero .wd-bar:has(.wd-tich){padding-left:6px}
 #locker .wd-bar button.wd-tich{flex:1 1 0;min-width:0;justify-content:flex-start;gap:10px;padding:0 10px;text-align:left}
 #locker .wd-tich i{box-sizing:border-box;flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid #9fb6d6;border-radius:7px;background:#0b1a33}
-#locker .wd-bar .wd-tich svg{display:none;width:16px;height:16px;stroke:#0d1c33;stroke-width:3.4}
+#locker :is(.wd-bar,.wd) .wd-tich svg{display:none;width:16px;height:16px;stroke:#0d1c33;stroke-width:3.4}
 #locker .wd-tich[aria-checked=true] i{border-color:#c5ff3e;background:#c5ff3e}
-#locker .wd-bar .wd-tich[aria-checked=true] svg{display:block}
+#locker :is(.wd-bar,.wd) .wd-tich[aria-checked=true] svg{display:block}
+#locker.sp-sub .wd button.wd-mu{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;margin:0 0 8px;padding:6px 12px;border:1px solid var(--nut-vien);border-radius:14px;background:var(--nut);color:#fff;text-align:left;font-family:"Be Vietnam Pro",sans-serif}
+#locker .wd .wd-mu span{min-width:0}
+#locker .wd .wd-mu svg{fill:none;stroke-linecap:round;stroke-linejoin:round}
 #locker .wd-bar .wd-tich span{display:block;min-width:0;max-height:42px;overflow:hidden}
 #locker .wd-tich b{display:block;font-size:14px;font-weight:800;line-height:1.15}
 #locker .wd-tich small{display:block;margin-top:1px;overflow:hidden;color:#b7cee8;font-size:11.5px;font-weight:600;line-height:1.24;text-overflow:ellipsis;white-space:nowrap}
