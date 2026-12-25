@@ -1,6 +1,6 @@
 # Giải đấu 2.0 · Đợt 3: giao diện Thiết kế 04, tạo nhanh Nhanh 11, vào từ link, sơ đồ theo vòng, bảng phụ hòa và tái đấu
 
-**Trạng thái:** Đang mở PR trên nhánh `antigravity/giai-dau-dot-3`, chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-3.sql` trên Supabase thật.  
+**Trạng thái:** Đang mở [PR #290](https://github.com/ThuKiem/pik-game/pull/290) (`PIK! v.290`) trên nhánh `antigravity/giai-dau-dot-3`, chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-3.sql` trên Supabase thật.  
 Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6 · Thiết kế đã duyệt: [README.md](giai-dau-2/README.md) ([PR #267](https://github.com/ThuKiem/pik-game/pull/267)).
 
 ## Người chơi thấy gì khác
@@ -45,4 +45,4 @@ Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6 ·
 
 | Ngày | Việc | Tiếp theo |
 |---|---|---|
-| 25/12/2026 | Dựng giao diện Thiết kế 04 vào `site/tour/` và `site/index.html`, thêm luật Nhanh 11, bảng phụ hòa 3+ người (`giai-nhom-dot-3.sql`), sẵn sàng phòng chờ, tái đấu và bài kiểm | Chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-3.sql` |
+| 25/12/2026 | Dựng giao diện Thiết kế 04 vào `site/tour/` và `site/index.html`, thêm luật Nhanh 11, bảng phụ hòa 3+ người (`giai-nhom-dot-3.sql`), sẵn sàng phòng chờ, tái đấu và mở [PR #290](https://github.com/ThuKiem/pik-game/pull/290) (`PIK! v.290`) | Chờ CI xanh, Trung duyệt gộp PR #290 và duyệt riêng chạy `supabase/giai-nhom-dot-3.sql` |
