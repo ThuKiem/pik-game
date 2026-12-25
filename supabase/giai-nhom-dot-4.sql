@@ -1,5 +1,5 @@
 -- PIK! · Giải nhóm, Đợt 4 (bản 2.1): thể thức Phân hạng đầy đủ 8 người (12 trận, 3 vòng) và hai chế độ thời gian giải (nhanh / tự do) (docs/giai-dau-2-dot-4.md).
--- CHƯA chạy trên Supabase thật: cần Trung đồng ý riêng cho tệp này.
+-- ĐÃ chạy trên Supabase thật ngày 25/12/2026, đối chiếu khớp cả 47 hàm gt_* và 7 bảng bật RLS.
 -- Chỉ cập nhật hàm gt_han (hỗ trợ cfg.che_do='tu_do'), gt_lich (thêm thể thức fmt='ph' 8 người 12 trận) và nâng gt_get lên sv: 4.
 -- Chạy lại được (idempotent). Tệp giai-nhom.sql đã gồm phần này.
 -- Quay lui: chạy lại supabase/test/giai-nhom-truoc-dot-4.sql.

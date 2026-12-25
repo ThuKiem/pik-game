@@ -1,6 +1,6 @@
 # Giải đấu 2.0 · Đợt 4 (Bản 2.1): Phân hạng đầy đủ, Lịch sử nhóm & Cúp truyền tay, Ảnh chia sẻ, Bảng tỷ số trực tiếp và Hai chế độ thời gian giải
 
-**Trạng thái:** Đang mở [PR #293](https://github.com/ThuKiem/pik-game/pull/293) (`PIK! v.293`) trên nhánh `antigravity/giai-dau-dot-4`, chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` trên Supabase thật.  
+**Trạng thái:** **Đã gộp ở [PR #293](https://github.com/ThuKiem/pik-game/pull/293) (`PIK! v.293`, commit `dfff937`) và đã chạy SQL trên máy chủ Supabase thật ngày 25/12/2026.**  
 Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6.
 
 ## Người chơi thấy gì khác
@@ -26,7 +26,7 @@ Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6.
   - Cập nhật `gt_han(p_cfg)` hỗ trợ `che_do = 'tu_do'` bên cạnh mặc định `'nhanh'` (giải cũ không đổi hạn).
   - Cập nhật `gt_lich(p_tour)` hỗ trợ `fmt = 'ph'` (8 người, 12 trận `p0-0..3`, `p1-0..3`, `p2-0..3`; chỉ chốt `champ` khi xong cả 4 trận Vòng 3).
   - Nâng `gt_get` lên `sv: 4`; thu hồi quyền hàm nội bộ `gt_han`, `gt_lich` khỏi `public, anon, authenticated`.
-  - **Chưa chạy SQL trên Supabase thật.** Quay lui: chạy lại `supabase/test/giai-nhom-truoc-dot-4.sql`.
+  - **Đã chạy SQL trên Supabase thật ngày 25/12/2026** (dự án `pik-game`, Postgres 17.12, migration `giai_nhom_dot_4`). Sau khi chạy: khớp đủ **47 hàm `gt_*`** (28 RPC công khai + 19 hàm nội bộ gồm `gt_han`, `gt_lich` đã `revoke` khỏi `public`/`anon`/`authenticated`), đủ **7 bảng `gt_*`** bật RLS; advisor bảo mật có 0 cảnh báo `search_path` cho các hàm `gt_*`; kiểm thử giao dịch tự hủy (`ROLLBACK`) dưới quyền `anon` xác nhận `gt_han` bị chặn, `sv: 4`, chế độ `tu_do` vs `nhanh`, giải Phân hạng đầy đủ 8 người 12 trận không đóng sớm trước khi xong cả 4 trận Vòng 3 và chốt đúng `champ = 0`, để lại 0 dòng dữ liệu thử. Quay lui: chạy lại `supabase/test/giai-nhom-truoc-dot-4.sql`.
 
 ## Kiểm thử
 
@@ -38,4 +38,5 @@ Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6.
 
 | Ngày | Việc | Tiếp theo |
 |---|---|---|
-| 25/12/2026 | Viết SQL Đợt 4 (`ph` 8 người & 2 chế độ nhanh/tự do), mô-đun lịch sử nhóm + cúp truyền tay + ảnh chia sẻ + bảng tỷ số trực tiếp, bài kiểm & mở [PR #293](https://github.com/ThuKiem/pik-game/pull/293) (`PIK! v.293`) | Chờ CI xanh, Trung duyệt gộp PR #293 và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` |
+| 25/12/2026 | Viết SQL Đợt 4 (`ph` 8 người & 2 chế độ nhanh/tự do), mô-đun lịch sử nhóm + cúp truyền tay + ảnh chia sẻ + bảng tỷ số trực tiếp, bài kiểm & mở [PR #293](https://github.com/ThuKiem/pik-game/pull/293) (`PIK! v.293`, 11/11 CI xanh) | Chờ Trung duyệt gộp PR #293 và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` |
+| 25/12/2026 | Trung duyệt gộp và chạy SQL: đã gộp PR #293 vào `main` (`dfff937`), đã chạy và đối chiếu `supabase/giai-nhom-dot-4.sql` trên Supabase Postgres 17 (47 hàm, 7 bảng RLS, kiểm thử giao dịch tự hủy đạt) | Hoàn tất Giải đấu 2.0 + 2.1 (Đợt 0–4). Tiếp theo: thử nghiệm thực địa trên điện thoại thật |
