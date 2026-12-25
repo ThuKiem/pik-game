@@ -521,6 +521,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
 <script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="fitting.css">
 <link rel="stylesheet" href="./su-nghiep.css">
+<link rel="stylesheet" href="./bo-suu-tap.css">
 </head>
 <body>
 <div class="stage" id="stage">
@@ -1066,6 +1067,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
    <div class="mrow" id="oMiss" hidden></div>
    <div class="dblst" id="oDbl" aria-label="Thống kê từng người trong đội" hidden></div>
    <div style="font-size:14px;line-height:1.45" id="oTip"></div>
+   <button id="snNew" hidden></button>
    <button id="snLine" hidden></button>
   </div>
   <button class="ybtn" id="bAgain">Đấu lại</button>
@@ -3005,7 +3007,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.px[data-c]');if
 document.addEventListener('scroll',e=>{const t=e.target;if(t.classList&&t.classList.contains('scr'))t.classList.toggle('sc',t.scrollTop>4)},true);
 const navVis=id=>{const e=$(id);return !!e&&!e.hidden};
 function navStep(){
- if($('snDialog').open){$('snDialog').close();return true}
+ if($('snDialog').open){$('snDialog').dispatchEvent(new Event('cancel'));return true}
  const sh=[...document.querySelectorAll('.lk-sheet')].pop();if(sh){sh.remove();return true}
  for(const[o,b]of[['how','bHowOk'],['settings','bSetOk'],['explain','bExOk'],['courtPick','cpX'],['dsheet','dsX'],['dsh','dshX'],['dres','drOther'],['hvres','hvBack'],['pause','bResume']])
   if(navVis(o)&&navVis(b)){$(b).click();return true}
@@ -6984,12 +6986,22 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
   final:S8.kind==='tour'?tourOf(T2.lvl)?.round===TOUR_ROUNDS.length-1:S8.kind==='wt'&&WTX.m?.roundName==='Chung kết'}));
  nghe('hit',(A,k,n,g,sp)=>{if(A===P)sn.hit(k,n,g?.g,sp);else sn.hopLe()});
  nghe('point',(w,why,actor)=>sn.point(w,why,score,B.lastA===P,actor===P,B.hits));
- nghe('over',w=>{const p=sn.over(w,score,stats,rallyMax);if(!autoP)snUI.fin(p)});
+ nghe('over',w=>{const p=sn.over(w,score,stats,rallyMax);snUI.fin(p,autoP)});
  nghe('dailyDone',sn.ngay);
  nghe('hocvien',sn.docLai);nghe('hocvienCap',sn.docLai);
  addEventListener('pik:wt-ket-qua',e=>sn.wt(e.detail?.result));
  document.addEventListener('click',e=>{if(e.target.closest?.('.pa-random'))sn.toc()},true);
- const snUI=ganSuNghiep({api:sn,avatar:()=>meAv(),name:()=>myName(),go:k=>{
+ const snUI=ganSuNghiep({api:sn,courts:COURTS_INFO,di:(k,id)=>{
+  if(!$('over').hidden)toHome();
+  if(k==='cup'){const [loai,lv]=id.split('-');T2.dbl=loai==='doi';T2.lvl=lv;show('tour');return}
+  if(k==='kyNang'){show('prac');openKhoa(id.slice(5));return}
+  if(k==='dauSan'){prefs.court=id.slice(4);courtUI();SG.them(prefs.court)}
+  if(k==='doiHinh')Object.assign(pick,resolveRosterAfterMeChange(pick,id.split('-')[0],Object.keys(CH),!!prefs.dbl));
+  if(id==='bo-doi')prefs.dbl=true;
+  if(['nhip-vang','giao-diem'].includes(id)&&diff==='easy')diff='mid';
+  if(id==='da-phong-cach'){S8.tab='loi';lkBack='home';show('locker');return}
+  show('setup')
+ },avatar:()=>meAv(),name:()=>myName(),go:k=>{
   if(!$('over').hidden)toHome();
   if(['easy','mid','hard','cup'].includes(k)){if(k!=='cup')T2.lvl=k;show('tour');return}
   if(['wt','hn','chang','vn','quocTe','finalPro'].includes(k)){wtOpenUI();return}
