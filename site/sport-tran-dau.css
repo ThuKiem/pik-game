@@ -1154,7 +1154,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb .serve-turn b::before{width:calc(24 * var(--unit));height:calc(24 * var(--unit))}
  /* --lech kéo thanh theo cạnh vát, để mép trái nằm trên một đường thẳng với mép cánh. Thanh luôn kết thúc ở 26 * --unit. */
  #hud.sb #meter.meter{
-  --cao:max(9px,calc(16 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
+  --cao:max(4.5px,calc(8 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
   --lech:calc((var(--canh) / 2 + 26 * var(--unit) - var(--cao) / 2) * -.1763);
   grid-area:1/1/2/2;left:var(--lech);width:56%;box-sizing:border-box;
   top:calc(100% + 26 * var(--unit) - var(--cao));height:var(--cao);
