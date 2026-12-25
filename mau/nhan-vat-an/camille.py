@@ -44,7 +44,7 @@ def vai_net():
     """Cho scripts/tu-do/dung-bo-do.py: độ phủ áo, váy, cổ đứng (0..1) và bóng vải (1 là chỗ sáng thường), cỡ ảnh xuất."""
     a, al, k = goc(); vai, X, Y = vung(a, al, k); ao = vai & (Y < np.interp(X, *np.array(CAP).T)); co = ao & (Y < 206) & (X > 268) & (X < 336)
     m = cv2.bilateralFilter(a, 7, 16, 2.2); L = m @ np.float32([.3, .59, .11]); nen = np.percentile(L[vai], 62)
-    s = np.interp(L / nen, [0, .24, .42, .55, .67, .80, 1, 1.12, 1.4], [.05, .10, .32, .68, .79, .89, 1, 1.05, 1.10]).astype(np.float32); s = np.where(vai, s, 1)
+    s = np.interp(L / nen, [0, .24, .42, .55, .67, .80, 1, 1.12, 1.4], [.05, .10, .32, .68, .79, .89, 1, 1.05, 1.10]).astype(np.float32); loi = cv2.erode(vai.astype(np.uint8), e(3)) > 0; _, lab = cv2.distanceTransformWithLabels((~loi).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(loi); bang = np.zeros(lab.max() + 1, np.float32); bang[lab[ys, xs]] = s[ys, xs]; s = np.where(loi, s, bang[lab])  # ngoài mép vải: lấy bóng của điểm vải gần nhất, để thu nhỏ không lẫn nền sáng vào nét viền
     return thu(ao), thu(vai & ~ao), thu(co), thu(s), nen
 
 

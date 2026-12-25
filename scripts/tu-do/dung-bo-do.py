@@ -294,7 +294,10 @@ def in_tranh(A, ma, neo_=.5, sang=1.0, hep=.82, ben=0, giu=0.):
     y = d['co'] + neo_ * (cao - dung) + Av * dung - d['vong'] * np.clip(ua, -1.1, 1.1) ** 2 * np.clip(Av, 0, 1); l, r = M.noi_moc(d['L'], y), M.noi_moc(d['R'], y); x = (l + r) / 2 + np.clip(ua, -1.15, 1.15) * (r - l) / 2 * .965
     o = M.lay_vai(ma, 'ao', x, y, z / S)
     for t, (tx, ty) in zip(A.tay, d['tay']):
-        if t.any(): ys, xs = np.where(t & A.ao3); o = np.where(t[..., None], M.lay_vai(ma, 'ao', tx + (A.X - A.X[0, xs].mean()) * z * .97, ty + (A.Y - A.Y[ys, 0].mean()) * z * .97, z / S), o)
+        if t.any():
+            ys, xs = np.where(t & A.ao3); ta = M.lay_vai(ma, 'ao', tx + (A.X - A.X[0, xs].mean()) * z * .97, ty + (A.Y - A.Y[ys, 0].mean()) * z * .97, z / S)
+            if A.k in TI: ta = np.broadcast_to(np.median(ta[t & A.ao3], 0), ta.shape)  # tay áo rất ngắn: lấy màu trơn, bỏ đường may của tranh mẫu
+            o = np.where(t[..., None], ta, o)
     v = np.clip(Avq, -.05, 1.05); yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(Auq, -1.1, 1.1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq); xq = (l + r) / 2 + np.clip(Auq, -1.1, 1.1) * (r - l) / 2 * .965
     return o * sang, M.lay_vai(ma, 'quan', xq, yq, z / S) * sang
 
