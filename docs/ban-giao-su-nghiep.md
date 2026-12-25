@@ -1,6 +1,6 @@
 # PIK! · Bàn giao Sự nghiệp và Bộ sưu tập (Thành tựu)
 
-**Trạng thái ngày 25/12/2026: có kế hoạch và bản mẫu, chưa có dòng mã nào.** Trung giao Codex làm tiếp phần này.
+**Trạng thái ngày 25/12/2026: đã lập trình Đợt 1 trên nhánh riêng, chờ Trung nhắn “gộp” cho [PR #284](https://github.com/ThuKiem/pik-game/pull/284).** Trung giao Codex làm tiếp phần này.
 
 Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f7873f3`. Nhánh chỉ thêm tài liệu, không đổi game, chưa mở PR.
 
@@ -12,10 +12,10 @@ Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f78
 | --- | --- |
 | Kế hoạch | Trung đã đồng ý ngày 25/12/2026, gồm cả bộ gây cười |
 | Bản mẫu giao diện và hình | Đã dựng 16 khung. **Trung muốn duyệt trước, chưa thấy lời duyệt nào** |
-| Mã, nhánh, PR, SQL | Chưa có. Đã tìm trong mọi nhánh, 273 PR và các issue |
+| Đợt 1 · Đếm ngầm | `codex/su-nghiep-dot-1`, PR #284 vào main, chưa gộp. Không SQL, không dùng Supabase thật |
 | Kiểm thử của `main` ở `f7873f3` | 318 bài trong `kiem-game.yml`: 316 đạt, 2 bài ghi `todo`, không bài nào hỏng |
 
-Việc làm được ngay là **Đợt 1**, vì người chơi chưa thấy gì. Đợt 2 trở đi chờ Trung duyệt bản mẫu.
+Đợt 1 giữ nguyên giao diện, chỉ đổi số phiên bản theo CI. Đợt 2 trở đi chờ Trung duyệt bản mẫu.
 
 ## Còn chờ Trung
 
@@ -173,7 +173,7 @@ Xem lại danh sách PR trước khi bắt đầu; dưới đây là lúc 8 gi�
 
 ## Quy tắc làm việc
 
-- Chỉ gộp khi Trung nhắn “gộp” hoặc “duyệt” cho đúng PR đó. Không đẩy thẳng vào `main`, không đẩy ép.
+- Riêng PR #284 chỉ gộp khi Trung nhắn “gộp”. Không đẩy thẳng vào `main`, không đẩy ép.
 - Không đụng bản đang chạy, không ghi vào Supabase thật. Kế hoạch này không cần SQL; nếu thấy cần thì dừng và hỏi.
 - `#appVer` là `PIK! v.N` với N là số PR; CI kiểm việc này.
 - Mỗi đợt kiểm thử hay mô phỏng tối đa 30 phút. Không dùng tài khoản thật.
@@ -197,3 +197,11 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 | Ngày | Ai | Commit | Đã làm | Kiểm thử | Việc kế tiếp |
 | --- | --- | --- | --- | --- | --- |
 | 25/12/2026 | Claude | commit đầu của nhánh bàn giao | Kiểm tra hiện trạng, chép kế hoạch, chuyển 16 khung mẫu và 74 hình vào repo, viết bàn giao. Không đổi mã game | 318 bài của `kiem-game.yml` trên `main`: 316 đạt, 2 `todo`. 16 trang mẫu mở được bằng Chromium, đủ hình, không lỗi | Codex làm Đợt 1; Trung trả lời năm câu hỏi |
+| 25/12/2026 | Codex | `4142025`, `24bbdbd` · [#284](https://github.com/ThuKiem/pik-game/pull/284) | Đợt 1 trên `codex/su-nghiep-dot-1`, từ `a1241d2` đã nhập main `046b217`. Đếm ngầm, đọc dữ liệu cũ, gộp theo máy và tài khoản, cập nhật tài nguyên. Không đổi giao diện ngoài số v.284 | Lệnh kiem-game.yml gồm tài khoản giả, 366/367 đạt, 1 bỏ qua vì máy thiếu Python, 0 lỗi. Trước và sau đều đạt 13/13 bài game | Chờ Trung nhắn “gộp”. Chưa làm Đợt 2, chờ duyệt mẫu và chốt quà màu |
+
+### Ghi chú Đợt 1 · PR #284
+
+- Chrome cục bộ chặn mạng ngoài, so bản nền và bản có bộ đếm với cùng hạt giống. Tỉ số và pha dài nhất khớp ở Đấu máy (11–1, 35 chạm), Giải đấu (11–1, 18), World Tour Hà Nội gặp Minh (11–1, 66), xem máy (8–11, 19), phòng mô phỏng (11–0, 2). Với World Tour phải cố định nguồn ngẫu nhiên ngay từ khi tạo giải để gặp cùng đối thủ.
+- Học viện không ghi trận. Giải nhóm gặp máy và Xếp hạng thử bằng cờ chế độ cục bộ, không tạo kho sự nghiệp. Giải nhóm giữ cách cộng `pik_wins` cũ. Chưa kiểm kết nối hai thiết bị thật hay máy chủ thật.
+- Chỉ tính Tượng đài trong trận đơn vì không xác định được người bỏ bóng bên đôi. Chuỗi thua cùng đối thủ xét riêng từng máy. Ngày thử thách dùng một bit mỗi ngày để gộp hai máy không trùng. Bậc 7 khóa. Không cấp lại quà hay ghi Sao.
+- Số mới bắt đầu từ bản phát hành gồm thắng Giải đấu và phòng hai máy, phân loại cúp, thắng theo sân và nhân vật ngoài World Tour, đôi và đồng đội, lối chơi, pha dài nhất, Khoảnh khắc, Giời ơi, tổng ngày thử thách. Cúp cũ xếp đơn.
