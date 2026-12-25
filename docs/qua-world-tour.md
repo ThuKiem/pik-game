@@ -34,7 +34,7 @@
 ## Dựng lại hình
 
 1. `scripts/tu-do/do_tour.py` tự đo mép áo và váy trên `mau/world-tour/ao-*.webp`, nên thêm bộ mới chỉ cần một ảnh nhìn thẳng và một dòng trong bảng `TOUR` (`hoa_tiet_mua.py`).
-2. `python3 scripts/tu-do/dung-bo-do.py --bo=<mã>` dựng tranh chín nhân vật, `dung-do-mua.py` dựng vải cho trận, `dung-hinh-o.py mua` dựng hình món, `dung-do-deo.py` dựng băng tay, vớ, kính.
+2. `python3 scripts/tu-do/dung-bo-do.py --bo=<mã>` dựng tranh chín nhân vật, `dung-do-mua.py` dựng vải cho trận, `dung-hinh-o.py mua` dựng hình món (bộ trang phục có hình nam và nữ, nguồn ở `mau/trang-phuc`), `dung-do-deo.py` dựng băng tay, vớ, kính.
 3. Kiểm: `node --test src/do-tour.test.mjs`, `node scripts/tu-do/kiem-qua-tour.mjs <thư mục ảnh>`, rồi `node scripts/tai-nguyen.mjs`.
 
 ## Quay lui

@@ -1,7 +1,8 @@
 // Phần dùng chung của mọi thẻ trong Tủ đồ: thanh dưới nhân vật, hai ô lọc, thẻ món.
 // Bốn thẻ (Ngoại hình, Màu, Vật phẩm, Lối chơi) đều dựng từ đây để cùng một kiểu. Kiểu dáng nằm trong fitting.css.
 import { taoKichDup } from './kich-dup.mjs';
-import { paintItem } from './shop-art.mjs';
+import { paintItem, hinhMon } from './shop-art.mjs';
+export { hinhMon };
 export const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 export const btn = (text, onclick, cls) => { const b = mk('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
 export const stars = n => '★\u00a0' + Number(n).toLocaleString('vi-VN');
@@ -75,8 +76,8 @@ export function card({ f, id, cls, art, name, phu, thuong, state, onclick, thao 
   if (state != null) b.append(typeof state === 'string' ? mk('small', '', state) : state);
   return b;
 }
-export function itemArt(id) { const a = mk('span', 'wd-art'); paintItem(a, id); return a; }
-export const oArt = id => imgArt('items/o/' + id + '.webp'); // hình trong ô bên nhân vật
+export function itemArt(id, nguoi) { const a = mk('span', 'wd-art'); paintItem(a, id, nguoi); return a; }
+export const oArt = (id, nguoi) => imgArt(hinhMon(id, nguoi)); // hình trong ô bên nhân vật
 export function imgArt(src) { const a = mk('span', 'wd-art hinh'), i = mk('img'); i.src = src; i.alt = ''; i.draggable = false; a.append(i); return a; }
 
 // Hai hàng ô đồ hai bên nhân vật (Trung 23/12: giữ như cũ, theo ảnh và nền mới). Mỗi hàng bốn ô.

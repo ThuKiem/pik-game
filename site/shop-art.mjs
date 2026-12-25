@@ -3,13 +3,19 @@ import { catalog } from './shop-catalog.mjs';
 import { seasonCatalog, seasonGifts } from './do-mua.mjs';
 import { tourWear } from './do-tour.mjs';
 
-export function paintItem(e, id) {
-  Object.assign(e.style, { backgroundImage: 'url(' + new URL('./items/o/' + id + '.webp', import.meta.url).href + ')',
+// Bộ World Tour và sáu bộ theo mùa có hai hình: <mã>.webp là bản nam (áo, quần short), <mã>-nu.webp là bản nữ (áo, váy).
+// Chỗ hiện không gắn với nhân vật nào (Bộ sưu tập, Thẻ tay vợt) dùng bản nam. Thêm nhân vật nữ thì thêm mã vào nhanVatNu.
+export const nhanVatNu = new Set(['moon', 'lyn', 'ian', 'lan']);
+export const haiHinh = new Set([...tourWear.filter(i => i.group === 'Trang phục').map(i => i.id), 'bo-halloween', 'bo-mua-dong', 'bo-mua-he', 'bo-mua-xuan', 'bo-tet', 'bo-trung-thu']);
+/** Đường dẫn hình món. nguoi: mã nhân vật đang mặc hoặc đang thử, bỏ trống là bản nam. */
+export const hinhMon = (id, nguoi) => 'items/o/' + id + (nhanVatNu.has(nguoi) && haiHinh.has(id) ? '-nu' : '') + '.webp';
+export function paintItem(e, id, nguoi) {
+  Object.assign(e.style, { backgroundImage: 'url(' + new URL('./' + hinhMon(id, nguoi), import.meta.url).href + ')',
     backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundOrigin: 'content-box', boxSizing: 'border-box', padding: '4% 6%' });
 }
 const order = new Map(catalog.map((item, i) => [item.id, i])), mua = new Set([...seasonCatalog, ...seasonGifts, ...tourWear].map(i => i.id));
-export function paintArt(e, id) {
-  if (mua.has(id)) { paintItem(e, id); return true; }
+export function paintArt(e, id, nguoi) {
+  if (mua.has(id)) { paintItem(e, id, nguoi); return true; }
   const n = order.get(id) ?? -1;
   if (n < 0) return false;
   // Danh mục thử 69 món: hình nằm trong sáu bảng mon-<tab>.webp.
