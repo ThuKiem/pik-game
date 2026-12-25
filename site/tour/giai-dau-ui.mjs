@@ -151,7 +151,7 @@ export function buildCupHtml(ctx) {
     const bangHtml = `<table class="gd-bang"><thead><tr><th>#</th><th>${t.dbl ? 'Cặp đấu' : 'Tay vợt'}</th><th>T–B</th><th>HS</th></tr></thead><tbody>${st.map((o, i) => {
       const ch = slotChFn(t, o.s), isMe = !!t.slots[o.s]?.me, d = o.pf - o.pa;
       const av = gdAvHtml(ch, isMe ? meAvFn(ch) : avFn(ch));
-      return `<tr class="${isMe ? 'me' : ''} ${i === 1 ? 'cat' : ''}"><td>${played ? i + 1 : '–'}</td><td><div>${av}<b>${gdEsc(slotNameFn(t, o.s))}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
+      return `<tr class="${isMe ? 'gd-me' : ''} ${i === 1 ? 'cat' : ''}"><td>${played ? i + 1 : '–'}</td><td><div>${av}<b>${gdEsc(slotNameFn(t, o.s))}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
     }).join('')}</tbody></table>`;
 
     const rows = [];
@@ -251,7 +251,7 @@ function buildBracketMatchCard(T, m, me, avFn, opts = {}) {
   const row = (s, sc, win, lose) => {
     if (s == null) return `<p class="thua"><em>?</em><span>${gdEsc(opts.waitTxt || 'Chưa rõ')}</span><strong></strong></p>`;
     const p = pOf(s);
-    return `<p class="${s === me ? 'me' : ''} ${win ? 'thang' : lose ? 'thua' : ''}">${playerAvatar(T, p, me, avFn)}<span>${gdEsc(p.name)}</span><strong>${sc != null ? sc : ''}</strong></p>`;
+    return `<p class="${s === me ? 'gd-me' : ''} ${win ? 'thang' : lose ? 'thua' : ''}">${playerAvatar(T, p, me, avFn)}<span>${gdEsc(p.name)}</span><strong>${sc != null ? sc : ''}</strong></p>`;
   };
   let ft = '';
   if (r && r.by === 'forfeit') ft = `<span>Bỏ cuộc${r.ta != null ? ` · thực tế ${r.ta}–${r.tb}` : ''}</span>`;
@@ -271,9 +271,9 @@ function buildScoreboard(T, m, sa, sb, subTxt, me, avFn, opts = {}) {
   const pOf = s => (T.players || []).find(p => p.slot === s) || { slot: s, name: '?', ch: 'moon' };
   const pa = pOf(m.a), pb = pOf(m.b);
   return `<div class="gd-bs">
-    <div>${playerAvatar(T, pa, me, avFn)}<b class="${m.a === me ? 'me' : ''}">${gdEsc(pa.name)}${m.a === me ? ' (bạn)' : ''}</b>${opts.p ? `<small>${gdEsc(opts.p)}</small>` : ''}</div>
+    <div>${playerAvatar(T, pa, me, avFn)}<b class="${m.a === me ? 'gd-me' : ''}">${gdEsc(pa.name)}${m.a === me ? ' (bạn)' : ''}</b>${opts.p ? `<small>${gdEsc(opts.p)}</small>` : ''}</div>
     <div><span class="gd-diem"><span class="${sa < sb && !opts.dang ? 'kem' : ''}">${sa}</span><i>–</i><span class="${sb < sa && !opts.dang ? 'kem' : ''}">${sb}</span></span><small>${gdEsc(subTxt)}</small></div>
-    <div>${playerAvatar(T, pb, me, avFn)}<b class="${m.b === me ? 'me' : ''}">${gdEsc(pb.name)}${m.b === me ? ' (bạn)' : ''}</b>${opts.q ? `<small>${gdEsc(opts.q)}</small>` : ''}</div>
+    <div>${playerAvatar(T, pb, me, avFn)}<b class="${m.b === me ? 'gd-me' : ''}">${gdEsc(pb.name)}${m.b === me ? ' (bạn)' : ''}</b>${opts.q ? `<small>${gdEsc(opts.q)}</small>` : ''}</div>
   </div>`;
 }
 
@@ -281,7 +281,7 @@ function buildStandTable(T, table, me, avFn) {
   const pOf = s => (T.players || []).find(p => p.slot === s) || { slot: s, name: '?', ch: 'moon' };
   return `<table class="gd-bang"><thead><tr><th>#</th><th>Tay vợt</th><th>T–B</th><th>Hiệu số</th></tr></thead><tbody>${table.rows.map((o, i) => {
     const p = pOf(o.s), d = o.pf - o.pa;
-    return `<tr class="${o.s === me ? 'me' : ''} ${table.up && i + 1 === table.up ? 'cat' : ''}"><td>${i + 1}</td><td><div>${playerAvatar(T, p, me, avFn)}<b>${gdEsc(p.name)}${o.s === me ? ' (bạn)' : ''}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
+    return `<tr class="${o.s === me ? 'gd-me' : ''} ${table.up && i + 1 === table.up ? 'cat' : ''}"><td>${i + 1}</td><td><div>${playerAvatar(T, p, me, avFn)}<b>${gdEsc(p.name)}${o.s === me ? ' (bạn)' : ''}</b></div></td><td>${o.w}–${o.l}</td><td>${d > 0 ? '+' + d : d < 0 ? '−' + (-d) : 0}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
 
@@ -803,7 +803,7 @@ export function buildGroupHtml(ctx) {
           const p = pOf(s);
           const msP = M.all.filter(m => m.res && (m.a === s || m.b === s));
           const wP = msP.filter(m => (m.a === s) === (m.res.sa > m.res.sb)).length;
-          return `<tr class="${s === me ? 'me' : ''}"><td>#${idx + 1}</td><td><div>${playerAvatar(T, p, me, avFn)}<b>${gdEsc(p.name)}${s === me ? ' (bạn)' : ''}</b></div></td><td>${wP}–${msP.length - wP}</td></tr>`;
+          return `<tr class="${s === me ? 'gd-me' : ''}"><td>#${idx + 1}</td><td><div>${playerAvatar(T, p, me, avFn)}<b>${gdEsc(p.name)}${s === me ? ' (bạn)' : ''}</b></div></td><td>${wP}–${msP.length - wP}</td></tr>`;
         }).join('')}</tbody></table>`
       : '';
     const koStages = M.stages.filter(s => !s.grp && s.ms.length);
