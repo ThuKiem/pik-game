@@ -1247,7 +1247,7 @@ end $$;
 create or replace function public.gt_mo_lai(p_code text,p_key text,p_mkey text,p_kieu text) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
 declare t gt_tour; g int; m record; hn jsonb; mc gt_moc; vg gt_vang; o gt_bao;
-  co_trung_lap boolean; l1 jsonb; l2 jsonb; old_m gt_match; ph_moi int;
+  co_trung_lap boolean; l1 jsonb; l2 jsonb; old_by text; old_ph int; ph_moi int;
 begin
   select * into t from gt_tour where code=upper(p_code) for update;
   if not found or t.state<>'play' then raise exception 'giải không đang đánh'; end if;
@@ -1286,8 +1286,8 @@ begin
 
   if p_kieu='lai' then
     -- Hai bên cùng đồng ý mở lại trận đã bị xử vắng / bỏ cuộc (khi vòng sau chưa bắt đầu).
-    select * into old_m from gt_match where tour_id=t.id and mkey=p_mkey;
-    if not found or old_m.by<>'forfeit' then
+    select gm.by,gm.phien into old_by,old_ph from gt_match gm where gm.tour_id=t.id and gm.mkey=p_mkey;
+    if not found or old_by<>'forfeit' then
       raise exception 'chỉ hai bên cùng đồng ý mở lại trận bỏ cuộc hoặc xử vắng'; end if;
     insert into gt_vang(tour_id,mkey,a,b) values(t.id,p_mkey,m.a,m.b) on conflict(tour_id,mkey) do nothing;
     select * into vg from gt_vang where tour_id=t.id and mkey=p_mkey for update;
@@ -1309,7 +1309,7 @@ begin
       end if;
       update gt_vang set mo_a=false,mo_b=false,bao_slot=null,bao_kieu=null,bao_luc=null,han=null,updated_at=now()
        where tour_id=t.id and mkey=p_mkey;
-      perform gt_log(t.id,p_mkey,old_m.phien,g,'mo_lai',jsonb_build_object('kieu','dong_thuan_mo_lai_bo_cuoc'));
+      perform gt_log(t.id,p_mkey,old_ph,g,'mo_lai',jsonb_build_object('kieu','dong_thuan_mo_lai_bo_cuoc'));
       perform gt_tien(t.id);
     else
       update gt_tour set updated_at=now(),ver=ver+1 where id=t.id;

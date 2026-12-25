@@ -345,6 +345,7 @@ test('giải nhóm', { skip }, async t => {
     // Cả hai bấm sẵn sàng -> phát sinh nghĩa vụ, cần chờ đủ 10 phút (600s)
     await rpc('gt_vao_tran', s.code, s.nguoi[1].key, 'k0-1', 't1', true);
     await rpc('gt_vao_tran', s.code, s.nguoi[2].key, 'k0-1', 't2', true);
+    await psql(['-d', DB, '-c', `update gt_vang set a_tu=now() where tour_id=(select id from gt_tour where code='${s.code}')`]);
     await rpc('gt_here_v2', s.code, s.nguoi[1].key, 'k0-1', 't1');
     await luiBang(s, 'gt_vang', 'a_tu', 300); // mới 5 phút < 10 phút -> từ chối
     await assert.rejects(rpc('gt_vang_bao', s.code, s.nguoi[1].key, 'k0-1'), /10 phút/);
