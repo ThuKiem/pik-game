@@ -35,4 +35,6 @@ jobs:
         with:
           node-version: 22
       - name: Kiểm Giải nhóm trên cơ sở dữ liệu
-        run: node --test supabase/test/giai-nhom.test.mjs supabase/test/giai-nhom-mo-phong.test.mjs
+        run: node --test supabase/test/giai-nhom.test.mjs
+      - name: So lịch và nhà vô địch giữa trang web và máy chủ
+        run: node --test supabase/test/giai-nhom-mo-phong.test.mjs
