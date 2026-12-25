@@ -28,6 +28,12 @@ export const bac=[
  ['Nhà vô địch',{quocTe:3},{thang:300},{cap:5},{cup:6},{san:san.length},{ngay:30}],
  ['Huyền thoại',{finalPro:1},{thang:500},{tn:1},{bo:3},{theVang:3},{khoanhKhac:10}]
 ]
+// Các kỷ lục mới chỉ cần một giá trị lớn nhất, không lưu lịch sử trận.
+const kyLuc=['nhip-vang','tay-em','bua-ta','tuong-thep','giao-diem','tuyet-ky']
+export function tongBo(mo,nhom=Object.keys(bo)){
+ const ids=new Set(nhom.flatMap(k=>bo[k]))
+ return {co:[...ids].filter(id=>mo[id]).length,tong:ids.size}
+}
 const so=x=>Number.isSafeInteger(x)&&x>0?x:0
 const ids=new Set([...Object.values(bo).flat(),...nv.map(k=>'choi-'+k),...lo,...chang.map(e=>e.id),'wt','finalPro'])
 const dem=['them','doi','xem','trung','nem','sai',...nv.flatMap(k=>[k,'ban-'+k])]
@@ -40,6 +46,10 @@ export function gop(...ds){
   if(so(d.daXem))s.daXem=Math.max(s.daXem||0,Math.min(6,d.daXem))
   if(so(d.chonLuc)>so(s.chonLuc)){
    s.chonLuc=d.chonLuc;s.khung=so(d.khung)<=6?so(d.khung):0
+  }
+  for(const id of kyLuc)if(so(d.best?.[id])){
+   const best=s.best??={}
+   best[id]=Math.max(best[id]||0,d.best[id])
   }
   s.dai=Math.max(s.dai,so(d.dai))
   s.bac=Math.max(s.bac,Math.min(6,so(d.bac)))
@@ -71,9 +81,12 @@ export function tienDo(s,d={},t=Date.now()){
   moNeu('san-'+e.court,co(e.id)||so(v?.best)>=e.pts[1])
   moNeu('wt',so(v?.best)||co(e.id))
  }
+ const tienTrinh={...s.best,'duong-dai':s.dai}
+ for(const k of khoa)tienTrinh['khoa-'+k.id]=k.bai.filter(b=>hv.b[b.id]?.h>=3).length
  let thang=so(d.wins)+tong(s,'them'),nhanVat=0
  for(const k of nv){
   const m=wt.mas?.[k],w=so(m?.w),n=tong(s,k)+w
+  tienTrinh[k]=n
   thang+=w
   if(n)nhanVat++
   moNeu('wt',w||so(m?.m))
@@ -81,6 +94,8 @@ export function tienDo(s,d={},t=Date.now()){
   for(const x of nac)moNeu(k+'-'+x,n>=x)
  }
  const ban=nv.map(k=>tong(s,'ban-'+k))
+ tienTrinh['bo-doi']=Math.max(...ban)
+ tienTrinh['da-phong-cach']=lo.filter(co).length
  moNeu('bo-doi',Math.max(...ban)>=10)
  moNeu('thay-ban',ban.filter(Boolean).length>=8)
  moNeu('da-phong-cach',lo.every(co))
@@ -99,7 +114,7 @@ export function tienDo(s,d={},t=Date.now()){
   if(!dat(chinh)||phu.filter(dat).length<3)break
   s.bac++
  }
- return {...p,bac:s.bac,daXem:s.daXem||0,khung:s.khung<=s.bac?s.khung:0,
+ return {...p,mo:s.mo,tienTrinh,bac:s.bac,daXem:s.daXem||0,khung:s.khung<=s.bac?s.khung:0,
   changDaDat:chang.filter(e=>co(e.id)).map(e=>e.id)}
 }
 
@@ -116,8 +131,10 @@ export function tao({doc,ghi,chu,may,cu,gio=()=>new Date()}){
   const key='pik_sn_v1:'+owner,old=doc(key)
   if(old?.v>1)return
   const s=gop(old),d=cu(owner),now=gio(),t=now.getTime()
+  const truoc=fn&&{...s.mo}
   fn?.(s,now,t)
   const p=tienDo(s,d,t)
+  if(truoc)p.moi=Object.keys(s.mo).filter(id=>!truoc[id])
   if((old||Object.keys(s.mo).length||fn)&&JSON.stringify(old)!==JSON.stringify(s))ghi(key,s)
   return p
  }
@@ -181,6 +198,9 @@ export function tao({doc,ghi,chu,may,cu,gio=()=>new Date()}){
     yes('finalPro',x.kind==='wt'&&x.event==='world-finals'&&x.final&&x.diff==='pro')
    }
    if(x.kind==='mp')return
+   const best=s.best??={}
+   const diem=[mid?x.nhip:0,x.em,x.smash,x.volley,mid?x.ace:0,x.sp]
+   kyLuc.forEach((id,i)=>{if(diem[i])best[id]=Math.max(best[id]||0,diem[i])})
    s.dai=Math.max(s.dai,so(dai))
    add('tran')
    m.thua=win?0:m.ai===x.ai?m.thua+1:1;m.ai=x.ai
