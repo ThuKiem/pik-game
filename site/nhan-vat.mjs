@@ -27,7 +27,7 @@ export const TRAIT={
 // Ghi vào CH và TRAIT ở dạng không liệt kê: Object.keys/entries(CH) vẫn là chín người, nên màn chọn, Cúp, Luyện tập, Giải nhóm,
 // đấu mạng, hạt giống các giải đang dở không đổi. CH[mã] và TRAIT[mã] vẫn đọc được để dựng trận.
 // Dữ liệu từ ngoài (đã lưu, đấu mạng) phải hỏi chonDuoc(mã), không hỏi CH[mã]. Tệp nằm riêng ở site/an/, không tải trước.
-// Chỉ số: nhỉnh hơn chín người (docs/nhan-vat-an.md), cân lại khi ra mắt.
+// Chỉ số đặt cao hơn chín người; số đo và cân lại khi ra mắt: docs/nhan-vat-an.md.
 const themAn=(bang,them)=>{for(const k in them)Object.defineProperty(bang,k,{value:them[k],enumerable:false})};
 const camille={name:'Camille',age:'45 tuổi',h:1.80,an:1};
 themAn(CH,{
@@ -41,10 +41,10 @@ const chieu=k=>({sp:TRAIT[k].sp,spName:TRAIT[k].spName,spDesc:TRAIT[k].spDesc});
 const camilleT={reach:1.10,speed:1.05,power:1.02,win:1.3,bar:[86,70,68],...chieu('su'),note:'Bỏ nhỏ, đánh góc rất hiểm'};
 themAn(TRAIT,{
  serene:{reach:1.06,speed:1.08,power:1.02,win:1.25,vreflex:.78,bar:[80,82,68],...chieu('lyn'),note:'Bắt vô lê, chặn lưới rất nhanh'},
- ren:{reach:1.10,speed:1.12,power:1.02,win:1.4,bar:[82,86,64],...chieu('mrpick'),note:'Bền bỉ, gần như không tự hỏng'},
+ ren:{reach:1.13,speed:1.13,power:1.04,win:1.5,bar:[82,86,64],...chieu('mrpick'),note:'Bền bỉ, gần như không tự hỏng'},
  camille:camilleT,'camille-ck':camilleT,
- marcus:{reach:1.15,speed:1.01,power:1.14,win:1.1,bar:[94,62,94],...chieu('truu'),note:'Giao mạnh, đập uy lực'},
- luiza:{reach:1.07,speed:1.14,power:1.05,win:1.15,bar:[80,92,75],...chieu('ian'),note:'Chạy rất nhanh, phản công gắt'}});
+ marcus:{reach:1.17,speed:1.04,power:1.15,win:1.25,bar:[94,62,94],...chieu('truu'),note:'Giao mạnh, đập uy lực'},
+ luiza:{reach:1.11,speed:1.16,power:1.08,win:1.35,bar:[80,92,75],...chieu('ian'),note:'Chạy rất nhanh, phản công gắt'}});
 export const chonDuoc=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
 // nha: chặng World Tour là sân nhà. Không có nha: khách mời lưu động (Luiza, hiếm nhất). ck: mã mặc ở trận chung kết.
 export const AN={

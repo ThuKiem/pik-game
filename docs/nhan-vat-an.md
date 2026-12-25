@@ -31,11 +31,19 @@ Camille mặc đầm tím thạch anh, riêng trận chung kết mặc đầm m�
 
 ## Cân sức
 
-Bản đầu nhỉnh hơn chín người, đo bằng `scripts/mo-phong-nhan-vat.mjs` (Khó, luật Nhanh, đấu hai chiều với cả chín người):
+Chỉ số đặt cao hơn chín người. Đo bằng `scripts/mo-phong-nhan-vat.mjs` (Khó, luật Nhanh, đấu hai chiều với cả chín người, 25/12/2026):
 
-KET_QUA
+| Nhân vật | Tỉ lệ ăn điểm | Số trận | Bản game |
+|---|---|---|---|
+| Serene | 55% | 78 | trước #303 |
+| Camille | 52% | 36 | trước #303 |
+| Luiza | 50% | 66 | sau #304, 30 trận cuối với chỉ số hiện tại: 51% |
+| Ren | 50% | 72 | sau #304, 36 trận cuối với chỉ số hiện tại: 49% |
+| Marcus | 50% | 72 | sau #304, 36 trận cuối với chỉ số hiện tại: 48% |
 
-Mô phỏng ít trận nên mỗi số có sai số khoảng 2–3 điểm phần trăm. Cân lại khi ra mắt.
+- **Serene và Camille** nhỉnh hơn. **Ren, Marcus, Luiza** mới ngang chín người. Sai số mỗi số khoảng 2–3 điểm phần trăm; đợt đầu của Serene (42 trận) mới gặp bốn trong chín người.
+- Tăng tầm với, tốc độ, lực thêm một nấc cho ba người này không làm kết quả đổi: máy mất điểm chủ yếu do tỉ lệ lỗi của mức độ khó (`AIMISS`), không do chỉ số.
+- Muốn họ mạnh rõ hơn thì phải cho máy ít lỗi hơn khi đóng nhân vật ẩn. Việc đó thuộc phần độ khó máy, để lúc ra mắt.
 
 ## Khi ra mắt một người
 
