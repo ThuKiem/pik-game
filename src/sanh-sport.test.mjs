@@ -137,6 +137,16 @@ test('3. Hàng chơi chính & lưới 2x2: giữ tên chuẩn và dòng phụ ph
   assert.equal(mNoCup.tour.badge, false);
   assert.equal(mNoCup.daily.sub, '✓ Xong hôm nay');
   assert.equal(mNoCup.daily.done, true);
+
+  const mGroupWait = homeModesModel({
+    activeCup: { roundName: 'Tứ kết' },
+    groupAlert: { urgent: true, label: '● Chi đang chờ vào trận' },
+    dailyState: { done: false, prog: 0 },
+    dailyTask: { n: 1 },
+  });
+  assert.equal(mGroupWait.tour.sub, '● Chi đang chờ vào trận');
+  assert.equal(mGroupWait.tour.badge, true);
+  assert.equal(mGroupWait.tour.urgent, true);
 });
 
 test('4. Đổi nhân vật đủ 6 người và đọc đúng tên vợt đang trang bị', () => {
