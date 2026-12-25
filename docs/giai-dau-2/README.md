@@ -1,6 +1,6 @@
 # PIK! Giải đấu 2.0 · Bắt đầu tại đây
 
-> **Người tiếp quản đọc [BAN-GIAO.md](BAN-GIAO.md) trước.** Đợt 0 và Đợt 1 đã gộp, đã chạy SQL. Đợt 2 chưa có mã.
+> **Người tiếp quản đọc [BAN-GIAO.md](BAN-GIAO.md) trước.** Đợt 0, Đợt 1 và Đợt 2 đã gộp, đã chạy SQL. Tiếp theo là Đợt 3 (Thiết kế 04 vào game).
 
 **Thiết kế 04 · Trung đã duyệt gộp ngày 25/12/2026.** Giao diện này chưa vào game, sẽ làm ở Đợt 3.  
 [PR #267](https://github.com/ThuKiem/pik-game/pull/267) · [Kế hoạch đã duyệt](MASTER-PLAN.md)
@@ -140,4 +140,4 @@ Khung đã đo (px): 280×653, 300×640, 310×680, 311×630, 320×568, 360×740,
 | Đợt 0 · 25/12 | `claude/giai-dau-dot-0` · [PR #268](https://github.com/ThuKiem/pik-game/pull/268) | Sửa 7 lỗi có sẵn. Trung đã duyệt gộp PR #267 và #268, đã chạy `giai-nhom-dot-0.sql` trên máy chủ. Chi tiết: [Đợt 0](../giai-dau-2-dot-0.md) | Xong |
 | Đợt 1 · 25/12 | `claude/giai-dau-dot-1` · [PR #282](https://github.com/ThuKiem/pik-game/pull/282) | Hai máy cùng xác nhận kết quả, máy chủ tự tính lịch và nhà vô địch, sửa kết quả có lý do, cả nhóm thấy hình đại diện của nhau. So 27.000 giải mô phỏng giữa web và máy chủ, không lệch. Chi tiết: [Đợt 1](../giai-dau-2-dot-1.md) | Đã gộp và đã chạy SQL 25/12 |
 | Bàn giao · 25/12 | `claude/giai-dau-dot-2` · chỉ tài liệu | Trung giao Antigravity làm tiếp. [BAN-GIAO.md](BAN-GIAO.md) có trạng thái, quy tắc, đề xuất Đợt 2 và cách kiểm | Antigravity làm Đợt 2 trên chính nhánh này |
-| Đợt 2 · 25/12 | `claude/giai-dau-dot-2` · [PR #287](https://github.com/ThuKiem/pik-game/pull/287) | Khôi phục mốc điểm đơn/đôi/gặp máy, ẩn Chơi lại, bỏ cuộc lưu tỷ số thật, báo vắng có nghĩa vụ & chống ping-pong, chuyển quyền chủ giải 2 bước, phân xử thay có đối chiếu & nhật ký, chống 2 tab, báo lượt ưu tiên ở sảnh & danh sách giải. Chi tiết: [Đợt 2](../giai-dau-2-dot-2.md) | Chờ Trung duyệt gộp PR #287 và duyệt riêng chạy `supabase/giai-nhom-dot-2.sql` |
+| Đợt 2 · 25/12 | `claude/giai-dau-dot-2` · [PR #287](https://github.com/ThuKiem/pik-game/pull/287) | Khôi phục mốc điểm đơn/đôi/gặp máy, ẩn Chơi lại, bỏ cuộc lưu tỷ số thật, báo vắng có nghĩa vụ & chống ping-pong, chuyển quyền chủ giải 2 bước, phân xử thay có đối chiếu & nhật ký, chống 2 tab, báo lượt ưu tiên ở sảnh & danh sách giải. Chi tiết: [Đợt 2](../giai-dau-2-dot-2.md) | Đã gộp (v.287) và đã chạy SQL 25/12. Tiếp theo: Đợt 3 (`antigravity/giai-dau-dot-3`) |
