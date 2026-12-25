@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 83801550,
- "so_tep": 1077,
- "bam_ds": "e03a881a4010803d",
+ "byte": 83813238,
+ "so_tep": 1078,
+ "bam_ds": "2f2da7af2f6efe08",
  "tep": [
   ["am-thanh.mjs",26124,"3a1a28b3394f1b10"],
   ["ao-sang.mjs",3752,"0d6a7d83037e01aa"],
@@ -23,14 +23,15 @@
   ["do-tour.mjs",5667,"33497b53dc05a52e"],
   ["gia-trang-bi.mjs",1381,"fbf24b0eef63358a"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",778593,"be5358cd348b5e2e"],
+  ["./",780509,"96aa2cf7a6a37fb4"],
   ["kich-dup.mjs",1325,"6630b7e9ae90f27a"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2698,"d2ea3c39b768fdc6"],
   ["mu-3d.mjs",25564,"25c9f545cebba996"],
   ["neon-v2.mjs",24437,"c4cead416fcb91a0"],
   ["ngoai-tuyen.js",32503,"804337adc6ae1064"],
-  ["nhan-vat.mjs",3437,"7c39e1a37319190b"],
+  ["nhan-vat-an-ui.mjs",2327,"fd992b9aa20bfbbd"],
+  ["nhan-vat.mjs",6120,"9310a997bc0f5d9d"],
   ["nhat-ky.js",3444,"fe854497dc9e142e"],
   ["outfit.mjs",2237,"00a8df6e5ca33e86"],
   ["park-art.mjs",7007,"e5189200b2aaa091"],
@@ -53,9 +54,9 @@
   ["wardrobe.mjs",10704,"27f9e24e9b835f5b"],
   ["world-tour-app.mjs",1042,"79ac72a5e9648589"],
   ["world-tour-rewards.mjs",17197,"dd386b673c828c8b"],
-  ["world-tour-tran.mjs",2916,"ed5f770db8067fa7"],
+  ["world-tour-tran.mjs",3535,"e5cd33e53e402a5d"],
   ["world-tour-ui.mjs",17021,"9eb943f459256f5f"],
-  ["world-tour.mjs",21323,"4b33032d97533687"],
+  ["world-tour.mjs",25192,"dd186ebd7e610a38"],
   ["xoay-man.mjs",5308,"717afaa5d11b1bb2"],
   ["clips.json",429451,"363f72e972e5dfb1"],
   ["doi/calls.mjs",1082,"2c82503d42f0b8bd"],
@@ -999,7 +1000,7 @@
   ["sanh-sport.css",34772,"8915d7c591ffbe05"],
   ["sport-b.css",55902,"a18ab1961ddf1b85"],
   ["sport-man-con.css",42753,"d036c473f1014ecd"],
-  ["sport-tran-dau.css",49384,"66dfe105bf43c05c"],
+  ["sport-tran-dau.css",48052,"e0727f5406afda7e"],
   ["sport-trang-phu.css",6173,"3a7da27556a2cf8f"],
   ["sport-ui.css",23024,"42163f8718225808"],
   ["su-nghiep.css",8564,"054ee5046d639589"],
@@ -1080,6 +1081,6 @@
   ["tour/tranh/thu.webp",17810,"20342b02b1acff75"],
   ["tour/tranh/ve-rach.webp",28632,"72f8b6204954e98e"],
   ["tour/tranh/xuc-xac.webp",8096,"283b884ddfa9587f"],
-  ["world-tour-ui.css",44321,"7b6b6e3f52725471"]
+  ["world-tour-ui.css",45927,"76fb11fbe1bbe2dc"]
  ]
 }

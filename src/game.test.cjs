@@ -53,7 +53,7 @@ function section(start, end) {
 test('Giải cũ thiếu đồng đội vẫn giữ vòng và kết quả', () => {
   const saved = {dbl:true, groups:[], round:2};
   const ctx = {
-    tours:{dmid:saved}, T2:{dbl:true}, CH:{moon:{}, lyn:{}},
+    tours:{dmid:saved}, T2:{dbl:true}, CH:{moon:{}, lyn:{}}, chonDuoc:k=>['moon','lyn'].includes(k),
     pick:{me:'moon'}, saveTours(){}, tKey:()=>'dmid'
   };
   vm.runInNewContext(section('function tourOf(', 'const slotName'), ctx);

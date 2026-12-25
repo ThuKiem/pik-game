@@ -250,7 +250,7 @@ body.arc .fantitle{bottom:calc(214px + var(--sb))}
 .ttl{font:800 24px "Baloo 2"}
 .lbl{font-size:13px;font-weight:700;color:var(--mut)}
 .me{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px 0 4px;border-radius:999px;font-size:15px}
-.av{border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--ink);background:#fff;display:block;flex:none}.av[src^="av/"]{object-position:center;border:0;background:none}
+.av{border-radius:50%;object-fit:cover;object-position:50% 8%;border:2px solid var(--ink);background:#fff;display:block;flex:none}.av:is([src^="av/"],[src^="an/av/"]){object-position:center;border:0;background:none}
 .logo{text-align:center;font:800 76px/.9 "Baloo 2";letter-spacing:-1px;margin-top:4px}
 .logo+div{text-align:center;font-size:14px;font-weight:600;margin-top:-8px}
 .big{align-self:center;width:176px;height:176px;border-radius:50%;border:4px solid var(--ink);overflow:hidden;background:#fff}
@@ -1110,7 +1110,7 @@ import {gan as ganSuNghiep} from './su-nghiep-ui.mjs';
 import {guiThe,nhanThe,anhKhung} from './the-tay-vot.mjs';
 import * as SN from './su-nghiep.mjs';
 import * as HVL from './hoc-vien.mjs';
-import {CH,TRAIT} from './nhan-vat.mjs';
+import {CH,TRAIT,AN,chonDuoc} from './nhan-vat.mjs';
 import {taoAmThanh} from './am-thanh.mjs';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -2818,10 +2818,10 @@ const loiGhi=(ma,e)=>{window.PIK_LOI&&window.PIK_LOI.ghi(ma,e)}; // nhật ký l
 const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',sanhDo:false,phim:true,ring:true,xoay:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 const hienSanh=slot=>prefs.sanhPhuKien?.[slot]??!!prefs.sanhDo;
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){loiGhi('ghi-pik3d',e)}}
-let pick={me:CH[prefs.me]?prefs.me:'moon',ai:CH[prefs.ai]?prefs.ai:'truu',mate:prefs.mate,ai2:prefs.ai2};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
+let pick={me:chonDuoc(prefs.me)?prefs.me:'moon',ai:chonDuoc(prefs.ai)?prefs.ai:'truu',mate:prefs.mate,ai2:prefs.ai2};if(pick.ai===pick.me)pick.ai=Object.keys(CH).find(x=>x!==pick.me);
 diff=DIFF[prefs.diff]&&(prefs.diff!=='pro'||proOpen())?prefs.diff:prefs.diff==='pro'?'hard':'mid';rules=RULES[prefs.rules]?prefs.rules:'std';
 let paused=false;
-const IMG=k=>'cards/'+k+'.jpg',AV=k=>'av/'+k+'.png',SCR=['home','pick','setup','prac','khoa','sotay'];
+const nhaTranh=k=>CH[k]?.an?'an/':'',IMG=k=>nhaTranh(k)+'cards/'+k+'.jpg',AV=k=>nhaTranh(k)+'av/'+k+'.png',SCR=['home','pick','setup','prac','khoa','sotay'];
 const avatarCode=()=>window.PikAvatar?.decode(prefs.avatar)?prefs.avatar:undefined;
 const avatarSrc=(ch,code)=>window.PikAvatar?.image(code,AV(ch))||AV(ch);
 // Hình của chính người chơi ở mọi màn: đã đăng nhập và có hình đại diện thì là hình đó, còn lại (khách, chưa tạo) là nhân vật đang chọn (Trung 25/12).
@@ -3084,6 +3084,7 @@ function navStep(){
   if(navVis(o)&&navVis(b)){$(b).click();return true}
  if(navVis('over')){if(typeof MPX!=='undefined'&&MPX.on)return true;
   const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}return true}
+ if(navVis('anGT')){$('anGT').querySelector('.wt-back')?.click();return true}
  if(navVis('wtScreen')){const b=$('wtScreen').querySelector('.wt-back');if(b)b.click();return true} // World Tour nằm đè lên sảnh: lùi từng bước trong màn Tour, không thoát game
  const cur=SCR.find(navVis);
  if(state!=='menu'&&!cur){if(!paused){if(inMatch())pauseGame();else{paused=true;resetIN();$('pause').hidden=false}}return true}
@@ -3105,7 +3106,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&inMatch()&
 // ---------- âm thanh theo màn, theo sân ----------
 const AM_MAN={home:'sanh',pick:'chuanBi',setup:'chuanBi',prac:'hocVien',khoa:'hocVien',sotay:'hocVien',shopPreview:'cuaHang',rewardsPreview:'cuaHang'};
 function amMan(){if(state!=='menu')return'tran';const mo=id=>{const e=$(id);return!!e&&!e.hidden};
- if(mo('shopPreview')||mo('rewardsPreview')||mo('locker'))return'cuaHang';if(mo('wtScreen'))return'duLich';return AM_MAN[NAV.cur]||'sanh'}
+ if(mo('shopPreview')||mo('rewardsPreview')||mo('locker'))return'cuaHang';if(mo('wtScreen')||mo('anGT'))return'duLich';return AM_MAN[NAV.cur]||'sanh'}
 let amSan=null;
 function amNhip(){if(!AM||AC.state!=='running')return;acKet=0;const m=amMan();if(m!=='tran')amSan=null;else if(amSan!==venue){amSan=venue;AM.vaoSan(venue)}
  AM.vaoMan(m);AM.nho(paused||state==='over')}
@@ -3483,7 +3484,7 @@ document.addEventListener('visibilitychange',danhThuc);
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();gio=0;clearInterval(mat);mat=setInterval(xem,1000);window.PIK_LOI?.ghi('mat-3d','webglcontextlost')});
  c.addEventListener('webglcontextrestored',()=>{clearInterval(mat);mat=0;if(PIK_BAO.dang()==='ngat')PIK_BAO.an();danhThuc()})}
 function canVe(){
- if(state==='menu'){const wt=$('wtScreen');return !(SCR.some(id=>!$(id).hidden)||(wt&&!wt.hidden))}
+ if(state==='menu'){const wt=$('wtScreen');return !(SCR.some(id=>!$(id).hidden)||(wt&&!wt.hidden)||$('anGT')?.hidden===false)}
  if(!paused||duoActive||MPX.on||SVX.on)return true;
  const m=cam.matrixWorld.elements,k=venue+m[12].toFixed(3)+m[13].toFixed(3)+m[14].toFixed(3)+cam.fov.toFixed(2)+R.domElement.width;
  if(k!==VE.cam){VE.cam=k;danhThuc()}
@@ -4115,7 +4116,7 @@ function newTour(lvl,dbl2=T2.dbl){if(dbl2)return newTourD(lvl);
  }
  return{lvl,size:16,groups:true,slots,round:0,retry:1,gres:[],ko:[],res:[[],[],[]],state:'play',made:Date.now()};
 }
-function newTourD(lvl){const t=newTour(lvl,false),all=Object.keys(CH),n2=shuffle(BOTNAMES2.slice());if(!pick.mate||!CH[pick.mate]||pick.mate===pick.me)pick.mate=all.find(k=>k!==pick.me);
+function newTourD(lvl){const t=newTour(lvl,false),all=Object.keys(CH),n2=shuffle(BOTNAMES2.slice());if(!pick.mate||!chonDuoc(pick.mate)||pick.mate===pick.me)pick.mate=all.find(k=>k!==pick.me);
  t.dbl=true;t.mate=pick.mate;t.slots.forEach((s,i)=>{if(s.me)return;const free=all.filter(k=>k!==s.ch&&(i>=4||(k!==pick.me&&k!==pick.mate)));s.name2=n2[i-1];s.ch2=free[rnd(free.length)];
   if(i<4&&(s.ch===pick.me||s.ch===pick.mate)){const f=all.filter(k=>k!==pick.me&&k!==pick.mate&&k!==s.ch2);s.ch=f[rnd(f.length)]}});return t}
 function tourOf(lvl){const k=tKey(lvl,T2.dbl);if(!tours[k]||!tours[k].groups)tours[k]=newTour(lvl),saveTours();const t=tours[k];
@@ -4243,7 +4244,7 @@ const WTX={on:false,pending:false,m:null,saved:null,br:null,own:null,back:null,u
 const wtOwner=()=>typeof ACC!=='undefined'&&ACC.s&&ACC.s.uid?'u:'+ACC.s.uid:'guest';
 let wtLib=null;
 async function wtBridge(){wtLib=wtLib||await import('./world-tour-tran.mjs');const o=wtOwner();
- if(!WTX.br||WTX.own!==o){WTX.br=wtLib.createTourMatch({storage:store,owner:o,chars:Object.keys(CH)});WTX.own=o;DA.co=null;try{WTX.br.reconcile()}catch(e){loiGhi('wt-doi-chieu',e)}}
+ if(!WTX.br||WTX.own!==o){WTX.br=wtLib.createTourMatch({storage:store,owner:o,chars:Object.keys(CH),an:AN,tenAn:k=>CH[k].name});WTX.own=o;DA.co=null;try{WTX.br.reconcile()}catch(e){loiGhi('wt-doi-chieu',e)}}
  wtQua();return WTX.br}
 // Quà World Tour đang có, đúng tài khoản đang mở: Tủ đồ và trận đấu hỏi ở đây (do-tour.mjs)
 function wtQua(ch=pick.me){if(!WTX.br||WTX.own!==wtOwner())return null;const q=WTX.br.rewards.wtGetRewards(ch);WTX.soQua=q.ownedIds.length;WTX.co=new Set(q.ownedIds);if(DA.mo)votVao(q);return q}
@@ -4257,8 +4258,23 @@ setTimeout(wtRefresh,0);
 function wtOff(){if(!WTX.on&&!WTX.pending&&!WTX.saved)return;WTX.on=false;WTX.pending=false;$('tourTag').hidden=true;
  for(const k of Object.keys(DIFF0))Object.assign(DIFF[k],DIFF0[k]);
  if(WTX.saved){Object.assign(pick,WTX.saved.pick);diff=WTX.saved.diff;rules=WTX.saved.rules;WTX.saved=null}}
+// Nhân vật ẩn (docs/nhan-vat-an.md): tải mô hình trước, được thì hiện màn giới thiệu; mất mạng thì đánh với đối thủ thường của ô đó.
+// Trả false khi người chơi bấm Quay lại ở màn giới thiệu: trận vẫn chờ, mở lại gặp đúng người đó.
+async function wtAn(m,br){
+ $('loading').hidden=false;$('loading').textContent='Đang tải…';
+ let ui=null;try{ui=(await Promise.race([Promise.all([import('./nhan-vat-an-ui.mjs'),loadCharacter(m.opp.ch),wtCss(),new Promise((r,j)=>{const i=new Image();i.onload=r;i.onerror=j;i.src='an/full/'+m.opp.ch+'.webp'})]),new Promise((_,j)=>setTimeout(()=>j(Error('chậm')),20000))]))[0]}catch(e){console.warn('nhan-vat-an',e)}
+ $('loading').hidden=true;
+ if(MPX.on)return false;
+ if(!ui){wtLib.thayAn(m);return true}
+ let el=$('anGT');if(!el){el=document.createElement('div');el.id='anGT';el.hidden=true;document.body.append(el)}
+ const S=br.tour.wtGetSummary(),T=TRAIT[m.opp.ch],vao=await ui.gioiThieu(el,{m,ten:CH[m.opp.ch].name,note:T.note,chieu:T.spName,giai:S.events.find(e=>e.id===m.eventId).name,gap:S.an[m.opp.an]});
+ if(!vao){$('over').hidden=true;toHome();wtOpenUI()}
+ return vao}
+function wtCss(){let l=document.querySelector('link[href="world-tour-ui.css"]');if(l)return l.sheet?null:new Promise(r=>{l.onload=l.onerror=r});
+ return new Promise(r=>{l=document.createElement('link');l.rel='stylesheet';l.href='world-tour-ui.css';l.onload=l.onerror=r;document.head.append(l)})}
 async function wtPlay(id){
  if(MPX.on)return null;const br=await wtBridge(),m=br.begin(id);if(!m)return null;
+ if(m.opp&&m.opp.an&&!await wtAn(m,br))return null;
  restoreFromTour(); // rời Cúp nếu đang ở chế độ giải
  if(!WTX.saved)WTX.saved={pick:{me:pick.me,mate:pick.mate,ai:pick.ai,ai2:pick.ai2},diff,rules};
  Object.assign(pick,wtLib.tourPick(m,Object.keys(CH)));diff=m.diff;rules='std';
@@ -4268,7 +4284,7 @@ onHook('start',()=>{
  const again=WTX.on&&!WTX.pending; // Chơi lại khi tạm dừng: vẫn là trận Tour đó
  WTX.on=WTX.pending||again;WTX.pending=false;
  if(!WTX.on){wtOff();return}
- const m=WTX.m;WTX.br.restart();
+ const m=WTX.m;WTX.br.restart();if(m.opp&&m.opp.an)WTX.br.gapAn();
  TARGET=m.to;Object.assign(DIFF[diff],wtLib.tourDiff(DIFF0[diff],m.ramp));
  $('nA').textContent=m.opp?m.opp.name+(m.dbl?' & '+m.opp.name2:''):CH[pick.ai].name;
  const tg=$('tourTag');tg.hidden=false;tg.textContent='World Tour · '+m.roundName+' · chạm '+m.to;
@@ -4287,6 +4303,7 @@ onHook('over',w=>{
  let tx=(r.pointsGained>0?'+<b>'+r.pointsGained+'</b> điểm Tour · ':'')+'Tổng '+r.points+' điểm';
  if(r.mastery&&r.mastery.levelUp)tx+='<br>'+esc(CH[r.mastery.char]?CH[r.mastery.char].name:'')+' lên cấp thông thạo '+r.mastery.level;
  if(out.newNames.length)tx+='<br>Quà mới: <b>'+out.newNames.map(esc).join(', ')+'</b><span class="wt-qua" role="button" tabindex="0" aria-label="Xem quà trong Tủ đồ">'+out.newIds.slice(0,4).map(id=>'<img alt="" src="'+esc(TD.hinhMon(id,pick.me))+'">').join('')+'<em>'+(out.newIds.length>4?'+'+(out.newIds.length-4)+' · ':'')+'Tủ đồ ›</em></span>';
+ if(m&&m.opp&&m.opp.an){const g=WTX.br.tour.wtGetSummary().an[m.opp.an];if(g)tx+='<br>'+esc(CH[m.opp.ch].name)+': đã gặp '+g.gap+' lần · thắng '+g.thang}
  if(!out.saveOk)tx+='<br>Máy hết chỗ lưu: kết quả giữ trong lần chơi này.';
  box.insertAdjacentHTML('beforeend','<div class="trw">'+tx+'</div>');
  if(r.status==='tiep')btn('Vòng tiếp: '+r.next.roundName,'ybtn',()=>wtPlay(r.eventId));
@@ -4311,7 +4328,7 @@ function wtHide(){if(wtUiClose){try{wtUiClose()}catch(_){}wtUiClose=null}const e
 async function wtOpenUI(r){
  if(MPX.on)return;const br=await wtBridge();
  if(!wtUiLib){const[ui,app]=await Promise.all([import('./world-tour-ui.mjs'),import('./world-tour-app.mjs')]);wtUiLib={ui,app};
-  if(!document.querySelector('link[href="world-tour-ui.css"]')){const l=document.createElement('link');l.rel='stylesheet';l.href='world-tour-ui.css';document.head.append(l)}}
+  wtCss()}
  let el=$('wtScreen');if(!el){el=document.createElement('div');el.id='wtScreen';document.body.append(el)}
  wtHide();el.hidden=false;el.scrollTop=0;
  const sum=()=>wtUiLib.app.tourModel(br.tour.wtGetSummary());
@@ -4628,7 +4645,7 @@ SCR.push('mp');MP.tab='host';$('mpFoot').textContent=IN_CLAUDE?'Bản thử trê
 $('mpBack').onclick=async()=>{await mpLeave();MP.code='';MP.status='';goBack('home')};
 $('mpTabs').querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(MP.tab===b.dataset.k)return;await mpLeave();MP.code='';MP.status='';MP.tab=b.dataset.k;renderMp()});
 {const b=$('bMp0');b.id='bMp';b.disabled=false;if(!b.classList.contains('sp-card'))b.innerHTML='Tạo phòng chơi<small>Gửi mã, đánh với bạn</small>';b.onclick=()=>{MP.sig='';show('mp');renderMp()}}
-function mpWho(pr,me,role){const ch=CH[pr.ch]?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
+function mpWho(pr,me,role){const ch=chonDuoc(pr.ch)?pr.ch:'moon';const d=document.createElement('div');d.className='mpwho';
  d.innerHTML=`<img class="av" alt=""><b></b><span class="r"></span>`;d.querySelector('img').src=me&&GRP.cur?meAv(ch):avatarSrc(ch,GRP.cur?null:me?avatarCode():pr.avatar);
  d.querySelector('b').textContent=String(pr.name||'Người chơi').slice(0,14)+' · '+CH[ch].name+(me?' (bạn)':'');
  const r=d.querySelector('.r');r.textContent=role==='host'?'Chủ phòng':pr.ready?'✓ Sẵn sàng':'Chưa sẵn sàng';if(role!=='host'&&!pr.ready)r.className='r w';
@@ -5503,9 +5520,9 @@ function mpRoomInfo(add){if(!MP.room)return;
  if(MP.role==='guest'&&MP.ready)add('<div class="muted" style="text-align:center;font-size:13px">Chờ chủ phòng bấm Bắt đầu trận.</div>')}
 function mpGo(){const o=mpOther();if(!o||!o.presence.ready)return;
  if(!MP.room||!MP.room.send){MP.status='Trận 2 máy chỉ chạy trên trang web riêng (pik-game.pages.dev), chưa chạy trong bản thử trên claude.ai.';renderMp();return}
- const gc=CH[o.presence.ch]?o.presence.ch:Object.keys(CH).find(k=>k!==pick.me);
+ const gc=chonDuoc(o.presence.ch)?o.presence.ch:Object.keys(CH).find(k=>k!==pick.me);
  const moc=GRP.cur&&typeof gnMocCfg==='function'?gnMocCfg(GRP.cur):null;
- const dblCfg=moc&&moc.ct&&CH[moc.ct.hm]&&CH[moc.ct.gm]?{dbl:1,hm:moc.ct.hm,gm:moc.ct.gm}:mpDblCfg(gc);
+ const dblCfg=moc&&moc.ct&&chonDuoc(moc.ct.hm)&&chonDuoc(moc.ct.gm)?{dbl:1,hm:moc.ct.hm,gm:moc.ct.gm}:mpDblCfg(gc);
  const cfg={v:1,id:Math.random().toString(36).slice(2,8),diff,rules,venue:GRP.cur?GRP.cur.court:myCourt(),hc:pick.me,gc,...dblCfg,
   ha:GRP.cur?undefined:avatarCode(),ga:!GRP.cur&&window.PikAvatar?.decode(o.presence.avatar)?o.presence.avatar:undefined,
   hn:myName().slice(0,14),gn:String(o.presence.name||CH[gc].name).slice(0,14),...(moc?{moc}:{})};
@@ -5518,7 +5535,7 @@ DBLQ.push(()=>MPX.on?!!(MPX.cfg&&MPX.cfg.dbl):undefined);
 const MPORD=()=>dbl?[P,AI,P2,AI2]:[P,AI]; // thứ tự người trong ảnh trận (theo máy chủ phòng)
 async function mpBegin(cfg,host){
  if(!MPX.on)MPX.saved={ai:pick.ai,ai2:pick.ai2,mate:pick.mate,diff,rules};
- if(cfg.dbl&&CH[cfg.hm]&&CH[cfg.gm]){pick.mate=host?cfg.hm:cfg.gm;pick.ai2=host?cfg.gm:cfg.hm}
+ if(cfg.dbl&&chonDuoc(cfg.hm)&&chonDuoc(cfg.gm)){pick.mate=host?cfg.hm:cfg.gm;pick.ai2=host?cfg.gm:cfg.hm}
  Object.assign(MPX,{on:true,host,cfg,acked:false,lastGo:performance.now(),snaps:[],evq:[],evOut:[],gclk:null,pend:null,lastRx:performance.now(),lostT:0,gRel:null,gSent:-1,lastHits:-1,lastLast:-1,stPrev:'',ending:false,lastIn:'',buoc:cfg.moc?cfg.moc.buoc||0:0});
  Object.assign(MPX.RIN,{k:null,held:false,alt:false,aim:0,j:null,g:null});
  diff=cfg.diff;rules=cfg.rules;
@@ -5548,7 +5565,7 @@ function mpOnMsg(d){if(!d||typeof d!=='object')return;
   if(MPX.on&&d.id===MPX.cfg.id)MPX.receiveFx?.(d);
   return;
  }
- if(d.t==='go'&&MP.role==='guest'&&d.cfg&&CH[d.cfg.hc]&&CH[d.cfg.gc]){if(!(MPX.on&&MPX.cfg&&MPX.cfg.id===d.cfg.id))mpBegin(d.cfg,false);return}
+ if(d.t==='go'&&MP.role==='guest'&&d.cfg&&chonDuoc(d.cfg.hc)&&chonDuoc(d.cfg.gc)){if(!(MPX.on&&MPX.cfg&&MPX.cfg.id===d.cfg.id))mpBegin(d.cfg,false);return}
  if(!MPX.on)return;
  MPX.lastRx=performance.now();
  if(d.t==='bye'){mpEnd((MPX.names[1]||'Bạn')+' đã rời trận.');return}
@@ -6120,7 +6137,7 @@ async function gnRematchStart(oldCode){
   gnGo('tour',r.code,'rematch');
  }catch(e){gnErr(e)}
 }
-const gnAv=(p,me)=>{const ch=CH[p.ch]?p.ch:'moon';return p.slot===me?meAv(ch):avatarSrc(ch,p.av)}; // hình người chơi đã tạo, chưa có thì hình nhân vật
+const gnAv=(p,me)=>{const ch=chonDuoc(p.ch)?p.ch:'moon';return p.slot===me?meAv(ch):avatarSrc(ch,p.av)}; // hình người chơi đã tạo, chưa có thì hình nhân vật
 // gửi mã hình của mình lên giải để máy khác cùng thấy (Trung 25/12). Mỗi mã chỉ gửi một lần mỗi lần mở game.
 async function gnGuiAv(T){const me=gnMe(T);if(!T.sv||me<0)return;const av=meCode()||null,k=T.code+'|'+av;
  if((gnP(T,me).av||null)===av||GRP.daAv===k)return;GRP.daAv=k;
@@ -6327,7 +6344,7 @@ async function gnStart(T){if(GRP.busy)return;GRP.busy=true;
 
 // ---------- đánh trận ----------
 function gnApply(T){if(!GRP.saved)GRP.saved={ai:pick.ai,ai2:pick.ai2,mate:pick.mate,me:pick.me,diff,rules};diff=DIFF[T.cfg.diff]?T.cfg.diff:'mid';rules=T&&T.cfg&&T.cfg.rules==='fast'?'fast':'std'}
-function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;pick.ai2=s.ai2;pick.mate=s.mate;if(s.me&&CH[s.me])pick.me=s.me;diff=s.diff;rules=s.rules}
+function gnRestore(){const s=GRP.saved;if(!s)return;GRP.saved=null;pick.ai=s.ai;pick.ai2=s.ai2;pick.mate=s.mate;if(chonDuoc(s.me))pick.me=s.me;diff=s.diff;rules=s.rules}
 function gnTabBiChiem(code){
  clearInterval(GRP.hereT);GRP.play=null;GRP.cur=null;GRP.syncErr=false;
  if($('gnSyncBadge'))$('gnSyncBadge').hidden=true;
@@ -6375,9 +6392,9 @@ function gnPlayBot(T,m){const me=gnMe(T),o=gnP(T,m.a===me?m.b:m.a);gnApply(T);
  const phien=m.moc&&m.moc.phien||1;
  GRP.play={code:T.code,k:m.k,a:m.a,b:m.b,me,phien,name:T.name,stage:m.stage,to:T.cfg.to,rules:T.cfg.rules||'std',court:gnCourt(T,m.k),oname:o.name,bot:true,dbl:!!T.cfg.dbl};
  const moc=gnMocCfg(GRP.play);
- const pCh=gnP(T,me).ch;if(moc&&moc.ct&&CH[moc.ct.me])pick.me=moc.ct.me;else if(CH[pCh])pick.me=pCh;
- GRP.pending=true;pick.ai=CH[o.ch]?o.ch:Object.keys(CH).find(k=>k!==pick.me);
- if(T.cfg.dbl){if(moc&&moc.ct&&CH[moc.ct.ma])pick.mate=moc.ct.ma;const f=Object.keys(CH).filter(k=>k!==pick.ai&&k!==pick.me&&k!==pick.mate);pick.ai2=f[gnHash(T.code+'|doi|'+m.k)%f.length]}
+ const pCh=gnP(T,me).ch;if(moc&&moc.ct&&chonDuoc(moc.ct.me))pick.me=moc.ct.me;else if(chonDuoc(pCh))pick.me=pCh;
+ GRP.pending=true;pick.ai=chonDuoc(o.ch)?o.ch:Object.keys(CH).find(k=>k!==pick.me);
+ if(T.cfg.dbl){if(moc&&moc.ct&&chonDuoc(moc.ct.ma))pick.mate=moc.ct.ma;const f=Object.keys(CH).filter(k=>k!==pick.ai&&k!==pick.me&&k!==pick.mate);pick.ai2=f[gnHash(T.code+'|doi|'+m.k)%f.length]}
  if(T.sv>=2&&GRP.mine[T.code])gnVaoTran(T,m,false).catch(()=>{});
  autoP=false;startMatch()}
 // trận gặp máy của giải nhóm còn đang đánh: lúc vừa bấm vào trận, hoặc bấm Chơi lại khi tạm dừng (các chế độ khác thì không)
@@ -7255,7 +7272,7 @@ async function svxStart(room,o={}){
  if(SVX.c!==c||!SVX.on)return;
  if(!ok){svxQuit('Máy chủ trận không trả lời. Thử lại sau nhé.');return}
  diff='mid';rules=c.rules==='std'?'std':'fast';autoP=HASH.includes('svxauto'); // svxauto: chỉ để thử, nhân vật của mình tự chơi
- if(!CH[pick.ai]||pick.ai===pick.me)pick.ai=Object.keys(CH).find(k=>k!==pick.me);
+ if(!chonDuoc(pick.ai)||pick.ai===pick.me)pick.ai=Object.keys(CH).find(k=>k!==pick.me);
  try{
   await Promise.all([loadCharacter(pick.me),loadCharacter(pick.ai)]);
   if(SVX.c!==c||!SVX.on)return;
@@ -7332,7 +7349,7 @@ function svxQuit(msg){if(!SVX.on||SVX.quitting)return;SVX.quitting=true;svxForge
  const c=SVX.c,mid=!SVX.ended&&!!c&&!c.left&&SVX.ready,s=SVX.saved;
  SVX.on=false;SVX.ready=false;SVX.pred=null;
  if(c)c.leave(true);
- if(s){if(CH[s.ai])pick.ai=s.ai;diff=s.diff;rules=s.rules;autoP=s.autoP}SVX.saved=null;
+ if(s){if(chonDuoc(s.ai))pick.ai=s.ai;diff=s.diff;rules=s.rules;autoP=s.autoP}SVX.saved=null;
  svxNote('');$('bAgain').hidden=false;$('bRestart').hidden=false;if(SVX.btn!=null){$('bChange').innerHTML=SVX.btn;SVX.btn=null}
  svxToHome();
  if(XH.url&&SVX.back==='xh'){
@@ -7399,8 +7416,8 @@ function svxDuoOver(c){
  const L=svxOverLabels?svxOverLabels(c):null;
  for(const [id,x] of [['oMe',L&&L.me],['oMe2',L&&L.mate],['oAi',L&&L.opp],['oAi2',L&&L.opp2]]){
   const e=$(id);if(!e)continue;
-  if(id.endsWith('2'))e.hidden=!(x&&x.char&&CH[x.char]);
-  if(!x||!x.char||!CH[x.char])e.style.visibility='hidden';
+  if(id.endsWith('2'))e.hidden=!(x&&chonDuoc(x.char));
+  if(!x||!chonDuoc(x.char))e.style.visibility='hidden';
   else{const u=id==='oMe'?meAv(x.char):AV(x.char);if(e.getAttribute('src')!==u)e.src=u}
  }
  for(const id of ['oStats','oMiss','oDbl'])$(id).hidden=true;

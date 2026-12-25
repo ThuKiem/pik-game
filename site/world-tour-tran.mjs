@@ -11,19 +11,23 @@ const NAME = Object.fromEntries(CATALOG.map(x => [x.id, x.name]));
 export const tourDiff = (D0, ramp) => rampLevel(D0, ramp);
 
 // nhân vật cho trận: me, mate (đôi), ai, ai2 (đôi) đều khác nhau; thiếu thì lấy nhân vật còn trống
+// người ẩn (m.opp.an) không có trong chars nên chỉ được nhận đúng ở ghế đối thủ của trận đã chốt
 export function tourPick(m, chars) {
-  const p = { me: m.me, ai: m.opp && m.opp.ch };
+  const p = { me: m.me, ai: m.opp && m.opp.ch }, an = m.opp && m.opp.an ? p.ai : null;
   if (m.dbl) { p.mate = m.mate; p.ai2 = m.opp && m.opp.ch2; }
   const used = new Set([p.me]);
   for (const k of m.dbl ? ['mate', 'ai', 'ai2'] : ['ai']) {
-    if (!chars.includes(p[k]) || used.has(p[k])) p[k] = chars.find(c => !used.has(c));
+    if (!(k === 'ai' && an) && (!chars.includes(p[k]) || used.has(p[k]))) p[k] = chars.find(c => !used.has(c));
     used.add(p[k]);
   }
   return p;
 }
 
-export function createTourMatch({ storage, owner = 'guest', chars, now } = {}) {
-  const tour = createWorldTour({ storage, owner, chars, ...(now ? { now } : {}) });
+// không tải được mô hình người ẩn (mất mạng): đánh với đối thủ thường của ô đó, không tính là đã gặp
+export const thayAn = m => { if (m && m.opp && m.opp.an) { const { an, nha, que, thay, ...o } = m.opp; m.opp = { ...o, ...thay }; } return m; };
+
+export function createTourMatch({ storage, owner = 'guest', chars, an, tenAn, random, now } = {}) {
+  const tour = createWorldTour({ storage, owner, chars, ...(an ? { an, tenAn } : {}), ...(random ? { random } : {}), ...(now ? { now } : {}) });
   const rewards = createTourRewards({ storage, owner, chars, ...(now ? { now } : {}) });
   let cur = null; // { m, def }: trận đang đánh và điểm bị dẫn lớn nhất
   return {
@@ -35,6 +39,7 @@ export function createTourMatch({ storage, owner = 'guest', chars, now } = {}) {
       cur = m ? { m, def: 0 } : null;
       return m;
     },
+    gapAn: () => !!cur && tour.wtGapAn(cur.m.token),
     current: () => (cur ? cur.m : null),
     deficit: () => (cur ? cur.def : null),
     // đánh lại từ đầu cùng trận (Chơi lại khi tạm dừng): số liệu lội ngược dòng tính lại

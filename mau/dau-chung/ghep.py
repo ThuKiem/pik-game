@@ -5,13 +5,16 @@ import sys,os,subprocess,tempfile
 from chung import *
 from chung import _ras
 from cauhinh import CH,BU,BU_nguoc
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))+'/../nhan-vat-an')
+try:from dau import CH as CH_AN;CH={**CH,**CH_AN}      # số đo các nhân vật ẩn
+except ImportError:pass
 from khoptranh import khop
 from scipy.spatial import cKDTree
 from scipy.ndimage import distance_transform_edt,binary_fill_holes
 from scipy.interpolate import RBFInterpolator,NearestNDInterpolator,LinearNDInterpolator
 from scipy.spatial.transform import Rotation as Ro
 import trimesh
-K_,D,MASK,RA=sys.argv[1],sys.argv[2].rstrip('/')+'/',sys.argv[3],sys.argv[4];c_=CH[K_];FL=BU_nguoc(c_['FL']);Yc=c_['Yc'];DOC=c_.get('doc',0);rng=np.random.default_rng(1)
+K_,D,MASK,RA=sys.argv[1],sys.argv[2].rstrip('/')+'/',sys.argv[3],sys.argv[4];c_=CH[K_];KD=c_.get('kd',1.);BR=c_.get('br',.50);FL=BU_nguoc(c_['FL']);Yc=c_['Yc'];DOC=c_.get('doc',0);rng=np.random.default_rng(1)
 BC=np.concatenate([rng.dirichlet([1,1,1],24),np.eye(3)*.9+.0333])
 # ================= THÂN: bỏ đầu cũ, cắt ngang cổ, giữ cổ áo =================
 j,B=load(D+'goc.glb');p=j['meshes'][0]['primitives'][0];A=p['attributes'];M0=j['materials'][0];iBC=M0['pbrMetallicRoughness']['baseColorTexture']['index']
@@ -40,8 +43,9 @@ def clip(V,F,s,gt=False):
     return np.array(V),np.array(out),np.array(sorted(mp.values()),int)
 uvm=np.einsum('kc,fcd->fkd',BC,UV[F]);cF=samp(OT,uvm);ao=(samp(MN,uvm).max(2)>90).mean(1)>.5;cen=P[F].mean(1);lo=P[F][:,:,1].min(1);med=np.median(cF,1)
 # vải quanh cổ mà mặt nạ không phủ hết (viền, lót cổ áo): nhạt màu hoặc lệch hẳn khỏi màu da
-br=med[:,2]/med[:,0].clip(1);da_c=(med[:,0]>130)&(med[:,0]>med[:,1])&(med[:,1]>=med[:,2]-4)&(br<.86)&(br>.44);toc_c=(med.sum(1)<(260 if K_!='kens' else 200))&(cen[:,1]>Yc-.09)&(med[:,0]-med[:,2]<40)
+br=med[:,2]/med[:,0].clip(1);da_c=(med[:,0]>130*KD)&(med[:,0]>med[:,1])&(med[:,1]>=med[:,2]-4)&(br<.86)&(br>min(.44,BR-.06));toc_c=(med.sum(1)<(260 if K_!='kens' else 200))&(cen[:,1]>Yc-.09)&(med[:,0]-med[:,2]<40)
 giu=ao&(lo<Yc+.030)&(cen[:,1]<Yc+.024);than=(SC(P[F]).min(1)<0)&~toc_c;FB1=F[giu|(than&(cen[:,1]<Yc-.02)&~da_c)];g2=than&~(giu|(than&(cen[:,1]<Yc-.02)&~da_c))
+if c_.get('bo_cam'):bc_=c_['bo_cam'] if isinstance(c_['bo_cam'],tuple) else (.045,.06,.02);m=g2&(((P[F][:,:,2].max(1)>ZF+.012)&(cen[:,1]>Yc-bc_[0]))|((cen[:,1]>Yc-bc_[1])&~da_c)|((np.hypot(cen[:,0],cen[:,2]-ZG)>R0_*1.35)&(cen[:,1]>Yc-bc_[2])));g2&=~m;print('cằm, tóc cũ của thân bỏ',m.sum())      # thân dựng kèm đầu: phần cằm thấp hơn mặt cắt
 V0=np.concatenate([P,NR,UV,WD],1);V1,F2,r1=clip(V0,F[g2],SC(V0));FB=np.concatenate([FB1,F2])
 f=weld(V1[:,:3])[FB];n=f.max()+1;c=connected_components(coo_matrix((np.ones(2*len(f)),(np.r_[f[:,0],f[:,1]],np.r_[f[:,1],f[:,2]])),(n,n)),False)[1][f[:,0]];bc=np.bincount(c);bo=np.zeros(len(FB),bool)
 for x in np.unique(c):
@@ -50,7 +54,7 @@ for x in np.unique(c):
 print('mảnh thân',np.sort(bc)[::-1][:6],'bỏ vụn',bo.sum(),'vải giữ trên đường cắt',(giu&(P[F][:,:,1].max(1)>Yc)).sum());FB=FB[~bo];r1=np.intersect1d(r1,np.unique(FB));r1=r1[np.hypot(V1[r1,0],V1[r1,2])<.055];ring=V1[r1]
 # vòng cổ: chỉ lấy vòng trong cùng (da), bỏ điểm trên cổ áo
 def tamvong(q):return np.array([(q[:,0].min()+q[:,0].max())/2,(q[:,2].min()+q[:,2].max())/2])
-c0=tamvong(ring);cr=samp(OT,ring[:,6:8]);sang=(cr[:,0]>120)&(cr[:,0]-cr[:,2]>14);ring=ring[sang] if sang.sum()>12 else ring;c0=tamvong(ring);print('vòng cổ',len(ring),'x',ring[:,0].min().round(4),ring[:,0].max().round(4),'z',ring[:,2].min().round(4),ring[:,2].max().round(4))
+c0=tamvong(ring);cr=samp(OT,ring[:,6:8]);sang=(cr[:,0]>120*KD)&(cr[:,0]-cr[:,2]>14);ring=ring[sang] if sang.sum()>12 else ring;c0=tamvong(ring);print('vòng cổ',len(ring),'x',ring[:,0].min().round(4),ring[:,0].max().round(4),'z',ring[:,2].min().round(4),ring[:,2].max().round(4))
 ang=lambda X:np.arctan2(X[...,0]-c0[0],X[...,2]-c0[1]);rad=lambda X:np.hypot(X[...,0]-c0[0],X[...,2]-c0[1]);bins=np.linspace(-np.pi,np.pi,181)
 def duong(seg,gt=None,ham=np.max):
     t=np.linspace(0,1,24)[None,:,None];d=(seg[:,None,0]*(1-t)+seg[:,None,1]*t).reshape(-1,3);a=ang(d);v=rad(d) if gt is None else d[:,1];o=np.full(len(bins),np.nan)
@@ -90,6 +94,12 @@ if c_.get('toc_lien'):      # tóc là một khối liền chứa đỉnh đầu
     lad|=TOCL;print('khối tóc liền',TOCL.sum(),'trong đó ngọn tô màu da',(TOCL&(sd>.45)).sum())
 for fn in c_['duoi']:lad|=fn(x_,y_,z_)      # đuôi tóc: mặt trong sát cổ bị Tripo tô màu da, vẫn là tóc
 skG=~bo&(sd>.45)&~lad
+if c_.get('da_lien')==1:skG=~bo&~TOCL
+elif c_.get('da_lien')==2:      # nhiều mảng tóc rời, có băng đô: chỉ khối da lớn là da
+    skG[:]=0
+    for x in np.unique(c):
+        m=(c==x)&~TOCL
+        if m.sum()>1500 and sd[m].mean()>.4:skG|=m&~bo
 if c_.get('toc_lien'):      # khối da liền (mặt, tai, cổ): vệt tối Tripo tô trên cổ vẫn là da
     for x in np.unique(c):
         m=(c==x)&~TOCL
@@ -112,6 +122,11 @@ if 'may_sat' in c_ and len(GMAY):      # mẩu tóc dính sát lông mày
     q=H0[np.unique(GMAY)]
     for sx in(-1,1):
         t=q[(q[:,0]-cx0)*sx>0];m=~bo&~skG&(cg[:,0]>t[:,0].min()-.01)&(cg[:,0]<t[:,0].max()+.01)&(cg[:,1]>t[:,1].min()-.012)&(cg[:,1]<t[:,1].max()+.012)&(cg[:,2]>.05)&(cg[:,2]-zs(cg[:,:2])<c_['may_sat']);print('mẩu tóc sát mày bỏ',m.sum());bo|=m
+if c_.get('da_lien')==1:skG=~bo&~TOCL&~lad;print('da liền',skG.sum())      # mọi khối ngoài khối tóc đều là da: râu, chân tóc cạo là nét vẽ trên da
+if c_.get('nen_tripo'):      # khối da lớn là da trọn vẹn, chỗ Tripo tô tối hay ửng hồng vẫn là da
+    for x in np.unique(c):
+        m=(c==x)&~TOCL
+        if m.sum()>1500 and sd[m].mean()>.4:skG|=m&~bo
 ycat=lambda V:V[:,1]-np.interp(V[:,2],[d[0] for d in c_['day']],[d[1] for d in c_['day']])
 x_,y_,z_=cg.T;duoi=np.full(len(G),-1)
 for i,fn in enumerate(c_['duoi']):duoi[~skG&~bo&fn(x_,y_,z_)]=i

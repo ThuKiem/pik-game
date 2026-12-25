@@ -420,3 +420,24 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 }
 /* ngang mà hẹp: bỏ chữ phụ cạnh đội hình, nhãn bản đồ gọn lại */
 @media (orientation:landscape) and (max-width:700px){.wt-crew small{display:none}.wt-map.vn .pin span{font-size:12px;padding:3px 6px}.wt-table>div{font-size:18px}}
+
+/* màn giới thiệu nhân vật ẩn (nhan-vat-an-ui.mjs): tranh toàn thân trên nền thành phố, thẻ kính ở dưới (màn dọc) hoặc bên phải (màn ngang) */
+#anGT{zoom:var(--tls,1);position:fixed;inset:0;z-index:71;overflow:auto;background:#1c2f57;scrollbar-width:none}
+#anGT::-webkit-scrollbar{display:none}
+#anGT[hidden]{display:none}
+.wt-an{height:var(--cao);min-height:460px}
+.wt-an .wt-back{position:absolute;z-index:2;top:calc(var(--g) + var(--at));left:max(var(--le),var(--al))}
+.an-hinh{flex:1 1 0;min-height:0;display:flex;justify-content:center;margin-bottom:-46px}
+.an-hinh img{height:100%;max-width:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 18px #0b1c4066)}
+.wt-app .an-the{position:relative;z-index:1;flex:none;display:grid;gap:8px;width:100%;max-width:460px;margin-inline:auto;padding:14px;background:linear-gradient(180deg,#2a3f6ee6,#1b2b52eb)}
+.an-the .wt-chip{justify-self:start}.an-the .wt-chip::before{content:none}
+.an-the h2{font:900 italic 30px/1.05 "Exo 2",sans-serif;color:#fff;overflow-wrap:anywhere}
+.an-the .an-phu{color:#ffd36a;font-weight:700}
+.an-the dl{display:grid;gap:6px;margin:2px 0 4px}
+.an-the dl div{display:grid;grid-template-columns:92px 1fr;gap:8px}
+.an-the dt{color:#c7d4ee;font-size:13px}.an-the dd{margin:0;color:#f2f6ff;font-weight:700}
+@media (orientation:landscape){
+ .wt-an{flex-direction:row;align-items:center;justify-content:center;gap:clamp(12px,calc(4*var(--vw,1vw)),56px);min-height:0}
+ .an-hinh{flex:0 1 auto;align-self:stretch;margin-bottom:0}
+ .wt-app .an-the{flex:0 1 420px;margin-inline:0}
+}

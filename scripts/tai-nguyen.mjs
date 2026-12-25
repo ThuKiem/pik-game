@@ -15,6 +15,7 @@ const BO = [
   /^shop\//, /^rewards\//, /^(shop-api|shop-catalog|rewards-api)\.mjs$/,
   /(^|\/)(LICENSE|NGUON\.md)$/, /\.(md|py|map)$/,
   /^world-tour-preview\.(html|mjs)$/, // trang xem thử màn Tour, game không dùng
+  /^an\//, // nhân vật ẩn: chỉ tải khi gặp ở World Tour (docs/nhan-vat-an.md); mất mạng thì đánh với đối thủ thường
   /^do-may\.js$/, // chế độ đo ?do=1, chỉ người làm game dùng
 ];
 // Thứ tự tải: phần cần để mở game và vào trận trước, mô hình nhân vật sau, ảnh cuối.
