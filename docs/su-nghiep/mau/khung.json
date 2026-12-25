@@ -1,0 +1,82 @@
+{
+ "su-nghiep": {
+  "ten": "Sự nghiệp",
+  "rong": 390,
+  "cao": 1068
+ },
+ "bo-suu-tap": {
+  "ten": "Bộ sưu tập",
+  "rong": 390,
+  "cao": 1056
+ },
+ "bo-doi-hinh": {
+  "ten": "Bộ Đội hình",
+  "rong": 390,
+  "cao": 758
+ },
+ "bo-khoanh-khac": {
+  "ten": "Bộ Khoảnh khắc",
+  "rong": 390,
+  "cao": 1182
+ },
+ "bo-gioi-oi": {
+  "ten": "Bộ Giời ơi đất hỡi",
+  "rong": 390,
+  "cao": 1024
+ },
+ "the-tay-vot": {
+  "ten": "Thẻ tay vợt",
+  "rong": 390,
+  "cao": 1168
+ },
+ "sanh": {
+  "ten": "Sảnh, nút bậc mới",
+  "rong": 390,
+  "cao": 844
+ },
+ "sau-tran": {
+  "ten": "Sau trận",
+  "rong": 390,
+  "cao": 844
+ },
+ "len-bac": {
+  "ten": "Lên bậc",
+  "rong": 390,
+  "cao": 844
+ },
+ "anh-the": {
+  "ten": "Ảnh thẻ gửi bạn",
+  "rong": 540,
+  "cao": 675
+ },
+ "anh-o-hai": {
+  "ten": "Ảnh ô hài gửi bạn",
+  "rong": 540,
+  "cao": 675
+ },
+ "ngang-su-nghiep": {
+  "ten": "Sự nghiệp, nằm ngang",
+  "rong": 844,
+  "cao": 390
+ },
+ "ngang-bo-suu-tap": {
+  "ten": "Bộ sưu tập, nằm ngang",
+  "rong": 844,
+  "cao": 390
+ },
+ "to-hinh-bac": {
+  "ten": "Huy hiệu và khung ảnh",
+  "rong": 1680,
+  "cao": 856
+ },
+ "to-hinh-gioi-oi": {
+  "ten": "20 ô Giời ơi đất hỡi",
+  "rong": 1680,
+  "cao": 2234
+ },
+ "to-hinh-khoanh-khac": {
+  "ten": "12 ô Khoảnh khắc và 8 bìa bộ",
+  "rong": 1680,
+  "cao": 1140
+ }
+}

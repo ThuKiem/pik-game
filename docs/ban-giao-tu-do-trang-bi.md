@@ -49,6 +49,11 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 Trung yêu cầu 24/12: thử ở Cửa hàng hay đeo ở Tủ đồ thì nhân vật phải đổi theo, chi tiết, không lem. Đủ 53 món × 9 nhân vật.
 
 - **Băng tay, vớ, kính**: mảnh dựng sẵn theo đúng dáng từng người, `site/full/deo/<nhân vật>.webp`, vị trí trong `site/portrait-deo.mjs` (sinh tự động, đừng sửa tay). Dựng bằng `scripts/tu-do/dung-do-deo.py` từ ảnh nhìn thẳng ở mau/deo/ (Gemini vẽ). Vớ bám mép chân và nằm sau lưỡi giày, băng phủ kín băng có sẵn trong tranh, kính nghiêng theo mắt. Kính của Mr.Pick thay gọng cũ.
+- **Kính của Lan nằm trên mũ** (Trung yêu cầu 25/12): Lan có sẵn cặp kính râm gài trên mũ, nên mang món Kính nào thì cặp trên mũ đổi thành món đó, mắt để trống. Áp dụng ở Tủ đồ, Cửa hàng, sảnh và trong trận.
+  - Ảnh: `kinh_tren_mu` trong `scripts/tu-do/dung-do-deo.py`, số đo ở `KINH_MU`, nền mũ không kính ở `mau/deo/lan/mu-khong-kinh.png` (Gemini Pro vẽ). Dựng riêng Lan: `python3 scripts/tu-do/dung-do-deo.py lan`.
+  - Trong trận: `python3 scripts/tu-do/dung-kinh-mu.py` dựng `site/kinh-lan.glb` (năm món uốn theo mũ) và ghi `extras.kinhMu` vào `lan.glb` để `kinhMu()` trong `site/index.html` biết phần cần ẩn. Dựng lại đầu Lan thì chạy lại lệnh này. Tám người kia chưa có hình kính trong trận, như trước.
+  - Thêm món Kính mới: thêm ảnh nhìn thẳng ở `mau/deo/`, thêm dòng ở `KINH`, `KINH_MU` và `KINH` của `dung-kinh-mu.py`, chạy lại hai lệnh rồi `node scripts/tai-nguyen.mjs`.
+  - Kiểm bằng `scripts/tu-do/kiem-kinh-lan.mjs`: vùng mắt phải giống hệt tranh gốc với cả năm món.
 - **Sáu bộ quần áo**: `site/full/bo/<nhân vật>-<bộ>.webp`, dựng bằng `scripts/tu-do/dung-bo-do.py`, họa tiết theo đúng hình món, giữ nếp gấp và bóng của tranh gốc. Các bộ khác (danh mục 69 món) vẫn tô bằng portrait-kit.mjs.
 - **Bóng và vệt bóng**: nảy phía trên vợt; Mr.Pick cầm sẵn bóng nên thay quả trong tay.
 - **Giày bám sân, Giày gạch bông**: tô lại cho sát hình món. **Vợt gỗ** nay cũng hiện trên tay, trước đây nhân vật cầm vợt riêng dù ô ghi Vợt gỗ. **Vợt Lá dừa** đổi sang nền bạc hà như hình món.
@@ -118,6 +123,7 @@ Trước đây chỉ mua đứt 15 đến 30 Sao. Nay thuê 7 ngày, 30 ngày ho
 ## Các đợt trước (Codex)
 
 ### Đã làm
+- Từ 25/12/2026 khung là Áo quần, Vợt, Bóng, Giày và Mũ, Băng tay, Vớ, Kính; xem `bo-vo-dich.md`.
 - Dùng chung hai cột bốn ô cho Ngoại hình, Vật phẩm và Lối chơi. Thứ tự theo ảnh của Trung. Ô Phụ kiện 3 đã đổi thành Kính, chỉ hiện biểu tượng, không vẽ lên mặt. Hai ô phụ kiện đổi thành Băng tay và Vớ. Bấm ô để lọc, chọn món thay thế hoặc nhấn lại để tháo.
 - Bộ Basic (băng tay, vớ, kính), Giày trắng lắp riêng và Bóng sao có sẵn. Chuyển dữ liệu cũ theo nhóm khi nạp, nếu trùng nhóm giữ món đầu, giữ quyền sở hữu các món còn lại. Vớ thay đai chân ở cả hai chân. Tự đổi mã dai-chan trong dữ liệu cũ. Giữ mã mua bang-tran cho Băng cẳng tay để giữ quyền đã có, bỏ hình trên đầu.
 - Chỉ hiện đồ có sẵn, sở hữu vĩnh viễn hoặc đang thuê còn hạn. Thử đồ và gia hạn ở Cửa hàng. Mục Trang bị gọi STAR.spend cũ, giữ nguyên giá và điều kiện Vợt vàng. Bốn bộ Sóng, Sao, Sét và Lửa có cùng chỉ số với nhau, mỗi bộ ba món mua lẻ 15 Sao/món. Mua đủ sẽ có nút mặc bộ. Có thể phối lẻ, không thưởng thêm khi đủ bộ.
@@ -159,6 +165,7 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kiểm: `node scripts/tu-do/kiem-sanh-mac-do.mjs [thư mục ảnh]`.
 
 ### Kích đúp để tháo, sảnh không hiện bóng (Trung 25/12)
-- Kích đúp ô bên nhân vật (hoặc phím Delete) thì tháo món ở ô đó, ở cả ba thẻ. Bấm một lần vẫn mở đúng loại. Món Cửa hàng tháo ra thì món vốn có cùng ô hiện lại, kích đúp lần nữa thì tháo nốt. Đồ mặc định cũng tháo được, ô thành trống: Vợt gỗ (`equip.vot=null`), Bóng phát sáng (`equip.khongBong`), Bộ Basic (`equip.aoTrong[nhân vật]`); nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc. Kích đúp Lối chơi thì về Toàn diện + Cân bằng.
+- Kích đúp ô bên nhân vật (hoặc phím Delete) thì tháo món ở ô đó, ở cả ba thẻ. Bấm một lần vẫn mở đúng loại. Món Cửa hàng tháo ra thì món vốn có cùng ô hiện lại, kích đúp lần nữa thì tháo nốt. Đồ mặc định cũng tháo được, ô thành trống: Vợt gỗ (`equip.vot=null`), Bóng phát sáng (`equip.khongBong`), Bộ Basic (`equip.aoTrong[nhân vật]`); nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc. Ô Mũ và bóng vô địch cũng tháo như vậy. Khung tám ô không còn ô Lối chơi (Trung chốt 25/12), lối chơi chỉ đổi ở thẻ riêng.
 - Sảnh chỉ hiện đồ mang trên người: bỏ bóng, vệt bóng và hiệu ứng (`anhSanh()`). Quả bóng Mr.Pick cầm sẵn thuộc tranh gốc nên vẫn còn.
 - Kiểm: `node scripts/tu-do/kiem-thao-do.mjs`, `node scripts/tu-do/kiem-sanh-mac-do.mjs`.
+- Nhân vật thử (Tủ đồ, Cửa hàng) không hiện Bóng phát sáng, chỉ hiện vệt bóng có hiệu ứng. Vệt nằm trên mặt đất, thẳng dưới mặt vợt, đáy bóng ngang đế giày (`datBong` trong `portrait-205.mjs`). Mr.Pick hiện vệt ở quả bóng cầm trên tay.

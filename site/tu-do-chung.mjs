@@ -34,6 +34,12 @@ export function fillBar(bar, say, ...buttons) {
   bar.replaceChildren(text, ...buttons.filter(Boolean));
 }
 
+// Tích "Hiện mũ": bỏ tích thì nhân vật để đầu như thường, mũ vẫn là đồ đang mang nên giữ chỉ số.
+export function tichMu(mu) {
+  const b = btn('', mu.doi, 'wd-tich wd-mu'), chu = mk('span'); b.dataset.f = 'hien-mu'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(mu.on()));
+  b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>'; chu.append(mk('b', '', 'Hiện mũ'), mk('small', '', 'Bỏ tích thì ẩn mũ, vẫn giữ chỉ số')); b.append(chu); return b;
+}
+
 // Ô chọn lọc. Đang lọc thì có viền chanh.
 export function pickBox(f, label, options, value, set) {
   const e = mk('select', value === 'all' ? '' : 'set'); e.dataset.f = f; e.setAttribute('aria-label', label);

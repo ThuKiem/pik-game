@@ -91,6 +91,34 @@ def cat_het(nguon):
     D.ong_vo('mu-song-bien')
 
 
+# ===== Bộ vô địch (Trung chọn 25/12/2026): mẫu C xanh đêm đang dùng, mẫu B mực nước giữ dự phòng (mã đuôi -muc). Ảnh nguồn ở mau/world-tour/vo-dich. =====
+VO_DICH = {
+ 'vo': ('bo', 58, 452, 310, 690), 'mu': ('bo', 990, 116, 1276, 340), 'bang': ('bo', 404, 456, 610, 668), 'kinh': ('bo', 668, 488, 1000, 648), 'giay': ('bo', 656, 138, 984, 336),
+ 'vo-ong': ('manh', 150, 62, 328, 372), 'bang-deo': ('manh', 540, 92, 790, 348), 'kinh-deo': ('manh', 898, 150, 1270, 296),
+}
+
+
+def cat_vo_dich():
+    import importlib, sys
+    sys.path.insert(0, str(Path(__file__).parent)); D = importlib.import_module('dung-do-mua'); D.MAU = MAU; deo = MAU.parent / 'deo'; N = MAU / 'vo-dich'
+    for mau, duoi in (('c', 'vo-dich'), ('b', 'muc')):
+        for mon, (tep, *o) in VO_DICH.items():
+            loai, _, phu = mon.partition('-'); ma = f'{loai}-{duoi}' + (f'-{phu}' if phu else ''); im = np.asarray(Image.open(N / f'{tep}-{mau}.webp').convert('RGB')); Image.fromarray(im).save('/tmp/vd.png'); D.cat('/tmp/vd.png', ma, *o)
+        Image.open(N / 'bong-cb.webp').convert('RGB').save('/tmp/vd.png'); D.cat('/tmp/vd.png', f'bong-{duoi}', *((36, 166, 453, 584) if mau == 'c' else (458, 166, 874, 584))); q = Image.open(MAU / f'bong-{duoi}.png'); q.thumbnail((260, 260), Image.LANCZOS); q.save(MAU / f'bong-{duoi}.png')
+        ma = f'vot-{duoi}'; Image.open(N / 'vot-cb.webp').convert('RGB').save('/tmp/vd.png'); D.cat('/tmp/vd.png', ma, *((135, 55, 640, 692) if mau == 'c' else (690, 55, 1195, 692)))
+        q = Image.open(MAU / f'{ma}.png').rotate(4.4, Image.BICUBIC, expand=True); q = q.crop(q.getbbox()); q.thumbnail((620, 620), Image.LANCZOS); q.save(MAU / f'{ma}.png')
+        im = Image.open(MAU / f'ao-{duoi}.webp').convert('RGB'); im.save('/tmp/vd.png'); D.cat('/tmp/vd.png', f'ao-{duoi}', 236, 0, 1072, im.height); q = Image.open(MAU / f'ao-{duoi}.png'); q.thumbnail((760, 1100), Image.LANCZOS); q.save(MAU / f'ao-{duoi}.png')
+        q = Image.open(MAU / f'bang-{duoi}-deo.png'); q.resize((round(q.width * 282 / q.height), 282), Image.LANCZOS).save(deo / f'bang-{duoi}.png'); (MAU / f'bang-{duoi}-deo.png').unlink()
+        q = Image.open(MAU / f'kinh-{duoi}-deo.png'); q.resize((640, round(q.height * 640 / q.width)), Image.LANCZOS).save(deo / f'kinh-{duoi}.png'); (MAU / f'kinh-{duoi}-deo.png').unlink()
+    # hình in lên bóng trong trận và lên mũ bộ dự phòng: lan, rồng
+    for mau, duoi in (('c', 'vo-dich'), ('b', 'muc')):
+        Image.open(N / f'manh-{mau}.webp').convert('RGB').save('/tmp/vd.png'); D.cat('/tmp/vd.png', 'tam', 524, 428, 806, 688); q = Image.open(MAU / 'tam.png'); q.thumbnail((170, 170), Image.LANCZOS); q.save(MAU.parents[1] / f'site/items/bong-{duoi}-hinh.webp', quality=88, method=6)
+        if mau == 'b': D.cat('/tmp/vd.png', 'tam', 62, 474, 384, 664); Image.open(MAU / 'tam.png').save(MAU.parents[1] / 'site/items/mu/mu-muc.webp', quality=90, method=6)
+    (MAU / 'tam.png').unlink()
+    D.mat_vot('vot-vo-dich', None); D.ong_vo('vo-vo-dich'); D.mat_vot('vot-muc', None); D.ong_vo('vo-muc')
+
+
 if __name__ == '__main__':
     import sys
-    cat_het(sys.argv[1])
+    if sys.argv[1] == 'vo-dich': cat_vo_dich()
+    else: cat_het(sys.argv[1])

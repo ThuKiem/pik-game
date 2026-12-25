@@ -87,17 +87,32 @@ def ong_vo(ma):
 
 
 def vai_3d(ma):
-    """Tấm vải cho áo trong trận (neon-v2.mjs): 768 x 768, trên 440 hàng là áo (ngang u từ -2,8 tới 2,8, dọc từ vai xuống gấu), dưới là quần hoặc váy."""
-    M = importlib.import_module('hoa_tiet_mua'); d, q = M.VAI[ma]['ao'], M.VAI[ma]['quan']; W, C, D = 768, 440, 328
-    y, x = np.mgrid[0:C, 0:W].astype(np.float32); u = ((x + .5) / W * 2 - 1) * 2.8; t = 1 - (y + .5) / C; tam = (d['L'][3][1] + d['R'][3][1]) / 2; _, ben, giu = M.TOUR.get(ma, (0, 0, 0)); f = 1.45 ** -giu; u = np.where(np.abs(u) < 1.12, u * f + ben * (1 - f), u); ao = M.lay_vai(ma, 'ao', tam + u * 208, d['gau'] - 8 - t * (d['gau'] - 78), 2.4)
-    y, x = np.mgrid[0:D, 0:W].astype(np.float32); u = ((x + .5) / W * 2 - 1) * 1.12; v = (y + .5) / D; yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(u, -1, 1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq)
+    """Tấm vải cho áo trong trận (neon-v2.mjs): rộng 544, cao 992. Trên 640 hàng là thân áo từ vai xuống gấu, dưới 352 hàng là quần hoặc váy; 512 cột đầu trải đúng từ
+    đường may sườn này sang đường may sườn kia, 32 cột cuối là vải trơn cùng hàng (tay áo). Thân trước và thân sau dùng chung tấm này, game cuốn theo vòng người nên không giãn hình ở sườn."""
+    M = importlib.import_module('hoa_tiet_mua'); d, q = M.VAI[ma]['ao'], M.VAI[ma]['quan']; W, C, D, T = 512, 640, 352, 32; ben = M.TOUR.get(ma, (0, -1, 0))[1]
+    def tron(o):  # vải trơn theo hàng, đo ở phía không có họa tiết
+        o = o.astype(np.float32); k = {1: slice(8, 150), -1: slice(W - 150, W - 8), 0: slice(8, 70)}[int(np.sign(ben))]; v = np.median(o[:, k], 1); v = cv2.GaussianBlur(v[:, None], (0, 0), sigmaX=.01, sigmaY=22); return np.repeat(v.reshape(-1, 1, 3), T, 1)
+    y, x = np.mgrid[0:C, 0:W].astype(np.float32); u = ((x + .5) / W * 2 - 1) * .985; yq = d['gau'] - 9 - (1 - (y + .5) / C) * (d['gau'] - 78); l, r = M.noi_moc(d['L'], yq), M.noi_moc(d['R'], yq); ao = M.lay_vai(ma, 'ao', (l + r) / 2 + u * (r - l) / 2, yq, .9)
+    y, x = np.mgrid[0:D, 0:W].astype(np.float32); u = ((x + .5) / W * 2 - 1) * .97; v = (y + .5) / D; yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(u, -1, 1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq)
     if ma == 'bo-mua-dong': ao = 255 - (255 - ao) * np.array([1.32, 1.2, 1.02], np.float32)   # nắng sân ngả vàng: núi mờ phải đậm và xanh hơn một chút mới còn thấy
-    quan = M.lay_vai(ma, 'quan', (l + r) / 2 + u * (r - l) / 2, yq, 2.); Image.fromarray(np.clip(np.concatenate([ao, quan]) + .5, 0, 255).astype(np.uint8)).save(GOC / f'site/neon/vai-{ma}.webp', quality=86, method=6); print(ma, (GOC / f'site/neon/vai-{ma}.webp').stat().st_size // 1024, 'KB')
+    quan = M.lay_vai(ma, 'quan', (l + r) / 2 + u * (r - l) / 2, yq, .9); o = np.concatenate([np.concatenate([ao, tron(ao)], 1), np.concatenate([quan, tron(quan)], 1)]); Image.fromarray(np.clip(o + .5, 0, 255).astype(np.uint8)).save(GOC / f'site/neon/vai-{ma}.webp', quality=88, method=6); print(ma, (GOC / f'site/neon/vai-{ma}.webp').stat().st_size // 1024, 'KB')
+
+
+def dot5(nguon):
+    """Vợt, quà, hình bộ của Xuân, Hè, Trung Thu, Halloween. nguon: thư mục có vot-m.jpg, qua.jpg, ong.jpg (ảnh chụp Gemini, rộng 1330)."""
+    for i, ma in enumerate(('vot-canh-buom', 'vot-dua-hau', 'vot-den-ong-sao', 'vot-bi-ngo')):
+        x = 52 + 306 * i; cat(nguon / 'vot-m.jpg', ma, x, 118, x + 306, 642); q = Image.open(MAU / f'{ma}.png').rotate(-13.6, Image.BICUBIC, expand=True); q.crop(q.getbbox()).save(MAU / f'{ma}.png'); mat_vot(ma, None)
+    for ma, o in {'vo-hoa-cuc': (58, 215, 345, 532), 'bang-tho-ngoc': (378, 245, 646, 505), 'vo-phu-thuy': (674, 215, 962, 532), 'bong-dua-hau': (990, 232, 1274, 516)}.items(): cat(nguon / 'qua.jpg', ma, *o)
+    for ma, x in (('vo-hoa-cuc', 246), ('vo-phu-thuy', 792)): cat(nguon / 'ong.jpg', f'{ma}-ong', x, 58, x + 294, 672); ong_vo(ma)
+    q = Image.open(MAU / 'bang-tho-ngoc.png'); q.resize((round(q.width * 282 / q.height), 282), Image.LANCZOS).save(GOC / 'mau/deo/bang-tho-ngoc.png')
+    for ma in ('bo-mua-xuan', 'bo-mua-he', 'bo-trung-thu', 'bo-halloween'):
+        im = Image.open(MAU / f'{ma}.webp').convert('RGB'); im.save('/tmp/ao.png'); cat('/tmp/ao.png', ma, 236, 0, 1072, im.height); q = Image.open(MAU / f'{ma}.png'); q.thumbnail((760, 1100), Image.LANCZOS); q.save(MAU / f'{ma}.png'); vai_3d(ma)
 
 
 if __name__ == '__main__':
     if sys.argv[1:2] == ['cat']: cat(sys.argv[2], sys.argv[3], *map(int, sys.argv[4:8]), mo=(sys.argv[8:] or [False])[0])
+    elif sys.argv[1:2] == ['dot5']: dot5(Path(sys.argv[2]))
     else:
-        for m in ('vot-keo-gay', 'vot-dem-nguoc', 'vot-suong-nui', 'vot-li-xi'): mat_vot(m, None)
-        if (MAU / 'vo-tuan-loc-ong.png').exists(): ong_vo('vo-tuan-loc')
+        for m in ('vot-keo-gay', 'vot-dem-nguoc', 'vot-suong-nui', 'vot-li-xi', 'vot-canh-buom', 'vot-dua-hau', 'vot-den-ong-sao', 'vot-bi-ngo'): mat_vot(m, None)
+        for m in ('vo-tuan-loc', 'vo-hoa-cuc', 'vo-phu-thuy'): ong_vo(m)
         for m in importlib.import_module('hoa_tiet_mua').VAI: vai_3d(m)  # cả đồ mùa lẫn mười hai bộ World Tour

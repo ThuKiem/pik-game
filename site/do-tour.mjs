@@ -2,11 +2,21 @@
 // Danh mục, điều kiện, tiến độ vẫn do world-tour-rewards.mjs giữ; tệp này chỉ nối sang Tủ đồ, không cấp quyền, không chạm DOM.
 // Hình món: site/items/o/<mã>.webp. Áo: site/full/bo và neon/vai-<mã>.webp. Vợt: site/items/<mã>.webp. Dựng bằng scripts/tu-do/do_tour.py.
 import { SEASON } from './world-tour.mjs';
-import { CATALOG, COMEBACK } from './world-tour-rewards.mjs';
+import { CATALOG, COMEBACK, MAU_BO } from './world-tour-rewards.mjs';
+import { lookStats } from './chi-so-do.mjs';
 
-export const NHOM = [['bo', 'Trang phục'], ['vot', 'Vợt'], ['pk', 'Phụ kiện'], ['khung', 'Khung ảnh'], ['st', 'Sưu tập']];
-const O = { outfit: 'bo', paddle: 'vot', wrist: 'tay', socks: 'vo', glasses: 'kinh', frame: 'khung' }; // túi vợt chưa có chỗ đeo trên người: để trưng bày
-const nhomCua = x => ({ outfit: 'bo', paddle: 'vot', frame: 'khung' })[x.slot] || (x.slot ? 'pk' : 'st');
+// Bộ vô địch: tám ô trong khung nhân vật, mỗi ô một món (mỗi chặng vô địch nhận một món). Mặc đủ thì thưởng THUONG_BO ở chi-so-do.mjs.
+export const boMau = m => Object.freeze({ bo: 'ao-' + m, vot: 'vot-' + m, bong: 'bong-' + m, giay: 'giay-' + m, mu: 'mu-' + m, tay: 'bang-' + m, vo: 'vo-' + m, kinh: 'kinh-' + m });
+export const BO_VO_DICH = boMau(MAU_BO);
+const VO_DICH = new Set(Object.values(BO_VO_DICH));
+export const laVoDich = id => VO_DICH.has(id);
+/** Số món của bộ vô địch đang có tác dụng. look: đồ ngoại hình theo ô, ids: mã Vật phẩm đang mang. Có vệt bóng thì ô Bóng là của vệt bóng. */
+export const demBo = (ids, look = {}) => Object.entries(BO_VO_DICH).filter(([o, id]) => o === 'bong' ? look.bong === id && !look.vet : look[o] === id || ids.includes(id)).length;
+export const duBo = (ids, look) => demBo(ids, look) === VO_DICH.size;
+
+export const NHOM = [['vd', 'Bộ vô địch'], ['bo', 'Trang phục'], ['vot', 'Vợt'], ['pk', 'Phụ kiện'], ['khung', 'Khung ảnh'], ['st', 'Sưu tập']];
+const O = { outfit: 'bo', paddle: 'vot', wrist: 'tay', socks: 'vo', glasses: 'kinh', frame: 'khung', shoes: 'giay', ball: 'bong', hat: 'mu' }; // túi vợt chưa có chỗ đeo trên người: để trưng bày
+const nhomCua = x => laVoDich(x.id) ? 'vd' : ({ outfit: 'bo', paddle: 'vot', frame: 'khung' })[x.slot] || (x.slot ? 'pk' : 'st');
 const giai = id => SEASON.events.find(e => e.id === id)?.name || '';
 const TAM = SEASON.events.length;
 // Một câu ngắn nói cách nhận.
@@ -27,13 +37,15 @@ export function cachNhan(c) {
     default: return '';
   }
 }
-// mac: ô mặc trong Tủ đồ (bo, vot, tay, vo, kinh, khung), null là chỉ để trưng bày.
+// mac: ô mặc trong Tủ đồ (bo, vot, giay, bong, mu, tay, vo, kinh, khung), null là chỉ để trưng bày.
 export const quaTour = CATALOG.map(x => Object.freeze({ id: x.id, name: x.name, nhom: nhomCua(x), mac: O[x.slot] || null, cach: cachNhan(x.condition), hiem: x.rarity === 'huyen-thoai' }));
 const theo = (...m) => quaTour.filter(x => m.includes(x.mac));
-// Áo và vợt vào danh mục Ngoại hình (wardrobe.mjs); băng tay, vớ, kính vào Vật phẩm (ITEMS trong index.html).
-export const tourWear = theo('bo', 'vot').map(({ id, name, mac }) => ({ id, name, group: mac === 'bo' ? 'Trang phục' : 'Vợt' }));
-const MAU = { 'bang-co-tay-la-sau': '#6d9a66', 'bang-tran-sao-vang': '#a33b37', 'khan-ngoc-bich': '#9ccb9d', 'mu-song-bien': '#a4cbdb', 'mu-hoang-hon': '#efe3d0' };
-export const tourGear = theo('tay', 'vo', 'kinh').map(({ id, name, mac, cach }) => ({ id, t: mac, name, st: {}, how: cach, col: MAU[id], tour: 1, ...(mac === 'vo' ? { ong: 1 } : {}) }));
+// Áo, vợt, giày, bóng, mũ vào danh mục Ngoại hình (wardrobe.mjs); băng tay, vớ, kính vào Vật phẩm (ITEMS trong index.html).
+const NHOM_MAC = { bo: 'Trang phục', vot: 'Vợt', giay: 'Giày', bong: 'Bóng', mu: 'Mũ' };
+export const macNgoaiHinh = o => Object.hasOwn(NHOM_MAC, o);
+export const tourWear = theo(...Object.keys(NHOM_MAC)).map(({ id, name, mac }) => ({ id, name, group: NHOM_MAC[mac] }));
+const MAU = { 'bang-co-tay-la-sau': '#6d9a66', 'bang-tran-sao-vang': '#a33b37', 'khan-ngoc-bich': '#9ccb9d', 'mu-song-bien': '#a4cbdb', 'mu-hoang-hon': '#efe3d0', 'bang-vo-dich': '#2b3850', 'vo-vo-dich': '#f1ece2', 'kinh-vo-dich': '#2b3850', 'bang-muc': '#f3efe4', 'vo-muc': '#f3efe4', 'kinh-muc': '#f3efe4' };
+export const tourGear = theo('tay', 'vo', 'kinh').map(({ id, name, mac, cach }) => ({ id, t: mac, name, st: lookStats[id] || {}, how: cach, col: MAU[id], tour: 1, ...(mac === 'vo' ? { ong: 1 } : {}) }));
 // Khung ảnh: tâm lỗ và bán kính lỗ trong hình (tỉ lệ theo bề rộng hình), và tỉ lệ cao trên rộng của hình.
 export const KHUNG = {
   'khung-den-long': [.45, .454, .351, 270 / 271], 'khung-neon': [.543, .522, .348, 270 / 278], 'khung-anh-den': [.524, .48, .379, 270 / 273],

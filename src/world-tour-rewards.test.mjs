@@ -44,15 +44,15 @@ test('WT3-1 danh mục: id duy nhất, slot hợp lệ, chặng có thật, mỗ
   assert.deepEqual(Object.keys(rw.wtGetCatalog()[0]).sort(), ['condition', 'eventId', 'id', 'kind', 'name', 'rarity', 'slot']);
 });
 
-test('WT3-2 thua bán kết Cipu lần đầu: nhãn dán Hồ Gươm và bộ Bình Minh Hồ Tây; thi lại vô địch: băng cổ tay, vợt, huy chương; không cấp lại', () => {
+test('WT3-2 thua bán kết Cipu lần đầu: nhãn dán Hồ Gươm và bộ Bình Minh Hồ Tây; thi lại vô địch: băng cổ tay, vợt, huy chương, vớ của bộ vô địch; không cấp lại', () => {
   const P = profile();
   P.start('cipu-open');
   assert.deepEqual(P.play('cipu-open', false).a.newIds.sort(), ['ao-binh-minh-ho-tay', 'nhan-ho-guom']);
   const got = P.champ('cipu-open', 'lyn');
-  assert.deepEqual(got.sort(), ['bang-co-tay-la-sau', 'huy-chuong-dau-tien', 'vot-binh-minh-ho-tay']);
+  assert.deepEqual(got.sort(), ['bang-co-tay-la-sau', 'huy-chuong-dau-tien', 'vo-vo-dich', 'vot-binh-minh-ho-tay']);
   assert.deepEqual(P.champ('cipu-open', 'su'), [], 'vô địch lại không cấp trùng');
   const r = P.rw.wtGetRewards('moon');
-  assert.equal(r.ownedIds.length, 5); assert.deepEqual(r.unseenIds.sort(), r.ownedIds.slice().sort()); assert.deepEqual(r.equipped, {});
+  assert.equal(r.ownedIds.length, 6); assert.deepEqual(r.unseenIds.sort(), r.ownedIds.slice().sort()); assert.deepEqual(r.equipped, {});
 });
 
 test('WT3-3 chống cộng trùng: gọi lại cùng token, kể cả sau tải lại; lượt bỏ giải và kết quả lạ không cấp', () => {
@@ -146,7 +146,7 @@ test('WT3-8 đối soát: khôi phục quà thiếu có bằng chứng trong sum
   S.setItem('pik_wt_v1:guest', JSON.stringify(raw));
   const rw = createTourRewards({ storage: S, chars: CHARS });
   const got = rw.wtReconcile(createWorldTour({ storage: S, chars: CHARS }).wtGetSummary()).newIds.sort();
-  assert.deepEqual(got, ['ao-binh-minh-ho-tay', 'ao-rong-song-han', 'bang-co-tay-la-sau', 'buu-thiep-cau-rong', 'huy-chuong-dau-tien', 'khung-den-long', 'mu-song-bien', 'nhan-ho-guom', 'nhan-hoa-dang', 'vot-binh-minh-ho-tay'].sort());
+  assert.deepEqual(got, ['ao-binh-minh-ho-tay', 'ao-rong-song-han', 'bang-co-tay-la-sau', 'buu-thiep-cau-rong', 'huy-chuong-dau-tien', 'khung-den-long', 'mu-song-bien', 'nhan-ho-guom', 'nhan-hoa-dang', 'vo-vo-dich', 'vot-binh-minh-ho-tay'].sort());
   assert.deepEqual(rw.wtReconcile(createWorldTour({ storage: S, chars: CHARS }).wtGetSummary()).newIds, [], 'đối soát lại không cấp trùng');
   assert.equal(rw.wtGetRewards('moon').progress['khung-song-hanh'].current, 0, 'không suy cặp');
   assert.equal(rw.wtGetRewards('moon').progress['huy-hieu-nguoc-dong'].current, 0);

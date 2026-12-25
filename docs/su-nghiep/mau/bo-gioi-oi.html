@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bộ Giời ơi đất hỡi</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="../../../site/fonts/local.css">
+<style>
+body{margin:0}
+a{color:#c5ff3e;text-decoration:none}a:hover{color:#dcff8a}
+button{font-family:inherit;cursor:pointer}
+.bg{background:linear-gradient(180deg,#0814284d 0,#0c1d38b8 110px,#0c1d38f2 210px,#0c1d38 290px,#081428 100%),url(hinh/khac/nen-san.webp) center top/720px auto no-repeat,#081428}
+</style>
+</head>
+<body>
+<template id="mau">
+<div class="bg" style="width: 390px; height: 1024px; box-sizing: border-box; position: relative; overflow: hidden; color: #f3f7ff; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 10px 12px; background: #0a172ecc; border-bottom: 1px solid #9cc0e829">
+    <a href="bo-suu-tap.html" aria-label="Quay lại" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #9cc0e829; background: #152c4d; color: #f3f7ff; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1 style="margin: 0; text-align: center; white-space: nowrap; font: italic 800 22px/1.15 'Exo 2', sans-serif">Giời ơi đất hỡi</h1>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 12px">
+    <section style="background: linear-gradient(115deg, #ffe98a, #f7c62f); border: 1px solid #ffffff4d; border-radius: 16px; padding: 10px 14px 10px 10px; display: flex; align-items: center; gap: 12px; color: #0e172e">
+      <img src="hinh/bia/gioi-oi.webp" alt="" style="width: 92px; height: 92px; flex: none; filter: drop-shadow(0 5px 7px #0b1a3352)">
+      <div style="display: flex; flex-direction: column; gap: 6px; flex: 1"><span style="font: italic 800 26px/1 'Exo 2', sans-serif">4 trong 20 ô</span><span style="font-size: 13px; font-weight: 700; line-height: 1.4">Thua đau hay đánh hỏng vẫn có thứ mang về khoe. Đủ bộ thành Thánh tấu hài.</span></div>
+    </section>
+    <sc-for list="{{ nhom }}" as="g" hint-placeholder-count="5">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0 2px; display: flex; justify-content: space-between; align-items: baseline; font: italic 800 18px/1.2 'Exo 2', sans-serif">{{ g.t }}<span style="font: 700 12.5px 'Be Vietnam Pro', sans-serif; color: #ffd76b">{{ g.so }}</span></h2>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{ g.o }}" as="o" hint-placeholder-count="4">
+            <button onClick="{{ o.chon }}" style="border: 0; padding: 0; background: transparent; display: flex; flex-direction: column; gap: 6px; color: {{ o.mau }}"><span style="width: 100%; aspect-ratio: 1; box-sizing: border-box; border-radius: 14px; display: grid; place-items: center; background: {{ o.nen }}; border: 1.5px solid {{ o.vien }}"><img src="{{ o.img }}" alt="" style="width: 74px; height: 74px; filter: {{ o.loc }}"></span><span style="font-size: 12px; font-weight: 700; line-height: 1.25; width: 100%; text-align: center">{{ o.t }}</span></button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-for>
+  </div>
+  <sc-if value="{{ mo }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: #030a18d9; display: flex; align-items: flex-start; justify-content: center; padding: 150px 14px 0">
+      <div role="dialog" aria-label="Chi tiết ô" style="width: 100%; border-radius: 22px; border: 1px solid #9cc0e852; background: linear-gradient(175deg, #173357, #0c1d38 70%); padding: 14px; display: flex; flex-direction: column; gap: 12px; text-align: center">
+        <span style="height: 250px; border-radius: 16px; display: grid; place-items: center; background: {{ x.nen }}"><img src="{{ x.img }}" alt="" style="width: 232px; height: 232px; filter: {{ x.loc }}"></span>
+        <b style="font: italic 800 26px/1.15 'Exo 2', sans-serif">{{ x.t }}</b>
+        <span style="font-size: 15px; font-weight: 600; line-height: 1.5; color: #f3f7ff">{{ x.cau }}</span>
+        <sc-if value="{{ x.co }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; font-weight: 600; line-height: 1.45; color: #a9bfdc">{{ x.dk }}</span><button style="min-height: 54px; border: 0; border-radius: 15px; background: linear-gradient(160deg, #ffd84a, #ff9a1f 85%); color: #3d2300; box-shadow: inset 0 1px 0 #fff9, 0 8px 20px #ff8a0a47; font: italic 800 19px/1.1 'Exo 2', sans-serif">Gửi ảnh cho bạn</button><button style="min-height: 48px; border: 1px solid #9cc0e847; border-radius: 14px; background: #1b3860; color: #f3f7ff; font-size: 15px; font-weight: 800">Ghép vào danh hiệu</button></sc-if>
+        <sc-if value="{{ x.chua }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: #a9bfdc">Mở được rồi mới biết cách lấy.</span></sc-if>
+        <button onClick="{{ dong }}" style="min-height: 44px; border: 0; background: transparent; color: #c5ff3e; font-size: 15px; font-weight: 800">Đóng</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</template>
+<div id="man"></div>
+<script src="chay-mau.js"></script>
+<script>
+class Man extends Mau {
+state = { mo: null };
+renderVals() {
+  const D = [["Số nhọ", [["hinh/gioi-oi/nam-cham-hut-bong.webp", "Nam châm hút bóng", "Bị bóng trúng người 5 lần, cộng dồn", "Sân rộng 82 mét vuông, bóng chỉ mê mỗi bạn.", "Đứng đâu bóng cũng tìm tới.", 1], ["hinh/gioi-oi/mo-tiec-som.webp", "Mở tiệc sớm", "Dẫn 10–5 hoặc hơn rồi vẫn thua", "Bánh kem đặt rồi, giờ hủy không kịp.", "Đừng vội gọi bánh kem.", 0], ["hinh/gioi-oi/trung-ngong.webp", "Trứng ngỗng", "Thua 0–11", "Mang về luộc, đủ cả nhà ăn.", "Tròn trịa, không một điểm.", 1], ["hinh/gioi-oi/oan-gia-ngo-hep.webp", "Oan gia ngõ hẹp", "Thua cùng một nhân vật 5 trận liền", "Kiếp trước chắc bạn còn nợ người ta.", "Có người cứ gặp là bạn thua.", 0]]], ["Vụng về có nghề", [["hinh/gioi-oi/tho-va-luoi.webp", "Thợ vá lưới", "Đánh vào lưới 20 lần trong một trận", "Lưới thủng chỗ nào, bạn thuộc lòng chỗ đó.", "Bạn và cái lưới thân nhau quá.", 0], ["hinh/gioi-oi/bep-truong.webp", "Bếp trưởng", "Phạm lỗi vùng bếp 3 lần trong một trận", "Đam mê nấu nướng, lỡ cầm nhầm vợt.", "Vào bếp hơi nhiều.", 1], ["hinh/gioi-oi/tuong-dai.webp", "Tượng đài", "Để bóng nảy hai lần, 8 lần trong một trận", "Phường đang xin kinh phí xây bệ.", "Đứng đẹp thì đẹp, mà bóng nảy mất rồi.", 0], ["hinh/gioi-oi/khai-mac-dai-dong.webp", "Khai mạc dài dòng", "Quá 10 giây chưa giao, 3 lần trong một trận", "Kính thưa quý vị đại biểu, kính thưa trái bóng…", "Cả sân đang chờ bạn giao bóng.", 0]]], ["Thắng kiểu gì vậy", [["hinh/gioi-oi/moi-co.webp", "Mỏi cổ", "Thắng khi hơn nửa số cú của bạn là Lob", "Đối thủ xin số phòng khám xương khớp.", "Cứ cho bóng lên trời.", 0], ["hinh/gioi-oi/di-nhe-noi-khe.webp", "Đi nhẹ nói khẽ", "Thắng từ mức Vừa, không đánh cú Smash hay Drive nào", "Êm như đi học về trễ, sợ mẹ biết.", "Thắng mà không ai nghe tiếng.", 0], ["hinh/gioi-oi/troi-do.webp", "Trời độ", "Thắng từ mức Vừa khi cú lệch nhịp nhiều hơn cú Chuẩn", "Không hiểu sao thắng. Đừng hỏi, cứ nhận.", "Đánh lệch nhịp mà vẫn thắng.", 0], ["hinh/gioi-oi/xin-loi-lo-tay.webp", "Xin lỗi, lỡ tay", "Thắng 5 pha vì bóng trúng người đối thủ, cộng dồn", "Em tưởng chỗ đó trống.", "Bóng đi lạc vào người ta.", 0]]], ["Đánh đôi éo le", [["hinh/gioi-oi/khach-moi-danh-du.webp", "Khách mời danh dự", "Thắng trận đôi mà mọi pha thắng trực tiếp đều của đồng đội", "Bạn có mặt là quý lắm rồi.", "Cứ để đồng đội lo.", 0], ["hinh/gioi-oi/ganh-cong-lung.webp", "Gánh còng lưng", "Thắng trận đôi khi bạn đánh từ 70% số cú của đội", "Đồng đội gửi lời cảm ơn từ ghế đá.", "Đồng đội đang ngắm cảnh.", 0], ["hinh/gioi-oi/cua-ai-nguoi-nay-do.webp", "Của ai người nấy đỡ", "3 lỗi đỡ giao sai người, cộng dồn", "“Của anh!” “Của em!” Cuối cùng là của đội bạn.", "Hai người nhìn nhau, bóng rơi ở giữa.", 0], ["hinh/gioi-oi/thay-ban-nhu-thay-vo.webp", "Thay bạn như thay vớ", "Thắng trận đôi với đủ 8 đồng đội", "Chung tình với mỗi chiến thắng.", "Mỗi trận một đồng đội.", 0]]], ["Ngoài sân", [["hinh/gioi-oi/huan-luyen-vien-ghe-nhua.webp", "Huấn luyện viên ghế nhựa", "Xem trọn 5 trận máy đấu máy", "Tay cầm ly trà đá, miệng chỉ đạo cả hai bên.", "Ngồi xem cũng là một môn.", 0], ["hinh/gioi-oi/hoi-duong-sinh.webp", "Hội dưỡng sinh", "Thắng một trận từ 5 tới 6 giờ sáng", "Đánh xong vẫn kịp tô phở đầu tiên.", "Dậy sớm hơn gà.", 1], ["hinh/gioi-oi/tuan-loc-di-lac.webp", "Tuần lộc đi lạc", "Đeo Vớ Tuần Lộc thắng một trận vào tháng 6, 7 hoặc 8", "Nóng 39 độ, vẫn giữ tinh thần lễ hội.", "Đi đôi vớ này nhầm mùa.", 0], ["hinh/gioi-oi/tho-cat-toc-tap-su.webp", "Thợ cắt tóc tập sự", "Bấm đổi hình đại diện ngẫu nhiên 50 lần trong một lần mở", "Cuối cùng vẫn chọn kiểu đầu tiên.", "Đổi kiểu tóc tới khi mỏi tay.", 0]]]];
+  const bong = 'brightness(0) invert(.28) sepia(1) hue-rotate(180deg) saturate(1.6)';
+  const m = this.state.mo, x = m ? D[m[0]][1][m[1]] : D[1][1][1];
+  return {
+    nhom: D.map(([t, o], i) => ({ t, so: o.filter((q) => q[5]).length + '/4', o: o.map((q, j) => ({ img: q[0], t: q[1], nen: q[5] ? 'linear-gradient(160deg,#fff6e3,#ffe08a)' : '#0a1a33', vien: q[5] ? '#f7c62f' : '#9cc0e829', loc: q[5] ? 'drop-shadow(0 4px 6px #0b1a3340)' : bong, mau: q[5] ? '#f3f7ff' : '#c3d2e6', chon: () => this.setState({ mo: [i, j] }) })) })),
+    mo: !!m, dong: () => this.setState({ mo: null }),
+    x: { img: x[0], t: x[1], co: !!x[5], chua: !x[5], dk: x[2], cau: x[5] ? x[3] : x[4], nen: x[5] ? 'linear-gradient(160deg,#fff6e3,#ffe08a)' : '#0a1a33', loc: x[5] ? 'drop-shadow(0 8px 12px #0b1a3340)' : bong }
+  };
+}
+}
+new Man();
+</script>
+</body>
+</html>
