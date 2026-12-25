@@ -252,7 +252,11 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - Kho `pik_sn_v1` thêm trường `the` gồm `kiem`, `ghim`, `luc`. Gộp hai máy thì lần chọn sau thắng.
 - **Khung đủ bộ:** số 11 Hộ chiếu, 12 Dấu sân, 13 Giời ơi trong `khungBo`. Mỗi lúc một khung: khung Thành tựu đang gắn thì khung World Tour ẩn; gắn khung World Tour trong Tủ đồ thì khung Thành tựu được tháo.
 - **Phòng 2 máy:** `presence` có thêm trường tùy chọn `the` với mã bậc, danh hiệu, món ghim, khung. Máy nhận tra tên và hình bằng `nhanThe()`, mã lạ thì bỏ. Phòng Giải nhóm chưa hiện thẻ.
-- **Hộ chiếu và Kệ vợt** lấy tên, cách nhận và hình từ quà World Tour có sẵn. Năm vợt của PR #272 nằm trong `sapCo` ở `site/bo-suu-tap.mjs`, hiện “Sắp có”. Khi gộp #272 thì bỏ khỏi `sapCo` và thêm cách nhận; bài kiểm “đủ tám bộ” sẽ báo nếu quên.
+- **Hộ chiếu và Kệ vợt** lấy tên, cách nhận và hình từ quà World Tour có sẵn. Năm vợt đặc biệt lấy từ `VOT_DB` ở `site/vot-dac-biet.mjs`, đi chung công tắc `DAU_AN_MO`: tắt thì kệ ghi “Sắp có”.
 - **Trận Giải nhóm** thôi cộng vào `pik_wins`. Trận đã cộng trước đây giữ nguyên vì không tách ra được. Trận Xếp hạng vốn không tính.
 - Bản Android chưa có gói `@capacitor/share` nên nút gửi có thể không hiện, khi đó còn nút lưu ảnh. Chưa thử gửi Zalo trên điện thoại thật.
-- **Bậc Huyền thoại đã mở** theo lời Trung: vô địch World Finals mức Pro và 3 trong 5 mục tiêu phụ. Đã ước tính lại theo máy ở PR #303, xem [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp). Cần để ý bậc 6: chặng Paris nay là mức Pro nên người chơi trung bình có thể kẹt lâu.
+- **Bậc Huyền thoại đã mở** theo lời Trung: vô địch World Finals mức Pro và 3 trong 5 mục tiêu phụ. Đã ước tính lại theo máy ở PR #303, xem [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp).
+
+## Bậc 6 bỏ Paris · 25/12/2026 · Claude · PR #306
+
+- Mục tiêu chính của Nhà vô địch còn Singapore và Tokyo, đều mức Khó. Paris đánh mức Pro từ #303 nên để người chơi tự chọn. Bậc đã đạt giữ nguyên, kho lưu không đổi.

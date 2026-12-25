@@ -1,4 +1,4 @@
-// Tích "Hiện ngoài sảnh" trong Tủ đồ: nhân vật ngoài sảnh mặc đúng đồ đang dùng, đủ chín người, đứng đúng chỗ cũ. Không tích: tranh gốc như trước.
+// Kiểm tra trang phục ngoài sảnh và hai tùy chọn độc lập.
 // Dùng: node scripts/tu-do/kiem-sanh-mac-do.mjs [thư mục chụp]
 import assert from 'node:assert/strict';
 import { launch, openGame, fakeServer, KEYS } from './gia-lap.mjs';
@@ -42,20 +42,27 @@ try {
   assert.ok(doi, 'đổi đồ xong sảnh không đổi');
   assert.equal((await so(page, { vot: DO.vot })).saiTuDo, 0, 'cởi bộ xong sảnh còn mặc bộ cũ');
   assert.deepEqual(errs, []); await context.close();
-  // Nút tích: mặc định không tích, sảnh dùng tranh gốc. Tích trong Tủ đồ thì sảnh đổi, tải lại trang vẫn nhớ, bỏ tích thì về như cũ.
+  // Hai ô lưu riêng, tắt cả hai vẫn mặc trang phục.
   for (const size of [[780, 360], [320, 568], [568, 320], [390, 844]]) {
     const m = fakeServer(); m.give('thu-a', DO.bo); m.give('thu-a', DO.vot);
     const t = await openGame(env, m, { uid: 'thu-a', size, prefs: { me: 'lan' }, seed }), P = t.page;
-    const anh = () => P.evaluate(() => document.querySelector('#hBig').getAttribute('src')), nut = P.locator('#locker .wd-tich');
-    await P.waitForTimeout(1200); assert.equal(await anh(), 'full/lan.webp', 'chưa tích mà sảnh đã đổi đồ');
+    const nut = P.locator('[data-f="sanh-mu"]'), kinh = P.locator('[data-f="sanh-kinh"]');
+    await cho(P, 'lan');
     const vaoTu = async () => { await P.evaluate(() => document.querySelector('#hStar').click()); await nut.waitFor(); await P.waitForTimeout(600); };
     await vaoTu(); assert.equal(await nut.getAttribute('aria-checked'), 'false');
-    const o = await nut.evaluate(e => { const b = e.getBoundingClientRect(), t = e.querySelector('b'), s = e.querySelector('small'), h = e.closest('.lk-hero').getBoundingClientRect(); return { cao: b.height, trong: b.left >= h.left && b.right <= h.right && b.bottom <= h.bottom + 1, ten: t.textContent, cat: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, dong: s.textContent, catDong: s.scrollWidth > s.clientWidth + 1 }; });
+    const o = await nut.evaluate(e => { const b = e.getBoundingClientRect(), t = e.querySelector('b'), s = e.parentElement.querySelector('small'), h = e.closest('.lk-hero').getBoundingClientRect(); return { cao: b.height, trong: b.left >= h.left && b.right <= h.right && b.bottom <= h.bottom + 1, ten: t.textContent, cat: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, dong: s.textContent, catDong: s.scrollWidth > s.clientWidth + 1 }; });
     console.log(size.join('x'), JSON.stringify(o)); assert.ok(o.cao >= 44 && o.trong && !o.cat && !o.catDong);
     await nut.click(); assert.equal(await nut.getAttribute('aria-checked'), 'true'); if (out) await P.screenshot({ path: `${out}/tich-${size[0]}.png` });
     await P.evaluate(() => document.querySelector('#lkBack').click()); await cho(P, 'lan'); assert.equal((await so(P, DO)).saiTuDo, 0);
     await P.reload(); await cho(P, 'lan'); await P.waitForTimeout(1200); assert.equal((await so(P, DO)).saiTuDo, 0, 'tải lại trang thì quên nút tích');
-    await vaoTu(); await nut.click(); await P.evaluate(() => document.querySelector('#lkBack').click()); await P.waitForTimeout(700); assert.equal(await anh(), 'full/lan.webp', 'bỏ tích mà sảnh chưa về tranh gốc');
+    await vaoTu();
+    assert.equal(await nut.getAttribute('aria-checked'), 'true');
+    assert.equal(await kinh.getAttribute('aria-checked'), 'false');
+    await kinh.click(); await nut.click();
+    assert.equal(await kinh.getAttribute('aria-checked'), 'true');
+    assert.equal(await nut.getAttribute('aria-checked'), 'false');
+    await kinh.click(); await P.evaluate(() => document.querySelector('#lkBack').click());
+    await cho(P, 'lan'); assert.equal((await so(P, DO)).saiTuDo, 0);
     assert.deepEqual(t.errs, []); await t.context.close();
   }
   // Món hết hạn và khách chưa đăng nhập: không mặc đồ của tài khoản.

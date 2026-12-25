@@ -236,8 +236,7 @@ test('Đợt 5 · đủ tám bộ, chỉ tính một lần khi vợt trùng Hộ
  assert.equal(full.co,CATALOG.length+92)
  for(const b of full.nhom){
   assert.ok(b.du&&b.hieu)
-  // Vợt chưa mở không có hình. Có hình trong items/o/ là phải bỏ khỏi danh sách sắp có.
-  for(const x of [b,...b.ds])assert.equal(existsSync('site/'+(x.anh||'items/o/'+x.id+'.webp')),!x.sap,x.id||x.anh)
+  for(const x of [b,...b.ds])if(!x.sap)assert.ok(existsSync('site/'+x.anh),x.id||x.anh)
   for(const x of b.ds)assert.ok(x.dk&&x.co&&x.v===x.n)
  }
 })
@@ -366,4 +365,12 @@ test('Trận Giải nhóm và Xếp hạng không vào Thành tựu',()=>{
  for(const o of [{nhom:true},{nhom:true,kind:'mp'},{kind:'rank'}])assert.equal(a.play(o),undefined)
  assert.equal(a.api.docLai().thang,0)
  assert.match(readFileSync('site/index.html','utf8'),/S8\.kind==='match'&&w===0&&!GRP\.play\)\{wins\+\+/)
+})
+test('Nhà vô địch · cần Singapore và Tokyo, không cần Paris',()=>{
+ const ev=ds=>({wins:750,learned:true,cups:{easy:1,mid:1,hard:1},hv:{cap:5,b:{},tn:1},
+  wt:{mas:Object.fromEntries(chars.map(k=>[k,{w:50,m:50}])),ev:Object.fromEntries(ds.map(id=>[id,{titles:1}]))}})
+ const vn=['cipu-open','park-series','lantern-masters','arena-finals']
+ assert.equal(lap(ev([...vn,'singapore-open','paris-invitational'])).api.docLai().bac,5)
+ const p=lap(ev([...vn,'singapore-open','tokyo-masters'])).api.docLai()
+ assert.equal(p.bac,6);assert.equal(p.quocTe,2)
 })

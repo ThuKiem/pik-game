@@ -19,6 +19,12 @@ export const lookStats = {
   'vot-dem-nguoc': {win: 1, vreflex: 1},
   'vot-suong-nui': {win: 1, reach: 1},
   'vot-li-xi': {power: 1, vreflex: 1},
+  // Năm vợt đặc biệt mới (vot-dac-biet.mjs)
+  'vot-legend': {power: 1, win: 1},
+  'vot-phuong-hoang': {power: 1, vreflex: 1},
+  'vot-thu-khoa': {win: 1, vreflex: 1},
+  'vot-ba-muoi-ngay': {win: 1, reach: 1},
+  'vot-trang-luoi': {reach: 1, vreflex: 1},
   'vot-canh-buom': {win: 1, vreflex: 1},
   'vot-dua-hau': {power: 1, reach: 1},
   'vot-den-ong-sao': {win: 1, reach: 1},
@@ -35,7 +41,7 @@ export const lookStats = {
   'giay-gach-bong': {speed: 1, reach: 1},
   'giay-may-trang': {speed: 1, vreflex: 1}
 };
-const labels = {power:'Lực', win:'Khoảng Chuẩn', speed:'Tốc độ', reach:'Tầm với', vreflex:'Phản xạ vô lê'};
+export const labels = {power:'Lực', win:'Khoảng Chuẩn', speed:'Tốc độ', reach:'Tầm với', vreflex:'Phản xạ vô lê'};
 export const lookBonus = (id, slot) => lookStats[id] || bonus[slot] || {};
 export const bonusText = points => Object.entries(points).map(([k,v]) => labels[k]+' +'+v+'%').join(' · ');
 
