@@ -10,7 +10,8 @@ Trung giao Antigravity làm tiếp từ Đợt 2. Claude đã dừng ở đây.
 | Đợt 0, 7 lỗi | Đã gộp, đã chạy SQL | [PR #268](https://github.com/ThuKiem/pik-game/pull/268), [ghi chép](../giai-dau-2-dot-0.md) |
 | Đợt 1, hai máy xác nhận kết quả | Đã gộp (v.282), đã chạy SQL | [PR #282](https://github.com/ThuKiem/pik-game/pull/282), [ghi chép](../giai-dau-2-dot-1.md) |
 | **Đợt 2**, khôi phục, bỏ cuộc, xử vắng, chuyển chủ giải, báo lượt | **Đã gộp (v.287), đã chạy SQL ngày 25/12/2026** | [PR #287](https://github.com/ThuKiem/pik-game/pull/287), [ghi chép](../giai-dau-2-dot-2.md) |
-| **Đợt 3**, giao diện mới trong game | Chưa có mã (khởi tạo nhật ký ở `antigravity/giai-dau-dot-3`) | Theo Thiết kế 04 |
+| **Đợt 3**, giao diện Thiết kế 04, Nhanh 11, bảng phụ hòa, tái đấu | **Đã gộp (v.290), đã chạy SQL ngày 25/12/2026** | [PR #290](https://github.com/ThuKiem/pik-game/pull/290), [ghi chép](../giai-dau-2-dot-3.md) |
+| **Đợt 4 · 2.1** | Chưa bắt đầu (nhật ký ở `antigravity/giai-dau-dot-4`) | Xem MASTER-PLAN mục 6 |
 
 Chưa ai thử được: hai điện thoại thật, hai mạng khác nhau, iOS Safari, Android Chrome, trình duyệt trong Zalo.
 
