@@ -1,0 +1,51 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Đo bố cục</title>
+<style>body{margin:12px;font:13px/1.45 ui-monospace,monospace;background:#fff;color:#111}iframe{position:absolute;left:0;top:0;border:0;opacity:.01;pointer-events:none}pre{white-space:pre-wrap}</style>
+<p id="t">Đang đo…</p><pre id="o"></pre>
+<script>
+/* kiem.html?f=preview-04.html&chu=1.3 : đo mọi màn ở mọi cỡ. Phải mở qua máy chủ web (cùng nguồn), không mở bằng file:// */
+const q=new URLSearchParams(location.search),f=q.get('f')||'preview-04.html',chu=+(q.get('chu')||1);
+const C=(q.get('c')||'280x653,300x640,310x680,320x568,360x640,360x740,375x667,375x812,390x844,412x915,430x932,540x720,600x960,768x1024,820x1180,480x320,540x360,568x320,640x360,667x375,740x360,812x375,844x390,915x412,932x430,1024x600,1024x768,1280x720,1280x800,1366x768,1440x900,1920x1080,2560x1440,3440x1440').split(',');
+const cho=ms=>new Promise(r=>setTimeout(r,ms));
+const loi={},dem={};const ghi=(k,s,c,m)=>{const x=k+' | '+s+' | '+m;(loi[x]=loi[x]||[]).push(c);dem[k]=(dem[k]||0)+1};
+function do1(W,s,c){const D=W.document,w=W.innerWidth,h=W.innerHeight,R=D.scrollingElement;
+ if(R.scrollWidth>w+1)ghi('TRAN-NGANG',s,c,R.scrollWidth-w+'px');
+ const root=D.querySelector('[data-khung]')||D.body,ten=e=>(e.className&&e.className.baseVal===undefined?String(e.className).split(' ')[0]:e.tagName)+' "'+(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,28)+'"';
+ const zo=e=>{let z=1;for(let x=e;x&&x.nodeType===1;x=x.parentElement){const v=+W.getComputedStyle(x).zoom;if(v)z*=v}return z};
+ for(const i of D.images)if(i.complete&&!i.naturalWidth)ghi('ANH-HONG',s,c,i.getAttribute('src'));
+ for(const e of root.querySelectorAll('a[href^="#"]')){const id=e.getAttribute('href').slice(1);if(id&&W.PAGES_IDS&&!W.PAGES_IDS.includes(id))ghi('LINK-SAI',s,c,id)}
+ const hien=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1&&W.getComputedStyle(e).visibility!=='hidden'};
+ for(const e of root.querySelectorAll('a,button,input')){if(!hien(e))continue;const r=e.getBoundingClientRect();if(r.height<43.5||r.width<40)ghi('NUT-NHO',s,c,ten(e)+' '+Math.round(r.width)+'x'+Math.round(r.height));
+  if(r.left<-1||r.right>w+1)ghi('NUT-LOI-MEP',s,c,ten(e))}
+ const cta=[...root.querySelectorAll('.btn.primary')].filter(hien);if(cta.length>1)ghi('NHIEU-NUT-CHINH',s,c,cta.length+'');
+ W.scrollTo(0,0);for(const e of cta){const r=e.getBoundingClientRect();if(r.bottom>h+1)ghi('NUT-CHINH-KHUAT',s,c,ten(e)+' dưới mép '+Math.round(r.bottom-h)+'px')}
+ // CAN-DOI: hai người cùng cao, đỉnh đầu cùng vạch, trục người giữa ô tên và cách VS bằng nhau (lệch quá 1 px là lỗi)
+ for(const g of root.querySelectorAll('.san-giua:not(.mot)')){const im=[...g.querySelectorAll('.vdv img')];if(im.length!==2)continue;
+  const vs=g.querySelector('.vs').getBoundingClientRect(),tenO=[...g.parentElement.querySelectorAll('.bien')].map(e=>e.getBoundingClientRect());
+  const o=im.map(e=>{const r=e.getBoundingClientRect(),y=getComputedStyle(e),so=v=>parseFloat(y.getPropertyValue(v)),t=so('--truc')/100,d=so('--dinh')/100;return{x:r.left+r.width*(e.className==='lat'?1-t:t),y:r.top+r.height*d,cao:r.height/so('--cao-hinh')}}),v=(vs.left+vs.right)/2;
+  const l=[['cao',o[0].cao-o[1].cao],['đỉnh đầu',o[0].y-o[1].y],['cách VS',(v-o[0].x)-(o[1].x-v)],...o.map((p,i)=>['giữa ô tên '+(i+1),p.x-(tenO[i].left+tenO[i].right)/2])];
+  for(const[n,x]of l)if(Math.abs(x)>1.01)ghi('CAN-DOI',s,c,n+' lệch '+x.toFixed(1)+'px')}
+ const T=D.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const chuoi=[];
+ while(n=T.nextNode()){if(!n.data.trim())continue;const p=n.parentElement,st=W.getComputedStyle(p);if(!hien(p))continue;
+  const fs=parseFloat(st.fontSize);if(fs<11.9&&!p.closest('svg'))ghi('CHU-NHO',s,c,fs+'px '+ten(p));
+  const g=D.createRange();g.selectNodeContents(n);const r=g.getBoundingClientRect();
+  for(let x=p;x&&x!==D.body;x=x.parentElement){const sx=W.getComputedStyle(x);if(sx.display==='contents'||sx.overflowX==='visible'&&sx.overflowY==='visible')continue;const b=x.getBoundingClientRect();
+   const cat=r.right>b.right+1.5||r.left<b.left-1.5,catd=sx.overflowY!=='auto'&&sx.overflowY!=='scroll'&&(r.bottom>b.bottom+2||r.top<b.top-2);
+   if(sx.overflowX==='auto'||sx.overflowX==='scroll'){if(cat)ghi('PHAI-VUOT-NGANG',s,c,ten(p));break}
+   if(cat||catd){ghi(sx.textOverflow==='ellipsis'&&cat?'CHU-BI-RUT':'CHU-BI-CAT',s,c,ten(p));break}}
+  for(const m of g.getClientRects())if(m.width>2)chuoi.push([m,p,n])}
+ for(let i=0;i<chuoi.length;i++)for(let j=i+1;j<chuoi.length;j++){const[a,p]=chuoi[i],[b,p2]=chuoi[j];if(p===p2||p.contains(p2)||p2.contains(p))continue;
+  const ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(ox>3&&oy>a.height*.34&&!p.closest('.dock')&&!p2.closest('.dock'))ghi('CHU-DE-NHAU',s,c,ten(p)+' × '+ten(p2))}
+ for(const e of root.querySelectorAll('.btn,.pill,.chip,.cpill,.tabs a,.tabs button,.b-row,.code-ch')){if(!hien(e))continue;if(e.scrollWidth>e.clientWidth+1.5&&W.getComputedStyle(e).display!=='inline')ghi('TRAN-O',s,c,ten(e)+' +'+(e.scrollWidth-e.clientWidth))}
+}
+setTimeout(async()=>{let tong=0,i=0;
+ const mot=async c=>{const[w,h]=c.split('x').map(Number),F=document.createElement('iframe');F.setAttribute('aria-hidden','true');F.tabIndex=-1;F.inert=true;F.style.width=w+'px';F.style.height=h+'px';F.src=f+'?anh'+(chu>1?'&chu='+chu:'')+(q.has('nv')?'&nv='+q.get('nv'):'');document.body.append(F);
+  await new Promise(r=>F.onload=r);const W=F.contentWindow;await W.document.fonts.ready;
+  const ids=W.PAGES_IDS||(W.eval?W.eval('ORDER'):[]);
+  for(const s of ids){W.location.hash=s;await cho(0);
+   await Promise.all([...W.document.images].map(x=>x.complete?0:new Promise(r=>{x.onload=x.onerror=r;setTimeout(r,4000)})));
+   try{do1(W,s,c)}catch(e){ghi('LOI-DO',s,c,e.message)}tong++;t.textContent='Đang đo… '+tong}
+  F.remove()};
+ const L=C.slice();await Promise.all([...Array(6)].map(async()=>{while(L.length)await mot(L.shift())}));
+ t.textContent='KIEM-HET · '+f+' · '+C.length+' cỡ · '+tong+' lượt'+(chu>1?' · chữ '+chu*100+'%':'')+' · '+(Object.keys(dem).length?Object.entries(dem).map(([k,v])=>k+' '+v).join(' · '):'không lỗi');
+ o.textContent=Object.entries(loi).sort().map(([k,v])=>k+'  ['+v.length+'] '+v.slice(0,6).join(' ')).join('\n')},1500);
+</script></html>
