@@ -208,3 +208,63 @@ test('Đợt 2 · chọn khung, tháo khung, không dùng khung khóa hay lẫn 
  api.khung(0)
  for(const s of [gop(guest,read()),gop(read(),guest)])assert.equal(tienDo(s).khung,0)
 })
+
+import {tapHop,sauTran} from '../site/bo-suu-tap.mjs'
+import {tongBo} from '../site/su-nghiep.mjs'
+import {existsSync} from 'node:fs'
+const courts=Object.fromEntries(bo.dauSan.map(id=>[id.slice(4),{name:id}]))
+test('Đợt 3 · 86 ô thuộc sáu bộ, chỉ tính một lần khi vợt trùng Hộ chiếu',()=>{
+ const p=tienDo(gop()),tap=tapHop(p,courts)
+ assert.equal(tap.tong,86)
+ assert.equal(tap.co,0)
+ assert.equal(tap.nhom.length,6)
+ const mo=Object.fromEntries(Object.values(bo).flat().map(id=>[id,1]))
+ assert.deepEqual(tongBo(mo),{tong:CATALOG.length+92,co:CATALOG.length+92})
+ const full=tapHop({...p,mo},courts)
+ assert.equal(full.co,86)
+ for(const b of full.nhom){
+  assert.ok(b.du&&b.hieu)
+  for(const x of [b,...b.ds])assert.ok(existsSync('site/'+x.anh),x.anh)
+  for(const x of b.ds)assert.ok(x.dk&&x.co&&x.v===x.n)
+ }
+})
+test('Đợt 3 · khóa 20 ô hài và hai bí mật, không lộ luật hay tiến độ',()=>{
+ const ds=tapHop(tienDo(gop()),courts).nhom.flatMap(b=>b.ds)
+ assert.equal(ds.filter(x=>x.an).length,22)
+ for(const x of ds){
+  if(x.an){
+   assert.ok(x.goi&&!x.dk&&!x.cau&&!x.n&&!x.v)
+   if(!x.anh)assert.equal(x.ten,'Ô bí mật')
+  }else assert.ok(x.dk&&x.n>0&&x.v===0)
+ }
+})
+test('Đợt 3 · công bố một ô hài, ghi đủ các ô, không phát lại khi mở lại hay đấu tiếp',()=>{
+ const a=lap()
+ const run=x=>{point('Chạm lưới',20)(x);point('Vô lê trong vùng bếp',3)(x)}
+ const p=a.play({run,dai:50}),tap=tapHop(p,courts)
+ assert.ok(p.moi.includes('va-luoi')&&p.moi.includes('bep-truong')&&p.moi.includes('duong-dai'))
+ assert.equal(sauTran(tap,p.moi).id,'va-luoi')
+ assert.equal(sauTran(tap,a.api.docLai().moi),undefined)
+ assert.equal(sauTran(tap,a.play({run,dai:50}).moi),undefined)
+})
+test('Đợt 3 · giữ kỷ lục từng ô theo số lớn nhất, bỏ trận dở và lọc cấp độ',()=>{
+ const a=lap(),b=lap({},'b')
+ a.api.start({kind:'match',diff:'hard'})
+ shot(9,'smash','ok')(a.api)
+ a.play({diff:'easy',run:shot(9,'serve','ok')})
+ assert.ok(!a.read().best?.['giao-diem']&&!a.read().best?.['nhip-vang'])
+ a.play({run:shot(4,'smash','ok')})
+ b.play({run:shot(8,'dink','ok')})
+ const s=gop(a.read(),b.read(),a.read()),p=tienDo(s)
+ assert.equal(p.tienTrinh['nhip-vang'],8)
+ assert.equal(p.tienTrinh['tay-em'],8)
+ assert.equal(p.tienTrinh['bua-ta'],4)
+ assert.ok(!s.mo['bua-ta'])
+})
+test('Đợt 3 · thẻ nhân vật và tiến độ bài Bạc dùng lại dữ liệu cũ',()=>{
+ const b=Object.fromEntries(KHOA.dink.bai.map((x,i)=>[x.id,{h:i<4?3:2}]))
+ const p=tienDo(gop(),{wt:{mas:{moon:{w:14}}},hv:{b}})
+ const ds=tapHop(p,courts).nhom.flatMap(x=>x.ds)
+ assert.deepEqual(ds.filter(x=>x.key==='moon').map(x=>x.v),[5,14,14])
+ assert.equal(ds.find(x=>x.id==='khoa-dink').v,4)
+})

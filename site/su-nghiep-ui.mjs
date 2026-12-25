@@ -1,3 +1,4 @@
+import {tabs,ganBo} from './bo-suu-tap-ui.mjs'
 import {bac} from './su-nghiep.mjs'
 import {SEASON} from './world-tour.mjs'
 
@@ -34,8 +35,9 @@ function hang(x){
  return `<button data-go="${x.k}" class="sn-row ${x.ok?'ok':''}" ${x.ok?'disabled':''}><i>${x.ok?'✓':''}</i>
  <span>${x.label}${x.ok?'':bar(x.ratio)}</span><small>${x.ok?'Xong':x.v+'/'+x.n+' ›'}</small></button>`
 }
-export function gan({api,go,avatar,name}){
+export function gan({api,go,avatar,name,courts,di}){
  const $=id=>document.getElementById(id),box=$('snDialog'),home=$('snHome'),line=$('snLine')
+ const bt=ganBo({box,hien,doc:api.docLai,courts,di})
  let p,sel,prior
  function sanh(){
   const x=api.docLai()
@@ -76,7 +78,7 @@ export function gan({api,go,avatar,name}){
   }).join('')
   const status=n===p.bac?'bạn ở đây':n<p.bac?'đã đạt':'chưa đạt'
   const hint=n===p.bac?p.thang+' trận thắng · '+$('hTitles').textContent+' danh hiệu':n===1?'Ai cũng bắt đầu từ đây.':keTiep(p,n).main.label
-  hien(`<header><button data-close aria-label="Trở về">‹</button>Sự nghiệp</header>
+  hien(`<header><button data-close aria-label="Trở về">‹</button>Sự nghiệp</header>${tabs(false)}
   <main><div><section class="sn-card"><div class="sn-badge">${icon(n)}<div>Bậc ${n} trong 7, ${status}<h1>${ten(n)}</h1>${hint}</div></div>
   <div class="sn-ranks">${bac.map(([t],i)=>`<button data-view="${i+1}" aria-label="${t}" aria-pressed="${n===i+1}" class="${i>=p.bac?'locked':''}">${icon(i+1)}</button>`).join('')}</div>
   ${n<=p.bac?`<button class="sn-equip" data-frame="${p.khung===n?0:n}"><img src="${anh(n,'khung')}" alt="">${p.khung===n?'Tháo khung':'Dùng khung'} ${ten(n)}</button>`:''}</section>
@@ -101,24 +103,28 @@ export function gan({api,go,avatar,name}){
   if(!b||b.disabled)return
   const d=b.dataset
   if('close' in d)box.close()
-  if(d.view){xem(+d.view);box.querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+  bt.click(d)
+  if(d.view){xem(+d.view||p.bac);box.querySelector('.sn-ranks [aria-pressed=true]').focus({preventScroll:true})}
   if('frame' in d){
    api.khung(+d.frame);sanh()
    if(box.classList.contains('sn-win'))box.close()
    else xem(sel)
   }
-  if(d.go){box.close();go(d.go)}
+  if(d.go==='bo'||d.go==='khoanhKhac')bt.click({bo:d.go==='bo'?'all':'khoanhKhac'})
+  else if(d.go){box.close();go(d.go)}
  }
  function veSanh(){
   sanh()
   if(p?.daXem&&p.bac>p.daXem&&!box.open)tong(false)
  }
  function start(){
-  line.hidden=true
+  bt.bao(null);line.hidden=true
   sanh();prior=p?.bac
   if(p&&!p.daXem&&p.bac===1&&!p.thang&&!p.cup&&!p.wt&&!p.bai)api.daXem(1)
  }
- function fin(result){
+ function fin(result,watch){
+  bt.bao(result)
+  if(watch)return
   if(!result)return
   sanh()
   if(!p)return
@@ -129,5 +135,5 @@ export function gan({api,go,avatar,name}){
   if(near)line.innerHTML=icon(target)+'<span>'+near.label+' · '+near.v+'/'+near.n+bar(near.ratio)+'</span>›'
  }
  sanh()
- return {veSanh,start,fin}
+ return {veSanh,start,fin,lui:bt.lui}
 }

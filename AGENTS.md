@@ -28,3 +28,7 @@ Thống nhất nguồn thưởng P2P và Giải nhóm, mức trần Sao, quyền
 ## Riêng #205 trên codex/205-ch4
 
 Đọc docs/ban-giao-205.md trước khi làm. Theo yêu cầu Trung, sau mỗi đợt cập nhật bàn giao cùng mã trên GitHub ở nhánh thử này và kiểm tra mã commit từ xa. Không đẩy ép, gộp hay phát hành.
+
+## Riêng Giải đấu 2.0
+
+Theo yêu cầu Trung ngày 25/12/2026, Antigravity làm tiếp từ Đợt 2, gồm cả mã game và SQL. Đọc [docs/giai-dau-2/BAN-GIAO.md](docs/giai-dau-2/BAN-GIAO.md) trước. Chỉ gộp khi Trung nói "gộp" hoặc "duyệt". Chạy SQL trên Supabase thật cần Trung đồng ý riêng cho từng tệp.
