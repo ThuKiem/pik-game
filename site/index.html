@@ -15,6 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <script src="nhat-ky.js"></script>
+<script src="bao-loi.js"></script>
 <script src="cai-game.js"></script>
 <script src="may-app.js"></script>
 <script src="ngoai-tuyen.js"></script>
@@ -37,6 +38,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ff4d
 .stage{position:fixed;inset:0;overflow:hidden;background:#9fd4f5;user-select:none;-webkit-user-select:none;touch-action:none}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .load{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:800 22px "Baloo 2";color:var(--ink)}
+.bao-loi{position:fixed;inset:0;z-index:2147483000;overflow:auto;display:grid;place-items:center;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb));background:#070e22e6;color:#f3f7ff}
+.bao-hop{width:min(100%,400px);padding:20px;background:#0b162f;border:1px solid #9cc0e847;border-radius:16px;font:400 15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+.bao-hop h1{margin:0 0 8px;font:italic 800 23px/1.2 "Exo 2","Be Vietnam Pro",system-ui,sans-serif}.bao-hop p{margin:0 0 10px;color:#d5e2f5}.bao-hop ol{margin:0 0 16px;padding-left:22px}.bao-hop li{margin:6px 0}
+.bao-hop button{display:block;width:100%;min-height:50px;border:0;border-radius:12px;color:#f3f7ff;background:none}.bao-hop .bao-chinh{background:#c5ff3e;color:#10210c;font-size:17px}.bao-hop .bao-phu{margin-top:8px;border:1px solid #9cc0e847;min-height:46px}
+.bao-hop button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 /* ---------- match HUD (portrait reference 390x844) ---------- */
 .sb{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(14px + var(--st));height:58px;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:0 10px 0 6px;z-index:4}
 .sb .pz{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;flex:none}
@@ -1012,7 +1018,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.280</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.277</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1084,10 +1090,12 @@ import {formatStars,homeTopModel,homeStatsModel,findActiveCup,tourKey,homeSlotMo
 const $=id=>document.getElementById(id);
 const stage=$('stage');
 let data;
-try{data=await (await fetch('clips.json')).json()}catch(e){$('load').textContent='Không tải được dữ liệu chuyển động.';throw e}
+try{data=await (await fetch('clips.json')).json()}catch(e){PIK_BAO.hien('tai');throw e}
 // ---------- renderer & scene ----------
 const VE={khung:0,ve:0,thuc:0,cam:'',tran:0},danhThuc=()=>{VE.thuc=performance.now()};
-const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));
+// Máy yếu có khi chỉ từ chối bản khử răng cưa: thử tiếp mức nhẹ hơn. Hết cách thì nói rõ cách sửa (site/bao-loi.js), không đứng ở "Đang tải…" (Trung 25/12).
+const R=(()=>{let loi;for(const o of [{antialias:true},{antialias:false},{antialias:false,stencil:false,powerPreference:'low-power'}])try{return new THREE.WebGLRenderer(o)}catch(e){loi=e}
+ PIK_BAO.hien('3d');throw loi})();R.setPixelRatio(Math.min(2,devicePixelRatio));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
 stage.prepend(R.domElement);$('load').remove();
 const scene=new THREE.Scene();
@@ -3389,7 +3397,12 @@ function stepCam(dt){
 // H1 (FIX-197): chỉ bỏ bước vẽ, không bỏ cập nhật trận. Ở sảnh và các màn kín, sân 3D bị che hết nên không vẽ.
 // Đang tạm dừng thì ảnh cũ còn trên màn: chỉ vẽ khi góc máy đổi hoặc trong 1 giây sau khi chạm, bấm phím, xoay màn, quay lại game.
 for(const t of['resize','focus','pageshow','pointerdown','keydown'])addEventListener(t,danhThuc,true);
-document.addEventListener('visibilitychange',danhThuc);R.domElement.addEventListener('webglcontextrestored',danhThuc);
+document.addEventListener('visibilitychange',danhThuc);
+// Máy thu hồi đồ họa 3D giữa chừng (thiếu bộ nhớ, để nền lâu): trình duyệt thường tự trả lại, three.js dựng lại sân.
+// Đang ở trận mà quá 3 giây chưa trả thì báo; ở sảnh không cần 3D nên đợi tới lúc vào sân mới báo.
+{let mat=0,gio=0;const c=R.domElement,xem=()=>{if(!mat||document.hidden)return;if(canVe()&&++gio>=3){if(!paused&&!MPX.on&&!SVX.on)pauseGame();PIK_BAO.hien('ngat')}};
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();gio=0;clearInterval(mat);mat=setInterval(xem,1000);window.PIK_LOI?.ghi('mat-3d','webglcontextlost')});
+ c.addEventListener('webglcontextrestored',()=>{clearInterval(mat);mat=0;if(PIK_BAO.dang()==='ngat')PIK_BAO.an();danhThuc()})}
 function canVe(){
  if(state==='menu'){const wt=$('wtScreen');return !(SCR.some(id=>!$(id).hidden)||(wt&&!wt.hidden))}
  if(!paused||duoActive||MPX.on||SVX.on)return true;
@@ -7372,6 +7385,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  };
 }
 if($('shopPreview'))XOAY.khung($('shopPreview'));
+PIK_BAO.xong(); // mã game chạy tới đây là mở được: lỗi sau này không còn hiện màn "Chưa tải xong game"
 if(!HASH.startsWith('#test')){(function frame(){requestAnimationFrame(frame); // đặt trước: một khung hỏng không làm đứng cả game
  const dt=Math.min(.05,clock.getDelta());VE.khung++;update(dt*TS);amBuoc(dt);stepCam(dt);if(canVe()){VE.ve++;R.render(scene,cam)}})()}
 else{const[,steps,mode,dif,rl,me,ai]=HASH.split(',');// test only (#test...): mô phỏng nhiều trận trong một lần tải trang (scripts/mo-phong-loi-choi.mjs); o = {diff,rules,dbl,me,ai,build}
