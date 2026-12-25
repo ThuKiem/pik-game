@@ -1,4 +1,5 @@
 // Quà World Tour trong Tủ đồ: đủ hình, đủ chỗ mặc, quyền chỉ theo phần thưởng World Tour, chỉ số đúng luật. Điều kiện cấp quà ở world-tour-rewards.test.mjs.
+import { VOT_DB } from '../site/vot-dac-biet.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -31,7 +32,7 @@ test('Mười hai bộ và sáu vợt có tranh cho chín người, có hình tr
   }
 });
 test('Đồ World Tour không có chỉ số, trừ bộ vô địch: vợt và giày 2 điểm, sáu món kia 1 điểm', () => {
-  for (const { id } of tourWear) assert.equal(Object.values(lookStats[id] || {}).reduce((a, b) => a + b, 0), !laVoDich(id) ? 0 : ['vot', 'giay'].includes(slotOf(id)) ? 2 : 1, id);
+  for (const { id } of tourWear) assert.equal(Object.values(lookStats[id] || {}).reduce((a, b) => a + b, 0), VOT_DB.some(v => v.id === id) ? 2 : !laVoDich(id) ? 0 : ['vot', 'giay'].includes(slotOf(id)) ? 2 : 1, id);
   for (const g of tourGear) { assert.equal(Object.values(g.st).reduce((a, b) => a + b, 0), laVoDich(g.id) ? 1 : 0, g.id); for (const k of KEYS) assert.ok(deo[k][g.id], k + g.id); }
   assert.deepEqual(tourGear.map(g => g.t).sort(), ['kinh', 'kinh', 'tay', 'tay', 'tay', 'tay', 'vo', 'vo']); assert.ok(co('items/mu-song-bien.webp'));
   assert.match(doc('index.html'), /gear:\(\)=>ITEMS\.filter\(i=>!giuHan\(i\.id\)&&!i\.tour\)/); // không bày ở Cửa hàng

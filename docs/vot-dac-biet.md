@@ -4,7 +4,7 @@ Phần còn lại của đợt 4 trong kế hoạch vật phẩm đặc biệt (
 
 | Vợt | Cách có | Dấu ấn | Chỉ số |
 |---|---|---|---|
-| Vợt LEGEND | Vô địch cả 8 giải World Tour | Đa tài | Lực +1%, Khoảng Chuẩn +1% |
+| Vợt LEGEND | Vô địch cả 8 giải World Tour | Quen sân, hoặc mượn của một vợt đặc biệt khác đang có | Lực +1%, Khoảng Chuẩn +1% |
 | Vợt Phượng Hoàng | Thắng ngược 5 trận World Tour sau khi bị dẫn từ 5 điểm | Ngược dòng | Lực +1%, Phản xạ vô lê +1% |
 | Vợt Thủ Khoa | Tốt nghiệp Học viện | Bài bản | Khoảng Chuẩn +1%, Phản xạ vô lê +1% |
 | Vợt Ba Mươi Ngày | Xong Thử thách ngày đủ 30 ngày, không cần liền nhau | Bền pha | Khoảng Chuẩn +1%, Tầm với +1% |
@@ -12,11 +12,12 @@ Phần còn lại của đợt 4 trong kế hoạch vật phẩm đặc biệt (
 
 ## Khi mở công tắc
 
-- Năm vợt nằm trong thẻ **World Tour** của Tủ đồ, cùng sáu vợt World Tour, có cách nhận và tiến độ. Tổng số món thành 47.
+- Năm vợt nằm trong thẻ **World Tour** của Tủ đồ, cùng đồ World Tour, có cách nhận và tiến độ. Tổng số món thành 55 (50 món World Tour và 5 vợt).
+- Vợt World Tour không có Dấu ấn (Trung chốt 25/12/2026), cũng như không cộng chỉ số.
 - Ai đã vô địch đủ 8 giải, đã thắng ngược 5 trận hay đã tốt nghiệp thì có vợt ngay. Ba Mươi Ngày và Trắng Lưới tính từ ngày mở.
 - Vừa đạt thì màn kết quả báo một lần.
-- Cầm vợt có Dấu ấn thì thanh dưới nhân vật nói Dấu ấn làm gì. Cầm LEGEND thì có ô chọn Dấu ấn mượn, chỉ gồm Dấu ấn của vợt đang có.
-- Trong trận, nhãn nhỏ dưới thanh Hứng khởi hiện khi Dấu ấn đang bật. Nhãn không che bóng hay dòng nhắc giao bóng, máy bật giảm chuyển động thì nhãn đứng yên.
+- Cầm vợt có Dấu ấn thì thanh dưới nhân vật nói Dấu ấn làm gì. Cầm LEGEND mà đang có thêm vợt đặc biệt khác thì hiện ô **Chọn Dấu ấn**, để trống thì dùng Quen sân.
+- Trong trận, nhãn nhỏ dưới thanh Hứng khởi hiện khi Dấu ấn đang bật. Nhãn không che bóng hay dòng nhắc giao bóng, ẩn ngay khi trận ngã ngũ để khỏi đè chữ báo thắng thua, máy bật giảm chuyển động thì nhãn đứng yên.
 - Không bán, không thuê, không hết hạn, không bày ở Cửa hàng.
 
 ## Hiệu ứng trong trận
@@ -25,14 +26,13 @@ Phần còn lại của đợt 4 trong kế hoạch vật phẩm đặc biệt (
 
 | Lúc | Vợt | Hiệu ứng |
 |---|---|---|
-| Dấu ấn đang bật | cả 12, trừ Vợt vàng | viền vợt sáng lên |
+| Dấu ấn đang bật | cả sáu, trừ Vợt vàng | viền vợt sáng lên |
 | Ghi điểm | Vợt vàng | bụi vàng |
-| | Bốn Mùa | hoa lá bốn màu |
 | | Phượng Hoàng | lông vũ |
-| | Sư Tử Biển, Trắng Lưới | vòng sóng lan dưới chân |
+| | Trắng Lưới | vòng sóng lan dưới chân |
 | Thắng trận | LEGEND | tám đốm sáng lần lượt |
 
-Khác kế hoạch: Bốn Mùa chưa cho tự chọn màu theo thành phố. Các chi tiết trên mặt vợt (ngôi sao, vạch khắc, dấu tích sáng lần lượt) gộp chung thành viền vợt sáng cho nhẹ và đỡ rối.
+Khác kế hoạch: các chi tiết trên mặt vợt (ngôi sao, vạch khắc, dấu tích sáng lần lượt) gộp chung thành viền vợt sáng cho nhẹ và đỡ rối.
 
 ## Lưu ở đâu
 
@@ -54,7 +54,7 @@ Các thành tích này do máy người chơi ghi, nên không dùng vợt cho x
 - `site/dau-an-fx.mjs`: hiệu ứng. `vienVot` trong `site/cosmetics-3d.mjs`: viền vợt sáng.
 - `site/index.html`: `votVao`, `votNhan`, `votMoi`, `dsTour`, `daCau`, `daMuon`, `daBao`.
 - Hình: `site/items/<mã>.webp` (mặt vợt), `site/items/o/<mã>.webp` (hình trong ô). Gốc Gemini Pro đã tách nền: `mau/world-tour`. Trung chọn mẫu ngày 25/12/2026: LEGEND là gốm đen vá vàng, Phượng Hoàng là lông đuôi nét mực, Thủ Khoa là cá chép vượt sóng. Dựng lại: `python3 scripts/tu-do/do_tour.py <thư mục ảnh> vot`, rồi `python3 scripts/tu-do/dung-hinh-o.py mua`.
-- Kiểm: `node --test src/vot-dac-biet.test.mjs`, `node scripts/tu-do/kiem-vot-dac-biet.mjs <thư mục ảnh>`.
+- Kiểm: `node --test src/vot-dac-biet.test.mjs`, `node scripts/tu-do/kiem-vot-dac-biet.mjs <thư mục ảnh>`, `node scripts/tu-do/choi-tay-dau-an.mjs <thư mục ảnh>` (chơi trận bằng nút trên màn hình với Quen sân và Ngược dòng).
 
 ## Quay lui
 
