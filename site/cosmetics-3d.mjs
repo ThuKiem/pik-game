@@ -89,6 +89,10 @@ export const PADDLES = {
   // Vợt theo mùa: hình thật nằm ở items/<mã>.webp, nét vẽ ở đây là dự phòng khi ảnh chưa tải được.
   'vot-keo-gay': { rim: '#c8303a', grip: '#4f8f5a', glow: .34, own: true, draw(x) {
     fill(x, '#fbf4ea'); x.save(); x.translate(256, 256); x.rotate(-.42); for (let y = -420; y < 420; y += 118) { x.fillStyle = '#cf3a3c'; x.fillRect(-420, y, 840, 52); x.fillStyle = '#4f9a5e'; x.fillRect(-420, y + 80, 840, 9); } x.restore(); } },
+  'vot-suong-nui': { rim: '#6f8ba3', grip: '#d3d7db', glow: .34, own: true, draw(x) {
+    fill(x, '#eef2f5'); [['#c3d0da', 300], ['#a5b8c6', 360], ['#8aa1b3', 420]].forEach(([m, y], i) => { x.fillStyle = m; x.beginPath(); x.moveTo(0, S); x.lineTo(0, y); x.quadraticCurveTo(140 + i * 90, y - 130, 300 + i * 40, y - 10); x.quadraticCurveTo(420, y - 70, S, y - 30); x.lineTo(S, S); x.fill(); }); } },
+  'vot-li-xi': { rim: '#efe3cf', grip: '#a65f45', glow: .34, own: true, draw(x) {
+    fill(x, '#d68b75'); x.fillStyle = '#f3e9d6'; x.beginPath(); x.moveTo(40, 0); x.lineTo(472, 0); x.lineTo(256, 220); x.fill(); x.fillStyle = '#e3b563'; x.beginPath(); x.arc(256, 210, 36, 0, TAU); x.fill(); } },
   'vot-dem-nguoc': { rim: '#d9b263', grip: '#27305c', rimGlow: .25, glow: .5, metal: .1, own: true, draw(x) {
     fill(x, ramp(x, [[0, '#1b2350'], [1, '#141a3a']])); x.strokeStyle = '#e3c077'; x.lineWidth = 16; x.beginPath(); x.arc(256, 270, 150, 0, TAU); x.stroke();
     x.lineWidth = 8; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; x.beginPath(); x.moveTo(256 + Math.cos(a) * 112, 270 + Math.sin(a) * 112); x.lineTo(256 + Math.cos(a) * 132, 270 + Math.sin(a) * 132); x.stroke(); }

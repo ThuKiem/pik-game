@@ -1,6 +1,6 @@
 """Sáu bộ quần áo của Cửa hàng mặc trên tranh chín nhân vật, họa tiết theo đúng hình món (mau/cua-hang/02-trang-phuc.png).
 Giữ nguyên nét vẽ, nếp gấp, bóng của tranh gốc; chỉ thay vải. Nguồn: site/full/<mã>.webp và mặt nạ <mã>-m.png.
-Hai bộ theo mùa lấy họa tiết từ hoa_tiet_mua.py. Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên.
+Các bộ theo mùa lấy họa tiết từ hoa_tiet_mua.py. Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên.
 Dùng: python3 scripts/tu-do/dung-bo-do.py [mã ...] [--bo=<bộ> ...]
 """
 import math, sys
@@ -277,7 +277,29 @@ def nam_moi(A):
     q = vang(vang(q, np.abs(A.gau_q - 7), 3.1), np.abs(A.gau_q - 14.5), .9); return o, vang(q, A.eo, 6)
 
 
-BO = {'bo-giang-sinh': giang_sinh, 'bo-nam-moi': nam_moi, 'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}
+def in_tranh(A, ma, neo_=.5, sang=1.0, hep=.82):
+    """Kéo tranh in trên bộ đồ Gemini vẽ sang áo, tay áo, quần của nhân vật. neo_: áo ngắn thì giữ phần nào của tranh (0 trên, 1 dưới)."""
+    d, q = M.VAI[ma]['ao'], M.VAI[ma]['quan']; rong = float((A.lr[2] - A.lr[1]).mean()); y_ = np.linspace(d['co'], d['gau'], 60); tr = float((M.noi_moc(d['R'], y_) - M.noi_moc(d['L'], y_)).mean()); z = tr / rong
+    cao = d['gau'] - d['co']; doc = (A.y1 - A.yn) * z / cao; dung = cao if doc >= hep else cao * doc / hep
+    y = d['co'] + neo_ * (cao - dung) + A.v * dung - d['vong'] * np.clip(A.u, -1.1, 1.1) ** 2 * np.clip(A.v, 0, 1); l, r = M.noi_moc(d['L'], y), M.noi_moc(d['R'], y); x = (l + r) / 2 + np.clip(A.u, -1.15, 1.15) * (r - l) / 2 * .965
+    o = M.lay_vai(ma, 'ao', x, y, z / S)
+    for t, (tx, ty) in zip(A.tay, d['tay']):
+        if t.any(): ys, xs = np.where(t & A.ao3); o = np.where(t[..., None], M.lay_vai(ma, 'ao', tx + (A.X - A.X[0, xs].mean()) * z * .97, ty + (A.Y - A.Y[ys, 0].mean()) * z * .97, z / S), o)
+    v = np.clip(A.vq, -.05, 1.05); yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(A.uq, -1.1, 1.1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq); xq = (l + r) / 2 + np.clip(A.uq, -1.1, 1.1) * (r - l) / 2 * .965
+    return o * sang, M.lay_vai(ma, 'quan', xq, yq, z / S) * sang
+
+
+def mua_dong(A):
+    """Sương Núi: áo trắng sương gần như để trống, vài lớp núi mờ dâng lệch một bên, ba cánh chim; quần hoặc váy sẫm dần về xanh đá."""
+    o, q = in_tranh(A, 'bo-mua-dong', .8, 1.02); o = to(o, rgb('#9fb6c9' if A.k == 'ian' else M.SUONG), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .8), np.full(A.X.shape, .5); return o, q
+
+
+def tet(A):
+    """Cánh Mai: áo trắng ngà, một bông mai rất lớn bị cắt ở sườn áo, hai cánh bay lên vai; quần hoặc váy đất nung, một cánh hoa cùng tông."""
+    o, q = in_tranh(A, 'bo-tet', .7, 1.01); o = to(o, rgb('#dda488' if A.k == 'ian' else M.NGA), A.vien_co[..., None]); A.nhe = np.full(A.X.shape, .8), np.full(A.X.shape, .5); return o, q
+
+
+BO = {'bo-mua-dong': mua_dong, 'bo-tet': tet, 'bo-giang-sinh': giang_sinh, 'bo-nam-moi': nam_moi, 'bo-san-co-co-dien': san_co, 'bo-neon-dem': neon, 'bo-pho-den-long': den_long, 'bo-cipu': cipu, 'bo-retro-80': retro, 'bo-mua-nhiet-doi': mua}
 
 
 def vot_la_dua():

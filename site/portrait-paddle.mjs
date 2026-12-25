@@ -19,7 +19,7 @@ const fit={
 const edges=['#4a75a6','#dba83f','#2f8a5f','#c3cbd6','#5ec8f0','#6a62bd','#f3dfb0','#f4f4f8','#3a3d46','#4a4443','#dca544','#dca840'];
 // Vợt vốn có trong Vật phẩm, vợt theo mùa (dung-do-mua.py), và Vợt Lá dừa (mặt vợt trong mon-1.webp khác tông với hình món): hình riêng items/<mã>.webp (scripts/tu-do/dung-hinh-trang-bi.py), kèm màu viền.
 // Khung cắt đưa mặt vợt về đúng chỗ và cỡ của một ô trong mon-1.webp.
-export const gearPaddles={'vot-go':'#8c5a34','vot-song':'#dcebf5','vot-carbon':'#3a3d46','vot-huong':'#8edcb4','vot-sam':'#5b3796','vot-nham':'#dff3ee','vot-vang':'#e2ac35','vot-la-dua':'#3f9a68','vot-keo-gay':'#c8303a','vot-dem-nguoc':'#d9b263'};
+export const gearPaddles={'vot-go':'#8c5a34','vot-song':'#dcebf5','vot-carbon':'#3a3d46','vot-huong':'#8edcb4','vot-sam':'#5b3796','vot-nham':'#dff3ee','vot-vang':'#e2ac35','vot-la-dua':'#3f9a68','vot-keo-gay':'#c8303a','vot-dem-nguoc':'#d9b263','vot-suong-nui':'#6f8ba3','vot-li-xi':'#efe3cf'};
 const gearCut=[73,6,300,300];
 const turn=-17*Math.PI/180; // tranh món dựng 118°, vợt trong tay 135°; giữ họa tiết đứng
 const at=(list,angle)=>{const n=list.length,t=((angle/(2*Math.PI))%1+1)%1*n,i=Math.floor(t)%n;return list[i]+(list[(i+1)%n]-list[i])*(t-Math.floor(t))};
