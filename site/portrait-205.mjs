@@ -97,7 +97,8 @@ export async function portrait(canvas,key,items={},base={}){
  if(pad&&n!==-1)paintPaddle(c,key,pad,n,w);
  // Băng tay, vớ, kính: mảnh dựng sẵn cho đúng dáng từng người (scripts/tu-do/dung-do-deo.py).
  const dan=id=>{if(doDeo)for(const [x,y,mw,mh,dx,dy] of mang[id]||[])c.drawImage(doDeo,x,y,mw,mh,dx,dy,mw,mh)};
- if(co('xoa-'+items.vo)){c.globalCompositeOperation='destination-out';dan('xoa-'+items.vo);c.globalCompositeOperation='source-over'}
+ // Lan gài kính trên mũ: mảnh kính của Lan thay cặp có sẵn trên mũ, mắt để trống.
+ for(const id of [items.vo,items.kinh])if(co('xoa-'+id)){c.globalCompositeOperation='destination-out';dan('xoa-'+id);c.globalCompositeOperation='source-over'}
  for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id))dan(id);
  if(anhBong){
   const [bx,by,r]=bongRieng[qua],R=w*.056,k=R/r,x=anchors[key][0]*w/250,y=(datBong[key]||.985)*h-R;

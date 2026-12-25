@@ -1,8 +1,8 @@
 """Băng tay, vớ, kính đeo trên tranh nhân vật: dựng sẵn từng mảnh nền trong cho chín người, portrait-205.mjs chỉ việc đặt vào.
 Chạy sau dung-hinh-o.py. Nguồn: mau/deo/*.png (nhìn thẳng), site/items/o (bóng Mr.Pick cầm), site/full/<mã>.webp, <mã>-m.png, <mã>-g.png.
-Ra: site/full/deo/<mã>.webp (mọi mảnh của một người) và site/portrait-deo.mjs (vị trí). Dùng: python3 scripts/tu-do/dung-do-deo.py
+Ra: site/full/deo/<mã>.webp (mọi mảnh của một người) và site/portrait-deo.mjs (vị trí). Dùng: python3 scripts/tu-do/dung-do-deo.py [mã nhân vật...], không ghi mã thì dựng cả chín người.
 """
-import json, math, re
+import json, math, re, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
@@ -26,6 +26,10 @@ BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền
 VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12, 'vo-tuan-loc': 78}
 KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5)}
+# Kính gài trên mũ của Lan, đo trên mau/deo/lan/mu-khong-kinh.png: tên, tâm, bề rộng, độ dẹt vì kính ngả ra sau, màu càng (nét, thân, vệt sáng)
+KINH_MU = {'kinh-basic': ('Kính', (628, 218), 500, .92, ((24, 24, 38), (52, 53, 74), (104, 106, 134))), 'kinh-song': ('Sóng', (628, 222), 490, .86, ((22, 62, 92), (92, 190, 208), (196, 244, 246))),
+        'kinh-sao': ('Sao', (628, 214), 512, .84, ((22, 24, 48), (46, 52, 92), (246, 196, 70))), 'kinh-set': ('Sét', (628, 224), 500, .84, ((20, 18, 30), (46, 42, 58), (176, 84, 240))),
+        'kinh-lua': ('Lửa', (628, 206), 520, .88, ((84, 22, 18), (226, 82, 28), (255, 190, 60)))}
 # tâm và bán kính quả bóng trong site/items/o, góc xoay để vệt sáng hướng lên
 BONG = {'bong-sang': ((113, 121), 67.9, 0), 'vet-sao-bang': ((79.5, 190.5), 63, -52), 'vet-lua': ((83.6, 186.3), 64.8, -48), 'vet-phao-hoa': ((63.2, 196.6), 61.9, -56), 'vet-hoa-giay': ((42.3, 226.4), 47.8, -50)}
 VIEN = np.array([38, 32, 44], np.float32)
@@ -155,6 +159,38 @@ def deo_kinh(T, ten):
     return manh(ra, x0, y0)
 
 
+def kinh_tren_mu(T, ten):
+    """Lan gài kính trên mũ, không đeo vào mắt (Trung 25/12): bỏ cặp kính râm có sẵn trong tranh, đặt món đang mang vào đúng chỗ đó.
+    mau/deo/lan/mu-khong-kinh.png: đầu Lan không kính (Gemini Pro vẽ), đã khớp với tranh gốc, phóng 4 lần từ góc (200, 0). Ra: mảnh đè lên tranh và mảnh xoá phần kính cũ thò ra ngoài tóc."""
+    Z, x0, y0 = 4, 200, 0; moi = np.asarray(Image.open(MAU / 'lan/mu-khong-kinh.png').convert('RGB')).astype(np.float32); H, W = moi.shape[:2]
+    X, Y = np.meshgrid(np.arange(W) + .5, np.arange(H) + .5)
+    def da_giac(ds, mo=0.): m = np.zeros((H, W), np.uint8); cv2.fillPoly(m, [np.int32(np.array(ds) * 16)], 255, cv2.LINE_AA, 4); m = m.astype(np.float32) / 255; return cv2.GaussianBlur(m, (0, 0), mo) if mo else m
+    # nền tím hồng của ảnh vẽ -> trong suốt
+    hong = np.clip((np.minimum(moi[..., 0], moi[..., 2]) - moi[..., 1] - 60) / 110, 0, 1); an = 1 - cv2.GaussianBlur(cv2.dilate(hong, np.ones((3, 3))), (0, 0), 1.2)
+    # viền tóc lẫn hồng: kéo về màu nét
+    lan_ = (np.minimum(moi[..., 0], moi[..., 2]) - moi[..., 1]).clip(0, None); gan = cv2.dilate(hong, np.ones((9, 9))) > .05; moi = np.where(gan[..., None], np.dstack([moi[..., 0] - lan_, moi[..., 1], moi[..., 2] - lan_ * .92]), moi)
+    vung = da_giac([(355, 135), (470, 128), (610, 122), (800, 112), (900, 170), (965, 265), (988, 330), (985, 392), (945, 392), (900, 330), (850, 322), (700, 300), (610, 262), (500, 300), (430, 318), (372, 308), (355, 230)], 5)
+    ten_mau, tam, rong, dep, (net, than, sang) = KINH_MU.get(ten, KINH_MU['kinh-basic'])  # món mới chưa đo riêng: dùng số đo của Kính Basic
+    # càng kính bên phải, chạy theo thành mũ như kính cũ
+    cang = np.array([(872, 196), (905, 222), (930, 262), (948, 310), (962, 388)], np.float32); t = np.linspace(0, 1, 40); q = np.linspace(0, 1, 5); xc, yc = (np.polyval(np.polyfit(q, cang[:, i], 3), t) for i in (0, 1)); d = np.stack([np.gradient(xc), np.gradient(yc)], 1); d /= np.linalg.norm(d, axis=1, keepdims=True); n = np.stack([-d[:, 1], d[:, 0]], 1)
+    def dai(r0, r1, lech=0.): r = np.linspace(r0, r1, 40)[:, None]; c = np.stack([xc, yc], 1) + n * lech; return da_giac(np.concatenate([c + n * r, (c - n * r)[::-1]]))
+    lop = np.zeros((H, W, 4), np.float32)
+    def phu(m, mau):
+        nonlocal lop; m = m[..., None]; lop = lop * (1 - m) + np.dstack([np.broadcast_to(np.float32(mau), (H, W, 3)), np.ones((H, W))]) * m
+    phu(dai(13, 10), net); phu(dai(9, 6.4), than); phu(dai(1.7, 1.1, 4), sang)
+    # mặt kính: nghiêng theo mũ, bên trái xa hơn nên nhỏ hơn chút
+    k = doc(MAU / f'{ten}.png'); k = np.dstack([k[..., :3] * k[..., 3:] / 255, k[..., 3] / 255]); kh, kw = k.shape[:2]; cao = rong * kh / kw * dep; g = math.radians(-3.2); cx, cy = tam
+    goc = np.float32([(-rong * .49, -cao * .455), (rong * .5, -cao * .5), (rong * .5, cao * .5), (-rong * .49, cao * .455)]) @ np.float32([[math.cos(g), math.sin(g)], [-math.sin(g), math.cos(g)]]) + (cx, cy)
+    kinh = np.clip(cv2.warpPerspective(k, cv2.getPerspectiveTransform(np.float32([(0, 0), (kw, 0), (kw, kh), (0, kh)]), np.float32(goc)), (W, H), flags=cv2.INTER_AREA if rong < kw else cv2.INTER_CUBIC), 0, 255); kinh[..., 3] = np.clip(kinh[..., 3], 0, 1)
+    lop = lop * (1 - kinh[..., 3:]) + kinh
+    # bóng của kính in xuống mũ
+    b = cv2.GaussianBlur(np.roll(np.roll(lop[..., 3], 11, 0), 3, 1), (0, 0), 6) * .34 * (1 - lop[..., 3]) * an
+    nen = moi * (1 - b[..., None]) + np.float32([70, 62, 104]) * b[..., None]; m = np.maximum(vung, cv2.GaussianBlur(cv2.dilate((b > .02).astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3)); am = m * an
+    ra = np.dstack([nen * am[..., None], am]); ra = ra * (1 - lop[..., 3:]) + lop; xoa = vung * (1 - an) * (1 - lop[..., 3])
+    def thu4(im): return cv2.resize(im, (W * S // Z, H * S // Z), interpolation=cv2.INTER_AREA)
+    return manh(thu4(ra), x0, y0), manh(thu4(np.dstack([xoa * 0] * 3 + [xoa])), x0, y0)
+
+
 def cam_bong(T, ten, tam, r, xoay):
     """Mr.Pick cầm bóng sẵn: thay đúng quả trong tay, ngón tay vẫn ở trước; vệt sáng bay thẳng lên từ lòng bàn tay."""
     bx, by, br = 516.3, 341, 29.6; t = doc(GOC / f'site/items/o/{ten}.webp'); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); s = br / r * S; g = math.radians(xoay)
@@ -168,13 +204,14 @@ def cam_bong(T, ten, tam, r, xoay):
     return manh(k * m[..., None], x0, y0)
 
 
-def dung():
-    RA.mkdir(exist_ok=True); vi_tri = {}
-    for k in NGUOI:
+def dung(chon):
+    RA.mkdir(exist_ok=True); tep = GOC / 'site/portrait-deo.mjs'; cu = tep.read_text(encoding='utf-8') if tep.exists() else ''
+    vi_tri = {k: json.loads(v) for k, v in re.findall(r'^ (\w+): (\{.*\}),?$', cu, re.M)}
+    for k in chon or NGUOI:
         T = Tranh(k); L = []
         for t in VO: L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
         for t in BANG: L += [(t, *m) for m in deo_tay(T, t)]
-        for t in KINH: L.append((t, *deo_kinh(T, t)))
+        for t in KINH: L += [(n, *m) for n, m in zip((t, 'xoa-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
         if k == 'mrpick': L += [(t, *cam_bong(T, t, *v)) for t, v in BONG.items()]
         # xếp mảnh vào một tấm
         L.sort(key=lambda m: -m[1].height); W = 640; x = y = cao = 0; dat = []
@@ -184,7 +221,7 @@ def dung():
         tam = Image.new('RGBA', (W, y + cao)); v = {}
         for ten, im, px, py, x, y in dat: tam.paste(im, (x, y)); v.setdefault(ten, []).append([x, y, im.width, im.height, px, py])
         tam.save(RA / f'{k}.webp', quality=90, method=6, exact=False); vi_tri[k] = v; print(k, tam.size, (RA / f'{k}.webp').stat().st_size // 1024, 'KB')
-    (GOC / 'site/portrait-deo.mjs').write_text('// Sinh bằng scripts/tu-do/dung-do-deo.py. Mỗi mảnh: chỗ cắt trong full/deo/<mã>.webp (x, y, rộng, cao) rồi chỗ đặt trên tranh (x, y).\nexport const deo = {\n' + ',\n'.join(' ' + k + ': ' + json.dumps(v, separators=(',', ':')) for k, v in vi_tri.items()) + '\n};\n', encoding='utf-8')
+    tep.write_text('// Sinh bằng scripts/tu-do/dung-do-deo.py. Mỗi mảnh: chỗ cắt trong full/deo/<mã>.webp (x, y, rộng, cao) rồi chỗ đặt trên tranh (x, y).\nexport const deo = {\n' + ',\n'.join(' ' + k + ': ' + json.dumps(v, separators=(',', ':')) for k, v in vi_tri.items()) + '\n};\n', encoding='utf-8')
 
 
-if __name__ == '__main__': dung()
+if __name__ == '__main__': dung(sys.argv[1:])

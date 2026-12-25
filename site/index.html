@@ -1018,7 +1018,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.284</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.283</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4685,7 +4685,7 @@ function aiLoadout(){ // Giải Khó: máy mang cùng số món tăng chỉ số
  const t=T2.playing&&tourOf(T2.lvl);if(!t||t.lvl!=='hard'||S8.fair)return[];
  const n=partsOf(eqIds(),activeLook()).filter(st=>Object.keys(st).length).length,pool=shuffle(ITEMS.filter(i=>Object.keys(i.st).length&&!i.rare&&!i.mua)),out=[];let v=0,pk=0;
  const used={};for(const i of pool){if(out.length>=n)break;if(!used[i.t]){used[i.t]=(used[i.t]||0)+1;out.push(i.id)}}return out}
-{const f=setAthChar;setAthChar=async function(A,key){await f(A,key);applyItems(A)}}
+{const f=setAthChar;setAthChar=async function(A,key){await f(A,key);applyItems(A);const cho=A.C.kinhMu?.cho;if(cho)await Promise.race([cho,new Promise(r=>setTimeout(r,2000))])}} // chờ kính trên mũ tải xong rồi mới hiện nhân vật, mạng chậm thì vào trận trước
 function applyStats(A,ids,look={}){
  const local=lcLocal(),s=matchStats(partsOf(ids,look),local,S8.fair,autoP);
  const T=applyBuild(TRAIT[A.C.key],A===P&&local?lcBuild(A.C.key):null,s); // gốc nhân vật × (1 + lối chơi + đồ), nhân một lần
@@ -4794,12 +4794,37 @@ function ongVo(c,id,side){
  const map=new THREE.TextureLoader().load('./items/'+id+'.webp');map.colorSpace=THREE.SRGBColorSpace;map.wrapS=THREE.MirroredRepeatWrapping;map.anisotropy=4;
  m.material.map=map;m.material.side=THREE.DoubleSide;v.material=new THREE.MeshBasicMaterial({color:0x26202c,side:THREE.BackSide});v.castShadow=false;return [m,v]
 }
+// Nhân vật có sẵn kính gài trên mũ (Lan): món Kính thay đúng cặp trên mũ, mắt để trống (Trung 25/12). Tháo món thì cặp có sẵn hiện lại.
+// kinhMu trong <mã>.glb là các điểm màu của cặp có sẵn trên ảnh dán, kinh-<mã>.glb là các món, cùng khung toạ độ với lưới đầu (scripts/tu-do/dung-kinh-mu.py).
+const boKinh={};
+async function kinhMu(c,id){
+ const diem=c.model.userData.kinhMu,sk=lDau(c);if(!diem||!sk)return;
+ const K=c.kinhMu||(c.kinhMu={dang:null,mon:{}});K.dang=id;
+ if(id&&!K.mon[id]){
+  try{
+   const g=await(boKinh[c.key]||(boKinh[c.key]=loader.loadAsync('./kinh-'+c.key+'.glb'))),nguon=g.scene.getObjectByName(id);if(!nguon)return;
+   if(!K.mon[id]){
+    const geo=nguon.geometry.clone(),n=geo.attributes.position.count,dau=sk.skeleton.bones.indexOf(c.B.Head),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
+    for(let i=0;i<n;i++){si[i*4]=dau;sw[i*4]=1}
+    geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
+    const m=new THREE.SkinnedMesh(geo,new THREE.MeshToonMaterial({map:nguon.material.map,gradientMap:grad}));
+    m.position.copy(sk.position);m.quaternion.copy(sk.quaternion);m.scale.copy(sk.scale);m.frustumCulled=false;m.castShadow=true;
+    sk.parent.add(m);m.bind(sk.skeleton,sk.bindMatrix);K.mon[id]=m}
+  }catch(e){delete boKinh[c.key];return} // chưa tải được thì giữ cặp có sẵn trên mũ
+ }
+ const g=sk.geometry; // lưới viền dùng chung hình này nên ẩn một lần là đủ
+ if(!K.goc){const uv=g.attributes.uv,laKinh=i=>diem.some(([u,v])=>Math.abs(uv.getX(i)-u)<1e-4&&Math.abs(uv.getY(i)-v)<1e-4),a=g.index.array,con=[];
+  for(let i=0;i<a.length;i+=3)if(!(laKinh(a[i])&&laKinh(a[i+1])&&laKinh(a[i+2])))con.push(a[i],a[i+1],a[i+2]);
+  K.goc=g.index;K.trong=new THREE.BufferAttribute(new a.constructor(con),1)}
+ const mang=K.dang&&K.mon[K.dang];g.setIndex(mang?K.trong:K.goc);
+ for(const k in K.mon)K.mon[k].visible=k===K.dang}
 function dress(c,ids){
  c.dress8=c.dress8||{};c.wrap.updateMatrixWorld(true);const wp=n=>c.B[n].getWorldPosition(new V3());
  // vợt: đổi màu mặt vợt
  const v=IT(ids.find(id=>IT(id)&&IT(id).t==='vot')||'vot-go');const face=c.padG.userData.face.children[0]||c.padG.userData.face;
  if(!c.dress8.pm){c.dress8.pm=new THREE.MeshStandardMaterial({roughness:.45});c.padG.userData.face.traverse(o=>{if(o.isMesh&&o.material===M.pad)o.material=c.dress8.pm})}
  c.dress8.pm.color.set(v.col);c.dress8.pm.metalness=v.rare?.55:0;c.dress8.pm.roughness=v.rare?.3:.45;c.dress8.pm.emissive.set(v.rare?0x3a2a00:0);
+ const deoKinh=kinhMu(c,ids.find(id=>IT(id)?.t==='kinh')||null);if(c.kinhMu)c.kinhMu.cho=deoKinh;
  for(const spec of daiDo){
   const id=spec[0],on=ids.includes(id),key=id.startsWith('vo-')?spec.join('-'):id;
   if(on&&!c.dress8[key])c.dress8[key]=limbBand(c,...spec);
@@ -7325,8 +7350,9 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  const daVe=new Map();let hoiKho='';
  anhSanh=key=>{
   const owner=walUid(),e=S8.equip,cua=x=>x?.owner===owner&&Object.keys(x.byCharacter?.[key]||{}).length;
-  // Có đồ ngoại hình thì tải quyền dùng một lần cho mỗi tài khoản, xong vẽ lại sảnh.
-  if(owner&&hoiKho!==owner&&(cua(e.outfits)||cua(e.cosmetics))){
+  // Có đồ ngoại hình hay trang bị thuê (kính, giày, băng tay…) thì tải quyền dùng một lần cho mỗi tài khoản, xong vẽ lại sảnh.
+  const thue=[e.vot,e.giay,e.kinh,...(e.pk||[])].some(id=>id&&!giuHan(id));
+  if(owner&&hoiKho!==owner&&(cua(e.outfits)||cua(e.cosmetics)||thue)){
    hoiKho=owner;
    loadWardrobe().then(w=>w.refresh()).then(ok=>{if(!ok)throw Error('kho');if(owner===walUid())window.__pik.sportHome?.sync()}).catch(()=>setTimeout(()=>{hoiKho=''},30000)); // mất mạng: lần vẽ sảnh sau nửa phút hỏi lại
   }
