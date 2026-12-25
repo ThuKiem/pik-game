@@ -92,7 +92,7 @@ def lam(ma, xem=None):
         if trong.any() and vai[o][trong].mean() > .86 and trong.sum() > vong.sum() * (.06 if tk[i, 4] < 90 else .35 if tk[i, 4] < 200 else .6): lo[o] |= z
     vai[lo] = 1; V = vai[y, x] > 0
     # vuốt trơn mép vải ngay trên người (qua cả chỗ nối các mảnh ảnh): lấy ý kiến đa số của các điểm da, vải chung quanh
-    tatca = np.flatnonzero(cho); k3 = tatca[::4]; tay = np.array([n.endswith('Arm') for n in d['xuong']], np.float32); tay = ((tay[d['sj'].astype(int)] * d['sw']).sum(1))[d['ix'][tam[y, x]]].mean(1)
+    tatca = np.flatnonzero(cho); k3 = tatca[::4]; tay = np.array([n.endswith('Arm') or 'Hand' in n for n in d['xuong']], np.float32); tay = ((tay[d['sj'].astype(int)] * d['sw']).sum(1))[d['ix'][tam[y, x]]].mean(1)
     if ma in ('moon', 'lan'): V &= (tay < .55) | r0 & (tay < .72)
     cay3 = cKDTree(P[k3]); bk = .0075 if ma in ('moon', 'lan') else .004; dv, da_ = cKDTree(P[tatca[V[tatca]]][::4]), cKDTree(P[tatca[~V[tatca]]][::4]); gd = tatca[(np.where(V[tatca], da_.query(P[tatca], distance_upper_bound=bk, workers=-1)[0], dv.query(P[tatca], distance_upper_bound=bk, workers=-1)[0]) < bk)]
     kc3, i3 = cay3.query(P[gd], k=48, distance_upper_bound=bk, workers=-1); co3 = np.isfinite(kc3); V[gd] = (np.where(co3, V[k3][np.minimum(i3, len(k3) - 1)], 0).sum(1) / np.maximum(co3.sum(1), 1)) > .5
