@@ -1,6 +1,6 @@
 # PIK! · Bàn giao Sự nghiệp và Bộ sưu tập (Thành tựu)
 
-**25/12/2026 · Đợt 1 đã gộp. Đợt 2 chờ Trung xem ảnh và nhắn “gộp” cho [PR #285](https://github.com/ThuKiem/pik-game/pull/285).**
+**25/12/2026 · Đợt 1 và 2 đã gộp. Đợt 3 đang làm trên `codex/su-nghiep-dot-3` từ `e733d62`. Xem nhật ký cuối tệp trước khi tiếp tục.**
 
 Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f7873f3`. Nhánh chỉ thêm tài liệu, không đổi game, chưa mở PR.
 
@@ -13,10 +13,11 @@ Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f78
 | Kế hoạch | Trung đã đồng ý ngày 25/12/2026, gồm cả bộ gây cười |
 | Bản mẫu giao diện và hình | Trung đã duyệt mẫu Sự nghiệp. Theo yêu cầu sau cùng, bỏ chọn màu và quà màu. |
 | Đợt 1 · Đếm ngầm | `codex/su-nghiep-dot-1`, PR #284 đã gộp vào main ở `6773868`, đạt 8/8 kiểm tra. Không SQL, không dùng Supabase thật |
-| Đợt 2 · Sự nghiệp | `codex/su-nghiep-dot-2` từ `6773868`, PR #285. Khung ảnh và danh hiệu, giữ màu cũ. Chưa gộp |
+| Đợt 2 · Sự nghiệp | `codex/su-nghiep-dot-2` từ `6773868`, PR #285. Khung ảnh và danh hiệu, giữ màu cũ. Đã gộp (#285, 8/8 CI) |
+| Đợt 3 | Đã duyệt cả sáu bộ. Theo dõi nhật ký bên dưới |
 | Kiểm thử của `main` ở `f7873f3` | 318 bài trong `kiem-game.yml`: 316 đạt, 2 bài ghi `todo`, không bài nào hỏng |
 
-Đợt 1 giữ nguyên giao diện, chỉ đổi số phiên bản theo CI. Chưa làm Đợt 3. Hai mục 1 và 2 dưới đây đã chốt cho Đợt 2.
+Đợt 1 giữ nguyên giao diện, chỉ đổi số phiên bản theo CI. Đang làm Đợt 3. Hai mục 1 và 2 dưới đây đã chốt cho Đợt 2.
 
 ## Còn chờ Trung
 
@@ -134,7 +135,7 @@ Người chơi chưa thấy gì. Làm trước vì mỗi ngày chưa đếm là 
 - Một trận thử trên trình duyệt ở mỗi chế độ, so số đếm với màn kết quả. Cùng hạt giống, tỉ số trước và sau khi nối phải giống nhau.
 - PR nói rõ giao diện không đổi, và số nào bắt đầu đếm từ ngày phát hành.
 
-### Đợt 2 · Sự nghiệp (PR #285 chờ gộp)
+### Đợt 2 · Sự nghiệp (PR #285 đã gộp)
 
 - **Việc:** màn Sự nghiệp, nút bậc thay ô Danh hiệu ở sảnh, dòng mục tiêu sau trận, màn lên bậc, màn tổng kết lần đầu, khung ảnh, danh hiệu.
 - **Tệp:** tách `site/su-nghiep-ui.mjs` và `site/su-nghiep.css`, `index.html` chỉ mở màn. Dùng biến CSS và phông sẵn có, viền đều, nút chính vàng cam.
@@ -217,3 +218,8 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - Kiểm với giảm chuyển động ở 320×568, 360×740, 390×844, 412×915, 740×360, 844×390, 768×1024, 1366×768. Đã thử khách lên bậc 2 sau chiến thắng thứ ba, người cũ lên thẳng bậc 4, chọn khung và mở World Tour. Chưa thử điện thoại thật.
 - Danh hiệu theo bậc hiện tại. Bậc 7 vẫn khóa. Chưa có giao diện Bộ sưu tập, ghim thẻ hay danh hiệu kiêm. Không có SQL, không thay đổi Sao.
 - Nhập main `9db42f5` (#283 sửa kính Lan) vào nhánh Đợt 2, giữ v.285 và sinh lại danh mục 601 tệp.
+
+## Nhật ký Đợt 3 · 25/12/2026 · Codex
+
+- Trung duyệt mẫu cũ và ba mẫu mới Tủ cúp, Dấu sân, Kỹ năng. Chỉ triển khai sáu bộ. Không chọn màu, không đụng Supabase thật, không gộp trước khi Trung nhắn “gộp”. Trung yêu cầu đẩy liên tục để đổi tài khoản nếu hết hạn mức.
+- Mốc 1 · Đã bổ sung kỷ lục, đếm ID duy nhất, mô hình dữ liệu và phần dựng màn trong site/bo-suu-tap*.mjs. Kiểm nền 13/13, kiểm su-nghiep 41/41. Chưa nối giao diện. Tiếp theo thêm CSS, ảnh và nguồn, nối hook và điều hướng, kiểm tra, mở một PR vào main và đặt appVer bằng số PR. Lấy đúng nhánh codex/su-nghiep-dot-3, không tách lại từ main.
