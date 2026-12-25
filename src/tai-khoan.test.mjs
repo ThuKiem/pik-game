@@ -1,3 +1,4 @@
+import * as SN from '../site/su-nghiep.mjs';
 // T2 (FIX-197): đồng bộ tiến độ tài khoản. Lấy đúng mã trong site/index.html, chạy với máy chủ giả.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +20,7 @@ function may({local = {}, uid = 'A', sync = null, bang = {}, cua = uid, meta = {
   const S = {bang, giu: null, goi: [], mat: false, gio: 100};
   class Storage { setItem() {} removeItem() {} }
   const on = {};
-  const ctx = {
+  const ctx = { SN,
     store, Storage, on, console, setTimeout: () => 1, clearTimeout() {}, prefs: {name: 'T'}, savePrefs() {}, HASH: '',
     LS: {get(k, d) { const v = store.getItem(k); return v ? JSON.parse(v) : d; }, set(k, v) { store.setItem(k, J(v)); }},
     ACC: {s: uid ? {uid, meta} : null, sync, applying: false, khoa: false, st: '', view: 'me'},
@@ -173,4 +174,28 @@ test('Gộp không làm mất mã chưa hỗ trợ, không phục hồi hình t�
  assert.equal(merged.pik3d.name,'Lan')
  ctx.accVeKhach()
  assert.equal(ctx.accSnap().pik3d.avatar,undefined)
+})
+
+test('Sự nghiệp theo khách đúng một lần, đổi tài khoản không lẫn dữ liệu',async()=>{
+  const sn=SN.gop({v:1,may:{a:{them:2}}})
+  const {ctx,S}=may({local:{'pik_sn_v1:guest':sn},cua:null})
+  await ctx.accAfterLogin()
+  assert.deepEqual(S.bang.A.data.pik_sn,sn)
+  await ctx.accSignOut()
+  ctx.ACC.s={uid:'B',meta:{}}
+  await ctx.accAfterLogin()
+  assert.equal(ctx.accSnap().pik_sn,undefined)
+  assert.deepEqual(ctx.LS.get('pik_sn_v1:u:A'),sn)
+})
+
+test('Sự nghiệp còn trên máy sau bản cũ, gộp hai máy qua accGopHo',async()=>{
+  const sn=SN.gop({v:1,may:{a:{them:2}}})
+  const {ctx,S}=may({local:{'pik_sn_v1:u:A':sn},sync:{uid:'A',at:'t1',dirty:false},
+    bang:{A:{data:{pik_wins:1},updated_at:'t2'}}})
+  await ctx.accAfterLogin(true)
+  assert.deepEqual(ctx.accSnap().pik_sn,sn)
+  assert.ok(ctx.ACC.sync.dirty)
+  const m=ctx.accGopHo(ctx.accSnap(),{pik_sn:{v:1,may:{a:{them:1},b:{them:3}}}})
+  assert.equal(SN.tienDo(m.pik_sn).thang,5)
+  assert.equal(S.bang.A.data.pik_sn,undefined)
 })
