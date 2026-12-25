@@ -12,7 +12,7 @@ Thành tựu của PIK! nên là một **sự nghiệp** để theo đuổi, kh�
 | 2 | Thưởng gì | Khung ảnh, danh hiệu, bộ màu, nền thẻ. **Không có Sao**, giống Master Plan và quyết định ở Học viện |
 | 3 | Luật lên bậc | 1 mục tiêu chính và 3 trong 5 mục tiêu phụ |
 | 4 | Trận với bạn ở phòng 2 máy | Tính trận thắng, Đội hình và Dấu sân. Không tính Khoảnh khắc và Giời ơi đất hỡi, vì hai máy có thể dàn xếp |
-| 5 | Bậc Huyền thoại đòi vô địch World Finals ở mức Pro | Giữ, nhưng phải có người thật thắng được Pro trước khi mở bậc này |
+| 5 | Bậc Huyền thoại đòi vô địch World Finals ở mức Pro | Giữ. Trung chốt 25/12/2026: mở luôn, không chờ người thật thắng Pro |
 | 6 | Bộ gây cười Giời ơi đất hỡi | 20 ô, mỗi ô là một danh hiệu phụ ghép bằng chữ “kiêm”. Không tính vào việc lên bậc |
 
 ## Ba phần khớp nhau thế nào
@@ -63,9 +63,17 @@ Muốn lên bậc cần xong **mục tiêu chính** và **3 trong 5 mục tiêu 
 | 6. Nhà vô địch | Vô địch Singapore, Tokyo và Paris | Thắng 750 trận · Tốt nghiệp Học viện · Đủ 3 bộ sưu tập, trừ bộ hài · 5 thẻ nhân vật nấc 3 · Xong 90 Thử thách ngày | 620–1.530 |
 | 7. Huyền thoại | Vô địch World Finals ở New York | Thắng 1.500 trận · 30 huy chương Vàng Học viện · Đủ 5 bộ sưu tập, trừ bộ hài · 9 thẻ nhân vật nấc 3 · Xong 180 Thử thách ngày | Chưa ước được |
 
-Trung yêu cầu kéo dài ngày 25/12/2026; bảng trên là mốc mới. Người chơi đều (7 trận mỗi ngày, 6 ngày mỗi tuần), chơi tự nhiên và không tập Học viện, lên Bán chuyên sau khoảng 2 tuần, Vận động viên 4 tuần, Tuyển thủ 16 tuần, Nhà vô địch 36 tuần. Người nhắm thẳng mục tiêu và có tập Học viện cần khoảng 1, 3, 6 và 15 tuần. Người chơi nhẹ (3 trận, 5 ngày) mất gấp gần ba lần. Bậc đã đạt giữ nguyên.
+Trung yêu cầu kéo dài ngày 25/12/2026; bảng trên là mốc mới. Bậc đã đạt giữ nguyên.
 
-Số trận tính cho mục tiêu chính và ba mục tiêu phụ xong sớm nhất, trung vị của 600 lượt chơi mỗi kiểu người chơi, chưa tính lần máy sắp khó lên. Tốc độ mở ô Khoảnh khắc và lên cấp Học viện là giả định. Tỉ lệ thắng 96% ở Dễ, 75% ở Vừa, 53% ở Khó. Hai số sau lấy theo các đợt mô phỏng đã có trong kho mã, số ở Dễ là giả định.
+Ước tính lại sau khi máy khó hơn (PR #303), người chơi 7 trận mỗi ngày, 6 ngày mỗi tuần, tính bằng tuần. Số đầu là nhắm thẳng mục tiêu và có tập Học viện, số sau là chơi tự nhiên.
+
+| Người chơi | Bán chuyên | Vận động viên | Tuyển thủ | Nhà vô địch | Huyền thoại |
+| --- | --- | --- | --- | --- | --- |
+| Giỏi | 1 / 1 | 3 / 4 | 5 / 12 | 15 / 28 | 30 / 39 |
+| Khá | 1 / 2 | 3 / 4 | 6 / 14 | 15 / 39 | 30 / 63 |
+| Trung bình | 1 / 2 | 3 / 6 | 10 / 20 | 102 / 149 | 210 / 447 |
+
+Trung vị của 100 lượt mỗi kiểu. Tỉ lệ thắng giả định ở Vừa, Khó, Pro: giỏi 97%, 80%, 60%; khá 90%, 50%, 15%; trung bình 65%, 30%, 8%. Mô hình chưa tính vòng đầu của giải nhẹ hơn, nên hai bậc cuối có thể nhanh hơn bảng. Người trung bình kẹt ở bậc 6 vì chặng Paris nay đánh mức Pro. Cột “Số trận ước tính” ở bảng mốc là số cũ, trước PR #303.
 
 - **Mỗi bậc tặng** một khung ảnh đại diện, một danh hiệu và một bộ màu áo quần. Bộ màu chỉ là ba mã màu nên không tốn công vẽ.
 - **Bậc không bao giờ tụt.** Đây là hành trình, khác với hạng online sau này là trình độ hiện tại.
@@ -200,7 +208,7 @@ Phần đếm nên phát hành trước cả giao diện, vì mỗi ngày chưa 
 
 ## Rủi ro và mốc cần thử
 
-- **Mức Pro có thể quá khó.** Người giả lập chỉ thắng 1 trên 224 trận Pro trong đợt mô phỏng cũ, mà chung kết World Tour đánh ở mức này. Cần người thật thử trước khi mở bậc Huyền thoại.
+- **Mức Pro có thể quá khó.** Người giả lập chỉ thắng 1 trên 224 trận Pro trong đợt mô phỏng cũ, mà chung kết World Tour đánh ở mức này. PR #303 đổi mức Pro: người giả lập khá thắng 3 trên 24 trận, giỏi thắng 8 trên 8. Trung cho mở bậc Huyền thoại ngày 25/12/2026; cần theo dõi người thật.
 - **Pha 50 chạm vừa sức.** Trong 35 trận mô phỏng ngày 25/12, 8 trên 28 trận ở mức Vừa và Khó có pha dài như vậy. Mẫu còn nhỏ và người thật có thể đánh ngắn hơn.
 - **Vợt Trắng Lưới rất hiếm.** Thắng 11–0 ở mức Khó, luật Nhanh chỉ gặp 2 trên 896 trận mô phỏng. Hợp với món hiếm nhất, không nên đặt vào mục tiêu lên bậc.
 - **Mốc của bộ hài đã đo một phần.** Trong 864 trận mô phỏng có sẵn, 58 trận đạt Thợ vá lưới và 13 trận đạt Tượng đài. Trời độ, Bếp trưởng và nhóm đánh đôi chưa đo được, cần người thật thử.

@@ -290,6 +290,9 @@ main:has(#fitArt) :is(#buyBtn,#confirmYes),#locker .wd-bar .wd-rent{
  font:800 15px/1.25 "Be Vietnam Pro",sans-serif
 }
 #locker .wd-bar .wd-rent{min-height:44px;padding-inline:18px}
+/* ô chọn Dấu ấn mượn của Vợt LEGEND, nằm trong thanh dưới nhân vật */
+#locker .wd-bar select{flex:none;max-width:46%;min-height:44px;padding:0 10px;border:1px solid var(--nut-chanh);border-radius:10px;background:#24403a;color:var(--nut-chanh);font:700 13px/1.2 "Be Vietnam Pro",sans-serif}
+#locker .wd-bar select option{background:#17304f;color:#fff}
 main:has(#fitArt) :is(#buyBtn,#confirmYes):active:not(:disabled){transform:scale(.98)}
 main:has(#fitArt) #buyBtn:disabled{background:var(--nut);color:#a9bfdc;box-shadow:none;border:1px solid var(--nut-vien);opacity:1}
 main:has(#fitArt) #buyBtn b{white-space:nowrap}

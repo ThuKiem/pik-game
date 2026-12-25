@@ -28,3 +28,12 @@ Soát hình: `node scripts/tu-do/can-canh.mjs <thư mục> [mã,mã] [du|khong] 
 - Chụp bằng máy giả lập, chưa xem trên điện thoại thật.
 - Áo polo của Hưng và Mr.Pick giữ cổ bẻ theo lưới nên không có dải bo.
 - Tóc sát gáy của Mr.Pick vẫn theo lưới gốc.
+
+## Kính trong trận (25/12/2026)
+
+Cả chín nhân vật đều có kính 3D trong trận, đủ bảy món: năm món của Cửa hàng, Kính Hoàng Hôn và Kính Bến Thành.
+
+- Tám người đeo ở mắt: `scripts/tu-do/dung-kinh-mat.py` dò da mặt và hai mắt của từng người rồi uốn tròng theo mặt, kéo càng ra tai. Ra `site/kinh-<mã>.glb`, chỉ tải khi có người mang kính.
+- Lan vẫn gài trên mũ, dựng bằng `scripts/tu-do/dung-kinh-mu.py`.
+- Mr.Pick có sẵn gọng kính: mang món khác thì gọng đó ẩn đi, tháo ra thì hiện lại.
+- Kiểm: `node scripts/tu-do/kiem-kinh-trong-tran.mjs`.

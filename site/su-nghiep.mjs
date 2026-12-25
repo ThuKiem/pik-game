@@ -18,6 +18,8 @@ export const bo={
  gioiOi:'nam-cham tiec-som trung-ngong oan-gia va-luoi bep-truong tuong-dai khai-mac moi-co di-nhe troi-do lo-tay khach-moi ganh sai-nguoi thay-ban ghe-nhua duong-sinh tuan-loc cat-toc'.split(' '),
  keVot:[...CATALOG.filter(x=>x.slot==='paddle').map(x=>x.id),'vot-vang','vot-legend','vot-phuong-hoang','vot-thu-khoa','vot-ba-muoi-ngay','vot-trang-luoi']
 }
+// Khung thưởng khi đủ bộ (Trung duyệt 25/12). Số từ 11 để không lẫn với khung của bảy bậc.
+export const khungBo={11:'hoChieu',12:'dauSan',13:'gioiOi'}
 // Mỗi dòng gồm tên, mục tiêu chính và năm mục tiêu phụ. Bậc đã đạt giữ nguyên khi mốc đổi.
 export const bac=[
  ['Tân binh'],
@@ -38,21 +40,28 @@ const so=x=>Number.isSafeInteger(x)&&x>0?x:0
 const ids=new Set([...Object.values(bo).flat(),...nv.map(k=>'choi-'+k),...lo,...chang.map(e=>e.id),'wt','finalPro'])
 const dem=['them','doi','xem','trung','nem','sai',...nv.flatMap(k=>[k,'ban-'+k])]
 const tong=(s,k)=>Object.values(s.may).reduce((v,m)=>v+so(m[k]),0)
+const khungCo=n=>so(n)&&(n<=7||n in khungBo)?n:0
+const oCo=new Set(Object.values(bo).flat())
+const kiemCo=new Set([...bo.gioiOi,...Object.keys(bo)])
 const maHopLe=k=>/^[a-zA-Z0-9-]{1,40}$/.test(k)&&!Object.prototype.hasOwnProperty.call(Object.prototype,k)
 export function gop(...ds){
  const s={v:1,may:{},mo:{},ngay:{},dai:0,bac:1}
  for(const d of ds){
   if(d?.v!==1)continue
-  if(so(d.daXem))s.daXem=Math.max(s.daXem||0,Math.min(6,d.daXem))
+  if(so(d.daXem))s.daXem=Math.max(s.daXem||0,Math.min(7,d.daXem))
   if(so(d.chonLuc)>so(s.chonLuc)){
-   s.chonLuc=d.chonLuc;s.khung=so(d.khung)<=6?so(d.khung):0
+   s.chonLuc=d.chonLuc;s.khung=khungCo(d.khung)
+  }
+  if(so(d.the?.luc)>so(s.the?.luc)){
+   const {kiem,ghim,luc}=d.the
+   s.the={kiem:kiemCo.has(kiem)?kiem:'',ghim:Array.isArray(ghim)?[...new Set(ghim.filter(id=>oCo.has(id)))].slice(0,3):[],luc}
   }
   for(const id of kyLuc)if(so(d.best?.[id])){
    const best=s.best??={}
    best[id]=Math.max(best[id]||0,d.best[id])
   }
   s.dai=Math.max(s.dai,so(d.dai))
-  s.bac=Math.max(s.bac,Math.min(6,so(d.bac)))
+  s.bac=Math.max(s.bac,Math.min(7,so(d.bac)))
   for(const [id,t] of Object.entries(d.mo||{}))if(ids.has(id)&&so(t))s.mo[id]=Math.min(s.mo[id]||t,t)
   // Một số 31 bit mỗi tháng, hai máy xong cùng ngày cũng chỉ tính một.
   for(const [k,v] of Object.entries(d.ngay||{}))if(/^\d{4}-(0[1-9]|1[012])$/.test(k)&&so(v)<=2147483647&&so(v))s.ngay[k]=(s.ngay[k]||0)|v
@@ -109,12 +118,19 @@ export function tienDo(s,d={},t=Date.now()){
   bo:Object.keys(bo).filter(k=>k!=='gioiOi'&&bo[k].every(co)).length}
  for(const k of muc)p[k]=+(co('don-'+k)||co('doi-'+k))
  const dat=o=>Object.keys(o).every(k=>p[k]>=o[k])
- while(s.bac<6){ // Chờ người thật thắng Pro trước khi mở bậc cuối.
+ while(s.bac<7){ // Bậc 7 mở từ PR #300 (Trung chốt 25/12/2026).
   const [,chinh,...phu]=bac[s.bac]
   if(!dat(chinh)||phu.filter(dat).length<3)break
   s.bac++
  }
- return {...p,mo:s.mo,tienTrinh,bac:s.bac,daXem:s.daXem||0,khung:s.khung<=s.bac?s.khung:0,
+ const dung=n=>n in khungBo?bo[khungBo[n]].every(co):n<=s.bac
+ const kiemMo=[...bo.gioiOi.filter(co),...Object.keys(bo).filter(k=>bo[k].every(co))]
+ // Chưa chọn lần nào thì thẻ tự lấy món mới nhất, mỗi bộ một món, để mở ra đã có thứ khoe.
+ const moiNhat=ds=>ds.filter(co).sort((a,b)=>s.mo[b]-s.mo[a])
+ const the=s.the?{kiem:kiemMo.includes(s.the.kiem)?s.the.kiem:'',ghim:s.the.ghim.filter(co)}:
+  {kiem:moiNhat(bo.gioiOi)[0]||'',ghim:moiNhat([...new Set(Object.values(bo).map(ds=>moiNhat(ds)[0]))]).slice(0,3)}
+ return {...p,mo:s.mo,tienTrinh,bac:s.bac,daXem:s.daXem||0,khung:s.khung&&dung(s.khung)?s.khung:0,
+  khungMo:[...Array(s.bac).keys()].map(i=>i+1).concat(Object.keys(khungBo).map(Number).filter(dung)),kiemMo,tv:the,
   changDaDat:chang.filter(e=>co(e.id)).map(e=>e.id)}
 }
 
@@ -235,7 +251,12 @@ export function tao({doc,ghi,chu,may,cu,gio=()=>new Date()}){
  return {start,hit,hopLe,point,over,wt:res=>{if(r?.kind==='wt'&&res){r.valid=true;r.event=res.eventId}},
   docLai:()=>luu(),
   daXem:n=>luu(s=>{s.daXem=Math.max(s.daXem||0,Math.min(n,s.bac))}),
-  khung:n=>luu((s,_,t)=>{if(Number.isInteger(n)&&n>=0&&n<=s.bac){s.khung=n;s.chonLuc=t}}),
+  khung:n=>luu((s,_,t)=>{if(n===0||khungCo(n)&&(khungBo[n]?bo[khungBo[n]].every(id=>s.mo[id]):n<=s.bac)){s.khung=n;s.chonLuc=t}}),
+  // Thẻ tay vợt: danh hiệu sau chữ “kiêm” và tối đa ba món ghim, chỉ nhận thứ đã mở.
+  the:x=>luu((s,_,t)=>{
+   const c={...tienDo(gop(s),cu(chu()),t).tv,...x}
+   s.the={kiem:kiemCo.has(c.kiem)?c.kiem:'',ghim:[...new Set(c.ghim)].filter(id=>oCo.has(id)&&s.mo[id]).slice(0,3),luc:Math.max(t,so(s.the?.luc)+1)}
+  }),
   ngay:k=>luu(s=>{const thang=k.slice(0,7);s.ngay[thang]=(s.ngay[thang]||0)|(1<<(Number(k.slice(8))-1))}),
   toc(){const k=chu();if(!k)return
    bam.set(k,(bam.get(k)||0)+1)

@@ -10,18 +10,18 @@ export const WT_PUBLIC = true; // Trung duyệt mở 19/12 19:21. Nút sảnh ch
 // court: sân của chặng; courtTest: sân hiện có dùng thử khi chưa có sân quốc tế (WT5) — game chọn theo danh sách sân có thật.
 // unlock: points (tổng điểm), done (đã hoàn thành chặng: kết thúc một lượt bằng thắng hoặc thua trên sân),
 //         titles (danh hiệu Tour bất kỳ), titlesIntl (danh hiệu ở chặng quốc tế).
-// Chặng 4 giữ ID arena-finals của lõi cũ, đổi tên Vietnam Finals. Pro chỉ dùng ở World Finals, không cần mở Pro ở Cúp.
+// Chặng 4 giữ ID arena-finals của lõi cũ, đổi tên Vietnam Finals. Trung 25/12: chặng 1–2 Vừa, 3–6 Khó, 7–8 Pro; Pro ở Tour không cần mở Pro ở Cúp.
 export const SEASON = {
   id: 'mua-1',
   name: 'Mùa 1 · Từ sân nhà ra thế giới',
   events: [
     { id: 'cipu-open', name: 'Cipu Open', place: 'Hà Nội', region: 'vn', tier: 1, court: 'hanoi', courtTest: 'ciputra', dbl: false, diff: 'mid', size: 4, pts: [40, 70, 100], unlock: {} },
     { id: 'park-series', name: 'Park Series', place: 'Đà Nẵng', region: 'vn', tier: 2, court: 'danang', courtTest: 'park', dbl: false, diff: 'mid', size: 8, pts: [50, 110, 165, 200], unlock: { done: ['cipu-open'] } },
-    { id: 'lantern-masters', name: 'Lantern Masters', place: 'Hội An', region: 'vn', tier: 3, court: 'lantern', dbl: true, diff: 'mid', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
+    { id: 'lantern-masters', name: 'Lantern Masters', place: 'Hội An', region: 'vn', tier: 3, court: 'lantern', dbl: true, diff: 'hard', size: 8, pts: [80, 180, 280, 350], unlock: { points: 235 } },
     { id: 'arena-finals', name: 'Vietnam Finals', place: 'TP.HCM', region: 'vn', tier: 4, court: 'hcm', courtTest: 'hall', dbl: false, diff: 'hard', size: 8, pts: [120, 270, 410, 500], unlock: { points: 500, titles: 1 } },
     { id: 'singapore-open', name: 'Singapore Open', place: 'Singapore', region: 'intl', tier: 5, court: 'singapore', courtTest: 'hall', dbl: true, diff: 'hard', size: 8, pts: [140, 320, 480, 600], unlock: { points: 900, done: ['arena-finals'] } },
     { id: 'tokyo-masters', name: 'Tokyo Masters', place: 'Nhật Bản', region: 'intl', tier: 6, court: 'tokyo', courtTest: 'lantern', dbl: false, diff: 'hard', size: 8, pts: [170, 400, 600, 750], unlock: { points: 1350, done: ['singapore-open'] } },
-    { id: 'paris-invitational', name: 'Paris Invitational', place: 'Pháp', region: 'intl', tier: 7, court: 'paris', courtTest: 'park', dbl: true, diff: 'hard', size: 8, pts: [200, 480, 720, 900], unlock: { points: 1950, done: ['tokyo-masters'] } },
+    { id: 'paris-invitational', name: 'Paris Invitational', place: 'Pháp', region: 'intl', tier: 7, court: 'paris', courtTest: 'park', dbl: true, diff: 'pro', size: 8, pts: [200, 480, 720, 900], unlock: { points: 1950, done: ['tokyo-masters'] } },
     { id: 'world-finals', name: 'World Finals', place: 'New York, Hoa Kỳ', region: 'intl', tier: 8, court: 'newyork', courtTest: 'hall', dbl: false, diff: 'pro', size: 8, pts: [250, 640, 960, 1200], unlock: { points: 2600, done: ['paris-invitational'], titlesIntl: 1 } },
   ],
 };
@@ -30,10 +30,10 @@ export const COURTS_NOW = ['park', 'hall', 'lantern', 'ciputra', 'hanoi', 'singa
 // Thành thạo nhân vật (đề xuất): XP mỗi trận và mốc cấp 1..5
 export const MASTERY = { win: 10, loss: 3, title: 20, levels: [0, 50, 150, 300, 500] };
 // Máy mạnh dần qua các vòng (cùng hệ số với Cúp: Tứ kết, Bán kết, Chung kết); vòng sớm hơn Tứ kết dùng mức Tứ kết
-const RAMP = {
-  'Chung kết': { err: 0.8, react: 0.85, sp: 1.04, lv: 1.1 },
-  'Bán kết': { err: 0.95, react: 0.95, sp: 1.02, lv: 1 },
-  'Tứ kết': { err: 1.05, react: 1.05, sp: 1, lv: 0.9 },
+const RAMP = { // Trung 25/12: vòng đầu của mỗi chặng nhẹ hơn, chung kết đúng sức
+  'Chung kết': { err: 1, react: 1, sp: 1, lv: 1 },
+  'Bán kết': { err: 1.15, react: 1.1, sp: 0.99, lv: 0.9 },
+  'Tứ kết': { err: 1.4, react: 1.25, sp: 0.96, lv: 0.75 },
 };
 const TO = 11; // mọi trận chạm 11 như Cúp
 const BOT1 = ['Khoa', 'Vy', 'Bảo', 'Linh', 'Nam', 'Thảo', 'Quân', 'Mai', 'Tú', 'Hà', 'Phong', 'Ngân', 'Đức', 'Trâm', 'Huy', 'Yến'];
