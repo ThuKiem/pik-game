@@ -21,8 +21,8 @@ export const bo={
 // Mỗi dòng gồm tên, mục tiêu chính và năm mục tiêu phụ.
 export const bac=[
  ['Tân binh'],
- ['Tay vợt phong trào',{thang:3},{hoc:1},{ngay:1},{bai:3},{wt:1},{choi:2}],
- ['Tay vợt câu lạc bộ',{easy:1},{thang:20},{cap:2},{hn:1},{nhanVat:3},{san:4}],
+ ['Phong trào',{thang:3},{hoc:1},{ngay:1},{bai:3},{wt:1},{choi:2}],
+ ['Bán chuyên',{easy:1},{thang:20},{cap:2},{hn:1},{nhanVat:3},{san:4}],
  ['Vận động viên',{mid:1},{thang:60},{cap:3},{chang:2},{doi:10},{ngay:10}],
  ['Tuyển thủ',{vn:4},{thang:150},{cap:4},{hard:1},{khoanhKhac:5},{the:9}],
  ['Nhà vô địch',{quocTe:3},{thang:300},{cap:5},{cup:6},{san:san.length},{ngay:30}],
