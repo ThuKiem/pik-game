@@ -170,7 +170,7 @@ def kinh_tren_mu(T, ten):
     # viền tóc lẫn hồng: kéo về màu nét
     lan_ = (np.minimum(moi[..., 0], moi[..., 2]) - moi[..., 1]).clip(0, None); gan = cv2.dilate(hong, np.ones((9, 9))) > .05; moi = np.where(gan[..., None], np.dstack([moi[..., 0] - lan_, moi[..., 1], moi[..., 2] - lan_ * .92]), moi)
     vung = da_giac([(355, 135), (470, 128), (610, 122), (800, 112), (900, 170), (965, 265), (988, 330), (985, 392), (945, 392), (900, 330), (850, 322), (700, 300), (610, 262), (500, 300), (430, 318), (372, 308), (355, 230)], 5)
-    ten_mau, tam, rong, dep, (net, than, sang) = KINH_MU[ten]
+    ten_mau, tam, rong, dep, (net, than, sang) = KINH_MU.get(ten, KINH_MU['kinh-basic'])  # món mới chưa đo riêng: dùng số đo của Kính Basic
     # càng kính bên phải, chạy theo thành mũ như kính cũ
     cang = np.array([(872, 196), (905, 222), (930, 262), (948, 310), (962, 388)], np.float32); t = np.linspace(0, 1, 40); q = np.linspace(0, 1, 5); xc, yc = (np.polyval(np.polyfit(q, cang[:, i], 3), t) for i in (0, 1)); d = np.stack([np.gradient(xc), np.gradient(yc)], 1); d /= np.linalg.norm(d, axis=1, keepdims=True); n = np.stack([-d[:, 1], d[:, 0]], 1)
     def dai(r0, r1, lech=0.): r = np.linspace(r0, r1, 40)[:, None]; c = np.stack([xc, yc], 1) + n * lech; return da_giac(np.concatenate([c + n * r, (c - n * r)[::-1]]))
