@@ -1,6 +1,6 @@
 # Giải đấu 2.0 · Đợt 4 (Bản 2.1): Phân hạng đầy đủ, Lịch sử nhóm & Cúp truyền tay, Ảnh chia sẻ, Bảng tỷ số trực tiếp và Hai chế độ thời gian giải
 
-**Trạng thái:** Đang mở PR trên nhánh `antigravity/giai-dau-dot-4`, chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` trên Supabase thật.  
+**Trạng thái:** Đang mở [PR #293](https://github.com/ThuKiem/pik-game/pull/293) (`PIK! v.293`) trên nhánh `antigravity/giai-dau-dot-4`, chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` trên Supabase thật.  
 Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6.
 
 ## Người chơi thấy gì khác
@@ -38,4 +38,4 @@ Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6.
 
 | Ngày | Việc | Tiếp theo |
 |---|---|---|
-| 25/12/2026 | Viết SQL Đợt 4 (`ph` 8 người & 2 chế độ nhanh/tự do), mô-đun lịch sử nhóm + cúp truyền tay + ảnh chia sẻ + bảng tỷ số trực tiếp, bài kiểm & mở PR trên `antigravity/giai-dau-dot-4` | Chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` |
+| 25/12/2026 | Viết SQL Đợt 4 (`ph` 8 người & 2 chế độ nhanh/tự do), mô-đun lịch sử nhóm + cúp truyền tay + ảnh chia sẻ + bảng tỷ số trực tiếp, bài kiểm & mở [PR #293](https://github.com/ThuKiem/pik-game/pull/293) (`PIK! v.293`) | Chờ CI xanh, Trung duyệt gộp PR #293 và duyệt riêng chạy `supabase/giai-nhom-dot-4.sql` |
