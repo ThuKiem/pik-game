@@ -48,7 +48,7 @@ function taoGame() {
   vm.createContext(ctx);
   vm.runInContext(`
 var pick={me:'moon',ai:'binh',mate:'lynh',ai2:'kai'},diff='easy',rules='fast',prefs={court:'beach',dbl:false};
-var CH={moon:{name:'Moon'},lynh:{name:'Lynh'},binh:{name:'Bình'},kai:{name:'Kai'},su:{name:'Su'},minh:{name:'Minh'},lan:{name:'Lan'},mrpick:{name:'Mr. Pick'}};
+var CH={moon:{name:'Moon'},lynh:{name:'Lynh'},binh:{name:'Bình'},kai:{name:'Kai'},su:{name:'Su'},minh:{name:'Minh'},lan:{name:'Lan'},mrpick:{name:'Mr. Pick'}},chonDuoc=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
 var DIFF={easy:{name:'Dễ'},mid:{name:'Vừa'},hard:{name:'Khó'}},RULES={std:{name:'Chuẩn'},fast:{name:'Nhanh'}};
 var COURTS_INFO={park:{name:'Công viên'},ciputra:{name:'Cipu'},lantern:{name:'Phố đèn lồng'},hall:{name:'Nhà thi đấu'},beach:{name:'Bãi biển'}};
 var drill=null,autoP=false,duoActive=false,dbl=false,score=[0,0],TARGET=11,state='menu',san='';

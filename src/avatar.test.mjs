@@ -70,7 +70,7 @@ test('Phòng hai máy nhận mã tùy chọn và vẫn đọc gói cũ',()=>{
  const fn=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)))
  let packet
  const avatar=A.encode(A.initial)
- const ctx={window,GRP:{},MP:{room:{presence(data){packet=data;return Promise.resolve()}}},prefs:{avatar},pick:{me:'moon'},CH:{moon:{name:'Moon'}},snThe:()=>undefined,nhanThe:()=>null,COURTS_INFO:{},myName:()=> 'An',AV:k=>k,
+ const ctx={window,GRP:{},MP:{room:{presence(data){packet=data;return Promise.resolve()}}},prefs:{avatar},pick:{me:'moon'},CH:{moon:{name:'Moon'}},chonDuoc:k=>k==='moon',snThe:()=>undefined,nhanThe:()=>null,COURTS_INFO:{},myName:()=> 'An',AV:k=>k,
  document:{createElement(){const nodes={img:{},b:{},'.r':{className:''}};return {querySelector:s=>nodes[s]}}}}
  vm.runInNewContext(fn('const avatarCode=', 'const myName=')+fn('function mpPresence()', '\nfunction ')+fn('function mpWho(', '\nfunction '),ctx)
  ctx.mpPresence()
