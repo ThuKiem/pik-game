@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head><script>(()=>{ // bản xem thử: máy chủ giả, chỉ để nhìn màn hình
+const gc=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(k,...a){if(!/webgl/.test(k))return gc.call(this,k,...a);if(this._gl)return this._gl; // vẽ 3D giả, trình duyệt xem thử không có WebGL
+const cv=this,base={canvas:cv,drawingBufferWidth:300,drawingBufferHeight:150,getContextAttributes:()=>({alpha:true,antialias:false,depth:true,stencil:false}),getExtension:()=>null,getSupportedExtensions:()=>[],getShaderPrecisionFormat:()=>({precision:23,rangeMin:127,rangeMax:127}),
+getParameter:x=>x===7938||x===35724?'WebGL 2.0':x===3088||x===2978?new Int32Array([0,0,300,150]):x===7937||x===7936?'gia':4096,getProgramParameter:(p,x)=>x===35718||x===35721?0:true,getShaderParameter:()=>true,getProgramInfoLog:()=>'',getShaderInfoLog:()=>'',getError:()=>0,isContextLost:()=>false,checkFramebufferStatus:()=>36053,getUniformLocation:()=>null,getAttribLocation:()=>-1,getUniformBlockIndex:()=>0};
+let n=1;return this._gl=new Proxy(base,{get:(t,x)=>x in t?t[x]:typeof x!=='string'?undefined:/^[A-Z0-9_]+$/.test(x)?(t[x]=x==='VERSION'?7938:x==='SHADING_LANGUAGE_VERSION'?35724:x==='SCISSOR_BOX'?3088:x==='VIEWPORT'?2978:x==='RENDERER'?7937:x==='VENDOR'?7936:x==='ACTIVE_UNIFORMS'?35718:x==='ACTIVE_ATTRIBUTES'?35721:x==='FRAMEBUFFER_COMPLETE'?36053:100000+n++):t[x]=/^create/.test(x)?()=>({}):()=>undefined})};
 const P=[['Trung','moon'],['Chi','su'],['Dũng','kai'],['Máy 1','minh',1]].map(([name,ch,bot],slot)=>({slot,name,ch,bot:!!bot,av:slot===2?'v1-f12-s3-h12-c6-e12-m12-a09-t8-b8':null,here:null}));
 const now=()=>new Date().toISOString(),G=(code,o)=>({code,name:'Cúp cuối tuần',cfg:{fmt:'ko',max:4,to:11,court:'park',diff:'mid',bots:true},state:'play',draw:[0,1,2,3],champ:null,ver:1,sv:1,players:P,matches:[],bao:[],...o});
 const b=(k,s,a,b,sa,sb,kieu='play')=>({k,s,a,b,sa,sb,kieu,luc:now()}),m=(k,a,b,sa,sb,by='play',ly=null)=>({k,a,b,sa,sb,by,ly});
