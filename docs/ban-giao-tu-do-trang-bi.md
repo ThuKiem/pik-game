@@ -34,6 +34,7 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 
 - Mọi thẻ món trong Cửa hàng, Tủ đồ và ô bên nhân vật dùng chung `site/items/o/<mã>.webp`: chỉ món đồ, nền trong, đặt giữa khung kem (`paintItem` trong site/shop-art.mjs). Đã bỏ bệ trắng ở tất cả, kể cả Hiệu ứng, động tác và sticker.
 - Dựng lại bằng `python3 scripts/tu-do/dung-hinh-o.py`. Nguồn ở mau/trang-bi, mau/bo-basic, mau/o-do, mau/cua-hang. Món mới bắt buộc có hình ở đây, `kiem-mang-do.mjs` báo nếu thiếu.
+- 13 bộ World Tour và 6 bộ theo mùa có hai hình, `<mã>.webp` cho nam và `<mã>-nu.webp` cho nữ. `paintItem(e, id, nhân vật)` tự chọn. Nguồn và cách thêm: `mau/trang-phuc/README.md`.
 - `site/items/vot-*.webp` chỉ còn dùng làm mặt vợt trên tranh nhân vật (`dung-hinh-trang-bi.py`). Hai bảng tranh có bệ chuyển từ site/shop sang mau/cua-hang.
 - Bộ Basic: áo ngắn của Moon tách khỏi quần một khe nhỏ. Nhân vật mới cần thêm một ảnh nguồn ở mau/bo-basic/.
 - Khung thử luôn là nhân vật, món nào cũng hiện lên người (xem mục dưới). Hình trong trận 3D không đổi.
