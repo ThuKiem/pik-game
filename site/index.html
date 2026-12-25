@@ -3480,7 +3480,16 @@ function serveEvents(A){const S=A.srv;if(!S||!S.started)return;
  return state==='rally'&&P.swing&&P.swing.n===k&&P.plan&&Math.abs(P.plan.T-now)<.02}}}
 if(HASH.includes('stopdone'))window.__stopAt=()=>state==='over';
 if(HASH.includes('stopaim'))window.__stopAt=()=>IN.held&&state==='rally'&&P.plan&&P.plan.T-now<.1&&now>8;
+// Người giả lập có tay như người thật (chỉ dùng khi #test và đặt window.__tay): nhắm nhả nút giữa khoảng Chuẩn quen thuộc, lệch ngẫu nhiên theo phân phối chuẩn.
+// c: nhắm vào phần nào của khoảng Chuẩn (0 lúc chạm bóng, 1 mép sớm nhất), s: độ lệch tay khi đánh (giây), g: độ lệch tay khi giao bóng (giây).
+function tayBot(H){const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random()),nut=()=>['giu','giu','tan','tan','bat'][Math.floor(Math.random()*5)],tb=tayBot;
+ if(state==='serve'&&SV()===P&&P.srv&&!P.srv.started&&stT>1){if(!IN.held){press(nut(),0);tb.sv=serveTimed()?SSW+N()*H.g:0;tb.n=(tb.n||0)+1}else if(now-IN.t0>=tb.sv){IN.aim=(Math.random()-.5)*1.6;if(serveTimed()&&serveGrade().g==='ok')tb.ok=(tb.ok||0)+1;release()}return}
+ if(state!=='rally'||!P.plan||P.plan.out||!B.live||B.last!==1)return;
+ if(tb.h!==totalHits){tb.h=totalHits;tb.d=-WIN[diff]*(P.T.goc||P.T).win*H.c+N()*H.s;tb.k=nut();tb.a=(Math.random()-.5)*1.7}
+ const t=P.plan.T+tb.d;if(!IN.held&&!IN.k&&now>=t-.2&&now<P.plan.T){press(tb.k,0);IN.aim=tb.a}
+ if(IN.held&&!IN.consumed&&now>=t){IN.aim=tb.a;release()}}
 function testBot(){
+ if(window.__tay)return tayBot(window.__tay);
  if(HASH.includes('manual')){noAssist=true;const g=P.plan&&!P.plan.out&&B.last===1&&B.live,tz=g?P.plan.D.z:B.hits>=2&&!(B.hits===2&&B.last===1)?K+.45:L/2-.5,tx=g?P.plan.D.x:clamp(B.p.x*.5,-2,2),dx=tx-P.holder.position.x,dz=tz-P.holder.position.z,dl=Math.hypot(dx,dz);
   if(state==='rally'&&dl>.25&&!(P.swing&&!P.swing.done)){joy.on=true;joy.x=dx/dl;joy.y=dz/dl}else joy.on=false}
  const pickI=()=>drill&&!drill.learn&&drill.cur().use.length<3?drill.cur().use[0]:['giu','giu','tan','tan','bat'][Math.floor(Math.random()*5)];
@@ -7936,11 +7945,11 @@ window.__pik.hvSim=async o=>{const N=()=>Math.sqrt(-2*Math.log(1-Math.random()))
   if(IN.held&&!IN.consumed&&now>=rel){IN.aim=clamp(aim,-1,1);IN.ov=Math.max(0,Math.abs(aim)-1)*.4;release()}
   update(1/60)}
  const R=drill.hv;return{muc:R.lv,xong:state==='over',giay:Math.round(i/60),qua:R.qua,diem:R.diem(),net:R.log.filter(x=>x.net!=null).map(x=>+(x.net-HVL.LUOI).toFixed(2)),why:R.log.filter(x=>!x.ok).map(x=>x.why),x:R.cham.map(c=>c.x),noi:HVL.nhanXet(R),log:R.log}};
-window.__pik.sim=async o=>{DA.mo=!!o.dauAn;DA.thu=o.dauAn||null;DA.muon=o.muon||null;DA.san=o.san||null;diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;if(o.mate)pick.mate=o.mate;if(o.ai2)pick.ai2=o.ai2;autoP=!!o.auto;if(!o.auto)prefs.asst={easy:true,mid:true,hard:true,pro:true};LS.set('pik_build',o.build||null);
+window.__pik.sim=async o=>{tayBot.ok=tayBot.n=0;DA.mo=!!o.dauAn;DA.thu=o.dauAn||null;DA.muon=o.muon||null;DA.san=o.san||null;diff=o.diff;rules=o.rules;prefs.dbl=!!o.dbl;pick.me=o.me;pick.ai=o.ai;if(o.mate)pick.mate=o.mate;if(o.ai2)pick.ai2=o.ai2;autoP=!!o.auto;if(!o.auto)prefs.asst={easy:true,mid:true,hard:true,pro:true};LS.set('pik_build',o.build||null);
  const ly=window.__simLy={};if(!window.__simMoc){window.__simMoc=1;onHook('point',(w,why)=>{const k=(w===0?'A ':'B ')+String(why||'').replace(/[0-9,.]+/g,'#').slice(0,60);window.__simLy[k]=(window.__simLy[k]||0)+1})}
  await startMatch();const t0=now;if(o.giao===1){server=1;if(dbl){DB.sv=AI;DB.num=2}setupServe()}if(o.tySo){score=o.tySo.slice();if(o.giao!==1)setupServe()}
  for(let i=0;i<(o.steps||60000);i++){update(1/60);stepCam(1/60);if(state==='over')break}
- return{da:DA.cur?DA.cur.daBat():null,score:score.slice(),over:state==='over',kinds:stats.kinds,grades:stats.grades,dive:stats.dive||0,rallies:stats.rallies.length,dai:stats.rallies.slice(),giay:Math.round(now-t0),ly,miss:stats.miss}};
+ return{da:DA.cur?DA.cur.daBat():null,score:score.slice(),over:state==='over',kinds:stats.kinds,grades:stats.grades,dive:stats.dive||0,rallies:stats.rallies.length,dai:stats.rallies.slice(),giay:Math.round(now-t0),ly,miss:stats.miss,giao:[tayBot.ok||0,tayBot.n||0]}};
  autoP=mode!=='human'&&!mode.startsWith('drill');diff=dif||'mid';rules=rl||'std';if(me&&CH[me])pick.me=me;if(ai&&CH[ai]&&ai!==pick.me)pick.ai=ai;if(mode.startsWith('drill'))await startDrill(mode.split(':')[1]);else await startMatch();
  const N=+steps||600;for(let i=0;i<N;i++){update(1/60);stepCam(1/60);if(window.__stopAt&&window.__stopAt())break}for(let i=0;i<60;i++)stepCam(1/60);setTimeout(()=>console.log('CALLS',R.info.render.calls,R.info.render.triangles),1500);if(HASH.includes('camside')){const A=FETCH&&FETCH.C&&FETCH.ph==='pick'?FETCH.C:FETCH&&(FETCH.ph==='toss'||FETCH.ph==='fly')?serveSpots().R:SV(),h=A.holder.position;cam.position.set(h.x+(HASH.includes('camR')?-3.4:3.4),1.2,h.z-A.s*.6);cam.lookAt(h.x,.7,h.z);cam.fov=50;cam.updateProjectionMatrix()}if(HASH.includes('camtop')){cam.position.set(0,24,L/2+5);cam.lookAt(0,0,-.5);cam.fov=55;cam.updateProjectionMatrix()}console.log('POS',ATH.map(A=>(A===P?'P':A===P2?'P2':A===AI?'AI':'AI2')+':'+A.holder.position.x.toFixed(1)+','+A.holder.position.z.toFixed(1)).join(' '),'state',state,'sv',SV()===P?'P':SV()===P2?'P2':SV()===AI?'AI':'AI2',DB.num);(function f(){R.render(scene,cam);requestAnimationFrame(f)})();console.log('DBG',JSON.stringify(window.__dbg()),P.holder.position.toArray().map(v=>v.toFixed(2)).join(' '))}
 }
