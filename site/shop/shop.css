@@ -30,7 +30,7 @@ main {
 nav:has(button:nth-child(7)) {flex-wrap:wrap}
 nav:has(button:nth-child(7)) button {flex:1 0 auto;min-height:40px}
 @media(max-width:480px){nav:has(button:nth-child(7)) button{flex-basis:22%;padding-inline:2px;white-space:normal;font-size:11px}}
-@media(max-width:350px){nav:has(button:nth-child(5)) button{padding-inline:1px;font-size:11px;letter-spacing:-.01em}}
+@media(max-width:350px){nav:has(button:nth-child(7)) button{padding-inline:1px;font-size:11px;letter-spacing:-.01em}}
 nav, .terms, .crow { display: flex; align-items: center; gap: var(--shop-gap); }
 header {
   display: grid;
@@ -232,7 +232,6 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 }
 @media(max-height:540px) and (orientation:landscape){
  main nav button{font-size:13px}
- main:has(#fitArt) nav:has(button:nth-child(5):last-child){flex-wrap:nowrap}
  #hero{max-width:clamp(100px,calc((calc(100*var(--vh,1dvh)) - 238px)*1.32),220px)}
  #viewer{height:clamp(80px,calc(100*var(--vh,1dvh)) - 250px,170px)}
 }
@@ -279,7 +278,7 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 
 /* Huy hiệu NEW giữ nguyên nền thanh tab ở cả hai trạng thái. */
 main:has(#fitArt) nav:has(button:nth-child(5)) button.season-new[aria-pressed]{
- position:relative;background:transparent;color:transparent;box-shadow:none;filter:none;min-width:clamp(34px,14cqi,54px)
+ position:relative;background:transparent;color:transparent;box-shadow:none;filter:none
 }
 .season-new::before{
  content:"";position:absolute;inset:0;pointer-events:none;
@@ -294,17 +293,15 @@ main:has(#fitArt) nav:has(button:nth-child(5)) button.season-new[aria-pressed]{
  .season-new::before{transition:filter .2s ease}
 }
 
-/* Thanh danh mục nằm cạnh nhân vật khi xoay ngang. */
-main:has(#fitArt) nav:has(button:nth-child(5):last-child){
- container-type:inline-size;flex-wrap:nowrap
+/* Thanh mục: các nút rộng bằng nhau, cách đều nhau, kể cả NEW (Trung 25/12). Cỡ chữ theo bề rộng một nút.
+   Không đủ chỗ cho chữ 11px thì vuaTab (index.html) thêm lớp hai: mọi nút cùng xuống hai dòng; vẫn chật thì --co thu chữ lại. */
+main:has(#fitArt) nav:not(:has(button:nth-child(7))){
+ --n:5;container-type:inline-size;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)
 }
-main:has(#fitArt) nav:has(button:nth-child(5):last-child) button{
- white-space:nowrap;font-size:clamp(10px,4cqi,14px);
- padding-inline:clamp(1px,calc(6cqi - 14px),5px)
+main:has(#fitArt) nav:not(:has(button:nth-child(5))){--n:4}
+main:has(#fitArt) nav:not(:has(button:nth-child(7))) button{
+ min-width:0;padding:4px 0;white-space:nowrap;line-height:1.2;font-size:clamp(11px,(100cqi/var(--n) - 5px)/5.65,14px)
 }
-
-@container (max-width:254px){
- main:has(#fitArt) nav:has(button:nth-child(5):last-child) button{
-  min-width:0;padding-inline:0;letter-spacing:-.25px
- }
-}
+main:has(#fitArt) nav:not(:has(button:nth-child(7))).hai button{white-space:normal;font-size:calc(12px*var(--co,1))}
+nav button span{display:inline-block}
+nav.hai button span{width:min-content}

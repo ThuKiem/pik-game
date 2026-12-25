@@ -207,6 +207,15 @@ function renderLocker(){
  head.toggleAttribute('data-hot',!!justBought);
 }
 
+// Chữ trên thanh mục luôn nằm gọn trong nút, đo trên chữ thật nên đúng cả khi thu phóng hay máy đặt chữ to.
+function vuaTab(){
+ const n=el('nav'),rong=e=>e.getBoundingClientRect().width,vua=()=>Math.min(...[...n.children].map(b=>(rong(b)-3)/rong(b.firstChild)));
+ n.classList.remove('hai');n.style.removeProperty('--co');
+ if(vua()<1)n.classList.add('hai');
+ const k=vua();if(k<1)n.style.setProperty('--co',k*.95); // bề rộng chữ nhỏ bị làm tròn, chừa thêm chút
+}
+const doTab=new ResizeObserver(()=>requestAnimationFrame(vuaTab));document.fonts?.ready.then(vuaTab);
+
 function render(){
  const scroll=el('#grid').scrollTop,thuTu=tabOrder();
  if(tab===seasonTab&&!thuTu.includes(seasonTab)){tab=0;kind=state='all'}
@@ -220,9 +229,10 @@ function render(){
  if(selected)selectedId=selected.id;
 
  for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
- thuTu.forEach(i=>{const b=btn('nav',tabLabels[i],tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0});
+ thuTu.forEach(i=>{const b=btn('nav',`<span>${tabLabels[i]}</span>`,tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0});
   if(i===seasonTab)b.classList.add('season-new');
  });
+ vuaTab();doTab.disconnect();for(const e of [el('nav'),...document.querySelectorAll('nav span')])doTab.observe(e);
 
  keepView();
  el('#grid').classList.toggle('gear-grid',tab===gearTab&&!find.trim()||items.some(i=>i.gear)); // theo cả danh sách, đổi món đang chọn không làm nhảy hàng
