@@ -27,3 +27,11 @@ Lập ngày 25/12/2026, **Trung duyệt cùng ngày**: thêm băng đầu, bỏ 
 7. Cá Đuối trước 1/6, Trăng Rằm trước 1/9, Mèo Đêm trước 15/10/2027.
 
 Mỗi tệp SQL giá chỉ chạy lên Supabase thật khi Trung đồng ý riêng.
+
+## Đợt 1: mẫu duyệt (25/12/2026)
+
+- Trung dặn: **không dùng băng đầu trắng hay gần trắng** (giống khăn tang). Mũ cũng tránh nền trắng, vì trên Lynh mũ hiện thành băng trán. Khăn của Minh bỏ hai đuôi thõng.
+- Băng đầu Sương Núi trên chín nhân vật: `mau/bang-dau/xem-truoc-suong-nui.png`, dựng bằng `python3 scripts/tu-do/thu-bang-dau.py moon,lan,...`. Nguồn `a1/a2`, `b1/b2`, `d1` là ảnh Gemini Pro (băng trơn); hai màu khác nhau để tách vùng vải, ảnh băng trắng `a1` chỉ là nền tách vải, không đưa vào game.
+- Bộ Sương Núi đủ 8 món: `mau/bang-dau/bo-suong-nui.png`, năm món mới đã tách nền ở `mau/bang-dau/mon`.
+- Mũ Cánh Mai (nền `#c4623f`, viền `#f3e0bb`, hình `mau/bang-dau/mu-canh-mai.webp`): dùng cơ chế mũ sẵn có, chạy đúng cả chín người.
+- Còn lại của đợt 1: hình món giày, băng tay, vớ, kính và ô mũ của Cánh Mai (tham chiếu `tham-chieu-canh-mai.png`); thử băng đầu trong trận 3D với Moon, Lan, Minh.
