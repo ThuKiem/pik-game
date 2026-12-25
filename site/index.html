@@ -1564,6 +1564,21 @@ function miengVeDau(m,key){
   for(const i of ds){let b=-1,d=9;for(const j of nen){const l=Math.hypot(P.getX(i)-P.getX(j),P.getY(i)-P.getY(j),P.getZ(i)-P.getZ(j));if(l<d){d=l;b=j}}if(b>=0){P.setXYZ(i,P.getX(b),P.getY(b),P.getZ(b));V.setXYZ(i,V.getX(b),V.getY(b),V.getZ(b));S.setXYZW(i,S.getX(b),S.getY(b),S.getZ(b),S.getW(b));W.setXYZW(i,W.getX(b),W.getY(b),W.getZ(b),W.getW(b))}}
  }
 }
+// Lưới gốc có vài tam giác gập ngược: mặt trước mất, nét viền phía sau lộ thành mảng đen (tóc sau và vai Lan, cổ áo Trung).
+// Thân: vẽ thêm mặt kia của các tam giác đó cho kín. Nét viền: bỏ chúng đi. Dùng chung dữ liệu điểm với lưới chính.
+const _luoiVien=new WeakMap();
+function tamGiac(g){
+ const P=g.attributes.position,N=g.attributes.normal,I=g.index,a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),dung=[],gap=[];
+ for(let i=0;i<I.count;i+=3){const p=I.getX(i),q=I.getX(i+1),t=I.getX(i+2);a.fromBufferAttribute(P,p);b.fromBufferAttribute(P,q).sub(a);c.fromBufferAttribute(P,t).sub(a);b.cross(c).normalize();
+  n.set(N.getX(p)+N.getX(q)+N.getX(t),N.getY(p)+N.getY(q)+N.getY(t),N.getZ(p)+N.getZ(q)+N.getZ(t)).normalize();(b.dot(n)>-.05?dung:gap).push(p,q,t)}
+ return{dung,gap};
+}
+function vaThan(g){if(!g.index||!g.attributes.normal||g.groups.length||g.attributes._vien)return;const{dung,gap}=tamGiac(g);if(!gap.length)return;const them=[];for(let i=0;i<gap.length;i+=3)them.push(gap[i],gap[i+2],gap[i+1]);g.setIndex(dung.concat(gap,them));_luoiVien.set(g,luoiMoi(g,dung))}
+function luoiMoi(g,x){const r=new THREE.BufferGeometry();for(const k in g.attributes)r.setAttribute(k,g.attributes[k]);r.setIndex(x);return r}
+function luoiVien(g){
+ if(!_luoiVien.has(g)){let r=g;if(g.index&&g.attributes.normal&&!g.groups.length){const{dung,gap}=tamGiac(g);if(gap.length)r=luoiMoi(g,dung)}_luoiVien.set(g,r)}
+ return _luoiVien.get(g);
+}
 const isDauBone=o=>/^(toc|mi)\d+$/.test(o.name),DAU={k:190,c:15,len:.055,max:.45};
 function dauPrep(C){const toc=[],mi=[];C.model.traverse(o=>{if(isDauBone(o))(o.name[0]==='t'?toc:mi).push({b:o,q0:o.quaternion.clone(),s0:o.scale.x,x:new THREE.Vector3(),v:new THREE.Vector3(),ok:false})});return toc.length||mi.length?{toc,mi}:null}
 const _d1=new THREE.Vector3(),_d2=new THREE.Vector3(),_d3=new THREE.Vector3(),_d4=new THREE.Quaternion(),_d5=new THREE.Quaternion(),_d6=new THREE.Quaternion(),_d7=new THREE.Vector3();
@@ -1671,9 +1686,9 @@ async function buildChar(key){
   corr[t]={src:sj,CR:q.multiply(b.userData.restW)}}
  const meshes=[],outlines=[];
  model.traverse(o=>{if(o.isSkinnedMesh){meshes.push(o)}});
- for(const o of meshes){miengVeDau(o,key);o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
+ for(const o of meshes){miengVeDau(o,key);vaThan(o.geometry);o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
   o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
-  const ol=new THREE.SkinnedMesh(o.geometry,o.geometry.attributes._vien?outlineDau:outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
+  const ol=new THREE.SkinnedMesh(luoiVien(o.geometry),o.geometry.attributes._vien?outlineDau:outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}
  // paddle in the right hand, held like a handshake (eastern grip): the handle crosses the palm diagonally from the heel of the hand
  // to the base of the index finger, the fingers wrap round it, and the paddle face is parallel to the palm
@@ -1681,7 +1696,7 @@ async function buildChar(key){
  const hs=B.RightHand.getWorldScale(new THREE.Vector3()).x;padG.scale.setScalar(.01*Math.max(.8,Math.min(1,k))/hs);
  const dev=gripHand(B,padG,.01*Math.max(.8,Math.min(1,k)));if(dev)corr.RightHand.CR.multiply(dev);
  const helper=new THREE.SkeletonHelper(model);helper.visible=false;scene.add(helper);
- const C1={key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,padG,helper,dau:dauPrep({model})};
+ const C1={key,wrap,model,B,nm,order,hipsParentW,hipsParentInv,hipsRest,k,corr,meshes,outlines,luoiVien,padG,helper,dau:dauPrep({model})};
  try{C1.than=DANG.hinhThan(C1);C1.tiLeThan=s}catch(e){C1.than=null;loiGhi('dang-nguoi',e)}
  return C1;
 }

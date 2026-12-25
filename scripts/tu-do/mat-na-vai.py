@@ -1,7 +1,7 @@
 """Dựng lại mặt nạ vải áo, quần cho áo quần trong trận (site/neon/<mã>.mask.png, neon-v2.mjs) ở 1024 điểm, kín tới sát mép vải.
 Mặt nạ cũ 512 điểm bỏ sót viền cổ, viền nách, gấu tay, dây rút nên mặc bộ mới vẫn lòi màu áo cũ. Cách làm: trải từng tam giác của lưới thân ra ảnh da,
 điểm nào nằm trong vùng áo quần (theo chiều cao và xương) mà không phải màu da thì là vải; áo hay quần thì theo điểm gần nhất đã biết trong không gian.
-R là áo, G là quần hoặc váy. Dùng: python3 scripts/tu-do/mat-na-vai.py [mã...] [--xem thư_mục]"""
+R là áo, G là quần hoặc váy. Kèm site/neon/<mã>.mep.bin: khoảng cách tới mép cổ, nách áo. Dùng: python3 scripts/tu-do/mat-na-vai.py [mã...] [--xem thư_mục]"""
 import io, json, struct, sys
 from pathlib import Path
 import cv2, numpy as np
@@ -34,6 +34,38 @@ def trai(d):
     P = (d['pos'][d['ix'][i]] * w[..., None]).sum(1); return tam, y, x, P
 
 
+# Cổ và nách áo: độ mịn của đường mép (theo chiều cao người) và phần vải kéo thêm lên cho trùm gờ cổ có sẵn trong lưới. Áo polo có cổ bẻ dựng rời khỏi da nên giữ mép theo lưới.
+MIN_MEP = {'moon': (.036, .000), 'truu': (.024, .002), 'lyn': (.024, .002), 'su': (.024, .002), 'ian': (.020, .001), 'minh': (.026, .006), 'lan': (.028, .005)}
+XA, BUOC = .030, .007   # tầm đo khoảng cách tới mép, co ô lưới
+
+
+def mep_tron(ma, P, V, tay, y0, y1):
+    """Thay mép vải lởm chởm ở cổ và nách bằng một đường cong trơn: học một hàm mịn trong không gian tách vải với da rồi lấy đường 0 của nó.
+    Ghi khoảng cách có dấu tới đường đó (dương là vải) vào lưới 3D site/neon/<mã>.mep.bin để máy vẽ mép và bo cổ sắc nét ở mọi co, không theo điểm ảnh của mặt nạ."""
+    l, them = MIN_MEP[ma]; g = np.random.default_rng(7); vung = np.flatnonzero((P[:, 1] > y0 + (y1 - y0) * .45) & (P[:, 1] < y1 + .04) & (tay < .8)); q = g.permutation(vung)
+    tv, td = cKDTree(P[q[V[q]]]), cKDTree(P[q[~V[q]]]); R = .05; gan = q[np.where(V[q], td.query(P[q], distance_upper_bound=R, workers=-1)[0], tv.query(P[q], distance_upper_bound=R, workers=-1)[0]) < R]
+    deu = lambda X, b: np.unique(np.round(X / b).astype(int), axis=0, return_index=True)[1]
+    hoc = gan[deu(P[gan], .0022)]; C = P[hoc[deu(P[hoc], l * .55)]]   # lấy mẫu đều trên mặt người
+    def ham(X, w, doc=False):
+        f, G = [], []
+        for x in np.array_split(X, max(1, len(X) // 30000)):
+            D = x[:, None] - C[None]; e = np.exp(-(D ** 2).sum(-1) / (2 * l * l)); f.append(e @ w)
+            if doc: G.append(-np.einsum('ij,ijk,j->ik', e, D, w) / (l * l))
+        return (np.concatenate(f), np.concatenate(G)) if doc else np.concatenate(f)
+    A = np.exp(-((P[hoc][:, None] - C[None]) ** 2).sum(-1) / (2 * l * l)); w = np.linalg.solve(A.T @ A + 1e-2 * len(hoc) / len(C) * np.eye(len(C)), A.T @ np.where(V[hoc], 1., -1.))
+    ra = V.copy(); hep = np.where(V[gan], td.query(P[gan], workers=-1)[0], tv.query(P[gan], workers=-1)[0]) < .022; sua = gan[hep]; ra[sua] = ham(P[sua], w) > 0
+    # các điểm nằm đúng trên đường mép, rồi khoảng cách có dấu của mọi điểm quanh đó
+    f, G = ham(P[sua], w, True); n = np.linalg.norm(G, axis=1); k = np.abs(f) < n * .0016; M = P[sua][k] - (f / n ** 2)[k, None] * G[k]; M = M[deu(M, .0006)]
+    vai = (P[:, 1] > y0 + (y1 - y0) * .2) & (P[:, 1] < y1 + .05); X = np.flatnonzero(vai); X = X[deu(P[X], .002)]; kc = np.minimum(cKDTree(M).query(P[X], workers=-1)[0], XA); D = np.where(ra[X], kc, -kc) + them
+    if ma not in ('moon', 'lan'): D[(D < 0) & (tay[X] > .5)] = XA   # da cánh tay dưới gấu tay áo: để mặt nạ quyết định
+    if them: ra[vung] |= (cKDTree(M).query(P[vung], distance_upper_bound=them, workers=-1)[0] < them)
+    lo = P[X][np.abs(D) < XA * .98]; a, b = lo.min(0) - .012, lo.max(0) + .012; N = np.ceil((b - a) / BUOC).astype(int) + 1; co = (N - 1) * BUOC
+    luoi = np.stack(np.meshgrid(*[a[q] + np.arange(N[q]) * BUOC for q in range(3)], indexing='ij'), -1).reshape(-1, 3); cay = cKDTree(P[X]); kc, i = cay.query(luoi, k=40, workers=-1)
+    h = np.maximum(kc[:, :1] * .6, .0045); ww = np.exp(-(kc - kc[:, :1]) ** 2 / (2 * h * h)); B = np.concatenate([np.ones((*i.shape, 1)), P[X][i] - luoi[:, None]], -1); T = np.einsum('nki,nk,nkj->nij', B, ww, B); sw = ww.sum(1); T[:, 1:, 1:] += np.eye(3) * (sw * 4e-6)[:, None, None]
+    g0 = np.linalg.solve(T, np.einsum('nki,nk,nk->ni', B, ww, D[i])[..., None])[:, 0, 0]; g0 = np.where(kc[:, 0] < .02, g0, D[i[:, 0]]); q8 = np.round(np.clip(g0 / XA, -1, 1) * 127 + 128).astype(np.uint8).reshape(N).transpose(2, 1, 0)
+    (GOC / f'site/neon/{ma}.mep.bin').write_bytes(np.array([*a, *co, XA, *N], '<f4').tobytes() + q8.tobytes()); print(ma, 'mép: mẫu', len(hoc), 'tâm', len(C), 'điểm mép', len(M), 'lưới', N, q8.size // 1024, 'KB'); return ra
+
+
 def lam(ma, xem=None):
     d = doc(ma); tam, y, x, P = trai(d); a = d['than']; a = a if a.shape[0] == S else cv2.resize(a, (S, S), interpolation=cv2.INTER_AREA)
     cu = np.asarray(Image.open(GOC / f'site/neon/{ma}.mask.png').convert('RGB')); cu = cv2.resize(cu, (S, S), interpolation=cv2.INTER_LINEAR); r0, g0 = cu[y, x, 0] > 127, cu[y, x, 1] > 127
@@ -64,6 +96,9 @@ def lam(ma, xem=None):
     if ma in ('moon', 'lan'): V &= (tay < .55) | r0 & (tay < .72)
     cay3 = cKDTree(P[k3]); bk = .0075 if ma in ('moon', 'lan') else .004; dv, da_ = cKDTree(P[tatca[V[tatca]]][::4]), cKDTree(P[tatca[~V[tatca]]][::4]); gd = tatca[(np.where(V[tatca], da_.query(P[tatca], distance_upper_bound=bk, workers=-1)[0], dv.query(P[tatca], distance_upper_bound=bk, workers=-1)[0]) < bk)]
     kc3, i3 = cay3.query(P[gd], k=48, distance_upper_bound=bk, workers=-1); co3 = np.isfinite(kc3); V[gd] = (np.where(co3, V[k3][np.minimum(i3, len(k3) - 1)], 0).sum(1) / np.maximum(co3.sum(1), 1)) > .5
+    if ma not in ('moon', 'lan'): V |= cho & (Y > ao0 + .03) & (Y < ao1 - .07) & (tay < .3)   # chữ in, đốm bóng trên ngực áo cũ
+    if ma in ('kens', 'mrpick'): V |= (Y > .80) & (tay < .5) & (P[:, 2] < {'kens': -.012, 'mrpick': -.030}[ma])   # cổ áo polo sau gáy, cả mặt trong: da cổ ở đó thuộc lưới đầu
+    if ma in MIN_MEP: V = mep_tron(ma, P, V, tay, float(ao0), float(ao1))
     nhan = np.where(g0, 2, np.where(r0, 1, 0)); con = V & (nhan == 0); _, gi = cay.query(P[con], k=7, workers=-1); goc = np.where(g0, 2, 1)[biet][::3]; nhan[con] = np.where((goc[gi] == 2).mean(1) > .5, 2, 1)
     if ma == 'lan': tr = Sa < .16; nhan[V & tr & (Y < .572)] = 2; nhan[V & ~tr & (Y > .50)] = 1   # váy trắng, áo san hô và tím: viền trắng của áo nằm cao hơn cạp váy
     if ma in GAU:  # đường gấu áo: tìm độ cao tách áo với quần theo từng hướng quanh người rồi vuốt trơn, hết răng cưa và vệt chảy
