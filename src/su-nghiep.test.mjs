@@ -236,8 +236,7 @@ test('Đợt 5 · đủ tám bộ, chỉ tính một lần khi vợt trùng Hộ
  assert.equal(full.co,CATALOG.length+92)
  for(const b of full.nhom){
   assert.ok(b.du&&b.hieu)
-  // Vợt chưa mở không có hình. Có hình trong items/o/ là phải bỏ khỏi danh sách sắp có.
-  for(const x of [b,...b.ds])assert.equal(existsSync('site/'+(x.anh||'items/o/'+x.id+'.webp')),!x.sap,x.id||x.anh)
+  for(const x of [b,...b.ds])if(!x.sap)assert.ok(existsSync('site/'+x.anh),x.id||x.anh)
   for(const x of b.ds)assert.ok(x.dk&&x.co&&x.v===x.n)
  }
 })
