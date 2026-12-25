@@ -357,6 +357,7 @@ test('giải nhóm', { skip }, async t => {
     assert.equal(h.huy, false);
     // Ở lại >= 20 giây -> hủy lần 1; lặp lại hủy lần 2; lần 3 KHÔNG hủy nữa (chống né xử vắng)
     for (const lan of [1, 2]) {
+      if (lan === 2) await rpc('gt_here_v2', s.code, s.nguoi[2].key, 'k0-1', 't2');
       await luiBang(s, 'gt_vang', 'b_tu', 25);
       h = await rpc('gt_here_v2', s.code, s.nguoi[2].key, 'k0-1', 't2');
       assert.equal(h.huy, true, 'hủy lần ' + lan);
