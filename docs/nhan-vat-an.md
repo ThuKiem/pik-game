@@ -31,12 +31,13 @@ Trung chốt 25/12/2026: sau này Camille thay Mr.Pick làm nhân vật chọn �
 - **Bảo hiểm:** hai lần vào tới bán kết sân nhà mà chưa gặp chủ nhà thì lần thứ ba chắc chắn gặp, ngay ở bán kết. Luiza không có bảo hiểm.
 - Ở giải đôi, người ẩn đứng cặp với một nhân vật thường.
 - Gặp và thắng chỉ được ghi lại, chưa có thưởng.
-- Đánh giải (Cúp) Khó và Pro: 10%, **chưa nối**, chờ phần Giải đấu 2.0 xong.
+- **Cúp mức Khó:** 10% mỗi giải mới, nhiều nhất một người, ở Bán kết hoặc Chung kết. Luiza hiếm nhất, bằng nửa mỗi người kia. Không có ở mức Dễ, Vừa, đấu thường, Giải nhóm. Chưa có Cúp Pro.
 
 ## Cách làm
 
 - **Không lọt vào chỗ khác:** `CH` và `TRAIT` giữ người ẩn ở dạng không liệt kê, nên `Object.keys(CH)` vẫn là chín người. Dữ liệu đã lưu hay máy khác gửi tới phải hỏi `chonDuoc(mã)`, không hỏi `CH[mã]`.
 - **Giải đang dở:** người ẩn chốt lúc vào giải, trong `run.an = { ma, r }`, rút ngẫu nhiên sau hạt giống. Giải bắt đầu từ bản trước không có `run.an` nên giữ nguyên mọi đối thủ.
+- **Cúp Khó:** `anChoCup` chốt lúc lập giải trong `t.an = { ma, r }`; giải lập từ bản trước không có nên giữ nguyên. Chưa gặp thì sơ đồ ghi đối thủ thường, gặp rồi mới đổi tên (`g`, `o`). Thua còn lượt đánh lại thì gặp đúng người đó. Chung kết trúng người cùng bảng (đã biết mặt) thì không thay. Mất mạng thì giải đó thôi không có người ẩn. Số đã gặp, đã thắng dùng chung sổ với World Tour (`wtGhiAn`).
 - **Tệp** ở `site/an/`, không nằm trong danh sách tải trước. Game tải mô hình rồi mới hiện màn giới thiệu (`nhan-vat-an-ui.mjs`). Mất mạng hoặc quá 20 giây thì đánh với đối thủ thường của ô đó, không tính là đã gặp.
 - **Không sửa** `ai.ts`, `hitBall`, `AIMISS`, `tourDiff`.
 - **Dựng lại:** tranh `python3 mau/nhan-vat-an/tranh.py`; mô hình và mặt nạ áo quần `MESHOPT=<thư mục> bash mau/nhan-vat-an/dung.sh`.

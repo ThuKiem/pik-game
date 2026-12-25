@@ -50,3 +50,10 @@ export const chonDuoc=k=>typeof k==='string'&&Object.prototype.propertyIsEnumera
 export const AN={
  serene:{nha:'singapore-open',que:'Singapore'},ren:{nha:'tokyo-masters',que:'Tokyo'},
  camille:{nha:'paris-invitational',que:'Paris',ck:'camille-ck'},marcus:{nha:'world-finals',que:'New York'},luiza:{que:'Rio de Janeiro'}};
+// Cúp mức Khó: 10% mỗi giải mới, một người, ở Bán kết (chặng 4) hoặc Chung kết (chặng 5). Luiza hiếm nhất, bằng nửa mỗi người kia.
+export const AN_CUP={tiLe:.10,vong:[4,5]};
+export function anChoCup(lvl,random=Math.random){
+ if(lvl!=='hard'||random()>=AN_CUP.tiLe)return null;
+ const ds=Object.keys(AN).flatMap(k=>AN[k].nha?[k,k]:[k]);
+ return{ma:ds[Math.floor(random()*ds.length)],r:AN_CUP.vong[random()<.5?0:1]};
+}
