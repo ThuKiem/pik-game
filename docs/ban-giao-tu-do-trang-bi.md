@@ -187,3 +187,4 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Màu: `BASIC` trong `site/portrait-mu.mjs`; mã `mu-basic` đổi thành `mu-basic-<nhân vật>` qua `maMu`. Dựng lại hình ô: `node scripts/tu-do/dung-mu-basic.mjs`.
 - Kiểm: `kiem-mu-basic.mjs` (tủ đồ, tám ô, khách, vào trận) và `kiem-hien-mu-tran.mjs` (tích Hiện mũ trong trận). Các mục không đạt còn lại ở `kiem-giao-dien`, `kiem-bo-vo-dich`, `kiem-kich-dup-the` giống hệt trên `main` sau #305 (đổi nhãn Áo thành Trang phục, đổi câu chỉ số).
 - Hàng Hiện mũ, Hiện kính dưới nhân vật chỉ có ô tích và chữ: không khung nút, không dòng "Đang mặc…" (Trung 25/12/2026). Câu trạng thái chỉ còn cho trình đọc màn hình.
+- Thẻ World Tour: lối sang World Tour ở thanh dưới nhân vật chỉ là chữ màu vàng cam, không nền; vùng chạm vẫn 44 px. Ô lọc loại ở cả ba thẻ ghi **Tất cả** (trước là Chọn loại). Cửa hàng vẫn ghi Chọn loại.

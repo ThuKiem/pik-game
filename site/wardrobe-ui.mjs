@@ -51,7 +51,7 @@ export function renderWardrobe(panel, ctx) {
     const basic = !on.bo && !customColors && !ctx.aoTrong?.();
     drawBar(on, saved, basic);
     // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
-    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, (on[k] || (k==='bo' && basic) || (k==='mu' && ctx.mu?.goc?.on())) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
+    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Tất cả'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, (on[k] || (k==='bo' && basic) || (k==='mu' && ctx.mu?.goc?.on())) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
     const state = pickBox('state', 'Lọc theo trạng thái', STATES.map(([k, n]) => [k, k === 'all' ? 'Trạng thái' : n]), view.state, k => { view.state = k; msg = ''; draw('state'); });
 
     const sets = mk('div', 'wd-row wd-sets'), list = w.sets(key);

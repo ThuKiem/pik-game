@@ -290,6 +290,11 @@ main:has(#fitArt) :is(#buyBtn,#confirmYes),#locker .wd-bar .wd-rent{
  font:800 15px/1.25 "Be Vietnam Pro",sans-serif
 }
 #locker .wd-bar .wd-rent{min-height:44px;padding-inline:18px}
+/* Lối sang World Tour: chỉ chữ, mang đúng màu vàng cam của nút cũ, không nền (Trung 25/12/2026). Vùng chạm vẫn 44 px. */
+#locker .wd-bar .wd-rent[data-f=toi-wt]{padding-inline:8px;border-radius:10px;color:#ffc23b;background:none;box-shadow:none;font-size:16px;white-space:nowrap}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+ #locker .wd-bar .wd-rent[data-f=toi-wt]{background:linear-gradient(180deg,#ffd84a 28%,#ffa52b 74%);-webkit-background-clip:text;background-clip:text;color:transparent}
+}
 /* ô chọn Dấu ấn mượn của Vợt LEGEND, nằm trong thanh dưới nhân vật */
 #locker .wd-bar select{flex:none;max-width:46%;min-height:44px;padding:0 10px;border:1px solid var(--nut-chanh);border-radius:10px;background:#24403a;color:var(--nut-chanh);font:700 13px/1.2 "Be Vietnam Pro",sans-serif}
 #locker .wd-bar select option{background:#17304f;color:#fff}
@@ -576,8 +581,14 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
  #locker .wd-sanh b{font-size:13px}
  #locker .wd-bar .wd-sanh button.wd-tich{gap:6px}
 }
+/* đủ cả hai nút phụ thì chúng chỉ còn biểu tượng, nhường chỗ cho hai ô tích */
+@container (max-width:520px){
+ #locker .wd-bar .wd-sanh:has(+ button + button) ~ button{width:44px;padding:0}
+ #locker .wd-bar .wd-sanh:has(+ button + button) ~ button span{display:none}
+}
 /* khung hẹp mà có thêm nút Hoàn tác, Về mặc định: chữ xuống hai dòng để không chèn nhau */
 @container (max-width:290px){
+ #locker .wd-bar .wd-rent[data-f=toi-wt]{padding-inline:2px;font-size:13.5px}
  #locker .wd-bar .wd-sanh:has(+ button) button.wd-tich{gap:5px;padding:0;text-align:left}
  #locker .wd-bar .wd-sanh:has(+ button) b{flex:none;width:min-content;white-space:normal;line-height:1.1}
 }

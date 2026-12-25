@@ -4952,7 +4952,7 @@ $('hWal').onclick=()=>{S8.tab='mau';lkBack='home';show('locker')};
 function renderWal(){if($('hStarVal')){const m=homeTopModel({prefsName:prefs.name,acc:null,charKey:pick.me,wallet,pend:STAR.pend});$('hStarVal').textContent=m.starsText;$('hStarPend').textContent=m.pendText;$('hStar').setAttribute('aria-label','Số Sao: '+m.starsText+(m.pendText?' ('+m.pendText+' chờ)':''));return}$('hWal').innerHTML='<span class="st">★</span> '+wallet+' <small>'+(STAR.pend?'+'+STAR.pend+' chờ':'Tủ đồ')+'</small>'}
 function renderSuItems(){const tl=$('suItems');if(!tl)return;const ids=eqIds(),look=activeLook(),s=statsOf(ids,look),mon=gearCount(ids,look);
  tl.innerHTML=`<span>Vật phẩm</span><b>${mon?mon+' món':'Chưa mang'}</b><span>${S8.fair?'Đấu công bằng':statTxt(s)||'Bấm để mở Tủ đồ'}</span>`}
-const LOAI8=[['all','Chọn loại'],['vot','Vợt'],['bong','Bóng'],['giay','Giày'],['tay','Băng tay'],['vo','Vớ'],['kinh','Kính'],['mu','Mũ']],TT8=[['all','Trạng thái'],['on','Đang dùng'],['own','Đã có']];
+const LOAI8=[['all','Tất cả'],['vot','Vợt'],['bong','Bóng'],['giay','Giày'],['tay','Băng tay'],['vo','Vớ'],['kinh','Kính'],['mu','Mũ']],TT8=[['all','Trạng thái'],['on','Đang dùng'],['own','Đã có']];
 const lkBar=(say,...nut)=>TD.fillBar($('locker').querySelector('.wd-bar'),say,...nut);
 // Hai hàng ô bên nhân vật ở mọi thẻ Tủ đồ: tám món đang mang. Bấm ô để tới đúng loại. Lối chơi có thẻ riêng nên không nằm trong khung (Trung chốt 25/12/2026).
 function lkOVatPham(){const e=S8.equip,toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg='';S8.xem=null;if(loai){S8.loai=loai;S8.filt='all';$('lkGrid').scrollTop=0}renderLocker()};
@@ -5039,7 +5039,7 @@ function veQuaTour(){
  // Món mới nhận: đánh dấu cho tới khi rời thẻ, và ghi là đã xem.
  if(q.unseenIds.length){S8.moiTour=new Set([...(S8.moiTour||[]),...q.unseenIds]);WTX.br.rewards.wtMarkSeen(q.unseenIds)}
  const loc=TD.mk('div','wd-filter'),luoi=TD.mk('div','wd-grid'),dat=(k,v)=>{S8[k]=v;S8.msg='';S8.xem=null;$('lkGrid').scrollTop=0;renderLocker()},nhom=S8.nhomTour||'all',loai=S8.coTour||'all';
- loc.append(TD.pickBox('nhomt','Lọc theo loại',[['all','Chọn loại'],...NHOM_TOUR],nhom,v=>dat('nhomTour',v)),TD.pickBox('cot','Lọc theo trạng thái',[['all','Trạng thái'],['co','Đã có'],['chua','Chưa có']],loai,v=>dat('coTour',v)));
+ loc.append(TD.pickBox('nhomt','Lọc theo loại',[['all','Tất cả'],...NHOM_TOUR],nhom,v=>dat('nhomTour',v)),TD.pickBox('cot','Lọc theo trạng thái',[['all','Trạng thái'],['co','Đã có'],['chua','Chưa có']],loai,v=>dat('coTour',v)));
  luoi.setAttribute('role','group');luoi.setAttribute('aria-label','Quà World Tour');
  const ds=dsTour().filter(x=>(nhom==='all'||x.nhom===nhom)&&(loai==='all'||tourCo(x.id)===(loai==='co')));
  ds.sort((a,b)=>tourCo(b.id)-tourCo(a.id)||NHOM_TOUR.findIndex(n=>n[0]===a.nhom)-NHOM_TOUR.findIndex(n=>n[0]===b.nhom));
