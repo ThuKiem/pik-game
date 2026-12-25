@@ -9,8 +9,8 @@ Trung giao Antigravity làm tiếp từ Đợt 2. Claude đã dừng ở đây.
 | Thiết kế 04, 48 màn | Trung đã duyệt gộp. Mới là bản mẫu, **chưa vào game** | [PR #267](https://github.com/ThuKiem/pik-game/pull/267), `preview-04.html` |
 | Đợt 0, 7 lỗi | Đã gộp, đã chạy SQL | [PR #268](https://github.com/ThuKiem/pik-game/pull/268), [ghi chép](../giai-dau-2-dot-0.md) |
 | Đợt 1, hai máy xác nhận kết quả | Đã gộp (v.282), đã chạy SQL | [PR #282](https://github.com/ThuKiem/pik-game/pull/282), [ghi chép](../giai-dau-2-dot-1.md) |
-| **Đợt 2** | **Chưa có dòng mã nào.** Mới đọc mã và có đề xuất bên dưới | Nhánh `claude/giai-dau-dot-2`, hiện chỉ có tài liệu |
-| Đợt 3, giao diện mới trong game | Chưa làm | Theo Thiết kế 04 |
+| **Đợt 2**, khôi phục, bỏ cuộc, xử vắng, chuyển chủ giải, báo lượt | **Đã gộp (v.287), đã chạy SQL ngày 25/12/2026** | [PR #287](https://github.com/ThuKiem/pik-game/pull/287), [ghi chép](../giai-dau-2-dot-2.md) |
+| **Đợt 3**, giao diện mới trong game | Chưa có mã (khởi tạo nhật ký ở `antigravity/giai-dau-dot-3`) | Theo Thiết kế 04 |
 
 Chưa ai thử được: hai điện thoại thật, hai mạng khác nhau, iOS Safari, Android Chrome, trình duyệt trong Zalo.
 
@@ -39,13 +39,13 @@ Theo [MASTER-PLAN.md](MASTER-PLAN.md) mục 5 và 6: khôi phục, bỏ cuộc, 
 
 **Chỉ coi là xong khi:**
 
-- [ ] Mất mạng, tải lại trang hoặc thoát giữa trận rồi vào lại thì đánh tiếp từ điểm và lượt giao đã lưu, không về 0–0. Đúng cho đơn, đôi, trận hai máy và trận gặp máy.
-- [ ] Trận gặp máy không dùng Chơi lại để xóa điểm đang thua.
-- [ ] Bỏ cuộc có hỏi lại, lưu tỷ số thật và người bỏ cuộc riêng. Người bỏ cuộc đang dẫn điểm vẫn là người thua.
-- [ ] Chỉ xử vắng khi máy chủ có căn cứ một bên có mặt, bên kia không. Cả hai cùng mất mạng hoặc máy chủ lỗi thì không ai bị xử thua.
-- [ ] Mọi trạng thái chờ có hạn và có việc kế tiếp, kể cả khi chủ giải là một bên của trận.
-- [ ] Hai trận cuối xong cùng lúc vẫn chốt đúng một lần. Giải đang đánh dở trên bản Đợt 1 vẫn đánh tiếp được sau khi nâng cấp.
-- [ ] Mỗi mục trên có bài kiểm. Bộ mô phỏng so web với máy chủ vẫn không lệch giải nào.
+- [x] Mất mạng, tải lại trang hoặc thoát giữa trận rồi vào lại thì đánh tiếp từ điểm và lượt giao đã lưu, không về 0–0. Đúng cho đơn, đôi, trận hai máy và trận gặp máy.
+- [x] Trận gặp máy không dùng Chơi lại để xóa điểm đang thua.
+- [x] Bỏ cuộc có hỏi lại, lưu tỷ số thật và người bỏ cuộc riêng. Người bỏ cuộc đang dẫn điểm vẫn là người thua.
+- [x] Chỉ xử vắng khi máy chủ có căn cứ một bên có mặt, bên kia không. Cả hai cùng mất mạng hoặc máy chủ lỗi thì không ai bị xử thua.
+- [x] Mọi trạng thái chờ có hạn và có việc kế tiếp, kể cả khi chủ giải là một bên của trận.
+- [x] Hai trận cuối xong cùng lúc vẫn chốt đúng một lần. Giải đang đánh dở trên bản Đợt 1 vẫn đánh tiếp được sau khi nâng cấp.
+- [x] Mỗi mục trên có bài kiểm. Bộ mô phỏng so web với máy chủ vẫn không lệch giải nào.
 
 ### Chỗ đang thiếu, biết từ Đợt 1
 
