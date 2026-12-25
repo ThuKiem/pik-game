@@ -50,8 +50,12 @@ try {
     await cho(P, 'lan');
     const vaoTu = async () => { await P.evaluate(() => document.querySelector('#hStar').click()); await nut.waitFor(); await P.waitForTimeout(600); };
     await vaoTu(); assert.equal(await nut.getAttribute('aria-checked'), 'false');
-    const o = await nut.evaluate(e => { const b = e.getBoundingClientRect(), t = e.querySelector('b'), s = e.parentElement.querySelector('small'), h = e.closest('.lk-hero').getBoundingClientRect(); return { cao: b.height, trong: b.left >= h.left && b.right <= h.right && b.bottom <= h.bottom + 1, ten: t.textContent, cat: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, dong: s.textContent, catDong: s.scrollWidth > s.clientWidth + 1 }; });
-    console.log(size.join('x'), JSON.stringify(o)); assert.ok(o.cao >= 44 && o.trong && !o.cat && !o.catDong);
+    const o = await nut.evaluate(e => { const b = e.getBoundingClientRect(), t = e.querySelector('b'), s = e.parentElement.querySelector('small'), h = e.closest('.lk-hero').getBoundingClientRect(); return { cao: b.height, trong: b.left >= h.left && b.right <= h.right && b.bottom <= h.bottom + 1, ten: t.textContent, cat: t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1, vien: getComputedStyle(e).borderTopWidth, nen: getComputedStyle(e).backgroundColor, dong: s.getBoundingClientRect().width, tran: e.scrollWidth > e.clientWidth + 1 }; });
+    console.log(size.join('x'), JSON.stringify(o)); assert.ok(o.cao >= 44 && o.trong && !o.cat && !o.tran);
+    // Chỉ ô tích và chữ: không khung nút, không dòng "Đang mặc…" (Trung 25/12/2026).
+    assert.equal(o.vien, '0px'); assert.equal(o.nen, 'rgba(0, 0, 0, 0)'); assert.ok(o.dong <= 1, 'còn thấy dòng trạng thái');
+    // Có thêm nút Hoàn tác, Về mặc định cạnh đó thì hai ô tích vẫn không chèn nhau.
+    assert.deepEqual(await P.evaluate(() => { const c = [...document.querySelectorAll('#locker .wd-bar button')].map(b => [b.textContent, b.getBoundingClientRect().left, b.getBoundingClientRect().right, b.scrollWidth - b.clientWidth]); return c.filter((x, i) => x[3] > 1 || i && x[1] < c[i - 1][2] - .5).map(x => x[0]); }), [], size.join('x') + ': chữ chèn nhau');
     await nut.click(); assert.equal(await nut.getAttribute('aria-checked'), 'true'); if (out) await P.screenshot({ path: `${out}/tich-${size[0]}.png` });
     await P.evaluate(() => document.querySelector('#lkBack').click()); await cho(P, 'lan'); assert.equal((await so(P, DO)).saiTuDo, 0);
     await P.reload(); await cho(P, 'lan'); await P.waitForTimeout(1200); assert.equal((await so(P, DO)).saiTuDo, 0, 'tải lại trang thì quên nút tích');

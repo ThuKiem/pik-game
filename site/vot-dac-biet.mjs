@@ -7,7 +7,7 @@ export const VOT_DB = Object.freeze([
   { id: 'vot-thu-khoa', name: 'Vợt Thủ Khoa', dich: 1, cach: 'Tốt nghiệp Học viện' },
   { id: 'vot-ba-muoi-ngay', name: 'Vợt Ba Mươi Ngày', dich: 30, cach: 'Xong Thử thách ngày đủ 30 ngày, không cần liền nhau' },
   { id: 'vot-trang-luoi', name: 'Vợt Trắng Lưới', dich: 1, cach: 'Thắng 11–0 một trận với máy ở mức Khó hoặc Pro' },
-].map(x => Object.freeze({ ...x, mac: 'vot', nhom: 'vot', hiem: x.id === 'vot-legend' })));
+].map(x => Object.freeze({ ...x, mac: 'vot', nhom: 'vp', hiem: x.id === 'vot-legend' })));
 const so = x => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
 
 /** Tiến độ từng vợt. champs, comebacks: từ phần thưởng World Tour. tn: đã tốt nghiệp. tong: số ngày xong thử thách. items: món đã nhận vĩnh viễn. */

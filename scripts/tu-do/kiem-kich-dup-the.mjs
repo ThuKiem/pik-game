@@ -32,11 +32,11 @@ try {
     const mon = await p.evaluate(() => Object.fromEntries(['vot', 'giay', 'tay', 'vo', 'kinh'].map(k => [k, window.__pik.items.ITEMS.filter(i => i.t === k && i.price !== 0).at(-1).id])));
     await p.locator('[data-f=o-vot]').click(); await p.waitForTimeout(700);
     await p.locator('#lkGrid [data-f=loai8]').selectOption('all'); await p.waitForTimeout(500);
-    for (const [k, id] of Object.entries(mon)) await hai(id, k);
+    for (const [k, id] of Object.entries(mon)) if (k !== 'giay') await hai(id, k); // giày ở thẻ Trang phục, thử bên dưới
     await hai('bong-sang', 'bóng'); await hai('vot-go', 'vợt gỗ');
     if (uid) { await hai('vot-la-dua', 'vợt Cửa hàng'); await hai('vet-lua', 'vệt lửa'); }
     if (out) await p.screenshot({ path: `${out}/dup-tu-${size[0]}.png` });
-    await p.locator('[data-f=o-ao]').click(); await p.waitForTimeout(700); await hai('bo-basic', 'Bộ Basic'); if (uid) await hai('bo-cipu', 'bộ Cipu');
+    await p.locator('[data-f=o-ao]').click(); await p.waitForTimeout(700); await hai('bo-basic', 'Bộ Basic'); await p.locator('[data-f=o-giay]').click(); await p.waitForTimeout(700); await hai(mon.giay, 'giày'); await hai('giay-basic', 'giày trắng'); await p.locator('[data-f=o-ao]').click(); await p.waitForTimeout(700); if (uid) await hai('bo-cipu', 'bộ Cipu');
     await p.locator('#lkToShop').click(); const f = p.frameLocator('#shopPreview'); await f.locator('#grid .item').first().waitFor(); await p.waitForTimeout(900);
     const nhan = () => f.locator('#fitArt').getAttribute('aria-label'), hinh = () => f.locator('#fitArt').evaluate(c => c.toDataURL()), kho = () => p.evaluate(() => JSON.stringify(window.__pik.items.S8.equip)), truoc = await kho();
     for (const tab of [0, 1, 2]) {
@@ -44,11 +44,12 @@ try {
       // Món không phải món đang chọn sẵn, có vẽ lên nhân vật.
       const i = f.locator('#grid .item[title]:not([aria-pressed=true])').first(), id = await i.getAttribute('data-id'), x = f.locator('#grid [data-id=' + id + ']');
       const ten = await p.evaluate(async id => { const m = await import('./shop-catalog.mjs'), a = await import('./shop-art.mjs'), i = m.catalog.find(i => i.id === id); return i && a.itemName(i); }, id);
-      await bam(x); await p.waitForTimeout(500); const thu = await nhan(), thuHinh = await hinh(); if (ten) assert.ok(thu.includes(ten), `${id}: chưa thử (${thu})`);
+      // Từ #305: bấm một lần là thử, kích đúp là gỡ và bỏ dấu chọn.
+      await bam(x, 1); await p.waitForTimeout(500); const thu = await nhan(), thuHinh = await hinh(); if (ten) assert.ok(thu.includes(ten), `${id}: chưa thử (${thu})`);
       assert.equal(await x.getAttribute('aria-pressed'), 'true');
       await bam(x); await p.waitForTimeout(500); const go = await nhan(); if (ten) assert.ok(!go.includes(ten), `${id}: chưa gỡ (${go})`);
       assert.notEqual(await hinh(), thuHinh, id + ': kích đúp mà hình không đổi'); // so hình vẽ: tên món không phải lúc nào cũng nằm trong nhãn
-      assert.equal(await x.getAttribute('aria-pressed'), 'true', 'gỡ xong vẫn đang chọn để mua');
+      assert.equal(await x.getAttribute('aria-pressed'), 'false', 'gỡ xong còn dấu chọn');
       await bam(x, 1); assert.equal(await nhan(), thu, id + ': bấm một lần không thử lại');
       console.log('  cửa hàng', tab, id, ten || '(trang bị)');
     }
