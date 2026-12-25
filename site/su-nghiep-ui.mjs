@@ -10,9 +10,10 @@ const nhan={
  wt:'Đấu trận World Tour đầu tiên',choi:'Chơi với @ nhân vật khác nhau',easy:'Vô địch Giải Dễ',
  cap:'Lên Cấp @ Học viện',hn:'Vô địch chặng Hà Nội',nhanVat:'Thắng với @ nhân vật',san:'Thắng ở @ sân',
  mid:'Vô địch Giải Vừa',chang:'Vô địch @ chặng World Tour',doi:'Thắng @ trận đôi',vn:'Vô địch cả 4 chặng Việt Nam',
- hard:'Vô địch Giải Khó',khoanhKhac:'Có @ ô Khoảnh khắc',the:'Đủ 9 thẻ nhân vật nấc 1',
+ hard:'Vô địch Giải Khó',khoanhKhac:'Có @ ô Khoảnh khắc',the:'Có @ thẻ nhân vật nấc 1',theBac:'Có @ thẻ nhân vật nấc 2',
  quocTe:'Vô địch Singapore, Tokyo và Paris',cup:'Đủ Tủ cúp đơn và đôi',finalPro:'Vô địch World Finals mức Pro',
- tn:'Tốt nghiệp Học viện',bo:'Đủ 3 bộ sưu tập ngoài bộ hài',theVang:'Có 3 thẻ nhân vật nấc 3'
+ tn:'Tốt nghiệp Học viện',vang:'Đạt @ huy chương Vàng Học viện',
+ bo:'Đủ @ bộ sưu tập ngoài bộ hài',theVang:'Có @ thẻ nhân vật nấc 3'
 }
 function muc(o,p){
  const [k]=Object.keys(o),n=o[k],v=Math.min(n,p[k]||0)

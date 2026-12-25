@@ -239,3 +239,9 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - Khi hiện cả ô mới và mục tiêu, nút cuối bị cắt ở 320×568, hai nút cuối khuất ở 568×320. Đã thu gọn khoảng cách, cập nhật danh mục 642 tệp và thêm kiểm tra vị trí cùng khả năng bấm bốn nút trong `scripts/qa/chup.mjs`.
 - Chạy lại `node scripts/qa/chup.mjs --man=tran-ketqua --co=320x568,320x640,390x844,430x932,768x1024,568x320,844x390,1366x768 --anh` đạt 8/8, không lỗi trang. Chạy `node --test src/game.test.cjs src/su-nghiep.test.mjs src/qa-giao-dien.test.mjs` đạt 61/61.
 - Xem [CI của PR #286](https://github.com/ThuKiem/pik-game/pull/286/checks) theo commit mới nhất. Giữ PR nháp, chưa gộp.
+
+## Mốc dài hơi · 25/12/2026 · Claude
+
+- Trung yêu cầu kéo dài đường lên bậc. Chỉ đổi bảng `bac` trong `site/su-nghiep.mjs` cho bậc 3 tới 7, bậc 2 giữ nguyên. Số trận ước tính ở [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp).
+- Thêm hai số đo: `theBac` (thẻ nhân vật nấc 2) và `vang` (huy chương Vàng). Không thêm kho lưu, bậc đã đạt không tụt. Luật 1 chính và 3 trong 5 phụ giữ nguyên; bậc 7 vẫn khóa.
+- Máy sắp khó lên (Trung chốt 25/12/2026) sẽ kéo dài thêm. Khi gộp phần đó thì chạy lại ước tính trước khi đổi mốc lần nữa.
