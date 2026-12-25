@@ -30,10 +30,10 @@ Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f78
 | 1 | Mẫu Sự nghiệp | Đã duyệt | Chỉ triển khai phần thuộc Đợt 2 |
 | 2 | Màu áo | Trung yêu cầu xóa phần chọn màu | Không tặng bộ màu, không xóa dữ liệu phối màu cũ |
 | 3 | Hộ chiếu có 42 hay 50 ô? | PR #279 thêm tám món vô địch. Gộp PR đó thì tổng là 142 ô thay vì 134 | Lấy độ dài `CATALOG`, không viết số cứng |
-| 4 | Đủ bộ được thêm khung ảnh không? | Bản mẫu vẽ ba khung thưởng (Hộ chiếu, Dấu sân, Giời ơi). Kế hoạch chỉ ghi danh hiệu và nền thẻ | Chưa làm |
-| 5 | Trận Giải nhóm và đấu Xếp hạng có tính không? | Kế hoạch không nhắc. Hiện trận Giải nhóm gặp máy đã cộng vào `pik_wins`, gặp người thì chưa | Giữ nguyên `pik_wins`; không đếm thêm hai loại này |
+| 4 | Đủ bộ được thêm khung ảnh không? | Bản mẫu vẽ ba khung thưởng (Hộ chiếu, Dấu sân, Giời ơi). Kế hoạch chỉ ghi danh hiệu và nền thẻ | Trung chốt 25/12: **có**. Đã làm ở PR #300 |
+| 5 | Trận Giải nhóm và đấu Xếp hạng có tính không? | Kế hoạch không nhắc. Hiện trận Giải nhóm gặp máy đã cộng vào `pik_wins`, gặp người thì chưa | Trung chốt 25/12: **tạm thời không tính**. PR #300 thôi cộng trận Giải nhóm vào `pik_wins` |
 
-Sáu đề xuất ở đầu kế hoạch đi theo lần Trung đồng ý kế hoạch. Riêng đề xuất 5 (bậc Huyền thoại) giữ điều kiện: phải có người thật thắng được mức Pro rồi mới mở bậc 7.
+Sáu đề xuất ở đầu kế hoạch đi theo lần Trung đồng ý kế hoạch. Riêng đề xuất 5 (bậc Huyền thoại) giữ điều kiện: phải có người thật thắng được mức Pro rồi mới mở bậc 7. **Trung bỏ điều kiện này ngày 25/12/2026, bậc 7 đã mở ở PR #300.**
 
 ## Chỗ kế hoạch, bản mẫu và mã lệch nhau
 
@@ -47,7 +47,7 @@ Kế hoạch viết theo v.274. Ngoài năm câu hỏi ở trên:
 6. **Khung Tân binh:** bản mẫu có bảy khung, kế hoạch ghi sáu vì bậc 1 là bậc khởi đầu. Hình đã có đủ bảy.
 7. **Trận sạch:** tờ hình thiếu chữ “từ mức Vừa”. Kế hoạch đúng.
 8. **Thợ vá lưới:** luật Nhanh tính điểm mọi pha, nên 20 lỗi lưới trong trận chạm 11 gần như không xảy ra. Ô này thực tế chỉ lấy được ở luật Chuẩn. Tượng đài (8 lần) vẫn lấy được ở cả hai luật.
-9. **Hình “Xin lỗi, lỡ tay”** còn dấu sao của Gemini ở ống quần nhân vật bên phải. Xóa trước khi đưa vào game.
+9. **Hình “Xin lỗi, lỡ tay”** còn dấu sao của Gemini ở ống quần nhân vật bên phải. Đã vẽ lại ở PR #300.
 
 ### Bản mẫu còn thiếu
 
@@ -245,3 +245,14 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - Trung yêu cầu kéo dài đường lên bậc. Chỉ đổi bảng `bac` trong `site/su-nghiep.mjs` cho bậc 3 tới 7, bậc 2 giữ nguyên. Số trận ước tính ở [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp).
 - Thêm hai số đo: `theBac` (thẻ nhân vật nấc 2) và `vang` (huy chương Vàng). Không thêm kho lưu, bậc đã đạt không tụt. Luật 1 chính và 3 trong 5 phụ giữ nguyên; bậc 7 vẫn khóa.
 - Máy sắp khó lên (Trung chốt 25/12/2026) sẽ kéo dài thêm. Khi gộp phần đó thì chạy lại ước tính trước khi đổi mốc lần nữa.
+
+## Nhật ký Đợt 4 và 5 · 25/12/2026 · Claude · PR #300
+
+- **Thẻ tay vợt** là thẻ thứ ba trong màn Thành tựu: `site/the-tay-vot.mjs` (dữ liệu, gói gửi, vẽ ảnh) và `site/the-tay-vot-ui.mjs` (màn chọn). Có khung ảnh, danh hiệu sau chữ “kiêm”, ba món ghim, ba con số và ảnh 1080 × 1350 vẽ trên máy. Chưa chọn thì thẻ tự lấy món mới nhất, mỗi bộ một món.
+- Kho `pik_sn_v1` thêm trường `the` gồm `kiem`, `ghim`, `luc`. Gộp hai máy thì lần chọn sau thắng.
+- **Khung đủ bộ:** số 11 Hộ chiếu, 12 Dấu sân, 13 Giời ơi trong `khungBo`. Mỗi lúc một khung: khung Thành tựu đang gắn thì khung World Tour ẩn; gắn khung World Tour trong Tủ đồ thì khung Thành tựu được tháo.
+- **Phòng 2 máy:** `presence` có thêm trường tùy chọn `the` với mã bậc, danh hiệu, món ghim, khung. Máy nhận tra tên và hình bằng `nhanThe()`, mã lạ thì bỏ. Phòng Giải nhóm chưa hiện thẻ.
+- **Hộ chiếu và Kệ vợt** lấy tên, cách nhận và hình từ quà World Tour có sẵn. Năm vợt đặc biệt lấy từ `VOT_DB` ở `site/vot-dac-biet.mjs`, đi chung công tắc `DAU_AN_MO`: tắt thì kệ ghi “Sắp có”.
+- **Trận Giải nhóm** thôi cộng vào `pik_wins`. Trận đã cộng trước đây giữ nguyên vì không tách ra được. Trận Xếp hạng vốn không tính.
+- Bản Android chưa có gói `@capacitor/share` nên nút gửi có thể không hiện, khi đó còn nút lưu ảnh. Chưa thử gửi Zalo trên điện thoại thật.
+- **Bậc Huyền thoại đã mở** theo lời Trung: vô địch World Finals mức Pro và 3 trong 5 mục tiêu phụ. Đã ước tính lại theo máy ở PR #303, xem [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp). Cần để ý bậc 6: chặng Paris nay là mức Pro nên người chơi trung bình có thể kẹt lâu.
