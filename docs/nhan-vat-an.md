@@ -17,7 +17,7 @@ Từ 26/12/2026 **Camille thay Mr.Pick trong danh sách chọn**, Mr.Pick thành
 - **Người đang dùng Mr.Pick thì giữ:** Mr.Pick vẫn trong danh sách chọn của họ (người thứ mười), đồ, thành tích, số trận còn nguyên. Tính là đang dùng khi: đang chọn Mr.Pick, hoặc sổ Sự nghiệp hay World Tour trên máy có trận đánh bằng Mr.Pick (`dangGiu`, `giuCu` trong `nhan-vat.mjs`, dấu `prefs.giu`). Với người này Mr.Pick không làm khách bất ngờ.
 - **Người khác** không chọn được Mr.Pick. Chỗ trước đây đặt Mr.Pick làm máy hay đồng đội thì thành Camille.
 - **Giải đang dở giữ nguyên đối thủ**, kể cả khi đó là Mr.Pick. Lượt World Tour mới ghi kèm danh sách đối thủ (`run.ds`), lượt cũ dựng lại theo `NV_TRUOC`, nên sau này đổi danh sách nữa cũng không ảnh hưởng giải đang đánh. Giải Paris vào từ trước đã chốt gặp Camille thì vẫn gặp Camille (chung kết mặc đầm mận chín, `camille-ck`).
-- **Bộ sưu tập Đội hình** vẫn 27 thẻ. Thẻ Mr.Pick đã mở tính thay thẻ Camille cùng nấc, nên bộ đã đủ thì vẫn đủ; mở thêm thẻ Camille thì cả hai cùng hiện.
+- **Bộ sưu tập Đội hình** vẫn 27 thẻ. Thẻ Mr.Pick đã mở tính thay thẻ Camille cùng nấc, nên bộ đã đủ thì vẫn đủ. Ai từng chơi Mr.Pick thấy thêm ba thẻ của Mr.Pick, tiến độ còn nguyên.
 - **Đấu mạng:** mã `mrpick` vẫn hợp lệ. Máy chủ đánh đôi cần triển khai lại thì mới nhận mã `camille` (`packages/server/src/doubles-room.ts`); trước đó người khác thấy Camille thành Hưng trong trận xếp hạng đôi.
 - **Đồ 3D trong trận của Camille:** nơ trên cổ là món Mũ (`noCo` trong `mu-3d.mjs`), kính `kinh-camille.glb`, mặt nạ vải `vai3d.py`; nơ và gấu váy trên ảnh da được dọn vệt lem bằng `sua_no.py`.
 

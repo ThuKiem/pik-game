@@ -22,8 +22,8 @@ export const bo={
 // Camille vào chỗ Mr.Pick (26/12/2026): thẻ Mr.Pick đã mở vẫn còn và tính thay thẻ Camille cùng nấc, nên bộ đã đủ thì vẫn đủ.
 const theCu=nac.map(n=>'mrpick-'+n), thayCho=id=>/^camille-\d+$/.test(id)?id.replace('camille','mrpick'):''
 export const coO=(mo,id)=>!!(mo[id]||mo[thayCho(id)])
-/** Các ô của một bộ theo người chơi này: ô Camille chưa mở mà đã có thẻ Mr.Pick thì hiện thẻ Mr.Pick; mở cả hai thì hiện cả hai. */
-export const oCua=(mo,k)=>k!=='doiHinh'?bo[k]:[...bo[k].map(id=>!mo[id]&&mo[thayCho(id)]?thayCho(id):id),...bo[k].filter(id=>mo[id]&&mo[thayCho(id)]).map(thayCho)]
+/** Các ô của một bộ theo người chơi này: ai từng chơi Mr.Pick thì thấy thêm ba thẻ Mr.Pick, tổng vẫn đếm trên 27 thẻ của chín người. */
+export const oCua=(mo,k)=>k==='doiHinh'&&(mo['choi-mrpick']||theCu.some(id=>mo[id]))?[...bo[k],...theCu]:bo[k]
 export const boCua=id=>Object.keys(bo).find(k=>bo[k].includes(id))||(theCu.includes(id)?'doiHinh':undefined)
 // Khung thưởng khi đủ bộ (Trung duyệt 25/12). Số từ 11 để không lẫn với khung của bảy bậc.
 export const khungBo={11:'hoChieu',12:'dauSan',13:'gioiOi'}
