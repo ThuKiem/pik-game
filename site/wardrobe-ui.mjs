@@ -66,7 +66,7 @@ export function renderWardrobe(panel, ctx) {
     if (['all','bo'].includes(view.slot) && matches(view.state,{allowed:true,label:'Vĩnh viễn'},basic)) {
       grid.append(card({
         f:'i-bo-basic', id:'bo-basic', name:'Bộ Basic', art:itemArt('bo-basic-'+key),
-        cls:basic?'on':'', thuong:'Mặc định', state:basic?'✓ Đang dùng':'Có sẵn',
+        cls:basic?'on':'', thuong:'Mặc định', state:basic?'✓ Đang dùng':'Có sẵn',thao:()=>ctx.thaoBasic?.(),
         onclick:()=>{
           if(!ctx.active() || (!saved.bo && !customColors && !ctx.aoTrong?.()))return;
           if(saved.bo && !w.equip(key,null))return;

@@ -458,3 +458,99 @@ test('GD2 bỏ cuộc lưu tỷ số thực tế qua gt_bo và phát hiện xung
   assert.equal(doc(g, 'GRP.cur'), null);
   assert.match(doc(g, 'GRP.err'), /thiết bị hoặc tab khác/);
 });
+
+// ---------- Đợt 3: Thiết kế 04, luật Nhanh 11, bảng phụ xét hòa vòng tròn ----------
+test('GD3-1 hòa 3 người vòng tròn: giải mới (tb=mini, sv>=3) xét bảng phụ giữa nhóm hòa, giải cũ giữ nguyên thứ tự cũ', () => {
+  const g = taoGame();
+  const base = {
+    code: 'RR3WAY', name: 'Hòa 3 người', state: 'play', draw: [0, 1, 2, 3],
+    players: [0, 1, 2, 3].map(s => ({ slot: s, name: 'N' + s, ch: 'moon' })),
+    matches: [
+      { k: 'r1-0', a: 0, b: 3, sa: 11, sb: 9 },   // 0 +2
+      { k: 'r2-1', a: 3, b: 1, sa: 0, sb: 11 },   // 1 +11
+      { k: 'r3-1', a: 2, b: 3, sa: 11, sb: 8 },   // 2 +3
+      { k: 'r3-0', a: 0, b: 1, sa: 11, sb: 5 },   // 0 +6, 1 -6
+      { k: 'r1-1', a: 1, b: 2, sa: 11, sb: 9 },   // 1 +2, 2 -2
+      { k: 'r2-0', a: 2, b: 0, sa: 12, sb: 10 },  // 2 +2, 0 -2 -> bảng phụ {0,1,2}: 0(+4) > 2(0) > 1(-4); tổng: 1(+7) > 0(+6) > 2(+3)
+    ],
+  };
+  const mCu = doc(g, 'gnModel')({ ...base, sv: 3, cfg: { fmt: 'rr', max: 4, to: 11 } });
+  const mTruocSql = doc(g, 'gnModel')({ ...base, sv: 2, cfg: { fmt: 'rr', max: 4, to: 11, tb: 'mini' } });
+  const mMoi = doc(g, 'gnModel')({ ...base, sv: 3, cfg: { fmt: 'rr', max: 4, to: 11, tb: 'mini' } });
+  assert.equal(mCu.champ, 1);
+  assert.equal(mTruocSql.champ, 1); // khi máy chủ chưa lên sv 3, web vẫn khớp máy chủ cũ
+  assert.equal(mMoi.champ, 0);
+  assert.deepEqual(thuan(mMoi.tables[0].rows.map(r => r.s)), [0, 2, 1, 3]);
+});
+
+test('GD3-2 luật Nhanh 11 (cfg.rules=fast) áp dụng đúng vào trận giải và khôi phục lại luật cũ sau trận', async () => {
+  const g = taoGame();
+  doc(g, "rules='std'");
+  await vaoTranMay(g, { rules: 'fast', to: 11 });
+  assert.equal(doc(g, 'rules'), 'fast');
+  doc(g, 'gnRestore()');
+  assert.equal(doc(g, 'rules'), 'std');
+  // Giải cũ không có cfg.rules vẫn giữ luật Chuẩn
+  doc(g, "rules='fast'");
+  await vaoTranMay(g, { to: 11 });
+  assert.equal(doc(g, 'rules'), 'std');
+  doc(g, 'gnRestore()');
+  assert.equal(doc(g, 'rules'), 'fast');
+});
+
+test('GD3-3 giao diện Thiết kế 04 (site/tour/giai-dau-ui.mjs): đủ 9 nhân vật gồm Mr. Pick và các màn chính', async () => {
+  const ui = await import(pathToFileURL(path.join(path.dirname(TEP), 'tour/giai-dau-ui.mjs')));
+  // Đủ 9 nhân vật kể cả Mr. Pick
+  for (const ch of ['moon', 'lan', 'su', 'minh', 'ian', 'lyn', 'kens', 'truu', 'mrpick']) {
+    assert.ok(ui.HINH[ch], 'thiếu số đo HINH cho ' + ch);
+    assert.match(ui.gdToanHtml(ch), new RegExp(`full/${ch}\\.webp`));
+    assert.match(ui.gdAvHtml(ch), new RegExp(`av/${ch}\\.png`));
+  }
+  assert.equal(ui.gdCleanCode('a1i0lo-pkb247'), 'APKB24'); // loại bỏ I, L, O, 0, 1
+  const g = taoGame();
+  const baseCtx = {
+    myName: 'Hà', myChar: 'moon',
+    chMap: { moon: { name: 'Moon' }, su: { name: 'Su' }, lan: { name: 'Lan' }, mrpick: { name: 'Mr. Pick' } },
+    courtsInfo: { park: { name: 'Công viên' }, ciputra: { name: 'Cipu' } },
+    gnCourts: ['park', 'ciputra'],
+    diffMap: { easy: { name: 'Dễ' }, mid: { name: 'Vừa' }, hard: { name: 'Khó' } },
+    avFn: () => '', modelFn: doc(g, 'gnModel'), meFn: () => 0, ownerSlotFn: () => 0, isOwnerFn: () => true,
+    trungLapFn: () => true, coTheXuThayFn: () => false, alertOfFn: () => null,
+    fmtSecFn: s => s + 's', conFn: () => 120, linkFn: c => 'https://pik/#giai-' + c, layoutK: 'doc',
+  };
+  // Sảnh trống: đưa Tạo giải nhanh và Tôi có mã giải lên đầu
+  const hEmpty = ui.buildGroupHtml({ ...baseCtx, view: 'list', mine: {}, list: [] });
+  assert.match(hEmpty, /Rủ bạn tranh cúp/);
+  assert.match(hEmpty, /Tạo giải nhanh/);
+  assert.match(hEmpty, /Tôi có mã giải/);
+  // Sảnh có trận đối thủ đã vào + lời mời đến lúc đang đấu: 1 bấm Vào trận
+  const Tlive = { ...GIAI({ rules: 'fast', tb: 'mini' }), sv: 3, players: [{ slot: 0, name: 'Hà', ch: 'moon' }, { slot: 1, name: 'Chi', ch: 'su' }, { slot: 2, name: 'Dũng', ch: 'lan' }, { slot: 3, name: 'Bình', ch: 'mrpick', here: 'k0-0' }] };
+  const hHome = ui.buildGroupHtml({ ...baseCtx, view: 'list', mine: { AB3DEF: { slot: 0, key: 'k', t: 1 } }, list: [Tlive], invited: { code: 'KE9668' } });
+  assert.match(hHome, /Vào trận/);
+  assert.match(hHome, /data-a="quickPlay"/);
+  assert.match(hHome, /Lời mời đến lúc bạn đang đấu/);
+  // Tạo giải nhanh mặc định Nhanh 11 + công bố luật hòa 10-10 + công bằng trang bị
+  const hNew = ui.buildGroupHtml({ ...baseCtx, view: 'new', form: { name: 'Cúp cuối tuần', fmt: 'ko', max: 4, to: 11, court: 'park', diff: 'mid', bots: false, dbl: false, rules: 'fast' } });
+  assert.match(hNew, /Nhanh 11 · mặc định/);
+  assert.match(hNew, /Hòa 10–10/);
+  assert.match(hNew, /không cộng chỉ số/);
+  // Sơ đồ 8 người: dọc dùng tab vòng đấu, ngang/PC vẽ cả nhánh
+  const T8 = { code: 'T8KO88', name: 'Giải 8', state: 'play', sv: 3, draw: [0, 1, 2, 3, 4, 5, 6, 7], cfg: { fmt: 'ko', max: 8, to: 11, rules: 'fast' }, players: [...Array(8)].map((_, i) => ({ slot: i, name: 'P' + i, ch: 'moon' })), matches: [] };
+  const hDoc8 = ui.buildGroupHtml({ ...baseCtx, view: 'tour', T: T8, layoutK: 'doc' });
+  const hPc8 = ui.buildGroupHtml({ ...baseCtx, view: 'tour', T: T8, layoutK: 'ngangto' });
+  assert.match(hDoc8, /aria-label="Vòng đấu"/);
+  assert.match(hPc8, /class="gd-nhanh"/);
+  // Màn Cúp cá nhân giữ 3 mức Dễ/Vừa/Khó, công tắc Đơn/Đôi và thông báo khóa Pro
+  const hCup = ui.buildCupHtml({
+    lvl: 'mid', dbl: false, detail: false, bang: 0, proOpen: false, cups: { easy: 1 },
+    tour: { lvl: 'mid', dbl: false, state: 'play', round: 1, retry: 1, mate: 'lan', slots: [{ me: true, ch: 'moon', name: 'Hà' }, { ch: 'su', name: 'Su' }], gres: [], res: [[], [], []] },
+    chMap: baseCtx.chMap, courts: { park: 'Công viên' },
+    tourLv: { easy: { name: 'Dễ', cup: 'Cúp đồng' }, mid: { name: 'Vừa', cup: 'Cúp bạc' }, hard: { name: 'Khó', cup: 'Cúp vàng' } },
+    tourRounds: [{ name: 'Lượt 1' }, { name: 'Lượt 2' }], tourCourt: ['park', 'park'],
+    standingsFn: () => [], oppSlotFn: () => 1, slotNameFn: () => 'Su', slotChFn: () => 'su',
+    meAvFn: () => '', avFn: () => '', tourOfFn: () => ({ state: 'play', round: 0, retry: 1 }), myName: 'Hà', layoutK: 'doc',
+  });
+  assert.match(hCup, /Cúp bạc/);
+  assert.match(hCup, /Mức Pro đang khóa/);
+  assert.match(hCup, /Đôi cùng máy/);
+});
