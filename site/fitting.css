@@ -515,7 +515,8 @@ main:has(#fitArt) .hdr-end,#locker.sp-sub .lk-top .hdr-end{gap:5px!important}
  .hdr-end button.nut-sanh.nut-sanh.nut-sanh{width:40px}
 }
 #locker .lc-intro{flex-direction:column;align-items:stretch}
-#locker .lc-tip{display:grid;gap:4px;text-align:left;border-radius:14px;padding:10px 12px;background:#13294a;color:#dae6f7;border:1px solid #5087ac;font:500 12px/1.45 "Be Vietnam Pro",sans-serif;cursor:pointer}
+#locker.sp-sub:has(.lc) .lk-hero .wd-bar{padding-inline:6px;text-align:center}
+#locker .lc-tip{display:grid;gap:4px;text-align:center;border-radius:14px;padding:10px 12px;background:#13294a;color:#dae6f7;border:1px solid #5087ac;font:500 12px/1.45 "Be Vietnam Pro",sans-serif;cursor:pointer}
 #locker .lc-tip b{color:#fff;font-size:13px}
 #locker .lc-tip small{color:#83ead8;font-weight:800}
 #locker .lc-tip:is(:hover,:focus-visible){border-color:#83ead8}
@@ -560,3 +561,35 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
 #locker .wd .wd-grid button.khoa:not(.trying) .wd-art{filter:grayscale(.5) opacity(.72)}
 #locker .wd .wd-grid button.khoa:not(.trying) small{color:#9fb6d2}
 #locker .wd .wd-grid button.quy:not(.on,.trying){border-color:#a98c5c}
+
+#locker .wd-sanh{flex:1;min-width:0;display:flex;gap:4px;position:relative}
+#locker .wd-bar .wd-sanh button.wd-tich{height:44px;padding:0 2px 12px;gap:4px;justify-content:center}
+#locker .wd-sanh small{position:absolute;bottom:2px;inset-inline:2px;pointer-events:none;text-align:center;font:600 11px/13px "Be Vietnam Pro",sans-serif;color:#b7cee8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:360px){
+ #locker .wd-sanh i{width:18px;height:18px}
+ #locker .wd-sanh b{font-size:11px}
+}
+
+#locker.sp-sub #lkTabs{container-type:inline-size}
+#locker.sp-sub #lkTabs button{
+ white-space:nowrap;padding-inline:clamp(1px,calc(6cqi - 14px),5px);
+ font-size:clamp(11px,4.1cqi,15px)
+}
+#locker .wd-sanh b{white-space:nowrap}
+
+#locker.sp-sub .lk-hero .wd-bar:has(.wd-stats){height:auto;min-height:52px;padding-inline:6px}
+#locker .wd-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;text-align:center;font-size:clamp(11px,3.6cqi,14px);line-height:1.25}
+#locker .wd-stats span{white-space:nowrap}
+#locker .wd-stats .plus{color:#83f6af}
+#locker .wd-stats .minus{color:#ff9c9c}
+@container (max-width:315px){
+ #locker .wd-stats{gap:1px 6px;font-size:11px;line-height:1.16}
+ #locker.sp-sub .lk-hero:has(.wd-stats span:nth-child(4)) .lk-o{bottom:79px}
+ #locker.sp-sub .lk-hero:has(.wd-stats span:nth-child(4)) .lk-o button{min-height:0}
+ #locker.sp-sub .lk-hero:has(.wd-stats span:nth-child(4)) .wd-bar{min-height:74px}
+}
+
+#locker .lc-wheel-wrap.lc-portrait{width:min(100%,440px);touch-action:manipulation}
+#locker .lc-portrait text{text-anchor:middle;font:800 16px "Be Vietnam Pro",sans-serif}
+#locker .lc-portrait text:not([fill]){fill:white}
+#locker .lc-tip small:empty{display:none}
