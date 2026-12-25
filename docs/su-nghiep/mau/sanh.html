@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sảnh có nút bậc</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="../../../site/fonts/local.css">
+<style>
+body{margin:0}
+a{color:#c5ff3e;text-decoration:none}a:hover{color:#dcff8a}
+button{font-family:inherit;cursor:pointer}
+.sanh{background:#081428}
+</style>
+</head>
+<body>
+<template id="mau">
+<div class="sanh" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; color: #f3f7ff; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column">
+  <img src="hinh/khac/sanh-v274.webp" alt="Sảnh PIK!" style="position: absolute; inset: 0; width: 390px; height: 844px">
+  <a href="su-nghiep.html" style="position: absolute; left: 10px; top: 109px; min-height: 46px; box-sizing: border-box; padding: 3px 9px 3px 4px; border-radius: 14px; background: #0c1d38; border: 1px solid #9cc0e87a; color: #f3f7ff; display: flex; align-items: center; gap: 5px; box-shadow: 0 6px 14px #0409124d"><img src="hinh/bac/4-van-dong-vien.webp" alt="" style="width: 36px; height: 36px"><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 12px; font-weight: 800; white-space: nowrap">Vận động viên</b><span style="display: block; height: 5px; border-radius: 3px; background: #0a1a33"><span style="display: block; height: 5px; border-radius: 3px; background: #c5ff3e; width: 67%"></span></span></span></a>
+</div>
+</template>
+<div id="man"></div>
+<script src="chay-mau.js"></script>
+<script>
+class Man extends Mau {
+renderVals() { return {}; }
+}
+new Man();
+</script>
+</body>
+</html>

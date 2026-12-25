@@ -1018,7 +1018,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.282</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.284</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1079,6 +1079,7 @@ import {taoDang,khepVong,khepSo} from './dang-nguoi.mjs'; // dáng người: th�
 import {taoXoay} from './xoay-man.mjs';
 import {parkArt} from './park-art.mjs';
 import {nenTranh} from './san-tranh.mjs';
+import * as SN from './su-nghiep.mjs';
 import * as HVL from './hoc-vien.mjs';
 import {CH,TRAIT} from './nhan-vat.mjs';
 import {taoAmThanh} from './am-thanh.mjs';
@@ -2252,9 +2253,9 @@ function hitBall(A,n){
   if(res>lim){if(res<=lim+LUNGE*A.T.reach&&!(now<(A.rec||0))&&!(B.shot&&B.shot.kind==='smash'))lunge=true; // L4: lao người vươn thêm, sau đó hồi phục
    else if(lcDive(A,res-lim,Bc))dive=true;else{stats.miss++;dlog('MISS',A.idx,n,res.toFixed(2));A.plan=null;return false}}
   if(!lunge&&A.swing&&A.swing.lunge){A.rec=now+LUNGE_REC;stats.lunge=(stats.lunge||0)+1} // đã lao (L4) nhưng khép được khoảng cách: bóng thường, vẫn phải hồi phục
-  if(dbl&&B.hits===1&&A!==RCV()){B.live=false;point(1-A.idx,'Đỡ giao sai người');return true}
+  if(dbl&&B.hits===1&&A!==RCV()){B.live=false;point(1-A.idx,'Đỡ giao sai người',A);return true}
   if(B.bounces===0&&B.hits<=2){B.live=false;point(1-A.idx,'Đánh bóng chưa nảy');return true} // luật hai lần nảy (10.A): quả giao và quả trả giao phải nảy rồi mới được đánh
-  if(B.bounces===0&&touchesKitchen(A.holder.position.z)){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp');return true} // chân chạm bếp hoặc vạch bếp khi vô lê (11.A.1, 11.A.3)
+  if(B.bounces===0&&touchesKitchen(A.holder.position.z)){B.live=false;point(1-A.idx,'Vô lê trong vùng bếp',A);return true} // chân chạm bếp hoặc vạch bếp khi vô lê (11.A.1, 11.A.3)
   A.volAt=B.bounces===0?now:0; // đà sau vô lê (11.A.2)
  }else stats.serveRes.push(+F.distanceTo(Bc).toFixed(2));
  B.held=null;B.drop=false;A.read=null;
@@ -2391,7 +2392,7 @@ EXPLAIN.srv2='Luật đôi: mỗi đội có 2 lượt giao. Thua pha thì đồ
 const _b0=new V3();
 function bodyHit(a){let best=-1,who=null;
  for(const A of ATH){if(!A.C||(A===B.lastA&&now-B.ht<=BODY_GRACE)||(A.swing&&!A.swing.done&&A.plan&&!A.plan.out&&A.plan.T-now<=BODY_TOL))continue;const f=bodyCross(a,B.p,A.holder.position,A.H||1.62);if(f>=0&&(best<0||f<best)){best=f;who=A}}
- if(who){dlog('BODY',who.idx,B.hits,B.p.x.toFixed(2),B.p.y.toFixed(2),B.p.z.toFixed(2));B.p.lerpVectors(a,B.p,best);B.v.x*=-.25;B.v.z*=-.25;B.v.y=Math.min(B.v.y,0);point(1-who.idx,'Trúng người')}}
+ if(who){dlog('BODY',who.idx,B.hits,B.p.x.toFixed(2),B.p.y.toFixed(2),B.p.z.toFixed(2));B.p.lerpVectors(a,B.p,best);B.v.x*=-.25;B.v.z*=-.25;B.v.y=Math.min(B.v.y,0);point(1-who.idx,'Trúng người',who)}}
 // né bóng (10.C.3): máy, người có Hỗ trợ chạy và người không phải đánh quả này (đồng đội, bóng ra ngoài) thì chỗ chờ
 // nằm trên đường bóng tới lúc bóng nảy bên mình được dời ngang so với hướng bóng, gần nhất có thể. Tính một lần mỗi cú.
 const _dgS={p:new V3(),v:new V3(),w:0,netted:false};
@@ -2413,12 +2414,12 @@ function recordWinner(w){
 // Mỗi pha chỉ ghi điểm một lần. Người do game tự chạy không thể phạm lỗi đà (dừng ở KITCHEN_STOP) nên không phải chờ.
 let HOLD=null;
 const steers=A=>(A===P&&!autoP&&(joy.on||!!keyVec()))||(mpRemote(A)&&!!(MPX.RIN&&MPX.RIN.j));
-function point(w,why){
+function point(w,why,actor){
  if(HOLD)return; // đang chờ xét đà: kết quả chưa chốt, bỏ qua các lần gọi khác (bóng nảy tiếp…)
  if(!drill&&why!=='Đà vào vùng bếp'){const V=ATH.find(X=>X.idx===w&&X.volAt&&now-X.volAt<=MOMENTUM_WINDOW&&steers(X));
-  if(V){HOLD={w,why,A:V};B.live=false;return}}
+  if(V){HOLD={w,why,A:V,actor};B.live=false;return}}
  if(drill){drillEnd(drill.hv&&w===0?null:false,why);return} // Học viện: lỗi của HLV không tính cho người chơi
- fire('point',w,why);dlog('PT',w,why,'hits',B.hits,'t',now.toFixed(2),why==='Chạm lưới'?JSON.stringify(B.shot):'');
+ fire('point',w,why,actor);dlog('PT',w,why,'hits',B.hits,'t',now.toFixed(2),why==='Chạm lưới'?JSON.stringify(B.shot):'');
  state='point';stT=0;B.live=false;mark.visible=false;kitchenWarn=0;for(const X of ATH){X.read=null;X.volAt=0}stats.rallies.push(B.hits);recordWinner(w);
  stats.faults[why]=(stats.faults[why]||0)+1;if(w===1)stats.pFaults[why]=(stats.pFaults[why]||0)+1;
  let ex='',exKey=why;if(!autoP&&NL()===2&&EXPLAIN[why]&&!seenRule.has(why)){seenRule.add(why);ex=EXPLAIN[why]}
@@ -2489,9 +2490,9 @@ function moveAth(A,dt){
  if(A.s>0){h.z=clamp(h.z,.35,fz)}else{h.z=clamp(h.z,-fz,-.35)}
  h.x=clamp(h.x,-fx,fx);
  if(A.volAt){const held=HOLD&&HOLD.A===A;
-  if(state!=='rally'||!(B.live||held)||now-A.volAt>MOMENTUM_WINDOW){A.volAt=0;if(held){const H=HOLD;HOLD=null;point(H.w,H.why)}} // hết khoảng đà: chốt kết quả đang giữ
+  if(state!=='rally'||!(B.live||held)||now-A.volAt>MOMENTUM_WINDOW){A.volAt=0;if(held){const H=HOLD;HOLD=null;point(H.w,H.why,H.actor)}} // hết khoảng đà: chốt kết quả đang giữ
   else if(touchesKitchen(h.z)){const steer=steers(A);
-   if(steer){A.volAt=0;B.live=false;if(held)HOLD=null;point(1-A.idx,'Đà vào vùng bếp')} // 11.A.2: đà sau vô lê đưa chân vào vùng bếp
+   if(steer){A.volAt=0;B.live=false;if(held)HOLD=null;point(1-A.idx,'Đà vào vùng bếp',A)} // 11.A.2: đà sau vô lê đưa chân vào vùng bếp
    else{h.z=A.s*KITCHEN_STOP;if(A.vel.z*A.s<0)A.vel.z=0}}} // game tự chạy: dừng chân ngoài bếp, không tự phạm lỗi thay người chơi
  const sp=A.vel.length();
  if(!swinging){
@@ -3916,7 +3917,7 @@ function update(dt){
   if(state==='serve'){
    const S=SV();if(S.srv&&!S.srv.started){const ai=(S!==P&&!mpRemote(S)&&!(MPX.on&&S===AI))||autoP;
     // người giao: mức Dễ (không phải phòng 2 máy) chờ 6 giây rồi máy giao hộ; còn lại không giao hộ, quá 10 giây là lỗi (luật 10 giây); bài luyện tập thì chờ
-    if(ai){if(stT>1.3)doServe(aiServe())}else if(!MPX.on&&diff==='easy'){if(stT>6)doServe('giu')}else if(!drill&&stT>SRV10)point(1-server,'Quá 10 giây chưa giao')}
+    if(ai){if(stT>1.3)doServe(aiServe())}else if(!MPX.on&&diff==='easy'){if(stT>6)doServe('giu')}else if(!drill&&stT>SRV10)point(1-server,'Quá 10 giây chưa giao',SV())}
   }
   if(B.live){_b0.copy(B.p);phys(B,dt,onBounce);if(state==='rally'&&B.live&&!drill)bodyHit(_b0)}else if(B.drop)phys(B,dt,null);
   if(drill)drillTick(dt);
@@ -4356,7 +4357,7 @@ function dailyAdd(v,abs){const s=dailyState(),T=dailyTask();if(s.done||autoP)ret
  const before=s.prog;s.prog=abs?Math.max(s.prog,v):s.prog+v;if(s.prog===before)return;
  if(s.prog>=T.n){s.prog=T.n;s.done=true;
   const y=dayNum(s.day)-dayNum(s.last||'2000-01-01');s.streak=y===1?(s.streak||0)+1:1;s.last=s.day;
-  STAR.earn('daily',null,DREWARD);let extra='';
+  fire('dailyDone',s.day);STAR.earn('daily',null,DREWARD);let extra='';
   if(s.streak%7===0){const it=STREAK_ITEMS.find(x=>!items.includes(x.id));if(it){items.push(it.id);LS.set('pik_items',items);extra=' · '+it.name}else{STAR.earn('daily_streak',null,10);extra=' · thêm ★10'}}
   sfx(2,.2,'sao');D7.justDone='Hoàn thành thử thách: '+T.t+' · ★'+DREWARD+extra;dailyTag('✓ '+D7.justDone,3.5,1)}
  else if(T.u)dailyTag(T.u+' '+s.prog+'/'+T.n,2.2);
@@ -6029,7 +6030,7 @@ const ACC_LOCAL3D=['bsz']; // trong pik3d: giữ theo máy
 // pik_luu_cua: uid chủ của lịch sử đang mở (không có = khách). pik_luu_khach: lịch sử khách cất riêng trong lúc đăng nhập, trả lại khi đăng xuất.
 // pik_luu_cho {uid:{d}}: phần của tài khoản chưa gửi được lúc đăng xuất, lần đăng nhập sau gộp vào. pik_khach_da_dua: uid đã nhận tiến độ khách (chỉ đưa một lần).
 // World Tour vốn lưu theo từng người (pik_wt_v1:u:<uid>); trong hồ sơ tài khoản nằm ở pik_wt, pik_wtr.
-const ACC_WT={pik_wt:'pik_wt_v1:',pik_wtr:'pik_wtr_v1:'};
+const ACC_WT={pik_wt:'pik_wt_v1:',pik_wtr:'pik_wtr_v1:',pik_sn:'pik_sn_v1:'};
 const ACC={s:LS.get('pik_acc',null),sync:LS.get('pik_acc_sync',null),view:'in',busy:false,err:'',msg:'',google:null,st:'',applying:false,khoa:false,t:0,del:0};
 window.__pik.acc=ACC;
 if(ACC.s&&ACC.sync&&ACC.sync.uid===ACC.s.uid&&!LS.get('pik_luu_cua',null))LS.set('pik_luu_cua',ACC.s.uid); // máy đã đăng nhập từ trước v.227
@@ -6117,7 +6118,7 @@ function accSum(d){d=d||{};const c=d.pik_cups||{},dr=(d.pik3d&&d.pik3d.drills)||
 function accHas(d){
  if(d?.pik3d?.avatar||d?.pik3d?.avatarSeen)return true;
  const s=accSum(d);
- return s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
+ return !!d?.pik_sn||s.cups+s.items+s.drills+s.wins>0||!!d?.pik3d?.learned||Object.keys(d?.pik3d?.practiceHistory||{}).length>0||
   ['pik_tour','pik_gn','pik_colors','pik_drill_paid'].some(k=>Object.keys(d?.[k]||{}).length>0)||
   !!(d?.pik_daily?.prog||d?.pik_daily?.done||d?.pik_daily?.streak||d?.pik_daily?.last)|| // game tự ghi pik_daily rỗng lúc mở: máy mới chưa chơi thì không tính là tiến độ
   Object.keys(d?.pik_hoc_vien?.b||{}).length>0||Object.keys(d?.pik_wt?.ev||{}).length>0;
@@ -6140,6 +6141,7 @@ function accGop(a,b){if(a===undefined)return b;if(b===undefined)return a;
  if(m(a)&&m(b)){const o={};for(const k of new Set([...Object.keys(b),...Object.keys(a)]))o[k]=accGop(a[k],b[k]);return o}
  return b}
 function accGopHo(a,b){const o=Object.assign({},a,b);
+ if(a.pik_sn&&b.pik_sn)o.pik_sn=SN.gop(a.pik_sn,b.pik_sn);
  // Bản khác có thể chưa biết đến avatar. Giữ mã mới hơn khi gộp ngoại tuyến.
  if(a.pik3d&&b.pik3d){
   const x=a.pik3d,y=b.pik3d;
@@ -6892,7 +6894,7 @@ function svxMoveOpp(A,dt){const c=SVX.c,h=A.holder.position,q=state==='serve'||!
  const n=Math.max(1,Math.ceil(real/.05-1e-6));for(let i=0;i<n;i++)f(real/n);svxFrame(real)}}
 {const f=moveAth;moveAth=(A,dt)=>{if(SVX.on&&SVX.ready&&(A===AI||SVX.c.duo&&(A!==P||SVX.c.bot)))return svxMoveOpp(A,dt);f(A,dt)}}
 {const f=setupServe;setupServe=()=>{if(SVX.on&&SVX.ready&&!SVX.allow)return;f()}}
-{const f=point;point=(w,why)=>{if(SVX.on&&SVX.ready&&!SVX.allow){B.live=false;return}f(w,why)}}
+{const f=point;point=(w,why,actor)=>{if(SVX.on&&SVX.ready&&!SVX.allow){B.live=false;return}f(w,why,actor)}}
 {const f=doServe;doServe=(k,aim,sg)=>{if(SVX.on&&SVX.ready){const c=SVX.c;if(c.bot||SV()!==P||c.phase!=='serve'||c.server!==0)return}f(k,aim,sg)}}
 // cú đánh và cú giao của mình: tính ngay trên máy (bóng bay luôn), rồi báo máy chủ. Cú của đối thủ chỉ đến từ máy chủ.
 {const f=hitBall;hitBall=(A,n)=>{if(!SVX.on||!SVX.ready)return f(A,n);if(A!==P)return false;const c=SVX.c;
@@ -6935,6 +6937,31 @@ function svxDuoOver(c){
 {const f=toHome;svxToHome=f;toHome=()=>{if(SVX.on&&!SVX.quitting){svxQuit('');return}f()}}
 {const f=$('bChange').onclick;$('bChange').onclick=e=>{if(SVX.on){svxQuit('');return}f(e)}}
 onHook('start',()=>{if(SVX.on)S8.kind='rank'});
+
+// Sự nghiệp chỉ nghe kết quả. Không dùng Math.random của trận để tạo mã máy.
+{
+ const key='pik_sn_may',id=LS.get(key,'');
+ const may=typeof id==='string'&&/^[0-9a-f]{32}$/.test(id)?id:
+  Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+ if(id!==may)LS.set(key,may);
+ const chu=()=>ACC.khoa?null:accChu()?wtOwner():ACC.s||LS.get('pik_luu_cua',null)?null:'guest';
+ const sn=SN.tao({doc:LS.get,ghi:LS.set,chu,may,cu:o=>({
+  wins,cups,items,learned:prefs.learned,hv:LS.get('pik_hoc_vien',{}),daily:{streak:liveStreak({...LS.get('pik_daily',{}),day:dayKey()})},
+  wt:LS.get(ACC_WT.pik_wt+o,{}),qua:LS.get(ACC_WT.pik_wtr+o,{})})});
+ const nghe=(k,f)=>onHook(k,(...a)=>{try{f(...a)}catch(e){loiGhi('su-nghiep-'+k,e)}});
+ nghe('start',()=>sn.start({kind:S8.kind,nhom:!!GRP.play||duoActive,me:pick.me,ai:pick.ai,mate:pick.mate,
+  diff,dbl,san:venue,style:lcBuild().playstyle,vo:eqIds().includes('vo-tuan-loc'),lvl:T2.lvl,
+  final:S8.kind==='tour'?tourOf(T2.lvl)?.round===TOUR_ROUNDS.length-1:S8.kind==='wt'&&WTX.m?.roundName==='Chung kết'}));
+ nghe('hit',(A,k,n,g,sp)=>{if(A===P)sn.hit(k,n,g?.g,sp);else sn.hopLe()});
+ nghe('point',(w,why,actor)=>sn.point(w,why,score,B.lastA===P,actor===P,B.hits));
+ nghe('over',w=>sn.over(w,score,stats,rallyMax));
+ nghe('dailyDone',sn.ngay);
+ nghe('hocvien',sn.docLai);nghe('hocvienCap',sn.docLai);
+ addEventListener('pik:wt-ket-qua',e=>sn.wt(e.detail?.result));
+ document.addEventListener('click',e=>{if(e.target.closest?.('.pa-random'))sn.toc()},true);
+ try{sn.docLai()}catch(e){loiGhi('su-nghiep',e)}
+}
+
 // test only (#test..., hoặc đuôi # có svxtest=<máy chủ>): vào thẳng phòng 1v1 trên sân 3D để thử bằng trình duyệt không người
 {const m=HASH.match(/svxtest=([\w.:-]+)/);if(m&&/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(m[1])){const url='http://'+m[1];
  const s=document.createElement('script');s.src=url+'/colyseus.js';s.onload=async()=>{try{const r=await new window.Colyseus.Client(url).joinOrCreate('pik_1v1',{wait3d:true,name:(HASH.match(/svxname=(\w+)/)||[,'Thử'])[1],rules:'fast'});await svxStart(r)}catch(e){console.log('SVXERR',e&&e.message)}};document.head.append(s)}}
