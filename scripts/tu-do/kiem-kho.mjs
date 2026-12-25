@@ -66,7 +66,7 @@ const PARTS = {
     await a.page.evaluate(() => { const e = JSON.parse(localStorage.getItem('pik_equip')); localStorage.clear(); localStorage.setItem('pik3d', JSON.stringify({ name: 'B', sound: false, learned: true, me: 'moon', ai: 'truu' })); localStorage.setItem('pik_equip', JSON.stringify(e)); localStorage.setItem('pik_acc', JSON.stringify({ at: 'thu:kho-khac', rt: 'thu', exp: 4e9, uid: 'kho-khac', email: 'thu2@pik.test', prov: 'email', meta: {} })); });
     await a.page.reload(); await a.page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick); await a.page.waitForTimeout(1200);
     f = await shopOf(a.page); await f.locator('#locker').click(); await a.page.locator('.wd-grid').waitFor();
-    R.check('tài khoản khác không thấy đồ người trước', await a.page.locator('.wd-grid button.on').count() === 0 && await a.page.locator('.wd [data-f=set1]').innerText() === 'Bộ 2 (trống)');
+    R.check('tài khoản khác không thấy đồ người trước', (await a.page.locator('.wd-grid button.on').evaluateAll(l => l.map(b => b.dataset.id))).join() === 'bo-basic' && await a.page.locator('.wd [data-f=set1]').innerText() === 'Bộ 2 (trống)');
     R.check('đổi máy: không có lỗi trang', !a.errs.length && !context.errs.length, [a.errs, context.errs]); await a.context.close(); await context.context.close();
   },
   async 'het-han'() {
