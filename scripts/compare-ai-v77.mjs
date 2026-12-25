@@ -36,9 +36,9 @@ function load(html, diff, dbl, ATH, seed) {
     section(html, 'function aiIntent(', 'const canSmash='),
     'return {aiIntent, aiServe, chooseKind, DIFF};',
   ].join('\n');
-  const names = ['Math', 'diff', 'dbl', 'ATH', 'COURT', 'aiLevels', 'pickIntent', 'pickServe', 'pickKind'];
+  const names = ['Math', 'diff', 'dbl', 'ATH', 'COURT', 'aiLevels', 'offlineLevels', 'pickIntent', 'pickServe', 'pickKind'];
   const f = vm.compileFunction(code, names);
-  const api = f(math, diff, dbl, ATH, shared.COURT, shared.aiLevels, shared.pickIntent, shared.pickServe, shared.pickKind);
+  const api = f(math, diff, dbl, ATH, shared.COURT, shared.aiLevels, shared.offlineLevels, shared.pickIntent, shared.pickServe, shared.pickKind);
   return { ...api, math };
 }
 

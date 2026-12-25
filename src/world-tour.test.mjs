@@ -282,10 +282,10 @@ test('WT15 mốc Trung duyệt: 234 còn khóa Lantern Masters, 235 mở không 
 const st2 = (ev, extra = {}) => mem({ 'pik_wt_v1:guest': JSON.stringify({ v: 2, season: 'mua-1', ev, run: {}, mas: {}, last: null, used: [], open: [], mates: {}, ...extra }) });
 const full = id => SEASON.events.find(e => e.id === id).pts.at(-1);
 
-test('WT1-1 lịch Mùa 1: 8 chặng, ID, địa điểm, thể thức, mức Vừa ×3 Khó ×4 Pro, điểm, điều kiện, 23 trận, tổng 4.600', () => {
+test('WT1-1 lịch Mùa 1: 8 chặng, ID, địa điểm, thể thức, mức Vừa ×2 Khó ×4 Pro ×2, điểm, điều kiện, 23 trận, tổng 4.600', () => {
   assert.deepEqual(SEASON.events.map(e => e.id), ['cipu-open', 'park-series', 'lantern-masters', 'arena-finals', 'singapore-open', 'tokyo-masters', 'paris-invitational', 'world-finals']);
   assert.deepEqual(SEASON.events.map(e => e.name), ['Cipu Open', 'Park Series', 'Lantern Masters', 'Vietnam Finals', 'Singapore Open', 'Tokyo Masters', 'Paris Invitational', 'World Finals']);
-  assert.deepEqual(SEASON.events.map(e => e.diff), ['mid', 'mid', 'mid', 'hard', 'hard', 'hard', 'hard', 'pro']);
+  assert.deepEqual(SEASON.events.map(e => e.diff), ['mid', 'mid', 'hard', 'hard', 'hard', 'hard', 'pro', 'pro']);
   assert.deepEqual(SEASON.events.map(e => e.dbl), [false, false, true, false, true, false, true, false]);
   assert.deepEqual(SEASON.events.map(e => e.region), ['vn', 'vn', 'vn', 'vn', 'intl', 'intl', 'intl', 'intl']);
   assert.deepEqual(SEASON.events.slice(4).map(e => e.pts), [[140, 320, 480, 600], [170, 400, 600, 750], [200, 480, 720, 900], [250, 640, 960, 1200]]);
