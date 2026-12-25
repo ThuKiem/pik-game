@@ -1,0 +1,80 @@
+#snDialog .bt-tabs,.bt-wrap{max-width:490px;margin:12px auto;padding:0 12px}
+#snDialog .bt-tabs{display:flex;gap:5px}
+#snDialog .bt-tabs [aria-pressed=true]{color:#13252e;background:var(--sn-green)}
+#snDialog .bt-wrap{font-size:13px}
+.bt-total strong,.bt-banner strong{font:italic 900 26px/1.25 var(--sp-font-head,"Exo 2"),sans-serif}
+.bt-total strong{color:var(--sn-green);font-size:34px}
+.bt-total p,.bt-banner p{margin:5px 0}
+.bt-wrap .sn-track{height:7px}
+#snDialog .bt-next,#over #snNew:not([hidden]){display:flex;align-items:center;gap:10px;background:#10354b;border:1px solid var(--sn-ok);margin:10px 0;text-align:left;padding:8px;border-radius:12px}
+.bt-next span,#snNew span{flex:1}
+.bt-next small,#snNew small{display:block;font-size:12px;line-height:1.4;margin-top:4px}
+.bt-next img,#snNew img{width:50px;height:50px;object-fit:contain;border-radius:9px}
+#over #snNew:not([hidden]){color:#331a07;background:linear-gradient(120deg,#ffe78a,#fff1ce);border-color:#ffca43;width:100%;font:800 14px/1.3 "Be Vietnam Pro",sans-serif}
+#snNew[hidden]{display:none!important}
+/* Cột kết quả đã có gap. Chừa chỗ cho cả hai nút khi mở nhiều ô. */
+@media(max-height:600px){
+ #over #snNew:not([hidden]){margin:0;padding:4px 7px;gap:6px}
+ #over #snNew img{width:38px;height:38px}
+ #over #snNew small{margin-top:1px;line-height:1.25}
+ #over #snLine{margin-top:0;font-size:12px}
+ #over .panel:has(#snNew:not([hidden])){row-gap:5px}
+}
+@media(orientation:landscape) and (max-height:360px){
+ #over .panel:has(#snNew:not([hidden])){padding-block:6px}
+ #over .o-right:has(#snNew:not([hidden])){gap:4px}
+ #over #snNew:not([hidden]){font-size:13px}
+}
+.bt-covers,.bt-grid{display:grid;gap:9px;margin:12px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bt-cup{--bt:#ffc070}
+.bt-doiHinh{--bt:#ffad57}
+.bt-dauSan{--bt:#82deb3}
+.bt-kyNang{--bt:#8bc9ff}
+.bt-khoanhKhac{--bt:#f590ab}
+.bt-gioiOi{--bt:#ffda54}
+#snDialog :is(.bt-cover,.bt-item){display:flex;flex-direction:column;align-items:stretch;gap:7px;text-align:left;overflow:hidden;padding:0 0 10px;background:linear-gradient(#243e5e,#122642);border:1px solid var(--sn-edge)}
+#snDialog .bt-cover b,.bt-count,.bt-cover small{margin:0 10px}
+.bt-art,.bt-banner{display:grid;place-items:center;background:linear-gradient(135deg,#ffffff85,transparent),var(--bt)}
+.bt-art{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);height:clamp(78px,25vw,125px);padding:5px}
+.bt-art img{display:block;width:100%;min-height:0;height:100%;max-height:inherit;object-fit:contain}
+.bt-cover .bt-art img{filter:drop-shadow(0 5px 5px #14213c44)}
+.bt-count{display:flex;gap:10px;align-items:center}
+.bt-count .sn-track{flex:1;margin:0}
+.bt-banner{grid-template-columns:27% 1fr;padding:12px;gap:10px;color:#101b32;border-radius:14px;border:1px solid #ffffff7a}
+.bt-banner img{max-width:100%;max-height:98px;filter:drop-shadow(0 6px 4px #14213c33)}
+#snDialog .bt-item{font-size:13px;gap:5px;text-align:center}
+.bt-item>:not(.bt-art){margin:0 5px}
+#snDialog .bt-item.has{border-color:var(--bt)}
+.bt-item small,.bt-cover small{color:#82ebd6;font-size:12px}
+.bt-item small{margin-top:auto;color:#ffdb79}
+.bt-item.has small{color:#82ebd6}
+.bt-item:not(.has):not(.part) .bt-art,.bt-detail .bt-art:not(.has){background:#0a1a33}
+.bt-item:not(.has):not(.part) img,.bt-detail .bt-art:not(.has) img{filter:grayscale(1);opacity:.45}
+.bt-gioiOi .bt-item:not(.has) img,.bt-khoanhKhac .bt-item:not(.has) img{filter:brightness(0) invert(.4) sepia(.5) hue-rotate(175deg);opacity:.65}
+.bt-item.part .bt-art{background:#f4cf90}
+.bt-question{font:italic 900 42px var(--sp-font-head,"Exo 2"),sans-serif;color:#ffdb79}
+.bt-dots{font-family:Arial,sans-serif;color:#ffcc85;letter-spacing:2px}
+.bt-doiHinh .bt-item .bt-art,.bt-dauSan .bt-item .bt-art{padding:0}
+.bt-doiHinh .bt-item img,.bt-dauSan .bt-item img{object-fit:cover}
+.bt-rule{font-size:12px;color:var(--sn-soft)}
+.bt-gioiOi .bt-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#snDialog .bt-gioiOi h2{margin:16px 0 6px;display:flex;justify-content:space-between}
+.bt-gioiOi h2 small{color:#ffe585}
+#snDialog .bt-gioiOi .bt-item{font-size:12px}
+.bt-gioiOi .bt-item .bt-art{height:clamp(64px,21vw,100px)}
+#snDialog .bt-detail{text-align:center;max-width:460px;font-size:15px}
+.bt-detail .bt-art{height:clamp(140px,30vh,245px);border-radius:14px;margin-bottom:16px}
+.bt-detail button{margin-top:13px}
+.bt-step{margin:14px 0;text-align:left}
+.bt-step b{float:right;color:var(--sn-ok)}
+.bt-detail blockquote{margin:15px 0;color:#ffe18b}
+@media(min-width:700px){
+ #snDialog .bt-wrap:not(.bt-detail){max-width:950px}
+ .bt-covers{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bt-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .bt-doiHinh .bt-grid,.bt-cup .bt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bt-banner{grid-template-columns:110px auto;justify-items:start}
+ .bt-doiHinh .bt-item img{object-fit:contain}
+}
+@media(max-width:355px){#snDialog .bt-wrap{padding:0 8px}.bt-gioiOi .bt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.bt-grid{gap:6px}}

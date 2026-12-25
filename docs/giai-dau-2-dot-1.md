@@ -1,6 +1,6 @@
 # Giải đấu 2.0 · Đợt 1: hai máy cùng xác nhận kết quả, máy chủ tự tính nhà vô địch
 
-Nhánh `claude/giai-dau-dot-1`. Kế hoạch chung ở `docs/giai-dau-2/MASTER-PLAN.md`, mục 5 và 6. Đợt này chỉ thêm các ô cần thiết vào màn Giải nhóm hiện có. Giao diện mới (Thiết kế 04) là Đợt 3.
+**Đã gộp ở [PR #282](https://github.com/ThuKiem/pik-game/pull/282) và đã chạy SQL trên máy chủ thật ngày 25/12/2026.** Kế hoạch chung ở `docs/giai-dau-2/MASTER-PLAN.md`, mục 5 và 6. Đợt này chỉ thêm các ô cần thiết vào màn Giải nhóm hiện có. Giao diện mới (Thiết kế 04) là Đợt 3.
 
 ## Người chơi thấy gì khác
 
@@ -23,9 +23,9 @@ Nhánh `claude/giai-dau-dot-1`. Kế hoạch chung ở `docs/giai-dau-2/MASTER-P
 - `gt_get` trả thêm `sv: 1`. Trang web mới gặp máy chủ cũ (không có `sv`) thì chạy như trước. Trang web cũ gọi máy chủ mới vẫn được: `p_champ` bị bỏ qua, và người chơi bên kia chỉ cần tải lại trang để xác nhận.
 - Kết quả của giải đang đánh dở trên bản cũ được giữ nguyên là kết quả chính thức.
 
-## SQL, chưa chạy trên Supabase thật
+## SQL, đã chạy trên Supabase thật ngày 25/12/2026
 
-**Gộp PR không tự chạy tệp này.** Cần Trung duyệt riêng, rồi dán `supabase/giai-nhom-dot-1.sql` vào Supabase > SQL Editor và chạy một lần. Nên gộp PR trước, chạy SQL sau. Cho tới lúc đó Giải nhóm chạy như cũ, chỉ có thêm phần không gán nhầm cặp.
+Trung duyệt ("Gộp và chạy SQL"). Trước khi chạy, 12 hàm trên máy chủ khớp bản trong `supabase/test/giai-nhom-truoc-dot-1.sql`. Sau khi chạy, cả 23 hàm, quyền gọi và RLS khớp tệp. Một giải thử 4 người ngay trên máy chủ (trong giao dịch tự hủy, không để lại dữ liệu) chốt đúng nhà vô địch.
 
 Quay lui: chạy `supabase/test/giai-nhom-truoc-dot-1.sql`. Bài kiểm đã diễn tập cả hai chiều.
 
@@ -56,3 +56,4 @@ GN_SO=8000 GN_HAT=77 PGHOST=localhost PGUSER=postgres node --test supabase/test/
 | Ngày | Việc | Tiếp theo |
 |---|---|---|
 | 25/12/2026 | Viết SQL, phần game, bộ mô phỏng; mở PR | Trung duyệt gộp; duyệt riêng việc chạy SQL; sau đó Đợt 2 |
+| 25/12/2026 | Trung duyệt gộp và chạy SQL, đã làm cả hai. Trung giao Antigravity làm tiếp từ Đợt 2 | Xem [bàn giao](giai-dau-2/BAN-GIAO.md) |
