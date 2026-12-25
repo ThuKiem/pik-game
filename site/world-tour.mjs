@@ -67,7 +67,9 @@ function upgrade(s) { return isObj(s) && s.v === 1 && s.season === 'thu-1' ? { .
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = x => (Number.isFinite(x) && x >= 0 ? x : 0);
 // dữ liệu hỏng hay khác phiên bản: bỏ phần hỏng, không ném lỗi
-function clean(s, chars, an = {}) {
+// cả người đã thôi trong bảng bốc (thuộc tính không liệt kê, như Camille từ 26/12/2026): số lần gặp và lượt giải đang dở vẫn giữ
+const moiAn = an => Object.getOwnPropertyNames(an || {});
+function clean(s, chars, an = {}) { // chars: mọi mã hợp lệ, kể cả người đã thôi nằm trong danh sách chọn
   s = upgrade(s);
   if (!isObj(s) || s.v !== 2 || s.season !== SEASON.id) return fresh();
   const o = fresh(), ids = new Set(SEASON.events.map(e => e.id));
@@ -80,6 +82,7 @@ function clean(s, chars, an = {}) {
       const a = r.an, ok = isObj(a) && Object.hasOwn(an, a.ma) && E.region === 'intl' && Number.isInteger(a.r) && a.r >= roundCount(E.size) - 2 && a.r < roundCount(E.size);
       if (!ok) delete r.an;
     }
+    if (r.ds !== undefined && !(Array.isArray(r.ds) && r.ds.length > 3 && r.ds.every(k => chars.includes(k)))) delete r.ds;
     o.run[id] = r;
   }
   for (const [k, m] of Object.entries(isObj(s.mas) ? s.mas : {})) if (chars.includes(k) && isObj(m)) o.mas[k] = { m: num(m.m), w: num(m.w), titles: num(m.titles), xp: num(m.xp) };
@@ -87,7 +90,7 @@ function clean(s, chars, an = {}) {
   o.used = Array.isArray(s.used) ? s.used.filter(x => typeof x === 'string').slice(-USED_MAX) : [];
   o.open = Array.isArray(s.open) ? s.open.filter(id => ids.has(id)) : [];
   for (const [k, m] of Object.entries(isObj(s.mates) ? s.mates : {})) if (chars.includes(k) && chars.includes(m) && m !== k) o.mates[k] = m;
-  if (isObj(s.an)) for (const k of Object.keys(an)) {
+  if (isObj(s.an)) for (const k of moiAn(an)) {
     if (isObj(s.an.gap) && isObj(s.an.gap[k])) o.an.gap[k] = { g: num(s.an.gap[k].g), t: num(s.an.gap[k].t) };
     if (isObj(s.an.cho) && num(s.an.cho[k])) o.an.cho[k] = num(s.an.cho[k]);
   }
@@ -96,7 +99,7 @@ function clean(s, chars, an = {}) {
 // ---- nhân vật ẩn (Trung duyệt 25/12/2026, docs/nhan-vat-an.md). Bảng AN ở nhan-vat.mjs, truyền vào qua tham số `an`; không truyền thì không có ai.
 // Chỉ ở chặng quốc tế, từ bán kết, mỗi lượt giải nhiều nhất một người. Chốt ngay lúc vào giải trong run.an = {ma, r}: tải lại không đổi,
 // giải đang dở từ bản trước không có run.an nên giữ nguyên đối thủ.
-export const AN_TI_LE = { nha: 0.35, khach: 0.10, luiza: 0.5, baoHiem: 2 };
+export const AN_TI_LE = { nha: 0.35, khach: 0.10, luuDong: 0.5, baoHiem: 2 };
 export function chonAn(E, an, cho, random) {
   if (E.region !== 'intl') return null;
   const ks = Object.keys(an || {}), nha = ks.find(k => an[k].nha === E.id), ban = roundCount(E.size) - 2;
@@ -107,13 +110,14 @@ export function chonAn(E, an, cho, random) {
   if (nha && x < AN_TI_LE.nha) return { ma: nha, r: r() };
   if (x >= (nha ? AN_TI_LE.nha : 0) + AN_TI_LE.khach) return null;
   const luu = ks.filter(k => !an[k].nha), khac = ks.filter(k => an[k].nha && k !== nha);
-  const nhom = luu.length && (!khac.length || random() < AN_TI_LE.luiza) ? luu : khac;
+  const nhom = luu.length && (!khac.length || random() < AN_TI_LE.luuDong) ? luu : khac;
   return nhom.length ? { ma: pickOf(random, nhom), r: r() } : null;
 }
 const evById = id => SEASON.events.find(e => e.id === id) || null;
 
 // ---- nhánh đấu: ô 0 là người chơi (cặp người chơi ở giải đôi). Dựng lại hoàn toàn từ hạt giống và kết quả đã có.
-function slotsOf(E, run, chars) {
+function slotsOf(E, run, cu) {
+  const chars = run.ds || cu; // đối thủ dựng lại từ seed và danh sách này: giải mới tự mang danh sách, giải cũ dùng danh sách lúc lập
   const R = rng(run.seed), mine = E.dbl ? [run.char, run.mate] : [run.char];
   const others = chars.filter(k => !mine.includes(k)), pool = others.length ? others : chars;
   const n1 = shuffled(R, BOT1), n2 = shuffled(R, BOT2), S = [{ me: true, ch: run.char, ch2: E.dbl ? run.mate : undefined, pw: 0.5 }];
@@ -155,9 +159,10 @@ function oppOf(E, run, chars, opts) {
   return i < 0 ? null : S[cur[i ^ 1]];
 }
 
-export function createWorldTour({ storage, owner = 'guest', chars, now = () => Date.now(), random = Math.random, courts = COURTS_NOW, an = {}, tenAn = k => k } = {}) {
+export function createWorldTour({ storage, owner = 'guest', chars, now = () => Date.now(), random = Math.random, courts = COURTS_NOW, an = {}, tenAn = k => k, ds = chars, dsCu = chars } = {}) {
   if (!Array.isArray(chars) || !chars.length) throw new Error('world-tour: cần danh sách nhân vật');
   const key = storageKey(owner), opts = { an, ten: tenAn };
+  // ds: danh sách đối thủ cho giải lập từ nay, ghi kèm vào giải. dsCu: danh sách của các giải lập trước khi có mục này.
   let mem = null, saveOk = true;
   // đọc lại trước mỗi thay đổi: tab khác có thể vừa ghi. Lần lưu trước hỏng (hết dung lượng) thì bản trong phiên mới hơn
   // bản đã lưu: dùng bản trong phiên, kẻo mất trận đang chờ hay kết quả vừa tính.
@@ -202,7 +207,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
   }
   const courtOf = E => (courts.includes(E.court) ? E.court : E.courtTest || E.court);
   function matchCfg(E, run) {
-    const opp = oppOf(E, run, chars, opts), rn = roundName(E.size, run.round);
+    const opp = oppOf(E, run, dsCu, opts), rn = roundName(E.size, run.round);
     return { court: courtOf(E), courtTarget: E.court, diff: E.diff, to: TO, dbl: E.dbl, roundIdx: run.round, roundName: rn, ramp: RAMP[rn] || RAMP['Tứ kết'],
       me: run.char, mate: E.dbl ? run.mate : undefined,
       opp: opp && { name: opp.name, ch: opp.ch, ...(opp.an && run.round === run.an.r ? { an: opp.an, nha: an[opp.an].nha === E.id, que: an[opp.an].que, thay: opp.thay } : {}), ...(E.dbl ? { name2: opp.name2, ch2: opp.ch2 } : {}) } };
@@ -214,7 +219,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
       titles: titles(s), titlesVN: titles(s, 'vn'), titlesIntl: titles(s, 'intl'), activeEventId: activeId(s), nextEventId: nextId(s), mates: { ...s.mates },
       events: SEASON.events.map(E => ({ id: E.id, name: E.name, place: E.place, region: E.region, tier: E.tier, court: courtOf(E), courtTarget: E.court, dbl: E.dbl, diff: E.diff, status: status(s, E), titles: s.ev[E.id] ? s.ev[E.id].titles : 0, best: s.ev[E.id] ? s.ev[E.id].best : 0, max: E.pts[E.pts.length - 1], ...lockInfo(s, E),
         lockedChar: s.run[E.id] ? s.run[E.id].char : null, lockedMate: s.run[E.id] && E.dbl ? s.run[E.id].mate : null, roundName: s.run[E.id] ? roundName(E.size, s.run[E.id].round) : null })),
-      an: Object.fromEntries(Object.keys(an).filter(k => s.an.gap[k]).map(k => [k, { gap: s.an.gap[k].g, thang: s.an.gap[k].t }])), // đã gặp, đã thắng; chưa có thưởng
+      an: Object.fromEntries(moiAn(an).filter(k => s.an.gap[k]).map(k => [k, { gap: s.an.gap[k].g, thang: s.an.gap[k].t }])), // đã gặp, đã thắng; chưa có thưởng
       mastery: masView(s), saveOk, publicOpen: WT_PUBLIC };
   }
   function wtGetEvent(id) {
@@ -223,7 +228,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     const run = s.run[id], rounds = roundCount(E.size);
     let bracket = null, nextMatch = null;
     if (run) {
-      const b = bracketOf(E, run, chars, opts);
+      const b = bracketOf(E, run, dsCu, opts);
       const view = i => (b.S[i].me ? { me: true, ch: b.S[i].ch, ch2: b.S[i].ch2 } : { name: b.S[i].name, ch: b.S[i].ch, name2: b.S[i].name2, ch2: b.S[i].ch2 });
       bracket = b.ko.map((slots, r) => ({ name: roundName(E.size, r), matches: (b.games[r] || []).map(g => ({ a: view(g.a), b: view(g.b), ...(g.w !== undefined ? { winner: g.w === g.a ? 'a' : 'b', sa: g.sa, sb: g.sb } : {}) })) }));
       nextMatch = matchCfg(E, run);
@@ -242,7 +247,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (!lockInfo(s, E).unlocked) return { ok: false, why: 'khoa' };
     if (!chars.includes(char) || (E.dbl && (!chars.includes(mate) || mate === char))) return { ok: false, why: 'nhan-vat' };
     s.run[id] = { id: id + '-' + now().toString(36) + '-' + Math.floor(random() * 1e6).toString(36), eventId: id, char, ...(E.dbl ? { mate } : {}),
-      seed: Math.floor(random() * 2 ** 31), round: 0, res: [], pend: null, n: 0, t: now() };
+      seed: Math.floor(random() * 2 ** 31), round: 0, res: [], pend: null, n: 0, t: now(), ds: ds.slice() };
     const nv = chonAn(E, an, s.an.cho, random);
     if (nv) s.run[id].an = nv;
     if (E.dbl) s.mates[char] = mate; // gợi ý đồng đội cũ ở giải đôi sau (Singapore mời lại cặp Hội An)
@@ -268,6 +273,14 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     if (!run.an.g) { run.an.g = 1; (s.an.gap[run.an.ma] ||= { g: 0, t: 0 }).g++; save(s); }
     return true;
   }
+  // gặp hoặc thắng người ẩn ở Cúp Khó (index.html): dùng chung sổ đã gặp, đã thắng với World Tour, không đụng tới lượt giải nào
+  function wtGhiAn(ma, thang) {
+    if (!Object.hasOwn(an || {}, ma)) return null;
+    const s = load(), x = (s.an.gap[ma] ||= { g: 0, t: 0 });
+    if (thang) x.t++; else x.g++;
+    save(s);
+    return { gap: x.g, thang: x.t };
+  }
   // kết thúc lượt giải: đếm số lần vào tới bán kết sân nhà mà chưa gặp chủ nhà (bảo hiểm lần thứ ba)
   function demCho(s, E, run) {
     const nha = Object.keys(an).find(k => an[k].nha === E.id);
@@ -292,7 +305,7 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     const xp = (won ? MASTERY.win : MASTERY.loss) + (champ ? MASTERY.title : 0);
     mas.m++; if (won) mas.w++; if (champ) mas.titles++; mas.xp += xp;
     if (champ) ev.titles++;
-    if (won && run.an && run.an.g && run.an.r === r) s.an.gap[run.an.ma].t++;
+    if (won && run.an && run.an.g && run.an.r === r) (s.an.gap[run.an.ma] ||= { g: 1, t: 0 }).t++;
     if (ended) { ev.done = 1; demCho(s, E, run); delete s.run[id]; } else { run.round++; run.t = now(); }
     const unlocked = newlyOpen(s, was);
     markOpen(s);
@@ -321,5 +334,5 @@ export function createWorldTour({ storage, owner = 'guest', chars, now = () => D
     return res;
   }
   const wtGetLastResult = () => load().last;
-  return { key, wtGetSummary, wtGetEvent, wtStartEvent, wtPlayNextMatch, wtGapAn, wtFinishMatch, wtAbandonEvent, wtGetLastResult };
+  return { key, wtGetSummary, wtGetEvent, wtStartEvent, wtPlayNextMatch, wtGapAn, wtGhiAn, wtFinishMatch, wtAbandonEvent, wtGetLastResult };
 }

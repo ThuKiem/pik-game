@@ -2,7 +2,7 @@
 // Dùng: node scripts/tu-do/kiem-mu-basic.mjs [thư mục chụp]
 import assert from 'node:assert/strict';
 import { launch, openGame, fakeServer, KEYS } from './gia-lap.mjs';
-const env = await launch(), out = process.argv[2], TEN = { lyn: 'Nơ Basic', ian: 'Băng đô Basic' };
+const env = await launch(), out = process.argv[2], TEN = { lyn: 'Nơ Basic', camille: 'Nơ Basic', ian: 'Băng đô Basic' };
 try {
   for (const [size, uid, me] of [[[1280, 720], null, 'truu'], [[390, 844], 'mu-a', 'lyn'], [[320, 568], null, 'ian'], [[780, 360], 'mu-a', 'moon']]) {
     const t = await openGame(env, fakeServer(), { uid, size, prefs: { me } }), p = t.page, ten = TEN[me] || 'Mũ Basic'; p.setDefaultTimeout(9000);

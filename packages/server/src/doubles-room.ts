@@ -60,7 +60,7 @@ export const CHEAT_LIMIT2 = 200;
 /** Lệnh quan trọng: bị bỏ vì vượt giới hạn thì báo riêng (mỗi loại tối đa một lần mỗi giây). */
 const RATE_TOLD2 = new Set(['hit', 'serve']);
 const CHEAT = new Set(['too-fast', 'bad-input']);
-const CHARS = new Set(['truu', 'moon', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick']);
+const CHARS = new Set(['truu', 'moon', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'camille', 'mrpick']);
 const NEUTRAL_STYLE = 'toan-dien', NEUTRAL_CORE = 'can-bang';
 const CALLOUTS = new Set(['mine', 'net', 'dink']);
 

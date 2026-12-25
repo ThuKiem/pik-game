@@ -9,7 +9,7 @@ import { slotOf } from '../site/wardrobe.mjs';
 import { lookStats } from '../site/chi-so-do.mjs';
 import { createShopClient, formatShopError } from '../site/shop-api.mjs';
 
-const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
+const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'camille'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
 
 test('Món theo mùa không trùng mã cũ, không vào ưu đãi ngày, giá cao hơn món thường 50%', () => {
   const cu = new Set([...catalog, ...gearCatalog].map(i => i.id));
@@ -45,7 +45,8 @@ test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa ti
   for (const g of seasonGifts.filter(g => g.group === 'Bóng')) { assert.ok(fx.includes(`'${g.id}'`) && tranh.includes(`'${g.id}':[`), g.id); assert.equal(slotOf(g.id), 'bong'); }
   const deo = doc('portrait-deo.mjs');
   for (const g of seasonGifts.filter(g => ['Vớ', 'Băng tay'].includes(g.group))) { // nằm ở Vật phẩm, 1 điểm chỉ số, không có giá, đeo được trên cả chín người
-    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, g.group === 'Vớ' ? /t:'vo'.*speed:1/ : /t:'tay'.*vreflex:1/, g.id); assert.doesNotMatch(m, /price:/); assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length, g.id);
+    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, g.group === 'Vớ' ? /t:'vo'.*speed:1/ : /t:'tay'.*vreflex:1/, g.id); assert.doesNotMatch(m, /price:/); assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 1, g.id); // thêm Camille, nhân vật ẩn vẽ sẵn đồ
+   
     if (g.group === 'Vớ') assert.ok(m.includes('ong:1') && co(`items/${g.id}.webp`), g.id);
   }
 });

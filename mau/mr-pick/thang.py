@@ -13,4 +13,4 @@ gan=binary_dilation(B,iterations=round(5/k)+1)&~B;a=np.where(B,0,1.).astype(np.f
 F=C.copy();i=gan&(a>.02);F[i]=np.clip((C[i]-255*(1-a[i,None]))/a[i,None],0,255)
 P=np.dstack([F*a[...,None],a*255]).astype(np.float32);P=cv2.resize(P,(480,480),interpolation=cv2.INTER_AREA)
 y=np.arange(480)/480;mo=np.interp(y,[.865,.985],[1,0]);P*=mo[:,None,None];al=P[...,3:];O=np.dstack([np.where(al>.5,P[...,:3]*255/np.maximum(al,.5),0),al]).round().clip(0,255).astype(np.uint8)
-Image.fromarray(O).save('site/san/wt-thang-mrpick.png')
+Image.fromarray(O).save('site/an/san/wt-thang-mrpick.png')

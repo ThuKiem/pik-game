@@ -55,11 +55,11 @@ test('chặn quá 60 ngày, đủ tiền thì chuyển vĩnh viễn', () => {
 });
 
 test('Thử đồ giữ nhân vật ở sảnh và chỉ dùng Moon khi mã không hợp lệ', () => {
-  for (const key of ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick', 'constructor']) {
+  for (const key of ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'camille', 'mrpick', 'constructor']) {
     const image = { style: { setProperty(_, value) { this.offset = value; } } };
     createTryOn(image, key, key);
     const expected = key === 'constructor' ? 'moon' : key;
-    assert.equal(image.src, '../full/' + expected + '.webp');
+    assert.equal(image.src, (key === 'mrpick' ? '../an/full/' : '../full/') + expected + '.webp');
     assert.equal(image.alt, (key === 'constructor' ? 'Moon' : key) + ' thử trang phục');
     assert.match(image.style.offset, /^-\d+%$/);
   }

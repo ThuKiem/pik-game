@@ -9,6 +9,7 @@ export const fits={
  lan:{title:'Áo sát nách · Váy tennis',cut:[.556,.827,.452,.558]},
  moon:{title:'Áo sát nách · Short cạp cao',cut:[.61,.781,.429,.583]},
  su:{cuff:[.689,.56],title:'Áo thun · Short rộng',cut:[.482,.79,.321,.487]},
+ camille:{title:'Đầm cổ đứng · Chân váy xòe',cut:[.632,.838,.418,.636],cuff:[.788,.99]},
  mrpick:{title:'Áo polo · Short dài',cut:[.486,.85,.325,.488],cuff:[.676,.56]}
 };
 const cache=new WeakMap(), edges=new WeakMap(), inputs={};

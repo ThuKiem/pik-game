@@ -1,4 +1,5 @@
 import {callChannel} from './calls.mjs';
+import {nha} from '../nhan-vat.mjs';
 import {openParty,inviteLink,cleanCode,CODE_RE,joinError} from './party.mjs';
 import {openRoom,roomLink,roomJoinError,LEVEL_NAMES} from './room.mjs';
 const icon=d=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
@@ -27,7 +28,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
  const find=id=>root.querySelector('#duo'+id);
  const button=(id,fn)=>{const b=find(id);if(b)b.onclick=fn};
  const avatar=()=>portrait()==='cards/moon.jpg'?'<span class="duoMoon" role="img" aria-label="Moon"></span>':'<img alt="Nhân vật của bạn" src="'+portrait()+'">';
- const face=char=>{const img=document.createElement('img');img.alt='';img.src='av/'+(/^[a-z]+$/.test(char)?char:'kens')+'.png';return img};
+ const face=char=>{const img=document.createElement('img');img.alt='';img.src=nha(char)+'av/'+(/^[a-z]+$/.test(char)?char:'kens')+'.png';return img};
  // nhóm hai người đang mở (party.mjs); null khi chơi một mình
  let group=null;
  // phòng riêng đang mở (room.mjs); sống qua nhiều trận
@@ -236,7 +237,7 @@ export function mount({root,portrait,home,play,notifications,profile,connect,net
    const slots=root.querySelectorAll('.duoPair>div');
    [0,2,1,3].forEach((i,j)=>{
     const p=players[order[i]];if(!p||!slots[j])return;
-    const img=document.createElement('img');img.alt=p.name;img.src='av/'+p.char+'.png';
+    const img=document.createElement('img');img.alt=p.name;img.src=nha(p.char)+'av/'+p.char+'.png';
     const title=document.createElement('small');title.textContent=p.name;slots[j].replaceChildren(img,title);
    });
   });
