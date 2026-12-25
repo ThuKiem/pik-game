@@ -15,17 +15,32 @@ export const iconBtn = (icon, text, f, onclick, cls) => { const b = btn('', oncl
 export const mainBtn = (text, label, f, onclick) => { const b = btn(text, onclick, 'wd-rent'); b.dataset.f = f; b.setAttribute('aria-label', label); return b; };
 
 // Thanh dưới nhân vật: một câu nói đang mặc, đang xem gì, và việc làm được ngay. say = { ten, gia, loi } hoặc chuỗi.
-// say.tich = { ten, on, doi }: cả ô thành nút tích, câu trạng thái (say.phu) nằm dòng dưới (Trung duyệt phương án 1, 24/12).
+// Hai lựa chọn ngoài sảnh dùng chung dòng trạng thái.
 export function fillBar(bar, say, ...buttons) {
   if (say.tich) {
-    const b = btn('', say.tich.doi, 'wd-tich'), chu = mk('span'), phu = mk('small', '', say.phu);
-    b.dataset.f = 'tich'; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(!!say.tich.on)); b.setAttribute('aria-label', say.tich.ten);
-    b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
-    phu.setAttribute('role', 'status'); chu.append(mk('b', '', say.tich.ten), phu); b.append(chu);
-    bar.replaceChildren(b, ...buttons.filter(Boolean)); return;
+    const group = mk('div', 'wd-sanh'), status = mk('small', '', say.phu);
+    group.setAttribute('role', 'group'); group.setAttribute('aria-label', 'Hiện ngoài sảnh');
+    for (const {ten, f, on, doi} of say.tich) {
+      const b = btn('', doi, 'wd-tich');
+      b.dataset.f = f; b.setAttribute('role', 'checkbox'); b.setAttribute('aria-checked', String(on));
+      b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></i>';
+      b.append(mk('b', '', ten)); group.append(b);
+    }
+    status.setAttribute('role', 'status'); group.append(status);
+    bar.replaceChildren(group, ...buttons.filter(Boolean)); return;
   }
   const text = mk('div', 'wd-say'); text.setAttribute('role', 'status');
-  if (typeof say === 'string') text.textContent = say;
+  if (say.stats) {
+    text.classList.add('wd-stats');
+    for (const [label, value] of say.stats) {
+      if (!value) continue;
+      const stat = mk('span', '', label + ' ');
+      stat.append(mk('strong', value > 0 ? 'plus' : 'minus', (value > 0 ? '+' : '−') + Math.abs(value) + '%'));
+      text.append(stat);
+    }
+    if (!text.childElementCount) text.textContent = 'Không cộng chỉ số';
+  }
+  else if (typeof say === 'string') text.textContent = say;
   else {
     if (say.loi) text.classList.add('err');
     if (say.ten) text.append(mk('b', say.xem ? 'xem' : '', say.ten));

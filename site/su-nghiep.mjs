@@ -27,7 +27,7 @@ export const bac=[
  ['Bán chuyên',{easy:1},{thang:50},{cap:3},{hn:1},{the:5},{san:8}],
  ['Vận động viên',{mid:1},{thang:150},{cap:4},{chang:3},{doi:30},{ngay:20}],
  ['Tuyển thủ',{vn:4},{thang:350},{cap:5},{cup:6},{khoanhKhac:8},{theBac:9}],
- ['Nhà vô địch',{quocTe:3},{thang:750},{tn:1},{bo:3},{theVang:5},{ngay:90}],
+ ['Nhà vô địch',{quocTe:2},{thang:750},{tn:1},{bo:3},{theVang:5},{ngay:90}],
  ['Huyền thoại',{finalPro:1},{thang:1500},{vang:30},{bo:5},{theVang:9},{ngay:180}]
 ]
 // Các kỷ lục mới chỉ cần một giá trị lớn nhất, không lưu lịch sử trận.
@@ -112,7 +112,7 @@ export function tienDo(s,d={},t=Date.now()){
  const ngay=Object.values(s.ngay).reduce((n,x)=>n+x.toString(2).replaceAll('0','').length,0)
  const count=arr=>arr.filter(co).length, titles=arr=>arr.filter(e=>co(e.id)).length
  const p={thang,nhanVat,ngay,chuoi:so(d.daily?.streak),hoc:+!!d.learned,bai:demHuy(hv,1),cap:hv.cap,tn:+!!hv.tn,vang:demHuy(hv,4),
-  wt:+co('wt'),choi:count(nv.map(k=>'choi-'+k)),hn:+co('cipu-open'),chang:titles(chang),vn:titles(chang.slice(0,4)),quocTe:titles(chang.slice(4,7)),
+  wt:+co('wt'),choi:count(nv.map(k=>'choi-'+k)),hn:+co('cipu-open'),chang:titles(chang),vn:titles(chang.slice(0,4)),quocTe:titles(chang.slice(4,6)), // Singapore, Tokyo; Paris đánh mức Pro nên không bắt buộc
   finalPro:+co('finalPro'),doi:tong(s,'doi'),cup:count(bo.cup),san:count(bo.dauSan),khoanhKhac:count(bo.khoanhKhac),
   the:count(nv.map(k=>k+'-5')),theBac:count(nv.map(k=>k+'-15')),theVang:count(nv.map(k=>k+'-50')),
   bo:Object.keys(bo).filter(k=>k!=='gioiOi'&&bo[k].every(co)).length}
