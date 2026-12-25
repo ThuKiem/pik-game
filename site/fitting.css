@@ -14,7 +14,7 @@
 .wd .wd-set{border:1px solid #304963;border-radius:12px;padding:6px;margin:6px 0}
 .wd .wd-set input{width:100%;box-sizing:border-box;user-select:text;-webkit-user-select:text}
 .wd .wd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,92px),1fr));gap:6px;margin-top:8px}
-.wd .wd-grid button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 4px 8px;border:2px solid #304963;overflow-wrap:anywhere}
+.wd .wd-grid button{touch-action:manipulation;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 4px 8px;border:2px solid #304963;overflow-wrap:anywhere}
 .wd .wd-grid button.on{border-color:#c5fc42}
 .wd .wd-grid button.trying{border:2px dashed #6fe3ff;background:#0f4460}
 .wd .wd-grid small{border-radius:7px;padding:1px 6px}

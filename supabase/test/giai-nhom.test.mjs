@@ -88,12 +88,12 @@ test('giải nhóm', { skip }, async t => {
     const r = await Promise.allSettled([[0, 1, 3], [3, 1, 0]].map(d => rpc('gt_start', s.code, s.owner, [], d)));
     assert.deepEqual(r.map(x => x.status).sort(), ['fulfilled', 'rejected']);
   });
-  await t.test('bản máy chủ đang chạy + tệp Đợt 2 = giai-nhom.sql, chạy lại không đổi gì (và nối Đợt 1 + Đợt 2 cũng khớp)', { skip: process.env.GN_GOC && 'đang chạy trên bản khác' }, async () => {
+  await t.test('bản máy chủ đang chạy + tệp Đợt 3 = giai-nhom.sql, chạy lại không đổi gì (và nối Đợt 1 + 2 + 3 cũng khớp)', { skip: process.env.GN_GOC && 'đang chạy trên bản khác' }, async () => {
     const D2 = DB + '_cu', q = `select md5(string_agg(pg_get_functiondef(p.oid)||(select string_agg(x::text,',' order by x::text) from unnest(p.proacl) x),'' order by p.oid::regprocedure::text)) from pg_proc p where proname like 'gt\\_%'`;
     const cot = `select string_agg(table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,''),',' order by table_name,column_name) from information_schema.columns where table_name like 'gt\\_%'`;
     for (const chuoi of [
-      ['supabase/test/giai-nhom-truoc-dot-2.sql', 'supabase/giai-nhom-dot-2.sql', 'supabase/giai-nhom-dot-2.sql'],
-      ['supabase/test/giai-nhom-truoc-dot-1.sql', 'supabase/giai-nhom-dot-1.sql', 'supabase/giai-nhom-dot-2.sql'],
+      ['supabase/test/giai-nhom-truoc-dot-3.sql', 'supabase/giai-nhom-dot-3.sql', 'supabase/giai-nhom-dot-3.sql'],
+      ['supabase/test/giai-nhom-truoc-dot-1.sql', 'supabase/giai-nhom-dot-1.sql', 'supabase/giai-nhom-dot-2.sql', 'supabase/giai-nhom-dot-3.sql'],
     ]) {
       assert.equal((await psql(['-d', 'postgres', '-c', `create database ${D2}`])).code, 0);
       try {
@@ -250,6 +250,7 @@ test('giải nhóm', { skip }, async t => {
       'select gt_tien(gen_random_uuid())',
       "select gt_sim('a','b',11)",
       "select gt_han('{}'::jsonb)",
+      "select gt_hang_v3(array[0,1],'[]'::jsonb,'mini')",
       "select gt_moc_khop('{}'::jsonb,'{}'::jsonb)",
       "select gt_moc_reset(gen_random_uuid(),'k',0,1)",
       "select gt_here_noi('A','k','m',null)",
@@ -274,6 +275,8 @@ test('giải nhóm', { skip }, async t => {
     T = await hai(s, 'k1-0', 0, 1, 9, 11);
     assert.deepEqual([T.state, T.champ], ['done', 1]);
     assert.equal((await rpc('gt_start', cho.code, cho.owner, [], [2, 1, 0])).state, 'play');
+    await chay('supabase/giai-nhom-dot-3.sql');
+    assert.equal((await rpc('gt_get', s.code)).sv, 3);
   });
 
   // ---------- Đợt 2: mốc điểm, bỏ cuộc, xử vắng, chuyển quyền, phân xử thay, chống 2 tab ----------
@@ -479,5 +482,42 @@ test('giải nhóm', { skip }, async t => {
     assert.equal(rCu.phien, 2);
     const T = await rpc('gt_report_v2', s.code, s.nguoi[1].key, 'k0-1', 1, 1, 2, 11, 4);
     assert.equal(T.bao.length, 0); // báo cáo phiên cũ bị bỏ qua
+  });
+
+  // ---------- Đợt 3: sẵn sàng phòng chờ và bảng phụ xét hòa vòng tròn ----------
+  await t.test('Đ3-1 sẵn sàng phòng chờ (gt_ss_sanh), sv=3 và chủ mới tự sẵn sàng khi nhận quyền', async () => {
+    const s = await sanh(3, { fmt: 'ko', max: 4, rules: 'fast', tb: 'mini' });
+    let T = await rpc('gt_get', s.code);
+    assert.equal(T.sv, 3);
+    assert.deepEqual(T.players.map(p => [p.slot, p.ready]), [[0, true], [1, false], [2, false]]);
+    T = await rpc('gt_ss_sanh', s.code, s.nguoi[1].key, true);
+    assert.deepEqual(T.players.map(p => [p.slot, p.ready]), [[0, true], [1, true], [2, false]]);
+    T = await rpc('gt_ss_sanh', s.code, s.nguoi[1].key, false);
+    assert.equal(T.players.find(p => p.slot === 1).ready, false);
+    // Chuyển quyền chủ giải trong phòng chờ cho ghế 2 -> ghế 2 tự sẵn sàng
+    await rpc('gt_chuyen_chu', s.code, s.owner, 2);
+    T = await rpc('gt_nhan_chu', s.code, s.nguoi[2].key, true);
+    assert.equal(T.owner_slot, 2);
+    assert.equal(T.players.find(p => p.slot === 2).ready, true);
+    // Bắt đầu giải rồi thì không gọi gt_ss_sanh được nữa
+    await rpc('gt_start', s.code, s.nguoi[2].key, [], [0, 1, 2]);
+    await assert.rejects(rpc('gt_ss_sanh', s.code, s.nguoi[1].key, true), /phòng chờ/);
+  });
+
+  await t.test('Đ3-2 hòa 3 người vòng tròn: giải mới (tb=mini) xét bảng phụ giữa nhóm hòa, giải cũ giữ nguyên thứ tự cũ', async () => {
+    // 4 người vòng tròn [0,1,2,3]: r1-0 (0-3), r1-1 (1-2), r2-0 (2-0), r2-1 (3-1), r3-0 (0-1), r3-1 (2-3)
+    const chayRR = async cfg => {
+      const s = await vao(4, { fmt: 'rr', max: 4, to: 11, ...cfg }, [0, 1, 2, 3]);
+      await hai(s, 'r1-0', 0, 3, 11, 9);  // 0 thắng 3 (+2)
+      await hai(s, 'r2-1', 3, 1, 0, 11);  // 1 thắng 3 (+11)
+      await hai(s, 'r3-1', 2, 3, 11, 8);  // 2 thắng 3 (+3)
+      await hai(s, 'r3-0', 0, 1, 11, 5);  // 0 thắng 1 (+6)
+      await hai(s, 'r1-1', 1, 2, 11, 9);  // 1 thắng 2 (+2)
+      return hai(s, 'r2-0', 2, 0, 12, 10); // 2 thắng 0 (+2) -> hòa 3 người 2 thắng: tổng HS 1(+7)>0(+6)>2(+3), bảng phụ 0(+4)>2(0)>1(-4)
+    };
+    const Tcu = await chayRR({});
+    const Tmoi = await chayRR({ tb: 'mini', rules: 'fast' });
+    assert.deepEqual([Tcu.state, Tcu.champ], ['done', 1]);
+    assert.deepEqual([Tmoi.state, Tmoi.champ], ['done', 0]);
   });
 });
