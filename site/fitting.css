@@ -476,7 +476,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
  #locker .lc>.lc-note{grid-column:1/-1}
 }
 
-/* Hai hàng ô đồ hai bên nhân vật. Ô trống có dấu cộng và tên; ô đang mang chỉ có món đồ, trọn khung, trên nền kính trong suốt chung cho cả tám ô, thấy cảnh sân mờ phía sau (Trung 25/12/2026). */
+/* Hai hàng ô đồ hai bên nhân vật. Ô trống có dấu cộng và tên; ô đang mang chỉ có món đồ, trọn khung, trên một nền xanh trời đặc chung cho cả tám ô (Trung 25/12/2026: không trắng, không trong suốt, không đổi màu theo món). */
 #locker.sp-sub .lk-hero .lk-o{
  position:absolute;z-index:2;top:5px;bottom:57px;display:flex;flex-direction:column;justify-content:center;gap:clamp(3px,1.8cqh,14px);
  width:clamp(68px,18cqw,108px)
@@ -485,14 +485,14 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker .lk-o.phai{right:6px}
 #locker.sp-sub .lk-hero .lk-o button{
  touch-action:manipulation;position:relative;container-type:size;overflow:hidden;flex:1 1 0;min-height:40px;max-height:calc(clamp(68px,18cqw,108px)/1.2);width:100%;min-width:0;padding:0;
- --o-nen:radial-gradient(circle at 50% 46%,#ffffff66 0,#2a68a02e 62%,#123b6b66 100%);
- border:1.5px solid #ffffffc7;-webkit-backdrop-filter:blur(5px) saturate(1.15);backdrop-filter:blur(5px) saturate(1.15);border-radius:11px;background:var(--o-nen);color:#fff;box-shadow:0 1px 4px #0b1c3666
+ --o-nen:radial-gradient(circle at 50% 44%,#a9daf3 0,#74b7e0 58%,#4590c6 100%);
+ border:2px solid #dcf1fc;border-radius:11px;background:var(--o-nen);color:#fff;box-shadow:0 1px 4px #0b1c3666
 }
 #locker .lk-o .wd-art{position:absolute;inset:0;width:auto;max-width:none;aspect-ratio:auto;border-radius:0;background:none}
-#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;filter:drop-shadow(0 0 1.5px #ffffff99) drop-shadow(0 1.5px 1.5px #0b1c3673)}
+#locker .lk-o .wd-art.hinh :is(img,svg){position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain;filter:drop-shadow(0 1.5px 1.5px #0b1c3673)}
 #locker .lk-o .ten{position:absolute;left:0;right:0;bottom:0;padding:0 0 3px;font:700 11px/1.2 "Be Vietnam Pro",sans-serif;letter-spacing:-.2px;text-align:center;white-space:nowrap}
 /* Ô trống nền đặc, viền dày bằng ô có đồ: cùng màu, cùng chỗ chữ ở cả ba thẻ dù sau lưng là trời hay cỏ (Trung 24/12). */
-#locker.sp-sub .lk-hero .lk-o button.trong{border:2px dashed #7f9cc4;background:#17304f;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+#locker.sp-sub .lk-hero .lk-o button.trong{border:2px dashed #7f9cc4;background:#17304f;color:#fff}
 #locker .lk-o .trong .ten{background:none}
 #locker .lk-o .cong{background:linear-gradient(#dbe8fa,#dbe8fa) 50% calc(50% - 7px)/16px 2px no-repeat,linear-gradient(#dbe8fa,#dbe8fa) 50% calc(50% - 7px)/2px 16px no-repeat}
 #locker.sp-sub .lk-hero .lk-o button.chon{border-color:var(--nut-chanh);box-shadow:0 0 0 1.5px var(--nut-chanh)}
