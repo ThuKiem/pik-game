@@ -35,7 +35,7 @@ def trai(d):
 
 
 # Cổ và nách áo: độ mịn của đường mép (theo chiều cao người) và phần vải kéo thêm lên cho trùm gờ cổ có sẵn trong lưới. Áo polo có cổ bẻ dựng rời khỏi da nên giữ mép theo lưới.
-MIN_MEP = {'moon': (.036, .000), 'truu': (.024, .002), 'lyn': (.024, .002), 'su': (.024, .002), 'ian': (.020, .001), 'minh': (.026, .006), 'lan': (.028, .005)}
+MIN_MEP = {'moon': (.036, .000), 'truu': (.024, .002), 'lyn': (.024, .002), 'su': (.024, .002), 'ian': (.030, .002), 'minh': (.026, .006), 'lan': (.028, .005)}
 XA, BUOC = .030, .007   # tầm đo khoảng cách tới mép, co ô lưới
 
 
