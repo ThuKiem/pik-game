@@ -13,3 +13,7 @@ Trung yêu cầu vẽ lại hết các bộ trước đây vẽ phẳng, nhìn t
 Bộ mới có hai bản thì thêm hai ảnh vào `mon/` và thêm mã vào `haiHinh`. Nhân vật nữ mới thì thêm vào `nhanVatNu`. `src/hinh-nam-nu.test.mjs` báo nếu thiếu tệp.
 
 Không ghi đè `mau/world-tour/ao-*.webp` và `mau/theo-mua/vai`: đó là ảnh nhìn thẳng để dựng đồ trên người và trong trận.
+
+## Tám bộ thêm (25/12/2026, tờ 6 và 7)
+
+Giáng Sinh, Năm Mới, Cổ điển, Neon, Đèn lồng, Cipu, Retro 80, Nhiệt đới: trước đây một hình áo, váy kèm vợt cho mọi nhân vật. Ảnh nằm ở `mon/`, **chờ Trung duyệt**, chưa vào `site/`. Duyệt xong thì thêm tám mã vào `haiHinh` (`site/shop-art.mjs`), bỏ phần cắt cũ của sáu bộ Cửa hàng trong `dung-hinh-o.py`, dựng lại hình và `tai-nguyen.json`.
