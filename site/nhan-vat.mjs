@@ -20,8 +20,8 @@ export const TRAIT={
  // Minh, Lan (Trung duyệt 21/12): chỉ số chốt sau mô phỏng scripts/mo-phong-nhan-vat.mjs (Khó, đấu hai chiều với 6 nhân vật cũ): Minh 51% điểm, Lan 50%
  minh:{reach:1.07,speed:1.0,power:1.0,win:1.15,bar:[80,60,64],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi: cú chặn gần lưới đẩy bóng sâu cuối sân.',note:'Phòng thủ chắc, chặn lưới vững'},
  lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi: Volley sát lưới cắm góc, không kịp thì chéo sân.',note:'Khéo léo, đánh góc từ lưới'},
- // Camille (Trung chốt 25/12/2026: thay Mr.Pick trong danh sách chọn): chỉ số cân lại cho ngang tám người kia, số đo ở docs/nhan-vat-an.md. Dùng chung chiêu Net Dink với Su.
- camille:{reach:1.07,speed:1.02,power:1.0,win:1.25,bar:[80,66,64],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi: cú Dink sát lưới, nảy thấp, đôi khi không đỡ nổi.',note:'Bỏ nhỏ, đánh góc rất hiểm'}};
+ // Camille (Trung chốt 25/12/2026: thay Mr.Pick trong danh sách chọn): chỉ số đã hạ cho gần ngang tám người kia, số đo ở docs/nhan-vat-an.md. Dùng chung chiêu Net Dink với Su.
+ camille:{reach:1.03,speed:1.0,power:.98,win:1.15,bar:[72,62,60],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi: cú Dink sát lưới, nảy thấp, đôi khi không đỡ nổi.',note:'Bỏ nhỏ, đánh góc rất hiểm'}};
 
 // Chín người ai cũng chọn được. Mọi máy cùng một danh sách này, kể cả máy còn giữ Mr.Pick.
 export const NV=Object.keys(CH);

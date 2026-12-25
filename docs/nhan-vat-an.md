@@ -64,6 +64,18 @@ Chỉ số đặt cao hơn chín người, trừ Mr.Pick giữ chỉ số cũ (b
 - Tăng tầm với, tốc độ, lực thêm một nấc cho ba người này không làm kết quả đổi: máy mất điểm chủ yếu do tỉ lệ lỗi của mức độ khó (`AIMISS`), không do chỉ số.
 - Muốn họ mạnh rõ hơn thì phải cho máy ít lỗi hơn khi đóng nhân vật ẩn. Việc đó thuộc phần độ khó máy, để lúc ra mắt.
 
+### Cân lại Camille khi cho chọn (26/12/2026)
+
+Mức Khó, luật Nhanh, trận đơn, đấu hai chiều với tám người kia, cùng hạt giống 9100:
+
+| Tầm với / tốc độ / lực / Chuẩn | Tỉ lệ ăn điểm | Trận thắng |
+|---|---|---|
+| 1,10 / 1,05 / 1,02 / 1,30 (chỉ số lúc còn ẩn) | 53,5% ± 2,4 | 53/96 |
+| 1,07 / 1,02 / 1,00 / 1,25 | 53,4% ± 2,6 | 46/84 |
+| **1,03 / 1,00 / 0,98 / 1,15, dùng trong game** | 51,5% ± 2,5 | 53/94 |
+
+Tỉ lệ ăn điểm nằm trong mục tiêu 48–52%. Số trận thắng (56%, sai số khoảng ±10) chưa đủ để kết luận, chưa đo trận đôi, nên đo thêm khi có dịp.
+
 ## Khi ra mắt một người
 
 1. Chuyển tệp từ `site/an/` ra thư mục chung, bỏ cờ `an`, chuyển dòng trong `CH`, `TRAIT` lên bảng chính.
