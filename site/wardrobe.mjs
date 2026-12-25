@@ -4,12 +4,12 @@ import {seasonCatalog, seasonGifts} from './do-mua.mjs';
 import {tourWear, laVoDich} from './do-tour.mjs';
 
 // Áo và vợt World Tour (do-tour.mjs) không nằm trong kho máy chủ: quyền dùng do phần thưởng World Tour giữ (tham số tour).
-// Món đeo ở thẻ Ngoại hình: danh mục, đồ theo mùa, vệt bóng và bóng tặng theo mùa. Vớ, băng tay tặng theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
+// Đồ ngoại hình: danh mục, đồ theo mùa, vệt bóng và bóng tặng theo mùa. Thẻ Trang phục bày quần áo, giày, mũ, hiệu ứng; vợt và bóng bày ở thẻ Vật phẩm. Vớ, băng tay tặng theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
 const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => ['Vệt bóng', 'Bóng'].includes(i.group)), ...tourWear], gifts = new Set(seasonGifts.map(i => i.id));
 export const outfits = all.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
 const storedSlots = [
-  ['bo', 'Bộ đồ'], ['vot', 'Vợt'], ['giay', 'Giày'], ['mu', 'Mũ'], ['dau', 'Đầu'], ['mat', 'Mắt'],
+  ['bo', 'Quần áo'], ['vot', 'Vợt'], ['giay', 'Giày'], ['mu', 'Mũ'], ['dau', 'Đầu'], ['mat', 'Mắt'],
   ['vet', 'Vệt bóng'], ['cham', 'Chạm bóng'], ['mung', 'Ăn mừng'], ['giao', 'Giao bóng'],
   ['tay','Băng tay'], ['can','Quấn cán'], ['tui','Túi'], ['bong','Bóng'],
   ['intro', 'Ra sân'], ['sticker', 'Sticker'],
