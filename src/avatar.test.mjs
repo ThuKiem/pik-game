@@ -104,3 +104,9 @@ test('Màn kết quả lấy đúng bên, giữ ảnh nhân vật ở giải nh�
   state.play=state.on=false
  }
 })
+test('Hình hoàn chỉnh cắt sát để đầu to ngang ảnh nhân vật, nền phủ kín khung',()=>{
+ const svg=decodeURIComponent(A.image(A.encode(A.initial))),[x,y,w,h]=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number)
+ assert.equal(w,h);assert.ok(w>=390&&w<=430)
+ assert.ok(x>=0&&y>=0&&x+w<=512&&y+h<=512)
+ assert.ok(svg.includes('translate('+x+' '+y+') scale('+w/512+')'))
+})
