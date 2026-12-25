@@ -32,4 +32,5 @@ gradlew text eol=lf
 *.vrm binary
 *.woff2 binary
 *.mp3 binary
+*.bin binary
 *.jar binary
