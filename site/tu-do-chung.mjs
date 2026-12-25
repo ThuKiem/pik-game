@@ -16,7 +16,7 @@ export const iconBtn = (icon, text, f, onclick, cls) => { const b = btn('', oncl
 export const mainBtn = (text, label, f, onclick) => { const b = btn(text, onclick, 'wd-rent'); b.dataset.f = f; b.setAttribute('aria-label', label); return b; };
 
 // Thanh dưới nhân vật: một câu nói đang mặc, đang xem gì, và việc làm được ngay. say = { ten, gia, loi } hoặc chuỗi.
-// Hai lựa chọn ngoài sảnh dùng chung dòng trạng thái.
+// Hiện mũ, Hiện kính: chỉ ô tích và chữ, không khung nút (Trung 25/12/2026). Câu trạng thái không vẽ ra, chỉ để trình đọc màn hình báo khi mặc, tháo.
 export function fillBar(bar, say, ...buttons) {
   if (say.tich) {
     const group = mk('div', 'wd-sanh'), status = mk('small', '', say.phu);
@@ -99,7 +99,8 @@ export function fillSlots(hero, list) {
     const b = btn('', bam, [o.art ? '' : 'trong', o.xem && 'trying', o.chon && 'chon'].filter(Boolean).join(' '));
     b.dataset.f = 'o-' + o.f; b.title = o.mon ? o.ten + ': ' + o.mon : o.ten; b.setAttribute('aria-label', o.ten + ': ' + (o.mon || 'chưa chọn') + (o.thao ? ', kích đúp để tháo' : ''));
     if (o.thao) { b.title += ' (kích đúp để tháo)'; b.onkeydown = e => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); o.thao(); } }; }
-    b.append(o.art || mk('span', 'wd-art cong'), mk('span', 'ten', o.ten)); return b;
+    // Ô trống mới có dấu cộng và chữ. Đang mang thì món đồ chiếm trọn ô, mọi ô chung một màu nền (Trung 25/12/2026).
+    b.append(...o.art ? [o.art] : [mk('span', 'wd-art cong'), mk('span', 'ten', o.ten)]); return b;
   };
   const giu = hero.contains(document.activeElement) && document.activeElement.dataset.f;
   [...cot].forEach((c, i) => c.replaceChildren(...list.slice(i * 4, i * 4 + 4).map(nut)));
