@@ -5764,7 +5764,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .gn-ed button{min-height:38px;font-size:13px;padding:4px 10px;border-radius:10px}
 .gn-my{background:#fff7d6;border:3px solid var(--ink);border-radius:18px;padding:12px;box-shadow:0 0 0 4px var(--y)}
 .gn-my .h{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
-.gn-my .gvs{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.gn-my .gvs img{width:52px;height:52px;border-radius:12px;border:2px solid var(--ink);object-fit:cover;object-position:50% 8%}
+.gn-my .gvs{display:flex;align-items:center;gap:10px;margin:6px 0 10px}.gn-my .gvs img{flex:none;width:52px;height:52px;border-radius:12px;border:2px solid var(--ink);object-fit:cover;object-position:50% 8%}
 .gn-my .gvs b{font:800 20px/1.1 "Baloo 2"}.gn-my .gn-st{font-size:13px;font-weight:700;color:var(--mut)}.gn-my .gn-st.on{color:#15803d}.gn-my .gn-st.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:5px}
 .gn-my .cta{height:54px;font-size:20px;width:100%}
 .gn-my .gn-lai{width:100%;min-height:44px;margin-top:8px;font-size:15px}.gn-ed .gn-ly{width:100%;font:700 15px "Be Vietnam Pro";text-align:left;height:44px}
@@ -5902,8 +5902,8 @@ function gnChoXacNhan(T,m,me){
   :laT?`Bạn đã đề nghị đánh lại, chờ ${ten} đồng ý. ${ten} báo bạn ${ts(ho)}.`:`Hai máy báo khác nhau: máy bạn ${ts(toi)}, máy ${ten} ${ts(ho)}.`;
  const box=gnAdd(`<div class="gn-my"><div class="h">Chờ xác nhận kết quả · ${gnEsc(m.stage)}</div><div class="gvs"><img src="${gnAv(gnP(T,kia),me)}" alt=""><div><b>Bạn đấu ${ten}</b><div class="gn-st">${noi}${m.cho==='lech'&&m.a!==0&&m.b!==0?' Chưa thống nhất được thì nhờ chủ giải phân xử.':''}</div></div></div></div>`);
  const nut=(h,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.innerHTML=h;b.onclick=async()=>{if(GRP.busy)return;GRP.busy=true;b.disabled=true;try{await fn();GRP.busy=false;renderGn()}catch(e){gnErr(e)}};box.append(b)};
- if(ho&&!laH)nut(`Đúng, xác nhận ${ts(ho)}`,'cta',()=>gnReport(T,m,ho.sa,ho.sb,'play'));
- if(!laT)nut(laH?'Đồng ý đánh lại':'Không đúng, đề nghị đánh lại',laH?'cta':'gn-lai',()=>gnGoi('gt_lai',T,m))}
+ if(ho&&!laH)nut(toi&&!laT?`Nhận tỷ số ${ts(ho)} của ${ten}`:`Đúng, xác nhận ${ts(ho)}`,'cta',()=>gnReport(T,m,ho.sa,ho.sb,'play'));
+ if(!laT)nut(laH?'Đồng ý đánh lại':ho&&!toi?'Không đúng, đề nghị đánh lại':'Đề nghị đánh lại',laH?'cta':'gn-lai',()=>gnGoi('gt_lai',T,m))}
 function gnMatchRow(T,m,me){
  const nm=s=>s==null?'Chưa rõ':gnEsc(gnP(T,s).name),im=s=>s==null?'<img alt="" style="background:#dbe3f0">':`<img src="${gnAv(gnP(T,s),me)}" alt="">`;
  const r=m.res,wa=r&&r.sa>r.sb,wb=r&&r.sb>r.sa;
