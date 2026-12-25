@@ -1,6 +1,8 @@
 // PIK! Giải đấu 2.0 · Đợt 3 (Thiết kế 04): lớp dựng giao diện thuần cho Giải nhóm (#gn) và Cúp cá nhân (#tour).
 // Không chạm DOM toàn cục hay Three.js; có thể kiểm thử trực tiếp bằng Node.
 
+import { nha } from '../nhan-vat.mjs';
+
 export const GD_IC = {
   lui: 'M15 5l-7 7 7 7',
   toi: 'M9 5l7 7-7 7',
@@ -23,7 +25,7 @@ export const GD_IC = {
   nay: 'M7 4l12 8-12 8z',
 };
 
-// Số đo cân hình 9 nhân vật (từ Thiết kế 04 + đo bổ sung cho Mr. Pick: 565x1200, trục thân 308, mặt 150/20/250).
+// Số đo cân hình từng nhân vật (từ Thiết kế 04, đo bổ sung cho Mr.Pick và Camille): cỡ tranh, đỉnh đầu, gót, trục thân; mặt trên ảnh đại diện.
 export const HINH = {
   moon: { than: [570, 1200, 5, 1194, 366], mat: [160, 8, 240] },
   lan: { than: [563, 1280, 13, 1266, 375], mat: [161, 18, 262] },
@@ -34,6 +36,7 @@ export const HINH = {
   kens: { than: [533, 1200, 4, 1195, 349], mat: [150, 2, 240] },
   truu: { than: [546, 1200, 5, 1194, 357], mat: [150, 2, 240] },
   mrpick: { than: [565, 1200, 10, 1192, 308], mat: [150, 20, 250] },
+  camille: { than: [687, 1800, 5, 1795, 452], mat: [150, 14, 246] },
 };
 
 export const GD_GOI = ['Cúp cuối tuần', 'Kèo tối thứ Sáu', 'Giải sân Công viên', 'Ai trùm hôm nay'];
@@ -80,7 +83,7 @@ export function gdToanHtml(chKey, lat = false) {
   const [w, h, dinh, got, truc] = HINH[k].than;
   const co = HINH[k].co || 1;
   const f = x => +x.toFixed(4);
-  return `<img class="${lat ? 'lat' : ''}" src="full/${k}.webp" alt="" data-nv="${k}" style="--co:${co};--cao-hinh:${f(co * h / (got - dinh))};--truc:${f(truc / w * 100)}%;--dinh:${f(dinh / h * 100)}%">`;
+  return `<img class="${lat ? 'lat' : ''}" src="${nha(k)}full/${k}.webp" alt="" data-nv="${k}" style="--co:${co};--cao-hinh:${f(co * h / (got - dinh))};--truc:${f(truc / w * 100)}%;--dinh:${f(dinh / h * 100)}%">`;
 }
 
 export function gdAvHtml(chKey, customSrc = '') {
@@ -93,7 +96,7 @@ export function gdAvHtml(chKey, customSrc = '') {
   const z = Math.min(1.24, Math.max(0.88 / (b - d), 0.5 / (1 - q)));
   const kep = (x, lo) => Math.min(0, Math.max(lo, x));
   const f = x => (x * 100).toFixed(1) + '%';
-  return `<span class="gd-av"><img src="av/${k}.png" alt="" style="width:${f(z)};height:${f(z)};left:${f(kep(0.5 - t * z, 1 - z))};top:${f(kep(0.03 - d * z, 1 - z))}"></span>`;
+  return `<span class="gd-av"><img src="${nha(k)}av/${k}.png" alt="" style="width:${f(z)};height:${f(z)};left:${f(kep(0.5 - t * z, 1 - z))};top:${f(kep(0.03 - d * z, 1 - z))}"></span>`;
 }
 
 // ---------- mảnh HTML dùng chung ----------

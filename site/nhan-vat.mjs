@@ -8,7 +8,7 @@ export const CH={moon:{name:'Moon',age:'22 tuổi',h:1.62,file:'moon.glb'},
  kens:{name:'Hưng',age:'17 tuổi',h:1.70,file:'kens.glb'},
  minh:{name:'Minh',age:'34 tuổi',h:1.72,file:'minh.glb'},
  lan:{name:'Lan',age:'35 tuổi',h:1.64,file:'lan.glb'},
- mrpick:{name:'Mr.Pick',age:'52 tuổi',h:1.71,file:'mrpick.glb'}};
+ camille:{name:'Camille',age:'45 tuổi',h:1.80,file:'camille.glb'}};
 // character traits (plan: reach, run speed, power, and one special shot each)
 export const TRAIT={
  truu:{reach:1.12,speed:1.0,power:1.12,win:1,bar:[90,60,90],sp:'thunder',spName:'Thunder Smash',spDesc:'Đầy Hứng khởi: cú Tấn công kế tiếp nhanh hơn 30%.',note:'Tay dài, đánh mạnh nhất'},
@@ -20,37 +20,71 @@ export const TRAIT={
  // Minh, Lan (Trung duyệt 21/12): chỉ số chốt sau mô phỏng scripts/mo-phong-nhan-vat.mjs (Khó, đấu hai chiều với 6 nhân vật cũ): Minh 51% điểm, Lan 50%
  minh:{reach:1.07,speed:1.0,power:1.0,win:1.15,bar:[80,60,64],sp:'ironwall',spName:'Iron Wall',spDesc:'Đầy Hứng khởi: cú chặn gần lưới đẩy bóng sâu cuối sân.',note:'Phòng thủ chắc, chặn lưới vững'},
  lan:{reach:1.03,speed:1.0,power:1.01,win:1.2,bar:[72,62,68],sp:'ernie',spName:'Ernie',spDesc:'Đầy Hứng khởi: Volley sát lưới cắm góc, không kịp thì chéo sân.',note:'Khéo léo, đánh góc từ lưới'},
- // Mr.Pick (mẫu 09, Trung duyệt): bộ E-20 của docs/mr-pick.md, đo lại bằng mô hình thật (D-20 đo bằng bản sao Minh thì hơi yếu). Soft Reset: đỡ Drive, Smash hoặc Speed Up bằng Dink, Drop thì bóng bay chậm hơn 20%, xoáy ngược, rơi êm vào bếp.
- mrpick:{reach:1.10,speed:1.02,power:1.01,win:1.40,bar:[86,65,68],sp:'softreset',spName:'Soft Reset',spDesc:'Đầy Hứng khởi: đỡ Drive, Smash thành Dink, Drop êm vào bếp.',note:'Điềm tĩnh, hóa giải bóng mạnh'}};
+ // Camille (Trung chốt 25/12/2026: thay Mr.Pick trong danh sách chọn): chỉ số cân lại cho ngang tám người kia, số đo ở docs/nhan-vat-an.md. Dùng chung chiêu Net Dink với Su.
+ camille:{reach:1.10,speed:1.05,power:1.02,win:1.3,bar:[86,70,68],sp:'lowdink',spName:'Net Dink',spDesc:'Đầy Hứng khởi: cú Dink sát lưới, nảy thấp, đôi khi không đỡ nổi.',note:'Bỏ nhỏ, đánh góc rất hiểm'}};
 
-// ---- Nhân vật ẩn (Trung duyệt 25/12/2026): chỉ gặp ở giải đấu, người chơi chưa chọn được. Để dành cho đợt ra mắt nhân vật mới.
+// Chín người ai cũng chọn được. Mọi máy cùng một danh sách này, kể cả máy còn giữ Mr.Pick.
+export const NV=Object.keys(CH);
+// Mr.Pick thôi nằm trong danh sách từ 26/12/2026. Người đang dùng thì giữ (giuCu). Dữ liệu cũ, giải đang dở, máy khác gửi tới vẫn có mã này.
+export const NV_CU=['mrpick'];
+// Danh sách lúc Mr.Pick còn trong đội: các giải World Tour lập trước ngày đó dựng lại đối thủ theo danh sách này.
+export const NV_TRUOC=['moon','truu','lyn','su','ian','kens','minh','lan','mrpick'];
+
+// ---- Nhân vật ẩn: chỉ gặp ở giải đấu, người chơi chưa chọn được. Để dành cho đợt ra mắt nhân vật mới.
 // Ghi vào CH và TRAIT ở dạng không liệt kê: Object.keys/entries(CH) vẫn là chín người, nên màn chọn, Cúp, Luyện tập, Giải nhóm,
-// đấu mạng, hạt giống các giải đang dở không đổi. CH[mã] và TRAIT[mã] vẫn đọc được để dựng trận.
-// Dữ liệu từ ngoài (đã lưu, đấu mạng) phải hỏi chonDuoc(mã), không hỏi CH[mã]. Tệp nằm riêng ở site/an/, không tải trước.
+// đấu mạng không đổi. CH[mã] và TRAIT[mã] vẫn đọc được để dựng trận.
+// Dữ liệu từ ngoài (đã lưu, đấu mạng) phải hỏi chonDuoc(mã), không hỏi CH[mã]. an:1 là tệp nằm riêng ở site/an/, không tải trước.
 // Chỉ số đặt cao hơn chín người; số đo và cân lại khi ra mắt: docs/nhan-vat-an.md.
-const themAn=(bang,them)=>{for(const k in them)Object.defineProperty(bang,k,{value:them[k],enumerable:false})};
-const camille={name:'Camille',age:'45 tuổi',h:1.80,an:1};
+const themAn=(bang,them)=>{for(const k in them)Object.defineProperty(bang,k,{value:them[k],enumerable:false,configurable:true})};
 themAn(CH,{
  serene:{name:'Serene',age:'28 tuổi',h:1.66,file:'an/serene.glb',an:1},
  ren:{name:'Ren',age:'20 tuổi',h:1.74,file:'an/ren.glb',an:1},
- camille:{...camille,file:'an/camille.glb'},
- 'camille-ck':{...camille,file:'an/camille-ck.glb'}, // cùng người, đầm mận chín cho chung kết
+ 'camille-ck':{...CH.camille,file:'an/camille-ck.glb',an:1}, // Camille mặc đầm mận chín: chỉ còn ở giải Paris vào từ trước 26/12/2026
  marcus:{name:'Marcus',age:'31 tuổi',h:1.94,file:'an/marcus.glb',an:1},
- luiza:{name:'Luiza',age:'24 tuổi',h:1.78,file:'an/luiza.glb',an:1}});
+ luiza:{name:'Luiza',age:'24 tuổi',h:1.78,file:'an/luiza.glb',an:1},
+ mrpick:{name:'Mr.Pick',age:'52 tuổi',h:1.71,file:'an/mrpick.glb',an:1}});
+themAn(TRAIT,{
+ // Mr.Pick (mẫu 09, Trung duyệt): bộ E-20 của docs/mr-pick.md, đo lại bằng mô hình thật (D-20 đo bằng bản sao Minh thì hơi yếu). Soft Reset: đỡ Drive, Smash hoặc Speed Up bằng Dink, Drop thì bóng bay chậm hơn 20%, xoáy ngược, rơi êm vào bếp.
+ mrpick:{reach:1.10,speed:1.02,power:1.01,win:1.40,bar:[86,65,68],sp:'softreset',spName:'Soft Reset',spDesc:'Đầy Hứng khởi: đỡ Drive, Smash thành Dink, Drop êm vào bếp.',note:'Điềm tĩnh, hóa giải bóng mạnh'}});
 const chieu=k=>({sp:TRAIT[k].sp,spName:TRAIT[k].spName,spDesc:TRAIT[k].spDesc}); // bản đầu dùng lại chiêu có sẵn
-const camilleT={reach:1.10,speed:1.05,power:1.02,win:1.3,bar:[86,70,68],...chieu('su'),note:'Bỏ nhỏ, đánh góc rất hiểm'};
 themAn(TRAIT,{
  serene:{reach:1.06,speed:1.08,power:1.02,win:1.25,vreflex:.78,bar:[80,82,68],...chieu('lyn'),note:'Bắt vô lê, chặn lưới rất nhanh'},
  ren:{reach:1.13,speed:1.13,power:1.04,win:1.5,bar:[82,86,64],...chieu('mrpick'),note:'Bền bỉ, gần như không tự hỏng'},
- camille:camilleT,'camille-ck':camilleT,
+ 'camille-ck':TRAIT.camille,
  marcus:{reach:1.17,speed:1.04,power:1.15,win:1.25,bar:[94,62,94],...chieu('truu'),note:'Giao mạnh, đập uy lực'},
  luiza:{reach:1.11,speed:1.16,power:1.08,win:1.35,bar:[80,92,75],...chieu('ian'),note:'Chạy rất nhanh, phản công gắt'}});
-export const chonDuoc=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
-// nha: chặng World Tour là sân nhà. Không có nha: khách mời lưu động (Luiza, hiếm nhất). ck: mã mặc ở trận chung kết.
+/** Mã hợp lệ cho người chơi thật: dữ liệu đã lưu, máy khác gửi tới. Mr.Pick vẫn hợp lệ vì có người còn giữ. */
+export const chonDuoc=k=>coTrongDs(k)||NV_CU.includes(k);
+/** Có trong danh sách chọn trên máy này không: chín người, thêm Mr.Pick với người còn giữ. */
+export const coTrongDs=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
+/** Thư mục tệp của một nhân vật: 'an/' hoặc ''. */
+export const nha=k=>typeof k==='string'&&Object.hasOwn(CH,k)&&CH[k].an?'an/':'';
+// nha: chặng World Tour là sân nhà. Không có nha: khách mời lưu động. ck: mã mặc ở trận chung kết.
 export const AN={
  serene:{nha:'singapore-open',que:'Singapore'},ren:{nha:'tokyo-masters',que:'Tokyo'},
- camille:{nha:'paris-invitational',que:'Paris',ck:'camille-ck'},marcus:{nha:'world-finals',que:'New York'},luiza:{que:'Rio de Janeiro'}};
-// Cúp mức Khó: 10% mỗi giải mới, một người, ở Bán kết (chặng 4) hoặc Chung kết (chặng 5). Luiza hiếm nhất, bằng nửa mỗi người kia.
+ luiza:{nha:'paris-invitational',que:'Paris'},marcus:{nha:'world-finals',que:'New York'},mrpick:{que:'Việt Nam'}};
+// Giải Paris vào từ trước 26/12/2026 có thể đã chốt Camille là chủ nhà: vẫn đọc được, không bốc mới.
+Object.defineProperty(AN,'camille',{value:{nha:'paris-invitational',que:'Paris',ck:'camille-ck'},enumerable:false});
+/** Người đang dùng Mr.Pick giữ lại: hiện trong danh sách chọn như trước và thôi là khách bất ngờ. Gọi lúc mở trang, trước khi đọc nhân vật đã lưu. */
+export function giuCu(k){
+ if(!NV_CU.includes(k))return false;
+ for(const bang of[CH,TRAIT])Object.defineProperty(bang,k,{value:bang[k],enumerable:true,configurable:true});
+ Object.defineProperty(AN,k,{value:AN[k],enumerable:false,configurable:true});
+ return true;
+}
+/** Ai còn giữ Mr.Pick: đang chọn, đã được giữ từ trước, hoặc sổ sự nghiệp / World Tour trên máy này có trận đánh bằng Mr.Pick. */
+export function dangGiu(prefs,store){
+ return NV_CU.filter(k=>{
+  if(prefs?.me===k||Array.isArray(prefs?.giu)&&prefs.giu.includes(k))return true;
+  try{for(let i=0;i<store.length;i++){
+   const ma=store.key(i);
+   if(/^pik_sn_v1:/.test(ma)){const s=JSON.parse(store.getItem(ma));if(s?.mo?.['choi-'+k]||Object.values(s?.may||{}).some(m=>m?.[k]>0))return true}
+   else if(/^pik_wt_v1:/.test(ma)){const s=JSON.parse(store.getItem(ma));if(s?.mas?.[k]?.m>0||Object.values(s?.run||{}).some(r=>r?.char===k))return true}
+  }}catch{}
+  return false;
+ });
+}
+// Cúp mức Khó: 10% mỗi giải mới, một người, ở Bán kết (chặng 4) hoặc Chung kết (chặng 5). Khách lưu động (Mr.Pick) hiếm nhất, bằng nửa mỗi người kia.
 export const AN_CUP={tiLe:.10,vong:[4,5]};
 export function anChoCup(lvl,random=Math.random){
  if(lvl!=='hard'||random()>=AN_CUP.tiLe)return null;

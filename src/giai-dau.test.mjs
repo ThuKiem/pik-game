@@ -48,7 +48,7 @@ function taoGame() {
   vm.createContext(ctx);
   vm.runInContext(`
 var pick={me:'moon',ai:'binh',mate:'lynh',ai2:'kai'},diff='easy',rules='fast',prefs={court:'beach',dbl:false};
-var CH={moon:{name:'Moon'},lynh:{name:'Lynh'},binh:{name:'Bình'},kai:{name:'Kai'},su:{name:'Su'},minh:{name:'Minh'},lan:{name:'Lan'},mrpick:{name:'Mr. Pick'}},chonDuoc=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
+var CH={moon:{name:'Moon'},lynh:{name:'Lynh'},binh:{name:'Bình'},kai:{name:'Kai'},su:{name:'Su'},minh:{name:'Minh'},lan:{name:'Lan'},mrpick:{name:'Mr. Pick'}},NV=Object.keys(CH),chonDuoc=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
 var DIFF={easy:{name:'Dễ'},mid:{name:'Vừa'},hard:{name:'Khó'}},RULES={std:{name:'Chuẩn'},fast:{name:'Nhanh'}};
 var COURTS_INFO={park:{name:'Công viên'},ciputra:{name:'Cipu'},lantern:{name:'Phố đèn lồng'},hall:{name:'Nhà thi đấu'},beach:{name:'Bãi biển'}};
 var drill=null,autoP=false,duoActive=false,dbl=false,score=[0,0],TARGET=11,state='menu',san='';
@@ -501,7 +501,7 @@ test('GD3-2 luật Nhanh 11 (cfg.rules=fast) áp dụng đúng vào trận giả
 test('GD3-3 giao diện Thiết kế 04 (site/tour/giai-dau-ui.mjs): đủ 9 nhân vật gồm Mr. Pick và các màn chính', async () => {
   const ui = await import(pathToFileURL(path.join(path.dirname(TEP), 'tour/giai-dau-ui.mjs')));
   // Đủ 9 nhân vật kể cả Mr. Pick
-  for (const ch of ['moon', 'lan', 'su', 'minh', 'ian', 'lyn', 'kens', 'truu', 'mrpick']) {
+  for (const ch of ['moon', 'lan', 'su', 'minh', 'ian', 'lyn', 'kens', 'truu', 'camille', 'mrpick']) {
     assert.ok(ui.HINH[ch], 'thiếu số đo HINH cho ' + ch);
     assert.match(ui.gdToanHtml(ch), new RegExp(`full/${ch}\\.webp`));
     assert.match(ui.gdAvHtml(ch), new RegExp(`av/${ch}\\.png`));

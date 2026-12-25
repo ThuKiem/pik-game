@@ -9,7 +9,7 @@ import { slotOf } from '../site/wardrobe.mjs';
 import { lookStats } from '../site/chi-so-do.mjs';
 import { createShopClient, formatShopError } from '../site/shop-api.mjs';
 
-const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
+const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'camille'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
 
 test('Món theo mùa không trùng mã cũ, không vào ưu đãi ngày, giá cao hơn món thường 50%', () => {
   const cu = new Set([...catalog, ...gearCatalog].map(i => i.id));

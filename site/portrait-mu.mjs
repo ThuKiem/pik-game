@@ -1,5 +1,7 @@
 // Mũ trên tranh nhân vật. Mỗi người có một ảnh gốc đội mũ kiểu riêng (Hân là hai nơ ở bím tóc, Lynh là băng trán nằm trong tóc, Camille là chiếc nơ trên cổ), vải trơn (full/mu/<mã>.webp, dựng bằng scripts/tu-do/dung-mu.py).
 // Món mũ đang trang bị quyết định màu vải, màu viền và hình trên mũ, nên mẫu mũ mới chỉ cần thêm một dòng ở MU và một hình items/mu/<mã>.webp.
+import { nha } from './nhan-vat.mjs';
+
 export const MU = {
   'mu-vo-dich': { vai: '#2d3950', vien: '#f1ece2' },
   'mu-muc': { vai: '#f6f3ea', vien: '#3a3a3c' }, // bộ dự phòng
@@ -41,7 +43,7 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 export const maMu = (id, key) => id === 'mu-basic' ? 'mu-basic-' + key : id;
 export const coMu = id => Object.hasOwn(MU, id || '');
 // Tranh của nhân vật ẩn nằm riêng ở an/ để không vào danh sách tải trước (docs/nhan-vat-an.md).
-export const thuMuc = key => key === 'camille' ? 'an/full/' : 'full/';
+export const thuMuc = key => nha(key) + 'full/';
 export const anhMu = (id, key) => [thuMuc(key) + 'mu/' + key + '.webp', thuMuc(key) + 'mu/' + key + '-m.png', hinhMu(id)];
 /** Nhuộm mảnh mũ trơn theo món: trả về khung vẽ đã nhuộm và khung chỉ có vùng vải (để cắt hình). mat: mặt nạ (đỏ vải, lục viền). */
 export function nhuomVai(goc, mat, id) {

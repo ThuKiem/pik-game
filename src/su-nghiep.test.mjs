@@ -374,3 +374,19 @@ test('Nhà vô địch · cần Singapore và Tokyo, không cần Paris',()=>{
  const p=lap(ev([...vn,'singapore-open','tokyo-masters'])).api.docLai()
  assert.equal(p.bac,6);assert.equal(p.quocTe,2)
 })
+
+test('Camille vào chỗ Mr.Pick: bộ Đội hình đã đủ thì vẫn đủ, thẻ và số trận Mr.Pick còn nguyên',async()=>{
+ const {bo,gop,tienDo,tongBo,oCua,coO,boCua}=await import('../site/su-nghiep.mjs'),{tapHop,oTheoMa}=await import('../site/bo-suu-tap.mjs'),{NV_TRUOC}=await import('../site/nhan-vat.mjs')
+ const cu=NV_TRUOC.flatMap(k=>[5,15,50].map(n=>k+'-'+n)),mo=Object.fromEntries(cu.map((id,i)=>[id,i+1])),old={v:1,may:{a:{mrpick:60,'ban-mrpick':12}},mo:{...mo,'choi-mrpick':3},ngay:{},dai:0,bac:3,the:{kiem:'doiHinh',ghim:['mrpick-50'],luc:9}}
+ const s=gop(old);assert.equal(s.mo['mrpick-50'],mo['mrpick-50']);assert.equal(s.may.a.mrpick,60);assert.equal(s.may.a['ban-mrpick'],12);assert.deepEqual(s.the.ghim,['mrpick-50'])
+ const p=tienDo(s,{},1000);assert.equal(p.tienTrinh.mrpick,60);assert.equal(p.tienTrinh.camille,0);assert.ok(p.kiemMo.includes('doiHinh'));assert.deepEqual([p.the,p.theBac,p.theVang],[9,9,9]);assert.deepEqual(p.tv,{kiem:'doiHinh',ghim:['mrpick-50']})
+ assert.deepEqual(tongBo(p.mo,['doiHinh']),{co:27,tong:27});assert.ok(!p.mo['camille-5'])
+ const san=Object.fromEntries(bo.dauSan.map(x=>[x.slice(4),{name:'S'}])),b=tapHop(p,san).nhom.find(x=>x.k==='doiHinh')
+ assert.equal(b.ds.length,27);assert.ok(b.du);assert.ok(b.ds.every(x=>x.co));assert.equal(b.ds.find(x=>x.id==='mrpick-15').anh,'an/av/mrpick.png')
+ // thắng bằng Camille: có thẻ Camille, thẻ Mr.Pick vẫn hiện thêm, tổng không đổi
+ const q=tienDo(gop({...old,may:{a:{mrpick:60,camille:6}}}),{},2000);assert.ok(q.mo['camille-5']&&!q.mo['camille-15'])
+ const c=tapHop(q,san).nhom.find(x=>x.k==='doiHinh');assert.deepEqual([c.ds.length,c.co,c.tong],[28,27,27]);assert.deepEqual(oCua(q.mo,'doiHinh').slice(-4),['camille-5','mrpick-15','mrpick-50','mrpick-5'])
+ assert.equal(oTheoMa('mrpick-5',san).ten,'Mr.Pick · 5 trận');assert.equal(oTheoMa('camille-5',san).ten,'Camille · 5 trận');assert.equal(boCua('mrpick-5'),'doiHinh');assert.equal(oTheoMa('mrpick-6',san),null)
+ // người mới không thấy Mr.Pick
+ const m=tapHop(tienDo(gop({v:1}),{},1),san).nhom.find(x=>x.k==='doiHinh');assert.equal(m.ds.length,27);assert.ok(m.ds.every(x=>!x.co&&!x.id.startsWith('mrpick')));assert.ok(!coO({},'camille-5'))
+})

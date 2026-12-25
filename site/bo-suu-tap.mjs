@@ -1,5 +1,5 @@
-import {bo,tongBo} from './su-nghiep.mjs'
-import {CH} from './nhan-vat.mjs'
+import {bo,tongBo,oCua,boCua} from './su-nghiep.mjs'
+import {CH,nha} from './nhan-vat.mjs'
 import {KHOA} from './hoc-vien.mjs'
 import {SEASON} from './world-tour.mjs'
 import {CATALOG} from './world-tour-rewards.mjs'
@@ -83,7 +83,7 @@ function noiDung(k,id,i,courts){
  }
  if(k==='doiHinh'){
   const [key,n]=id.split('-'),ten=CH[key].name
-  return {key,n:+n,ten,dk:'Thắng '+n+' trận với '+ten,anh:'av/'+key+'.png'}
+  return {key,n:+n,ten,dk:'Thắng '+n+' trận với '+ten,anh:nha(key)+'av/'+key+'.png'}
  }
  if(k==='kyNang'){
   const khoa=KHOA[id.slice(5)]
@@ -96,7 +96,7 @@ function noiDung(k,id,i,courts){
 export function tapHop(p,courts,keys=Object.keys(danhMuc)){
  const nhom=keys.map(k=>{
   const [ten,file,hieu,dk]=danhMuc[k]
-  const ds=bo[k].map((id,i)=>{
+  const ds=oCua(p.mo,k).map((id,i)=>{
    const co=!!p.mo[id],a=noiDung(k,id,i,courts)
    if(!co&&a.goi){
     const hai=k==='gioiOi'
@@ -113,7 +113,7 @@ export function tapHop(p,courts,keys=Object.keys(danhMuc)){
 
 // Một ô theo mã, dùng cho món ghim. Mã nhận từ máy khác phải qua đây, không có thì bỏ.
 export function oTheoMa(id,courts){
- const k=Object.keys(danhMuc).find(k=>bo[k].includes(id))
+ const k=boCua(id)
  if(!k||sapCo[id])return null
  const a=noiDung(k,id,bo[k].indexOf(id),courts)
  const ten=k==='cup'?'Cúp '+a.ten:k==='doiHinh'?a.ten+' · '+a.n+' trận':k==='dauSan'?'Sân '+a.ten:a.ten
