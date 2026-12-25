@@ -1136,12 +1136,12 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb .serve-turn small::after{content:":"}
  #hud.sb .mid b{font:800 calc(30 * var(--unit))/1 "Be Vietnam Pro",sans-serif}
  #hud.sb .serve-turn b::before{width:calc(24 * var(--unit));height:calc(24 * var(--unit))}
- /* Thanh Hứng khởi vát chéo như cánh điểm phía trên (Trung 24/12): cùng góc 10 độ, cùng viền đội mình, góc bo nhỏ theo tỷ lệ, rộng đúng bằng cánh (cột 1 của lưới).
-    --lech kéo thanh theo cạnh vát, để hai mép nằm trên một đường thẳng với cánh. Thanh luôn kết thúc ở 26 * --unit. */
+ /* Thanh Hứng khởi vát chéo như cánh điểm phía trên (Trung 24/12): cùng góc 10 độ, cùng viền đội mình, góc bo nhỏ theo tỷ lệ, dài hơn nửa cánh cho gọn (Trung 25/12).
+    --lech kéo thanh theo cạnh vát, để mép trái nằm trên một đường thẳng với mép cánh. Thanh luôn kết thúc ở 26 * --unit. */
  #hud.sb #meter.meter{
   --cao:max(10px,calc(19 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
   --lech:calc((var(--canh) / 2 + 26 * var(--unit) - var(--cao) / 2) * -.1763);
-  grid-area:1/1/2/2;left:var(--lech);width:100%;box-sizing:border-box;
+  grid-area:1/1/2/2;left:var(--lech);width:56%;box-sizing:border-box;
   top:calc(100% + 26 * var(--unit) - var(--cao));height:var(--cao);
   padding:calc(2.6 * var(--unit)) calc(3 * var(--unit));transform:skewX(-10deg);
   border:max(1px,calc(1.8 * var(--unit))) solid var(--doi-ta);border-radius:calc(4 * var(--unit));
