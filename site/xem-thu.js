@@ -1,13 +1,14 @@
 // BẢN XEM THỬ, KHÔNG GỘP. Tài khoản giả có sẵn đồ, mọi lời gọi tới máy chủ thật đều trả lời giả ngay trong trang.
 (function () {
   if (/^(pik-game\.pages\.dev)$/.test(location.hostname)) return; // không bao giờ chạy ở địa chỉ thật
-  var UID = 'xem-thu', K = 'pik_xem_thu_2', TAM = ['cipu-open', 'park-series', 'lantern-masters', 'arena-finals'];
+  var UID = 'xem-thu', K = 'pik_xem_thu_3', TAM = ['cipu-open', 'park-series', 'lantern-masters', 'arena-finals'];
   if (!localStorage.getItem(K)) {
     localStorage.clear(); localStorage.setItem(K, '1');
     var ghi = function (k, v) { localStorage.setItem(k, JSON.stringify(v)); };
     ghi('pik3d', { name: 'Xem thử', assist: true, learned: true, me: 'truu', ai: 'minh', diff: 'mid', sanhDo: true });
     ghi('pik_acc', { at: 'thu:' + UID, rt: 'thu', exp: 4e9, uid: UID, email: 'xem@thu.pik', prov: 'email', meta: {} });
     ghi('pik_items', ['vot-vang', 'vot-ba-muoi-ngay', 'vot-trang-luoi', 'vot-thu-khoa', 'vot-phuong-hoang', 'vot-legend', 'kinh-song', 'kinh-sao', 'kinh-set', 'kinh-lua', 'kinh-basic']);
+    ghi('pik_equip', { mv: 1, vot: 'vot-go', bong: null, giay: null, kinh: 'kinh-lua', pk: [], outfits: { owner: UID, byCharacter: { truu: 'ao-legend', lyn: 'ao-phuong-hoang', moon: 'ao-song-kiem', lan: 'ao-phuong-hoang', minh: 'ao-song-kiem', su: 'ao-legend', ian: 'ao-phuong-hoang', kens: 'ao-song-kiem', mrpick: 'ao-legend' } }, muon: 'vot-vang', cosmetics: { owner: UID, v: 1, byCharacter: { truu: { vot: 'vot-legend' }, lyn: { vot: 'vot-phuong-hoang' }, moon: { vot: 'vot-trang-luoi' }, lan: { vot: 'vot-vang' }, minh: { vot: 'vot-ba-muoi-ngay' }, su: { vot: 'vot-thu-khoa' }, ian: { vot: 'vot-phuong-hoang' }, kens: { vot: 'vot-trang-luoi' }, mrpick: { vot: 'vot-vang' } } } });
     ghi('pik_wtr_v1:u:' + UID, { v: 1, season: 'mua-1', owned: window.PIK_XEM_QUA || {}, seen: [], eq: {}, applied: [], played: [], won: [], finals: [], champs: window.PIK_XEM_CHANG || TAM, pairs: {}, comebacks: ['a', 'b', 'c', 'd', 'e'] });
   }
   var that = window.fetch.bind(window), may = null;
