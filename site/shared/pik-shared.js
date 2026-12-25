@@ -159,6 +159,83 @@ function pickKind(intent, n, F, oz, h) {
   if (intent === "tan") return "drive";
   return oz < 4.5 ? "lob" : "short";
 }
+const { name: _v, ...KHO_CU } = AI_LEVELS.hard;
+const OFFLINE_LEVELS = Object.freeze({
+  easy: AI_LEVELS.easy,
+  mid: Object.freeze({ ...KHO_CU, name: "Vừa", err: 0, missEasy: 0.02, missForced: 0.3 }),
+  hard: Object.freeze({ ...AI_LEVELS.hard, err: 0, missEasy: 8e-3, missForced: 0.25 }),
+  pro: Object.freeze({ ...AI_LEVELS.pro, sp: 1.18, arm: 1.14, pw: 1.1, err: 0, missEasy: 5e-3, missForced: 0.245 })
+});
+function offlineLevels() {
+  const out = {};
+  for (const k of Object.keys(OFFLINE_LEVELS)) out[k] = { ...OFFLINE_LEVELS[k] };
+  return out;
+}
+const c01 = (x) => x > 0 ? x < 1 ? x : 1 : 0;
+function pressureOf(s) {
+  if (s.lunge) return 1;
+  const fast = c01((s.speed - 9) / 13), rush = c01((0.9 - s.time) / 0.6), run = c01((s.effort - 0.35) / 0.5);
+  const far = c01((s.stretch - 0.2) / 0.6), low = c01((0.5 - s.y) / 0.2);
+  return 1 - (1 - 0.55 * fast) * (1 - 0.4 * rush) * (1 - 0.65 * run) * (1 - 0.6 * far) * (1 - 0.2 * low);
+}
+function missChance(L, kind, pressure) {
+  const e = L.missEasy || 0, f = L.missForced || 0;
+  if (kind === "serve") return e * 0.5;
+  return e + (f - e) * Math.pow(c01(pressure), 1.5);
+}
+function missShape(kind, s, aim, rand) {
+  const soft = kind === "dink" || kind === "drop" || kind === "short";
+  const net = kind === "lob" ? 0 : 0.35 + 0.6 * c01((0.6 - s.y) / 0.3) + (soft ? 0.4 : 0);
+  const long = soft ? 0 : 0.3 + 0.5 * c01((s.speed - 9) / 13) + (kind === "lob" ? 0.5 : 0);
+  const wide = 0.1 + 0.5 * Math.min(1, Math.abs(aim));
+  const r = rand() * (net + long + wide);
+  return r < net ? "net" : r < net + long ? "long" : "wide";
+}
+function missBy(shape, rand) {
+  return shape === "net" ? PHYS.NETH - PHYS.BR - 0.02 - rand() * 0.16 : 0.12 + rand() * 0.38;
+}
+const attackable = (c) => c.y > 1.15 && c.az < 5;
+function pickPlay(lvl, c, rand) {
+  if (lvl === "easy") return { intent: pickIntent("easy", c.oz, c.az, rand) };
+  if (lvl === "mid") return { intent: pickIntent("hard", c.oz, c.az, rand) };
+  const r = rand(), pro = lvl === "pro";
+  if (attackable(c)) return r < (pro ? 0.96 : 0.8) ? { intent: "tan", kind: "smash" } : { intent: "giu" };
+  if (c.pressure > 0.55) {
+    if (pro) return r < 0.82 ? { intent: "giu" } : r < 0.92 ? { intent: "bat", kind: "lob" } : { intent: "tan" };
+    return r < 0.35 ? { intent: "bat", kind: "lob" } : r < 0.8 ? { intent: "giu" } : { intent: "tan" };
+  }
+  if (c.az >= 4 && c.oz < 4.5) {
+    if (pro) return r < 0.45 ? { intent: "giu" } : r < 0.63 ? { intent: "bat", kind: "lob" } : r < 0.83 ? { intent: "tan", body: true } : { intent: "tan" };
+    return r < 0.6 ? { intent: "giu" } : r < 0.72 ? { intent: "bat", kind: "lob" } : { intent: "tan" };
+  }
+  if (c.az < 4) return r < (pro ? 0.4 : 0.28) ? { intent: "giu" } : r < (pro ? 0.88 : 0.93) ? { intent: "tan" } : { intent: "bat" };
+  return r < 0.35 ? { intent: "giu" } : r < 0.92 ? { intent: "tan" } : { intent: "bat" };
+}
+function pickAim(lvl, away, foe, play, pressure, rand) {
+  const lim = (x) => Math.max(-1, Math.min(1, x)), k = 1 - 0.35 * c01(pressure);
+  const r = rand(), n = (rand() - 0.5) * 0.3;
+  if (play.body) return lim(foe + n * 0.5);
+  if (lvl === "pro") return lim((Math.abs(away) > 0.3 ? away * 0.85 : (r < 0.5 ? -1 : 1) * 0.5) * k + n);
+  return lim((r < 0.8 ? away : (r - 0.9) * 10 * 0.8) * k + n * 1.3);
+}
+function rampLevel(D, ramp) {
+  const R = ramp || {}, v = (x) => Number.isFinite(x) ? x : 1;
+  const cu = D.missForced === void 0;
+  const up = (x) => cu ? x : Math.max(1, x), dn = (x) => cu ? x : Math.min(1, x);
+  const e = up(v(R.err)), lv = dn(v(R.lv));
+  const out = {
+    err: D.err * e,
+    react: D.react * up(v(R.react)),
+    sp: D.sp * dn(v(R.sp)),
+    iq: D.iq * lv,
+    read: Math.min(0.98, D.read * lv)
+  };
+  if (!cu) {
+    out.missEasy = (D.missEasy || 0) * e;
+    out.missForced = (D.missForced || 0) * e;
+  }
+  return out;
+}
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const v3 = (x, y, z) => ({ x, y, z });
 const copy = (p) => ({ x: p.x, y: p.y, z: p.z });
@@ -736,6 +813,7 @@ export {
   LUNGE_SPREAD,
   MISS_RATE,
   MOMENTUM_WINDOW,
+  OFFLINE_LEVELS,
   PADDLE_MODELS,
   PHYS,
   PLAYSTYLES,
@@ -756,6 +834,7 @@ export {
   applyBuild,
   assignBall,
   assignSlack,
+  attackable,
   ballIn,
   bodyCross,
   buildShift,
@@ -773,14 +852,22 @@ export {
   isGamePoint,
   isSeat,
   maySave,
+  missBy,
+  missChance,
+  missShape,
   missWhy,
   netClr,
   normalizeBuild,
+  offlineLevels,
   pathHits,
+  pickAim,
   pickIntent,
   pickKind,
+  pickPlay,
   pickServe,
   planContact,
+  pressureOf,
+  rampLevel,
   randNormal,
   receiverOf,
   scorePoint,

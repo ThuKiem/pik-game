@@ -40,7 +40,7 @@ const so=x=>Number.isSafeInteger(x)&&x>0?x:0
 const ids=new Set([...Object.values(bo).flat(),...nv.map(k=>'choi-'+k),...lo,...chang.map(e=>e.id),'wt','finalPro'])
 const dem=['them','doi','xem','trung','nem','sai',...nv.flatMap(k=>[k,'ban-'+k])]
 const tong=(s,k)=>Object.values(s.may).reduce((v,m)=>v+so(m[k]),0)
-const khungCo=n=>so(n)&&(n<=6||n in khungBo)?n:0
+const khungCo=n=>so(n)&&(n<=7||n in khungBo)?n:0
 const oCo=new Set(Object.values(bo).flat())
 const kiemCo=new Set([...bo.gioiOi,...Object.keys(bo)])
 const maHopLe=k=>/^[a-zA-Z0-9-]{1,40}$/.test(k)&&!Object.prototype.hasOwnProperty.call(Object.prototype,k)
@@ -48,7 +48,7 @@ export function gop(...ds){
  const s={v:1,may:{},mo:{},ngay:{},dai:0,bac:1}
  for(const d of ds){
   if(d?.v!==1)continue
-  if(so(d.daXem))s.daXem=Math.max(s.daXem||0,Math.min(6,d.daXem))
+  if(so(d.daXem))s.daXem=Math.max(s.daXem||0,Math.min(7,d.daXem))
   if(so(d.chonLuc)>so(s.chonLuc)){
    s.chonLuc=d.chonLuc;s.khung=khungCo(d.khung)
   }
@@ -61,7 +61,7 @@ export function gop(...ds){
    best[id]=Math.max(best[id]||0,d.best[id])
   }
   s.dai=Math.max(s.dai,so(d.dai))
-  s.bac=Math.max(s.bac,Math.min(6,so(d.bac)))
+  s.bac=Math.max(s.bac,Math.min(7,so(d.bac)))
   for(const [id,t] of Object.entries(d.mo||{}))if(ids.has(id)&&so(t))s.mo[id]=Math.min(s.mo[id]||t,t)
   // Một số 31 bit mỗi tháng, hai máy xong cùng ngày cũng chỉ tính một.
   for(const [k,v] of Object.entries(d.ngay||{}))if(/^\d{4}-(0[1-9]|1[012])$/.test(k)&&so(v)<=2147483647&&so(v))s.ngay[k]=(s.ngay[k]||0)|v
@@ -118,7 +118,7 @@ export function tienDo(s,d={},t=Date.now()){
   bo:Object.keys(bo).filter(k=>k!=='gioiOi'&&bo[k].every(co)).length}
  for(const k of muc)p[k]=+(co('don-'+k)||co('doi-'+k))
  const dat=o=>Object.keys(o).every(k=>p[k]>=o[k])
- while(s.bac<6){ // Chờ người thật thắng Pro trước khi mở bậc cuối.
+ while(s.bac<7){ // Bậc 7 mở từ PR #300 (Trung chốt 25/12/2026).
   const [,chinh,...phu]=bac[s.bac]
   if(!dat(chinh)||phu.filter(dat).length<3)break
   s.bac++

@@ -68,7 +68,7 @@ export function gan({api,go,avatar,name,courts,di,cup,web,loi,khungDoi}){
   hien(`<section class="sn-prize"><div>${first?'Thành tựu của bạn tới nay':'<span id="snName"></span> đã lên bậc '+n}</div>
   <h1>${ten(n)}</h1>${icon(n)}<p>${first?'Bậc '+n+' trong 7 · '+p.thang+' trận thắng · '+p.chang+' chặng vô địch':n===2?'Bạn đã thắng 3 trận và hoàn thành 3 mục tiêu phụ.':keTiep(p,n).main.label+' · '+p.thang+' trận thắng'}</p>
   ${qua(n,avatar())}<button class="sn-gold" data-frame="${n}">Dùng khung mới</button>
-  <button data-view="${n}">${first?'Xem thành tựu':'Xem bậc kế tiếp'}</button><button data-close>Đóng</button></section>`,true)
+  <button data-view="${n}">${first||n===7?'Xem thành tựu':'Xem bậc kế tiếp'}</button><button data-close>Đóng</button></section>`,true)
   if(!first)$('snName').textContent=name()
   api.daXem(n)
  }
@@ -89,7 +89,6 @@ export function gan({api,go,avatar,name,courts,di,cup,web,loi,khungDoi}){
   <h2>${n===7?'Huyền thoại':'Lên bậc '+ten(target)}</h2>
   <section class="sn-card sn-main"><small>Mục tiêu chính · ${main.v}/${main.n}</small><h2>${main.label}</h2>
   ${chips?'<div class="sn-chips">'+chips+'</div>':bar(main.ratio)}
-  ${target===7?'<p>Bậc 7 đang khóa, chờ xác nhận người chơi thắng Pro.</p>':''}
   ${main.ok?'<b>✓ Đã đạt mục tiêu chính</b>':'<button class="sn-gold" data-go="'+main.k+'">Đi ngay</button>'}</section></div>
   <div><section class="sn-card"><div class="sn-head"><h2>Mục tiêu phụ</h2><span>Cần 3/5 · Đã xong ${done}</span></div>${sub.map(hang).join('')}</section>
   <section class="sn-card"><h2>Quà khi lên bậc ${target}</h2>${qua(target,avatar())}</section></div></main>`)

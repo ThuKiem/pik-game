@@ -33,7 +33,7 @@ Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f78
 | 4 | Đủ bộ được thêm khung ảnh không? | Bản mẫu vẽ ba khung thưởng (Hộ chiếu, Dấu sân, Giời ơi). Kế hoạch chỉ ghi danh hiệu và nền thẻ | Trung chốt 25/12: **có**. Đã làm ở PR #300 |
 | 5 | Trận Giải nhóm và đấu Xếp hạng có tính không? | Kế hoạch không nhắc. Hiện trận Giải nhóm gặp máy đã cộng vào `pik_wins`, gặp người thì chưa | Trung chốt 25/12: **tạm thời không tính**. PR #300 thôi cộng trận Giải nhóm vào `pik_wins` |
 
-Sáu đề xuất ở đầu kế hoạch đi theo lần Trung đồng ý kế hoạch. Riêng đề xuất 5 (bậc Huyền thoại) giữ điều kiện: phải có người thật thắng được mức Pro rồi mới mở bậc 7.
+Sáu đề xuất ở đầu kế hoạch đi theo lần Trung đồng ý kế hoạch. Riêng đề xuất 5 (bậc Huyền thoại) giữ điều kiện: phải có người thật thắng được mức Pro rồi mới mở bậc 7. **Trung bỏ điều kiện này ngày 25/12/2026, bậc 7 đã mở ở PR #300.**
 
 ## Chỗ kế hoạch, bản mẫu và mã lệch nhau
 
@@ -255,4 +255,4 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - **Hộ chiếu và Kệ vợt** lấy tên, cách nhận và hình từ quà World Tour có sẵn. Năm vợt của PR #272 nằm trong `sapCo` ở `site/bo-suu-tap.mjs`, hiện “Sắp có”. Khi gộp #272 thì bỏ khỏi `sapCo` và thêm cách nhận; bài kiểm “đủ tám bộ” sẽ báo nếu quên.
 - **Trận Giải nhóm** thôi cộng vào `pik_wins`. Trận đã cộng trước đây giữ nguyên vì không tách ra được. Trận Xếp hạng vốn không tính.
 - Bản Android chưa có gói `@capacitor/share` nên nút gửi có thể không hiện, khi đó còn nút lưu ảnh. Chưa thử gửi Zalo trên điện thoại thật.
-- Còn khóa: bậc Huyền thoại chờ người thật thắng Pro; ước tính số trận chờ phần máy khó hơn được gộp.
+- **Bậc Huyền thoại đã mở** theo lời Trung: vô địch World Finals mức Pro và 3 trong 5 mục tiêu phụ. Đã ước tính lại theo máy ở PR #303, xem [kế hoạch](su-nghiep/KE-HOACH.md#con-đường-sự-nghiệp). Cần để ý bậc 6: chặng Paris nay là mức Pro nên người chơi trung bình có thể kẹt lâu.

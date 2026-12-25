@@ -129,12 +129,13 @@ test('đổi chủ, bỏ dở, loại trận, trùng over và lỗi đồng đ�
  assert.ok(!bo.gioiOi.concat(bo.khoanhKhac).some(id=>['bua-ta','duong-dai','nam-cham'].includes(id)&&read().mo[id]))
  ctx.owner='guest';assert.deepEqual(read(),gop())
 })
-test('hỏng, hết chỗ, bậc giữ nguyên và khóa Pro',()=>{
+test('hỏng, hết chỗ, bậc giữ nguyên và không quá 7',()=>{
  assert.deepEqual(gop(null,[],{v:1,mo:{abc:4},may:{bad:null},dai:-1}),gop())
  const s=gop()
  tienDo(s,{wins:3,learned:true,wt:{mas:{moon:{m:1},lyn:{m:1}}}})
  assert.equal(s.bac,2);tienDo(s);assert.equal(s.bac,2)
- assert.equal(gop({v:1,bac:7}).bac,6)
+ assert.equal(gop({v:1,bac:7}).bac,7)
+ assert.equal(gop({v:1,bac:9,daXem:9}).bac,7)
  const a=tao({chu:()=> 'guest',may:'a',doc:()=>null,cu:()=>({}),ghi:()=>{throw Error('quota')}})
  assert.equal(a.ngay('2026-06-15'),null)
 })
@@ -176,12 +177,12 @@ test('Đợt 2 · người mới lên bậc 2 ngày đầu, ba mục tiêu phụ
  assert.equal(a.api.docLai().bac,2)
  assert.equal(keTiep(a.api.docLai()).main.k,'easy')
 })
-test('Đợt 2 · cựu binh nhận đúng một tổng kết, không tụt, Huyền thoại vẫn khóa',async()=>{
+test('Đợt 2 · cựu binh nhận đúng một tổng kết, không tụt, Huyền thoại chờ World Finals mức Pro',async()=>{
  const {keTiep}=await import('../site/su-nghiep-ui.mjs')
  const {SEASON}=await import('../site/world-tour.mjs')
  const d={wins:500,learned:true,cups:{easy:1,mid:1,hard:1},hv:{cap:5,b:{},tn:1},
   wt:{mas:Object.fromEntries(chars.map(k=>[k,{w:50,m:50}])),ev:Object.fromEntries(SEASON.events.map(e=>[e.id,{titles:1}]))}}
- const {api,read}=lap(d)
+ const {api,read,play}=lap(d)
  rep(30,i=>api.ngay('2026-01-'+String(i+1).padStart(2,'0')))
  const p=api.docLai()
  assert.equal(p.bac,6)
@@ -193,6 +194,17 @@ test('Đợt 2 · cựu binh nhận đúng một tổng kết, không tụt, Huy
  const s=gop(read(),{v:1,bac:2,daXem:2})
  assert.equal(tienDo(s).bac,6)
  assert.equal(s.daXem,6)
+ // Thắng chung kết World Finals mức Pro và xong ba mục tiêu phụ thì lên bậc 7, gộp với máy cũ không tụt.
+ const thang=diff=>play({kind:'wt',final:true,diff,run:x=>x.wt({eventId:'world-finals'})})
+ d.wins=1500
+ assert.equal(thang('hard').bac,6)
+ assert.equal(thang('pro').bac,6,'mới xong hai mục tiêu phụ')
+ rep(6,m=>rep(28,i=>api.ngay('2027-0'+(m+1)+'-'+String(i+1).padStart(2,'0'))))
+ const x=api.docLai()
+ assert.equal(x.bac,7);assert.ok(x.khungMo.includes(7))
+ api.khung(7);assert.equal(api.docLai().khung,7)
+ assert.equal(tienDo(gop(read(),{v:1,bac:6,daXem:6})).bac,7)
+ assert.equal(keTiep(x).near,undefined)
 })
 test('Đợt 2 · chọn khung, tháo khung, không dùng khung khóa hay lẫn tài khoản',()=>{
  const {api,ctx,read}=lap()
@@ -317,7 +329,7 @@ test('Khung đủ bộ · chỉ dùng được khi đủ, giữ qua gộp máy, 
    assert.deepEqual(p.khungMo,[1,+n])
   }
  }
- for(const x of [7,8,10,14,'11',null])assert.equal(gop({v:1,khung:x,chonLuc:5,bac:6}).khung,0)
+ for(const x of [8,10,14,'11',null])assert.equal(gop({v:1,khung:x,chonLuc:5,bac:6}).khung,0)
 })
 test('Thẻ · tự lấy món mới nhất, chỉ nhận thứ đã mở, lần chọn sau thắng khi gộp',()=>{
  const a=lap()
