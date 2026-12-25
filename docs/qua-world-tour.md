@@ -4,7 +4,7 @@
 
 ## Người chơi thấy gì
 
-- **Mặc được ngay:** 12 bộ quần áo, 6 vợt, 3 băng tay, 1 đôi vớ, 1 kính, 5 khung ảnh. Mặc riêng từng nhân vật, hiện ở Tủ đồ, sảnh và trong trận (kính chỉ hiện trên tranh, như các kính khác).
+- **Mặc được ngay:** 12 bộ quần áo, 6 vợt, 3 băng tay, 1 đôi vớ, 1 kính, 5 khung ảnh. Mặc riêng từng nhân vật, hiện ở Tủ đồ, sảnh và trong trận.
 - **Để trưng bày:** 13 món sưu tập và Túi vợt Rồng Sông Hàn, vì nhân vật chưa có chỗ đeo túi.
 - **Món chưa có:** bấm vào thì nhân vật mặc thử, thanh dưới nhân vật nói cách nhận. Không mặc được ra sảnh hay vào trận.
 - **Khung ảnh** bao quanh ảnh tròn ở góc sảnh và màn kết quả trận.
