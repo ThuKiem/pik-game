@@ -5015,7 +5015,8 @@ function applyLook8(c,lk){const L=lookPrep(c);const out=L.cx.createImageData(L.W
   for(const o2 of c.meshes){if(o2===lDau(c))continue;o2.userData.toon.map=L.tex;o2.userData.pbr.map=L.tex;o2.userData.toon.needsUpdate=o2.userData.pbr.needsUpdate=true}}
  L.tex.needsUpdate=true}
 // Đồ nhân vật mang trên ảnh: món trong Vật phẩm, rồi món của Cửa hàng đang thay cùng ô. Vợt gỗ giữ vợt sẵn có của tranh.
-function gearLook(look){const e=S8.equip,o={bong:bongDung(),vot:'vot-go'};for(const [k,id] of [['vot',e.vot],['giay',e.giay],['tay',e.pk[0]],['vo',e.pk[1]],['kinh',e.kinh]])if(owned(id))o[k]=id;return {...o,...look}}
+// Bóng thường không vẽ cạnh nhân vật; chỉ vệt bóng (hiệu ứng, ô vet trong look) mới hiện (Trung 25/12).
+function gearLook(look){const e=S8.equip,o={vot:'vot-go'};for(const [k,id] of [['vot',e.vot],['giay',e.giay],['tay',e.pk[0]],['vo',e.pk[1]],['kinh',e.kinh]])if(owned(id))o[k]=id;return {...o,...look}}
 function lookFor(A){if(A===P)return S8.equip.giay==='giay-basic'?{...looks[A.C.key],shoes:IT('giay-basic').col}:looks[A.C.key]||null;if(T2.playing){const p=PALS[rnd(PALS.length)];return{shirt:p.c[0],bottom:p.c[1],shoes:p.c[2]}}return null}
 {const f=applyItems;applyItems=function(A){f(A);const lk=lookFor(A);if(lk||A.C.look8)applyLook8(A.C,lk)}}
 // ---- thẻ Lối chơi trong Tủ đồ (Ngày 4): chọn phong cách chơi + lõi vợt, xem trước thay đổi rồi mới lưu ----
