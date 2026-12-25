@@ -41,7 +41,7 @@ const chieu=k=>({sp:TRAIT[k].sp,spName:TRAIT[k].spName,spDesc:TRAIT[k].spDesc});
 const camilleT={reach:1.10,speed:1.05,power:1.02,win:1.3,bar:[86,70,68],...chieu('su'),note:'Bỏ nhỏ, đánh góc rất hiểm'};
 themAn(TRAIT,{
  serene:{reach:1.06,speed:1.08,power:1.02,win:1.25,vreflex:.78,bar:[80,82,68],...chieu('lyn'),note:'Bắt vô lê, chặn lưới rất nhanh'},
- ren:{reach:1.08,speed:1.10,power:1.0,win:1.35,bar:[82,86,64],...chieu('mrpick'),note:'Bền bỉ, gần như không tự hỏng'},
+ ren:{reach:1.10,speed:1.12,power:1.02,win:1.4,bar:[82,86,64],...chieu('mrpick'),note:'Bền bỉ, gần như không tự hỏng'},
  camille:camilleT,'camille-ck':camilleT,
  marcus:{reach:1.15,speed:1.01,power:1.14,win:1.1,bar:[94,62,94],...chieu('truu'),note:'Giao mạnh, đập uy lực'},
  luiza:{reach:1.07,speed:1.14,power:1.05,win:1.15,bar:[80,92,75],...chieu('ian'),note:'Chạy rất nhanh, phản công gắt'}});
