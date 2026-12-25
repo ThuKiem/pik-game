@@ -1,5 +1,5 @@
 -- PIK! · Giải nhóm, Đợt 3: sẵn sàng phòng chờ và bảng phụ xét hòa vòng tròn cho giải mới (docs/giai-dau-2-dot-3.md).
--- CHƯA chạy trên Supabase thật: cần Trung đồng ý riêng cho tệp này.
+-- ĐÃ chạy trên Supabase thật ngày 25/12/2026, đối chiếu khớp cả 47 hàm gt_*, 7 bảng bật RLS và cột gt_player.ready.
 -- Chỉ thêm cột ready ở gt_player, thêm hàm gt_ss_sanh và gt_hang_v3 (giải cũ không có cfg.tb='mini' vẫn giữ thứ tự xét hòa cũ).
 -- Chạy lại được (idempotent). Tệp giai-nhom.sql đã gồm phần này.
 -- Quay lui: chạy lại supabase/test/giai-nhom-truoc-dot-3.sql. Cột ready để nguyên, không ảnh hưởng dữ liệu giải đã có.

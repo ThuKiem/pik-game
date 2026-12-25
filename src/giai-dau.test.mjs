@@ -554,3 +554,113 @@ test('GD3-3 giao diện Thiết kế 04 (site/tour/giai-dau-ui.mjs): đủ 9 nh�
   assert.match(hCup, /Mức Pro đang khóa/);
   assert.match(hCup, /Đôi cùng máy/);
 });
+
+// ---------- Đợt 4 (2.1): Phân hạng đầy đủ, Lịch sử nhóm & Cúp truyền tay, Ảnh chia sẻ, Bảng tỷ số trực tiếp ----------
+test('GD4-1 thể thức Phân hạng đầy đủ 8 người (12 trận, 3 vòng): đủ thứ hạng 1-8 và không đóng giải sớm', () => {
+  const g = taoGame();
+  const T = {
+    code: 'PH8888', name: 'Phân hạng 8', state: 'play', sv: 4, draw: [0, 1, 2, 3, 4, 5, 6, 7],
+    cfg: { fmt: 'ph', max: 8, to: 11, rules: 'fast', che_do: 'nhanh' },
+    players: [0, 1, 2, 3, 4, 5, 6, 7].map(s => ({ slot: s, name: 'N' + s, ch: 'moon' })),
+    matches: [
+      { k: 'p0-0', a: 0, b: 7, sa: 11, sb: 4 },
+      { k: 'p0-1', a: 3, b: 4, sa: 11, sb: 6 },
+      { k: 'p0-2', a: 1, b: 6, sa: 11, sb: 5 },
+      { k: 'p0-3', a: 2, b: 5, sa: 11, sb: 8 },
+      { k: 'p1-0', a: 0, b: 3, sa: 11, sb: 7 },
+      { k: 'p1-1', a: 1, b: 2, sa: 11, sb: 9 },
+      { k: 'p1-2', a: 7, b: 4, sa: 5, sb: 11 },
+      { k: 'p1-3', a: 6, b: 5, sa: 11, sb: 3 },
+      { k: 'p2-0', a: 0, b: 1, sa: 11, sb: 8 }, // Chung kết xong trước
+      { k: 'p2-1', a: 3, b: 2, sa: 11, sb: 6 },
+      { k: 'p2-2', a: 4, b: 6, sa: 11, sb: 9 },
+    ],
+  };
+  let M = doc(g, 'gnModel')(T);
+  assert.equal(M.all.length, 12);
+  assert.equal(M.champ, null); // còn p2-3 tranh hạng 7-8
+  T.matches.push({ k: 'p2-3', a: 7, b: 5, sa: 6, sb: 11 });
+  M = doc(g, 'gnModel')(T);
+  assert.equal(M.champ, 0);
+  assert.deepEqual(thuan(M.ranks), [0, 1, 3, 2, 4, 6, 5, 7]);
+});
+
+test('GD4-2 lịch sử nhóm, cúp truyền tay, đối đầu H2H và bảng tỷ số trực tiếp', async () => {
+  const ls = await import(pathToFileURL(path.join(path.dirname(TEP), 'tour/nhom-lich-su.mjs')));
+  const g = taoGame(), modelFn = doc(g, 'gnModel');
+  const mkT = (code, nhom, tIso, win0, win1) => ({
+    code, name: 'Cúp cuối tuần', state: 'done', draw: [0, 1, 2, 3], updated: tIso,
+    cfg: { fmt: 'ko', max: 4, to: 11, nhom_id: nhom },
+    players: [{ slot: 0, name: 'Hà', ch: 'moon' }, { slot: 1, name: 'Bình', ch: 'lan' }, { slot: 2, name: 'Chi', ch: 'su' }, { slot: 3, name: 'Dũng', ch: 'minh' }],
+    matches: [
+      { k: 'k0-0', a: 0, b: 3, sa: 11, sb: 5 },
+      { k: 'k0-1', a: 1, b: 2, sa: 11, sb: 7 },
+      { k: 'k1-0', a: 0, b: 1, sa: win0, sb: win1 },
+    ],
+  });
+  const res = ls.computeGroupHistory([
+    mkT('G1AAAA', 'NHOM1', '2026-12-20T10:00:00Z', 8, 11),  // Bình vô địch lần 1
+    mkT('G2BBBB', 'NHOM1', '2026-12-22T10:00:00Z', 11, 7),  // Hà vô địch lần 2
+    mkT('G3CCCC', 'NHOM1', '2026-12-24T10:00:00Z', 11, 9),  // Hà vô địch lần 3 -> giữ cúp 2 lần liền
+  ], modelFn, 'Hà');
+  assert.equal(res.totalTours, 3);
+  assert.equal(res.groups.length, 1);
+  assert.equal(res.groups[0].cupHolder.name, 'Hà');
+  assert.equal(res.groups[0].cupHolder.streak, 2);
+  assert.equal(res.groups[0].cupHolder.totalTitles, 2);
+  const vsBinh = res.h2h.find(x => x.name === 'Bình');
+  assert.deepEqual([vsBinh.w, vsBinh.l], [2, 1]);
+
+  // Bảng tỷ số trực tiếp
+  const now = Date.parse('2026-12-25T12:00:00Z');
+  const Tlive = {
+    code: 'LIVE11', name: 'Đang đánh', state: 'play', draw: [0, 1, 2, 3], cfg: { fmt: 'ko', max: 4, to: 11 },
+    players: [{ slot: 0, name: 'Hà', ch: 'moon', here: 'k0-0' }, { slot: 1, name: 'Bình', ch: 'lan' }, { slot: 2, name: 'Chi', ch: 'su' }, { slot: 3, name: 'Dũng', ch: 'minh', here: 'k0-0' }],
+    matches: [],
+    moc: [
+      { k: 'k0-0', a: 0, b: 3, phien: 1, chung: { sa: 7, sb: 5, giao: 0, buoc: 12 }, updated: '2026-12-25T11:59:45Z' },
+      { k: 'k0-1', a: 1, b: 2, phien: 1, chung: { sa: 2, sb: 1, giao: 1, buoc: 3 }, updated: '2026-12-25T11:40:00Z' }, // quá 5 phút -> không hiện trực tiếp
+    ],
+  };
+  const live = ls.findLiveMatches(Tlive, modelFn(Tlive), now);
+  assert.equal(live.length, 1);
+  assert.deepEqual([live[0].k, live[0].sa, live[0].sb], ['k0-0', 7, 5]);
+});
+
+test('GD4-3 ảnh chia sẻ và giao diện Đợt 4 (Phân hạng, Giải tự do, Trực tiếp, Cúp truyền tay)', async () => {
+  const sc = await import(pathToFileURL(path.join(path.dirname(TEP), 'tour/share-card.mjs')));
+  const ui = await import(pathToFileURL(path.join(path.dirname(TEP), 'tour/giai-dau-ui.mjs')));
+  const g = taoGame(), modelFn = doc(g, 'gnModel');
+  const T = {
+    code: 'PH9999', name: 'Giải 8 bạn', state: 'done', champ: 0, draw: [0, 1, 2, 3, 4, 5, 6, 7],
+    cfg: { fmt: 'ph', max: 8, to: 11, rules: 'fast', che_do: 'tu_do' },
+    players: [0, 1, 2, 3, 4, 5, 6, 7].map(s => ({ slot: s, name: 'P' + s, ch: 'moon' })),
+    matches: [
+      { k: 'p0-0', a: 0, b: 7, sa: 11, sb: 4 }, { k: 'p0-1', a: 3, b: 4, sa: 11, sb: 6 },
+      { k: 'p0-2', a: 1, b: 6, sa: 11, sb: 5 }, { k: 'p0-3', a: 2, b: 5, sa: 11, sb: 8 },
+      { k: 'p1-0', a: 0, b: 3, sa: 11, sb: 7 }, { k: 'p1-1', a: 1, b: 2, sa: 11, sb: 9 },
+      { k: 'p1-2', a: 7, b: 4, sa: 5, sb: 11 }, { k: 'p1-3', a: 6, b: 5, sa: 11, sb: 3 },
+      { k: 'p2-0', a: 0, b: 1, sa: 11, sb: 8 }, { k: 'p2-1', a: 3, b: 2, sa: 11, sb: 6 },
+      { k: 'p2-2', a: 4, b: 6, sa: 11, sb: 9 }, { k: 'p2-3', a: 7, b: 5, sa: 6, sb: 11 },
+    ],
+  };
+  const sm = sc.buildShareModel(T, modelFn(T), { cupStreak: 2, seriesCount: 3 });
+  assert.equal(sm.champName, 'P0');
+  assert.equal(sm.podium.length, 3);
+  assert.match(sm.cupBadge, /giữ 2 lần liên tiếp/);
+  const baseCtx = {
+    myName: 'P0', myChar: 'moon', chMap: { moon: { name: 'Moon' } }, courtsInfo: { park: { name: 'Công viên' } },
+    gnCourts: ['park'], diffMap: { mid: { name: 'Vừa' } }, avFn: () => '', modelFn, meFn: () => 0, ownerSlotFn: () => 0,
+    isOwnerFn: () => true, trungLapFn: () => true, coTheXuThayFn: () => false, alertOfFn: () => null,
+    fmtSecFn: s => s + 's', conFn: () => 0, linkFn: c => '#' + c, layoutK: 'doc',
+  };
+  const hAdv = ui.buildGroupHtml({ ...baseCtx, view: 'new', sub: 'advanced', form: { name: 'T', fmt: 'ph', max: 8, to: 11, court: 'park', diff: 'mid', bots: false, dbl: false, rules: 'fast', che_do: 'tu_do' } });
+  assert.match(hAdv, /Phân hạng đầy đủ/);
+  assert.match(hAdv, /Giải tự do · nhiều ngày/);
+  const hWin = ui.buildGroupHtml({ ...baseCtx, view: 'tour', T });
+  assert.match(hWin, /Bảng xếp hạng 1–8/);
+  assert.match(hWin, /Chia sẻ ảnh kết quả/);
+  const hLive = ui.buildGroupHtml({ ...baseCtx, view: 'tour', T: { ...T, state: 'play', champ: null, matches: [] }, liveMatches: [{ k: 'p0-0', stage: 'Vòng 1', pa: T.players[0], pb: T.players[7], sa: 6, sb: 4, giao: 0 }] });
+  assert.match(hLive, /Đang diễn ra trực tiếp/);
+  assert.match(hLive, /6–4/);
+});

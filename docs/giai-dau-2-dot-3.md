@@ -1,6 +1,6 @@
 # Giải đấu 2.0 · Đợt 3: giao diện Thiết kế 04, tạo nhanh Nhanh 11, vào từ link, sơ đồ theo vòng, bảng phụ hòa và tái đấu
 
-**Trạng thái:** Đang mở [PR #290](https://github.com/ThuKiem/pik-game/pull/290) (`PIK! v.290`) trên nhánh `antigravity/giai-dau-dot-3`, chờ CI xanh, Trung duyệt gộp PR và duyệt riêng chạy `supabase/giai-nhom-dot-3.sql` trên Supabase thật.  
+**Trạng thái:** **Đã gộp ở [PR #290](https://github.com/ThuKiem/pik-game/pull/290) (`PIK! v.290`, commit `17eaebb`) và đã chạy SQL trên máy chủ Supabase thật ngày 25/12/2026.**  
 Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6 · Thiết kế đã duyệt: [README.md](giai-dau-2/README.md) ([PR #267](https://github.com/ThuKiem/pik-game/pull/267)).
 
 ## Người chơi thấy gì khác
@@ -32,7 +32,7 @@ Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6 ·
   - Thêm hàm nội bộ `gt_hang_v3(int[], jsonb, text)` (xét bảng phụ nhóm hòa khi `cfg->>'tb' = 'mini'`, giữ nguyên `gt_hang` cho giải Đợt 1–2) và gọi từ `gt_lich`.
   - Thêm RPC `gt_ss_sanh(p_code, p_key, p_ss)` bật/tắt sẵn sàng phòng chờ; nâng `gt_get` lên `sv: 3` và trả thêm `ready`, `seen` của từng người chơi.
   - `revoke` hàm nội bộ `gt_hang_v3`, `gt_lich` khỏi `public, anon, authenticated`.
-  - **Chưa chạy SQL trên Supabase thật.** Web bản mới vẫn chạy bình thường với máy chủ Đợt 2 (`sv = 2`) trước khi chạy tệp SQL này. Quay lui: chạy lại `supabase/test/giai-nhom-truoc-dot-3.sql`.
+  - **Đã chạy SQL trên Supabase thật ngày 25/12/2026** (dự án `pik-game`, Postgres 17.12, migration `giai_nhom_dot_3`). Sau khi chạy: khớp đủ **47 hàm `gt_*`** (28 RPC công khai gồm `gt_ss_sanh` + 19 hàm nội bộ gồm `gt_hang_v3`, `gt_lich` đã `revoke` khỏi `public`/`anon`/`authenticated`), đủ **7 bảng `gt_*`** bật RLS và chặn truy cập trực tiếp `anon`/`authenticated`, đã có cột `gt_player.ready`; advisor bảo mật không có cảnh báo `search_path` cho các hàm `gt_*`; kiểm thử giao dịch tự hủy (`ROLLBACK`) dưới quyền `anon` xác nhận `gt_hang_v3` bị chặn, `sv: 3`, `gt_ss_sanh`, hòa 3 người vòng tròn có `tb = 'mini'` chốt ghế `0` (bảng phụ) còn giải cũ không có `tb` giữ nguyên ghế `1`, để lại 0 dòng dữ liệu thử. Quay lui: chạy lại `supabase/test/giai-nhom-truoc-dot-3.sql`.
 
 ## Kiểm thử
 
@@ -45,4 +45,5 @@ Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 4 và 6 ·
 
 | Ngày | Việc | Tiếp theo |
 |---|---|---|
-| 25/12/2026 | Dựng giao diện Thiết kế 04 vào `site/tour/` và `site/index.html`, thêm luật Nhanh 11, bảng phụ hòa 3+ người (`giai-nhom-dot-3.sql`), sẵn sàng phòng chờ, tái đấu và mở [PR #290](https://github.com/ThuKiem/pik-game/pull/290) (`PIK! v.290`) | Chờ CI xanh, Trung duyệt gộp PR #290 và duyệt riêng chạy `supabase/giai-nhom-dot-3.sql` |
+| 25/12/2026 | Dựng giao diện Thiết kế 04 vào `site/tour/` và `site/index.html`, thêm luật Nhanh 11, bảng phụ hòa 3+ người (`giai-nhom-dot-3.sql`), sẵn sàng phòng chờ, tái đấu và mở [PR #290](https://github.com/ThuKiem/pik-game/pull/290) (`PIK! v.290`, 11/11 CI xanh) | Chờ Trung duyệt gộp PR #290 và duyệt riêng chạy `supabase/giai-nhom-dot-3.sql` |
+| 25/12/2026 | Trung duyệt gộp và chạy SQL: đã gộp PR #290 vào `main` (`17eaebb`), đã chạy và đối chiếu `supabase/giai-nhom-dot-3.sql` trên Supabase Postgres 17 (47 hàm, 7 bảng RLS, cột `ready`, kiểm thử giao dịch tự hủy đạt) | Hoàn tất Giải đấu 2.0 (Đợt 0–3). Tiếp theo: thử máy thật hoặc Đợt 4 · 2.1 (`antigravity/giai-dau-dot-4`) |
