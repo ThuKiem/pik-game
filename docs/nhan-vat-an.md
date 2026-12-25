@@ -17,9 +17,9 @@ Camille mặc đầm tím thạch anh, riêng trận chung kết mặc đầm m�
 Trung chốt 25/12/2026: sau này Camille thay Mr.Pick làm nhân vật chọn được, nên vẽ sẵn hình mặc từng món. **Chưa chọn được, chỉ số chưa đổi.**
 
 - Tranh gốc 1530 × 2720, tranh trong game cao 1800 (chín người kia 1200) nên nét hơn khi phóng to.
-- **Đủ mọi món đang có:** 28 bộ đồ, 40 vợt, 12 giày, băng tay, vớ, kính. Nơ ngà, găng tay, vòng vàng, bông tai ngọc trai giữ ở mọi bộ.
+- **Đủ mọi món đang có:** 27 bộ đồ đang có và một bộ dự phòng, 40 vợt, 12 giày, băng tay, vớ, kính. Nơ ngà, găng tay, vòng vàng, bông tai ngọc trai giữ ở mọi bộ.
 - **Ô Mũ là chiếc nơ trên cổ**, như Hân là nơ tóc: món mũ đổi màu dải nơ, đường viền và hình trên hai đuôi nơ.
-- Bốn bộ có họa tiết nằm đúng chỗ nơ rủ (Nhà vô địch, Ba miền, Bình Minh Hồ Tây, Mùa hè) in lật ngang cho thấy trọn họa tiết.
+- Bốn bộ có họa tiết nằm đúng chỗ nơ rủ (Nhà vô địch, Tám Miền, Bình Minh Hồ Tây, Cá Đuối) in lật ngang cho thấy trọn họa tiết.
 - **Ảnh thắng World Tour:** tựa tay lên cúp, lạnh lùng, không giơ cúp (`site/an/san/wt-thang-camille.webp`).
 - Dựng lại, theo thứ tự: `python3 mau/nhan-vat-an/tranh.py camille`, rồi `python3 scripts/tu-do/dung-bo-do.py camille`, `dung-mu.py camille`, `dung-do-deo.py camille`, và `python3 mau/nhan-vat-an/thang.py`.
 - Còn lại khi ra mắt: đồ 3D trong trận (nơ, kính, băng tay, vải áo váy, giày) và các bảng ở mục cuối.
