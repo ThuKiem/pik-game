@@ -9,7 +9,7 @@ try {
   page.setDefaultTimeout(5000);
   await page.evaluate(() => document.querySelector('#hWal').click());
   const hero = page.locator('#locker .lk-hero');
-  const labels = [['Áo quần', 'Vợt', 'Bóng', 'Giày'], ['Mũ', 'Băng tay', 'Vớ', 'Kính']];
+  const labels = [['Áo', 'Vợt', 'Bóng', 'Giày'], ['Mũ', 'Băng tay', 'Vớ', 'Kính']];
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     for (const tab of ['do', 'loi', 'mau']) {
@@ -45,9 +45,9 @@ try {
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
   assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
-  // Ô Áo quần hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
+  // Ô Áo hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
   const oAo=hero.locator('[data-f=o-ao]');
-  assert.match(await oAo.getAttribute('title'),/^Áo quần: Bộ Basic/);
+  assert.match(await oAo.getAttribute('title'),/^Áo: Bộ Basic/);
   await oAo.click();
   await page.locator('.wd [data-f=slot]').waitFor();
   assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'bo');

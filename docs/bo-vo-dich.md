@@ -23,7 +23,7 @@ Trung chốt ngày 25/12/2026. Xếp sau phần [Quà World Tour trong Tủ đ�
 
 ## Khung tám ô
 
-Hàng trái: Áo quần, Vợt, Bóng, Giày. Hàng phải: Mũ, Băng tay, Vớ, Kính. Lối chơi chỉ còn ở thẻ Lối chơi.
+Hàng trái: Áo, Vợt, Bóng, Giày. Hàng phải: Mũ, Băng tay, Vớ, Kính. Lối chơi chỉ còn ở thẻ Lối chơi.
 
 ## Mũ
 

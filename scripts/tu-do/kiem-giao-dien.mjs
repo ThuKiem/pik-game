@@ -76,10 +76,10 @@ async function chucNang() {
   await it('giay-trang-tinh').click(); await it('vot-la-dua').click(); R.check('chọn lại để tháo', !(await saved(page)).vot); await it('vot-la-dua').click();
   await it('bo-cipu').click();
   const oAo=()=>page.locator('#locker [data-f=o-ao]').getAttribute('title').then(t=>t.replace(' (kích đúp để tháo)',''));
-  R.check('ô Áo đổi theo bộ vừa mặc',await oAo()==='Áo quần: Bộ Cipu',await oAo());
+  R.check('ô Áo đổi theo bộ vừa mặc',await oAo()==='Áo: Bộ Cipu',await oAo());
   R.check('Bộ Basic không được đánh dấu khi mặc bộ khác',await it('bo-basic').getAttribute('aria-pressed')==='false');
   await it('bo-basic').click();
-  R.check('ô Áo về Bộ Basic',await oAo()==='Áo quần: Bộ Basic',await oAo());
+  R.check('ô Áo về Bộ Basic',await oAo()==='Áo: Bộ Basic',await oAo());
   R.check('Về Bộ Basic vẫn giữ vợt và giày',await it('bo-basic').getAttribute('aria-pressed')==='true' && (await saved(page)).vot==='vot-la-dua' && (await saved(page)).giay==='giay-trang-tinh');
   // Bộ đã lưu
   await page.locator('.wd [data-f=set0]').click(); await page.locator('.wd-set input').fill('Đi biển'); await page.locator('.wd-set button').first().click();
