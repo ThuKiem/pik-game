@@ -182,6 +182,7 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Ai cũng có sẵn, kể cả khách, để bộ Basic đủ tám ô. Mỗi nhân vật một màu theo áo Basic của mình, thêu quả bóng pickleball. Hân là **Nơ Basic**, Lynh là **Băng đô Basic**, còn lại là **Mũ Basic**. Không dùng vải trắng hay gần trắng.
 - Lynh: hình món đồ là băng đô, khi đeo thì băng lẩn trong tóc như mũ World Tour (Trung chốt 25/12/2026), không đeo ngoài tóc.
 - Không tự đội. Bấm món để đội; nút **Bộ Basic** mặc đủ tám món. Có mũ World Tour thì mũ đó được ưu tiên.
+- Mọi ô **Hiện mũ** là một lựa chọn duy nhất (`hienMu`, `doiHienMu` trong `site/index.html`, lưu ở `prefs.sanhPhuKien.mu`), áp dụng cho nhân vật thử, ngoài sảnh và trong trận. Mặc định không tích; đội một chiếc mũ thì tự tích.
 - Bỏ tích **Hiện mũ** thì trong trận cũng không đội mũ nào: nhân vật về hình mặc định, Moon, Lan, Minh hiện lại mũ gốc có sẵn. Chỉ số không đổi.
 - Màu: `BASIC` trong `site/portrait-mu.mjs`; mã `mu-basic` đổi thành `mu-basic-<nhân vật>` qua `maMu`. Dựng lại hình ô: `node scripts/tu-do/dung-mu-basic.mjs`.
 - Kiểm: `kiem-mu-basic.mjs` (tủ đồ, tám ô, khách, vào trận) và `kiem-hien-mu-tran.mjs` (tích Hiện mũ trong trận). `kiem-giao-dien.mjs` còn 7 mục không đạt đã có từ trước trên `main`, không do thay đổi này.

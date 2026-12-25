@@ -242,7 +242,6 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
  .hdr-end{gap:4px}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-height:360px){
- main:has(#fitArt) nav:has(button:nth-child(5):last-child) button{font-size:12px;line-height:1.15;padding:2px 6px;white-space:normal}
  aside{grid-template-columns:minmax(0,36%) minmax(0,1fr)}
  h2{font-size:14px;margin:2px 0}
  #info,#kind{font-size:11px;line-height:1.25}
@@ -277,3 +276,26 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 /* Mọi món trong Trang bị dùng một kiểu hình 1.32 như các mục khác; khung khác tỉ lệ thì hình nằm giữa, không bị cắt. */
 #grid .item .art.cat{flex:none;display:grid;place-items:center;container-type:size;overflow:hidden}
 #grid .item .art.cat > i{display:block;width:100%;width:min(100cqw,132cqh);aspect-ratio:var(--shop-art-ratio);background-repeat:no-repeat}
+
+main nav button.season-new{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:800;box-shadow:inset 0 0 0 1px #ffce54}
+main nav button.season-new[aria-pressed=false]{background:linear-gradient(120deg,#ffaf39,#ffe980);color:#251705}
+.season-new svg{width:1.15em;height:1.15em}
+@media (prefers-reduced-motion:no-preference){
+ main nav button.season-new{animation:seasonGlow 2.4s ease-in-out infinite}
+ @keyframes seasonGlow{50%{box-shadow:inset 0 0 0 2px #fff6bc,0 0 10px #ffc635ad}}
+}
+
+/* Thanh danh mục nằm cạnh nhân vật khi xoay ngang. */
+main:has(#fitArt) nav:has(button:nth-child(5):last-child){
+ container-type:inline-size;flex-wrap:nowrap
+}
+main:has(#fitArt) nav:has(button:nth-child(5):last-child) button{
+ white-space:nowrap;font-size:clamp(10px,4cqi,14px);
+ padding-inline:clamp(1px,calc(6cqi - 14px),5px)
+}
+
+@container (max-width:254px){
+ main:has(#fitArt) nav:has(button:nth-child(5):last-child) button{
+  min-width:0;padding-inline:0;letter-spacing:-.25px
+ }
+}
