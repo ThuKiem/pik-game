@@ -1,4 +1,4 @@
-# Hình món của 20 bộ trang phục, bản nam và bản nữ (25/12/2026)
+# Hình món của 28 bộ trang phục, bản nam và bản nữ (25/12/2026)
 
 Trung yêu cầu vẽ lại hết các bộ trước đây vẽ phẳng, nhìn thẳng (như Đêm Phố Hội, tuyển Việt Nam, Tia Chớp Tokyo) theo kiểu Bộ Basic (`mau/bo-basic`). Trung duyệt ảnh ngày 25/12/2026 kèm một ý sửa: viền cổ và tay áo của bản nam, bản nữ phải giống nhau.
 
@@ -13,3 +13,7 @@ Trung yêu cầu vẽ lại hết các bộ trước đây vẽ phẳng, nhìn t
 Bộ mới có hai bản thì thêm hai ảnh vào `mon/` và thêm mã vào `haiHinh`. Nhân vật nữ mới thì thêm vào `nhanVatNu`. `src/hinh-nam-nu.test.mjs` báo nếu thiếu tệp.
 
 Không ghi đè `mau/world-tour/ao-*.webp` và `mau/theo-mua/vai`: đó là ảnh nhìn thẳng để dựng đồ trên người và trong trận.
+
+## Tám bộ thêm (25/12/2026, tờ 6 và 7)
+
+Giáng Sinh, Năm Mới, Cổ điển, Neon, Đèn lồng, Cipu, Retro 80, Nhiệt đới. Trước đây mọi nhân vật thấy chung một hình áo, váy kèm vợt. Trung duyệt ảnh ngày 25/12/2026. Hình mới bỏ cây vợt vì vợt là món riêng. Ảnh cũ còn ở `mau/theo-mua` và `mau/cua-hang/02-trang-phuc.png`.
