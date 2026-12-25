@@ -1,9 +1,11 @@
 import {lookBonus,bonusText} from './chi-so-do.mjs';
 import {portrait} from './portrait-205.mjs';
-// Phần "Ngoại hình" trong Tủ đồ: lọc theo ô và trạng thái, mặc/tháo, hoàn tác, 3 bộ đã lưu.
+// Thẻ "Trang phục" trong Tủ đồ: quần áo, giày, mũ và hiệu ứng: lọc theo ô và trạng thái, mặc/tháo, hoàn tác, 3 bộ đã lưu.
 // Dùng ảnh vẽ gốc; hình 3D chỉ đổi khi vào trận. Quyền lấy từ máy chủ qua wardrobe.mjs.
 import { wearables as allItems, hiddenHead, slotOf, SLOTS } from './wardrobe.mjs';
-const wearables=allItems.filter(i=>!hiddenHead(i.id)&&slotOf(i.id)!=='vet');
+// Vợt, bóng, vệt bóng nằm ở thẻ Vật phẩm (Trung 25/12/2026).
+const O_VAT_PHAM=['vot','bong','vet'];
+const wearables=allItems.filter(i=>!hiddenHead(i.id)&&!O_VAT_PHAM.includes(slotOf(i.id)));
 import { paintArt, gridKeys, itemName } from './shop-art.mjs';
 import { mk, btn, iconBtn, fillBar, pickBox, card, itemArt, tichMu } from './tu-do-chung.mjs';
 
@@ -30,7 +32,7 @@ export function matches(filter, st, on) {
 const view = { slot: 'all', state: 'all', set: -1, focus: null, sure: false };
 
 // ctx: w (wardrobe), key, name, art, colors, guest, active()
-export function focusItem(id) { view.focus = id; view.slot = id && slotOf(id) || 'all'; view.state = 'all'; }
+export function focusItem(id) { view.focus = id; view.slot = id && !O_VAT_PHAM.includes(slotOf(id)) && slotOf(id) || 'all'; view.state = 'all'; }
 export function showSlot(slot) { view.focus = null; view.slot = slot; view.state = 'all'; }
 export function renderWardrobe(panel, ctx) {
   const { w, key } = ctx; panel.className = 'wd';
@@ -45,13 +47,14 @@ export function renderWardrobe(panel, ctx) {
     delete on.vet;delete saved.vet;ctx.refreshSlots?.(view.slot);
     const scroller=panel.closest('#lkGrid'),top=scroller?.scrollTop||0;
     if(ctx.art)portrait(ctx.art,key,ctx.previewLook?.(on)??on,ctx.colors);
-    const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);
+    const head = mk('h4', '', 'Trang phục · ' + ctx.name);
     const note = mk('div', 'wd-note err', msg); note.setAttribute('role', 'alert');
     const customColors = !!(ctx.colors?.shirt || ctx.colors?.bottom);
     const basic = !on.bo && !customColors && !ctx.aoTrong?.();
     drawBar(on, saved, basic);
+    const coSan = ctx.coSan?.() || [];
     // Hai ô chọn như Cửa hàng: đủ mọi loại mà luôn vừa khung, không phải vuốt ngang.
-    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Chọn loại'], ...SLOTS.filter(([k])=>k!=='vet').map(([k, n]) => [k, (on[k] || (k==='bo' && basic)) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
+    const slotSel = pickBox('slot', 'Lọc theo loại', [['all', 'Tất cả'], ...SLOTS.filter(([k])=>!O_VAT_PHAM.includes(k)).map(([k, n]) => [k, (on[k] || (k==='bo' && basic) || coSan.some(x => x.slot === k && x.on())) ? n + ' ✓' : n])], view.slot, k => { view.slot = k; msg = ''; draw('slot'); });
     const state = pickBox('state', 'Lọc theo trạng thái', STATES.map(([k, n]) => [k, k === 'all' ? 'Trạng thái' : n]), view.state, k => { view.state = k; msg = ''; draw('state'); });
 
     const sets = mk('div', 'wd-row wd-sets'), list = w.sets(key);
@@ -81,6 +84,19 @@ export function renderWardrobe(panel, ctx) {
         }
       }));
     }
+    // Giày và mũ vốn có nằm dưới món ngoại hình cùng ô: tháo món kia ra thì món này hiện lại.
+    for (const x of coSan) {
+      const mang = !on[x.slot] && x.on(); if (!['all', x.slot].includes(view.slot) || !matches(view.state, x.quyen, mang)) continue;
+      const han = x.quyen.label === 'Vĩnh viễn' ? '' : x.quyen.label;
+      grid.append(card({
+        f: 'i-' + x.id, id: x.id, name: x.ten, art: itemArt(x.art), cls: [mang && 'on', matches('soon', x.quyen) && 'soon'].filter(Boolean).join(' '), phu: x.phu, thuong: x.goc ? 'Mặc định' : '',
+        state: mang ? '✓ Đang dùng' + (han ? ' · ' + han : '') : x.goc ? 'Có sẵn' : han || 'Vĩnh viễn',
+        onclick: () => {
+          if (!ctx.active() || on[x.slot] && !w.put(key, x.slot, null)) return;
+          x.dat(!mang); if (x.slot === 'mu' && !mang && !ctx.mu.on()) ctx.mu.doi();
+          msg = (mang ? 'Đã tháo ' : 'Đã mặc ') + x.ten + '.'; bad = false; mauCu = null; draw('i-' + x.id); ctx.changed?.();
+        } }));
+    }
     for (const { id } of items) {
       const name = names.get(id);
       const slot = slotOf(id), st = w.status(id), kind = kindOf(st), worn = on[slot] === id;
@@ -94,9 +110,12 @@ export function renderWardrobe(panel, ctx) {
         } });
       grid.append(b);
     }
-    if (!grid.children.length) { const e = mk('div', 'wd-empty', view.slot === 'mu' && !wearables.some(i => slotOf(i.id) === 'mu' && w.status(i.id).allowed) ? 'Chưa có mũ. Mũ là quà vô địch World Tour. ' : 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
+    // Xếp theo loại: quần áo, giày, mũ, rồi hiệu ứng; trong mỗi loại món có sẵn đứng đầu.
+    const hang = b => b.dataset.id === 'bo-basic' ? 0 : SLOTS.findIndex(([k]) => k === (coSan.find(x => x.id === b.dataset.id)?.slot || slotOf(b.dataset.id)));
+    grid.append(...[...grid.children].sort((a, b) => hang(a) - hang(b)));
+    if (!grid.children.length) { const e = mk('div', 'wd-empty', 'Không có món nào khớp bộ lọc. '); e.append(btn('Bỏ lọc', () => { view.slot = view.state = 'all'; draw('slot'); })); grid.append(e); }
     gridKeys(grid); gridKeys(sets);
-    const mu = on.mu && ctx.mu && ['all', 'mu'].includes(view.slot) ? [tichMu({ on: ctx.mu.on, doi: () => { ctx.mu.doi(); msg = ''; bad = false; draw('hien-mu'); } })] : [];
+    const mu = (on.mu || coSan.some(x => x.slot === 'mu' && x.on())) && ctx.mu && ['all', 'mu'].includes(view.slot) ? [tichMu({ on: ctx.mu.on, doi: () => { ctx.mu.doi(); msg = ''; bad = false; draw('hien-mu'); } })] : [];
     panel.replaceChildren(head, ...(bad && msg ? [note] : []), filter, ...mu, grid, sets, ...(open ? [open] : []));
     if(ctx.guest)sets.hidden=true;
     if(scroller)scroller.scrollTop=['slot','state'].includes(refocus)?0:top;
@@ -143,7 +162,7 @@ export function renderWardrobe(panel, ctx) {
     }
     return box;
   }
-  function message(text, ...more) { bar.replaceChildren(); const head = mk('h4', '', 'Ngoại hình · ' + ctx.name);  const n = mk('div', 'wd-note', text); n.setAttribute('role', 'status'); n.append(...more); panel.replaceChildren(head, n); }
+  function message(text, ...more) { bar.replaceChildren(); const head = mk('h4', '', 'Trang phục · ' + ctx.name);  const n = mk('div', 'wd-note', text); n.setAttribute('role', 'status'); n.append(...more); panel.replaceChildren(head, n); }
   async function load() {
     message('Đang kiểm tra tủ đồ…');
     const ok = ctx.guest || await w.refresh(true).catch(() => false);
