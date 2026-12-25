@@ -15,7 +15,7 @@ export const iconBtn = (icon, text, f, onclick, cls) => { const b = btn('', oncl
 export const mainBtn = (text, label, f, onclick) => { const b = btn(text, onclick, 'wd-rent'); b.dataset.f = f; b.setAttribute('aria-label', label); return b; };
 
 // Thanh dưới nhân vật: một câu nói đang mặc, đang xem gì, và việc làm được ngay. say = { ten, gia, loi } hoặc chuỗi.
-// Hai lựa chọn ngoài sảnh dùng chung dòng trạng thái.
+// Hiện mũ, Hiện kính: chỉ ô tích và chữ, không khung nút (Trung 25/12/2026). Câu trạng thái không vẽ ra, chỉ để trình đọc màn hình báo khi mặc, tháo.
 export function fillBar(bar, say, ...buttons) {
   if (say.tich) {
     const group = mk('div', 'wd-sanh'), status = mk('small', '', say.phu);

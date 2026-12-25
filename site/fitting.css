@@ -569,11 +569,17 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
 @keyframes ao-sang{0%{transform:rotate(-24deg) translateY(18%);opacity:0}7%,34%{opacity:.85}42%,100%{transform:rotate(-24deg) translateY(-36%);opacity:0}}
 @media(prefers-reduced-motion:reduce){.ao-sang{display:none}}
 #locker .wd-sanh{flex:1;min-width:0;display:flex;gap:4px;position:relative}
-#locker .wd-bar .wd-sanh button.wd-tich{height:44px;padding:0 2px 12px;gap:4px;justify-content:center}
-#locker .wd-sanh small{position:absolute;bottom:2px;inset-inline:2px;pointer-events:none;text-align:center;font:600 11px/13px "Be Vietnam Pro",sans-serif;color:#b7cee8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#locker .wd-bar .wd-sanh button.wd-tich{height:44px;padding:0 2px;gap:8px;justify-content:center;border:0;background:none;box-shadow:none}
+#locker .wd-sanh small{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
 @container (max-width:360px){
- #locker .wd-sanh i{width:18px;height:18px}
- #locker .wd-sanh b{font-size:11px}
+ #locker .wd-sanh i{width:20px;height:20px}
+ #locker .wd-sanh b{font-size:13px}
+ #locker .wd-bar .wd-sanh button.wd-tich{gap:6px}
+}
+/* khung hẹp mà có thêm nút Hoàn tác, Về mặc định: chữ xuống hai dòng để không chèn nhau */
+@container (max-width:290px){
+ #locker .wd-bar .wd-sanh:has(+ button) button.wd-tich{gap:5px;padding:0;text-align:left}
+ #locker .wd-bar .wd-sanh:has(+ button) b{flex:none;width:min-content;white-space:normal;line-height:1.1}
 }
 
 #locker.sp-sub #lkTabs{container-type:inline-size}

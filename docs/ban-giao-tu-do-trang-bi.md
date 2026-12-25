@@ -186,3 +186,4 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Bỏ tích **Hiện mũ** thì trong trận cũng không đội mũ nào: nhân vật về hình mặc định, Moon, Lan, Minh hiện lại mũ gốc có sẵn. Chỉ số không đổi.
 - Màu: `BASIC` trong `site/portrait-mu.mjs`; mã `mu-basic` đổi thành `mu-basic-<nhân vật>` qua `maMu`. Dựng lại hình ô: `node scripts/tu-do/dung-mu-basic.mjs`.
 - Kiểm: `kiem-mu-basic.mjs` (tủ đồ, tám ô, khách, vào trận) và `kiem-hien-mu-tran.mjs` (tích Hiện mũ trong trận). Các mục không đạt còn lại ở `kiem-giao-dien`, `kiem-bo-vo-dich`, `kiem-kich-dup-the` giống hệt trên `main` sau #305 (đổi nhãn Áo thành Trang phục, đổi câu chỉ số).
+- Hàng Hiện mũ, Hiện kính dưới nhân vật chỉ có ô tích và chữ: không khung nút, không dòng "Đang mặc…" (Trung 25/12/2026). Câu trạng thái chỉ còn cho trình đọc màn hình.

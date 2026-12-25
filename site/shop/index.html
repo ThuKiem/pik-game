@@ -221,10 +221,7 @@ function render(){
 
  for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
  thuTu.forEach(i=>{const b=btn('nav',tabLabels[i],tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0});
-  if(i===seasonTab){
-   b.classList.add('season-new');
-   b.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M10 2l2.8 7.2L20 12l-7.2 2.8L10 22l-2.8-7.2L0 12l7.2-2.8zM20 0l1.2 3L24 4l-2.8 1.2L20 8l-1.2-2.8L16 4l2.8-1z"/></svg>');
-  }
+  if(i===seasonTab)b.classList.add('season-new');
  });
 
  keepView();
