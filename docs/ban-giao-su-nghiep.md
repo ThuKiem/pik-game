@@ -1,6 +1,6 @@
 # PIK! · Bàn giao Sự nghiệp và Bộ sưu tập (Thành tựu)
 
-**25/12/2026 · Đợt 1 đã gộp. Đợt 2 chờ Trung xem ảnh và nhắn “gộp” cho [PR #285](https://github.com/ThuKiem/pik-game/pull/285).**
+**25/12/2026 · Đợt 1 và 2 đã gộp. Đợt 3 đang làm trên `codex/su-nghiep-dot-3` từ `e733d62`. Xem nhật ký cuối tệp trước khi tiếp tục.**
 
 Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f7873f3`. Nhánh chỉ thêm tài liệu, không đổi game, chưa mở PR.
 
@@ -13,10 +13,11 @@ Nhánh bàn giao: `claude/ban-giao-thanh-tuu-vo27q0`, tách từ `main` ở `f78
 | Kế hoạch | Trung đã đồng ý ngày 25/12/2026, gồm cả bộ gây cười |
 | Bản mẫu giao diện và hình | Trung đã duyệt mẫu Sự nghiệp. Theo yêu cầu sau cùng, bỏ chọn màu và quà màu. |
 | Đợt 1 · Đếm ngầm | `codex/su-nghiep-dot-1`, PR #284 đã gộp vào main ở `6773868`, đạt 8/8 kiểm tra. Không SQL, không dùng Supabase thật |
-| Đợt 2 · Sự nghiệp | `codex/su-nghiep-dot-2` từ `6773868`, PR #285. Khung ảnh và danh hiệu, giữ màu cũ. Chưa gộp |
+| Đợt 2 · Sự nghiệp | `codex/su-nghiep-dot-2` từ `6773868`, PR #285. Khung ảnh và danh hiệu, giữ màu cũ. Đã gộp (#285, 8/8 CI) |
+| Đợt 3 | Đã duyệt cả sáu bộ. Theo dõi nhật ký bên dưới |
 | Kiểm thử của `main` ở `f7873f3` | 318 bài trong `kiem-game.yml`: 316 đạt, 2 bài ghi `todo`, không bài nào hỏng |
 
-Đợt 1 giữ nguyên giao diện, chỉ đổi số phiên bản theo CI. Chưa làm Đợt 3. Hai mục 1 và 2 dưới đây đã chốt cho Đợt 2.
+Đợt 1 giữ nguyên giao diện, chỉ đổi số phiên bản theo CI. Đang làm Đợt 3. Hai mục 1 và 2 dưới đây đã chốt cho Đợt 2.
 
 ## Còn chờ Trung
 
@@ -134,7 +135,7 @@ Người chơi chưa thấy gì. Làm trước vì mỗi ngày chưa đếm là 
 - Một trận thử trên trình duyệt ở mỗi chế độ, so số đếm với màn kết quả. Cùng hạt giống, tỉ số trước và sau khi nối phải giống nhau.
 - PR nói rõ giao diện không đổi, và số nào bắt đầu đếm từ ngày phát hành.
 
-### Đợt 2 · Sự nghiệp (PR #285 chờ gộp)
+### Đợt 2 · Sự nghiệp (PR #285 đã gộp)
 
 - **Việc:** màn Sự nghiệp, nút bậc thay ô Danh hiệu ở sảnh, dòng mục tiêu sau trận, màn lên bậc, màn tổng kết lần đầu, khung ảnh, danh hiệu.
 - **Tệp:** tách `site/su-nghiep-ui.mjs` và `site/su-nghiep.css`, `index.html` chỉ mở màn. Dùng biến CSS và phông sẵn có, viền đều, nút chính vàng cam.
@@ -217,3 +218,22 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 - Kiểm với giảm chuyển động ở 320×568, 360×740, 390×844, 412×915, 740×360, 844×390, 768×1024, 1366×768. Đã thử khách lên bậc 2 sau chiến thắng thứ ba, người cũ lên thẳng bậc 4, chọn khung và mở World Tour. Chưa thử điện thoại thật.
 - Danh hiệu theo bậc hiện tại. Bậc 7 vẫn khóa. Chưa có giao diện Bộ sưu tập, ghim thẻ hay danh hiệu kiêm. Không có SQL, không thay đổi Sao.
 - Nhập main `9db42f5` (#283 sửa kính Lan) vào nhánh Đợt 2, giữ v.285 và sinh lại danh mục 601 tệp.
+
+## Nhật ký Đợt 3 · 25/12/2026 · Codex
+
+- Trung duyệt mẫu cũ và ba mẫu mới Tủ cúp, Dấu sân, Kỹ năng. Chỉ triển khai sáu bộ. Không chọn màu, không đụng Supabase thật, không gộp trước khi Trung nhắn “gộp”. Trung yêu cầu đẩy liên tục để đổi tài khoản nếu hết hạn mức.
+- Mốc 1 · Đã bổ sung kỷ lục, đếm ID duy nhất, mô hình dữ liệu và phần dựng màn trong site/bo-suu-tap*.mjs. Kiểm nền 13/13, kiểm su-nghiep 41/41. Chưa nối giao diện. Tiếp theo thêm CSS, ảnh và nguồn, nối hook và điều hướng, kiểm tra, mở một PR vào main và đặt appVer bằng số PR. Lấy đúng nhánh codex/su-nghiep-dot-3, không tách lại từ main.
+- Mốc 2 · [PR nháp #286](https://github.com/ThuKiem/pik-game/pull/286). Đã nối sáu bộ, thông báo, nút Đi ngay, 38 ảnh và nguồn. Tiếp theo kiểm tra Chrome, thêm ca tự động và chạy lại CI. Mẫu bổ sung ở [mau-dot-3.png](su-nghiep/anh/mau-dot-3.png).
+- Mốc 3 · Kiểm sáu màn ở tám cỡ trên Chrome với dữ liệu giả. Đã sửa Escape, bìa và thẻ. Đang kiểm nút Đi ngay, thông báo và thêm kiểm thử.
+- Mốc 4 · 46/46 bài Sự nghiệp đạt. Trên Chrome đã thử 5 nút Đi ngay (Giải đôi, nhân vật, sân, khoa, lối chơi) và mở lại không lặp tổng kết. Còn chạy toàn bộ lệnh CI, kiểm màn kết quả và chuyển PR khỏi nháp.
+- Mốc 5 · Bàn giao tại `2c51378` trên `codex/su-nghiep-dot-3`. Giao diện đã nối ở `f13361c`, sửa phím quay lại và thẻ ở `38974d1`. Tài khoản tiếp theo lấy bản mới nhất của chính nhánh này và tiếp tục trên [PR #286](https://github.com/ThuKiem/pik-game/pull/286).
+  - Đã chạy lại trên Windows với Node v26.15.0. Kiểm nền đạt 13/13, Sự nghiệp đạt 46/46. Lệnh trong `.github/workflows/kiem-game.yml` gồm cả hai nhóm trên, đạt 374/375, không lỗi. Bỏ qua một bài kiểm tra công cụ ghép cũ từ chối ghi vào `site/` vì môi trường kiểm thử không tìm thấy Python.
+  - Còn kiểm trực tiếp màn kết quả sau trận, đối chiếu thông báo mở nhiều ô và thử mở lại để kiểm tra không báo trùng. Xem kết quả các workflow còn lại trên PR, kiểm bài bị bỏ qua ở môi trường có Python và cập nhật nhật ký trước khi chuyển PR khỏi nháp. Chưa gộp hay phát hành.
+
+### Mốc 6 · Màn kết quả sau trận
+
+- Cả 8 workflow GitHub Actions của `927605c` đã đạt, kể cả kiểm máy chủ, Windows và giao diện.
+- Chrome cục bộ, dữ liệu khách giả, chặn mạng ngoài. Dùng `__pik.score` và `__pik.showOver` để tạo kết quả sau khi vào trận nhanh. Thắng 11–8 mở ba ô, hiện “Đi nhẹ nói khẽ” và “và 2 món nữa”. Mở chi tiết, nhấn Escape qua bộ và danh sách để về kết quả. Đấu lại thắng 11–8, tải lại trang rồi thua 8–11 đều không báo trùng. Chưa thử trên điện thoại thật.
+- Khi hiện cả ô mới và mục tiêu, nút cuối bị cắt ở 320×568, hai nút cuối khuất ở 568×320. Đã thu gọn khoảng cách, cập nhật danh mục 642 tệp và thêm kiểm tra vị trí cùng khả năng bấm bốn nút trong `scripts/qa/chup.mjs`.
+- Chạy lại `node scripts/qa/chup.mjs --man=tran-ketqua --co=320x568,320x640,390x844,430x932,768x1024,568x320,844x390,1366x768 --anh` đạt 8/8, không lỗi trang. Chạy `node --test src/game.test.cjs src/su-nghiep.test.mjs src/qa-giao-dien.test.mjs` đạt 61/61.
+- Xem [CI của PR #286](https://github.com/ThuKiem/pik-game/pull/286/checks) theo commit mới nhất. Giữ PR nháp, chưa gộp.
