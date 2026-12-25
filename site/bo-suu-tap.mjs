@@ -4,6 +4,8 @@ import {KHOA} from './hoc-vien.mjs'
 import {SEASON} from './world-tour.mjs'
 import {CATALOG} from './world-tour-rewards.mjs'
 import {quaTour} from './do-tour.mjs'
+import {DAU_AN_MO} from './dau-an.mjs'
+import {VOT_DB} from './vot-dac-biet.mjs'
 
 // Thứ tự trong từng bộ theo danh mục ID, không phụ thuộc vào bản dịch.
 export const danhMuc={
@@ -57,9 +59,9 @@ const muc={easy:'Dễ',mid:'Vừa',hard:'Khó'}
 
 const noi=Object.fromEntries(SEASON.events.map(e=>[e.id,e.place]))
 const chang=Object.fromEntries(CATALOG.map(x=>[x.id,noi[x.eventId]||'Cả mùa giải']))
-const qua=Object.fromEntries(quaTour.map(x=>[x.id,x]))
-// Năm vợt còn chờ mở (PR #272). Mở cây nào thì bỏ cây đó khỏi đây và thêm hình ở items/o/.
-export const sapCo={'vot-legend':'Vợt LEGEND','vot-phuong-hoang':'Vợt Phượng Hoàng','vot-thu-khoa':'Vợt Thủ Khoa','vot-ba-muoi-ngay':'Vợt Ba Mươi Ngày','vot-trang-luoi':'Vợt Trắng Lưới'}
+const qua=Object.fromEntries([...quaTour,...VOT_DB].map(x=>[x.id,x]))
+// Năm vợt đặc biệt mở cùng công tắc Dấu ấn. Tắt thì kệ ghi “sắp ra mắt”.
+export const sapCo=DAU_AN_MO?{}:Object.fromEntries(VOT_DB.map(x=>[x.id,x.name]))
 
 function noiDung(k,id,i,courts){
  if(k==='hoChieu'||k==='keVot'){

@@ -139,5 +139,6 @@ export async function portrait(canvas,key,items={},base={}){
  for(const [slot,y] of [['mung',60],['giao',107],['intro',244]])cell(pose,poses.indexOf(items[slot]),3,y,44);
  if(pose&&items.sticker)sticker(c,w,h,pose,items.sticker);
  canvas.dataset.ready=key;
+ if(canvas.isConnected)canvas.dispatchEvent(new CustomEvent('pik:ve',{detail:{key,bo:items.bo}})); // Tủ đồ: đặt lớp sáng đúng tranh vừa vẽ (ao-sang.mjs)
  canvas.setAttribute('aria-label',[key,...Object.values(items).map(id=>{const i=monTen.find(i=>i.id===id);return i&&itemName(i)})].filter(Boolean).join(' · '));
 }

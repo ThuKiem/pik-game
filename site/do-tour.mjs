@@ -3,6 +3,7 @@
 // Hình món: site/items/o/<mã>.webp. Áo: site/full/bo và neon/vai-<mã>.webp. Vợt: site/items/<mã>.webp. Dựng bằng scripts/tu-do/do_tour.py.
 import { SEASON } from './world-tour.mjs';
 import { CATALOG, COMEBACK, MAU_BO } from './world-tour-rewards.mjs';
+import { VOT_DB } from './vot-dac-biet.mjs';
 import { lookStats } from './chi-so-do.mjs';
 
 // Bộ vô địch: tám ô trong khung nhân vật, mỗi ô một món (mỗi chặng vô địch nhận một món). Mặc đủ thì thưởng THUONG_BO ở chi-so-do.mjs.
@@ -43,7 +44,7 @@ const theo = (...m) => quaTour.filter(x => m.includes(x.mac));
 // Áo, vợt, giày, bóng, mũ vào danh mục Ngoại hình (wardrobe.mjs); băng tay, vớ, kính vào Vật phẩm (ITEMS trong index.html).
 const NHOM_MAC = { bo: 'Trang phục', vot: 'Vợt', giay: 'Giày', bong: 'Bóng', mu: 'Mũ' };
 export const macNgoaiHinh = o => Object.hasOwn(NHOM_MAC, o);
-export const tourWear = theo(...Object.keys(NHOM_MAC)).map(({ id, name, mac }) => ({ id, name, group: NHOM_MAC[mac] }));
+export const tourWear = [...theo(...Object.keys(NHOM_MAC)), ...VOT_DB].map(({ id, name, mac }) => ({ id, name, group: NHOM_MAC[mac] }));
 const MAU = { 'bang-co-tay-la-sau': '#6d9a66', 'bang-tran-sao-vang': '#a33b37', 'khan-ngoc-bich': '#9ccb9d', 'mu-song-bien': '#a4cbdb', 'mu-hoang-hon': '#efe3d0', 'bang-vo-dich': '#2b3850', 'vo-vo-dich': '#f1ece2', 'kinh-vo-dich': '#2b3850', 'bang-muc': '#f3efe4', 'vo-muc': '#f3efe4', 'kinh-muc': '#f3efe4' };
 export const tourGear = theo('tay', 'vo', 'kinh').map(({ id, name, mac, cach }) => ({ id, t: mac, name, st: lookStats[id] || {}, how: cach, col: MAU[id], tour: 1, ...(mac === 'vo' ? { ong: 1 } : {}) }));
 // Khung ảnh: tâm lỗ và bán kính lỗ trong hình (tỉ lệ theo bề rộng hình), và tỉ lệ cao trên rộng của hình.
