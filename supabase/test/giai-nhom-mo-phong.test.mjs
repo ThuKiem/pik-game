@@ -20,7 +20,7 @@ const g = vm.createContext({ GN_COURTS: ['park'], COURTS_INFO: { park: { name: '
 vm.runInContext(HTML.slice(i, j).replaceAll('\nconst ', '\nvar '), g);
 
 function rng(a) { return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-const KHOANG = { rr: [3, 8], ko: [3, 16], gko: [8, 16] };
+const KHOANG = { rr: [3, 8], ko: [3, 16], gko: [8, 16], ph: [8, 8] };
 function taoGiai(fmt, so) {
   const r = rng(HAT + so * 7919 + fmt.length * 104729), n0 = KHOANG[fmt][0] + Math.floor(r() * (KHOANG[fmt][1] - KHOANG[fmt][0] + 1));
   const rnd = n => Math.floor(r() * n), ghe = []; for (let s = 0; ghe.length < n0; s++) if (!s || r() > .15) ghe.push(s); // có ghế trống
@@ -42,7 +42,7 @@ test('máy chủ và trang web tính cùng lịch, cùng nhà vô địch', { sk
   psql('postgres', ['-c', `create database ${DB}`]);
   t.after(() => psql('postgres', ['-c', `drop database if exists ${DB} with (force)`]));
   psql(DB, ['-f', 'supabase/test/gia-supabase.sql', '-c', 'create schema if not exists extensions', '-f', 'supabase/giai-nhom.sql']);
-  for (const fmt of ['rr', 'ko', 'gko']) await t.test(`${fmt}: ${SO} giải, hạt ${HAT}`, () => {
+  for (const fmt of ['rr', 'ko', 'gko', 'ph']) await t.test(`${fmt}: ${SO} giải, hạt ${HAT}`, () => {
     const L = [...Array(SO)].map((_, x) => taoGiai(fmt, x));
     const ra = psql(DB, ['-f', '-'], `create temp table v(j jsonb);
 copy v from stdin csv quote e'\\x01' delimiter e'\\x02';
