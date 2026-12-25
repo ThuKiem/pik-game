@@ -24,7 +24,7 @@ function grid(b){
  if(b.k==='doiHinh'){
   const cards=b.ds.filter(x=>x.n===5).map(x=>{
    const steps=b.ds.filter(z=>z.key===x.key)
-   const next=steps.find(z=>!z.co)||steps.at(-1)
+   const next=steps.find(z=>!z.co)||steps[steps.length-1]
    return card(next,'<span class="bt-dots">'+steps.map(s=>s.co?'●':'○').join(' ')+'</span>'+track(next.v,next.n))
   })
   return '<div class="bt-grid">'+cards.join('')+'</div>'

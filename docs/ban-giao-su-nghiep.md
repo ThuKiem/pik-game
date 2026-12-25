@@ -223,3 +223,4 @@ Tách từ nhánh bàn giao để tài liệu này đi cùng PR Đợt 1. Dùng 
 
 - Trung duyệt mẫu cũ và ba mẫu mới Tủ cúp, Dấu sân, Kỹ năng. Chỉ triển khai sáu bộ. Không chọn màu, không đụng Supabase thật, không gộp trước khi Trung nhắn “gộp”. Trung yêu cầu đẩy liên tục để đổi tài khoản nếu hết hạn mức.
 - Mốc 1 · Đã bổ sung kỷ lục, đếm ID duy nhất, mô hình dữ liệu và phần dựng màn trong site/bo-suu-tap*.mjs. Kiểm nền 13/13, kiểm su-nghiep 41/41. Chưa nối giao diện. Tiếp theo thêm CSS, ảnh và nguồn, nối hook và điều hướng, kiểm tra, mở một PR vào main và đặt appVer bằng số PR. Lấy đúng nhánh codex/su-nghiep-dot-3, không tách lại từ main.
+- Mốc 2 · [PR nháp #286](https://github.com/ThuKiem/pik-game/pull/286). Đã nối sáu bộ, thông báo, nút Đi ngay, 38 ảnh và nguồn. Tiếp theo kiểm tra Chrome, thêm ca tự động và chạy lại CI. Mẫu bổ sung ở [mau-dot-3.png](su-nghiep/anh/mau-dot-3.png).
