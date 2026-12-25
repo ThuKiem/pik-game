@@ -7306,7 +7306,7 @@ onHook('start',()=>{if(SVX.on)S8.kind='rank'});
   if(['easy','mid','hard','cup'].includes(k)){if(k!=='cup')T2.lvl=k;show('tour');return}
   if(['wt','hn','chang','vn','quocTe','finalPro'].includes(k)){wtOpenUI();return}
   if(k==='doi')prefs.dbl=true;
-  $(['bai','cap','tn'].includes(k)?'bPrac':k==='hoc'?'bLearn':k==='ngay'?'bDaily':'bVsAI').click()
+  $(['bai','cap','tn','vang'].includes(k)?'bPrac':k==='hoc'?'bLearn':k==='ngay'?'bDaily':'bVsAI').click()
  }});
  nghe('start',snUI.start);
  const truoc=renderHome;renderHome=function(){truoc();snUI.veSanh()}

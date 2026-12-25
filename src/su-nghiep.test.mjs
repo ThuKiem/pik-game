@@ -268,3 +268,31 @@ test('Đợt 3 · thẻ nhân vật và tiến độ bài Bạc dùng lại dữ
  assert.deepEqual(ds.filter(x=>x.key==='moon').map(x=>x.v),[5,14,14])
  assert.equal(ds.find(x=>x.id==='khoa-dink').v,4)
 })
+
+test('Mốc dài hơi · mục tiêu nào cũng có số đo và nhãn, mốc sau không thấp hơn mốc trước',async()=>{
+ const {keTiep}=await import('../site/su-nghiep-ui.mjs')
+ const p=tienDo(gop()),cao={}
+ for(const [i,[,...o]] of bac.entries()){
+  if(!i)continue
+  assert.equal(o.length,6)
+  for(const x of o)for(const [k,n] of Object.entries(x)){
+   assert.ok(Number.isInteger(p[k])||p[k]===0,k)
+   assert.ok(n>(cao[k]||0),bac[i][0]+' '+k);cao[k]=n
+  }
+  const m=keTiep(p,i+1)
+  for(const x of [m.main,...m.sub])assert.ok(x.label&&!x.label.includes('@'),x.k)
+ }
+})
+test('Mốc dài hơi · bậc đã đạt theo mốc cũ không tụt, người mới theo mốc mới',()=>{
+ const d={wins:60,learned:true,cups:{easy:1,mid:1},hv:{cap:3,b:{}},wt:{mas:{},ev:{'cipu-open':{titles:1},'park-series':{titles:1}}}}
+ const cu=gop({v:1,bac:4})
+ assert.equal(tienDo(cu,d).bac,4)
+ const {api}=lap(d)
+ for(let i=1;i<=10;i++)api.ngay('2026-01-'+String(i).padStart(2,'0'))
+ assert.equal(api.docLai().bac,3)
+})
+test('Mốc dài hơi · thẻ nấc 2 và huy chương Vàng đếm đúng',()=>{
+ const b=Object.fromEntries(KHOA.dink.bai.map((x,i)=>[x.id,{h:i<2?4:3}]))
+ const p=tienDo(gop(),{wt:{mas:{moon:{w:15},lyn:{w:14}}},hv:{b}})
+ assert.equal(p.theBac,1);assert.equal(p.the,2);assert.equal(p.vang,2)
+})
