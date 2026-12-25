@@ -1,6 +1,6 @@
 # Năm vợt đặc biệt mới
 
-Phần còn lại của đợt 4 trong kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). **Đang mở** từ PR #300, chung một công tắc với Dấu ấn: `DAU_AN_MO` trong `site/dau-an.mjs`. Khi tắt, game không đếm, không cấp và không hiện năm vợt này.
+Phần còn lại của đợt 4 trong kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). **Đang mở** từ PR #301, chung một công tắc với Dấu ấn: `DAU_AN_MO` trong `site/dau-an.mjs`. Khi tắt, game không đếm, không cấp và không hiện năm vợt này.
 
 | Vợt | Cách có | Dấu ấn | Chỉ số |
 |---|---|---|---|

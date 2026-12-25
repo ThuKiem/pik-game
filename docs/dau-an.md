@@ -1,6 +1,6 @@
 # Dấu ấn của vợt đặc biệt
 
-Đợt 4 của kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). **Đang mở** từ PR #300 (`DAU_AN_MO = true` trong `site/dau-an.mjs`). Đặt lại `false` là trận đấu chạy y như chưa có.
+Đợt 4 của kế hoạch vật phẩm đặc biệt (Trung duyệt 24/12/2026). **Đang mở** từ PR #301 (`DAU_AN_MO = true` trong `site/dau-an.mjs`). Đặt lại `false` là trận đấu chạy y như chưa có.
 
 ## Luật
 
