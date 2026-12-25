@@ -22,7 +22,7 @@ export function ganThe({box,hien,api,courts,avatar,name,cup,web,sanh,loi}){
    <span class="tv-mat"><img class="tv-av" src="${avatar()}" alt="">${t.khung?`<img class="tv-vien" src="${anhKhung(t.khung)}" alt="">`:''}</span>
    <h1 id="tvTen"></h1>
    <p><b>${t.ten}</b>${t.kiem?' kiêm '+t.kiem:''}</p>
-   <div class="tv-so">${t.so.map(([n,s])=>`<span><b>${n.toLocaleString('vi-VN')}</b>${s}</span>`).join('')}</div>
+   <div class="tv-so">${t.so.map(([n,s])=>`<span><b${n>9999?' class="dai"':''}>${n.toLocaleString('vi-VN')}</b>${s}</span>`).join('')}</div>
    <div class="tv-ghim">${[0,1,2].map(i=>{const g=t.ghim[i];return `<button data-ghim="${i}" aria-label="${g?'Đổi món ghim '+g.ten:'Chọn món ghim '+(i+1)}">${g?mon(g)+g.ten:'<span class="tv-mon trong">+</span>Chọn món ghim'}</button>`}).join('')}</div>
   </div></section>
   <button class="sn-gold" data-anhthe>Gửi ảnh cho bạn</button></div>
@@ -37,7 +37,7 @@ export function ganThe({box,hien,api,courts,avatar,name,cup,web,sanh,loi}){
  }
  function chon(i){
   o=i;cuon=box.scrollTop
-  const nhom=tapHop(p,courts).nhom.map(b=>({...b,ds:b.ds.filter(x=>x.co)})).filter(b=>b.ds.length)
+  const nhom=tapHop(p,courts).nhom.map(b=>({...b,ds:b.ds.filter(x=>x.co&&!x.sap)})).filter(b=>b.ds.length)
   const thay=new Set() // vợt World Tour nằm ở cả Hộ chiếu và Kệ vợt, chỉ hiện một lần
   hien(back('Chọn món ghim')+`<section class="bt-wrap" data-btpage="ghim">${nhom.length?
    (p.tv.ghim[i]?'<button data-chon="">Bỏ món đang ghim</button>':'')+nhom.map(b=>{
