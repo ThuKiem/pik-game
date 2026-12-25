@@ -15,9 +15,11 @@ export const laVoDich = id => VO_DICH.has(id);
 export const demBo = (ids, look = {}) => Object.entries(BO_VO_DICH).filter(([o, id]) => o === 'bong' ? look.bong === id && !look.vet : look[o] === id || ids.includes(id)).length;
 export const duBo = (ids, look) => demBo(ids, look) === VO_DICH.size;
 
-export const NHOM = [['vd', 'Bộ vô địch'], ['bo', 'Trang phục'], ['vot', 'Vợt'], ['pk', 'Phụ kiện'], ['khung', 'Khung ảnh'], ['st', 'Sưu tập']];
+export const NHOM = [['vd', 'Bộ vô địch'], ['bo', 'Trang phục'], ['vp', 'Vật phẩm'], ['khung', 'Khung ảnh'], ['st', 'Sưu tập']];
+/** Thẻ Tủ đồ của một ô: quần áo, giày, mũ là Trang phục; vợt, bóng, băng tay, vớ, kính là Vật phẩm. Món vô địch vẫn hiện khi lọc theo thẻ của nó. */
+export const nhomTheo = mac => ['bo', 'giay', 'mu'].includes(mac) ? 'bo' : ['vot', 'bong', 'tay', 'vo', 'kinh'].includes(mac) ? 'vp' : null;
 const O = { outfit: 'bo', paddle: 'vot', wrist: 'tay', socks: 'vo', glasses: 'kinh', frame: 'khung', shoes: 'giay', ball: 'bong', hat: 'mu' }; // túi vợt chưa có chỗ đeo trên người: để trưng bày
-const nhomCua = x => laVoDich(x.id) ? 'vd' : ({ outfit: 'bo', paddle: 'vot', frame: 'khung' })[x.slot] || (x.slot ? 'pk' : 'st');
+const nhomCua = x => laVoDich(x.id) ? 'vd' : nhomTheo(O[x.slot]) || (x.slot === 'frame' ? 'khung' : x.slot ? 'vp' : 'st');
 const giai = id => SEASON.events.find(e => e.id === id)?.name || '';
 const TAM = SEASON.events.length;
 // Một câu ngắn nói cách nhận.

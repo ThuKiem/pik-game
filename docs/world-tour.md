@@ -12,11 +12,12 @@
 ```
 { v:2, season:'mua-1',
   ev:  { <eventId>: { best, titles, done } },  // best = điểm cao nhất của chặng trong mùa
-  run: { <eventId>: { id, eventId, char, mate?, seed, round, res:[{won,sa,sb}], pend:{token,round}|null, n, t } },
+  run: { <eventId>: { id, eventId, char, mate?, seed, round, an?:{ma,r,g?}, res:[{won,sa,sb}], pend:{token,round}|null, n, t } },
   mas: { <charKey>: { m, w, titles, xp } },    // thành thạo riêng từng nhân vật
   last: Result|null, used:[token…],            // 64 token gần nhất đã tính
   open: [eventId…],                            // chặng đã từng mở: không khóa lại trong mùa
-  mates: { <charKey>: <mateKey> } }            // đồng đội giải đôi gần nhất, để gợi ý lại
+  mates: { <charKey>: <mateKey> },             // đồng đội giải đôi gần nhất, để gợi ý lại
+  an: { gap: { <mã>: { g, t } }, cho: { <mã>: n } } } // nhân vật ẩn: đã gặp, đã thắng; số lần vào bán kết sân nhà chưa gặp
 ```
 
 - **Dữ liệu hỏng, khác phiên bản hay khác mùa:** bỏ phần hỏng (giải dở có nhân vật lạ, vòng sai), không ném lỗi.
@@ -33,6 +34,8 @@
   - Bỏ giải: giữ điểm theo vòng đã thắng; bỏ khi đã vào chung kết tính Á quân. **Mùa 1:** bỏ giải không cấp "hoàn thành" mới (không mở chặng cần đấu xong chặng đó), không xóa hoàn thành đã có. Mùa thử cũ tính bỏ sau một trận là đã đấu; các chặng đã hoàn thành theo cách cũ vẫn giữ.
   - Hoàn thành: kết thúc một lượt bằng thắng hoặc thua trên sân.
 - **Nhánh đấu:** dựng lại từ `seed` cộng kết quả đã có, nên tải lại không đổi đối thủ. Đối thủ không trùng nhân vật đã khóa. Máy mạnh dần qua các vòng (`ramp`, cùng công thức `rampLevel` với Cúp); mọi trận chạm 11.
+
+- **Nhân vật ẩn** ở chặng quốc tế: xem [nhan-vat-an.md](nhan-vat-an.md). `createWorldTour` không nhận `an` thì không có ai, mọi thứ như cũ.
 
 ## Lịch Mùa 1 (coordination/WORLD-TOUR-8.md, Trung duyệt A–D)
 

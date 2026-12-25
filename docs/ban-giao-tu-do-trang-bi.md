@@ -34,7 +34,7 @@ Mỗi món 2 điểm phần trăm, chia đều cho hai chỉ số. Lý do: bằn
 
 - Mọi thẻ món trong Cửa hàng, Tủ đồ và ô bên nhân vật dùng chung `site/items/o/<mã>.webp`: chỉ món đồ, nền trong, đặt giữa khung kem (`paintItem` trong site/shop-art.mjs). Đã bỏ bệ trắng ở tất cả, kể cả Hiệu ứng, động tác và sticker.
 - Dựng lại bằng `python3 scripts/tu-do/dung-hinh-o.py`. Nguồn ở mau/trang-bi, mau/bo-basic, mau/o-do, mau/cua-hang. Món mới bắt buộc có hình ở đây, `kiem-mang-do.mjs` báo nếu thiếu.
-- 13 bộ World Tour và 6 bộ theo mùa có hai hình, `<mã>.webp` cho nam và `<mã>-nu.webp` cho nữ. `paintItem(e, id, nhân vật)` tự chọn. Nguồn và cách thêm: `mau/trang-phuc/README.md`.
+- Mọi bộ quần áo trừ Bộ Basic (13 World Tour, 8 theo mùa, 6 Cửa hàng) có hai hình, `<mã>.webp` cho nam và `<mã>-nu.webp` cho nữ. `paintItem(e, id, nhân vật)` tự chọn. Nguồn và cách thêm: `mau/trang-phuc/README.md`.
 - `site/items/vot-*.webp` chỉ còn dùng làm mặt vợt trên tranh nhân vật (`dung-hinh-trang-bi.py`). Hai bảng tranh có bệ chuyển từ site/shop sang mau/cua-hang.
 - Bộ Basic: áo ngắn của Moon tách khỏi quần một khe nhỏ. Nhân vật mới cần thêm một ảnh nguồn ở mau/bo-basic/.
 - Khung thử luôn là nhân vật, món nào cũng hiện lên người (xem mục dưới). Hình trong trận 3D không đổi.
@@ -177,3 +177,24 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Thanh Hứng khởi trong trận còn 56% bề ngang cánh điểm, cùng nền, góc vát và góc bo với cánh, mảnh hơn (16 thay vì 19 đơn vị), viền cam nhạt có ánh sáng chạy qua (đứng yên khi máy bật giảm chuyển động). Đủ 5 ô thì phập phồng và tỏa sáng cam.
 - Cài đặt > Camera và hiển thị có công tắc "Tên phím trên nút" (`prefs.phim`, mặc định bật), chỉ hiện trên máy có chuột. Tắt thì ẩn nhãn phím và chữ W A S D, phím vẫn dùng được.
 - Kiểm: `node scripts/tu-do/kiem-kich-dup-the.mjs`, `node scripts/kiem-ten-phim.mjs`.
+
+## Mũ Basic (25/12/2026)
+
+- Ai cũng có sẵn, kể cả khách, để bộ Basic đủ tám ô. Mỗi nhân vật một màu theo áo Basic của mình, thêu quả bóng pickleball. Hân là **Nơ Basic**, Lynh là **Băng đô Basic**, còn lại là **Mũ Basic**. Không dùng vải trắng hay gần trắng.
+- Lynh: hình món đồ là băng đô, khi đeo thì băng lẩn trong tóc như mũ World Tour (Trung chốt 25/12/2026), không đeo ngoài tóc.
+- Không tự đội. Bấm món để đội; nút **Bộ Basic** mặc đủ tám món. Có mũ World Tour thì mũ đó được ưu tiên.
+- Mọi ô **Hiện mũ** là một lựa chọn duy nhất (`hienMu`, `doiHienMu` trong `site/index.html`, lưu ở `prefs.sanhPhuKien.mu`), áp dụng cho nhân vật thử, ngoài sảnh và trong trận. Mặc định không tích; đội một chiếc mũ thì tự tích.
+- Bỏ tích **Hiện mũ** thì trong trận cũng không đội mũ nào: nhân vật về hình mặc định, Moon, Lan, Minh hiện lại mũ gốc có sẵn. Chỉ số không đổi.
+- Màu: `BASIC` trong `site/portrait-mu.mjs`; mã `mu-basic` đổi thành `mu-basic-<nhân vật>` qua `maMu`. Dựng lại hình ô: `node scripts/tu-do/dung-mu-basic.mjs`.
+- Kiểm: `kiem-mu-basic.mjs` (tủ đồ, tám ô, khách, vào trận) và `kiem-hien-mu-tran.mjs` (tích Hiện mũ trong trận). Các mục không đạt còn lại ở `kiem-giao-dien`, `kiem-bo-vo-dich`, `kiem-kich-dup-the` giống hệt trên `main` sau #305 (đổi nhãn Áo thành Trang phục, đổi câu chỉ số).
+- Hàng Hiện mũ, Hiện kính dưới nhân vật chỉ có ô tích và chữ: không khung nút, không dòng "Đang mặc…" (Trung 25/12/2026). Câu trạng thái chỉ còn cho trình đọc màn hình.
+- Thẻ World Tour: lối sang World Tour ở thanh dưới nhân vật chỉ là chữ màu vàng cam, không nền; vùng chạm vẫn 44 px. Ô lọc loại ở cả ba thẻ ghi **Tất cả** (trước là Chọn loại). Cửa hàng vẫn ghi Chọn loại.
+
+## Chia món theo thẻ và ô đang mang (Trung 25/12/2026)
+
+- **Trang phục:** quần áo, giày, mũ (thẻ này vẫn chứa hiệu ứng, động tác, sticker). **Vật phẩm:** vợt, bóng, vệt bóng, băng tay (cả băng cẳng tay), vớ, kính.
+- Cùng một cách chia ở Tủ đồ (`LOAI_TP` trong `site/index.html`, `O_VAT_PHAM` trong `wardrobe-ui.mjs`), ô bên nhân vật, Cửa hàng (`tabOf`, `tabMon`; mục Trang bị đổi tên thành Vật phẩm) và bộ lọc quà World Tour (`nhomTheo` trong `do-tour.mjs`). Món vô địch hiện cả ở Bộ vô địch lẫn thẻ của nó.
+- **New** trộn mọi loại, món của New không lặp ở mục khác. Vệt bóng trong Cửa hàng vẫn ở Hiệu ứng.
+- Giày và mũ vốn có hay thuê (ITEMS) vào lưới Trang phục qua `ctx.coSan`; tháo món ngoại hình cùng ô thì món này hiện lại.
+- Tám ô: trái là Trang phục, Vợt, Bóng, Kính; phải là Mũ, Băng tay, Vớ, Giày. Ô trống có dấu cộng và tên. Ô đang mang không có chữ, hình chiếm trọn khung, một nền đặc chung cho cả tám ô (Trung: không trắng, không trong suốt, không đổi màu theo món; Trung tạm chọn mẫu xanh đậm sáng ở giữa, biến `--o-nen` trong `site/fitting.css`). Thẻ món trong lưới giữ nền cũ.
+- Kiểm: `kiem-chia-the.mjs`, `kiem-o-trang-bi.mjs`.

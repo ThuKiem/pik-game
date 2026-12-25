@@ -104,7 +104,7 @@ V1=V1[:,:8+nj];KB=OT.shape[0];o_=OT.astype(np.float32);kb=KB/2048;MK=cv2.dilate(
 for t3 in FB:
     yy=V1[t3,1].mean()
     if yy>.12:cv2.fillConvexPoly(WM,np.round(UB[t3]).astype(np.int32),float(ss((yy-.125)/.02)))
-WM=cv2.dilate(WM,np.ones((5,5),np.uint8));br=o_[:,:,2]/o_[:,:,0].clip(1);sk_=(MK<40)&(o_[:,:,0]>=o_[:,:,1])&(o_[:,:,1]>=o_[:,:,2]-6)&(o_[:,:,0]-o_[:,:,2]>(24 if K_ in('kens','lyn') else 14))&(br>.50)&(o_[:,:,0]>135);nau_=np.zeros((KB,KB),bool)
+WM=cv2.dilate(WM,np.ones((5,5),np.uint8));br=o_[:,:,2]/o_[:,:,0].clip(1);sk_=(MK<40)&(o_[:,:,0]>=o_[:,:,1])&(o_[:,:,1]>=o_[:,:,2]-6)&(o_[:,:,0]-o_[:,:,2]>(24 if K_ in('kens','lyn') else 14))&(br>BR)&(o_[:,:,0]>135*KD);nau_=np.zeros((KB,KB),bool)
 if 'nau' in c_:      # vệt nâu của ảnh dán cũ trên vai, tay: trả về màu da
     YM=np.zeros((KB,KB),np.float32)
     for t3 in FB:
@@ -112,13 +112,13 @@ if 'nau' in c_:      # vệt nâu của ảnh dán cũ trên vai, tay: trả v�
     YM=cv2.dilate(YM,np.ones((5,5),np.uint8));s_=o_.sum(2);nau_=(YM>c_['nau'])&(o_[:,:,0]>o_[:,:,1]+14)&(o_[:,:,1]>=o_[:,:,2]-10)&(s_<470)&(o_[:,:,0]-o_[:,:,2]>16);_,lb_,st_,_c=cv2.connectedComponentsWithStats(nau_.astype(np.uint8),connectivity=8);nau_=nau_&(st_[lb_,4]>=90);nau_=(cv2.dilate(nau_.astype(np.uint8),np.ones((7,7),np.uint8))>0)&(YM>c_['nau'])&(s_<580)&(o_[:,:,2]<o_[:,:,0]+6);sk_|=nau_;print('điểm nâu trên da',nau_.sum())
 wk=(cv2.GaussianBlur((WM*sk_).astype(np.float32),(0,0),1.2)*sk_)[:,:,None]
 sm=o_.sum(2);refB=np.percentile(sm[(wk[...,0]>.5)],70);l=sm/refB;dt=np.where(nau_,1,np.clip(.55+.45*l,.80,1.02))[:,:,None];OB=o_*(1-wk*.94)+FL*dt*wk*.94;print('điểm da thân',(wk>.5).sum(),'sáng chuẩn',refB)
-tc=V1[FB][:,:,:3].mean(1);cm=np.median(samp(OT,np.einsum('kc,fcd->fkd',BC,V1[FB][:,:,6:8])),1);dam=(cm[:,2]/cm[:,0].clip(1)>.50)&(cm[:,2]/cm[:,0].clip(1)<.86)&(cm[:,0]>120);rc=np.hypot(tc[:,0]-c0[0],tc[:,2]-c0[1]);CO=np.zeros((KB,KB),np.uint8)
+tc=V1[FB][:,:,:3].mean(1);cm=np.median(samp(OT,np.einsum('kc,fcd->fkd',BC,V1[FB][:,:,6:8])),1);dam=(cm[:,2]/cm[:,0].clip(1)>BR)&(cm[:,2]/cm[:,0].clip(1)<.86)&(cm[:,0]>120*KD);rc=np.hypot(tc[:,0]-c0[0],tc[:,2]-c0[1]);CO=np.zeros((KB,KB),np.uint8)
 for t3 in FB[(tc[:,1]>YCT(tc)-.0225)&(rc<RB.max()*1.12)&dam]:cv2.fillConvexPoly(CO,np.round(UB[t3]).astype(np.int32),255);cv2.polylines(CO,[np.round(UB[t3]).astype(np.int32)],True,255,3)
 RG=np.zeros((KB,KB),np.uint8)
 for t3 in FB[(tc[:,1]>YCT(tc)-.032)&(rc<RB.max()*1.5)]:cv2.fillConvexPoly(RG,np.round(UB[t3]).astype(np.int32),255)
-RG=cv2.dilate(RG,np.ones((5,5),np.uint8));CO=np.where(MK<120,CO,0);CO=np.maximum(CO,np.where((RG>0)&(br>.50)&(br<.86)&(sm>380)&(MK<40),255,0).astype(np.uint8));R2=np.zeros((KB,KB),np.uint8)
+RG=cv2.dilate(RG,np.ones((5,5),np.uint8));CO=np.where(MK<120,CO,0);CO=np.maximum(CO,np.where((RG>0)&(br>BR)&(br<.86)&(sm>380*KD)&(MK<40),255,0).astype(np.uint8));R2=np.zeros((KB,KB),np.uint8)
 for t3 in FB[(tc[:,1]>YCT(tc)-.040)&(rc<.068)]:cv2.fillConvexPoly(R2,np.round(UB[t3]).astype(np.int32),255)
-gr=o_[:,:,1]/o_[:,:,0].clip(1);CO=np.maximum(CO,np.where((R2>0)&(o_[:,:,0]>105)&(gr<1)&(gr>.60)&(br<.88)&(br>.42)&(o_[:,:,1]>=o_[:,:,2])&(o_[:,:,0]-o_[:,:,2]>24),255,0).astype(np.uint8)) if K_ not in('kens','moon') else CO
+gr=o_[:,:,1]/o_[:,:,0].clip(1);CO=np.maximum(CO,np.where((R2>0)&((MK<90)|(KD==1))&(o_[:,:,0]>105*KD)&(gr<1)&(gr>min(.60,BR+.10))&(br<.88)&(br>min(.42,BR-.06))&(o_[:,:,1]>=o_[:,:,2])&(o_[:,:,0]-o_[:,:,2]>24),255,0).astype(np.uint8)) if K_ not in('kens','moon') else CO
 CO=(cv2.GaussianBlur(CO,(0,0),1.0)/255.)[:,:,None];OB=OB*(1-CO)+FL*CO;wk=np.maximum(wk,CO.astype(np.float32))
 if K_=='kens':      # lót cổ áo: vệt da lẫn trong vải trả về màu vải
     vC=np.zeros((KB,KB),np.uint8);fc=FB[(tc[:,1]>Yc-.050)&(rc<.075)&~dam]

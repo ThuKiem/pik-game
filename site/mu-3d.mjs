@@ -1,7 +1,7 @@
 // Mũ trong trận. Mỗi người một kiểu, giống ảnh gốc đội mũ trên tranh (portrait-mu.mjs): Moon, Lan, Minh có mũ sẵn nên chỉ tô lại đúng chiếc mũ đó;
-// Lynh đeo băng trán nằm trong tóc, Hân thắt nơ ở hai bím; bốn người còn lại đội mũ dựng riêng theo đầu. Tóc nằm dưới mũ được ép vào trong, bím và đuôi tóc giữ nguyên. Tháo mũ là trả lại đúng lưới và ảnh gốc.
+// Lynh đeo băng trán nằm trong tóc, Hân thắt nơ ở hai bím, Camille thắt nơ trên cổ; bốn người còn lại đội mũ dựng riêng theo đầu. Tóc nằm dưới mũ được ép vào trong, bím và đuôi tóc giữ nguyên. Tháo mũ là trả lại đúng lưới và ảnh gốc.
 import * as T from 'three';
-import { MU, nhuomVai } from './portrait-mu.mjs';
+import { MU, maMu, nhuomVai, hinhMu } from './portrait-mu.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2;
 // Số đo theo phần chiều cao nhân vật. cz: tâm vòm theo chiều trước sau; rx, rz: bán kính; truoc, sau: cao vành ở trán và gáy; dinh: đỉnh; luoi: dài lưỡi trai; vuong: độ vuông của vòm.
@@ -19,7 +19,7 @@ const SAN = {
   minh: { vai: (c, y, z) => y > .902 + (z + .07) * .23 && Math.max(...c) < 105 && Math.max(...c) - Math.min(...c) < 30, chuan: 62, cz: -.012, hinh: [.9645, .0112, .0385, .075], luoi: [.062, .952], vien: [.012, 70] },
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), dam = (h, k) => '#' + rgb(h).map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');
-const taiHinh = id => { const im = new Image(); im.src = new URL('./items/mu/' + id + '.webp', import.meta.url).href; return im.decode().then(() => im); };
+const taiHinh = id => { const im = new Image(); im.src = new URL('./' + hinhMu(id), import.meta.url).href; return im.decode().then(() => im); };
 
 function khuon(K, H) {
   const k = Object.fromEntries(Object.entries(K).map(([n, v]) => [n, ['vuong', 'xoay', 'khe', 'bet', 'cong'].includes(n) ? v : v * H]));
@@ -58,7 +58,8 @@ function anhVom(k, id, chinh) {
     net(toi(.7), 7, () => cung()); net(sang(.26), 2.4, () => cung(15), [11, 8]); x.fillStyle = m.vai; x.fillRect(q - r - 6, day - 2, 2 * r + 12, 36); net(toi(.6), 4, () => { x.moveTo(q - r - 6, day - 2); x.lineTo(q + r + 6, day - 2); }); x.fillStyle = m.vien; x.fillRect(q + 26, day + 3, 40, 26); x.fillStyle = m.vai; x.fillRect(q + 33, day + 9, 26, 14);
   }
   map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; map.wrapS = T.RepeatWrapping;
-  chinh.then(im => { const vong = TAU * (k.rx + k.rz) / 2, r = W * (k.bet ? .185 : k.xoay === 180 ? .150 : .092 * k.H / vong), ti = C / ((k.dinh - k.truoc) * (k.bet ? 1.7 : 1.12)) / (W / vong), c = r * im.naturalHeight / im.naturalWidth * ti, y = k.bet ? C * .56 : k.xoay === 180 ? C - 74 - C * .33 - 20 - c / 2 : C * .84 - c / 2; x.shadowColor = toi(.55); x.shadowBlur = 5; x.shadowOffsetY = 3; x.drawImage(im, W / 2 - r * .5, y - c / 2, r, c); map.needsUpdate = true; }).catch(() => { /* giữ mũ trơn */ });
+  // Mũ Su thu hẹp dần về đỉnh nên quả bóng của Mũ Basic phải vẽ dẹt lại mới tròn.
+  chinh.then(im => { const vong = TAU * (k.rx + k.rz) / 2, r = W * (k.bet ? .185 : k.xoay === 180 ? .150 : .092 * k.H / vong), ti = C / ((k.dinh - k.truoc) * (k.bet ? 1.7 : 1.12)) / (W / vong), c = r * im.naturalHeight / im.naturalWidth * ti * (k.xoay === 180 && m.hinh ? .78 : 1), y = k.bet ? C * .56 : k.xoay === 180 ? C - 74 - C * .33 - 20 - c / 2 : C * .84 - c / 2; x.shadowColor = toi(.55); x.shadowBlur = 5; x.shadowOffsetY = 3; x.drawImage(im, W / 2 - r * .5, y - c / 2, r, c); map.needsUpdate = true; }).catch(() => { /* giữ mũ trơn */ });
   return map;
 }
 function anhLuoi(id) { // mặt lưỡi trai: bốn đường chỉ chạy theo mép
@@ -164,8 +165,47 @@ function noBim(c, id, { H, grad, nghi }) {
   }
   return k.thao;
 }
+// Camille: chiếc nơ trên cổ là món Mũ (Trung chốt 25/12/2026). Nơ và hai dải lụa là khối rời trong lưới thân, vòng cổ là phần màu ngà trên áo.
+// Phủ đúng các tam giác đó bằng lưới dùng chung điểm và xương với thân: vải theo màu món, viền chạy theo mép dải, hình nằm trên hai dải; nếp nhăn lấy lại từ ảnh gốc.
+// Khung hình phẳng nhìn thẳng từ trước, theo phần chiều cao người. duoi: chỗ đặt hình trên hai dải [x, y, dài, nghiêng, cao nhiều nhất].
+const NO_CO = { x: -.004, y: .7355, rong: .071, cao: .1136, vien: .0014, duoi: [[.0274, .7660, .044, 86, .0088], [.0474, .7765, .034, 69, .0072]] };
+function noCo(c, id, { grad, nghi }) {
+  const { sk } = nghi.meshes.find(q => q !== nghi.dau), g = sk.geometry, P = g.attributes.position, ix = g.index, n = ix ? ix.count : P.count, I = i => ix ? ix.getX(i) : i, m = MU[id];
+  let H = 0; for (const q of c.meshes) { const A = q.geometry.attributes.position; for (let i = 0; i < A.count; i++) H = Math.max(H, A.getY(i)); } // số đo theo lưới gốc, cùng khung với neon-v2.mjs
+  const p = new Float32Array(P.count * 3); for (let i = 0; i < P.count; i++) { p[i * 3] = P.getX(i); p[i * 3 + 1] = P.getY(i); p[i * 3 + 2] = P.getZ(i); }
+  // tách khối theo điểm trùng chỗ
+  const cho = new Map(), cha = [], tim = a => { while (cha[a] !== a) a = cha[a] = cha[cha[a]]; return a; }, o = new Int32Array(p.length / 3);
+  for (let i = 0; i < o.length; i++) { const k = [0, 1, 2].map(j => Math.round(p[i * 3 + j] / H * 1e5)).join(); let q = cho.get(k); if (q === undefined) { cho.set(k, q = cha.length); cha.push(q); } o[i] = q; }
+  for (let t = 0; t < n; t += 3) { const a = tim(o[I(t)]); for (const j of [1, 2]) cha[tim(o[I(t + j)])] = a; }
+  const khoi = new Map(); for (let t = 0; t < n; t += 3) { const k = tim(o[I(t)]); if (!khoi.has(k)) khoi.set(k, []); khoi.get(k).push(t); }
+  const hop = ds => { const b = [9, 9, 9, -9, -9, -9]; for (const t of ds) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { const v = p[I(t + j) * 3 + k] / H; b[k] = Math.min(b[k], v); b[k + 3] = Math.max(b[k + 3], v); } return b; };
+  const no = [], than = []; for (const ds of khoi.values()) { const b = hop(ds); if (ds.length > 60 && b[1] > .72 && b[4] < .85 && b[0] > -.005 && b[3] < .07 && b[5] > .04) no.push([b[1] > .77 ? 0 : 1, ds]); else if (b[4] > .85 && b[1] < .5) than.push(...ds); } // 0: nơ, 1: hai dải
+  if (no.length !== 2) return null;
+  const S = 512 / NO_CO.cao, R = Math.round(NO_CO.rong * S), cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true }), W = cv.width = R * 2, C = cv.height = 512, uv = new Float32Array(p.length / 3 * 2), px = (i, l) => [(p[i * 3] / H - NO_CO.x) * S + l * R, C - (p[i * 3 + 1] / H - NO_CO.y) * S];
+  x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 1;
+  for (const [l, ds] of no) for (const t of ds) { x.beginPath(); for (let j = 0; j < 3; j++) { const i = I(t + j), q = px(i, l); uv[i * 2] = q[0] / W; uv[i * 2 + 1] = 1 - q[1] / C; x.lineTo(...q); } x.closePath(); x.fill(); x.stroke(); }
+  // khoảng cách tới mép ngoài: sát mép là viền, bên trong là vải
+  const anh = x.getImageData(0, 0, W, C), D = new Float32Array(W * C); for (let i = 0; i < D.length; i++) D[i] = anh.data[i * 4 + 3] > 127 ? 1e6 : 0;
+  const keo = (i, j, v) => { if (D[j] + v < D[i]) D[i] = D[j] + v; }; for (let y = 1; y < C; y++) for (let u = 1; u < W - 1; u++) { const i = y * W + u; keo(i, i - 1, 1); keo(i, i - W, 1); keo(i, i - W - 1, 1.41); keo(i, i - W + 1, 1.41); } for (let y = C - 2; y >= 0; y--) for (let u = W - 2; u > 0; u--) { const i = y * W + u; keo(i, i + 1, 1); keo(i, i + W, 1); keo(i, i + W + 1, 1.41); keo(i, i + W - 1, 1.41); }
+  const vai = rgb(m.vai), vien = rgb(m.vien), day = NO_CO.vien * S; for (let i = 0; i < D.length; i++) { const f = Math.min(1, Math.max(0, D[i] - day)); for (let j = 0; j < 3; j++) anh.data[i * 4 + j] = vien[j] + (vai[j] - vien[j]) * f; anh.data[i * 4 + 3] = 255; } x.putImageData(anh, 0, 0);
+  const map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+  taiHinh(id).then(im => { for (const [a, b, dai, g, cao] of NO_CO.duoi) { const ti = im.naturalHeight / im.naturalWidth, r = Math.min(dai, cao / ti) * S; x.save(); x.translate((a - NO_CO.x) * S + R, C - (b - NO_CO.y) * S); x.rotate(g * Math.PI / 180); x.drawImage(im, -r / 2, -r * ti / 2, r, r * ti); x.restore(); } map.needsUpdate = true; }).catch(() => { /* giữ nơ trơn */ });
+  const goc = c.look8?.mp || [].concat(sk.userData.toon)[0].map, ra = [], nghiGoc = new T.BufferAttribute(Float32Array.from(p, v => v / H), 3);
+  const phu = (ds, uvs, o, chinh) => {
+    const q = new T.BufferGeometry(); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) q.setAttribute(k, g.attributes[k]); q.setAttribute('uv', uvs); q.setAttribute('uvGoc', g.attributes.uv); q.setAttribute('choNghi', nghiGoc); q.setIndex(ds.flatMap(t => [I(t), I(t + 1), I(t + 2)]));
+    const v = new T.MeshToonMaterial({ gradientMap: grad, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, ...o }); v.customProgramCacheKey = () => 'no-co-' + (o.map ? 0 : 1);
+    v.onBeforeCompile = s => { s.uniforms.anhGoc = { value: goc }; s.uniforms.mauVien = { value: new T.Color(m.vien) }; s.vertexShader = 'attribute vec2 uvGoc; attribute vec3 choNghi; varying vec2 vGoc; varying vec3 vNghi;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vGoc=uvGoc; vNghi=choNghi;'); s.fragmentShader = 'uniform sampler2D anhGoc; uniform vec3 mauVien; varying vec2 vGoc; varying vec3 vNghi;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 cu=texture2D(anhGoc,vGoc).rgb; float sang=dot(cu,vec3(.3,.59,.11));\n' + chinh); };
+    const l = new T.SkinnedMesh(q, v); l.position.copy(sk.position); l.quaternion.copy(sk.quaternion); l.scale.copy(sk.scale); l.frustumCulled = false; sk.parent.add(l); l.bind(sk.skeleton, sk.bindMatrix); ra.push(l);
+  };
+  phu(no.flatMap(q => q[1]), new T.BufferAttribute(uv, 2), { map, side: T.DoubleSide }, ' diffuseColor.rgb*=mix(.5,1.,smoothstep(.02,.6,sang));');
+  // vòng cổ: dải giữa hai đường cong quanh cổ (đo trên ảnh gốc, trước thấp sau cao), sát mép là viền
+  const co = than.filter(t => [0, 1, 2].some(j => { const i = I(t + j) * 3, y = p[i + 1] / H; return y > .80 && y < .85 && Math.abs(p[i]) / H < .045; }));
+  if (co.length) phu(co, g.attributes.uv, { color: m.vai }, ' vec2 b=vec2(vNghi.x,vNghi.z+.0146); float r=length(b), k=b.y/max(r,.001), g=.0105*k+.0034*(2.*k*k-1.), d=min(vNghi.y-(.8313-g),(.8420-g)-vNghi.y); if(d<0.||r>.040)discard; diffuseColor.rgb=mix(mauVien,diffuseColor.rgb,smoothstep(.0014,.0018,d))*mix(.72,1.,smoothstep(.1,.7,sang));');
+  return () => { ra.forEach(l => { l.parent?.remove(l); l.geometry.dispose(); l.material.dispose(); }); map.dispose(); };
+}
 /** Đội mũ. nghi: số đo tư thế gốc (restCloud trong cosmetics-3d.mjs). Trả về hàm tháo mũ. */
 export function doiMu(c, id, o) {
+  id = maMu(id, c.key);
   if (!Object.hasOwn(MU, id) || !o.nghi.dau) return null;
-  return SAN[c.key] ? toSan(c, SAN[c.key], id, o) : c.key === 'ian' ? bangTran(c, id, o) : c.key === 'lyn' ? noBim(c, id, o) : KIEU[c.key] ? doiRieng(c, KIEU[c.key], id, o) : null;
+  return SAN[c.key] ? toSan(c, SAN[c.key], id, o) : c.key === 'ian' ? bangTran(c, id, o) : c.key === 'lyn' ? noBim(c, id, o) : c.key === 'camille' ? noCo(c, id, o) : KIEU[c.key] ? doiRieng(c, KIEU[c.key], id, o) : null;
 }

@@ -1,5 +1,5 @@
 """Tranh toàn thân Mr.Pick cho sảnh, Tủ đồ, Cửa hàng: python3 mau/mr-pick/tranh2d.py (chạy tại gốc kho, sau tach-nen.py).
-Từ toan-than.webp (mẫu 09 đã tách nền) ghi site/full/mrpick.webp, mặt nạ mrpick-m.png, ảnh đại diện site/av, thẻ site/cards; in số đo để dán vào mã:
+Từ toan-than.webp (mẫu 09 đã tách nền) ghi site/an/full/mrpick.webp, mặt nạ mrpick-m.png, ảnh đại diện site/av, thẻ site/cards; in số đo để dán vào mã:
 fit và faces (portrait-paddle.mjs), truc, anchors (portrait-205.mjs), --tam, --de (sport-man-con.css). Bản đồ giày: chạy tiếp python3 scripts/tach-phan-giay.py.
 Mặt nạ: đỏ 85 áo, 170 quần, 255 giày, 42 sóng trắng và sọc cổ áo (lục = độ sáng, lam = phần trắng); với 85, 170, 255: lục = độ phủ, lam = 128 + độ sáng tối."""
 import re,json
@@ -9,7 +9,7 @@ from scipy.ndimage import label,binary_dilation,distance_transform_edt,map_coord
 from scipy.optimize import least_squares
 GOC=Image.open('mau/mr-pick/toan-than.webp').convert('RGBA');a=np.array(GOC);ys,xs=np.nonzero(a[...,3]>40);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;H=1200;k=1184/(y1-y0);W=round((x1-x0)*k)+16
 p=a.astype(np.float32);p[...,:3]*=p[...,3:]/255;q=np.stack([np.asarray(Image.fromarray(p[...,i].round().astype(np.uint8)).crop((x0,y0,x1,y1)).resize((W-16,1184),Image.LANCZOS)) for i in range(4)],-1).astype(np.float32);q[...,:3]=(q[...,:3]*255/q[...,3:].clip(1)).clip(0,255)
-A=np.zeros((H,W,4),np.uint8);A[8:1192,8:W-8]=q.round();Image.fromarray(A).save('site/full/mrpick.webp',quality=92,method=6);A=np.asarray(Image.open('site/full/mrpick.webp').convert('RGBA'))
+A=np.zeros((H,W,4),np.uint8);A[8:1192,8:W-8]=q.round();Image.fromarray(A).save('site/an/full/mrpick.webp',quality=92,method=6);A=np.asarray(Image.open('site/an/full/mrpick.webp').convert('RGBA'))
 C=A[...,:3].astype(np.float32);L=C.mean(2);al=A[...,3]>60;r,g,b=C[...,0],C[...,1],C[...,2]
 def vung(pts,z=1.,o=(0,0)):v=np.zeros((H,W),np.uint8);cv2.fillPoly(v,[np.round(((np.array(pts,float)/z+o-[x0,y0])*k+8)*16).astype(np.int32)],1,cv2.LINE_8,4);return v>0
 def mang(v,n):t,_=label(v);z=np.bincount(t.ravel());z[0]=0;return np.isin(t,np.flatnonzero(z>=n))
@@ -29,7 +29,7 @@ R[song]=42;Gm[song]=np.clip(V,150,250)[song].round();B[song]=(255*w)[song].round
 yy_=np.arange(H)[:,None]>395;sat=ao&~song&(binary_dilation(song,iterations=4)|binary_dilation(song,iterations=9)&yy_|mang(ao&nhat,12))&(distance_transform_edt(VAI&~da)>3);ng=ao&~binary_dilation(song|sat,iterations=2)&(L>45);ix=distance_transform_edt(~ng,return_distances=False,return_indices=True);nen=cv2.GaussianBlur(B[ix[0],ix[1]],(0,0),3);B[sat]=nen[sat]
 R[quan]=170;Gm[quan]=255;B[quan]=np.interp(L[quan],[0,8,18,28,40,54,66,85],[8,16,30,68,98,128,140,150])
 R[GIAY]=255;Gm[GIAY]=255;B[GIAY]=np.clip(128+.42*(L[GIAY]-np.percentile(L[GIAY],62)),40,146);Gm[R==0]=0;B[R==0]=128
-Image.fromarray(np.dstack([R,Gm,B.round().clip(0,255).astype(np.uint8)])).save('site/full/mrpick-m.png',optimize=True);print('ảnh',W,H,{int(z):int((R==z).sum()) for z in(42,85,170,255)})
+Image.fromarray(np.dstack([R,Gm,B.round().clip(0,255).astype(np.uint8)])).save('site/an/full/mrpick-m.png',optimize=True);print('ảnh',W,H,{int(z):int((R==z).sum()) for z in(42,85,170,255)})
 # ---- vợt: phép đổi tọa độ để viền vợt trong tranh trùng viền mẫu (rim) của portrait-paddle.mjs
 M=open('site/portrait-paddle.mjs',encoding='utf8').read();rim=np.array(json.loads(re.search(r'const rim=(\[.*?\])',M).group(1)),float);face=np.array(json.loads(re.search(r'const face=(\[.*?\])',M).group(1)),float)
 PV=[(20,1360),(30,1290),(100,1150),(200,1112),(212,1120),(246,1134),(262,1165),(285,1215),(280,1260),(222,1420),(170,1455),(90,1430)];v=vung(PV)&al;ct=max(cv2.findContours(v.astype(np.uint8),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE)[0],key=len)[:,0].astype(float)+.5
@@ -46,7 +46,7 @@ mat=np.array(mat)-rim;ok=~np.isnan(mat);mat=np.interp(np.arange(-48,96),np.flatn
 # ---- ảnh đại diện (site/av) và thẻ chọn người (site/cards), cắt từ tranh gốc cỡ lớn, cùng khung với tám người kia
 def cat(cx,y0,c,nen,sz):
     t=Image.new('RGBA',(GOC.width+800,GOC.height+800),nen+(255,));t.alpha_composite(GOC,(400,400));return t.convert('RGB').crop((cx-c//2+400,y0+400,cx+c//2+400,y0+c+400)).resize((sz,sz),Image.LANCZOS)
-cat(520,4,352,(230,237,245),192).save('site/av/mrpick.png');cat(520,-6,430,(235,236,241),320).save('site/cards/mrpick.jpg',quality=90)
+cat(520,4,352,(230,237,245),192).save('site/an/av/mrpick.png');cat(520,-6,430,(235,236,241),320).save('site/an/cards/mrpick.jpg',quality=90)
 # ---- số đo cho Tủ đồ và sảnh
 def bien(a_,b_,c_,d_):v=al[c_:d_,a_:b_];q=np.nonzero(v.any(0))[0];z=np.nonzero(v.any(1))[0];return(a_+q[0])/W,(a_+q[-1]+1)/W,(c_+z[-1]+1)/H
 giua=int(((180+280)-x0)*k+8);t_=bien(0,giua,1080,H),bien(giua,W,1080,H);print('--de:',*(round(v,3) for v in(t_[0][0],t_[0][1],t_[0][2],t_[1][0],t_[1][1],t_[1][2])),'--tam',round((t_[0][0]+t_[0][1]+t_[1][0]+t_[1][1])/4,3))

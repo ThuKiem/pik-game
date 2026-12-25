@@ -1,23 +1,30 @@
 // Chỉ lưu mốc đã mở, kỷ lục và phần chưa được các kho cũ đếm.
-import {CH} from './nhan-vat.mjs'
+import {NV,NV_CU} from './nhan-vat.mjs'
 import {KHOA,chuanHoa,demHuy} from './hoc-vien.mjs'
 import {SEASON} from './world-tour.mjs'
 import {CATALOG} from './world-tour-rewards.mjs'
 
-const nv=Object.keys(CH), san='park hall lantern ciputra hanoi singapore tokyo paris danang hcm newyork'.split(' ')
+// nv: mọi người từng chơi được, kể cả Mr.Pick đã thôi nằm trong danh sách, để số trận cũ còn nguyên.
+const nv=[...NV,...NV_CU], san='park hall lantern ciputra hanoi singapore tokyo paris danang hcm newyork'.split(' ')
 const muc=['easy','mid','hard'], lo='allcourt banger dinker speedster'.split(' ')
 const khoa=Object.values(KHOA), chang=SEASON.events
 const nac=[5,15,50]
 export const bo={
  hoChieu:CATALOG.map(x=>x.id),
  cup:muc.flatMap(k=>['don-'+k,'doi-'+k]),
- doiHinh:nv.flatMap(k=>nac.map(n=>k+'-'+n)),
+ doiHinh:NV.flatMap(k=>nac.map(n=>k+'-'+n)),
  dauSan:san.map(k=>'san-'+k),
  kyNang:khoa.map(k=>'khoa-'+k.id),
  khoanhKhac:'duong-dai nhip-vang tay-em bua-ta tuong-thep giao-diem tuyet-ky thoat-hiem da-phong-cach bo-doi nghet-tho tran-sach'.split(' '),
  gioiOi:'nam-cham tiec-som trung-ngong oan-gia va-luoi bep-truong tuong-dai khai-mac moi-co di-nhe troi-do lo-tay khach-moi ganh sai-nguoi thay-ban ghe-nhua duong-sinh tuan-loc cat-toc'.split(' '),
  keVot:[...CATALOG.filter(x=>x.slot==='paddle').map(x=>x.id),'vot-vang','vot-legend','vot-phuong-hoang','vot-thu-khoa','vot-ba-muoi-ngay','vot-trang-luoi']
 }
+// Camille vào chỗ Mr.Pick (26/12/2026): thẻ Mr.Pick đã mở vẫn còn và tính thay thẻ Camille cùng nấc, nên bộ đã đủ thì vẫn đủ.
+const theCu=nac.map(n=>'mrpick-'+n), thayCho=id=>/^camille-\d+$/.test(id)?id.replace('camille','mrpick'):''
+export const coO=(mo,id)=>!!(mo[id]||mo[thayCho(id)])
+/** Các ô của một bộ theo người chơi này: ai từng chơi Mr.Pick thì thấy thêm ba thẻ Mr.Pick, tổng vẫn đếm trên 27 thẻ của chín người. */
+export const oCua=(mo,k)=>k==='doiHinh'&&(mo['choi-mrpick']||theCu.some(id=>mo[id]))?[...bo[k],...theCu]:bo[k]
+export const boCua=id=>Object.keys(bo).find(k=>bo[k].includes(id))||(theCu.includes(id)?'doiHinh':undefined)
 // Khung thưởng khi đủ bộ (Trung duyệt 25/12). Số từ 11 để không lẫn với khung của bảy bậc.
 export const khungBo={11:'hoChieu',12:'dauSan',13:'gioiOi'}
 // Mỗi dòng gồm tên, mục tiêu chính và năm mục tiêu phụ. Bậc đã đạt giữ nguyên khi mốc đổi.
@@ -34,14 +41,14 @@ export const bac=[
 const kyLuc=['nhip-vang','tay-em','bua-ta','tuong-thep','giao-diem','tuyet-ky']
 export function tongBo(mo,nhom=Object.keys(bo)){
  const ids=new Set(nhom.flatMap(k=>bo[k]))
- return {co:[...ids].filter(id=>mo[id]).length,tong:ids.size}
+ return {co:[...ids].filter(id=>coO(mo,id)).length,tong:ids.size}
 }
 const so=x=>Number.isSafeInteger(x)&&x>0?x:0
-const ids=new Set([...Object.values(bo).flat(),...nv.map(k=>'choi-'+k),...lo,...chang.map(e=>e.id),'wt','finalPro'])
+const ids=new Set([...Object.values(bo).flat(),...theCu,...nv.map(k=>'choi-'+k),...lo,...chang.map(e=>e.id),'wt','finalPro'])
 const dem=['them','doi','xem','trung','nem','sai',...nv.flatMap(k=>[k,'ban-'+k])]
 const tong=(s,k)=>Object.values(s.may).reduce((v,m)=>v+so(m[k]),0)
 const khungCo=n=>so(n)&&(n<=7||n in khungBo)?n:0
-const oCo=new Set(Object.values(bo).flat())
+const oCo=new Set([...Object.values(bo).flat(),...theCu])
 const kiemCo=new Set([...bo.gioiOi,...Object.keys(bo)])
 const maHopLe=k=>/^[a-zA-Z0-9-]{1,40}$/.test(k)&&!Object.prototype.hasOwnProperty.call(Object.prototype,k)
 export function gop(...ds){
@@ -78,7 +85,7 @@ export function gop(...ds){
 }
 function mo(s,id,t){if(ids.has(id))s.mo[id]??=t}
 export function tienDo(s,d={},t=Date.now()){
- const wt=d.wt||{},hv=chuanHoa(d.hv),co=id=>!!s.mo[id]
+ const wt=d.wt||{},hv=chuanHoa(d.hv),co=id=>!!s.mo[id],duBo=k=>bo[k].every(id=>coO(s.mo,id)),soThe=n=>NV.filter(k=>coO(s.mo,k+'-'+n)).length
  const moNeu=(id,b)=>{if(b)mo(s,id,t)}
  for(const k of muc)moNeu('don-'+k,so(d.cups?.[k])&&!co('doi-'+k))
  for(const k of khoa)moNeu('khoa-'+k.id,k.bai.every(b=>hv.b[b.id]?.h>=3))
@@ -114,8 +121,8 @@ export function tienDo(s,d={},t=Date.now()){
  const p={thang,nhanVat,ngay,chuoi:so(d.daily?.streak),hoc:+!!d.learned,bai:demHuy(hv,1),cap:hv.cap,tn:+!!hv.tn,vang:demHuy(hv,4),
   wt:+co('wt'),choi:count(nv.map(k=>'choi-'+k)),hn:+co('cipu-open'),chang:titles(chang),vn:titles(chang.slice(0,4)),quocTe:titles(chang.slice(4,6)), // Singapore, Tokyo; Paris đánh mức Pro nên không bắt buộc
   finalPro:+co('finalPro'),doi:tong(s,'doi'),cup:count(bo.cup),san:count(bo.dauSan),khoanhKhac:count(bo.khoanhKhac),
-  the:count(nv.map(k=>k+'-5')),theBac:count(nv.map(k=>k+'-15')),theVang:count(nv.map(k=>k+'-50')),
-  bo:Object.keys(bo).filter(k=>k!=='gioiOi'&&bo[k].every(co)).length}
+  the:soThe(5),theBac:soThe(15),theVang:soThe(50),
+  bo:Object.keys(bo).filter(k=>k!=='gioiOi'&&duBo(k)).length}
  for(const k of muc)p[k]=+(co('don-'+k)||co('doi-'+k))
  const dat=o=>Object.keys(o).every(k=>p[k]>=o[k])
  while(s.bac<7){ // Bậc 7 mở từ PR #300 (Trung chốt 25/12/2026).
@@ -123,12 +130,12 @@ export function tienDo(s,d={},t=Date.now()){
   if(!dat(chinh)||phu.filter(dat).length<3)break
   s.bac++
  }
- const dung=n=>n in khungBo?bo[khungBo[n]].every(co):n<=s.bac
- const kiemMo=[...bo.gioiOi.filter(co),...Object.keys(bo).filter(k=>bo[k].every(co))]
+ const dung=n=>n in khungBo?duBo(khungBo[n]):n<=s.bac
+ const kiemMo=[...bo.gioiOi.filter(co),...Object.keys(bo).filter(duBo)]
  // Chưa chọn lần nào thì thẻ tự lấy món mới nhất, mỗi bộ một món, để mở ra đã có thứ khoe.
  const moiNhat=ds=>ds.filter(co).sort((a,b)=>s.mo[b]-s.mo[a])
  const the=s.the?{kiem:kiemMo.includes(s.the.kiem)?s.the.kiem:'',ghim:s.the.ghim.filter(co)}:
-  {kiem:moiNhat(bo.gioiOi)[0]||'',ghim:moiNhat([...new Set(Object.values(bo).map(ds=>moiNhat(ds)[0]))]).slice(0,3)}
+  {kiem:moiNhat(bo.gioiOi)[0]||'',ghim:moiNhat([...new Set(Object.keys(bo).map(k=>moiNhat(oCua(s.mo,k))[0]))]).slice(0,3)}
  return {...p,mo:s.mo,tienTrinh,bac:s.bac,daXem:s.daXem||0,khung:s.khung&&dung(s.khung)?s.khung:0,
   khungMo:[...Array(s.bac).keys()].map(i=>i+1).concat(Object.keys(khungBo).map(Number).filter(dung)),kiemMo,tv:the,
   changDaDat:chang.filter(e=>co(e.id)).map(e=>e.id)}
@@ -251,7 +258,7 @@ export function tao({doc,ghi,chu,may,cu,gio=()=>new Date()}){
  return {start,hit,hopLe,point,over,wt:res=>{if(r?.kind==='wt'&&res){r.valid=true;r.event=res.eventId}},
   docLai:()=>luu(),
   daXem:n=>luu(s=>{s.daXem=Math.max(s.daXem||0,Math.min(n,s.bac))}),
-  khung:n=>luu((s,_,t)=>{if(n===0||khungCo(n)&&(khungBo[n]?bo[khungBo[n]].every(id=>s.mo[id]):n<=s.bac)){s.khung=n;s.chonLuc=t}}),
+  khung:n=>luu((s,_,t)=>{if(n===0||khungCo(n)&&(khungBo[n]?bo[khungBo[n]].every(id=>coO(s.mo,id)):n<=s.bac)){s.khung=n;s.chonLuc=t}}),
   // Thẻ tay vợt: danh hiệu sau chữ “kiêm” và tối đa ba món ghim, chỉ nhận thứ đã mở.
   the:x=>luu((s,_,t)=>{
    const c={...tienDo(gop(s),cu(chu()),t).tv,...x}

@@ -15,11 +15,11 @@ import { catalog } from '../site/shop-catalog.mjs';
 import { gearCatalog } from '../site/gia-trang-bi.mjs';
 import { seasonCatalog, seasonGifts } from '../site/do-mua.mjs';
 
-const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'mrpick'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
+const KEYS = ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'camille'], co = p => existsSync(new URL('../site/' + p, import.meta.url)), doc = p => readFileSync(new URL('../site/' + p, import.meta.url), 'utf8');
 
 test('Đủ 50 món, đúng nhóm, câu cách nhận không trống, không trùng mã với đồ Cửa hàng', () => {
   assert.equal(quaTour.length, 50); assert.equal(quaTour.length, CATALOG.length);
-  const dem = Object.fromEntries(NHOM.map(([k]) => [k, quaTour.filter(x => x.nhom === k).length])); assert.deepEqual(dem, { vd: 8, bo: 12, vot: 6, pk: 6, khung: 5, st: 13 });
+  const dem = Object.fromEntries(NHOM.map(([k]) => [k, quaTour.filter(x => x.nhom === k).length])); assert.deepEqual(dem, { vd: 8, bo: 12, vp: 12, khung: 5, st: 13 });
   const cua = new Set([...catalog, ...gearCatalog, ...seasonCatalog, ...seasonGifts].map(i => i.id));
   for (const x of quaTour) { assert.ok(x.cach.length > 8 && !/undefined/.test(x.cach), x.id); assert.ok(!cua.has(x.id), x.id); assert.ok(co(`items/o/${x.id}.webp`), x.id); }
   assert.deepEqual(['mu-song-bien', 'bang-tran-sao-vang', 'mu-hoang-hon'].map(id => { const x = quaTour.find(x => x.id === id); return [x.name, x.mac]; }), [['Vớ Sóng Biển', 'vo'], ['Băng tay Sao Vàng', 'tay'], ['Kính Hoàng Hôn', 'kinh']]);

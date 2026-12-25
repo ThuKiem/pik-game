@@ -42,6 +42,14 @@ export const MAN = {
 const vaoTran = [bam('#bQuick'), p => p.waitForFunction(() => !document.querySelector('#hud').hidden && document.querySelector('#loading,#load')?.hidden !== false, null, { timeout: 120000 }), cho(3500)];
 for (const [k, them, goc] of [['giao', [], '#stage'], ['giuapha', [async p => { const r = await p.evaluate(() => { const b = [...document.querySelectorAll('#pads button')].pop().getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await p.mouse.move(...r); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); }, cho(900)], '#stage'], ['tamdung', [bam('#bPause'), cho(300)], '#pause'],
   ['ketqua', [p => p.evaluate(() => { __pik.score([11, 8]); __pik.showOver(0); }), cho(900)], '#over']]) MAN['tran-' + k] = { vao: [...vaoTran, ...them], goc, tran: true };
+// Thanh mục Cửa hàng: các nút rộng bằng nhau, cách đều nhau, chữ nằm gọn trong nút, kể cả khi thu phóng (Trung 25/12)
+MAN.cuahang.them = () => {
+  const o = e => e.getBoundingClientRect(), nut = [...document.querySelectorAll('nav button')], r = nut.map(o), l = [], lech = a => Math.max(...a) - Math.min(...a);
+  if (lech(r.map(x => x.width)) > .5) l.push({ loai: 'NUT-KHONG-DEU', ai: 'nav', so: r.map(x => Math.round(x.width)).join() });
+  if (lech(r.slice(1).map((x, i) => x.left - r[i].right)) > .5) l.push({ loai: 'KHE-KHONG-DEU', ai: 'nav', so: r.slice(1).map((x, i) => Math.round(x.left - r[i].right)).join() });
+  nut.forEach((b, i) => { const c = o(b.firstElementChild || b); if (c.left < r[i].left || c.right > r[i].right || c.top < r[i].top || c.bottom > r[i].bottom) l.push({ loai: 'CHU-TRAN-NUT', ai: 'nav "' + b.textContent + '"', so: Math.round(c.width) + '>' + Math.round(r[i].width) }); });
+  return l;
+};
 // Trận thắng đầu tiên có cả ô mới lẫn mục tiêu. Hai nút cuối phải hiện trọn ngay khi mở.
 MAN['tran-ketqua'].them = () => {
   const loi = [];
@@ -71,6 +79,25 @@ for (let i = 1; i <= 6; i++) MAN['dink-' + i] = { vao: [bam('#bPrac'), cho(200),
 const LOAI = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 // trong trận, chữ trên nút đổi theo pha bóng nên chỉ so theo phần tử
 const khoa = (x, m) => x.loai + ' ' + (m.tran ? x.ai.replace(/ ".*$/, '').replace('small.r', 'small').replace('small.s', 'small') : x.ai);
+// Đo khi phông của game chưa tải xong là đo chữ dự phòng của máy, rộng hẹp khác hẳn: từng báo sai "Đăng nhập" bị cắt 7 px ở sảnh 320x640.
+// Vì vậy nạp đủ mọi phông khai trong trang rồi mới đo; phông không tải được thì báo thẳng, không đo sai trong im lặng.
+export async function duPhong(hanMs = 20000) {
+  let hen;
+  const han = new Promise(resolve => {
+    hen = setTimeout(() => resolve(['quá ' + hanMs / 1000 + ' giây']), hanMs);
+  });
+  async function nap() {
+    const ds = [...document.fonts];
+    const kq = await Promise.allSettled(ds.map(f => f.load()));
+    const hong = ds.filter((_, i) => kq[i].status === 'rejected');
+    if (hong.length) return [...new Set(hong.map(f => f.family.replace(/["']/g, '') + ' ' + f.weight))];
+    await document.fonts.ready;
+    await new Promise(k => requestAnimationFrame(() => requestAnimationFrame(k)));
+    return [];
+  }
+  try { return await Promise.race([nap(), han]); }
+  finally { clearTimeout(hen); }
+}
 async function chay() {
   const pw = await import(process.env.QA_PLAYWRIGHT ? pathToFileURL(process.env.QA_PLAYWRIGHT).href : 'playwright'), chromium = pw.chromium || pw.default.chromium;
   const sv = createServer(async (q, r) => { try { const f = path.join(SITE, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!f.startsWith(SITE)) throw 0; const b = await readFile(f.endsWith(path.sep) ? f + 'index.html' : f); r.writeHead(200, { 'content-type': LOAI[path.extname(f)] || 'application/octet-stream' }); r.end(b); } catch { r.writeHead(404); r.end(); } });
@@ -94,8 +121,13 @@ async function chay() {
     } catch (e) { moi.push([k, '-', { loai: 'KHONG-VAO-DUOC', ai: k, so: e.message.split('\n')[0] }]); await ctx.close(); continue; }
     for (const [w, h] of CO) {
       luot++; await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(m.tran ? 700 : 250);
-      if (m.truoc) { await p.evaluate(m.truoc); await p.waitForTimeout(400); }
       const noi = m.khung ? p.frames().find(f => m.khung.test(f.url())) : p;
+      const phong = noi ? await noi.evaluate(duPhong) : []; // trước m.truoc: thông báo ngắn trong trận không tắt mất lúc chờ
+      if (phong.length) {
+        moi.push([k, w + 'x' + h, { loai: 'PHONG-HONG', ai: 'phông chữ', so: phong.join(', ') }]);
+        break; // Không đo bằng phông dự phòng hoặc chờ lại cùng lỗi ở các cỡ sau.
+      }
+      if (m.truoc) { await p.evaluate(m.truoc); await p.waitForTimeout(400); }
       const anh = () => p.screenshot({ path: path.join(RA, `${k}-${w}x${h}.png`) });
       if (co('anh')) await anh();
       let d = noi ? await noi.evaluate(doMan, m.goc) : [{ loai: 'THIEU-MAN', ai: k, so: 0 }];
@@ -110,7 +142,7 @@ async function chay() {
   await br.close(); sv.close();
   const het = Object.entries(nl).flatMap(([la, l]) => thay[la] ? l.filter(x => !thay[la].includes(x)).map(x => la + ': ' + x) : []);
   writeFileSync(path.join(RA, 'ket-qua.json'), JSON.stringify({ luot, moi, het, loiTrang, thay }, null, 1));
-  if (co('ghi-ngoai-le')) {
+  if (co('ghi-ngoai-le') && !moi.some(([, , x]) => x.loai === 'PHONG-HONG')) {
     const o = { ghiChu: 'Lỗi giao diện đã có, CI bỏ qua. Sửa xong lỗi nào thì xóa dòng đó (chạy lại với --ghi-ngoai-le). Không thêm dòng để che lỗi mới.', loi: { ...nl, ...thay } };
     for (const x in o.loi) if (!o.loi[x].length) delete o.loi[x]; writeFileSync(NL, JSON.stringify(o, null, 1) + '\n'); console.log('Đã ghi ' + Object.values(o.loi).flat().length + ' ngoại lệ');
     return 0;

@@ -26,7 +26,7 @@ export function latCat(K, t, N, ngoai = false) {
 // Chỗ đeo băng tay của từng người, theo phần chiều dài cẳng tay. Người có băng tay sẵn thì món mới trùm đúng lên băng cũ, giống tranh; Su và Lynh đeo tay trái như tranh.
 export const CO_TAY = {
   moon: [['Left', .75, 1.05], ['Right', .84, 1.16]], truu: [['Left', .64, 1.02]], lyn: [['Left', .79, 1.14]], su: [['Left', .74, 1.0]], ian: [['Left', .74, 1.0]],
-  kens: [['Right', .705, 1.035]], minh: [['Left', .54, 1.02]], lan: [['Left', .755, 1.0], ['Right', .755, 1.0]], mrpick: [['Right', .67, .95]]
+  kens: [['Right', .705, 1.035]], minh: [['Left', .54, 1.02]], lan: [['Left', .755, 1.0], ['Right', .755, 1.0]], mrpick: [['Right', .67, .95]], camille: [['Right', .68, .94]]
 };
 const tron = (r, n) => { const N = r.length; let a = Array.from(r); for (let i = 0; i < n; i++) a = a.map((v, k) => (a[(k + N - 1) % N] + 2 * v + a[(k + 1) % N]) / 4); return a; };
 const khuon = new WeakMap();

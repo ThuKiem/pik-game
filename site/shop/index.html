@@ -75,7 +75,7 @@ const previewIds=new Set(trial?baseCatalog.slice(30).map(i=>i.id):[]);
 // Mã tab là vị trí trong tabLabels, lưu trong phiên và khớp cột tab của danh mục. Thứ tự bày ra nằm riêng ở tabOrder.
 const tabLabels=trial?['Trang phục','Vợt','Giày','Phụ kiện','Hiệu ứng','Biểu cảm','Giảm giá']:['Trang phục','Hiệu ứng','Giảm giá'];
 const dealsTab=tabLabels.length-1,gearTab=tabLabels.length;
-if(!trial||api?.gear)tabLabels.push('Trang bị');
+if(!trial||api?.gear)tabLabels.push('Vật phẩm');
 // Theo mùa: chỉ bày khi có mùa đang mở, đứng đầu. Đăng nhập rồi thì theo máy chủ, chưa thì theo lịch đi kèm bản game.
 const seasonTab=tabLabels.length,maMua=new Set([...seasonCatalog,...seasonGifts].map(i=>i.id));
 if(!trial)tabLabels.push('New');
@@ -86,9 +86,13 @@ const monMua=()=>getSeasons().flatMap(s=>[...s.items.map(i=>({...i,tab:seasonTab
 // endsAt trống là bán mãi: không nhãn, không ghi chú ngày.
 const hetMua=s=>{const d=new Date(s.endsAt-1+7*3600000);return d.getUTCDate()+'/'+(d.getUTCMonth()+1)}; // ngày bán cuối, giờ Việt Nam
 const tabOrder=()=>trial?[...tabLabels.keys()]:[...(monMua().length?[seasonTab]:[]),0,gearTab,1,dealsTab];
-// Vợt và giày của danh mục bày ở Trang bị cùng các món vốn có. Báo giá, thuê, mua đứt và quyền vẫn theo danh mục.
-const tabOf=i=>!trial&&['vot','giay'].includes(slotOf(i.id))?gearTab:i.tab;
-// Trang bị: phụ kiện theo bộ đứng đầu, rồi tới từng loại.
+// Chia mục như Tủ đồ (Trung 25/12/2026): Trang phục gồm quần áo, giày, mũ; Vật phẩm gồm vợt, bóng, băng tay, vớ, kính. Món của New chỉ nằm ở New, trộn mọi loại.
+// Báo giá, thuê, mua đứt và quyền vẫn theo danh mục.
+const tabOf=i=>!trial&&slotOf(i.id)==='vot'?gearTab:i.tab;
+const tabMon=i=>!trial&&['giay','mu'].includes(i.t)?0:gearTab; // món vốn có của game
+// Loại quần áo trong mục Trang phục, để không trùng tên mục
+const tenLoai=g=>!trial&&g==='Trang phục'?'Quần áo':g;
+// Vật phẩm: phụ kiện theo bộ đứng đầu, rồi tới từng loại.
 const gearOrder=['Vợt','Giày','Băng tay','Áo'],gearRank=i=>gearOrder.indexOf(i.group);
 // Món chỉ nhận từ thành tích (Vợt vàng): không có giá.
 const thanhTich=i=>i.gear&&!i.buy||i.tang;
@@ -114,7 +118,7 @@ let justBought=null;
 function isLoggedIn(){return !!(api&&api.uid&&api.uid())}
 function getCatalog(){const list=(shop.state.catalog&&shop.state.catalog.length?shop.state.catalog:baseCatalog).filter(i=>!hiddenHead(i.id)),ban=shop.state.gear?new Map(shop.state.gear.map(i=>[i.id,i])):gearPrice; // chưa hỏi máy chủ thì xem giá đi kèm bản game
  const all=list.map(i=>({...i,tab:tabOf(i),group:slotOf(i.id)==='vet'?'Vệt bóng':i.group}));
- const gear=(api?.gear?.()||[]).filter(i=>!maMua.has(i.id)).map(i=>{const g=ban.get(i.id)||gearPrice.get(i.id);return {...i,...g&&{week:g.week,month:g.month,buy:g.buy,chuaBan:!ban.has(i.id)},tab:gearTab}}).concat(all.filter(i=>i.tab===gearTab));
+ const gear=(api?.gear?.()||[]).filter(i=>!maMua.has(i.id)).map(i=>{const g=ban.get(i.id)||gearPrice.get(i.id);return {...i,...g&&{week:g.week,month:g.month,buy:g.buy,chuaBan:!ban.has(i.id)},tab:tabMon(i)}}).concat(all.filter(i=>i.tab===gearTab));
  return monMua().concat(all.filter(i=>i.tab!==gearTab)).concat(gear.sort((a,b)=>gearRank(a)-gearRank(b)))}
 function getDeals(){return shop.state.deals?.ids||dailyIds(shop.serverNow())}
 // Món của mục đang mở, chưa lọc; đang gõ tìm thì quét cả cửa hàng. Món đã có vĩnh viễn chỉ hiện khi lọc "Vĩnh viễn".
@@ -154,12 +158,12 @@ function renderTools(){
  const groups=[...new Set(getCatalog().filter(i=>inTab(i,getDeals())).map(kindOf))];
  if(kind!=='all'&&!groups.includes(kind))kind='all';
  const fill=(s,rows,v)=>{const sig=rows.join('|');if(s.dataset.sig!==sig){s.dataset.sig=sig;s.replaceChildren(...rows.map(([k,n])=>new Option(n,k)))}s.value=v};
- fill(el('#kindSel'),[['all','Chọn loại'],...groups.map(g=>[g,g])],kind);
+ fill(el('#kindSel'),[['all','Chọn loại'],...groups.map(g=>[g,tenLoai(g)])],kind);
  fill(el('#stateSel'),STATES.filter(s=>isLoggedIn()||s[0]==='all'),isLoggedIn()?state:(state='all'));
  if(document.activeElement!==el('#q')&&el('#q').value!==find)el('#q').value=find;
 }
 function art(e,item){
- // Lưới Trang bị trên máy tính có khung thấp và rộng: ảnh giữ đúng tỉ lệ ở giữa khung.
+ // Lưới Vật phẩm trên máy tính có khung thấp và rộng: ảnh giữ đúng tỉ lệ ở giữa khung.
  if(e.closest('.gear-grid')){e.classList.add('cat');e=e.appendChild(document.createElement('i'))}
  if(item.gear)paintItem(e,item.id);else paintArt(e,item.id,key);
 }
@@ -207,6 +211,15 @@ function renderLocker(){
  head.toggleAttribute('data-hot',!!justBought);
 }
 
+// Chữ trên thanh mục luôn nằm gọn trong nút, đo trên chữ thật nên đúng cả khi thu phóng hay máy đặt chữ to.
+function vuaTab(){
+ const n=el('nav'),rong=e=>e.getBoundingClientRect().width,vua=()=>Math.min(...[...n.children].map(b=>(rong(b)-3)/rong(b.firstChild)));
+ n.classList.remove('hai');n.style.removeProperty('--co');
+ if(vua()<1)n.classList.add('hai');
+ const k=vua();if(k<1)n.style.setProperty('--co',k*.95); // bề rộng chữ nhỏ bị làm tròn, chừa thêm chút
+}
+const doTab=new ResizeObserver(()=>requestAnimationFrame(vuaTab));document.fonts?.ready.then(vuaTab);
+
 function render(){
  const scroll=el('#grid').scrollTop,thuTu=tabOrder();
  if(tab===seasonTab&&!thuTu.includes(seasonTab)){tab=0;kind=state='all'}
@@ -220,9 +233,10 @@ function render(){
  if(selected)selectedId=selected.id;
 
  for(const s of ['nav','#grid','.terms'])el(s).replaceChildren();
- thuTu.forEach(i=>{const b=btn('nav',tabLabels[i],tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0});
+ thuTu.forEach(i=>{const b=btn('nav',`<span>${tabLabels[i]}</span>`,tab===i,()=>{tab=i;kind=state='all';find='';el('#q').value='';justBought=null;clearConfirm();setStatus('');render();el('#grid').scrollTop=0});
   if(i===seasonTab)b.classList.add('season-new');
  });
+ vuaTab();doTab.disconnect();for(const e of [el('nav'),...document.querySelectorAll('nav span')])doTab.observe(e);
 
  keepView();
  el('#grid').classList.toggle('gear-grid',tab===gearTab&&!find.trim()||items.some(i=>i.gear)); // theo cả danh sách, đổi món đang chọn không làm nhảy hàng

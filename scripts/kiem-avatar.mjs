@@ -108,7 +108,8 @@ for (const [w, h] of [[360, 740], [320, 568], [412, 915], [740, 360]]) {
       const chup = async (n) => { if (OUT) { await page.waitForTimeout(500); await page.screenshot({ path: join(OUT, `man-${dangNhap ? 'tk' : 'khach'}-${ma ? 'co' : 'chua'}-${n}.png`) }); } };
       const bam = (id) => page.evaluate((id) => document.getElementById(id).click(), id), r = {};
       await bam('bVsAI'); r.doiDau = await xem('#vsMe'); r.mayDoiDau = await xem('#vsAi'); await chup('doi-dau');
-      await mo(); await bam('bTour'); await page.waitForSelector('#tour .gr.you img'); r.giaiDau = await xem('#tour .gr.you img'); r.nguoiKhac = await xem('#tour .gr:not(.you) img'); await chup('giai-dau');
+      await mo(); await bam('bTour'); await page.locator('#tour button', { hasText: 'Xem bảng điểm' }).first().click(); await page.waitForSelector('#tour .gd-av img', { state: 'attached' });
+      const bang = await page.evaluate((ma) => [...document.querySelectorAll('#tour .gd-av img')].map((e) => { const s = e.getAttribute('src'); return ma && s === PikAvatar.image(ma) ? 'avatar' : s; }), ma); r.giaiDau = bang.includes('avatar') ? 'avatar' : bang.find((x) => x.includes('moon')) || bang[0]; r.nguoiKhac = bang.find((x) => x !== 'avatar' && !x.includes('moon')); await chup('giai-dau');
       await mo(); await bam('bQuick'); await page.waitForFunction(() => !document.getElementById('hud').hidden && document.querySelector('#hud .hav'), null, { timeout: 180000 }); await page.waitForTimeout(3000);
       r.trongTran = await xem('#hud .hud-faces .hav'); r.mayTrongTran = await page.evaluate(() => [...document.querySelectorAll('#hud .hud-faces')].at(-1).querySelector('img').getAttribute('src')); await chup('trong-tran');
       await page.evaluate(() => { __pik.score([11, 8]); __pik.showOver(0); }); r.ketQua = await xem('#oMe'); r.mayKetQua = await xem('#oAi'); await chup('ket-qua');

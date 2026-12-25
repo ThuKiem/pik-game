@@ -186,7 +186,7 @@ export function restCloud(c) {
 // mang = độ sáng của mảng màu có sẵn trên thân giày trắng: chia bớt để thay giày không còn in hình mảng cũ (gót và hai gợn sóng của Mr.Pick).
 export const FEET = {
   moon: { sole: .018, heel: .075, toe: .055 }, truu: { sole: .018, heel: .07, toe: .055 }, lyn: { sole: .02, heel: .075, toe: .06 }, su: { sole: .026, heel: .085, toe: .065 },
-  ian: { sole: .016, heel: .06, toe: .05 }, kens: { sole: .018, heel: .07, toe: .055 }, minh: { sole: .018, heel: .07, toe: .055 }, lan: { sole: .018, heel: .07, toe: .055 }, mrpick: { sole: .020, heel: .072, toe: .055, mang: .36 },
+  ian: { sole: .016, heel: .06, toe: .05 }, kens: { sole: .018, heel: .07, toe: .055 }, minh: { sole: .018, heel: .07, toe: .055 }, lan: { sole: .018, heel: .07, toe: .055 }, camille: { sole: .018, heel: .062, toe: .054 }, mrpick: { sole: .020, heel: .072, toe: .055, mang: .36 },
 };
 let tile; const tileAt = (u, v) => { if (!tile) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }); tilePattern(x, 64, 128); tile = x.getImageData(0, 0, 128, 128).data; } const p = (((v % 1 + 1) % 1 * 128 | 0) * 128 + ((u % 1 + 1) % 1 * 128 | 0)) * 4; return [tile[p], tile[p + 1], tile[p + 2]]; };
 const CLOUDS = [[.1, .5, 1], [.32, .75, -1], [.5, .35, 1], [.72, .6, -1], [.86, .3, 1], [.2, .25, -1], [.6, .9, 1], [.42, .3, -1], [.9, .75, -1], [.05, .9, 1]];

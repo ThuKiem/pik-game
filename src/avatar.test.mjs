@@ -70,7 +70,7 @@ test('Phòng hai máy nhận mã tùy chọn và vẫn đọc gói cũ',()=>{
  const fn=(start,end)=>html.slice(html.indexOf(start),html.indexOf(end,html.indexOf(start)))
  let packet
  const avatar=A.encode(A.initial)
- const ctx={window,GRP:{},MP:{room:{presence(data){packet=data;return Promise.resolve()}}},prefs:{avatar},pick:{me:'moon'},CH:{moon:{name:'Moon'}},snThe:()=>undefined,nhanThe:()=>null,COURTS_INFO:{},myName:()=> 'An',AV:k=>k,
+ const ctx={window,GRP:{},MP:{room:{presence(data){packet=data;return Promise.resolve()}}},prefs:{avatar},pick:{me:'moon'},CH:{moon:{name:'Moon'}},chonDuoc:k=>k==='moon',snThe:()=>undefined,nhanThe:()=>null,COURTS_INFO:{},myName:()=> 'An',AV:k=>k,
  document:{createElement(){const nodes={img:{},b:{},'.r':{className:''}};return {querySelector:s=>nodes[s]}}}}
  vm.runInNewContext(fn('const avatarCode=', 'const myName=')+fn('function mpPresence()', '\nfunction ')+fn('function mpWho(', '\nfunction '),ctx)
  ctx.mpPresence()
@@ -103,4 +103,10 @@ test('Màn kết quả lấy đúng bên, giữ ảnh nhân vật ở giải nh�
   assert.equal(nodes.oMe.src,'moon')
   state.play=state.on=false
  }
+})
+test('Hình hoàn chỉnh cắt sát để đầu to ngang ảnh nhân vật, nền phủ kín khung',()=>{
+ const svg=decodeURIComponent(A.image(A.encode(A.initial))),[x,y,w,h]=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number)
+ assert.equal(w,h);assert.ok(w>=390&&w<=430)
+ assert.ok(x>=0&&y>=0&&x+w<=512&&y+h<=512)
+ assert.ok(svg.includes('translate('+x+' '+y+') scale('+w/512+')'))
 })
