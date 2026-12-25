@@ -5,6 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PIK!</title>
 <link rel="preload" href="clips.json" as="fetch" crossorigin>
+<script>
+if(new URLSearchParams(location.search).get('do')==='1'){
+ performance.setResourceTimingBufferSize(3000);
+ window.PIK_TAI=function(){
+  return {moc:performance.getEntriesByType('mark').filter(e=>e.name.startsWith('pik-')).map(e=>[e.name,Math.round(e.startTime)]),
+   tep:performance.getEntriesByType('resource').filter(e=>e.name.startsWith(location.origin+'/')).map(e=>[new URL(e.name).pathname,Math.round(e.duration),e.transferSize])};
+ };
+}
+</script>
+<link rel="modulepreload" href="lib/three/0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="shared/pik-shared.js">
+<link rel="modulepreload" href="nhan-vat.mjs">
+<link rel="modulepreload" href="sanh-sport.mjs">
+<link rel="modulepreload" href="outfit.mjs">
+<link rel="modulepreload" href="san-tranh.mjs">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff7a2e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -642,7 +657,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
     <div class="sp-slot has-prio" id="hSlot">
      <!-- Thanh World Tour khung rộng: bản đồ chấm mờ, 3 ghim & 2 đường bay trải sang phải; bản công khai chỉ hiện tiêu đề WORLD TOUR (disabled) -->
      <button class="sp-ctx sp-ctx-tour is-soon" id="hTourSlot" type="button" disabled aria-disabled="true" aria-label="WORLD TOUR">
-      <img class="tour-banner" alt="" src="san/wt-sunset.webp" onerror="if(this.dataset.retry){this.hidden=true}else{this.dataset.retry=1;this.src='san/wt-flight.webp'}">
+      <img loading="lazy" class="tour-banner" alt="" src="san/wt-sunset.webp" onerror="if(this.dataset.retry){this.hidden=true}else{this.dataset.retry=1;this.src='san/wt-flight.webp'}">
       <span class="sp-tour-l">
        <strong class="sp-tour-ttl"><span class="sp-tour-w">WORLD</span> TOUR</strong>
        <span class="sp-tour-prog" id="hTourProg" hidden><span id="hTourProgTxt"></span><img class="sp-tour-av" id="hTourAv" width="20" height="20" alt="" hidden></span>
@@ -1104,15 +1119,17 @@ import {shareTourCard} from './tour/share-card.mjs';
 {
 const $=id=>document.getElementById(id);
 const stage=$('stage');
+const mocTai=n=>window.PIK_TAI&&performance.mark('pik-'+n);mocTai('module');
 let data;
 try{data=await (await fetch('clips.json')).json()}catch(e){PIK_BAO.hien('tai');throw e}
+mocTai('clips');
 // ---------- renderer & scene ----------
 const VE={khung:0,ve:0,thuc:0,cam:'',tran:0},danhThuc=()=>{VE.thuc=performance.now()};
 // Máy yếu có khi chỉ từ chối bản khử răng cưa: thử tiếp mức nhẹ hơn. Hết cách thì nói rõ cách sửa (site/bao-loi.js), không đứng ở "Đang tải…" (Trung 25/12).
 const R=(()=>{let loi;for(const o of [{antialias:true},{antialias:false},{antialias:false,stencil:false,powerPreference:'low-power'}])try{return new THREE.WebGLRenderer(o)}catch(e){loi=e}
  PIK_BAO.hien('3d');throw loi})();R.setPixelRatio(Math.min(2,devicePixelRatio));
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace;
-stage.prepend(R.domElement);$('load').remove();
+stage.prepend(R.domElement);$('load').remove();mocTai('webgl');
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(38,16/9,.05,300);
 
@@ -3017,7 +3034,7 @@ const HOWSHOT=[['dink','dink','Dink','Gần lưới. Thả bóng nhẹ vào bế
  ['slice','slice','Slice','Bóng nảy thấp. Cắt xoáy, bóng bay thấp.','chỉ có ở kiểu 5 nút'],['lob','lob','Lob','Đối thủ áp sát lưới. Đánh bổng qua đầu.','Bất ngờ, vuốt lên'],['smash','smash','Smash','Bóng cao. Nhấn Drive, cú tự thành Smash.','Tấn công, vuốt lên','drive'],
  ['volley','volley','Volley','Đứng sau vạch bếp, chặn trước khi bóng nảy.',''],['serve','serve','Serve','Giao chéo sân, bóng qua khỏi vạch bếp.',''],['ret','ret','Return','Chờ bóng nảy rồi trả thật sâu.','']];
 function howShots(){const tr=inMatch(),b3=!s5();
- $('how-shot').innerHTML=HOWSHOT.map(([ic,bai,ten,khi,n3,mau])=>`<div class="hs"><img src="drills/${ic}.webp" width="320" height="320" alt=""><div><b${['volley','serve','ret'].includes(ic)?'':` class="shot-mark" data-shot="${mau||ic}"`}>${ten}</b><p>${khi}${b3&&n3?' Kiểu 3 nút: '+n3+'.':''}</p></div>${bai&&!tr?`<button type="button" data-b="${bai}" aria-label="Tập ${ten}">Tập</button>`:''}</div>`).join('');
+ $('how-shot').innerHTML=HOWSHOT.map(([ic,bai,ten,khi,n3,mau])=>`<div class="hs"><img loading="lazy" src="drills/${ic}.webp" width="320" height="320" alt=""><div><b${['volley','serve','ret'].includes(ic)?'':` class="shot-mark" data-shot="${mau||ic}"`}>${ten}</b><p>${khi}${b3&&n3?' Kiểu 3 nút: '+n3+'.':''}</p></div>${bai&&!tr?`<button type="button" data-b="${bai}" aria-label="Tập ${ten}">Tập</button>`:''}</div>`).join('');
  $('how-shot').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('bHowOk').click();$('settings').hidden=true;const id=b.dataset.b;show('prac');openKhoa(id)});
  const so=x=>x.toFixed(2).replace('.',','),them=Object.keys(TRAIT).filter(k=>TRAIT[k].win>1).sort((a,b)=>TRAIT[b].win-TRAIT[a].win).map(k=>CH[k].name+' '+Math.round((TRAIT[k].win-1)*100)+'%');
  $('howWin').textContent='Khoảng Chuẩn cơ bản là '+so(WIN.mid)+' giây ở mức Vừa, '+so(WIN.hard)+' giây ở Khó và '+so(WIN.pro)+' giây ở Pro. Được cộng thêm: '+them.join(', ')+'.';
@@ -3194,7 +3211,7 @@ function stepHudExtras(){sbarUI();
  {const left=hs&&srv10()?SRV10-stT:99,n=Math.ceil(left),el=$('srvc'),on=left<=5&&n>0;if(el.hidden===on)el.hidden=!on;if(on){const t='Còn '+n+' giây để giao';if(el.textContent!==t)el.textContent=t;el.classList.toggle('hot',n<=3)}}
  srvBox.visible=hs;if(hs){srvBox.position.set(-Math.sign(P.serveX)*W/4,.016,-(K+(L/2-K)/2));srvBox.material.opacity=.2+.1*Math.sin(now*5)}
 }
-if(!HASH.startsWith('#test'))show('home');
+if(!HASH.startsWith('#test')){show('home');requestAnimationFrame(()=>mocTai('sanh'))}
 window.__pik={am:()=>AM,showOver,showExplain,ptCall,score:v=>{score=v;hud()},stats:()=>stats,
  clr:(m,sd)=>{CLRM=m;clrRng=mul32(sd)}}; // thử A/B/C độ cao vượt lưới: đổi cấu hình và hạt giống nguồn ngẫu nhiên riêng
 
@@ -3788,7 +3805,7 @@ function renderSoTay(){const d=hvData(),ks=Object.values(HVL.KHOA),n=ks.length,C
 function openKhoa(id){khoaId=id;show('khoa')}
 function renderKhoa(){const k=HVL.KHOA[khoaId],d=hvData(),lv=hvLv(),ke=HVL.BAI[HVL.baiKe(d,k.id)];
  $('khT').textContent='Khoa '+k.ten;
- $('khTop').innerHTML=`<img src="drills/${k.icon}.webp" width="320" height="320" alt=""><p>${k.gioi}</p><div><b>${HVL.trinhDo(d,k.id).toFixed(1)}</b><small>Trình độ</small></div>`;
+ $('khTop').innerHTML=`<img loading="lazy" src="drills/${k.icon}.webp" width="320" height="320" alt=""><p>${k.gioi}</p><div><b>${HVL.trinhDo(d,k.id).toFixed(1)}</b><small>Trình độ</small></div>`;
  $('khLv').innerHTML=HVL.MUC.map(m=>`<button role="radio" data-k="${m}" aria-checked="${m===lv}">${DIFF[m].name}</button>`).join('');
  $('khLv').querySelectorAll('button').forEach(b=>b.onclick=()=>{prefs.hvLv=b.dataset.k;savePrefs();renderKhoa()});
  $('khBai').innerHTML=k.bai.map(b=>{const x=d.b[b.id],h=x?.h||0,mo=HVL.moBai(d,b.id),on=b.id===ke.id;
@@ -3815,7 +3832,7 @@ function renderPrac(){const got=prefs.drills||{};if(Object.values(got).some(x=>x
   ${moi?'<button class="link" id="hvXep">Đã biết chơi? Thi xếp cấp</button>':''}`;
   const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};on('hvThi',()=>openHvSheet(HVL.KYTHI[HD.cap].phan[0]));on('hvNgay',tapNgay);on('hvHoc',()=>{openKhoa(hoc.khoa);openHvSheet(hoc.id)});on('hvXep',()=>openHvSheet('xep'))}
  {const k=HVL.kyLuc(HD,hvDay(),hvLv());$('tuanS').textContent=k?'Kỷ lục '+k+' điểm':HVL.baiTuan(hvDay()).ten}
- $('hvKhoa').innerHTML='<h2>'+Object.keys(HVL.KHOA).length+' khoa kỹ năng</h2>'+Object.values(HVL.KHOA).map(k=>`<button data-k="${k.id}"><img src="drills/${k.icon}.webp" width="320" height="320" alt=""><span><b>${k.ten}<i>${HVL.trinhDo(HD,k.id).toFixed(1)}</i></b><small>${k.vi}</small><em>${k.bai.map(b=>`<u class="h${HD.b[b.id]?.h||0}"></u>`).join('')}</em></span></button>`).join('');
+ $('hvKhoa').innerHTML='<h2>'+Object.keys(HVL.KHOA).length+' khoa kỹ năng</h2>'+Object.values(HVL.KHOA).map(k=>`<button data-k="${k.id}"><img loading="lazy" src="drills/${k.icon}.webp" width="320" height="320" alt=""><span><b>${k.ten}<i>${HVL.trinhDo(HD,k.id).toFixed(1)}</i></b><small>${k.vi}</small><em>${k.bai.map(b=>`<u class="h${HD.b[b.id]?.h||0}"></u>`).join('')}</em></span></button>`).join('');
  $('hvKhoa').querySelectorAll('button').forEach(b=>b.onclick=()=>openKhoa(b.dataset.k));
  $('learnS').textContent=prefs.learned?'Xem lại 3 phút':'Bài 3 phút'}
 // court sketch for the sheet: you on the left, the machine on the right
@@ -5300,10 +5317,10 @@ function renderCourtPick(){const L=$('cpL');L.innerHTML='';
   const thieu=SG.thu()&&SG.doc()&&!SG.co(k);
   b.innerHTML=`<img alt="" src="courts/${k}.jpg"><span><b>${v.ic} ${v.name}</b><small>${thieu?(navigator.onLine?'Chưa tải, sẽ tải khi chọn':'Chưa tải. Mất mạng thì sân hiện đơn giản'):v.sub}</small></span>`;
   b.onclick=()=>{prefs.court=k;savePrefs();courtUI();SG.them(k);$('courtPick').hidden=true};L.append(b)}}
-// ---- Tải sân từng phần (H3, FIX-197): bản thử, chỉ hiện khi mở game một lần với ?thu=san (tắt: ?thu=0). Mặc định vẫn tải đủ 11 sân.
+// ---- Tải sân từng phần (H3, FIX-197): chọn trong Cài đặt. Mặc định vẫn tải đủ 11 sân.
 // Phần tải và kiểm bản nằm ở ngoai-tuyen.js; ở đây chỉ ghi lựa chọn và hiện trạng thái.
 {const m=/[?&]thu=(san|0)/.exec(location.search);if(m){if(m[1]==='san')LS.set('pik_thu_san',1);else{store&&store.removeItem('pik_thu_san');store&&store.removeItem('pik_san_goi')}}}
-const SG={thu:()=>!!LS.get('pik_thu_san',0)&&!!window.PIK_NGOAI_TUYEN,doc:()=>{const g=LS.get('pik_san_goi',null);return g&&g.che==='chon'&&Array.isArray(g.san)?g:null},
+const SG={thu:()=>!!window.PIK_NGOAI_TUYEN,doc:()=>{const g=LS.get('pik_san_goi',null);return g&&g.che==='chon'&&Array.isArray(g.san)?g:null},
  ghi(g){if(g)LS.set('pik_san_goi',g);else store&&store.removeItem('pik_san_goi');window.PIK_NGOAI_TUYEN.chay();sgUI()},
  them(k){const g=SG.doc(),t=TRANH_SAN[k];if(SG.thu()&&g&&t&&!g.san.includes(t)){g.san.push(t);SG.ghi(g)}},
  co(k){const x=(window.PIK_NGOAI_TUYEN.san||[]).find(x=>x.ten===TRANH_SAN[k]);return !x||x.co}};
