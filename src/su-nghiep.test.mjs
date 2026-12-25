@@ -160,3 +160,51 @@ test('World Tour chỉ ghi khi kết quả được nhận, không cộng hai l�
  assert.equal(a.api.docLai().thang,5)
  assert.ok(a.read().mo['moon-5'])
 })
+
+test('Đợt 2 · người mới lên bậc 2 ngày đầu, ba mục tiêu phụ là đủ',async()=>{
+ const {keTiep}=await import('../site/su-nghiep-ui.mjs')
+ const d={learned:true,wins:2},a=lap(d)
+ a.api.ngay('2026-12-25')
+ a.play({loss:true,me:'lyn'})
+ a.play({loss:true})
+ const p=a.api.docLai(),m=keTiep(p)
+ assert.equal(m.done,3)
+ assert.equal(m.near.k,'thang')
+ assert.equal(m.main.v,2)
+ assert.ok(m.ratio<1)
+ d.wins++
+ assert.equal(a.api.docLai().bac,2)
+ assert.equal(keTiep(a.api.docLai()).main.k,'easy')
+})
+test('Đợt 2 · cựu binh nhận đúng một tổng kết, không tụt, Huyền thoại vẫn khóa',async()=>{
+ const {keTiep}=await import('../site/su-nghiep-ui.mjs')
+ const {SEASON}=await import('../site/world-tour.mjs')
+ const d={wins:500,learned:true,cups:{easy:1,mid:1,hard:1},hv:{cap:5,b:{},tn:1},
+  wt:{mas:Object.fromEntries(chars.map(k=>[k,{w:50,m:50}])),ev:Object.fromEntries(SEASON.events.map(e=>[e.id,{titles:1}]))}}
+ const {api,read}=lap(d)
+ rep(30,i=>api.ngay('2026-01-'+String(i+1).padStart(2,'0')))
+ const p=api.docLai()
+ assert.equal(p.bac,6)
+ assert.equal(p.daXem,0)
+ assert.equal(p.changDaDat.length,8)
+ assert.equal(keTiep(p).target,7)
+ api.daXem(6)
+ assert.equal(api.docLai().daXem,6)
+ const s=gop(read(),{v:1,bac:2,daXem:2})
+ assert.equal(tienDo(s).bac,6)
+ assert.equal(s.daXem,6)
+})
+test('Đợt 2 · chọn khung, tháo khung, không dùng khung khóa hay lẫn tài khoản',()=>{
+ const {api,ctx,read}=lap()
+ api.khung(2)
+ assert.equal(api.docLai().khung,0)
+ api.khung(1)
+ const guest=read()
+ assert.equal(api.docLai().khung,1)
+ ctx.owner='u:A'
+ assert.equal(api.docLai().khung,0)
+ ctx.owner='guest'
+ ctx.now=new Date(+ctx.now+50)
+ api.khung(0)
+ for(const s of [gop(guest,read()),gop(read(),guest)])assert.equal(tienDo(s).khung,0)
+})

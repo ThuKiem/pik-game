@@ -22,6 +22,7 @@ const cho = ms => p => p.waitForTimeout(ms);
 const luu = { pik3d: { name: 'Người chơi mới', sound: false, learned: true, ctl: 'shot', court: 'park' }, pik_wallet: 1250 };
 // vao: các bước vào màn; goc: vùng cần đo; khung: đo trong iframe
 export const MAN = {
+  sunghiep: { vao: [bam('#snHome')], goc: '#snDialog' },
   sanh: { vao: [], goc: '#home' },
   nhanvat: { vao: [bam('#hMe'), cho(600)], goc: '#pick' },
   thietlap: { vao: [bam('#bVsAI')], goc: '#setup' },

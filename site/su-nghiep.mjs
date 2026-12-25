@@ -37,6 +37,10 @@ export function gop(...ds){
  const s={v:1,may:{},mo:{},ngay:{},dai:0,bac:1}
  for(const d of ds){
   if(d?.v!==1)continue
+  if(so(d.daXem))s.daXem=Math.max(s.daXem||0,Math.min(6,d.daXem))
+  if(so(d.chonLuc)>so(s.chonLuc)){
+   s.chonLuc=d.chonLuc;s.khung=so(d.khung)<=6?so(d.khung):0
+  }
   s.dai=Math.max(s.dai,so(d.dai))
   s.bac=Math.max(s.bac,Math.min(6,so(d.bac)))
   for(const [id,t] of Object.entries(d.mo||{}))if(ids.has(id)&&so(t))s.mo[id]=Math.min(s.mo[id]||t,t)
@@ -95,7 +99,8 @@ export function tienDo(s,d={},t=Date.now()){
   if(!dat(chinh)||phu.filter(dat).length<3)break
   s.bac++
  }
- return p
+ return {...p,bac:s.bac,daXem:s.daXem||0,khung:s.khung<=s.bac?s.khung:0,
+  changDaDat:chang.filter(e=>co(e.id)).map(e=>e.id)}
 }
 
 // Một phiên giữ số tạm đến over. Đổi chủ hoặc start lần nữa sẽ bỏ trận cũ.
@@ -209,6 +214,8 @@ export function tao({doc,ghi,chu,may,cu,gio=()=>new Date()}){
  }
  return {start,hit,hopLe,point,over,wt:res=>{if(r?.kind==='wt'&&res){r.valid=true;r.event=res.eventId}},
   docLai:()=>luu(),
+  daXem:n=>luu(s=>{s.daXem=Math.max(s.daXem||0,Math.min(n,s.bac))}),
+  khung:n=>luu((s,_,t)=>{if(Number.isInteger(n)&&n>=0&&n<=s.bac){s.khung=n;s.chonLuc=t}}),
   ngay:k=>luu(s=>{const thang=k.slice(0,7);s.ngay[thang]=(s.ngay[thang]||0)|(1<<(Number(k.slice(8))-1))}),
   toc(){const k=chu();if(!k)return
    bam.set(k,(bam.get(k)||0)+1)
