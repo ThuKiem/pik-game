@@ -21,7 +21,7 @@ function psql(args, input = '') {
     p.stdin.end(input);
   });
 }
-const lit = v => v == null ? 'null' : typeof v === 'number' ? String(v) : typeof v === 'object' ? `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb` : `'${v.replace(/'/g, "''")}'`;
+const lit = v => v == null ? 'null' : typeof v === 'number' || typeof v === 'boolean' ? String(v) : typeof v === 'object' ? `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb` : `'${v.replace(/'/g, "''")}'`;
 // gọi như trang web gọi: vai trò anon, chỉ qua hàm gt_*
 async function rpc(fn, ...a) {
   const r = await psql(['-d', DB, '-f', '-'], `begin;\nset local role anon;\nselect public.${fn}(${a.map(lit).join(',')});\ncommit;\n`);
