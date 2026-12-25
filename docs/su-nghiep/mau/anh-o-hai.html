@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ảnh ô hài gửi bạn</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="../../../site/fonts/local.css">
+<style>
+body{margin:0}
+a{color:#c5ff3e;text-decoration:none}a:hover{color:#dcff8a}
+button{font-family:inherit;cursor:pointer}
+.anh{padding:20px 24px 24px;gap:14px;background:radial-gradient(circle at 50% 40%,#fffbe9 0,#ffe98a 48%,#f7b92f 100%)}
+</style>
+</head>
+<body>
+<template id="mau">
+<div class="anh" style="width: 540px; height: 675px; box-sizing: border-box; position: relative; overflow: hidden; color: #f3f7ff; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: center; color: #3d2300"><b style="font: italic 800 46px/.88 'Exo 2', sans-serif; letter-spacing: -1px; color: #ffb52e; -webkit-text-stroke: 4.6px #0e172e; paint-order: stroke fill">PIK!</b><span style="font-size: 17px; font-weight: 800">Giời ơi đất hỡi</span></div>
+  <div style="flex: 1; display: grid; place-items: center"><img src="hinh/gioi-oi/tho-va-luoi.webp" alt="" style="width: 350px; height: 350px; filter: drop-shadow(0 12px 14px #7a4b0040)"></div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; color: #2b1a02"><strong style="font: italic 800 46px/1.05 'Exo 2', sans-serif">Thợ vá lưới</strong><span style="font-size: 20px; font-weight: 700; line-height: 1.4">Lưới thủng chỗ nào, bạn thuộc lòng chỗ đó.</span></div>
+  <div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 8px; border-radius: 18px; background: #0c1d38"><span style="position: relative; width: 72px; height: 72px; flex: none; display: grid; place-items: center"><img src="hinh/khac/dai-dien-moon.png" alt="" style="width: 44px; height: 44px; border-radius: 50%; background: #dcecf8"><img src="hinh/khung/4-van-dong-vien.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"></span><span style="display: flex; flex-direction: column; gap: 2px"><b style="font-size: 19px; font-weight: 800">Minh Anh</b><span style="font-size: 15px; font-weight: 600; color: #d6e3f5">20 cú vào lưới mà vẫn thắng 11&nbsp;–&nbsp;8</span></span></div>
+</div>
+</template>
+<div id="man"></div>
+<script src="chay-mau.js"></script>
+<script>
+class Man extends Mau {
+renderVals() { return {}; }
+}
+new Man();
+</script>
+</body>
+</html>

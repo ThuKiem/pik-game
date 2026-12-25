@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Ảnh thẻ gửi bạn</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="../../../site/fonts/local.css">
+<style>
+body{margin:0}
+a{color:#c5ff3e;text-decoration:none}a:hover{color:#dcff8a}
+button{font-family:inherit;cursor:pointer}
+.anh{background:linear-gradient(180deg,#0c1d3826 0,#0c1d38d9 46%,#0a1730 100%),url(hinh/khac/nen-san.webp) center 0/560px auto no-repeat,#0a1730}.anh{padding:20px 24px;gap:16px;justify-content:space-between}
+</style>
+</head>
+<body>
+<template id="mau">
+<div class="anh" style="width: 540px; height: 675px; box-sizing: border-box; position: relative; overflow: hidden; color: #f3f7ff; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: center"><b style="font: italic 800 46px/.88 'Exo 2', sans-serif; letter-spacing: -1px; color: #ffb52e; -webkit-text-stroke: 4.6px #0e172e; paint-order: stroke fill">PIK!</b><span style="display: flex; align-items: center; gap: 8px; padding: 4px 16px 4px 6px; border-radius: 26px; background: #0a1a33d9; font-size: 17px; font-weight: 800"><img src="hinh/bac/4-van-dong-vien.webp" alt="" style="width: 42px; height: 42px">Bậc 4 trong 7</span></div>
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: -14px"><span style="position: relative; width: 220px; height: 220px; flex: none; display: grid; place-items: center"><img src="hinh/khac/dai-dien-moon.png" alt="" style="width: 135px; height: 135px; border-radius: 50%; background: #dcecf8"><img src="hinh/khung/4-van-dong-vien.webp" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%"></span><strong style="font: italic 800 40px/1.1 'Exo 2', sans-serif">Minh Anh</strong><span style="font-size: 20px; font-weight: 700"><span style="color: #ffd76b">Vận động viên</span> kiêm Bếp trưởng</span></div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; text-align: center"><span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-radius: 12px; background: #0a1a33cc; border: 1px solid #9cc0e829"><b style="font: italic 800 25px/1 'Exo 2', sans-serif; color: #c5ff3e">96</b><span style="font-size: 12px; font-weight: 700; color: #d6e3f5">trận thắng</span></span><span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-radius: 12px; background: #0a1a33cc; border: 1px solid #9cc0e829"><b style="font: italic 800 25px/1 'Exo 2', sans-serif; color: #c5ff3e">3</b><span style="font-size: 12px; font-weight: 700; color: #d6e3f5">cúp</span></span><span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-radius: 12px; background: #0a1a33cc; border: 1px solid #9cc0e829"><b style="font: italic 800 25px/1 'Exo 2', sans-serif; color: #c5ff3e">62</b><span style="font-size: 12px; font-weight: 700; color: #d6e3f5">chạm, pha dài nhất</span></span></div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; font-size: 14px"><span style="display: flex; flex-direction: column; gap: 5px; align-items: center; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center"><span style="width: 100%; height: 96px; box-sizing: border-box; border-radius: 13px; overflow: hidden; border: 1.5px solid #ffffff8c"><img src="hinh/khac/san-ha-noi.webp" alt="" style="display: block; width: 100%; height: 100%; object-fit: cover"></span>Vô địch Hà Nội</span><span style="display: flex; flex-direction: column; gap: 5px; align-items: center; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center"><span style="width: 100%; height: 96px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(160deg, #ffd5de, #ee7391); box-shadow: inset 0 0 0 1.5px #ffffff59"><img src="hinh/khoanh-khac/thoat-hiem.webp" alt="" style="width: 78px; height: 78px; filter: drop-shadow(0 4px 5px #0b1a3340)"></span>Thoát hiểm</span><span style="display: flex; flex-direction: column; gap: 5px; align-items: center; font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center"><span style="width: 100%; height: 96px; border-radius: 13px; display: grid; place-items: center; background: linear-gradient(160deg, #fff0a8, #f7c62f); box-shadow: inset 0 0 0 1.5px #ffffff59"><img src="hinh/gioi-oi/hoi-duong-sinh.webp" alt="" style="width: 78px; height: 78px; filter: drop-shadow(0 4px 5px #0b1a3340)"></span>Hội dưỡng sinh</span></div>
+</div>
+</template>
+<div id="man"></div>
+<script src="chay-mau.js"></script>
+<script>
+class Man extends Mau {
+renderVals() { return {}; }
+}
+new Man();
+</script>
+</body>
+</html>

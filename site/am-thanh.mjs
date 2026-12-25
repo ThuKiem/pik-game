@@ -133,16 +133,19 @@ export function voTay(sr, nguoi, giay, seed = 1) {
 // ---------- 3. Nền của từng sân (vòng lặp 9 giây, 24 kHz) ----------
 export const NEN_SR = 24000, NEN_GIAY = 9;
 const LOP = {
-  gio: (o, r, sr, C) => loc(o, r, sr, C, t => 260 + 90 * Math.sin(C(1) * t), t => .55 + .3 * Math.sin(C(1) * t + 1) + .15 * Math.sin(C(3) * t), .9, 1),
-  la: (o, r, sr, C) => loc(o, r, sr, C, () => 3600, t => (.4 + .35 * Math.sin(C(1) * t + 1) + .2 * Math.sin(C(4) * t)) ** 2, .9, .5),
+  // gió và lá phải đều, chỉ rung nhẹ và nhanh: nhấp nhô chậm nghe ra tiếng sóng biển (Trung 25/12). Chỉ Đà Nẵng có sóng.
+  gio: (o, r, sr, C) => loc(o, r, sr, C, () => 210, t => .8 + .07 * Math.sin(C(13) * t) + .06 * Math.sin(C(22) * t + 2), .9, 1),
+  // lá: nhiều tiếng xào xạc ngắn 20 đến 70 ms rơi ngẫu nhiên, không thành luồng
+  la: (o, r, sr) => { for (let k = 0; k < NEN_GIAY * 26; k++) { const i0 = Math.floor((k + (r() + 1) / 2) * o.length / (NEN_GIAY * 26)), n = Math.floor(sr * (.045 + .025 * r())), a = .12 + .1 * (r() + 1), w = 2 * Math.sin(Math.PI * (3000 + 900 * r()) / sr); let x = 0, y = 0;
+    for (let i = 0; i < n && i0 + i < o.length; i++) { x += w * y; const h = r() - x - .9 * y; y += w * h; o[i0 + i] += a * y * Math.sin(Math.PI * i / n) ** 2 } } },
   song: (o, r, sr, C) => { const e = t => { const u = (t / NEN_GIAY * 2) % 1; return u < .32 ? (u / .32) ** 2 : ((1 - u) / .68) ** 1.6 }; loc(o, r, sr, C, t => 380 + 520 * e(t), t => .18 + .82 * e(t), .9, 1.1); loc(o, r, sr, C, () => 4200, t => e(t) ** 2, .9, .30) },
-  nuoc: (o, r, sr, C) => loc(o, r, sr, C, t => 640 + 160 * Math.sin(C(5) * t), t => .45 + .3 * Math.sin(C(4) * t) * Math.sin(C(7) * t + 1), .6, .7),
+  nuoc: (o, r, sr, C) => loc(o, r, sr, C, t => 640 + 160 * Math.sin(C(17) * t), t => .45 + .28 * Math.sin(C(19) * t) * Math.sin(C(28) * t + 1), .6, .7),
   dai: (o, r, sr, C) => { loc(o, r, sr, C, () => 1900, t => .8 + .1 * Math.sin(C(6) * t), .8, .45); loc(o, r, sr, C, () => 5200, () => .7, .8, .30) }, // đài phun nước
   pho: (o, r, sr, C) => { loc(o, r, sr, C, () => 120, t => .75 + .2 * Math.sin(C(1) * t), .8, 1.7); loc(o, r, sr, C, t => 520 + 160 * Math.sin(C(2) * t), t => .3 + .2 * Math.sin(C(2) * t + 2), .9, .5) },
   phong: (o, r, sr, C) => { loc(o, r, sr, C, () => 105, () => 1, .5, 1.5); loc(o, r, sr, C, () => 420, () => .5, .9, .35) },
   // dế: chùm xung 4,3 kHz
   de: (o, r, sr) => { for (let i = 0; i < o.length; i++) { const t = i / sr, c = (t / NEN_GIAY * 14) % 1, e = c < .42 ? Math.sin(Math.PI * c / .42) : 0; if (e) o[i] += .10 * e * Math.max(0, Math.sin(TAU * 31 * t)) * Math.sin(TAU * 4300 * t) } },
-  ve: (o, r, sr, C) => { for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] += .05 * (.5 + .5 * Math.sin(C(1) * t)) * (.6 + .4 * Math.sin(TAU * 88 * t)) * Math.sin(TAU * 5200 * t + 2 * Math.sin(TAU * 44 * t)) } },
+  ve: (o, r, sr, C) => { for (let i = 0; i < o.length; i++) { const t = i / sr; o[i] += .05 * (.8 + .2 * Math.sin(C(3) * t)) * (.6 + .4 * Math.sin(TAU * 88 * t)) * Math.sin(TAU * 5200 * t + 2 * Math.sin(TAU * 44 * t)) } },
   // rì rầm đông người: nhiễu vùng giọng nói, mỗi dải nhấp nhô như nhiều người nói xen nhau
   riRam: (o, r, sr, C) => { for (const [f, k, k2] of [[310, 11, 17], [520, 19, 13], [860, 23, 31], [1300, 29, 37], [2100, 41, 27]]) loc(o, r, sr, C, () => f, t => .5 + .28 * Math.sin(C(k) * t + f) + .22 * Math.sin(C(k2) * t), .35, 260 / f) },
 };
@@ -157,19 +160,19 @@ export function taoNen(lop, seed = 1, sr = NEN_SR) {
 }
 
 // ---------- 4. Mười một sân ----------
-// nen: lớp nền và độ to; to: âm lượng nền; diem: tiếng điểm xuyết; nay: mặt sân; vang: độ vang; khan: khán giả
+// nen: lớp nền và độ to; to: âm lượng nền; diem: tiếng điểm xuyết, cách nhau từ nhip giây (không ghi: 5); nay: mặt sân; vang: độ vang; khan: khán giả
 export const SAN = {
-  park:     { nen: { gio: .35, la: .5 }, to: .10, diem: ['chim', 'chimNho', 'tuHu'], nay: 'nayCung', vang: 0, khan: { nguoi: 6 } },
-  hall:     { nen: { phong: .6, riRam: .35 }, to: .12, diem: ['tieng_vang', 'giayRit'], nay: 'nayNha', vang: .34, khan: { mp3: 1, rr: 1 } },
-  lantern:  { nen: { de: .5, nuoc: .3, gio: .2 }, to: .10, diem: ['cheo', 'phongLinh', 'cheo'], nay: 'nayCung', vang: .06, khan: { mp3: .5, rr: .4 } },
-  ciputra:  { nen: { dai: .4, la: .3, gio: .2 }, to: .07, diem: ['chimNho', 'chim'], nay: 'nayCung', vang: .03, khan: { nguoi: 5 } },
-  hanoi:    { nen: { nuoc: .4, la: .35, pho: .25 }, to: .10, diem: ['chuongXe', 'chim', 'chuongXe'], nay: 'nayCung', vang: .04, khan: { mp3: .7, rr: .5 } },
-  singapore:{ nen: { ve: .35, dai: .3, gio: .2 }, to: .09, diem: ['tuHu', 'coiTau'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 } },
-  tokyo:    { nen: { gio: .35, la: .25 }, to: .09, diem: ['phongLinh', 'chimNho', 'phongLinh'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .45 } },
-  paris:    { nen: { nuoc: .4, gio: .2, pho: .2 }, to: .09, diem: ['chuongNhaTho', 'chuongXe', 'chim'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 } },
-  danang:   { nen: { song: 1, gio: .2 }, to: .13, diem: ['haiAu', 'haiAu', 'coiTau'], nay: 'nayCung', vang: 0, khan: { mp3: .7, rr: .5 } },
-  hcm:      { nen: { pho: .7, gio: .35 }, to: .11, diem: ['coiXe', 'mayXe', 'mayXe'], nay: 'nayTang', vang: .04, khan: { mp3: .8, rr: .6 } },
-  newyork:  { nen: { pho: .8, riRam: .25 }, to: .11, diem: ['tauDien', 'coiXa'], nay: 'nayTang', vang: .10, khan: { mp3: 1, rr: 1 } },
+  park:     { nen: { gio: .30, la: .35 }, to: .040, diem: ['chim', 'chimNho', 'tuHu'], nhip: 2.5, nay: 'nayCung', vang: 0, khan: { nguoi: 6 } },
+  hall:     { nen: { phong: .6, riRam: .20 }, to: .046, diem: ['tieng_vang'], nay: 'nayNha', vang: .18, khan: { mp3: .45, rr: .35 } },
+  lantern:  { nen: { de: .5, nuoc: .3, gio: .2 }, to: .052, diem: ['cheo', 'phongLinh', 'cheo'], nay: 'nayCung', vang: .06, khan: { mp3: .5, rr: .4 } },
+  ciputra:  { nen: { dai: .4, la: .3, gio: .2 }, to: .032, diem: ['chimNho', 'chim'], nhip: 3.5, nay: 'nayCung', vang: .03, khan: { nguoi: 5 } },
+  hanoi:    { nen: { nuoc: .4, la: .35, pho: .25 }, to: .047, diem: ['chuongXe', 'chim', 'chuongXe'], nay: 'nayCung', vang: .04, khan: { mp3: .7, rr: .5 } },
+  singapore:{ nen: { ve: .22, dai: .3, gio: .2 }, to: .032, diem: ['tuHu', 'coiTau'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 } },
+  tokyo:    { nen: { gio: .35, la: .25 }, to: .047, diem: ['phongLinh', 'chimNho', 'phongLinh'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .45 } },
+  paris:    { nen: { nuoc: .4, gio: .2, pho: .2 }, to: .054, diem: ['chuongNhaTho', 'chuongXe', 'chim'], nay: 'nayCung', vang: .05, khan: { mp3: .7, rr: .5 } },
+  danang:   { nen: { song: 1, gio: .2 }, to: .072, diem: ['haiAu', 'haiAu', 'coiTau'], nay: 'nayCung', vang: 0, khan: { mp3: .7, rr: .5 } },
+  hcm:      { nen: { pho: .7, gio: .35 }, to: .066, diem: ['coiXe', 'mayXe', 'mayXe'], nay: 'nayTang', vang: .04, khan: { mp3: .8, rr: .6 } },
+  newyork:  { nen: { pho: .8, riRam: .25 }, to: .058, diem: ['tauDien', 'coiXa'], nay: 'nayTang', vang: .08, khan: { mp3: .8, rr: .6 } },
 };
 
 // ---------- 5. Lớp phát ----------
@@ -197,7 +200,7 @@ export function taoAmThanh(AC, { bat, tai = u => fetch(u).then(r => r.ok ? r.arr
     return { g, het() { g.gain.setTargetAtTime(0, AC.currentTime, .25); for (const s of nguon) s.stop(AC.currentTime + 1.5); setTimeout(() => { try { g.disconnect() } catch (_) { } }, 1700) } } }
   function tatNen() { nen && nen.het(); ri && ri.het(); nen = ri = null; clearTimeout(hen) }
   function diem() { clearTimeout(hen); const S = san && SAN[san]; if (!S || !nen) return;
-    hen = setTimeout(() => { if (nen && chay() && bat().canh && bat().tieng) phat(mau(S.diem[Math.floor(Math.random() * S.diem.length)], 2), .32, nhom.canh, { pan: Math.random() * 1.2 - .6, rate: .96 + Math.random() * .08, v: 1 }); diem() }, 5000 + Math.random() * 9000) }
+    hen = setTimeout(() => { if (nen && chay() && bat().canh && bat().tieng) phat(mau(S.diem[Math.floor(Math.random() * S.diem.length)], 2), .32, nhom.canh, { pan: Math.random() * 1.2 - .6, rate: .96 + Math.random() * .08, v: 1 }); diem() }, (S.nhip || 5) * 1000 * (1 + 1.8 * Math.random())) }
   function moNen() { const S = SAN[san]; if (!S || nen || !bat().canh || !bat().tieng) return; nen = lap(S.nen, 7); nen.g.gain.setTargetAtTime(S.to, AC.currentTime, .8); diem() }
   function taiVo() { if (clap || dangTai) return; dangTai = true; Promise.resolve(tai('sfx/crowd-clap.mp3')).then(a => a && AC.decodeAudioData(a)).then(b => { clap = b || null }).catch(() => { }).finally(() => { dangTai = false }) }
   const co = () => chay() && bat().tieng;
