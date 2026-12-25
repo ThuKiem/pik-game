@@ -3,6 +3,7 @@
 // Trung 21/12: phương án 2 (31 ảnh mẫu): nền phong cảnh theo thành phố, thẻ kính mờ, tab viên thuốc xanh đậm có sao,
 // nút cam đỏ, hộ chiếu ô màu với con dấu vàng, màn "Chiến thắng!". Ảnh nền và ảnh sân vẽ bằng Gemini (san/wt-*.jpg).
 const kit=['Bình Minh Hồ Tây','Rồng Sông Hàn','Đêm Phố Hội','Tuyển Việt Nam','Ngọc Vịnh','Tia Chớp Tokyo','Hoàng Hôn Paris','Nhà vô địch thế giới'];
+const anhCup=k=>k==='camille'?'an/san/wt-thang-camille.webp':'san/wt-thang-'+encodeURIComponent(k)+'.png'; // ảnh thắng; Camille để dành (docs/nhan-vat-an.md)
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const number=n=>Number(n).toLocaleString('vi-VN');
 const seq=n=>String(n).padStart(2,'0');
@@ -112,7 +113,7 @@ export function mountTour(root,initial,actions,opts={}){
    const best=result.best??e.best,gain=champ?'Vô địch':result.won?'Thắng '+result.roundName:result.roundName;
    return `<article class="wt-finish${result.won?'':' lost'}">
     <h3 class="${result.won?'':'lost'}" aria-label="${result.won?'Chiến thắng':'Kết thúc trận'}"><span aria-hidden="true">${result.won?'Chiến thắng!':'Kết thúc trận'}</span></h3>
-    <div class="wt-hero${result.won?' cup':''}" aria-hidden="true">${result.won?`<img alt="" class="cup" src="san/wt-thang-${encodeURIComponent(who)}.png" onerror="this.parentNode.classList.remove('cup');this.className='';this.src='cards/${encodeURIComponent(who)}.jpg'">`:`<img alt="" src="cards/${encodeURIComponent(who)}.jpg">`}${champ?'<em class="wt-badge">VÔ ĐỊCH</em>':''}</div>
+    <div class="wt-hero${result.won?' cup':''}" aria-hidden="true">${result.won?`<img alt="" class="cup" src="${anhCup(who)}" onerror="this.parentNode.classList.remove('cup');this.className='';this.src='cards/${encodeURIComponent(who)}.jpg'">`:`<img alt="" src="cards/${encodeURIComponent(who)}.jpg">`}${champ?'<em class="wt-badge">VÔ ĐỊCH</em>':''}</div>
     <div class="wt-res"><b>${esc(e.name)} · ${esc(result.roundName)}</b>
      <span class="wt-gain">+ ${esc(gain)} +${result.pointsGained} điểm</span>
      ${result.pointsGained>0?`<span class="wt-best">★ Kỷ lục mới: ${number(best)} / ${number(e.max)} ★</span>`:''}
