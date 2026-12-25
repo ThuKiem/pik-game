@@ -9,29 +9,28 @@ try {
   page.setDefaultTimeout(5000);
   await page.evaluate(() => document.querySelector('#hWal').click());
   const hero = page.locator('#locker .lk-hero');
-  const labels = [['Áo', 'Vợt', 'Bóng', 'Giày'], ['Mũ', 'Băng tay', 'Vớ', 'Kính']];
+  const labels = [['Trang phục', 'Vợt', 'Bóng', 'Kính'], ['Mũ', 'Băng tay', 'Vớ', 'Giày']];
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     for (const tab of ['do', 'loi', 'mau']) {
       await page.locator('[data-f=the-' + tab + ']').click();
       if (tab === 'mau') await page.locator('.wd [data-f=slot]').selectOption('giay');
       const actual = await hero.locator('.lk-o').evaluateAll(cols =>
-        cols.map(c => [...c.querySelectorAll('button .ten')].filter(e => e.getClientRects().length).map(e => e.textContent)));
+        cols.map(c => [...c.querySelectorAll('button')].map(e => e.getAttribute('aria-label').split(':')[0])));
       assert.deepEqual(actual, labels, width + 'x' + height + ' ' + tab);
     }
-    // Phần hình còn thấy (sau khi cắt nền thừa) phải nằm trên hàng chữ và trong ô.
+    // Ô đang mang: không chữ, hình chiếm trọn khung, nền có màu (không trắng), mọi ô chung một màu. Ô trống: có tên (Trung 25/12/2026).
     const de = await hero.locator('.lk-o button').evaluateAll(a => a.map(b => {
-      const art = b.querySelector('.wd-art'), r = art.getBoundingClientRect(), c = getComputedStyle(art).clipPath.match(/inset\(([\d.]+)% \S+ ([\d.]+)%/);
-      const t = document.createRange(); t.selectNodeContents(b.querySelector('.ten'));
-      const day = c ? r.bottom - r.height * c[2] / 100 : (art.querySelector('img,svg') || art).getBoundingClientRect().bottom, tren = c ? r.top + r.height * c[1] / 100 : r.top;
-      return art.classList.contains('cong') ? 0 : Math.max(day - t.getBoundingClientRect().top - 2, b.getBoundingClientRect().top - tren - 1);
+      if (b.classList.contains('trong')) return b.querySelector('.ten') ? 0 : 99;
+      const i = b.querySelector('img').getBoundingClientRect(), r = b.getBoundingClientRect(), nen = getComputedStyle(b).backgroundImage;
+      return b.querySelector('.ten') || !nen.includes('radial-gradient') || nen !== getComputedStyle(a.find(x => !x.classList.contains('trong'))).backgroundImage ? 99 : Math.max(r.top - i.top, i.bottom - r.bottom, r.height * .7 - i.height, r.width * .74 - i.width);
     }));
     assert.ok(de.every(n => n <= .5), width + 'x' + height + ' ' + de);
     await hero.locator('[data-f=o-vot]').click();
     assert.equal(await page.locator('[data-f=loai8]').inputValue(), 'vot');
     await hero.locator('[data-f=o-mu]').click();
     assert.equal(await page.locator('.wd [data-f=slot]').inputValue(), 'mu');
-    assert.match(await page.locator('.wd-empty').innerText(), /Chưa có mũ/);
+    assert.equal(await page.locator('.wd-grid [data-id=mu-basic]').count(), 1); // ai cũng có sẵn Mũ Basic
     console.log(width, height, 'OK');
   }
   await page.setViewportSize({width:390,height:844});
@@ -44,10 +43,10 @@ try {
   assert.equal(await basic.getAttribute('aria-pressed'),'true');
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
-  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
+  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Mũ Basic','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
   // Ô Áo hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
   const oAo=hero.locator('[data-f=o-ao]');
-  assert.match(await oAo.getAttribute('title'),/^Áo: Bộ Basic/);
+  assert.match(await oAo.getAttribute('title'),/^Trang phục: Bộ Basic/);
   await oAo.click();
   await page.locator('.wd [data-f=slot]').waitFor();
   assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'bo');
@@ -61,6 +60,7 @@ try {
   await hero.locator('[data-f=o-giay]').click();
   await page.locator('.wd-grid [data-id=giay-basic]').click();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).giay),'giay-basic');
+  assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'giay'); // giày ở thẻ Trang phục
   const slots=['bang-basic','vo-basic'];
   for(const k of [0,1]){
     await hero.locator('[data-f=o-'+['tay','vo'][k]+']').click();
@@ -81,7 +81,7 @@ try {
       return {src:new URL(i.src).pathname,goc:[[0,0],[c.width-1,c.height-1]].map(p=>x.getImageData(...p,1,1).data[3])}});
     assert.match(o.src,/\/items\/o\//,f);assert.ok(Math.min(...o.goc)<40,f+' '+o.goc);
   }
-  assert.match(await page.locator('#locker .wd-bar').innerText(),/Đang mang 6 món\s*Không cộng chỉ số/);
+  assert.match(await page.locator('#locker .wd-bar').innerText(),/Không cộng chỉ số/);
   if(process.argv[2])await page.screenshot({path:process.argv[2]});
   await page.locator('#lkToShop').click();
   const shop=page.frameLocator('#shopPreview');

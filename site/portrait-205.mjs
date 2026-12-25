@@ -3,7 +3,7 @@ import {wholeShirt,kitFabric} from './portrait-kit.mjs';
 import {paintPaddle,gearPaddles} from './portrait-paddle.mjs';
 import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {deo} from './portrait-deo.mjs';
-import {coMu,anhMu,veMu,veKinhMu} from './portrait-mu.mjs';
+import {coMu,maMu,anhMu,veMu,veKinhMu} from './portrait-mu.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {seasonCatalog,seasonGifts} from './do-mua.mjs';
 import {tourWear} from './do-tour.mjs';
@@ -72,7 +72,7 @@ export async function portrait(canvas,key,items={},base={}){
  pending.set(canvas,signature);
  const giay=Object.hasOwn(mauGiay,items.giay||'')&&items.giay;
  const mang=deo[key],co=id=>Object.hasOwn(mang,id||''),qua=items.vet||items.bong,coTranh=Object.hasOwn(bongRieng,qua||'');
- const mu=coMu(items.mu)&&items.mu,anhMuCho=mu?anhMu(mu,key).map(image):[];
+ const maMuNay=maMu(items.mu,key),mu=coMu(maMuNay)&&maMuNay,anhMuCho=mu?anhMu(mu,key).map(image):[];
  const [art,mask,phanGiay,pad,bag,fx,pose,doDeo,anhBong,anhBo,muGoc,muMat,muHinh]=await Promise.all([image('full/'+key+'.webp'),image('full/'+key+'-m.png'),giay&&image('full/'+key+'-g.png'),
   items.vot&&image(Object.hasOwn(gearPaddles,items.vot)?'items/'+items.vot+'.webp':'shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
   (qua&&!coTranh||items.cham)&&image('shop/mon-4.webp'),

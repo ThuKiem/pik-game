@@ -40,7 +40,7 @@ Món mũ chỉ là **màu vải, màu viền và một hình**. Mỗi nhân vậ
 | Lynh | băng trán nằm trong tóc |
 | Hân | hai nơ thắt ở gốc bím tóc |
 
-- Tích **Hiện mũ** ở phần Mũ và ở thẻ World Tour: bỏ tích thì ẩn mũ, vẫn giữ chỉ số và thưởng đủ bộ. Nhớ riêng từng nhân vật (`pik_equip.anMu`).
+- Tích **Hiện mũ** ở phần Mũ và ở thẻ World Tour: bỏ tích thì ẩn mũ, vẫn giữ chỉ số và thưởng đủ bộ. Từ 25/12/2026 dùng chung một lựa chọn với ô Hiện mũ dưới nhân vật (`prefs.sanhPhuKien.mu`), áp dụng cho nhân vật thử, ngoài sảnh và trong trận.
 - **Thêm mẫu mũ mới:** một dòng ở `MU` trong `site/portrait-mu.mjs` và một hình nền trong `site/items/mu/<mã>.webp`. Không phải vẽ lại chín nhân vật, tranh và trong trận đều tự nhận.
 - Trong trận (`site/mu-3d.mjs`): mũ sẵn có được tô lại trên ảnh của lưới đầu; mũ mới là khối đo theo đầu từng người, tóc trên vành được ép vào trong; tháo mũ là trả lại đúng lưới gốc.
 

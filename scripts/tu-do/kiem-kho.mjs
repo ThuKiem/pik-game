@@ -54,7 +54,7 @@ const PARTS = {
   async 'doi-may'() {
     const srv = fakeServer(), uid = 'kho-dm'; srv.give(uid, 'vot-la-dua'); srv.give(uid, 'bo-neon-dem');
     const a = await openGame(env, srv, { uid }); a.page.setDefaultTimeout(12000);
-    let f = await shopOf(a.page); await f.locator('#locker').click(); await a.page.locator('.wd-grid button[data-id="vot-la-dua"]').click(); await a.page.locator('.wd-grid button[data-id="bo-neon-dem"]').click();
+    let f = await shopOf(a.page); await f.locator('#locker').click(); await a.page.locator('[data-f=the-do]').click(); await a.page.locator('.wd-grid button[data-id="vot-la-dua"]').click(); await a.page.locator('[data-f=the-mau]').click(); await a.page.locator('.wd-grid button[data-id="bo-neon-dem"]').click();
     await a.page.locator('.wd [data-f=set1]').click(); await a.page.locator('.wd-set input').fill('Tối'); await a.page.locator('.wd-set button').first().click();
     await a.page.waitForTimeout(5200); // hồ sơ tự lưu sau 4 giây
     const p = srv.user(uid).profile?.pik_equip; R.check('lựa chọn đã lên hồ sơ tài khoản', p?.cosmetics?.byCharacter?.moon?.vot === 'vot-la-dua' && p?.outfits?.byCharacter?.moon === 'bo-neon-dem', p);
@@ -66,7 +66,7 @@ const PARTS = {
     await a.page.evaluate(() => { const e = JSON.parse(localStorage.getItem('pik_equip')); localStorage.clear(); localStorage.setItem('pik3d', JSON.stringify({ name: 'B', sound: false, learned: true, me: 'moon', ai: 'truu' })); localStorage.setItem('pik_equip', JSON.stringify(e)); localStorage.setItem('pik_acc', JSON.stringify({ at: 'thu:kho-khac', rt: 'thu', exp: 4e9, uid: 'kho-khac', email: 'thu2@pik.test', prov: 'email', meta: {} })); });
     await a.page.reload(); await a.page.waitForFunction(() => window.__pik && document.querySelector('#hShop')?.onclick); await a.page.waitForTimeout(1200);
     f = await shopOf(a.page); await f.locator('#locker').click(); await a.page.locator('.wd-grid').waitFor();
-    R.check('tài khoản khác không thấy đồ người trước', await a.page.locator('.wd-grid button.on').count() === 0 && await a.page.locator('.wd [data-f=set1]').innerText() === 'Bộ 2 (trống)');
+    R.check('tài khoản khác không thấy đồ người trước', (await a.page.locator('.wd-grid button.on').evaluateAll(l => l.map(b => b.dataset.id))).join() === 'bo-basic' && await a.page.locator('.wd [data-f=set1]').innerText() === 'Bộ 2 (trống)');
     R.check('đổi máy: không có lỗi trang', !a.errs.length && !context.errs.length, [a.errs, context.errs]); await a.context.close(); await context.context.close();
   },
   async 'het-han'() {
@@ -90,7 +90,7 @@ const PARTS = {
     const srv = fakeServer(), uid = 'kho-pm', mau = { moon: { shirt: '#2b59c3', bottom: '#f27a1f', shoes: '#ffffff' } }; srv.give(uid, 'giay-de-neon');
     const { page, context, errs } = await openGame(env, srv, { uid, prefs: { me: 'moon' }, seed: { pik_looks: mau } }); page.setDefaultTimeout(12000);
     const f = await shopOf(page), looks = () => page.evaluate(() => JSON.parse(localStorage.getItem('pik_looks'))); await f.locator('#locker').click(); await page.locator('.wd-grid').waitFor();
-    R.check('Tủ đồ không còn phần phối màu', !await page.locator('#locker .sw, #locker [data-f^="p-"]').count() && await page.locator('#lkTabs button').count() === 3);
+    R.check('Tủ đồ không còn phần phối màu', !await page.locator('#locker .sw, #locker [data-f^="p-"]').count() && await page.locator('#lkTabs button').count() === 4);
     R.check('mở Tủ đồ không mất màu đã phối', (await looks()).moon?.shirt === mau.moon.shirt, await looks());
     await page.locator('.wd-bar button', { hasText: 'Về màu gốc' }).click(); R.check('Về màu gốc', !(await looks()).moon, await looks());
     await page.locator('.wd-bar button', { hasText: 'Hoàn tác' }).click(); R.check('Hoàn tác lấy lại màu', (await looks()).moon?.shirt === mau.moon.shirt, await looks());
