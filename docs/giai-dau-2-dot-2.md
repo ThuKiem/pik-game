@@ -1,6 +1,6 @@
 # Giải đấu 2.0 · Đợt 2: khôi phục mốc điểm, bỏ cuộc, xử vắng, chuyển quyền chủ giải và báo lượt
 
-**Trạng thái:** Đã hoàn thành mã game, SQL và bộ kiểm thử trên nhánh `claude/giai-dau-dot-2`, chờ Trung duyệt gộp PR và duyệt riêng chạy SQL trên Supabase thật.  
+**Trạng thái:** Đang mở [PR #287](https://github.com/ThuKiem/pik-game/pull/287) (`PIK! v.287`) trên nhánh `claude/giai-dau-dot-2`, chờ Trung duyệt gộp PR và duyệt riêng chạy SQL trên Supabase thật.  
 Kế hoạch chung: [MASTER-PLAN.md](giai-dau-2/MASTER-PLAN.md) mục 5 và 6 · Bàn giao: [BAN-GIAO.md](giai-dau-2/BAN-GIAO.md).
 
 ## Người chơi thấy gì khác
