@@ -21,6 +21,8 @@
 #snDialog *{box-sizing:border-box}
 #snDialog header{display:grid;place-items:center;position:sticky;top:0;z-index:2;background:#102441fa;height:calc(62px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--sn-edge)}
 #snDialog :is(h1,h2,header,.sn-gold){font:italic 900 21px/1.25 var(--sp-font-head,"Exo 2"),sans-serif;color:var(--sn-ink);text-align:inherit}
+/* Tên màn dài tự xuống dòng, chừa chỗ cho nút trở về. */
+#snDialog header{height:auto;min-height:calc(62px + env(safe-area-inset-top));padding-inline:62px;text-align:center;font-size:clamp(17px,5.6vw,21px)}
 #snDialog h1{font-size:clamp(21px,6vw,28px);margin:4px 0}
 #snDialog h2{font-size:18px;margin:0}
 #snDialog button{background:#1a3459;border:1px solid var(--sn-edge);border-radius:12px;box-shadow:none;color:inherit;min-height:44px;min-width:0;width:100%;padding:6px;font:inherit;text-transform:none;letter-spacing:0;touch-action:manipulation;cursor:pointer}
@@ -32,7 +34,7 @@
 #snDialog .sn-card{background:linear-gradient(150deg,#1c385fea,#132849f5);border-radius:17px;border:1px solid var(--sn-edge);padding:13px;box-shadow:0 5px 16px #03112b40}
 #snDialog .sn-badge{display:flex;align-items:center;gap:12px;color:var(--sn-soft);font-size:13px}
 #snDialog .sn-badge img{width:36%;filter:drop-shadow(0 6px 7px #03112388)}
-#snDialog .sn-ranks{display:grid;grid-template-columns:repeat(7,minmax(40px,1fr));margin-top:12px;gap:2px;overflow:auto}
+#snDialog .sn-ranks{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:12px;gap:2px}
 #snDialog .sn-ranks button{display:grid;place-items:center;border-radius:50%;aspect-ratio:1;padding:1px;min-height:0;background:var(--sn-blue)}
 #snDialog .sn-ranks img{width:100%}
 #snDialog .locked img{filter:grayscale(.85) brightness(.67)}
@@ -65,8 +67,11 @@
 .sn-prize .sn-gifts{width:100%;background:#08142cc9;border-radius:16px;border:1px solid var(--sn-edge);padding:10px}
 @media(min-width:700px) and (orientation:landscape),(min-width:970px){
  #snDialog main{max-width:980px;grid-template-columns:1fr 1fr;padding:16px max(16px,env(safe-area-inset-left))}
- .sn-prize{display:grid;grid-template-columns:1fr 1fr;max-width:820px;justify-items:center}
- .sn-prize>img{grid-column:1;grid-row:3/5;width:min(29vw,42vh)}
+ /* Huy hiệu có mức tối đa: thu nhỏ trình duyệt không được đẩy mất cột nút. */
+ #snDialog.sn-win[open]{display:grid}
+ .sn-prize{display:grid;width:100%;min-height:0;grid-template:repeat(5,auto) 1fr auto/repeat(2,minmax(0,1fr));max-width:820px;justify-items:center}
+ .sn-prize>img{grid-column:1;grid-row:3/7;width:min(29vw,42vh,300px)}
+ .sn-prize>p{grid-row:7}
  .sn-prize>:is(div:first-child,h1,p){grid-column:1}
  .sn-prize .sn-gifts{grid-column:2;grid-row:1/3}
  .sn-prize button{grid-column:2}
@@ -77,6 +82,7 @@
 @media(max-width:360px){#snDialog main{padding:8px}#snDialog .sn-card{padding:10px}.sn-head span{font-size:11px}}
 
 @media(max-width:330px){#snDialog .sn-ranks{gap:0}}
+@media(max-width:319px){#snDialog .sn-ranks{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
 
 #over .score .is-me{position:relative}
 #over #snAfter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:130%;width:auto;max-width:none;pointer-events:none}
