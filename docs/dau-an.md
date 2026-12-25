@@ -4,19 +4,20 @@
 
 ## Luật
 
-- Sáu vợt có Dấu ấn: Vợt vàng và năm vợt đặc biệt ở #272. **Vợt World Tour không có Dấu ấn** (Trung chốt 25/12/2026).
+- Bốn vợt có Dấu ấn: Vợt vàng, Thủ Khoa, Ba Mươi Ngày, Trắng Lưới.
+- Trung bỏ ngày 25/12/2026: Dấu ấn của vợt World Tour, **Quen sân** và **Ngược dòng**. Vợt Phượng Hoàng vì vậy không có Dấu ấn.
 - Mỗi vợt đặc biệt có một Dấu ấn, bật đúng một tình huống. Mỗi trận chỉ có một.
-- LEGEND có sẵn Quen sân, hoặc mượn Dấu ấn của một vợt đặc biệt khác đang có.
+- LEGEND không có Dấu ấn riêng, chỉ mượn được của một trong bốn vợt trên khi đang có vợt đó.
 - Chỉ khi đấu máy, gồm Giải đấu và World Tour. Đấu công bằng, online, Giải nhóm, xếp hạng, Học viện đều không có.
 - Dấu ấn tính riêng, ngoài trần chỉ số 2% và 5%.
 - Đạt cân bằng khi tỉ lệ thắng không tăng quá 5 điểm phần trăm so với bản tắt, chơi cùng hạt giống.
 
-Sáu Dấu ấn, tình huống và tác dụng: bảng `DAU_AN` trong `site/dau-an.mjs`.
+Tình huống và tác dụng: bảng `DAU_AN` trong `site/dau-an.mjs`.
 
 ## Nằm ở đâu
 
 - `site/dau-an.mjs`: luật bật, hệ số nhân, số ô Hứng khởi thêm. Không chạm DOM.
-- `site/index.html`: đối tượng `DA`, các hàm `daVao`, `daNhan`, `daO` báo diễn biến trận và nhân hệ số vào chỉ số của người chơi. Ô vàng khi giao bóng lấy qua `oVang()`.
+- `site/index.html`: đối tượng `DA`, các hàm `daVao`, `daNhan`, `daO` báo diễn biến trận và nhân hệ số vào chỉ số của người chơi.
 - `src/dau-an.test.mjs`: từng Dấu ấn bật đúng lúc.
 
 ## Đo cân bằng
@@ -38,36 +39,12 @@ Mỗi đợt đo dưới 30 phút. Đạt khi tỉ lệ thắng không tăng qu�
 | Bài bản | Thủ Khoa | 445 | -4,1 ± 5,0 | Đạt |
 | Bền pha | Ba Mươi Ngày | 420 | -2,6 ± 4,7 | Đạt |
 | Chốt hạ | Trắng Lưới | 264 | +0,8 ± 2,1 | Đạt |
-| Quen sân +10% | LEGEND | 366 | +2,5 ± 2,3 | Đạt tính chung, chỉ có tác dụng ở mức Pro |
-| Ngược dòng +8% | Phượng Hoàng | 539 | -2,0 ± 2,3 | Đạt, gần như không cảm nhận được |
 
-### Chơi thử Quen sân và Ngược dòng
+Quen sân và Ngược dòng cũng đã đo bằng người giả lập có nhịp tay: Quen sân (+10% ô vàng khi giao) không có tác dụng ở mức Khó, Ngược dòng (+8% khoảng Chuẩn) gần như không cảm nhận được. Trung quyết định bỏ cả hai.
 
-Người giả lập cũ nhả nút không theo nhịp nên không đo được hai Dấu ấn này. Bộ đo mới (`choi-thu-dau-an.mjs`) nhả nút lệch như tay người, ba mức: mới chơi, quen tay, giỏi. Có thêm bài chơi trọn trận bằng năm nút trên màn hình (`choi-tay-dau-an.mjs`, ở #272).
-
-**Quen sân cần #294 mới có tác dụng.** Trước #294, thả trúng hay trượt ô vàng đều như nhau nên nới ô vàng không đổi gì. Bảng Quen sân đo trên bản đã có #294.
-
-| Quen sân | Giao đúng nhịp | Giao hỏng | Tỉ lệ thắng đổi (điểm %) |
-|---|---|---|---|
-| Khó, cả ba tay, +10% | không đổi | không đổi | 0 |
-| Pro, mới chơi, +10% | 42,8% → 49,4% | 20,2% → 18,9% | +1,6 ± 5,3 |
-| Pro, quen tay, +10% | 59,8% → 68,6% | 17,2% → 12,8% | +13,1 ± 11,7 |
-| Pro, giỏi, +10% | 85,0% → 91,7% | 7,0% → 5,4% | 0,0 ± 4,7 |
-| Khó, mới chơi, +15% | 67,3% → 72,9% | 9,5% → 8,3% | 0 |
-| Khó, quen tay, +15% | 83,3% → 87,1% | 5,9% → 5,2% | 0 |
-| Pro, +15% | như +10% | như +10% | như +10% |
-
-Ở mức Khó, +10% không đổi gì vì game tính nhịp theo từng khung hình. Ở 60 hình/giây, phần nới thêm nhỏ hơn một khung nên không có khung nào rơi vào đó. Từ khoảng +12% trở lên mới được thêm một khung mỗi bên.
-
-| Ngược dòng (bắt đầu lúc bị dẫn 2–5) | Đánh đúng nhịp, chung | Pro, mới chơi | Tỉ lệ thắng đổi (điểm %) |
-|---|---|---|---|
-| +8% (539 cặp, đo trước #294) | 95,5% → 95,8% | 80,6% → 81,9% | -2,0 ± 2,3 |
-| +20% (353 cặp, đo với #294) | 95,9% → 96,4% | 82,2% → 86,0% | +0,3 ± 2,5 |
-
-Giới hạn: vẫn là nhịp tay giả lập, không thay được cảm giác của người thật. Mỗi nhóm nhỏ chỉ khoảng 60 cặp trận nên sai số còn lớn. Bản +15% và +20% đo bằng nhánh thử riêng, trong mã hiện vẫn là +10% và +8%.
+Giới hạn: các số trên là người giả lập, không phải người thật.
 
 ## Còn thiếu trước khi mở
 
-- Trung chốt mức nới của Quen sân (+10% hay +15%) và Ngược dòng (+8% hay +20%).
-- Gộp #294 trước, nếu không Quen sân không có tác dụng.
+- Trung cho phép mở công tắc.
 - Năm vợt mới, chỗ chọn Dấu ấn mượn, nhãn và hiệu ứng trong trận: ở #272.

@@ -6,9 +6,8 @@
 import { appendFileSync, readFileSync } from 'node:fs';
 import { DAU_AN } from '../../site/dau-an.mjs';
 
-const TAT_CA = Object.keys(DAU_AN).filter(k => k !== 'vot-legend'), [viec, ...tham] = process.argv.slice(2);
-// Người giả lập ở đây nhả nút không theo nhịp, nên Quen sân và Ngược dòng đo bằng choi-thu-dau-an.mjs.
-const tran = (n, keys) => { const K = keys.length; return { hat: 20261225 + n * 7919, me: keys[n % K], ai: keys[(n + 1 + Math.floor(n / K) % (K - 1)) % K], diff: n % 2 ? 'hard' : 'mid', giao: Math.floor(n / 2) % 2, rules: 'fast', dbl: Math.floor(n / 4) % 4 === 3, san: ['hanoi', 'danang', 'lantern', 'hcm'][Math.floor(n / 16) % 4] }; };
+const TAT_CA = Object.keys(DAU_AN), [viec, ...tham] = process.argv.slice(2);
+const tran = (n, keys) => { const K = keys.length; return { hat: 20261225 + n * 7919, me: keys[n % K], ai: keys[(n + 1 + Math.floor(n / K) % (K - 1)) % K], diff: n % 2 ? 'hard' : 'mid', giao: Math.floor(n / 2) % 2, rules: 'fast', dbl: Math.floor(n / 4) % 4 === 3 }; };
 // Bộ sinh số có hạt giống (mulberry32), gửi vào trang dưới dạng chữ.
 const gieo = String(a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; });
 
