@@ -6675,6 +6675,7 @@ function accGopHo(a,b){const o=Object.assign({},a,b);
   const x=a.pik3d,y=b.pik3d;
   o.pik3d={...y};
   if(x.avatarSeen)o.pik3d.avatarSeen=true;
+  if(x.giu&&!y.giu)o.pik3d.giu=x.giu; // còn giữ Mr.Pick (nhan-vat.mjs)
   if(x.avatar&&(!y.avatar||(x.avatarAt||0)>(y.avatarAt||0)))Object.assign(o.pik3d,{avatar:x.avatar,avatarAt:x.avatarAt||0});
  }
  for(const k of['pik_cups','pik_wins','pik_items','pik_colors','pik_drill_paid','pik_hoc_vien','pik_gn','pik_wtr'])if(a[k]!==undefined&&b[k]!==undefined)o[k]=accGop(a[k],b[k]);
