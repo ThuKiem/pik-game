@@ -80,8 +80,11 @@ def dong_tac():
 
 def theo_mua():
     # đồ theo mùa Gemini vẽ, đã tách nền bằng dung-do-mua.py (tệp -ong là ống vớ để đeo, không phải hình món)
+    # Bộ quần áo World Tour và sáu bộ mùa có hình riêng ở mau/trang-phuc/mon: <mã>-nam -> <mã>.webp, <mã>-nu -> <mã>-nu.webp
+    bo = sorted((T.GOC / 'mau/trang-phuc/mon').glob('*.webp')); co = {p.stem.rsplit('-', 1)[0] for p in bo}
+    for p in bo: a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32); luu(p.stem.removesuffix('-nam'), a[..., :3], a[..., 3] / 255)
     for p in [*(T.GOC / 'mau/theo-mua').glob('*.png'), *(T.GOC / 'mau/world-tour').glob('*.png')]:
-        if p.stem.endswith('-ong'): continue
+        if p.stem.endswith('-ong') or p.stem in co: continue
         a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32); luu(p.stem, a[..., :3], a[..., 3] / 255)
 
 

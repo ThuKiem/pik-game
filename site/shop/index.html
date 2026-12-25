@@ -165,7 +165,7 @@ function renderTools(){
 function art(e,item){
  // Lưới Vật phẩm trên máy tính có khung thấp và rộng: ảnh giữ đúng tỉ lệ ở giữa khung.
  if(e.closest('.gear-grid')){e.classList.add('cat');e=e.appendChild(document.createElement('i'))}
- if(item.gear)paintItem(e,item.id);else paintArt(e,item.id);
+ if(item.gear)paintItem(e,item.id);else paintArt(e,item.id,key);
 }
 // Món tặng của mùa: thắng đủ trận thì nhận, máy chủ đếm.
 function showGift(item){

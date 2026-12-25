@@ -100,7 +100,7 @@ export function renderWardrobe(panel, ctx) {
     for (const { id } of items) {
       const name = names.get(id);
       const slot = slotOf(id), st = w.status(id), kind = kindOf(st), worn = on[slot] === id;
-      const art = mk('span', 'wd-art'); paintArt(art, id);
+      const art = mk('span', 'wd-art'); paintArt(art, id, key);
       const b = card({ f: 'i-' + id, id, art, name,
         phu:bonusText(lookBonus(id,slot)),cls: [worn && 'on', id === view.focus && 'focus', matches('soon', st) && 'soon'].filter(Boolean).join(' '),
         state: worn ? '✓ Đang dùng' + (kind === 'own' ? '' : ' · ' + st.label) : st.label,
