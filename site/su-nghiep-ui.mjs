@@ -44,8 +44,8 @@ export function gan({api,go,avatar,name,courts,di}){
   if(!x){p=null;home.textContent='Sự nghiệp';home.disabled=true;$('snFrame').hidden=true;return}
   home.disabled=false
   p=x
-  home.innerHTML=icon(p.bac)+'<span>'+ten(p.bac)+bar(keTiep(p).ratio)+'</span>'
-  home.setAttribute('aria-label','Sự nghiệp · Bậc '+p.bac+' · '+ten(p.bac))
+  home.innerHTML='<b>'+ten(p.bac)+'</b>'+icon(p.bac)
+  home.setAttribute('aria-label','Danh hiệu '+ten(p.bac)+' · Bậc '+p.bac+' · Mở Sự nghiệp')
   const frame=$('snFrame')
   frame.hidden=!p.khung
   if(p.khung)frame.src=anh(p.khung,'khung')
