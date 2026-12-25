@@ -13,4 +13,4 @@ Dựng lại bằng bộ mã dùng chung, xem `mau/dau-chung/README.md`:
 
 Kính râm trên mũ là phần dựng bằng mã (`kinh_ram` trong `cauhinh.py`), không nằm trong khối Tripo.
 
-Mang món Kính trong Tủ đồ thì cặp này được thay bằng món đó (25/12/2026). Dựng lại đầu xong phải chạy thêm `python3 scripts/tu-do/dung-kinh-mu.py`, xem `docs/ban-giao-tu-do-trang-bi.md`.
+Mang món Kính trong Tủ đồ thì cặp này biến mất, món đó đeo ở mắt (25/12/2026). Dựng lại đầu xong phải chạy thêm `python3 scripts/tu-do/dung-kinh-lan.py`, xem `docs/ban-giao-tu-do-trang-bi.md`.

@@ -4690,7 +4690,7 @@ function aiLoadout(){ // Giải Khó: máy mang cùng số món tăng chỉ số
  const t=T2.playing&&tourOf(T2.lvl);if(!t||t.lvl!=='hard'||S8.fair)return[];
  const n=partsOf(eqIds(),activeLook()).filter(st=>Object.keys(st).length).length,pool=shuffle(ITEMS.filter(i=>Object.keys(i.st).length&&!i.rare&&!i.mua)),out=[];let v=0,pk=0;
  const used={};for(const i of pool){if(out.length>=n)break;if(!used[i.t]){used[i.t]=(used[i.t]||0)+1;out.push(i.id)}}return out}
-{const f=setAthChar;setAthChar=async function(A,key){await f(A,key);applyItems(A);const cho=A.C.kinhMu?.cho;if(cho)await Promise.race([cho,new Promise(r=>setTimeout(r,2000))])}} // chờ kính trên mũ tải xong rồi mới hiện nhân vật, mạng chậm thì vào trận trước
+{const f=setAthChar;setAthChar=async function(A,key){await f(A,key);applyItems(A);const cho=A.C.kinhMu?.cho;if(cho)await Promise.race([cho,new Promise(r=>setTimeout(r,2000))])}} // chờ kính tải xong rồi mới hiện nhân vật, mạng chậm thì vào trận trước
 function applyStats(A,ids,look={}){
  const local=lcLocal(),s=matchStats(partsOf(ids,look),local,S8.fair,autoP);
  const T=applyBuild(TRAIT[A.C.key],A===P&&local?lcBuild(A.C.key):null,s); // gốc nhân vật × (1 + lối chơi + đồ), nhân một lần
@@ -4799,8 +4799,8 @@ function ongVo(c,id,side){
  const map=new THREE.TextureLoader().load('./items/'+id+'.webp');map.colorSpace=THREE.SRGBColorSpace;map.wrapS=THREE.MirroredRepeatWrapping;map.anisotropy=4;
  m.material.map=map;m.material.side=THREE.DoubleSide;v.material=new THREE.MeshBasicMaterial({color:0x26202c,side:THREE.BackSide});v.castShadow=false;return [m,v]
 }
-// Nhân vật có sẵn kính gài trên mũ (Lan): món Kính thay đúng cặp trên mũ, mắt để trống (Trung 25/12). Tháo món thì cặp có sẵn hiện lại.
-// kinhMu trong <mã>.glb là các điểm màu của cặp có sẵn trên ảnh dán, kinh-<mã>.glb là các món, cùng khung toạ độ với lưới đầu (scripts/tu-do/dung-kinh-mu.py).
+// Nhân vật có sẵn kính gài trên mũ (Lan): mang món Kính thì đeo món đó ở mắt, cặp trên mũ biến mất (Trung 25/12). Tháo món thì cặp có sẵn hiện lại.
+// kinhMu trong <mã>.glb là các điểm màu của cặp có sẵn trên ảnh dán, kinh-<mã>.glb là các món, cùng khung toạ độ với lưới đầu (scripts/tu-do/dung-kinh-lan.py).
 const boKinh={};
 async function kinhMu(c,id){
  const diem=c.model.userData.kinhMu,sk=lDau(c);if(!diem||!sk)return;
