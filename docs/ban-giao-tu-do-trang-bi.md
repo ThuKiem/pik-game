@@ -196,5 +196,5 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Cùng một cách chia ở Tủ đồ (`LOAI_TP` trong `site/index.html`, `O_VAT_PHAM` trong `wardrobe-ui.mjs`), ô bên nhân vật, Cửa hàng (`tabOf`, `tabMon`; mục Trang bị đổi tên thành Vật phẩm) và bộ lọc quà World Tour (`nhomTheo` trong `do-tour.mjs`). Món vô địch hiện cả ở Bộ vô địch lẫn thẻ của nó.
 - **New** trộn mọi loại, món của New không lặp ở mục khác. Vệt bóng trong Cửa hàng vẫn ở Hiệu ứng.
 - Giày và mũ vốn có hay thuê (ITEMS) vào lưới Trang phục qua `ctx.coSan`; tháo món ngoại hình cùng ô thì món này hiện lại.
-- Tám ô: trái là Trang phục, Vợt, Bóng, Kính; phải là Mũ, Băng tay, Vớ, Giày. Ô trống có dấu cộng và tên. Ô đang mang không có chữ, hình chiếm trọn khung, một nền đặc chung cho cả tám ô (Trung: không trắng, không trong suốt, không đổi màu theo món; bản xem thử đang đặt mẫu 1 Xanh trời, chờ Trung chọn trong bốn mẫu). Thẻ món trong lưới giữ nền cũ.
+- Tám ô: trái là Trang phục, Vợt, Bóng, Kính; phải là Mũ, Băng tay, Vớ, Giày. Ô trống có dấu cộng và tên. Ô đang mang không có chữ, hình chiếm trọn khung, một nền đặc chung cho cả tám ô (Trung: không trắng, không trong suốt, không đổi màu theo món; Trung tạm chọn mẫu xanh đậm sáng ở giữa, biến `--o-nen` trong `site/fitting.css`). Thẻ món trong lưới giữ nền cũ.
 - Kiểm: `kiem-chia-the.mjs`, `kiem-o-trang-bi.mjs`.
