@@ -1,5 +1,6 @@
 // Phần dùng chung của mọi thẻ trong Tủ đồ: thanh dưới nhân vật, hai ô lọc, thẻ món.
 // Bốn thẻ (Ngoại hình, Màu, Vật phẩm, Lối chơi) đều dựng từ đây để cùng một kiểu. Kiểu dáng nằm trong fitting.css.
+import { taoKichDup } from './kich-dup.mjs';
 import { paintItem } from './shop-art.mjs';
 export const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 export const btn = (text, onclick, cls) => { const b = mk('button', cls, text); b.type = 'button'; b.onclick = onclick; return b; };
@@ -42,8 +43,12 @@ export function pickBox(f, label, options, value, set) {
 }
 
 // Thẻ món: hình, tên, dòng phụ (phu: chỉ số cộng thêm, thuong: lời thường), trạng thái. cls: on (đang dùng), trying (đang xem), off (chưa có).
-export function card({ f, id, cls, art, name, phu, thuong, state, onclick }) {
-  const b = btn('', onclick, cls); b.dataset.f = f; if (id) b.dataset.id = id;
+// Bấm một lần hay kích đúp vào thẻ đều đổi đúng một lượt: chưa mặc thì mặc, đang mặc thì gỡ.
+// thao: cách gỡ của món mà bấm một lần không gỡ (vợt, bóng, Bộ Basic), chỉ chạy khi kích đúp lúc món đang mặc.
+const kichDup = taoKichDup('.wd-grid');
+export function card({ f, id, cls, art, name, phu, thuong, state, onclick, thao }) {
+  const on = /\bon\b/.test(cls || '');
+  const b = btn('', e => { const d = kichDup(e, f, on); if (!d) onclick(e); else if (d.on) thao?.(); }, cls); b.dataset.f = f; if (id) b.dataset.id = id;
   b.setAttribute('aria-pressed', String(/\bon\b/.test(cls || '')));
   b.append(art, name); if (phu || thuong) b.append(mk('em', phu ? 'wd-so' : 'wd-so thuong', phu || thuong));
   if (state != null) b.append(typeof state === 'string' ? mk('small', '', state) : state);

@@ -128,8 +128,10 @@ body #home.sp-home .sp-stage::before,body #home.sp-home .sp-stage::after{display
 .mpol b{color:#fff}
 /* G12 · phím tắt trên nút */
 #pads kbd{display:none}
-body.phim #pads kbd{display:grid;place-items:center;position:absolute;z-index:2;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:6px;background:#f3f7ff;border:1px solid #0b1930;box-shadow:0 1px 2px #0008;color:#0b1930;font:800 12px/1 "Be Vietnam Pro",sans-serif;text-shadow:none;letter-spacing:0;pointer-events:none}
-body.phim #joyzone #joybase.rest::after{content:"Chạy · W A S D";white-space:nowrap}
+body.phim:not(.an-phim) #pads kbd{display:grid;place-items:center;position:absolute;z-index:2;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:6px;background:#f3f7ff;border:1px solid #0b1930;box-shadow:0 1px 2px #0008;color:#0b1930;font:800 12px/1 "Be Vietnam Pro",sans-serif;text-shadow:none;letter-spacing:0;pointer-events:none}
+body.phim:not(.an-phim) #joyzone #joybase.rest::after{content:"Chạy · W A S D";white-space:nowrap}
+/* Công tắc "Tên phím trên nút" (Trung 25/12) chỉ có nghĩa trên máy có chuột, bàn phím; phím tắt vẫn dùng được khi ẩn */
+@media not all and (any-pointer:fine){.tg[data-k=phim]{display:none!important}}
 /* U2 · Cài đặt: lựa chọn đang dùng dưới tên nhóm. Giải đấu: chọn bảng A–D, tên máy và nhân vật tách rõ */
 #settings summary>span{display:grid;gap:1px;min-width:0;text-align:left}
 #settings summary small{font:600 12px/1.25 "Be Vietnam Pro",sans-serif;color:#a9bfdc}
