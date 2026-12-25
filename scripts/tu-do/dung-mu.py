@@ -1,7 +1,8 @@
 """Ảnh gốc đội mũ của chín nhân vật: mỗi người một kiểu mũ riêng, vải trơn; hoa văn do món mũ đang trang bị quyết định (site/portrait-mu.mjs).
 Nguồn: mau/mu/tron-N.webp (Gemini Pro, mũ trắng trơn) và xanh-N.webp (cùng hình, mũ xanh đêm viền ngọc trai) để tách vùng vải, viền, chỗ đặt hình.
 Ra: site/full/mu/<mã>.webp (mảnh đầu đội mũ, nền trong), <mã>-m.png (đỏ: vải, lục: viền, lam: chỗ xoá trên tranh gốc) và bảng DAT trong site/portrait-mu.mjs.
-Dùng: python3 scripts/tu-do/dung-mu.py
+Camille (nhân vật ẩn): món mũ là chiếc nơ trên cổ, dựng bằng no() của mau/nhan-vat-an/camille.py ở cỡ tranh lớn hơn, ra site/an/full/mu.
+Dùng: python3 scripts/tu-do/dung-mu.py [mã ...], không ghi mã thì dựng cả mười.
 """
 import json, re
 from pathlib import Path
@@ -82,7 +83,11 @@ def no_han():
 
 
 if __name__ == '__main__':
-    if __import__('sys').argv[1:] == ['no']: no_han(); raise SystemExit
-    RA.mkdir(parents=True, exist_ok=True); D = {k: dung(k) for k in O}; no_han(); p = GOC / 'site/portrait-mu.mjs'
+    import sys; sys.path.insert(0, str(GOC / 'mau/nhan-vat-an')); chon = sys.argv[1:]
+    if chon == ['no']: no_han(); raise SystemExit
+    RA.mkdir(parents=True, exist_ok=True); p = GOC / 'site/portrait-mu.mjs'; D = {k: json.loads(v) for k, v in re.findall(r'^ (\w+): (\[[^\[\]]*\]),?$', re.search(r'(?s)const DAT = \{(.*?)\n\};', p.read_text(encoding='utf-8')).group(1), re.M)} if p.exists() else {}
+    D.update({k: dung(k) for k in chon or O if k in O})
+    if not chon or 'lyn' in chon: no_han()
+    if not chon or 'camille' in chon: import camille; D['camille'] = camille.no()
     if p.exists(): p.write_text(re.sub(r'(?s)(const DAT = )\{.*?\n\};', lambda m: m.group(1) + '{\n' + ',\n'.join(f' {k}: {json.dumps(v)}' for k, v in D.items()) + '\n};', p.read_text(encoding='utf-8')), encoding='utf-8')
     else: print(json.dumps(D))

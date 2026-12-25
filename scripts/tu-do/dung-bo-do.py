@@ -2,6 +2,7 @@
 Giữ nguyên nét vẽ, nếp gấp, bóng của tranh gốc; chỉ thay vải. Nguồn: site/full/<mã>.webp và mặt nạ <mã>-m.png.
 Các bộ theo mùa lấy họa tiết từ hoa_tiet_mua.py. Ra: site/full/bo/<mã>-<bộ>.webp, cùng cỡ tranh, nền trong; portrait-205.mjs đặt chồng lên.
 Dùng: python3 scripts/tu-do/dung-bo-do.py [mã ...] [--bo=<bộ> ...]
+Camille (nhân vật ẩn) mặc đầm liền có cổ đứng và nơ ngà: tranh ở site/an/full cao gấp rưỡi (TI), vải và bóng lấy thẳng từ tranh gốc bằng mau/nhan-vat-an/camille.py; nơ, găng, vòng giữ nguyên ở mọi bộ.
 """
 import math, sys
 from itertools import combinations
@@ -9,10 +10,12 @@ from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
 
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent)); sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'mau/nhan-vat-an'))
 import hoa_tiet_mua as M
 
-GOC = Path(__file__).resolve().parents[2]; FULL, RA = GOC / 'site/full', GOC / 'site/full/bo'; S = 3
+GOC = Path(__file__).resolve().parents[2]; FULL, RA = GOC / 'site/full', GOC / 'site/full/bo'; S = 3; TI = {'camille': 1.5}
+def thu_muc(k): return GOC / 'site/an/full' if k in TI else FULL
+def mo_anh(k, duoi, kieu): a = Image.open(thu_muc(k) / f'{k}{duoi}'); return np.asarray((a.resize((round(a.width / TI[k]), round(a.height / TI[k])), kieu) if k in TI else a).convert('RGBA')).astype(np.float32)
 # co: mép trong cổ áo, bề rộng viền cổ. vai: đường tay áo (vai xuống nách) trái, phải. rag: đường ráp-lăng. nach: áo ba lỗ, đường viền nách trái, phải.
 D = {
  'moon': dict(co=[(340, 253), (327, 275), (323, 293), (335, 310), (355, 315), (380, 310), (400, 290), (415, 262), (418, 250)], w=9, nach=([(315, 260), (306, 278), (297, 296), (290, 310), (285, 320)], [(440, 255), (433, 275), (430, 300), (432, 322), (439, 342), (451, 361)])),
@@ -25,7 +28,10 @@ D = {
  'lan': dict(co=[(333, 245), (328, 260), (340, 275), (360, 280), (385, 274), (405, 255), (420, 237)], w=9, nach=([(301, 250), (294, 268), (288, 287), (282, 305), (278, 318)], [(453, 247), (446, 268), (443, 295), (446, 318), (452, 338), (461, 357)])),
  'mrpick': dict(co=[(270, 170), (275, 185), (290, 205), (310, 220), (330, 246), (340, 215), (346, 195), (343, 172)], w=0, vai=([(188, 228), (210, 260), (224, 300), (226, 340), (218, 372)], [(428, 232), (426, 280), (408, 330), (407, 358)]), rag=([(268, 236), (240, 262), (226, 300), (226, 340), (218, 372)], [(382, 232), (410, 262), (416, 300), (408, 330), (407, 358)]),
    da_co=[[(265, 168), (252, 193), (256, 207), (272, 235), (298, 217), (311, 221), (324, 240), (330, 250), (333, 240), (311, 218), (291, 203), (277, 185), (271, 166)], [(343, 168), (354, 180), (367, 200), (377, 230), (360, 221), (353, 220), (350, 228), (338, 240), (330, 250), (333, 236), (342, 215), (347, 195), (342, 176)], [(326, 246), (326, 296), (345, 296), (342, 250), (337, 238)]]),
+ 'camille': dict(co=[(265, 201), (270, 209), (283, 215), (298, 217), (308, 214), (326, 210), (344, 207), (362, 206)], w=0, vai=([(217, 217), (215, 236), (216, 258), (218, 275), (213, 290)], [(389, 215), (377, 234), (370, 256), (367, 280), (371, 304)]), rag=([(265, 206), (243, 222), (226, 243), (218, 266), (213, 290)], [(348, 212), (360, 228), (367, 250), (368, 276), (371, 304)])),
 }
+# Camille: đường may dưới của cạp; bốn bộ có họa tiết nằm đúng chỗ nơ rủ thì in lật ngang cho thấy trọn họa tiết
+CAP = [(224, 419), (240, 424), (262, 427), (285, 428.5), (310, 427.5), (335, 424), (356, 419)]; LAT = {'camille': ('ao-nha-vo-dich', 'ao-tam-mien', 'ao-binh-minh-ho-tay', 'bo-mua-he')}
 giua = lambda k: D[k]['co'][int(np.argmax([p[1] for p in D[k]['co']]))]
 def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float32)
 def noi(ds):
@@ -40,7 +46,7 @@ def noi(ds):
 
 class Ao:
     def __init__(s, k):
-        s.k, s.d = k, D[k]; s.art = np.asarray(Image.open(FULL / f'{k}.webp').convert('RGBA')).astype(np.float32); m = np.asarray(Image.open(FULL / f'{k}-m.png').convert('RGBA')).astype(np.float32); s.H, s.W = m.shape[:2]
+        s.k, s.d = k, D[k]; s.art = mo_anh(k, '.webp', Image.LANCZOS); m = mo_anh(k, '-m.png', Image.NEAREST); s.H, s.W = m.shape[:2]
         v, g, b = m[..., 0], m[..., 1], m[..., 2]; duc = s.art[..., 3] > 0; s.xn, s.yn = giua(k)
         ao = (v == 85) & (g > 0) | (v == 20); trim = np.isin(v, (42, 60)); phu = np.where(ao, np.where(v == 20, np.maximum(g, 255 * (g == 0)), g), 0) / 255
         if k == 'moon':  # viền cam của cổ và nách: cũng là vải của bộ đồ
@@ -93,7 +99,8 @@ class Ao:
             for p in s.d['da_co']: cv2.fillPoly(c, [np.int32(np.array(p) * S)], 1)
             s.vien_co = c > 0
         if k == 'ian': s.vien_co &= cv2.resize(s.mau20.astype(np.float32), (s.W * S, s.H * S), interpolation=cv2.INTER_LINEAR) > .4
-        s.polo = k in ('kens', 'mrpick')
+        if k == 'camille': import camille; s.net = camille.vai_net(); s.vien_co = cv2.resize(s.net[2], (s.W * S, s.H * S), interpolation=cv2.INTER_LINEAR) > .5; s.eo = np.where(s.Y < np.interp(s.X, *np.array(CAP).T), 3, 99).astype(np.float32)  # nẹp eo tô trọn cạp váy
+        s.polo = k in ('kens', 'mrpick', 'camille')
 
     def va(s, b, co, bu, no):
         """Bóng vải (128 là trung tính), vá ở chỗ viền trắng, hình in."""
@@ -183,7 +190,7 @@ def den_long(A):
         for e in (-1, 1): a = np.array([x, y]) + g * e * 2.6; d = A.kc([np.array([a - n * 9, a + n * 9])]); o = vang(o, np.where(che, d, 99), 1.6)
         for e in (-1, 1): z = np.array([x, y]) + n * e * 10; o = vang(o, np.where(che, np.hypot(A.X - z[0], A.Y - z[1]), 99), 3.1)
     for e in (-1, 1): o = vang(o, np.where(A.ao3, np.hypot((A.X - A.xn - e * 6) / 1.7, A.Y - y0), 99), 2.5)
-    q = son(A, R); q = vang(vang(q, np.abs(A.gau_q - 6)), np.abs(A.gau_q - 11.5), .9); vay = A.k in ('lyn', 'ian', 'lan'); net = []
+    q = son(A, R); q = vang(vang(q, np.abs(A.gau_q - 6)), np.abs(A.gau_q - 11.5), .9); vay = A.k in ('lyn', 'ian', 'lan', 'camille'); net = []
     for i in (-1, 1):
         u = .52 if vay else .80
         net += [np.array([A.xyq(i * u * (.86 if vay else 1), .12), A.xyq(i * u, .95)])]
@@ -193,16 +200,16 @@ def den_long(A):
 
 
 def cipu(A):
-    X, L, T = rgb('#2b62c4'), rgb('#72bdec'), rgb('#fafcfe'); u, v = A.u, A.v; o = son(A, '#fafcfe'); trai = u < 0; am = lambda d: np.clip(d * 60 + .5, 0, 1)[..., None]
+    X, L, T = rgb('#2b62c4'), rgb('#72bdec'), rgb('#fafcfe'); u, v = A.u, A.v; o = son(A, '#fafcfe'); trai = u < 0; doc_ = 170 if A.k in TI else 60; am = lambda d: np.clip(d * doc_ + .5, 0, 1)[..., None]
     a = np.where(trai[..., None], to(np.broadcast_to(X, o.shape), L, am(v - .44 + .22 * u)), to(np.broadcast_to(T, o.shape), X, am(v - .44 - .30 * u))); vai = am((-.02 + .30 * (u - .42)) * 1.6 - (v - .0)) * (~trai)[..., None]; a = to(a, L, vai * (u > .3)[..., None])
     a = to(a, T, mem(np.where(v < .44, np.abs(u) * 60, 99), .9)); a = to(a, L, A.tay[0][..., None]); a = to(a, X, A.tay[1][..., None]); a = to(a, T, mem(A.tay_gau, 10 if 'vai' in A.d else 7))
     if not A.polo and 'vai' in A.d: a = tru(A, a, '#2b62c4', '#dff0ff')
     a = to(a, L, (A.vien_co & (A.X < A.xn))[..., None]); a = to(a, X, (A.vien_co & (A.X >= A.xn))[..., None])
-    q = son(A, '#fafcfe'); uq, vq = A.uq, A.vq; q = to(q, X, am(vq - .42 - .32 * (uq + 1)) * np.clip((-.30 - uq) * 60 + .5, 0, 1)[..., None]); q = to(q, L, np.clip((uq - .32) * 60 + .5, 0, 1)[..., None]); return a, to(q, X, mem(A.eo, 8))
+    q = son(A, '#fafcfe'); uq, vq = A.uq, A.vq; q = to(q, X, am(vq - .42 - .32 * (uq + 1)) * np.clip((-.30 - uq) * doc_ + .5, 0, 1)[..., None]); q = to(q, L, np.clip((uq - .32) * doc_ + .5, 0, 1)[..., None]); return a, to(q, X, mem(A.eo, 8))
 
 
 def retro(A):
-    CA, VA, HO, TI = [rgb(h) for h in ('#f57d3d', '#f8ae43', '#dc5583', '#8d4489')]; am = lambda d: np.clip(d * 70 + .5, 0, 1)[..., None]
+    CA, VA, HO, TI = [rgb(h) for h in ('#f57d3d', '#f8ae43', '#dc5583', '#8d4489')]; am = lambda d: np.clip(d * (190 if A.k in TI else 70) + .5, 0, 1)[..., None]
     s = (A.Y - A.yn + .62 * (A.X - A.xn)) / (A.y1 - A.yn); o = son(A, '#f57d3d')
     for x, m in ((.10, VA), (.29, HO), (.49, TI), (.67, CA)): o = to(o, m, am(s - x))
     o = to(o, CA, A.tay[0][..., None]); o = to(o, VA, A.tay[1][..., None]); o = to(o, TI, mem(A.tay_gau, 10 if 'vai' in A.d else 7)); o = to(o, TI, A.vien_co[..., None])
@@ -280,13 +287,18 @@ def nam_moi(A):
 def in_tranh(A, ma, neo_=.5, sang=1.0, hep=.82, ben=0, giu=0.):
     """Kéo tranh in trên bộ đồ Gemini vẽ sang áo, tay áo, quần của nhân vật. neo_: áo ngắn thì giữ phần nào của tranh (0 trên, 1 dưới).
     giu: người cao thì tranh bị kéo dọc, nên bớt bề ngang theo (0 không, 1 giữ đúng hình) và bám về phía ben (-1 trái, 1 phải) là phía có họa tiết."""
+    lat = -1 if ma in LAT.get(A.k, ()) else 1; Au, Av, Auq, Avq = A.u * lat, A.v, A.uq * lat, A.vq
+    if A.k in TI: Av, Avq = Av * .95, Avq * .955  # đầm liền: không lấy đường may gấu của tranh mẫu
     d, q = M.VAI[ma]['ao'], M.VAI[ma]['quan']; rong = float((A.lr[2] - A.lr[1]).mean()); y_ = np.linspace(d['co'], d['gau'], 60); tr = float((M.noi_moc(d['R'], y_) - M.noi_moc(d['L'], y_)).mean()); z = tr / rong
-    cao = d['gau'] - d['co']; doc = (A.y1 - A.yn) * z / cao; dung = cao if doc >= hep else cao * doc / hep; f = max(1., doc) ** -giu; ua = A.u * f + ben * (1 - f)
-    y = d['co'] + neo_ * (cao - dung) + A.v * dung - d['vong'] * np.clip(ua, -1.1, 1.1) ** 2 * np.clip(A.v, 0, 1); l, r = M.noi_moc(d['L'], y), M.noi_moc(d['R'], y); x = (l + r) / 2 + np.clip(ua, -1.15, 1.15) * (r - l) / 2 * .965
+    cao = d['gau'] - d['co']; doc = (A.y1 - A.yn) * z / cao; dung = cao if doc >= hep else cao * doc / hep; f = max(1., doc) ** -giu; ua = Au * f + ben * (1 - f)
+    y = d['co'] + neo_ * (cao - dung) + Av * dung - d['vong'] * np.clip(ua, -1.1, 1.1) ** 2 * np.clip(Av, 0, 1); l, r = M.noi_moc(d['L'], y), M.noi_moc(d['R'], y); x = (l + r) / 2 + np.clip(ua, -1.15, 1.15) * (r - l) / 2 * .965
     o = M.lay_vai(ma, 'ao', x, y, z / S)
     for t, (tx, ty) in zip(A.tay, d['tay']):
-        if t.any(): ys, xs = np.where(t & A.ao3); o = np.where(t[..., None], M.lay_vai(ma, 'ao', tx + (A.X - A.X[0, xs].mean()) * z * .97, ty + (A.Y - A.Y[ys, 0].mean()) * z * .97, z / S), o)
-    v = np.clip(A.vq, -.05, 1.05); yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(A.uq, -1.1, 1.1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq); xq = (l + r) / 2 + np.clip(A.uq, -1.1, 1.1) * (r - l) / 2 * .965
+        if t.any():
+            ys, xs = np.where(t & A.ao3); ta = M.lay_vai(ma, 'ao', tx + (A.X - A.X[0, xs].mean()) * z * .97, ty + (A.Y - A.Y[ys, 0].mean()) * z * .97, z / S)
+            if A.k in TI: ta = np.broadcast_to(np.median(ta[t & A.ao3], 0), ta.shape)  # tay áo rất ngắn: lấy màu trơn, bỏ đường may của tranh mẫu
+            o = np.where(t[..., None], ta, o)
+    v = np.clip(Avq, -.05, 1.05); yq = q['tren'] + v * (q['gau'] - q['tren']) - np.clip(Auq, -1.1, 1.1) ** 2 * (q['vong'][0] + (q['vong'][1] - q['vong'][0]) * v); l, r = M.noi_moc(q['L'], yq), M.noi_moc(q['R'], yq); xq = (l + r) / 2 + np.clip(Auq, -1.1, 1.1) * (r - l) / 2 * .965
     return o * sang, M.lay_vai(ma, 'quan', xq, yq, z / S) * sang
 
 
@@ -402,18 +414,27 @@ def phu_vai(c,P,vai):
     return rgb,A
 
 
+def dam_lien(A, ao, vay, nhe, ra):
+    """Camille: vải mới nhân với bóng của tranh gốc, nét mực giữ màu mực. Dựng ở cỡ tranh thật (gấp rưỡi lưới đo) cho họa tiết nét."""
+    import camille; pa, pv, _, s, _ = A.net; H, W = pa.shape; to_ = lambda x: cv2.resize(np.asarray(x, np.float32), (W, H), interpolation=cv2.INTER_AREA); al = np.clip(pa + pv, 0, 1); w = (pa / np.maximum(al, 1e-3))[..., None]; mau = to_(ao) * w + to_(vay) * (1 - w)
+    n = np.clip(sum(to_(x) * y for x, y in zip(nhe, (w[..., 0], 1 - w[..., 0])) if x is not None) if any(x is not None for x in nhe) else 0, 0, 1); sang = mau.mean(-1) / 255; s = np.where(s < 1, 1 - (1 - s) * (1 - (.25 * np.clip(sang * 1.6 - .6, 0, 1) + .30 * n) * np.clip((s - .35) / .25, 0, 1)), s)[..., None]
+    o = np.where(s < 1, mau * np.power(np.clip(s, .02, 1), np.float32([1.03, 1.08, .90])), mau + (s - 1) * 2 * (50 + (255 - mau) * .5)); muc = np.clip((.42 - s) / .22, 0, 1); o = o * (1 - muc) + (camille.MUC * .82 + mau * .10) * muc
+    goc = np.asarray(Image.open(thu_muc(A.k) / 'camille.webp').convert('RGB')).astype(np.float32); o = np.where(al[..., None] > .004, o, goc); Image.fromarray(np.clip(np.dstack([o, al * 255]) + .5, 0, 255).astype(np.uint8)).save(ra, quality=94, method=6, use_sharp_yuv=True, exact=True)
+
+
 def dung(k, chi=()):
     A = Ao(k); A.ao3 = cv2.resize(A.ao.astype(np.uint8), (A.W * S, A.H * S), interpolation=cv2.INTER_NEAREST) > 0
-    m = np.asarray(Image.open(FULL / f'{k}-m.png').convert('RGBA')).astype(np.float32); c = dict(art=A.art, phu=A.phu, phuq=A.phuq, bong=A.bong, bongq=A.bongq); P = truong(k, c, m)
+    m = mo_anh(k, '-m.png', Image.NEAREST); c = dict(art=A.art, phu=A.phu, phuq=A.phuq, bong=A.bong, bongq=A.bongq); P = None if k in TI else truong(k, c, m)
     for ten, ham in BO.items():
         if chi and ten not in chi: continue
         A.nhe = None; o, q = ham(A); nhe = A.nhe or (None, None); thu_ = lambda x: cv2.resize(np.asarray(x, np.float32), (A.W, A.H), interpolation=cv2.INTER_AREA)
+        if k in TI: (thu_muc(k) / 'bo').mkdir(exist_ok=True); dam_lien(A, o, q, nhe, thu_muc(k) / 'bo' / f'{k}-{ten}.webp'); continue
         if k == 'ian': d = np.abs(cv2.distanceTransform((~A.vien_co).astype(np.uint8), cv2.DIST_L2, 5) / S - .6); o = to(o, o * .3, mem(np.where(A.co > 7, d, 99), .55) * .8)
         Q = [[s if sg is None else np.where(s < 1, 1 - (1 - s) * (1 - .62 * np.clip(thu_(sg), 0, 1) * np.clip((s - .3) / .2, 0, 1)), s), co, phu] for (s, co, phu), sg in zip(P, nhe)]  # nhe: chỗ viền sáng màu lấy bóng nhạt hơn cho khỏi xỉn, nét mực giữ nguyên
         ra, al = phu_vai(c, Q, [thu_(o), thu_(q)])
         # nền trong là độ phủ của vải; portrait-205.mjs đặt chồng bằng source-atop nên mép nhân vật giữ nguyên độ mịn của tranh gốc
         ra = np.where(al[..., None] > 0, ra, A.art[..., :3]); Image.fromarray(np.clip(np.dstack([ra, al * 255]) + .5, 0, 255).astype(np.uint8)).save(RA / f'{k}-{ten}.webp', quality=94, method=6, use_sharp_yuv=True, exact=True)
-    print(k, sum(f.stat().st_size for f in RA.glob(k + '-*')) // 1024, 'KB', flush=True)
+    print(k, sum(f.stat().st_size for f in (thu_muc(k) / 'bo').glob(k + '-*')) // 1024, 'KB', flush=True)
 
 
 if __name__ == '__main__':

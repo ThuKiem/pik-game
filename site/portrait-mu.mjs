@@ -1,4 +1,4 @@
-// Mũ trên tranh nhân vật. Mỗi người có một ảnh gốc đội mũ kiểu riêng (Hân là hai nơ ở bím tóc, Lynh là băng trán nằm trong tóc), vải trơn (full/mu/<mã>.webp, dựng bằng scripts/tu-do/dung-mu.py).
+// Mũ trên tranh nhân vật. Mỗi người có một ảnh gốc đội mũ kiểu riêng (Hân là hai nơ ở bím tóc, Lynh là băng trán nằm trong tóc, Camille là chiếc nơ trên cổ), vải trơn (full/mu/<mã>.webp, dựng bằng scripts/tu-do/dung-mu.py).
 // Món mũ đang trang bị quyết định màu vải, màu viền và hình trên mũ, nên mẫu mũ mới chỉ cần thêm một dòng ở MU và một hình items/mu/<mã>.webp.
 export const MU = {
   'mu-vo-dich': { vai: '#2d3950', vien: '#f1ece2' },
@@ -6,7 +6,7 @@ export const MU = {
 };
 // Mũ Basic: ai cũng có sẵn, mỗi người một màu theo áo Bộ Basic của mình (mu-basic-<nhân vật>), chung một hình bóng thêu.
 // Không dùng vải trắng hay gần trắng: trên Lynh mũ thành băng trán, trông như khăn tang (Trung 25/12/2026).
-const BASIC = { moon: ['#e3a72b', '#a8452a'], lan: ['#6a409f', '#ff8b7d'], lyn: ['#69bfa1', '#e9f3df'], truu: ['#93303f', '#f0dfcf'], kens: ['#2d6db4', '#dbe8f3'], minh: ['#67883f', '#ecefd6'], su: ['#e9742a', '#ffe3bd'], mrpick: ['#16695f', '#cfe9df'], ian: ['#2c3656', '#aebbd8'] };
+const BASIC = { moon: ['#e3a72b', '#a8452a'], lan: ['#6a409f', '#ff8b7d'], lyn: ['#69bfa1', '#e9f3df'], truu: ['#93303f', '#f0dfcf'], kens: ['#2d6db4', '#dbe8f3'], minh: ['#67883f', '#ecefd6'], su: ['#e9742a', '#ffe3bd'], mrpick: ['#16695f', '#cfe9df'], ian: ['#2c3656', '#aebbd8'], camille: ['#4f2466', '#efe4cc'] };
 for (const [k, [vai, vien]] of Object.entries(BASIC)) MU['mu-basic-' + k] = { vai, vien, hinh: 'mu-basic' };
 /** Tệp hình trên mũ của một món. */
 export const hinhMu = id => 'items/mu/' + (MU[id]?.hinh || id) + '.webp';
@@ -20,9 +20,10 @@ const DAT = {
  minh: [263, 10, 36.5, 25.0, 104.5, 47.5],
  su: [217, 2, 110.5, 47.5, 229.5, 76.5],
  lan: [275, 44, 74.0, 11.5, 83.0, 19.5],
- mrpick: [221, 5, 30.5, 31.5, 114.5, 47.5]
+ mrpick: [221, 5, 30.5, 31.5, 114.5, 47.5],
+ camille: [396, 274, 0, 0, 150, 190]
 };
-// Chỗ đặt hình trong mảnh: tâm x, y, bề rộng, độ nghiêng (độ), độ võng xuống ở hai đầu; có thể nhiều chỗ.
+// Chỗ đặt hình trong mảnh: tâm x, y, bề rộng, độ nghiêng (độ), độ võng xuống ở hai đầu, bề cao nhiều nhất (nếu chỗ hẹp); có thể nhiều chỗ.
 export const HINH = {
  moon: [82, 20, 80, 6, 4],
  lyn: [[18, 121, 30, -68, 0], [250, 113, 32, 62, 0]],
@@ -33,12 +34,15 @@ export const HINH = {
  su: [172, 52, 134, 1, 7],
  lan: [80, 32.5, 47, 1, 2],
  mrpick: [73, 38, 92, 0, 5],
+ camille: [[83.2, 131, 98, 97, 0, 17], [120.5, 107, 72, 81.5, 0, 13]],
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 /** Mũ Basic đổi màu theo nhân vật đang đội. */
 export const maMu = (id, key) => id === 'mu-basic' ? 'mu-basic-' + key : id;
 export const coMu = id => Object.hasOwn(MU, id || '');
-export const anhMu = (id, key) => ['full/mu/' + key + '.webp', 'full/mu/' + key + '-m.png', hinhMu(id)];
+// Tranh của nhân vật ẩn nằm riêng ở an/ để không vào danh sách tải trước (docs/nhan-vat-an.md).
+export const thuMuc = key => key === 'camille' ? 'an/full/' : 'full/';
+export const anhMu = (id, key) => [thuMuc(key) + 'mu/' + key + '.webp', thuMuc(key) + 'mu/' + key + '-m.png', hinhMu(id)];
 /** Nhuộm mảnh mũ trơn theo món: trả về khung vẽ đã nhuộm và khung chỉ có vùng vải (để cắt hình). mat: mặt nạ (đỏ vải, lục viền). */
 export function nhuomVai(goc, mat, id) {
   const m = MU[id], w = goc.naturalWidth, h = goc.naturalHeight, tao = () => { const o = document.createElement('canvas'); o.width = w; o.height = h; return o; }, o = tao(), k = tao(), g = o.getContext('2d', { willReadFrequently: true });
@@ -52,8 +56,8 @@ export function nhuomVai(goc, mat, id) {
 }
 // Hình trên mũ, uốn theo vòm, cắt trong vùng vải che.
 function veHinh(g, key, hinh, che, w, h) {
-  for (const [cx, cy, rong, nghieng, vong] of Array.isArray(HINH[key][0]) ? HINH[key] : [HINH[key]]) {
-    const l = document.createElement('canvas'), q = l.getContext('2d'), cao = rong * hinh.naturalHeight / hinh.naturalWidth, N = Math.ceil(rong * 2), a = nghieng * Math.PI / 180;
+  for (const [cx, cy, dai, nghieng, vong, tran = 999] of Array.isArray(HINH[key][0]) ? HINH[key] : [HINH[key]]) {
+    const ti = hinh.naturalHeight / hinh.naturalWidth, rong = Math.min(dai, tran / ti), l = document.createElement('canvas'), q = l.getContext('2d'), cao = rong * ti, N = Math.ceil(rong * 2), a = nghieng * Math.PI / 180;
     l.width = w; l.height = h; q.imageSmoothingQuality = 'high'; q.translate(cx, cy); q.rotate(a);
     // từng dải dọc hẹp, hai đầu võng xuống
     for (let i = 0; i < N; i++) { const u = (i + .5) / N * 2 - 1; q.drawImage(hinh, i / N * hinh.naturalWidth, 0, hinh.naturalWidth / N, hinh.naturalHeight, -rong / 2 + i * rong / N, -cao / 2 + vong * (u * u - .4), rong / N + .35, cao); }

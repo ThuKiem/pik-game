@@ -13,6 +13,7 @@ const O={
  kens:[162,1048,[[0.00627,-0.000327,-0.699758],[0.000191,0.008945,-9.506489]],[[0.011883,1.7e-05,-5.187711],[-1.8e-05,0.008618,-9.239172]]],
  minh:[132,1101,[[0.005495,0.0,-0.763736],[-0.0,0.008264,-9.214876]],[[0.010753,-0.0,-4.591398],[0.0,0.007634,-8.633588]]],
  lan:[183,1111,[[0.005772,-0.000147,-0.938482],[-0.000193,0.00791,-8.839699]],[[0.011306,-7e-05,-5.199843],[-9e-06,0.007531,-8.562257]]],
+ camille:[257,1631,[[0.0061,0,-1.6225],[0.0028,0.0085,-14.849]],[[0.009346,0,-5.35514],[0,0.006623,-10.86755]]],
  mrpick:[90,1035,[[-0.006208,-0.000216,3.173584],[0.000178,0.007629,-8.033983]],[[0.010119,0.001999,-3.389444],[-0.000479,0.006725,-6.999306]]]
 };
 const mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
@@ -74,10 +75,13 @@ export function paintShoe(pixels,w,map,key,id){
   const n=d[j*4+2]<128,[a,b]=n?ngang:thang,X=x+x0,Y=y+y0;
   mau[j]=m.ve?m.ve(p,a[0]*X+a[1]*Y+a[2],b[0]*X+b[1]*Y+b[2],n,m[p]):m[p];
  }
+ const tron=(mau,j,x)=>{const o=mau[j];return [0,1,2].map(q=>{let t=o[q]*3,n=3;for(const e of [x&&mau[j-1],x<W-1&&mau[j+1],mau[j-W],mau[j+W]])if(e){t+=e[q];n++}return t/n})};
+ // tranh của Camille to gấp rưỡi: trộn thêm hai lượt cho đường ranh mịn như tranh khác
+ if(key==='camille')for(let k=0;k<2;k++){const truoc=mau.slice();for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(truoc[y*W+x])mau[y*W+x]=tron(truoc,y*W+x,x)}
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const j=y*W+x,o=mau[j];if(!o)continue;
   // trộn nhẹ với bốn điểm kề để mép hai màu không răng cưa
-  const c=[0,1,2].map(q=>{let t=o[q]*3,n=3;for(const e of [x&&mau[j-1],x<W-1&&mau[j+1],mau[j-W],mau[j+W]])if(e){t+=e[q];n++}return t/n});
+  const c=tron(mau,j,x);
   const i=((y+y0)*w+x+x0)*4,s=d[j*4+1]/200,k=Math.min(1,s)**(c[0]+c[1]+c[2]<330?.75:1),sang=Math.max(0,s-1);
   for(let q=0;q<3;q++)pixels[i+q]=c[q]*k+(255-c[q]*k)*sang;
  }
