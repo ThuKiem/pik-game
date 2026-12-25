@@ -1,5 +1,7 @@
 # Mr.Pick • cân bằng và bàn giao
 
+**26/12, v.321:** Camille thay chỗ trong danh sách chọn. Mr.Pick thành nhân vật ẩn, ai đang dùng thì giữ. Chỉ số không đổi, tệp chuyển sang `site/an/`. Xem [nhan-vat-an.md](nhan-vat-an.md).
+
 **24/12, v.249 — đã vào game.** Mr.Pick có mô hình 3D, tranh 2D và chiêu Soft Reset thật. Nguồn: [mau/mr-pick](../mau/mr-pick/README.md).
 
 Đo lại bằng mô hình thật (tay dài hơn bản sao Minh, điểm chạm vợt khác), mức Khó, đảo vai, luật Chuẩn và Nhanh. [Bảng đầy đủ của E-20](mr-pick-that.md), dữ liệu cả hai bộ ở `mr-pick-that.jsonl`:

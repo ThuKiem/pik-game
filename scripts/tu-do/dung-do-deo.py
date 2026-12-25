@@ -1,7 +1,7 @@
 """Băng tay, vớ, kính đeo trên tranh nhân vật: dựng sẵn từng mảnh nền trong cho chín người, portrait-205.mjs chỉ việc đặt vào.
 Chạy sau dung-hinh-o.py. Nguồn: mau/deo/*.png (nhìn thẳng), site/items/o (bóng Mr.Pick cầm), site/full/<mã>.webp, <mã>-m.png, <mã>-g.png.
 Ra: site/full/deo/<mã>.webp (mọi mảnh của một người) và site/portrait-deo.mjs (vị trí). Dùng: python3 scripts/tu-do/dung-do-deo.py [mã nhân vật...], không ghi mã thì dựng cả chín người và Camille.
-Camille (nhân vật ẩn): tranh ở site/an/full cao gấp rưỡi. Mọi phép đo vẫn làm trên lưới 1200, mảnh xuất ra theo cỡ tranh thật (Z).
+Mr.Pick nằm ở site/an/full. Camille: tranh ở site/full cao gấp rưỡi. Mọi phép đo vẫn làm trên lưới 1200, mảnh xuất ra theo cỡ tranh thật (Z).
 """
 import json, math, re, sys
 from pathlib import Path
@@ -12,7 +12,7 @@ GOC = Path(__file__).resolve().parents[2]
 MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
 S = 3  # dựng to gấp ba rồi thu lại cho mép mịn
 TI, Z = {'camille': 1.5}, 1
-def thu_muc(k): return GOC / 'site/an/full' if k in TI else FULL
+def thu_muc(k): return GOC / 'site/an/full' if k == 'mrpick' else FULL
 def chan(v): return int(v) if Z == 1 else int(v) // 2 * 2  # góc mảnh rơi đúng điểm ảnh khi phóng gấp rưỡi
 # mat: tâm hai mắt. tay: từng cổ tay (tâm x, y, rộng, cao, góc độ). chan: hai ống chân (x trong ống, y mép vớ sẵn có).
 NGUOI = {

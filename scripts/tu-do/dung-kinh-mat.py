@@ -11,7 +11,7 @@ from shapely.geometry import Polygon, box
 
 GOC = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(GOC / 'mau/dau-chung'))
 from cauhinh import BU
-AI = sys.argv[1:] or ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'mrpick']
+AI = sys.argv[1:] or ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'mrpick', 'camille']
 # bề ngang so với khoảng cách hai mắt, độ dẹt, chỗ ngang tầm mắt và chỗ nối càng (tỷ lệ từ đỉnh xuống), màu càng (mặt ngoài, cạnh)
 KINH = {'kinh-basic': (2.12, 1, .5, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song': (2.12, 1, .5, .42, (92, 190, 208), (24, 84, 116)), 'kinh-sao': (2.2, .95, .54, .42, (46, 52, 92), (206, 150, 44)),
         'kinh-set': (2.14, 1, .44, .25, (58, 50, 78), (120, 54, 190)), 'kinh-lua': (2.2, 1, .62, .47, (226, 82, 28), (112, 28, 18)),
@@ -20,6 +20,11 @@ KINH = {'kinh-basic': (2.12, 1, .5, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song
 RIENG = {}
 CT = {5120: np.int8, 5121: np.uint8, 5123: np.uint16, 5126: np.float32}
 O, DAY, KHE = 384, .0045, .0025  # cỡ một ô ảnh, bề dày gọng, khe hở với mặt
+
+
+def tep(ai, dau=''):
+    """Mr.Pick nằm ở site/an/ từ 26/12/2026, mọi người khác ở site/."""
+    return GOC / ('site/an' if ai == 'mrpick' else 'site') / f'{dau}{ai}.glb'
 
 
 def doc_glb(p):
@@ -39,7 +44,7 @@ def lay(j, B, i):
 
 def dau_cua(ai):
     """lưới da mặt (tách khỏi tóc và mũ theo màu trên ảnh dán), tâm hai mắt lấy từ xương mí mắt"""
-    j, B = doc_glb(GOC / f'site/{ai}.glb'); pr = next(q for m in j['meshes'] for q in m['primitives'] if j['materials'][q['material']]['name'] == 'dau')
+    j, B = doc_glb(tep(ai)); pr = next(q for m in j['meshes'] for q in m['primitives'] if j['materials'][q['material']]['name'] == 'dau')
     P, U, F = lay(j, B, pr['attributes']['POSITION']).astype(float), lay(j, B, pr['attributes']['TEXCOORD_0']), lay(j, B, pr['indices']).reshape(-1, 3).astype(int)
     sk = j['skins'][0]; ten_x = [j['nodes'][k]['name'] for k in sk['joints']]; a_ = j['accessors'][sk['inverseBindMatrices']]; v_ = j['bufferViews'][a_['bufferView']]
     ib = np.frombuffer(B, np.float32, a_['count'] * 16, v_.get('byteOffset', 0) + a_.get('byteOffset', 0)).reshape(-1, 4, 4); M = np.array([-ib[ten_x.index(n)][3, :3] for n in ('mi0', 'mi1')])
@@ -50,7 +55,7 @@ def dau_cua(ai):
     g = M.mean(0); gan = (abs(tg[:, 0] - g[0]) < kc * .45) & (tg[:, 1] < g[1] - kc * .45) & (tg[:, 1] > g[1] - kc * .8) & (tg[:, 2] > g[2] - kc * .3); da = np.median(mt[gan], 0); xa = np.abs(mt - da).max(1)
     truoc_ = (tg[:, 1] > g[1] - kc * .5) & (tg[:, 2] > g[2] + kc * .18); xa = np.where(truoc_, 999, xa)  # vành mũ, tóc mái cùng tông da thò ra trước mắt: không tính là mặt
     if ai == 'mrpick':  # gọng sẵn có tô một điểm màu duy nhất, 420 đỉnh (mau/dau-chung/xuat.py)
-        uv, dem = np.unique(U, axis=0, return_counts=True); q = uv[dem == 420]; assert len(q) == 1; j['scenes'][j.get('scene', 0)].setdefault('extras', {})['kinhMu'] = [[round(float(c), 6) for c in q[0]]]; ghi_glb(GOC / 'site/mrpick.glb', j, B)
+        uv, dem = np.unique(U, axis=0, return_counts=True); q = uv[dem == 420]; assert len(q) == 1; j['scenes'][j.get('scene', 0)].setdefault('extras', {})['kinhMu'] = [[round(float(c), 6) for c in q[0]]]; ghi_glb(tep(ai), j, B)
     print(ai, 'mắt', M.round(4).tolist(), 'kc %.4f' % kc, 'da', da, int(gan.sum()), 'tam giác da', int((xa < 60).sum())); return P, F, M, trimesh.Trimesh(P, F[xa < 60], process=False), trimesh.Trimesh(P, F, process=False)
 
 
@@ -146,7 +151,7 @@ def dung(ai):
         ms.append({'name': ten, 'primitives': [{'attributes': {'POSITION': ap, 'NORMAL': an, 'TEXCOORD_0': at}, 'indices': acc(Fa.astype(np.uint16).reshape(-1), 5123, 'SCALAR', 34963), 'material': 0}]})
     im = cho(f.getvalue()); g = {'asset': {'version': '2.0', 'generator': 'dung-kinh-mat.py'}, 'extensionsUsed': ['EXT_texture_webp', 'KHR_mesh_quantization'], 'extensionsRequired': ['EXT_texture_webp', 'KHR_mesh_quantization'], 'scene': 0, 'scenes': [{'nodes': list(range(len(ms)))}], 'nodes': [{'name': m['name'], 'mesh': i} for i, m in enumerate(ms)], 'meshes': ms,
         'materials': [{'name': 'kinh', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': .5}}], 'textures': [{'sampler': 0, 'extensions': {'EXT_texture_webp': {'source': 0}}}], 'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 33071, 'wrapT': 33071}], 'images': [{'mimeType': 'image/webp', 'bufferView': im}], 'accessors': ac, 'bufferViews': bv}
-    blob += b'\0' * (-len(blob) % 4); g['buffers'] = [{'byteLength': len(blob)}]; RA = GOC / f'site/kinh-{ai}.glb'; ghi_glb(RA, g, blob); print(RA.name, RA.stat().st_size, 'byte')
+    blob += b'\0' * (-len(blob) % 4); g['buffers'] = [{'byteLength': len(blob)}]; RA = tep(ai, 'kinh-'); ghi_glb(RA, g, blob); print(RA.name, RA.stat().st_size, 'byte')
 
 
 for ai in AI: dung(ai)

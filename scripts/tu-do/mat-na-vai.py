@@ -13,7 +13,7 @@ KEYS = 'moon truu lyn su ian kens minh lan mrpick'.split()
 
 
 def doc(ma):
-    b = (GOC / f'site/{ma}.glb').read_bytes(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
+    b = (GOC / f"site/{'an/' if ma == 'mrpick' else ''}{ma}.glb").read_bytes(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
     def acc(i):
         a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; k = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}[a['type']]; t = {5121: 'u1', 5123: '<u2', 5125: '<u4', 5126: '<f4', 5120: 'i1', 5122: '<i2'}[a['componentType']]
         w = np.dtype(t).itemsize * k; s = v.get('byteStride') or w; off = o + v.get('byteOffset', 0) + a.get('byteOffset', 0); r = np.frombuffer(b, np.uint8, (a['count'] - 1) * s + w, off)
