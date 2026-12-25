@@ -9,7 +9,7 @@ try {
   page.setDefaultTimeout(5000);
   await page.evaluate(() => document.querySelector('#hWal').click());
   const hero = page.locator('#locker .lk-hero');
-  const labels = [['Áo', 'Vợt', 'Bóng', 'Giày'], ['Mũ', 'Băng tay', 'Vớ', 'Kính']];
+  const labels = [['Trang phục', 'Vợt', 'Bóng', 'Giày'], ['Mũ', 'Băng tay', 'Vớ', 'Kính']];
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     for (const tab of ['do', 'loi', 'mau']) {
@@ -47,7 +47,7 @@ try {
   assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Mũ Basic','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
   // Ô Áo hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
   const oAo=hero.locator('[data-f=o-ao]');
-  assert.match(await oAo.getAttribute('title'),/^Áo: Bộ Basic/);
+  assert.match(await oAo.getAttribute('title'),/^Trang phục: Bộ Basic/);
   await oAo.click();
   await page.locator('.wd [data-f=slot]').waitFor();
   assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'bo');
@@ -81,7 +81,7 @@ try {
       return {src:new URL(i.src).pathname,goc:[[0,0],[c.width-1,c.height-1]].map(p=>x.getImageData(...p,1,1).data[3])}});
     assert.match(o.src,/\/items\/o\//,f);assert.ok(Math.min(...o.goc)<40,f+' '+o.goc);
   }
-  assert.match(await page.locator('#locker .wd-bar').innerText(),/Đang mang 6 món\s*Không cộng chỉ số/);
+  assert.match(await page.locator('#locker .wd-bar').innerText(),/Không cộng chỉ số/);
   if(process.argv[2])await page.screenshot({path:process.argv[2]});
   await page.locator('#lkToShop').click();
   const shop=page.frameLocator('#shopPreview');
