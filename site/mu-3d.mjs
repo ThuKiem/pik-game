@@ -1,7 +1,7 @@
 // Mũ trong trận. Mỗi người một kiểu, giống ảnh gốc đội mũ trên tranh (portrait-mu.mjs): Moon, Lan, Minh có mũ sẵn nên chỉ tô lại đúng chiếc mũ đó;
 // Lynh đeo băng trán nằm trong tóc, Hân thắt nơ ở hai bím; bốn người còn lại đội mũ dựng riêng theo đầu. Tóc nằm dưới mũ được ép vào trong, bím và đuôi tóc giữ nguyên. Tháo mũ là trả lại đúng lưới và ảnh gốc.
 import * as T from 'three';
-import { MU, nhuomVai } from './portrait-mu.mjs';
+import { MU, maMu, nhuomVai, hinhMu } from './portrait-mu.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2;
 // Số đo theo phần chiều cao nhân vật. cz: tâm vòm theo chiều trước sau; rx, rz: bán kính; truoc, sau: cao vành ở trán và gáy; dinh: đỉnh; luoi: dài lưỡi trai; vuong: độ vuông của vòm.
@@ -19,7 +19,7 @@ const SAN = {
   minh: { vai: (c, y, z) => y > .902 + (z + .07) * .23 && Math.max(...c) < 105 && Math.max(...c) - Math.min(...c) < 30, chuan: 62, cz: -.012, hinh: [.9645, .0112, .0385, .075], luoi: [.062, .952], vien: [.012, 70] },
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), dam = (h, k) => '#' + rgb(h).map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');
-const taiHinh = id => { const im = new Image(); im.src = new URL('./items/mu/' + id + '.webp', import.meta.url).href; return im.decode().then(() => im); };
+const taiHinh = id => { const im = new Image(); im.src = new URL('./' + hinhMu(id), import.meta.url).href; return im.decode().then(() => im); };
 
 function khuon(K, H) {
   const k = Object.fromEntries(Object.entries(K).map(([n, v]) => [n, ['vuong', 'xoay', 'khe', 'bet', 'cong'].includes(n) ? v : v * H]));
@@ -58,7 +58,8 @@ function anhVom(k, id, chinh) {
     net(toi(.7), 7, () => cung()); net(sang(.26), 2.4, () => cung(15), [11, 8]); x.fillStyle = m.vai; x.fillRect(q - r - 6, day - 2, 2 * r + 12, 36); net(toi(.6), 4, () => { x.moveTo(q - r - 6, day - 2); x.lineTo(q + r + 6, day - 2); }); x.fillStyle = m.vien; x.fillRect(q + 26, day + 3, 40, 26); x.fillStyle = m.vai; x.fillRect(q + 33, day + 9, 26, 14);
   }
   map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; map.wrapS = T.RepeatWrapping;
-  chinh.then(im => { const vong = TAU * (k.rx + k.rz) / 2, r = W * (k.bet ? .185 : k.xoay === 180 ? .150 : .092 * k.H / vong), ti = C / ((k.dinh - k.truoc) * (k.bet ? 1.7 : 1.12)) / (W / vong), c = r * im.naturalHeight / im.naturalWidth * ti, y = k.bet ? C * .56 : k.xoay === 180 ? C - 74 - C * .33 - 20 - c / 2 : C * .84 - c / 2; x.shadowColor = toi(.55); x.shadowBlur = 5; x.shadowOffsetY = 3; x.drawImage(im, W / 2 - r * .5, y - c / 2, r, c); map.needsUpdate = true; }).catch(() => { /* giữ mũ trơn */ });
+  // Mũ Su thu hẹp dần về đỉnh nên quả bóng của Mũ Basic phải vẽ dẹt lại mới tròn.
+  chinh.then(im => { const vong = TAU * (k.rx + k.rz) / 2, r = W * (k.bet ? .185 : k.xoay === 180 ? .150 : .092 * k.H / vong), ti = C / ((k.dinh - k.truoc) * (k.bet ? 1.7 : 1.12)) / (W / vong), c = r * im.naturalHeight / im.naturalWidth * ti * (k.xoay === 180 && m.hinh ? .78 : 1), y = k.bet ? C * .56 : k.xoay === 180 ? C - 74 - C * .33 - 20 - c / 2 : C * .84 - c / 2; x.shadowColor = toi(.55); x.shadowBlur = 5; x.shadowOffsetY = 3; x.drawImage(im, W / 2 - r * .5, y - c / 2, r, c); map.needsUpdate = true; }).catch(() => { /* giữ mũ trơn */ });
   return map;
 }
 function anhLuoi(id) { // mặt lưỡi trai: bốn đường chỉ chạy theo mép
@@ -166,6 +167,7 @@ function noBim(c, id, { H, grad, nghi }) {
 }
 /** Đội mũ. nghi: số đo tư thế gốc (restCloud trong cosmetics-3d.mjs). Trả về hàm tháo mũ. */
 export function doiMu(c, id, o) {
+  id = maMu(id, c.key);
   if (!Object.hasOwn(MU, id) || !o.nghi.dau) return null;
   return SAN[c.key] ? toSan(c, SAN[c.key], id, o) : c.key === 'ian' ? bangTran(c, id, o) : c.key === 'lyn' ? noBim(c, id, o) : KIEU[c.key] ? doiRieng(c, KIEU[c.key], id, o) : null;
 }
