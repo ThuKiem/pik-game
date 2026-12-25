@@ -3,8 +3,9 @@
  color:var(--sn-ink);font:700 14px/1.42 "Be Vietnam Pro",sans-serif;text-transform:none;letter-spacing:normal
 }
 #over #snLine{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:12px;background:#0c1d37f2;border:1px solid #9cc0e866;text-align:left;min-height:44px;box-shadow:0 3px 9px #0011294d}
-/* Bậc ở sảnh theo kiểu dòng Danh hiệu cũ: tên bậc vàng, huy hiệu ở cuối, không khung, không chữ Danh hiệu (Trung 25/12). Vùng chạm cao 44px, chữ nằm sát trên. */
+/* Bậc ở sảnh theo kiểu dòng Danh hiệu cũ: tên bậc màu trắng cho dễ đọc, huy hiệu ở cuối, không khung, không chữ Danh hiệu (Trung 25/12). Vùng chạm cao 44px, chữ nằm sát trên. */
 #home.sp-home #snHome{pointer-events:auto;position:relative;z-index:2;align-items:flex-start;gap:2px;width:max-content;min-height:44px;margin:0;padding:3px 0 0;background:none;border:0;border-radius:8px;box-shadow:none;text-align:left;text-transform:none;letter-spacing:normal;white-space:nowrap;text-shadow:0 1px 2px #102b45,0 1px 4px #102b45}
+#home.sp-home #snHome b{color:#fff}
 #home.sp-home #snHome img{width:1.9em;height:1.9em;margin:-.35em 0;object-fit:contain;filter:drop-shadow(1px 2px 2px #53240080)}
 #home.sp-home #snHome:disabled{opacity:1}
 #home.sp-home #snHome:focus-visible{outline:2px solid #caff4c}

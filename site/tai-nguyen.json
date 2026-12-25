@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 63206380,
+ "byte": 63206439,
  "so_tep": 642,
- "bam_ds": "1e97071094317547",
+ "bam_ds": "14a807eaa4668645",
  "tep": [
   ["am-thanh.mjs",26124,"3a1a28b3394f1b10"],
   ["avatar-art.js",852814,"def42ec624276236"],
@@ -592,7 +592,7 @@
   ["sport-tran-dau.css",46952,"4837f52d1f3057ea"],
   ["sport-trang-phu.css",6173,"3a7da27556a2cf8f"],
   ["sport-ui.css",23024,"42163f8718225808"],
-  ["su-nghiep.css",7967,"a2b657640ca41ad9"],
+  ["su-nghiep.css",8026,"1bfe650bdc6c1512"],
   ["su-nghiep/bac/1-tan-binh.webp",24274,"33097958d5b94b2d"],
   ["su-nghiep/bac/2-phong-trao.webp",24834,"6df88c0b177ff634"],
   ["su-nghiep/bac/3-cau-lac-bo.webp",27872,"f380ee9b551b94cf"],
