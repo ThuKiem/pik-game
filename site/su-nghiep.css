@@ -1,10 +1,14 @@
-#snDialog,#home.sp-home #snHome,#over #snLine{
+#snDialog,#over #snLine{
  --sn-ink:#f2f8ff;--sn-soft:#c2d6ed;--sn-edge:#9cc0e844;--sn-green:#caff4c;--sn-blue:#0c1d37;--sn-ok:#38d5bf;
  color:var(--sn-ink);font:700 14px/1.42 "Be Vietnam Pro",sans-serif;text-transform:none;letter-spacing:normal
 }
-#home.sp-home #snHome,#over #snLine{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:12px;background:#0c1d37f2;border:1px solid #9cc0e866;text-align:left;min-height:44px;box-shadow:0 3px 9px #0011294d}
-#home.sp-home #snHome{font-size:clamp(11px,3vw,15px);position:relative;z-index:2;width:max-content;max-width:42vw;line-height:1.2}
-#snHome img,#snLine img{width:32px;height:32px;object-fit:contain}
+#over #snLine{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border-radius:12px;background:#0c1d37f2;border:1px solid #9cc0e866;text-align:left;min-height:44px;box-shadow:0 3px 9px #0011294d}
+/* Bậc ở sảnh theo kiểu dòng Danh hiệu cũ: tên bậc vàng, huy hiệu ở cuối, không khung, không chữ Danh hiệu (Trung 25/12). Vùng chạm cao 44px, chữ nằm sát trên. */
+#home.sp-home #snHome{pointer-events:auto;position:relative;z-index:2;align-items:flex-start;gap:2px;width:max-content;min-height:44px;margin:0;padding:3px 0 0;background:none;border:0;border-radius:8px;box-shadow:none;text-align:left;text-transform:none;letter-spacing:normal;white-space:nowrap;text-shadow:0 1px 2px #102b45,0 1px 4px #102b45}
+#home.sp-home #snHome img{width:1.9em;height:1.9em;margin:-.35em 0;object-fit:contain;filter:drop-shadow(1px 2px 2px #53240080)}
+#home.sp-home #snHome:disabled{opacity:1}
+#home.sp-home #snHome:focus-visible{outline:2px solid #caff4c}
+#snLine img{width:32px;height:32px;object-fit:contain}
 #over #snLine{width:100%;margin-top:6px;font-size:13px}
 #over #snLine[hidden],#snFrame[hidden]{display:none!important}
 #snLine>span{flex:1}
@@ -71,11 +75,6 @@
 }
 @media(max-width:360px){#snDialog main{padding:8px}#snDialog .sn-card{padding:10px}.sn-head span{font-size:11px}}
 
-@media(orientation:landscape) and (max-height:500px){
- #home.sp-home #snHome{width:16vw;flex-direction:column;font-size:11px;padding:4px;gap:2px;text-align:center}
- #snHome img{width:25px;height:25px}
- #snHome .sn-track{margin-top:3px}
-}
 @media(max-width:330px){#snDialog .sn-ranks{gap:0}}
 
 #over .score .is-me{position:relative}
