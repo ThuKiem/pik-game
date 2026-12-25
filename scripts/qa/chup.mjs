@@ -39,6 +39,16 @@ export const MAN = {
 const vaoTran = [bam('#bQuick'), p => p.waitForFunction(() => !document.querySelector('#hud').hidden && document.querySelector('#loading,#load')?.hidden !== false, null, { timeout: 120000 }), cho(3500)];
 for (const [k, them, goc] of [['giao', [], '#stage'], ['giuapha', [async p => { const r = await p.evaluate(() => { const b = [...document.querySelectorAll('#pads button')].pop().getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); await p.mouse.move(...r); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up(); }, cho(900)], '#stage'], ['tamdung', [bam('#bPause'), cho(300)], '#pause'],
   ['ketqua', [p => p.evaluate(() => { __pik.score([11, 8]); __pik.showOver(0); }), cho(900)], '#over']]) MAN['tran-' + k] = { vao: [...vaoTran, ...them], goc, tran: true };
+// Trận thắng đầu tiên có cả ô mới lẫn mục tiêu. Hai nút cuối phải hiện trọn ngay khi mở.
+MAN['tran-ketqua'].them = () => {
+  const loi = [];
+  for (const id of ['snNew', 'snLine', 'bAgain', 'bChange']) {
+    const nut = document.getElementById(id), r = nut?.getBoundingClientRect();
+    if (!r?.height || r.top < 0 || r.bottom > innerHeight || !nut.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)))
+      loi.push({ loai: 'NUT-KET-QUA-BI-CHE', ai: '#' + id, so: Math.round(r?.bottom || 0) });
+  }
+  return loi;
+};
 // Báo điểm phải nằm giữa sân, dưới bảng điểm (Trung 24/12: màn ngang từng bị lệch ra góc trái)
 MAN['tran-baodiem'] = { vao: vaoTran, goc: '#notes', tran: true, truoc: () => __pik.ptCall('op', '0 – 1', 'Quá 10 giây chưa giao'), them: () => {
   const o = i => document.getElementById(i).getBoundingClientRect(), n = o('ptcS'), lech = Math.round((n.left + n.right - innerWidth) / 2);
