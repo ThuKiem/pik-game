@@ -4714,6 +4714,7 @@ function normalizeEquipment(e){
  return e
 }
 const S8={equip:normalizeEquipment(LS.get('pik_equip',{vot:'vot-go',bong:null,giay:null,pk:[]})),fair:LS.get('pik_fair',false),tab:'mau',filt:'all',loai:'all',xem:null,kind:'',aiIds:[],msg:''};
+const BO_SANG=new Set(['ao-phuong-hoang','ao-song-kiem','ao-legend']); // ba bộ có vệt sáng ở sảnh và Tủ đồ (ao-sang.mjs)
 let activeLook=()=>({}),anhSanh=null; // anhSanh(key): ảnh nhân vật ngoài sảnh mặc đúng đồ trong Tủ đồ, gắn ở đoạn phòng thử cuối tệp
 // Bóng phát sáng có sẵn, dùng khi không chọn vệt bóng. Người chơi tháo cả nó (khongBong) thì ô trống, vào trận dùng bóng thường.
 const bongDung=(e=S8.equip)=>owned(e.bong)?e.bong:e.khongBong?null:'bong-sang';
@@ -7765,6 +7766,12 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  let kho=null;activeLook=()=>kho?.active(pick.me)||{}; // tủ đồ ngoại hình đã tải, để các thẻ khác vẽ đúng đồ đang mặc ngay lần đầu
  // Ảnh mặc đồ cho sảnh: cùng bộ vẽ với Tủ đồ, cắt về đúng khổ tranh gốc để chỗ đứng và bóng chân không đổi. Giữ sáu ảnh gần nhất.
  const daVe=new Map();let hoiKho='';
+ // Vệt sáng trên ba bộ World Tour hiếm nhất (ao-sang.mjs): sảnh theo ảnh đang hiện, Tủ đồ theo lượt vẽ mới nhất.
+ const sangCua=new Map(),big=$('hBig');let luotSang=0;
+ const AS=()=>import('./ao-sang.mjs'),sangSanh=()=>{const s=sangCua.get(big.src);if(s||big.dataset.sang){big.dataset.sang=s?1:'';AS().then(m=>m.datSang(big,sangCua.get(big.src)?.url,s?.bo)).catch(()=>{})}};
+ big.addEventListener('load',sangSanh);
+ $('lkArt').addEventListener('pik:ve',async e=>{const n=++luotSang,{key,bo}=e.detail,art=e.currentTarget;if(!BO_SANG.has(bo)){if(art.dataset.sang){art.dataset.sang='';(await AS()).datSang(art)}return}
+  try{const m=await AS(),url=await m.matNa(art,key,bo);if(n===luotSang){art.dataset.sang=1;m.datSang(art,url,bo)}}catch(_){}});
  anhSanh=key=>{
   const owner=walUid(),e=S8.equip,cua=x=>x?.owner===owner&&Object.keys(x.byCharacter?.[key]||{}).length;
   // Có đồ ngoại hình hay trang bị thuê (kính, giày, băng tay…) thì tải quyền dùng một lần cho mỗi tài khoản, xong vẽ lại sảnh.
@@ -7786,13 +7793,14 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
     if(ve.dataset.ready!==key)throw Error('portrait');
     ra.width=goc.naturalWidth;ra.height=goc.naturalHeight;ra.getContext('2d').drawImage(ve,0,0);
     const u=URL.createObjectURL(await new Promise((xong,loi)=>ra.toBlob(b=>b?xong(b):loi(Error('blob')))));
+    if(BO_SANG.has(items.bo))try{sangCua.set(u,{bo:items.bo,url:await (await AS()).matNa(ra,key,items.bo)})}catch(_){}
     const i=new Image();i.src=u;await i.decode().catch(()=>{});
     return u;
    })();
    anh.catch(()=>daVe.delete(id));
   }
   daVe.set(id,anh);
-  if(daVe.size>6){const [cu,a]=daVe.entries().next().value;daVe.delete(cu);a.then(u=>{if($('hBig').src!==u)URL.revokeObjectURL(u)}).catch(()=>{})}
+  if(daVe.size>6){const [cu,a]=daVe.entries().next().value;daVe.delete(cu);a.then(u=>{if($('hBig').src!==u){URL.revokeObjectURL(u);sangCua.delete(u)}}).catch(()=>{})}
   return anh;
  };
  // Nhân vật ở hai thẻ còn lại mặc đúng đồ ngoại hình đang dùng, như thẻ Ngoại hình.

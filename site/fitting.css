@@ -560,3 +560,10 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
 #locker .wd .wd-grid button.khoa:not(.trying) .wd-art{filter:grayscale(.5) opacity(.72)}
 #locker .wd .wd-grid button.khoa:not(.trying) small{color:#9fb6d2}
 #locker .wd .wd-grid button.quy:not(.on,.trying){border-color:#a98c5c}
+
+/* Vệt sáng chạy dọc họa tiết ba bộ World Tour hiếm nhất (ao-sang.mjs) */
+.ao-sang{position:absolute;overflow:hidden;pointer-events:none;-webkit-mask:no-repeat center/contain;mask:no-repeat center/contain;mix-blend-mode:screen}
+.ao-sang i{position:absolute;inset:-30% -60%;background:linear-gradient(to top,transparent 40%,var(--sang) 49%,var(--sang) 51%,transparent 60%);opacity:0;animation:ao-sang 8s ease-in-out infinite}
+/* chỉ chạy qua phần quần áo, từ gấu quần lên vai, rồi nghỉ khoảng năm giây */
+@keyframes ao-sang{0%{transform:rotate(-24deg) translateY(18%);opacity:0}7%,34%{opacity:.85}42%,100%{transform:rotate(-24deg) translateY(-36%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ao-sang{display:none}}
