@@ -6,3 +6,7 @@ app/www/
 
 # Ảnh, nhật ký và PostgreSQL cục bộ của kịch bản #205
 /evidence/
+
+# Ảnh chụp do các bài kiểm sinh ra ở thư mục gốc
+/*.png
+/*.jpg
