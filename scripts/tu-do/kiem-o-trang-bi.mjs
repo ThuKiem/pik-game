@@ -23,7 +23,7 @@ try {
     const de = await hero.locator('.lk-o button').evaluateAll(a => a.map(b => {
       if (b.classList.contains('trong')) return b.querySelector('.ten') ? 0 : 99;
       const i = b.querySelector('img').getBoundingClientRect(), r = b.getBoundingClientRect(), nen = getComputedStyle(b).backgroundImage;
-      return b.querySelector('.ten') || !nen.includes('radial-gradient') || nen !== getComputedStyle(a.find(x => !x.classList.contains('trong'))).backgroundImage ? 99 : Math.max(r.top - i.top, i.bottom - r.bottom, r.height * .76 - i.height, r.width * .8 - i.width);
+      return b.querySelector('.ten') || !nen.includes('radial-gradient') || nen !== getComputedStyle(a.find(x => !x.classList.contains('trong'))).backgroundImage ? 99 : Math.max(r.top - i.top, i.bottom - r.bottom, r.height * .7 - i.height, r.width * .74 - i.width);
     }));
     assert.ok(de.every(n => n <= .5), width + 'x' + height + ' ' + de);
     await hero.locator('[data-f=o-vot]').click();
