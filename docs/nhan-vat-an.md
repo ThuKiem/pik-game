@@ -95,7 +95,7 @@ Số đo ở mức Khó, luật Nhanh, chỉ số 1,03 / 1,00 / 0,98 / 1,15 gi�
 | **Ribbon Spin, trận đơn** | 51,0% ± 2,4 | 48/96 |
 | **Ribbon Spin, trận đôi** | 49,9% ± 2,9 | 30/64 |
 
-Đối thủ không trả được ngay khoảng 10% số lần tung chiêu ở trận đơn, 9% ở trận đôi (Net Dink của Su: 16% và 13%), máy không vô lê chặn được lần nào.
+Đối thủ không trả được ngay khoảng 10% số lần tung chiêu ở trận đơn, 9% ở trận đôi (Net Dink của Su: 16% và 17%), máy không vô lê chặn được lần nào.
 
 ## Khi ra mắt một người
 
