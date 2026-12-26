@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import{readFileSync}from'node:fs';
-import{nen,nghieng,gocCo,lienTuc,khepVong,khepSo}from'../site/dang-nguoi.mjs';
+import{nen,nghieng,gocCo,lienTuc,khepVong,khepSo,KIEU}from'../site/dang-nguoi.mjs';
 
 const HTML=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
 const DONG=JSON.parse(readFileSync(new URL('../site/clips.json',import.meta.url),'utf8')).clips;
@@ -37,3 +37,17 @@ test('game gọi phần dáng người đúng thứ tự trong mỗi khung hình
  const i=HTML.indexOf('A.mixer.update(dt);sync(A);A._cham=0;');assert.ok(i>0);const d=HTML.slice(i,i+260);
  const vt=['DANG.dangThan(A,dt)','postIK(A)','postIK2(A)','dangXong(A,dt)','dauTick(A,dt)','DANG.dangToc(A)'].map(s=>d.indexOf(s));
  assert.ok(vt.every((v,j)=>v>0&&(!j||v>vt[j-1])),String(vt))});
+
+test('dáng chân riêng: chỉ Camille, trong giới hạn khớp, và chỉ có tác dụng lúc đứng chờ',()=>{
+ assert.deepEqual(Object.keys(KIEU),['camille','camille-ck']);assert.equal(KIEU['camille-ck'],KIEU.camille);
+ for(const k of Object.values(KIEU)){assert.ok(k.rong>=.05&&k.rong<=.205);assert.ok(Math.abs(k.so)<=.1&&Math.abs(k.hong)<=.03);assert.ok(Math.abs(k.nghieng)<=10);assert.ok(k.got>=0&&k.got<=40);assert.ok([...k.mui,...k.goi].every(v=>Math.abs(v)<=20))}
+ const MA=readFileSync(new URL('../site/dang-nguoi.mjs',import.meta.url),'utf8');assert.match(MA,/kd=w\.ready>\.02&&KIEU\[C\.key\]/)});
+
+test('Camille 3D: lưới đã cân đối đúng một lần, xương và khớp như cũ, tệp không phình',()=>{
+ const b=readFileSync(new URL('../site/camille.glb',import.meta.url)),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),bin=b.subarray(28+n);
+ assert.equal(j.asset.extras.canDoi,1);assert.ok(b.length<1.1e6,b.length);assert.equal(j.skins[0].joints.length,78);
+ // chiều dài cánh tay, cẳng tay, đùi, ống chân: đổi là đổi điểm chạm bóng
+ const a=j.accessors[j.skins[0].inverseBindMatrices],o=(j.bufferViews[a.bufferView].byteOffset||0)+(a.byteOffset||0),vt={};
+ j.skins[0].joints.forEach((q,i)=>{const m=Array.from({length:16},(_,c)=>bin.readFloatLE(o+i*64+c*4));vt[j.nodes[q].name.replace(/^mixamorig[:_]?/,'')]=[0,1,2].map(r=>-(m[r*4]*m[12]+m[r*4+1]*m[13]+m[r*4+2]*m[14]))});
+ const dai=(x,y)=>+Math.hypot(...vt[x].map((v,i)=>v-vt[y][i])).toFixed(4);
+ assert.deepEqual([dai('RightArm','RightForeArm'),dai('RightForeArm','RightHand'),dai('RightUpLeg','RightLeg'),dai('RightLeg','RightFoot')],[.1559,.1241,.2541,.2546])});
