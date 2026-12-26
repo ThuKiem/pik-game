@@ -225,7 +225,7 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 Trung duyệt bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, đổi tên Vợt Lì Xì thành **Vợt Cánh Mai** (mã vẫn là `vot-li-xi`). Xem ba người đầu xong, Trung bảo làm tiếp. Đã gộp ở #330, v.330.
 
 - Tám món mùa Tết (mở bán 23/1/2027): Bộ, Vợt, Mũ, Vệt Hoa Đào có từ trước; món mới là Giày 300/900/2700, Băng tay, Vớ, Kính 150/450/1350. Chỉ số: giày Lực +1% và Khoảng Chuẩn +1%, băng tay Phản xạ vô lê +1%, vớ Tốc độ +1%, kính Khoảng Chuẩn +1%.
-- **Máy chủ:** `supabase/migrations/20261226210000_bo_canh_mai_du_mon.sql` (bốn dòng bán, đổi tên vợt). **Đã có trên Supabase thật** từ 21:25 ngày 26/12/2026 (bản ghi `bo_canh_mai_du_mon`, do một phiên khác chạy); Trung duyệt lúc 22:40, đối chiếu lại đúng tên và giá.
+- **Máy chủ:** `supabase/migrations/20261226210000_bo_canh_mai_du_mon.sql` (bốn dòng bán, đổi tên vợt). **Đã có trên Supabase thật** từ 21:25 ngày 26/12/2026 (bản ghi `bo_canh_mai_du_mon`, chạy bằng tài khoản của Trung, không phải từ phiên làm bộ này; nội dung trùng khớp tệp); Trung duyệt lúc 22:40, đối chiếu lại đúng tên và giá.
 - Tranh toàn thân chín người: Gemini vẽ lại đúng dáng `site/full/<mã>.webp` mặc cả bộ (`mau/mu/canh-mai/mac-<mã>.webp`), rồi `scripts/tu-do/tach-mon-mai.py [mã]` so với tranh gốc, tách từng món kèm mặt nạ xoá ra `site/full/ve/<mã>-mai.webp` và bảng `site/portrait-ve.mjs` (tự sinh). `portrait-205.mjs` gọi `dungVe`. Đổi tranh gốc của ai thì phải vẽ lại ảnh mặc của người đó.
 - Camille: khăn cổ kết hoa thay nơ; băng tay ở tay cầm vợt như trong trận, tay đeo găng giữ nguyên. Mr.Pick (đang cất) dùng cách phủ vải cũ `dung-do-deo.py`.
 - Lynh: băng đô lẩn trong tóc, hoa đổi sang mai vàng. Lan có hai cỡ kính theo mũ đang đội.
