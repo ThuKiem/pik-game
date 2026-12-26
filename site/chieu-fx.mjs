@@ -5,10 +5,10 @@ import * as T from 'three';
 const N = 44, TAU = Math.PI * 2;
 // mau: màu xen kẽ; cach: quãng bay giữa hai hạt (m); doi: đời hạt (giây); co: cỡ; roi: rơi (m/s²); toa: văng ngang (m/s); no: số hạt tung ra khi bóng nảy; vong: vòng trên mặt sân [bán kính, giây]
 const KIEU = {
-  orchid: { hinh: 'canh', mau: ['#ffd9ea', '#ff9cc8', '#fff4fa'], cach: .16, doi: .85, co: .15, roi: .9, toa: .35, no: 12, vong: [.75, .55] },
-  wind: { hinh: 'gio', mau: ['#c7d3ff', '#8fa4ff', '#ffffff'], cach: .20, doi: .60, co: .34, roi: -.15, toa: .15, no: 5, vong: [.9, .7] },
-  titan: { hinh: 'tia', mau: ['#ffd25a', '#ff9a1f', '#fff3c4'], cach: .11, doi: .42, co: .17, roi: 1.6, toa: 1.2, no: 16, vong: [1.7, .6] },
-  samba: { hinh: 'la', mau: ['#4fe39a', '#ff6fb5', '#b8f35a'], cach: .13, doi: .60, co: .19, roi: 1.0, toa: .8, no: 9, vong: [.8, .5] },
+  orchid: { hinh: 'canh', mau: ['#ffd9ea', '#ff9cc8', '#fff4fa'], cach: .15, doi: .95, co: .22, roi: .9, toa: .35, no: 12, vong: [.75, .55] },
+  wind: { hinh: 'gio', mau: ['#c7d3ff', '#8fa4ff', '#ffffff'], cach: .19, doi: .65, co: .40, roi: -.15, toa: .15, no: 5, vong: [.9, .7] },
+  titan: { hinh: 'tia', mau: ['#ffd25a', '#ff9a1f', '#fff3c4'], cach: .10, doi: .50, co: .21, roi: 1.6, toa: 1.2, no: 16, vong: [1.7, .6] },
+  samba: { hinh: 'la', mau: ['#4fe39a', '#ff6fb5', '#b8f35a'], cach: .12, doi: .70, co: .26, roi: 1.0, toa: .8, no: 9, vong: [.8, .5] },
 };
 const VE = {
   canh: x => { x.beginPath(); x.moveTo(64, 120); x.bezierCurveTo(8, 92, 14, 22, 64, 8); x.bezierCurveTo(114, 22, 120, 92, 64, 120); x.fill(); x.globalCompositeOperation = 'source-atop'; x.strokeStyle = 'rgba(190,60,120,.35)'; x.lineWidth = 5; x.beginPath(); x.moveTo(64, 116); x.quadraticCurveTo(60, 70, 64, 30); x.stroke(); },
