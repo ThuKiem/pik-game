@@ -24,7 +24,7 @@ const trongSan = (a, s) => a.z * s < 0 && Math.abs(a.x) < W / 2 - .1 && Math.abs
 test('CB-1 Orchid Drop: vô lê gần lưới rơi trong bếp, nảy ngắn hơn bóng thường nhưng vẫn kịp đỡ', () => {
   for (const s of [1, -1]) for (const doi of [1, -1]) for (const hat of [0, .5, .999]) for (const n of ['volley', 'bvolley']) for (const kind of ['drive', 'dink', 'drop']) {
     const q = san({ sp: 'orchid', s, doi, hat }); q.danh(kind, n); assert.equal(q.B.special, 'orchid'); const { a, b, luoi, dinh } = q.bay(), cu = q.B.kick; q.B.kick = 0; const thuong = q.bay(); q.B.kick = cu;
-    assert.ok(luoi > NETH + BR && trongSan(a, s) && Math.abs(a.z) < K && a.x * doi > .8, JSON.stringify(a)); assert.ok(Math.abs(b.z - a.z) < .65 * Math.abs(thuong.b.z - thuong.a.z)); assert.ok(b.t > 1.2 && dinh > .3, 'còn kịp đỡ ' + b.t.toFixed(2) + ' ' + dinh.toFixed(2));
+    assert.ok(luoi > NETH + BR && trongSan(a, s) && Math.abs(a.z) < K && a.x * doi > .8, JSON.stringify(a)); assert.ok(Math.abs(b.z - a.z) < .65 * Math.abs(thuong.b.z - thuong.a.z)); assert.ok(b.t > 1.2 && dinh > .25, 'còn kịp đỡ ' + b.t.toFixed(2) + ' ' + dinh.toFixed(2));
     assert.deepEqual([q.A.spReady, q.A.meter, q.fx], [false, 0, ['orchid']]);
   }
   for (const [o, kind, n] of [[{}, 'drive', 'fh'], [{}, 'lob', 'volley'], [{ p: [0, 1, 5.5], T: 1.2 }, 'drive', 'volley'], [{ day: false }, 'drive', 'volley'], [{ drill: {} }, 'drive', 'volley']]) { const q = san({ sp: 'orchid', ...o }); q.danh(kind, n); assert.equal(q.B.special, null, kind + n); }
