@@ -73,7 +73,7 @@ Object.defineProperty(AN,'camille',{value:{nha:'paris-invitational',que:'Paris',
 // Chỉ số và chiêu riêng lúc ra mắt, đã đo cho ngang chín người (docs/nhan-vat-an.md, mục Chỉ số lúc ra mắt). Chưa mở thì họ vẫn đánh theo TRAIT ở trên.
 export const TRAIT_MO={
  serene:{reach:1.0,speed:1.05,power:.97,win:1.2,bar:[65,82,56],sp:'orchid',spName:'Orchid Drop',spDesc:'Đầy Hứng khởi: vô lê êm sát lưới, bóng nảy xong gần như đứng lại.',note:'Bắt vô lê, chặn lưới rất nhanh'},
- ren:{reach:1.04,speed:1.03,power:.97,win:1.2,bar:[74,76,56],sp:'wind',spName:'Second Wind',spDesc:'Đầy Hứng khởi: bóng sắp chạm lưới được nâng qua, rơi sâu trong sân.',note:'Bền bỉ, rất ít khi tự hỏng'},
+ ren:{reach:1.02,speed:1.02,power:.96,win:1.15,bar:[70,74,54],sp:'wind',spName:'Second Wind',spDesc:'Đầy Hứng khởi: bóng sắp chạm lưới được nâng qua, rơi sâu trong sân.',note:'Bền bỉ, rất ít khi tự hỏng'},
  marcus:{reach:1.12,speed:.96,power:1.10,win:1,bar:[90,48,88],sp:'titan',spName:'Titan Slam',spDesc:'Đầy Hứng khởi: cú giao hoặc Smash kế tiếp nện rất mạnh, nảy vọt.',note:'Giao mạnh, đập uy lực'},
  luiza:{reach:1.0,speed:1.10,power:1.0,win:1,bar:[65,92,65],sp:'samba',spName:'Samba Counter',spDesc:'Đầy Hứng khởi: đỡ Drive, Smash là trả ngay cú nhanh hơn.',note:'Chạy rất nhanh, phản công gắt'}};
 // Người đã mở: hiện ra trong CH, TRAIT và thôi là khách bất ngờ. Tệp vẫn ở an/, giải đang dở đã chốt gặp họ thì vẫn gặp.
