@@ -25,7 +25,7 @@ try {
     await page.evaluate(() => document.querySelector('#lkToShop').click()); const f = page.frameLocator('#shopPreview'), art = f.locator('#fitArt[data-ready=lan]'); await art.waitFor(); await page.waitForTimeout(1500);
     const khung = await (await page.locator('#shopPreview').elementHandle()).contentFrame(), n = await dem(page, '#fitArt', doMang, khung); r.check(`${ten}: Cửa hàng`, n === 0, n); await chup(page, `tiem-${ten}`);
     r.check(`${ten}: không lỗi trang`, !g.errs.length, g.errs); await g.context.close();
-    const t = await openGame(env, may(), { uid, size: [844, 390], hash: '#bot', prefs: { me: 'lan', ai: 'moon', diff: 'easy' }, seed: mang(kinh, mu) }); await t.page.waitForTimeout(800); await startMatch(t.page);
+    const t = await openGame(env, may(), { uid, size: [844, 390], hash: '#bot', prefs: { me: 'lan', ai: 'moon', diff: 'easy', sanhDo: true }, seed: mang(kinh, mu) }); await t.page.waitForTimeout(800); await startMatch(t.page);
     await t.page.waitForFunction(k => window.__pik.items.three().P.C.kinhMu?.mon?.[k], kinh, { timeout: 20000 }).catch(() => {}); await t.page.waitForTimeout(1200);
     const c = await t.page.evaluate(() => { const C = window.__pik.items.three().P.C, d = C.meshes.find(m => [].concat(m.userData.pbr)[0].name === 'dau'), k = C.kinhMu; return { dang: k?.dang, hien: Object.entries(k?.mon || {}).filter(([, m]) => m.visible).map(([i]) => i).join(), boCu: !!k?.goc && k.goc.count - d.geometry.index.count }; });
     r.check(`${ten}: trong sân, cặp có sẵn đã bỏ`, c.dang === kinh && c.hien === kinh && c.boCu === 2700, c);

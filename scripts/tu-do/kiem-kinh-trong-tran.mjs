@@ -7,7 +7,7 @@ const out = process.argv[2], MON = ['kinh-basic', 'kinh-song', 'kinh-sao', 'kinh
 try {
   for (const me of KEYS) {
     // Vào trận với Kính Sóng đang trang bị như người chơi thật, rồi đổi lần lượt từng món.
-    const { page, errs, context } = await openGame(env, fakeServer(), { uid: 'thu-a', size: [844, 390], prefs: { me, ai: me === 'moon' ? 'truu' : 'moon', diff: 'easy' }, seed: { pik_items: ['kinh-song'], pik_equip: { mv: 1, vot: 'vot-go', bong: null, giay: null, kinh: 'kinh-song', pk: [null, null] } } });
+    const { page, errs, context } = await openGame(env, fakeServer(), { uid: 'thu-a', size: [844, 390], prefs: { me, ai: me === 'moon' ? 'truu' : 'moon', diff: 'easy', sanhPhuKien: { kinh: true } }, seed: { pik_items: ['kinh-song'], pik_equip: { mv: 1, vot: 'vot-go', bong: null, giay: null, kinh: 'kinh-song', pk: [null, null] } } });
     await startMatch(page); await page.waitForFunction(() => Object.values(window.__pik.items.three().P.C.kinhMu?.mon || {}).some(m => m.visible), null, { timeout: 30000 }).catch(() => {});
     const r = await page.evaluate(async MON => {
       const { three, kinhMu } = window.__pik.items, c = three().P.C, dau = c.meshes.find(m => [].concat(m.userData.pbr)[0]?.name === 'dau'), hien = () => Object.entries(c.kinhMu?.mon || {}).filter(([, m]) => m.visible).map(([k]) => k).join(), tam = () => dau.geometry.index.count / 3;

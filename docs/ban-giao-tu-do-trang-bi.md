@@ -198,3 +198,9 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Giày và mũ vốn có hay thuê (ITEMS) vào lưới Trang phục qua `ctx.coSan`; tháo món ngoại hình cùng ô thì món này hiện lại.
 - Tám ô: trái là Trang phục, Vợt, Bóng, Kính; phải là Mũ, Băng tay, Vớ, Giày. Ô trống có dấu cộng và tên. Ô đang mang không có chữ, hình chiếm trọn khung, một nền đặc chung cho cả tám ô (Trung: không trắng, không trong suốt, không đổi màu theo món; Trung tạm chọn mẫu xanh đậm sáng ở giữa, biến `--o-nen` trong `site/fitting.css`). Thẻ món trong lưới giữ nền cũ.
 - Kiểm: `kiem-chia-the.mjs`, `kiem-o-trang-bi.mjs`.
+
+## Hiện kính, nút sảnh (Trung 25/12/2026)
+
+- **Hiện kính** hoạt động như Hiện mũ (`hienKinh`, `doiHienKinh`): áp dụng cho nhân vật thử, ngoài sảnh và trong trận, chỉ số giữ nguyên, vừa đeo kính thì tự tích. Kính sẵn có của Lan, Mr.Pick vẫn giữ.
+- Bỏ ô Hiện mũ trong lưới thẻ Trang phục vì dưới nhân vật đã có. Thẻ World Tour vẫn có ô riêng vì thanh dưới nhân vật ở thẻ đó không có ô tích.
+- Sảnh máy dọc: khe riêng giữa Cửa hàng (khung nghiêng) và Cài đặt (khung đứng), `man-hinh.css`.
