@@ -220,10 +220,23 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
 - Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
 
-## Bộ Cánh Mai: mẫu tám món, hoa mai vàng (26/12/2026, chờ Trung duyệt)
+## Bộ Cánh Mai: mẫu kiểu dáng mới, đủ chín người (26/12/2026, chờ Trung duyệt)
 
-- Trung yêu cầu: **chỉ họa tiết hoa mai đổi sang vàng tươi ngày Tết**, màu nền đỏ gạch và kem giữ nguyên. Vệt Hoa Đào giữ màu hồng.
-- Bảng tám món: `mau/mu/canh-mai/bo-canh-mai.png`. Món đã tách nền: `mau/mu/canh-mai/mon-mai-{ao,vot,mu,giay,bang-tay,vo,kinh}.webp`. Ảnh gốc nền tím ở `mau/mu/canh-mai/goc/`, tách lại bằng `python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc`.
-- Màu: đỏ gạch `#c4623f`, kem `#f3e0bb`; cánh hoa `#ffcf24`, chỗ sáng `#ffe66b`, viền hoa `#c9820f`, nhụy đỏ cam. Không dùng trắng tinh.
-- Duyệt xong thì đưa vào game theo các bước của Bộ Sương Núi ở trên, giá mùa: giày 300/900/2700, ba món băng tay, vớ, kính 150/450/1350, mở bán 23/1/2027.
-- Ba món đã có trong game (`bo-tet`, `vot-li-xi`, `mu-canh-mai`) phải đổi hoa sang vàng ở mọi chỗ: hình ô `site/items/o/`, chân dung chín người `site/full/bo/*-bo-tet.webp`, vải trong trận `site/neon/vai-bo-tet.webp`, mặt vợt `site/items/vot-li-xi*.webp`, hoa thêu mũ `site/items/mu/mu-canh-mai.webp`. Hình ô của mũ thay bằng bản viền mảnh mới.
+Trung yêu cầu:
+
+- Họa tiết hoa mai vàng tươi ngày Tết; nền đỏ gạch và kem giữ nguyên. Vệt Hoa Đào giữ màu hồng.
+- Đổi cả **kiểu dáng** trang bị, không chỉ đổi hoa văn trên dáng cũ.
+- Quần áo có đủ bản nam, nữ, cắt hợp từng người. Đồ đội đầu cũng riêng từng người.
+- Bông mai dùng chung cho phụ kiện: `mau/mu/canh-mai/goc/hoa-mau.png` (bông vàng, nhụy cam, hai cánh rời). Trên quần áo là cành mai vẽ thật.
+
+Tệp:
+
+- Bảng mẫu `mau/mu/canh-mai/bo-canh-mai.png`, dựng bằng `node scripts/tu-do/bang-canh-mai.mjs`.
+- Món đã tách nền `mau/mu/canh-mai/mon-mai-*.webp`: `bo-<mã>` và `dau-<mã>` cho chín người; `vot`, `giay`, `bang-tay`, `vo`, `kinh` dùng chung. Tách lại: `python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc`.
+- Đồ đội đầu: Moon nửa mũ vành cánh hoa, Lan nửa mũ buộc nơ, Hân đôi nơ tua, Lynh băng đô xoắn (đeo lên thì lẩn trong tóc), Camille khăn cổ kết hoa, Trung mũ chạy bộ, Hưng mũ vành phẳng, Minh mũ năm mảnh, Su mũ đội ngược.
+
+Khi đưa vào game (sau khi duyệt):
+
+- Dáng mới khác tranh gốc của nhân vật, nên **không dùng được cách nhuộm vải lên dáng cũ** (`dung-bo-do.py`, `portrait-mu.mjs`). Cần tranh mặc riêng cho từng người và khối 3D riêng trong trận cho mũ, giày, băng tay, kính.
+- Hình ô của bộ quần áo và đồ đội đầu phải đổi theo nhân vật đang chọn (như `artMon` của Mũ Basic).
+- Giá mùa: giày 300/900/2700; băng tay, vớ, kính 150/450/1350. Mở bán 23/1/2027.
