@@ -91,7 +91,7 @@ main:has(#fitArt) .preview-stage::before,#locker.sp-sub .lk-hero::before{
  #locker .wd .wd-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
  main:has(#fitArt) .item{font-size:12px;padding:4px}
 }
-@media(orientation:landscape),(min-width:900px){
+@media(orientation:landscape){
  main:has(#fitArt){grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
  main:has(#fitArt) header{grid-column:1/-1}
  main:has(#fitArt) nav{grid-area:2/2/3/3;flex-wrap:wrap}
@@ -174,7 +174,7 @@ main:has(#fitArt) nav button[aria-pressed=true]{
  main:has(#fitArt) aside{grid-template-columns:46% minmax(0,1fr)}
  main:has(#fitArt) .fit-detail{padding:6px}
 }
-@media(orientation:landscape) and (min-height:611px),(min-width:900px) and (orientation:portrait){
+@media(orientation:landscape) and (min-height:611px){
  main:has(#fitArt) aside{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) minmax(178px,30%)}
  main:has(#fitArt) .fit-detail{padding:8px 14px}
 }
@@ -364,9 +364,6 @@ main:has(#fitArt) .hdr-end{gap:8px}
 main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 @media(max-width:365px){main:has(#fitArt) .hdr-end{gap:4px}}
 /* Máy tính bảng dọc lớn: cột trái hẹp, ba thẻ giá một hàng, nút thuê hàng dưới. */
-@media(orientation:portrait) and (min-width:900px){
- main:has(#fitArt) .shop-actions{grid-template-columns:minmax(0,1fr)}
-}
 
 /* ===== Tủ đồ một phương án: Ngoại hình, Vật phẩm, Lối chơi cùng khung, cùng thẻ món, cùng thanh việc cần làm. ===== */
 #locker .wd-say b{color:#fff;font-weight:800;line-height:1.15}
@@ -467,7 +464,7 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 @media(orientation:landscape) and (max-height:610px){
  #locker .lc-wheel-wrap{width:min(100%,280px)}
 }
-@media(min-width:900px) and (min-height:611px){
+@media(orientation:landscape) and (min-width:900px) and (min-height:611px){
  #locker .lc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
  #locker .lc>*{grid-column:2}
  #locker .lc>.lc-hd:first-child{grid-area:1/1}
@@ -502,13 +499,13 @@ main:has(#fitArt) header,#locker.sp-sub>.col>.lk-top{padding:2px 4px}
 #locker.sp-sub .lk-hero .fit-art{width:calc(100% - 2*clamp(68px,18cqw,108px) - 14px);transform:none}
 /* Khung cao hơn để bốn ô mỗi hàng đủ lớn để bấm */
 #locker.sp-sub>.col{grid-template-rows:auto clamp(232px,37%,470px) minmax(0,1fr)}
-@media(orientation:landscape),(min-width:900px){#locker.sp-sub>.col{grid-template-rows:auto minmax(0,1fr)}}
+@media(orientation:landscape){#locker.sp-sub>.col{grid-template-rows:auto minmax(0,1fr)}}
 
 /* Nút chuyển màn và số Sao dùng nút của sảnh (Trung 24/12, kiểu dáng ở nut-sanh.css): màn ngang có chữ, màn dọc chỉ biểu tượng như sảnh. */
 .hdr-end button.nut-sanh{order:1}
-@media(orientation:portrait) and (max-width:899px){.hdr-end .nut-sanh.nut-sanh.nut-sanh.sao{padding:0 9px;gap:4px;font-size:14px!important}}
+@media(orientation:portrait){.hdr-end .nut-sanh.nut-sanh.nut-sanh.sao{padding:0 9px;gap:4px;font-size:14px!important}}
 main:has(#fitArt) .hdr-end,#locker.sp-sub .lk-top .hdr-end{gap:5px!important}
-@media(orientation:portrait) and (max-width:899px){
+@media(orientation:portrait){
  .hdr-end .nut-sanh span:not(.st){display:none}
  .hdr-end button.nut-sanh.nut-sanh.nut-sanh{width:clamp(44px,calc(12.5*var(--vw,1vw)),52px);padding:0}
 }
@@ -551,12 +548,11 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])) .chu-mon:has(#status
 main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:empty)) #confirmText{display:none}
 @media(min-width:900px) and (min-height:611px),(min-width:600px) and (orientation:portrait){main:has(#fitArt) .shop-actions{--chu:38px;--dong:13px}}
 /* Cột hẹp: ba thẻ giá một hàng, nút thuê hàng dưới. */
-@media(orientation:landscape) and (max-width:700px),(orientation:portrait) and (min-width:900px){
+@media(orientation:landscape) and (max-width:700px){
  main:has(#fitArt) .shop-actions{grid-template-rows:var(--chu) var(--nut) var(--nut)}
  main:has(#fitArt) .shop-actions #buyBtn{grid-area:3/1}
  main:has(#fitArt) .shop-actions:has(.terms[hidden]) #buyBtn{grid-area:2/1/4/-1;height:var(--nut);align-self:center}
 }
-@media(orientation:portrait) and (min-width:900px){main:has(#fitArt) .shop-actions{--chu:56px}}
 @media(orientation:landscape) and (max-width:700px){
  main:has(#fitArt) .shop-actions{--chu:30px;--nut:44px;--dong:11px}
  main:has(#fitArt) .chu-mon #info i{display:none}
@@ -619,7 +615,7 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
 
 /* Màn dọc Cửa hàng (< 900px): 3 nút thời hạn xếp dọc bên trái, nút cam căn giữa dọc bên phải, nhân vật chính giữa phóng to,
    dòng mô tả/thông báo giữ ở thanh tối mảnh dưới đáy để khung nhân vật luôn đứng yên. */
-@media(orientation:portrait) and (max-width:899px){
+@media(orientation:portrait){
  main:has(#fitArt) #fitArt{height:95%;width:96%;transform:translateY(-.5%)}
  main:has(#fitArt) #untry{left:auto;right:clamp(6px,2%,14px);top:5px}
  main:has(#fitArt) .shop-actions{

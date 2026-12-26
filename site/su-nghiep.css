@@ -65,7 +65,7 @@
 #snDialog .sn-prize h1{color:#ffdb60;font-size:clamp(28px,8vw,42px)}
 .sn-prize>img{width:min(64vw,31vh,260px);filter:drop-shadow(0 8px 12px #180521a3)}
 .sn-prize .sn-gifts{width:100%;background:#08142cc9;border-radius:16px;border:1px solid var(--sn-edge);padding:10px}
-@media(min-width:700px) and (orientation:landscape),(min-width:970px){
+@media(min-width:700px) and (orientation:landscape){
  #snDialog main{max-width:980px;grid-template-columns:1fr 1fr;padding:16px max(16px,env(safe-area-inset-left))}
  /* Huy hiệu có mức tối đa: thu nhỏ trình duyệt không được đẩy mất cột nút. */
  #snDialog.sn-win[open]{display:grid}

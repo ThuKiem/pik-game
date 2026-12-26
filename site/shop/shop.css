@@ -150,7 +150,7 @@ h2 { margin: 3px 0 4px; font-size: clamp(16px, calc(1.8*var(--vw,1vw)), 21px); o
 .item[aria-pressed=true]:hover:not(:disabled) { color: var(--t-txt); background: var(--t-sheen), var(--t-card-hi); }
 .price { margin-top: auto; color: var(--t-gold); font-variant-numeric: tabular-nums; }
 .item-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; }
-.badge, .sale { padding: 2px 5px; border-radius: 5px; font-size: 10px; }
+.badge, .sale { padding: 2px 5px; border-radius: 5px; font-size: 11px; }
 .badge { background: var(--t-well); color: var(--t-ok); }
 .badge.warn, .sale { background: var(--t-well); color: var(--t-gold); }
 .badge.exp { color: var(--t-bad); }

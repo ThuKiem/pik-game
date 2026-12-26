@@ -418,6 +418,20 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-o{--o-dau:110px;gap:clamp(8px,calc(1.1*var(--vw,1vw)),14px)}
  .wt-pass button{padding:8px}.wt-seal{max-width:150px}
 }
+/* ngang dưới 560px (phóng to trình duyệt): bỏ logo cho ba tab đủ chỗ, danh sách bỏ chữ trạng thái chỉ giữ khóa, nhãn bản đồ nằm trong khung */
+@media (orientation:landscape) and (max-width:559.98px){
+ .wt-title{display:none}
+ .wt-app .wt-top{gap:6px}
+ .wt-app nav button{font-size:12.5px;padding-inline:4px;white-space:nowrap}
+ .wt-rows button{gap:6px;padding-inline:6px}
+ .wt-rows i{width:26px;height:26px;font-size:12px}
+ .wt-mark{font-size:0;padding:3px 5px;gap:0}.wt-mark::before{font-size:13px}
+ .wt-grid{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)}
+ .wt-app .wt-map .pin span{font-size:11px;padding:2px 2px;letter-spacing:-.4px}
+ .wt-dau p{display:none}.wt-pass h2,.wt-pass button.wt-qua-nut{white-space:nowrap}
+ .wt-app .wt-pick button span{letter-spacing:-.4px}
+}
+@media (max-width:300px){.wt-app .wt-pick button span{letter-spacing:-.6px}.wt-p-list .wt-detail>.wt-go{padding:0 10px}}
 /* ngang mà hẹp: bỏ chữ phụ cạnh đội hình, nhãn bản đồ gọn lại */
 @media (orientation:landscape) and (max-width:700px){.wt-crew small{display:none}.wt-map.vn .pin span{font-size:12px;padding:3px 6px}.wt-table>div{font-size:18px}}
 

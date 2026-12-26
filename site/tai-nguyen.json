@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 84561270,
+ "byte": 84564001,
  "so_tep": 1088,
- "bam_ds": "8f666bca097860cf",
+ "bam_ds": "46efc12d83c998cb",
  "tep": [
   ["am-thanh.mjs",26124,"3a1a28b3394f1b10"],
   ["ao-sang.mjs",3805,"ab98ee6269937c90"],
@@ -352,7 +352,7 @@
   ["drills/slice.webp",11312,"4c3eb1782b26795a"],
   ["drills/smash.webp",10102,"e99e4c65ab310a09"],
   ["drills/volley.webp",10876,"33c7f27457b14f62"],
-  ["fitting.css",47973,"0b9bf325566e67da"],
+  ["fitting.css",47589,"354301d82ca34f1e"],
   ["fonts/be-vietnam-pro-latin-500-normal.woff2",21892,"b621f77d35f77702"],
   ["fonts/be-vietnam-pro-latin-700-normal.woff2",22152,"a193dd87699bd2e1"],
   ["fonts/be-vietnam-pro-latin-800-normal.woff2",22320,"7c5d0871188c0933"],
@@ -968,7 +968,7 @@
   ["items/vot-vang.webp",8412,"eef570e98bbcf5bd"],
   ["items/vot-vo-dich.webp",7398,"b79e41ab36b64d51"],
   ["items/vot-world-tour.webp",4096,"d171534e75a0d09b"],
-  ["man-hinh.css",26683,"1bdb9fb2323466ef"],
+  ["man-hinh.css",28552,"9b05ccbba26558be"],
   ["neon/camille.mask.png",30324,"a1b79998bbb891d0"],
   ["neon/ian.mask.png",48193,"6af42ce4690ae342"],
   ["neon/ian.mep.bin",7860,"cd814e36b944deec"],
@@ -1011,9 +1011,9 @@
   ["sport-b.css",55956,"2fed2f3737082ef6"],
   ["sport-man-con.css",42838,"5effdf71af951ce0"],
   ["sport-tran-dau.css",48168,"ce89d886b4c5cbf5"],
-  ["sport-trang-phu.css",6173,"3a7da27556a2cf8f"],
+  ["sport-trang-phu.css",6499,"db3f2ff1b0693cb6"],
   ["sport-ui.css",23024,"42163f8718225808"],
-  ["su-nghiep.css",8564,"054ee5046d639589"],
+  ["su-nghiep.css",8546,"65798f92417beaa9"],
   ["su-nghiep/bac/1-tan-binh.webp",24274,"33097958d5b94b2d"],
   ["su-nghiep/bac/2-phong-trao.webp",24834,"6df88c0b177ff634"],
   ["su-nghiep/bac/3-cau-lac-bo.webp",27872,"f380ee9b551b94cf"],
@@ -1091,6 +1091,6 @@
   ["tour/tranh/thu.webp",17810,"20342b02b1acff75"],
   ["tour/tranh/ve-rach.webp",28632,"72f8b6204954e98e"],
   ["tour/tranh/xuc-xac.webp",8096,"283b884ddfa9587f"],
-  ["world-tour-ui.css",45927,"76fb11fbe1bbe2dc"]
+  ["world-tour-ui.css",46865,"7e4128a87b7cc0a6"]
  ]
 }

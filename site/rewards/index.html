@@ -133,7 +133,7 @@ function passView(d){
  if(!p)return '<div class="note">Pickle Pass mở cùng mùa xếp hạng. Hiện chưa có mùa Pass đang diễn ra.</div>';
  const t=now();
  let h='<div class="ph"><span class="t">'+pp.tier+'<small style="font-size:13px">/'+pp.tiers+'</small></span><b>Pickle Pass · '+esc(p.name)+'</b><small class="rw">'+timeLeft(p.endsAt,t)+'</small>'+
-  '<small style="grid-column:2/4;color:#50566b;font-weight:700">'+(pp.max?'Đã xong mọi bậc':pp.into+'/'+pp.tierXp+' XP đến bậc '+(pp.tier+1))+' · XP trận hôm nay '+p.match_xp_today+'/'+p.xp_day_cap+' · thắng '+p.xp_win+', thua đánh hết '+p.xp_play+'</small>'+
+  '<small style="grid-column:2/4;font-weight:700">'+(pp.max?'Đã xong mọi bậc':pp.into+'/'+pp.tierXp+' XP đến bậc '+(pp.tier+1))+' · XP trận hôm nay '+p.match_xp_today+'/'+p.xp_day_cap+' · thắng '+p.xp_win+', thua đánh hết '+p.xp_play+'</small>'+
   '<div class="bar"><i style="width:'+pp.pct+'%"></i></div></div>';
  if(pp.claimable>1)h+='<div class="note"><span>Có '+pp.claimable+' bậc đang chờ nhận.</span>'+claimBtn('pass_all',null,'Nhận tất cả')+'</div>';
  h+='<div class="tiers">';

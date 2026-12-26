@@ -58,3 +58,7 @@ aside{background:var(--t-sheen),var(--t-card);border:1px solid var(--t-hair);box
 .bar i{background:linear-gradient(90deg,#8fd61f,var(--t-lime) 70%,#e2ff8f);box-shadow:0 0 8px #c5ff3e47}
 .dot{background:#ff7f66;border-color:var(--t-night)}
 .note{background:#ffc83d14;border:1px solid #ffc83d66;color:#ffe7a3}
+/* Trang Phần thưởng: chữ phụ đủ sáng trên thẻ tối, thanh cuộn mảnh cùng màu, chữ nhỏ nhất 11px */
+.ph small{color:var(--t-sub)}.ph small.rw{color:var(--t-lime,#c5ff3e)}
+main #view,main .list{scrollbar-width:thin;scrollbar-color:#537093 transparent}
+.gift .d,.gift small,nav .dot{font-size:11px}
