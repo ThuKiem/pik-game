@@ -235,7 +235,8 @@ Trung yêu cầu:
 Tệp:
 
 - Bảng mẫu `mau/mu/canh-mai/bo-canh-mai.png`, dựng bằng `node scripts/tu-do/bang-canh-mai.mjs`.
-- Món đã tách nền `mau/mu/canh-mai/mon-mai-*.webp`: `bo-<mã>` và `dau-<mã>` cho chín người; `vot`, `giay`, `bang-tay`, `vo`, `kinh` dùng chung. Tách lại: `python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc`.
+- Món đã tách nền `mau/mu/canh-mai/mon-mai-*.webp`: `bo-<mã>` và `dau-<mã>` cho chín người; `vot-a/b/c`, `giay`, `bang-tay`, `vo`, `kinh` dùng chung. Tách lại: `python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc`.
+- Vợt có ba kiểu chờ Trung chọn (`vot-a`, `vot-b`, `vot-c`, ảnh `mau/mu/canh-mai/vot-va-giay.png`); đã bỏ bố cục nắp phong bì với bông mai ở giữa. Giày hạ cổ thấp để không chồng lên vớ.
 - Đồ đội đầu: Moon nửa mũ vành cánh hoa, Lan nửa mũ buộc nơ, Hân đôi nơ tua, Lynh băng đô xoắn (đeo lên thì lẩn trong tóc), Camille khăn cổ kết hoa, Trung mũ chạy bộ, Hưng mũ vành phẳng, Minh mũ năm mảnh, Su mũ đội ngược.
 
 Khi đưa vào game (sau khi duyệt):
