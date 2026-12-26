@@ -8,11 +8,10 @@ from pathlib import Path
 import cv2, numpy as np, trimesh, mapbox_earcut
 from PIL import Image
 from shapely.geometry import Polygon, box
-from shapely.ops import unary_union
 
 GOC = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(GOC / 'mau/dau-chung'))
 from cauhinh import BU
-sys.path.insert(0, str(Path(__file__).parent)); import kinh_basic
+sys.path.insert(0, str(Path(__file__).parent)); import kinh_basic, gong_3d as G
 AI = sys.argv[1:] or ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'mrpick', 'camille', 'serene', 'ren', 'marcus', 'luiza']
 # bề ngang so với khoảng cách hai mắt, độ dẹt, chỗ ngang tầm mắt và chỗ nối càng (tỷ lệ từ đỉnh xuống), màu càng (mặt ngoài, cạnh)
 KINH = {'kinh-basic': (2.12, 1, .5, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song': (2.12, 1, .5, .42, (92, 190, 208), (24, 84, 116)), 'kinh-sao': (2.2, .95, .54, .42, (46, 52, 92), (206, 150, 44)),
@@ -80,7 +79,7 @@ def ma(y, z):
 
 def luoi(ds, dai):
     """đa giác -> lưới tam giác nhỏ: cắt theo lưới ô vuông rồi tam giác hoá từng ô, đỉnh chung nên không hở"""
-    g = ds if hasattr(ds, 'geom_type') else Polygon(ds).buffer(0); g = max(g.geoms, key=lambda q: q.area) if g.geom_type == 'MultiPolygon' else g
+    g = Polygon(ds).buffer(0); g = max(g.geoms, key=lambda q: q.area) if g.geom_type == 'MultiPolygon' else g
     x0, y0, x1, y1 = g.bounds; V, F = [], []; tim = {}
     def dinh(p):
         k = (round(p[0] * 1e6), round(p[1] * 1e6))
@@ -99,12 +98,30 @@ def luoi(ds, dai):
     V, F = np.array(V), np.array(F); p, q = V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]; s = p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]; F[s < 0] = F[s < 0][:, ::-1]; return V, F[np.abs(s) > 1e-12]
 
 
-def hai_lop(ds, tron, khe, doi):
-    """Lưới mặt trước. Món có tròng trong: gọng là hình bao khoét tròng (có mặt sau, có thành), tròng là một lớp mỏng riêng để nhìn xuyên thấy mắt. Trả về đỉnh, tam giác, số tam giác có mặt sau."""
-    if not tron: V, F = luoi(doi(ds), .0125); return V, F, len(F)
-    lo = [Polygon(doi(d)).buffer(0) for d in tron]; V, F = luoi(Polygon(doi(ds)).buffer(0).difference(unary_union(lo + [Polygon(doi(d)).buffer(0) for d in khe])), .0125); n = len(F)
-    for g in lo: v, f = luoi(g, .0125); F = np.concatenate([F, f + len(V)]); V = np.concatenate([V, v])
-    return V, F, n
+def ap_mat(XY, KC, day, rg):
+    """độ ngả, độ cong và khoảng cách để món nằm sát mặt mà không chạm: thử vài độ cong, lấy độ cong hở ít nhất"""
+    zm = mat_da(XY[:, 0], XY[:, 1]); co = zm > -1; tot = None
+    for nga in (0., .06, .12):
+        for cong in np.linspace(2, 6, 9):
+            m = -cong * (XY[:, 0] - GX) ** 2 - nga * (XY[:, 1] - day); hv = zm[co] - m[co]; giua_ = abs(XY[co, 0] - GX) < KC * .2; z0 = max(hv[~giua_].max(), np.quantile(hv, .97)) + KHE + rg.get('ra', 0); ho = (z0 + m[co] - zm[co]).mean()
+            if tot is None or ho < tot[0]: tot = (ho, nga, cong, z0)
+    return tot
+
+
+def dung_khoi(ai, al, q, tl, KC, MY, TAI_Y, TAI_Z, rg, dai, trong_uv):
+    """Kính có sẵn: gọng khối thật (gong_3d.py) uốn theo mặt, càng liền một dải tới gốc tai."""
+    k, tr, bl, (y1, cao) = G.gong(al, KC * tl * rg.get('nho', 1), q['noi'], kinh_basic.MUON.get(ai, ai) == 'mrpick'); V, N, D, F = k.xong(); dy = MY + q['giua'] * cao - y1; doi = lambda V: V + [GX, dy, 0]; V = doi(V); day = MY + q['giua'] * cao - cao
+    vanh = V[abs(V[:, 2]) < .0016]; ho, nga, cong, z0 = ap_mat(vanh[:, :2], KC, day, rg); Zf = lambda x, y: z0 - cong * (x - GX) ** 2 - nga * (y - day); dZ = lambda x, y: (-2 * cong * (x - GX), np.full(len(x), -nga))
+    k2 = G.Khoi(); P, M = G.uon(V, N, Zf, dZ); k2.V, k2.N, k2.D, k2.F, k2.n = [P], [M], [D], [F], len(P); tl_ = []
+    for sx in (-1, 1):
+        x, y = bl[0], bl[1] + dy; dau, _ = G.uon(np.array([[GX + sx * (x - .0002), y, 0], [GX + sx * (x + .0022), y, -.0004], [GX + sx * (x + .0034), y, -.0026]]), np.tile([0, 0, 1.], (3, 1)), Zf, dZ); g = dau[-1] - [0, 0, .0016]
+        t = np.linspace(0, 1, 60); w_ = ma(y + (TAI_Y - y) * np.clip(t / .8, 0, 1), g[2] + (TAI_Z - g[2]) * t)[sx]; nhay = [i for i in range(27, 60) if w_[i] - w_[i - 3] > .0035]; het = min(t[nhay[0]] + .03 if nhay else .84, .87); tl_.append(round(float(het), 2))
+        t = np.linspace(0, het, 12); z = g[2] + (TAI_Z - g[2]) * t; e = t / .8; yc = y + (TAI_Y - y) * np.clip(e, 0, 1) ** 1.15 - .010 * np.clip((t - .74) / .2, 0, 1) ** 2; x0 = abs(g[0] - GX); can_ = ma(yc, z)[sx] + .0019
+        xe = np.clip(np.median(can_[-4:-1]), x0 * .86, x0 * 1.10); thang = x0 + (xe - x0) * t / het; giua_ = (t > .12) & (t < het * .92); phinh = np.quantile(np.maximum((can_ - thang)[giua_] / (4 * (t / het) * (1 - t / het))[giua_], 0), .8); rc = thang + min(phinh, .0045) * 4 * (t / het) * (1 - t / het); rc[-1] -= .0030; rc[-2] -= .0008
+        G.cang(k2, dau, np.column_stack([GX + sx * rc, yc, z]), sx)
+    V, N, D, F = k2.xong(); VV, NN, UU, FF = [V], [N], [G.dai_uv(N, D, dai)], [F]; n = len(V)
+    for v, m, f, uv in tr: v, m = G.uon(doi(v), m, Zf, dZ); VV.append(v); NN.append(m); UU.append(trong_uv(uv)); FF.append(f + n); n += len(v)  # tròng vẽ sau cùng: nhìn xuyên thấy đệm mũi và càng
+    print('kinh-basic cao %.3f ngả %.2f cong %.1f hở trung bình %.4f, tam giác' % (cao, nga, cong, ho), sum(map(len, FF)), 'càng tới', tl_); return np.concatenate(VV), np.concatenate(NN), np.concatenate(UU), np.concatenate(FF)
 
 
 def dung(ai):
@@ -115,16 +132,17 @@ def dung(ai):
     for i, (ten, (tl, dep, giua, noi, ngoai, canh)) in enumerate(KINH.items()):
         if ten == 'kinh-basic' and ai in kinh_basic.KIEU: q = kinh_basic.KIEU[ai]; tl, giua, noi, ngoai, canh = q['rong'] + .04, q['giua'], q['noi'], q['ngoai'], q['canh']
         rong = KC * tl * rg.get('nho', 1)
-        k = Image.open(kinh_basic.anh(ten, ai)).convert('RGBA'); k = k.resize((O - 16, round((O - 16) * k.height / k.width)), Image.LANCZOS); a = np.asarray(k).astype(np.float32); al = (a[..., 3] > 128).astype(np.uint8); rieng = kinh_basic.dung_goc(ten, ai); tron, khe = [], []
-        if rieng: al, tron, khe = kinh_basic.tach_trong(a[..., 3])  # gọng mảnh, tròng trong một phần
+        k = Image.open(kinh_basic.anh(ten, ai)).convert('RGBA'); k = k.resize((O - 16, round((O - 16) * k.height / k.width)), Image.LANCZOS); a = np.asarray(k).astype(np.float32); al = (a[..., 3] > 128).astype(np.uint8); rieng = kinh_basic.dung_goc(ten, ai)
+        if rieng:  # gọng khối thật, tròng trong một phần
+            assert i == 0; dai = G.ve_dai(tam, O + 20, 3 * (O // 2) + 20); mt, at_ = G.ve_trong(); h, w = at_.shape; tam[:O // 2, :O] = (238, 246, 255); tam[8:8 + h, 8:8 + w] = mt; trong[8:8 + h, 8:8 + w] = at_; chia = np.array([W_, H_])
+            hinh.append((ten, *dung_khoi(ai, a[..., 3], q, tl, KC, MY, TAI_Y, TAI_Z, rg, lambda s, D: dai(s, D) / chia, lambda uv: (uv * [w - 4, h - 4] + 10) / chia))); continue
         # kéo màu mép ra ngoài để viền không dính nền
         rgb = a[..., :3].copy()
-        tr = cv2.erode((al if rieng else a[..., 3] > 235).astype(np.uint8), np.ones((3, 3), np.uint8)); _, nh = cv2.distanceTransformWithLabels(1 - tr, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(tr > 0); bang = np.zeros((nh.max() + 1, 3), np.float32); bang[nh[ys, xs]] = rgb[ys, xs]; rgb = np.where((tr > 0)[..., None], rgb, bang[nh])
+        tr = cv2.erode((a[..., 3] > 235).astype(np.uint8), np.ones((3, 3), np.uint8)); _, nh = cv2.distanceTransformWithLabels(1 - tr, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(tr > 0); bang = np.zeros((nh.max() + 1, 3), np.float32); bang[nh[ys, xs]] = rgb[ys, xs]; rgb = np.where((tr > 0)[..., None], rgb, bang[nh])
         ox, oy = (i % 3) * O + 8, (i // 3) * (O // 2) + 6; h, w = al.shape; assert h + 12 <= O // 2; tam[oy:oy + h, ox:ox + w] = rgb
-        if tron: m_ = np.zeros((h, w), np.uint8); cv2.fillPoly(m_, [np.int32(np.round(d)) for d in tron], 1); trong[oy:oy + h, ox:ox + w] = np.where(cv2.dilate(m_, np.ones((3, 3), np.uint8)) > 0, a[..., 3], 255)
         for n, m in (('ngoai', ngoai), ('canh', canh)): c = (O * 2 + 20 + i % 5 * 70 + (0 if n == 'ngoai' else 34), H_ - 90 + i // 5 * 50); o_mau[ten, n] = c; tam[c[1] - 14:c[1] + 14, c[0] - 14:c[0] + 14] = m
         ds = max(cv2.findContours(cv2.copyMakeBorder(al, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); ds = cv2.approxPolyDP(ds, .9, True)[:, 0].astype(float) - .5
-        ty = rong / w; V2, F2, sau_ = hai_lop(ds, tron, khe, lambda d: np.stack([(d[:, 0] - w / 2) * ty, -d[:, 1] * ty * dep], 1)); cao = np.ptp(V2[:, 1]); V2[:, 1] += MY + giua * cao - V2[:, 1].max(); V2[:, 0] += GX; dinh_ = V2[:, 1].max(); day = dinh_ - cao
+        ty = rong / w; V2, F2 = luoi(np.stack([(ds[:, 0] - w / 2) * ty, -ds[:, 1] * ty * dep], 1), .0125); cao = np.ptp(V2[:, 1]); V2[:, 1] += MY + giua * cao - V2[:, 1].max(); V2[:, 0] += GX; dinh_ = V2[:, 1].max(); day = dinh_ - cao
         if ten == 'kinh-lua': TR = MY + KC * .40; cham = V2[:, 1] > TR; V2[cham, 1] = TR + (V2[cham, 1] - TR) * .25  # ngọn lửa hai bên thu lại, không chọc qua mũ và tóc
         uvm = np.stack([((V2[:, 0] - GX) / ty + w / 2 + ox) / W_, ((dinh_ - V2[:, 1]) / ty / dep + oy) / H_], 1)
         # đặt sát mặt: thử vài độ cong, lấy độ cong hở ít nhất; hơi ngả theo mặt
@@ -134,10 +152,10 @@ def dung(ai):
                 m = -cong * (V2[:, 0] - GX) ** 2 - nga * (V2[:, 1] - day); hv = zm[co] - m[co]; giua_ = abs(V2[co, 0] - GX) < KC * .2; z0 = max(hv[~giua_].max(), np.quantile(hv, .97)) + KHE + rg.get('ra', 0); ho = (z0 + m[co] - zm[co]).mean()
                 if tot is None or ho < tot[0]: tot = (ho, nga, cong, z0)
         ho, nga, cong, z0 = tot; Zf = lambda x, y: z0 - cong * (x - GX) ** 2 - nga * (y - day); print(ten, 'cao %.3f ngả %.2f cong %.1f hở trung bình %.4f, tam giác' % (cao, nga, cong, ho), end=' ')
-        n0 = len(V2); truoc = np.column_stack([V2, Zf(V2[:, 0], V2[:, 1])]); nn = np.column_stack([2 * cong * (V2[:, 0] - GX), np.full(n0, nga), np.ones(n0)]); nn /= np.linalg.norm(nn, axis=1, keepdims=True); day_g = .0030 if rieng else DAY; sau = truoc - nn * day_g; nt = nn * .5 + np.array([0, .10, .5]); nt /= np.linalg.norm(nt, axis=1, keepdims=True)
-        c_uv = lambda n: np.array([o_mau[ten, n][0] / W_, o_mau[ten, n][1] / H_]); VV, NN, UU, FF = [truoc, sau], [nt, -nn], [uvm, np.tile(c_uv('canh'), (n0, 1))], [F2, F2[:sau_, ::-1] + n0]; dau_ = 2 * n0
+        n0 = len(V2); truoc = np.column_stack([V2, Zf(V2[:, 0], V2[:, 1])]); nn = np.column_stack([2 * cong * (V2[:, 0] - GX), np.full(n0, nga), np.ones(n0)]); nn /= np.linalg.norm(nn, axis=1, keepdims=True); sau = truoc - nn * DAY; nt = nn * .5 + np.array([0, .10, .5]); nt /= np.linalg.norm(nt, axis=1, keepdims=True)
+        c_uv = lambda n: np.array([o_mau[ten, n][0] / W_, o_mau[ten, n][1] / H_]); VV, NN, UU, FF = [truoc, sau], [nt, -nn], [uvm, np.tile(c_uv('canh'), (n0, 1))], [F2, F2[:, ::-1] + n0]; dau_ = 2 * n0
         # thành quanh mép
-        G2 = F2[:sau_]; e = np.concatenate([G2[:, [0, 1]], G2[:, [1, 2]], G2[:, [2, 0]]]); s = np.sort(e, 1); _, iv, c = np.unique(s, axis=0, return_inverse=True, return_counts=True); mep = e[c[iv.ravel()] == 1]
+        e = np.concatenate([F2[:, [0, 1]], F2[:, [1, 2]], F2[:, [2, 0]]]); s = np.sort(e, 1); _, iv, c = np.unique(s, axis=0, return_inverse=True, return_counts=True); mep = e[c[iv.ravel()] == 1]
         for a_, b_ in mep:
             q = np.stack([truoc[a_], truoc[b_], sau[a_], sau[b_]]); nw = np.cross(q[1] - q[0], q[2] - q[0]); nw = -nw / (np.linalg.norm(nw) + 1e-12); f = np.array([[0, 2, 1], [1, 2, 3]]); nw = nw if np.dot(np.cross(q[2] - q[0], q[1] - q[0]), nw) > 0 else -nw
             VV.append(q); NN.append(np.tile(nw * .6 + [0, .1, .4], (4, 1))); UU.append(np.tile(c_uv('canh'), (4, 1))); FF.append(f + dau_); dau_ += 4
@@ -147,8 +165,8 @@ def dung(ai):
             yb = dinh_ - noi * cao; g = np.abs(V2[:, 1] - yb) < .004; xb = GX + sx * (np.abs(V2[g, 0] - GX).max() - .003); bl = np.array([xb, yb, Zf(np.array(xb), np.array(yb)) - DAY * .6]); t = np.linspace(0, 1, 60)
             # càng dừng ở gốc tai rồi khuất sau vành tai: chỗ bề ngang của da phình ra đột ngột là vành tai
             w_ = ma(yb + (TAI_Y - yb) * np.clip(t / .8, 0, 1), bl[2] + (TAI_Z - bl[2]) * t)[sx]; nhay = [i for i in range(27, 60) if w_[i] - w_[i - 3] > .0035]; het_ = t[nhay[0]] + .02 if nhay else .82; t = np.linspace(0, min(het_, .86), 9); cu.append(round(float(t[-1]), 2))
-            zc = bl[2] + (TAI_Z - bl[2]) * t; yc = yb + (TAI_Y - yb) * np.clip(t / .8, 0, 1) - .012 * np.clip((t - .8) / .2, 0, 1); rc = np.maximum(ma(yc, zc)[sx] + .003, 0); rc = np.maximum(rc, np.interp(t, [0, 1], [abs(xb - GX), TAI_X])); rc = np.where(t < .7, np.minimum(rc, abs(xb - GX) * 1.08), rc) if rieng else rc; rc[0] = abs(xb - GX)  # rieng: lọn tóc màu gần da (Camille) không đẩy càng phình ra
-            tam_c = np.stack([GX + sx * rc, yc, zc], 1); hd = np.array([0, .0014 if rieng else .0021, 0]); nd = np.array([.0011, 0, 0]); R = np.stack([tam_c + hd + nd, tam_c - hd + nd, tam_c - hd - nd, tam_c + hd - nd])
+            zc = bl[2] + (TAI_Z - bl[2]) * t; yc = yb + (TAI_Y - yb) * np.clip(t / .8, 0, 1) - .012 * np.clip((t - .8) / .2, 0, 1); rc = np.maximum(ma(yc, zc)[sx] + .003, 0); rc = np.maximum(rc, np.interp(t, [0, 1], [abs(xb - GX), TAI_X])); rc[0] = abs(xb - GX)
+            tam_c = np.stack([GX + sx * rc, yc, zc], 1); hd = np.array([0, .0021, 0]); nd = np.array([.0011, 0, 0]); R = np.stack([tam_c + hd + nd, tam_c - hd + nd, tam_c - hd - nd, tam_c + hd - nd])
             for a_ in range(4):
                 p, q = R[a_], R[(a_ + 1) % 4]; ho_ = ((p + q) / 2 - tam_c); hg = ho_.mean(0); ngoai_ = a_ % 2 == 0 and hg[0] * sx > 0
                 v = np.concatenate([p, q]); nv = np.concatenate([ho_, ho_]); nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-12; f = np.array([[x, x + 9, x + 1] for x in range(8)] + [[x + 1, x + 9, x + 10] for x in range(8)]); s = np.einsum('ij,ij->i', np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), nv[f].mean(1)); f[s < 0] = f[s < 0][:, ::-1]

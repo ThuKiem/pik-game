@@ -19,7 +19,7 @@ test('tranh nhân vật có chỗ đặt kính', () => { for (const k of MOI) as
 test('trong trận: kính có sẵn có mắt kính trong, đủ nhẹ', () => {
   for (const k of MOI) {
     const { g, bin } = glb(k), m = g.meshes.find(m => m.name === 'kinh-basic'); assert.ok(m, k);
-    assert.ok(g.accessors[m.primitives[0].indices].count / 3 < 1300, k);
+    assert.ok(g.accessors[m.primitives[0].indices].count / 3 < 2800, k);
     const v = g.bufferViews[g.images[0].bufferView], w = bin.subarray(v.byteOffset, v.byteOffset + v.byteLength);
     assert.equal(w.toString('latin1', 12, 16), 'VP8X', k); assert.ok(w[20] & 0x10, k + ': ảnh phải có kênh trong suốt');
   }

@@ -35,12 +35,10 @@ def dung_goc(ten, ai): return ten == 'kinh-basic' and ai in KIEU
 
 
 def tach_trong(al):
-    """Gọng mảnh, mắt kính trong: từ kênh trong suốt của ảnh nhìn thẳng trả về hình bao món, các đường viền tròng và các khe hở thật (giữa hai cầu gọng phi công). Đa giác theo toạ độ điểm ảnh."""
+    """Gọng mảnh, mắt kính trong: từ kênh trong suốt của ảnh nhìn thẳng trả về hình bao món và hai đường viền tròng. Đa giác theo toạ độ điểm ảnh."""
     import cv2
     ngoai = max(cv2.findContours((al > 60).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); bao = np.zeros(al.shape, np.uint8); cv2.fillPoly(bao, [ngoai], 1)
-    ho = cv2.morphologyEx(((al < 200) & (cv2.erode(bao, np.ones((5, 5), np.uint8)) > 0)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); tron, khe = [], []
+    ho = cv2.morphologyEx(((al < 200) & (cv2.erode(bao, np.ones((5, 5), np.uint8)) > 0)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); tron = []
     for c in cv2.findContours(ho, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]:
-        s = cv2.contourArea(c)
-        if s > al.size * .05: tron.append(cv2.approxPolyDP(cv2.convexHull(c), .5, True)[:, 0].astype(float))
-        elif s > al.size * .003: khe.append(cv2.approxPolyDP(c, .7, True)[:, 0].astype(float))
-    assert len(tron) == 2, len(tron); return bao, tron, khe
+        if cv2.contourArea(c) > al.size * .05: tron.append(cv2.approxPolyDP(cv2.convexHull(c), .5, True)[:, 0].astype(float))
+    assert len(tron) == 2, len(tron); return bao, tron

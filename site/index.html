@@ -4984,7 +4984,9 @@ const boKinh={};
 function chatKinh(map,geo,truoc,trong){
  const m=new THREE.MeshToonMaterial({map,gradientMap:grad,color:0x868890,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.55,transparent:trong});if(map)map.anisotropy=8;
  const P=geo.attributes.position,n=P.count,g=new Float32Array(n);let z=-9;for(let i=0;i<n;i++)z=Math.max(z,P.getZ(i));for(let i=0;i<n;i++)g[i]=Math.max(0,Math.min(1,(P.getZ(i)-z+.045)/.012))*truoc;geo.setAttribute('ganMat',new THREE.BufferAttribute(g,1));
- m.onBeforeCompile=s=>{s.vertexShader='attribute float ganMat;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec4 k=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+ganMat,1.);gl_Position.z=k.z/k.w*gl_Position.w;}')};m.customProgramCacheKey=()=>'kinh-truoc-toc';return m}
+ // Kính có sẵn: nhìn từ trên xuống thì thôi kéo gần, để gọng không hiện xuyên qua vành mũ
+ const gan=trong?'ganMat*(1.-smoothstep(.2,.36,dot(normalize((modelViewMatrix*(skinMatrix*vec4(0.,1.,0.,0.))).xyz),normalize(-mvPosition.xyz))))':'ganMat';
+ m.onBeforeCompile=s=>{s.vertexShader='attribute float ganMat;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec4 k=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+'+gan+',1.);gl_Position.z=k.z/k.w*gl_Position.w;}')};m.customProgramCacheKey=()=>trong?'kinh-trong':'kinh-truoc-toc';return m}
 async function kinhMu(c,id){
  const diem=c.model.userData.kinhMu,sk=lDau(c);if(!sk||!diem&&!id&&!c.kinhMu)return;
  const K=c.kinhMu||(c.kinhMu={dang:null,mon:{}});K.dang=id;
