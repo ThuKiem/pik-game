@@ -57,7 +57,7 @@ for (const kieu of KIEU) {
     ghi('mở bảy màn khác: vẫn ngang', !sai.length, sai);
     await cam('doc'); ghi('dựng đứng máy thì về dọc, thoát toàn màn hình', await doiHuong(false) && !await toan());
     // Trong trận
-    await goi(); await vaoTran(); ghi('vào trận bằng màn dọc: vẫn dọc và đã khóa', !(await laNgang()) && await tran() && await page.evaluate(() => __khoa) === 'portrait-primary', await goi());
+    await goi(); await vaoTran(); if (kieu === 'toan-im') await page.waitForTimeout(1500); /* máy này game phải tự chờ 1,5 giây */ ghi('vào trận bằng màn dọc: vẫn dọc và đã khóa', !(await laNgang()) && await tran() && await page.evaluate(() => __khoa) === 'portrait-primary', await goi());
     if (!banCai) ghi('tab: vào trận là toàn màn hình', await toan());
     await cam('ngang', 900); const n1 = await laNgang(); await cam('doc', 500); await cam('xoc', 3000); await cam('doc', 500); ghi('trong trận đang dọc, bị xóc: vẫn dọc', !n1 && !(await laNgang()));
     await cam('ngang', 3000); const doiPha = await page.waitForFunction(() => !PIK_XOAY.ban, null, { timeout: 30000 }).then(() => true, () => false); ghi('trong trận cầm ngang giữ yên: hết pha thì sang ngang, trận không dừng', doiPha && await doiHuong(true) && await tran()); await page.waitForTimeout(700);

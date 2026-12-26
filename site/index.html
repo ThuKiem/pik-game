@@ -3112,7 +3112,7 @@ function exitPrev(){if(typeof MPX!=='undefined'&&MPX.on){toHome();return}const c
 // prefs.xoay===false là người đã tắt công tắc "Tự xoay" cũ: vẫn để máy tự quyết cho tới khi họ chọn lại một trong ba mức.
 const HUONG={auto:'auto',doc:'portrait',ngang:'landscape'},tamDung=()=>!$('pause').hidden||setFromMatch&&!$('settings').hidden;
 const XOAY=window.PIK_XOAY=taoXoay({muc:()=>prefs.huong in HUONG&&prefs.huong!=='auto'?HUONG[prefs.huong]:prefs.xoay===false?'may':'auto',
- tran:()=>state==='menu'?0:state==='over'||tamDung()?2:1,ban:()=>state==='rally'||IN.held,
+ tran:()=>state==='menu'?0:state==='over'||tamDung()?2:1,ban:()=>state==='rally'&&B.live||IN.held,
  bao:t=>{if(state!=='menu'&&$('settings').hidden)return say(t,2.5);toast8(t);document.body.lastElementChild.style.zIndex=300}}); // câu báo nổi trên cả World Tour, Cửa hàng
 function huongUI(){for(const b of $('stHuong').querySelectorAll('button')){const on=b.dataset.k===(prefs.huong in HUONG?prefs.huong:'auto');b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}}
 $('stHuong').hidden=!XOAY.tuXoay; // iPhone trên web và máy tính không khóa được hướng
