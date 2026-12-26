@@ -1,5 +1,6 @@
 // Ngoại hình chỉ dùng khi vẽ trận, không đổi điểm cầm hoặc va chạm.
 import * as T from 'three';
+import { giayMai } from './mai-3d.mjs';
 import { doiMu } from './mu-3d.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2, clamp = T.MathUtils.clamp;
@@ -309,6 +310,7 @@ export function createDresser({ grad, base, heights, look }) {
     if (items.mu) { const thao = doiMu(c, items.mu, { H, grad, nghi: { ...restCloud(c), H } }); if (thao) undo.push(thao); }
     if (SHOES[items.giay]) {
       const L = look.prep(c); c.shoes8 = (o, dim) => paintShoes(c, L, items.giay, H, o, dim); undo.push(() => { c.shoes8 = null; look.repaint(c); }); look.repaint(c);
+      if (items.giay === 'giay-canh-mai') { try { undo.push(giayMai(c, L.sk, FEET[c.key], grad)); } catch { /* không dựng được thì còn đôi giày tô màu */ } }
       // đang mặc bộ: vật liệu riêng của bộ dùng ảnh gốc, nên cần một ảnh gốc có giày mới
       const body = L.sk, mat = [].concat(body.material)[0];
       if (mat !== [].concat(body.userData.toon)[0] && mat !== [].concat(body.userData.pbr)[0]) {

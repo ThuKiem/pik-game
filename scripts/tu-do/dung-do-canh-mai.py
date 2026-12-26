@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Băng tay, vớ, kính Cánh Mai: hình nhìn thẳng (mau/deo), tấm vải băng tay cho trận (site/items/deo), hình bông mai trên mũ (site/items/mu/mu-canh-mai.webp).
-Nguồn: mau/mu/canh-mai (món Trung duyệt 26/12/2026). Chạy trước trai-vai.py vo-canh-mai, dung-do-deo.py, dung-kinh-mat.py, dung-kinh-mu.py."""
+Nguồn: mau/mu/canh-mai (món Trung duyệt 26/12/2026). Chạy sau dung-vo-tron.py, trước trai-vai.py vo-canh-mai vo-canh-mai-nu, dung-do-deo.py, dung-kinh-mat.py, dung-kinh-mu.py."""
 import importlib.util
 from pathlib import Path
 import cv2, numpy as np
@@ -26,12 +26,19 @@ def vien_canh(o, y0, sau, n, mau, len_=False):
         o.to(np.array(d + dau), mau, False); o.net(d, 5.2, 1, NAU); o.net([(u, v - (0 if len_ else .004)) for u, v in d], 3.4, 1, VANG); o.net([(c + r, y0), (c + r, y0 - (0 if len_ else sau * 1.0))], 1.4, .45)
 
 
-def vo(b, c):
+def vo(b, c, ren=False):
+    """Vớ: nhân vật nữ có viền ren cánh hoa (vo-canh-mai-nu), nhân vật nam cổ trơn (vo-canh-mai)."""
     V.W, W0 = 277, V.W; C = 488; o = V.Vai((247, 236, 210), C)
     for i in range(1, 17): u = i / 17 * 2 - 1; o.net([(u, .12), (u, 1)], 1.3, .13)
-    o.dat(b, .06, .37, .52); o.dat(c, .34, .565, .15, xoay=-20); o.bong([(-1, .10), (1, .10), (1, .20), (-1, .20)], .22, 7); vien_canh(o, .105, .072, 4, V.GACH)
-    for i in range(1, 25): u = i / 25 * 2 - 1; o.net([(u, .006), (u, .125)], 1.2, .20)
-    o.to([(-1.1, -.1), (1.1, -.1), (1.1, .012), (-1.1, .012)], VANG, False); a = o.ra(); V.W = W0; Image.fromarray(np.dstack([a, np.full(a.shape[:2], 255.)]).astype(np.uint8)).save(DEO / 'vo-canh-mai.png')
+    o.dat(b, .06, .37, .52); o.dat(c, .34, .565, .15, xoay=-20)
+    if ren:
+        o.bong([(-1, .10), (1, .10), (1, .20), (-1, .20)], .22, 7); vien_canh(o, .105, .072, 4, V.GACH)
+        for i in range(1, 25): u = i / 25 * 2 - 1; o.net([(u, .006), (u, .125)], 1.2, .20)
+        o.to([(-1.1, -.1), (1.1, -.1), (1.1, .012), (-1.1, .012)], VANG, False)
+    else:
+        for i in range(1, 17): u = i / 17 * 2 - 1; o.net([(u, .0), (u, .13)], 1.3, .13)
+        o.net([(-1.05, .105), (1.05, .105)], 1.8, .55, NAU)
+    a = o.ra(); V.W = W0; Image.fromarray(np.dstack([a, np.full(a.shape[:2], 255.)]).astype(np.uint8)).save(DEO / f"vo-canh-mai{'-nu' if ren else ''}.png")
 
 
 def bang(b):
@@ -57,11 +64,11 @@ def kinh():
 
 
 if __name__ == '__main__':
-    h, b, c = bong(); vo(b, c); bang(b); kinh(); o = Image.new('RGBA', (780, 364)); q = b.resize((round(b.width * 344 / b.height), 344), Image.LANCZOS); o.alpha_composite(q, (390 - q.width // 2, 10)); e = c.resize((round(c.width * 84 / c.height), 84), Image.LANCZOS); o.alpha_composite(e, (572, 26)); e = e.rotate(150, Image.BICUBIC, expand=True); o.alpha_composite(e, (120, 232)); o.save(G / 'site/items/mu/mu-canh-mai.webp', quality=92, method=6)
+    h, b, c = bong(); vo(b, c); vo(b, c, True); bang(b); kinh(); o = Image.new('RGBA', (780, 364)); q = b.resize((round(b.width * 344 / b.height), 344), Image.LANCZOS); o.alpha_composite(q, (390 - q.width // 2, 10)); e = c.resize((round(c.width * 84 / c.height), 84), Image.LANCZOS); o.alpha_composite(e, (572, 26)); e = e.rotate(150, Image.BICUBIC, expand=True); o.alpha_composite(e, (120, 232)); o.save(G / 'site/items/mu/mu-canh-mai.webp', quality=92, method=6)
     # hình trong ô: áo và mũ theo từng nhân vật (moiNguoi trong shop-art.mjs), tệp không đuôi dùng ở chỗ không gắn với ai
     O = G / 'site/items/o'
     def o_(ma, p, khung=(330, 270), xoay=0): im = Image.open(N / f'mon-mai-{p}.webp').convert('RGBA'); im = im.rotate(xoay, Image.BICUBIC, expand=True) if xoay else im; im = im.crop(im.getbbox()); im.thumbnail(khung, Image.LANCZOS); im.save(O / f'{ma}.webp', quality=92, method=6)
     for k in ('moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'lan', 'camille'): o_(f'bo-tet-{k}', f'bo-{k}', (330, 360)); o_(f'mu-canh-mai-{k}', f'dau-{k}', (360, 300))
     o_('bo-tet', 'bo-truu', (330, 360)); o_('mu-canh-mai', 'dau-kens', (360, 300)); (O / 'bo-tet-nu.webp').unlink(missing_ok=True)
-    for ma, p in {'giay-canh-mai': 'giay', 'bang-canh-mai': 'bang-tay', 'vo-canh-mai': 'vo', 'kinh-canh-mai': 'kinh'}.items(): o_(ma, p)
+    for ma, p in {'giay-canh-mai': 'giay', 'bang-canh-mai': 'bang-tay', 'vo-canh-mai': 'vo-tron', 'vo-canh-mai-nu': 'vo', 'kinh-canh-mai': 'kinh'}.items(): o_(ma, p)
     o_('vot-li-xi', 'vot-b', (330, 270), -28)

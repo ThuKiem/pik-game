@@ -80,7 +80,7 @@ def manh(im, x0, y0):
 
 
 def mang_vo(T, ten):
-    them = VO[ten]; tex = thu(doc(MAU / f'{ten}.png'), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
+    them = VO[ten]; tex = thu(doc(MAU / f"{ten}{'-nu' if ten == 'vo-canh-mai' and T.k == 'camille' else ''}.png"), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
     W, H = T.W * S, (y1 - y0) * S; ra = np.zeros((H, W, 4), np.float32); xoa = np.zeros((H, W), np.float32)
     ong = NGUOI[T.k].get('ong'); truoc = None
     if ong: Yt = (np.arange(H) + .5) / S + y0; q = np.array(ong[1][1]).T; Xt = (np.arange(W)[None] + .5) / S; truoc = np.clip((Xt - np.interp(Yt, q[0], q[1])[:, None]) * 1.6 + .5, 0, 1) * np.clip((np.interp(Yt, q[0], q[2])[:, None] - Xt) * 1.6 + .5, 0, 1)

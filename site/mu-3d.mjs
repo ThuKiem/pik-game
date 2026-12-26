@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { MU, maMu, nhuomVai, hinhMu, bangCua } from './portrait-mu.mjs';
 import { bangDau } from './bang-3d.mjs';
+import { O as O_MAI, tranhMai, khanMai, noLan, muMoon } from './mai-3d.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2;
 // Số đo theo phần chiều cao nhân vật. cz: tâm vòm theo chiều trước sau; rx, rz: bán kính; truoc, sau: cao vành ở trán và gáy; dinh: đỉnh; luoi: dài lưỡi trai; vuong: độ vuông của vòm.
@@ -122,7 +123,8 @@ function toSan(c, S, id, { H, nghi, grad }) {
     const giua = [...mep].filter(Boolean).sort((x, y) => x - y), lon = giua[Math.floor(giua.length * .97)], nho = S.luoi[0] + S.vien[0], ks = [...ria.keys()].filter(k => ria[k] && Math.abs(k - 90) < S.vien[1] && mep[k] > Math.min(nho, lon)); let q = ks.map(k => ria[k]);
     for (let n = 0; n < 5; n++) q = q.map((v, i) => i === 0 || i === q.length - 1 ? v : v.map((x, j) => (q[Math.max(0, i - 1)][j] + 2 * x + q[Math.min(q.length - 1, i + 1)][j]) / 4)); return q.filter((_, i) => i % 3 === 0 || i === q.length - 1).map(v => new V(...v).multiplyScalar(H));
   }, k = khungPhu(c, nghi, grad), q = vongRia();
-  if (!S.tron && q.length > 4) { const d = new T.CatmullRomCurve3(q); k.them(new T.TubeGeometry(d, 60, .0021 * H, 7), k.vai({ color: m.vien })); k.them(new T.TubeGeometry(d, 60, .0044 * H, 7), k.toi(T.BackSide), false); }
+  const mai = id === 'mu-canh-mai' && !S.tron ? c.key : ''; if (mai === 'lan') noLan(k, diem, S.cz, H, grad); if (mai === 'moon') muMoon(k, diem, q, S.cz, H, grad);
+  if (!S.tron && mai !== 'moon' && q.length > 4) { const d = new T.CatmullRomCurve3(q); k.them(new T.TubeGeometry(d, 60, .0021 * H, 7), k.vai({ color: m.vien })); k.them(new T.TubeGeometry(d, 60, .0044 * H, 7), k.toi(T.BackSide), false); }
   const to = hinh => {
     let h = null, hw, hh; if (hinh) { const o = document.createElement('canvas'); hw = o.width = 520; hh = o.height = Math.round(520 * hinh.naturalHeight / hinh.naturalWidth); const y = o.getContext('2d', { willReadFrequently: true }); y.drawImage(hinh, 0, 0, hw, hh); h = y.getImageData(0, 0, hw, hh).data; }
     const [hy, cao, rong, xa] = S.hinh; // hy âm: hình nằm trên mặt lưỡi, tính từ mép lưỡi vào
@@ -135,7 +137,7 @@ function toSan(c, S, id, { H, nghi, grad }) {
     x.putImageData(D, 0, 0);
   };
   to(null); const map = new T.CanvasTexture(cv); for (const k of ['flipY', 'colorSpace', 'wrapS', 'wrapT']) map[k] = goc[k]; map.anisotropy = 4; const cu = mats.map(o => o.map); mats.forEach(o => { o.map = map; });
-  if (!S.tron) taiHinh(id).then(h => { to(h); map.needsUpdate = true; }).catch(() => { /* giữ mũ trơn */ });
+  if (!S.tron && mai !== 'moon') taiHinh(id).then(h => { to(h); map.needsUpdate = true; }).catch(() => { /* giữ mũ trơn */ });
   return () => { k.thao(); mats.forEach((o, i) => { if (o.map === map) o.map = cu[i]; }); map.dispose(); };
 }
 function khungPhu(c, nghi, grad) { // nhóm gắn vào xương đầu, kèm hàm thêm khối và hàm gỡ
@@ -157,12 +159,14 @@ function bangTran(c, id, { H, grad, nghi }) {
 }
 // Hân: nơ thắt ở gốc hai bím. Lấy đúng nơ trên tranh (full/mu/lyn-no.webp: ô trái, ô phải), nhuộm theo món, in lên một mặt vải hơi cong.
 // Mặt vải luôn xoay quanh trục đứng của đầu về phía máy quay và nằm phía trước bím, nên nhìn từ trước, từ sau hay từ bên đều ra đúng nơ như tranh.
+const NO_MAI = { rong: 452, cao: 570, nut: [[216, 190], [233, 190]], ti: .066 / 452 }; // nơ tua Cánh Mai lấy nguyên từ tranh mẫu (mai-3d.webp)
 const NO = { rong: 220, cao: 328, nut: [[128, 118], [110, 100]], hinh: [[76, 262, 66, -70], [160, 258, 70, 64]], ti: 1.18 / 2380 }; // điểm ảnh trong mỗi ô; ti: một điểm ảnh bằng bao nhiêu phần chiều cao người
 function noBim(c, id, { H, grad, nghi }) {
   const tam = new V(), giua = new V(), len = new V(), toi = new V(), phai = new V();
-  const k = khungPhu(c, nghi, grad), m = MU[id], cv = document.createElement('canvas'), W = cv.width = NO.rong * 2, C = cv.height = NO.cao, map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; k.map.push(map);
+  const k = khungPhu(c, nghi, grad), m = MU[id], mai = id === 'mu-canh-mai', K = mai ? NO_MAI : NO, cv = document.createElement('canvas'), W = cv.width = K.rong * 2, C = cv.height = K.cao, map = new T.CanvasTexture(cv); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4; k.map.push(map);
   const anh = p => { const im = new Image(); im.src = new URL(p, import.meta.url).href; return im.decode().then(() => im); };
-  Promise.all([anh('./full/mu/lyn-no.webp'), anh('./full/mu/lyn-no-m.png'), taiHinh(id).catch(() => null)]).then(([goc, mat, hinh]) => {
+  if (mai) tranhMai().then(im => { const x = cv.getContext('2d'); O_MAI.no.forEach(([a, b, w, h], i) => x.drawImage(im, a, b, w, h, i * K.rong + (K.rong - w) / 2, 0, w, h)); map.needsUpdate = true; }).catch(() => { /* không tải được nơ thì chỉ còn nút vải */ });
+  else Promise.all([anh('./full/mu/lyn-no.webp'), anh('./full/mu/lyn-no-m.png'), taiHinh(id).catch(() => null)]).then(([goc, mat, hinh]) => {
     const { o, che } = nhuomVai(goc, mat, id), l = document.createElement('canvas'), q = l.getContext('2d'); l.width = W; l.height = C;
     if (hinh) { (id === 'mu-canh-mai' ? [[128, 118, 118, -8], [110, 100, 118, 8]] : NO.hinh).forEach(([x, y, r, g], i) => { q.save(); q.translate(x + i * NO.rong, y); q.rotate(g * Math.PI / 180); const h = r * hinh.naturalHeight / hinh.naturalWidth; q.drawImage(hinh, -r / 2, -h / 2, r, h); q.restore(); }); q.globalCompositeOperation = 'destination-in'; q.drawImage(che, 0, 0); }
     const x = cv.getContext('2d'); x.drawImage(o, 0, 0); x.drawImage(l, 0, 0); map.needsUpdate = true;
@@ -170,7 +174,7 @@ function noBim(c, id, { H, grad, nghi }) {
   for (const s of [-1, 1]) {
     k.them(new T.SphereGeometry(1, 14, 10).scale(.0115 * H, .0175 * H, .0300 * H).rotateZ(-s * .35).translate(s * .068 * H, .967 * H, -.036 * H), k.vai({ color: m.vai })); // vải quấn quanh dây buộc cũ
     for (const o of [0, 1]) { // hai hình: nơ ở bên trái và bên phải khung nhìn, mỗi lúc chỉ hiện một
-      const [nx, ny] = NO.nut[o], mat = k.them(luoi(8, 12, (i, j) => { const px = i * NO.rong - nx, py = ny - (1 - j) * NO.cao, xa = Math.abs(px) / NO.rong; return [px * NO.ti * H, py * NO.ti * H, (.008 * Math.exp(-(px * px + py * py) / 5200) - .014 * xa * xa) * H, (o + i) / 2, j]; }), k.vai({ map, alphaTest: .5 }), false);
+      const [nx, ny] = K.nut[o], mat = k.them(luoi(8, 12, (i, j) => { const px = i * K.rong - nx, py = ny - (1 - j) * K.cao, xa = Math.abs(px) / K.rong; return [px * K.ti * H, py * K.ti * H, (.008 * Math.exp(-(px * px + py * py) / (mai ? 11000 : 5200)) - .014 * xa * xa) * H, (o + i) / 2, j]; }), k.vai({ map, alphaTest: .5 }), false);
       mat.onBeforeRender = (_, __, cam) => {
         const M = k.nhom.matrixWorld; tam.set(s * .078 * H, .968 * H, -.045 * H).applyMatrix4(M); giua.set(0, .968 * H, -.02 * H).applyMatrix4(M); len.setFromMatrixColumn(M, 1); const ti = len.length(); len.divideScalar(ti);
         toi.setFromMatrixPosition(cam.matrixWorld).sub(tam); toi.addScaledVector(len, -toi.dot(len)).normalize(); phai.crossVectors(len, toi); const ben = giua.sub(tam).dot(phai) < 0 ? 1 : 0, t = ben === o ? ti : 0;
@@ -196,6 +200,7 @@ function noCo(c, id, { grad, nghi }) {
   const hop = ds => { const b = [9, 9, 9, -9, -9, -9]; for (const t of ds) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { const v = p[I(t + j) * 3 + k] / H; b[k] = Math.min(b[k], v); b[k + 3] = Math.max(b[k + 3], v); } return b; };
   const no = [], than = []; for (const ds of khoi.values()) { const b = hop(ds); if (ds.length > 60 && b[1] > .72 && b[4] < .85 && b[0] > -.005 && b[3] < .07 && b[5] > .04) no.push([b[1] > .77 ? 0 : 1, ds]); else if (b[4] > .85 && b[1] < .5) than.push(...ds); } // 0: nơ, 1: hai dải
   if (no.length !== 2) return null;
+  if (id === 'mu-canh-mai') { const cu = new Uint8Array(P.count); for (const [, ds] of no) for (const t of ds) for (let j = 0; j < 3; j++) cu[I(t + j)] = 1; return khanMai(c, sk, cu, grad); }
   const S = 512 / NO_CO.cao, R = Math.round(NO_CO.rong * S), cv = document.createElement('canvas'), x = cv.getContext('2d', { willReadFrequently: true }), W = cv.width = R * 2, C = cv.height = 512, uv = new Float32Array(p.length / 3 * 2), px = (i, l) => [(p[i * 3] / H - NO_CO.x) * S + l * R, C - (p[i * 3 + 1] / H - NO_CO.y) * S];
   x.fillStyle = x.strokeStyle = '#fff'; x.lineWidth = 1;
   for (const [l, ds] of no) for (const t of ds) { x.beginPath(); for (let j = 0; j < 3; j++) { const i = I(t + j), q = px(i, l); uv[i * 2] = q[0] / W; uv[i * 2 + 1] = 1 - q[1] / C; x.lineTo(...q); } x.closePath(); x.fill(); x.stroke(); }
