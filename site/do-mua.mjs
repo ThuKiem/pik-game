@@ -9,7 +9,7 @@ export const seasons = [
   { id: 'giang-sinh-2026', name: 'Giáng Sinh', from: gio('2026-12-24T00:00'), to: null, target: 5, gift: 'vo-tuan-loc' },
   { id: 'nam-moi-2027', name: 'Năm Mới', from: gio('2026-12-24T00:00'), to: null, target: 5, gift: 'vet-hoa-giay' },
   { id: 'mua-dong-2027', name: 'Mùa Đông', from: gio('2026-12-26T00:00'), to: null, target: 5, gift: 'vet-bang-tuyet' },
-  { id: 'tet-2027', name: 'Tết', from: gio('2027-01-23T00:00'), to: null, target: 5, gift: 'vet-hoa-dao' },
+  { id: 'tet-2027', name: 'Tết', from: gio('2026-12-27T00:00'), to: null, target: 5, gift: 'vet-hoa-dao' },
   { id: 'mua-xuan-2027', name: 'Mùa Xuân', from: gio('2027-03-01T00:00'), to: null, target: 5, gift: 'vo-hoa-cuc' },
   { id: 'mua-he-2027', name: 'Mùa Hè', from: gio('2027-06-01T00:00'), to: null, target: 5, gift: 'bong-dua-hau' },
   { id: 'trung-thu-2027', name: 'Trung Thu', from: gio('2027-09-01T00:00'), to: null, target: 5, gift: 'bang-tho-ngoc' },

@@ -34,7 +34,7 @@ test('Mỗi mùa có một bộ, một vợt, một quà và phụ kiện cùng 
   }
   assert.equal(new Date(seasons[0].from).toISOString(), '2026-12-23T17:00:00.000Z'); // 0 giờ 24/12 giờ Việt Nam
   assert.ok(localSeasons(seasons.at(-1).from).every(s => s.open && s.endsAt === null));
-  // Mùa chưa tới ngày thì không lên Cửa hàng: Giáng Sinh và Năm Mới mở 24/12, Mùa Đông 26/12 (mở sớm, trước là 11/1), Tết 23/1, Xuân 1/3, Hè 1/6, Trung Thu 1/9, Halloween 15/10/2027.
+  // Mùa chưa tới ngày thì không lên Cửa hàng: Giáng Sinh và Năm Mới mở 24/12, Mùa Đông 26/12 (mở sớm, trước là 11/1), Tết 27/12 (mở sớm, trước là 23/1), Xuân 1/3, Hè 1/6, Trung Thu 1/9, Halloween 15/10/2027.
   assert.deepEqual(seasons.map(s => localSeasons(s.from).length), [2, 2, 3, 4, 5, 6, 7, 8]); assert.equal(localSeasons(seasons[2].from - 1).length, 2); assert.equal(localSeasons(seasons[3].from - 1).length, 3);
 });
 test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa tiết trong trận', () => {
