@@ -84,6 +84,7 @@ Tỉ lệ ăn điểm nằm trong mục tiêu 48–52%. Đo lại với chiêu R
 - `RIB.ngang` là tốc độ lượn sang bên sau khi nảy (m/s), số quyết định chiêu mạnh hay nhẹ. Nó đi vào phần tử thứ ba của `B.kick`, `predict` đọc cùng số này nên máy và vòng canh nhịp biết đúng chỗ bóng tới.
 - Cú hỏng (ra ngoài, chạm lưới) thì không tung chiêu và giữ nguyên vạch Hứng khởi.
 - Máy cầm Camille không cố chờ Dink để tung chiêu (muốn vậy phải sửa trong `hitBall`), nhưng vẫn tung khoảng mười lần mỗi trận.
+- Trận đôi: `hitBall` chọn người đỡ trước móc `'hit'`, nên móc phải gọi lại `assignRecv`. Bản đầu thiếu bước này, đối thủ chạy tới chỗ cũ và chiêu ăn điểm mọi lần.
 - Kiểm thử: `src/ribbon-spin.test.mjs`.
 
 Số đo ở mức Khó, luật Nhanh, chỉ số 1,03 / 1,00 / 0,98 / 1,15 giữ nguyên:
@@ -91,10 +92,10 @@ Số đo ở mức Khó, luật Nhanh, chỉ số 1,03 / 1,00 / 0,98 / 1,15 gi�
 | | Tỉ lệ ăn điểm | Trận thắng |
 |---|---|---|
 | Net Dink (chiêu cũ, trận đơn) | 51,5% ± 2,5 | 53/94 |
-| **Ribbon Spin, trận đơn** | @DON@ | @DON2@ |
-| **Ribbon Spin, trận đôi** | @DOI@ | @DOI2@ |
+| **Ribbon Spin, trận đơn** | 51,0% ± 2,4 | 48/96 |
+| **Ribbon Spin, trận đôi** | 49,9% ± 2,9 | 30/64 |
 
-Đối thủ không trả được ngay 9% số lần tung chiêu (Net Dink của Su: 16%), máy không vô lê chặn được lần nào.
+Đối thủ không trả được ngay khoảng 10% số lần tung chiêu ở trận đơn, 9% ở trận đôi (Net Dink của Su: 16% và 13%), máy không vô lê chặn được lần nào.
 
 ## Khi ra mắt một người
 
