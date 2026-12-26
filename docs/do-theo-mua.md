@@ -24,7 +24,7 @@ Bán luôn như đợt 1, mỗi mùa chỉ hiện trên Cửa hàng từ ngày m
 | Mùa Đông | 26/12/2026 (mở sớm, trước là 11/1/2027) | Bộ Sương Núi | Trang phục | không |
 | Mùa Đông | | Vợt Sương Núi | Vợt | Khoảng Chuẩn +1%, Tầm với +1% |
 | Mùa Đông | | Vệt Băng Tuyết | Vệt bóng, tặng | Khoảng Chuẩn +1% |
-| Tết | 23/1/2027 | Bộ Cánh Mai | Trang phục | không |
+| Tết | 27/12/2026 (mở sớm, trước là 23/1/2027) | Bộ Cánh Mai | Trang phục | không |
 | Tết | | Vợt Cánh Mai (mã `vot-li-xi`) | Vợt | Lực +1%, Phản xạ vô lê +1% |
 | Tết | | Giày Cánh Mai | Giày | Lực +1%, Khoảng Chuẩn +1% |
 | Tết | | Băng tay, Vớ, Kính Cánh Mai | Phụ kiện | +1% mỗi món |

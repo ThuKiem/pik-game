@@ -2,7 +2,7 @@
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
  "byte": 87775057,
  "so_tep": 1166,
- "bam_ds": "1460a699dce8327e",
+ "bam_ds": "43103d9538172df1",
  "tep": [
   ["am-thanh.mjs",27160,"5debae10dc4698f0"],
   ["ao-sang.mjs",3805,"ab98ee6269937c90"],
@@ -22,7 +22,7 @@
   ["dang-nguoi.mjs",22139,"59ecdcc60e2d0264"],
   ["dau-an-fx.mjs",4219,"5c76be24c842ec41"],
   ["dau-an.mjs",3037,"85354ae1853a0793"],
-  ["do-mua.mjs",5703,"0a776ed1c5af0df5"],
+  ["do-mua.mjs",5703,"a51cb7dd8fdd5a3d"],
   ["do-tour.mjs",5667,"33497b53dc05a52e"],
   ["gia-trang-bi.mjs",1381,"fbf24b0eef63358a"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
