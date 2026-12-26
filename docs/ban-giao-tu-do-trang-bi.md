@@ -220,13 +220,16 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
 - Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
 
-## Bộ Cánh Mai: mẫu kiểu dáng mới, đủ chín người (26/12/2026, chờ Trung duyệt)
+## Bộ Cánh Mai: mẫu kiểu dáng mới, đủ chín người (26/12/2026)
+
+**Trạng thái:** vật phẩm và đồ đội đầu Trung đã duyệt mẫu. Quần áo vẽ lại theo áo dài Việt Nam, chờ duyệt
 
 Trung yêu cầu:
 
 - Họa tiết hoa mai vàng tươi ngày Tết; nền đỏ gạch và kem giữ nguyên. Vệt Hoa Đào giữ màu hồng.
 - Đổi cả **kiểu dáng** trang bị, không chỉ đổi hoa văn trên dáng cũ.
 - Quần áo có đủ bản nam, nữ, cắt hợp từng người. Đồ đội đầu cũng riêng từng người.
+- Quần áo lấy cảm hứng **áo dài Việt Nam**, không theo kiểu Trung Quốc: tay ráp lăng, cổ đứng trơn (Lan cổ thuyền), tà trước và tà sau xẻ từ eo mặc ngoài quần hoặc váy. Không khuy thắt nút, không viền nổi, không vạt chéo sườn xám.
 - Bông mai dùng chung cho phụ kiện: `mau/mu/canh-mai/goc/hoa-mau.png` (bông vàng, nhụy cam, hai cánh rời). Trên quần áo là cành mai vẽ thật.
 
 Tệp:

@@ -3,13 +3,13 @@ Dùng: python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc"""
 import sys, numpy as np, cv2
 from PIL import Image
 HOP = {  # tên món: (ảnh gốc, khung trái, trên, phải, dưới)
-    'bo-moon': ('nu-1', 392, 18, 768, 722), 'bo-lyn': ('nu-1', 792, 18, 1198, 728), 'bo-ian': ('nu-2', 382, 18, 768, 730), 'bo-lan': ('nu-2', 778, 18, 1168, 730), 'bo-camille': ('nu-3', 582, 18, 972, 735),
-    'bo-truu': ('nam-1', 378, 14, 794, 738), 'bo-su': ('nam-1', 806, 136, 1200, 738), 'bo-kens': ('nam-2', 372, 40, 762, 738), 'bo-minh': ('nam-2', 780, 14, 1200, 742),
+    'bo-moon': ('aodai-nu-1', 150, 10, 715, 1200), 'bo-lyn': ('aodai-nu-1', 775, 10, 1420, 1215), 'bo-ian': ('aodai-nu-2', 150, 10, 735, 1405), 'bo-lan': ('aodai-lan', 445, 60, 1080, 1215), 'bo-camille': ('aodai-camille', 520, 8, 1145, 1395),
+    'bo-truu': ('aodai-nam-1', 40, 35, 795, 1385), 'bo-su': ('aodai-nam-1', 830, 210, 1515, 1365), 'bo-kens': ('aodai-nam-2', 30, 125, 705, 1375), 'bo-minh': ('aodai-nam-2', 750, 35, 1510, 1385),
     'dau-moon': ('dau-moon', 322, 58, 1240, 698), 'dau-lan': ('dau-lan', 284, 74, 1288, 678), 'dau-lyn': ('dau-lyn', 270, 68, 1270, 686), 'dau-ian': ('dau-ian', 300, 58, 1284, 696), 'dau-camille': ('dau-camille', 516, 34, 1054, 722),
     'dau-truu': ('dau-truu', 326, 54, 1252, 712), 'dau-kens': ('dau-kens', 316, 20, 1244, 720), 'dau-minh': ('dau-minh', 314, 54, 1246, 722), 'dau-su': ('dau-su', 336, 72, 1234, 686),
     'giay': ('giay', 306, 14, 1272, 740), 'kinh': ('kinh', 124, 40, 1438, 712), 'bang-tay': ('bang-tay', 502, 24, 1064, 730), 'vo': ('vo', 484, 16, 1088, 732), 'vot': ('vot', 606, 12, 960, 742)}
 for ten, (goc, *hop) in HOP.items():
-    a = np.asarray(Image.open(f'{sys.argv[1]}/{goc}.jpg').convert('RGB')); x0, y0, x1, y1 = hop; q = a[y0:y1, x0:x1]; Z = 3 if ten.startswith('bo-') or ten in ('vot', 'vo') else 2; q = cv2.resize(q, None, fx=Z, fy=Z, interpolation=cv2.INTER_CUBIC).astype(np.float32); H, W = q.shape[:2]  # phóng lên rồi mới tách để nét viền mảnh không bị ăn mất
+    a = np.asarray(Image.open(f'{sys.argv[1]}/{goc}.jpg').convert('RGB')); x0, y0, x1, y1 = hop; q = a[y0:y1, x0:x1]; Z = 3 if ten in ('vot', 'vo') else 2; q = cv2.resize(q, None, fx=Z, fy=Z, interpolation=cv2.INTER_CUBIC).astype(np.float32); H, W = q.shape[:2]  # phóng lên rồi mới tách để nét viền mảnh không bị ăn mất
     hsv = cv2.cvtColor(q.astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32); nen = np.median(np.concatenate([hsv[:8].reshape(-1, 3), hsv[-8:].reshape(-1, 3)]), 0); d = np.linalg.norm((hsv - nen) * [.6, 1, 1.3], axis=-1); d = cv2.GaussianBlur(d, (0, 0), .7)
     f = (d < 13).astype(np.uint8); _, nh, st, _ = cv2.connectedComponentsWithStats(f, connectivity=4); ria = np.unique(np.concatenate([nh[0], nh[-1], nh[:, 0], nh[:, -1]])); ngoai = np.isin(nh, ria[ria > 0]) & (f > 0)
     ngoai |= np.isin(nh, [i for i in range(1, len(st)) if st[i, 4] > 160 * Z and np.median(d[nh == i]) < 10])  # khoảng hở kín giữa hai món, trong gọng kính
