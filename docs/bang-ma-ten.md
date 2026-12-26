@@ -12,7 +12,7 @@ Mã là ID dùng trong mã nguồn, tên tệp và dữ liệu đã lưu của n
 | `kens` | Hưng | `kens.glb` | Rocket Drive |
 | `minh` | Minh | `minh.glb` | Iron Wall |
 | `lan` | Lan | `lan.glb` | Ernie |
-| `camille` | Camille | `camille.glb` | Net Dink |
+| `camille` | Camille | `camille.glb` | Ribbon Spin |
 
 Cú giao: `giu` Giao sâu, `tan` Giao mạnh, `bat` Giao góc.
 
@@ -27,4 +27,4 @@ Chỉ gặp ở World Tour và Giải Khó, người chơi chưa chọn được
 | `marcus` | Marcus | `an/marcus.glb` | Thunder Smash |
 | `luiza` | Luiza | `an/luiza.glb` | Speed Up |
 | `mrpick` | Mr.Pick | `an/mrpick.glb` | Soft Reset |
-| `camille-ck` | Camille | `an/camille-ck.glb` | Net Dink (chỉ còn ở giải Paris vào từ trước 26/12/2026) |
+| `camille-ck` | Camille | `an/camille-ck.glb` | Ribbon Spin (chỉ còn ở giải Paris vào từ trước 26/12/2026) |

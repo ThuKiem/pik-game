@@ -18,7 +18,7 @@ Từ 26/12/2026 **Camille thay Mr.Pick trong danh sách chọn**, Mr.Pick thành
 - **Người khác** không chọn được Mr.Pick. Chỗ trước đây đặt Mr.Pick làm máy hay đồng đội thì thành Camille.
 - **Giải đang dở giữ nguyên đối thủ**, kể cả khi đó là Mr.Pick. Lượt World Tour mới ghi kèm danh sách đối thủ (`run.ds`), lượt cũ dựng lại theo `NV_TRUOC`, nên sau này đổi danh sách nữa cũng không ảnh hưởng giải đang đánh. Giải Paris vào từ trước đã chốt gặp Camille thì vẫn gặp Camille (chung kết mặc đầm mận chín, `camille-ck`).
 - **Bộ sưu tập Đội hình** vẫn 27 thẻ. Thẻ Mr.Pick đã mở tính thay thẻ Camille cùng nấc, nên bộ đã đủ thì vẫn đủ. Ai từng chơi Mr.Pick thấy thêm ba thẻ của Mr.Pick, tiến độ còn nguyên.
-- **Đấu mạng:** mã `mrpick` vẫn hợp lệ. Máy chủ đánh đôi cần triển khai lại thì mới nhận mã `camille` (`packages/server/src/doubles-room.ts`); trước đó người khác thấy Camille thành Hưng trong trận xếp hạng đôi.
+- **Đấu mạng:** mã `mrpick` vẫn hợp lệ. Máy chủ đánh đôi (`packages/server/src/doubles-room.ts`) đã nhận mã `camille`. Chưa có máy chủ trận nào đang chạy và Online còn khóa (`docs/qa/dot-12-online.md`), nên không phải triển khai lại gì; lúc mở Online thì lấy mã từ main.
 - **Đồ 3D trong trận của Camille:** nơ trên cổ là món Mũ (`noCo` trong `mu-3d.mjs`), kính `kinh-camille.glb`, mặt nạ vải `vai3d.py`; nơ và gấu váy trên ảnh da được dọn vệt lem bằng `sua_no.py`.
 
 ## Hình mặc đồ của Camille
@@ -74,7 +74,27 @@ Mức Khó, luật Nhanh, trận đơn, đấu hai chiều với tám người k
 | 1,07 / 1,02 / 1,00 / 1,25 | 53,4% ± 2,6 | 46/84 |
 | **1,03 / 1,00 / 0,98 / 1,15, dùng trong game** | 51,5% ± 2,5 | 53/94 |
 
-Tỉ lệ ăn điểm nằm trong mục tiêu 48–52%. Số trận thắng (56%, sai số khoảng ±10) chưa đủ để kết luận, chưa đo trận đôi, nên đo thêm khi có dịp.
+Tỉ lệ ăn điểm nằm trong mục tiêu 48–52%. Đo lại với chiêu Ribbon Spin và trận đôi ở mục dưới.
+
+## Ribbon Spin, chiêu riêng của Camille (26/12/2026)
+
+Đầy Hứng khởi, cú Dink hoặc Drop kế tiếp xoáy ngang về phía sân trống, nảy trong bếp rồi lượn ra ngoài biên, kéo đối thủ khỏi vị trí. Dải lụa ngà và tím bay theo bóng, giống chiếc nơ trên cổ.
+
+- Mã: hằng số `RIB` và móc `'hit'` ngay trên `hitBall` trong `index.html`; dải lụa ở `dai-lua-fx.mjs`; tiếng `ribbon` ở `am-thanh.mjs`. `hitBall` và `ai.ts` không đổi.
+- `RIB.ngang` là tốc độ lượn sang bên sau khi nảy (m/s), số quyết định chiêu mạnh hay nhẹ. Nó đi vào phần tử thứ ba của `B.kick`, `predict` đọc cùng số này nên máy và vòng canh nhịp biết đúng chỗ bóng tới.
+- Cú hỏng (ra ngoài, chạm lưới) thì không tung chiêu và giữ nguyên vạch Hứng khởi.
+- Máy cầm Camille không cố chờ Dink để tung chiêu (muốn vậy phải sửa trong `hitBall`), nhưng vẫn tung khoảng mười lần mỗi trận.
+- Kiểm thử: `src/ribbon-spin.test.mjs`.
+
+Số đo ở mức Khó, luật Nhanh, chỉ số 1,03 / 1,00 / 0,98 / 1,15 giữ nguyên:
+
+| | Tỉ lệ ăn điểm | Trận thắng |
+|---|---|---|
+| Net Dink (chiêu cũ, trận đơn) | 51,5% ± 2,5 | 53/94 |
+| **Ribbon Spin, trận đơn** | @DON@ | @DON2@ |
+| **Ribbon Spin, trận đôi** | @DOI@ | @DOI2@ |
+
+Đối thủ không trả được ngay 9% số lần tung chiêu (Net Dink của Su: 16%), máy không vô lê chặn được lần nào.
 
 ## Khi ra mắt một người
 
