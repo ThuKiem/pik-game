@@ -25,7 +25,7 @@ export function latCat(K, t, N, ngoai = false) {
 }
 // Chỗ đeo băng tay của từng người, theo phần chiều dài cẳng tay. Người có băng tay sẵn thì món mới trùm đúng lên băng cũ, giống tranh; Su và Lynh đeo tay trái như tranh.
 export const CO_TAY = {
-  moon: [['Left', .75, 1.05], ['Right', .84, 1.16]], truu: [['Left', .64, 1.02]], lyn: [['Left', .79, 1.14]], su: [['Left', .74, 1.0]], ian: [['Left', .74, 1.0]],
+  moon: [['Left', .75, 1.05], ['Right', .84, 1.16]], truu: [['Left', .63, 1.055]], lyn: [['Left', .79, 1.14]], su: [['Left', .74, 1.0]], ian: [['Left', .74, 1.0]],
   kens: [['Right', .705, 1.035]], minh: [['Left', .54, 1.02]], lan: [['Left', .755, 1.0], ['Right', .755, 1.0]], mrpick: [['Right', .67, .95]], camille: [['Right', .68, .94]]
 };
 const tron = (r, n) => { const N = r.length; let a = Array.from(r); for (let i = 0; i < n; i++) a = a.map((v, k) => (a[(k + N - 1) % N] + 2 * v + a[(k + 1) % N]) / 4); return a; };
@@ -72,6 +72,7 @@ function ongVai(K, { t0, t1, vong, vo, xoay, H }, them = 0) {
 const chan = new WeakMap();
 /** Mang vớ thì ép vớ cũ hằn trên lưới chân vào dưới lớp vải mới; bỏ vớ thì trả lại đúng như cũ. */
 export function epChan(c, on) {
+  c.mangVo = on; // giày biết đang có vớ phủ ngoài (footTexels trong cosmetics-3d.mjs)
   const P = c.meshes[0].geometry.attributes.position; let q = chan.get(c); if (!on && !q) return;
   if (!q) {
     q = { bat: false, i: [], goc: [], moi: [] }; chan.set(c, q); const v = new V();
@@ -84,17 +85,19 @@ export function epChan(c, on) {
   }
   if (q.bat === on) return; q.bat = on; q.i.forEach((i, n) => P.setXYZ(i, ...(on ? q.moi : q.goc)[n])); P.needsUpdate = true;
 }
-const VONG_TAY = [[0, 0], [.03, .0022], [.10, .0031], [.3, .0034], [.5, .0035], [.7, .0034], [.90, .0031], [.97, .0022], [1, 0]];
-const vongVo = co => [[0, 0], [.012, .0026], [.04, .0036], [co - .03, .0036], [co - .008, .0028], [co + .012, .0020], [.26, .0019], [.32, .0019], [.38, .0019], [.44, .0019], [.5, .0019], [.56, .0019], [.62, .0019], [.68, .0019], [.74, .0018], [.79, .0018], [.84, .0017], [.89, .0015], [.94, .0012], [1, .0008]];
+// Món tự sáng một phần để giữ màu xanh trên tranh dưới nắng vàng, cùng độ với băng đầu (bang-3d.mjs).
+const SANG = new Set(['vo-suong-nui', 'bang-suong-nui']);
+const VONG_TAY = [[0, 0], [.03, .0028], [.10, .0040], [.3, .0043], [.5, .0044], [.7, .0043], [.90, .0040], [.97, .0028], [1, 0]];
+const vongVo = co => [[0, 0], [.012, .0026], [.04, .0036], [co - .03, .0036], [co - .008, .0028], [co + .012, .0020], [.26, .0019], [.32, .0019], [.38, .0019], [.44, .0019], [.5, .0020], [.56, .0026], [.62, .0036], [.68, .0043], [.74, .0046], [.79, .0045], [.84, .0041], [.89, .0032], [.94, .0022], [1, .0010]];
 const vaiDa = new Map(), taiVai = id => { if (!vaiDa.has(id)) { const m = new T.TextureLoader().load(new URL('./items/deo/' + id + '.webp', import.meta.url).href); m.colorSpace = T.SRGBColorSpace; m.wrapS = T.MirroredRepeatWrapping; m.anisotropy = 8; vaiDa.set(id, m); } return vaiDa.get(id); };
 /** Đeo một món (băng tay hoặc vớ) lên nhân vật. Trả về các lưới đã gắn: vải và nét viền. Thêm món mới: vẽ mau/deo/<mã>.png rồi chạy scripts/tu-do/trai-vai.py. */
 export function deoVai(c, id, loai, grad) {
   const ra = [], H = 1, chieu = s => (s === 'Left' ? 1 : -1) * 1.0;
   const dat = (K, o) => {
-    const mat = [new T.MeshToonMaterial({ map: taiVai(id), gradientMap: grad, side: T.DoubleSide }), new T.MeshBasicMaterial({ color: 0x2b2030, side: T.BackSide })];
+    const mat = [new T.MeshToonMaterial({ map: taiVai(id), gradientMap: grad, side: T.DoubleSide, ...(SANG.has(id) ? { color: 0x96999f, emissive: 0xf4f9ff, emissiveMap: taiVai(id), emissiveIntensity: .54 } : {}) }), new T.MeshBasicMaterial({ color: 0x2b2030, side: T.BackSide })];
     mat.forEach((m, i) => { const x = new T.SkinnedMesh(ongVai(K, { ...o, H }, i ? .003 : 0), m), sk = K.sk; x.position.copy(sk.position); x.quaternion.copy(sk.quaternion); x.scale.copy(sk.scale); x.frustumCulled = false; x.castShadow = !i; sk.parent.add(x); x.bind(sk.skeleton, sk.bindMatrix); ra.push(x); });
   };
-  if (loai === 'vo') for (const s of ['Left', 'Right']) dat(khuonChan(c, s).K, { t0: .50, t1: 1.02, vong: vongVo(['vo-tuan-loc', 'vo-lua', 'vo-hoa-cuc', 'vo-phu-thuy', 'vo-song'].includes(id) ? .20 : .14), vo: khuonChan(c, s), xoay: chieu(s) * .9 });
+  if (loai === 'vo') for (const s of ['Left', 'Right']) dat(khuonChan(c, s).K, { t0: .50, t1: 1.02, vong: vongVo(['vo-tuan-loc', 'vo-lua', 'vo-hoa-cuc', 'vo-phu-thuy', 'vo-song', 'vo-suong-nui'].includes(id) ? .20 : .14), vo: khuonChan(c, s), xoay: chieu(s) * .9 });
   else if (id === 'bang-tran') dat(khucDa(c, 'LeftForeArm', 'LeftHand'), { t0: .08, t1: .66, vong: VONG_TAY, xoay: 1 });
   else for (const [s, t0, t1] of CO_TAY[c.key] || [['Left', .76, 1]]) dat(khucDa(c, s + 'ForeArm', s + 'Hand'), { t0, t1, vong: VONG_TAY, xoay: chieu(s) * 1.1 });
   return ra;

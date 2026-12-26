@@ -34,7 +34,17 @@ const phuSi=(p,u,v,ngang,nen,dam,nhat)=>{
  if(v>song)return v<song+.035?[250,250,250]:rgb(dam);
  return v>nui?v<nui+.085?[252,252,252]:rgb(nhat):nen;
 };
+// Sương Núi: ốp mũi xanh đậm hơn thân, má giày có hai lớp núi, sống núi đậm rồi tan thành sương ở chân.
+const nuiSuong=(p,u,v,ngang,nen)=>{
+ if(p!=='than')return nen;
+ if(!ngang)return v>.62+.12*(2*u-1)**2?rgb('#7490aa'):nen;
+ const gon=.022*Math.sin(u*41)+.012*Math.sin(u*97+1),lop=(cx,dinh,doc,dam)=>{const t=v-(dinh+Math.abs(u-cx)*(u<cx?doc:doc*1.25)+gon);return t<0?0:dam*Math.max(0,1-t/.34)**.8};
+ if(v>.66+.36*Math.max(0,u-.04)&&u<.5)return rgb('#7490aa');
+ if(u<.34||u>.9)return nen;
+ return mix(mix(nen,rgb('#6d8aa5'),lop(.76,.40,1.5,.8)),rgb('#36506b'),lop(.60,.46,1.35,1));
+};
 const MAU={
+ 'giay-suong-nui':{than:'#a9bccb',co:'#3a5169',got:'#4a647f',luoi:'#8fa6ba',day:'#efeadb',giua:'#ece8da',ngoai:'#3a5169',vom:'#5d7a95',ve:nuiSuong},
  'giay-basic':{than:'#f4f6fb',co:'#273953',got:'#21314b',day:'#ffffff',giua:'#ffffff',ngoai:'#afb9c9'},
  'giay-bam':{than:'#f6f6f8',co:'#d8433c',got:'#d8433c',luoi:'#fbfbfc',day:'#ffffff',giua:'#fbfbfc',ngoai:'#cf3a36',vom:'#cf3a36',
   ve(p,u,v,ngang,nen){

@@ -7,6 +7,7 @@ import { startMatch } from './phong-chup.mjs';
 import { seasons, seasonCatalog, seasonGifts } from '../../site/do-mua.mjs';
 
 const dir = process.argv[2] || '.'; mkdirSync(dir, { recursive: true });
+const TONG = seasonCatalog.length + seasons.length; // món bán và một món tặng mỗi mùa
 const R = report('Đồ theo mùa'), env = await launch(), MO = Math.max(...seasons.map(s => s.from)), TRONG = MO + 5 * 86400000, SAU = MO + 400 * 86400000, DONG = MO + 18 * 86400000;
 // Giờ máy khách và máy chủ giả đặt cố định, để kịch bản chạy lúc nào cũng cho cùng kết quả.
 const gio = t => `{const D=Date,l=${t}-D.now();window.Date=class extends D{constructor(...a){super(...(a.length?a:[D.now()+l]))}static now(){return D.now()+l}}}`;
@@ -24,16 +25,16 @@ const bay = t => seasons.filter(s => s.from <= t).sort((a, b) => b.from - a.from
 
 { // khách: xem theo lịch đi kèm bản game
   const g = await cuaHang(may(TRONG), TRONG, { uid: null }); R.check('khách thấy New ở đầu', (await muc(g.f))[0] === 'New', await muc(g.f));
-  await moMua(g); R.check('khách thấy đủ 3 món mỗi mùa, mùa mới nhất ở đầu', bay(TRONG).length === 3 * seasons.length && String(await mon(g.f)) === String(bay(TRONG)), await mon(g.f));
+  await moMua(g); R.check('khách thấy đủ món mỗi mùa, mùa mới nhất ở đầu', bay(TRONG).length === TONG && String(await mon(g.f)) === String(bay(TRONG)), await mon(g.f));
   R.check('khách bấm món thì mời đăng nhập', /Đăng nhập/.test(await g.f.locator('#buyBtn').textContent())); R.check('khách: không lỗi trang', !g.errs.length, g.errs); await g.context.close();
 }
-for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2].from, 9], [seasons[3].from, 12], [seasons[4].from - 1, 12], [seasons[4].from, 15], [seasons[7].from, 24]]) { // mùa chưa tới ngày thì chưa bày
+for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2].from, 14], [seasons[3].from, 18], [seasons[4].from - 1, 18], [seasons[4].from, 21], [seasons[7].from, 30]]) { // mùa chưa tới ngày thì chưa bày
   const g = await cuaHang(may(t), t, { uid: 'som' + n + t % 7 }); await moMua(g); const m = await mon(g.f); R.check(`${new Date(t + 7 * 3600e3).toISOString().slice(0, 10)}: bày đúng ${n} món`, m.length === n && String(m) === String(bay(t)), m); await g.context.close();
 }
 { // bán mãi, mùa có ngày đóng, và máy chủ chưa chạy SQL mới
   let g = await cuaHang(may(SAU), SAU, { uid: 'lau' }); R.check('hơn một năm sau vẫn bày New', (await muc(g.f))[0] === 'New'); await moMua(g);
   R.check('bán mãi thì không nhãn ngày, không ghi chú ngày', !await g.f.locator('.badge.mua').count() && !/tới hết|trước hết/.test(await g.f.locator('body').innerText())); await g.context.close();
-  g = await cuaHang(may(TRONG, { mua: DONG }), TRONG, { uid: 'han' }); await moMua(g); R.check('mùa có ngày đóng: nhãn và ghi chú ngày bán cuối', await g.f.locator('.badge.mua').count() === 3 * seasons.length && new RegExp('tới hết ' + ngay(DONG - 1)).test(await g.f.locator('body').innerText())); await g.context.close();
+  g = await cuaHang(may(TRONG, { mua: DONG }), TRONG, { uid: 'han' }); await moMua(g); R.check('mùa có ngày đóng: nhãn và ghi chú ngày bán cuối', await g.f.locator('.badge.mua').count() === TONG && new RegExp('tới hết ' + ngay(DONG - 1)).test(await g.f.locator('body').innerText())); await g.context.close();
   g = await cuaHang(may(SAU, { mua: DONG }), SAU, { uid: 'het' }); R.check('mùa đã đóng thì mục New biến mất', !(await muc(g.f)).includes('New')); await g.context.close();
   g = await cuaHang(may(TRONG, { mua: false }), TRONG, { uid: 'cu' }); R.check('máy chủ chưa có bán theo mùa thì không bày', !(await muc(g.f)).includes('New')); R.check('các mục cũ vẫn đủ', (await muc(g.f)).length === 4, await muc(g.f)); await g.context.close();
 }
