@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 84576211,
+ "byte": 84576799,
  "so_tep": 1089,
- "bam_ds": "706bcdb78b59d632",
+ "bam_ds": "164d0df46d85c180",
  "tep": [
   ["am-thanh.mjs",26338,"828e667b9bf2a1ab"],
   ["ao-sang.mjs",3805,"ab98ee6269937c90"],
@@ -24,7 +24,7 @@
   ["do-tour.mjs",5667,"33497b53dc05a52e"],
   ["gia-trang-bi.mjs",1381,"fbf24b0eef63358a"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",786633,"3664cf74752fc7fc"],
+  ["./",786633,"6fa50665b9e7b6b8"],
   ["kich-dup.mjs",1325,"6630b7e9ae90f27a"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2698,"d2ea3c39b768fdc6"],
@@ -969,7 +969,7 @@
   ["items/vot-vang.webp",8412,"eef570e98bbcf5bd"],
   ["items/vot-vo-dich.webp",7398,"b79e41ab36b64d51"],
   ["items/vot-world-tour.webp",4096,"d171534e75a0d09b"],
-  ["man-hinh.css",31535,"2b8354b6761f944d"],
+  ["man-hinh.css",32123,"642c2a5491aa8735"],
   ["neon/camille.mask.png",30324,"a1b79998bbb891d0"],
   ["neon/ian.mask.png",48193,"6af42ce4690ae342"],
   ["neon/ian.mep.bin",7860,"cd814e36b944deec"],
