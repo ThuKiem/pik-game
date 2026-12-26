@@ -9,7 +9,10 @@ export const nhanVatNu = new Set(['moon', 'lyn', 'ian', 'lan', 'camille']);
 export const haiHinh = new Set([...[...seasonCatalog, ...tourWear].filter(i => i.group === 'Trang phục').map(i => i.id),
   'bo-san-co-co-dien', 'bo-neon-dem', 'bo-pho-den-long', 'bo-cipu', 'bo-retro-80', 'bo-mua-nhiet-doi']);
 /** Đường dẫn hình món. nguoi: mã nhân vật đang mặc hoặc đang thử, bỏ trống là bản nam. */
-export const hinhMon = (id, nguoi) => 'items/o/' + id + (nhanVatNu.has(nguoi) && haiHinh.has(id) ? '-nu' : '') + '.webp';
+// Bộ Cánh Mai: áo và mũ mỗi người một kiểu, nên hình trong ô cũng theo người đang chọn: <mã>-<nhân vật>.webp (scripts/tu-do/dung-do-canh-mai.py).
+export const moiNguoi = new Set(['bo-tet', 'mu-canh-mai']);
+const chin = new Set([...nhanVatNu, 'truu', 'kens', 'minh', 'su']);
+export const hinhMon = (id, nguoi) => 'items/o/' + id + (moiNguoi.has(id) ? chin.has(nguoi) ? '-' + nguoi : '' : nhanVatNu.has(nguoi) && haiHinh.has(id) ? '-nu' : '') + '.webp';
 export function paintItem(e, id, nguoi) {
   Object.assign(e.style, { backgroundImage: 'url(' + new URL('./' + hinhMon(id, nguoi), import.meta.url).href + ')',
     backgroundSize: 'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', backgroundOrigin: 'content-box', boxSizing: 'border-box', padding: '4% 6%' });

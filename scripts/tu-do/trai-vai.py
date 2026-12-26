@@ -29,6 +29,6 @@ def trai(ma):
 
 
 if __name__ == '__main__':
-    ds = sys.argv[1:] or [p.stem for p in sorted(MAU.glob('*.png')) if (p.stem.startswith(('vo-', 'bang-', 'khan-')) or p.stem == 'mu-song-bien') and p.stem != 'bang-suong-nui']  # băng tay Sương Núi có tấm vải vẽ riêng: dung-do-suong-nui.py
+    ds = sys.argv[1:] or [p.stem for p in sorted(MAU.glob('*.png')) if (p.stem.startswith(('vo-', 'bang-', 'khan-')) or p.stem == 'mu-song-bien') and p.stem not in ('bang-suong-nui', 'bang-canh-mai')]  # hai băng tay này có tấm vải vẽ riêng: dung-do-suong-nui.py, dung-do-canh-mai.py
     for m in ds: trai(m)
     print(len(ds), 'tấm vải,', sum(p.stat().st_size for p in RA.glob('*.webp')) // 1024, 'KB')

@@ -29,11 +29,14 @@ async function docMep(key){
  return {mepAo:{value:t},mepGoc:{value:new T.Vector3(so[0],so[1],so[2])},mepCo:{value:new T.Vector3(so[3],so[4],so[5])},mepXa:{value:so[6]}};
 }
 // Vải trắng xanh của bộ tuyết: tự sáng một phần để nắng vàng không làm ngả xám rêu.
-const TU_SANG={'bo-mua-dong':.38};
+const TU_SANG={'bo-mua-dong':.38,'bo-tet':.24};
 const VIEN={'ao-vo-dich':'#f1ece2','ao-muc':'#3a3a3c'};
 for(const id of inTranh)styles.set(id,14);
 const tamVai=new Map();
-function vaiCua(id){
+// Bộ Cánh Mai: mỗi người một kiểu áo nên có tấm vải riêng neon/vai-<bộ>-<mã>.webp (scripts/tu-do/dung-vai-canh-mai.py).
+const VAI_RIENG={'bo-tet':['moon','lyn','ian','lan','camille','truu','kens','minh','su']};
+function vaiCua(id,key){
+ if(VAI_RIENG[id]?.includes(key))id+='-'+key;
  if(!tamVai.has(id)){const t=new T.TextureLoader().load(new URL('./neon/vai-'+id+'.webp',import.meta.url).href);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;tamVai.set(id,t)}
  return tamVai.get(id);
 }
@@ -60,6 +63,7 @@ uniform float junior,collection;
 uniform vec2 sleeve;
 uniform vec3 vongThan[12];
 uniform vec2 thay;
+uniform float guong;
 uniform vec4 vienAo;
 uniform highp sampler3D mepAo;
 uniform vec3 mepGoc,mepCo;
@@ -83,8 +87,8 @@ float quanhThan(vec3 p){
  float g=atan(p.x/v.x,(p.z-v.z)/v.y), q=(v.x*v.x-v.y*v.y)/(4.*(v.x*v.x+v.y*v.y));
  return (g+q*sin(2.*g))/1.5707963;
 }
-vec3 vaiTai(float s,float y,vec2 dx,vec2 dy){ // thân sau dùng lại tranh thân trước, xoay đúng chiều nhìn từ sau lưng
- float u=abs(s)<1.?s:s-2.*sign(s); u=mix(u,sin(u*1.5707963),.5); return textureGrad(tranhVai,vec2((.5+.5*clamp(u,-.995,.995))*.941176,y),dx,dy).rgb;
+vec3 vaiTai(float s,float y,vec2 dx,vec2 dy){ // thân sau dùng lại tranh thân trước, xoay đúng chiều nhìn từ sau lưng; guong: soi gương để mảng màu lệch nối liền ở đường may sườn
+ float u=abs(s)<1.?s:mix(s-2.*sign(s),2.*sign(s)-s,guong); u=mix(u,sin(u*1.5707963),.5); return textureGrad(tranhVai,vec2((.5+.5*clamp(u,-.995,.995))*.941176,y),dx,dy).rgb;
 }
 vec3 kit(vec3 base, vec2 uv){
  vec2 coverage=texture2D(clothMask,uv).rg;
@@ -188,7 +192,8 @@ vec3 kit(vec3 base, vec2 uv){
      float ya=.354839+.645161*clamp(thay.y+abs(t)*thay.x,.004,.996), yq=.354839*clamp(h,.006,.994), ta=.645161*thay.x/(cut.y-cut.x), tq=.354839/(cut.w-cut.z);
      vec2 px=vec2(dx*.470588,dFdx(p.y)), py=vec2(dy*.470588,dFdy(p.y));
      top=vaiTai(s,ya,vec2(px.x,px.y*ta),vec2(py.x,py.y*ta)); bottom=vaiTai(s,yq,vec2(px.x,px.y*tq),vec2(py.x,py.y*tq));
-     vec3 tay=texture2D(tranhVai,vec2(.972,ya)).rgb; float laTay=smoothstep(.42,.58,vTayAo);
+     vec3 tay=texture2D(tranhVai,vec2(p.x<0.?.956:.986,ya)).rgb; // hai dải tay áo: bên cầm vợt, bên kia
+     float laTay=smoothstep(.42,.58,vTayAo);
      float suon=band(abs(s)-1.,.010); top*=1.-.22*suon; bottom*=1.-.18*suon; // đường may sườn
      top=mix(top,tay,laTay);
      top*=1.-.20*max((1.-laTay)*band(t-.045,.0035),junior*laTay*band(cuff-.0085,.0011)); // đường may gấu áo, gấu tay
@@ -301,13 +306,13 @@ function materialFor(c,body){
  const collection={value:0},vienAo={value:new T.Vector4()},tranhVai={value:logo},cut=fits[key].cut,vong=doThan(body,height,cut),giua=vong[Math.min(11,Math.round(((cut[0]+cut[1])/2-cut[2])/(cut[1]-cut[2])*11))];
  // phần chiều cao của tranh nhìn thấy trên áo, để hình không bị kéo: áo càng ngắn so với vòng thân thì thấy càng ít
  const thay={value:new T.Vector2(1,0)},phan=Math.min(1,Math.max(.62,(cut[1]-cut[0])/(Math.PI*Math.sqrt((giua.x**2+giua.y**2)/2))*.66));
- const tuSang={value:0};uniforms.set(mat,{collection,vienAo,tranhVai,thay,phan,tuSang});
+ const tuSang={value:0},guong={value:0};uniforms.set(mat,{collection,vienAo,tranhVai,thay,guong,phan,tuSang});
  const setup=mat.onBeforeCompile.bind(mat);
  mat.customProgramCacheKey=()=> 'pik-neon-v5-'+key;
  mat.onBeforeCompile=shader=>{
    setup(shader);
    Object.assign(shader.uniforms,{
-    ...mep,tuSang,collection,vienAo,tranhVai,thay,vongThan:{value:vong},printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
+    ...mep,tuSang,collection,vienAo,tranhVai,thay,guong,vongThan:{value:vong},printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
     adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},bindHeight:{value:height}
    });
    shader.vertexShader='uniform float bindHeight; varying vec3 bindPoint; attribute float tayAo; attribute vec3 phapMem; varying float vTayAo;\n'+shader.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n objectNormal=phapMem;').replace(
@@ -345,7 +350,7 @@ export function neon(c,on,id='bo-neon-dem'){
  }
  const mat=cache.get(c);
  if(on){
-   const bien=uniforms.get(mat);bien.collection.value=styles.get(id);bien.tuSang.value=TU_SANG[id]||0;if(inTranh.includes(id)){bien.tranhVai.value=vaiCua(id);const v=new T.Color(VIEN[id]||0);bien.vienAo.value.set(v.r,v.g,v.b,VIEN[id]?1:0);bien.thay.value.set(bien.phan,(1-bien.phan)*(1-(GIU[id]??.6)))}
+   const bien=uniforms.get(mat);bien.collection.value=styles.get(id);bien.tuSang.value=TU_SANG[id]||0;bien.guong.value=VAI_RIENG[id]?1:0;if(inTranh.includes(id)){bien.tranhVai.value=vaiCua(id,c.key);const v=new T.Color(VIEN[id]||0);bien.vienAo.value.set(v.r,v.g,v.b,VIEN[id]?1:0);bien.thay.value.set(bien.phan,(1-bien.phan)*(1-(GIU[id]??.6)))}
    mat.map=c.look8?.mp || [].concat(body.userData.toon)[0].map;
    body.material=Array.isArray(body.userData.toon)?[mat,...body.userData.toon.slice(1)]:mat;
  }else if([].concat(body.material)[0]===mat)body.material=body.userData.toon;

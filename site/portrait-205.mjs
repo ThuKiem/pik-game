@@ -108,9 +108,10 @@ export async function portrait(canvas,key,items={},base={}){
  // Băng tay, vớ, kính: mảnh dựng sẵn cho đúng dáng từng người (scripts/tu-do/dung-do-deo.py).
  const dan=id=>{if(doDeo)for(const [x,y,mw,mh,dx,dy] of mang[id]||[])c.drawImage(doDeo,x,y,mw,mh,dx,dy,mw,mh)};
  // Lan gài kính trên mũ: mảnh kính của Lan thay cặp có sẵn trên mũ, mắt để trống.
- for(const id of [items.vo,items.kinh])if(co('xoa-'+id)){c.globalCompositeOperation='destination-out';dan('xoa-'+id);c.globalCompositeOperation='source-over'}
- for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id)){if(vaiMu&&doDeo&&id===items.kinh&&co('vai-'+id))veKinhMu(c,key,mu,[doDeo,...mang[id][0]],[doDeo,...mang['vai-'+id][0]],muHinh,vaiMu);else dan(id)}
- for(const id of [items.tay,items.kinh])dungVe(c,key,id,toVe);
+ const muVe=mu&&ve(mu); // mũ vẽ riêng của Lan đã kín chỗ kính cũ: chỉ đặt thêm cặp kính (rieng-)
+ for(const id of [items.vo,items.kinh])if(co('xoa-'+id)&&!(id===items.kinh&&muVe)){c.globalCompositeOperation='destination-out';dan('xoa-'+id);c.globalCompositeOperation='source-over'}
+ for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id)){if(vaiMu&&doDeo&&id===items.kinh&&co('vai-'+id))veKinhMu(c,key,mu,[doDeo,...mang[id][0]],[doDeo,...mang['vai-'+id][0]],muHinh,vaiMu);else if(!ve(id)||key==='lan'&&!ve(mu))dan(key==='lan'&&mu&&ve(mu)&&co('rieng-'+id)?'rieng-'+id:id)}
+ for(const id of [items.tay,items.kinh])if(key!=='lan'||id!==items.kinh||mu&&ve(mu))dungVe(c,key,id,toVe);
  if(anhBong){
   const [bx,by,r]=bongRieng[qua],R=w*.056,k=R/r,x=anchors[key][0]*w/250,y=(datBong[key]||.985)*h-R;
   c.globalCompositeOperation='destination-over';c.drawImage(anhBong,x-bx*k,y-by*k,anhBong.naturalWidth*k,anhBong.naturalHeight*k);

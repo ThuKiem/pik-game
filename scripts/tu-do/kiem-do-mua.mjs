@@ -28,7 +28,7 @@ const bay = t => seasons.filter(s => s.from <= t).sort((a, b) => b.from - a.from
   await moMua(g); R.check('khách thấy đủ món mỗi mùa, mùa mới nhất ở đầu', bay(TRONG).length === TONG && String(await mon(g.f)) === String(bay(TRONG)), await mon(g.f));
   R.check('khách bấm món thì mời đăng nhập', /Đăng nhập/.test(await g.f.locator('#buyBtn').textContent())); R.check('khách: không lỗi trang', !g.errs.length, g.errs); await g.context.close();
 }
-for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2].from, 14], [seasons[3].from, 18], [seasons[4].from - 1, 18], [seasons[4].from, 21], [seasons[7].from, 30]]) { // mùa chưa tới ngày thì chưa bày
+for (const [t, n] of [[seasons[0].from, 6], [seasons[2].from - 1, 6], [seasons[2].from, 14], [seasons[3].from, 22], [seasons[4].from - 1, 22], [seasons[4].from, 25], [seasons[7].from, 34]]) { // mùa chưa tới ngày thì chưa bày
   const g = await cuaHang(may(t), t, { uid: 'som' + n + t % 7 }); await moMua(g); const m = await mon(g.f); R.check(`${new Date(t + 7 * 3600e3).toISOString().slice(0, 10)}: bày đúng ${n} món`, m.length === n && String(m) === String(bay(t)), m); await g.context.close();
 }
 { // bán mãi, mùa có ngày đóng, và máy chủ chưa chạy SQL mới

@@ -45,9 +45,22 @@ const mepLuoi = (k, i, t) => { const s = i * 2 - 1, q = (k.xoay || 0) * Math.PI 
 const luoiTrai = (k, day = 0) => luoi(36, 8, (i, j) => { const [x, y, z] = mepLuoi(k, i, j); return [x, y - day, z, i, j]; });
 class Mep extends T.Curve { constructor(k, t) { super(); this.k = k; this.t = t; } getPoint(i, v = new V()) { return v.set(...mepLuoi(this.k, i, this.t)).setY(mepLuoi(this.k, i, this.t)[1] - this.k.H * .0008); } }
 
-function anhVom(k, id, chinh) {
+// Mũ Cánh Mai: mỗi người một kiểu như tranh (portrait-ve.mjs). Vẽ lên tấm vải vòm: u 0,5 là giữa trán, y 0 là đỉnh, C là vành.
+const KEM = '#f5e7c7', VANG = '#dea64a', NAU = '#7a3c22';
+const veMai = {
+  // Trung: hai bên lượn sóng gạch xen kem, chỉ vàng.
+  truu(x, W, C) { for (const s of [1, -1]) for (let i = 0; i < 3; i++) { const u = q => W / 2 + s * W * q, y = q => C * (.08 + i * .30 + q); x.beginPath(); x.moveTo(u(.10), y(.16)); x.bezierCurveTo(u(.17), y(.02), u(.22), y(-.10), u(.30), y(.02)); x.bezierCurveTo(u(.37), y(.13), u(.43), y(.12), u(.505), y(.04)); x.lineTo(u(.505), y(.20)); x.bezierCurveTo(u(.43), y(.28), u(.36), y(.27), u(.29), y(.16)); x.bezierCurveTo(u(.22), y(.06), u(.18), y(.12), u(.10), y(.16)); x.closePath(); x.fillStyle = KEM; x.fill(); x.strokeStyle = VANG; x.lineWidth = 8; x.stroke(); x.strokeStyle = NAU; x.lineWidth = 2; x.stroke(); } },
+  // Hưng: mảng trước kem, chóp xẻ cánh hoa, dây bện vàng sát vành.
+  kens(x, W, C) { const l = W * .335, r = W * .665; x.fillStyle = KEM; x.fillRect(l, 0, r - l, C); x.strokeStyle = NAU; x.lineWidth = 5; x.strokeRect(l, -10, r - l, C + 20);
+    x.beginPath(); x.moveTo(0, 0); for (let i = 0; i < 12; i++) { const a = i / 12 * W, b = (i + 1) / 12 * W; x.lineTo(a, C * .20); x.quadraticCurveTo((a + b) / 2 - W * .012, C * .24, (a + b) / 2, C * .36); x.quadraticCurveTo((a + b) / 2 + W * .012, C * .24, b, C * .20); } x.lineTo(W, 0); x.closePath(); x.fillStyle = '#c4623f'; x.fill(); x.strokeStyle = VANG; x.lineWidth = 8; x.stroke(); x.strokeStyle = NAU; x.lineWidth = 2; x.stroke();
+    for (let q = l; q < r; q += 20) { x.save(); x.translate(q + 10, C - 20); x.rotate(-.5); x.fillStyle = VANG; x.beginPath(); x.ellipse(0, 0, 15, 8, 0, 0, TAU); x.fill(); x.strokeStyle = NAU; x.lineWidth = 2.5; x.stroke(); x.restore(); } },
+  // Su: đội ngược, chóp mũ ghép múi kem hình cánh hoa.
+  su(x, W, C) { for (let i = 0; i < 6; i++) { const u = (i + .5) / 6 * W; if (i === 2 || i === 3) continue; x.beginPath(); x.moveTo(u - W * .07, 0); x.quadraticCurveTo(u - W * .05, C * .34, u, C * .62); x.quadraticCurveTo(u + W * .05, C * .34, u + W * .07, 0); x.closePath(); x.fillStyle = KEM; x.fill(); x.strokeStyle = NAU; x.lineWidth = 4; x.stroke(); } for (const s of [-1, 1]) { const u = W / 2 + s * W * .25; x.beginPath(); x.moveTo(u - W * .04, 0); x.quadraticCurveTo(u - W * .03, C * .3, u, C * .5); x.quadraticCurveTo(u + W * .03, C * .3, u + W * .04, 0); x.closePath(); x.fillStyle = KEM; x.fill(); } },
+};
+function anhVom(k, id, chinh, key) {
   const cv = document.createElement('canvas'), W = cv.width = 2048, C = cv.height = 512, x = cv.getContext('2d'), m = MU[id], map = new T.CanvasTexture(cv), toi = a => `rgba(6,10,22,${a})`, sang = a => `rgba(214,226,246,${a})`, net = (mau, day, ve, gach = []) => { x.strokeStyle = mau; x.lineWidth = day; x.setLineDash(gach); x.beginPath(); ve(); x.stroke(); x.setLineDash([]); };
   x.fillStyle = m.vai; x.fillRect(0, 0, W, C); const g = x.createLinearGradient(0, 0, 0, C); g.addColorStop(0, sang(.07)); g.addColorStop(.45, sang(0)); g.addColorStop(1, toi(.16)); x.fillStyle = g; x.fillRect(0, 0, W, C);
+  if (id === 'mu-canh-mai') veMai[key]?.(x, W, C);
   const may = k.bet ? [0, .5, 1] : [0, 1, 2, 3, 4, 5, 6].map(i => i / 6); // đường may giữa các múi: nét sẫm, hai hàng chỉ hai bên
   for (const u of may) { const q = u * W; net(toi(.5), 5, () => { x.moveTo(q, 0); x.lineTo(q, C); }); for (const s of [-13, 13]) net(sang(.20), 2.2, () => { x.moveTo(q + s, 0); x.lineTo(q + s, C); }, [11, 8]); }
   if (!k.bet) for (let i = 0; i < 6; i++) { const q = (i + .5) / 6 * W, y = C * .30; x.fillStyle = toi(.75); x.beginPath(); x.ellipse(q, y, 9, 12, 0, 0, TAU); x.fill(); net(sang(.30), 3, () => x.ellipse(q, y, 13, 17, 0, 0, TAU)); } // lỗ thoáng khí
@@ -78,7 +91,7 @@ function epToc(c, k, nghi) {
   return g;
 }
 function doiRieng(c, K, id, { H, grad, nghi }) {
-  const k = khuon(K, H), m = MU[id], map = anhVom(k, id, taiHinh(id)), mapL = anhLuoi(id), dau = c.B.Head, nhom = new T.Group(); nhom.applyMatrix4(nghi.vaoXuongDau); dau.add(nhom); const D = .0023 * H;
+  const k = khuon(K, H), m = MU[id], map = anhVom(k, id, taiHinh(id), c.key), mapL = anhLuoi(id), dau = c.B.Head, nhom = new T.Group(); nhom.applyMatrix4(nghi.vaoXuongDau); dau.add(nhom); const D = .0023 * H;
   const vai = o => new T.MeshToonMaterial({ gradientMap: grad, side: T.DoubleSide, ...o }), toi = side => new T.MeshBasicMaterial({ color: 0x26202c, side }), them = (geo, mat, bong = true) => { const o = new T.Mesh(geo, mat); o.castShadow = bong; o.frustumCulled = false; nhom.add(o); };
   // nét viền: nở lưới theo hướng mặt, hàng cuối kéo thêm xuống để vành cũng có nét
   const no = (geo, hang) => { const q = geo.clone(), P = q.attributes.position, N = q.attributes.normal; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i) + N.getX(i) * D, P.getY(i) + N.getY(i) * D - (i < hang ? D : 0), P.getZ(i) + N.getZ(i) * D); return q; };
@@ -151,7 +164,7 @@ function noBim(c, id, { H, grad, nghi }) {
   const anh = p => { const im = new Image(); im.src = new URL(p, import.meta.url).href; return im.decode().then(() => im); };
   Promise.all([anh('./full/mu/lyn-no.webp'), anh('./full/mu/lyn-no-m.png'), taiHinh(id).catch(() => null)]).then(([goc, mat, hinh]) => {
     const { o, che } = nhuomVai(goc, mat, id), l = document.createElement('canvas'), q = l.getContext('2d'); l.width = W; l.height = C;
-    if (hinh) { NO.hinh.forEach(([x, y, r, g], i) => { q.save(); q.translate(x + i * NO.rong, y); q.rotate(g * Math.PI / 180); const h = r * hinh.naturalHeight / hinh.naturalWidth; q.drawImage(hinh, -r / 2, -h / 2, r, h); q.restore(); }); q.globalCompositeOperation = 'destination-in'; q.drawImage(che, 0, 0); }
+    if (hinh) { (id === 'mu-canh-mai' ? [[128, 118, 118, -8], [110, 100, 118, 8]] : NO.hinh).forEach(([x, y, r, g], i) => { q.save(); q.translate(x + i * NO.rong, y); q.rotate(g * Math.PI / 180); const h = r * hinh.naturalHeight / hinh.naturalWidth; q.drawImage(hinh, -r / 2, -h / 2, r, h); q.restore(); }); q.globalCompositeOperation = 'destination-in'; q.drawImage(che, 0, 0); }
     const x = cv.getContext('2d'); x.drawImage(o, 0, 0); x.drawImage(l, 0, 0); map.needsUpdate = true;
   }).catch(() => { /* không tải được nơ thì chỉ còn nút vải */ });
   for (const s of [-1, 1]) {

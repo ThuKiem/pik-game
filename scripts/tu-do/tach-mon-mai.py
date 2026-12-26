@@ -21,8 +21,9 @@ NGUOI = {
  'minh': dict(dau=[(480, 214), (572, 202), (640, 176), (700, 166), (770, 180), (790, 186), (800, 196), (840, 216)], kinh=[(552, 184, 818, 278)], tay=[(948, 1080, 1085, 1206)], vo=[(475, 625, 2086), (845, 1000, 2092)], ao=(355, 390, 1090, 1615)),
  # Lan gài kính trên mũ: ảnh chính không kính, kính lấy từ ảnh thứ hai (chỉ dùng khi đội mũ cùng bộ; mũ khác thì kính dựng ở dung-do-deo.py).
  'lan': dict(dau=[(0, 262), (1126, 262)], kinh=[(560, 50, 900, 215)], kinh_anh='lan-kinh', tay=[(345, 1120, 468, 1245), (984, 1120, 1092, 1250)], vo=[(570, 705, 2124), (925, 1065, 2126)], ao=(436, 450, 1005, 1455)),
+ # Camille đeo băng tay ở tay cầm vợt như trong trận (tay kia có găng và vòng vàng), nên băng tay dùng cách dựng chung.
  # Camille quàng khăn cổ ở ô Mũ: áo lấy từ ảnh không khăn, khăn là chỗ hai ảnh khác nhau.
- 'camille': dict(dau=None, khan='camille-tron', kinh=[(755, 262, 1100, 405)], tay=[(1215, 1225, 1405, 1440)], vo=[(815, 915, 3056), (915, 1080, 3056)], giu_ao=.0006, vo_mep=165, ao=(460, 470, 1370, 2110),
+ 'camille': dict(dau=None, khan='camille-tron', kinh=[(755, 262, 1100, 405)], tay=[], vo=[(815, 915, 3056), (915, 1080, 3056)], giu_ao=.0006, vo_mep=165, ao=(460, 470, 1370, 2110),
    khan_da=[(856, 520), (835, 530), (828, 545), (830, 567), (819, 580), (815, 597), (820, 612), (835, 628), (855, 642), (880, 653), (905, 657), (935, 653), (966, 644), (955, 668), (944, 690), (935, 712), (932, 727), (938, 740), (956, 754), (957, 775), (957, 795), (962, 812), (975, 830), (990, 850), (1004, 880), (1007, 872), (1012, 845), (1021, 815), (1026, 790), (1028, 760), (1024, 725), (1016, 700), (1011, 668), (1024, 666), (1032, 690), (1036, 715), (1046, 740), (1060, 760), (1075, 782), (1083, 800), (1089, 825), (1094, 816), (1106, 790), (1107, 770), (1106, 740), (1110, 722), (1117, 700), (1114, 684), (1100, 663), (1085, 642), (1064, 627), (1064, 600), (1068, 578), (1066, 570), (1047, 548), (1043, 528), (1036, 519), (1018, 511), (1002, 512), (1005, 558), (995, 567), (975, 568), (964, 580), (962, 592), (935, 580), (905, 574), (875, 566), (862, 558), (858, 540)],
    # hai chân bắt chéo: khoanh sẵn phần vớ, còn lại là giày
    vo_da=[(842, 3050), (1034, 3050), (1036, 3125), (1022, 3162), (1012, 3166), (1012, 3206), (1006, 3226), (990, 3236), (992, 3292), (872, 3292), (880, 3206), (866, 3202), (864, 3166), (842, 3142)]),
@@ -82,7 +83,7 @@ def tach(k):
         # mặc áo khác: chỉ dán khăn (viền khoanh tay vì khăn trùng màu tay áo), chỗ nơ cũ còn hở thì lúc vẽ lấy màu vải quanh đó vá vào (portrait-ve.mjs)
         rieng = np.zeros((H, W), np.uint8); cv2.fillPoly(rieng, [np.int32(n['khan_da'])], 1)
         manh['mu-canh-mai-rieng'] = rieng > 0; manh['mu-canh-mai-va'] = cv2.dilate(co_no.astype(np.uint8), e(13)) > 0; anh['mu-canh-mai-va'] = m2
-    manh['kinh-canh-mai'] = kinh; manh['bang-canh-mai'] = tay; manh['bo-tet'] = vung(khung(*n['ao']) & ~co_no & ~cv2.dilate(tay.astype(np.uint8), e(3)).astype(bool), giu=n.get('giu_ao', .03))
+    manh['kinh-canh-mai'] = kinh; manh.update({'bang-canh-mai': tay} if n['tay'] else {}); manh['bo-tet'] = vung(khung(*n['ao']) & ~co_no & ~cv2.dilate(tay.astype(np.uint8), e(3)).astype(bool), giu=n.get('giu_ao', .03))
     chan = np.zeros((H, W), bool); giua = (n['vo'][0][1] + n['vo'][1][0]) // 2
     for (_, _, y0), a, b in zip(n['vo'], (0, giua), (giua, W)): chan |= khung(a, y0 + n.get('vo_mep', 105), b, H)
     them = chan & vm & ~vg & ~giay  # quai gót, bông mai nhô ra ngoài giày cũ

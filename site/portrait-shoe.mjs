@@ -44,6 +44,7 @@ const nuiSuong=(p,u,v,ngang,nen)=>{
  return mix(mix(nen,rgb('#6d8aa5'),lop(.76,.40,1.5,.8)),rgb('#36506b'),lop(.60,.46,1.35,1));
 };
 const MAU={
+ 'giay-canh-mai':{than:'#f5e7c7',co:'#c4623f',got:'#c4623f',luoi:'#f3e0bb',day:'#f5e7c7',giua:'#f3e0bb',ngoai:'#c4623f',vom:'#c4623f'},
  'giay-suong-nui':{than:'#a9bccb',co:'#3a5169',got:'#4a647f',luoi:'#8fa6ba',day:'#efeadb',giua:'#ece8da',ngoai:'#3a5169',vom:'#5d7a95',ve:nuiSuong},
  'giay-basic':{than:'#f4f6fb',co:'#273953',got:'#21314b',day:'#ffffff',giua:'#ffffff',ngoai:'#afb9c9'},
  'giay-bam':{than:'#f6f6f8',co:'#d8433c',got:'#d8433c',luoi:'#fbfbfc',day:'#ffffff',giua:'#fbfbfc',ngoai:'#cf3a36',vom:'#cf3a36',

@@ -15,7 +15,7 @@ AI = sys.argv[1:] or ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'mrpic
 # bề ngang so với khoảng cách hai mắt, độ dẹt, chỗ ngang tầm mắt và chỗ nối càng (tỷ lệ từ đỉnh xuống), màu càng (mặt ngoài, cạnh)
 KINH = {'kinh-basic': (2.12, 1, .5, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song': (2.12, 1, .5, .42, (92, 190, 208), (24, 84, 116)), 'kinh-sao': (2.2, .95, .54, .42, (46, 52, 92), (206, 150, 44)),
         'kinh-set': (2.14, 1, .44, .25, (58, 50, 78), (120, 54, 190)), 'kinh-lua': (2.2, 1, .62, .47, (226, 82, 28), (112, 28, 18)),
-        'mu-hoang-hon': (2.12, 1, .5, .30, (236, 226, 208), (176, 160, 138)), 'kinh-vo-dich': (2.14, 1, .5, .30, (44, 56, 84), (26, 32, 50)), 'kinh-suong-nui': (1.92, 1, .5, .30, (62, 86, 110), (34, 48, 66))}  # hai món World Tour. Bật bộ dự phòng thì thêm 'kinh-muc': (2.14, 1, .5, .30, (240, 236, 226), (92, 90, 88))
+        'mu-hoang-hon': (2.12, 1, .5, .30, (236, 226, 208), (176, 160, 138)), 'kinh-vo-dich': (2.14, 1, .5, .30, (44, 56, 84), (26, 32, 50)), 'kinh-suong-nui': (1.92, 1, .5, .30, (62, 86, 110), (34, 48, 66)), 'kinh-canh-mai': (2.14, 1, .5, .22, (205, 100, 62), (122, 56, 32))}  # hai món World Tour. Bật bộ dự phòng thì thêm 'kinh-muc': (2.14, 1, .5, .30, (240, 236, 226), (92, 90, 88))
 # chỉnh riêng từng người: ha hạ kính (tính theo khoảng cách hai mắt), nho thu bề ngang, ra đẩy kính ra trước
 RIENG = {}
 CT = {5120: np.int8, 5121: np.uint8, 5123: np.uint16, 5126: np.float32}
