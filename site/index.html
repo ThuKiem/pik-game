@@ -2327,15 +2327,15 @@ onHook('hit',(A,kind)=>{
  const o=-A.s,ben=Math.sign(awayX(A))||Math.sign(bp.x)||1;
  doiCu(A,'ribbon',ben*W*RIB.x,o*K*(RIB.z+Math.random()*RIB.zr),Math.max(.8,B.shot.T*RIB.cham),RIB.w,RIB.clr,[1,RIB.tien,ben*RIB.ngang])});
 // Bốn chiêu của Serene, Ren, Marcus, Luiza (26/12/2026), chỉ có từ khi mở người đó (TRAIT_MO trong nhan-vat.mjs). Cách gắn như Ribbon Spin.
-// orchid (Serene): vô lê chặn êm sát lưới, nảy xong gần như đứng lại. wind (Ren): cú sắp chạm lưới được nâng qua, rơi trong sân (cứu cả bóng ra ngoài thì ăn điểm 62%, quá mạnh).
+// orchid (Serene): vô lê chặn êm sát lưới, nảy xong gần như đứng lại. wind (Ren): cú sắp chạm mép lưới (hụt không quá c.mep mét) được nâng qua, rơi sâu trong sân. Cứu mọi cú chạm lưới thì ăn điểm 62%, quá mạnh, dù bóng nâng qua có yếu đi.
 // titan (Marcus): cú giao hoặc Smash nện mạnh, nảy vọt cao. samba (Luiza): đỡ Drive, Smash rồi trả lại ngay một cú nhanh hơn vào chỗ trống.
-const CHM={orchid:{x:.33,z:.42,zr:.18,T:.86,w:-16,clr:.08,kick:[.70,.33,0]},wind:{sau:2.8,T:1.32,w:0,clr:.6},titan:{giao:.88,dap:.84,w:45,vot:[1.35,1.06,0]},samba:{x:.40,sau:.9,T:.74,w:55}};
+const CHM={orchid:{x:.33,z:.42,zr:.18,T:.86,w:-16,clr:.08,kick:[.70,.33,0]},wind:{mep:.35,sau:2.8,T:1.32,w:0,clr:.6},titan:{giao:.88,dap:.84,w:45,vot:[1.35,1.06,0]},samba:{x:.40,sau:.9,T:.74,w:55}};
 let bongTruocManh=false;
 onHook('hit',(A,kind,n)=>{
  const manh=bongTruocManh;bongTruocManh=bongManh();
  const sp=A.T&&A.T.sp,c=CHM[sp];if(!c||!A.spReady||drill||B.special)return;
  const bp=bouncePoint(),hong=!bp||!!callBounce(bp,A.idx,0,B.hits,false,A.serveX||0),o=-A.s,ben=Math.sign(awayX(A))||bp&&Math.sign(bp.x)||1;
- if(sp==='wind'){if((!bp||bp.z*A.s>=0)&&kind!=='serve'){B.miss=null;doiCu(A,sp,clamp(B.shot.tx,-W/2+.7,W/2-.7),o*(L/2-c.sau),c.T,c.w,c.clr,0)}return}
+ if(sp==='wind'){const t=Math.abs(B.p.z/B.v.z),thieu=NETH+BR-(B.p.y+B.v.y*t-G*t*t/2);if((!bp||bp.z*A.s>=0)&&kind!=='serve'&&thieu<=c.mep){B.miss=null;doiCu(A,sp,clamp(B.shot.tx,-W/2+.7,W/2-.7),o*(L/2-c.sau),c.T,c.w,c.clr,0)}return}
  if(hong)return;
  if(sp==='orchid'){if((n==='volley'||n==='bvolley')&&kind!=='lob'&&Math.abs(B.p.z)<K+2)doiCu(A,sp,ben*W*c.x,o*K*(c.z+Math.random()*c.zr),c.T,c.w,c.clr,[...c.kick])}
  else if(sp==='titan'){const x=-Math.sign(A.serveX||1);if(kind==='serve')doiCu(A,sp,x*(Math.random()<.5?.45:W/2-.45),o*(L/2-.55),B.shot.T*c.giao,c.w,.05,[1.08,1.05,0]);
