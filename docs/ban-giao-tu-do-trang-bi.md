@@ -102,7 +102,7 @@ Trước đây chỉ mua đứt 15 đến 30 Sao. Nay thuê 7 ngày, 30 ngày ho
 - Giá mới: `supabase/test/cua-hang.test.mjs` đạt trên Postgres 16 tại máy (thuê, gia hạn, mua đứt, khóa đường mua cũ, giữ đồ đã mua). `kiem-o-trang-bi.mjs` thêm thuê, mua đứt, mở lại game, hết hạn. `kiem-chi-so-tran.mjs` thêm trang bị thuê còn hạn và hết hạn.
 
 - 335 kiểm thử Node trong src/ đạt. `kiem-mang-do.mjs` 53 món × 9 nhân vật, `kiem-o-trang-bi.mjs` (bảy cỡ màn), `kiem-o-bong.mjs`, `kiem-chi-so-tran.mjs`, `kiem-phu-kien.mjs` đạt. `kiem-giao-dien.mjs` 151/151.
-- `kiem-khong-doi-tran.mjs` báo 27/36, giống hệt trước đợt này: từ PR #254 vợt và giày Cửa hàng có chỉ số nên hai trận không còn trùng tuyệt đối. Kịch bản đó cần viết lại.
+- `kiem-khong-doi-tran.mjs` báo 27/36, giống hệt trước đợt này: từ PR #254 vợt và giày Cửa hàng có chỉ số nên hai trận không còn trùng tuyệt đối. Kịch bản đó cần viết lại. **Đã sửa ở PR #329:** kịch bản so ở chế độ Đấu công bằng nên chỉ còn phần hình, đạt 37/37.
 - Chưa kiểm bằng tài khoản thật hay máy thật.
 
 ### Kiểm tra PR #254 (dữ liệu giả)

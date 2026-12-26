@@ -32,15 +32,15 @@ def khe(k):
 
 def the():
     # tâm mặt x, đỉnh đầu y, cỡ khung thẻ, cỡ khung hình đại diện, tính theo tranh cao 1200
-    T={'serene':(332,2,356,262),'ren':(323,2,370,270),'marcus':(340,2,392,286),'luiza':(332,2,392,296),'camille':(293,2,356,258),'camille-ck':(206,2,356,258)}
+    T={'serene':(332,2,356,262),'ren':(323,2,370,270),'marcus':(340,2,392,286),'luiza':(332,2,392,296),'camille':(303,2,356,258),'camille-ck':(206,2,356,258)}
     nen=(233,236,244)
     for k,(cx,y,c,v) in T.items():
         if k not in CHON:continue
         a=Image.open(f'{ra(k)}/full/{k}.webp').convert('RGBA');z=a.height/1200;cx,y,c,v=[round(q*z) for q in(cx,y,c,v)]
-        for ten,co,ra,ep in (('cards',c,320,.075),('av',v,192,.05)):
+        for ten,co,ca,ep in (('cards',c,320,.075),('av',v,192,.05)):
             k0=Image.new('RGBA',(co*2,co*2),nen+(255,));x0=cx-co//2;y0=y-int(co*ep)
             k1=Image.new('RGBA',a.size,nen+(255,));k1.alpha_composite(a)
-            im=Image.new('RGB',(co,co),nen);im.paste(k1.convert('RGB'),(-x0,-y0));im=im.resize((ra,ra),Image.LANCZOS)
+            im=Image.new('RGB',(co,co),nen);im.paste(k1.convert('RGB'),(-x0,-y0));im=im.resize((ca,ca),Image.LANCZOS)
             if ten=='cards':im.save(f'{ra(k)}/cards/{k}.jpg',quality=88,optimize=True)
             else:im.save(f'{ra(k)}/av/{k}.png',optimize=True)
 
