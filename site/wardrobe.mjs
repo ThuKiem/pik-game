@@ -1,11 +1,11 @@
 import {catalog, dailyIds, quote} from './shop-catalog.mjs';
 import {gearPrice} from './gia-trang-bi.mjs';
-import {seasonCatalog, seasonGifts} from './do-mua.mjs';
+import {seasonCatalog, seasonGifts, phuKienMua} from './do-mua.mjs';
 import {tourWear, laVoDich} from './do-tour.mjs';
 
 // Áo và vợt World Tour (do-tour.mjs) không nằm trong kho máy chủ: quyền dùng do phần thưởng World Tour giữ (tham số tour).
-// Đồ ngoại hình: danh mục, đồ theo mùa, vệt bóng và bóng tặng theo mùa. Thẻ Trang phục bày quần áo, giày, mũ, hiệu ứng; vợt và bóng bày ở thẻ Vật phẩm. Vớ, băng tay tặng theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
-const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => ['Vệt bóng', 'Bóng'].includes(i.group)), ...tourWear], gifts = new Set(seasonGifts.map(i => i.id));
+// Đồ ngoại hình: danh mục, đồ theo mùa, vệt bóng và bóng tặng theo mùa. Thẻ Trang phục bày quần áo, giày, mũ, hiệu ứng; vợt và bóng bày ở thẻ Vật phẩm. Vớ, băng tay, kính tặng hoặc bán theo mùa nằm ở Vật phẩm (index.html) như các vớ khác.
+const all = [...catalog, ...seasonCatalog, ...seasonGifts.filter(i => ['Vệt bóng', 'Bóng'].includes(i.group)), ...tourWear], gifts = new Set([...seasonGifts, ...phuKienMua].map(i => i.id));
 export const outfits = all.filter(item => item.group === 'Trang phục');
 // Ô trang bị của đồ ngoại hình. Mỗi ô một món; ID và giá vẫn lấy từ shop-catalog.mjs.
 const storedSlots = [

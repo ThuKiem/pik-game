@@ -16,6 +16,7 @@ export const seasons = [
   { id: 'halloween-2027', name: 'Halloween', from: gio('2027-10-15T00:00'), to: null, target: 5, gift: 'vo-phu-thuy' },
 ];
 const mon = (season, id, name, group, week, month) => ({ id, name, tab: 0, group, week, month, buy: month * 3, season });
+// Xếp như máy chủ trả về: giá mua đứt cao trước, cùng giá thì theo mã.
 export const seasonCatalog = [
   mon('giang-sinh-2026', 'bo-giang-sinh', 'Bộ Giáng Sinh', 'Trang phục', 525, 1500),
   mon('giang-sinh-2026', 'vot-keo-gay', 'Vợt Kẹo Gậy', 'Vợt', 375, 1050),
@@ -23,8 +24,14 @@ export const seasonCatalog = [
   mon('nam-moi-2027', 'vot-dem-nguoc', 'Vợt Đếm Ngược', 'Vợt', 375, 1050),
   mon('mua-dong-2027', 'bo-mua-dong', 'Bộ Sương Núi', 'Trang phục', 525, 1500),
   mon('mua-dong-2027', 'vot-suong-nui', 'Vợt Sương Núi', 'Vợt', 375, 1050),
+  mon('mua-dong-2027', 'giay-suong-nui', 'Giày Sương Núi', 'Giày', 300, 900),
+  mon('mua-dong-2027', 'mu-suong-nui', 'Băng đầu Sương Núi', 'Mũ', 180, 525),
+  mon('mua-dong-2027', 'bang-suong-nui', 'Băng tay Sương Núi', 'Băng tay', 150, 450),
+  mon('mua-dong-2027', 'kinh-suong-nui', 'Kính Sương Núi', 'Kính', 150, 450),
+  mon('mua-dong-2027', 'vo-suong-nui', 'Vớ Sương Núi', 'Vớ', 150, 450),
   mon('tet-2027', 'bo-tet', 'Bộ Cánh Mai', 'Trang phục', 525, 1500),
   mon('tet-2027', 'vot-li-xi', 'Vợt Lì Xì', 'Vợt', 375, 1050),
+  mon('tet-2027', 'mu-canh-mai', 'Mũ Cánh Mai', 'Mũ', 180, 525),
   mon('mua-xuan-2027', 'bo-mua-xuan', 'Bộ Cúc Dại', 'Trang phục', 525, 1500),
   mon('mua-xuan-2027', 'vot-canh-buom', 'Vợt Cánh Bướm', 'Vợt', 375, 1050),
   mon('mua-he-2027', 'bo-mua-he', 'Bộ Cá Đuối', 'Trang phục', 525, 1500),
@@ -44,6 +51,8 @@ export const seasonGifts = [
   { id: 'bang-tho-ngoc', name: 'Băng tay Thỏ Ngọc', group: 'Băng tay' },
   { id: 'vo-phu-thuy', name: 'Vớ Phù Thủy', group: 'Vớ' },
 ];
+// Băng tay, vớ, kính bán theo mùa: thuộc Vật phẩm như phụ kiện khác (ITEMS trong index.html), không phải đồ ngoại hình. Bộ đủ tám món: Trung duyệt 26/12/2026.
+export const phuKienMua = seasonCatalog.filter(i => ['Băng tay', 'Vớ', 'Kính'].includes(i.group));
 // Lịch đi kèm bản game, dùng khi chưa đăng nhập. Đăng nhập rồi thì theo khóa seasons của máy chủ.
 export const localSeasons = (now, list = seasons) => list.filter(s => now >= s.from && (s.to == null || now < s.to)).map(s => ({
   id: s.id, name: s.name, startsAt: s.from, endsAt: s.to, open: true, target: s.target, progress: 0, claimed: false,

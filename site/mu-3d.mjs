@@ -25,9 +25,9 @@ const BANG = {
   moon: { cz: .016, rt: .084, rs: .0875, rx: .0710, yt: .933, ys: .900, cao: .0180, luoi: 1, toc: [96, 62, 46] },
   lan: { cz: -.004, rt: .0775, rs: .0835, rx: .0760, yt: .944, ys: .908, cao: .0180, luoi: 1, toc: [44, 44, 46] },
   lyn: { cz: -.010, rt: .1115, rs: .079, rx: .081, yt: .960, ys: .908, cao: .0185 },
-  truu: { cz: -.036, rt: .0580, rs: .0650, rx: .0600, yt: .938, ys: .914, cao: .0135 },
+  truu: { cz: -.036, rt: .0580, rs: .0650, rx: .0600, yt: .944, ys: .916, cao: .0135 },
   kens: { cz: .003, rt: .080, rs: .078, rx: .0735, yt: .934, ys: .907, cao: .0160 },
-  minh: { cz: -.012, rt: .0620, rs: .0605, rx: .0580, yt: .936, ys: .910, cao: .0150, luoi: 1 },
+  minh: { cz: -.012, rt: .0620, rs: .0605, rx: .0580, yt: .945, ys: .914, cao: .0150, luoi: 1 },
   su: { cz: .010, rt: .104, rs: .106, rx: .098, yt: .946, ys: .910, cao: .0215 },
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), dam = (h, k) => '#' + rgb(h).map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');

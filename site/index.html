@@ -4758,6 +4758,10 @@ const ITEMS=[
  {id:'vo-hoa-cuc',t:'vo',name:'Vớ Hoa Cúc',st:{speed:1},how:'Quà mùa Xuân',col:'#dfe8d0',mua:1,ong:1},
  {id:'bang-tho-ngoc',t:'tay',name:'Băng tay Thỏ Ngọc',st:{vreflex:1},how:'Quà mùa Trung Thu',col:'#4c5b74',mua:1},
  {id:'vo-phu-thuy',t:'vo',name:'Vớ Phù Thủy',st:{speed:1},how:'Quà mùa Halloween',col:'#735160',mua:1,ong:1},
+ // Phụ kiện bán theo mùa (phuKienMua trong do-mua.mjs), đủ tám món một bộ.
+ {id:'bang-suong-nui',t:'tay',name:'Băng tay Sương Núi',st:{vreflex:1},how:'Bán mùa Đông',col:'#4a6480',mua:1},
+ {id:'vo-suong-nui',t:'vo',name:'Vớ Sương Núi',st:{speed:1},how:'Bán mùa Đông',col:'#b3c5d3',mua:1,ong:1},
+ {id:'kinh-suong-nui',t:'kinh',name:'Kính Sương Núi',st:{win:1},how:'Bán mùa Đông',col:'#3e566e',mua:1},
  // Phụ kiện World Tour: không bán, chỉ có khi đạt mốc trong World Tour. Chỉ băng tay, vớ, kính của bộ vô địch có chỉ số.
  ...tourGear,
  // Giữ mã mua cũ để người đã đổi Băng trán không mất quyền và chỉ số.
@@ -5011,7 +5015,7 @@ function lkOVatPham(){const e=S8.equip,toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg=''
  const boDo=ballStore?.outfits.find(i=>i.id===look.bo);
  const oMau=(ten,f,slot,mon,art)=>({ten,f,mon,art,chon:S8.tab==='mau'&&S8.oMau===slot,bam:()=>{S8.oMau=S8.locO=slot;S8.tab='mau';S8.msg='';S8.xem=null;$('lkGrid').scrollTop=0;renderLocker()}});
  const aoO=oMau('Trang phục','ao','bo',boDo?ballStore.itemName(boDo):'Bộ Basic',TD.oArt(boDo?.id||'bo-basic-'+pick.me,pick.me));
- const mu=quaTour.find(x=>x.id===look.mu),muB=!mu&&owned(e.mu)&&IT(e.mu),muO=oMau('Mũ','mu','mu',mu?.name||muB&&muB.name,mu?TD.oArt(mu.id):muB?TD.oArt(artMon(muB.id)):null);
+ const mu=quaTour.find(x=>x.id===look.mu)||ballStore?.monDeo(look.mu),muB=!mu&&owned(e.mu)&&IT(e.mu),muO=oMau('Mũ','mu','mu',mu?.name||muB&&muB.name,mu?TD.oArt(mu.id):muB?TD.oArt(artMon(muB.id)):null);
  const oGop=(ten,slot,id)=>{const t=LOOK8[slot],x=o(ten,id,t,t),i=dang.find(i=>i.id===(look[slot]||slot==='vet'&&look.bong));if(i){x.mon=ballStore.itemName(i);x.art=TD.oArt(i.id)}return x};
  // Kích đúp ô để tháo: món của Cửa hàng tháo ra thì món vốn có cùng ô hiện lại. Tháo được cả đồ mặc định (Trung 25/12): ô trống, nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc.
  if(boDo&&e.aoTrong?.[pick.me]){delete e.aoTrong[pick.me];saveEq()}
@@ -7860,7 +7864,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
  const pane=$('shopPreview'), masks=new Map();
  let wardrobe, shader, dresser, fx, worn={}, focusKit=null;
  const loadWardrobe=()=>wardrobe??=Promise.all([import('./wardrobe.mjs'),import('./shop-art.mjs')]).then(([{outfits,createWardrobe,wearables,slotOf},{paintArt,itemName}])=>({
-  gear:wearables.filter(i=>LOOK8[slotOf(i.id)]),paintArt,itemName,slotOf,
+  gear:wearables.filter(i=>LOOK8[slotOf(i.id)]),monDeo:id=>wearables.find(i=>i.id===id),paintArt,itemName,slotOf,
   outfits,...createWardrobe({
    uid:walUid,equipment:()=>S8.equip,save:saveEq,tour:()=>WTX.own===wtOwner()?WTX.co:null,
    read:async uid=>{
