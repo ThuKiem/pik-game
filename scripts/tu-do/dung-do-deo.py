@@ -7,6 +7,7 @@ import json, math, re, sys
 from pathlib import Path
 import cv2, numpy as np
 from PIL import Image
+import kinh_basic
 
 GOC = Path(__file__).resolve().parents[2]
 MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
@@ -160,8 +161,8 @@ def deo_tay(T, ten):
 
 
 def deo_kinh(T, ten):
-    x1, y1, x2, y2 = NGUOI[T.k]['mat']; giua, ti, _ = KINH[ten]; kc = math.hypot(x2 - x1, y2 - y1); rong = kc * ti; g = math.atan2(y2 - y1, x2 - x1)
-    t = doc(MAU / f'{ten}.png'); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); th, tw = t.shape[:2]; s = rong * S / tw
+    x1, y1, x2, y2 = NGUOI[T.k]['mat']; giua, ti, _ = KINH[ten]; q = kinh_basic.KIEU.get(T.k) if ten == 'kinh-basic' else None; giua, ti = (q['giua'], q['rong']) if q else (giua, ti); kc = math.hypot(x2 - x1, y2 - y1); rong = kc * ti; g = math.atan2(y2 - y1, x2 - x1)
+    t = doc(kinh_basic.anh(ten, T.k)); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); th, tw = t.shape[:2]; s = rong * S / tw
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + kc * .02; N = chan(rong * 1.3); x0, y0 = chan(cx - N / 2), chan(cy - N / 2)
     t = cv2.GaussianBlur(t, (0, 0), max(.01, .42 / s)) if s < .8 else t
     M = np.float32([[s * math.cos(g), -s * math.sin(g), 0], [s * math.sin(g), s * math.cos(g), 0]]); c = M[:, :2] @ np.array([tw / 2, th * giua]); M[:, 2] = [(cx - x0) * S - c[0], (cy - y0) * S - c[1]]
@@ -186,6 +187,7 @@ def kinh_tren_mu(T, ten):
     lan_ = (np.minimum(moi[..., 0], moi[..., 2]) - moi[..., 1]).clip(0, None); gan = cv2.dilate(hong, np.ones((9, 9))) > .05; moi = np.where(gan[..., None], np.dstack([moi[..., 0] - lan_, moi[..., 1], moi[..., 2] - lan_ * .92]), moi)
     vung = da_giac([(355, 135), (470, 128), (610, 122), (800, 112), (900, 170), (965, 265), (988, 330), (985, 392), (945, 392), (900, 330), (850, 322), (700, 300), (610, 262), (500, 300), (430, 318), (372, 308), (355, 230)], 5)
     ten_mau, tam, rong, dep, (net, than, sang) = KINH_MU.get(ten, KINH_MU['kinh-basic'])  # món mới chưa đo riêng: dùng số đo của Kính Basic
+    if kinh_basic.dung_goc(ten, 'lan'): q = kinh_basic.KIEU['lan']; net, than, sang = q['canh'], q['ngoai'], tuple(min(255, c + 46) for c in q['ngoai'])
     # càng kính bên phải, chạy theo thành mũ như kính cũ
     cang = np.array([(872, 196), (905, 222), (930, 262), (948, 310), (962, 388)], np.float32); t = np.linspace(0, 1, 40); q = np.linspace(0, 1, 5); xc, yc = (np.polyval(np.polyfit(q, cang[:, i], 3), t) for i in (0, 1)); d = np.stack([np.gradient(xc), np.gradient(yc)], 1); d /= np.linalg.norm(d, axis=1, keepdims=True); n = np.stack([-d[:, 1], d[:, 0]], 1)
     def dai(r0, r1, lech=0.): r = np.linspace(r0, r1, 40)[:, None]; c = np.stack([xc, yc], 1) + n * lech; return da_giac(np.concatenate([c + n * r, (c - n * r)[::-1]]))
@@ -194,7 +196,7 @@ def kinh_tren_mu(T, ten):
         nonlocal lop; m = m[..., None]; lop = lop * (1 - m) + np.dstack([np.broadcast_to(np.float32(mau), (H, W, 3)), np.ones((H, W))]) * m
     phu(dai(13, 10), net); phu(dai(9, 6.4), than); phu(dai(1.7, 1.1, 4), sang)
     # mặt kính: nghiêng theo mũ, bên trái xa hơn nên nhỏ hơn chút
-    k = doc(MAU / f'{ten}.png'); k = np.dstack([k[..., :3] * k[..., 3:] / 255, k[..., 3] / 255]); kh, kw = k.shape[:2]; cao = rong * kh / kw * dep; g = math.radians(-3.2); cx, cy = tam
+    k = doc(kinh_basic.anh(ten, T.k)); k = np.dstack([k[..., :3] * k[..., 3:] / 255, k[..., 3] / 255]); kh, kw = k.shape[:2]; cao = rong * kh / kw * dep; g = math.radians(-3.2); cx, cy = tam
     goc = np.float32([(-rong * .49, -cao * .455), (rong * .5, -cao * .5), (rong * .5, cao * .5), (-rong * .49, cao * .455)]) @ np.float32([[math.cos(g), math.sin(g)], [-math.sin(g), math.cos(g)]]) + (cx, cy)
     kinh = np.clip(cv2.warpPerspective(k, cv2.getPerspectiveTransform(np.float32([(0, 0), (kw, 0), (kw, kh), (0, kh)]), np.float32(goc)), (W, H), flags=cv2.INTER_AREA if rong < kw else cv2.INTER_CUBIC), 0, 255); kinh[..., 3] = np.clip(kinh[..., 3], 0, 1)
     lop = lop * (1 - kinh[..., 3:]) + kinh
