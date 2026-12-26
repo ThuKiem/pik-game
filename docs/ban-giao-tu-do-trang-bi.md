@@ -210,8 +210,11 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Món mới mùa Đông (mở bán 11/1/2027): Băng đầu 180/525/1575, Giày 300/900/2700, Băng tay, Vớ, Kính 150/450/1350. Tết (23/1/2027): Mũ Cánh Mai 180/525/1575. Chỉ số: mũ +1%, giày +2%, ba món kia +1%.
 - **Máy chủ:** `supabase/migrations/20261226080000_bo_suong_nui_du_mon.sql`, chỉ thêm sáu dòng bán. **Chưa chạy trên Supabase thật**, cần Trung đồng ý riêng. Chưa chạy thì người đăng nhập chưa thấy sáu món này, mọi thứ khác không đổi.
 - Băng đầu trên tranh: bảy người có mảnh đầu vẽ sẵn (`site/full/mu/<mã>-nui.webp`, dựng bằng `dung-bang-nui.py` từ `mau/mu/suong-nui/ra-*.png`), Lynh lẩn trong tóc, Camille là nơ cổ. Nền trắng `mau/bang-dau/a1*` không được đưa vào game.
-- Băng đầu trong trận: `bangDau` trong `site/mu-3d.mjs`, số đo từng người ở `BANG`. Lưỡi trai của Moon, Lan, Minh ép vào sau băng; phần đai mũ nằm ngoài băng tô thành tóc; Minh giữ chỏm thành khăn. Thêm băng khác: thêm tấm vải ở `VAI_BANG`, khóa `bang` ở `MU` và `DAT_BANG` trong `portrait-mu.mjs`.
-- Băng tay, vớ, kính, hình ô: `dung-do-suong-nui.py`, rồi `trai-vai.py`, `dung-do-deo.py`, `dung-kinh-mat.py`, `dung-kinh-mu.py`. Hình ô mũ lẻ: `node scripts/tu-do/dung-mu-basic.mjs mu-canh-mai`.
+- Băng đầu trong trận: `site/bang-3d.mjs` (làm lại 26/12/2026 theo yêu cầu của Trung, ưu tiên phần đầu). Dáng băng đo từ chính tóc từng người (`doTam`) nên ôm sát; số đo, lọn tóc phủ lên băng (`la`) ở `BANG`. Minh là khăn trùm kín đầu (`KHAN`), không còn dáng mũ lưỡi trai. Lưỡi trai của Moon, Lan thu gọn sau băng. Thêm băng khác: thêm tấm vải ở `VAI`, khóa `bang` ở `MU` và `DAT_BANG` trong `portrait-mu.mjs`.
+- Vải của bộ tự sáng một phần để nắng vàng trên sân không làm ngả xám rêu: `vaiMat` (băng), `SANG` trong `boc-da-3d.mjs` (vớ, băng tay), `TU_SANG` trong `neon-v2.mjs` (áo quần), `chatKinh` trong `index.html` (kính).
+- Kính trong trận: phần trước mặt vẽ như gần máy quay thêm một chút nên tóc mái không chọc qua tròng; càng dừng ở gốc tai. Áp dụng cho mọi món Kính.
+- Giày: mép cổ và lưỡi gà được tô cùng đôi giày khi đang mang vớ phủ ngoài (`tho` trong `footTexels`, cờ `c.mangVo`).
+- Băng tay, vớ, kính, hình ô: `dung-do-suong-nui.py`, rồi `trai-vai.py` (băng tay Sương Núi có tấm vải riêng, `trai-vai.py` bỏ qua), `dung-do-deo.py`, `dung-kinh-mat.py`, `dung-kinh-mu.py`. Hình ô mũ lẻ: `node scripts/tu-do/dung-mu-basic.mjs mu-canh-mai`.
 - Phụ kiện bán theo mùa (băng tay, vớ, kính) là `phuKienMua` trong `do-mua.mjs`, khai báo ở ITEMS như phụ kiện khác.
 - Giày màu trong trận: đã vá điểm lấm tấm trên giày Camille, Moon (`footTexels` trong `cosmetics-3d.mjs`), áp dụng cho mọi đôi.
 - Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.

@@ -29,7 +29,7 @@ async function docMep(key){
  return {mepAo:{value:t},mepGoc:{value:new T.Vector3(so[0],so[1],so[2])},mepCo:{value:new T.Vector3(so[3],so[4],so[5])},mepXa:{value:so[6]}};
 }
 // Vải trắng xanh của bộ tuyết: tự sáng một phần để nắng vàng không làm ngả xám rêu.
-const TU_SANG={'bo-mua-dong':.5};
+const TU_SANG={'bo-mua-dong':.38};
 const VIEN={'ao-vo-dich':'#f1ece2','ao-muc':'#3a3a3c'};
 for(const id of inTranh)styles.set(id,14);
 const tamVai=new Map();
