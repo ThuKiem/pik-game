@@ -234,8 +234,16 @@ function run(force){
 function work(canDl){
  BASE=new URL('./',D.baseURI||location.href).href;
  var ban,tep,ptr,list,idx,items=[],id='';
+ // Chỉ duyệt danh sách một lần. Cập nhật đúng sân và số byte của tệp vừa xong.
+ function xong(it){
+  if(it.ok)return;
+  it.ok=true;
+  if(it.nhom)it.nhom.co=--it.nhom.thieu===0;
+  if(!it.tuy){NT.xong++;NT.byte_xong+=it.b;NT.can_them-=it.b}
+  show();
+ }
  function prog(){var sn={};NT.xong=NT.tong=NT.byte_tong=NT.byte_xong=NT.can_them=0;items.forEach(function(it){
-  if(it.s){var x=sn[it.s]||(sn[it.s]={ten:it.s,byte:0,co:true,chon:!it.tuy});x.byte+=it.b;if(!it.ok)x.co=false}
+  if(it.s){var x=sn[it.s]||(sn[it.s]={ten:it.s,byte:0,co:true,chon:!it.tuy,thieu:0});it.nhom=x;x.byte+=it.b;if(!it.ok){x.co=false;x.thieu++}}
   if(it.tuy)return;NT.tong++;NT.byte_tong+=it.b;if(it.ok){NT.xong++;NT.byte_xong+=it.b}else NT.can_them+=it.b});
   NT.san=Object.keys(sn).map(function(k){return sn[k]});show()}
  // mất mạng (hoặc chưa lấy được danh sách): chỉ kiểm phiên bản đang dùng
@@ -290,7 +298,11 @@ function work(canDl){
   }).then(function(oldOk){
    NT.co_ban=!!oldOk&&!cur;
    var pend=items.filter(function(it){return!it.ok&&!it.tuy});
-   if(!pend.length&&cur)return finish();
+   if(!pend.length&&cur&&oldOk){
+    // Bản đủ và không đổi: không ghi lại con trỏ hay hỏi danh sách lần hai.
+    set('san-sang');
+    return don(ban,tep,id).then(null,function(){});
+   }
    // ghi bảng phiên bản trước khi chép/tải, để bước dọn của tab khác không xóa nội dung đang chuẩn bị
    return putJSON(ban,kBan(id),{id:id,tep:items.map(function(it){return[it.p,it.h,it.b]}),tuy:items.filter(function(it){return it.tuy}).map(function(it){return it.p}),t:Date.now()}).then(null,function(e){if(quota(e))throw err('loi','thieu-dung-luong');throw e})
    .then(function(){return copy(pend)}).then(function(){return download(items.filter(function(it){return!it.ok&&!it.tuy}))}).then(finish);
@@ -308,10 +320,10 @@ function work(canDl){
  // chép phần đã có: trang chính vừa tải, và các tệp đúng mã băm đang nằm trong pik-v2 (không tốn mạng)
  function copy(pend){
   return runtime().then(function(rt){return each(pend,function(it){
-   if(it.p==='./'&&idx)return storeBytes(tep,it,idx.buf,idx.headers).then(function(){it.ok=true;prog()});
+   if(it.p==='./'&&idx)return storeBytes(tep,it,idx.buf,idx.headers).then(function(){xong(it)});
    var r=rt[it.url];if(!r||!allowed(r.headers))return; // mục bị cấm lưu thì tải lại (và lại bị kiểm)
    return r.arrayBuffer().then(function(b){return hex(b).then(function(x){if(x!==it.h)return;
-    return storeBytes(tep,it,b,r.headers).then(function(){it.ok=true;prog()})})});
+    return storeBytes(tep,it,b,r.headers).then(function(){xong(it)})})});
   })});
  }
  function download(pend){
@@ -323,11 +335,11 @@ function work(canDl){
   .then(function(){return pool(pend,function(it){
    return free().then(function(on){if(!on)throw err('mat-mang');
     if(blocked())throw err('chua-du',blocked());
-    return fetch(it.url,{cache:'no-cache',headers:MANG})}).then(function(r){
+    return fetch(it.url,{cache:'no-cache',headers:MANG,priority:'low'})}).then(function(r){
     if(!r.ok){NT.loi++;return}
     return r.arrayBuffer().then(function(b){return hex(b).then(function(x){
      if(x!==it.h||!allowed(r.headers)){NT.loi++;return} // khác danh sách (máy chủ đang triển khai dở) hay bị cấm lưu: không lưu
-     return storeBytes(tep,it,b,r.headers).then(function(){it.ok=true;prog()});
+     return storeBytes(tep,it,b,r.headers).then(function(){xong(it)});
     })});
    },function(e){if(e&&e.nt)throw e;throw err('mat-mang')});
   },lanes(N.connection))});
