@@ -194,6 +194,8 @@ body #mp.sp-sub>.col:has(#mpTabs:not([hidden])){
 /* Bốn nút Sao, Tủ đồ, Cửa hàng, Cài đặt cách đều nhau (Trung 26/12/2026): --khe là khe giữa hai khung vẽ, đo ngang giữa nút.
    Ba khung nghiêng vẽ kín ô bấm nên khe = gap; khung Cài đặt vẽ lùi 6px trong ô bấm nên kéo nút lại đúng 6px. Khung nghiêng thò sang phải nửa chiều cao × tan 17° (4–6px), --khe phải lớn hơn mức đó. */
 body #home.sp-home .sp-top-r{--khe:8px;gap:var(--khe)}
+/* Bỏ lớp làm mờ nền của bốn ô bấm: ô bấm rộng hơn khung vẽ nên lớp mờ của Cài đặt xóa mất góc trên bên phải của khung Cửa hàng. */
 body #home.sp-home #hSet.sp-set{margin-left:-6px}
+body #home.sp-home .sp-top-r>#hStar.sp-star,body #home.sp-home .sp-top-r>#hWal.sp-wardrobe,body #home.sp-home .sp-top-r>#hShop.sp-shop,body #home.sp-home .sp-top-r>#hSet.sp-set{-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (orientation:portrait) and (max-width:374px){body #home.sp-home .sp-top-r{--khe:7px}}
 @media (orientation:portrait) and (min-width:600px){body #home.sp-home .sp-top-r{--khe:10px}}
