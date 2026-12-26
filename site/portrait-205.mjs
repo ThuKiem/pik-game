@@ -1,9 +1,10 @@
 import {tintPixels} from './outfit.mjs';
 import {wholeShirt,kitFabric} from './portrait-kit.mjs';
-import {paintPaddle,gearPaddles} from './portrait-paddle.mjs';
+import {paintPaddle,gearPaddles,matVe} from './portrait-paddle.mjs';
 import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {deo} from './portrait-deo.mjs';
 import {coMu,maMu,anhMu,thuMuc,veMu,veKinhMu} from './portrait-mu.mjs';
+import {coVe,anhVe,dungVe} from './portrait-ve.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {seasonCatalog,seasonGifts} from './do-mua.mjs';
 import {tourWear} from './do-tour.mjs';
@@ -75,12 +76,12 @@ export async function portrait(canvas,key,items={},base={}){
  pending.set(canvas,signature);
  const giay=Object.hasOwn(mauGiay,items.giay||'')&&items.giay;
  const noi=thuMuc(key),mang=deo[key],co=id=>Object.hasOwn(mang,id||''),qua=items.vet||items.bong,coTranh=Object.hasOwn(bongRieng,qua||'');
- const maMuNay=maMu(items.mu,key),mu=coMu(maMuNay)&&maMuNay,anhMuCho=mu?anhMu(mu,key).map(image):[];
- const [art,mask,phanGiay,pad,bag,fx,pose,doDeo,anhBong,anhBo,muGoc,muMat,muHinh]=await Promise.all([image(noi+key+'.webp'),image(noi+key+'-m.png'),giay&&image(noi+key+'-g.png'),
-  items.vot&&image(Object.hasOwn(gearPaddles,items.vot)?'items/'+items.vot+'.webp':'shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
+ const maMuNay=maMu(items.mu,key),mu=coMu(maMuNay)&&maMuNay,ve=id=>coVe(id,key),anhMuCho=mu&&!ve(mu)?anhMu(mu,key).map(image):[];
+ const [art,mask,phanGiay,pad,bag,fx,pose,doDeo,anhBong,anhBo,toVe,muGoc,muMat,muHinh]=await Promise.all([image(noi+key+'.webp'),image(noi+key+'-m.png'),giay&&image(noi+key+'-g.png'),
+  items.vot&&image(Object.hasOwn(gearPaddles,items.vot)?'items/'+(matVe.has(items.vot)?'mat/':'')+items.vot+'.webp':'shop/mon-1.webp'),items.tui&&image('shop/mon-3.webp'),
   (qua&&!coTranh||items.cham)&&image('shop/mon-4.webp'),
   (items.mung||items.sticker||items.intro||items.giao)&&image('shop/mon-5.webp'),
-  [items.tay,items.vo,items.kinh,qua].some(co)&&image(noi+'deo/'+key+'.webp'),coTranh&&!co(qua)&&image('items/o/'+qua+'.webp'),boVe.includes(items.bo)&&image(noi+'bo/'+key+'-'+items.bo+'.webp'),...anhMuCho]);
+  [items.tay,items.vo,items.kinh,qua].some(co)&&image(noi+'deo/'+key+'.webp'),coTranh&&!co(qua)&&image('items/o/'+qua+'.webp'),boVe.includes(items.bo)&&!ve(items.bo)&&image(noi+'bo/'+key+'-'+items.bo+'.webp'),[items.bo,items.giay,items.vo,items.tay,items.kinh,mu].some(ve)&&image(noi+anhVe(key)),...anhMuCho]);
  if(pending.get(canvas)!==signature||!art)return;
  const w=art.naturalWidth,h=canvas.height=art.naturalHeight;canvas.width=Math.round(w*2*truc[key]);
  const c=canvas.getContext('2d',{willReadFrequently:true});
@@ -93,20 +94,26 @@ export async function portrait(canvas,key,items={},base={}){
   tintPixels(pixels.data,m,palette);
   c.putImageData(pixels,0,0);
  }else c.drawImage(art,0,0);
+ // Món có tranh vẽ riêng cho từng người: thế thẳng vào đúng chỗ (portrait-ve.mjs). Vớ trước, giày sau.
+ dungVe(c,key,items.bo,toVe);
  if(anhBo){c.globalCompositeOperation='source-atop';c.drawImage(anhBo,0,0);c.globalCompositeOperation='source-over'}
  if(phanGiay){
   const o=document.createElement('canvas');o.width=phanGiay.naturalWidth;o.height=phanGiay.naturalHeight;
   const g=o.getContext('2d',{willReadFrequently:true});g.drawImage(phanGiay,0,0);
   const pixels=c.getImageData(0,0,w,h);paintShoe(pixels.data,w,g.getImageData(0,0,o.width,o.height),key,giay);c.putImageData(pixels,0,0);
  }
+ dungVe(c,key,items.vo,toVe);dungVe(c,key,items.giay,toVe);
+ if(mu)dungVe(c,key,mu,toVe,items.bo);
  const vaiMu=muGoc&&muMat&&veMu(c,key,mu,muGoc,muMat,muHinh);
  const n=Object.hasOwn(gearPaddles,items.vot||'')?items.vot:paddles.indexOf(items.vot);
  if(pad&&n!==-1)paintPaddle(c,key,pad,n,w);
  // Băng tay, vớ, kính: mảnh dựng sẵn cho đúng dáng từng người (scripts/tu-do/dung-do-deo.py).
  const dan=id=>{if(doDeo)for(const [x,y,mw,mh,dx,dy] of mang[id]||[])c.drawImage(doDeo,x,y,mw,mh,dx,dy,mw,mh)};
  // Lan gài kính trên mũ: mảnh kính của Lan thay cặp có sẵn trên mũ, mắt để trống.
- for(const id of [items.vo,items.kinh])if(co('xoa-'+id)){c.globalCompositeOperation='destination-out';dan('xoa-'+id);c.globalCompositeOperation='source-over'}
- for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id)){if(vaiMu&&doDeo&&id===items.kinh&&co('vai-'+id))veKinhMu(c,key,mu,[doDeo,...mang[id][0]],[doDeo,...mang['vai-'+id][0]],muHinh,vaiMu);else dan(id)}
+ const muVe=mu&&ve(mu); // mũ vẽ riêng của Lan đã kín chỗ kính cũ: chỉ đặt thêm cặp kính (rieng-)
+ for(const id of [items.vo,items.kinh])if(co('xoa-'+id)&&!(id===items.kinh&&muVe)){c.globalCompositeOperation='destination-out';dan('xoa-'+id);c.globalCompositeOperation='source-over'}
+ for(const id of [items.vo,items.tay,items.kinh,qua])if(co(id)){if(vaiMu&&doDeo&&id===items.kinh&&co('vai-'+id))veKinhMu(c,key,mu,[doDeo,...mang[id][0]],[doDeo,...mang['vai-'+id][0]],muHinh,vaiMu);else if(!ve(id)||key==='lan'&&!ve(mu))dan(key==='lan'&&mu&&ve(mu)&&co('rieng-'+id)?'rieng-'+id:id)}
+ for(const id of [items.tay,items.kinh])if(key!=='lan'||id!==items.kinh||mu&&ve(mu))dungVe(c,key,id,toVe);
  if(anhBong){
   const [bx,by,r]=bongRieng[qua],R=w*.056,k=R/r,x=anchors[key][0]*w/250,y=(datBong[key]||.985)*h-R;
   c.globalCompositeOperation='destination-over';c.drawImage(anhBong,x-bx*k,y-by*k,anhBong.naturalWidth*k,anhBong.naturalHeight*k);
@@ -129,7 +136,7 @@ export async function portrait(canvas,key,items={},base={}){
   for(let i=0;i<6;i++)if(q)line(q[0]+i*q[2],q[1]+i*q[3],q[0]+i*q[2]+q[4],q[1]+i*q[3]+q[5],colors[i%colors.length],q[6]);
   else line(lx-17+i*3,ly+20-i*1.5,lx-23+i*3,ly+16-i*1.5,colors[i%colors.length],2.7);
  }
- if(co(items.tay));
+ if(co(items.tay)||ve(items.tay));
  else if(items.tay&&rieng[key]?.tay){const [a,b]=rieng[key].tay;line(...a,'#ff7064',11);line(...b,'#25c9b4',9)}
  else if(items.tay){line(lx-8,ly-2,lx+9,ly+2,'#ff7064',9);line(rx-10,ry+1,rx+9,ry-1,'#25c9b4',9)}
  if(items.tui){

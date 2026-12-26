@@ -18,7 +18,7 @@ const wtr = { v: 1, season: 'mua-1', owned: Object.fromEntries(quaTour.map(x => 
 const hinh = b => b.map(x => { const e = [...x.querySelectorAll('*')].find(y => /items\/o\//.test(getComputedStyle(y).backgroundImage)); return [x.dataset.id, e ? getComputedStyle(e).backgroundImage.match(/items\/o\/([\w-]+)\.webp/)[1] : '']; });
 for (const me of NGUOI) {
   const nu = ['moon', 'lyn', 'ian', 'lan'].includes(me);
-  const dung = l => l.length && l.every(([id, h]) => h === id + (nu ? '-nu' : ''));
+  const dung = l => l.length && l.every(([id, h]) => h === id + (id === 'bo-tet' ? '-' + me : nu ? '-nu' : '')); // Bộ Cánh Mai: mỗi người một áo
   const srv = fakeServer({ now: () => T }), uid = 'hinh-' + me; for (const id of CO) srv.give(uid, id);
   const hong = [], { page, context, errs } = await openGame(env, srv, { uid, size: [1366, 900], init: gio, prefs: { me }, seed: { ['pik_wtr_v1:u:' + uid]: wtr } });
   page.on('response', r => r.status() >= 400 && hong.push(r.url()));

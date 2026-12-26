@@ -30,7 +30,7 @@ test('MO-1 chưa mở ai: danh sách, chỉ số, chiêu của bốn người y 
   assert.deepEqual(BON.map(k => TRAIT[k].sp), ['flash', 'softreset', 'thunder', 'speedup']); assert.deepEqual(BON.map(k => [TRAIT[k].reach, TRAIT[k].speed, TRAIT[k].power]), [[1.06, 1.08, 1.02], [1.13, 1.13, 1.04], [1.17, 1.04, 1.15], [1.11, 1.16, 1.08]]);
 });
 test('MO-2 bốn người có đủ đồ như Camille: tranh mặc từng món, đồ 3D, hình ô, ảnh cầm cúp', () => {
-  const bo = fs.readdirSync('site/full/bo').filter(f => f.startsWith('camille-')).map(f => f.slice(8)); assert.ok(bo.length >= 28);
+  const bo = fs.readdirSync('site/full/bo').filter(f => f.startsWith('camille-')).map(f => f.slice(8)); assert.ok(bo.length >= 27); // Bộ Cánh Mai của Camille nằm ở full/ve
   const bang = { 'portrait-paddle': 3, 'portrait-shoe': 1, 'portrait-205': 1, 'neon-v2': 1, 'boc-da-3d': 1, 'cosmetics-3d': 1 }, html = doc('index.html'), css = doc('sport-man-con.css'), cssB = doc('sport-b.css');
   for (const k of BON) {
     for (const b of bo) co(`an/full/bo/${k}-${b}`);

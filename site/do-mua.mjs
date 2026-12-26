@@ -30,8 +30,12 @@ export const seasonCatalog = [
   mon('mua-dong-2027', 'kinh-suong-nui', 'Kính Sương Núi', 'Kính', 150, 450),
   mon('mua-dong-2027', 'vo-suong-nui', 'Vớ Sương Núi', 'Vớ', 150, 450),
   mon('tet-2027', 'bo-tet', 'Bộ Cánh Mai', 'Trang phục', 525, 1500),
-  mon('tet-2027', 'vot-li-xi', 'Vợt Lì Xì', 'Vợt', 375, 1050),
+  mon('tet-2027', 'vot-li-xi', 'Vợt Cánh Mai', 'Vợt', 375, 1050), // tên cũ: Vợt Lì Xì, đổi 26/12/2026; mã giữ nguyên
+  mon('tet-2027', 'giay-canh-mai', 'Giày Cánh Mai', 'Giày', 300, 900),
   mon('tet-2027', 'mu-canh-mai', 'Mũ Cánh Mai', 'Mũ', 180, 525),
+  mon('tet-2027', 'bang-canh-mai', 'Băng tay Cánh Mai', 'Băng tay', 150, 450),
+  mon('tet-2027', 'kinh-canh-mai', 'Kính Cánh Mai', 'Kính', 150, 450),
+  mon('tet-2027', 'vo-canh-mai', 'Vớ Cánh Mai', 'Vớ', 150, 450),
   mon('mua-xuan-2027', 'bo-mua-xuan', 'Bộ Cúc Dại', 'Trang phục', 525, 1500),
   mon('mua-xuan-2027', 'vot-canh-buom', 'Vợt Cánh Bướm', 'Vợt', 375, 1050),
   mon('mua-he-2027', 'bo-mua-he', 'Bộ Cá Đuối', 'Trang phục', 525, 1500),

@@ -35,19 +35,22 @@ const phong={camille:.312}; // mặt vợt vuông vai hơn ô tranh món: phóng
 const edges=['#4a75a6','#dba83f','#2f8a5f','#c3cbd6','#5ec8f0','#6a62bd','#f3dfb0','#f4f4f8','#3a3d46','#4a4443','#dca544','#dca840'];
 // Vợt vốn có trong Vật phẩm, vợt theo mùa và World Tour (dung-do-mua.py, do_tour.py), và Vợt Lá dừa (mặt vợt trong mon-1.webp khác tông với hình món): hình riêng items/<mã>.webp (scripts/tu-do/dung-hinh-trang-bi.py), kèm màu viền.
 // Khung cắt đưa mặt vợt về đúng chỗ và cỡ của một ô trong mon-1.webp.
-export const gearPaddles={'vot-go':'#8c5a34','vot-song':'#dcebf5','vot-carbon':'#3a3d46','vot-huong':'#8edcb4','vot-sam':'#5b3796','vot-nham':'#dff3ee','vot-vang':'#e2ac35','vot-la-dua':'#3f9a68','vot-keo-gay':'#c8303a','vot-dem-nguoc':'#d9b263','vot-suong-nui':'#6f8ba3','vot-li-xi':'#efe3cf','vot-canh-buom':'#9aac84','vot-dua-hau':'#3d5f45','vot-den-ong-sao':'#988f8b','vot-bi-ngo':'#3a3b40','vot-binh-minh-ho-tay':'#8aa68a','vot-su-tu-bien':'#b3bcc0','vot-anh-kim-paris':'#a08d84','vot-world-tour':'#8ba3bf','vot-bon-mua':'#dcb387','vot-ban-do-sao':'#8d7fa0','vot-legend':'#c39d54','vot-phuong-hoang':'#8f353c','vot-thu-khoa':'#6c8299','vot-ba-muoi-ngay':'#8c5d3f','vot-trang-luoi':'#9aa3a8','vot-vo-dich':'#e9e2d4','vot-muc':'#3a3a3c'};
+export const gearPaddles={'vot-go':'#8c5a34','vot-song':'#dcebf5','vot-carbon':'#3a3d46','vot-huong':'#8edcb4','vot-sam':'#5b3796','vot-nham':'#dff3ee','vot-vang':'#e2ac35','vot-la-dua':'#3f9a68','vot-keo-gay':'#c8303a','vot-dem-nguoc':'#d9b263','vot-suong-nui':'#6f8ba3','vot-li-xi':'#cf6d49','vot-canh-buom':'#9aac84','vot-dua-hau':'#3d5f45','vot-den-ong-sao':'#988f8b','vot-bi-ngo':'#3a3b40','vot-binh-minh-ho-tay':'#8aa68a','vot-su-tu-bien':'#b3bcc0','vot-anh-kim-paris':'#a08d84','vot-world-tour':'#8ba3bf','vot-bon-mua':'#dcb387','vot-ban-do-sao':'#8d7fa0','vot-legend':'#c39d54','vot-phuong-hoang':'#8f353c','vot-thu-khoa':'#6c8299','vot-ba-muoi-ngay':'#8c5d3f','vot-trang-luoi':'#9aa3a8','vot-vo-dich':'#e9e2d4','vot-muc':'#3a3a3c'};
+// Vợt có mặt vẽ riêng, đã trải theo hệ chung (scripts/tu-do/dung-mat-vot-mai.py): 512 điểm ảnh, 1.08 điểm mỗi đơn vị.
+export const matVe=new Set(['vot-li-xi']);
 const gearCut=[73,6,300,300];
 const turn=-17*Math.PI/180; // tranh món dựng 118°, vợt trong tay 135°; giữ họa tiết đứng
 const at=(list,angle)=>{const n=list.length,t=((angle/(2*Math.PI))%1+1)%1*n,i=Math.floor(t)%n;return list[i]+(list[(i+1)%n]-list[i])*(t-Math.floor(t))};
 
 const ve=new Set(['minh','lan']);
 export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
+ const net=matVe.has(n);
  const own=typeof n==='string'&&gearPaddles[n],[a,b,e,d,f,g,dark,mid]=fit[key],det=a*f-b*d,h=c.canvas.height;
  const cx=(-e*f+b*g)/det,cy=(-a*g+d*e)/det,r=250/Math.sqrt(det);
  const x0=Math.max(0,Math.floor(cx-r)),y0=Math.max(0,Math.floor(cy-r)),W=Math.min(w,Math.ceil(cx+r))-x0,H=Math.min(h,Math.ceil(cy+r))-y0;
- const src=document.createElement('canvas');src.width=src.height=256;
- const s=src.getContext('2d',{willReadFrequently:true});s.drawImage(sheet,...(own?gearCut:[n%4*256,Math.floor(n/4)*256,256,256]),0,0,256,256);
- const tex=s.getImageData(0,0,256,256).data,out=c.getImageData(x0,y0,W,H),q=out.data;
+ const src=document.createElement('canvas');src.width=src.height=net?512:256;
+ const s=src.getContext('2d',{willReadFrequently:true});if(net)s.drawImage(sheet,0,0);else s.drawImage(sheet,...(own?gearCut:[n%4*256,Math.floor(n/4)*256,256,256]),0,0,256,256);
+ const tex=s.getImageData(0,0,src.width,src.width).data,out=c.getImageData(x0,y0,W,H),q=out.data;
  const edge=(own||edges[n]).slice(1).match(/../g).map(v=>parseInt(v,16)),soft=Math.sqrt(det)*.8;
  // Khung vợt của Minh, Lan trong tranh gốc tối và nhiều hạt: tô màu sáng theo độ sáng từng điểm thì viền rách. Hai người này kẻ viền theo hình: nét ngoài theo mép vợt, bóng khung lấy trung bình quanh điểm.
  const goc=ve.has(key)&&new Uint8ClampedArray(q),lay=(x,y)=>x<0||y<0||x>=W||y>=H?-1:(y*W+x)*4;
@@ -70,10 +73,10 @@ export function paintPaddle(c,key,sheet,n,w=c.canvas.width){
   // Thu tranh món theo một tỉ lệ để nét thẳng vẫn thẳng, chỉ ép nhẹ sát mép cho không lấy nhầm viền.
   const t=angle+turn,edge0=at(print,t)-3,knee=edge0*.93,rest=edge0-knee;let m=R*(phong[key]||.365);
   if(m>knee)m=knee+rest*(1-Math.exp((knee-m)/rest));
-  const px=140+m*Math.cos(t)-.5,py=90+m*Math.sin(t)-.5;
-  const ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,j=(iy*256+ix)*4;
+  const L=src.width,px=net?256+u*1.08-.5:140+m*Math.cos(t)-.5,py=net?256+v*1.08-.5:90+m*Math.sin(t)-.5;
+  const ix=Math.floor(px),iy=Math.floor(py),fx=px-ix,fy=py-iy,j=(iy*L+ix)*4,D=L*4;
   for(let z=0;z<3;z++){
-   const pic=(tex[j+z]*(1-fx)+tex[j+4+z]*fx)*(1-fy)+(tex[j+1024+z]*(1-fx)+tex[j+1028+z]*fx)*fy;
+   const pic=(tex[j+z]*(1-fx)+tex[j+4+z]*fx)*(1-fy)+(tex[j+D+z]*(1-fx)+tex[j+D+4+z]*fx)*fy;
    const ink=18+(edge[z]-18)*Math.min(1,k),frame=ink+(255-ink)*Math.max(0,k-1)*.8;
    q[i+z]=pic*cover+frame*(1-cover);
   }

@@ -60,9 +60,9 @@ test('Bỏ phản hồi cũ sau khi mở cửa hàng, khi mất mạng dùng đ�
 });
 
 const all=wearables.map(({id})=>({id,permanent:true}));
-test('Mỗi món trong 81 món (30 thường, 19 bán theo mùa, 3 vệt bóng và 1 bóng tặng, 23 World Tour, 5 vợt đặc biệt) có đúng một ô, ô lạ bị từ chối',async()=>{
+test('Mỗi món trong 82 món (30 thường, 20 bán theo mùa, 3 vệt bóng và 1 bóng tặng, 23 World Tour, 5 vợt đặc biệt) có đúng một ô, ô lạ bị từ chối',async()=>{
  const {w,state}=fixture();state.rows=all;await w.refresh();
- assert.equal(wearables.length,81);
+ assert.equal(wearables.length,82);
  for(const {id} of wearables)assert.equal(w.put('moon',slotOf(id),id),!['dau','mat'].includes(slotOf(id)),id);
  // bóng vô địch và vệt bóng dùng chung ô Bóng trong khung: mặc bóng sau cùng thì vệt bóng được tháo, chọn lại vệt bóng thì bóng được tháo
  assert.equal(Object.keys(w.active('moon')).length,SLOTS.length-1);assert.equal(w.active('moon').vet,undefined);assert.equal(w.active('moon').bong,'bong-vo-dich');

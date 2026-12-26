@@ -1,4 +1,6 @@
 // Đồ theo mùa: danh sách món, giá, hình, chỉ số và luồng nhận quà của máy khách. Phần SQL ở supabase/test/ban-theo-mua.test.mjs.
+import { coVe, anhVe } from '../site/portrait-ve.mjs';
+import { hinhMon, moiNguoi } from '../site/shop-art.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -22,7 +24,7 @@ test('Món theo mùa không trùng mã cũ, không vào ưu đãi ngày, giá ca
     assert.equal(quote(i, 'week', seasons[0].from, [], {}).cost, i.week);
   }
 });
-const THEM = { 'mua-dong-2027': ['Giày', 'Mũ', 'Băng tay', 'Kính', 'Vớ'], 'tet-2027': ['Mũ'] }; // bộ đủ món làm dần: Sương Núi đủ tám món (kể cả vệt tặng), Cánh Mai mới thêm mũ
+const THEM = { 'mua-dong-2027': ['Giày', 'Mũ', 'Băng tay', 'Kính', 'Vớ'], 'tet-2027': ['Giày', 'Mũ', 'Băng tay', 'Kính', 'Vớ'] }; // hai bộ đủ tám món (kể cả vệt tặng): Sương Núi, Cánh Mai
 test('Mỗi mùa có một bộ, một vợt, một quà và phụ kiện cùng bộ nếu có; mở đúng ngày giờ Việt Nam, không có ngày đóng', () => {
   for (const s of seasons) {
     assert.deepEqual(seasonCatalog.filter(i => i.season === s.id).map(i => i.group), ['Trang phục', 'Vợt', ...THEM[s.id] || []]); assert.ok(seasonGifts.some(g => g.id === s.gift));
@@ -39,7 +41,7 @@ test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa ti
   for (const i of [...seasonCatalog, ...seasonGifts]) assert.ok(co('items/o/' + i.id + '.webp'), i.id);
   const neon = doc('neon-v2.mjs'), vot = doc('cosmetics-3d.mjs'), fx = doc('cosmetics-fx.mjs'), tranh = doc('portrait-205.mjs');
   for (const { id } of seasonCatalog) {
-    if (slotOf(id) === 'bo') { for (const k of KEYS) assert.ok(co(`full/bo/${k}-${id}.webp`), k + id); assert.ok(neon.includes(`'${id}'`) && tranh.includes(`'${id}'`), id); }
+    if (slotOf(id) === 'bo') { for (const k of KEYS) assert.ok(coVe(id, k) ? co(`full/${anhVe(k)}`) : co(`full/bo/${k}-${id}.webp`), k + id); assert.ok(neon.includes(`'${id}'`) && tranh.includes(`'${id}'`), id); }
     else if (slotOf(id) === 'giay') { assert.ok(vot.includes(`'${id}': {`) && doc('portrait-shoe.mjs').includes(`'${id}':{`), id); assert.equal(Object.values(lookStats[id]).reduce((a, b) => a + b, 0), 2, id); }
     else if (slotOf(id) === 'mu') { assert.ok(co('items/mu/' + id + '.webp') && doc('portrait-mu.mjs').includes(`'${id}': {`), id); assert.deepEqual(Object.values(lookStats[id]), [1], id); }
     else if (phuKienMua.some(i => i.id === id)) assert.equal(slotOf(id), null, id);
@@ -50,7 +52,8 @@ test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa ti
   for (const g of seasonGifts.filter(g => g.group === 'Bóng')) { assert.ok(fx.includes(`'${g.id}'`) && tranh.includes(`'${g.id}':[`), g.id); assert.equal(slotOf(g.id), 'bong'); }
   const deo = doc('portrait-deo.mjs');
   for (const g of [...seasonGifts, ...phuKienMua].filter(g => ['Vớ', 'Băng tay', 'Kính'].includes(g.group))) { // nằm ở Vật phẩm, 1 điểm chỉ số, không có giá, đeo được trên cả chín người
-    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, { 'Vớ': /t:'vo'.*speed:1/, 'Băng tay': /t:'tay'.*vreflex:1/, 'Kính': /t:'kinh'.*win:1/ }[g.group], g.id); assert.doesNotMatch(m, /price:/); assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 5, g.id); // thêm Mr.Pick và bốn người ẩn vẽ sẵn đồ
+    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, { 'Vớ': /t:'vo'.*speed:1/, 'Băng tay': /t:'tay'.*vreflex:1/, 'Kính': /t:'kinh'.*win:1/ }[g.group], g.id); assert.doesNotMatch(m, /price:/); if (g.id.endsWith('canh-mai')) for (const k of KEYS) assert.ok(coVe(g.id, k) || deo.match(new RegExp(`^ ${k}: .*"${g.id}":`, 'm')), g.id + k); // Cánh Mai có tranh vẽ riêng cho từng người
+    else assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 5, g.id); // thêm Mr.Pick và bốn người ẩn vẽ sẵn đồ
    
     if (g.group !== 'Kính') assert.ok(co(`items/deo/${g.id}.webp`), g.id); // tấm vải trong trận
     if (g.group === 'Vớ' && seasonGifts.includes(g)) assert.ok(m.includes('ong:1') && co(`items/${g.id}.webp`), g.id);
@@ -70,4 +73,11 @@ test('Nhận quà: máy chủ quyết định, chưa đủ thì báo số trận
 test('Máy chủ chưa có bán theo mùa: danh sách mùa rỗng', async () => {
   const shop = createShopClient({ getUid: () => 'a', nowFn: () => seasons[0].from, rpc: async () => ({ now: seasons[0].from, catalog, inventory: [], inv_rev: 1, wallet: { stars: 0, rev: 1 } }) });
   await shop.loadState(); assert.deepEqual(shop.state.seasons, []);
+});
+test('Bộ Cánh Mai: mỗi người một áo, một mũ riêng; có vải trong trận, hình trong ô, mặt nạ xoá khớp tờ gộp', () => {
+  const neon = doc('neon-v2.mjs'); assert.ok(moiNguoi.has('bo-tet') && moiNguoi.has('mu-canh-mai') && co('items/mat/vot-li-xi.webp'));
+  for (const k of KEYS) { assert.ok(co(`neon/vai-bo-tet-${k}.webp`) && neon.includes(`'${k}'`), k); for (const id of moiNguoi) { assert.equal(hinhMon(id, k), `items/o/${id}-${k}.webp`); assert.ok(co(hinhMon(id, k)), id + k); } }
+  for (const k of KEYS.filter(k => coVe('bo-tet', k))) for (const id of ['giay-canh-mai', 'vo-canh-mai', 'bang-canh-mai', 'kinh-canh-mai']) assert.ok(coVe(id, k) || k === 'camille', id + k);
+  assert.equal(coVe('mu-canh-mai', 'ian'), false); // băng đô của Lynh lẩn trong tóc, dùng cách vẽ chung
+  assert.equal(coVe('bo-tet', 'mrpick'), false); assert.equal(coVe(undefined, 'moon'), false);
 });

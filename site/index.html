@@ -1039,7 +1039,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.332</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.330</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -4805,6 +4805,9 @@ const ITEMS=[
  {id:'bang-suong-nui',t:'tay',name:'Băng tay Sương Núi',st:{vreflex:1},how:'Bán mùa Đông',col:'#4a6480',mua:1},
  {id:'vo-suong-nui',t:'vo',name:'Vớ Sương Núi',st:{speed:1},how:'Bán mùa Đông',col:'#b3c5d3',mua:1},
  {id:'kinh-suong-nui',t:'kinh',name:'Kính Sương Núi',st:{win:1},how:'Bán mùa Đông',col:'#3e566e',mua:1},
+ {id:'bang-canh-mai',t:'tay',name:'Băng tay Cánh Mai',st:{vreflex:1},how:'Bán mùa Tết',col:'#c4623f',mua:1},
+ {id:'vo-canh-mai',t:'vo',name:'Vớ Cánh Mai',st:{speed:1},how:'Bán mùa Tết',col:'#f3e0bb',mua:1},
+ {id:'kinh-canh-mai',t:'kinh',name:'Kính Cánh Mai',st:{win:1},how:'Bán mùa Tết',col:'#d98a2b',mua:1},
  // Phụ kiện World Tour: không bán, chỉ có khi đạt mốc trong World Tour. Chỉ băng tay, vớ, kính của bộ vô địch có chỉ số.
  ...tourGear,
  // Giữ mã mua cũ để người đã đổi Băng trán không mất quyền và chỉ số.
@@ -5068,7 +5071,7 @@ function lkOVatPham(){const e=S8.equip,toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg=''
  const boDo=ballStore?.outfits.find(i=>i.id===look.bo);
  const oMau=(ten,f,slot,mon,art)=>({ten,f,mon,art,chon:S8.tab==='mau'&&S8.oMau===slot,bam:()=>{S8.oMau=S8.locO=slot;S8.tab='mau';S8.msg='';S8.xem=null;$('lkGrid').scrollTop=0;renderLocker()}});
  const aoO=oMau('Trang phục','ao','bo',boDo?ballStore.itemName(boDo):'Bộ Basic',TD.oArt(boDo?.id||'bo-basic-'+pick.me,pick.me));
- const mu=quaTour.find(x=>x.id===look.mu)||ballStore?.monDeo(look.mu),muB=!mu&&owned(e.mu)&&IT(e.mu),muO=oMau('Mũ','mu','mu',mu?.name||muB&&muB.name,mu?TD.oArt(mu.id):muB?TD.oArt(artMon(muB.id)):null);
+ const mu=quaTour.find(x=>x.id===look.mu)||ballStore?.monDeo(look.mu),muB=!mu&&owned(e.mu)&&IT(e.mu),muO=oMau('Mũ','mu','mu',mu?.name||muB&&muB.name,mu?TD.oArt(mu.id,pick.me):muB?TD.oArt(artMon(muB.id)):null);
  const oGop=(ten,slot,id)=>{const t=LOOK8[slot],x=o(ten,id,t,t),i=dang.find(i=>i.id===(look[slot]||slot==='vet'&&look.bong));if(i){x.mon=ballStore.itemName(i);x.art=TD.oArt(i.id)}return x};
  // Kích đúp ô để tháo: món của Cửa hàng tháo ra thì món vốn có cùng ô hiện lại. Tháo được cả đồ mặc định (Trung 25/12): ô trống, nhân vật vẫn cầm vợt gỗ, dùng bóng thường, mặc đồ gốc.
  if(boDo&&e.aoTrong?.[pick.me]){delete e.aoTrong[pick.me];saveEq()}

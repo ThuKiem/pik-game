@@ -40,6 +40,7 @@ export const lookStats = {
   'mu-suong-nui': {power: 1},
   'giay-suong-nui': {speed: 1, vreflex: 1},
   'mu-canh-mai': {reach: 1},
+  'giay-canh-mai': {power: 1, win: 1},
   'giay-trang-tinh': {speed: 1, win: 1},
   'giay-de-neon': {speed: 1, power: 1},
   'giay-gach-bong': {speed: 1, reach: 1},

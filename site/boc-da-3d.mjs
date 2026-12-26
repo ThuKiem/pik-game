@@ -1,6 +1,7 @@
 // Vớ và băng tay trong trận: ống vải bọc sát da. Mỗi vòng ống lấy đúng bề mặt chân tay của nhân vật (bắn tia từ giữa xương ra da), nên ôm khít, không loe như ống nước;
 // trọng số xương lấy theo chính miếng da bên dưới, nên gập cổ tay, cổ chân thì vải gập theo.
 import * as T from 'three';
+import { nhanVatNu } from './shop-art.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2, clamp = v => Math.min(1, Math.max(0, v));
 /** Đoạn chân tay từ khớp tu tới khớp den, trong không gian gốc của lưới thân: trục, chiều dài, các tam giác da quanh trục. */
@@ -87,18 +88,19 @@ export function epChan(c, on) {
   if (q.bat === on) return; q.bat = on; q.i.forEach((i, n) => P.setXYZ(i, ...(on ? q.moi : q.goc)[n])); P.needsUpdate = true;
 }
 // Món tự sáng một phần để giữ màu xanh trên tranh dưới nắng vàng, cùng độ với băng đầu (bang-3d.mjs).
-const SANG = new Set(['vo-suong-nui', 'bang-suong-nui']);
+const SANG = new Set(['vo-suong-nui', 'bang-suong-nui', 'vo-canh-mai', 'bang-canh-mai']);
 const VONG_TAY = [[0, 0], [.03, .0028], [.10, .0040], [.3, .0043], [.5, .0044], [.7, .0043], [.90, .0040], [.97, .0028], [1, 0]];
 const vongVo = co => [[0, 0], [.012, .0026], [.04, .0036], [co - .03, .0036], [co - .008, .0028], [co + .012, .0020], [.26, .0019], [.32, .0019], [.38, .0019], [.44, .0019], [.5, .0020], [.56, .0026], [.62, .0036], [.68, .0043], [.74, .0046], [.79, .0045], [.84, .0041], [.89, .0032], [.94, .0022], [1, .0010]];
 const vaiDa = new Map(), taiVai = id => { if (!vaiDa.has(id)) { const m = new T.TextureLoader().load(new URL('./items/deo/' + id + '.webp', import.meta.url).href); m.colorSpace = T.SRGBColorSpace; m.wrapS = T.MirroredRepeatWrapping; m.anisotropy = 8; vaiDa.set(id, m); } return vaiDa.get(id); };
 /** Đeo một món (băng tay hoặc vớ) lên nhân vật. Trả về các lưới đã gắn: vải và nét viền. Thêm món mới: vẽ mau/deo/<mã>.png rồi chạy scripts/tu-do/trai-vai.py. */
 export function deoVai(c, id, loai, grad) {
+  const vaiId = id === 'vo-canh-mai' && nhanVatNu.has(c.key) ? id + '-nu' : id, tronMep = id === 'vo-canh-mai' && vaiId === id; // vớ Cánh Mai của nam: cổ trơn, không viền, không gờ
   const ra = [], H = 1, chieu = s => (s === 'Left' ? 1 : -1) * 1.0;
   const dat = (K, o) => {
-    const mat = [new T.MeshToonMaterial({ map: taiVai(id), gradientMap: grad, side: T.DoubleSide, ...(SANG.has(id) ? { color: 0x96999f, emissive: 0xf4f9ff, emissiveMap: taiVai(id), emissiveIntensity: .54 } : {}) }), new T.MeshBasicMaterial({ color: 0x2b2030, side: T.BackSide })];
+    const mat = [new T.MeshToonMaterial({ map: taiVai(vaiId), gradientMap: grad, side: T.DoubleSide, ...(SANG.has(id) ? { ...(id.endsWith('canh-mai') ? { color: 0xa39c94, emissive: 0xfffaf2 } : { color: 0x96999f, emissive: 0xf4f9ff }), emissiveMap: taiVai(vaiId), emissiveIntensity: .54 } : {}) }), new T.MeshBasicMaterial({ color: 0x2b2030, side: T.BackSide })];
     mat.forEach((m, i) => { const x = new T.SkinnedMesh(ongVai(K, { ...o, H }, i ? .003 : 0), m), sk = K.sk; x.position.copy(sk.position); x.quaternion.copy(sk.quaternion); x.scale.copy(sk.scale); x.frustumCulled = false; x.castShadow = !i; sk.parent.add(x); x.bind(sk.skeleton, sk.bindMatrix); ra.push(x); });
   };
-  if (loai === 'vo') for (const s of ['Left', 'Right']) dat(khuonChan(c, s).K, { t0: .50, t1: 1.02, vong: vongVo(['vo-tuan-loc', 'vo-lua', 'vo-hoa-cuc', 'vo-phu-thuy', 'vo-song', 'vo-suong-nui'].includes(id) ? .20 : .14), vo: khuonChan(c, s), xoay: chieu(s) * .9 });
+  if (loai === 'vo') for (const s of ['Left', 'Right']) dat(khuonChan(c, s).K, { t0: .50, t1: 1.02, vong: vongVo(['vo-tuan-loc', 'vo-lua', 'vo-hoa-cuc', 'vo-phu-thuy', 'vo-song', 'vo-suong-nui', 'vo-canh-mai'].includes(id) && !tronMep ? .20 : .14).map(([h, d]) => [h, tronMep && h < .4 ? Math.min(d, .0022) : d]), vo: khuonChan(c, s), xoay: chieu(s) * .9 });
   else if (id === 'bang-tran') dat(khucDa(c, 'LeftForeArm', 'LeftHand'), { t0: .08, t1: .66, vong: VONG_TAY, xoay: 1 });
   else for (const [s, t0, t1] of CO_TAY[c.key] || [['Left', .76, 1]]) dat(khucDa(c, s + 'ForeArm', s + 'Hand'), { t0, t1, vong: VONG_TAY, xoay: chieu(s) * 1.1 });
   return ra;

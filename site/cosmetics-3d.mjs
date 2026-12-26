@@ -1,5 +1,6 @@
 // Ngoại hình chỉ dùng khi vẽ trận, không đổi điểm cầm hoặc va chạm.
 import * as T from 'three';
+import { giayMai } from './mai-3d.mjs';
 import { doiMu } from './mu-3d.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2, clamp = T.MathUtils.clamp;
@@ -92,8 +93,8 @@ export const PADDLES = {
     fill(x, '#fbf4ea'); x.save(); x.translate(256, 256); x.rotate(-.42); for (let y = -420; y < 420; y += 118) { x.fillStyle = '#cf3a3c'; x.fillRect(-420, y, 840, 52); x.fillStyle = '#4f9a5e'; x.fillRect(-420, y + 80, 840, 9); } x.restore(); } },
   'vot-suong-nui': { rim: '#6f8ba3', grip: '#d3d7db', glow: .34, own: true, draw(x) {
     fill(x, '#eef2f5'); [['#c3d0da', 300], ['#a5b8c6', 360], ['#8aa1b3', 420]].forEach(([m, y], i) => { x.fillStyle = m; x.beginPath(); x.moveTo(0, S); x.lineTo(0, y); x.quadraticCurveTo(140 + i * 90, y - 130, 300 + i * 40, y - 10); x.quadraticCurveTo(420, y - 70, S, y - 30); x.lineTo(S, S); x.fill(); }); } },
-  'vot-li-xi': { rim: '#efe3cf', grip: '#a65f45', glow: .34, own: true, draw(x) {
-    fill(x, '#d68b75'); x.fillStyle = '#f3e9d6'; x.beginPath(); x.moveTo(40, 0); x.lineTo(472, 0); x.lineTo(256, 220); x.fill(); x.fillStyle = '#e3b563'; x.beginPath(); x.arc(256, 210, 36, 0, TAU); x.fill(); } },
+  // Vợt Cánh Mai: mặt vẽ riêng items/mat/vot-li-xi.webp, trải theo hệ chung của portrait-paddle.mjs (matVe), cán ở hướng -50 độ.
+  'vot-li-xi': { rim: '#c9653f', grip: '#a65f45', glow: .34, mat: true, draw(x) { fill(x, '#cf6a43'); x.fillStyle = '#f5e7c7'; x.beginPath(); x.moveTo(0, 0); x.lineTo(S, 0); x.lineTo(S, 60); x.quadraticCurveTo(320, 260, 0, 330); x.fill(); } },
   'vot-canh-buom': { rim: '#9aac84', grip: '#94a47c', glow: .34, own: true, draw(x) { fill(x, '#e2e7d3'); } },
   'vot-dua-hau': { rim: '#3d5f45', grip: '#41634a', glow: .34, own: true, draw(x) { fill(x, '#f7efe4'); } },
   'vot-den-ong-sao': { rim: '#988f8b', grip: '#43536b', glow: .34, own: true, draw(x) { fill(x, '#46536a'); } },
@@ -144,6 +145,7 @@ function paddleLook(id) {
     const k = 300 / 256, sheet = new Image(); sheet.src = new URL('./items/' + id + '.webp', import.meta.url).href;
     sheet.decode().then(() => { x.save(); x.translate(256, 256); x.scale(512 / 108 / k, 512 / 137 / k); x.rotate(-.54); x.drawImage(sheet, -(73 + 140 * k), -(6 + 90 * k)); x.restore(); map.needsUpdate = true; }).catch(() => { /* giữ nét vẽ dự phòng */ });
   }
+  if (p.mat) { const im = new Image(); im.src = new URL('./items/mat/' + id + '.webp', import.meta.url).href; im.decode().then(() => { x.save(); x.translate(256, 256); x.scale(1.76, 1.20); x.rotate(140 * Math.PI / 180); x.drawImage(im, -256, -256); x.restore(); map.needsUpdate = true; }).catch(() => { /* giữ nét vẽ dự phòng */ }); }
   const mk = (color, glow) => new T.MeshStandardMaterial({ color, roughness: .5, emissive: glow ? color : 0, emissiveIntensity: glow || 0 });
   const face = new T.MeshStandardMaterial({ map, roughness: p.rough ?? .45, metalness: p.metal || 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: p.glow || .3 }); // tự sáng nhẹ để họa tiết đọc được khi mặt vợt khuất đèn
   const rim = mk(p.rim, p.rimGlow), out = { face: [rim, face, face], rim, grip: mk(p.grip) };
@@ -204,6 +206,14 @@ const nuiSuong = p => {
   m = pha(m, [66, 94, 127], 1 - em(.135, .165, p.z)); m = pha(m, [96, 127, 157], em(.72, .78, p.top) * em(.34, .38, p.z) * (1 - em(.68, .72, p.z)));
   return pha([240, 238, 230], m, em(1.0, 1.10, p.y));
 };
+// Cánh Mai: mũi, gót và hai quai chéo màu gạch, thân kem, vệt vàng trên má; bông mai cài bên ngoài.
+const maiGiay = p => {
+  const GACH = [205, 98, 60], KEM = [250, 239, 214], VANG = [222, 166, 74], TIA = [255, 207, 36], q = (z, u) => Math.hypot((p.z - z) * 1.25, (p.up - u) * .62);
+  if (p.side > 0 && p.z > .3 && p.z < .72) { const dz = (p.z - .50) * 1.25, du = (p.up - .72) * .62, r = Math.hypot(dz, du), a = Math.atan2(du, dz); if (r < .020) return [232, 120, 40]; if (r < .070 + .022 * Math.cos(a * 5 + 1.57)) return TIA; if (r < .084 + .022 * Math.cos(a * 5 + 1.57)) return [176, 98, 30]; }
+  if (p.z > .80) return p.z < .825 ? VANG : GACH; if (p.z < .14) return p.z > .118 ? VANG : GACH; if (p.top > .72 && p.z > .30 && p.z < .74 && p.up > 1.18) return KEM;
+  for (const c of [.40 + (p.up - .7) * .26, .66 - (p.up - .7) * .26]) { const d = Math.abs(p.z - c); if (d < .052) return GACH; if (d < .066) return VANG; }
+  if (p.up < .26 + .05 * Math.sin(p.z * 13)) return GACH; if (p.up < .32 + .05 * Math.sin(p.z * 13)) return VANG; return KEM;
+};
 export const SHOES = {
   'giay-xo-thom': {sole:()=>[153,103,64],upper:p=>p.top>.68?[255,240,207]:[136,182,146]},
   'giay-hoang-hon': {sole:()=>[255,251,247],upper:p=>[255,82+100*p.z,85+50*p.z]},
@@ -213,6 +223,7 @@ export const SHOES = {
   'giay-vo-dich': { sole: p => p.y < .45 ? [43, 56, 80] : [246, 241, 232], upper: p => phuSi(p, [241, 236, 226], [47, 61, 88], [128, 148, 182]) },
   'giay-muc': { sole: p => p.y < .45 ? [44, 44, 46] : [248, 246, 240], upper: p => phuSi(p, [246, 243, 235], [52, 52, 54], [158, 156, 152]) },
   'giay-suong-nui': { sole: p => pha([54, 81, 113], [240, 238, 230], em(.40, .50, p.y)), upper: p => nuiSuong(p) },
+  'giay-canh-mai': { sole: p => p.y < .42 ? [198, 92, 56] : [247, 233, 203], upper: p => maiGiay(p) },
   'giay-trang-tinh': { sole: () => [236, 239, 244], upper: () => [252, 252, 252] },
   'giay-de-neon': { sole: p => p.z > .82 || p.y < .3 ? [255, 74, 148] : [190, 240, 40], upper: p => p.top > .7 && p.z > .3 && p.z < .72 ? [196, 244, 52] : p.z < .1 || Math.abs(p.up - .5 - .35 * Math.sin(p.z * 9)) < .05 ? [255, 74, 148] : [38, 45, 84] },
   'giay-gach-bong': { sole: () => [47, 93, 140], upper: p => p.top > .72 && p.z > .3 ? [240, 230, 205] : tileAt(p.arc * 3.2, p.height * 1.15) },
@@ -302,6 +313,7 @@ export function createDresser({ grad, base, heights, look }) {
     if (items.mu) { const thao = doiMu(c, items.mu, { H, grad, nghi: { ...restCloud(c), H } }); if (thao) undo.push(thao); }
     if (SHOES[items.giay]) {
       const L = look.prep(c); c.shoes8 = (o, dim) => paintShoes(c, L, items.giay, H, o, dim); undo.push(() => { c.shoes8 = null; look.repaint(c); }); look.repaint(c);
+      if (items.giay === 'giay-canh-mai') { try { undo.push(giayMai(c, L.sk, FEET[c.key], grad)); } catch { /* không dựng được thì còn đôi giày tô màu */ } }
       // đang mặc bộ: vật liệu riêng của bộ dùng ảnh gốc, nên cần một ảnh gốc có giày mới
       const body = L.sk, mat = [].concat(body.material)[0];
       if (mat !== [].concat(body.userData.toon)[0] && mat !== [].concat(body.userData.pbr)[0]) {
