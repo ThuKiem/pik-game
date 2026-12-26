@@ -220,7 +220,10 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
 - Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
 
-## Bộ Cánh Mai: mẫu bốn món còn lại (26/12/2026, chờ Trung duyệt)
+## Bộ Cánh Mai: mẫu tám món, hoa mai vàng (26/12/2026, chờ Trung duyệt)
 
-- Mẫu giày, băng tay, vớ, kính: `mau/mu/canh-mai/bo-canh-mai.png`, món đã tách nền ở `mau/mu/canh-mai/mon-mai-*.webp` (vẽ bằng Gemini, tách bằng `scripts/tu-do/cat-mon-canh-mai.py`). Màu: đỏ gạch `#c4623f`, kem `#f3e0bb`, vàng `#d9a441`, không dùng trắng tinh.
-- Duyệt xong thì đưa vào game theo đúng các bước của Bộ Sương Núi ở trên, giá mùa: giày 300/900/2700, ba món kia 150/450/1350, mở bán 23/1/2027. Hình ô của Mũ Cánh Mai viền còn thô, nên vẽ lại cùng nét với bốn món này.
+- Trung yêu cầu: **chỉ họa tiết hoa mai đổi sang vàng tươi ngày Tết**, màu nền đỏ gạch và kem giữ nguyên. Vệt Hoa Đào giữ màu hồng.
+- Bảng tám món: `mau/mu/canh-mai/bo-canh-mai.png`. Món đã tách nền: `mau/mu/canh-mai/mon-mai-{ao,vot,mu,giay,bang-tay,vo,kinh}.webp`. Ảnh gốc nền tím ở `mau/mu/canh-mai/goc/`, tách lại bằng `python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc`.
+- Màu: đỏ gạch `#c4623f`, kem `#f3e0bb`; cánh hoa `#ffcf24`, chỗ sáng `#ffe66b`, viền hoa `#c9820f`, nhụy đỏ cam. Không dùng trắng tinh.
+- Duyệt xong thì đưa vào game theo các bước của Bộ Sương Núi ở trên, giá mùa: giày 300/900/2700, ba món băng tay, vớ, kính 150/450/1350, mở bán 23/1/2027.
+- Ba món đã có trong game (`bo-tet`, `vot-li-xi`, `mu-canh-mai`) phải đổi hoa sang vàng ở mọi chỗ: hình ô `site/items/o/`, chân dung chín người `site/full/bo/*-bo-tet.webp`, vải trong trận `site/neon/vai-bo-tet.webp`, mặt vợt `site/items/vot-li-xi*.webp`, hoa thêu mũ `site/items/mu/mu-canh-mai.webp`. Hình ô của mũ thay bằng bản viền mảnh mới.

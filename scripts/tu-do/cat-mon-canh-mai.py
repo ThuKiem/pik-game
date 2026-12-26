@@ -1,7 +1,7 @@
-"""Tách nền tím cho bốn món Cánh Mai chụp từ ảnh Gemini. Giữ món lớn nhất ở giữa khung, mép mịn, màu mép lấy từ trong ra nên không ám tím."""
+"""Tách nền tím cho bảy món Cánh Mai (hoa mai vàng Tết) chụp từ ảnh Gemini. Giữ món lớn nhất ở giữa khung, mép mịn, màu mép lấy từ trong ra nên không ám tím."""
 import sys, numpy as np, cv2
 from PIL import Image
-for ten, hop in {'giay': (200, 30, 1360, 725), 'bang-tay': (400, 20, 1165, 740), 'vo': (410, 15, 1150, 735), 'kinh': (60, 60, 1490, 705)}.items():
+for ten, hop in {'ao': (300, 30, 1240, 1370), 'vot': (310, 30, 1260, 1370), 'mu': (285, 65, 1280, 625), 'giay': (235, 40, 1345, 700), 'bang-tay': (415, 15, 1155, 730), 'vo': (420, 15, 1150, 738), 'kinh': (130, 80, 1430, 660)}.items():
     a = np.asarray(Image.open(f'{sys.argv[1]}/mai-{ten}.jpg').convert('RGB')); x0, y0, x1, y1 = hop; q = a[y0:y1, x0:x1].astype(np.float32); H, W = q.shape[:2]
     hsv = cv2.cvtColor(q.astype(np.uint8), cv2.COLOR_RGB2LAB).astype(np.float32); nen = np.median(np.concatenate([hsv[:8].reshape(-1, 3), hsv[-8:].reshape(-1, 3)]), 0); d = np.linalg.norm((hsv - nen) * [.6, 1, 1.3], axis=-1); d = cv2.GaussianBlur(d, (0, 0), .7)
     f = (d < 13).astype(np.uint8); _, nh, st, _ = cv2.connectedComponentsWithStats(f, connectivity=4); ria = np.unique(np.concatenate([nh[0], nh[-1], nh[:, 0], nh[:, -1]])); ngoai = np.isin(nh, ria[ria > 0]) & (f > 0)
