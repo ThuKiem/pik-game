@@ -141,7 +141,7 @@ def cang(k, dau, duong, sx, day0=.0036, day1=.0023):
 
 def dai_uv(N, D, cho):
     """toạ độ ảnh dán: ngang theo độ sáng nướng sẵn, dọc theo dải màu. cho: hàm (sáng 0..1, dải) -> uv"""
-    s = np.clip(N @ SANG, 0, 1); s = .08 + .40 * s + .52 * s ** 9; return cho(np.clip(s, 0, 1), D)
+    s = np.clip(N @ SANG, 0, 1); s = .05 + .33 * s + .62 * s ** 5; return cho(np.clip(s, 0, 1), D)
 
 
 def ve_dai(tam, x, y, rong=200, cao=14):
