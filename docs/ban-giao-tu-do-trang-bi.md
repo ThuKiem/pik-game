@@ -220,6 +220,17 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
 - Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
 
+## Bộ Cánh Mai: đang vẽ lên nhân vật (26/12/2026)
+
+Trung đã duyệt cả bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, tên mới của vợt là **Vợt Cánh Mai** (thay Vợt Lì Xì, chưa đổi tên trong mã và máy chủ).
+
+- Xong trên tranh toàn thân: **Lynh, Trung, Moon** đủ áo quần, giày, vớ, băng tay, kính, mũ, vợt. Ảnh xem: `mau/mu/canh-mai/mac-ba-nguoi.png`. Chờ Trung xem rồi làm sáu người còn lại (Hân, Su, Hưng, Minh, Lan, Camille).
+- Cách làm: Gemini vẽ lại đúng dáng `site/full/<mã>.webp` mặc cả bộ (`mau/mu/canh-mai/mac-<mã>.webp`), rồi `scripts/tu-do/tach-mon-mai.py` so với tranh gốc, tách từng món thành mảnh kèm mặt nạ xoá. Thêm người: thêm một dòng ở bảng `NGUOI` rồi chạy lại.
+- Trong game: `site/portrait-ve.mjs` (bảng mảnh, tự sinh) và `site/full/ve/<mã>-mai.webp`; `portrait-205.mjs` gọi `dungVe`. Người chưa có mảnh vẫn dùng tranh cũ.
+- Mặt vợt nét riêng: `scripts/tu-do/dung-mat-vot-mai.py` ra `site/items/mat/vot-li-xi.webp`.
+- Lynh: băng đô vẫn lẩn trong tóc, hoa trên băng đổi sang mai vàng (`site/items/mu/mu-canh-mai.webp`).
+- Còn lại: sáu người, đồ trong trận (3D), hình ô và cửa hàng theo nhân vật, bốn món mới `giay-canh-mai`, `bang-canh-mai`, `vo-canh-mai`, `kinh-canh-mai` (chưa bày bán), chỉ số, bài kiểm, tệp SQL (không tự chạy), PR (không tự gộp).
+
 ## Bộ Cánh Mai: mẫu kiểu dáng mới, đủ chín người (26/12/2026)
 
 **Trạng thái:** vật phẩm và đồ đội đầu Trung đã duyệt mẫu. Quần áo vẽ lại thành đồ Pickleball lấy cảm hứng áo dài, chờ duyệt
