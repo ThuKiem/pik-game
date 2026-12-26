@@ -2,7 +2,7 @@ import {paintOutfit} from '../outfit.mjs';
 import {nha} from '../nhan-vat.mjs';
 
 // Căn thân người vào giữa vì vợt nằm về bên trái trong ảnh sảnh.
-const offset = { moon: -15, truu: -17, ian: -16, su: -20, lyn: -15, kens: -17, minh: -13, lan: -14, camille: -15, mrpick: -4 };
+const offset = { moon: -15, truu: -17, ian: -16, su: -20, lyn: -15, kens: -17, minh: -13, lan: -14, camille: -15, serene: -16, ren: -14, marcus: -12, luiza: -16, mrpick: -4 };
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {

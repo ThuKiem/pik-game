@@ -1,5 +1,5 @@
 """Hình của mọi món trong Cửa hàng, Tủ đồ và ô bên nhân vật: chỉ món đồ, nền trong, không bệ, không bóng đổ.
-Ra: site/items/o/<mã>.webp (tối đa 330 x 270), shop-art.mjs đặt vào giữa khung kem. Dùng: python3 scripts/tu-do/dung-hinh-o.py [mua]
+Ra: site/items/o/<mã>.webp (tối đa 330 x 270), shop-art.mjs đặt vào giữa khung kem. Dùng: python3 scripts/tu-do/dung-hinh-o.py [mua | basic <mã> ...]
 Nguồn: món vốn có dựng từ mau/trang-bi, Bộ Basic từ mau/bo-basic, giày và vệt bóng từ mau/o-do, quần áo và vợt thuê cắt từ
 bảng tranh mau/cua-hang, Pock!, động tác và sticker từ site/shop/mon-4.webp, mon-5.webp. Món mới phải có hình ở đây.
 """
@@ -87,7 +87,11 @@ def theo_mua():
 
 
 if __name__ == '__main__':
-    RA.mkdir(exist_ok=True); theo_mua()
+    RA.mkdir(exist_ok=True)
+    if 'basic' in sys.argv[1:]:  # chỉ dựng Bộ Basic của các mã ghi sau
+        for k in sys.argv[sys.argv.index('basic') + 1:]: a = np.asarray(Image.open(T.GOC / f'mau/bo-basic/{k}.png').convert('RGBA')).astype(np.float32); luu('bo-basic-' + k, a[..., :3], a[..., 3] / 255)
+        sys.exit()
+    theo_mua()
     if 'mua' in sys.argv[1:]: sys.exit()   # chỉ dựng đồ theo mùa
     danh_muc(); dong_tac()
     # Bộ Basic, bốn đôi giày và ba vệt bóng của Cửa hàng có tranh nền trong riêng
