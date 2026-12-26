@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {nha} from './nhan-vat.mjs';
 
 export const fits={
  truu:{title:'Áo thể thao · Short dài',cut:[.515,.845,.339,.515],cuff:[.723,.51]},
@@ -10,7 +11,12 @@ export const fits={
  moon:{title:'Áo sát nách · Short cạp cao',cut:[.61,.781,.429,.583]},
  su:{cuff:[.689,.56],title:'Áo thun · Short rộng',cut:[.482,.79,.321,.487]},
  camille:{title:'Đầm cổ đứng · Chân váy xòe',cut:[.632,.838,.418,.636],cuff:[.788,.99]},
- mrpick:{title:'Áo polo · Short dài',cut:[.486,.85,.325,.488],cuff:[.676,.56]}
+ mrpick:{title:'Áo polo · Short dài',cut:[.486,.85,.325,.488],cuff:[.676,.56]},
+ // nhân vật ẩn, đồ làm sẵn cho lúc mở (docs/nhan-vat-an.md)
+ serene:{title:'Áo cổ đứng · Váy xếp ly',cut:[.556,.847,.422,.564]},
+ ren:{title:'Áo thun · Short dài',cut:[.508,.826,.352,.51],cuff:[.68,.46]},
+ marcus:{title:'Áo ba lỗ · Short dài',cut:[.52,.846,.344,.522]},
+ luiza:{title:'Áo ba lỗ · Short bo gấu',cut:[.541,.804,.433,.545]}
 };
 const cache=new WeakMap(), edges=new WeakMap(), inputs={};
 const styles=new Map(['bo-neon-dem','bo-san-co-co-dien','bo-pho-den-long','bo-cipu','bo-retro-80','bo-mua-nhiet-doi','bo-bo-vang','bo-ke-ca-ro','bo-xo-thom','bo-hoang-hon','bo-ao-gio-duong-pho','bo-nha-vo-dich','bo-giang-sinh','bo-nam-moi'].map((id,i)=>[id,i]));
@@ -21,10 +27,10 @@ export const inTranh=['bo-mua-dong','bo-tet','bo-mua-xuan','bo-mua-he','bo-trung
 const GIU={'ao-binh-minh-ho-tay':.85,'ao-rong-song-han':.4,'ao-dem-pho-hoi':.85,'ao-tuyen-viet-nam':.55,'ao-ngoc-vinh':1,'ao-tia-chop-tokyo':.2,'ao-hoang-hon-paris':.9,'ao-nha-vo-dich':.55,'ao-phuong-hoang':.5,'ao-song-kiem':.75,'ao-tam-mien':.5,'ao-legend':.75,'ao-vo-dich':.9,'ao-muc':.9,'bo-mua-dong':.7,'bo-tet':.7,'bo-mua-xuan':.35,'bo-mua-he':.55,'bo-trung-thu':.95,'bo-halloween':1};
 // Viền mảnh ở mép cổ, nách, gấu tay cho bộ có mũ cùng màu viền (site/portrait-mu.mjs)
 // Có tệp neon/<mã>.mep.bin: lưới 3D khoảng cách tới mép cổ, nách áo (scripts/tu-do/mat-na-vai.py). Hai áo polo có cổ bẻ nên không cần.
-const MEP=['moon','truu','lyn','su','ian','minh','lan'];
+const MEP=['moon','truu','lyn','su','ian','minh','lan','serene','ren','marcus','luiza'];
 async function docMep(key){
  let d=new Uint8Array([255]),so=[0,0,0,1,1,1,.03,1,1,1];
- if(MEP.includes(key)){const r=await fetch(new URL('./neon/'+key+'.mep.bin',import.meta.url));if(!r.ok)throw Error('Thiếu mép áo '+key);const b=await r.arrayBuffer();so=[...new Float32Array(b,0,10)];d=new Uint8Array(b,40)}
+ if(MEP.includes(key)){const r=await fetch(new URL('./'+nha(key)+'neon/'+key+'.mep.bin',import.meta.url));if(!r.ok)throw Error('Thiếu mép áo '+key);const b=await r.arrayBuffer();so=[...new Float32Array(b,0,10)];d=new Uint8Array(b,40)}
  const t=new T.Data3DTexture(d,so[7],so[8],so[9]);t.format=T.RedFormat;t.type=T.UnsignedByteType;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;
  return {mepAo:{value:t},mepGoc:{value:new T.Vector3(so[0],so[1],so[2])},mepCo:{value:new T.Vector3(so[3],so[4],so[5])},mepXa:{value:so[6]}};
 }

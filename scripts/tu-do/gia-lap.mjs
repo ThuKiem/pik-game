@@ -85,6 +85,9 @@ export async function launch() {
         r.end(b.toString().replace('window.__pik.mpx=MPX;', 'window.__pik.mpx=MPX;window.pair205={mpOnMsg,mpBegin,myCourt};').replace('remoteFx.set(show);','window.seen205=show;remoteFx.set(show);'));
         return;
       }
+      if (process.env.MO && p === join(SITE, 'nhan-vat.mjs')) { // MO=serene,ren: thử game như khi đã mở các nhân vật ẩn đó (công tắc MO trong nhan-vat.mjs)
+        r.writeHead(200, { 'content-type': MIME['.mjs'] }); r.end(b.toString().replace(/export const MO=\[[^\]]*\]/, 'export const MO=' + JSON.stringify(process.env.MO.split(',')))); return;
+      }
       r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); r.end(b);
     } catch { r.writeHead(404); r.end(); }
   });

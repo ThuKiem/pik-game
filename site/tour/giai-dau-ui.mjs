@@ -25,7 +25,7 @@ export const GD_IC = {
   nay: 'M7 4l12 8-12 8z',
 };
 
-// Số đo cân hình từng nhân vật (từ Thiết kế 04, đo bổ sung cho Mr.Pick và Camille): cỡ tranh, đỉnh đầu, gót, trục thân; mặt trên ảnh đại diện.
+// Số đo cân hình từng nhân vật (từ Thiết kế 04, đo bổ sung cho Mr.Pick, Camille và bốn người ẩn): cỡ tranh, đỉnh đầu, gót, trục thân; mặt trên ảnh đại diện.
 export const HINH = {
   moon: { than: [570, 1200, 5, 1194, 366], mat: [160, 8, 240] },
   lan: { than: [563, 1280, 13, 1266, 375], mat: [161, 18, 262] },
@@ -37,6 +37,10 @@ export const HINH = {
   truu: { than: [546, 1200, 5, 1194, 357], mat: [150, 2, 240] },
   mrpick: { than: [565, 1200, 10, 1192, 308], mat: [150, 20, 250] },
   camille: { than: [687, 1800, 5, 1795, 452], mat: [150, 14, 246] },
+  serene: { than: [798, 1800, 12, 1790, 527], mat: [155, 14, 246] },
+  ren: { than: [768, 1800, 12, 1789, 488], mat: [147, 14, 246] },
+  marcus: { than: [798, 1800, 10, 1790, 497], mat: [143, 14, 246] },
+  luiza: { than: [780, 1800, 8, 1791, 515], mat: [152, 14, 246] },
 };
 
 export const GD_GOI = ['Cúp cuối tuần', 'Kèo tối thứ Sáu', 'Giải sân Công viên', 'Ai trùm hôm nay'];

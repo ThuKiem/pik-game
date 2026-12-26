@@ -1,4 +1,4 @@
-// Mũ trên tranh nhân vật. Mỗi người có một ảnh gốc đội mũ kiểu riêng (Hân là hai nơ ở bím tóc, Lynh là băng trán nằm trong tóc, Camille là chiếc nơ trên cổ), vải trơn (full/mu/<mã>.webp, dựng bằng scripts/tu-do/dung-mu.py).
+// Mũ trên tranh nhân vật. Mỗi người có một ảnh gốc đội mũ kiểu riêng (Hân là hai nơ ở bím tóc, Lynh là băng trán nằm trong tóc, Camille là chiếc nơ trên cổ, Serene và Luiza là băng đô, Marcus là băng trán), vải trơn (full/mu/<mã>.webp, dựng bằng scripts/tu-do/dung-mu.py).
 // Món mũ đang trang bị quyết định màu vải, màu viền và hình trên mũ, nên mẫu mũ mới chỉ cần thêm một dòng ở MU và một hình items/mu/<mã>.webp.
 import { nha } from './nhan-vat.mjs';
 
@@ -8,7 +8,8 @@ export const MU = {
 };
 // Mũ Basic: ai cũng có sẵn, mỗi người một màu theo áo Bộ Basic của mình (mu-basic-<nhân vật>), chung một hình bóng thêu.
 // Không dùng vải trắng hay gần trắng: trên Lynh mũ thành băng trán, trông như khăn tang (Trung 25/12/2026).
-const BASIC = { moon: ['#e3a72b', '#a8452a'], lan: ['#6a409f', '#ff8b7d'], lyn: ['#69bfa1', '#e9f3df'], truu: ['#93303f', '#f0dfcf'], kens: ['#2d6db4', '#dbe8f3'], minh: ['#67883f', '#ecefd6'], su: ['#e9742a', '#ffe3bd'], mrpick: ['#16695f', '#cfe9df'], ian: ['#2c3656', '#aebbd8'], camille: ['#4f2466', '#efe4cc'] };
+const BASIC = { moon: ['#e3a72b', '#a8452a'], lan: ['#6a409f', '#ff8b7d'], lyn: ['#69bfa1', '#e9f3df'], truu: ['#93303f', '#f0dfcf'], kens: ['#2d6db4', '#dbe8f3'], minh: ['#67883f', '#ecefd6'], su: ['#e9742a', '#ffe3bd'], mrpick: ['#16695f', '#cfe9df'], ian: ['#2c3656', '#aebbd8'], camille: ['#4f2466', '#efe4cc'],
+ serene: ['#b32a40', '#f3dcc4'], ren: ['#3c3a74', '#ef7350'], marcus: ['#e3a028', '#33302b'], luiza: ['#e6539a', '#c9f0dc'] };
 for (const [k, [vai, vien]] of Object.entries(BASIC)) MU['mu-basic-' + k] = { vai, vien, hinh: 'mu-basic' };
 /** Tệp hình trên mũ của một món. */
 export const hinhMu = id => 'items/mu/' + (MU[id]?.hinh || id) + '.webp';
@@ -23,7 +24,11 @@ const DAT = {
  su: [217, 2, 110.5, 47.5, 229.5, 76.5],
  lan: [275, 44, 74.0, 11.5, 83.0, 19.5],
  mrpick: [221, 5, 30.5, 31.5, 114.5, 47.5],
- camille: [396, 274, 0, 0, 150, 190]
+ camille: [396, 274, 0, 0, 150, 190],
+ serene: [410, 67, 3, 4, 205, 82],
+ ren: [342, 10, 16, 14, 244, 142],
+ marcus: [395, 65, 18, 18, 176, 85],
+ luiza: [403, 69, 4, 4, 195, 127]
 };
 // Chỗ đặt hình trong mảnh: tâm x, y, bề rộng, độ nghiêng (độ), độ võng xuống ở hai đầu, bề cao nhiều nhất (nếu chỗ hẹp); có thể nhiều chỗ.
 export const HINH = {
@@ -37,6 +42,10 @@ export const HINH = {
  lan: [80, 32.5, 47, 1, 2],
  mrpick: [73, 38, 92, 0, 5],
  camille: [[83.2, 131, 98, 97, 0, 17], [120.5, 107, 72, 81.5, 0, 13]],
+ serene: [92, 24, 92, 0, 2, 22],
+ ren: [116, 56, 104, -5, 5, 36],
+ marcus: [112, 37, 92, 3, 3, 23],
+ luiza: [96, 17.5, 74, 2, 3, 17],
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 /** Mũ Basic đổi màu theo nhân vật đang đội. */

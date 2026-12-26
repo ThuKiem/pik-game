@@ -11,7 +11,7 @@ from shapely.geometry import Polygon, box
 
 GOC = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(GOC / 'mau/dau-chung'))
 from cauhinh import BU
-AI = sys.argv[1:] or ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'mrpick', 'camille']
+AI = sys.argv[1:] or ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'mrpick', 'camille', 'serene', 'ren', 'marcus', 'luiza']
 # bề ngang so với khoảng cách hai mắt, độ dẹt, chỗ ngang tầm mắt và chỗ nối càng (tỷ lệ từ đỉnh xuống), màu càng (mặt ngoài, cạnh)
 KINH = {'kinh-basic': (2.12, 1, .5, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song': (2.12, 1, .5, .42, (92, 190, 208), (24, 84, 116)), 'kinh-sao': (2.2, .95, .54, .42, (46, 52, 92), (206, 150, 44)),
         'kinh-set': (2.14, 1, .44, .25, (58, 50, 78), (120, 54, 190)), 'kinh-lua': (2.2, 1, .62, .47, (226, 82, 28), (112, 28, 18)),
@@ -23,8 +23,8 @@ O, DAY, KHE = 384, .0045, .0025  # cỡ một ô ảnh, bề dày gọng, khe h�
 
 
 def tep(ai, dau=''):
-    """Mr.Pick nằm ở site/an/ từ 26/12/2026, mọi người khác ở site/."""
-    return GOC / ('site/an' if ai == 'mrpick' else 'site') / f'{dau}{ai}.glb'
+    """Nhân vật ẩn nằm ở site/an/, mọi người khác ở site/."""
+    return GOC / ('site/an' if (GOC / f'site/an/{ai}.glb').exists() else 'site') / f'{dau}{ai}.glb'
 
 
 def doc_glb(p):

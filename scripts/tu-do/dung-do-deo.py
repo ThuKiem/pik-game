@@ -11,8 +11,8 @@ from PIL import Image
 GOC = Path(__file__).resolve().parents[2]
 MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
 S = 3  # dựng to gấp ba rồi thu lại cho mép mịn
-TI, Z = {'camille': 1.5}, 1
-def thu_muc(k): return GOC / 'site/an/full' if k == 'mrpick' else FULL
+TI, Z = {'camille': 1.5, 'serene': 1.5, 'ren': 1.5, 'marcus': 1.5, 'luiza': 1.5}, 1
+def thu_muc(k): return GOC / 'site/an/full' if (GOC / f'site/an/full/{k}.webp').exists() else FULL
 def chan(v): return int(v) if Z == 1 else int(v) // 2 * 2  # góc mảnh rơi đúng điểm ảnh khi phóng gấp rưỡi
 # mat: tâm hai mắt. tay: từng cổ tay (tâm x, y, rộng, cao, góc độ). chan: hai ống chân (x trong ống, y mép vớ sẵn có).
 NGUOI = {
@@ -26,6 +26,10 @@ NGUOI = {
  'lan': dict(mat=(333, 132, 390, 128), tay=[(518, 598, 44, 47, -4), (203.5, 593.5, 44, 43, 18)], chan=[(319, 1073), (492, 1081)]),
  'mrpick': dict(mat=(278, 100, 321, 94), tay=[(135, 546.5, 50, 50, 8)], chan=[(189, 983), (361, 980)]),
  'camille': dict(mat=(269.3, 108.7, 317.3, 106.7), tay=[(152.5, 519, 29, 27, 18)], chan=[(254, 1071), (403, 1074)]),  # tay kia đã có găng và vòng vàng
+ 'serene': dict(mat=(308.8, 114.7, 367.5, 113.7), tay=[(187, 547, 45, 53, 15)], chan=[(297, 1053), (467, 1058)]),
+ 'ren': dict(mat=(291.5, 126.8, 344.8, 125.4), tay=[(166, 574, 38, 40, 13)], chan=[(258, 1018), (437, 1019)]),
+ 'marcus': dict(mat=(302, 109.6, 350, 109.6), tay=[(489, 560, 49, 50, 3)], chan=[(251, 998), (440, 998)]),
+ 'luiza': dict(mat=(304.4, 141.7, 361.2, 140.7), tay=[(479, 575, 41, 46, -3)], chan=[(288, 1057), (458, 1062)]),
 }
 BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền

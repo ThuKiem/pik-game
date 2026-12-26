@@ -23,8 +23,13 @@ export const TRAIT={
  // Camille (Trung chốt 25/12/2026: thay Mr.Pick trong danh sách chọn): chỉ số đã hạ cho gần ngang tám người kia, số đo ở docs/nhan-vat-an.md. Chiêu riêng Ribbon Spin (26/12/2026) nằm ở móc 'hit' cạnh bongManh trong index.html.
  camille:{reach:1.03,speed:1.0,power:.98,win:1.15,bar:[72,62,60],sp:'ribbon',spName:'Ribbon Spin',spDesc:'Đầy Hứng khởi: Dink, Drop xoáy ngang, nảy xong lượn ra biên.',note:'Bỏ nhỏ, đánh góc rất hiểm'}};
 
-// Chín người ai cũng chọn được. Mọi máy cùng một danh sách này, kể cả máy còn giữ Mr.Pick.
-export const NV=Object.keys(CH);
+// ==== CÔNG TẮC MỞ NHÂN VẬT ẨN ====
+// Serene, Ren, Marcus, Luiza đã có đủ đồ 2D, 3D và ảnh cầm cúp (26/12/2026). Ghi mã vào đây là mở, ví dụ ['serene','marcus']. Các bước còn lại: docs/nhan-vat-an.md, mục Mở một nhân vật.
+export const MO=[];
+/** Chín người gốc, không bao giờ đổi: máy tự chọn người theo hạt giống chung giữa nhiều máy (Giải nhóm, đấu mạng) và bộ thẻ sưu tập đếm theo danh sách này, để mở thêm người không làm đổi trận đang dở. */
+export const NV_GOC=Object.keys(CH);
+// Ai cũng chọn được. Mọi máy cùng một danh sách này, kể cả máy còn giữ Mr.Pick.
+export const NV=[...NV_GOC,...MO];
 // Mr.Pick thôi nằm trong danh sách từ 26/12/2026. Người đang dùng thì giữ (giuCu). Dữ liệu cũ, giải đang dở, máy khác gửi tới vẫn có mã này.
 export const NV_CU=['mrpick'];
 // Danh sách lúc Mr.Pick còn trong đội: các giải World Tour lập trước ngày đó dựng lại đối thủ theo danh sách này.
@@ -55,7 +60,7 @@ themAn(TRAIT,{
  luiza:{reach:1.11,speed:1.16,power:1.08,win:1.35,bar:[80,92,75],...chieu('ian'),note:'Chạy rất nhanh, phản công gắt'}});
 /** Mã hợp lệ cho người chơi thật: dữ liệu đã lưu, máy khác gửi tới. Mr.Pick vẫn hợp lệ vì có người còn giữ. */
 export const chonDuoc=k=>coTrongDs(k)||NV_CU.includes(k);
-/** Có trong danh sách chọn trên máy này không: chín người, thêm Mr.Pick với người còn giữ. */
+/** Có trong danh sách chọn trên máy này không: chín người, người đã mở, thêm Mr.Pick với người còn giữ. */
 export const coTrongDs=k=>typeof k==='string'&&Object.prototype.propertyIsEnumerable.call(CH,k);
 /** Thư mục tệp của một nhân vật: 'an/' hoặc ''. */
 export const nha=k=>typeof k==='string'&&Object.hasOwn(CH,k)&&CH[k].an?'an/':'';
@@ -65,6 +70,11 @@ export const AN={
  luiza:{nha:'paris-invitational',que:'Paris'},marcus:{nha:'world-finals',que:'New York'},mrpick:{que:'Việt Nam'}};
 // Giải Paris vào từ trước 26/12/2026 có thể đã chốt Camille là chủ nhà: vẫn đọc được, không bốc mới.
 Object.defineProperty(AN,'camille',{value:{nha:'paris-invitational',que:'Paris',ck:'camille-ck'},enumerable:false});
+// Người đã mở: hiện ra trong CH, TRAIT và thôi là khách bất ngờ. Tệp vẫn ở an/, giải đang dở đã chốt gặp họ thì vẫn gặp.
+for(const k of MO){
+ for(const bang of[CH,TRAIT])Object.defineProperty(bang,k,{value:bang[k],enumerable:true,configurable:true});
+ Object.defineProperty(AN,k,{value:AN[k],enumerable:false,configurable:true});
+}
 /** Người đang dùng Mr.Pick giữ lại: hiện trong danh sách chọn như trước và thôi là khách bất ngờ. Gọi lúc mở trang, trước khi đọc nhân vật đã lưu. */
 export function giuCu(k){
  if(!NV_CU.includes(k))return false;
