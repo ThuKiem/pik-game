@@ -25,7 +25,10 @@ NGUOI = {
  'minh': dict(mat=(311, 111, 360, 108), tay=[(508.5, 576, 56, 57, 5)], chan=[(274, 1047), (450, 1057)]),
  'lan': dict(mat=(333, 132, 390, 128), tay=[(518, 598, 44, 47, -4), (203.5, 593.5, 44, 43, 18)], chan=[(319, 1073), (492, 1081)]),
  'mrpick': dict(mat=(278, 100, 321, 94), tay=[(135, 546.5, 50, 50, 8)], chan=[(189, 983), (361, 980)]),
- 'camille': dict(mat=(269.3, 108.7, 317.3, 106.7), tay=[(152.5, 519, 29, 27, 18)], chan=[(254, 1071), (403, 1074)]),  # tay kia đã có găng và vòng vàng
+ 'camille': dict(mat=(280, 108.9, 328, 106.9), tay=[(150.3, 520, 29, 27, 18)], chan=[(290, 1046), (313, 1057)],  # tay kia đã có găng và vòng vàng
+   # hai chân bắt chéo, không có khe hở giữa hai ống: mép ngoài từng ống đo sẵn (y, trái, phải), chân sau trước, chân trước vẽ đè lên
+   ong=[(1066, [(950, 268, 332), (970, 273.5, 335), (990, 279.2, 337), (1000, 281.7, 337), (1010, 284.2, 337), (1020, 286.6, 336.8), (1030, 288.5, 336.4), (1040, 289.6, 337), (1046, 289.3, 338.3), (1055, 289.4, 338.6), (1068, 289.4, 340)]),
+        (1083, [(950, 284, 351), (960, 285.5, 348.7), (970, 288, 346), (980, 290, 343.8), (990, 291.2, 341.5), (1000, 292.5, 339.3), (1010, 293.5, 337), (1020, 294.5, 335), (1030, 295, 333), (1040, 295.4, 331.4), (1050, 295, 331.5), (1058, 294, 331.8), (1070, 292.6, 331), (1080, 292, 331.6), (1095, 292.6, 330.6)])]),
 }
 BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-suong-nui': (64, 40), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền
@@ -77,9 +80,12 @@ def manh(im, x0, y0):
 def mang_vo(T, ten):
     them = VO[ten]; tex = thu(doc(MAU / f'{ten}.png'), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
     W, H = T.W * S, (y1 - y0) * S; ra = np.zeros((H, W, 4), np.float32); xoa = np.zeros((H, W), np.float32)
-    for xg, ym in NGUOI[T.k]['chan']:
+    ong = NGUOI[T.k].get('ong'); truoc = None
+    if ong: Yt = (np.arange(H) + .5) / S + y0; q = np.array(ong[1][1]).T; Xt = (np.arange(W)[None] + .5) / S; truoc = np.clip((Xt - np.interp(Yt, q[0], q[1])[:, None]) * 1.6 + .5, 0, 1) * np.clip((np.interp(Yt, q[0], q[2])[:, None] - Xt) * 1.6 + .5, 0, 1)
+    for thu_tu, (xg, ym) in enumerate(NGUOI[T.k]['chan']):
         hang = np.arange(ym - them - 14, min(T.H, ym + 130)); L, R = {}, {}
-        for y in hang:
+        if ong: q = np.array(ong[thu_tu][1]).T; L, R = [{y: np.interp(y, q[0], v) for y in hang if y <= ong[thu_tu][0]} for v in q[1:]]
+        for y in [] if ong else hang:
             d = T.duc[y]; x = xg + (y - ym) * 0
             # ống chân nghiêng: bám theo tâm hàng trước
             if L: x = int((L[max(L)] + R[max(R)]) / 2)
@@ -90,7 +96,7 @@ def mang_vo(T, ten):
             if T.giay[y, a:b + 1].any(): break
             L[y], R[y] = a, b + 1
         ys = np.array(sorted(L)); l = np.array([L[y] for y in ys], float); r = np.array([R[y] for y in ys], float); cham = ys[-1]
-        if them > 20:  # vớ cao: nối thẳng qua gờ mép vớ cũ
+        if them > 20 and not ong:  # vớ cao: nối thẳng qua gờ mép vớ cũ
             g = (ys < ym - 5) | (ys > ym + 16); l, r = np.interp(ys, ys[g], l[g]), np.interp(ys, ys[g], r[g])
         lam = lambda v: cv2.GaussianBlur(np.pad(v, 12, 'edge')[None].astype(np.float32), (0, 0), 2.2)[0][12:-12]
         l, r = lam(l), lam(r); m = min(18, len(ys) // 2); kl, kr = np.polyfit(ys[-m:], l[-m:], 1), np.polyfit(ys[-m:], r[-m:], 1)
@@ -104,7 +110,8 @@ def mang_vo(T, ten):
         # nét viền quanh mép
         dx = np.minimum(X - lx, rx - X); dt = Y - dinh; net = np.clip(2.5 - np.minimum(dx, dt * 1.05), 0, 1)[..., None]; mau = mau * (1 - net) + VIEN * net
         phu = np.clip(dx * 1.6 + .5, 0, 1) * np.clip(dt * 1.6 + .5, 0, 1) * (Y < day)
-        if them > 20:  # xoá gờ mép vớ cũ thò ra ngoài ống vớ mới
+        if ong and thu_tu == 0: phu = phu * (1 - truoc)  # chân trước che chân sau
+        if them > 20 and not ong:  # xoá gờ mép vớ cũ thò ra ngoài ống vớ mới
             xoa = np.maximum(xoa, np.clip(-dx * 1.6 + .3, 0, 1) * (dx > -12) * (Y > ym - 9) * (Y < min(ym + 22, cham - 4)))
         ra = ra * (1 - phu[..., None]) + np.dstack([mau, np.ones_like(phu)]) * phu[..., None]
     giay = cv2.resize(T.giay[y0:y1].astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR); ngoai = cv2.resize(T.duc[y0:y1].astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
