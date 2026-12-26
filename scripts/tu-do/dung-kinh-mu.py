@@ -78,10 +78,10 @@ def luoi(ds, dai):
     V, F = np.array(V), np.array(F); p, q = V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]; s = p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]; F[s < 0] = F[s < 0][:, ::-1]; return V, F[np.abs(s) > 1e-12]
 
 
-def hai_lop(ds, tron, doi):
+def hai_lop(ds, tron, khe, doi):
     """Lưới mặt trước. Món có tròng trong: gọng là hình bao khoét tròng (có mặt sau, có thành), tròng là một lớp mỏng riêng để nhìn xuyên thấy mắt. Trả về đỉnh, tam giác, số tam giác có mặt sau."""
     if not tron: V, F = luoi(doi(ds), .0125); return V, F, len(F)
-    lo = [Polygon(doi(d)).buffer(0) for d in tron]; V, F = luoi(Polygon(doi(ds)).buffer(0).difference(unary_union(lo)), .0125); n = len(F)
+    lo = [Polygon(doi(d)).buffer(0) for d in tron]; V, F = luoi(Polygon(doi(ds)).buffer(0).difference(unary_union(lo + [Polygon(doi(d)).buffer(0) for d in khe])), .0125); n = len(F)
     for g in lo: v, f = luoi(g, .0125); F = np.concatenate([F, f + len(V)]); V = np.concatenate([V, v])
     return V, F, n
 
@@ -89,8 +89,8 @@ def hai_lop(ds, tron, doi):
 HANG = len(KINH) // 3 + 1; anh = Image.new('RGB', (O * 3, O // 2 * HANG), (30, 30, 44)); tam = np.asarray(anh).copy().astype(np.float32); W_, H_ = O * 3, O // 2 * HANG; trong = np.full((H_, W_), 255, np.float32); hinh = []; o_mau = {}
 for i, (ten, (rong, dep, day, noi, ngoai, canh)) in enumerate(KINH.items()):
     if ten == 'kinh-basic' and 'lan' in kinh_basic.KIEU: noi, ngoai, canh = (kinh_basic.KIEU['lan'][n] for n in ('noi', 'ngoai', 'canh'))
-    k = Image.open(kinh_basic.anh(ten, 'lan')).convert('RGBA'); k = k.resize((O - 16, round((O - 16) * k.height / k.width)), Image.LANCZOS); a = np.asarray(k).astype(np.float32); al = (a[..., 3] > 128).astype(np.uint8); rieng = kinh_basic.dung_goc(ten, 'lan'); tron = []
-    if rieng: al, tron = kinh_basic.tach_trong(a[..., 3])  # gọng mảnh, tròng trong một phần
+    k = Image.open(kinh_basic.anh(ten, 'lan')).convert('RGBA'); k = k.resize((O - 16, round((O - 16) * k.height / k.width)), Image.LANCZOS); a = np.asarray(k).astype(np.float32); al = (a[..., 3] > 128).astype(np.uint8); rieng = kinh_basic.dung_goc(ten, 'lan'); tron, khe = [], []
+    if rieng: al, tron, khe = kinh_basic.tach_trong(a[..., 3])  # gọng mảnh, tròng trong một phần
     # kéo màu mép ra ngoài để viền không dính nền
     rgb = a[..., :3].copy()
     tr = cv2.erode((al if rieng else a[..., 3] > 235).astype(np.uint8), np.ones((3, 3), np.uint8)); _, nh = cv2.distanceTransformWithLabels(1 - tr, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); ys, xs = np.where(tr > 0); bang = np.zeros((nh.max() + 1, 3), np.float32); bang[nh[ys, xs]] = rgb[ys, xs]; rgb = np.where((tr > 0)[..., None], rgb, bang[nh])
@@ -98,7 +98,7 @@ for i, (ten, (rong, dep, day, noi, ngoai, canh)) in enumerate(KINH.items()):
     if tron: m_ = np.zeros((h, w), np.uint8); cv2.fillPoly(m_, [np.int32(np.round(d)) for d in tron], 1); trong[oy:oy + h, ox:ox + w] = np.where(cv2.dilate(m_, np.ones((3, 3), np.uint8)) > 0, a[..., 3], 255)
     for n, m in (('ngoai', ngoai), ('canh', canh)): c = (O * 2 + 20 + i % 5 * 70 + (0 if n == 'ngoai' else 34), O // 2 * HANG - 90 + i // 5 * 50); o_mau[ten, n] = c; tam[c[1] - 14:c[1] + 14, c[0] - 14:c[0] + 14] = m
     ds = max(cv2.findContours(cv2.copyMakeBorder(al, 1, 1, 1, 1, cv2.BORDER_CONSTANT), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea); ds = cv2.approxPolyDP(ds, .9, True)[:, 0].astype(float) - .5
-    ty = rong / w; V2, F2, sau_ = hai_lop(ds, tron, lambda d: np.stack([(d[:, 0] - w / 2) * ty, -d[:, 1] * ty * dep], 1)); V2[:, 1] += day - V2[:, 1].min(); dinh_ = V2[:, 1].max(); cao = dinh_ - day
+    ty = rong / w; V2, F2, sau_ = hai_lop(ds, tron, khe, lambda d: np.stack([(d[:, 0] - w / 2) * ty, -d[:, 1] * ty * dep], 1)); V2[:, 1] += day - V2[:, 1].min(); dinh_ = V2[:, 1].max(); cao = dinh_ - day
     uvm = np.stack([(V2[:, 0] / ty + w / 2 + ox) / W_, ((dinh_ - V2[:, 1]) / ty / dep + oy) / H_], 1)
     # đặt sát mũ: thử nhiều độ ngả, lấy độ ngả hở ít nhất. Cong ngang theo trán mũ.
     zm = mat_mu(V2[:, 0], V2[:, 1]); co = zm > -1; tot = None

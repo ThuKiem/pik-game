@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {CH, MO} from '../site/nhan-vat.mjs';
 
 const SITE = fileURLToPath(new URL('../site/', import.meta.url));
 
@@ -15,9 +16,13 @@ const BO = [
   /^shop\//, /^rewards\//, /^(shop-api|shop-catalog|rewards-api)\.mjs$/,
   /(^|\/)(LICENSE|NGUON\.md)$/, /\.(md|py|map)$/,
   /^world-tour-preview\.(html|mjs)$/, // trang xem thử màn Tour, game không dùng
-  /^an\//, // nhân vật ẩn: chỉ tải khi gặp ở World Tour (docs/nhan-vat-an.md); mất mạng thì đánh với đối thủ thường
   /^do-may\.js$/, // chế độ đo ?do=1, chỉ người làm game dùng
 ];
+// Nhân vật ẩn (tệp ở an/, hình ô Bộ Basic, Mũ Basic): chỉ tải khi gặp ở World Tour (docs/nhan-vat-an.md); mất mạng thì đánh với đối thủ thường.
+// Người đã mở (MO) thì tải trước như chín người kia.
+const AN = Object.getOwnPropertyNames(CH).filter(k => CH[k].an);
+export const cua = p => AN.find(k => new RegExp('(^|[/-])' + k + '([-.]|$)').test(p));
+export const cat = (p, mo = MO) => p.startsWith('an/') ? !mo.includes(cua(p)) : /^items\/o\/(bo|mu|kinh)-basic-/.test(p) && !!cua(p) && cua(p) !== 'mrpick' && !mo.includes(cua(p));
 // Thứ tự tải: phần cần để mở game và vào trận trước, mô hình nhân vật sau, ảnh cuối.
 const NHOM = [
   p => p === 'index.html' || /^[^/]+\.(js|mjs|webmanifest)$/.test(p),
@@ -48,7 +53,7 @@ export const bam = buf => crypto.createHash('sha256').update(buf).digest('hex').
     bam_ds = mã băm của JSON.stringify([[đường dẫn, mã băm], ...]) và cũng là mã phiên bản trong kho. */
 export const bamDs = tep => bam(Buffer.from(JSON.stringify(tep.map(e => [e[0], e[2]]))));
 export function lap(site = SITE) {
-  const files = walk(site).filter(p => !BO.some(r => r.test(p)));
+  const files = walk(site).filter(p => !BO.some(r => r.test(p)) && !cat(p));
   const rank = p => NHOM.findIndex(f => f(p));
   files.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
   const byte = files.reduce((s, p) => s + fs.statSync(path.join(site, p)).size, 0);

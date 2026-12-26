@@ -32,7 +32,7 @@ test('Mỗi mùa có một bộ, một vợt, một quà và phụ kiện cùng 
   }
   assert.equal(new Date(seasons[0].from).toISOString(), '2026-12-23T17:00:00.000Z'); // 0 giờ 24/12 giờ Việt Nam
   assert.ok(localSeasons(seasons.at(-1).from).every(s => s.open && s.endsAt === null));
-  // Mùa chưa tới ngày thì không lên Cửa hàng: Giáng Sinh và Năm Mới mở 24/12, Mùa Đông 11/1, Tết 23/1, Xuân 1/3, Hè 1/6, Trung Thu 1/9, Halloween 15/10/2027.
+  // Mùa chưa tới ngày thì không lên Cửa hàng: Giáng Sinh và Năm Mới mở 24/12, Mùa Đông 26/12 (mở sớm, trước là 11/1), Tết 23/1, Xuân 1/3, Hè 1/6, Trung Thu 1/9, Halloween 15/10/2027.
   assert.deepEqual(seasons.map(s => localSeasons(s.from).length), [2, 2, 3, 4, 5, 6, 7, 8]); assert.equal(localSeasons(seasons[2].from - 1).length, 2); assert.equal(localSeasons(seasons[3].from - 1).length, 3);
 });
 test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa tiết trong trận', () => {
@@ -50,7 +50,7 @@ test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa ti
   for (const g of seasonGifts.filter(g => g.group === 'Bóng')) { assert.ok(fx.includes(`'${g.id}'`) && tranh.includes(`'${g.id}':[`), g.id); assert.equal(slotOf(g.id), 'bong'); }
   const deo = doc('portrait-deo.mjs');
   for (const g of [...seasonGifts, ...phuKienMua].filter(g => ['Vớ', 'Băng tay', 'Kính'].includes(g.group))) { // nằm ở Vật phẩm, 1 điểm chỉ số, không có giá, đeo được trên cả chín người
-    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, { 'Vớ': /t:'vo'.*speed:1/, 'Băng tay': /t:'tay'.*vreflex:1/, 'Kính': /t:'kinh'.*win:1/ }[g.group], g.id); assert.doesNotMatch(m, /price:/); assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 1, g.id); // thêm Camille, nhân vật ẩn vẽ sẵn đồ
+    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, { 'Vớ': /t:'vo'.*speed:1/, 'Băng tay': /t:'tay'.*vreflex:1/, 'Kính': /t:'kinh'.*win:1/ }[g.group], g.id); assert.doesNotMatch(m, /price:/); assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 5, g.id); // thêm Mr.Pick và bốn người ẩn vẽ sẵn đồ
    
     if (g.group !== 'Kính') assert.ok(co(`items/deo/${g.id}.webp`), g.id); // tấm vải trong trận
     if (g.group === 'Vớ' && seasonGifts.includes(g)) assert.ok(m.includes('ong:1') && co(`items/${g.id}.webp`), g.id);

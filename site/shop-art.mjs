@@ -5,7 +5,7 @@ import { tourWear } from './do-tour.mjs';
 
 // Mọi bộ quần áo đang bày, trừ Bộ Basic, có hai hình: <mã>.webp là bản nam (áo, quần short), <mã>-nu.webp là bản nữ (áo, váy).
 // Chỗ hiện không gắn với nhân vật nào (Bộ sưu tập, Thẻ tay vợt) dùng bản nam. Thêm nhân vật nữ thì thêm mã vào nhanVatNu.
-export const nhanVatNu = new Set(['moon', 'lyn', 'ian', 'lan', 'camille']);
+export const nhanVatNu = new Set(['moon', 'lyn', 'ian', 'lan', 'camille', 'serene', 'luiza']);
 export const haiHinh = new Set([...[...seasonCatalog, ...tourWear].filter(i => i.group === 'Trang phục').map(i => i.id),
   'bo-san-co-co-dien', 'bo-neon-dem', 'bo-pho-den-long', 'bo-cipu', 'bo-retro-80', 'bo-mua-nhiet-doi']);
 /** Đường dẫn hình món. nguoi: mã nhân vật đang mặc hoặc đang thử, bỏ trống là bản nam. */
