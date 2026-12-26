@@ -31,7 +31,7 @@ Ai cũng có quần áo, vợt, giày, vớ riêng. Các ô còn lại chỉ g�
 - `site/bo-goc.mjs`: bảng món của từng người và luật mặc, tháo. Món Basic trong tranh nghĩa là **không vẽ gì thêm**: tranh giữ nguyên tranh sảnh, trong trận giữ nguyên mô hình.
 - `site/vot-goc-3d.mjs`: vợt Basic trong trận, cả người chơi, máy và nhân vật ẩn. Mặt vợt cắt từ tranh sảnh.
 - Su và Hưng: mô hình không có băng tay đúng tay, nên đeo thêm một ống vải (`BANG_THEM`), nhường chỗ khi đeo băng tay khác.
-- Hân: thêm váy xếp ly vào `lyn.glb` (theo hông và đùi như váy của Lan), quần soóc thu gọn bên trong. Mọi bộ khác của Hân trong trận nay cũng là váy, đúng như hình ở Tủ đồ. Xương, khớp, điểm cầm vợt không đổi.
+- Hân: thêm váy xếp ly vào `lyn.glb` (theo hông và đùi như váy của Lan), quần soóc thu gọn bên trong. Mọi bộ khác của Hân trong trận nay cũng là váy, đúng như hình ở Tủ đồ. Xương, khớp, điểm cầm vợt không đổi; tay Hân đứng né thêm phần váy nên dáng khác rất nhẹ, diễn biến và tỉ số trận mẫu giữ nguyên.
 
 ## Dựng lại
 

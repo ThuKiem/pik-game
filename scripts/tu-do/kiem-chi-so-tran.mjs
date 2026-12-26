@@ -13,7 +13,7 @@ try {
     await sim({me,ai:me==='truu'?'moon':'truu',steps:2,diff:'mid',rules:'std'});
     const gear=items.dressOf();
     if(Object.keys(gear).some(k=>k.includes('kinh')))throw Error('Kính không được vẽ trên mặt');
-    return {traits:items.P(),arm:gear['bang-basic']?.visible,leg:Object.keys(gear).filter(k=>k.startsWith('vo-basic-')&&gear[k].visible).length,glow:items.S8.glow}
+    return {traits:items.P(),arm:!!gear['bang-basic']?.some(m=>m.visible),leg:(gear['vo-basic']||[]).filter(m=>m.visible).length,glow:items.S8.glow}
    };
    const pk=['bang-basic','vo-basic'];
    return [await run(false,pk),await run(true,pk),await run(false,[])];
