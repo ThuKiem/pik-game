@@ -631,7 +631,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
     </div>
 
     <div class="sp-stage">
-     <button class="sp-char-hit" id="hCharHit" aria-label="Đổi nhân vật">
+     <button class="sp-char-hit" id="hCharHit" aria-label="Mở Tủ đồ">
       <img id="hBig" alt="">
      </button>
      <div class="sp-stats" id="hStats" role="group" aria-label="Chỉ số nhân vật">
@@ -1039,7 +1039,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.335</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.337</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -1107,6 +1107,7 @@ import {taoChieuFx} from './chieu-fx.mjs';
 import {VOT_DB,tienDoVot,votDaCo,trangLuoi} from './vot-dac-biet.mjs';
 import {taoDang,khepVong,khepSo} from './dang-nguoi.mjs'; // dáng người: thân, chân, đầu, tay, vợt
 import {taoXoay} from './xoay-man.mjs';
+import {ganDoiNhanVat} from './doi-nhan-vat.mjs';
 import {parkArt} from './park-art.mjs';
 import {nenTranh} from './san-tranh.mjs';
 import {gan as ganSuNghiep} from './su-nghiep-ui.mjs';
@@ -7856,9 +7857,9 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   Object.assign(pick,resolveRosterAfterMeChange({...pick},next,Object.keys(CH),!!prefs.dbl));
   if(prefs.dbl)fixDblPick();
   savePick();
-  renderHome();
+  if(!$('home').hidden)renderHome(); // đổi trong Tủ đồ, Cửa hàng thì sảnh vẽ lại khi mở
  }
- if($('hCharHit'))$('hCharHit').onclick=()=>openPick('home');
+ if($('hCharHit'))$('hCharHit').onclick=()=>$('hWal').click(); // bấm nhân vật là vào thẳng Tủ đồ (Trung 27/12); bấm tên mới mở bảng chọn
  if($('hPrevCh'))$('hPrevCh').onclick=()=>stepSportChar(-1);
  if($('hNextCh'))$('hNextCh').onclick=()=>stepSportChar(1);
  if($('hStar'))$('hStar').onclick=()=>{lkBack='home';show('locker')};
@@ -7943,7 +7944,7 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
   priorShop(e);
  };
  pane.wardrobe={
-  current:()=>pick.me,name:()=>CH[pick.me].name,
+  current:()=>pick.me,name:()=>CH[pick.me].name,doi:h=>window.__pik.sportHome.stepChar(h),
   colors:()=>looks[pick.me]||{},
   active:async()=>{const w=await loadWardrobe();await w.refresh();return gearLook(w.active(pick.me))},
   open(id){
@@ -7953,6 +7954,8 @@ if(XH.url&&HASH.split(',').includes('doi')&&['localhost','127.0.0.1'].includes(l
    focusKit=vp||IT(id)?null:id;S8.tab=vp?'do':'mau';if(vp){S8.loai=loai;S8.filt='all'}else if(loai)S8.locO=loai;S8.msg='';lkBack='home';show('locker');
   }
  };
+ const tenTu=ganDoiNhanVat({khung:$('locker').querySelector('.lk-hero'),tranh:$('lkArt'),ma:()=>pick.me,ten:()=>CH[pick.me].name,doi:h=>{window.__pik.sportHome.stepChar(h);S8.msg='';S8.xem=null;renderLocker()}});
+ {const f=show;show=function(id){f(id);if(id==='locker')tenTu()}}
  let kho=null;activeLook=()=>kho?.active(pick.me)||{}; // tủ đồ ngoại hình đã tải, để các thẻ khác vẽ đúng đồ đang mặc ngay lần đầu
  // Ảnh mặc đồ cho sảnh: cùng bộ vẽ với Tủ đồ, cắt về đúng khổ tranh gốc để chỗ đứng và bóng chân không đổi. Giữ sáu ảnh gần nhất.
  const daVe=new Map();let hoiKho='';

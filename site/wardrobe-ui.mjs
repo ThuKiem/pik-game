@@ -36,6 +36,7 @@ export function focusItem(id) { view.focus = id; view.slot = id && !O_VAT_PHAM.i
 export function showSlot(slot) { view.focus = null; view.slot = slot; view.state = 'all'; }
 export function renderWardrobe(panel, ctx) {
   const { w, key } = ctx; panel.className = 'wd';
+  if (view.key !== key) { view.key = key; view.set = -1; view.sure = false; } // bộ đã lưu là của riêng từng nhân vật
   const names = new Map(wearables.map(i => [i.id, itemName(i)]));
   let msg = '', bad = false, mauCu = null;
   // Thanh dưới nhân vật luôn giữ chỗ, để ảnh và lưới không nhảy khi thử món.

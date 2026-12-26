@@ -14,6 +14,7 @@ try {
     lo(0, 0, 10.5); for (let i = 0; i < 6; i++) lo(i / 6 * Math.PI * 2 + .3, 29, 9.5); for (let i = 0; i < 10; i++) lo(i / 10 * Math.PI * 2, 53, 7.6); return o.toDataURL('image/webp', .95); });
   if (!RIENG && !chon.length) ghi('mu/mu-basic.webp', bong);
   for (const k of RIENG ? ['kens'] : chon.length ? chon : KEYS) {
+    if (!RIENG && k === 'camille') continue; // nơ trắng do Gemini vẽ theo tranh sảnh (mau/mu/no-camille.webp)
     const u = await p.evaluate(async ([k, bong, rieng]) => {
       const { MU, HINH, nhuomVai, thuMuc } = await import('./portrait-mu.mjs'), tai = async s => { const i = new Image(); i.src = s; await i.decode(); return i; }, id = rieng || 'mu-basic-' + k, m = MU[id], S = 4;
       const tao = (w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; return o; }, hinh = await tai(bong); let q;

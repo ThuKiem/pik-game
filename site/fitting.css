@@ -688,3 +688,22 @@ main:has(#fitArt),#locker.sp-sub>.col{
  padding:calc(var(--fit-gap) + var(--st,0px)/var(--tls,1)) max(var(--fit-gap),var(--sr,0px)/var(--tls,1))
   max(var(--fit-gap),var(--sb,0px)/var(--tls,1)) max(var(--fit-gap),var(--sl,0px)/var(--tls,1))
 }
+/* Đổi nhân vật trong Tủ đồ và Cửa hàng (doi-nhan-vat.mjs): vuốt ngang trên khung; máy tính có hai nút và tên như sảnh. Màn cảm ứng chỉ hiện tên một lúc khi vừa đổi, hai nút ẩn khỏi mắt nhưng trình đọc màn hình vẫn dùng được. */
+.co-doi-nv{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.doi-nv{position:absolute;z-index:3;left:50%;bottom:6px;translate:-50% 0;display:flex;align-items:center;justify-content:center;gap:4px;pointer-events:none}
+#locker .doi-nv{bottom:58px}
+.doi-nv .doi-nv-ten{min-width:92px;padding:0 4px;color:#fff;font:900 italic 20px/1.2 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:.3px;text-align:center;white-space:nowrap;text-shadow:0 0 5px #0a2a1c,0 2px 3px #0a2a1c,0 0 14px #0a2a1ccc}
+.doi-nv button.doi-nv-nut{pointer-events:auto;flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:#0a1b33d9;border:1px solid #9cc0e866;color:#c5ff3e;cursor:pointer}
+.doi-nv button.doi-nv-nut:hover{background:#17365f}
+.doi-nv button.doi-nv-nut:focus-visible{outline:3px solid #80e6eb;outline-offset:1px}
+.doi-nv .doi-nv-nut svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media not all and (hover:hover) and (pointer:fine){
+ .doi-nv .doi-nv-ten{opacity:0;transition:opacity .25s}
+ .doi-nv.vua-doi .doi-nv-ten{opacity:1}
+ .doi-nv button.doi-nv-nut{position:absolute;width:1px;height:1px;min-height:0;border:0;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+}
+/* Cửa hàng trên máy tính: hai nút ra hai mép, nhân vật đứng cao hơn hàng tên để không che giày */
+@media (hover:hover) and (pointer:fine){
+ .preview-stage .doi-nv{width:min(calc(100% - 16px),340px);justify-content:space-between}
+ main:has(#fitArt) .preview-stage.co-doi-nv{padding-bottom:34px;box-sizing:border-box}
+}

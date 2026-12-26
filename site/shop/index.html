@@ -51,6 +51,7 @@ import {gearPrice} from '../gia-trang-bi.mjs';
 import {localSeasons, seasonCatalog, seasonGifts} from '../do-mua.mjs';
 import {portrait} from '../portrait-205.mjs';
 import {taoKichDup} from '../kich-dup.mjs';
+import {ganDoiNhanVat} from '../doi-nhan-vat.mjs';
 import {paintArt, paintItem, plain, gridKeys, itemName} from '../shop-art.mjs';
 import {createShopClient, entryStatus, formatShopError} from '../shop-api.mjs';
 
@@ -409,7 +410,7 @@ async function confirmBuy(item,chosenTerm,maxCost){
 el('#back').onclick=()=>host?.closeShop?.();
 const lobbyArt=host?.ownerDocument.getElementById('hBig');
 const wardrobe=host?.wardrobe;
-const key=wardrobe?.current?.()||lobbyArt?.dataset.k||'moon';
+let key=wardrobe?.current?.()||lobbyArt?.dataset.k||'moon';
 let worn={},tried={},current=null,boThu=null; // boThu: món vừa gỡ, vẫn đang chọn để mua nhưng không vẽ lên nhân vật
 const kichDup=taoKichDup('#grid');
 // Ô trên nhân vật của món đang thử: món vốn có dùng chung tên ô (vot, giay, tay, vo, kinh, bong) với portrait-205.mjs.
@@ -425,8 +426,10 @@ function preview(item){current=item.id===boThu?null:item;showFit()}
 function dangThu(i){const o=fitSlot(i);return !!o&&(current&&fitSlot(current)===o?current.id:{...worn,...tried}[o])===i.id}
 function goThu(i){const o=fitSlot(i);delete tried[o];if(worn[o]===i.id)tried[o]=null;boThu=i.id;current=null;render()}
 el('#untry').onclick=()=>{boThu=current?.id||boThu;current=null;tried={};render()};
-showFit();
-wardrobe?.active?.().then(items=>{worn=items;showFit()}).catch(()=>{});
+const taiMac=()=>{const k=key;wardrobe?.active?.().then(items=>{if(k===key){worn=items;showFit()}}).catch(()=>{})};
+showFit();taiMac();
+// Đổi nhân vật: món đang thử giữ nguyên, thử tiếp trên người mới.
+if(wardrobe?.doi)ganDoiNhanVat({khung:el('.preview-stage'),tranh:el('#fitArt'),ma:()=>key,ten:()=>wardrobe.name(),doi:h=>{wardrobe.doi(h);key=wardrobe.current();worn={};render();showFit();taiMac()}});
 gridKeys(el('#grid'),'.item');gridKeys(el('nav'));
 el('#tools').onsubmit=e=>{e.preventDefault();el('#grid .item')?.focus()};
 el('#q').oninput=()=>{find=el('#q').value;clearConfirm();render()};

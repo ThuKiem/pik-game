@@ -101,8 +101,8 @@ export async function launch() {
 }
 
 // Mở một "máy" mới (bộ nhớ riêng). uid = null: khách.
-export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], prefs = {}, seed = {}, hash = '', init = '' } = {}) {
-  const context = await env.browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: 'block' });
+export async function openGame(env, server, { uid = 'thu-a', size = [390, 844], prefs = {}, seed = {}, hash = '', init = '', may = {} } = {}) { // may: tuỳ chọn thêm của trình duyệt, vd {hasTouch:true,isMobile:true}
+  const context = await env.browser.newContext({ viewport: { width: size[0], height: size[1] }, serviceWorkers: 'block', ...may });
   const page = await context.newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message));
   await page.route(u => !u.href.startsWith(env.base) && /^https?:/.test(u.protocol), async route => {

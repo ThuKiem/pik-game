@@ -282,3 +282,12 @@ Món Kính có sẵn (mã `kinh-basic`) giữ một mã, một tên, không cộ
 - **Trong trận** (trau chuốt 27/12/2026): `scripts/tu-do/gong_3d.py` đọc viền tròng, bề dày vành và cầu nối từ ảnh nhìn thẳng rồi dựng khối thật: vành tiết diện tròn quét theo viền, cầu, đệm mũi, đai kim loại ở bản lề, càng liền một dải thon dần, tròng hơi phồng có vệt phản chiếu. `dung-kinh-mat.py` uốn theo mặt, `dung-kinh-mu.py` uốn theo mũ của Lan. Mỗi cặp khoảng 2.500 tam giác. Màu gọng nằm trong `MAU_DAI`, độ mảnh ở `day` trong hàm `gong`.
   - `chatKinh` bật `transparent` chỉ cho `kinh-basic`; nhìn từ trên xuống thì thôi kéo kính ra trước, để gọng không hiện xuyên vành mũ. Kính bán ở Cửa hàng và World Tour giữ nguyên.
 - Kiểm thử: `src/kinh-rieng.test.mjs`.
+
+## Đổi nhân vật trong Tủ đồ, Cửa hàng (27/12/2026)
+
+- Bấm nhân vật ngoài sảnh vào thẳng Tủ đồ. Bấm tên nhân vật vẫn mở bảng chọn.
+- `site/doi-nhan-vat.mjs` gắn vào khung nhân vật của hai màn: cảm ứng thì vuốt ngang (vuốt trái là người kế tiếp), máy tính có hai nút và tên như sảnh. Người vừa chọn cũng là người ở sảnh.
+- Trong Cửa hàng, món đang thử giữ nguyên khi đổi người.
+- Kiểm: `node scripts/tu-do/kiem-doi-nhan-vat.mjs`.
+
+Nơ Basic của Camille (27/12/2026): trước là nơ tím in bóng, nay là đúng chiếc nơ trắng trong tranh sảnh. Hình ô do Gemini vẽ theo tranh, nguồn `mau/mu/no-camille.webp`. Đeo hay tháo thì tranh và trận đều giữ nơ gốc.

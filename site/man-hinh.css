@@ -101,7 +101,7 @@ body #pause #tgsP .tg{min-height:40px}
 }
 /* G9 · sảnh: tên nhân vật và hai mũi tên rõ */
 body #home.sp-home .sp-char-ctl #hHero{display:block!important;position:absolute;left:50%;bottom:calc(var(--nut,44px)/2 - .592em);translate:-50% 0;pointer-events:none;padding:0;background:none;border:0;color:#fff;font:900 italic 24px/1.2 "Exo 2","Be Vietnam Pro",sans-serif;letter-spacing:.3px;text-shadow:0 0 5px #0a2a1c,0 2px 3px #0a2a1c,0 0 14px #0a2a1ccc;white-space:nowrap} /* Trung 23/12: chỉ tên, không khung */
-body #home.sp-home .sp-char-ctl #hMe{bottom:0;height:85%;padding-bottom:0} /* tên nằm giữa hai nút chuyển nhân vật, cả ngang lẫn dọc; .592em là từ đáy ô chữ tới giữa chữ hoa, --nut là cỡ nút */
+body #home.sp-home .sp-char-ctl #hMe{inset:auto 32% 0;height:var(--nut,44px);padding-bottom:0} /* tên nằm giữa hai nút chuyển nhân vật, cả ngang lẫn dọc, bấm tên mở bảng chọn; phần thân phía trên là #hCharHit, bấm vào Tủ đồ; .592em là từ đáy ô chữ tới giữa chữ hoa, --nut là cỡ nút */
 body #home.sp-home .sp-char-ctl .sp-arrow{width:44px;height:44px;border-radius:50%;background:#0a1b33d9;border:1px solid #9cc0e866;color:#c5ff3e;filter:none;display:grid;place-items:center;z-index:3}
 body #home.sp-home .sp-char-ctl .sp-arrow svg{width:22px;height:22px;stroke:currentColor;stroke-width:3}
 /* Thu phóng đồng bộ (Trung 23/12): cả màn phóng theo một tỉ lệ --tl do index.html tính, nên chữ, nút, khung và nhân vật luôn giữ tỉ lệ với nhau.

@@ -54,8 +54,8 @@ export const HINH = {
  luiza: [96, 17.5, 74, 2, 3, 17],
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-/** Mũ Basic đổi màu theo nhân vật đang đội. */
-export const maMu = (id, key) => id === 'mu-basic' ? 'mu-basic-' + key : id;
+/** Mũ Basic đổi màu theo nhân vật đang đội. Nơ Basic của Camille chính là nơ trắng có sẵn trong tranh sảnh (Trung 27/12/2026): trả '' để tranh và trận giữ nguyên hình gốc, không phủ gì lên. */
+export const maMu = (id, key) => id !== 'mu-basic' ? id : key === 'camille' ? '' : 'mu-basic-' + key;
 export const coMu = id => Object.hasOwn(MU, id || '');
 // Tranh của nhân vật ẩn nằm riêng ở an/ để không vào danh sách tải trước (docs/nhan-vat-an.md).
 export const thuMuc = key => nha(key) + 'full/';
