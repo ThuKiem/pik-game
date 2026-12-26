@@ -193,6 +193,17 @@ export const FEET = {
 let tile; const tileAt = (u, v) => { if (!tile) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }); tilePattern(x, 64, 128); tile = x.getImageData(0, 0, 128, 128).data; } const p = (((v % 1 + 1) % 1 * 128 | 0) * 128 + ((u % 1 + 1) % 1 * 128 | 0)) * 4; return [tile[p], tile[p + 1], tile[p + 2]]; };
 const CLOUDS = [[.1, .5, 1], [.32, .75, -1], [.5, .35, 1], [.72, .6, -1], [.86, .3, 1], [.2, .25, -1], [.6, .9, 1], [.42, .3, -1], [.9, .75, -1], [.05, .9, 1]];
 const phuSi = (p, nen, dam, nhat) => { const song = .34 + .07 * Math.sin(p.z * 24) + .03 * Math.sin(p.z * 51), nui = .86 - Math.abs(p.z - .46) * 2.4; if (p.z < .13 || p.top > .74 && p.z > .34 && p.z < .7) return dam; if (p.z > .2 && p.z < .74) { if (p.height < song) return p.height > song - .05 ? [250, 250, 250] : dam; if (p.height < nui) return p.height > nui - .16 ? [252, 252, 252] : nhat; } return nen; };
+// Sương Núi, theo hình món: thân xanh nhạt, mũi và viền chân ốp xanh vừa, gót, cổ và lưỡi gà xanh đậm, má giày một ngọn núi lớn và một ngọn nhỏ tan dần thành sương.
+const pha = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), em = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const nuiSuong = p => {
+  if (p.co) return p.z < .3 ? [66, 94, 127] : [96, 127, 157]; // mép cổ và lưỡi gà nhô trên thân giày
+  const gon = .030 * Math.sin(p.z * 57) + .018 * Math.sin(p.z * 131 + 1) + .010 * Math.sin(p.z * 263 + 2); let m = [178, 203, 228];
+  for (const [giua, dinh, trai, phai, mau, k] of [[.335, .74, 4.2, 3.2, [126, 156, 183], .9], [.505, .98, 4.0, 4.6, [60, 92, 128], 1]]) { const d = p.z - giua, song = dinh - Math.abs(d) * (d < 0 ? trai : phai) + gon * em(0, .05, Math.abs(d)); m = pha(m, pha(mau, [184, 207, 229], em(0, .62, song - p.height) ** .8), k * em(-.02, .02, song - p.height)); }
+  const mui = .80 - .05 * em(0, .8, p.height); m = pha(m, [118, 149, 178], em(mui - .012, mui + .012, p.z)); m = pha(m, [118, 149, 178], .92 * (1 - em(.13, .18, p.height)) * em(.16, .20, p.z));
+  m = pha(m, [62, 90, 123], .75 * (1 - em(.004, .014, Math.abs(p.z - mui))));  // đường may mũi
+  m = pha(m, [66, 94, 127], 1 - em(.135, .165, p.z)); m = pha(m, [96, 127, 157], em(.72, .78, p.top) * em(.34, .38, p.z) * (1 - em(.68, .72, p.z)));
+  return pha([240, 238, 230], m, em(1.0, 1.10, p.y));
+};
 export const SHOES = {
   'giay-xo-thom': {sole:()=>[153,103,64],upper:p=>p.top>.68?[255,240,207]:[136,182,146]},
   'giay-hoang-hon': {sole:()=>[255,251,247],upper:p=>[255,82+100*p.z,85+50*p.z]},
@@ -201,6 +212,7 @@ export const SHOES = {
   // Bộ vô địch: thân ngà, sóng và núi Phú Sĩ ở má ngoài, gót và đế sẫm.
   'giay-vo-dich': { sole: p => p.y < .45 ? [43, 56, 80] : [246, 241, 232], upper: p => phuSi(p, [241, 236, 226], [47, 61, 88], [128, 148, 182]) },
   'giay-muc': { sole: p => p.y < .45 ? [44, 44, 46] : [248, 246, 240], upper: p => phuSi(p, [246, 243, 235], [52, 52, 54], [158, 156, 152]) },
+  'giay-suong-nui': { sole: p => pha([54, 81, 113], [240, 238, 230], em(.40, .50, p.y)), upper: p => nuiSuong(p) },
   'giay-trang-tinh': { sole: () => [236, 239, 244], upper: () => [252, 252, 252] },
   'giay-de-neon': { sole: p => p.z > .82 || p.y < .3 ? [255, 74, 148] : [190, 240, 40], upper: p => p.top > .7 && p.z > .3 && p.z < .72 ? [196, 244, 52] : p.z < .1 || Math.abs(p.up - .5 - .35 * Math.sin(p.z * 9)) < .05 ? [255, 74, 148] : [38, 45, 84] },
   'giay-gach-bong': { sole: () => [47, 93, 140], upper: p => p.top > .72 && p.z > .3 ? [240, 230, 205] : tileAt(p.arc * 3.2, p.height * 1.15) },
@@ -210,9 +222,12 @@ const footData = new WeakMap();
 function footTexels(c, L, H) {
   if (footData.has(c)) return footData.get(c);
   const m = restCloud(c).meshes.find(x => x.sk === L.sk), g = L.sk.geometry, uv = g.attributes.uv, ix = g.index, F = FEET[c.key], W = L.W, HH = L.H, p = m.p;
-  const top = Math.max(F.heel, F.toe) * H + .046 * H, box = { 1: [9, -9, 9, -9], '-1': [9, -9, 9, -9] };
+  const top = Math.max(F.heel, F.toe) * H + .066 * H, box = { 1: [9, -9, 9, -9], '-1': [9, -9, 9, -9] };
   for (let i = 0; i < p.length / 3; i++) if (p[i * 3 + 1] < F.sole * H) { const s = p[i * 3] > 0 ? 1 : -1, b = box[s]; b[0] = Math.min(b[0], p[i * 3]); b[1] = Math.max(b[1], p[i * 3]); b[2] = Math.min(b[2], p[i * 3 + 2]); b[3] = Math.max(b[3], p[i * 3 + 2]); }
-  const seen = new Uint8Array(W * HH), out = [], n = ix ? ix.count : uv.count, wrap = v => v - Math.floor(v);
+  // Cổ chân ngay trên giày: điểm nằm hẳn ngoài vòng này mà nhô khỏi thân giày là lưỡi gà hoặc mép cổ giày, không phải vớ.
+  const vongChan = {}; for (const s of [1, -1]) { const b = [9, -9, 9, -9]; for (let i = 0; i < p.length / 3; i++) { const y = p[i * 3 + 1] / H; if (p[i * 3] * s <= 0 || y < F.heel + .066 || y > F.heel + .086) continue; b[0] = Math.min(b[0], p[i * 3]); b[1] = Math.max(b[1], p[i * 3]); b[2] = Math.min(b[2], p[i * 3 + 2]); b[3] = Math.max(b[3], p[i * 3 + 2]); } vongChan[s] = b; }
+  const ngoaiChan = (x, z, s) => { const b = vongChan[s]; return b[1] > b[0] && Math.hypot((x - (b[0] + b[1]) / 2) / ((b[1] - b[0]) / 2), (z - (b[2] + b[3]) / 2) / ((b[3] - b[2]) / 2)) > 1.10; };
+  const seen = new Uint8Array(W * HH), out = [], cho = new Map(), n = ix ? ix.count : uv.count, wrap = v => v - Math.floor(v);
   for (let t = 0; t < n; t += 3) {
     const q = [0, 1, 2].map(k => ix ? ix.getX(t + k) : t + k); if (q.every(i => p[i * 3 + 1] > top)) continue;
     const X = q.map(i => wrap(uv.getX(i)) * W), Y = q.map(i => wrap(uv.getY(i)) * HH), D = (Y[1] - Y[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Y[0] - Y[2]); if (Math.abs(D) < 1e-6) continue;
@@ -221,11 +236,12 @@ function footTexels(c, L, H) {
       const e = 1.2 / Math.sqrt(Math.abs(D) + 1); if (a < -e || b < -e || d < -e) continue;
       const i = y * W + x; if (seen[i]) continue;
       const P = k => a * p[q[0] * 3 + k] + b * p[q[1] * 3 + k] + d * p[q[2] * 3 + k], px = P(0), py = P(1), pz = P(2), s = px > 0 ? 1 : -1, B = box[s], zn = clamp((pz - B[2]) / (B[3] - B[2]), 0, 1), half = (B[1] - B[0]) / 2, dx = (px - (B[0] + B[1]) / 2) / half;
-      const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H; if (py > cut) { // lưỡi gà và mép cổ giày nhô cao hơn: chỉ nhận chỗ đang mang màu giày cũ, không đụng vớ trắng hay da
-        if (py > cut + .045 * H || zn < .12 || zn > .8) continue; const [r, g, b] = [0, 1, 2].map(k => L.src.data[i * 4 + k]), hi = Math.max(r, g, b), lo = Math.min(r, g, b); if (!(F.toi && hi < 120) && !(F.luoi && zn > F.luoi && py < .088 * H)) { if (hi - lo < hi * (hi === r ? .22 : .08)) continue;
-        const d = hi - lo, hue = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; if (hue > .12 && hue < .85 && (hi - lo) / hi < .68) continue; } }
-      else if (L.zone[i] !== 3 || F.vo && py > .04 * H && Math.min(L.src.data[i * 4], L.src.data[i * 4 + 1], L.src.data[i * 4 + 2]) > 140) continue;
-      seen[i] = 1;
+      const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H, nho = py > cut && py < cut + .064 * H && ngoaiChan(px, pz, s); let tho = false; if (py > cut) { // lưỡi gà và mép cổ giày nhô cao hơn: chỉ nhận chỗ đang mang màu giày cũ, không đụng vớ trắng hay da
+        const mau = () => { if (py > cut + .045 * H || zn < .12 || zn > .8) return false; const [r, g, b] = [0, 1, 2].map(k => L.src.data[i * 4 + k]), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (F.toi && hi < 120 || F.luoi && zn > F.luoi && py < .088 * H) return true; if (d < hi * (hi === r ? .22 : .08)) return false;
+          const hue = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; return !(hue > .12 && hue < .85 && d / hi < .68); };
+        if (!mau()) { if (!nho) continue; tho = true; } }
+      else if (F.vo && py > .04 * H && Math.min(L.src.data[i * 4], L.src.data[i * 4 + 1], L.src.data[i * 4 + 2]) > 140) continue; // tho: nhận theo hình dáng, có thể lẫn vớ gốc nên chỉ tô khi đang mang vớ phủ ngoài
+      const lot = py <= cut && L.zone[i] !== 3; if (lot && cho.has(i)) continue; if (!lot) seen[i] = 1;
       const sole = py < F.sole * H, side = clamp((py - F.sole * H) / (.05 * H), 0, 1);
       // Trải từ giữa gót sang hai bên theo cung tròn, nối tiếp dọc thân giày.
       // Ở gót, dùng chiều cao thật để họa tiết không bị kéo xiên theo mu giày.
@@ -233,9 +249,13 @@ function footTexels(c, L, H) {
       const arc = zn < radius ? radius * Math.atan2(across * radius, radius - zn)
         : Math.sign(across) * (zn + radius * (Math.PI / 2 - 1));
       const height = side + crown * .6 * T.MathUtils.smoothstep(zn, .12, .36);
-      out.push({ arc, height, i, sole, y: py / (F.sole * H), z: zn, top: 1 - Math.min(1, Math.abs(dx)), up: sole ? 0 : side + (1 - Math.min(1, Math.abs(dx))) * .6, side: dx * s > 0 ? 1 : -1 });
+      const diem = { arc, height, i, sole, y: py / (F.sole * H), z: zn, top: 1 - Math.min(1, Math.abs(dx)), up: sole ? 0 : side + (1 - Math.min(1, Math.abs(dx))) * .6, side: dx * s > 0 ? 1 : -1, co: py > cut, tho }; if (lot) cho.set(i, diem); else out.push(diem);
     }
   }
+  // Điểm lấm tấm giữa thân giày mà ảnh gốc xếp nhầm sang vớ hay da: phần lớn điểm quanh nó là giày thì cũng là giày. Mép thẳng giáp vớ chỉ có ba trong tám nên không bị lấn.
+  for (let v = 0; v < 10; v++) { const moi = []; for (const [i, d] of cho) { if (seen[i]) { cho.delete(i); continue; } let k = 0; for (const j of [-1, 1, -W, W, -W - 1, -W + 1, W - 1, W + 1]) k += seen[i + j] ? 1 : 0; if (k >= 5) moi.push(d); } if (!moi.length) break; for (const d of moi) { seen[d.i] = 1; cho.delete(d.i); out.push(d); } }
+  // Cụm nhỏ còn sót nằm lọt trong giày cũng là giày; mảng vớ thật lớn hơn nhiều.
+  const nho = W * HH * .0004; for (const [i0] of cho) { if (!cho.has(i0) || seen[i0]) continue; const cum = [i0]; let giap = 0; seen[i0] = 2; for (let n = 0; n < cum.length; n++) for (const j of [-1, 1, -W, W]) { const k = cum[n] + j; if (seen[k] === 1) giap++; else if (!seen[k] && cho.has(k)) { seen[k] = 2; cum.push(k); } } if (cum.length < nho && giap > cum.length ** .5) for (const i of cum) out.push(cho.get(i)); }
   const s = L.src.data, bot = i => { if (!F.mang) return 1; const a = Math.max(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), b = Math.min(s[i * 4], s[i * 4 + 1], s[i * 4 + 2]), f = clamp((a - b) / (a || 1) / .56, 0, 1); return 1 - f + f * F.mang; }, lum = i => (s[i * 4] * .3 + s[i * 4 + 1] * .59 + s[i * 4 + 2] * .11) / 255 / bot(i), // Giày gốc có mảng màu (mũi đỏ, gót xanh…): mỗi mảng so sáng tối với chính nó, để giày mới không còn hằn mảng cũ.
   nhom = p => { const a = Math.max(s[p.i * 4], s[p.i * 4 + 1], s[p.i * 4 + 2]), b = Math.min(s[p.i * 4], s[p.i * 4 + 1], s[p.i * 4 + 2]); return (p.sole ? 1 : 0) + (a - b > a * .24 ? 2 : a < 96 ? 4 : 0); }, tap = {};
   for (const p of out) (tap[p.n = nhom(p)] ??= []).push(lum(p.i)); const base = {}; for (const k in tap) { const a = tap[k].sort((x, y) => x - y); base[k] = a[a.length * .6 | 0] || .6; }
@@ -243,7 +263,7 @@ function footTexels(c, L, H) {
   footData.set(c, out); return out;
 }
 function paintShoes(c, L, id, H, data, dim = 1) {
-  const look = SHOES[id]; for (const p of footTexels(c, L, H)) { const col = (p.sole ? look.sole : look.upper)(p), q = p.i * 4; for (let k = 0; k < 3; k++) data[q + k] = col[k] * p.k * dim; }
+  const look = SHOES[id]; for (const p of footTexels(c, L, H)) { if (p.tho && !c.mangVo) continue; const col = (p.sole ? look.sole : look.upper)(p), q = p.i * 4; for (let k = 0; k < 3; k++) data[q + k] = col[k] * p.k * dim; }
 }
 
 // ================= Ghép vào nhân vật =================

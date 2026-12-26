@@ -34,6 +34,8 @@ async function docMep(key){
  const t=new T.Data3DTexture(d,so[7],so[8],so[9]);t.format=T.RedFormat;t.type=T.UnsignedByteType;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;
  return {mepAo:{value:t},mepGoc:{value:new T.Vector3(so[0],so[1],so[2])},mepCo:{value:new T.Vector3(so[3],so[4],so[5])},mepXa:{value:so[6]}};
 }
+// Vải trắng xanh của bộ tuyết: tự sáng một phần để nắng vàng không làm ngả xám rêu.
+const TU_SANG={'bo-mua-dong':.38};
 const VIEN={'ao-vo-dich':'#f1ece2','ao-muc':'#3a3a3c'};
 for(const id of inTranh)styles.set(id,14);
 const tamVai=new Map();
@@ -305,20 +307,20 @@ function materialFor(c,body){
  const collection={value:0},vienAo={value:new T.Vector4()},tranhVai={value:logo},cut=fits[key].cut,vong=doThan(body,height,cut),giua=vong[Math.min(11,Math.round(((cut[0]+cut[1])/2-cut[2])/(cut[1]-cut[2])*11))];
  // phần chiều cao của tranh nhìn thấy trên áo, để hình không bị kéo: áo càng ngắn so với vòng thân thì thấy càng ít
  const thay={value:new T.Vector2(1,0)},phan=Math.min(1,Math.max(.62,(cut[1]-cut[0])/(Math.PI*Math.sqrt((giua.x**2+giua.y**2)/2))*.66));
- uniforms.set(mat,{collection,vienAo,tranhVai,thay,phan});
+ const tuSang={value:0};uniforms.set(mat,{collection,vienAo,tranhVai,thay,phan,tuSang});
  const setup=mat.onBeforeCompile.bind(mat);
- mat.customProgramCacheKey=()=> 'pik-neon-v4-'+key;
+ mat.customProgramCacheKey=()=> 'pik-neon-v5-'+key;
  mat.onBeforeCompile=shader=>{
    setup(shader);
    Object.assign(shader.uniforms,{
-    ...mep,collection,vienAo,tranhVai,thay,vongThan:{value:vong},printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
+    ...mep,tuSang,collection,vienAo,tranhVai,thay,vongThan:{value:vong},printMap:{value:logo},clothMask:{value:mask},cut:{value:new T.Vector4(...fits[key].cut)},
     adapted:{value:['moon','su'].includes(key)?0:1},junior:{value:fits[key].cuff?1:0},sleeve:{value:new T.Vector2(...(fits[key].cuff||[0,0]))},bindHeight:{value:height}
    });
    shader.vertexShader='uniform float bindHeight; varying vec3 bindPoint; attribute float tayAo; attribute vec3 phapMem; varying float vTayAo;\n'+shader.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n objectNormal=phapMem;').replace(
     '#include <begin_vertex>','#include <begin_vertex>\n bindPoint=position/bindHeight; vTayAo=tayAo;');
-   shader.fragmentShader=shader.fragmentShader.replace('void main() {',pattern+'\nvoid main() {')
+   shader.fragmentShader=shader.fragmentShader.replace('void main() {','uniform float tuSang;\n'+pattern+'\nvoid main() {')
     .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize(mix(normal,nonPerturbedNormal,smoothstep(.1,.6,dot(texture2D(clothMask,vMapUv).rg,vec2(1.)))));')
-    .replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=kit(diffuseColor.rgb,vMapUv);');
+    .replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb=kit(diffuseColor.rgb,vMapUv); {vec2 q=texture2D(clothMask,vMapUv).rg; float v=tuSang*smoothstep(.12,.68,q.x+q.y); totalEmissiveRadiance+=diffuseColor.rgb*vec3(.93,.99,1.09)*v; diffuseColor.rgb*=1.-v*.95;}');
  };
  return mat;
 }
@@ -349,7 +351,7 @@ export function neon(c,on,id='bo-neon-dem'){
  }
  const mat=cache.get(c);
  if(on){
-   const bien=uniforms.get(mat);bien.collection.value=styles.get(id);if(inTranh.includes(id)){bien.tranhVai.value=vaiCua(id);const v=new T.Color(VIEN[id]||0);bien.vienAo.value.set(v.r,v.g,v.b,VIEN[id]?1:0);bien.thay.value.set(bien.phan,(1-bien.phan)*(1-(GIU[id]??.6)))}
+   const bien=uniforms.get(mat);bien.collection.value=styles.get(id);bien.tuSang.value=TU_SANG[id]||0;if(inTranh.includes(id)){bien.tranhVai.value=vaiCua(id);const v=new T.Color(VIEN[id]||0);bien.vienAo.value.set(v.r,v.g,v.b,VIEN[id]?1:0);bien.thay.value.set(bien.phan,(1-bien.phan)*(1-(GIU[id]??.6)))}
    mat.map=c.look8?.mp || [].concat(body.userData.toon)[0].map;
    body.material=Array.isArray(body.userData.toon)?[mat,...body.userData.toon.slice(1)]:mat;
  }else if([].concat(body.material)[0]===mat)body.material=body.userData.toon;

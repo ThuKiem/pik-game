@@ -96,8 +96,8 @@ const tenLoai=g=>!trial&&g==='Trang phục'?'Quần áo':g;
 const gearOrder=['Vợt','Giày','Băng tay','Áo'],gearRank=i=>gearOrder.indexOf(i.group);
 // Món chỉ nhận từ thành tích (Vợt vàng): không có giá.
 const thanhTich=i=>i.gear&&!i.buy||i.tang;
-const monGame=id=>api?.gear?.().find(i=>i.id===id); // món tặng thuộc Vật phẩm: ô đeo và chỉ số lấy từ game
-const benefit=i=>bonusText(i.gear?i.st:i.tang&&!slotOf(i.id)?monGame(i.id)?.st||{}:lookBonus(i.id,slotOf(i.id)));
+const monGame=id=>api?.gear?.().find(i=>i.id===id); // món theo mùa thuộc Vật phẩm: ô đeo và chỉ số lấy từ game
+const benefit=i=>bonusText(i.gear?i.st:maMua.has(i.id)&&!slotOf(i.id)?monGame(i.id)?.st||{}:lookBonus(i.id,slotOf(i.id)));
 let tab=0,term='week',selectedId=baseCatalog[1].id;
 // Bộ lọc và chỗ đang xem giữ trong phiên, để quay lại từ Tủ đồ không phải lọc lại.
 const VIEW='pik_shop_view',STATES=[['all','Tất cả'],['none','Chưa có'],['can','Đủ Sao'],['rent','Đang thuê'],['soon','Sắp hết hạn'],['exp','Hết hạn'],['own','Vĩnh viễn']];
@@ -413,7 +413,8 @@ const key=wardrobe?.current?.()||lobbyArt?.dataset.k||'moon';
 let worn={},tried={},current=null,boThu=null; // boThu: món vừa gỡ, vẫn đang chọn để mua nhưng không vẽ lên nhân vật
 const kichDup=taoKichDup('#grid');
 // Ô trên nhân vật của món đang thử: món vốn có dùng chung tên ô (vot, giay, tay, vo, kinh, bong) với portrait-205.mjs.
-const fitSlot=i=>i.gear?i.t:slotOf(i.id)||i.tang&&(monGame(i.id)?.t||'vo');
+const fitSlot=i=>i.gear?i.t:slotOf(i.id)||maMua.has(i.id)&&(monGame(i.id)?.t||O_PHU[i.group])||null;
+const O_PHU={'Vớ':'vo','Băng tay':'tay','Kính':'kinh'};
 function showFit(){
  const items={...worn,...tried};
  if(current&&fitSlot(current))items[fitSlot(current)]=current.id;

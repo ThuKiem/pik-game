@@ -4,6 +4,9 @@ import { nha } from './nhan-vat.mjs';
 
 export const MU = {
   'mu-vo-dich': { vai: '#2d3950', vien: '#f1ece2' },
+  'mu-canh-mai': { vai: '#c4623f', vien: '#f3e0bb' },
+  // Băng đầu: bảy người có mảnh đầu đeo băng vẽ sẵn (full/mu/<mã>-nui.webp, dung-bang-nui.py), không nhuộm. Lynh lẩn trong tóc, Camille là nơ cổ nên nhuộm như mũ khác.
+  'mu-suong-nui': { vai: '#4f6f8c', vien: '#a9c1d3', bang: 'nui' },
   'mu-muc': { vai: '#f6f3ea', vien: '#3a3a3c' }, // bộ dự phòng
 };
 // Mũ Basic: ai cũng có sẵn, mỗi người một màu theo áo Bộ Basic của mình (mu-basic-<nhân vật>), chung một hình bóng thêu.
@@ -30,6 +33,9 @@ const DAT = {
  marcus: [395, 65, 18, 18, 176, 85],
  luiza: [403, 69, 4, 4, 195, 127]
 };
+const DAT_BANG = { nui: { moon: [272, 5], lan: [274, 8], lyn: [247, 7], truu: [279, 0], kens: [240, 5], minh: [261, 8], su: [219, 36] } };
+/** Mảnh băng đầu vẽ sẵn của người này, không có thì null. */
+export const bangCua = (id, key) => { const b = MU[id]?.bang; return b && DAT_BANG[b][key] ? b : null; };
 // Chỗ đặt hình trong mảnh: tâm x, y, bề rộng, độ nghiêng (độ), độ võng xuống ở hai đầu, bề cao nhiều nhất (nếu chỗ hẹp); có thể nhiều chỗ.
 export const HINH = {
  moon: [82, 20, 80, 6, 4],
@@ -53,7 +59,7 @@ export const maMu = (id, key) => id === 'mu-basic' ? 'mu-basic-' + key : id;
 export const coMu = id => Object.hasOwn(MU, id || '');
 // Tranh của nhân vật ẩn nằm riêng ở an/ để không vào danh sách tải trước (docs/nhan-vat-an.md).
 export const thuMuc = key => nha(key) + 'full/';
-export const anhMu = (id, key) => [thuMuc(key) + 'mu/' + key + '.webp', thuMuc(key) + 'mu/' + key + '-m.png', hinhMu(id)];
+export const anhMu = (id, key) => { const b = bangCua(id, key), p = thuMuc(key) + 'mu/' + key + (b ? '-' + b : ''); return [p + '.webp', p + '-m.png', hinhMu(id)]; };
 /** Nhuộm mảnh mũ trơn theo món: trả về khung vẽ đã nhuộm và khung chỉ có vùng vải (để cắt hình). mat: mặt nạ (đỏ vải, lục viền). */
 export function nhuomVai(goc, mat, id) {
   const m = MU[id], w = goc.naturalWidth, h = goc.naturalHeight, tao = () => { const o = document.createElement('canvas'); o.width = w; o.height = h; return o; }, o = tao(), k = tao(), g = o.getContext('2d', { willReadFrequently: true });
@@ -78,10 +84,10 @@ function veHinh(g, key, hinh, che, w, h) {
 }
 /** Vẽ mũ lên tranh. goc: mảnh mũ trơn, mat: mặt nạ (đỏ vải, lục viền, lam chỗ xoá), hinh: hình trên mũ. */
 export function veMu(c, key, id, goc, mat, hinh) {
-  const [x0, y0] = DAT[key], w = goc.naturalWidth, h = goc.naturalHeight, { o, che, M } = nhuomVai(goc, mat, id), g = o.getContext('2d'), xoa = new ImageData(w, h), z = document.createElement('canvas');
+  const b = bangCua(id, key), [x0, y0] = b ? DAT_BANG[b][key] : DAT[key], w = goc.naturalWidth, h = goc.naturalHeight, { o, che, M } = nhuomVai(goc, mat, id), g = o.getContext('2d'), xoa = new ImageData(w, h), z = document.createElement('canvas');
   for (let i = 0; i < M.length; i += 4) xoa.data[i + 3] = M[i + 2];
   z.width = w; z.height = h; z.getContext('2d').putImageData(xoa, 0, 0); c.save(); c.globalCompositeOperation = 'destination-out'; c.drawImage(z, x0, y0); c.restore();
-  if (hinh) veHinh(g, key, hinh, che, w, h);
+  if (hinh && !b) veHinh(g, key, hinh, che, w, h);
   // cộng thẳng vào chỗ vừa xoá: mép mờ của hai mặt nạ bù nhau, không để lại vết trong suốt
   c.save(); c.globalCompositeOperation = 'lighter'; c.drawImage(o, x0, y0); c.restore(); return che;
 }

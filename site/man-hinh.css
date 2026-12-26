@@ -191,10 +191,14 @@ body #mp.sp-sub>.col:has(#mpTabs:not([hidden])){
 }
 @media (orientation:portrait) and (max-width:299px){body #home.sp-home #hStar .portrait-star,body #home.sp-home .sp-acc-hint{display:none}}
 @media (orientation:portrait) and (max-width:329px){body #home.sp-home #hStar.sp-star{padding-inline:4px}body #home.sp-home #hStar #hStarVal{letter-spacing:-.5px}}
-/* Khung Cửa hàng vẽ nghiêng, góc trên thò sang phải nửa chiều cao × tan 17°; nút Cài đặt đứng thẳng nên cần khe riêng để hai khung không chạm nhau (Trung 25/12/2026). */
-@media (orientation:portrait){body #home.sp-home #hSet.sp-set{margin-left:5px}}
-@media (orientation:portrait) and (max-width:599px){body #home.sp-home #hSet.sp-set{width:38px;margin-left:7px}}
-@media (orientation:portrait) and (max-width:374px){body #home.sp-home #hSet.sp-set{width:36px;margin-left:6px}}
+/* Bốn nút Sao, Tủ đồ, Cửa hàng, Cài đặt cách đều nhau (Trung 26/12/2026): --khe là khe giữa hai khung vẽ, đo ngang giữa nút.
+   Ba khung nghiêng vẽ kín ô bấm nên khe = gap; khung Cài đặt vẽ lùi 6px trong ô bấm nên kéo nút lại đúng 6px. Khung nghiêng thò sang phải nửa chiều cao × tan 17° (4–6px), --khe phải lớn hơn mức đó. */
+body #home.sp-home .sp-top-r{--khe:8px;gap:var(--khe)}
+/* Bỏ lớp làm mờ nền của bốn ô bấm: ô bấm rộng hơn khung vẽ nên lớp mờ của Cài đặt xóa mất góc trên bên phải của khung Cửa hàng. */
+body #home.sp-home #hSet.sp-set{margin-left:-6px}
+body #home.sp-home .sp-top-r>#hStar.sp-star,body #home.sp-home .sp-top-r>#hWal.sp-wardrobe,body #home.sp-home .sp-top-r>#hShop.sp-shop,body #home.sp-home .sp-top-r>#hSet.sp-set{-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (orientation:portrait) and (max-width:374px){body #home.sp-home .sp-top-r{--khe:7px}}
+@media (orientation:portrait) and (min-width:600px){body #home.sp-home .sp-top-r{--khe:10px}}
 
 /* ===== Cân đối toàn bộ (Trung 25/12): mọi màn, mọi cỡ, phóng to thu nhỏ ===== */
 /* Thanh cuộn trắng của máy tính chiếm 15px làm khung lệch trái: màn và hộp phủ kín ẩn hẳn, danh sách bên trong dùng thanh mảnh cùng màu */

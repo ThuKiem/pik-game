@@ -36,6 +36,10 @@ export const lookStats = {
     ao: {reach: 1}, vot: {power: 1, win: 1}, giay: {speed: 1, reach: 1}, mu: {power: 1},
     bang: {vreflex: 1}, vo: {speed: 1}, kinh: {win: 1}, bong: {vreflex: 1}
   }).map(([k, st]) => [k + '-' + m, st]))),
+  // Mũ và giày theo mùa: mũ 1 điểm, giày 2 điểm như giày thuê (Trung chốt 26/12/2026). Băng tay, vớ, kính cùng mùa: 1 điểm, ghi ở ITEMS trong index.html.
+  'mu-suong-nui': {power: 1},
+  'giay-suong-nui': {speed: 1, vreflex: 1},
+  'mu-canh-mai': {reach: 1},
   'giay-trang-tinh': {speed: 1, win: 1},
   'giay-de-neon': {speed: 1, power: 1},
   'giay-gach-bong': {speed: 1, reach: 1},

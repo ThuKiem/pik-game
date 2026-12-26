@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { seasons, seasonCatalog, seasonGifts, localSeasons } from '../site/do-mua.mjs';
+import { seasons, seasonCatalog, seasonGifts, phuKienMua, localSeasons } from '../site/do-mua.mjs';
 import { catalog, dailyIds, quote } from '../site/shop-catalog.mjs';
 import { gearCatalog } from '../site/gia-trang-bi.mjs';
 import { slotOf } from '../site/wardrobe.mjs';
@@ -15,15 +15,17 @@ test('Món theo mùa không trùng mã cũ, không vào ưu đãi ngày, giá ca
   const cu = new Set([...catalog, ...gearCatalog].map(i => i.id));
   for (const i of [...seasonCatalog, ...seasonGifts]) assert.ok(!cu.has(i.id), i.id);
   for (let d = 0; d < 60; d++) assert.ok(!dailyIds(seasons[0].from + d * 86400000).some(id => seasonCatalog.some(i => i.id === id)));
-  const thuong = { 'Trang phục': 'bo-cipu', 'Vợt': 'vot-la-dua' };
+  // Mũ chưa có món thường trong Cửa hàng: giá riêng Trung duyệt 26/12/2026.
+  const thuong = { 'Trang phục': 'bo-cipu', 'Vợt': 'vot-la-dua', 'Giày': 'giay-may-trang', 'Băng tay': 'bang-song', 'Vớ': 'vo-song', 'Kính': 'kinh-song' }, moi = [...catalog, ...gearCatalog];
   for (const i of seasonCatalog) {
-    const g = catalog.find(x => x.id === thuong[i.group]); assert.equal(i.week, g.week * 1.5, i.id); assert.equal(i.month, g.month * 1.5, i.id); assert.equal(i.buy, i.month * 3, i.id);
+    const g = i.group === 'Mũ' ? { week: 120, month: 350 } : moi.find(x => x.id === thuong[i.group]); assert.equal(i.week, g.week * 1.5, i.id); assert.equal(i.month, g.month * 1.5, i.id); assert.equal(i.buy, i.month * 3, i.id);
     assert.equal(quote(i, 'week', seasons[0].from, [], {}).cost, i.week);
   }
 });
-test('Mỗi mùa có một bộ, một vợt, một quà; mở đúng ngày giờ Việt Nam, không có ngày đóng', () => {
+const THEM = { 'mua-dong-2027': ['Giày', 'Mũ', 'Băng tay', 'Kính', 'Vớ'], 'tet-2027': ['Mũ'] }; // bộ đủ món làm dần: Sương Núi đủ tám món (kể cả vệt tặng), Cánh Mai mới thêm mũ
+test('Mỗi mùa có một bộ, một vợt, một quà và phụ kiện cùng bộ nếu có; mở đúng ngày giờ Việt Nam, không có ngày đóng', () => {
   for (const s of seasons) {
-    assert.deepEqual(seasonCatalog.filter(i => i.season === s.id).map(i => i.group), ['Trang phục', 'Vợt']); assert.ok(seasonGifts.some(g => g.id === s.gift));
+    assert.deepEqual(seasonCatalog.filter(i => i.season === s.id).map(i => i.group), ['Trang phục', 'Vợt', ...THEM[s.id] || []]); assert.ok(seasonGifts.some(g => g.id === s.gift));
     const co = (t, to = s.to) => localSeasons(t, [{ ...s, to }]).some(x => x.id === s.id), het = s.from + 86400000;
     assert.ok(co(s.from) && !co(s.from - 1) && co(s.from + 3650 * 86400000)); // bán mãi
     assert.ok(co(het - 1, het) && !co(het, het)); // mùa có hạn thì đóng đúng giờ
@@ -38,16 +40,20 @@ test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa ti
   const neon = doc('neon-v2.mjs'), vot = doc('cosmetics-3d.mjs'), fx = doc('cosmetics-fx.mjs'), tranh = doc('portrait-205.mjs');
   for (const { id } of seasonCatalog) {
     if (slotOf(id) === 'bo') { for (const k of KEYS) assert.ok(co(`full/bo/${k}-${id}.webp`), k + id); assert.ok(neon.includes(`'${id}'`) && tranh.includes(`'${id}'`), id); }
+    else if (slotOf(id) === 'giay') { assert.ok(vot.includes(`'${id}': {`) && doc('portrait-shoe.mjs').includes(`'${id}':{`), id); assert.equal(Object.values(lookStats[id]).reduce((a, b) => a + b, 0), 2, id); }
+    else if (slotOf(id) === 'mu') { assert.ok(co('items/mu/' + id + '.webp') && doc('portrait-mu.mjs').includes(`'${id}': {`), id); assert.deepEqual(Object.values(lookStats[id]), [1], id); }
+    else if (phuKienMua.some(i => i.id === id)) assert.equal(slotOf(id), null, id);
     else { assert.equal(slotOf(id), 'vot'); assert.ok(co('items/' + id + '.webp') && vot.includes(`'${id}': {`), id); assert.equal(Object.values(lookStats[id]).reduce((a, b) => a + b, 0), 2, id); }
   }
   for (const g of seasonGifts.filter(g => g.group === 'Vệt bóng')) { assert.ok(fx.includes(`'${g.id}': {`), g.id); assert.equal(slotOf(g.id), 'vet'); }
   const inTranh = neon.match(/inTranh=\[([^\]]*)\]/)[1].match(/bo-[\w-]+/g); for (const id of inTranh) assert.ok(co(`neon/vai-${id}.webp`), id); // bộ in tranh lớn cần tấm vải cho trận
   for (const g of seasonGifts.filter(g => g.group === 'Bóng')) { assert.ok(fx.includes(`'${g.id}'`) && tranh.includes(`'${g.id}':[`), g.id); assert.equal(slotOf(g.id), 'bong'); }
   const deo = doc('portrait-deo.mjs');
-  for (const g of seasonGifts.filter(g => ['Vớ', 'Băng tay'].includes(g.group))) { // nằm ở Vật phẩm, 1 điểm chỉ số, không có giá, đeo được trên cả chín người
-    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, g.group === 'Vớ' ? /t:'vo'.*speed:1/ : /t:'tay'.*vreflex:1/, g.id); assert.doesNotMatch(m, /price:/); assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 5, g.id); // thêm Mr.Pick và bốn người ẩn vẽ sẵn đồ
+  for (const g of [...seasonGifts, ...phuKienMua].filter(g => ['Vớ', 'Băng tay', 'Kính'].includes(g.group))) { // nằm ở Vật phẩm, 1 điểm chỉ số, không có giá, đeo được trên cả chín người
+    const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, { 'Vớ': /t:'vo'.*speed:1/, 'Băng tay': /t:'tay'.*vreflex:1/, 'Kính': /t:'kinh'.*win:1/ }[g.group], g.id); assert.doesNotMatch(m, /price:/); assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 5, g.id); // thêm Mr.Pick và bốn người ẩn vẽ sẵn đồ
    
-    if (g.group === 'Vớ') assert.ok(m.includes('ong:1') && co(`items/${g.id}.webp`), g.id);
+    if (g.group !== 'Kính') assert.ok(co(`items/deo/${g.id}.webp`), g.id); // tấm vải trong trận
+    if (g.group === 'Vớ' && seasonGifts.includes(g)) assert.ok(m.includes('ong:1') && co(`items/${g.id}.webp`), g.id);
   }
 });
 test('Nhận quà: máy chủ quyết định, chưa đủ thì báo số trận, nhận xong vào tủ đồ, đổi tài khoản giữa chừng thì bỏ', async () => {
