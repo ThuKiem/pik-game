@@ -7,6 +7,7 @@ from PIL import Image
 from scipy.ndimage import label, binary_dilation
 # cây vợt nằm trọn trong khung thì không mờ: từ cột nào (phần bề ngang ảnh nguồn). Camille ghi theo ảnh đã cắt.
 VOT = {'camille': None, 'ren': (.655, .685), 'marcus': (.655, .69), 'serene': (2, 3), 'luiza': (2, 3)}
+KHE = {'serene': [(1275, 815)]}  # ô nền nhỏ chỉ rõ từng chỗ: (hàng, cột) một điểm trong ô, trên ảnh nguồn
 def lam(k):
     C = np.asarray(Image.open(f'mau/nhan-vat-an/tranh/{k}-cup.webp').convert('RGB')).astype(np.float32); H, W = C.shape[:2]; m = C.min(2)
     nen, _ = label(m >= 243); bien = set(np.unique(np.r_[nen[0], nen[:, 0], nen[:, -1]])) - {0}; B = np.isin(nen, list(bien))
@@ -15,6 +16,7 @@ def lam(k):
         q = kin == i
         nho = k in ('ren', 'luiza') and np.where(q)[0].mean() < .6 * H and q.sum() > 70 and np.median(C[q], 0).min() >= 250  # khe nhỏ giữa cúp, tóc và cổ
         if nho or q.sum() > 1000 * (W / 2048) ** 2 and np.median(C[q], 0).min() >= 253: B |= q
+    for y, x in KHE.get(k, []): B |= kin == (kin[y, x] or np.bincount(kin[y - 12:y + 13, x - 12:x + 13].ravel(), minlength=n + 1)[1:].argmax() + 1)
     if k != 'camille':  # chấm rời rất nhỏ trên nền
         vat, n = label(~B); co = np.bincount(vat.ravel()); B |= np.isin(vat, [i for i in range(1, n + 1) if co[i] < 90])
     gan = binary_dilation(B, iterations=6) & ~B; a = np.where(B, 0, 1.).astype(np.float32); sang = 1 - m / 255; a[gan] = np.clip(sang[gan] / .55, 0, 1)
