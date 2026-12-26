@@ -40,6 +40,7 @@ Trung duyệt từng bước qua ảnh: tranh sảnh C2, dáng chân 2, người
 - **Ô Mũ là chiếc nơ trên cổ**, như Hân là nơ tóc: món mũ đổi màu dải nơ, đường viền và hình trên hai đuôi nơ.
 - Bốn bộ có họa tiết nằm đúng chỗ nơ rủ (Nhà vô địch, Tám Miền, Bình Minh Hồ Tây, Cá Đuối) in lật ngang cho thấy trọn họa tiết.
 - **Ảnh thắng World Tour:** tựa tay lên cúp, lạnh lùng, không giơ cúp (`site/san/wt-thang-camille.webp`).
+- **Ảnh cầm cúp của tám người cũ** (vẽ lại 26/12/2026, mỗi người một dáng, không cầm vợt): `python3 mau/nhan-vat-an/thang.py <mã>`; ảnh Su và Lynh sửa tay bằng `sua_cup.py`. Vợt chỉ để lại khi có tay cầm thật. Ảnh giơ tay cao thì xem dải Chiến thắng có che không.
 - Dựng lại, theo thứ tự: `python3 mau/nhan-vat-an/tranh.py camille`, rồi `python3 scripts/tu-do/dung-bo-do.py camille`, `dung-mu.py camille`, `dung-do-deo.py camille`, và `python3 mau/nhan-vat-an/thang.py`.
 - Hình ô của Bộ Basic: `python3 mau/nhan-vat-an/bo_basic.py`, viết cho tranh cũ (trước PR dáng mới). Hình ô hiện có vẫn đúng chiếc đầm nên giữ nguyên, đừng chạy lại với tranh mới; Nơ Basic: `scripts/tu-do/dung-mu-basic.mjs`.
 
