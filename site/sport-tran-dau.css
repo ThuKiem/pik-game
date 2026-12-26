@@ -156,34 +156,28 @@ body #how button {
  radial-gradient(circle at 24% 35%,var(--lo)),linear-gradient(125deg,#f3ff8c,#b5e02f);
 }
 
-/* Hứng khởi 02: mỗi ô giữ một sắc vàng cam riêng. */
+/* Hứng khởi nằm dưới bảng điểm đội mình. */
 #hud.sb #meter.meter{
- position:absolute;right:auto;zoom:1;transform:skewX(-10deg);
- padding:0;border:0;background:none;box-shadow:none
+ --sang:#caff42;--cao:clamp(14px,calc(27 * var(--unit,1px)),26px);
+ position:absolute;right:auto;zoom:1;transform:skewX(-8deg);
+ grid-area:1/1/2/2;left:0;width:96%;box-sizing:border-box;
+ top:calc(100% + max(3px,5 * var(--unit,1px)));height:var(--cao);
+ padding:0 3.5%;border:1px solid #78d9f375;border-radius:calc(var(--cao) * .3);
+ background:rgba(9,33,47,.92);box-shadow:0 1px 3px #03182040
 }
 #hud.sb #meter.meter b{
- display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
- width:100%;height:100%;gap:max(2px,calc(4 * var(--unit,1px)))
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;
+ width:100%;height:100%;gap:2%
 }
 #hud.sb #meter.meter i{
- box-sizing:border-box;width:auto;height:100%;border:1px solid #fff6b3;
- border-radius:1.5px;background:#10233bea;box-shadow:0 1px 2px #0a162b70
+ width:auto;height:calc(var(--cao) * .35);border:0;
+ border-radius:calc(var(--cao) * .1);background:#ffffff35;box-shadow:none
 }
-#hud.sb #meter.meter i:nth-child(1){--fill:#fff07a}
-#hud.sb #meter.meter i:nth-child(2){--fill:#ffd23f}
-#hud.sb #meter.meter i:nth-child(3){--fill:#ffab1a}
-#hud.sb #meter.meter i:nth-child(4){--fill:#f57c00}
-#hud.sb #meter.meter i:nth-child(5){--fill:#cc4e00}
-#hud.sb #meter.meter i.on{background:var(--fill)}
+#hud.sb #meter.meter i.on{background:var(--sang);box-shadow:0 0 4px #caff423d}
 #hud.sb #meter.meter.full{animation:none}
-#hud.sb #meter.meter.full b{filter:drop-shadow(0 0 3px #ffcf40b3)}
-@media(prefers-reduced-motion:no-preference){
- #hud.sb #meter.meter.full b{animation:hung-khoi-day 1.8s ease-in-out infinite}
-}
-@keyframes hung-khoi-day{
- 0%,100%{filter:drop-shadow(0 0 2px #ffcf4099)}
- 50%{filter:drop-shadow(0 0 5px #ffcf40) brightness(1.09)}
-}
+#hud.sb #meter.meter.full b{filter:drop-shadow(0 0 3px #caff4280)}
+
+
 
 
 /* Nhãn vòng giải đấu dưới bảng điểm */
@@ -1155,12 +1149,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  #hud.sb .mid b{font:800 calc(30 * var(--unit))/1 "Be Vietnam Pro",sans-serif}
  #hud.sb .serve-turn b::before{width:calc(24 * var(--unit));height:calc(24 * var(--unit))}
  /* --lech kéo thanh theo cạnh vát, để mép trái nằm trên một đường thẳng với mép cánh. Thanh luôn kết thúc ở 26 * --unit. */
- #hud.sb #meter.meter{
-  --cao:max(5.4px,calc(9.6 * var(--unit)));--canh:max(36px,calc(71 * var(--unit)));
-  --lech:calc((var(--canh) / 2 + 26 * var(--unit) - var(--cao) / 2) * -.1763);
-  grid-area:1/1/2/2;left:var(--lech);width:56%;box-sizing:border-box;
-  top:calc(100% + 26 * var(--unit) - var(--cao));height:var(--cao);
- }
+
  body button.camb[id],body button.camb[id]:not(.arm){
   width:var(--tools-step)!important;height:var(--tools-step)!important;
  }
@@ -1243,7 +1232,7 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
  }
  #hud.sb{top:calc(27 * var(--unit) + var(--st));gap:calc(16 * var(--unit))}
  #hud.sb > .side,body.dbl #hud.sb > .side{height:max(36px,calc(74 * var(--unit)))}
- #hud.sb #meter.meter{--canh:max(36px,calc(74 * var(--unit)))}
+
  #hud.sb .mid:not([hidden]){min-width:calc(104 * var(--unit))}
  body #joyzone #joybase.rest{left:calc(65 * var(--unit) + var(--sl));bottom:calc(74 * var(--unit) + var(--sb))}
  body #bMcmd.mcmd{left:calc(146 * var(--unit) + var(--sl) - max(22px,40 * var(--unit)));bottom:calc(268 * var(--unit) + var(--sb))}
