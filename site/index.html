@@ -20,6 +20,7 @@ if(new URLSearchParams(location.search).get('do')==='1'){
 <link rel="modulepreload" href="sanh-sport.mjs">
 <link rel="modulepreload" href="outfit.mjs">
 <link rel="modulepreload" href="san-tranh.mjs">
+<link rel="preload" as="script" href="avatar-art.js">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ff7a2e">
 <meta name="mobile-web-app-capable" content="yes">
@@ -37,7 +38,7 @@ if(new URLSearchParams(location.search).get('do')==='1'){
 <meta name="description" content="PIK! là game pickleball 3D chơi trên điện thoại và máy tính: đánh đơn, đánh đôi với máy ở bốn mức, World Tour, giải đấu và Học viện 60 bài.">
 <meta name="claude:search" content="Game pickleball 3D PIK!: chọn một trong chín nhân vật (Moon, Trung, Hân, Su, Lynh, Hưng, Minh, Lan, Camille), nhập tên, đánh đơn hoặc đánh đôi với máy ở bốn mức Dễ, Vừa, Khó, Pro, luật chuẩn hoặc luật nhanh. World Tour 8 chặng, giải đấu, Học viện 10 khoa 60 bài. Toàn màn hình, chơi dọc hoặc xoay ngang, điều khiển 3 nút hoặc 5 nút, có phím tắt trên máy tính. Chơi được khi không có mạng.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light;--ink:#1d1f33;--mut:#4b5570;--y:#ffd23f;--giu:#1d4ed8;--tan:#c2410c;--bat:#7e22ce;--line:#dbe3f0;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 /* Trung 13/12: mở trong trình duyệt thì thanh địa chỉ đã nằm trên, nên không chừa khoảng thanh trạng thái ở mép trên (Chrome Android báo khoảng này dù trang nằm dưới thanh địa chỉ). Cài lên màn hình chính thì vẫn chừa. */
@@ -1711,7 +1712,8 @@ async function loadCharacter(key){
 const LOD_DA=new Set(['camille']);
 function motBac(t){const im=t&&t.image;if(!im||t.mipmaps.length)return;const c=document.createElement('canvas');c.width=im.width>>1;c.height=im.height>>1;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);t.mipmaps=[im,c];t.generateMipmaps=false;t.needsUpdate=true}
 async function buildChar(key){
- const g=await loader.loadAsync(CH[key].file),model=g.scene,wrap=new THREE.Group();wrap.add(model);
+ mocTai('bat-dau-'+key);
+ const g=await loader.loadAsync(CH[key].file),model=g.scene,wrap=new THREE.Group();wrap.add(model);mocTai('mo-hinh-'+key);
  const B={},nm=new Map();
  model.traverse(o=>{if(o.isBone){const n=o.name.replace(/^mixamorig[:_]?/,'');B[n]=o;nm.set(o,n)}});
  const wp=n=>B[n].getWorldPosition(new THREE.Vector3());
