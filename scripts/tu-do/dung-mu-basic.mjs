@@ -1,7 +1,7 @@
 // Dựng hình Mũ Basic: hình bóng thêu (items/mu/mu-basic.webp) và hình món trong ô của chín nhân vật (items/o/mu-basic-<mã>.webp),
 // nhuộm bằng chính mã vẽ mũ của game. Lynh vẽ riêng một vòng băng trán vì trên tranh băng nằm trong tóc. Lan dùng dáng mũ nửa đầu của Moon.
 // Serene, Luiza (băng đô), Marcus (băng trán) dùng chung hình vòng băng với Lynh.
-// Người có mũ sẵn trong tranh sảnh (TRON) thì hình ô đúng chiếc mũ đó: vải trơn, không hình thêu. Dây buộc tóc của Hân, nơ của Camille cắt từ tranh: scripts/bo-goc/mu_kinh.py.
+// Người có mũ sẵn trong tranh sảnh (TRON) thì hình ô đúng chiếc mũ đó: vải trơn, không hình thêu. Từ 27/12/2026 hình ô của bảy người có mũ trong tranh là hình Gemini (scripts/bo-goc/cat_gemini.py), lệnh này không đè lên trừ khi gọi đúng mã.
 // Dùng: node scripts/tu-do/dung-mu-basic.mjs [mã nhân vật ...], hoặc kèm một mã mũ khác (mu-canh-mai) để chỉ dựng items/o/<mã>.webp theo dáng mũ của Hưng.
 import fs from 'node:fs';
 import { launch, KEYS } from './gia-lap.mjs';
@@ -16,7 +16,7 @@ try {
     lo(0, 0, 10.5); for (let i = 0; i < 6; i++) lo(i / 6 * Math.PI * 2 + .3, 29, 9.5); for (let i = 0; i < 10; i++) lo(i / 10 * Math.PI * 2, 53, 7.6); return o.toDataURL('image/webp', .95); });
   if (!RIENG && !chon.length) ghi('mu/mu-basic.webp', bong);
   for (const k of RIENG ? ['kens'] : chon.length ? chon : KEYS) {
-    if (!RIENG && ['lyn', 'camille'].includes(k)) continue;
+    if (!RIENG && (['lyn', 'camille'].includes(k) || !chon.length && TRON[k])) continue;
     const u = await p.evaluate(async ([k, bong, rieng, tron]) => {
       const { MU, HINH, nhuomVai, thuMuc } = await import('./portrait-mu.mjs'), tai = async s => { const i = new Image(); i.src = s; await i.decode(); return i; }, id = rieng || 'mu-basic-' + k, m = tron ? Object.assign(MU[id], { vai: tron[0], vien: tron[1] }) : MU[id], S = 4;
       const tao = (w, h) => { const o = document.createElement('canvas'); o.width = w; o.height = h; return o; }, hinh = await tai(bong); let q;

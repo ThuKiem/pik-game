@@ -37,10 +37,13 @@ Ai cũng có quần áo, vợt, giày, vớ riêng. Các ô còn lại chỉ g�
 
 Tại gốc kho, cần `pip install cairocffi opencv-python-headless`:
 
-1. Vợt (mặt 3D và hình ô): `python3 scripts/bo-goc/vot.py [mã...]`
-2. Hình ô giày, vớ, băng tay: `python3 scripts/bo-goc/hinh_o.py [mã...]`, rồi `python3 scripts/bo-goc/mu_kinh.py`
-3. Hình ô mũ: `node scripts/tu-do/dung-mu-basic.mjs moon lan minh serene luiza`
-4. Mô hình của Su, Hân, Hưng, Trung: `python3 scripts/bo-goc/da.py [mã...]`. Lệnh luôn đọc mô hình ở commit 08b63fc nên chạy lại được; sửa lưới hay ảnh da bằng công cụ khác thì đổi `TRUOC` trong tệp này trước.
-5. `node scripts/tai-nguyen.mjs`
+1. Mặt vợt 3D: `python3 scripts/bo-goc/vot.py [mã...]`
+2. Hình ô vợt, giày, vớ, băng tay, mũ, kính: `python3 scripts/bo-goc/cat_gemini.py [mã...] [--xem tệp.png]`
+3. Mô hình của Su, Hân, Hưng, Trung: `python3 scripts/bo-goc/da.py [mã...]`. Lệnh luôn đọc mô hình ở commit 08b63fc nên chạy lại được; sửa lưới hay ảnh da bằng công cụ khác thì đổi `TRUOC` trong tệp này trước.
+4. `node scripts/tai-nguyen.mjs`
 
-Đổi tranh sảnh của ai thì chạy lại bước 1 đến 3 cho người đó.
+Đổi tranh sảnh của ai thì chạy lại bước 1, nhờ Gemini vẽ lại tờ hình của người đó rồi chạy bước 2.
+
+## Hình ô do Gemini vẽ (27/12/2026)
+
+Trung yêu cầu vẽ lại bằng Gemini. Mỗi người một tờ: gửi tranh sảnh kèm ảnh phóng to, xin một hàng món trên nền phẳng, nền hồng cánh sen (#FF00FF) hoặc xanh lơ (#00FFFF) tuỳ màu đồ. Tờ gốc nằm ở `mau/bo-basic/goc/<mã>.webp`, thứ tự món ghi ở bảng `MON` trong `cat_gemini.py`. Hình ô quần áo (`mau/bo-basic/*.png`) đã là hình Gemini từ trước nên giữ nguyên. Kính râm của Lan nhuộm từ hình kính Basic. Mũ Basic của người không đội mũ trong tranh vẫn dựng bằng `scripts/tu-do/dung-mu-basic.mjs`, lệnh này không đè lên hình Gemini.
