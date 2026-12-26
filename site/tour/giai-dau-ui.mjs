@@ -62,8 +62,9 @@ export const gdTieBreakTxt = cfg => cfg && cfg.tb === 'mini'
 export function gdLayoutInfo(w, h, tls = 1) {
   const z = Math.max(1, Number(tls) || 1);
   const ew = w / z, eh = h / z;
-  const k = h >= w ? (w < 600 ? 'doc' : 'docto') : (h < 541 ? 'ngang' : 'ngangto');
-  return { k, hep: k === 'doc' && ew <= 350, thap: k === 'ngang' && eh < 350, cao: Math.round(eh) };
+  // Ngang mà hẹp dưới 560px (phóng to trình duyệt): hai cột chỉ còn khoảng 200px, tên bị bẻ từng chữ, nên xếp một cột như máy dọc.
+  const k = h >= w ? (w < 600 ? 'doc' : 'docto') : (h < 541 ? (w < 560 ? 'doc' : 'ngang') : 'ngangto');
+  return { k, hep: k === 'doc' && ew <= 350, thap: (k === 'ngang' && eh < 376) || (k === 'doc' && eh < 420), cao: Math.round(eh) };
 }
 
 export function gdApplyLayout(el, w = globalThis.innerWidth || 390, h = globalThis.innerHeight || 844) {
@@ -898,7 +899,7 @@ export function buildGroupHtml(ctx) {
       moreActs.push(phu('askArbiter', sel.k, 'Yêu cầu phân xử bất thường'));
     }
     const otherBtns = myPlayable.length > 1
-      ? `<div class="gd-nut-chon">${myPlayable.filter(m => m !== sel).map(m => btn('pickMatch', m.k, 'Đấu ' + gdEsc(pOf(m.a === me ? m.b : m.a).name))).join('')}</div>`
+      ? `<div class="gd-nut-chon cap">${myPlayable.filter(m => m !== sel).map(m => btn('pickMatch', m.k, 'Đấu ' + gdEsc(pOf(m.a === me ? m.b : m.a).name))).join('')}</div>`
       : '';
 
     myBox = the(`${dauThe(`Trận của bạn · ${gdEsc(sel.stage || '')}`, here ? vien('ok', 'Đã vào phòng', 'tich') : vien('ban', 'Đến lượt bạn', 'nay'))}
@@ -955,11 +956,11 @@ export function buildGroupHtml(ctx) {
     const gMatches = M.all.filter(m => m.g === gIdx).map(m => buildBracketMatchCard(T, m, me, avFn, { clickable: !m.wait })).join('');
     phai = `${pendOwnerCard}${liveBox}${the(gTableHtml + `<div class="gd-xep">${gMatches}</div>`, 'gian')}${the(`<h3 class="gd-h3">Vòng loại trực tiếp</h3>${koHtml}${buildLogHtml(T)}`, 'gian')}`;
   } else {
-    // Loại trực tiếp (KO) & Phân hạng đầy đủ (PH): 4 người hiện full nhánh; 8-16 người ở điện thoại dọc xem theo tab vòng, ngang/PC xem cả sơ đồ nhánh!
+    // Loại trực tiếp (KO) & Phân hạng đầy đủ (PH): 4 người hiện full nhánh; 8-16 người ở điện thoại (dọc và ngang) xem theo tab vòng, máy tính bảng và PC xem cả sơ đồ nhánh.
     const stages = M.stages.filter(s => s.ms.length);
     const manyRounds = stages.length >= 3;
     let brHtml = '';
-    if (manyRounds && layoutK === 'doc') {
+    if (manyRounds && (layoutK === 'doc' || layoutK === 'ngang')) {
       const vi = Math.max(0, Math.min(stages.length - 1, tabVong || 0));
       const curSt = stages[vi];
       brHtml = `<div class="gd-tab" role="radiogroup" aria-label="Vòng đấu">${stages.map((st, i) => `<button type="button" role="radio" data-a="tabVong" data-v="${i}" aria-checked="${i === vi}">${gdEsc(st.name)}</button>`).join('')}</div>

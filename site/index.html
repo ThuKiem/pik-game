@@ -3358,7 +3358,7 @@ function btnZoom(){const k=BSZ[prefs.bsz]?prefs.bsz:'m',m=Math.min(innerWidth,in
  // máy tính bảng và máy tính: nút, chữ báo phóng liền mạch theo cửa sổ, tỉ lệ như ở 1366×768, không nhảy từng nấc
  if(innerWidth>=700&&innerHeight>=600)R.setProperty('--hz',Math.max(1.2,Math.min(4,1.35*Math.min(innerWidth/1366,innerHeight/768))).toFixed(3));else R.removeProperty('--hz');
  const padScale=innerWidth>innerHeight?Math.min(innerHeight/440,innerWidth/780):m/390;
- R.setProperty('--match-pad',Math.max(.8,Math.min(innerWidth>innerHeight?4:1.75,padScale)*u).toFixed(3));$('bSzS').textContent='Cỡ nút: '+BSZ[k][0]}
+ R.setProperty('--match-pad',Math.max(.8,Math.min(innerWidth>innerHeight?4:1.75*Math.max(1,Math.min(innerWidth/672,innerHeight/1454)),padScale)*u).toFixed(3));$('bSzS').textContent='Cỡ nút: '+BSZ[k][0]}
 $('bSzS').addEventListener('click',()=>{const k=Object.keys(BSZ),i=k.indexOf(BSZ[prefs.bsz]?prefs.bsz:'m');prefs.bsz=k[(i+1)%k.length];savePrefs();btnZoom()});
 addEventListener('resize',btnZoom);btnZoom();
 for(const id of['bCtlS','bCtlP'])$(id).addEventListener('click',()=>{prefs.ctl=prefs.ctl==='shot'?'intent':'shot';savePrefs();resetIN();SU.key='';s5UI()});s5UI();

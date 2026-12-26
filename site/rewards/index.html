@@ -3,7 +3,7 @@
 <title>PIK! · Phần thưởng</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#1b2137;font:16px system-ui;background:#e0f3ed}
-main{background:#fffcf3;max-width:1120px;height:100dvh;margin:auto;padding:clamp(10px,2vw,26px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}
+main{zoom:var(--tls,1);background:#fffcf3;max-width:1120px;height:calc(100*var(--vh,1dvh));margin:auto;padding:clamp(10px,2vw,26px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px}
 header,nav{display:flex;align-items:center;gap:8px}header{justify-content:space-between}h1{font-size:21px;margin:0 auto 0 6px}
 button{border:2px solid #1b2137;box-shadow:0 3px #1b2137;background:#fffefa;color:inherit;font:750 14px system-ui;border-radius:14px;padding:10px;cursor:pointer}
 button:hover:not(:disabled){background:#fff3b7}button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.55;cursor:not-allowed}
@@ -55,6 +55,10 @@ main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(sa
  <div id="view"></div>
  <div id="status" role="status" aria-live="polite"></div>
 </main>
+<script>
+// Thu phóng cùng tỉ lệ với game (--tls, --vh do index.html tính), như Cửa hàng
+{const h=window.frameElement;if(h){const cha=getComputedStyle(h.ownerDocument.documentElement),R=document.documentElement.style,theo=()=>['--tls','--vh','--st','--sr','--sb','--sl'].forEach(t=>{const v=cha.getPropertyValue(t);if(v)R.setProperty(t,v)});theo();addEventListener('resize',()=>requestAnimationFrame(theo))}}
+</script>
 <script type="module">
 import {createRewardsClient, rewardMessage, timeLeft, passProgress, pendingCount, demoState} from '../rewards-api.mjs';
 
@@ -133,7 +137,7 @@ function passView(d){
  if(!p)return '<div class="note">Pickle Pass mở cùng mùa xếp hạng. Hiện chưa có mùa Pass đang diễn ra.</div>';
  const t=now();
  let h='<div class="ph"><span class="t">'+pp.tier+'<small style="font-size:13px">/'+pp.tiers+'</small></span><b>Pickle Pass · '+esc(p.name)+'</b><small class="rw">'+timeLeft(p.endsAt,t)+'</small>'+
-  '<small style="grid-column:2/4;color:#50566b;font-weight:700">'+(pp.max?'Đã xong mọi bậc':pp.into+'/'+pp.tierXp+' XP đến bậc '+(pp.tier+1))+' · XP trận hôm nay '+p.match_xp_today+'/'+p.xp_day_cap+' · thắng '+p.xp_win+', thua đánh hết '+p.xp_play+'</small>'+
+  '<small style="grid-column:2/4;font-weight:700">'+(pp.max?'Đã xong mọi bậc':pp.into+'/'+pp.tierXp+' XP đến bậc '+(pp.tier+1))+' · XP trận hôm nay '+p.match_xp_today+'/'+p.xp_day_cap+' · thắng '+p.xp_win+', thua đánh hết '+p.xp_play+'</small>'+
   '<div class="bar"><i style="width:'+pp.pct+'%"></i></div></div>';
  if(pp.claimable>1)h+='<div class="note"><span>Có '+pp.claimable+' bậc đang chờ nhận.</span>'+claimBtn('pass_all',null,'Nhận tất cả')+'</div>';
  h+='<div class="tiers">';
