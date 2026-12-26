@@ -219,3 +219,8 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Giày màu trong trận: đã vá điểm lấm tấm trên giày Camille, Moon (`footTexels` trong `cosmetics-3d.mjs`), áp dụng cho mọi đôi.
 - Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
 - Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
+
+## Bộ Cánh Mai: mẫu bốn món còn lại (26/12/2026, chờ Trung duyệt)
+
+- Mẫu giày, băng tay, vớ, kính: `mau/mu/canh-mai/bo-canh-mai.png`, món đã tách nền ở `mau/mu/canh-mai/mon-mai-*.webp` (vẽ bằng Gemini, tách bằng `scripts/tu-do/cat-mon-canh-mai.py`). Màu: đỏ gạch `#c4623f`, kem `#f3e0bb`, vàng `#d9a441`, không dùng trắng tinh.
+- Duyệt xong thì đưa vào game theo đúng các bước của Bộ Sương Núi ở trên, giá mùa: giày 300/900/2700, ba món kia 150/450/1350, mở bán 23/1/2027. Hình ô của Mũ Cánh Mai viền còn thô, nên vẽ lại cùng nét với bốn món này.
