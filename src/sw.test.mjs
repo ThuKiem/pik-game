@@ -507,6 +507,8 @@ test('Kho: cài mới tải đủ rồi mới chuyển con trỏ; mất mạng n
   assert.deepEqual(rt.sort(),['/','/tai-nguyen.json']); // trang chính và danh sách luôn giữ trong pik-v2
   // mở lại cùng bản: không tải lại tệp nào ngoài danh sách và trang chính (hỏi lại bằng no-cache)
   w.W.net.length=0;await w.launch(v1);
+  assert.equal(w.W.net.filter(p=>p==='/tai-nguyen.json').length,1,'kho đủ chỉ hỏi danh sách một lần');
+  assert.equal(w.W.net.filter(p=>p==='/').length,0,'dùng trang đã ghim');
   assert.deepEqual(w.W.net.filter(p=>!['/','/tai-nguyen.json'].includes(p)),[]);
 });
 for(const pct of [10,50,99])test(`Kho: mất mạng ở ${pct}% khi cập nhật → giữ bản cũ trọn vẹn; có mạng lại chỉ tải phần thiếu`,async()=>{
@@ -1121,4 +1123,17 @@ test('Sảnh: giới hạn dung lượng gốc trang và kiểm đường dẫn 
  const links=[...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)];
  assert.ok(links.length>0&&links.length<=8);
  assert.ok(links.reduce((n,m)=>n+fs.statSync(new URL(m[1],SITE)).size,0)<900000);
+});
+
+test('Sảnh: phông bên ngoài không chặn hiển thị, nạp trước đúng mã ảnh đại diện',()=>{
+ const html=fs.readFileSync(new URL('index.html',SITE),'utf8');
+ assert.match(html,/<link href="https:\/\/fonts[.]googleapis[.]com[^>]+media="print" onload="this.media='all'"/);
+ assert.ok(html.includes('<link rel="preload" as="script" href="avatar-art.js">'));
+ assert.ok(html.includes('<script defer src="avatar-art.js"></script>'));
+});
+test('Kho: tiến độ cuối khớp cả byte lẫn số tệp khi chọn sân',async()=>{
+ const w=world();w.installSw(NEW_SW);w.deploy(1,SAN3);chonSan(w,['cipu']);
+ const k=await w.launch();assert.equal(k.tong,9);assert.equal(k.xong,k.tong);
+ assert.equal(k.byte_xong,k.byte_tong);assert.equal(k.can_them,0);
+ assert.equal(k.san.filter(x=>x.co).length,2);
 });
