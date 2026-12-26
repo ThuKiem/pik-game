@@ -43,7 +43,7 @@ try {
   assert.equal(await basic.getAttribute('aria-pressed'),'true');
   if(process.argv[5])await page.screenshot({path:process.argv[5]});
   const starter=await page.evaluate(()=>window.__pik.items.ITEMS.filter(i=>i.price===0).map(i=>[i.name,i.st]));
-  assert.deepEqual(starter,['Băng tay trắng','Vớ trắng','Kính','Giày trắng','Mũ Basic','Vợt gỗ','Bóng phát sáng'].map(n=>[n,{}]));
+  assert.deepEqual(starter,['Băng tay Basic','Vớ Basic','Kính râm','Giày Basic','Mũ Basic','Vợt Basic','Bóng phát sáng'].map(n=>[n,{}]));
   // Ô Áo hiện bộ đang mặc, bấm vào mở đúng phần Bộ đồ.
   const oAo=hero.locator('[data-f=o-ao]');
   assert.match(await oAo.getAttribute('title'),/^Trang phục: Bộ Basic/);
@@ -58,14 +58,14 @@ try {
   await bong.click();
   assert.equal(await bong.getAttribute('aria-pressed'),'true');
   await hero.locator('[data-f=o-giay]').click();
-  await page.locator('.wd-grid [data-id=giay-basic]').click();
+  assert.equal(await page.locator('.wd-grid [data-id=giay-basic]').getAttribute('aria-pressed'),'true'); // mặc sẵn từ đầu
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.pik_equip).giay),'giay-basic');
   assert.equal(await page.locator('.wd [data-f=slot]').inputValue(),'giay'); // giày ở thẻ Trang phục
   const slots=['bang-basic','vo-basic'];
   for(const k of [0,1]){
     await hero.locator('[data-f=o-'+['tay','vo'][k]+']').click();
     assert.equal(await page.locator('.wd-grid [data-id=bang-tay]').count(),0);
-    await page.locator('.wd-grid [data-id='+slots[k]+']').click();
+    assert.equal(await page.locator('.wd-grid [data-id='+slots[k]+']').getAttribute('aria-pressed'),'true');
   }
   const pk=()=>page.evaluate(()=>JSON.parse(localStorage.pik_equip).pk);
   assert.deepEqual(await pk(),slots);

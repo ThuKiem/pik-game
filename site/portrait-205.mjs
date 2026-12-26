@@ -5,6 +5,7 @@ import {paintShoe,mauGiay} from './portrait-shoe.mjs';
 import {deo} from './portrait-deo.mjs';
 import {coMu,maMu,anhMu,thuMuc,veMu,veKinhMu} from './portrait-mu.mjs';
 import {coVe,anhVe,dungVe} from './portrait-ve.mjs';
+import {boGoc} from './bo-goc.mjs';
 import {catalog} from './shop-catalog.mjs';
 import {seasonCatalog,seasonGifts} from './do-mua.mjs';
 import {tourWear} from './do-tour.mjs';
@@ -71,6 +72,7 @@ function sticker(c,w,h,sheet,id){
 }
 export async function portrait(canvas,key,items={},base={}){
  if(!Object.hasOwn(anchors,key))key='moon';
+ items=boGoc(items,key); // món Basic trong tranh: giữ nguyên tranh
  const signature=JSON.stringify([key,items,base]);
  if(pending.get(canvas)===signature)return;
  pending.set(canvas,signature);

@@ -255,5 +255,5 @@ export function paddleLabel(votId, items) {
       return found.name;
     }
   }
-  return 'Vợt gỗ';
+  return 'Vợt Basic';
 }

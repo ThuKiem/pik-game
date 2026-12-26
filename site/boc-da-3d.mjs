@@ -30,6 +30,8 @@ export const CO_TAY = {
   kens: [['Right', .705, 1.035]], minh: [['Left', .54, 1.02]], lan: [['Left', .755, 1.0], ['Right', .755, 1.0]], mrpick: [['Right', .67, .95]], camille: [['Right', .68, .94]],
   serene: [['Right', .80, 1.13]], ren: [['Right', .72, 1.0]], marcus: [['Left', .72, 1.0]], luiza: [['Left', .82, 1.15]]
 };
+// Băng tay của Bộ Basic, đeo đúng tay như tranh sảnh (bo-goc.mjs)
+const BANG_GOC = { 'bang-goc-su': [['Left', .74, 1.0]], 'bang-goc-kens': [['Left', .70, 1.03]] };
 const tron = (r, n) => { const N = r.length; let a = Array.from(r); for (let i = 0; i < n; i++) a = a.map((v, k) => (a[(k + N - 1) % N] + 2 * v + a[(k + 1) % N]) / 4); return a; };
 const khuon = new WeakMap();
 // Khuôn cẳng chân: bán kính theo từng góc, vuốt trơn dọc ống chân và bỏ qua gờ vớ cũ hằn trên lưới. Vớ mới bọc theo khuôn này, lưới chân bên dưới được ép cho nằm gọn trong khuôn.
@@ -102,6 +104,6 @@ export function deoVai(c, id, loai, grad) {
   };
   if (loai === 'vo') for (const s of ['Left', 'Right']) dat(khuonChan(c, s).K, { t0: .50, t1: 1.02, vong: vongVo(['vo-tuan-loc', 'vo-lua', 'vo-hoa-cuc', 'vo-phu-thuy', 'vo-song', 'vo-suong-nui', 'vo-canh-mai'].includes(id) && !tronMep ? .20 : .14).map(([h, d]) => [h, tronMep && h < .4 ? Math.min(d, .0022) : d]), vo: khuonChan(c, s), xoay: chieu(s) * .9 });
   else if (id === 'bang-tran') dat(khucDa(c, 'LeftForeArm', 'LeftHand'), { t0: .08, t1: .66, vong: VONG_TAY, xoay: 1 });
-  else for (const [s, t0, t1] of CO_TAY[c.key] || [['Left', .76, 1]]) dat(khucDa(c, s + 'ForeArm', s + 'Hand'), { t0, t1, vong: VONG_TAY, xoay: chieu(s) * 1.1 });
+  else for (const [s, t0, t1] of BANG_GOC[id] || CO_TAY[c.key] || [['Left', .76, 1]]) dat(khucDa(c, s + 'ForeArm', s + 'Hand'), { t0, t1, vong: VONG_TAY, xoay: chieu(s) * 1.1 });
   return ra;
 }

@@ -1,5 +1,7 @@
 # Tủ đồ, phụ kiện và Cửa hàng
 
+> Từ 26/12/2026 Bộ Basic là đồ riêng của từng nhân vật theo tranh sảnh, không còn vợt gỗ, giày trắng dùng chung: xem [bo-mac-dinh.md](bo-mac-dinh.md). Chỗ nào dưới đây nói khác thì theo tệp đó.
+
 Nhánh codex/tu-do-trang-bi từ main 9b62987. Trung yêu cầu đẩy tiến độ và ghi chú lên GitHub để AI khác tiếp quản. Chưa gộp hay phát hành. Không cập nhật appVer cho đến khi có số PR.
 
 ## Trạng thái hiện tại (Claude, 24/12)
