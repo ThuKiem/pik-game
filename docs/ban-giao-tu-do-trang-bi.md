@@ -224,7 +224,7 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 
 Trung duyệt bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, đổi tên Vợt Lì Xì thành **Vợt Cánh Mai** (mã vẫn là `vot-li-xi`). Xem ba người đầu xong, Trung bảo làm tiếp. Nhánh `claude/canh-mai`, chưa gộp.
 
-- Tám món mùa Tết (mở bán 23/1/2027): Bộ, Vợt, Mũ, Vệt Hoa Đào có từ trước; món mới là Giày 300/900/2700, Băng tay, Vớ, Kính 150/450/1350. Chỉ số: giày Lực +1% và Khoảng Chuẩn +1%, băng tay Phản xạ vô lê +1%, vớ Tốc độ +1%, kính Khoảng Chuẩn +1%.
+- Tám món mùa Tết (mở bán 27/12/2026, trước là 23/1/2027): Bộ, Vợt, Mũ, Vệt Hoa Đào có từ trước; món mới là Giày 300/900/2700, Băng tay, Vớ, Kính 150/450/1350. Chỉ số: giày Lực +1% và Khoảng Chuẩn +1%, băng tay Phản xạ vô lê +1%, vớ Tốc độ +1%, kính Khoảng Chuẩn +1%.
 - **Máy chủ:** `supabase/migrations/20261226210000_bo_canh_mai_du_mon.sql` (bốn dòng bán, đổi tên vợt). **Chưa chạy**, chờ Trung đồng ý. Chưa chạy thì bốn món mới chưa mua được, mọi thứ khác vẫn như cũ.
 - Tranh toàn thân chín người: Gemini vẽ lại đúng dáng `site/full/<mã>.webp` mặc cả bộ (`mau/mu/canh-mai/mac-<mã>.webp`), rồi `scripts/tu-do/tach-mon-mai.py [mã]` so với tranh gốc, tách từng món kèm mặt nạ xoá ra `site/full/ve/<mã>-mai.webp` và bảng `site/portrait-ve.mjs` (tự sinh). `portrait-205.mjs` gọi `dungVe`. Đổi tranh gốc của ai thì phải vẽ lại ảnh mặc của người đó.
 - Camille: khăn cổ kết hoa thay nơ; băng tay ở tay cầm vợt như trong trận, tay đeo găng giữ nguyên. Mr.Pick (đang cất) dùng cách phủ vải cũ `dung-do-deo.py`.
@@ -232,7 +232,8 @@ Trung duyệt bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, đổi
 - Trong trận: áo quần riêng từng người `site/neon/vai-bo-tet-<mã>.webp` (`dung-vai-canh-mai.py`, `VAI_RIENG` trong `neon-v2.mjs`); kính trong `kinh-<mã>.glb`; băng tay, vớ ở `boc-da-3d.mjs`.
 - Khối riêng cho khớp tranh (Trung 26/12/2026: "sửa nốt"): `site/mai-3d.mjs`. `giayMai` dựng trọn đôi giày quai chéo cài bông mai theo số đo từng bàn chân và giấu đôi giày gốc (`giauLuoi` chỉ xếp lại danh sách tam giác, dữ liệu vẫn còn cho chỗ khác đo); `khanMai` khăn cổ kết hoa của Camille; `noLan` nơ buộc sau mũ Lan; `muMoon` dải tết, vành xẻ cánh hoa, bông mai lệch. Nơ tua của Hân, khe mũ Su, bông nhỏ bên mũ Hưng ở `mu-3d.mjs`. Mảnh tranh dùng chung `site/items/mu/mai-3d.webp` (`dung-mai-3d.py`).
 - Vớ: nam (Trung, Hưng, Minh, Su, Mr.Pick) cổ trơn `vo-canh-mai`, nữ có viền ren `vo-canh-mai-nu` (Trung yêu cầu 26/12/2026). Tranh nam: `dung-vo-tron.py` thay phần viền trên `goc/mac-<mã>-ren.webp`, ra `mac-<mã>.webp` và `mon-mai-vo-tron.webp`.
-- Hình ô, tấm vải, kính: `dung-do-canh-mai.py`. Hình ô bộ quần áo và đồ đội đầu đổi theo nhân vật đang chọn (`moiNguoi` trong `shop-art.mjs`). Mặt vợt nét riêng: `dung-mat-vot-mai.py`.
+- **Kính Cánh Mai (sửa 27/12/2026, Trung duyệt qua ảnh):** thay tròng cam đặc che mắt bằng tròng vàng nhạt trong; gọng trên đỏ gạch có nhành mai, gọng dưới kem, một bông mai. Nam chữ nhật bo góc, nữ (`-nu`) dáng cánh mai; Su, Hân có tròng cao hơn vì mắt to. Vẽ bằng `ve-kinh-mai.py`, chọn dáng theo người ở `kinh_mai.py`, rồi chạy `dung-do-deo.py`, `dung-kinh-mat.py`, `dung-kinh-mu.py`, `tai-nguyen.mjs`. Trên tranh mọi người dùng mảnh ở `full/deo/`, không còn mảnh vẽ sẵn trong `portrait-ve.mjs`.
+- Hình ô, tấm vải: `dung-do-canh-mai.py`. Hình ô bộ quần áo và đồ đội đầu đổi theo nhân vật đang chọn (`moiNguoi` trong `shop-art.mjs`). Mặt vợt nét riêng: `dung-mat-vot-mai.py`.
 - Kiểm: `kiem-bo-du-mon.mjs [thư mục ảnh] canh-mai`.
 - Bốn nhân vật ẩn (Serene, Ren, Marcus, Luiza, #326) và Mr.Pick: phụ kiện Cánh Mai dựng sẵn bằng `dung-do-deo.py`, `dung-kinh-mat.py`; quần áo, giày trên tranh vẫn là bản cũ. Trước khi mở ai thì vẽ tranh mặc riêng cho người đó như chín người kia.
 

@@ -13,7 +13,7 @@ const co = f => f.locator('#grid .item').evaluateAll(b => b.map(x => x.dataset.i
 try {
   R.check('đủ tám món: bảy món bán và vệt tặng', MON.length === 7, MON);
   { const g = await cuaHang(fakeServer({ now: () => MO - 36e5 }), MO - 36e5, { uid: null }), m = await co(g.f); R.check('trước ngày mở chưa bày', !m.some(i => MON.includes(i)), m); await g.context.close(); }
-  { const g = await cuaHang(fakeServer({ now: () => TET }), TET, { uid: null }), m = await co(g.f); R.check('23/1 bày Mũ Cánh Mai', m.includes('mu-canh-mai'), m); await g.context.close(); }
+  { const g = await cuaHang(fakeServer({ now: () => TET }), TET, { uid: null }), m = await co(g.f); R.check('mở mùa Tết thì bày Mũ Cánh Mai', m.includes('mu-canh-mai'), m); await g.context.close(); }
   { // thử và thuê từng món
     const t = MO + 864e5, srv = fakeServer({ now: () => t, stars: 9000 }), u = srv.user('sn'), g = await cuaHang(srv, t, { uid: 'sn', prefs: { me: 'truu' } }), anh = () => g.f.evaluate(() => document.querySelector('#fitArt').toDataURL()), cho = ms => g.page.waitForTimeout(ms);
     let truoc = '', sao = u.stars;

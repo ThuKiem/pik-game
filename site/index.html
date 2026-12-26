@@ -4987,7 +4987,7 @@ const lDau=c=>c.meshes.find(m=>[].concat(m.userData.pbr)[0]?.name==='dau');
 // Món Kính trong trận. Nhân vật có sẵn kính gài trên mũ (Lan): món Kính thay đúng cặp trên mũ, mắt để trống (Trung 25/12), tháo món thì cặp có sẵn hiện lại. Tám người kia đeo ở mắt (scripts/tu-do/dung-kinh-mat.py).
 // kinhMu trong <mã>.glb là các điểm màu của cặp có sẵn trên ảnh dán, kinh-<mã>.glb là các món, cùng khung toạ độ với lưới đầu (scripts/tu-do/dung-kinh-mu.py).
 const boKinh={};
-// trong: Kính có sẵn có tròng trong một phần để còn thấy mắt (độ trong nằm ở ảnh dán), các món khác tròng đặc.
+// trong: Kính có sẵn và Kính Cánh Mai có tròng trong một phần để còn thấy mắt (độ trong nằm ở ảnh dán), các món khác tròng đặc.
 // Kính tự sáng một phần để tròng giữ màu trên tranh. Người đeo ở mắt: phần trước mặt vẽ như gần máy quay thêm 3,5 cm, để tóc mái không chọc qua tròng (trên tranh kính nằm ngoài tóc mái). Kính gài trên mũ của Lan: 1,6 cm, nằm trên mặt mũ và băng đầu.
 function chatKinh(map,geo,truoc,trong){
  const m=new THREE.MeshToonMaterial({map,gradientMap:grad,color:0x868890,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.55,transparent:trong});if(map)map.anisotropy=8;
@@ -5005,7 +5005,7 @@ async function kinhMu(c,id){
     const geo=nguon.geometry.clone(),n=geo.attributes.position.count,dau=sk.skeleton.bones.indexOf(c.B.Head),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
     for(let i=0;i<n;i++){si[i*4]=dau;sw[i*4]=1}
     geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
-    const m=new THREE.SkinnedMesh(geo,chatKinh(nguon.material.map,geo,diem?.016:.035,id==='kinh-basic'));
+    const m=new THREE.SkinnedMesh(geo,chatKinh(nguon.material.map,geo,diem?.016:.035,id==='kinh-basic'||id==='kinh-canh-mai'));
     m.position.copy(sk.position);m.quaternion.copy(sk.quaternion);m.scale.copy(sk.scale);m.frustumCulled=false;m.castShadow=true;
     sk.parent.add(m);m.bind(sk.skeleton,sk.bindMatrix);K.mon[id]=m}
   }catch(e){delete boKinh[c.key];return} // chưa tải được thì giữ cặp có sẵn trên mũ

@@ -1,4 +1,5 @@
 // Đồ theo mùa: danh sách món, giá, hình, chỉ số và luồng nhận quà của máy khách. Phần SQL ở supabase/test/ban-theo-mua.test.mjs.
+import { deo } from '../site/portrait-deo.mjs';
 import { coVe, anhVe } from '../site/portrait-ve.mjs';
 import { hinhMon, moiNguoi } from '../site/shop-art.mjs';
 import test from 'node:test';
@@ -34,7 +35,7 @@ test('Mỗi mùa có một bộ, một vợt, một quà và phụ kiện cùng 
   }
   assert.equal(new Date(seasons[0].from).toISOString(), '2026-12-23T17:00:00.000Z'); // 0 giờ 24/12 giờ Việt Nam
   assert.ok(localSeasons(seasons.at(-1).from).every(s => s.open && s.endsAt === null));
-  // Mùa chưa tới ngày thì không lên Cửa hàng: Giáng Sinh và Năm Mới mở 24/12, Mùa Đông 26/12 (mở sớm, trước là 11/1), Tết 23/1, Xuân 1/3, Hè 1/6, Trung Thu 1/9, Halloween 15/10/2027.
+  // Mùa chưa tới ngày thì không lên Cửa hàng: Giáng Sinh và Năm Mới mở 24/12, Mùa Đông 26/12 (mở sớm, trước là 11/1), Tết 27/12 (mở sớm, trước là 23/1), Xuân 1/3, Hè 1/6, Trung Thu 1/9, Halloween 15/10/2027.
   assert.deepEqual(seasons.map(s => localSeasons(s.from).length), [2, 2, 3, 4, 5, 6, 7, 8]); assert.equal(localSeasons(seasons[2].from - 1).length, 2); assert.equal(localSeasons(seasons[3].from - 1).length, 3);
 });
 test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa tiết trong trận', () => {
@@ -77,7 +78,16 @@ test('Máy chủ chưa có bán theo mùa: danh sách mùa rỗng', async () => 
 test('Bộ Cánh Mai: mỗi người một áo, một mũ riêng; có vải trong trận, hình trong ô, mặt nạ xoá khớp tờ gộp', () => {
   const neon = doc('neon-v2.mjs'); assert.ok(moiNguoi.has('bo-tet') && moiNguoi.has('mu-canh-mai') && co('items/mat/vot-li-xi.webp'));
   for (const k of KEYS) { assert.ok(co(`neon/vai-bo-tet-${k}.webp`) && neon.includes(`'${k}'`), k); for (const id of moiNguoi) { assert.equal(hinhMon(id, k), `items/o/${id}-${k}.webp`); assert.ok(co(hinhMon(id, k)), id + k); } }
-  for (const k of KEYS.filter(k => coVe('bo-tet', k))) for (const id of ['giay-canh-mai', 'vo-canh-mai', 'bang-canh-mai', 'kinh-canh-mai']) assert.ok(coVe(id, k) || k === 'camille', id + k);
+  for (const k of KEYS.filter(k => coVe('bo-tet', k))) for (const id of ['giay-canh-mai', 'vo-canh-mai', 'bang-canh-mai']) assert.ok(coVe(id, k) || k === 'camille', id + k);
   assert.equal(coVe('mu-canh-mai', 'ian'), false); // băng đô của Lynh lẩn trong tóc, dùng cách vẽ chung
   assert.equal(coVe('bo-tet', 'mrpick'), false); assert.equal(coVe(undefined, 'moon'), false);
+});
+
+test('Kính Cánh Mai: hai dáng nam nữ, tròng trong thấy mắt, đủ trên tranh và trong trận', () => {
+  assert.notEqual(hinhMon('kinh-canh-mai', 'moon'), hinhMon('kinh-canh-mai', 'truu')); assert.ok(co(hinhMon('kinh-canh-mai', 'moon')) && co(hinhMon('kinh-canh-mai', 'truu')));
+  assert.match(doc('index.html'), /chatKinh\([^;]*id==='kinh-basic'\|\|id==='kinh-canh-mai'\)/); // chỉ hai món này tròng trong, món khác vẫn đặc
+  for (const k of KEYS) {
+    assert.ok(deo[k]['kinh-canh-mai']?.length, k); const b = readFileSync(new URL(`../site/kinh-${k}.glb`, import.meta.url)), n = b.readUInt32LE(12), g = JSON.parse(b.subarray(20, 20 + n)), v = g.bufferViews[g.images[0].bufferView], w = b.subarray(28 + n + (v.byteOffset || 0));
+    assert.ok(g.meshes.some(m => m.name === 'kinh-canh-mai'), k); assert.equal(w.toString('latin1', 12, 16), 'VP8X', k); assert.ok(w[20] & 0x10, k + ': ảnh phải có kênh trong suốt');
+  }
 });

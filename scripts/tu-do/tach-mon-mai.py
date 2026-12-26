@@ -83,7 +83,7 @@ def tach(k):
         # mặc áo khác: chỉ dán khăn (viền khoanh tay vì khăn trùng màu tay áo), chỗ nơ cũ còn hở thì lúc vẽ lấy màu vải quanh đó vá vào (portrait-ve.mjs)
         rieng = np.zeros((H, W), np.uint8); cv2.fillPoly(rieng, [np.int32(n['khan_da'])], 1)
         manh['mu-canh-mai-rieng'] = rieng > 0; manh['mu-canh-mai-va'] = cv2.dilate(co_no.astype(np.uint8), e(13)) > 0; anh['mu-canh-mai-va'] = m2
-    manh['kinh-canh-mai'] = kinh; manh.update({'bang-canh-mai': tay} if n['tay'] else {}); manh['bo-tet'] = vung(khung(*n['ao']) & ~co_no & ~khung(*n.get('tay_bo', (0, 0, 0, 0))) & ~cv2.dilate(tay.astype(np.uint8), e(3)).astype(bool), giu=n.get('giu_ao', .03))
+    manh.update({'bang-canh-mai': tay} if n['tay'] else {}); manh['bo-tet'] = vung(khung(*n['ao']) & ~co_no & ~khung(*n.get('tay_bo', (0, 0, 0, 0))) & ~cv2.dilate(tay.astype(np.uint8), e(3)).astype(bool), giu=n.get('giu_ao', .03))
     chan = np.zeros((H, W), bool); giua = (n['vo'][0][1] + n['vo'][1][0]) // 2
     for (_, _, y0), a, b in zip(n['vo'], (0, giua), (giua, W)): chan |= khung(a, y0 + n.get('vo_mep', 105), b, H)
     them = chan & vm & ~vg & ~giay  # quai gót, bông mai nhô ra ngoài giày cũ
