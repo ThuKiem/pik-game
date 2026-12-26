@@ -1,5 +1,5 @@
 """Hình của mọi món trong Cửa hàng, Tủ đồ và ô bên nhân vật: chỉ món đồ, nền trong, không bệ, không bóng đổ.
-Ra: site/items/o/<mã>.webp (tối đa 330 x 270), shop-art.mjs đặt vào giữa khung kem. Dùng: python3 scripts/tu-do/dung-hinh-o.py [mua | basic <mã> ...]
+Ra: site/items/o/<mã>.webp (tối đa 330 x 270), shop-art.mjs đặt vào giữa khung kem. Dùng: python3 scripts/tu-do/dung-hinh-o.py [mua | kinh-basic | basic <mã> ...]
 Nguồn: món vốn có dựng từ mau/trang-bi, Bộ Basic từ mau/bo-basic, giày và vệt bóng từ mau/o-do, quần áo và vợt thuê cắt từ
 bảng tranh mau/cua-hang, Pock!, động tác và sticker từ site/shop/mon-4.webp, mon-5.webp. Món mới phải có hình ở đây.
 """
@@ -18,6 +18,14 @@ def luu(ma, c, al):
     im = np.dstack([np.clip(c, 0, 255), al * 255])[y0:y1, x0:x1]
     im = Image.fromarray(np.clip(im + .5, 0, 255).astype(np.uint8)); im.thumbnail((330, 270), Image.LANCZOS)
     im.save(RA / f'{ma}.webp', quality=88, method=6)
+
+
+def kinh_basic():
+    # Kính có sẵn: mỗi nhân vật một kiểu (artMon trong site/index.html chọn theo người). Tệp không kèm mã người chỉ để dự phòng, lấy kiểu của Trung.
+    import kinh_basic as K
+    for ai in K.KIEU:
+        p = T.GOC / 'mau/trang-bi/kinh-basic' / f'{K.MUON.get(ai, ai)}.png'; a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32)
+        for ma in ['kinh-basic-' + ai] + ['kinh-basic'] * (ai == 'truu'): luu(ma, a[..., :3], a[..., 3] / 255)
 
 
 def von_co():
@@ -88,6 +96,7 @@ def theo_mua():
 
 if __name__ == '__main__':
     RA.mkdir(exist_ok=True)
+    if 'kinh-basic' in sys.argv[1:]: kinh_basic(); sys.exit()   # chỉ dựng Kính có sẵn
     if 'basic' in sys.argv[1:]:  # chỉ dựng Bộ Basic của các mã ghi sau
         for k in sys.argv[sys.argv.index('basic') + 1:]: a = np.asarray(Image.open(T.GOC / f'mau/bo-basic/{k}.png').convert('RGBA')).astype(np.float32); luu('bo-basic-' + k, a[..., :3], a[..., 3] / 255)
         sys.exit()
@@ -98,4 +107,4 @@ if __name__ == '__main__':
     for thu_muc, dau in (('bo-basic', 'bo-basic-'), ('o-do', '')):
         for p in (T.GOC / 'mau' / thu_muc).glob('*.png'):
             a = np.asarray(Image.open(p).convert('RGBA')).astype(np.float32); luu(dau + p.stem, a[..., :3], a[..., 3] / 255)
-    von_co()
+    von_co(); kinh_basic()   # sau von_co: thay hình kinh-basic cũ

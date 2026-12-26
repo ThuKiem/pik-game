@@ -4813,7 +4813,7 @@ const ITEMS=[
  // Giữ mã mua cũ để người đã đổi Băng trán không mất quyền và chỉ số.
  {id:'bang-tran',t:'tay',name:'Băng cẳng tay',st:{reach:1},col:'#2563eb',art:'bang-cang-tay'},
  {id:'bang-tay',t:'tay',name:'Băng tay',st:{vreflex:2},col:'#f97316',ic:'tay'}];
-const tenMuBasic=(key=pick.me)=>({lyn:'Nơ Basic',camille:'Nơ Basic',ian:'Băng đô Basic',serene:'Băng đô Basic',luiza:'Băng đô Basic',marcus:'Băng trán Basic'})[key]||'Mũ Basic',artMon=id=>id==='mu-basic'?'mu-basic-'+pick.me:id; // artMon: mã hình của món, Mũ Basic theo nhân vật
+const tenMuBasic=(key=pick.me)=>({lyn:'Nơ Basic',camille:'Nơ Basic',ian:'Băng đô Basic',serene:'Băng đô Basic',luiza:'Băng đô Basic',marcus:'Băng trán Basic'})[key]||'Mũ Basic',artMon=id=>id==='mu-basic'||id==='kinh-basic'?id+'-'+pick.me:id; // artMon: mã hình của món. Mũ Basic và Kính có sẵn mỗi nhân vật một kiểu
 const TABS8=[['mau','Trang phục'],['do','Vật phẩm'],['tour','World Tour'],['loi','Lối chơi']];
 const IT=id=>ITEMS.find(x=>x.id===id),giuHan=id=>IT(id)?.price===0||items.includes(id),owned=id=>!!IT(id)&&(giuHan(id)||(IT(id).tour?tourCo(id):!!ballStore?.status(id).allowed)); // giuHan: có sẵn hoặc đã đổi vĩnh viễn; còn lại xét quyền thuê, mua ở Cửa hàng
 // Dữ liệu cũ lưu phụ kiện theo thứ tự bấm. Giữ mã sở hữu, cố định băng tay ở vị trí 0 và vớ ở vị trí 1.
@@ -4979,11 +4979,14 @@ const lDau=c=>c.meshes.find(m=>[].concat(m.userData.pbr)[0]?.name==='dau');
 // Món Kính trong trận. Nhân vật có sẵn kính gài trên mũ (Lan): món Kính thay đúng cặp trên mũ, mắt để trống (Trung 25/12), tháo món thì cặp có sẵn hiện lại. Tám người kia đeo ở mắt (scripts/tu-do/dung-kinh-mat.py).
 // kinhMu trong <mã>.glb là các điểm màu của cặp có sẵn trên ảnh dán, kinh-<mã>.glb là các món, cùng khung toạ độ với lưới đầu (scripts/tu-do/dung-kinh-mu.py).
 const boKinh={};
+// trong: Kính có sẵn có tròng trong một phần để còn thấy mắt (độ trong nằm ở ảnh dán), các món khác tròng đặc.
 // Kính tự sáng một phần để tròng giữ màu trên tranh. Người đeo ở mắt: phần trước mặt vẽ như gần máy quay thêm 3,5 cm, để tóc mái không chọc qua tròng (trên tranh kính nằm ngoài tóc mái). Kính gài trên mũ của Lan: 1,6 cm, nằm trên mặt mũ và băng đầu.
-function chatKinh(map,geo,truoc){
- const m=new THREE.MeshToonMaterial({map,gradientMap:grad,color:0x868890,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.55});if(map)map.anisotropy=8;
+function chatKinh(map,geo,truoc,trong){
+ const m=new THREE.MeshToonMaterial({map,gradientMap:grad,color:0x868890,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.55,transparent:trong});if(map)map.anisotropy=8;
  const P=geo.attributes.position,n=P.count,g=new Float32Array(n);let z=-9;for(let i=0;i<n;i++)z=Math.max(z,P.getZ(i));for(let i=0;i<n;i++)g[i]=Math.max(0,Math.min(1,(P.getZ(i)-z+.045)/.012))*truoc;geo.setAttribute('ganMat',new THREE.BufferAttribute(g,1));
- m.onBeforeCompile=s=>{s.vertexShader='attribute float ganMat;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec4 k=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+ganMat,1.);gl_Position.z=k.z/k.w*gl_Position.w;}')};m.customProgramCacheKey=()=>'kinh-truoc-toc';return m}
+ // Kính có sẵn: nhìn từ trên xuống thì thôi kéo gần, để gọng không hiện xuyên qua vành mũ
+ const gan=trong?'ganMat*(1.-smoothstep(.2,.36,dot(normalize((modelViewMatrix*(skinMatrix*vec4(0.,1.,0.,0.))).xyz),normalize(-mvPosition.xyz))))':'ganMat';
+ m.onBeforeCompile=s=>{s.vertexShader='attribute float ganMat;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec4 k=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+'+gan+',1.);gl_Position.z=k.z/k.w*gl_Position.w;}')};m.customProgramCacheKey=()=>trong?'kinh-trong':'kinh-truoc-toc';return m}
 async function kinhMu(c,id){
  const diem=c.model.userData.kinhMu,sk=lDau(c);if(!sk||!diem&&!id&&!c.kinhMu)return;
  const K=c.kinhMu||(c.kinhMu={dang:null,mon:{}});K.dang=id;
@@ -4994,7 +4997,7 @@ async function kinhMu(c,id){
     const geo=nguon.geometry.clone(),n=geo.attributes.position.count,dau=sk.skeleton.bones.indexOf(c.B.Head),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
     for(let i=0;i<n;i++){si[i*4]=dau;sw[i*4]=1}
     geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
-    const m=new THREE.SkinnedMesh(geo,chatKinh(nguon.material.map,geo,diem?.016:.035));
+    const m=new THREE.SkinnedMesh(geo,chatKinh(nguon.material.map,geo,diem?.016:.035,id==='kinh-basic'));
     m.position.copy(sk.position);m.quaternion.copy(sk.quaternion);m.scale.copy(sk.scale);m.frustumCulled=false;m.castShadow=true;
     sk.parent.add(m);m.bind(sk.skeleton,sk.bindMatrix);K.mon[id]=m}
   }catch(e){delete boKinh[c.key];return} // chưa tải được thì giữ cặp có sẵn trên mũ
@@ -5063,7 +5066,7 @@ const LOAI8=[['all','Tất cả'],['vot','Vợt'],['bong','Bóng'],['giay','Già
 const lkBar=(say,...nut)=>TD.fillBar($('locker').querySelector('.wd-bar'),say,...nut);
 // Hai hàng ô bên nhân vật ở mọi thẻ Tủ đồ: tám món đang mang. Bấm ô để tới đúng loại. Lối chơi có thẻ riêng nên không nằm trong khung (Trung chốt 25/12/2026).
 function lkOVatPham(){const e=S8.equip,toi=(tab,loai)=>()=>{S8.tab=tab;S8.msg='';S8.xem=null;if(loai){S8.loai=loai;S8.filt='all';$('lkGrid').scrollTop=0}renderLocker()};
- const o=(ten,id,t,f)=>({ten,f,mon:owned(id)&&IT(id).name,art:owned(id)?TD.oArt(id):null,chon:S8.tab==='do'&&S8.loai===t,bam:toi('do',t)});
+ const o=(ten,id,t,f)=>({ten,f,mon:owned(id)&&IT(id).name,art:owned(id)?TD.oArt(artMon(id)):null,chon:S8.tab==='do'&&S8.loai===t,bam:toi('do',t)});
  const look=activeLook(),dang=lookGear();
  // Ô hiện món đang có tác dụng: món của Cửa hàng còn hạn, không có thì món trong Vật phẩm.
  // Ô Áo hiện bộ quần áo đang mặc ở Trang phục: bộ của Cửa hàng còn hạn, không có thì Bộ Basic của nhân vật. Bộ mới trong danh mục tự có.
