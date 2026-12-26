@@ -489,3 +489,26 @@
 .gd-live-sc small{display:block;font-size:11.5px;color:var(--gd-sub);font-weight:700}
 .gd-srv-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gd-gold);flex:none}
 @media(prefers-reduced-motion:reduce){:is(#gn,#tour).gd-scr *{transition:none!important}}
+
+/* ===== Cân đối mọi cỡ màn (12/2026) ===== */
+/* chọn cặp đấu: ô đều nhau, tên dài xuống dòng theo chữ, không bẻ từng chữ cái */
+.gd-nut-chon.cap{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+/* thẻ trận tới ở màn ngang: hình co lại trước, nút Vào trận luôn nằm trong khung */
+.gd-scr[data-k=ngang] .gd-san-giua{min-height:34px}
+.gd-scr[data-k=ngang] .gd-san .gd-h1{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16.5px}
+.gd-scr[data-k=ngang] .gd-bien b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* chỗ còn quá thấp để thấy mặt: chỉ giữ chữ VS, hình đã có ở bảng tên bên dưới */
+@container (max-height:58px){.gd-vdv{visibility:hidden}}
+.gd-scr[data-k=ngang][data-thap] .gd-san-dau{padding-top:6px}
+.gd-scr[data-k=ngang][data-thap] .gd-san-giua{margin-top:4px}
+/* một cột mà thấp (phóng to trình duyệt trên máy tính): đầu màn và thanh nút gọn để còn chỗ cho nội dung */
+.gd-scr[data-k=doc][data-thap] .gd-dau{min-height:48px;padding-block:3px}
+.gd-scr[data-k=doc][data-thap] .gd-dau h1{font-size:18px}
+.gd-scr[data-k=doc][data-thap] .gd-tab.to{margin-top:6px}
+.gd-scr[data-k=doc][data-thap] .gd-dock{flex-direction:row;gap:8px;padding-block:6px max(7px,var(--sb,0px))}
+.gd-scr[data-k=doc][data-thap] .gd-dock>*{flex:1 1 0}
+.gd-scr[data-k=doc][data-thap] .gd-dock>.gd-btn.primary{flex:1.4 1 0;min-height:46px;font-size:16.5px}
+/* lề trong ô trận và nhật ký: luật đặt lại p, ul ở đầu tệp mạnh hơn nên ảnh, tỷ số dính sát mép */
+:is(#gn,#tour).gd-scr .gd-tr p{padding:6px 9px}
+:is(#gn,#tour).gd-scr[data-k=ngang] .gd-tr p{padding:3px 7px}
+:is(#gn,#tour).gd-scr .gd-log ul{margin:8px 0 0;padding-left:16px}

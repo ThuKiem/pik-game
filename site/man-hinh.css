@@ -195,3 +195,96 @@ body #mp.sp-sub>.col:has(#mpTabs:not([hidden])){
 @media (orientation:portrait){body #home.sp-home #hSet.sp-set{margin-left:5px}}
 @media (orientation:portrait) and (max-width:599px){body #home.sp-home #hSet.sp-set{width:38px;margin-left:7px}}
 @media (orientation:portrait) and (max-width:374px){body #home.sp-home #hSet.sp-set{width:36px;margin-left:6px}}
+
+/* ===== Cân đối toàn bộ (Trung 25/12): mọi màn, mọi cỡ, phóng to thu nhỏ ===== */
+/* Thanh cuộn trắng của máy tính chiếm 15px làm khung lệch trái: màn và hộp phủ kín ẩn hẳn, danh sách bên trong dùng thanh mảnh cùng màu */
+:where(.scr,.ov,.sn-dialog,#snDialog,.lk-sheet,.cg-bg){scrollbar-width:none}
+:where(.scr,.ov,.sn-dialog,#snDialog,.lk-sheet,.cg-bg)::-webkit-scrollbar{display:none}
+:where(.scr,.ov,.sn-dialog,#snDialog,.lk-sheet,.cg-bg) :where(*){scrollbar-width:thin;scrollbar-color:#537093 transparent}
+/* Nút chính luôn thấy: nội dung dài thì cuộn phía sau, nút ghim ở đáy (bottom âm vì mốc ghim tính từ trong lề dưới 22px của màn) */
+body #pick.sp-sub .sp-pick-act{position:sticky;bottom:-12px;z-index:5;isolation:isolate}
+body #pick.sp-sub .sp-pick-act::before{content:"";position:absolute;z-index:-1;inset:-12px -8px calc(-10px - var(--sb,0px));background:linear-gradient(#0a183000,#0a1830e6 12px);pointer-events:none}
+@media (min-height:900px){body #pick.sp-sub .sp-pick-act::before{content:none}}
+@media (orientation:landscape) and (max-height:400px){body #pick.sp-sub .sp-pick-act .cta{min-height:44px}}
+@media (orientation:portrait),(max-height:300px){
+ body #setup.sp-sub .su-start{grid-area:1/1/-1/-1;align-self:end;position:sticky;bottom:-12px;z-index:5;isolation:isolate}
+ body #setup.sp-sub .su-start::before{content:"";position:absolute;z-index:-1;inset:-12px -8px calc(-10px - var(--sb,0px));background:linear-gradient(#0a183000,#0a1830e6 12px);pointer-events:none}
+}
+@media (orientation:portrait){body #setup.sp-sub .col{grid-template-rows:repeat(6,auto) minmax(52px,auto)}}
+@media (orientation:portrait) and (min-height:900px){body #setup.sp-sub .su-start::before{content:none}}
+@media (orientation:landscape) and (max-height:300px){body #setup.sp-sub:not(.x) .col{padding-bottom:52px}body #setup.sp-sub:not(.x) .su-start{grid-area:1/1/-1/-1;margin-bottom:-52px}}
+/* vh trong khung đã phóng phải chia lại theo tỉ lệ, nếu không khung cao gấp đôi màn */
+@media (orientation:portrait) and (min-height:790px){body #setup.sp-sub .col{min-height:calc(100*var(--vh,1dvh) - 40px - var(--st,0px) - var(--sb,0px))}}
+/* Chọn nhân vật: màn ngang 501–540px dùng khung rộng như các cỡ ngang khác; máy tính thấp thu ô để đủ cả nút */
+@media (orientation:landscape) and (min-height:501px) and (max-height:540px){body #pick.sp-sub>.col{max-width:820px}}
+@media (orientation:landscape) and (min-height:541px) and (max-height:700px){body #pick.sp-sub #cards{max-width:600px;width:100%;align-self:center}}
+/* Màn ngang rất hẹp: tiêu đề không chui dưới nút Quay lại */
+@media (orientation:landscape) and (max-width:559px){body #setup.sp-sub .top .ttl{font-size:15px;padding-inline:0 46px;margin-left:-4px;min-width:0;white-space:nowrap;letter-spacing:-.3px}}
+
+/* Sảnh: thẻ Giải đấu khi có trận chờ, chữ đậm trên nền vàng, tối đa hai dòng, không tràn thẻ */
+body #home.sp-home .sp-card .sp-card-sub.is-badge{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;box-sizing:border-box;white-space:normal;overflow:hidden;overflow-wrap:anywhere;padding:1px 6px;margin-top:1px;color:#2b1900;background:#ffd257;font-weight:700;font-size:11px;line-height:1.2}
+body #home.sp-home #bOnl.sp-onl-test{background:linear-gradient(125deg,#203655,#12233e)}
+@media (max-width:299px),(orientation:landscape) and (max-width:559px){body #home.sp-home .sp-card{gap:4px;padding-inline:5px 3px}body #home.sp-home .sp-card .sp-card-ic{width:18px;height:18px;padding:2px;border-radius:5px}body #home.sp-home .sp-card .sp-card-sub{letter-spacing:-.35px}}
+/* Ảnh World Tour giữ đúng tỉ lệ: màn hẹp cắt bớt cảnh bên phải thay vì bóp méo chữ; viền vẽ lại quanh nút */
+body #home.sp-home #hTourSlot{overflow:hidden}
+body #home.sp-home #hTourSlot .tour-banner{object-fit:cover;object-position:left 52%}
+body #home.sp-home #hTourSlot:has(.tour-banner:not([hidden]))::after{display:block;content:"";inset:0;padding:0;border:1.5px solid #f7bd93;border-radius:inherit;background:none;-webkit-mask:none;mask:none;animation:none}
+
+/* Kết quả trận Cúp, World Tour, Giải nhóm */
+#over :is(.tmini,.trw){color:#e6f0ff}
+#over .tmini .up{color:#9be85a}
+#over #tourOver:not([hidden])>button{width:100%;align-self:stretch}
+/* màn ngang: thắng thua và bảng đấu bên trái, số liệu và quà bên phải, hai nút chung một hàng dưới cùng */
+@media (orientation:landscape){
+ body #over .panel:has(#tourOver:not([hidden])){display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);grid-template-rows:auto auto auto 1fr;align-items:start;gap:8px 14px;max-width:760px}
+ body #over .panel:has(#tourOver:not([hidden])) .o-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+ body #over .panel:has(#tourOver:not([hidden])) .o-left{grid-area:1/1}
+ body #over .panel:has(#tourOver:not([hidden])) .o-right{grid-area:1/2/span 4/3}
+ body #over #tourOver:not([hidden]){display:contents!important}
+ #over #tourOver>:is(.tmini,.tcup,.trw){grid-column:1}
+ #over #tourOver>.tcup{font-size:40px;line-height:1}
+ #over #tourOver>:is(.tmini,.trw){font-size:13px;line-height:1.35}
+ #over #tourOver>button{grid-row:5;grid-column:2;min-height:48px;font-size:14px;position:sticky;bottom:0;z-index:2}
+ #over #tourOver>button.ybtn{grid-column:1;font-size:clamp(14px,2.9vw,17px);line-height:1.1;padding-inline:4px}
+ #over #tourOver>button:only-of-type{grid-column:1/-1}
+}
+@media (orientation:landscape) and (max-height:400px){#over #tourOver>button{min-height:44px;height:44px}#over #tourOver .wt-qua{margin-top:2px}#over #tourOver .wt-qua img{width:40px;height:35px}}
+@media (orientation:portrait) and (max-height:700px){
+ #over #tourOver:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:7px!important}
+ #over #tourOver>:is(.tmini,.tcup,.trw){grid-column:1/-1;font-size:13px;line-height:1.35}
+ #over #tourOver>.tcup{font-size:44px;line-height:1}
+ #over #tourOver>button{position:sticky;bottom:0;z-index:2;min-height:46px;padding-inline:4px;font-size:14px;box-shadow:0 0 0 7px #0c1c38,0 10px 0 7px #0c1c38!important}
+ #over #tourOver>button.ybtn{font-size:16px}
+ #over #tourOver>button:only-of-type{grid-column:1/-1}
+}
+
+/* Bảng giải thích trong Tủ đồ, Cửa hàng: dài thì cuộn trong bảng, nút đóng ghim dưới */
+.lk-sheet.sp-sheet .p{max-height:calc(100% - 10px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+.lk-sheet.sp-sheet .p>*{flex:none}
+.lk-sheet.sp-sheet .p>.cta:last-child{position:sticky;bottom:-8px;box-shadow:0 0 0 6px #0d1f3b,0 14px 0 6px #0d1f3b}
+/* Email dài xuống dòng, không đẩy ngang màn */
+#acc :is(.acc-msg,.acc-err,.acc-st,.muted){overflow-wrap:anywhere}
+
+/* Đánh đôi: tên dài không bị bẻ giữa một tiếng ("Nguyễ/n") */
+body.dbl #hud.sb>.side{gap:min(3px,calc(5*var(--unit)))}
+@media (min-width:401px) and (min-height:401px){body.dbl #hud.sb>.side{gap:calc(5*var(--unit))}}
+@media (max-width:400px),(orientation:landscape) and (max-height:400px){body.dbl #hud.sb .hav+.hav{margin-left:calc(var(--anh)*-.46)}body.dbl #hud.sb .side .nm{letter-spacing:-.6px}}
+/* Hộp mất kết nối phóng cùng tỉ lệ các hộp khác; hình vùng bếp không bị ép mất nửa dưới */
+:is(#mpLost>div,#mpNetT,#gnSyncBadge){zoom:var(--tls,1)}
+#explain .kdia{flex:none}
+@media (orientation:landscape) and (max-height:360px){#explain .kdia{height:92px}#explain .kdia .kz{height:34px}#explain .kdia>div:nth-child(3){top:14px!important}#explain .kdia>div:nth-child(4){top:54px!important}}
+
+/* Học viện ở máy hẹp */
+@media (max-width:345px){body #prac .cap-v{gap:3px}body #prac .cap-v span{white-space:normal;line-height:1.1;letter-spacing:0}}
+/* Thanh bài tập: tên bài được giữ nguyên, chấm tiến độ co lại trước */
+#dh.dh .cnt span{font-size:11px}
+@media (orientation:landscape) and (max-width:639px){body #dh.dh{left:calc(58px + var(--sl));right:calc(58px + var(--sr))}}
+#dh.dh .dn{flex:none}
+#dh.dh .dots{min-width:0;gap:clamp(1px,.6vw,4px)}#dh.dh .dots i{min-width:0}
+@media (max-width:345px){#dh.dh{padding-inline:8px;gap:6px}#dh.dh .dn b{font-size:14.5px}}
+/* Hướng dẫn, mục Cú đánh ở máy rất hẹp */
+@media (max-width:345px){body #how .panel{padding-inline:10px}#how .hs{gap:8px;padding:8px}#how .hs img{width:36px;height:36px}#how .hs button{min-width:46px;padding-inline:4px}#how .htabs button{font-size:11.5px;padding-inline:1px}}
+
+/* Tạo hình đại diện */
+@media (max-width:345px){dialog.pik-editor .pa-side{width:58px;font-size:11px}.pa-stage{gap:3px;padding-inline:4px}.pa-stage .pa-view{width:min(130px,28dvh)}}
+@media (orientation:landscape) and (max-width:559px){dialog.pik-editor nav button{font-size:11px;letter-spacing:-.4px}dialog.pik-editor nav button:nth-child(5){flex-grow:1.7}dialog.pik-editor nav button:nth-child(4){flex-grow:1.15}dialog.pik-editor[open]{grid-template-columns:minmax(170px,36%) minmax(0,1fr)}dialog.pik-editor .pa-side{width:auto;padding-inline:6px;align-self:stretch}}

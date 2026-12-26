@@ -166,7 +166,7 @@ var css='\
 .cg .ic{display:inline-grid;place-items:center;vertical-align:middle;min-width:28px;height:28px;padding:0 6px;border:var(--cg-bw-sm) solid var(--cg-ink);border-radius:var(--cg-rad-ic);background:var(--cg-ic-bg);margin:0 2px;font-weight:800}\
 .cg .ic svg{width:18px;height:18px;fill:none;stroke:var(--cg-blue);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}\
 .cg .row{display:flex;align-items:center;gap:var(--cg-gap-sm);border:var(--cg-bw-sm) solid var(--cg-ink);border-radius:var(--cg-rad-btn);padding:5px var(--cg-pad-sm);background:var(--cg-sub);margin-top:4px;font-weight:700}\
-.cg .row .tg{margin-left:auto;width:36px;height:20px;border-radius:var(--cg-rad-full);background:var(--cg-tg);position:relative}\
+.cg .row .tg{margin-left:auto;flex:none;padding:0;min-height:0;width:36px;height:20px;border-radius:var(--cg-rad-full);background:var(--cg-tg);position:relative}\
 .cg .row .tg:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--cg-bg)}\
 .cg .note{font-size:var(--cg-fs-sm);color:var(--cg-mut)}\
 .cg .ok{font:800 var(--cg-fs-ok) var(--cg-head-font);color:var(--cg-ok)}\

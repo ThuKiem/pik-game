@@ -12,7 +12,7 @@ M['sanh-moi']={goc:'#home',khach:true,vao:[E("prefs.learned=false;show('home');$
 M['sanh-cupdo']={goc:'#home',vao:[E("(()=>{const t=tourOf('mid');t.round=3;saveTours()})();show('home');window.__pik.sportHome.sync()"),cho(300)]};
 M['sanh-xephang']={goc:'#home',hash:'#xhlocal',vao:[]};
 M['sanh-gnbao']={goc:'#home',vao:[J(()=>{const g=__gnGia,T=g.G('CHAAAA',4);T.players[1].here='k0-1';T.players[2].here='k0-1';__gnT.CHAAAA=T;__pik.gn.mine={CHAAAA:{slot:1,key:'k',name:T.name,t:1}};__pik.gn.list=[T];__pik.sportHome.sync()}),cho(400)]};
-for(const k of ['kens','mrpick','su'])M['sanh-nv-'+k]={goc:'#home',ls:{},vao:[E(`pick.me='${k}';show('home');renderHome&&renderHome();window.__pik.sportHome.sync()`),cho(600)]};
+for(const k of ['kens','camille','su'])M['sanh-nv-'+k]={goc:'#home',ls:{},vao:[E(`pick.me='${k}';show('home');renderHome&&renderHome();window.__pik.sportHome.sync()`),cho(600)]};
 M['caigame']={goc:'.cg-bg',khach:true,vao:[bam('#hSet'),cho(200),J(()=>{const b=document.querySelector('#bCaiS');b.hidden=false;b.click()}),cho(300)]};
 M['caigame-ios']={goc:'.cg-bg',khach:true,ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',vao:[bam('#hSet'),cho(200),J(()=>{const b=document.querySelector('#bCaiS');b.hidden=false;b.click()}),cho(300)]};
 M['nhanvat']={goc:'#pick',vao:[bam('#hMe'),cho(600)]};
@@ -128,12 +128,14 @@ gn('thongke',new Function('a',`(${list3})();__pik.gn.view='stats'`));
 gn('thongketrong',()=>{__pik.gn.view='stats'});
 // ---------- Thành tựu ----------
 const sn=[E("prefs.name='Nguyễn Hoàng Ph'"),bam('#snHome'),cho(400)];
-M['tt']={goc:'#snDialog',vao:sn};
-M['tt-bo']={goc:'#snDialog',vao:[...sn,bam('[data-bo=all]'),cho(300)]};
-M['tt-bo1']={goc:'#snDialog',vao:[...sn,bam('[data-bo=all]'),cho(200),J(()=>[...document.querySelectorAll('#snDialog [data-bo]')].filter(b=>b.dataset.bo!=='all')[0].click()),cho(300)]};
-M['tt-hochieu']={goc:'#snDialog',vao:[...sn,bam('[data-bo=all]'),cho(200),bam('[data-bo=hoChieu]'),cho(300)]};
-M['tt-khoanhkhac']={goc:'#snDialog',vao:[...sn,bam('[data-bo=all]'),cho(200),bam('[data-bo=khoanhKhac]'),cho(300)]};
-M['tt-the']={goc:'#snDialog',vao:[...sn,bam('[data-the]'),cho(300)]};
+M['tt-lenbac']={goc:'#snDialog',khach:true,ls2:{pik_cups:{easy:2,mid:1,hard:0}},vao:[...sn]};
+sn.push(J(()=>{const d=document.querySelector('#snDialog.sn-win [data-view]');if(d)d.click()}),cho(300));
+M['tt']={goc:'#snDialog',khach:true,ls2:{pik_cups:{easy:2,mid:1,hard:0}},vao:sn};
+M['tt-bo']={goc:'#snDialog',khach:true,ls2:{pik_cups:{easy:2,mid:1,hard:0}},vao:[...sn,bam('[data-bo=all]'),cho(300)]};
+M['tt-bo1']={goc:'#snDialog',khach:true,ls2:{pik_cups:{easy:2,mid:1,hard:0}},vao:[...sn,bam('[data-bo=all]'),cho(200),J(()=>[...document.querySelectorAll('#snDialog [data-bo]')].filter(b=>b.dataset.bo!=='all')[0].click()),cho(300)]};
+M['tt-hochieu']={goc:'#snDialog',khach:true,ls2:{pik_cups:{easy:2,mid:1,hard:0}},vao:[...sn,bam('[data-bo=all]'),cho(200),bam('[data-bo=hoChieu]'),cho(300)]};
+M['tt-khoanhkhac']={goc:'#snDialog',khach:true,ls2:{pik_cups:{easy:2,mid:1,hard:0}},vao:[...sn,bam('[data-bo=all]'),cho(200),bam('[data-bo=khoanhKhac]'),cho(300)]};
+M['tt-the']={goc:'#snDialog',khach:true,ls2:{pik_cups:{easy:2,mid:1,hard:0}},vao:[...sn,bam('[data-the]'),cho(300)]};
 // ---------- World Tour ----------
 const wt=[p=>p.waitForFunction(()=>{const s=document.querySelector('#wtScreen');if(s&&!s.hidden&&s.querySelector('.wt-app'))return true;const b=document.querySelector('#hTourSlot');if(!b.disabled)b.click();return false},null,{polling:500,timeout:60000}),cho(900)];
 M['wt']={goc:'#wtScreen',vao:wt};
@@ -157,7 +159,7 @@ tr('doi',"prefs.dbl=true;prefs.name='Nguyễn Hoàng Ph'",[J(()=>__pik.score([10
 tr('nut','',[J(()=>{if(!document.body.classList.contains('mo-nut'))document.getElementById('bMore').click()}),cho(200)]);
 tr('baodiem','',[],'#stage',{truoc:()=>{__pik.ptCall('op','10 – 11','Bạn chạm vùng bếp khi vô lê')}});
 tr('toast','',[],'#stage',{truoc:()=>{window.__E("say('Drive · Chuẩn · bóng xoáy mạnh',9);hint('Giữ nút rồi thả khi vòng sáng vàng');$('srvc').hidden=false;$('srvc').textContent='Còn 4 giây để giao'")}});
-tr('hungkhoi','',[E("P.meter=5;P.spReady=true"),cho(300)]);
+tr('hungkhoi','',[E("P.meter=5;P.spReady=true;meterUI()"),cho(300)]);
 tr('tamdung','',[bam('#bPause'),cho(300)],'#pause');
 tr('caidat','',[J(()=>{document.getElementById('bMore').click();document.getElementById('bSetM').click()}),cho(400)],'#settings,#pause');
 tr('luat','',[J(()=>__pik.showExplain('Vô lê trong vùng bếp','Bạn đang đứng trong vùng bếp mà đánh bóng chưa nảy. Lùi ra sau vạch rồi mới vô lê, hoặc chờ bóng nảy trong bếp.')),cho(300)],'#explain');
@@ -169,4 +171,10 @@ M['tran-cup']={goc:'#stage',tran:1,vao:[E("LS.set('pik_tour_tab','bot')"),bam('#
 M['cup-over']={goc:'#over',tran:1,vao:[...M['tran-cup'].vao,J(()=>{__pik.score([11,6]);__pik.showOver(0)}),cho(700)]};
 M['cup-overcup']={goc:'#over',tran:1,vao:[E("LS.set('pik_tour_tab','bot');T2.lvl='hard';(()=>{const t=tourOf('hard');for(let r=0;r<3;r++){const o=oppSlot(t,r);t.gres.push({a:0,b:o,w:0,sa:11,sb:4,d:r});simGroupDay(t,r);t.round++}makeKO(t);simRound(t,0);t.round=4;simRound(t,1);t.round=5})()"),bam('#bTour'),cho(300),bam('#tour [data-a=cupPlay]'),p=>p.waitForFunction(()=>!document.querySelector('#hud').hidden&&document.querySelector('#loading').hidden,null,{timeout:120000}),cho(1200),J(()=>{__pik.score([11,6]);__pik.showOver(0)}),cho(700)]};
 M['taitran']={goc:'#loading',tran:1,vao:[E("loading&&0;$('loading').hidden=false;$('loading').innerHTML=$('loading').innerHTML||'Đang tải'"),cho(100)]};
+for(const nv of ['minh','lan','camille']){
+ for(const t of ['mau','do'])M['tudo-'+t+'-'+nv]={goc:'#locker',qs:'&nv='+nv,vao:[E(`S8.tab='${t}';lkBack='home';show('locker')`),cho(1800)]};
+ M['cuahang-'+nv]={goc:'body',khung:/shop\/index/,qs:'&nv='+nv,vao:[bam('#hShop'),cho(2500),p=>p.frames().find(f=>/shop\/index/.test(f.url())).evaluate(()=>[...document.querySelectorAll('nav button')].find(b=>/Trang phục/i.test(b.textContent))?.click()),cho(900)]};
+}
+M['cuahang-muahang']={goc:'body',khung:/shop\/index/,vao:[bam('#hShop'),cho(2500),shop(()=>{const b=[...document.querySelectorAll('main button')].find(b=>/Mua|Thuê|★|\d/.test(b.textContent));b&&b.click()}),cho(900)]};
+M['wt-an']={goc:'#anGT',vao:[...wt,p=>p.evaluate(async()=>{const u=await import('./nhan-vat-an-ui.mjs');let el=document.querySelector('#anGT');if(!el){el=document.createElement('div');el.id='anGT';document.body.append(el)}document.querySelector('#wtScreen').hidden=true;u.gioiThieu(el,{m:{opp:{ch:'camille',nha:true,que:'Paris',name2:'Mr.Pick'},eventId:'paris-invitational',roundName:'Chung kết',dbl:true},ten:'Camille',note:'Bỏ nhỏ, đánh góc rất hiểm',chieu:'Net Dink: đầy Hứng khởi thì cú Dink sát lưới, nảy thấp, đôi khi không đỡ nổi.',giai:'Paris Invitational',gap:{gap:3,thang:1}})}),cho(900)]};
 M['riengtu']={goc:'body',trang:'/quyen-rieng-tu.html',vao:[]};

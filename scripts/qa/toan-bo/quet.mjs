@@ -7,12 +7,13 @@ const ds=Object.keys(M).filter(k=>!CHI||CHI.test(k)).filter((_,i)=>i%pn===pi).fi
 for(const k of ds){const m=M[k],t0=Date.now();let p;const kq={man:k,loi:{},do:{},trang:[]};
  try{
   if(m.trang){const x=await br.newContext();p=await x.newPage();p.loi=[];await p.goto(s.url+m.trang)}
-  else p=await trang(br,s.url,{hash:m.hash||'',ls:m.ls||{},khach:m.khach,ua:m.ua,that:a.that==='1'});
+  else p=await trang(br,s.url,{hash:m.hash||'',ls:m.ls||{},qs:m.qs||'',khach:m.khach,ua:m.ua,that:a.that==='1'});
   if(m.ls2){await p.evaluate(o=>{for(const k in o)window.__E('(v=>LS.set('+JSON.stringify(k)+',v))')(o[k])},m.ls2)}
   if(m.w)await p.setViewportSize({width:m.w,height:m.h});
   for(const f of m.vao)await f(p);
   await p.addStyleTag({content:m.tran?'/**/':'*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important}'});
  }catch(e){kq.hong=e.message.split('\n')[0]+' | '+(p?.loi||[]).join(';');console.log('HỎNG',k,kq.hong);if(p)await p.screenshot({path:`${RA}/${k}-HONG.jpg`,type:'jpeg'}).catch(()=>{});writeFileSync(`${RA}/${k}.json`,JSON.stringify(kq));await p?.context().close().catch(()=>{});continue}
+ if(m.khung)await p.frames().find(f=>m.khung.test(f.url()))?.evaluate(()=>Promise.allSettled([...document.fonts].map(f=>f.load())));
  for(const c of co){const[w,h]=c.split('x').map(Number);
   try{await p.setViewportSize({width:w,height:h});await p.waitForTimeout(m.tran?260:120);
   if(m.truoc){await p.evaluate(m.truoc);await p.waitForTimeout(150)}
