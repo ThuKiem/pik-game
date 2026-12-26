@@ -30,7 +30,7 @@ test('AN-1 không lọt vào danh sách chọn, nhưng đủ dữ liệu, mô h�
   for (const x of [undefined, null, '', 'toString', '__proto__', {}]) assert.equal(chonDuoc(x), false);
   assert.deepEqual([CH.serene.h, CH.ren.h, CH.camille.h, CH.marcus.h, CH.luiza.h], [1.66, 1.74, 1.80, 1.94, 1.78]);
 });
-test('AN-2 không tải trước tệp nào của nhân vật ẩn', () => assert.ok(!lap().tep.some(e => e[0].startsWith('an/'))));
+test('AN-2 không tải trước tệp nào của nhân vật ẩn', () => assert.ok(!lap().tep.some(e => e[0].startsWith('an/') || /(serene|ren|marcus|luiza)\./.test(e[0]))));
 test('AN-3 index.html: dữ liệu đã lưu và dữ liệu máy khác gửi phải hỏi chonDuoc, không hỏi CH[mã]', () => {
   const h = fs.readFileSync('site/index.html', 'utf8');
   assert.ok(h.includes('coTrongDs(prefs.me)') && h.includes('coTrongDs(prefs.ai)'));
