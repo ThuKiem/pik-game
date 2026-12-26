@@ -320,7 +320,7 @@
 
 @media (orientation: landscape) and (max-height: 500px) {
   #locker.sp-sub {
-    height: 100dvh;
+    height: calc(100 * var(--vh, 1dvh));
     overflow: hidden;
     padding:
       calc(6px + var(--st, env(safe-area-inset-top, 0px)))

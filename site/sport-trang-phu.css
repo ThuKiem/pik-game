@@ -62,3 +62,4 @@ aside{background:var(--t-sheen),var(--t-card);border:1px solid var(--t-hair);box
 .ph small{color:var(--t-sub)}.ph small.rw{color:var(--t-lime,#c5ff3e)}
 main #view,main .list{scrollbar-width:thin;scrollbar-color:#537093 transparent}
 .gift .d,.gift small,nav .dot{font-size:11px}
+@media (orientation:landscape) and (max-width:520px){.gifts{grid-template-columns:repeat(4,1fr)}}

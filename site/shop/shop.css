@@ -269,7 +269,7 @@ h2{font:800 19px/1.25 "Be Vietnam Pro",sans-serif;margin:4px 0 7px}
 
 @media(min-width:900px) and (min-height:540px){
  main #grid.gear-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- main #grid.gear-grid .item .art{height:min(15vh,160px);aspect-ratio:auto}
+ main #grid.gear-grid .item .art{height:min(calc(15*var(--vh,1vh)),160px);aspect-ratio:auto}
 }
 
 /* Mọi món trong Trang bị dùng một kiểu hình 1.32 như các mục khác; khung khác tỉ lệ thì hình nằm giữa, không bị cắt. */

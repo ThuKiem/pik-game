@@ -677,3 +677,8 @@ main:has(#fitArt) .shop-actions:has(#confirm:not([hidden])):not(:has(#status:emp
  main:has(#fitArt) .shop-actions .crow{top:51px;bottom:calc(var(--bar-h) + 4px);gap:4px}
  main:has(#fitArt) .shop-actions .crow button{min-height:44px;font-size:13px}
 }
+/* Màn cực thấp (điện thoại ngang phóng to 200%): Cửa hàng giữ chiều cao tối thiểu rồi cuộn cả trang */
+@media(orientation:landscape) and (max-height:300px){
+ html:has(#fitArt),body:has(#fitArt){height:auto!important;overflow-y:auto!important}
+ body main:has(#fitArt){height:320px!important;max-height:none!important}
+}

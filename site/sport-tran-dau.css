@@ -1108,7 +1108,8 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
    để sân vẫn co giãn khi thanh trình duyệt đổi chiều cao. */
 @media screen {
  body{
-  --unit:clamp(.475px,.14881vw,1px);
+  /* màn dọc lớn (máy tính xoay dọc) phóng tiếp theo cạnh hẹp hơn, điện thoại và máy bảng giữ như cũ */
+  --unit:clamp(.475px,.14881vw,max(1px,min(.14881vw,.06878vh)));
   --tools-step:max(44px,calc(79 * var(--unit)));
   --tools-y:calc(135 * var(--unit) - var(--tools-step) / 2);
   --tool-edge:calc(52 * var(--unit) - var(--tools-step) / 2);
@@ -1373,7 +1374,9 @@ body.hocchoi #notes.notes #hint{
 #ptc.ptc .tx{padding:0;gap:0;text-wrap:balance}
 #ptc.ptc small.mt{padding:0;margin-top:1px}
 @media (orientation:portrait){
- #ptc.ptc b,#ptc.ptc b.w{font-size:clamp(20px,5.6vw,30px)}
+ #ptc.ptc b,#ptc.ptc b.w{font-size:clamp(20px,5.6vw,max(30px,calc(34 * var(--unit))))}
+ #ptc.ptc .tx i{font-size:max(14px,calc(20 * var(--unit)))}
+ #ptc.ptc small,#ptc.ptc small.mt{font-size:max(12px,calc(17 * var(--unit)))}
 }
 @media (orientation:landscape){
  #ptc.ptc .tx{flex-flow:row wrap;align-items:baseline;gap:0 calc(4px + 8 * var(--unit))}

@@ -512,3 +512,21 @@
 :is(#gn,#tour).gd-scr .gd-tr p{padding:6px 9px}
 :is(#gn,#tour).gd-scr[data-k=ngang] .gd-tr p{padding:3px 7px}
 :is(#gn,#tour).gd-scr .gd-log ul{margin:8px 0 0;padding-left:16px}
+/* màn ngang dưới 600px: tên người chơi không bị bẻ giữa chữ */
+@media (orientation:landscape) and (max-width:599px){
+ .gd-scr[data-k=ngang] .gd-tr p{gap:4px;font-size:12px}
+ :is(#gn,#tour).gd-scr[data-k=ngang] .gd-tr p{padding:3px 5px}
+ .gd-scr[data-k=ngang] .gd-tr :is(.gd-av,em){width:16px;height:16px;border-radius:5px}
+ .gd-scr[data-k=ngang] .gd-nhanh{gap:16px}
+ .gd-scr[data-k=ngang] .gd-ng{gap:6px}
+ .gd-scr[data-k=ngang] .gd-ng :is(.gd-av,.gd-o-trong){width:28px;height:28px}
+ .gd-scr[data-k=ngang] .gd-ng .t b{font-size:13.5px}
+ :is(#gn,#tour).gd-scr[data-k=ngang] .gd-ng .gd-vien{font-size:11px;padding:3px 5px;gap:3px}
+}
+/* ô nhập tỷ số chốt: hẹp quá thì xếp hai người thành hai hàng để số không bị nút che */
+@media (max-width:345px),(orientation:landscape) and (max-width:640px){
+ .gd-haibao:has(.gd-so){grid-template-columns:1fr}
+ .gd-haibao:has(.gd-so)>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,140px);align-items:center;gap:8px}
+ .gd-haibao:has(.gd-so)>div>.gd-nho{margin:0!important;text-align:left!important}
+}
+

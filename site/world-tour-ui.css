@@ -431,7 +431,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-dau p{display:none}.wt-pass h2,.wt-pass button.wt-qua-nut{white-space:nowrap}
  .wt-app .wt-pick button span{letter-spacing:-.4px}
 }
-@media (max-width:300px){.wt-app .wt-pick button span{letter-spacing:-.6px}.wt-p-list .wt-detail>.wt-go{padding:0 10px}}
+@media (orientation:portrait) and (max-width:300px){.wt-app .wt-pick button span{letter-spacing:-.6px}.wt-p-list .wt-detail>.wt-go{padding:0 10px}}
 /* ngang mà hẹp: bỏ chữ phụ cạnh đội hình, nhãn bản đồ gọn lại */
 @media (orientation:landscape) and (max-width:700px){.wt-crew small{display:none}.wt-map.vn .pin span{font-size:12px;padding:3px 6px}.wt-table>div{font-size:18px}}
 
