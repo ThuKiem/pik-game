@@ -62,7 +62,7 @@ function but(sr, len, seed) {
   };
   return B;
 }
-// ---------- 2. Mười chiêu, nút bấm, Học viện, điểm xuyết của sân ----------
+// ---------- 2. Các chiêu, nút bấm, Học viện, điểm xuyết của sân ----------
 const VE = {
   // chiêu: dưới một giây, hợp tính nhân vật
   thunder: [.9, .72, b => b.gio(0, 5200, 900, .16, 1.2, .08, .9).not(.01, 95, 42, .8, 1, .26, .3).gio(.08, 420, 130, .75, .9, .15, .6)],
@@ -75,6 +75,10 @@ const VE = {
   ernie: [.6, .55, b => { for (let i = 0; i < 5; i++) b.not(i * .075, 240 + i * 70, 420 + i * 90, .085, .8 - i * .08, .05, .25) }],
   softreset: [.95, .4, b => [79, 76, 72, 67].forEach((m, i) => b.not(i * .06, hz(m), hz(m) * .985, .9 - i * .06, .5, .32, 0, .05))],
   ribbon: [.85, .42, b => b.gio(0, 700, 3400, .42, .7, .55, .8).gio(.3, 3000, 1100, .4, .35, .3, .8).chuong(.05, hz(81), .5, .5, .13).chuong(.17, hz(88), .6, .6, .18)], // lụa phất, hai nốt đàn
+  orchid: [.8, .40, b => b.not(0, 300, 210, .10, .7, .04).chuong(.03, hz(79), .6, .7, .14).chuong(.13, hz(74), .5, .5, .16).chuong(.24, hz(71), .5, .45, .2)], // chặn êm, ba nốt đi xuống rồi lặng
+  wind: [.95, .42, b => b.gio(0, 420, 1700, .55, .8, .6, .6).not(.10, hz(69), hz(69) * 1.01, .7, .5, .3, .1, .05).not(.24, hz(76), hz(76) * 1.006, .65, .5, .3, .1, .04)], // hơi thở, sáo tre
+  titan: [.95, .72, b => b.not(0, 150, 38, .8, 1.2, .3, .3).gio(0, 2600, 240, .4, 1, .1, .7).chuong(.02, 262, .5, .4, .12, [[1, 1], [1.5, .6], [2.76, .4]])], // búa nện
+  samba: [.7, .5, b => { [0, .10, .16, .26, .36].forEach((t, i) => b.not(t, i % 2 ? 420 : 260, i % 2 ? 390 : 230, .10, .9 - i * .08, .035, .2)); b.gio(.2, 900, 5200, .4, .6, .5, .4) }], // trống conga, gió vút
   // nút: mỗi nhóm màn một chất tiếng bấm
   bamGo: [.07, .30, b => b.not(0, 880, 760, .06, 1, .010).not(0, 1760, 1700, .03, .3, .005)],            // sảnh: gõ gỗ
   bamKinh: [.12, .24, b => b.chuong(0, 1568, .11, 1, .030, [[1, 1], [2.4, .3]])],                       // cửa hàng, tủ đồ: chạm ly
@@ -110,7 +114,7 @@ const VE = {
   tieng_vang: [.7, .22, b => { for (const [t, a] of [[0, 1], [.16, .4], [.33, .18]]) b.not(t, 620, 600, .07, a, .016).not(t, 1240, 1200, .04, a * .4, .008) }],
 };
 export const TIENG = Object.freeze([...Object.keys(GO), ...Object.keys(VE)]);
-export const CHIEU = Object.freeze(['thunder', 'perfect', 'flash', 'lowdink', 'speedup', 'rocket', 'ironwall', 'ernie', 'softreset', 'ribbon']);
+export const CHIEU = Object.freeze(['thunder', 'perfect', 'flash', 'lowdink', 'speedup', 'rocket', 'ironwall', 'ernie', 'softreset', 'ribbon', 'orchid', 'wind', 'titan', 'samba']);
 /** Một tiếng ngắn: Float32Array trong khoảng -1..1. seed khác nhau cho biến thể khác nhau. */
 export function tongHop(sr, id, seed = 1) {
   if (GO[id]) return goTieng(sr, GO[id], seed);

@@ -4,7 +4,7 @@
 // nút cam đỏ, hộ chiếu ô màu với con dấu vàng, màn "Chiến thắng!". Ảnh nền và ảnh sân vẽ bằng Gemini (san/wt-*.jpg).
 import {CH,nha} from './nhan-vat.mjs';
 const kit=['Bình Minh Hồ Tây','Rồng Sông Hàn','Đêm Phố Hội','Tuyển Việt Nam','Ngọc Vịnh','Tia Chớp Tokyo','Hoàng Hôn Paris','Nhà vô địch thế giới'];
-const anhCup=k=>k==='camille'?'san/wt-thang-camille.webp':nha(k)+'san/wt-thang-'+encodeURIComponent(k)+'.png', anhThe=k=>nha(k)+'cards/'+encodeURIComponent(k)+'.jpg'; // ảnh thắng, ảnh thẻ
+const anhCup=k=>nha(k)+'san/wt-thang-'+encodeURIComponent(k)+(['camille','serene','ren','marcus','luiza'].includes(k)?'.webp':'.png'), anhThe=k=>nha(k)+'cards/'+encodeURIComponent(k)+'.jpg'; // ảnh thắng, ảnh thẻ
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const number=n=>Number(n).toLocaleString('vi-VN');
 const seq=n=>String(n).padStart(2,'0');

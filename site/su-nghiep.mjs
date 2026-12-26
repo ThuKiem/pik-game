@@ -1,5 +1,5 @@
 // Chỉ lưu mốc đã mở, kỷ lục và phần chưa được các kho cũ đếm.
-import {NV,NV_CU} from './nhan-vat.mjs'
+import {NV,NV_GOC,NV_CU,MO} from './nhan-vat.mjs'
 import {KHOA,chuanHoa,demHuy} from './hoc-vien.mjs'
 import {SEASON} from './world-tour.mjs'
 import {CATALOG} from './world-tour-rewards.mjs'
@@ -12,7 +12,7 @@ const nac=[5,15,50]
 export const bo={
  hoChieu:CATALOG.map(x=>x.id),
  cup:muc.flatMap(k=>['don-'+k,'doi-'+k]),
- doiHinh:NV.flatMap(k=>nac.map(n=>k+'-'+n)),
+ doiHinh:NV_GOC.flatMap(k=>nac.map(n=>k+'-'+n)),
  dauSan:san.map(k=>'san-'+k),
  kyNang:khoa.map(k=>'khoa-'+k.id),
  khoanhKhac:'duong-dai nhip-vang tay-em bua-ta tuong-thep giao-diem tuyet-ky thoat-hiem da-phong-cach bo-doi nghet-tho tran-sach'.split(' '),
@@ -20,11 +20,11 @@ export const bo={
  keVot:[...CATALOG.filter(x=>x.slot==='paddle').map(x=>x.id),'vot-vang','vot-legend','vot-phuong-hoang','vot-thu-khoa','vot-ba-muoi-ngay','vot-trang-luoi']
 }
 // Camille vào chỗ Mr.Pick (26/12/2026): thẻ Mr.Pick đã mở vẫn còn và tính thay thẻ Camille cùng nấc, nên bộ đã đủ thì vẫn đủ.
-const theCu=nac.map(n=>'mrpick-'+n), thayCho=id=>/^camille-\d+$/.test(id)?id.replace('camille','mrpick'):''
+const theCu=nac.map(n=>'mrpick-'+n), theMo=MO.flatMap(k=>nac.map(n=>k+'-'+n)), thayCho=id=>/^camille-\d+$/.test(id)?id.replace('camille','mrpick'):''
 export const coO=(mo,id)=>!!(mo[id]||mo[thayCho(id)])
-/** Các ô của một bộ theo người chơi này: ai từng chơi Mr.Pick thì thấy thêm ba thẻ Mr.Pick, tổng vẫn đếm trên 27 thẻ của chín người. */
-export const oCua=(mo,k)=>k==='doiHinh'&&(mo['choi-mrpick']||theCu.some(id=>mo[id]))?[...bo[k],...theCu]:bo[k]
-export const boCua=id=>Object.keys(bo).find(k=>bo[k].includes(id))||(theCu.includes(id)?'doiHinh':undefined)
+/** Các ô của một bộ theo người chơi này: thẻ của người mở thêm sau và (với ai từng chơi) ba thẻ Mr.Pick nằm cuối bộ. Tổng vẫn đếm trên 27 thẻ của chín người, nên ai đã đủ bộ thì vẫn đủ. */
+export const oCua=(mo,k)=>k==='doiHinh'?[...bo[k],...theMo,...(mo['choi-mrpick']||theCu.some(id=>mo[id])?theCu:[])]:bo[k]
+export const boCua=id=>Object.keys(bo).find(k=>bo[k].includes(id))||(theCu.includes(id)||theMo.includes(id)?'doiHinh':undefined)
 // Khung thưởng khi đủ bộ (Trung duyệt 25/12). Số từ 11 để không lẫn với khung của bảy bậc.
 export const khungBo={11:'hoChieu',12:'dauSan',13:'gioiOi'}
 // Mỗi dòng gồm tên, mục tiêu chính và năm mục tiêu phụ. Bậc đã đạt giữ nguyên khi mốc đổi.
@@ -44,11 +44,11 @@ export function tongBo(mo,nhom=Object.keys(bo)){
  return {co:[...ids].filter(id=>coO(mo,id)).length,tong:ids.size}
 }
 const so=x=>Number.isSafeInteger(x)&&x>0?x:0
-const ids=new Set([...Object.values(bo).flat(),...theCu,...nv.map(k=>'choi-'+k),...lo,...chang.map(e=>e.id),'wt','finalPro'])
+const ids=new Set([...Object.values(bo).flat(),...theCu,...theMo,...nv.map(k=>'choi-'+k),...lo,...chang.map(e=>e.id),'wt','finalPro'])
 const dem=['them','doi','xem','trung','nem','sai',...nv.flatMap(k=>[k,'ban-'+k])]
 const tong=(s,k)=>Object.values(s.may).reduce((v,m)=>v+so(m[k]),0)
 const khungCo=n=>so(n)&&(n<=7||n in khungBo)?n:0
-const oCo=new Set([...Object.values(bo).flat(),...theCu])
+const oCo=new Set([...Object.values(bo).flat(),...theCu,...theMo])
 const kiemCo=new Set([...bo.gioiOi,...Object.keys(bo)])
 const maHopLe=k=>/^[a-zA-Z0-9-]{1,40}$/.test(k)&&!Object.prototype.hasOwnProperty.call(Object.prototype,k)
 export function gop(...ds){

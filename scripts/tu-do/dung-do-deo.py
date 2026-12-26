@@ -11,8 +11,8 @@ from PIL import Image
 GOC = Path(__file__).resolve().parents[2]
 MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
 S = 3  # dựng to gấp ba rồi thu lại cho mép mịn
-TI, Z = {'camille': 1.5}, 1
-def thu_muc(k): return GOC / 'site/an/full' if k == 'mrpick' else FULL
+TI, Z = {'camille': 1.5, 'serene': 1.5, 'ren': 1.5, 'marcus': 1.5, 'luiza': 1.5}, 1
+def thu_muc(k): return GOC / 'site/an/full' if (GOC / f'site/an/full/{k}.webp').exists() else FULL
 def chan(v): return int(v) if Z == 1 else int(v) // 2 * 2  # góc mảnh rơi đúng điểm ảnh khi phóng gấp rưỡi
 # mat: tâm hai mắt. tay: từng cổ tay (tâm x, y, rộng, cao, góc độ). chan: hai ống chân (x trong ống, y mép vớ sẵn có).
 NGUOI = {
@@ -29,6 +29,10 @@ NGUOI = {
    # hai chân bắt chéo, không có khe hở giữa hai ống: mép ngoài từng ống đo sẵn (y, trái, phải), chân sau trước, chân trước vẽ đè lên
    ong=[(1066, [(950, 268, 332), (970, 273.5, 335), (990, 279.2, 337), (1000, 281.7, 337), (1010, 284.2, 337), (1020, 286.6, 336.8), (1030, 288.5, 336.4), (1040, 289.6, 337), (1046, 289.3, 338.3), (1055, 289.4, 338.6), (1068, 289.4, 340)]),
         (1083, [(950, 284, 351), (960, 285.5, 348.7), (970, 288, 346), (980, 290, 343.8), (990, 291.2, 341.5), (1000, 292.5, 339.3), (1010, 293.5, 337), (1020, 294.5, 335), (1030, 295, 333), (1040, 295.4, 331.4), (1050, 295, 331.5), (1058, 294, 331.8), (1070, 292.6, 331), (1080, 292, 331.6), (1095, 292.6, 330.6)])]),
+ 'serene': dict(mat=(308.8, 114.7, 367.5, 113.7), tay=[(187, 547, 45, 53, 15)], chan=[(297, 1053), (467, 1058)]),
+ 'ren': dict(mat=(291.5, 126.8, 344.8, 125.4), tay=[(166, 574, 38, 40, 13)], chan=[(258, 1018), (437, 1019)]),
+ 'marcus': dict(mat=(302, 109.6, 350, 109.6), tay=[(489, 560, 49, 50, 3)], chan=[(251, 998), (440, 998)]),
+ 'luiza': dict(mat=(304.4, 141.7, 361.2, 140.7), tay=[(479, 575, 41, 46, -3)], chan=[(288, 1057), (458, 1062)]),
 }
 BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-suong-nui': (64, 40), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền

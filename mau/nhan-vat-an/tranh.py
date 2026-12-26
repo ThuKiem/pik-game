@@ -9,7 +9,7 @@ CHON=sys.argv[1:] or ['serene','ren','marcus','luiza','camille','camille-ck']   
 D=Path(__file__).parent;R=D.parent.parent;OUT=str(R/'site/an');ra=lambda k:str(R/'site') if k=='camille' else OUT
 
 def nen(TAM):
-    F={'serene':'serene.jpg','ren':'ren.jpg','marcus':'marcus.jpg','luiza':'luiza.jpg','camille-ck':'camille-ck.jpg'}
+    F={'camille-ck':'camille-ck.jpg'}
     for k,f in F.items():
         if k not in CHON:continue
         a=cv2.imread(str(D/'tranh'/f));mn=a.min(2);C=a.max(2)-mn
@@ -23,12 +23,6 @@ def nen(TAM):
             tay=s[i,4]<600 and 900<s[i,1]*2109/a.shape[0]<1350 and s[i,0]>400      # khe hở trong bàn tay trái
             if min(np.median(a[m],0))>=(248 if s[i,4]>=600 or tay else 251):out|=m
         out=cv2.dilate(out.astype(np.uint8),np.ones((3,3)))*(mn>225)>0;a[out]=255;cv2.imwrite(f'{TAM}/{k}.png',a)
-
-def khe(k):
-    # khe trắng nhỏ trong bàn tay trái còn sót sau khi tách nền
-    p=f'{ra(k)}/full/{k}.webp';a=np.array(Image.open(p).convert('RGBA'));w=((a[...,:3].min(2)>=249)&(a[...,3]>250)).astype(np.uint8);w[:560]=0;w[760:]=0;w[:,:a.shape[1]//2+150]=0
-    n,l,s,_=cv2.connectedComponentsWithStats(w,connectivity=4);b=np.isin(l,[i for i in range(1,n) if 12<s[i,4]<260 and s[i,3]>1.5*s[i,2]]);b=cv2.dilate(b.astype(np.uint8),np.ones((3,3)))>0
-    a[...,3][b&(a[...,:3].min(2)>205)]=0;print(k,'khe',int(b.sum()));Image.fromarray(a).save(p,quality=90,method=6)
 
 def the():
     # tâm mặt x, đỉnh đầu y, cỡ khung thẻ, cỡ khung hình đại diện, tính theo tranh cao 1200
@@ -44,10 +38,9 @@ def the():
             if ten=='cards':im.save(f'{ra(k)}/cards/{k}.jpg',quality=88,optimize=True)
             else:im.save(f'{ra(k)}/av/{k}.png',optimize=True)
 
-with tempfile.TemporaryDirectory() as t:
-    nen(t);khac=[k for k in CHON if k!='camille']
-    if khac:subprocess.run([sys.executable,str(R/'src/tach_vung_ao.py'),t,OUT+'/full',','.join(khac)],check=True)
+BON=[k for k in CHON if k in('serene','ren','marcus','luiza')]
+if 'camille-ck' in CHON:
+    with tempfile.TemporaryDirectory() as t:nen(t);subprocess.run([sys.executable,str(R/'src/tach_vung_ao.py'),t,OUT+'/full','camille-ck'],check=True)
 if 'camille' in CHON:subprocess.run([sys.executable,str(D/'camille.py')],cwd=R,check=True)   # tranh to và nét hơn, tách riêng
-for k in('serene','ren','marcus','luiza'):
-    if k in CHON:khe(k)
+if BON:subprocess.run([sys.executable,str(D/'bon.py'),*BON],cwd=R,check=True)   # như Camille: tranh cao 1800 cho Serene, Ren, Marcus, Luiza
 the()
