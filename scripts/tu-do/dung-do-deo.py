@@ -11,8 +11,8 @@ from PIL import Image
 GOC = Path(__file__).resolve().parents[2]
 MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
 S = 3  # dựng to gấp ba rồi thu lại cho mép mịn
-TI, Z = {'camille': 1.5}, 1
-def thu_muc(k): return GOC / 'site/an/full' if k == 'mrpick' else FULL
+TI, Z = {'camille': 1.5, 'serene': 1.5, 'ren': 1.5, 'marcus': 1.5, 'luiza': 1.5}, 1
+def thu_muc(k): return GOC / 'site/an/full' if (GOC / f'site/an/full/{k}.webp').exists() else FULL
 def chan(v): return int(v) if Z == 1 else int(v) // 2 * 2  # góc mảnh rơi đúng điểm ảnh khi phóng gấp rưỡi
 # mat: tâm hai mắt. tay: từng cổ tay (tâm x, y, rộng, cao, góc độ). chan: hai ống chân (x trong ống, y mép vớ sẵn có).
 NGUOI = {
@@ -29,13 +29,17 @@ NGUOI = {
    # hai chân bắt chéo, không có khe hở giữa hai ống: mép ngoài từng ống đo sẵn (y, trái, phải), chân sau trước, chân trước vẽ đè lên
    ong=[(1066, [(950, 268, 332), (970, 273.5, 335), (990, 279.2, 337), (1000, 281.7, 337), (1010, 284.2, 337), (1020, 286.6, 336.8), (1030, 288.5, 336.4), (1040, 289.6, 337), (1046, 289.3, 338.3), (1055, 289.4, 338.6), (1068, 289.4, 340)]),
         (1083, [(950, 284, 351), (960, 285.5, 348.7), (970, 288, 346), (980, 290, 343.8), (990, 291.2, 341.5), (1000, 292.5, 339.3), (1010, 293.5, 337), (1020, 294.5, 335), (1030, 295, 333), (1040, 295.4, 331.4), (1050, 295, 331.5), (1058, 294, 331.8), (1070, 292.6, 331), (1080, 292, 331.6), (1095, 292.6, 330.6)])]),
+ 'serene': dict(mat=(308.8, 114.7, 367.5, 113.7), tay=[(187, 547, 45, 53, 15)], chan=[(297, 1053), (467, 1058)]),
+ 'ren': dict(mat=(291.5, 126.8, 344.8, 125.4), tay=[(166, 574, 38, 40, 13)], chan=[(258, 1018), (437, 1019)]),
+ 'marcus': dict(mat=(302, 109.6, 350, 109.6), tay=[(489, 560, 49, 50, 3)], chan=[(251, 998), (440, 998)]),
+ 'luiza': dict(mat=(304.4, 141.7, 361.2, 140.7), tay=[(479, 575, 41, 46, -3)], chan=[(288, 1057), (458, 1062)]),
 }
 BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-suong-nui': (64, 40), 'bang-canh-mai': (72, 60), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền
 VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12, 'vo-tuan-loc': 78, 'mu-song-bien': 70, 'vo-hoa-cuc': 74, 'vo-phu-thuy': 74, 'vo-vo-dich': 74, 'vo-muc': 74, 'vo-suong-nui': 74, 'vo-canh-mai': 20}
 KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5), 'mu-hoang-hon': (.5, 1.98, .5), 'kinh-vo-dich': (.5, 2.0, .5), 'kinh-muc': (.5, 2.0, .5), 'kinh-suong-nui': (.5, 2.0, .5), 'kinh-canh-mai': (.46, 2.16, .5)}
 # Kính gài trên mũ của Lan, đo trên mau/deo/lan/mu-khong-kinh.png: tên, tâm, bề rộng, độ dẹt vì kính ngả ra sau, màu càng (nét, thân, vệt sáng)
-VE_RIENG = ('mrpick', 'camille')  # Camille: tranh riêng chờ dáng mới, tạm dùng cách dựng chung
+VE_RIENG = ('mrpick', 'camille', 'serene', 'ren', 'marcus', 'luiza')  # Camille vẫn dựng sẵn vì băng tay của cô dùng cách chung
 KINH_MU = {'kinh-basic': ('Kính', (628, 218), 500, .92, ((24, 24, 38), (52, 53, 74), (104, 106, 134))), 'kinh-song': ('Sóng', (628, 222), 490, .86, ((22, 62, 92), (92, 190, 208), (196, 244, 246))),
         'kinh-sao': ('Sao', (628, 214), 512, .84, ((22, 24, 48), (46, 52, 92), (246, 196, 70))), 'kinh-set': ('Sét', (628, 224), 500, .84, ((20, 18, 30), (46, 42, 58), (176, 84, 240))),
         'kinh-lua': ('Lửa', (628, 206), 520, .88, ((84, 22, 18), (226, 82, 28), (255, 190, 60))),
@@ -80,7 +84,7 @@ def manh(im, x0, y0):
 
 
 def mang_vo(T, ten):
-    them = VO[ten]; tex = thu(doc(MAU / f"{ten}{'-nu' if ten == 'vo-canh-mai' and T.k == 'camille' else ''}.png"), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
+    them = VO[ten]; tex = thu(doc(MAU / f"{ten}{'-nu' if ten == 'vo-canh-mai' and T.k in ('camille', 'serene', 'luiza') else ''}.png"), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
     W, H = T.W * S, (y1 - y0) * S; ra = np.zeros((H, W, 4), np.float32); xoa = np.zeros((H, W), np.float32)
     ong = NGUOI[T.k].get('ong'); truoc = None
     if ong: Yt = (np.arange(H) + .5) / S + y0; q = np.array(ong[1][1]).T; Xt = (np.arange(W)[None] + .5) / S; truoc = np.clip((Xt - np.interp(Yt, q[0], q[1])[:, None]) * 1.6 + .5, 0, 1) * np.clip((np.interp(Yt, q[0], q[2])[:, None] - Xt) * 1.6 + .5, 0, 1)
@@ -230,7 +234,7 @@ def dung(chon):
     vi_tri = {k: json.loads(v) for k, v in re.findall(r'^ (\w+): (\{.*\}),?$', cu, re.M)}
     for k in chon or NGUOI:
         Z = TI.get(k, 1); ra_ = thu_muc(k) / 'deo'; ra_.mkdir(exist_ok=True); T = Tranh(k); L = []
-        # Bộ Cánh Mai có tranh vẽ riêng cho từng người (tach-mon-mai.py): ở đây chỉ dựng cho Mr.Pick, và kính gài mũ của Lan khi Lan đội mũ khác bộ.
+        # Bộ Cánh Mai có tranh vẽ riêng cho từng người (tach-mon-mai.py): ở đây chỉ dựng cho nhân vật ẩn, và kính gài mũ của Lan khi Lan đội mũ khác bộ.
         mai = lambda ds, co: [t for t in ds if not t.endswith('canh-mai') or k in co]
         for t in mai(VO, VE_RIENG): L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
         for t in mai(BANG, VE_RIENG): L += [(t, *m) for m in deo_tay(T, t)]

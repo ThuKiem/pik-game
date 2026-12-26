@@ -185,10 +185,12 @@ export function restCloud(c) {
 
 // ================= GIÀY: tô lại điểm ảnh vùng giày theo vị trí 3D trên bàn chân =================
 // sole = mép đế, heel/toe = cổ giày ở gót và mũi (phần của chiều cao nhân vật).
+// vo = giày sẫm đi với vớ trắng: điểm trắng ở cổ giày là vớ, không tô; toi = giày gần đen, lưỡi gà nhận theo độ tối thay vì theo màu; luoi = giày trắng, từ chỗ này ra mũi là lưỡi gà.
 // mang = độ sáng của mảng màu có sẵn trên thân giày trắng: chia bớt để thay giày không còn in hình mảng cũ (gót và hai gợn sóng của Mr.Pick).
 export const FEET = {
   moon: { sole: .018, heel: .075, toe: .055 }, truu: { sole: .018, heel: .07, toe: .055 }, lyn: { sole: .02, heel: .075, toe: .06 }, su: { sole: .026, heel: .085, toe: .065 },
   ian: { sole: .016, heel: .06, toe: .05 }, kens: { sole: .018, heel: .07, toe: .055 }, minh: { sole: .018, heel: .07, toe: .055 }, lan: { sole: .018, heel: .07, toe: .055 }, camille: { sole: .018, heel: .062, toe: .054 }, mrpick: { sole: .020, heel: .072, toe: .055, mang: .36 },
+  serene: { sole: .019, heel: .066, toe: .056, luoi: .42 }, ren: { sole: .018, heel: .078, toe: .060, vo: 1 }, marcus: { sole: .020, heel: .080, toe: .060, vo: 1, toi: 1 }, luiza: { sole: .018, heel: .078, toe: .060, vo: 1 },
 };
 let tile; const tileAt = (u, v) => { if (!tile) { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d', { willReadFrequently: true }); tilePattern(x, 64, 128); tile = x.getImageData(0, 0, 128, 128).data; } const p = (((v % 1 + 1) % 1 * 128 | 0) * 128 + ((u % 1 + 1) % 1 * 128 | 0)) * 4; return [tile[p], tile[p + 1], tile[p + 2]]; };
 const CLOUDS = [[.1, .5, 1], [.32, .75, -1], [.5, .35, 1], [.72, .6, -1], [.86, .3, 1], [.2, .25, -1], [.6, .9, 1], [.42, .3, -1], [.9, .75, -1], [.05, .9, 1]];
@@ -246,9 +248,10 @@ function footTexels(c, L, H) {
       const i = y * W + x; if (seen[i]) continue;
       const P = k => a * p[q[0] * 3 + k] + b * p[q[1] * 3 + k] + d * p[q[2] * 3 + k], px = P(0), py = P(1), pz = P(2), s = px > 0 ? 1 : -1, B = box[s], zn = clamp((pz - B[2]) / (B[3] - B[2]), 0, 1), half = (B[1] - B[0]) / 2, dx = (px - (B[0] + B[1]) / 2) / half;
       const cut = (F.heel + (F.toe - F.heel) * T.MathUtils.smoothstep(zn, .4, .9)) * H, nho = py > cut && py < cut + .064 * H && ngoaiChan(px, pz, s); let tho = false; if (py > cut) { // lưỡi gà và mép cổ giày nhô cao hơn: chỉ nhận chỗ đang mang màu giày cũ, không đụng vớ trắng hay da
-        const mau = () => { if (py > cut + .045 * H || zn < .12 || zn > .8) return false; const [r, g, b] = [0, 1, 2].map(k => L.src.data[i * 4 + k]), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (d < hi * (hi === r ? .22 : .08)) return false;
+        const mau = () => { if (py > cut + .045 * H || zn < .12 || zn > .8) return false; const [r, g, b] = [0, 1, 2].map(k => L.src.data[i * 4 + k]), hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo; if (F.toi && hi < 120 || F.luoi && zn > F.luoi && py < .088 * H) return true; if (d < hi * (hi === r ? .22 : .08)) return false;
           const hue = hi === r ? ((g - b) / d + 6) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4; return !(hue > .12 && hue < .85 && d / hi < .68); };
-        if (!mau()) { if (!nho) continue; tho = true; } } // tho: nhận theo hình dáng, có thể lẫn vớ gốc nên chỉ tô khi đang mang vớ phủ ngoài
+        if (!mau()) { if (!nho) continue; tho = true; } }
+      else if (F.vo && py > .04 * H && Math.min(L.src.data[i * 4], L.src.data[i * 4 + 1], L.src.data[i * 4 + 2]) > 140) continue; // tho: nhận theo hình dáng, có thể lẫn vớ gốc nên chỉ tô khi đang mang vớ phủ ngoài
       const lot = py <= cut && L.zone[i] !== 3; if (lot && cho.has(i)) continue; if (!lot) seen[i] = 1;
       const sole = py < F.sole * H, side = clamp((py - F.sole * H) / (.05 * H), 0, 1);
       // Trải từ giữa gót sang hai bên theo cung tròn, nối tiếp dọc thân giày.

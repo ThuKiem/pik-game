@@ -234,6 +234,7 @@ Trung duyệt bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, đổi
 - Vớ: nam (Trung, Hưng, Minh, Su, Mr.Pick) cổ trơn `vo-canh-mai`, nữ có viền ren `vo-canh-mai-nu` (Trung yêu cầu 26/12/2026). Tranh nam: `dung-vo-tron.py` thay phần viền trên `goc/mac-<mã>-ren.webp`, ra `mac-<mã>.webp` và `mon-mai-vo-tron.webp`.
 - Hình ô, tấm vải, kính: `dung-do-canh-mai.py`. Hình ô bộ quần áo và đồ đội đầu đổi theo nhân vật đang chọn (`moiNguoi` trong `shop-art.mjs`). Mặt vợt nét riêng: `dung-mat-vot-mai.py`.
 - Kiểm: `kiem-bo-du-mon.mjs [thư mục ảnh] canh-mai`.
+- Bốn nhân vật ẩn (Serene, Ren, Marcus, Luiza, #326) và Mr.Pick: phụ kiện Cánh Mai dựng sẵn bằng `dung-do-deo.py`, `dung-kinh-mat.py`; quần áo, giày trên tranh vẫn là bản cũ. Trước khi mở ai thì vẽ tranh mặc riêng cho người đó như chín người kia.
 
 ## Bộ Cánh Mai: mẫu kiểu dáng mới, đủ chín người (26/12/2026)
 

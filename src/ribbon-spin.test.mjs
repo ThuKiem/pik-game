@@ -13,7 +13,7 @@ function san({ sp = 'ribbon', s = 1, doi = 0, day = true, drill = null, p = [0, 
   const moc = [], fx = [], A = { idx: 0, s, T: { sp }, spReady: day, meter: day ? 5 : 3 }, M = Object.create(Math); M.random = () => hat;
   const P = { ten: 'P' }, chon = [], IN = { held: false, k: 'giu' }, mark = { visible: true, ve: 0 }, MPX = { evOut: [[2, 'pop', 'Của anh!', 0, 0, 0, 'call'], [2, 'pop', 'Dink', 0, 0, 0, 'shot'], [1.9, 'pop', 'Để em!', 0, 0, 0, 'call']] };
   const c = vm.createContext({ $: () => ({ querySelectorAll: () => [{ remove: () => fx.push('bỏ gọi') }] }), MPX, r3: v => +v.toFixed(3), now: 2, dbl, P, IN, mark, autoP: false, queueMicrotask, playerMark: () => { mark.visible = true; mark.ve++; }, assignRecv: () => { chon.push([c.B.special, [...c.B.kick]]); return nhan === 'P' ? P : {}; }, V3, stepBall: LOI.stepBall, W, L, K, G, BR, NETH, Math: M, drill, B: null, stats: { specials: [0, 0] }, awayX: () => doi, onHook: (e, f) => e === 'hit' && moc.push(f), spFx: (a, id) => fx.push(id), meterUI: () => fx.push('vach') });
-  vm.runInContext(cat('function phys(s,dt', '// độ cao vượt lưới: nguồn') + cat('function shotVel(', '\nconst VZONE') + cat('function bouncePoint(', '\n// ') + cat('const RIB=', 'function hitBall(') + ';this.aim=aimShot;this.phys=phys', c);
+  vm.runInContext(cat('function phys(s,dt', '// độ cao vượt lưới: nguồn') + cat('function shotVel(', '\nconst VZONE') + cat('function bouncePoint(', '\n// ') + cat('const RIB=', '// Bốn chiêu của Serene') + ';this.aim=aimShot;this.phys=phys', c);
   const B = c.B = { p: new V3(p[0], p[1], p[2] * s), v: new V3(), w, live: true, hits: 6, lastA: A, netted: false, kick: 0, special: null, shot: { kind: 'dink', T } };
   B.v.copy(c.aim(B.p, tx, -s * tz, T, w, .12));
   return { c, B, A, fx, chon, IN, mark, MPX, danh: (kind = 'dink') => moc.forEach(f => f(A, kind)), bay() { const q = { p: B.p.clone(), v: B.v.clone(), w: B.w, netted: false, kick: B.kick && B.kick.slice() }, nay = []; let luoi = null; for (let i = 0; i < 400 && nay.length < 2; i++) { const z0 = q.p.z; c.phys(q, 1 / 120, v => { nay.push(v); return false; }); if (luoi === null && Math.sign(z0) !== Math.sign(q.p.z)) luoi = q.p.y; } return { nay, luoi }; } };
@@ -38,7 +38,7 @@ test('RS-4 nảy lệch là phần thêm: cú có kick hai số như cũ thì đ
   const q = san(); q.B.kick = [.96, 1.04]; const a = q.bay().nay[1]; q.B.kick = [.96, 1.04, 0]; assert.deepEqual({ ...q.bay().nay[1] }, { ...a });
 });
 test('RS-5 móc đăng ký trước mọi móc hit khác; các móc sau đọc B.special', () => {
-  const i = html.indexOf("onHook('hit'"), r = html.indexOf('const RIB='); assert.ok(r > 0 && r < i && i - r < 300);
+  const i = html.indexOf("onHook('hit'"), r = html.indexOf('const RIB='); assert.ok(r > 0 && r < i && i < html.indexOf('// Bốn chiêu của Serene'));
   assert.ok(!/onHook\('hit',\(A,[^)]*special\)/.test(html)); for (const x of ["T==='sp2'&&B.special", 'P.spReady||!!B.special', 'sn.hit(k,n,g?.g,B.special)']) assert.ok(html.includes(x), x);
 });
 test('RS-7 trận đôi: chọn lại người đỡ theo đường bóng mới, đúng một lần; vòng dưới sân theo người đỡ mới', async () => {

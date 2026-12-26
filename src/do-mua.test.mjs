@@ -53,7 +53,7 @@ test('Đủ hình thẻ, tranh mặc của chín người, mặt vợt, họa ti
   const deo = doc('portrait-deo.mjs');
   for (const g of [...seasonGifts, ...phuKienMua].filter(g => ['Vớ', 'Băng tay', 'Kính'].includes(g.group))) { // nằm ở Vật phẩm, 1 điểm chỉ số, không có giá, đeo được trên cả chín người
     const m = doc('index.html').match(new RegExp(`\\{id:'${g.id}'[^}]*\\}[^}]*\\}`))[0]; assert.match(m, { 'Vớ': /t:'vo'.*speed:1/, 'Băng tay': /t:'tay'.*vreflex:1/, 'Kính': /t:'kinh'.*win:1/ }[g.group], g.id); assert.doesNotMatch(m, /price:/); if (g.id.endsWith('canh-mai')) for (const k of KEYS) assert.ok(coVe(g.id, k) || deo.match(new RegExp(`^ ${k}: .*"${g.id}":`, 'm')), g.id + k); // Cánh Mai có tranh vẽ riêng cho từng người
-    else assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 1, g.id); // thêm nhân vật ẩn vẽ sẵn đồ
+    else assert.equal(deo.split(`"${g.id}":`).length - 1, KEYS.length + 5, g.id); // thêm Mr.Pick và bốn người ẩn vẽ sẵn đồ
    
     if (g.group !== 'Kính') assert.ok(co(`items/deo/${g.id}.webp`), g.id); // tấm vải trong trận
     if (g.group === 'Vớ' && seasonGifts.includes(g)) assert.ok(m.includes('ong:1') && co(`items/${g.id}.webp`), g.id);

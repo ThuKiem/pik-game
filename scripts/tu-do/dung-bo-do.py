@@ -13,8 +13,9 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).parent)); sys.path.insert(1, str(Path(__file__).resolve().parents[2] / 'mau/nhan-vat-an'))
 import hoa_tiet_mua as M
 
-GOC = Path(__file__).resolve().parents[2]; FULL, RA = GOC / 'site/full', GOC / 'site/full/bo'; S = 3; TI = {'camille': 1.5}
-def thu_muc(k): return GOC / 'site/an/full' if k == 'mrpick' else FULL
+GOC = Path(__file__).resolve().parents[2]; FULL, RA = GOC / 'site/full', GOC / 'site/full/bo'; S = 3; BON = ('serene', 'ren', 'marcus', 'luiza'); TI = {k: 1.5 for k in ('camille',) + BON}
+def thu_muc(k): return GOC / 'site/an/full' if (GOC / f'site/an/full/{k}.webp').exists() else FULL
+def vai_net(k): import camille, bon; return bon.vai_net(k) if k in BON else camille.vai_net()  # vải và bóng lấy từ tranh gốc cỡ lớn
 def mo_anh(k, duoi, kieu): a = Image.open(thu_muc(k) / f'{k}{duoi}'); return np.asarray((a.resize((round(a.width / TI[k]), round(a.height / TI[k])), kieu) if k in TI else a).convert('RGBA')).astype(np.float32)
 # co: mép trong cổ áo, bề rộng viền cổ. vai: đường tay áo (vai xuống nách) trái, phải. rag: đường ráp-lăng. nach: áo ba lỗ, đường viền nách trái, phải.
 D = {
@@ -29,6 +30,10 @@ D = {
  'mrpick': dict(co=[(270, 170), (275, 185), (290, 205), (310, 220), (330, 246), (340, 215), (346, 195), (343, 172)], w=0, vai=([(188, 228), (210, 260), (224, 300), (226, 340), (218, 372)], [(428, 232), (426, 280), (408, 330), (407, 358)]), rag=([(268, 236), (240, 262), (226, 300), (226, 340), (218, 372)], [(382, 232), (410, 262), (416, 300), (408, 330), (407, 358)]),
    da_co=[[(265, 168), (252, 193), (256, 207), (272, 235), (298, 217), (311, 221), (324, 240), (330, 250), (333, 240), (311, 218), (291, 203), (277, 185), (271, 166)], [(343, 168), (354, 180), (367, 200), (377, 230), (360, 221), (353, 220), (350, 228), (338, 240), (330, 250), (333, 236), (342, 215), (347, 195), (342, 176)], [(326, 246), (326, 296), (345, 296), (342, 250), (337, 238)]]),
  'camille': dict(co=[(275, 201.5), (280, 209.5), (293, 215.5), (308, 217.5), (318, 214.5), (336, 210.5), (354, 207.5), (372, 206.5)], w=0, vai=([(227, 218), (222, 236), (222, 258), (224, 275), (218, 291)], [(403, 217), (393, 236), (390, 258), (390, 280), (397, 298), (404, 306)]), rag=([(275, 206), (253, 222), (236, 243), (226, 266), (218, 291)], [(359, 212), (372, 228), (382, 250), (388, 276), (404, 306)])),
+ 'serene': dict(co=[(300, 190), (310, 219), (323, 229), (345, 233), (368, 229), (386, 218), (398, 195)], w=0, nach=([(285, 226), (277, 245), (270, 265), (262, 287), (254, 307)], [(412, 223), (409, 245), (410, 268), (414, 290), (424, 320)])),
+ 'ren': dict(co=[(287, 216), (292, 229), (302, 241.5), (320, 249), (340, 247.6), (358, 236.5), (368, 224), (373, 214)], w=13, vai=([(201, 257), (219, 284), (216.5, 320), (219, 355), (227.6, 403)], [(457, 257), (436, 284), (426, 320), (422, 355), (426, 400)]), rag=([(277, 234), (259, 259), (239, 294.5), (226.6, 340)], [(380.5, 234), (398, 259), (416, 294.5), (425, 340)])),
+ 'marcus': dict(co=[(283, 201.5), (286, 218), (298, 234), (316.7, 243.6), (337.8, 245), (361, 239), (375, 225), (382, 208.5), (384.6, 196.8)], w=13, nach=([(230, 226), (219.8, 264.7), (214.6, 297.5), (216, 325.6), (221.6, 339.6)], [(440.8, 222.5), (431.4, 255.3), (430, 292.8), (433.7, 330.3), (441.7, 363)])),
+ 'luiza': dict(co=[(302.4, 238.2), (293.7, 259), (292, 283.8), (301, 302.5), (321.9, 311.6), (344.7, 309.9), (365.5, 296.2), (377.9, 271.4), (383.3, 246.5), (384, 235)], w=9.5, nach=([(277, 249.8), (266, 279.7), (253.5, 308.7), (245.2, 333.6), (241, 346)], [(406, 245.7), (401.5, 275.5), (405.7, 308.7), (413, 337.7), (423.5, 355)]))
 }
 # Camille: đường may dưới của cạp; bốn bộ có họa tiết nằm đúng chỗ nơ rủ thì in lật ngang cho thấy trọn họa tiết
 CAP = [(231, 419), (245, 424), (265, 427.5), (295, 429), (325, 428), (350, 424), (370, 420)]; LAT = {'camille': ('ao-nha-vo-dich', 'ao-tam-mien', 'ao-binh-minh-ho-tay', 'bo-mua-he')}
@@ -99,8 +104,10 @@ class Ao:
             for p in s.d['da_co']: cv2.fillPoly(c, [np.int32(np.array(p) * S)], 1)
             s.vien_co = c > 0
         if k == 'ian': s.vien_co &= cv2.resize(s.mau20.astype(np.float32), (s.W * S, s.H * S), interpolation=cv2.INTER_LINEAR) > .4
-        if k == 'camille': import camille; s.net = camille.vai_net(); s.vien_co = cv2.resize(s.net[2], (s.W * S, s.H * S), interpolation=cv2.INTER_LINEAR) > .5; s.eo = np.where(s.Y < np.interp(s.X, *np.array(CAP).T), 3, 99).astype(np.float32)  # nẹp eo tô trọn cạp váy
-        s.polo = k in ('kens', 'mrpick', 'camille')
+        if k in TI: s.net = vai_net(k)
+        if k in ('camille', 'serene'): s.vien_co = cv2.resize(s.net[2], (s.W * S, s.H * S), interpolation=cv2.INTER_LINEAR) > .5
+        if k == 'camille': s.eo = np.where(s.Y < np.interp(s.X, *np.array(CAP).T), 3, 99).astype(np.float32)  # nẹp eo tô trọn cạp váy
+        s.polo = k in ('kens', 'mrpick', 'camille', 'serene')
 
     def va(s, b, co, bu, no):
         """Bóng vải (128 là trung tính), vá ở chỗ viền trắng, hình in."""
@@ -190,7 +197,7 @@ def den_long(A):
         for e in (-1, 1): a = np.array([x, y]) + g * e * 2.6; d = A.kc([np.array([a - n * 9, a + n * 9])]); o = vang(o, np.where(che, d, 99), 1.6)
         for e in (-1, 1): z = np.array([x, y]) + n * e * 10; o = vang(o, np.where(che, np.hypot(A.X - z[0], A.Y - z[1]), 99), 3.1)
     for e in (-1, 1): o = vang(o, np.where(A.ao3, np.hypot((A.X - A.xn - e * 6) / 1.7, A.Y - y0), 99), 2.5)
-    q = son(A, R); q = vang(vang(q, np.abs(A.gau_q - 6)), np.abs(A.gau_q - 11.5), .9); vay = A.k in ('lyn', 'ian', 'lan', 'camille'); net = []
+    q = son(A, R); q = vang(vang(q, np.abs(A.gau_q - 6)), np.abs(A.gau_q - 11.5), .9); vay = A.k in ('lyn', 'ian', 'lan', 'camille', 'serene'); net = []
     for i in (-1, 1):
         u = .52 if vay else .80
         net += [np.array([A.xyq(i * u * (.86 if vay else 1), .12), A.xyq(i * u, .95)])]
@@ -415,11 +422,11 @@ def phu_vai(c,P,vai):
 
 
 def dam_lien(A, ao, vay, nhe, ra):
-    """Camille: vải mới nhân với bóng của tranh gốc, nét mực giữ màu mực. Dựng ở cỡ tranh thật (gấp rưỡi lưới đo) cho họa tiết nét."""
-    import camille; pa, pv, _, s, _ = A.net; H, W = pa.shape; to_ = lambda x: cv2.resize(np.asarray(x, np.float32), (W, H), interpolation=cv2.INTER_AREA); al = np.clip(pa + pv, 0, 1); w = (pa / np.maximum(al, 1e-3))[..., None]; mau = to_(ao) * w + to_(vay) * (1 - w)
+    """Camille, Serene, Ren, Marcus, Luiza: vải mới nhân với bóng của tranh gốc, nét mực giữ màu mực. Dựng ở cỡ tranh thật (gấp rưỡi lưới đo) cho họa tiết nét."""
+    import camille, bon; MUC = bon.MUC if A.k in BON else camille.MUC; pa, pv, _, s, _ = A.net; H, W = pa.shape; to_ = lambda x: cv2.resize(np.asarray(x, np.float32), (W, H), interpolation=cv2.INTER_AREA); al = np.clip(pa + pv, 0, 1); w = (pa / np.maximum(al, 1e-3))[..., None]; mau = to_(ao) * w + to_(vay) * (1 - w)
     n = np.clip(sum(to_(x) * y for x, y in zip(nhe, (w[..., 0], 1 - w[..., 0])) if x is not None) if any(x is not None for x in nhe) else 0, 0, 1); sang = mau.mean(-1) / 255; s = np.where(s < 1, 1 - (1 - s) * (1 - (.25 * np.clip(sang * 1.6 - .6, 0, 1) + .30 * n) * np.clip((s - .35) / .25, 0, 1)), s)[..., None]
-    o = np.where(s < 1, mau * np.power(np.clip(s, .02, 1), np.float32([1.03, 1.08, .90])), mau + (s - 1) * 2 * (50 + (255 - mau) * .5)); muc = np.clip((.42 - s) / .22, 0, 1); o = o * (1 - muc) + (camille.MUC * .82 + mau * .10) * muc
-    goc = np.asarray(Image.open(thu_muc(A.k) / 'camille.webp').convert('RGB')).astype(np.float32); o = np.where(al[..., None] > .004, o, goc); Image.fromarray(np.clip(np.dstack([o, al * 255]) + .5, 0, 255).astype(np.uint8)).save(ra, quality=94, method=6, use_sharp_yuv=True, exact=True)
+    o = np.where(s < 1, mau * np.power(np.clip(s, .02, 1), np.float32([1.03, 1.08, .90])), mau + (s - 1) * 2 * (50 + (255 - mau) * .5)); muc = np.clip((.42 - s) / .22, 0, 1); o = o * (1 - muc) + (MUC * .82 + mau * .10) * muc
+    goc = np.asarray(Image.open(thu_muc(A.k) / f'{A.k}.webp').convert('RGB')).astype(np.float32); o = np.where(al[..., None] > .004, o, goc); Image.fromarray(np.clip(np.dstack([o, al * 255]) + .5, 0, 255).astype(np.uint8)).save(ra, quality=94, method=6, use_sharp_yuv=True, exact=True)
 
 
 def dung(k, chi=()):

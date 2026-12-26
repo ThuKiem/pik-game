@@ -40,6 +40,7 @@ Trung duyệt từng bước qua ảnh: tranh sảnh C2, dáng chân 2, người
 - **Ô Mũ là chiếc nơ trên cổ**, như Hân là nơ tóc: món mũ đổi màu dải nơ, đường viền và hình trên hai đuôi nơ.
 - Bốn bộ có họa tiết nằm đúng chỗ nơ rủ (Nhà vô địch, Tám Miền, Bình Minh Hồ Tây, Cá Đuối) in lật ngang cho thấy trọn họa tiết.
 - **Ảnh thắng World Tour:** tựa tay lên cúp, lạnh lùng, không giơ cúp (`site/san/wt-thang-camille.webp`).
+- **Ảnh cầm cúp của tám người cũ** (vẽ lại 26/12/2026, mỗi người một dáng, không cầm vợt): `python3 mau/nhan-vat-an/thang.py <mã>`; ảnh Su và Lynh sửa tay bằng `sua_cup.py`. Vợt chỉ để lại khi có tay cầm thật. Ảnh giơ tay cao thì xem dải Chiến thắng có che không.
 - Dựng lại, theo thứ tự: `python3 mau/nhan-vat-an/tranh.py camille`, rồi `python3 scripts/tu-do/dung-bo-do.py camille`, `dung-mu.py camille`, `dung-do-deo.py camille`, và `python3 mau/nhan-vat-an/thang.py`.
 - Hình ô của Bộ Basic: `python3 mau/nhan-vat-an/bo_basic.py`, viết cho tranh cũ (trước PR dáng mới). Hình ô hiện có vẫn đúng chiếc đầm nên giữ nguyên, đừng chạy lại với tranh mới; Nơ Basic: `scripts/tu-do/dung-mu-basic.mjs`.
 
@@ -109,8 +110,57 @@ Số đo ở mức Khó, luật Nhanh, chỉ số 1,03 / 1,00 / 0,98 / 1,15 gi�
 
 Đối thủ không trả được ngay khoảng 10% số lần tung chiêu ở trận đơn, 9% ở trận đôi (Net Dink của Su: 16% và 17%), máy không vô lê chặn được lần nào.
 
-## Khi ra mắt một người
+## Đồ đạc đủ sẵn cho Serene, Ren, Marcus, Luiza (26/12/2026)
 
-1. Chuyển tệp từ `site/an/` ra thư mục chung, bỏ cờ `an`, chuyển dòng trong `CH`, `TRAIT` lên bảng chính.
-2. Làm tranh mặc từng món: mũ, giày, đồ đeo, vợt, cúp vô địch (mẫu: Camille, PR #317 và #321). Các bảng cần thêm mã: `portrait-*.mjs`, `mu-3d.mjs`, `cosmetics-3d.mjs`, `boc-da-3d.mjs`, `neon-v2.mjs`, `HZ8`, `lcTips`, `NV` và `doubles-room.ts`; `HINH` ở `giai-dau-ui.mjs`, `--tint` ở `sport-b.css`, `--tam; --de` ở `sport-man-con.css`, `offset` ở `shop/try-on.mjs`; hình ô `bo-basic-<mã>`, `mu-basic-<mã>`.
-3. Thêm người đổi nhóm bốc đối thủ của World Tour và Cúp: phải giữ nguyên các giải đang dở. Đưa danh sách cũ vào `NV_TRUOC` không cần nữa vì lượt mới tự mang danh sách.
+Bốn người vẫn ẩn, nhưng đã có đủ mọi thứ như Camille, mở lúc nào cũng được.
+
+| | Serene | Ren | Marcus | Luiza |
+|---|---|---|---|---|
+| Ô Mũ | Băng đô sẵn có, đổi màu và hình | Mũ lưỡi trai, đuôi tóc thò ra sau | Băng trán thể thao | Băng đô sẵn có, đổi màu và hình |
+| Ảnh cầm cúp | Ôm cúp hai tay | Gác cúp lên vai | Giơ cao một tay | Ôm cúp bên hông |
+| Chiêu lúc ra mắt | Orchid Drop | Second Wind | Titan Slam | Samba Counter |
+
+- **2D:** tranh cao 1800 như Camille; 27 bộ đồ và một bộ dự phòng, 40 vợt, 12 giày, mũ, kính, băng tay, vớ. Tranh gốc lấy nét của `tranh/<mã>-tron.webp` (cùng dáng mặc đồ trắng trơn), màu và hình in của tranh Trung duyệt.
+- **3D trong trận:** mặt nạ vải và mép vải (`neon`), giày, băng tay, vớ, kính, mũ. Băng tay phải của Marcus, băng ống chân của Ren là của riêng họ, giữ ở mọi bộ.
+- **Dựng lại**, theo thứ tự, tại gốc kho: `python3 mau/nhan-vat-an/tranh.py serene ren marcus luiza`, `python3 mau/nhan-vat-an/mu.py`, `python3 mau/nhan-vat-an/vot.py` (in bảng cho `portrait-paddle.mjs`), `python3 scripts/tu-do/dung-bo-do.py <mã>`, `python3 scripts/tu-do/dung-do-deo.py <mã>`, `python3 mau/nhan-vat-an/thang.py`, `python3 mau/nhan-vat-an/bo_basic_bon.py`, `node scripts/tu-do/dung-mu-basic.mjs <mã>`. Đồ 3D: `scripts/tu-do/mat-na-vai.py`, `scripts/tu-do/dung-kinh-mat.py`.
+- **Không lộ:** tệp nằm ở `site/an/` hoặc bị `scripts/tai-nguyen.mjs` loại khỏi danh sách tải trước cho tới khi mở.
+
+## Chỉ số và chiêu lúc ra mắt
+
+Nằm sẵn ở `TRAIT_MO` trong `nhan-vat.mjs`, chỉ có hiệu lực khi mở người đó. Còn ẩn thì họ đánh như cũ (chỉ số cao hơn, chiêu mượn của người khác), nên World Tour và Cúp Khó không đổi.
+
+| Chiêu | Khi nào tung | Kết quả |
+|---|---|---|
+| **Orchid Drop** (Serene) | Vô lê gần lưới | Bóng rơi êm trong bếp, nảy ngắn, kéo đối thủ lên |
+| **Second Wind** (Ren) | Cú sắp chạm mép lưới (hụt không quá 35 cm) | Bóng được nâng qua lưới, rơi sâu trong sân. Cú quá thấp vẫn hỏng. Vạch đầy thì giữ tới lúc cần |
+| **Titan Slam** (Marcus) | Cú giao hoặc Smash | Bóng đi nhanh, nảy vọt cao |
+| **Samba Counter** (Luiza) | Đỡ Drive, Smash, Speed Up rồi trả bằng Drive, Smash | Cú trả nhanh hơn, vào phía sân trống |
+
+- Mã: hằng số `CHM` và móc `'hit'` ngay dưới Ribbon Spin trong `index.html`, chung hàm `doiCu`; hình bay ở `chieu-fx.mjs`; tiếng ở `am-thanh.mjs`. `hitBall`, `ai.ts`, `AIMISS`, `tourDiff` không đổi.
+- Kiểm thử: `src/chieu-bon-nguoi.test.mjs`.
+
+**Đo cân bằng** (26/12/2026): mức Khó, luật Nhanh, mỗi người gặp đủ chín người, đổi vị trí hai chiều, cùng vợt và lối chơi. 50% là ngang sức.
+
+| | Ăn điểm, đấu đơn | Thắng trận | Ăn điểm, đấu đôi | Thắng trận | Tung chiêu mỗi trận đơn |
+|---|---|---|---|---|---|
+| Serene | 52,0% ± 3,7 | 20/36 | 54,1% ± 5,5 | 10/18 | 11,9 |
+| Ren | 51,4% ± 4,1 | 19/36 | 54,8% ± 5,6 | 10/18 | 1,6 |
+| Marcus | 50,5% ± 3,2 | 27/54 | 53,3% ± 5,2 | 10/18 | 6,1 |
+| Luiza | 51,9% ± 3,4 | 27/48 | 47,8% ± 5,6 | 8/18 | 6,3 |
+
+- Mọi số đều nằm trong sai số quanh 50%. Đấu đôi mới đo ít trận, nên đo thêm nếu thấy lệch lúc chơi thật.
+- Second Wind là chiêu nhạy nhất. Tắt chiêu thì Ren ăn 46% điểm; cứu mọi cú chạm lưới thì 62%, làm bóng nâng qua yếu đi vẫn 55 đến 59%. Chỉ cứu cú hụt tới 35 cm (`CHM.wind.mep`) thì 51%. Muốn chỉnh Ren thì chỉnh số này trước.
+
+## Mở một nhân vật
+
+1. Ghi mã vào `MO` trong `site/nhan-vat.mjs`, ví dụ `export const MO=['serene'];`. Người đó hiện ở màn chọn, sảnh, Cúp, World Tour với chỉ số và chiêu riêng, và thôi làm khách bất ngờ.
+2. Thêm mã vào `CHARS` trong `packages/server/src/doubles-room.ts` (bài kiểm MO-8 nhắc nếu quên).
+3. Chuyển dòng của người đó ở `docs/bang-ma-ten.md` lên bảng chính, sửa các bài kiểm đang ghi chín người (`CHIN` trong `src/nhan-vat-an.test.mjs`, `src/mo-nhan-vat.test.mjs`, danh sách tên ở `src/nhan-vat.test.mjs`), chạy `node scripts/tai-nguyen.mjs`.
+4. Nên đo lại sức một lượt nếu độ khó máy đã đổi từ 26/12/2026.
+
+Những gì tự giữ nguyên khi mở (có kiểm thử ở `src/mo-nhan-vat.test.mjs`):
+
+- Giải World Tour đang dở giữ đúng đối thủ từng vòng, kể cả người ẩn đã chốt gặp. Cúp đang dở đã ghi sẵn đối thủ lúc lập giải.
+- Giải nhóm và đấu mạng: máy tự chọn người vẫn bốc trong chín người gốc (`NV_GOC`), vì mọi máy phải bốc ra cùng một người.
+- Bộ sưu tập Đội hình vẫn đếm 27 thẻ của chín người. Người mở thêm có ba thẻ riêng ở cuối bộ.
+- Chặng sân nhà của người đã mở không còn chủ nhà, chỉ còn khách mời. Muốn có chủ nhà mới thì đổi `nha` trong `AN`.

@@ -342,7 +342,7 @@ const dauThe=(n,r='',c='')=>`<div class="ngang2"><span class="nhan ${c}">${n}</s
 const cup=(m,c='cup-ve')=>`<img class="${c}" src="tranh/cup-${m}.webp" alt="">`;
 const hinh=k=>`<img class="hinh" src="tranh/${k}.webp" alt="">`;
 const san=({nhan,ten:t,c=[],doi,dx='',chan='',cup:g,vang,mot})=>`<section class="san gian ${g?'cup':''}"><div class="san-dau">${nhan}<h2 class="h1">${t}</h2>${c.length?chips(c):''}</div>
- <div class="san-giua ${mot?'mot':''}">${mot?`<div class="vdv"><img src="../../site/san/wt-thang-moon.png" alt="Moon nâng cúp"></div>`:`<div class="vdv">${TOAN('ha',1)}</div><div class="vdv ${vang?'vang':''}">${TOAN(doi)}</div><span class="vs" aria-hidden="true">VS</span>`}</div>
+ <div class="san-giua ${mot?'mot':''}">${mot?`<div class="vdv"><img src="../../site/san/wt-thang-moon.webp" alt="Moon nâng cúp"></div>`:`<div class="vdv">${TOAN('ha',1)}</div><div class="vdv ${vang?'vang':''}">${TOAN(doi)}</div><span class="vs" aria-hidden="true">VS</span>`}</div>
  ${mot?'':`<div class="ten2"><div class="bien toi">${AV('ha')}<span><b>${ten('ha')}</b><small>${nv('ha')}</small></span></div><div class="bien ${vang?'vang':''}">${AV(doi)}<span><b>${ten(doi)}</b><small class="${vang?'cho':'ok'}">${dx}</small></span></div></div>`}
  <div class="san-chan">${chan}</div></section>`;
 const tr=(a,b,o={})=>{const h=(p,d,k)=>p?`<p class="${p==='ha'?'me':''} ${o.w===k?'thang':o.w?'thua':''}">${AV(p)}<span>${ten(p,0)}</span><strong>${d??''}</strong></p>`:`<p class="thua"><em>?</em><span>${o.cho||'Chưa rõ'}</span><strong></strong></p>`;
