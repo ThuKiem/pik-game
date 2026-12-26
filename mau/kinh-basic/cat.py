@@ -1,5 +1,5 @@
 """Cắt tờ kính Gemini vẽ (nền xám phẳng, mỗi cột một cặp: hàng trên nhìn chéo, hàng dưới nhìn thẳng) thành hình nền trong.
-Dùng: python3 mau/kinh-basic/cat.py <tờ.png> <mã,mã,...>  (mã nhân vật theo thứ tự cột, dấu - là bỏ cột). Cần numpy, opencv, Pillow.
+Dùng: python3 mau/kinh-basic/cat.py <tờ.png> <mã,mã,...> [thư mục ra]  (mã nhân vật theo thứ tự cột, dấu - là bỏ cột). Cần numpy, opencv, Pillow.
 Ra: mau/trang-bi/kinh-basic/<mã>.png (hình món) và mau/deo/kinh-basic/<mã>.png (nhìn thẳng, để đeo lên người).
 Ảnh nhìn thẳng: tròng vẽ lại thành màu chuyển sạch (bỏ càng kính Gemini vẽ sau tròng) và trong một phần, đeo lên vẫn thấy mắt (Trung: không che nhiều khuôn mặt)."""
 import sys
@@ -70,9 +70,25 @@ def trong_sach(im):
     return Image.fromarray(np.clip(ra + .5, 0, 255).astype(np.uint8))
 
 
+def ro(im, thang):
+    """Gọng đen, mắt kính trong (tờ den-*): trong tròng, chỗ sáng hơn nền thành loáng trắng mờ, chỗ tối hơn (đệm mũi, nét) giữ lại theo độ đậm. thang: ảnh nhìn thẳng, hai tròng đối xứng."""
+    a = np.asarray(im).astype(np.float32); h, w = a.shape[:2]; m = np.zeros((h, w), np.uint8)
+    for q in (vung_trong(a) if thang else [cv2.erode(q, e(3)) for q in vung_cheo(a)]): m |= q
+    v = a[..., :3].mean(-1); nen_ = np.percentile(v[m > 0], 12); sang = np.clip((v - nen_) / (255 - nen_), 0, 1) * 1.15; toi = np.clip((nen_ - 10 - v) / nen_, 0, 1) * 1.5; al = np.clip(.06 + sang * .9 + toi, 0, .92); mau = np.where((toi > sang)[..., None], a[..., :3] * .6, np.float32([226, 238, 248]) + np.clip(sang * 6, 0, 1)[..., None] * np.float32([29, 17, 7]))
+    mm = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .7)[..., None]; r = a.copy(); r[..., :3] = a[..., :3] * (1 - mm) + mau * mm; r[..., 3:] = a[..., 3:] * (1 - mm) + al[..., None] * 255 * mm; return Image.fromarray(np.clip(r + .5, 0, 255).astype(np.uint8))
+
+
+def vung_cheo(a):
+    """Hai tròng ở ảnh nhìn chéo: hai vùng kín lớn nhất sau khi bỏ nét tối của gọng."""
+    v = cv2.GaussianBlur(a[..., :3].mean(-1), (0, 0), .7); di = ((v > 104) & (a[..., 3] > 250)).astype(np.uint8); n, nh, st, _ = cv2.connectedComponentsWithStats(di, connectivity=4); ra = []
+    for i in sorted(range(1, n), key=lambda i: -st[i, 4])[:2]:
+        hull = cv2.convexHull(np.concatenate(cv2.findContours((nh == i).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0])); m = np.zeros(v.shape, np.uint8); cv2.fillPoly(m, [hull], 1); ra.append(cv2.dilate(m, e(3))); print('   tròng chéo', cv2.boundingRect(m))
+    return ra
+
+
 if __name__ == '__main__':
     f = np.asarray(Image.open(sys.argv[1]).convert('RGB')).astype(np.float32); H, W = f.shape[:2]; ma = sys.argv[2].split(','); nen, bg = nen_cua(f); nh, st, hang = tim(nen); print(W, H, 'nền', bg, 'số cặp', [len(q) for q in hang]); assert all(len(q) == len(ma) for q in hang)
     for i, k in enumerate(ma):
         if k == '-': continue
         for r, thu_muc in enumerate(('trang-bi', 'deo')):
-            ra = MAU / thu_muc / 'kinh-basic' / f'{k}.png'; ra.parent.mkdir(exist_ok=True); print(k, thu_muc); im = mot(f, bg, nh, st, hang[r][i]); (trong_sach(im) if r else im).save(ra, optimize=True)
+            ra = Path(sys.argv[3] if len(sys.argv) > 3 else MAU) / thu_muc / 'kinh-basic' / f'{k}.png'; ra.parent.mkdir(exist_ok=True, parents=True); print(k, thu_muc); im = mot(f, bg, nh, st, hang[r][i]); im = ro(im, r) if 'den' in Path(sys.argv[1]).stem else trong_sach(im) if r else im; im.save(ra, optimize=True)
