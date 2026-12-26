@@ -12,19 +12,35 @@ mm = lambda *c: np.array(c, np.float32)
 
 
 def vo(W=277, C=488, Z=3):
-    w, h = W * Z, C * Z; y, x = np.mgrid[0:h, 0:w].astype(np.float32); x = (x + .5) / Z; y = (y + .5) / Z
-    a = mm(150, 172, 191) + (mm(196, 211, 222) - mm(150, 172, 191)) * np.clip(y / 330, 0, 1)[..., None]
-    def on(q, n): p = q.uniform(-1, 1, 400); g = x[0] / W * n; i = g.astype(int); f = g - i; f = f * f * (3 - 2 * f); return p[i] * (1 - f) + p[i + 1] * f
-    for dinh, sd, c, tan, do in ([(88, 118, 70), (214, 150, 60)], 3, mm(104, 132, 157), 110, .75), ([(150, 160, 78), (30, 222, 60)], 8, mm(70, 97, 123), 120, .95), ([(74, 268, 74), (232, 262, 66)], 12, mm(46, 69, 94), 105, 1):
-        q = np.random.RandomState(sd); s = np.full(w, 330.); 
-        for cx, dy, rg in dinh: s = np.minimum(s, 330 - (330 - dy) * np.exp(-np.abs((x[0] - cx) / np.where(x[0] < cx, rg, rg * .8)) ** 1.2 * 1.1))
-        for n, k in ((5, 13), (13, 8), (31, 4)): s = s + on(q, n) * k
-        m = np.clip((y - s) * 1.6 + .5, 0, 1); g = np.clip((y - s) / tan, 0, 1) ** .75; m = (m * (1 - g) * do)[..., None]; a = a * (1 - m) + c * m
-    gan = np.cos(x / W * 2 * np.pi * 17); a *= (1 + .028 * gan)[..., None]  # gân dệt dọc
-    # cổ vớ dệt gân sâu, đậm màu
-    co = mm(66, 91, 117) * (1 + .13 * gan + .10 * (1 - y / 60))[..., None]; k = np.clip((60 - y) * 1.4 + .5, 0, 1)[..., None]; a = a * (1 - k) + co * k
-    for y0, d, t in ((60, 2.2, .55), (3, 2.5, .6)): v = np.clip(d - np.abs(y - y0), 0, 1)[..., None] * t; a = a * (1 - v) + mm(34, 48, 66) * v
+    """Ống vớ nhìn thẳng: cổ dệt gân sâu, một núi xa nhạt, hai dãy núi gần đậm dần rồi tan thành sương xuống bàn chân. Hai mép đối xứng được vì game soi gương tấm vải."""
+    w, h = W * Z, C * Z; x = (np.arange(w) + .5) / w; y = ((np.arange(h) + .5) / h)[:, None]; q = np.random.RandomState(6)
+    def gon(ks, bien, sd):
+        r = np.random.RandomState(sd); v = np.zeros(w)
+        for k in ks: d = x * k + r.rand(); t = np.abs((d - np.floor(d)) * 2 - 1); v += (t * t * (3 - 2 * t) - .5) / k ** .85
+        return v * bien
+    a = mm(158, 184, 205) + (mm(201, 216, 227) - mm(158, 184, 205)) * np.clip(y / .55, 0, 1)[..., None]; a = np.broadcast_to(a, (h, w, 3)).copy()
+    hat = cv2.GaussianBlur(q.rand(1, w).astype(np.float32), (0, 0), 2.4 * Z, borderType=cv2.BORDER_REFLECT)[0]; hat = (hat - hat.mean()) / hat.std()
+    def lop(a, song, dam, nhat, tan, do_, net):
+        m = np.clip((y - song) * h / (1.2 * Z) + .5, 0, 1); g = np.clip((y - song) / tan, 0, 1) ** .66; g = np.clip(g + hat * (1 - g) * .08, 0, 1)[..., None]; c = dam * (1 - g) + nhat * g; k = (m * do_)[..., None]; a = a * (1 - k) + c * k
+        v = np.clip(1.3 - np.abs(y - song) * h / (net * Z), 0, 1)[..., None] * .5; return a * (1 - v) + dam * .82 * v
+    a = lop(a, np.interp(x, [0, .12, .26, .40, .47, .60, .74, .90, 1], [.56, .53, .44, .335, .325, .40, .455, .53, .545]) + gon((7, 15, 31, 63), .10, 2), mm(112, 146, 175), mm(188, 207, 221), .20, .95, .9)
+    a = lop(a, np.interp(x, [0, .10, .22, .40, .56, .70, .78, .90, 1], [.47, .475, .53, .585, .56, .475, .455, .505, .52]) + gon((6, 13, 27, 59), .10, 7), mm(78, 114, 147), mm(172, 195, 212), .20, .97, .9)
+    a = lop(a, np.interp(x, [0, .16, .32, .50, .66, .84, 1], [.605, .575, .565, .60, .625, .60, .585]) + gon((5, 11, 23, 47, 97), .10, 4), mm(48, 82, 118), mm(198, 213, 224), .25, 1, 1)
+    gan = np.cos(x * 2 * np.pi * 17); a *= (1 + .018 * gan)[None, :, None]
+    co = mm(64, 95, 128) * (1 + .11 * gan[None, :] + .10 * (1 - y / .123))[..., None]; k = np.clip((.123 - y) * h / Z + .5, 0, 1)[..., None]; a = a * (1 - k) + co * k
+    for y0, d, t in ((.123, 2.0, .5), (.006, 2.4, .55)): v = np.clip(d - np.abs(y - y0) * C, 0, 1)[..., None] * t; a = a * (1 - v) + mm(34, 52, 76) * v
     a = cv2.resize(a.astype(np.float32), (W, C), interpolation=cv2.INTER_AREA); Image.fromarray(np.dstack([np.clip(a, 0, 255), np.full((C, W), 255.)]).astype(np.uint8)).save(DEO / 'vo-suong-nui.png')
+
+
+def vai_tay(W=512, C=400):
+    """Tấm vải băng tay cho trận (site/items/deo): nền bông xanh phẳng, hình núi và trăng cắt từ hình món, không còn bóng khối ở hai mép."""
+    a = np.asarray(Image.open(DEO / 'bang-suong-nui.png').convert('RGB')).astype(np.float32); H, w0 = a.shape[:2]; k = a[int(H * .32):int(H * .88), int(w0 * .12):int(w0 * .88)]; k = cv2.resize(k, (int(W * .74), int(W * .74 * k.shape[0] / k.shape[1])), interpolation=cv2.INTER_CUBIC)
+    L = (k * [.3, .59, .11]).sum(-1); nen = np.median(L); n, nh, st, _ = cv2.connectedComponentsWithStats((cv2.GaussianBlur(L, (0, 0), 1.2) > nen + 16).astype(np.uint8)); giu = np.isin(nh, [i for i in range(1, n) if st[i, 4] > 700]).astype(np.uint8); giu = cv2.morphologyEx(giu, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (27, 27)))
+    al = cv2.GaussianBlur(cv2.dilate(giu, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.3)[..., None]; y = np.linspace(0, 1, C)[:, None, None]; r = np.random.RandomState(3)
+    o_ = np.broadcast_to(mm(70, 100, 134) * (1 - y) + mm(60, 89, 122) * y, (C, W, 3)).copy(); bong = cv2.GaussianBlur(r.randn(C, W).astype(np.float32), (0, 0), 1.6); o_ *= (1 + .028 * bong / bong.std())[..., None]
+    for y0, d in ((.0, .06), (1., .06)): v = np.clip(1 - np.abs(y - y0) / d, 0, 1) * .35; o_ = o_ * (1 - v) + mm(40, 62, 90) * v
+    sang = np.clip(k * np.array([1.06, 1.08, 1.10], np.float32) + 8, 0, 246); y0, x0 = int(C * .56 - k.shape[0] / 2), (W - k.shape[1]) // 2; y1 = max(0, y0); q = o_[y1:y0 + k.shape[0], x0:x0 + k.shape[1]]; dy = y1 - y0; h = min(q.shape[0], k.shape[0] - dy); q[:h] = q[:h] * (1 - al[dy:dy + h]) + sang[dy:dy + h] * al[dy:dy + h]
+    Image.fromarray(np.clip(o_, 0, 255).astype(np.uint8)).save(GOC / 'site/items/deo/bang-suong-nui.webp', quality=90, method=6)
 
 
 def kinh():
@@ -77,3 +93,4 @@ if __name__ == '__main__':
     for ten, v in (('vai-nui', canh(2048, 224, .10, .70, .80, .085)), ('khan-nui', canh(2048, 640, .40, .795, .85, .028))): Image.fromarray(np.clip(v + .5, 0, 255).astype(np.uint8)).save(GOC / f'site/items/mu/{ten}.webp', quality=92, method=6)
     for ma, t in {'mu-suong-nui': 'bang-dau', 'giay-suong-nui': 'giay', 'bang-suong-nui': 'bang-tay', 'vo-suong-nui': 'vo', 'kinh-suong-nui': 'kinh'}.items(): o(ma, N / f'mon-nui-{t}.webp')
     print('xong')
+    vai_tay()

@@ -89,7 +89,7 @@ export function bangDau(c, id, { H, grad, nghi }, lam) {
 }
 /** Minh: khăn trùm kín đầu, in cảnh núi như tranh. Mũ lưỡi trai sẵn có nằm gọn bên trong. */
 function khanTrum(c, id, { H, grad, nghi }, lam, vai) {
-  const K = KHAN[c.key], S = { ...lam.SAN[c.key], tron: 1, toc: (x, y, z) => y < lam.khuon(K, 1).vanh(z) + .004 && [44, 40, 40] }, san = lam.toSan(c, S, id, { H, nghi, grad }), k = lam.khungPhu(c, nghi, grad), q = lam.khuon(K, 1), map = tamVai(k, id, 2048, 640, vai.khan);
+  const K = KHAN[c.key], q = lam.khuon(K, 1), S = { ...lam.SAN[c.key], tron: 1, toc: (x, y, z) => y < q.vanh(z) + .004 && [44, 40, 40] }, san = lam.toSan(c, S, id, { H, nghi, grad }), k = lam.khungPhu(c, nghi, grad), map = tamVai(k, id, 2048, 640, vai.khan);
   const vom = (no, xuong) => lam.khep(lam.luoi(96, 30, (i, w) => { const j = 1 - w, a = (i - .5) * TAU, vz = q.vanh(q.cz + Math.cos(a) * q.rz) - xuong, g = Math.max(0, (j - .06) / .94), h = Math.sin(g * Math.PI / 2), r = Math.pow(Math.max(0, 1 - h ** q.vuong), .5), cuon = j < .06 && !no ? 1 - .03 * (1 - j / .06) ** 2 : 1, dinh = q.dinh + no; return [Math.sin(a) * (q.rx * r * cuon + no * Math.min(1, r * 3)) * H, (vz + (dinh - vz) * h) * H, (q.cz + Math.cos(a) * (q.rz * r * cuon + no * Math.min(1, r * 3))) * H, i, h]; }), 96);
   k.them(vom(0, 0), vaiMat(k, map)); k.them(vom(.0021, 0), k.toi(T.BackSide), false);
   const mep = [...Array(72).keys()].map(i => { const a = i / 72 * TAU; return new V(Math.sin(a) * q.rx * .985 * H, (q.vanh(q.cz + Math.cos(a) * q.rz) - .0002) * H, (q.cz + Math.cos(a) * q.rz * .985) * H); }); k.them(new T.TubeGeometry(new T.CatmullRomCurve3(mep, true), 144, .00125 * H, 6, true), k.toi(T.FrontSide), false);
