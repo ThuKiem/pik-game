@@ -14,6 +14,11 @@ if(new URLSearchParams(location.search).get('do')==='1'){
  };
 }
 </script>
+<script>/* Máy quá cũ (iOS dưới 16.4, Chromium hay Android WebView dưới 89) không nạp được sân 3D: nói rõ cách sửa thay vì đứng ở "Đang tải…" (D3) */
+(function(){var H=window.HTMLScriptElement,U=navigator.userAgent,m=/Chrom(?:e|ium)\/(\d+)/.exec(U);if(H&&H.supports?H.supports('importmap'):m&&+m[1]>=89)return;
+window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('load');if(e)e.textContent=/iPhone|iPad|iPod/.test(U)?'PIK! cần iOS 16.4 trở lên. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại game.':window.PIK_APP?'Máy cần cập nhật để chơi PIK!. Mở CH Play, tìm "Android System WebView", bấm Cập nhật rồi mở lại game.':'Trình duyệt này quá cũ để chơi PIK!. Cập nhật trình duyệt hoặc mở bằng Chrome bản mới.'})})()</script>
+<!-- importmap phải đứng trước mọi modulepreload: Chrome dưới 133 và Safari dưới 18.4 bỏ qua importmap đến sau, game đứng ở màn tải -->
+<script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="lib/three/0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="shared/pik-shared.js">
 <link rel="modulepreload" href="nhan-vat.mjs">
@@ -531,10 +536,6 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
 <!-- ===TÀI KHOẢN ĐẦU TRANG HẾT=== -->
-<script>/* Máy quá cũ (iOS dưới 16.4, Chromium hay Android WebView dưới 89) không nạp được sân 3D: nói rõ cách sửa thay vì đứng ở "Đang tải…" (D3) */
-(function(){var H=window.HTMLScriptElement,U=navigator.userAgent,m=/Chrom(?:e|ium)\/(\d+)/.exec(U);if(H&&H.supports?H.supports('importmap'):m&&+m[1]>=89)return;
-window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('load');if(e)e.textContent=/iPhone|iPad|iPod/.test(U)?'PIK! cần iOS 16.4 trở lên. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại game.':window.PIK_APP?'Máy cần cập nhật để chơi PIK!. Mở CH Play, tìm "Android System WebView", bấm Cập nhật rồi mở lại game.':'Trình duyệt này quá cũ để chơi PIK!. Cập nhật trình duyệt hoặc mở bằng Chrome bản mới.'})})()</script>
-<script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="fitting.css">
 <link rel="stylesheet" href="./su-nghiep.css">
 <link rel="stylesheet" href="./bo-suu-tap.css">

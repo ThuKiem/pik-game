@@ -16,3 +16,4 @@ test('máy đủ mới không bị báo nhầm, kể cả Chrome 89 đến 95 ch
 });
 test('lời nhắn đứng trước importmap để chạy được cả khi mã game không nạp', () => assert.ok(html.indexOf('/* Máy quá cũ') < html.indexOf('<script type="importmap">')));
 test('trong ứng dụng không hiện nút Google (không trả phiên về được), web thì có', () => { assert.match(html, /if\(ACC\.google&&!window\.PIK_APP\)\{const g=accAdd/); assert.match(html, /if\(ACC\.google&&window\.PIK_APP\)accAdd/); });
+test('importmap đứng trước modulepreload đầu tiên: Chrome dưới 133 và Safari dưới 18.4 bỏ importmap đến sau, game đứng ở màn tải', () => assert.ok(html.indexOf('<script type="importmap"') < html.indexOf('rel="modulepreload"')));
