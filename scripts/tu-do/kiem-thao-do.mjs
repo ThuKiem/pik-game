@@ -38,7 +38,7 @@ try {
     await o('kinh').focus(); await p.keyboard.press('Delete'); await p.waitForTimeout(500); assert.equal((await mang()).kinh, null);
     // Đồ mặc định cũng tháo được: Bóng phát sáng, Bộ Basic. Khung tám ô không có ô Lối chơi (Trung chốt 25/12/2026).
     await dup('bong'); assert.ok(await trong('bong')); await dup('ao'); assert.ok(await trong('ao'));
-    assert.equal(await o('loi').count(), 0); assert.ok(await trong('mu'));
+    assert.equal(await o('loi').count(), 0); await dup('mu'); assert.ok(await trong('mu')); // Lan có mũ sẵn trong tranh nên ô Mũ bắt đầu với Mũ Basic
     assert.deepEqual(await p.evaluate(() => window.__pik.items.eqIds()), []);
     if (out) await p.screenshot({ path: `${out}/thao-het-${size[0]}.png` });
     // Ô đã trống: kích đúp không đổi gì. Tải lại trang vẫn nhớ, vào trận vẫn có vợt.
@@ -47,7 +47,7 @@ try {
     for (const f of ['vot', 'bong', 'giay', 'ao', 'tay', 'vo', 'kinh']) assert.ok(await trong(f), f + ': tải lại thì đồ hiện lại');
     // Mặc lại đồ mặc định bằng thẻ trong lưới.
     await o('ao').click(); await p.waitForTimeout(700); await p.locator('.wd-grid [data-id=bo-basic]').click(); assert.match(await ten('ao'), /Bộ Basic/);
-    await o('vot').click(); await p.locator('.wd-grid [data-id=vot-go]').click(); assert.match(await ten('vot'), /Vợt gỗ/);
+    await o('vot').click(); await p.locator('.wd-grid [data-id=vot-go]').click(); assert.match(await ten('vot'), /Vợt Basic/);
     await o('bong').click(); await p.locator('.wd-grid [data-id=bong-sang]').click(); assert.match(await ten('bong'), /Bóng phát sáng/);
     await dup('vot'); await dup('bong'); await dup('ao');
     if (size[0] === 780) {

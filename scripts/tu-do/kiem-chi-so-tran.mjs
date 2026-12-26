@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { launch, openGame, fakeServer, KEYS } from './gia-lap.mjs';
+import { launch, openGame, fakeServer, KEYS } from './gia-lap.mjs'; import { coGoc } from '../../site/bo-goc.mjs';
 const env=await launch();
 try {
  const {page,errs}=await openGame(env,fakeServer(),{uid:null,hash:'#test,1,human,mid,std,moon,truu,bot',
@@ -9,7 +9,7 @@ try {
   const results=await page.evaluate(async me=>{
    const {sim,items}=window.__pik;
    const run=async (fair,pk)=>{
-    items.S8.equip.giay=pk.length?'giay-basic':null;items.S8.fair=fair;items.S8.equip.pk=pk;items.S8.equip.kinh=pk.length?'kinh-basic':null;
+    items.S8.equip.giay=pk.length?'giay-basic':null;items.S8.fair=fair;items.S8.equip.pk=pk;items.S8.equip.kinh=pk.length?'kinh-basic':null;items.S8.equip.them=pk.length?{[me]:['tay']}:{};
     await sim({me,ai:me==='truu'?'moon':'truu',steps:2,diff:'mid',rules:'std'});
     const gear=items.dressOf();
     if(Object.keys(gear).some(k=>k.includes('kinh')))throw Error('Kính không được vẽ trên mặt');
@@ -19,7 +19,8 @@ try {
    return [await run(false,pk),await run(true,pk),await run(false,[])];
   },me);
   const [on,fair,off]=results;
-  assert.ok(on.arm&&on.leg===6&&on.glow&&!off.arm&&!off.leg&&off.glow);
+  // Băng tay, vớ Basic là đồ có sẵn trên mô hình nên không dựng thêm lưới; chỉ người không có băng tay trong tranh mới đeo thêm băng trắng.
+  assert.ok(!!on.arm===!coGoc('tay',me)&&!on.leg&&on.glow&&!off.arm&&!off.leg&&off.glow,me);
   assert.deepEqual(on.traits,off.traits);
   assert.deepEqual(fair.traits,off.traits);
   console.log(me,'OK');

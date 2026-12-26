@@ -5,8 +5,8 @@ import assert from 'node:assert/strict'; import { writeFileSync } from 'node:fs'
 import { launch, openGame, fakeServer } from './gia-lap.mjs'; import { startMatch, shoot } from './phong-chup.mjs'; import { doDu, wtr } from './do-du.mjs';
 const env = await launch(), out = process.argv[2];
 try {
-  for (const [me, loai] of [['truu', 'basic'], ['truu', 'tour'], ['moon', 'basic'], ['lan', 'tour']]) {
-    const uid = loai === 'tour' ? 'hm-' + me : null, seed = uid ? { ['pik_wtr_v1:u:' + uid]: wtr, ...doDu(me, uid) } : { pik_equip: { vot: 'vot-go', bong: null, giay: null, kinh: 'kinh-basic', pk: [], mu: 'mu-basic', mv: 1 } };
+  for (const [me, loai] of [['truu', 'basic'], ['truu', 'tour'], ['su', 'basic'], ['moon', 'tour'], ['lan', 'tour']]) {
+    const uid = loai === 'tour' ? 'hm-' + me : null, seed = uid ? { ['pik_wtr_v1:u:' + uid]: wtr, ...doDu(me, uid) } : { pik_equip: { vot: 'vot-go', bong: null, giay: null, kinh: 'kinh-basic', pk: [], mu: 'mu-basic', mv: 1, bg: 1, them: { [me]: ['mu', 'kinh'] } } };
     const t = await openGame(env, fakeServer(), { uid, prefs: { me, diff: 'easy' }, seed }), p = t.page; p.setDefaultTimeout(15000);
     const vao = async () => { await p.evaluate(() => document.querySelector('#hWal').click()); await p.locator('.wd-grid').waitFor(); await p.waitForTimeout(1000); }, hinh = () => p.evaluate(() => document.querySelector('#lkArt').toDataURL());
     const tich = async (f, mong) => { const o = p.locator(`[data-f=sanh-${f}]`); if (await o.getAttribute('aria-checked') !== String(mong)) { const truoc = await hinh(); await o.click(); await p.waitForTimeout(900); assert.notEqual(await hinh(), truoc, `${me} ${loai} ${f}: tích mà nhân vật thử không đổi`); } assert.equal(await o.getAttribute('aria-checked'), String(mong)); assert.ok(!await p.locator(`.lk-o [data-f=o-${f}]`).evaluate(e => e.classList.contains('trong')), 'ẩn mà ô bị trống'); };

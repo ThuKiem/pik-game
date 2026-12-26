@@ -18,11 +18,11 @@ const BO = [
   /^world-tour-preview\.(html|mjs)$/, // trang xem thử màn Tour, game không dùng
   /^do-may\.js$/, // chế độ đo ?do=1, chỉ người làm game dùng
 ];
-// Nhân vật ẩn (tệp ở an/, hình ô Bộ Basic, Mũ Basic): chỉ tải khi gặp ở World Tour (docs/nhan-vat-an.md); mất mạng thì đánh với đối thủ thường.
+// Nhân vật ẩn (tệp ở an/, hình ô và mặt vợt của Bộ Basic): chỉ tải khi gặp ở World Tour (docs/nhan-vat-an.md); mất mạng thì đánh với đối thủ thường.
 // Người đã mở (MO) thì tải trước như chín người kia.
 const AN = Object.getOwnPropertyNames(CH).filter(k => CH[k].an);
 export const cua = p => AN.find(k => new RegExp('(^|[/-])' + k + '([-.]|$)').test(p));
-export const cat = (p, mo = MO) => p.startsWith('an/') ? !mo.includes(cua(p)) : /^items\/o\/(bo|mu)-basic-/.test(p) && !!cua(p) && cua(p) !== 'mrpick' && !mo.includes(cua(p));
+export const cat = (p, mo = MO) => p.startsWith('an/') ? !mo.includes(cua(p)) : /^items\/(o\/(bo|mu|vot|giay|vo|bang|kinh)|mat\/vot)-basic-/.test(p) && !!cua(p) && cua(p) !== 'mrpick' && !mo.includes(cua(p));
 // Thứ tự tải: phần cần để mở game và vào trận trước, mô hình nhân vật sau, ảnh cuối.
 const NHOM = [
   p => p === 'index.html' || /^[^/]+\.(js|mjs|webmanifest)$/.test(p),
