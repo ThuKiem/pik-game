@@ -11,12 +11,14 @@ from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
 GOC = Path(__file__).resolve().parents[2]; TEP = Path(sys.argv[1]) if len(sys.argv) > 1 else GOC / 'site/camille.glb'; RA = Path(sys.argv[2]) if len(sys.argv) > 2 else TEP
 # ---- bảng tỉ lệ chung (1 là giữ nguyên). Tay: u = 0 vai, 1 khuỷu, 2 cổ tay. Chân, váy: độ cao tính theo chiều cao người
-TAY = ([-.2, .05, .3, .55, .8, 1., 1.25, 1.6, 1.88, 2.05, 2.3], [1, .94, .91, .86, .83, .815, .765, .735, .75, .82, .88])
+TAY = ([-.2, .05, .3, .55, .8, 1., 1.25, 1.6, 1.88, 2.05, 2.3], [1, .97, .95, .905, .875, .86, .805, .77, .775, .835, .89])
 LONG, NGON = .86, .85  # bàn tay: hẹp lòng bàn tay, thon từng ngón; chiều dài và khớp ngón giữ nguyên để điểm cầm vợt, đường bóng không đổi
-CHAN_NGANG = ([.055, .09, .12, .15, .18, .22, .26, .305, .35, .42], [1, .89, .82, .83, .885, .94, .955, .91, .935, .95])
-CHAN_DAY = ([.055, .09, .12, .15, .19, .24, .305, .36, .42, .47], [1, .88, .83, .83, .865, .87, .83, .845, .88, .95])
+CHAN_NGANG = ([.055, .09, .12, .15, .18, .22, .26, .305, .35, .42], [1, .905, .85, .87, .93, .99, 1.005, .955, .985, 1.])
+CHAN_DAY = ([.055, .09, .12, .15, .19, .24, .305, .36, .42, .47], [1, .895, .86, .87, .91, .915, .87, .89, .93, .98])
 VAY_NGANG = ([.42, .45, .49, .53, .58], [.935, .945, .965, .985, 1]); VAY_DAY = ([.42, .46, .52, .57], [.96, .965, .98, 1])
 VAI = ([.72, .76, .81, .835, .855], [1, .965, .945, .96, 1])
+# cả người đầy đặn thêm một chút (Trung 26/12/2026): ngực, hông nở nhẹ, eo ít hơn để giữ đường cong
+DAN_NGANG = ([.42, .50, .56, .62, .66, .72, .76, .80, .84], [1.02, 1.04, 1.045, 1.03, 1.025, 1.035, 1.035, 1.02, 1]); DAN_DAY = ([.42, .50, .56, .62, .66, .72, .76, .80, .84], [1.02, 1.045, 1.055, 1.03, 1.025, 1.05, 1.045, 1.015, 1])
 CANH = {'tay': .0125, 'chan': .02, 'than': .021, 'vay': .037}  # cạnh dài hơn mức này thì chia đôi
 f = lambda x, d: PchipInterpolator(*map(np.asarray, d))(np.clip(x, d[0][0], d[0][-1]))
 
@@ -129,7 +131,7 @@ for S in ('Left', 'Right'):
         a_, b_ = J[g_], J[g_[:-1] + str(int(g_[-1]) + 1)]; x_ = b_ - a_; x_ /= np.linalg.norm(x_); r = P - a_; r = r - (r @ x_)[:, None] * x_; doi += (W[:, ten.index(g_)] * (NGON - 1))[:, None] * r
     # chân
     w = W[:, cot(S + 'UpLeg', S + 'Leg', S + 'Foot')].sum(1) * (~v['vay']); y = P[:, 1]; q = tam(P, v['chan'] & (w > .6), y, np.arange(.1, .46, .02), np.array([1., 0, 0]), np.array([0, 0, 1.]), .022)(y); doi[:, 0] += w * (f(y, CHAN_NGANG) - 1) * (P[:, 0] - q[:, 0]); doi[:, 2] += w * (f(y, CHAN_DAY) - 1) * (P[:, 2] - q[:, 1])
-g = np.clip(1 - tong, 0, 1); y = P[:, 1]; cx = J['Hips'][0]; vay = v['vay'] & (tong < .3); doi[:, 0] += np.where(vay, f(y, VAY_NGANG) - 1, 0) * (P[:, 0] - cx) + np.where(y > .7, g * (f(y, VAI) - 1), 0) * (P[:, 0] - cx); doi[:, 2] += np.where(vay, f(y, VAY_DAY) - 1, 0) * (P[:, 2] - J['Hips'][2])
+g = np.clip(1 - tong, 0, 1); y = P[:, 1]; cx = J['Hips'][0]; vay = v['vay'] & (tong < .3); doi[:, 0] += np.where(vay, f(y, VAY_NGANG) - 1, 0) * (P[:, 0] - cx) + np.where(y > .7, g * (f(y, VAI) - 1), 0) * (P[:, 0] - cx); doi[:, 2] += np.where(vay, f(y, VAY_DAY) - 1, 0) * (P[:, 2] - J['Hips'][2]); th = g * (v['vay'] | (y > .5)) * (y < .86); doi[:, 0] += th * (f(y, DAN_NGANG) - 1) * (P[:, 0] - cx); doi[:, 2] += th * (f(y, DAN_DAY) - 1) * (P[:, 2] - J['Hips'][2])
 h = han(P); m = h.max() + 1; D = np.zeros((m, 3)); C = np.zeros(m); np.add.at(D, h, doi); np.add.at(C, h, 1); P = P + (D / C[:, None])[h]
 
 # ---- 3. khuỷu, gối: chuyển trọng số thoải hơn để gập không gãy góc
