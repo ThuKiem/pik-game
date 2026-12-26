@@ -1,11 +1,13 @@
 #duo{background:#fffaf0;color:#192a40;display:flex;padding:calc(12px + var(--st)) calc(16px + var(--sr)) calc(10px + var(--sb)) calc(16px + var(--sl));font:700 16px "Be Vietnam Pro",sans-serif}
+/* phóng cùng tỉ lệ với các màn khác trên máy bảng, máy tính (--tls do index.html tính) */
+#duo{zoom:var(--tls,1)}
 #duo[hidden],#duoPing[hidden],.duoCourt #bMcmd{display:none!important}
 #duo *{box-sizing:border-box}
-.duoWrap{width:min(100%,430px);min-height:min(94%,780px);margin:auto;display:grid;align-items:center;justify-items:stretch;text-align:center;gap:clamp(9px,2vh,22px)}
+.duoWrap{width:min(100%,430px);min-height:min(94%,780px);margin:auto;display:grid;align-items:center;justify-items:stretch;text-align:center;gap:clamp(9px,calc(2*var(--vh,1vh)),22px)}
 #duo button{border:2.5px solid #192a40;box-shadow:0 3px #192a40;background:#fff;color:#192a40;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border-radius:16px;font:800 18px "Baloo 2",sans-serif;min-height:44px;min-width:44px;cursor:pointer}
 #duo button:not(nav button):active{transform:translateY(2px);box-shadow:none}
 #duo header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
-#duo h1{margin:0;font:800 clamp(20px,6vw,29px)/1.12 "Baloo 2",sans-serif;color:inherit;letter-spacing:-.3px;text-transform:uppercase}
+#duo h1{margin:0;font:800 clamp(20px,calc(6*var(--vw,1vw)),29px)/1.12 "Baloo 2",sans-serif;color:inherit;letter-spacing:-.3px;text-transform:uppercase}
 #duo .rnd{border-radius:14px;background:#fffdf7;width:44px;height:44px}
 #duo nav,.duoRank{display:flex;background:#f1e9d7;border-radius:24px;padding:4px}
 #duo nav{gap:0;align-items:stretch;padding:0;border:2px solid #192a40;border-radius:14px;overflow:hidden}
@@ -17,20 +19,20 @@
 .duoRank b{background:linear-gradient(135deg,#98512b,#723316);color:#fff4da;padding:5px 12px;border-radius:10px;font-size:14px}
 .duoTeam,.duoPair{display:grid;grid-template-columns:1fr 1fr;gap:5%;justify-content:center}
 .duoCard,#duo .duoTeam button,.duoPair>div{border:3px solid #192a40;background:white;border-radius:18px;box-shadow:0 4px #192a40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7px;min-width:0}
-#duo img{display:block;width:100%;height:clamp(95px,24vh,218px);object-fit:contain;object-position:center;border-radius:12px;background:white;padding:3px}
-.duoMoon{display:block;aspect-ratio:1;width:100%;max-width:min(24vh,218px);border-radius:12px;background:url(./moon.webp) center 16.8%/115.6% auto no-repeat}
+#duo img{display:block;width:100%;height:clamp(95px,calc(24*var(--vh,1vh)),218px);object-fit:contain;object-position:center;border-radius:12px;background:white;padding:3px}
+.duoMoon{display:block;aspect-ratio:1;width:100%;max-width:min(calc(24*var(--vh,1vh)),218px);border-radius:12px;background:url(./moon.webp) center 16.8%/115.6% auto no-repeat}
 .duoCard strong{font:800 21px/1.25 "Baloo 2",sans-serif;margin-top:6px}
 .duoCard span{color:#197250;font-size:14px}
 #duo .duoTeam button,.duoPair>div{border:2px dashed #a29785;background:#fffdf5;color:#675f54;box-shadow:none}
 #duoInvite span{font-size:50px;line-height:1}
 #duo p{margin:0;font-size:15px}
-#duo footer button{font-size:20px;min-height:clamp(44px,7vh,60px);background:#ffd455}
+#duo footer button{font-size:20px;min-height:clamp(44px,calc(7*var(--vh,1vh)),60px);background:#ffd455}
 #duo #duoCopy,#duo #duoEnter{background:#73e1cf}
 #duo small{display:grid;align-items:center;min-height:34px;font:600 13px/1.3 "Be Vietnam Pro",sans-serif;color:#495970}
 .duoTimer{justify-self:center;display:flex;align-items:center;gap:10px;font:800 32px/1.3 "Baloo 2",sans-serif;padding:3px 22px;border:2px solid;border-radius:15px;background:#fff0c3;box-shadow:0 3px}
 .duoTimer svg{fill:#ffd455}
 .duoVersus{display:grid;gap:8px;justify-items:center}
-.duoPair{width:min(100%,290px);grid-template-columns:repeat(2,min(40%,15vh));gap:15px}
+.duoPair{width:min(100%,290px);grid-template-columns:repeat(2,min(40%,calc(15*var(--vh,1vh))));gap:15px}
 .duoPair>div{aspect-ratio:1;font-size:32px}
 #duo .duoPair img{height:100%;min-height:0;padding:0}
 .duoPair>div:has(img,.duoMoon){border:2px solid #192a40;background:#fff2cc}
@@ -39,9 +41,9 @@
  .duoWrap{width:min(100%,810px);grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;column-gap:5%}
  #duo header,.duoOptions,#duo footer,.duoTimer{grid-column:2}
  .duoTeam,.duoVersus{grid-column:1;grid-row:1/4}
- #duo img{height:min(45vh,215px)}
- .duoMoon{max-width:min(45vh,215px)}
- .duoPair{grid-template-columns:repeat(2,min(38%,26vh))}
+ #duo img{height:min(calc(45*var(--vh,1vh)),215px)}
+ .duoMoon{max-width:min(calc(45*var(--vh,1vh)),215px)}
+ .duoPair{grid-template-columns:repeat(2,min(38%,calc(26*var(--vh,1vh))))}
  .duoVersus{gap:3px}
 }
 @media(max-height:440px){
@@ -116,7 +118,7 @@
 .duoEmpty span{color:#675f54!important}
 #duoCodeIn{width:100%;min-height:52px;border:2.5px solid #192a40;border-radius:16px;text-align:center;font:800 28px "Baloo 2",sans-serif;letter-spacing:6px;text-transform:uppercase;color:#192a40;background:#fff}
 #duoCodeIn::placeholder{color:#cfc6b4}
-#duo .duoParty .duoTeam img,#duo .duoParty .duoTeam .duoMoon{height:clamp(70px,17vh,190px);max-width:100%;width:auto}
+#duo .duoParty .duoTeam img,#duo .duoParty .duoTeam .duoMoon{height:clamp(70px,calc(17*var(--vh,1vh)),190px);max-width:100%;width:auto}
 #duo .duoTeam .duoMini{white-space:nowrap}
 @media(max-width:360px){#duo .duoTeam .duoMini{font-size:12px;padding:1px 6px}.duoCodeRow{gap:5px;padding:5px 7px}.duoCodeRow b{font-size:20px;letter-spacing:1px}#duo .duoCodeRow .duoMini{padding:1px 7px}}
 @media(max-height:440px){
@@ -128,7 +130,7 @@
  #duoCodeIn{min-height:44px;font-size:22px}
 }
 @media(orientation:portrait) and (max-height:700px){
- #duo .duoParty .duoTeam img,#duo .duoParty .duoTeam .duoMoon{height:13vh}
+ #duo .duoParty .duoTeam img,#duo .duoParty .duoTeam .duoMoon{height:calc(13*var(--vh,1vh))}
  .duoParty .duoCard strong{font-size:18px;margin-top:2px}
 }
 /* phòng riêng */
@@ -140,13 +142,13 @@
 .duoSlot.duoSelf{background:#fff2cc}
 .duoSlot.empty{border:2px dashed #a29785;background:#fffdf5;box-shadow:none;color:#675f54}
 .duoSlot.bot{background:#eef3f7}
-#duo .duoSlot img{width:clamp(38px,7vh,64px);height:clamp(38px,7vh,64px);padding:0;border-radius:50%;object-fit:cover;background:#fff2cc}
+#duo .duoSlot img{width:clamp(38px,calc(7*var(--vh,1vh)),64px);height:clamp(38px,calc(7*var(--vh,1vh)),64px);padding:0;border-radius:50%;object-fit:cover;background:#fff2cc}
 .duoSlot strong{font:800 16px/1.15 "Baloo 2",sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .duoSlot .duoState{margin:0;padding:0 8px;border-radius:9px;background:#f1e9d7;color:#675f54;font-size:12px}
 .duoSlot .duoState.on{background:#d6f5ee;color:#197250}
 .duoSlot .duoState.off{background:#ffe2dc;color:#b0322a}
-.duoBot{width:clamp(38px,7vh,64px);height:clamp(38px,7vh,64px);display:grid;place-items:center;border-radius:50%;background:#192a40;color:#73e1cf;font:800 14px "Baloo 2",sans-serif;letter-spacing:1px}
-.duoPlus{font:normal 30px/1 "Baloo 2",sans-serif;height:clamp(38px,7vh,64px);display:grid;place-items:center}
+.duoBot{width:clamp(38px,calc(7*var(--vh,1vh)),64px);height:clamp(38px,calc(7*var(--vh,1vh)),64px);display:grid;place-items:center;border-radius:50%;background:#192a40;color:#73e1cf;font:800 14px "Baloo 2",sans-serif;letter-spacing:1px}
+.duoPlus{font:normal 30px/1 "Baloo 2",sans-serif;height:clamp(38px,calc(7*var(--vh,1vh)),64px);display:grid;place-items:center}
 #duo .duoSlot .duoMini{font-size:13px;padding:1px 8px;white-space:nowrap}
 .duoLevel{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
 .duoLevel>span{font:800 15px "Baloo 2",sans-serif}
@@ -212,7 +214,7 @@
  .duoParty .duoOptions{grid-row:1/3}
  #duo .duoParty footer{grid-row:3}
  .duoParty .duoCard{padding:4px;justify-content:center}
- #duo .duoParty .duoTeam img,#duo .duoParty .duoTeam .duoMoon{height:14vh}
+ #duo .duoParty .duoTeam img,#duo .duoParty .duoTeam .duoMoon{height:calc(14*var(--vh,1vh))}
  #duo .duoParty .duoTeam .duoRow{gap:3px}
  #duo .duoParty footer p{font-size:11px}
  .duoSlot strong{font-size:13px}

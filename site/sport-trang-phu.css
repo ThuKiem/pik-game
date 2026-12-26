@@ -58,3 +58,10 @@ aside{background:var(--t-sheen),var(--t-card);border:1px solid var(--t-hair);box
 .bar i{background:linear-gradient(90deg,#8fd61f,var(--t-lime) 70%,#e2ff8f);box-shadow:0 0 8px #c5ff3e47}
 .dot{background:#ff7f66;border-color:var(--t-night)}
 .note{background:#ffc83d14;border:1px solid #ffc83d66;color:#ffe7a3}
+/* Trang Phần thưởng: chữ phụ đủ sáng trên thẻ tối, thanh cuộn mảnh cùng màu, chữ nhỏ nhất 11px */
+.ph small{color:var(--t-sub)}.ph small.rw{color:var(--t-lime,#c5ff3e)}
+main #view,main .list{scrollbar-width:thin;scrollbar-color:#537093 transparent}
+.gift .d,.gift small,nav .dot{font-size:11px}
+@media (orientation:landscape) and (max-width:520px){.gifts{grid-template-columns:repeat(4,1fr)}}
+main:has(#view){box-sizing:border-box;padding:calc(clamp(10px,2vw,26px) + var(--st,0px)/var(--tls,1)) max(clamp(10px,2vw,26px),var(--sr,0px)/var(--tls,1)) max(clamp(10px,2vw,26px),var(--sb,0px)/var(--tls,1)) max(clamp(10px,2vw,26px),var(--sl,0px)/var(--tls,1))}
+@media(max-height:540px) and (orientation:landscape){main:has(#view){padding:6px max(6px,var(--sr,0px)/var(--tls,1)) max(6px,var(--sb,0px)/var(--tls,1)) calc(52px + var(--sl,0px)/var(--tls,1))}main:has(#view) header{left:calc(4px + var(--sl,0px)/var(--tls,1))}}

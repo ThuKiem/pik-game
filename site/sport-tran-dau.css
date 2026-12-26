@@ -897,14 +897,15 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
  color:#ffd85e;
 }
 
-/* Màn ngang (844x390, 568x320) & PC thấp: bố cục Kết quả & Tạm dừng 2 cột gọn trong 1 khung, KHÔNG bị mất nút Đấu lại */
-@media (orientation:landscape) and (max-height:600px) {
+/* Màn ngang (844x390, 568x320) & máy tính: bố cục Kết quả & Tạm dừng 2 cột gọn trong 1 khung, KHÔNG bị mất nút Đấu lại.
+   Khung phóng theo --tls nên cửa sổ 1366x657 chỉ còn chỗ như máy thấp: 12/2026 mở mốc 600px thành mọi màn ngang. */
+@media (orientation:landscape) {
  #over.ov,
  #pause.ov {
   padding:calc(6px + var(--st)) calc(10px + var(--sr)) calc(6px + var(--sb)) calc(10px + var(--sl));
  }
  #over .panel {
-  max-width:690px;
+  max-width:720px;
   padding:10px 14px;
   display:grid;
   grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
@@ -1008,7 +1009,7 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
  #pause .panel {
   display:flex;
   flex-direction:column;
-  max-height:calc(100dvh - 28px - var(--st) - var(--sb));
+  max-height:calc(100*var(--vh,1dvh) - 28px - var(--st) - var(--sb));
   gap:6px;
   padding:12px;
  }
@@ -1107,7 +1108,8 @@ body.s5 #pads button.s5b.drive:after{top:9%;right:58%;opacity:.62}
    để sân vẫn co giãn khi thanh trình duyệt đổi chiều cao. */
 @media screen {
  body{
-  --unit:clamp(.475px,.14881vw,1px);
+  /* màn dọc lớn (máy tính xoay dọc) phóng tiếp theo cạnh hẹp hơn, điện thoại và máy bảng giữ như cũ */
+  --unit:clamp(.475px,.14881vw,max(1px,min(.14881vw,.06878vh)));
   --tools-step:max(44px,calc(79 * var(--unit)));
   --tools-y:calc(135 * var(--unit) - var(--tools-step) / 2);
   --tool-edge:calc(52 * var(--unit) - var(--tools-step) / 2);
@@ -1372,7 +1374,9 @@ body.hocchoi #notes.notes #hint{
 #ptc.ptc .tx{padding:0;gap:0;text-wrap:balance}
 #ptc.ptc small.mt{padding:0;margin-top:1px}
 @media (orientation:portrait){
- #ptc.ptc b,#ptc.ptc b.w{font-size:clamp(20px,5.6vw,30px)}
+ #ptc.ptc b,#ptc.ptc b.w{font-size:clamp(20px,5.6vw,max(30px,calc(34 * var(--unit))))}
+ #ptc.ptc .tx i{font-size:max(14px,calc(20 * var(--unit)))}
+ #ptc.ptc small,#ptc.ptc small.mt{font-size:max(12px,calc(17 * var(--unit)))}
 }
 @media (orientation:landscape){
  #ptc.ptc .tx{flex-flow:row wrap;align-items:baseline;gap:0 calc(4px + 8 * var(--unit))}

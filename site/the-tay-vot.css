@@ -32,6 +32,6 @@
 #snDialog .tv-kiem button{width:auto;padding:6px 12px;background:var(--sn-blue);font-size:13px}
 #snDialog .tv-kiem [aria-pressed=true]{background:var(--sn-green);color:#13252e}
 #snDialog .tv-anh{max-width:490px;display:flex;flex-direction:column;gap:10px;text-align:center}
-.tv-anh>img{display:block;width:100%;max-width:min(100%,60vh);margin:auto;border-radius:16px}
+.tv-anh>img{display:block;width:100%;max-width:min(100%,calc(60*var(--vh,1vh)));margin:auto;border-radius:16px}
 @media(max-width:360px){.tv-khung{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #snDialog [data-btpage=ghim] h2{margin:16px 0 0}
