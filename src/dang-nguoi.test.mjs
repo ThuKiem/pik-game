@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import{readFileSync}from'node:fs';
+import{inflateSync}from'node:zlib';
 import{nen,nghieng,gocCo,lienTuc,khepVong,khepSo,KIEU}from'../site/dang-nguoi.mjs';
 
 const HTML=readFileSync(new URL('../site/index.html',import.meta.url),'utf8');
@@ -51,3 +52,12 @@ test('Camille 3D: lưới đã cân đối đúng một lần, xương và khớ
  j.skins[0].joints.forEach((q,i)=>{const m=Array.from({length:16},(_,c)=>bin.readFloatLE(o+i*64+c*4));vt[j.nodes[q].name.replace(/^mixamorig[:_]?/,'')]=[0,1,2].map(r=>-(m[r*4]*m[12]+m[r*4+1]*m[13]+m[r*4+2]*m[14]))});
  const dai=(x,y)=>+Math.hypot(...vt[x].map((v,i)=>v-vt[y][i])).toFixed(4);
  assert.deepEqual([dai('RightArm','RightForeArm'),dai('RightForeArm','RightHand'),dai('RightUpLeg','RightLeg'),dai('RightLeg','RightFoot')],[.1559,.1241,.2541,.2546])});
+
+test('Camille: dải váy lót ở đầu đùi nằm trong mặt nạ vải, mặc bộ nào cũng đổi màu theo',()=>{
+ // hai điểm giữa dải lót trên ảnh da (đùi trái, đùi phải), kèm một điểm da ở giữa đùi không được dính vải
+ const b=readFileSync(new URL('../site/neon/camille.mask.png',import.meta.url));let o=8,r=0,c=0,sau=0,kieu=0;const dl=[];
+ while(o<b.length){const n=b.readUInt32BE(o),t=b.toString('latin1',o+4,o+8),d=b.subarray(o+8,o+8+n);if(t==='IHDR'){r=d.readUInt32BE(0);c=d.readUInt32BE(4);sau=d[8];kieu=d[9]}if(t==='IDAT')dl.push(d);o+=12+n}
+ assert.deepEqual([r,c,sau,kieu],[1024,1024,8,2]);const z=inflateSync(Buffer.concat(dl)),w=r*3,a=Buffer.alloc(w*c);
+ for(let y=0;y<c;y++){const f=z[y*(w+1)];for(let x=0;x<w;x++){const L=x>2?a[y*w+x-3]:0,U=y?a[(y-1)*w+x]:0,C=x>2&&y?a[(y-1)*w+x-3]:0,p=L+U-C,pa=Math.abs(p-L),pb=Math.abs(p-U),pc=Math.abs(p-C);
+  a[y*w+x]=z[y*(w+1)+1+x]+[0,L,U,(L+U)>>1,pa<=pb&&pa<=pc?L:pb<=pc?U:C][f]}}
+ const vai=([x,y])=>a[(y*r+x)*3+1];assert.deepEqual([[442,174],[674,733]].map(q=>vai(q)>200),[true,true]);assert.deepEqual([[438,274],[752,832]].map(vai),[0,0])});

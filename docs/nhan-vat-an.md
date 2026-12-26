@@ -27,11 +27,11 @@ Trung duyệt từng bước qua ảnh: tranh sảnh C2, dáng chân 2, người
 
 - **Sảnh:** tranh mới, một tay chống hông, hai chân bắt chéo, vẫn chiếc đầm cũ. Nguồn: `mau/nhan-vat-an/tranh/camille.webp`.
 - **Dáng chân lúc đứng chờ trong trận:** bảng `KIEU` trong `dang-nguoi.mjs`. Hai chân khép, gối phải khép vào, nhón gót phải, hông trái nhô nhẹ. Thân, tay, vợt giữ như mọi người. Chỉ có tác dụng lúc đứng chờ, không đổi điểm chạm bóng.
-- **Người 3D:** `mau/nhan-vat-an/can_doi.py` chỉnh cả người một lượt theo số đo của tranh sảnh và làm mịn lưới (thân 6.791 thành 13.066 tam giác). Không đổi xương, khớp. Mỗi tệp chỉ chạy **một lần**, dấu `asset.extras.canDoi`; muốn đổi tỉ lệ thì lấy `site/camille.glb` trước PR này, chạy `sua_lung.py` rồi `can_doi.py`.
+- **Người 3D:** `mau/nhan-vat-an/can_doi.py` chỉnh cả người một lượt theo số đo của tranh sảnh và làm mịn lưới (thân 6.791 thành 13.066 tam giác). Không đổi xương, khớp. Mỗi tệp chỉ chạy **một lần**, dấu `asset.extras.canDoi`; muốn đổi tỉ lệ thì lấy `site/camille.glb` trước PR này, chạy lần lượt `sua_lung.py`, `can_doi.py`, `sua_lot.py`, `vai3d.py`.
 - **Đừng thu nhỏ khớp ngón tay:** thử rồi, hai trong ba trận mẫu ra kết quả khác vì điểm cầm vợt đổi. Chỉ thon lưới.
 - **Vệt trắng trên lưng váy** có hai nguyên nhân: nét sáng vẽ sót trên ảnh da (`sua_lung.py`), và màu nền lem vào đường ghép khi nhân vật nhỏ trên sân (`LOD_DA`, `motBac` trong `index.html`).
 - **Còn giữ dáng cũ:** `an/camille-ck.glb` (đầm mận chín, chỉ gặp ở giải Paris vào từ trước 26/12/2026).
-- **Lỗi có từ trước, chưa sửa:** nhấc đùi cao thì mép váy lót lộ màu tím gốc dù đang mặc bộ màu khác. Muốn sửa thì tô thêm phần này vào mặt nạ vải `neon/camille.mask.png`.
+- **Dải váy lót ở đầu đùi:** `sua_lot.py` tô liền trên ảnh da, `vai3d.py` đưa vào mặt nạ vải, nên nhấc đùi cao thì lớp lót cùng màu bộ đang mặc. Đổi ảnh da hay lưới thì chạy lại hai tệp này theo thứ tự đó.
 
 ## Hình mặc đồ của Camille
 

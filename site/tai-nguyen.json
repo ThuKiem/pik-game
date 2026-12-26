@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 86112101,
+ "byte": 86107516,
  "so_tep": 1116,
- "bam_ds": "763dc93cdae60f5e",
+ "bam_ds": "e79b87dd755b91d0",
  "tep": [
   ["am-thanh.mjs",26338,"828e667b9bf2a1ab"],
   ["ao-sang.mjs",3805,"ab98ee6269937c90"],
@@ -74,7 +74,7 @@
   ["lib/three/0.170.0/examples/jsm/utils/BufferGeometryUtils.js",31768,"c25b7930e570e9ec"],
   ["sfx/crowd-clap.mp3",74541,"3c5c1f8ee9274c76"],
   ["shared/pik-shared.js",31516,"187f3573f6638aa8"],
-  ["camille.glb",1021504,"b9ec76aaf25aa94f"],
+  ["camille.glb",1015580,"1c8b03b92245c8e8"],
   ["ian.glb",836428,"1458945b519f0993"],
   ["kens.glb",1313608,"421ef9aab80a187a"],
   ["kinh-camille.glb",263660,"6c0a5c652e0acf14"],
@@ -997,7 +997,7 @@
   ["items/vot-vo-dich.webp",7398,"b79e41ab36b64d51"],
   ["items/vot-world-tour.webp",4096,"d171534e75a0d09b"],
   ["man-hinh.css",32123,"642c2a5491aa8735"],
-  ["neon/camille.mask.png",30324,"a1b79998bbb891d0"],
+  ["neon/camille.mask.png",31663,"57ab6af44e2a523d"],
   ["neon/ian.mask.png",48193,"6af42ce4690ae342"],
   ["neon/ian.mep.bin",7860,"cd814e36b944deec"],
   ["neon/kens.mask.png",45403,"0db00a7ee7870cec"],
