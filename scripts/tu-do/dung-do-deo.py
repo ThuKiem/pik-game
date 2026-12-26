@@ -6,6 +6,7 @@ Mr.Pick nằm ở site/an/full. Camille: tranh ở site/full cao gấp rưỡi. 
 import json, math, re, sys
 from pathlib import Path
 import cv2, numpy as np
+sys.path.insert(0, str(Path(__file__).parent)); import kinh_mai
 from PIL import Image
 import kinh_basic
 
@@ -38,7 +39,7 @@ NGUOI = {
 BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-suong-nui': (64, 40), 'bang-canh-mai': (72, 60), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền
 VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12, 'vo-tuan-loc': 78, 'mu-song-bien': 70, 'vo-hoa-cuc': 74, 'vo-phu-thuy': 74, 'vo-vo-dich': 74, 'vo-muc': 74, 'vo-suong-nui': 74, 'vo-canh-mai': 20}
-KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5), 'mu-hoang-hon': (.5, 1.98, .5), 'kinh-vo-dich': (.5, 2.0, .5), 'kinh-muc': (.5, 2.0, .5), 'kinh-suong-nui': (.5, 2.0, .5), 'kinh-canh-mai': (.46, 2.16, .5)}
+KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5), 'mu-hoang-hon': (.5, 1.98, .5), 'kinh-vo-dich': (.5, 2.0, .5), 'kinh-muc': (.5, 2.0, .5), 'kinh-suong-nui': (.5, 2.0, .5), 'kinh-canh-mai': (.52, 2.02, .5)}
 # Kính gài trên mũ của Lan, đo trên mau/deo/lan/mu-khong-kinh.png: tên, tâm, bề rộng, độ dẹt vì kính ngả ra sau, màu càng (nét, thân, vệt sáng)
 VE_RIENG = ('mrpick', 'camille', 'serene', 'ren', 'marcus', 'luiza')  # Camille vẫn dựng sẵn vì băng tay của cô dùng cách chung
 KINH_MU = {'kinh-basic': ('Kính', (628, 218), 500, .92, ((24, 24, 38), (52, 53, 74), (104, 106, 134))), 'kinh-song': ('Sóng', (628, 222), 490, .86, ((22, 62, 92), (92, 190, 208), (196, 244, 246))),
@@ -46,7 +47,7 @@ KINH_MU = {'kinh-basic': ('Kính', (628, 218), 500, .92, ((24, 24, 38), (52, 53,
         'kinh-lua': ('Lửa', (628, 206), 520, .88, ((84, 22, 18), (226, 82, 28), (255, 190, 60))),
         'mu-hoang-hon': ('Hoàng hôn', (628, 218), 500, .94, ((92, 78, 64), (236, 226, 208), (252, 248, 240))), 'kinh-vo-dich': ('Bến Thành', (628, 220), 506, .92, ((20, 24, 40), (44, 56, 84), (232, 226, 210))),
         'kinh-muc': ('Bến Thành mực', (628, 220), 506, .92, ((40, 38, 38), (240, 236, 226), (255, 255, 252))),
-        'kinh-canh-mai': ('Cánh Mai', (628, 214), 540, .96, ((104, 44, 26), (205, 100, 62), (250, 226, 180))),
+        'kinh-canh-mai': ('Cánh Mai', (628, 212), 520, .90, ((78, 36, 26), (207, 96, 58), (250, 214, 170))),
         'kinh-suong-nui': ('Sương Núi', (628, 220), 506, .92, ((30, 42, 58), (62, 86, 110), (178, 198, 212)))}
 # tâm và bán kính quả bóng trong site/items/o, góc xoay để vệt sáng hướng lên
 BONG = {'bong-sang': ((113, 121), 67.9, 0), 'vet-sao-bang': ((79.5, 190.5), 63, -52), 'vet-lua': ((83.6, 186.3), 64.8, -48), 'vet-phao-hoa': ((63.2, 196.6), 61.9, -56), 'vet-hoa-giay': ((42.3, 226.4), 47.8, -50), 'vet-bang-tuyet': ((62.7, 206.4), 63.5, -48), 'vet-hoa-dao': ((62.8, 206.4), 63.5, -48), 'bong-dua-hau': ((127.5, 127), 127.5, 0), 'bong-vo-dich': ((129.5, 130), 129, 0), 'bong-muc': ((130, 129.5), 129, 0)}
@@ -168,7 +169,7 @@ def deo_tay(T, ten):
 
 def deo_kinh(T, ten):
     x1, y1, x2, y2 = NGUOI[T.k]['mat']; giua, ti, _ = KINH[ten]; q = kinh_basic.KIEU.get(T.k) if ten == 'kinh-basic' else None; giua, ti = (q['giua'], q['rong']) if q else (giua, ti); kc = math.hypot(x2 - x1, y2 - y1); rong = kc * ti; g = math.atan2(y2 - y1, x2 - x1)
-    t = doc(kinh_basic.anh(ten, T.k)); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); th, tw = t.shape[:2]; s = rong * S / tw
+    t = doc(kinh_mai.anh(ten, T.k)); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); th, tw = t.shape[:2]; s = rong * S / tw
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + kc * .02; N = chan(rong * 1.3); x0, y0 = chan(cx - N / 2), chan(cy - N / 2)
     t = cv2.GaussianBlur(t, (0, 0), max(.01, .42 / s)) if s < .8 else t
     M = np.float32([[s * math.cos(g), -s * math.sin(g), 0], [s * math.sin(g), s * math.cos(g), 0]]); c = M[:, :2] @ np.array([tw / 2, th * giua]); M[:, 2] = [(cx - x0) * S - c[0], (cy - y0) * S - c[1]]
@@ -202,7 +203,7 @@ def kinh_tren_mu(T, ten):
         nonlocal lop; m = m[..., None]; lop = lop * (1 - m) + np.dstack([np.broadcast_to(np.float32(mau), (H, W, 3)), np.ones((H, W))]) * m
     phu(dai(13, 10), net); phu(dai(9, 6.4), than); phu(dai(1.7, 1.1, 4), sang)
     # mặt kính: nghiêng theo mũ, bên trái xa hơn nên nhỏ hơn chút
-    k = doc(kinh_basic.anh(ten, T.k)); k = np.dstack([k[..., :3] * k[..., 3:] / 255, k[..., 3] / 255]); kh, kw = k.shape[:2]; cao = rong * kh / kw * dep; g = math.radians(-3.2); cx, cy = tam
+    k = doc(kinh_mai.anh(ten, T.k)); k = np.dstack([k[..., :3] * k[..., 3:] / 255, k[..., 3] / 255]); kh, kw = k.shape[:2]; cao = rong * kh / kw * dep; g = math.radians(-3.2); cx, cy = tam
     goc = np.float32([(-rong * .49, -cao * .455), (rong * .5, -cao * .5), (rong * .5, cao * .5), (-rong * .49, cao * .455)]) @ np.float32([[math.cos(g), math.sin(g)], [-math.sin(g), math.cos(g)]]) + (cx, cy)
     kinh = np.clip(cv2.warpPerspective(k, cv2.getPerspectiveTransform(np.float32([(0, 0), (kw, 0), (kw, kh), (0, kh)]), np.float32(goc)), (W, H), flags=cv2.INTER_AREA if rong < kw else cv2.INTER_CUBIC), 0, 255); kinh[..., 3] = np.clip(kinh[..., 3], 0, 1)
     lop = lop * (1 - kinh[..., 3:]) + kinh
@@ -236,11 +237,11 @@ def dung(chon):
     vi_tri = {k: json.loads(v) for k, v in re.findall(r'^ (\w+): (\{.*\}),?$', cu, re.M)}
     for k in chon or NGUOI:
         Z = TI.get(k, 1); ra_ = thu_muc(k) / 'deo'; ra_.mkdir(exist_ok=True); T = Tranh(k); L = []
-        # Bộ Cánh Mai có tranh vẽ riêng cho từng người (tach-mon-mai.py): ở đây chỉ dựng cho nhân vật ẩn, và kính gài mũ của Lan khi Lan đội mũ khác bộ.
+        # Bộ Cánh Mai có tranh vẽ riêng cho từng người (tach-mon-mai.py): ở đây chỉ dựng cho nhân vật ẩn. Kính dựng ở đây cho mọi người (dáng mới 27/12/2026).
         mai = lambda ds, co: [t for t in ds if not t.endswith('canh-mai') or k in co]
         for t in mai(VO, VE_RIENG): L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
         for t in mai(BANG, VE_RIENG): L += [(t, *m) for m in deo_tay(T, t)]
-        for t in mai(KINH, VE_RIENG + ('lan',)): L += [(n, *m) for n, m in zip((t, 'xoa-' + t, 'vai-' + t, 'rieng-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
+        for t in KINH: L += [(n, *m) for n, m in zip((t, 'xoa-' + t, 'vai-' + t, 'rieng-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
         if k == 'mrpick': L += [(t, *cam_bong(T, t, *v)) for t, v in BONG.items()]
         # xếp mảnh vào một tấm
         L.sort(key=lambda m: -m[1].height); W = 640; x = y = cao = 0; dat = []
