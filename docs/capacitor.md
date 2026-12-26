@@ -30,7 +30,13 @@ Trên trình duyệt, `may-app.js` không làm gì. Đã kiểm bằng Chromium:
 - **Vùng an toàn:** trang đã có `viewport-fit=cover` và dùng `env(safe-area-inset-*)`. `SystemBars.insetsHandling` đặt `native`, theo khuyến nghị của Capacitor.
 - **Thanh hệ thống:** ẩn khi mở, giống `display: fullscreen` của PWA. Vuốt từ mép màn hình thì thanh hiện lại.
 - **Hướng màn hình:** cho xoay mọi hướng, giống `orientation: any` của PWA. iPhone không có lộn ngược.
-- **Xoay màn hình:** mọi màn tự xoay theo cách cầm máy (`site/xoay-man.mjs`, đọc gia tốc trọng trường, tắt được trong Cài đặt), không có nút xoay. WebView Android không có `screen.orientation.lock()` (báo `NotSupportedError`). `site/may-app.js` thay `lock()`/`unlock()` bằng plugin `ManHinh` (`ManHinhPlugin.java`), gọi `setRequestedOrientation`. APK cài trước bản này phải cài lại mới xoay được. Thử: `scripts/thu-xoay.mjs` (máy ảo Android) và `scripts/kiem-xoay-tran.mjs` (Chromium).
+- **Xoay màn hình:** `site/xoay-man.mjs`, không có nút xoay.
+  - Ngoài trận: xoay theo cách cầm máy (đọc gia tốc trọng trường), phải cầm yên 1,5 giây (`GIU`). Bản cài luôn giữ khóa nên máy bật tự động xoay cũng không xoay chen vào.
+  - Trong trận: đang dọc thì cầm ngang và giữ yên là sang ngang, đang có bóng thì chờ hết pha. Đã ngang thì giữ tới khi tạm dừng hoặc hết trận, đúng một chiều (`landscape-primary` hoặc `-secondary`).
+  - Cài đặt, Camera và hiển thị, Hướng màn hình (`prefs.huong`): `auto`, `doc`, `ngang`. Ai đã tắt công tắc cũ (`prefs.xoay===false`) thì ngoài trận vẫn để máy tự quyết, cho tới khi chọn lại.
+  - WebView Android không có `screen.orientation.lock()` (báo `NotSupportedError`). `site/may-app.js` thay `lock()`/`unlock()` bằng plugin `ManHinh` (`ManHinhPlugin.java`), gọi `setRequestedOrientation`. APK phải dựng lại mới có các thay đổi này.
+  - Tab Chrome Android chỉ khóa được khi toàn màn hình, nên bấm vào trận là game vào toàn màn hình, về Sảnh thì trả lại. Ngoài trận, tab xoay theo máy. iPhone, iPad trên web không khóa được, mục này ẩn đi.
+  - Thử: `src/xoay-man.test.mjs`, `scripts/kiem-xoay-tran.mjs` (Chromium), `scripts/thu-xoay.mjs` (máy ảo Android).
 - **Rung:** `navigator.vibrate(n)` gọi Haptics: từ 25 ms trở lên là MEDIUM, dưới là LIGHT. Game vẫn theo cài đặt rung của người chơi (`prefs.vib`).
 - **Quay lại (Android):** dùng luồng `popstate` có sẵn của game (đóng màn, tạm dừng trận, nhắc "Bấm Quay lại lần nữa để thoát game"). Bấm lần hai thì thu nhỏ ứng dụng, không tắt hẳn.
 - **Xuống nền:** đang trong trận thì tạm dừng, như khi ẩn tab trên web.
