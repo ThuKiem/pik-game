@@ -530,3 +530,4 @@
  .gd-haibao:has(.gd-so)>div>.gd-nho{margin:0!important;text-align:left!important}
 }
 
+@media (max-width:345px),(orientation:landscape) and (max-width:740px){:is(#gn,#tour).gd-scr .gd-nut-chon>button{padding-inline:2px;font-size:12.5px}}

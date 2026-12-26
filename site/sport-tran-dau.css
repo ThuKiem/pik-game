@@ -1009,7 +1009,7 @@ body #pads button.it:not(.on,.sel,.off),body.s5 #pads button.s5b:not(.on,.sel,.o
  #pause .panel {
   display:flex;
   flex-direction:column;
-  max-height:calc(100dvh - 28px - var(--st) - var(--sb));
+  max-height:calc(100*var(--vh,1dvh) - 28px - var(--st) - var(--sb));
   gap:6px;
   padding:12px;
  }

@@ -334,3 +334,9 @@ body #hud.sb #tourTag.ttag{font-size:11px}
 }
 /* Tạo hình đại diện: ô màu vừa cột ở máy rất hẹp */
 @media (max-width:345px),(orientation:landscape) and (max-width:600px){.pik-editor .pa-palette button:before{width:26px;height:26px}}
+@media (orientation:landscape) and (max-height:300px){dialog.pik-editor .pa-stage .pa-view{width:64px}}
+/* Máy ngang cao vừa (màn 960 x 472): ẩn lời HLV như máy thấp để nút Tập luôn đủ thấy */
+@media (orientation:landscape) and (max-height:520px){body #khoa .kh-coach{display:none}}
+@media (orientation:landscape) and (max-width:540px){#over #tourOver>button.ybtn{font-size:14px!important;white-space:nowrap}}
+/* Tạo hình đại diện: chừa tai thỏ hai bên ở màn ngang */
+dialog.pik-editor{box-sizing:border-box;padding:calc(var(--st,0px)/var(--tls,1)) calc(var(--sr,0px)/var(--tls,1)) calc(var(--sb,0px)/var(--tls,1)) calc(var(--sl,0px)/var(--tls,1))}

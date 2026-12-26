@@ -57,7 +57,7 @@ main{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(sa
 </main>
 <script>
 // Thu phóng cùng tỉ lệ với game (--tls, --vh do index.html tính), như Cửa hàng
-{const h=window.frameElement;if(h){const cha=getComputedStyle(h.ownerDocument.documentElement),R=document.documentElement.style,theo=()=>['--tls','--vh'].forEach(t=>{const v=cha.getPropertyValue(t);if(v)R.setProperty(t,v)});theo();addEventListener('resize',()=>requestAnimationFrame(theo))}}
+{const h=window.frameElement;if(h){const cha=getComputedStyle(h.ownerDocument.documentElement),R=document.documentElement.style,theo=()=>['--tls','--vh','--st','--sr','--sb','--sl'].forEach(t=>{const v=cha.getPropertyValue(t);if(v)R.setProperty(t,v)});theo();addEventListener('resize',()=>requestAnimationFrame(theo))}}
 </script>
 <script type="module">
 import {createRewardsClient, rewardMessage, timeLeft, passProgress, pendingCount, demoState} from '../rewards-api.mjs';
