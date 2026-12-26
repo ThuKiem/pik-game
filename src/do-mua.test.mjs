@@ -85,7 +85,7 @@ test('Bộ Cánh Mai: mỗi người một áo, một mũ riêng; có vải tron
 
 test('Kính Cánh Mai: hai dáng nam nữ, tròng trong thấy mắt, đủ trên tranh và trong trận', () => {
   assert.notEqual(hinhMon('kinh-canh-mai', 'moon'), hinhMon('kinh-canh-mai', 'truu')); assert.ok(co(hinhMon('kinh-canh-mai', 'moon')) && co(hinhMon('kinh-canh-mai', 'truu')));
-  assert.match(doc('index.html'), /chatKinh\([^;]*id==='kinh-canh-mai'\)/); // chỉ món này tròng trong, món khác vẫn đặc
+  assert.match(doc('index.html'), /chatKinh\([^;]*id==='kinh-basic'\|\|id==='kinh-canh-mai'\)/); // chỉ hai món này tròng trong, món khác vẫn đặc
   for (const k of KEYS) {
     assert.ok(deo[k]['kinh-canh-mai']?.length, k); const b = readFileSync(new URL(`../site/kinh-${k}.glb`, import.meta.url)), n = b.readUInt32LE(12), g = JSON.parse(b.subarray(20, 20 + n)), v = g.bufferViews[g.images[0].bufferView], w = b.subarray(28 + n + (v.byteOffset || 0));
     assert.ok(g.meshes.some(m => m.name === 'kinh-canh-mai'), k); assert.equal(w.toString('latin1', 12, 16), 'VP8X', k); assert.ok(w[20] & 0x10, k + ': ảnh phải có kênh trong suốt');

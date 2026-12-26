@@ -255,3 +255,31 @@ Tệp:
 - Món đã tách nền `mau/mu/canh-mai/mon-mai-*.webp`: `bo-<mã>` và `dau-<mã>` cho chín người; `vot-a/b/c`, `giay`, `bang-tay`, `vo`, `kinh` dùng chung. Tách lại: `python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc`.
 - Vợt có ba kiểu, đã chọn B (`vot-a`, `vot-b`, `vot-c`, ảnh `mau/mu/canh-mai/vot-va-giay.png`); đã bỏ bố cục nắp phong bì với bông mai ở giữa. Giày hạ cổ thấp để không chồng lên vớ.
 - Đồ đội đầu: Moon nửa mũ vành cánh hoa, Lan nửa mũ buộc nơ, Hân đôi nơ tua, Lynh băng đô xoắn (đeo lên thì lẩn trong tóc), Camille khăn cổ kết hoa, Trung mũ chạy bộ, Hưng mũ vành phẳng, Minh mũ năm mảnh, Su mũ đội ngược.
+
+- Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
+- Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
+
+## Kính có sẵn riêng từng nhân vật (Trung chọn phương án 2, 26/12/2026)
+
+Món Kính có sẵn (mã `kinh-basic`) giữ một mã, một tên, không cộng chỉ số; chỉ hình là theo nhân vật đang chọn, giống Mũ Basic. Gọng đen mảnh, mắt kính trong nhìn thấy mắt.
+
+| Nhân vật | Kiểu |
+|---|---|
+| Moon | bầu dục |
+| Trung | phi công hai cầu |
+| Hân | tròn |
+| Su | tròn hơi vuông |
+| Lynh | đa giác |
+| Hưng | chữ nhật thấp |
+| Minh | vuông bo góc |
+| Lan | chữ nhật rộng, gài trên mũ, mắt để trống |
+| Camille | mắt mèo |
+| Mr.Pick | nửa gọng trên |
+
+- Serene, Ren, Marcus, Luiza chưa ra mắt nên mượn kiểu của người khác (`MUON` trong `kinh_basic.py`), chưa có kiểu riêng.
+- **Nguồn:** tờ Gemini Pro vẽ ở `mau/kinh-basic/den-1.webp`, `den-2.webp` (`to-*.webp` là phương án 1, gọng màu, không dùng). `python3 mau/kinh-basic/cat.py <tờ> <mã,...>` cắt ra ảnh nhìn thẳng `mau/deo/kinh-basic/<mã>.png` và hình món `mau/trang-bi/kinh-basic/<mã>.png`.
+- **Cỡ kính** từng người: `rong` ở `KIEU` trong `scripts/tu-do/kinh_basic.py`, dùng chung cho tranh và trong trận (riêng Lan theo cỡ mũ, xem `KINH_MU`). Su và Hân làm to thêm theo ý Trung.
+- **Dựng lại:** `python3 scripts/tu-do/dung-hinh-o.py kinh-basic`, `python3 scripts/tu-do/dung-do-deo.py <mã>` (đừng chạy hai bản cùng lúc vì cùng ghi `portrait-deo.mjs`), `python3 scripts/tu-do/dung-kinh-mat.py <mã>`, `python3 scripts/tu-do/dung-kinh-mu.py` (Lan), rồi `node scripts/tai-nguyen.mjs`.
+- **Trong trận** (trau chuốt 27/12/2026): `scripts/tu-do/gong_3d.py` đọc viền tròng, bề dày vành và cầu nối từ ảnh nhìn thẳng rồi dựng khối thật: vành tiết diện tròn quét theo viền, cầu, đệm mũi, đai kim loại ở bản lề, càng liền một dải thon dần, tròng hơi phồng có vệt phản chiếu. `dung-kinh-mat.py` uốn theo mặt, `dung-kinh-mu.py` uốn theo mũ của Lan. Mỗi cặp khoảng 2.500 tam giác. Màu gọng nằm trong `MAU_DAI`, độ mảnh ở `day` trong hàm `gong`.
+  - `chatKinh` bật `transparent` chỉ cho `kinh-basic`; nhìn từ trên xuống thì thôi kéo kính ra trước, để gọng không hiện xuyên vành mũ. Kính bán ở Cửa hàng và World Tour giữ nguyên.
+- Kiểm thử: `src/kinh-rieng.test.mjs`.

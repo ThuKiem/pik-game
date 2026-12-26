@@ -22,7 +22,7 @@ const BO = [
 // Người đã mở (MO) thì tải trước như chín người kia.
 const AN = Object.getOwnPropertyNames(CH).filter(k => CH[k].an);
 export const cua = p => AN.find(k => new RegExp('(^|[/-])' + k + '([-.]|$)').test(p));
-export const cat = (p, mo = MO) => p.startsWith('an/') ? !mo.includes(cua(p)) : /^items\/o\/(bo|mu)-basic-/.test(p) && !!cua(p) && cua(p) !== 'mrpick' && !mo.includes(cua(p));
+export const cat = (p, mo = MO) => p.startsWith('an/') ? !mo.includes(cua(p)) : /^items\/o\/(bo|mu|kinh)-basic-/.test(p) && !!cua(p) && cua(p) !== 'mrpick' && !mo.includes(cua(p));
 // Thứ tự tải: phần cần để mở game và vào trận trước, mô hình nhân vật sau, ảnh cuối.
 const NHOM = [
   p => p === 'index.html' || /^[^/]+\.(js|mjs|webmanifest)$/.test(p),

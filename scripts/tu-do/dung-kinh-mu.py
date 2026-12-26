@@ -12,7 +12,7 @@ from shapely.ops import unary_union
 
 GOC = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(GOC / 'mau/dau-chung'))
 from cauhinh import BU
-sys.path.insert(0, str(Path(__file__).parent)); import kinh_mai
+sys.path.insert(0, str(Path(__file__).parent)); import kinh_mai, kinh_basic, gong_3d as G
 LAN, RA = GOC / 'site/lan.glb', GOC / 'site/kinh-lan.glb'
 # bề ngang, độ dẹt khi nhìn thẳng, mép dưới tròng, chỗ nối càng (tỷ lệ từ đỉnh xuống), màu càng (mặt ngoài, cạnh)
 KINH = {'kinh-basic': (.124, .90, .9335, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song': (.124, .88, .932, .42, (92, 190, 208), (24, 84, 116)), 'kinh-sao': (.127, .82, .932, .42, (46, 52, 92), (206, 150, 44)),
@@ -86,9 +86,38 @@ def hai_lop(ds, tron, khe, doi):
     return V, F, n
 
 
+def ap_mu(XY, day):
+    """đặt sát mũ: thử nhiều độ ngả, lấy độ ngả hở ít nhất. Cong ngang theo trán mũ."""
+    zm = mat_mu(XY[:, 0], XY[:, 1]); co = zm > -1; tot = None
+    for nga in np.linspace(.2, 1.5, 27):
+        for cong in np.linspace(2.5, 6.5, 9):
+            m = -cong * XY[:, 0] ** 2 - nga * (XY[:, 1] - day); z0 = (zm[co] - m[co]).max() + KHE; ho = (z0 + m[co] - zm[co]).mean()
+            if tot is None or ho < tot[0]: tot = (ho, nga, cong, z0)
+    return tot
+
+
+def dung_khoi(al, rong, day, noi, dai, trong_uv):
+    """Kính có sẵn: gọng khối thật (gong_3d.py) uốn theo mặt mũ, càng đi theo càng của cặp kính râm có sẵn."""
+    k, tr, bl, (y1, cao) = G.gong(al, rong, noi); V, N, D, F = k.xong(); dy = day + cao - y1; doi = lambda V: V + [0, dy, 0]; V = doi(V); vanh = V[abs(V[:, 2]) < .0016]
+    ho, nga, cong, z0 = ap_mu(vanh[:, :2], day); z0 += .0010; Zf = lambda x, y: z0 - cong * x ** 2 - nga * (y - day); dZ = lambda x, y: (-2 * cong * x, np.full(len(x), -nga)); k2 = G.Khoi(); P, M = G.uon(V, N, Zf, dZ); k2.V, k2.N, k2.D, k2.F, k2.n = [P], [M], [D], [F], len(P)
+    for sx in (-1, 1):
+        x, y = bl[0], bl[1] + dy; dau, _ = G.uon(np.array([[sx * (x - .0002), y, 0], [sx * (x + .0022), y, -.0004], [sx * (x + .0034), y, -.0026]]), np.tile([0, 0, 1.], (3, 1)), Zf, dZ)
+        c = CANG[sx].mean(0); c[:, 0] -= sx * np.array([0, 0, 0, 0, 0, 0, .001, .004, .010]); dau = dau[:2]; a, b = dau[1], c[4]; h = a + [sx * .0022, (b[1] - a[1]) * .25, (b[2] - a[2]) * .30]; t = np.linspace(.09, 1, 8)[:, None]  # vòng êm từ bản lề vào đường càng cũ, đuôi chìm vào tóc
+        c = np.vstack([a * (1 - t) ** 2 + h * 2 * t * (1 - t) + b * t * t, c[5:]])
+        G.cang(k2, dau, c, sx)
+    V, N, D, F = k2.xong(); VV, NN, UU, FF = [V], [N], [G.dai_uv(N, D, dai)], [F]; n = len(V)
+    for v, m, f, uv in tr: v, m = G.uon(doi(v), m, Zf, dZ); VV.append(v); NN.append(m); UU.append(trong_uv(uv)); FF.append(f + n); n += len(v)
+    print('kinh-basic cao %.3f ngả %.2f cong %.1f hở trung bình %.4f, tam giác' % (cao, nga, cong, ho), sum(map(len, FF))); return np.concatenate(VV), np.concatenate(NN), np.concatenate(UU), np.concatenate(FF)
+
+
 HANG = len(KINH) // 3 + 1; anh = Image.new('RGB', (O * 3, O // 2 * HANG), (30, 30, 44)); tam = np.asarray(anh).copy().astype(np.float32); W_, H_ = O * 3, O // 2 * HANG; trong = np.full((H_, W_), 255, np.float32); hinh = []; o_mau = {}
 for i, (ten, (rong, dep, day, noi, ngoai, canh)) in enumerate(KINH.items()):
-    k = Image.open(kinh_mai.anh(ten, 'lan')).convert('RGBA'); k = k.resize((O - 16, round((O - 16) * k.height / k.width)), Image.LANCZOS); a = np.asarray(k).astype(np.float32); al = (a[..., 3] > 128).astype(np.uint8); rieng = kinh_mai.tron_trong(ten); tron, khe = [], []
+    if ten == 'kinh-basic' and 'lan' in kinh_basic.KIEU: noi, ngoai, canh = (kinh_basic.KIEU['lan'][n] for n in ('noi', 'ngoai', 'canh'))
+    k = Image.open(kinh_mai.anh(ten, 'lan')).convert('RGBA'); k = k.resize((O - 16, round((O - 16) * k.height / k.width)), Image.LANCZOS); a = np.asarray(k).astype(np.float32); al = (a[..., 3] > 128).astype(np.uint8); rieng = kinh_basic.dung_goc(ten, 'lan')
+    if rieng:  # gọng khối thật, tròng trong một phần
+        assert i == 0; dai = G.ve_dai(tam, O + 20, 3 * (O // 2) + 20); mt, at_ = G.ve_trong(); h, w = at_.shape; tam[:O // 2, :O] = (238, 246, 255); tam[8:8 + h, 8:8 + w] = mt; trong[8:8 + h, 8:8 + w] = at_; chia = np.array([W_, H_])
+        hinh.append((ten, *dung_khoi(a[..., 3], rong, day, noi, lambda s, D: dai(s, D) / chia, lambda uv: (uv * [w - 4, h - 4] + 10) / chia))); continue
+    rieng = kinh_mai.tron_trong(ten); tron, khe = [], []
     if rieng: al, tron, khe = kinh_mai.tach_trong(a[..., 3])  # gọng mảnh, tròng trong một phần
     # kéo màu mép ra ngoài để viền không dính nền
     rgb = a[..., :3].copy()

@@ -8,6 +8,7 @@ from pathlib import Path
 import cv2, numpy as np
 sys.path.insert(0, str(Path(__file__).parent)); import kinh_mai
 from PIL import Image
+import kinh_basic
 
 GOC = Path(__file__).resolve().parents[2]
 MAU, FULL, RA = GOC / 'mau/deo', GOC / 'site/full', GOC / 'site/full/deo'
@@ -167,7 +168,7 @@ def deo_tay(T, ten):
 
 
 def deo_kinh(T, ten):
-    x1, y1, x2, y2 = NGUOI[T.k]['mat']; giua, ti, _ = KINH[ten]; kc = math.hypot(x2 - x1, y2 - y1); rong = kc * ti; g = math.atan2(y2 - y1, x2 - x1)
+    x1, y1, x2, y2 = NGUOI[T.k]['mat']; giua, ti, _ = KINH[ten]; q = kinh_basic.KIEU.get(T.k) if ten == 'kinh-basic' else None; giua, ti = (q['giua'], q['rong']) if q else (giua, ti); kc = math.hypot(x2 - x1, y2 - y1); rong = kc * ti; g = math.atan2(y2 - y1, x2 - x1)
     t = doc(kinh_mai.anh(ten, T.k)); t = np.dstack([t[..., :3] * t[..., 3:] / 255, t[..., 3] / 255]); th, tw = t.shape[:2]; s = rong * S / tw
     cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 + kc * .02; N = chan(rong * 1.3); x0, y0 = chan(cx - N / 2), chan(cy - N / 2)
     t = cv2.GaussianBlur(t, (0, 0), max(.01, .42 / s)) if s < .8 else t
@@ -193,6 +194,7 @@ def kinh_tren_mu(T, ten):
     lan_ = (np.minimum(moi[..., 0], moi[..., 2]) - moi[..., 1]).clip(0, None); gan = cv2.dilate(hong, np.ones((9, 9))) > .05; moi = np.where(gan[..., None], np.dstack([moi[..., 0] - lan_, moi[..., 1], moi[..., 2] - lan_ * .92]), moi)
     vung = da_giac([(355, 135), (470, 128), (610, 122), (800, 112), (900, 170), (965, 265), (988, 330), (985, 392), (945, 392), (900, 330), (850, 322), (700, 300), (610, 262), (500, 300), (430, 318), (372, 308), (355, 230)], 5)
     ten_mau, tam, rong, dep, (net, than, sang) = KINH_MU.get(ten, KINH_MU['kinh-basic'])  # món mới chưa đo riêng: dùng số đo của Kính Basic
+    if kinh_basic.dung_goc(ten, 'lan'): q = kinh_basic.KIEU['lan']; net, than, sang = q['canh'], q['ngoai'], tuple(min(255, c + 46) for c in q['ngoai'])
     # càng kính bên phải, chạy theo thành mũ như kính cũ
     cang = np.array([(872, 196), (905, 222), (930, 262), (948, 310), (962, 388)], np.float32); t = np.linspace(0, 1, 40); q = np.linspace(0, 1, 5); xc, yc = (np.polyval(np.polyfit(q, cang[:, i], 3), t) for i in (0, 1)); d = np.stack([np.gradient(xc), np.gradient(yc)], 1); d /= np.linalg.norm(d, axis=1, keepdims=True); n = np.stack([-d[:, 1], d[:, 0]], 1)
     def dai(r0, r1, lech=0.): r = np.linspace(r0, r1, 40)[:, None]; c = np.stack([xc, yc], 1) + n * lech; return da_giac(np.concatenate([c + n * r, (c - n * r)[::-1]]))
