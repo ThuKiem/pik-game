@@ -28,6 +28,12 @@ export function khepSo(y){const n=y.length-1,d=y[0]-y[n];return y.map((v,i)=>v+d
 const THAN=['Hips','Spine','Spine1','Spine2'],NY=24,NT=24;
 const RONG={ready:.205,shuffle:.125,stroke:.105}; // khoảng cách hai cổ chân tối thiểu theo chiều cao người
 
+// Dáng chân riêng lúc đứng chờ (Trung 26/12/2026): thân, tay, vợt giữ như mọi người, chỉ đổi từ hông xuống.
+//   rong: hai cổ chân cách nhau, so: chân phải đặt trước (âm: đặt sau), hong: hông đưa sang trái (đều theo chiều cao người);
+//   nghieng: hông trái nhô cao, chung: gối chùng, mui: mũi chân trái, phải mở ra, goi: gối trái, phải mở ra (âm: khép vào), got: gót chân phải nhấc lên (độ)
+export const KIEU={camille:{rong:.06,so:-.075,hong:.024,nghieng:7,chung:.004,mui:[8,4],goi:[4,-16],got:32}};
+KIEU['camille-ck']=KIEU.camille;
+
 export function taoDang(T,{ik2,setWorldQ,STROKES}){
  const V=T.Vector3,Q=T.Quaternion,M4=T.Matrix4,ten=n=>n.replace(/^mixamorig[:_]?/,''),UP=new V(0,1,0);
  const vt=(b,o=new V())=>o.setFromMatrixPosition(b.matrixWorld);
@@ -80,14 +86,14 @@ export function taoDang(T,{ik2,setWorldQ,STROKES}){
  /** Đo độ hở chân của động tác chạy (gọi trong measure, lúc nhân vật đứng ở gốc tọa độ). */
  function doChay(A,sync,T0){const H=A.C.than;if(!H)return;const a=A.actions.run;a.reset();a.setEffectiveWeight(1);a.play();let y=1e9;for(let i=0;i<14;i++){A.mixer.setTime(T0*i/14);sync(A);A.holder.updateMatrixWorld(true);y=Math.min(y,deThap(A.C,H,'Left'),deThap(A.C,H,'Right'))}a.stop();H.hoChay=y}
 
- const _t=new V(),_t2=new V(),_u=new V(),_f=new V(),_hq=new Q(),_hi=new Q();
+ const _qg=new Q(),_xg=new V(1,0,0),_t=new V(),_t2=new V(),_u=new V(),_f=new V(),_hq=new Q(),_hi=new Q();
  // ---------- thân và chân ----------
  function dangThan(A,dt){
   const C=A.C,H=C.than;if(!H)return;const Bn=C.B,w=trong(A);A._dangW=w;C.wrap.updateMatrixWorld(true);
   const mat=C.padG.userData.face;if(A.reach){A._F0=(A._F0||new V());mat.getWorldPosition(A._F0)}
   _hq.copy(A.holder.quaternion);_hi.copy(_hq).invert();
   // 1. thân: hông tới cổ
-  const hong=vt(Bn.Hips),co=vt(Bn.Neck),co0=co.y;_t.copy(co).sub(hong).applyQuaternion(_hi);const f=Math.atan2(_t.z,_t.y)/RAD,s=Math.atan2(_t.x,_t.y)/RAD,g=nghieng(f,s,w.ready);
+  const kd=w.ready>.02&&KIEU[C.key],hong=vt(Bn.Hips),co=vt(Bn.Neck),co0=co.y;_t.copy(co).sub(hong).applyQuaternion(_hi);const f=Math.atan2(_t.z,_t.y)/RAD,s=Math.atan2(_t.x,_t.y)/RAD,g=nghieng(f,s,w.ready);
   if(Math.abs(g.truoc-f)+Math.abs(g.ben-s)>.3){
    _t2.set(Math.tan(g.ben*RAD),1,Math.tan(g.truoc*RAD)).normalize();_q.setFromUnitVectors(_t.normalize(),_t2);
    let goc=2*Math.acos(Math.min(1,Math.abs(_q.w)));_a.set(_q.x,_q.y,_q.z).multiplyScalar(_q.w<0?-1:1).normalize().applyQuaternion(_hq);goc=Math.min(goc/H.tiLe,1.1);
@@ -95,25 +101,28 @@ export function taoDang(T,{ik2,setWorldQ,STROKES}){
    for(const[n,k]of[['Spine',.6],['Spine1',.25],['Spine2',.15]]){const b=Bn[n];if(!b)continue;b.parent.getWorldQuaternion(_r);_q.setFromAxisAngle(_b.copy(_a).applyQuaternion(_r.invert()),goc*k);b._dq=_q.clone()}
    for(const n of['Spine','Spine1','Spine2'])if(Bn[n]&&Bn[n]._dq){Bn[n].quaternion.premultiply(Bn[n]._dq);Bn[n]._dq=null}
    Bn.Spine.updateMatrixWorld(true)}
+  // dáng riêng: hông trái nhô cao, đốt sống dưới bù lại nên từ ngực lên không đổi
+  if(kd){_a.set(0,0,1).applyQuaternion(_hq);for(const[n,k]of[['Hips',1],['Spine',-1]]){const b=Bn[n];b.parent.getWorldQuaternion(_r);b.quaternion.premultiply(_q.setFromAxisAngle(_b.copy(_a).applyQuaternion(_r.invert()),kd.nghieng*k*w.ready*RAD));b.updateMatrixWorld(true)}}
   // 2. chân: chạm đất, rộng vừa đủ, đứng chờ thì hai bàn chân đặt phẳng và hơi mở ra ngoài
   const yL=deThap(C,H,'Left'),yR=deThap(C,H,'Right'),nen0=A.holder.position.y,ho=(Math.min(yL,yR)-nen0)*(1-w.run)+(H.hoChay||0)*w.run;
   A._ho=A._ho===undefined?ho:ho+(A._ho-ho)*Math.exp(-dt*30);
   const chan={};for(const S of['Left','Right'])chan[S]={p:vt(Bn[S+'Foot']),q:Bn[S+'Foot'].getWorldQuaternion(new Q()),goi:vt(Bn[S+'Leg']),y:S==='Left'?yL:yR};
   _u.copy(vt(Bn.LeftUpLeg)).sub(vt(Bn.RightUpLeg)).setY(0).normalize();if(w.ready>0){_v.set(1,0,0).applyQuaternion(_hq);_u.lerp(_v,w.ready).normalize()}
   _f.crossVectors(_u,UP).normalize(); // phía trước của hông
-  const L=chan.Left.p,R=chan.Right.p,giua=L.clone().add(R).multiplyScalar(.5),d=L.clone().sub(R),ngang=d.dot(_u),doc=d.dot(_f),can=A.H*(RONG.ready*w.ready+RONG.shuffle*w.shuffle+RONG.stroke*w.stroke);
-  let ngang2=Math.max(ngang,can),doc2=doc*(1-.62*w.ready);const lech=hong.clone().sub(giua);const kx=.85*w.ready+.35*w.shuffle+.3*w.stroke,kz=.8*w.ready;
-  giua.addScaledVector(_u,lech.dot(_u)*kx).addScaledVector(_f,(lech.dot(_f)+.012*A.H)*kz);
+  const L=chan.Left.p,R=chan.Right.p,giua=L.clone().add(R).multiplyScalar(.5),d=L.clone().sub(R),ngang=d.dot(_u),doc=d.dot(_f),can=A.H*((kd?kd.rong:RONG.ready)*w.ready+RONG.shuffle*w.shuffle+RONG.stroke*w.stroke);
+  let ngang2=Math.max(ngang,can),doc2=doc*(1-.62*w.ready);if(kd){ngang2+=(can-ngang2)*w.ready;doc2+=(-kd.so*A.H-doc2)*w.ready}const lech=hong.clone().sub(giua);const kx=.85*w.ready+.35*w.shuffle+.3*w.stroke,kz=.8*w.ready;
+  giua.addScaledVector(_u,lech.dot(_u)*kx).addScaledVector(_f,(lech.dot(_f)+.012*A.H)*kz);if(kd)giua.addScaledVector(_u,-kd.hong*A.H*w.ready);
   const doi=Math.abs(ngang2-ngang)>.002||w.ready>.02||(kx>0&&Math.abs(lech.dot(_u)*kx)>.002);
   let ha=A._ho;
   if(doi){
    const cL=L.y,cR=R.y;L.copy(giua).addScaledVector(_u,ngang2/2).addScaledVector(_f,doc2/2).setY(cL);R.copy(giua).addScaledVector(_u,-ngang2/2).addScaledVector(_f,-doc2/2).setY(cR);
    L.y-=A._ho;R.y-=A._ho;
    if(w.ready>.02)for(const S of['Left','Right']){const c=chan[S],m=S==='Left'?1:-1;c.p.y+=(nen0+H.de[S].cao*C.tiLeThan-c.p.y)*w.ready;
-    _q.setFromAxisAngle(UP,m*13*RAD).multiply(_hq);_r.copy(_q).multiply(Bn[S+'Foot'].userData.restW);c.q.slerp(_r,w.ready);c.goi.lerp(_v.copy(vt(Bn[S+'UpLeg'])).lerp(c.p,.5).addScaledVector(_a.set(0,0,1).applyQuaternion(_q),.4),w.ready)}
+    _q.setFromAxisAngle(UP,m*(kd?kd.mui[m>0?0:1]:13)*RAD).multiply(_hq);_r.copy(_q);if(kd){if(m<0&&kd.got)_r.multiply(_qg.setFromAxisAngle(_xg,kd.got*RAD));_q.setFromAxisAngle(UP,m*kd.goi[m>0?0:1]*RAD).multiply(_hq)}_r.multiply(Bn[S+'Foot'].userData.restW);c.q.slerp(_r,w.ready);c.goi.lerp(_v.copy(vt(Bn[S+'UpLeg'])).lerp(c.p,.5).addScaledVector(_a.set(0,0,1).applyQuaternion(_q),.4),w.ready)}
    // hạ hông cho gối chùng tự nhiên, và để hai chân với tới chỗ đứng mới
-   let hg=0,n=0;for(const S of['Left','Right']){const u=vt(Bn[S+'UpLeg'],_a),dai=u.distanceTo(vt(Bn[S+'Leg'],_b))+_b.distanceTo(vt(Bn[S+'Foot'],_v)),r=dai*(.985-.045*w.ready),x=Math.hypot(u.x-chan[S].p.x,u.z-chan[S].p.z),y=Math.sqrt(Math.max(.01,r*r-x*x));const t=u.y-A._ho-chan[S].p.y-y;hg=Math.max(hg,w.ready>.5?-9:0,t);n+=t}
-   hg=w.ready>.5?Math.max(0,n/2):Math.max(0,hg);A._hg=A._hg===undefined?hg:hg+(A._hg-hg)*Math.exp(-dt*9);ha+=Math.max(A._hg,hg*.6)}
+   let hg=0,n=0,cao=-9;for(const S of['Left','Right']){const u=vt(Bn[S+'UpLeg'],_a),dai=u.distanceTo(vt(Bn[S+'Leg'],_b))+_b.distanceTo(vt(Bn[S+'Foot'],_v)),r=dai*(.985-(kd?kd.chung:.045)*w.ready),x=Math.hypot(u.x-chan[S].p.x,u.z-chan[S].p.z),y=Math.sqrt(Math.max(.01,r*r-x*x));const t=u.y-A._ho-chan[S].p.y-y;hg=Math.max(hg,w.ready>.5?-9:0,t);n+=t;if(!(kd&&kd.got&&S==='Right'))cao=Math.max(cao,t)}
+   hg=w.ready>.5?Math.max(0,n/2):Math.max(0,hg);if(kd)hg+=(kep(cao,-.18*A.H,.2*A.H)-hg)*w.ready; // nâng hông cho chân trụ duỗi thẳng
+   A._hg=A._hg===undefined?hg:hg+(A._hg-hg)*Math.exp(-dt*9);ha+=kd?A._hg:Math.max(A._hg,hg*.6)}
   else{A._hg=(A._hg||0)*Math.exp(-dt*9);L.y-=A._ho;R.y-=A._ho;ha+=A._hg}
   if(Math.abs(ha)>5e-4||doi){hong.y-=ha;Bn.Hips.position.copy(Bn.Hips.parent.worldToLocal(hong));Bn.Hips.updateMatrixWorld(true);
    if(doi||Math.abs(ha-A._ho)>5e-4)for(const S of['Left','Right']){const c=chan[S];c.goi.y-=ha;const cuc=c.goi.clone().addScaledVector(_f,.25),mui=Bn[S+'ToeBase'];if(w.ready>.02&&mui&&mui.userData.restQ){mui.quaternion.slerp(mui.userData.restQ,w.ready);mui.updateMatrixWorld(true)}
