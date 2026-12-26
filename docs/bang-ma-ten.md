@@ -20,11 +20,11 @@ Cú giao: `giu` Giao sâu, `tan` Giao mạnh, `bat` Giao góc.
 
 Chỉ gặp ở World Tour và Giải Khó, người chơi chưa chọn được. Xem [nhan-vat-an.md](nhan-vat-an.md). Mr.Pick là nhân vật ẩn từ 26/12/2026, ai đang dùng thì vẫn giữ.
 
-| Mã | Tên hiển thị | Mô hình | Chiêu |
-|---|---|---|---|
-| `serene` | Serene | `an/serene.glb` | Flash Volley |
-| `ren` | Ren | `an/ren.glb` | Soft Reset |
-| `marcus` | Marcus | `an/marcus.glb` | Thunder Smash |
-| `luiza` | Luiza | `an/luiza.glb` | Speed Up |
-| `mrpick` | Mr.Pick | `an/mrpick.glb` | Soft Reset |
-| `camille-ck` | Camille | `an/camille-ck.glb` | Ribbon Spin (chỉ còn ở giải Paris vào từ trước 26/12/2026) |
+| Mã | Tên hiển thị | Mô hình | Chiêu khi còn ẩn | Chiêu riêng lúc mở |
+|---|---|---|---|---|
+| `serene` | Serene | `an/serene.glb` | Flash Volley | Orchid Drop |
+| `ren` | Ren | `an/ren.glb` | Soft Reset | Second Wind |
+| `marcus` | Marcus | `an/marcus.glb` | Thunder Smash | Titan Slam |
+| `luiza` | Luiza | `an/luiza.glb` | Speed Up | Samba Counter |
+| `mrpick` | Mr.Pick | `an/mrpick.glb` | Soft Reset | giữ Soft Reset |
+| `camille-ck` | Camille | `an/camille-ck.glb` | Ribbon Spin (chỉ còn ở giải Paris vào từ trước 26/12/2026) | |

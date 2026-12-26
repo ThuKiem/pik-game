@@ -238,6 +238,7 @@ body.s5 #pads .s5b.slice {width:54px;height:54px;border-radius:50%!important}
  #home .pc-special {display:grid;gap:5px;border:1px solid #cafa4052;padding:11px;background:#cafa4010;border-radius:8px}
  #home .pc-special small {text-transform:uppercase;color:var(--lime);font-weight:800}
  #home .pc-roster {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #home .pc-roster:has(button:nth-child(13)){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px} /* đủ mười ba người: bốn cột cho gọn trong khung */
  #home .pc-roster button{
   position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;
   height:clamp(74px,calc(11.8*var(--vh,1vh)),112px);padding:0 0 5px;border:1px solid #60809e;border-radius:8px;
@@ -610,7 +611,7 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 @media (orientation:landscape) {
  #pick.sp-sub #cards {grid-template-columns:repeat(10,minmax(0,1fr))}
  #pick.sp-sub #cards .card {grid-column:span 2}
- #pick.sp-sub #cards .card:nth-child(6) {grid-column:2/span 2}
+ #pick.sp-sub #cards .card:nth-child(6):nth-last-child(4) {grid-column:2/span 2} /* đúng chín người: hàng hai bốn thẻ nằm giữa. Nhiều hơn thì xếp đầy hàng năm */
 }
 @media (orientation:landscape) and (max-height:540px) {
  #pick.sp-sub #cards {max-width:630px;width:100%;align-self:center}
@@ -619,7 +620,7 @@ body.s5 #pads button.s5b.drive:after{content:"✦";position:absolute;right:7%;to
 }
 @media (orientation:landscape) and (max-height:540px) and (min-width:780px) {
  #pick.sp-sub #cards {grid-template-columns:repeat(9,minmax(0,1fr));max-width:none;gap:7px}
- #pick.sp-sub #cards .card,#pick.sp-sub #cards .card:nth-child(6) {grid-column:auto;aspect-ratio:1/1.12;padding-inline:4px}
+ #pick.sp-sub #cards .card,#pick.sp-sub #cards .card:nth-child(6):nth-last-child(4) {grid-column:auto;aspect-ratio:1/1.12;padding-inline:4px}
  html body #pick.sp-sub #cards .card b {font-size:12.5px;letter-spacing:-.2px}
 }
 @media (prefers-reduced-motion:reduce) {#pick.sp-sub #cards .card img {transition:none}}

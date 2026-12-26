@@ -29,12 +29,12 @@ test('CB-1 Orchid Drop: vô lê gần lưới rơi trong bếp, nảy ngắn hơ
   }
   for (const [o, kind, n] of [[{}, 'drive', 'fh'], [{}, 'lob', 'volley'], [{ p: [0, 1, 5.5], T: 1.2 }, 'drive', 'volley'], [{ day: false }, 'drive', 'volley'], [{ drill: {} }, 'drive', 'volley']]) { const q = san({ sp: 'orchid', ...o }); q.danh(kind, n); assert.equal(q.B.special, null, kind + n); }
 });
-test('CB-2 Second Wind: chỉ tung khi cú sắp hỏng; bóng ra ngoài hay chạm lưới đều được cứu vào sâu trong sân', () => {
-  for (const s of [1, -1]) for (const o of [{ tz: 7.6 }, { tx: 4 }, { tx: -3.6, tz: 7.2 }, { luoi: 1 }]) for (const p of [[0, .6, 6], [2, .5, 3], [-2.5, 1.2, 2.4]]) {
-    const q = san({ sp: 'wind', s, p, T: 1, ...o }); if (o.luoi) q.B.v = new V3(0, 1, -7 * s); q.danh('drive'); assert.equal(q.B.special, 'wind'); const { a, luoi } = q.bay(); assert.ok(luoi > NETH + BR && trongSan(a, s) && Math.abs(a.z) > K + 1, JSON.stringify(a)); assert.equal(q.B.miss, null); assert.equal(q.A.spReady, false);
+test('CB-2 Second Wind: chỉ tung khi bóng sắp chạm lưới, nâng qua và rơi sâu trong sân; ra ngoài thì vẫn hỏng', () => {
+  for (const s of [1, -1]) for (const p of [[0, .6, 6], [2, .5, 3], [-2.5, 1.2, 2.4]]) for (const tx of [.5, -2, 4]) {
+    const q = san({ sp: 'wind', s, p, tx, T: 1 }); q.B.v = new V3(0, 1, -7 * s); q.danh('drive'); assert.equal(q.B.special, 'wind'); const { a, luoi } = q.bay(); assert.ok(luoi > NETH + BR && trongSan(a, s) && Math.abs(a.z) > K + 1, JSON.stringify(a)); assert.equal(q.B.miss, null); assert.equal(q.A.spReady, false);
   }
-  const tot = san({ sp: 'wind' }), v = tot.B.v.toArray(); tot.danh('drive'); assert.equal(tot.B.special, null); assert.ok(tot.A.spReady); assert.deepEqual(tot.B.v.toArray(), v); // cú tốt: giữ nguyên, vạch vẫn đầy chờ lúc cần
-  const giao = san({ sp: 'wind', hits: 1, p: [1.5, .9, 6.8], tx: 4, T: 1 }); giao.danh('serve', 'serve'); assert.equal(giao.B.special, null);
+  for (const o of [{}, { tz: 7.6 }, { tx: 4 }]) { const q = san({ sp: 'wind', ...o }), v = q.B.v.toArray(); q.danh('drive'); assert.equal(q.B.special, null); assert.ok(q.A.spReady); assert.deepEqual(q.B.v.toArray(), v); } // cú tốt hay ra ngoài: giữ nguyên, vạch vẫn đầy chờ lúc cần
+  const giao = san({ sp: 'wind', hits: 1, p: [1.5, .9, 6.8], tx: 1, T: 1 }); giao.B.v = new V3(0, 1, -6); giao.danh('serve', 'serve'); assert.equal(giao.B.special, null);
 });
 test('CB-3 Titan Slam: cú giao vào đúng ô chéo sân và nhanh hơn; Smash nảy vọt cao hơn', () => {
   for (const s of [1, -1]) for (const serveX of [1, -1]) for (const hat of [0, .999]) {
@@ -51,7 +51,7 @@ test('CB-4 Samba Counter: chỉ khi vừa đỡ bóng mạnh; trả nhanh hơn, 
   const q = san({ sp: 'samba' }); q.truoc('drive'); q.danh('dink'); assert.equal(q.B.special, null);
 });
 test('CB-5 trận đôi: chọn lại người đỡ đúng một lần; cú không thành chiêu thì không chọn lại', () => {
-  for (const [o, kind, n] of [[{ sp: 'orchid' }, 'drive', 'volley'], [{ sp: 'wind', tz: 7.8 }, 'drive', 'fh'], [{ sp: 'titan', p: [0, 2.2, 3], T: .5, tz: 4.5 }, 'smash', 'smash']]) { const q = san({ dbl: true, ...o }); q.danh(kind, n); assert.equal(q.chon(), 1, o.sp); }
+  for (const [o, kind, n] of [[{ sp: 'orchid' }, 'drive', 'volley'], [{ sp: 'wind', luoi: 1 }, 'drive', 'fh'], [{ sp: 'titan', p: [0, 2.2, 3], T: .5, tz: 4.5 }, 'smash', 'smash']]) { const q = san({ dbl: true, ...o }); if (o.luoi) q.B.v = new V3(0, 1, -7); q.danh(kind, n); assert.equal(q.chon(), 1, o.sp); }
   const q = san({ dbl: true, sp: 'wind' }); q.danh('drive'); assert.equal(q.chon(), 0);
 });
 test('CB-6 mỗi chiêu có màu bóng, tiếng, hình bay; chưa mở nhân vật thì không ai có bốn chiêu này', () => {

@@ -119,7 +119,7 @@ Nằm sẵn ở `TRAIT_MO` trong `nhan-vat.mjs`, chỉ có hiệu lực khi mở
 | Chiêu | Khi nào tung | Kết quả |
 |---|---|---|
 | **Orchid Drop** (Serene) | Vô lê gần lưới | Bóng rơi êm trong bếp, nảy ngắn, kéo đối thủ lên |
-| **Second Wind** (Ren) | Cú sắp ra ngoài hoặc chạm lưới | Bóng được cứu, rơi trong sân. Vạch đầy thì giữ tới lúc cần |
+| **Second Wind** (Ren) | Cú sắp chạm lưới | Bóng được nâng qua lưới, rơi sâu trong sân. Vạch đầy thì giữ tới lúc cần |
 | **Titan Slam** (Marcus) | Cú giao hoặc Smash | Bóng đi nhanh, nảy vọt cao |
 | **Samba Counter** (Luiza) | Đỡ Drive, Smash, Speed Up rồi trả bằng Drive, Smash | Cú trả nhanh hơn, vào phía sân trống |
 
