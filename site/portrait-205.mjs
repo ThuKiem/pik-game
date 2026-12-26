@@ -9,21 +9,21 @@ import {seasonCatalog,seasonGifts} from './do-mua.mjs';
 import {tourWear} from './do-tour.mjs';
 import {itemName} from './shop-art.mjs';
 
-// Điểm neo trên các tranh toàn thân gốc, theo lưới 250 × 320. Camille và bốn người ẩn (Serene, Ren, Marcus, Luiza: docs/nhan-vat-an.md) có tranh cao 1800.
+// Điểm neo trên các tranh toàn thân gốc, theo lưới 250 × 320. Camille và bốn người ẩn (Serene, Ren, Marcus, Luiza: docs/nhan-vat-an.md) có tranh cao 1800; Camille đứng chéo chân, tay găng chống hông (26/12/2026).
 const anchors={
  moon:[41,200,94,152,222,153,153,77],truu:[41,193,94,158,228,151,165,70],
  lyn:[41,200,100,153,224,154,161,80],su:[47,226,107,173,235,176,164,103],
  ian:[42,195,81,152,231,156,157,76],kens:[40,205,91,166,229,160,167,77],
  minh:[42,199,91,151,227,146,161,68],lan:[42,194,90,147,230,151,163,69],
- mrpick:[36,204,60,146,219,105,139,68],camille:[40.8,181,83,138.3,230,142,170.5,64.7],
+ mrpick:[36,204,60,146,219,105,139,68],camille:[35.9,181,72.9,138.3,209.3,124.8,156.5,64.7],
  serene:[41.4,197.9,87.9,145.9,230,153,159.8,76],ren:[40,201.9,80,154,223,157,156,80],marcus:[37.6,203,70.5,157,229.8,149.9,152.7,82.7],luiza:[42.3,201.9,79.3,156,230.3,153.3,159.6,90.7]
 };
 // Trục thân (trung bình đầu, eo, hai chân) theo bề ngang tranh. Vợt chìa sang trái nên thân lệch phải;
 // khung vẽ được nới bên phải để trục này nằm đúng giữa khung ở Tủ đồ và Cửa hàng.
-const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.636,kens:.645,minh:.611,lan:.654,mrpick:.535,camille:.655,serene:.66,ren:.636,marcus:.623,luiza:.66};
+const truc={moon:.671,truu:.656,lyn:.66,su:.681,ian:.636,kens:.645,minh:.611,lan:.654,mrpick:.535,camille:.589,serene:.66,ren:.636,marcus:.623,luiza:.66};
 // Mr.Pick gập tay cầm bóng và cầm vợt chếch, nên băng tay và quấn cán đặt riêng: hai băng (x, y → x, y), rồi sáu vòng quấn (gốc, bước, chiều dài, bề dày).
 const rieng={mrpick:{tay:[[49.5,143.8,70.6,147],[211,102.6,219.6,112.6]],can:[48.6,176.8,1.63,-1.78,10.3,3.6,2.1]},
- camille:{tay:[[75.5,136.5,90,139.8],[222,141.5,240,143.5]],can:[69.9,156.6,1.6,-1.07,9.8,4.3,1.6]},
+ camille:{tay:[[66.4,136.5,79.2,139.8],[202.5,119.2,210.3,126.7]],can:[61.3,156.6,1.42,-1.07,8.7,4.3,1.6]},
  serene:{can:[67,174.8,1.41,-.8,7.05,4,1.7]},ren:{can:[63.4,177.1,1.35,-.89,6.7,3.1,1.7]},marcus:{can:[60.8,178.4,1.18,-.81,6.9,3.2,1.6]},luiza:{can:[67.9,177,1.47,-.89,6.7,3.4,1.7]}};
 const kits={
  'bo-san-co-co-dien':['#fffceb','#f9f7ef','#177652'],'bo-neon-dem':['#122453','#14234b','#60fcf9'],
@@ -48,7 +48,7 @@ const paddles=['vot-gach-bong','vot-den-long','vot-la-dua','vot-guong-bac','vot-
 // Bóng có tranh nền trong riêng: tâm và bán kính quả bóng trong tranh. Mr.Pick cầm sẵn bóng nên thay quả trong tay, người khác thì bóng nảy phía trên vợt.
 const bongRieng={'bong-dua-hau':[127.5,127,127.5],'bong-vo-dich':[129.5,130,129],'bong-muc':[130,129.5,129],'bong-sang':[113,121,67.9],'vet-sao-bang':[79.5,190.5,63],'vet-lua':[83.6,186.3,64.8],'vet-phao-hoa':[63.2,196.6,61.9],'vet-hoa-giay':[42.3,226.4,47.8],'vet-bang-tuyet':[62.7,206.4,63.5],'vet-hoa-dao':[62.8,206.4,63.5]};
 // Chỗ bóng nằm trên mặt đất (Trung 25/12): thẳng dưới mặt vợt, đáy bóng ngang đế giày bên đó. Số là chiều cao đế giày / chiều cao tranh. Mr.Pick cầm bóng trên tay nên không có ở đây.
-const datBong={moon:.972,truu:.967,lyn:.971,su:.968,ian:.97,kens:.972,minh:.963,lan:.973,camille:.98,serene:.977,ren:.976,marcus:.98,luiza:.978};
+const datBong={moon:.972,truu:.967,lyn:.971,su:.968,ian:.97,kens:.972,minh:.963,lan:.973,camille:.957,serene:.977,ren:.976,marcus:.98,luiza:.978};
 const effects=['vet-sao-bang','vet-lua','vet-phao-hoa','pock','bong-chanh-neon','bong-keo-hong','bong-cau-vong','bong-dua-hau','bong-da-quang','vet-cau-vong','vet-bang-tuyet','vet-sam-set','vet-hoa-dao','vet-rong-lua'];
 const poses=['an-mung-xoay-vot','an-mung-nhay-cang','giao-bong-tung-cao','intro-buoc-ra-san','sticker-bieu-cam-6-nhan-vat','sticker-cau-cua-mieng-san-pickleball','an-mung-cui-chao','an-mung-nhay-sap','sticker-meo-pickle','sticker-tet'];
 // Nhãn dán: một hình trong bong bóng lời cạnh đầu nhân vật, như lúc bấm trong trận.

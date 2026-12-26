@@ -1706,6 +1706,10 @@ async function loadCharacter(key){
  }
  return pendingChars.get(key);
 }
+// Ảnh da của Camille xếp các mảnh váy sát da và nơ: lúc nhân vật nhỏ trên sân, bản thu nhỏ của ảnh trộn hai màu nên đường ghép váy hiện vệt trắng như nứt (Trung 26/12/2026).
+// Chỉ giữ ảnh gốc và một bậc thu nhỏ, mỗi bậc chỉ lem tối đa một, hai điểm ảnh.
+const LOD_DA=new Set(['camille']);
+function motBac(t){const im=t&&t.image;if(!im||t.mipmaps.length)return;const c=document.createElement('canvas');c.width=im.width>>1;c.height=im.height>>1;const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,c.width,c.height);t.mipmaps=[im,c];t.generateMipmaps=false;t.needsUpdate=true}
 async function buildChar(key){
  const g=await loader.loadAsync(CH[key].file),model=g.scene,wrap=new THREE.Group();wrap.add(model);
  const B={},nm=new Map();
@@ -1730,7 +1734,7 @@ async function buildChar(key){
  const meshes=[],outlines=[];
  model.traverse(o=>{if(o.isSkinnedMesh){meshes.push(o)}});
  for(const o of meshes){miengVeDau(o,key);vaThan(o.geometry);o.castShadow=true;o.frustumCulled=false;const m0=o.material;o.userData.pbr=m0;
-  o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
+  if(LOD_DA.has(key)&&m0.name==='than')motBac(m0.map);o.userData.toon=new THREE.MeshToonMaterial({map:m0.map,normalMap:m0.normalMap,gradientMap:grad});
   const ol=new THREE.SkinnedMesh(luoiVien(o.geometry),o.geometry.attributes._vien?outlineDau:outlineMat);ol.position.copy(o.position);ol.quaternion.copy(o.quaternion);ol.scale.copy(o.scale);ol.frustumCulled=false;
   o.parent.add(ol);ol.bind(o.skeleton,o.bindMatrix);outlines.push(ol)}
  // paddle in the right hand, held like a handshake (eastern grip): the handle crosses the palm diagonally from the heel of the hand
