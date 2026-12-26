@@ -2,6 +2,7 @@
 // Lynh đeo băng trán nằm trong tóc, Hân thắt nơ ở hai bím, Camille thắt nơ trên cổ; bốn người còn lại đội mũ dựng riêng theo đầu. Tóc nằm dưới mũ được ép vào trong, bím và đuôi tóc giữ nguyên. Tháo mũ là trả lại đúng lưới và ảnh gốc.
 import * as T from 'three';
 import { MU, maMu, nhuomVai, hinhMu, bangCua } from './portrait-mu.mjs';
+import { bangDau } from './bang-3d.mjs';
 
 const V = T.Vector3, TAU = Math.PI * 2;
 // Số đo theo phần chiều cao nhân vật. cz: tâm vòm theo chiều trước sau; rx, rz: bán kính; truoc, sau: cao vành ở trán và gáy; dinh: đỉnh; luoi: dài lưỡi trai; vuong: độ vuông của vòm.
@@ -17,18 +18,6 @@ const SAN = {
   moon: { vai: (c, y, z) => y > (z < .06 ? .872 : .900) && Math.min(...c) > 140 && Math.max(...c) - Math.min(...c) < 46, chuan: 235, cz: .016, hinh: [.9385, .0118, .0435, .125], luoi: [.082, .943], vien: [.012, 62] },
   lan: { vai: (c, y, z) => y > (z > .03 ? .914 : .895) && Math.min(...c) > 128 && Math.max(...c) - Math.min(...c) < 46, chuan: 235, cz: -.004, hinh: [-.0175, .0105, .0300, .2], luoi: [.082, .945], vien: [.012, 62] },
   minh: { vai: (c, y, z) => y > .902 + (z + .07) * .23 && Math.max(...c) < 105 && Math.max(...c) - Math.min(...c) < 30, chuan: 62, cz: -.012, hinh: [.9645, .0112, .0385, .075], luoi: [.062, .952], vien: [.012, 70] },
-};
-// Băng đầu dệt hoa văn, quấn ngoài tóc. Bảy người có hình tranh vẽ sẵn đeo băng thật; Lynh và Camille dùng bangTran, noCo như mũ khác.
-// rt, rs, rx: bán kính ở trán, gáy, bên; yt, ys: cao giữa băng ở trán và gáy; cao: nửa bề rộng băng; vai: tấm vải cuộn quanh đầu; luoi: có lưỡi trai sẵn phải ép vào trong; toc: phần đai mũ nửa đầu nằm ngoài băng tô thành tóc.
-const VAI_BANG = { nui: 'items/mu/vai-nui.webp' };
-const BANG = {
-  moon: { cz: .016, rt: .084, rs: .0875, rx: .0710, yt: .933, ys: .900, cao: .0180, luoi: 1, toc: [96, 62, 46] },
-  lan: { cz: -.004, rt: .0775, rs: .0835, rx: .0760, yt: .944, ys: .908, cao: .0180, luoi: 1, toc: [44, 44, 46] },
-  lyn: { cz: -.010, rt: .1115, rs: .079, rx: .081, yt: .960, ys: .908, cao: .0185 },
-  truu: { cz: -.036, rt: .0580, rs: .0650, rx: .0600, yt: .944, ys: .916, cao: .0135 },
-  kens: { cz: .003, rt: .080, rs: .078, rx: .0735, yt: .934, ys: .907, cao: .0160 },
-  minh: { cz: -.012, rt: .0620, rs: .0605, rx: .0580, yt: .945, ys: .914, cao: .0150, luoi: 1 },
-  su: { cz: .010, rt: .104, rs: .106, rx: .098, yt: .946, ys: .910, cao: .0215 },
 };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), dam = (h, k) => '#' + rgb(h).map(v => Math.round(v * k).toString(16).padStart(2, '0')).join('');
 const taiHinh = id => { const im = new Image(); im.src = new URL('./' + hinhMu(id), import.meta.url).href; return im.decode().then(() => im); };
@@ -151,7 +140,7 @@ function bangTran(c, id, { H, grad, nghi }) {
   { const x = map.image.getContext('2d'), W = 1024, C = 64, u = a => (a / GOC + 1) / 2 * W; for (const s of [-1, 1]) { const X = a => u(s * a), g = x.createLinearGradient(X(1.18), 0, X(CAT), 0); g.addColorStop(0, 'rgba(12,8,12,0)'); g.addColorStop(1, 'rgba(12,8,12,.62)'); x.fillStyle = g; x.fillRect(Math.min(X(1.18), X(CAT)), 0, Math.abs(X(CAT) - X(1.18)), C);
     x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fillRect(Math.min(X(CAT), X(GOC)), 0, Math.abs(X(GOC) - X(CAT)), C); for (const [y, n, a] of [[-6, 24, 1.42], [12, 18, 1.30], [27, 20, 1.44], [41, 18, 1.34], [54, 22, 1.46]]) { x.beginPath(); x.moveTo(X(CAT) + s, y); x.quadraticCurveTo(X((a + CAT) / 2), y + n * .28, X(a), y + n * .5); x.quadraticCurveTo(X((a + CAT) / 2), y + n * .72, X(CAT) + s, y + n); x.fill(); } x.globalCompositeOperation = 'source-over'; } map.needsUpdate = true; }
   const dai = (day, rong, toi = GOC) => luoi(56, 2, (i, j) => { const a = (i * 2 - 1) * toi, f = Math.max(0, Math.cos(a)), s = Math.abs(Math.sin(a)), vao = Math.max(0, Math.abs(a) - 1.62) / (GOC - 1.62), r = .0700 + .0095 * f ** 2 + .0012 * s ** 4 - .022 * vao - day, x = Math.sin(a) * r, z = .008 + Math.cos(a) * r; return [x * H, (.917 + .016 * Math.cos(a) + (j * 2 - 1) * rong) * H, z * H, i, j]; });
-  k.them(dai(0, .0095), k.vai({ map, alphaTest: .5 })); k.them(dai(.0012, .0112, 1.30), k.toi(T.DoubleSide), false); return k.thao;
+  k.them(dai(0, .0095), k.vai({ map, alphaTest: .5, ...(MU[id].bang ? { color: 0x9fa2ab, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .42 } : {}) })); // vải của bộ có băng riêng: cùng độ sáng với bang-3d.mjs k.them(dai(.0012, .0112, 1.30), k.toi(T.DoubleSide), false); return k.thao;
 }
 // Hân: nơ thắt ở gốc hai bím. Lấy đúng nơ trên tranh (full/mu/lyn-no.webp: ô trái, ô phải), nhuộm theo món, in lên một mặt vải hơi cong.
 // Mặt vải luôn xoay quanh trục đứng của đầu về phía máy quay và nằm phía trước bím, nên nhìn từ trước, từ sau hay từ bên đều ra đúng nơ như tranh.
@@ -216,30 +205,10 @@ function noCo(c, id, { grad, nghi }) {
   if (co.length) phu(co, g.attributes.uv, { color: m.vai }, ' vec2 b=vec2(vNghi.x,vNghi.z+.0146); float r=length(b), k=b.y/max(r,.001), g=.0105*k+.0034*(2.*k*k-1.), d=min(vNghi.y-(.8313-g),(.8420-g)-vNghi.y); if(d<0.||r>.040)discard; diffuseColor.rgb=mix(mauVien,diffuseColor.rgb,smoothstep(.0014,.0018,d))*mix(.72,1.,smoothstep(.1,.7,sang));');
   return () => { ra.forEach(l => { l.parent?.remove(l); l.geometry.dispose(); l.material.dispose(); }); map.dispose(); };
 }
-// Bán kính băng theo góc (0 là giữa trán) và độ cao giữa băng ở góc đó, theo phần chiều cao người.
-const vongBang = B => ({ r: a => { const c = Math.cos(a), s = Math.sin(a), z = c > 0 ? B.rt : B.rs; return (Math.abs(s / B.rx) ** 2.25 + Math.abs(c / z) ** 2.25) ** (-1 / 2.25); }, y: a => B.ys + (B.yt - B.ys) * (1 + Math.cos(a)) / 2 });
-function bangDau(c, B, id, { H, grad, nghi }) {
-  const L = vongBang(B), S = SAN[c.key] ? { ...SAN[c.key], tron: 1, vai: (m, y, z, x) => SAN[c.key].vai(m, y, z) || (B.toc && Math.min(...m) > 105 && Math.max(...m) - Math.min(...m) < 50 && y > .862 && z > B.cz && Math.hypot(x, z - B.cz) > L.r(Math.atan2(x, z - B.cz)) * 1.06), toc: B.toc && ((px, py, pz) => { const a = Math.atan2(px, pz - B.cz); return Math.abs(py - L.y(a)) > B.cao * .9 && B.toc; }) } : null, san = S && toSan(c, S, id, { H, nghi, grad }), k = khungPhu(c, nghi, grad), cv = document.createElement('canvas'), x = cv.getContext('2d'), m = MU[id], map = new T.CanvasTexture(cv);
-  cv.width = 2048; cv.height = 170; x.fillStyle = m.vai; x.fillRect(0, 0, 2048, 170); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; map.wrapS = T.RepeatWrapping; k.map.push(map);
-  const im = new Image(); im.src = new URL('./' + VAI_BANG[bangCua(id, c.key)], import.meta.url).href; im.decode().then(() => { x.drawImage(im, 0, 0, 2048, 170); map.needsUpdate = true; }).catch(() => { /* giữ vải trơn */ });
-  // v chạy từ mép trên vòng ra mặt ngoài xuống mép dưới; mép bẻ vào trong nên nhìn nghiêng vẫn thấy bề dày
-  const vong = (no, cao) => khep(luoi(72, 12, (i, j) => { const a = (i - .5) * TAU, t = 1 - j * 2, r = L.r(a) * (1 - .04 * t) + no - .0105 * Math.abs(t) ** 7; return [Math.sin(a) * r * H, (L.y(a) + t * cao) * H, (B.cz + Math.cos(a) * r) * H, i + .055, .96 - j * .92]; }), 72);
-  k.them(vong(0, B.cao), k.vai({ map })); k.them(vong(.0024, B.cao + .0026), k.toi(T.BackSide), false);
-  // tóc trong khoảng băng ép vào trong; lưỡi trai của mũ sẵn có thu gọn sau băng
-  const { sk, p } = nghi.dau, g0 = sk.geometry, g = g0.clone(), P = g.attributes.position, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, bi = sk.skeleton.bones.indexOf(c.B.Head), v = new V();
-  for (let i = 0; i < P.count; i++) {
-    const px = p[i * 3] / H, y = p[i * 3 + 1] / H, pz = p[i * 3 + 2] / H - B.cz, a = Math.atan2(px, pz), R = L.r(a), r = Math.hypot(px, pz), yb = L.y(a), t = (y - yb) / B.cao;
-    const vai = S?.laVai(i), chia = B.luoi && Math.abs(a) < 1.4 && y > .866 && y < B.yt + .03 && r > R * (vai ? 1.02 : 1.12); // lưỡi trai
-    if (!chia && (r <= R * .95 || t < -1.05 || t > (vai && B.toc ? 2.6 : 1.05) || r > R * 1.32)) continue;
-    const f = Math.min(1, .94 * R / r), y2 = chia ? yb + Math.max(-.8, Math.min(.8, t)) * B.cao : y; v.set(px * f * H, y2 * H, (B.cz + pz * f) * H).applyMatrix4(nghi.veDau); P.setXYZ(i, v.x, v.y, v.z); SI.setXYZW(i, bi, 0, 0, 0); SW.setXYZW(i, 1, 0, 0, 0);
-  }
-  const net = c.outlines[c.meshes.indexOf(sk)], v0 = net?.geometry; sk.geometry = g; if (net) net.geometry = c.luoiVien?.(g) ?? g;
-  return () => { sk.geometry = g0; if (net) net.geometry = v0; g.dispose(); k.thao(); san?.(); };
-}
 /** Đội mũ. nghi: số đo tư thế gốc (restCloud trong cosmetics-3d.mjs). Trả về hàm tháo mũ. */
 export function doiMu(c, id, o) {
   id = maMu(id, c.key);
   if (!Object.hasOwn(MU, id) || !o.nghi.dau) return null;
-  if (bangCua(id, c.key)) return bangDau(c, BANG[c.key], id, o);
+  if (bangCua(id, c.key)) return bangDau(c, id, o, { SAN, toSan, khungPhu, luoi, khep, khuon });
   return SAN[c.key] ? toSan(c, SAN[c.key], id, o) : c.key === 'ian' ? bangTran(c, id, o) : c.key === 'lyn' ? noBim(c, id, o) : c.key === 'camille' ? noCo(c, id, o) : KIEU[c.key] ? doiRieng(c, KIEU[c.key], id, o) : null;
 }

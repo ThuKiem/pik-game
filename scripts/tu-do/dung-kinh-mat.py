@@ -15,11 +15,11 @@ AI = sys.argv[1:] or ['moon', 'truu', 'lyn', 'su', 'ian', 'kens', 'minh', 'mrpic
 # bề ngang so với khoảng cách hai mắt, độ dẹt, chỗ ngang tầm mắt và chỗ nối càng (tỷ lệ từ đỉnh xuống), màu càng (mặt ngoài, cạnh)
 KINH = {'kinh-basic': (2.12, 1, .5, .18, (52, 53, 74), (30, 30, 44)), 'kinh-song': (2.12, 1, .5, .42, (92, 190, 208), (24, 84, 116)), 'kinh-sao': (2.2, .95, .54, .42, (46, 52, 92), (206, 150, 44)),
         'kinh-set': (2.14, 1, .44, .25, (58, 50, 78), (120, 54, 190)), 'kinh-lua': (2.2, 1, .62, .47, (226, 82, 28), (112, 28, 18)),
-        'mu-hoang-hon': (2.12, 1, .5, .30, (236, 226, 208), (176, 160, 138)), 'kinh-vo-dich': (2.14, 1, .5, .30, (44, 56, 84), (26, 32, 50)), 'kinh-suong-nui': (2.14, 1, .5, .30, (62, 86, 110), (34, 48, 66))}  # hai món World Tour. Bật bộ dự phòng thì thêm 'kinh-muc': (2.14, 1, .5, .30, (240, 236, 226), (92, 90, 88))
+        'mu-hoang-hon': (2.12, 1, .5, .30, (236, 226, 208), (176, 160, 138)), 'kinh-vo-dich': (2.14, 1, .5, .30, (44, 56, 84), (26, 32, 50)), 'kinh-suong-nui': (1.92, 1, .5, .30, (62, 86, 110), (34, 48, 66))}  # hai món World Tour. Bật bộ dự phòng thì thêm 'kinh-muc': (2.14, 1, .5, .30, (240, 236, 226), (92, 90, 88))
 # chỉnh riêng từng người: ha hạ kính (tính theo khoảng cách hai mắt), nho thu bề ngang, ra đẩy kính ra trước
 RIENG = {}
 CT = {5120: np.int8, 5121: np.uint8, 5123: np.uint16, 5126: np.float32}
-O, DAY, KHE = 384, .0045, .0025  # cỡ một ô ảnh, bề dày gọng, khe hở với mặt
+O, DAY, KHE = 512, .0045, .0025  # cỡ một ô ảnh, bề dày gọng, khe hở với mặt
 
 
 def tep(ai, dau=''):
@@ -128,16 +128,19 @@ def dung(ai):
         for a_, b_ in mep:
             q = np.stack([truoc[a_], truoc[b_], sau[a_], sau[b_]]); nw = np.cross(q[1] - q[0], q[2] - q[0]); nw = -nw / (np.linalg.norm(nw) + 1e-12); f = np.array([[0, 2, 1], [1, 2, 3]]); nw = nw if np.dot(np.cross(q[2] - q[0], q[1] - q[0]), nw) > 0 else -nw
             VV.append(q); NN.append(np.tile(nw * .6 + [0, .1, .4], (4, 1))); UU.append(np.tile(c_uv('canh'), (4, 1))); FF.append(f + dau_); dau_ += 4
-        # càng: từ bản lề chạy thẳng ra tai, ôm ngoài da, đuôi cụp xuống sau tai
+        # càng: từ bản lề chạy thẳng ra tai, ôm ngoài da, hết ở gốc tai
+        cu = []
         for sx in (-1, 1):
-            yb = dinh_ - noi * cao; g = np.abs(V2[:, 1] - yb) < .004; xb = GX + sx * (np.abs(V2[g, 0] - GX).max() - .003); bl = np.array([xb, yb, Zf(np.array(xb), np.array(yb)) - DAY * .6]); t = np.linspace(0, 1, 9)
+            yb = dinh_ - noi * cao; g = np.abs(V2[:, 1] - yb) < .004; xb = GX + sx * (np.abs(V2[g, 0] - GX).max() - .003); bl = np.array([xb, yb, Zf(np.array(xb), np.array(yb)) - DAY * .6]); t = np.linspace(0, 1, 60)
+            # càng dừng ở gốc tai rồi khuất sau vành tai: chỗ bề ngang của da phình ra đột ngột là vành tai
+            w_ = ma(yb + (TAI_Y - yb) * np.clip(t / .8, 0, 1), bl[2] + (TAI_Z - bl[2]) * t)[sx]; nhay = [i for i in range(27, 60) if w_[i] - w_[i - 3] > .0035]; het_ = t[nhay[0]] + .02 if nhay else .82; t = np.linspace(0, min(het_, .86), 9); cu.append(round(float(t[-1]), 2))
             zc = bl[2] + (TAI_Z - bl[2]) * t; yc = yb + (TAI_Y - yb) * np.clip(t / .8, 0, 1) - .012 * np.clip((t - .8) / .2, 0, 1); rc = np.maximum(ma(yc, zc)[sx] + .003, 0); rc = np.maximum(rc, np.interp(t, [0, 1], [abs(xb - GX), TAI_X])); rc[0] = abs(xb - GX)
             tam_c = np.stack([GX + sx * rc, yc, zc], 1); hd = np.array([0, .0021, 0]); nd = np.array([.0011, 0, 0]); R = np.stack([tam_c + hd + nd, tam_c - hd + nd, tam_c - hd - nd, tam_c + hd - nd])
             for a_ in range(4):
                 p, q = R[a_], R[(a_ + 1) % 4]; ho_ = ((p + q) / 2 - tam_c); hg = ho_.mean(0); ngoai_ = a_ % 2 == 0 and hg[0] * sx > 0
                 v = np.concatenate([p, q]); nv = np.concatenate([ho_, ho_]); nv /= np.linalg.norm(nv, axis=1, keepdims=True) + 1e-12; f = np.array([[x, x + 9, x + 1] for x in range(8)] + [[x + 1, x + 9, x + 10] for x in range(8)]); s = np.einsum('ij,ij->i', np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), nv[f].mean(1)); f[s < 0] = f[s < 0][:, ::-1]
                 VV.append(v); NN.append(nv * .5 + [0, .12, .1]); UU.append(np.tile(c_uv('ngoai' if ngoai_ else 'canh'), (18, 1))); FF.append(f + dau_); dau_ += 18
-        V, N, T, Fa = np.concatenate(VV), np.concatenate(NN), np.concatenate(UU), np.concatenate(FF); N /= np.linalg.norm(N, axis=1, keepdims=True); print(len(Fa)); hinh.append((ten, V, N, T, Fa))
+        V, N, T, Fa = np.concatenate(VV), np.concatenate(NN), np.concatenate(UU), np.concatenate(FF); N /= np.linalg.norm(N, axis=1, keepdims=True); print(len(Fa), 'càng tới', cu); hinh.append((ten, V, N, T, Fa))
 
     tam = Image.fromarray(np.clip(BU(tam), 0, 255).astype(np.uint8)); f = io.BytesIO(); tam.save(f, 'WEBP', quality=88, method=6); blob = b''; bv, ac = [], []
     def cho(d, target=None):
