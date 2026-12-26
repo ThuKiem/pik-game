@@ -34,16 +34,18 @@ NGUOI = {
  'marcus': dict(mat=(302, 109.6, 350, 109.6), tay=[(489, 560, 49, 50, 3)], chan=[(251, 998), (440, 998)]),
  'luiza': dict(mat=(304.4, 141.7, 361.2, 140.7), tay=[(479, 575, 41, 46, -3)], chan=[(288, 1057), (458, 1062)]),
 }
-BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-suong-nui': (64, 40), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
+BANG = {'bang-basic': (46, 20), 'bang-song': (47, 24), 'bang-sao': (3, 3), 'bang-set': (46, 24), 'bang-lua': (42, 16), 'bang-tay': (33, 14), 'bang-tran': (4, 8), 'bang-co-tay-la-sau': (58, 38), 'bang-tran-sao-vang': (58, 38), 'khan-ngoc-bich': (64, 38), 'bang-tho-ngoc': (58, 38), 'bang-suong-nui': (64, 40), 'bang-canh-mai': (72, 60), 'bang-vo-dich': (62, 40), 'bang-muc': (62, 40)}
 # phần thêm phía trên mép vớ sẵn có, đậm nét viền
-VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12, 'vo-tuan-loc': 78, 'mu-song-bien': 70, 'vo-hoa-cuc': 74, 'vo-phu-thuy': 74, 'vo-vo-dich': 74, 'vo-muc': 74, 'vo-suong-nui': 74}
-KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5), 'mu-hoang-hon': (.5, 1.98, .5), 'kinh-vo-dich': (.5, 2.0, .5), 'kinh-muc': (.5, 2.0, .5), 'kinh-suong-nui': (.5, 2.0, .5)}
+VO = {'vo-basic': 6, 'vo-song': 6, 'vo-sao': 34, 'vo-set': 92, 'vo-lua': 12, 'vo-tuan-loc': 78, 'mu-song-bien': 70, 'vo-hoa-cuc': 74, 'vo-phu-thuy': 74, 'vo-vo-dich': 74, 'vo-muc': 74, 'vo-suong-nui': 74, 'vo-canh-mai': 20}
+KINH = {'kinh-basic': (.49, 1.95, .5), 'kinh-song': (.5, 1.98, .5), 'kinh-sao': (.55, 2.08, .5), 'kinh-set': (.43, 1.96, .5), 'kinh-lua': (.63, 2.02, .5), 'mu-hoang-hon': (.5, 1.98, .5), 'kinh-vo-dich': (.5, 2.0, .5), 'kinh-muc': (.5, 2.0, .5), 'kinh-suong-nui': (.5, 2.0, .5), 'kinh-canh-mai': (.46, 2.16, .5)}
 # Kính gài trên mũ của Lan, đo trên mau/deo/lan/mu-khong-kinh.png: tên, tâm, bề rộng, độ dẹt vì kính ngả ra sau, màu càng (nét, thân, vệt sáng)
+VE_RIENG = ('mrpick', 'camille', 'serene', 'ren', 'marcus', 'luiza')  # Camille vẫn dựng sẵn vì băng tay của cô dùng cách chung
 KINH_MU = {'kinh-basic': ('Kính', (628, 218), 500, .92, ((24, 24, 38), (52, 53, 74), (104, 106, 134))), 'kinh-song': ('Sóng', (628, 222), 490, .86, ((22, 62, 92), (92, 190, 208), (196, 244, 246))),
         'kinh-sao': ('Sao', (628, 214), 512, .84, ((22, 24, 48), (46, 52, 92), (246, 196, 70))), 'kinh-set': ('Sét', (628, 224), 500, .84, ((20, 18, 30), (46, 42, 58), (176, 84, 240))),
         'kinh-lua': ('Lửa', (628, 206), 520, .88, ((84, 22, 18), (226, 82, 28), (255, 190, 60))),
         'mu-hoang-hon': ('Hoàng hôn', (628, 218), 500, .94, ((92, 78, 64), (236, 226, 208), (252, 248, 240))), 'kinh-vo-dich': ('Bến Thành', (628, 220), 506, .92, ((20, 24, 40), (44, 56, 84), (232, 226, 210))),
         'kinh-muc': ('Bến Thành mực', (628, 220), 506, .92, ((40, 38, 38), (240, 236, 226), (255, 255, 252))),
+        'kinh-canh-mai': ('Cánh Mai', (628, 214), 540, .96, ((104, 44, 26), (205, 100, 62), (250, 226, 180))),
         'kinh-suong-nui': ('Sương Núi', (628, 220), 506, .92, ((30, 42, 58), (62, 86, 110), (178, 198, 212)))}
 # tâm và bán kính quả bóng trong site/items/o, góc xoay để vệt sáng hướng lên
 BONG = {'bong-sang': ((113, 121), 67.9, 0), 'vet-sao-bang': ((79.5, 190.5), 63, -52), 'vet-lua': ((83.6, 186.3), 64.8, -48), 'vet-phao-hoa': ((63.2, 196.6), 61.9, -56), 'vet-hoa-giay': ((42.3, 226.4), 47.8, -50), 'vet-bang-tuyet': ((62.7, 206.4), 63.5, -48), 'vet-hoa-dao': ((62.8, 206.4), 63.5, -48), 'bong-dua-hau': ((127.5, 127), 127.5, 0), 'bong-vo-dich': ((129.5, 130), 129, 0), 'bong-muc': ((130, 129.5), 129, 0)}
@@ -82,7 +84,7 @@ def manh(im, x0, y0):
 
 
 def mang_vo(T, ten):
-    them = VO[ten]; tex = thu(doc(MAU / f'{ten}.png'), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
+    them = VO[ten]; tex = thu(doc(MAU / f"{ten}{'-nu' if ten == 'vo-canh-mai' and T.k in ('camille', 'serene', 'luiza') else ''}.png"), 200); day_ = np.where((tex[:, 24:-24, 3] > 250).all(1))[0].max(); tex = tex[:day_ - 9]; th, tw = tex.shape[:2]; y0, y1 = chan(min(c[1] for c in NGUOI[T.k]['chan']) - them - 16), T.H
     W, H = T.W * S, (y1 - y0) * S; ra = np.zeros((H, W, 4), np.float32); xoa = np.zeros((H, W), np.float32)
     ong = NGUOI[T.k].get('ong'); truoc = None
     if ong: Yt = (np.arange(H) + .5) / S + y0; q = np.array(ong[1][1]).T; Xt = (np.arange(W)[None] + .5) / S; truoc = np.clip((Xt - np.interp(Yt, q[0], q[1])[:, None]) * 1.6 + .5, 0, 1) * np.clip((np.interp(Yt, q[0], q[2])[:, None] - Xt) * 1.6 + .5, 0, 1)
@@ -210,7 +212,8 @@ def kinh_tren_mu(T, ten):
     # vải mũ lộ ra quanh kính: để nhuộm theo món Mũ đang đội (portrait-mu.mjs)
     lo, hi = moi.min(-1), moi.max(-1); v = ((lo > 122) & (hi - lo < 62)).astype(np.uint8); v = cv2.morphologyEx(v, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); v = cv2.morphologyEx(v, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
     n_, nh_, tk_, _ = cv2.connectedComponentsWithStats(v); v = np.isin(nh_, [i for i in range(1, n_) if tk_[i, 4] > 1500]).astype(np.float32); v = cv2.GaussianBlur(v, (0, 0), 1.6) * (1 - lop[..., 3]) * (am > .01)
-    return manh(thu4(ra), x0, y0), manh(thu4(np.dstack([xoa * 0] * 3 + [xoa])), x0, y0), manh(thu4(np.dstack([v * 0] * 3 + [v])), x0, y0)
+    rieng = np.dstack([lop[..., :3] + np.float32([48, 26, 20]) * (b * (1 - lop[..., 3]))[..., None], np.maximum(lop[..., 3], b * (1 - lop[..., 3]) + lop[..., 3])])  # chỉ cặp kính và bóng của nó: đặt lên chiếc mũ vẽ riêng (portrait-ve.mjs)
+    return manh(thu4(ra), x0, y0), manh(thu4(np.dstack([xoa * 0] * 3 + [xoa])), x0, y0), manh(thu4(np.dstack([v * 0] * 3 + [v])), x0, y0), manh(thu4(rieng), x0, y0)
 
 
 def cam_bong(T, ten, tam, r, xoay):
@@ -231,9 +234,11 @@ def dung(chon):
     vi_tri = {k: json.loads(v) for k, v in re.findall(r'^ (\w+): (\{.*\}),?$', cu, re.M)}
     for k in chon or NGUOI:
         Z = TI.get(k, 1); ra_ = thu_muc(k) / 'deo'; ra_.mkdir(exist_ok=True); T = Tranh(k); L = []
-        for t in VO: L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
-        for t in BANG: L += [(t, *m) for m in deo_tay(T, t)]
-        for t in KINH: L += [(n, *m) for n, m in zip((t, 'xoa-' + t, 'vai-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
+        # Bộ Cánh Mai có tranh vẽ riêng cho từng người (tach-mon-mai.py): ở đây chỉ dựng cho nhân vật ẩn, và kính gài mũ của Lan khi Lan đội mũ khác bộ.
+        mai = lambda ds, co: [t for t in ds if not t.endswith('canh-mai') or k in co]
+        for t in mai(VO, VE_RIENG): L += [(n, *m) for n, m in zip((t, 'xoa-' + t), mang_vo(T, t))]
+        for t in mai(BANG, VE_RIENG): L += [(t, *m) for m in deo_tay(T, t)]
+        for t in mai(KINH, VE_RIENG + ('lan',)): L += [(n, *m) for n, m in zip((t, 'xoa-' + t, 'vai-' + t, 'rieng-' + t), kinh_tren_mu(T, t))] if k == 'lan' else [(t, *deo_kinh(T, t))]
         if k == 'mrpick': L += [(t, *cam_bong(T, t, *v)) for t, v in BONG.items()]
         # xếp mảnh vào một tấm
         L.sort(key=lambda m: -m[1].height); W = 640; x = y = cao = 0; dat = []

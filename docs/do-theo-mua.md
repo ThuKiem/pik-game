@@ -25,7 +25,9 @@ Bán luôn như đợt 1, mỗi mùa chỉ hiện trên Cửa hàng từ ngày m
 | Mùa Đông | | Vợt Sương Núi | Vợt | Khoảng Chuẩn +1%, Tầm với +1% |
 | Mùa Đông | | Vệt Băng Tuyết | Vệt bóng, tặng | Khoảng Chuẩn +1% |
 | Tết | 23/1/2027 | Bộ Cánh Mai | Trang phục | không |
-| Tết | | Vợt Lì Xì | Vợt | Lực +1%, Phản xạ vô lê +1% |
+| Tết | | Vợt Cánh Mai (mã `vot-li-xi`) | Vợt | Lực +1%, Phản xạ vô lê +1% |
+| Tết | | Giày Cánh Mai | Giày | Lực +1%, Khoảng Chuẩn +1% |
+| Tết | | Băng tay, Vớ, Kính Cánh Mai | Phụ kiện | +1% mỗi món |
 | Tết | | Vệt Hoa Đào | Vệt bóng, tặng | Khoảng Chuẩn +1% |
 
 Phong cách do Trung chốt 24–25/12/2026: phá cách nhưng hài hòa. Mỗi bộ chỉ hai hoặc ba màu trầm cùng tông, một họa tiết lớn đặt lệch, nhiều khoảng trống, vải lì. Không sọc, không kim tuyến, không nhân vật hoạt hình.

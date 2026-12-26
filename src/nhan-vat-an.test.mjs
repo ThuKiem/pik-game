@@ -113,7 +113,8 @@ test('AN-12 chữ trên màn giới thiệu', () => {
 });
 test('AN-20 Camille có đủ hình mặc từng món, chọn được từ 26/12/2026; Mr.Pick cất ở an/ vẫn đủ hình', () => {
   const co = f => assert.ok(fs.existsSync('site/' + f), f), bo = fs.readdirSync('site/full/bo').filter(f => f.startsWith('moon-')).map(f => f.slice(5));
-  assert.ok(coTrongDs('camille')); assert.ok(bo.length >= 28); for (const b of bo) { co('full/bo/camille-' + b); co('an/full/bo/mrpick-' + b); }
+  assert.ok(coTrongDs('camille')); assert.ok(bo.length >= 27); // Bộ Cánh Mai của tám người đã chuyển sang full/ve (portrait-ve.mjs)
+  for (const b of bo) { co('full/bo/camille-' + b); co('an/full/bo/mrpick-' + b); }
   for (const f of ['full/camille-g.png', 'full/mu/camille.webp', 'full/mu/camille-m.png', 'full/deo/camille.webp', 'san/wt-thang-camille.webp', 'kinh-camille.glb', 'neon/camille.mask.png', 'items/o/bo-basic-camille.webp', 'items/o/mu-basic-camille.webp', 'an/kinh-mrpick.glb', 'an/san/wt-thang-mrpick.png', 'an/full/deo/mrpick.webp']) co(f);
   const chung = Object.keys(deo.moon).filter(k => !k.startsWith('xoa-')); assert.ok(chung.length > 25); for (const k of chung) assert.ok(deo.camille[k]?.length, k);
   assert.equal(thuMuc('camille'), 'full/'); assert.equal(thuMuc('mrpick'), 'an/full/'); for (const id of Object.keys(MU)) anhMu(id, 'mrpick').forEach(co); assert.equal(thuMuc('moon'), 'full/'); assert.ok(HINH.camille); for (const id of Object.keys(MU)) anhMu(id, 'camille').forEach(co);

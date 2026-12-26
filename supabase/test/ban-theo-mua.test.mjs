@@ -12,7 +12,7 @@ import { gearCatalog } from '../../site/gia-trang-bi.mjs';
 import { seasons, seasonCatalog, seasonGifts } from '../../site/do-mua.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const MOI = ['supabase/migrations/20261224210000_ban_theo_mua.sql', 'supabase/migrations/20261225090000_dong_va_tet.sql', 'supabase/migrations/20261225120000_bon_mua_2027.sql', 'supabase/migrations/20261226080000_bo_suong_nui_du_mon.sql', 'supabase/migrations/20261226220000_mo_ban_som_mua_dong.sql'];
+const MOI = ['supabase/migrations/20261224210000_ban_theo_mua.sql', 'supabase/migrations/20261225090000_dong_va_tet.sql', 'supabase/migrations/20261225120000_bon_mua_2027.sql', 'supabase/migrations/20261226080000_bo_suong_nui_du_mon.sql', 'supabase/migrations/20261226210000_bo_canh_mai_du_mon.sql', 'supabase/migrations/20261226220000_mo_ban_som_mua_dong.sql'];
 const FILES = ['supabase/test/gia-supabase.sql', 'supabase/tai-khoan.sql',
   ...'20261215100000_vi_sao_may_chu 20261215120000_xep_hang_mmr 20261215140000_ve_vao_tran 20261216100000_mua_xep_hang_sao 20261217100000_cua_hang 20261224080000_bo_phu_kien 20261224110000_bo_song 20261224150000_gia_trang_bi'
     .split(' ').map(f => `supabase/migrations/${f}.sql`), ...MOI];
