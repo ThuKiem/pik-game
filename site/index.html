@@ -14,6 +14,11 @@ if(new URLSearchParams(location.search).get('do')==='1'){
  };
 }
 </script>
+<script>/* Máy quá cũ (iOS dưới 16.4, Chromium hay Android WebView dưới 89) không nạp được sân 3D: nói rõ cách sửa thay vì đứng ở "Đang tải…" (D3) */
+(function(){var H=window.HTMLScriptElement,U=navigator.userAgent,m=/Chrom(?:e|ium)\/(\d+)/.exec(U);if(H&&H.supports?H.supports('importmap'):m&&+m[1]>=89)return;
+window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('load');if(e)e.textContent=/iPhone|iPad|iPod/.test(U)?'PIK! cần iOS 16.4 trở lên. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại game.':window.PIK_APP?'Máy cần cập nhật để chơi PIK!. Mở CH Play, tìm "Android System WebView", bấm Cập nhật rồi mở lại game.':'Trình duyệt này quá cũ để chơi PIK!. Cập nhật trình duyệt hoặc mở bằng Chrome bản mới.'})})()</script>
+<!-- importmap phải đứng trước mọi modulepreload: Chrome dưới 133 và Safari dưới 18.4 bỏ qua importmap đến sau, game đứng ở màn tải -->
+<script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="lib/three/0.170.0/build/three.module.min.js">
 <link rel="modulepreload" href="shared/pik-shared.js">
 <link rel="modulepreload" href="nhan-vat.mjs">
@@ -531,10 +536,6 @@ body.s5 .s5b.slice{--x:174px;--y:14px}
 <script>/* Tài khoản: link Google / thư xác nhận / đặt lại mật khẩu trả về #access_token=... hoặc #error=...; cất vào sessionStorage rồi xóa khỏi địa chỉ để game không đọc nhầm dấu # */
 (function(){var h=location.hash.slice(1),q=location.search.slice(1),x=/(^|&)(access_token|error_description|error_code)=/;var pre='',k=h.indexOf('#');if(k>=0){pre='#'+h.slice(0,k);h=h.slice(k+1)}var cb=x.test(h)?h:x.test(q)?q:'';if(!cb)return;try{sessionStorage.setItem('pik_auth_cb',cb)}catch(e){}var back=pre;try{back=sessionStorage.getItem('pik_auth_back')||pre;sessionStorage.removeItem('pik_auth_back')}catch(e){}history.replaceState(null,'',location.pathname+back)})();</script>
 <!-- ===TÀI KHOẢN ĐẦU TRANG HẾT=== -->
-<script>/* Máy quá cũ (iOS dưới 16.4, Chromium hay Android WebView dưới 89) không nạp được sân 3D: nói rõ cách sửa thay vì đứng ở "Đang tải…" (D3) */
-(function(){var H=window.HTMLScriptElement,U=navigator.userAgent,m=/Chrom(?:e|ium)\/(\d+)/.exec(U);if(H&&H.supports?H.supports('importmap'):m&&+m[1]>=89)return;
-window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){var e=document.getElementById('load');if(e)e.textContent=/iPhone|iPad|iPod/.test(U)?'PIK! cần iOS 16.4 trở lên. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm rồi mở lại game.':window.PIK_APP?'Máy cần cập nhật để chơi PIK!. Mở CH Play, tìm "Android System WebView", bấm Cập nhật rồi mở lại game.':'Trình duyệt này quá cũ để chơi PIK!. Cập nhật trình duyệt hoặc mở bằng Chrome bản mới.'})})()</script>
-<script type="importmap">{"imports":{"three":"./lib/three/0.170.0/build/three.module.min.js","three/addons/":"./lib/three/0.170.0/examples/jsm/"}}</script>
 <link rel="stylesheet" href="fitting.css">
 <link rel="stylesheet" href="./su-nghiep.css">
 <link rel="stylesheet" href="./bo-suu-tap.css">
@@ -867,7 +868,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
     <div class="group-content">
      <p><b>Camera.</b> Chạm <b>⋯</b> rồi nút máy ảnh để đổi góc. Tách hoặc chụm hai ngón trên sân để phóng to hoặc thu nhỏ. Chạm đúp nút máy ảnh để về 100%. Mỗi góc nhớ mức zoom riêng khi xoay máy.</p>
      <p><b>Nút chức năng trong trận.</b> Chạm <b>⋯</b> ở góc phải để hiện, chạm lần nữa để ẩn. Bánh răng: mở Cài đặt, trận tạm dừng (nút tạm dừng cạnh tỷ số có Chơi lại). Máy ảnh: đổi góc Sau lưng, Sát người, Toàn sân, Ngang sân (cầm ngang). <b>⇄</b>: đổi 5 nút và 3 nút. Mũi tên quay lại: chạm hai lần để thoát trận.</p>
-     <p><b>Xoay màn hình.</b> Cầm ngang hay dựng đứng điện thoại thì mọi màn tự xoay theo. Không muốn xoay thì tắt ở Cài đặt, mục Camera và hiển thị.</p>
+     <p><b>Xoay màn hình.</b> Cầm hẳn ngang hoặc dựng đứng điện thoại, giữ yên hơn một giây thì màn hình xoay theo. Trong trận, đã xoay ngang thì giữ ngang tới hết trận, muốn đổi thì tạm dừng. Muốn luôn dọc hoặc luôn ngang thì chọn ở Cài đặt, mục Camera và hiển thị. Trên iPhone, màn hình xoay theo cài đặt của máy.</p>
     </div>
    </details>
   </div>
@@ -1020,6 +1021,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
      <button id="bCamS">Góc camera: Sau lưng</button>
      <button id="bThS">Giao diện: Xanh trời</button>
      <button class="bNt" id="bNtS">Thông báo: Tinh gọn</button>
+     <div class="st-huong" id="stHuong" hidden><b id="stHuongT">Hướng màn hình</b><div class="seg3" role="radiogroup" aria-labelledby="stHuongT"><button type="button" role="radio" data-k="auto">Tự động</button><button type="button" role="radio" data-k="doc">Dọc</button><button type="button" role="radio" data-k="ngang">Ngang</button></div></div>
      <div class="tgs" id="displaySwitches"></div>
     </div>
    </details>
@@ -1039,7 +1041,7 @@ window.PIK_MAY_CU=true;document.addEventListener('DOMContentLoaded',function(){v
   <div class="st-ch">
    <button id="bCaiS" hidden>Cài ứng dụng PIK!</button>
   <button id="matchMenu" hidden>Menu trận đấu</button><div class="grid2"><button id="bHowS">Hướng dẫn</button><button class="ybtn" id="bSetOk">Xong</button></div>
-  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.336</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
+  <p class="credit" style="text-align:center;margin:2px 0 0"><!-- Trung 14/12: số phiên bản = số PR. Mỗi PR mới sửa v.xx thành số PR đó. --><b style="letter-spacing:.3px" id="appVer">PIK! v.337</b><br><span style="font-size:12px;font-weight:600">Phát triển bởi TrungDT</span><br><small style="font-size:10px;opacity:.8">Nhân vật: Tripo. Chuyển động: dữ liệu tennis Pulgarin-Giraldo J.D. và cộng sự 2017 (<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>), mocap CMU.</small><button type="button" class="link" id="bLoi" hidden>Chép nhật ký lỗi</button></p>
  </div></div></div>
 
  <!-- rule explanation after the first fault of each kind -->
@@ -2854,7 +2856,7 @@ function shotUI5(kind,rec){const pk=$('pk'),rc=$('rec'),r5=rec?REC5(rec):'';
 // ---------- screens: home, pick, setup, pause, explanation, result ----------
 const store=(()=>{try{return window.localStorage}catch(e){return null}})();
 const loiGhi=(ma,e)=>{window.PIK_LOI&&window.PIK_LOI.ghi(ma,e)}; // nhật ký lỗi trên máy (nhat-ky.js), không gửi đi đâu
-const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',sanhDo:false,phim:true,ring:true,xoay:true},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
+const prefs=Object.assign({name:'',me:'moon',ai:'truu',diff:'mid',rules:'std',assist:true,sound:true,canh:true,vib:false,skl:true,ctl:'shot',sanhDo:false,phim:true,ring:true,huong:'auto'},(()=>{try{return JSON.parse((store&&store.getItem('pik3d'))||'{}')}catch(e){return{}}})());
 const hienSanh=slot=>prefs.sanhPhuKien?.[slot]??!!prefs.sanhDo;
 function savePrefs(){try{store&&store.setItem('pik3d',JSON.stringify(prefs))}catch(e){loiGhi('ghi-pik3d',e)}}
 { // Camille thay Mr.Pick trong danh sách (Trung chốt 25/12/2026). Ai đang dùng Mr.Pick thì giữ, đồ và thành tích còn nguyên. Người khác: chỗ Mr.Pick đứng làm máy hay đồng đội thành Camille.
@@ -3026,13 +3028,13 @@ $('bQuick').onclick=()=>{autoP=false;startMatch()};
 $('bGo').onclick=()=>{savePick();autoP=false;startMatch()};
 $('bWatch').onclick=()=>{savePick();autoP=true;startMatch()};
 // switches (same values in pause and settings)
-const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['canh','Khán giả và khung cảnh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['phim','Tên phím trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)'],['ring','Vòng canh nhịp quanh bóng'],['gan','Màn ngang nhìn gần hơn (thử)'],['xoay','Tự xoay theo cách cầm máy']];
+const TOG=[['assist','Hỗ trợ chạy'],['sound','Âm thanh'],['canh','Khán giả và khung cảnh'],['vib','Rung khi đánh'],['skl','Tên kỹ năng trên nút'],['phim','Tên phím trên nút'],['autosw','Tự canh nhịp (kiểu 5 nút)'],['ring','Vòng canh nhịp quanh bóng'],['gan','Màn ngang nhìn gần hơn (thử)']];
 function skUI(){document.body.classList.toggle('nosk',prefs.skl===false);document.body.classList.toggle('an-phim',prefs.phim===false)}skUI();
 function syncToggles(){document.querySelectorAll('.tg').forEach(b=>{const k=b.dataset.k;b.setAttribute('aria-checked',k==='assist'?asOn():!!prefs[k]);
  if(k==='assist')b.firstChild.textContent='Hỗ trợ chạy (mức '+DIFF[diff].name+')';else if(k==='autosw')b.firstChild.textContent=diff==='pro'?'Tự canh nhịp (không dùng ở Pro)':'Tự canh nhịp (kiểu 5 nút)'})}
-const switchGroup={sound:'soundSwitches',canh:'soundSwitches',vib:'soundSwitches',skl:'displaySwitches',phim:'displaySwitches',ring:'displaySwitches',gan:'displaySwitches',xoay:'displaySwitches'};
-for(const[k,t]of TOG)for(const el of ['gan','xoay','phim'].includes(k)?[$('displaySwitches')]:[$('tgsP'),$(switchGroup[k]||'tgsS')]){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
- b.onclick=()=>{if(k==='assist'){prefs.asst=Object.assign({},prefs.asst,{[diff]:!asOn()})}else prefs[k]=!prefs[k];if(k==='sound'&&prefs.sound)audioOn();if(k==='xoay'&&!prefs.xoay)XOAY.bo();savePrefs();syncToggles();skUI()};el.append(b)}
+const switchGroup={sound:'soundSwitches',canh:'soundSwitches',vib:'soundSwitches',skl:'displaySwitches',phim:'displaySwitches',ring:'displaySwitches',gan:'displaySwitches'};
+for(const[k,t]of TOG)for(const el of ['gan','phim'].includes(k)?[$('displaySwitches')]:[$('tgsP'),$(switchGroup[k]||'tgsS')]){const b=document.createElement('button');b.className='tg';b.setAttribute('role','switch');b.dataset.k=k;b.innerHTML=t+'<i aria-hidden="true"></i>';
+ b.onclick=()=>{if(k==='assist'){prefs.asst=Object.assign({},prefs.asst,{[diff]:!asOn()})}else prefs[k]=!prefs[k];if(k==='sound'&&prefs.sound)audioOn();savePrefs();syncToggles();skUI()};el.append(b)}
 syncToggles();
 // lựa chọn đang dùng, ghi ngay dưới tên nhóm để khỏi mở ra xem
 function stVals(){const v=id=>($(id).textContent.split(': ')[1]||'').trim();
@@ -3107,9 +3109,16 @@ $('bHowOk').onclick=()=>{$('how').hidden=true;if($('how')._set){$('how')._set=fa
 $('bExit').onclick=()=>toHome();
 // Trung 13/12: nút thoát trận cạnh nút camera. Chạm lần đầu chỉ hỏi lại (nút đỏ, chữ "Chạm lần nữa để thoát"), chạm lần hai trong 3 giây thì về màn trước khi vào trận.
 function exitPrev(){if(typeof MPX!=='undefined'&&MPX.on){toHome();return}const c=NAV.cur,st=NAV.st.slice();toHome();if(c!=='home'){NAV.st=st;NAV.back=true;show(c)}}
-// Mọi màn tự xoay theo cách cầm máy, không có nút xoay (Trung 24/12): site/xoay-man.mjs. Vào trận, thoát trận không đụng tới hướng.
-const XOAY=window.PIK_XOAY=taoXoay({theo:()=>prefs.xoay!==false,bao:t=>{if(state!=='menu'&&$('settings').hidden)return say(t,2.5);toast8(t);document.body.lastElementChild.style.zIndex=300}}); // câu báo nổi trên cả World Tour, Cửa hàng
-document.querySelector('#displaySwitches [data-k=xoay]').hidden=!XOAY.tuXoay; // iPhone và máy tính không dùng được công tắc này
+// Hướng màn hình: tự xoay theo cách cầm máy, không có nút xoay (Trung 24/12); trong trận đã ngang thì giữ ngang tới khi tạm dừng (Trung 27/12): site/xoay-man.mjs.
+// prefs.xoay===false là người đã tắt công tắc "Tự xoay" cũ: vẫn để máy tự quyết cho tới khi họ chọn lại một trong ba mức.
+const HUONG={auto:'auto',doc:'portrait',ngang:'landscape'},tamDung=()=>!$('pause').hidden||setFromMatch&&!$('settings').hidden;
+const XOAY=window.PIK_XOAY=taoXoay({muc:()=>prefs.huong in HUONG&&prefs.huong!=='auto'?HUONG[prefs.huong]:prefs.xoay===false?'may':'auto',
+ tran:()=>state==='menu'?0:state==='over'||tamDung()?2:1,ban:()=>state==='rally'&&B.live||IN.held,
+ bao:t=>{if(state!=='menu'&&$('settings').hidden)return say(t,2.5);toast8(t);document.body.lastElementChild.style.zIndex=300}}); // câu báo nổi trên cả World Tour, Cửa hàng
+function huongUI(){for(const b of $('stHuong').querySelectorAll('button')){const on=b.dataset.k===(prefs.huong in HUONG?prefs.huong:'auto');b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}}
+$('stHuong').hidden=!XOAY.tuXoay; // iPhone trên web và máy tính không khóa được hướng
+$('stHuong').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prefs.huong=b.dataset.k;prefs.xoay=true;savePrefs();huongUI()}); // XOAY tự xem lại sau mỗi cái bấm
+$('stHuong').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const l=[...$('stHuong').querySelectorAll('button')],b=l[(l.indexOf(e.target)+d+l.length)%l.length];b.click();b.focus()});huongUI();
 $('bBackM').addEventListener('click',e=>{e.stopPropagation();if(state==='menu')return;const b=$('bBackM');
  if(!b.classList.contains('arm')){b.classList.add('arm');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('arm'),3000);return}
  clearTimeout(b._t);b.classList.remove('arm');exitPrev()});
