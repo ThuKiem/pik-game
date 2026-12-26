@@ -126,7 +126,17 @@ Nằm sẵn ở `TRAIT_MO` trong `nhan-vat.mjs`, chỉ có hiệu lực khi mở
 - Mã: hằng số `CHM` và móc `'hit'` ngay dưới Ribbon Spin trong `index.html`, chung hàm `doiCu`; hình bay ở `chieu-fx.mjs`; tiếng ở `am-thanh.mjs`. `hitBall`, `ai.ts`, `AIMISS`, `tourDiff` không đổi.
 - Kiểm thử: `src/chieu-bon-nguoi.test.mjs`.
 
-<!-- SO-DO -->
+**Đo cân bằng** (26/12/2026): mức Khó, luật Nhanh, mỗi người gặp đủ chín người, đổi vị trí hai chiều, cùng vợt và lối chơi. 50% là ngang sức.
+
+| | Ăn điểm, đấu đơn | Thắng trận | Ăn điểm, đấu đôi | Thắng trận | Tung chiêu mỗi trận đơn |
+|---|---|---|---|---|---|
+| Serene | 52,0% ± 3,7 | 20/36 | 54,1% ± 5,5 | 10/18 | 11,9 |
+| Ren | 51,4% ± 4,1 | 19/36 | 54,8% ± 5,6 | 10/18 | 1,6 |
+| Marcus | 50,5% ± 3,2 | 27/54 | 53,3% ± 5,2 | 10/18 | 6,1 |
+| Luiza | 51,9% ± 3,4 | 27/48 | 47,8% ± 5,6 | 8/18 | 6,3 |
+
+- Mọi số đều nằm trong sai số quanh 50%. Đấu đôi mới đo ít trận, nên đo thêm nếu thấy lệch lúc chơi thật.
+- Second Wind là chiêu nhạy nhất. Tắt chiêu thì Ren ăn 46% điểm; cứu mọi cú chạm lưới thì 62%, làm bóng nâng qua yếu đi vẫn 55 đến 59%. Chỉ cứu cú hụt tới 35 cm (`CHM.wind.mep`) thì 51%. Muốn chỉnh Ren thì chỉnh số này trước.
 
 ## Mở một nhân vật
 
