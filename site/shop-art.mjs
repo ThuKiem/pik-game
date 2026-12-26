@@ -8,6 +8,7 @@ import { tourWear } from './do-tour.mjs';
 export const nhanVatNu = new Set(['moon', 'lyn', 'ian', 'lan', 'camille', 'serene', 'luiza']);
 export const haiHinh = new Set([...[...seasonCatalog, ...tourWear].filter(i => i.group === 'Trang phục').map(i => i.id),
   'vo-canh-mai', // vớ Cánh Mai: nam cổ trơn, nữ có viền ren
+  'kinh-canh-mai', // Kính Cánh Mai: nam chữ nhật bo góc, nữ dáng cánh mai
   'bo-san-co-co-dien', 'bo-neon-dem', 'bo-pho-den-long', 'bo-cipu', 'bo-retro-80', 'bo-mua-nhiet-doi']);
 /** Đường dẫn hình món. nguoi: mã nhân vật đang mặc hoặc đang thử, bỏ trống là bản nam. */
 // Bộ Cánh Mai: áo và mũ mỗi người một kiểu, nên hình trong ô cũng theo người đang chọn: <mã>-<nhân vật>.webp (scripts/tu-do/dung-do-canh-mai.py).

@@ -4980,8 +4980,9 @@ const lDau=c=>c.meshes.find(m=>[].concat(m.userData.pbr)[0]?.name==='dau');
 // kinhMu trong <mã>.glb là các điểm màu của cặp có sẵn trên ảnh dán, kinh-<mã>.glb là các món, cùng khung toạ độ với lưới đầu (scripts/tu-do/dung-kinh-mu.py).
 const boKinh={};
 // Kính tự sáng một phần để tròng giữ màu trên tranh. Người đeo ở mắt: phần trước mặt vẽ như gần máy quay thêm 3,5 cm, để tóc mái không chọc qua tròng (trên tranh kính nằm ngoài tóc mái). Kính gài trên mũ của Lan: 1,6 cm, nằm trên mặt mũ và băng đầu.
-function chatKinh(map,geo,truoc){
- const m=new THREE.MeshToonMaterial({map,gradientMap:grad,color:0x868890,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.55});if(map)map.anisotropy=8;
+// trong: Kính Cánh Mai có tròng trong một phần để còn thấy mắt (độ trong nằm ở ảnh dán), các món khác tròng đặc.
+function chatKinh(map,geo,truoc,trong=false){
+ const m=new THREE.MeshToonMaterial({map,gradientMap:grad,color:0x868890,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.55,transparent:trong});if(map)map.anisotropy=8;
  const P=geo.attributes.position,n=P.count,g=new Float32Array(n);let z=-9;for(let i=0;i<n;i++)z=Math.max(z,P.getZ(i));for(let i=0;i<n;i++)g[i]=Math.max(0,Math.min(1,(P.getZ(i)-z+.045)/.012))*truoc;geo.setAttribute('ganMat',new THREE.BufferAttribute(g,1));
  m.onBeforeCompile=s=>{s.vertexShader='attribute float ganMat;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n {vec4 k=projectionMatrix*vec4(mvPosition.xy,mvPosition.z+ganMat,1.);gl_Position.z=k.z/k.w*gl_Position.w;}')};m.customProgramCacheKey=()=>'kinh-truoc-toc';return m}
 async function kinhMu(c,id){
@@ -4994,7 +4995,7 @@ async function kinhMu(c,id){
     const geo=nguon.geometry.clone(),n=geo.attributes.position.count,dau=sk.skeleton.bones.indexOf(c.B.Head),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
     for(let i=0;i<n;i++){si[i*4]=dau;sw[i*4]=1}
     geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
-    const m=new THREE.SkinnedMesh(geo,chatKinh(nguon.material.map,geo,diem?.016:.035));
+    const m=new THREE.SkinnedMesh(geo,chatKinh(nguon.material.map,geo,diem?.016:.035,id==='kinh-canh-mai'));
     m.position.copy(sk.position);m.quaternion.copy(sk.quaternion);m.scale.copy(sk.scale);m.frustumCulled=false;m.castShadow=true;
     sk.parent.add(m);m.bind(sk.skeleton,sk.bindMatrix);K.mon[id]=m}
   }catch(e){delete boKinh[c.key];return} // chưa tải được thì giữ cặp có sẵn trên mũ
