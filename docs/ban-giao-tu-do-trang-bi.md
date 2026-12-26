@@ -219,3 +219,27 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Giày màu trong trận: đã vá điểm lấm tấm trên giày Camille, Moon (`footTexels` trong `cosmetics-3d.mjs`), áp dụng cho mọi đôi.
 - Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
 - Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
+
+## Kính có sẵn riêng từng nhân vật (Trung chọn phương án 2, 26/12/2026)
+
+Món Kính có sẵn (mã `kinh-basic`) giữ một mã, một tên, không cộng chỉ số; chỉ hình là theo nhân vật đang chọn, giống Mũ Basic. Gọng đen mảnh, mắt kính trong nhìn thấy mắt.
+
+| Nhân vật | Kiểu |
+|---|---|
+| Moon | bầu dục |
+| Trung | phi công hai cầu |
+| Hân | tròn |
+| Su | tròn hơi vuông |
+| Lynh | đa giác |
+| Hưng | chữ nhật thấp |
+| Minh | vuông bo góc |
+| Lan | chữ nhật rộng, gài trên mũ, mắt để trống |
+| Camille | mắt mèo |
+| Mr.Pick | nửa gọng trên |
+
+- Serene, Ren, Marcus, Luiza chưa ra mắt nên mượn kiểu của người khác (`MUON` trong `kinh_basic.py`), chưa có kiểu riêng.
+- **Nguồn:** tờ Gemini Pro vẽ ở `mau/kinh-basic/den-1.webp`, `den-2.webp` (`to-*.webp` là phương án 1, gọng màu, không dùng). `python3 mau/kinh-basic/cat.py <tờ> <mã,...>` cắt ra ảnh nhìn thẳng `mau/deo/kinh-basic/<mã>.png` và hình món `mau/trang-bi/kinh-basic/<mã>.png`.
+- **Cỡ kính** từng người: `rong` ở `KIEU` trong `scripts/tu-do/kinh_basic.py`, dùng chung cho tranh và trong trận (riêng Lan theo cỡ mũ, xem `KINH_MU`). Su và Hân làm to thêm theo ý Trung.
+- **Dựng lại:** `python3 scripts/tu-do/dung-hinh-o.py kinh-basic`, `python3 scripts/tu-do/dung-do-deo.py <mã>` (đừng chạy hai bản cùng lúc vì cùng ghi `portrait-deo.mjs`), `python3 scripts/tu-do/dung-kinh-mat.py <mã>`, `python3 scripts/tu-do/dung-kinh-mu.py` (Lan), rồi `node scripts/tai-nguyen.mjs`.
+- **Trong trận:** gọng khoét lỗ thật, mắt kính là lớp mỏng riêng có kênh trong suốt; `chatKinh` bật `transparent` chỉ cho `kinh-basic`. Kính bán ở Cửa hàng và World Tour giữ nguyên.
+- Kiểm thử: `src/kinh-rieng.test.mjs`.
