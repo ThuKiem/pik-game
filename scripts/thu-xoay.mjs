@@ -55,7 +55,7 @@ try {
   if (await js('!!window.PIK_MAY_CU')) { loiTrang.length = 0; console.log('bỏ qua: trình duyệt quá cũ', ban); kq.push('| Trình duyệt quá cũ, game không chạy | bỏ qua | |'); }
   else for (const tuXoay of ['1', '0']) {
     sh('settings', 'put', 'system', 'accelerometer_rotation', tuXoay); sh('settings', 'put', 'system', 'user_rotation', '0'); mo(); await noi(); await cho(`!!document.querySelector('#load')`);
-    await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik3d',JSON.stringify({...p,name:'ThuXoay',learned:true,sound:false}));location.reload()})()`).catch(() => {}); await ngu(4000); await noi();
+    await js(`(()=>{const p=JSON.parse(localStorage.getItem('pik3d')||'{}');localStorage.setItem('pik_cai_skip',String(Date.now()));localStorage.setItem('pik3d',JSON.stringify({...p,name:'ThuXoay',learned:true,sound:false}));location.reload()})()`).catch(() => {}); await ngu(4000); await noi();
     const ten = tuXoay === '1' ? 'Máy bật tự xoay' : 'Máy khóa xoay'; if (!await cho(SANH)) { anh('khong-toi-sanh'); ghi(ten + ': tới Sảnh', false); continue; }
     await js(NHAT_KY); await ngu(1500);
     // Cầm máy: đặt gia tốc trọng trường cho máy ảo. Chrome tắt tự động xoay thì cần thêm một cái chạm để vào toàn màn hình.

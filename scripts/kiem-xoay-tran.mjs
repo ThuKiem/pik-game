@@ -20,7 +20,7 @@ for (const kieu of KIEU) {
   const huong = ngang => cd.send('Emulation.setDeviceMetricsOverride', { width: ngang ? H : W, height: ngang ? W : H, deviceScaleFactor: 1, mobile: true, screenOrientation: ngang ? { type: 'landscapePrimary', angle: 90 } : { type: 'portraitPrimary', angle: 0 } });
   await page.exposeFunction('__xoay', t => huong(t.startsWith('landscape')));
   await page.addInitScript(([k, banCai, tuXoay]) => {
-    if (!localStorage.getItem('pik3d')) localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, learned: true, me: 'kens', diff: 'easy' })); window.__goi = []; window.__khoa = ''; window.__the = 'portrait';
+    if (!localStorage.getItem('pik3d')) localStorage.setItem('pik3d', JSON.stringify({ name: 'Thử', sound: false, learned: true, me: 'kens', diff: 'easy' })); localStorage.setItem('pik_cai_skip', String(Date.now())); window.__goi = []; window.__khoa = ''; window.__the = 'portrait';
     const O = ScreenOrientation.prototype, treo = () => new Promise(() => {}), tha = () => { __khoa = ''; __xoay(tuXoay ? __the : 'portrait'); }; window.__theo = () => { if (tuXoay && !__khoa) __xoay(__the); };
     O.lock = async t => { __goi.push(t); if (k === 'khong') throw new DOMException('không hỗ trợ', 'NotSupportedError'); if (!banCai && !document.fullscreenElement) throw new DOMException('cần toàn màn hình', 'SecurityError'); __khoa = t; await new Promise(r => setTimeout(r, 150)); await __xoay(t); if (k === 'im') return treo(); };
     if (banCai) { const cu = window.matchMedia.bind(window); window.matchMedia = q => /display-mode/.test(q) ? { matches: true, addEventListener() {} } : cu(q); }
