@@ -229,7 +229,9 @@ Trung duyệt bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, đổi
 - Tranh toàn thân chín người: Gemini vẽ lại đúng dáng `site/full/<mã>.webp` mặc cả bộ (`mau/mu/canh-mai/mac-<mã>.webp`), rồi `scripts/tu-do/tach-mon-mai.py [mã]` so với tranh gốc, tách từng món kèm mặt nạ xoá ra `site/full/ve/<mã>-mai.webp` và bảng `site/portrait-ve.mjs` (tự sinh). `portrait-205.mjs` gọi `dungVe`. Đổi tranh gốc của ai thì phải vẽ lại ảnh mặc của người đó.
 - Camille: khăn cổ kết hoa thay nơ; băng tay ở tay cầm vợt như trong trận, tay đeo găng giữ nguyên. Mr.Pick (đang cất) dùng cách phủ vải cũ `dung-do-deo.py`.
 - Lynh: băng đô lẩn trong tóc, hoa đổi sang mai vàng. Lan có hai cỡ kính theo mũ đang đội.
-- Trong trận: áo quần riêng từng người `site/neon/vai-bo-tet-<mã>.webp` (`dung-vai-canh-mai.py`, `VAI_RIENG` trong `neon-v2.mjs`); mũ ở `mu-3d.mjs` (`veMai`); giày `maiGiay` trong `cosmetics-3d.mjs`; kính trong `kinh-<mã>.glb`; băng tay, vớ ở `boc-da-3d.mjs`.
+- Trong trận: áo quần riêng từng người `site/neon/vai-bo-tet-<mã>.webp` (`dung-vai-canh-mai.py`, `VAI_RIENG` trong `neon-v2.mjs`); kính trong `kinh-<mã>.glb`; băng tay, vớ ở `boc-da-3d.mjs`.
+- Khối riêng cho khớp tranh (Trung 26/12/2026: "sửa nốt"): `site/mai-3d.mjs`. `giayMai` dựng trọn đôi giày quai chéo cài bông mai theo số đo từng bàn chân và giấu đôi giày gốc (`giauLuoi` chỉ xếp lại danh sách tam giác, dữ liệu vẫn còn cho chỗ khác đo); `khanMai` khăn cổ kết hoa của Camille; `noLan` nơ buộc sau mũ Lan; `muMoon` dải tết, vành xẻ cánh hoa, bông mai lệch. Nơ tua của Hân, khe mũ Su, bông nhỏ bên mũ Hưng ở `mu-3d.mjs`. Mảnh tranh dùng chung `site/items/mu/mai-3d.webp` (`dung-mai-3d.py`).
+- Vớ: nam (Trung, Hưng, Minh, Su, Mr.Pick) cổ trơn `vo-canh-mai`, nữ có viền ren `vo-canh-mai-nu` (Trung yêu cầu 26/12/2026). Tranh nam: `dung-vo-tron.py` thay phần viền trên `goc/mac-<mã>-ren.webp`, ra `mac-<mã>.webp` và `mon-mai-vo-tron.webp`.
 - Hình ô, tấm vải, kính: `dung-do-canh-mai.py`. Hình ô bộ quần áo và đồ đội đầu đổi theo nhân vật đang chọn (`moiNguoi` trong `shop-art.mjs`). Mặt vợt nét riêng: `dung-mat-vot-mai.py`.
 - Kiểm: `kiem-bo-du-mon.mjs [thư mục ảnh] canh-mai`.
 
