@@ -101,7 +101,7 @@ export async function portrait(canvas,key,items={},base={}){
   const pixels=c.getImageData(0,0,w,h);paintShoe(pixels.data,w,g.getImageData(0,0,o.width,o.height),key,giay);c.putImageData(pixels,0,0);
  }
  dungVe(c,key,items.vo,toVe);dungVe(c,key,items.giay,toVe);
- if(mu)dungVe(c,key,mu,toVe);
+ if(mu)dungVe(c,key,mu,toVe,items.bo);
  const vaiMu=muGoc&&muMat&&veMu(c,key,mu,muGoc,muMat,muHinh);
  const n=Object.hasOwn(gearPaddles,items.vot||'')?items.vot:paddles.indexOf(items.vot);
  if(pad&&n!==-1)paintPaddle(c,key,pad,n,w);
