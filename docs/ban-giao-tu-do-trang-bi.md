@@ -207,8 +207,8 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 
 ## Bộ Sương Núi đủ tám món, Mũ Cánh Mai (Trung duyệt mẫu 26/12/2026)
 
-- Món mới mùa Đông (mở bán 11/1/2027): Băng đầu 180/525/1575, Giày 300/900/2700, Băng tay, Vớ, Kính 150/450/1350. Tết (23/1/2027): Mũ Cánh Mai 180/525/1575. Chỉ số: mũ +1%, giày +2%, ba món kia +1%.
-- **Máy chủ:** `supabase/migrations/20261226080000_bo_suong_nui_du_mon.sql`, chỉ thêm sáu dòng bán. **Đã chạy trên Supabase thật** sáng 26/12/2026 (Trung đồng ý), sáu dòng đúng tên và giá. Giao diện: #323 đã gộp, v.323.
+- Món mới mùa Đông (mở bán 26/12/2026, trước là 11/1/2027): Băng đầu 180/525/1575, Giày 300/900/2700, Băng tay, Vớ, Kính 150/450/1350. Tết (23/1/2027): Mũ Cánh Mai 180/525/1575. Chỉ số: mũ +1%, giày +2%, ba món kia +1%.
+- **Máy chủ:** `supabase/migrations/20261226080000_bo_suong_nui_du_mon.sql`, chỉ thêm sáu dòng bán. **Chưa chạy trên Supabase thật**, cần Trung đồng ý riêng. Chưa chạy thì người đăng nhập chưa thấy sáu món này, mọi thứ khác không đổi.
 - Băng đầu trên tranh: bảy người có mảnh đầu vẽ sẵn (`site/full/mu/<mã>-nui.webp`, dựng bằng `dung-bang-nui.py` từ `mau/mu/suong-nui/ra-*.png`), Lynh lẩn trong tóc, Camille là nơ cổ. Nền trắng `mau/bang-dau/a1*` không được đưa vào game.
 - Băng đầu trong trận: `site/bang-3d.mjs` (làm lại 26/12/2026 theo yêu cầu của Trung, ưu tiên phần đầu). Dáng băng đo từ chính tóc từng người (`doTam`) nên ôm sát; số đo, lọn tóc phủ lên băng (`la`) ở `BANG`. Minh là khăn trùm kín đầu (`KHAN`), không còn dáng mũ lưỡi trai. Lưỡi trai của Moon, Lan thu gọn sau băng. Thêm băng khác: thêm tấm vải ở `VAI`, khóa `bang` ở `MU` và `DAT_BANG` trong `portrait-mu.mjs`.
 - Vải của bộ tự sáng một phần để nắng vàng trên sân không làm ngả xám rêu: `vaiMat` (băng), `SANG` trong `boc-da-3d.mjs` (vớ, băng tay), `TU_SANG` trong `neon-v2.mjs` (áo quần), `chatKinh` trong `index.html` (kính).

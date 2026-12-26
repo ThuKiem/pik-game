@@ -12,7 +12,11 @@ const cuaHang = async (srv, t, o) => { const g = await openGame(env, srv, { init
 const co = f => f.locator('#grid .item').evaluateAll(b => b.map(x => x.dataset.id));
 try {
   R.check('đủ tám món: bảy món bán và vệt tặng', MON.length === 7, MON);
+<<<<<<< HEAD:scripts/tu-do/kiem-bo-du-mon.mjs
   { const g = await cuaHang(fakeServer({ now: () => MO - 36e5 }), MO - 36e5, { uid: null }), m = await co(g.f); R.check('trước ngày mở chưa bày', !m.some(i => MON.includes(i)), m); await g.context.close(); }
+=======
+  { const g = await cuaHang(fakeServer({ now: () => DONG - 36e5 }), DONG - 36e5, { uid: null }), m = await co(g.f); R.check('trước ngày mở mùa Đông chưa bày', !m.some(i => /suong-nui|canh-mai/.test(i)), m); await g.context.close(); }
+>>>>>>> origin/main:scripts/tu-do/kiem-bo-suong-nui.mjs
   { const g = await cuaHang(fakeServer({ now: () => TET }), TET, { uid: null }), m = await co(g.f); R.check('23/1 bày Mũ Cánh Mai', m.includes('mu-canh-mai'), m); await g.context.close(); }
   { // thử và thuê từng món
     const t = MO + 864e5, srv = fakeServer({ now: () => t, stars: 9000 }), u = srv.user('sn'), g = await cuaHang(srv, t, { uid: 'sn', prefs: { me: 'truu' } }), anh = () => g.f.evaluate(() => document.querySelector('#fitArt').toDataURL()), cho = ms => g.page.waitForTimeout(ms);
