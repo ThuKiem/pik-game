@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 85846758,
+ "byte": 85846100,
  "so_tep": 1116,
- "bam_ds": "eef8994ef417148a",
+ "bam_ds": "61fa87a7065ab3c9",
  "tep": [
   ["am-thanh.mjs",26338,"828e667b9bf2a1ab"],
   ["ao-sang.mjs",3805,"ab98ee6269937c90"],
@@ -25,7 +25,7 @@
   ["do-tour.mjs",5667,"33497b53dc05a52e"],
   ["gia-trang-bi.mjs",1381,"fbf24b0eef63358a"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",788191,"8ed6f622ec252000"],
+  ["./",788191,"dffbc2084e24daf2"],
   ["kich-dup.mjs",1325,"6630b7e9ae90f27a"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2698,"d2ea3c39b768fdc6"],
@@ -1038,7 +1038,7 @@
   ["sanh-sport.css",34772,"8915d7c591ffbe05"],
   ["sport-b.css",55956,"2fed2f3737082ef6"],
   ["sport-man-con.css",42838,"5effdf71af951ce0"],
-  ["sport-tran-dau.css",48508,"0514c0b4d474d193"],
+  ["sport-tran-dau.css",47850,"b61f58c38ed33b92"],
   ["sport-trang-phu.css",7121,"df67eac349988e1e"],
   ["sport-ui.css",23060,"2d48d4257ad36639"],
   ["su-nghiep.css",8618,"15553a461fdb5196"],
