@@ -217,23 +217,25 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 - Băng tay, vớ, kính, hình ô: `dung-do-suong-nui.py`, rồi `trai-vai.py` (băng tay Sương Núi có tấm vải riêng, `trai-vai.py` bỏ qua), `dung-do-deo.py`, `dung-kinh-mat.py`, `dung-kinh-mu.py`. Hình ô mũ lẻ: `node scripts/tu-do/dung-mu-basic.mjs mu-canh-mai`.
 - Phụ kiện bán theo mùa (băng tay, vớ, kính) là `phuKienMua` trong `do-mua.mjs`, khai báo ở ITEMS như phụ kiện khác.
 - Giày màu trong trận: đã vá điểm lấm tấm trên giày Camille, Moon (`footTexels` trong `cosmetics-3d.mjs`), áp dụng cho mọi đôi.
-- Kiểm: `kiem-bo-suong-nui.mjs [thư mục ảnh]`, `kiem-do-mua.mjs`.
-- Còn lại theo `docs/ke-hoach-mu-bo-do.md`: bốn món nữa của Bộ Cánh Mai (cần duyệt tranh trước), mua cả bộ giảm 20% (cần hàm máy chủ).
+- Kiểm: `kiem-bo-du-mon.mjs [thư mục ảnh] suong-nui`, `kiem-do-mua.mjs`.
+- Còn lại theo `docs/ke-hoach-mu-bo-do.md`: mua cả bộ giảm 20% (cần hàm máy chủ).
 
-## Bộ Cánh Mai: đang vẽ lên nhân vật (26/12/2026)
+## Bộ Cánh Mai đủ tám món (26/12/2026)
 
-Trung đã duyệt cả bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, tên mới của vợt là **Vợt Cánh Mai** (thay Vợt Lì Xì, chưa đổi tên trong mã và máy chủ).
+Trung duyệt bảng mẫu ("Duyệt theo bạn chọn"): vợt kiểu B, đổi tên Vợt Lì Xì thành **Vợt Cánh Mai** (mã vẫn là `vot-li-xi`). Xem ba người đầu xong, Trung bảo làm tiếp. Nhánh `claude/canh-mai`, chưa gộp.
 
-- Xong trên tranh toàn thân: **Lynh, Trung, Moon** đủ áo quần, giày, vớ, băng tay, kính, mũ, vợt. Ảnh xem: `mau/mu/canh-mai/mac-ba-nguoi.png`. Chờ Trung xem rồi làm sáu người còn lại (Hân, Su, Hưng, Minh, Lan, Camille).
-- Cách làm: Gemini vẽ lại đúng dáng `site/full/<mã>.webp` mặc cả bộ (`mau/mu/canh-mai/mac-<mã>.webp`), rồi `scripts/tu-do/tach-mon-mai.py` so với tranh gốc, tách từng món thành mảnh kèm mặt nạ xoá. Thêm người: thêm một dòng ở bảng `NGUOI` rồi chạy lại.
-- Trong game: `site/portrait-ve.mjs` (bảng mảnh, tự sinh) và `site/full/ve/<mã>-mai.webp`; `portrait-205.mjs` gọi `dungVe`. Người chưa có mảnh vẫn dùng tranh cũ.
-- Mặt vợt nét riêng: `scripts/tu-do/dung-mat-vot-mai.py` ra `site/items/mat/vot-li-xi.webp`.
-- Lynh: băng đô vẫn lẩn trong tóc, hoa trên băng đổi sang mai vàng (`site/items/mu/mu-canh-mai.webp`).
-- Còn lại: sáu người, đồ trong trận (3D), hình ô và cửa hàng theo nhân vật, bốn món mới `giay-canh-mai`, `bang-canh-mai`, `vo-canh-mai`, `kinh-canh-mai` (chưa bày bán), chỉ số, bài kiểm, tệp SQL (không tự chạy), PR (không tự gộp).
+- Tám món mùa Tết (mở bán 23/1/2027): Bộ, Vợt, Mũ, Vệt Hoa Đào có từ trước; món mới là Giày 300/900/2700, Băng tay, Vớ, Kính 150/450/1350. Chỉ số: giày Lực +1% và Khoảng Chuẩn +1%, băng tay Phản xạ vô lê +1%, vớ Tốc độ +1%, kính Khoảng Chuẩn +1%.
+- **Máy chủ:** `supabase/migrations/20261226210000_bo_canh_mai_du_mon.sql` (bốn dòng bán, đổi tên vợt). **Chưa chạy**, chờ Trung đồng ý. Chưa chạy thì bốn món mới chưa mua được, mọi thứ khác vẫn như cũ.
+- Tranh toàn thân chín người: Gemini vẽ lại đúng dáng `site/full/<mã>.webp` mặc cả bộ (`mau/mu/canh-mai/mac-<mã>.webp`), rồi `scripts/tu-do/tach-mon-mai.py [mã]` so với tranh gốc, tách từng món kèm mặt nạ xoá ra `site/full/ve/<mã>-mai.webp` và bảng `site/portrait-ve.mjs` (tự sinh). `portrait-205.mjs` gọi `dungVe`. Đổi tranh gốc của ai thì phải vẽ lại ảnh mặc của người đó.
+- Camille: khăn cổ kết hoa thay nơ; băng tay ở tay cầm vợt như trong trận, tay đeo găng giữ nguyên. Mr.Pick (đang cất) dùng cách phủ vải cũ `dung-do-deo.py`.
+- Lynh: băng đô lẩn trong tóc, hoa đổi sang mai vàng. Lan có hai cỡ kính theo mũ đang đội.
+- Trong trận: áo quần riêng từng người `site/neon/vai-bo-tet-<mã>.webp` (`dung-vai-canh-mai.py`, `VAI_RIENG` trong `neon-v2.mjs`); mũ ở `mu-3d.mjs` (`veMai`); giày `maiGiay` trong `cosmetics-3d.mjs`; kính trong `kinh-<mã>.glb`; băng tay, vớ ở `boc-da-3d.mjs`.
+- Hình ô, tấm vải, kính: `dung-do-canh-mai.py`. Hình ô bộ quần áo và đồ đội đầu đổi theo nhân vật đang chọn (`moiNguoi` trong `shop-art.mjs`). Mặt vợt nét riêng: `dung-mat-vot-mai.py`.
+- Kiểm: `kiem-bo-du-mon.mjs [thư mục ảnh] canh-mai`.
 
 ## Bộ Cánh Mai: mẫu kiểu dáng mới, đủ chín người (26/12/2026)
 
-**Trạng thái:** vật phẩm và đồ đội đầu Trung đã duyệt mẫu. Quần áo vẽ lại thành đồ Pickleball lấy cảm hứng áo dài, chờ duyệt
+**Trạng thái:** đã duyệt cả bảng mẫu và đã đưa vào game, xem mục trên. Phần này giữ lại yêu cầu thiết kế của Trung.
 
 Trung yêu cầu:
 
@@ -247,11 +249,5 @@ Tệp:
 
 - Bảng mẫu `mau/mu/canh-mai/bo-canh-mai.png`, dựng bằng `node scripts/tu-do/bang-canh-mai.mjs`.
 - Món đã tách nền `mau/mu/canh-mai/mon-mai-*.webp`: `bo-<mã>` và `dau-<mã>` cho chín người; `vot-a/b/c`, `giay`, `bang-tay`, `vo`, `kinh` dùng chung. Tách lại: `python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc`.
-- Vợt có ba kiểu chờ Trung chọn (`vot-a`, `vot-b`, `vot-c`, ảnh `mau/mu/canh-mai/vot-va-giay.png`); đã bỏ bố cục nắp phong bì với bông mai ở giữa. Giày hạ cổ thấp để không chồng lên vớ.
+- Vợt có ba kiểu, đã chọn B (`vot-a`, `vot-b`, `vot-c`, ảnh `mau/mu/canh-mai/vot-va-giay.png`); đã bỏ bố cục nắp phong bì với bông mai ở giữa. Giày hạ cổ thấp để không chồng lên vớ.
 - Đồ đội đầu: Moon nửa mũ vành cánh hoa, Lan nửa mũ buộc nơ, Hân đôi nơ tua, Lynh băng đô xoắn (đeo lên thì lẩn trong tóc), Camille khăn cổ kết hoa, Trung mũ chạy bộ, Hưng mũ vành phẳng, Minh mũ năm mảnh, Su mũ đội ngược.
-
-Khi đưa vào game (sau khi duyệt):
-
-- Dáng mới khác tranh gốc của nhân vật, nên **không dùng được cách nhuộm vải lên dáng cũ** (`dung-bo-do.py`, `portrait-mu.mjs`). Cần tranh mặc riêng cho từng người và khối 3D riêng trong trận cho mũ, giày, băng tay, kính.
-- Hình ô của bộ quần áo và đồ đội đầu phải đổi theo nhân vật đang chọn (như `artMon` của Mũ Basic).
-- Giá mùa: giày 300/900/2700; băng tay, vớ, kính 150/450/1350. Mở bán 23/1/2027.

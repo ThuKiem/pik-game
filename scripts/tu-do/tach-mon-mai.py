@@ -21,9 +21,9 @@ NGUOI = {
  'minh': dict(dau=[(480, 214), (572, 202), (640, 176), (700, 166), (770, 180), (790, 186), (800, 196), (840, 216)], kinh=[(552, 184, 818, 278)], tay=[(948, 1080, 1085, 1206)], vo=[(475, 625, 2086), (845, 1000, 2092)], ao=(355, 390, 1090, 1615)),
  # Lan gài kính trên mũ: ảnh chính không kính, kính lấy từ ảnh thứ hai (chỉ dùng khi đội mũ cùng bộ; mũ khác thì kính dựng ở dung-do-deo.py).
  'lan': dict(dau=[(0, 262), (1126, 262)], kinh=[(560, 50, 900, 215)], kinh_anh='lan-kinh', tay=[(345, 1120, 468, 1245), (984, 1120, 1092, 1250)], vo=[(570, 705, 2124), (925, 1065, 2126)], ao=(436, 450, 1005, 1455)),
- # Camille đeo băng tay ở tay cầm vợt như trong trận (tay kia có găng và vòng vàng), nên băng tay dùng cách dựng chung.
+ # Camille đeo băng tay ở tay cầm vợt như trong trận (tay kia có găng và vòng vàng, tay_bo giữ nguyên theo tranh gốc), nên băng tay dùng cách dựng chung.
  # Camille quàng khăn cổ ở ô Mũ: áo lấy từ ảnh không khăn, khăn là chỗ hai ảnh khác nhau.
- 'camille': dict(dau=None, khan='camille-tron', kinh=[(755, 262, 1100, 405)], tay=[], vo=[(815, 915, 3056), (915, 1080, 3056)], giu_ao=.0006, vo_mep=165, ao=(460, 470, 1370, 2110),
+ 'camille': dict(dau=None, lo=3000, khan='camille-tron', kinh=[(755, 262, 1100, 405)], tay=[], tay_bo=(1200, 1215, 1410, 1430), vo=[(815, 915, 3056), (915, 1080, 3056)], giu_ao=.0006, vo_mep=165, ao=(460, 470, 1370, 2110),
    khan_da=[(856, 520), (835, 530), (828, 545), (830, 567), (819, 580), (815, 597), (820, 612), (835, 628), (855, 642), (880, 653), (905, 657), (935, 653), (966, 644), (955, 668), (944, 690), (935, 712), (932, 727), (938, 740), (956, 754), (957, 775), (957, 795), (962, 812), (975, 830), (990, 850), (1004, 880), (1007, 872), (1012, 845), (1021, 815), (1026, 790), (1028, 760), (1024, 725), (1016, 700), (1011, 668), (1024, 666), (1032, 690), (1036, 715), (1046, 740), (1060, 760), (1075, 782), (1083, 800), (1089, 825), (1094, 816), (1106, 790), (1107, 770), (1106, 740), (1110, 722), (1117, 700), (1114, 684), (1100, 663), (1085, 642), (1064, 627), (1064, 600), (1068, 578), (1066, 570), (1047, 548), (1043, 528), (1036, 519), (1018, 511), (1002, 512), (1005, 558), (995, 567), (975, 568), (964, 580), (962, 592), (935, 580), (905, 574), (875, 566), (862, 558), (858, 540)],
    # hai chân bắt chéo: khoanh sẵn phần vớ, còn lại là giày
    vo_da=[(842, 3050), (1034, 3050), (1036, 3125), (1022, 3162), (1012, 3166), (1012, 3206), (1006, 3226), (990, 3236), (992, 3292), (872, 3292), (880, 3206), (866, 3202), (864, 3166), (842, 3142)]),
@@ -44,11 +44,11 @@ def khop(k, anh=None):
     return moi, goc, cv2.resize(g[..., 3], (W * S, H * S), interpolation=cv2.INTER_LINEAR) > 110
 
 
-def dac(moi):
+def dac(moi, lo=260):
     """Phần có hình của ảnh mới: khác nền tím; lỗ nhỏ trong hình là vệt sáng của kính hay vải nên lấp lại."""
     f = moi.astype(np.float32); nen = cv2.GaussianBlur(f, (0, 0), 1); d = np.abs(nen - NEN).max(-1); v = (d > 26).astype(np.uint8)
     n, nh, st, _ = cv2.connectedComponentsWithStats(v); v = np.isin(nh, [i for i in range(1, n) if st[i, 4] > 4000]).astype(np.uint8)
-    n, nh, st, _ = cv2.connectedComponentsWithStats(1 - v); return np.isin(nh, [i for i in range(1, n) if st[i, 4] > 260]) == 0
+    n, nh, st, _ = cv2.connectedComponentsWithStats(1 - v); return np.isin(nh, [i for i in range(1, n) if st[i, 4] > lo]) == 0
 
 
 def sach_mep(moi, v):
@@ -58,7 +58,7 @@ def sach_mep(moi, v):
 
 
 def tach(k):
-    n = NGUOI[k]; moi, goc, vg = khop(k); vm = dac(moi); H, W = vm.shape; mau = sach_mep(moi, vm)
+    n = NGUOI[k]; moi, goc, vg = khop(k); lo = n.get('lo', 260); vm = dac(moi, lo); H, W = vm.shape; mau = sach_mep(moi, vm)
     d = np.abs(cv2.GaussianBlur(moi.astype(np.float32), (0, 0), 1.6) - cv2.GaussianBlur(goc.astype(np.float32), (0, 0), 1.6)).max(-1)
     src = (GOC / 'site/portrait-shoe.mjs').read_text(encoding='utf-8'); x, y = map(int, re.search(rf' {k}:\[(\d+),(\d+)', src).groups()); p = np.asarray(Image.open(GOC / f'site/full/{k}-g.png').convert('RGB'))[..., 0] > 0
     giay = np.zeros((H // S, W // S), np.uint8); q = p[:H // S - y, :W // S - x]; giay[y:y + q.shape[0], x:x + q.shape[1]] = q; giay = cv2.morphologyEx(cv2.resize(giay, (W, H), interpolation=cv2.INTER_NEAREST), cv2.MORPH_CLOSE, e(7)); giay = cv2.GaussianBlur(giay.astype(np.float32), (0, 0), 1.5) > .5
@@ -83,7 +83,7 @@ def tach(k):
         # mặc áo khác: chỉ dán khăn (viền khoanh tay vì khăn trùng màu tay áo), chỗ nơ cũ còn hở thì lúc vẽ lấy màu vải quanh đó vá vào (portrait-ve.mjs)
         rieng = np.zeros((H, W), np.uint8); cv2.fillPoly(rieng, [np.int32(n['khan_da'])], 1)
         manh['mu-canh-mai-rieng'] = rieng > 0; manh['mu-canh-mai-va'] = cv2.dilate(co_no.astype(np.uint8), e(13)) > 0; anh['mu-canh-mai-va'] = m2
-    manh['kinh-canh-mai'] = kinh; manh.update({'bang-canh-mai': tay} if n['tay'] else {}); manh['bo-tet'] = vung(khung(*n['ao']) & ~co_no & ~cv2.dilate(tay.astype(np.uint8), e(3)).astype(bool), giu=n.get('giu_ao', .03))
+    manh['kinh-canh-mai'] = kinh; manh.update({'bang-canh-mai': tay} if n['tay'] else {}); manh['bo-tet'] = vung(khung(*n['ao']) & ~co_no & ~khung(*n.get('tay_bo', (0, 0, 0, 0))) & ~cv2.dilate(tay.astype(np.uint8), e(3)).astype(bool), giu=n.get('giu_ao', .03))
     chan = np.zeros((H, W), bool); giua = (n['vo'][0][1] + n['vo'][1][0]) // 2
     for (_, _, y0), a, b in zip(n['vo'], (0, giua), (giua, W)): chan |= khung(a, y0 + n.get('vo_mep', 105), b, H)
     them = chan & vm & ~vg & ~giay  # quai gót, bông mai nhô ra ngoài giày cũ
@@ -96,7 +96,7 @@ def tach(k):
         kinh_mu &= ~tren; manh['mu-canh-mai'] = vung(tren & ~kinh_mu, 16, .01) & ~kinh_mu & (yy < np.interp(xx, *np.array(n['dau']).T) + 3)
     ra = {}
     for ma, v in manh.items():
-        vm_ = dac(anh[ma]) if ma in anh else vm; mau_ = sach_mep(anh[ma], vm_) if ma in anh else mau
+        vm_ = dac(anh[ma], lo) if ma in anh else vm; mau_ = sach_mep(anh[ma], vm_) if ma in anh else mau
         t = cv2.GaussianBlur(v.astype(np.float32), (0, 0), 1.3); a = cv2.GaussianBlur(vm_.astype(np.float32), (0, 0), .9); a = np.clip((a - .28) / .6, 0, 1) * t; ys, xs = np.where(t > .01); y0, x0 = ys.min() // S, xs.min() // S; y1, x1 = -(-(ys.max() + 1) // S), -(-(xs.max() + 1) // S)
         cat = (slice(y0 * S, y1 * S), slice(x0 * S, x1 * S)); nho = lambda z: cv2.resize(z, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA); A = nho(a[cat]); C = nho(mau_[cat].astype(np.float32) * a[cat][..., None]) / np.maximum(A, 1e-3)[..., None]
         C[A < .004] = 0; ra[ma] = (np.dstack([np.clip(C, 0, 255), A * 255]).round().astype(np.uint8), (nho(t[cat]) * 255).round().astype(np.uint8), int(x0), int(y0))
