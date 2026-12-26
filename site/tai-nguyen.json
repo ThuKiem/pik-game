@@ -1,8 +1,8 @@
 {
  "ghi_chu": "Sinh bằng: node scripts/tai-nguyen.mjs. Tài nguyên tải trước để bản PWA đã cài chơi được khi mất mạng.",
- "byte": 87239601,
+ "byte": 87234705,
  "so_tep": 1150,
- "bam_ds": "e029231862ee852a",
+ "bam_ds": "b83351d1da3a2c41",
  "tep": [
   ["am-thanh.mjs",26338,"828e667b9bf2a1ab"],
   ["ao-sang.mjs",3805,"ab98ee6269937c90"],
@@ -25,7 +25,7 @@
   ["do-tour.mjs",5667,"33497b53dc05a52e"],
   ["gia-trang-bi.mjs",1381,"fbf24b0eef63358a"],
   ["hoc-vien.mjs",64494,"7f59d5936f033e0e"],
-  ["./",789259,"6f3824719951ddf9"],
+  ["./",789259,"9c84275eac5f3fe8"],
   ["kich-dup.mjs",1325,"6630b7e9ae90f27a"],
   ["manifest.webmanifest",743,"f9bbb6b113f89991"],
   ["may-app.js",2698,"d2ea3c39b768fdc6"],
@@ -687,7 +687,7 @@
   ["full/truu-g.png",25043,"057bac397d98cbd9"],
   ["full/truu-m.png",87391,"96683c17ab45d005"],
   ["full/truu.webp",98620,"06168c5484fd0942"],
-  ["full/ve/camille-mai.webp",135900,"cb2df1ace39fbb41"],
+  ["full/ve/camille-mai.webp",131004,"b58366fa6f8d7197"],
   ["full/ve/ian-mai.webp",68416,"0f42fee66959b648"],
   ["full/ve/kens-mai.webp",94812,"b3169012811a496a"],
   ["full/ve/lan-mai.webp",90794,"7c237706cc464c8e"],
