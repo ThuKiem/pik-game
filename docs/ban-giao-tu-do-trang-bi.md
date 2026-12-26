@@ -222,14 +222,14 @@ Tab Ngoại hình luôn có Bộ Basic dùng ảnh gốc của nhân vật. Ch�
 
 ## Bộ Cánh Mai: mẫu kiểu dáng mới, đủ chín người (26/12/2026)
 
-**Trạng thái:** vật phẩm và đồ đội đầu Trung đã duyệt mẫu. Quần áo vẽ lại theo áo dài Việt Nam, chờ duyệt
+**Trạng thái:** vật phẩm và đồ đội đầu Trung đã duyệt mẫu. Quần áo vẽ lại thành đồ Pickleball lấy cảm hứng áo dài, chờ duyệt
 
 Trung yêu cầu:
 
 - Họa tiết hoa mai vàng tươi ngày Tết; nền đỏ gạch và kem giữ nguyên. Vệt Hoa Đào giữ màu hồng.
 - Đổi cả **kiểu dáng** trang bị, không chỉ đổi hoa văn trên dáng cũ.
 - Quần áo có đủ bản nam, nữ, cắt hợp từng người. Đồ đội đầu cũng riêng từng người.
-- Quần áo lấy cảm hứng **áo dài Việt Nam**, không theo kiểu Trung Quốc: tay ráp lăng, cổ đứng trơn (Lan cổ thuyền), tà trước và tà sau xẻ từ eo mặc ngoài quần hoặc váy. Không khuy thắt nút, không viền nổi, không vạt chéo sườn xám.
+- Quần áo **vẫn là đồ Pickleball** (áo thể thao, quần soóc, váy ngắn), chỉ mượn vài nét áo dài Việt Nam: đường tay ráp lăng, tà xẻ ngắn, cành mai. Không làm áo dài thật, không theo kiểu Trung Quốc (khuy thắt nút, viền vàng, vạt chéo). Không để quần trong lòi ra dưới váy.
 - Bông mai dùng chung cho phụ kiện: `mau/mu/canh-mai/goc/hoa-mau.png` (bông vàng, nhụy cam, hai cánh rời). Trên quần áo là cành mai vẽ thật.
 
 Tệp:

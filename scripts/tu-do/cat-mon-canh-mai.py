@@ -3,8 +3,8 @@ Dùng: python3 scripts/tu-do/cat-mon-canh-mai.py mau/mu/canh-mai/goc"""
 import sys, numpy as np, cv2
 from PIL import Image
 HOP = {  # tên món: (ảnh gốc, khung trái, trên, phải, dưới)
-    'bo-moon': ('aodai-nu-1', 150, 10, 715, 1200), 'bo-lyn': ('aodai-nu-1', 775, 10, 1420, 1215), 'bo-ian': ('aodai-nu-2', 150, 10, 735, 1405), 'bo-lan': ('aodai-lan', 445, 60, 1080, 1215), 'bo-camille': ('aodai-camille', 520, 8, 1145, 1395),
-    'bo-truu': ('aodai-nam-1', 40, 35, 795, 1385), 'bo-su': ('aodai-nam-1', 830, 210, 1515, 1365), 'bo-kens': ('aodai-nam-2', 30, 125, 705, 1375), 'bo-minh': ('aodai-nam-2', 750, 35, 1510, 1385),
+    'bo-moon': ('nu-1', 45, 85, 735, 1330), 'bo-lyn': ('nu-1', 785, 75, 1545, 1350), 'bo-ian': ('nu-2', 55, 70, 790, 1290), 'bo-lan': ('nu-3', 35, 78, 745, 1350), 'bo-camille': ('nu-3', 810, 105, 1500, 1355),
+    'bo-truu': ('nam-1', 50, 52, 812, 1372), 'bo-su': ('nam-1', 840, 332, 1530, 1368), 'bo-kens': ('nam-2', 10, 98, 722, 1368), 'bo-minh': ('nam-2', 765, 52, 1545, 1372),
     'dau-moon': ('dau-moon', 322, 58, 1240, 698), 'dau-lan': ('dau-lan', 284, 74, 1288, 678), 'dau-lyn': ('dau-lyn', 270, 68, 1270, 686), 'dau-ian': ('dau-ian', 300, 58, 1284, 696), 'dau-camille': ('dau-camille', 516, 34, 1054, 722),
     'dau-truu': ('dau-truu', 326, 54, 1252, 712), 'dau-kens': ('dau-kens', 316, 20, 1244, 720), 'dau-minh': ('dau-minh', 314, 54, 1246, 722), 'dau-su': ('dau-su', 336, 72, 1234, 686),
     'giay': ('giay', 306, 14, 1272, 740), 'kinh': ('kinh', 124, 40, 1438, 712), 'bang-tay': ('bang-tay', 502, 24, 1064, 730), 'vo': ('vo', 484, 16, 1088, 732), 'vot': ('vot', 606, 12, 960, 742)}
