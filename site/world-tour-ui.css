@@ -281,8 +281,9 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
 .wt-app .wt-quit.sure{box-shadow:inset 0 1px 0 #ffffff66,inset 0 -2px 0 #8f141059,0 6px 16px #c91f1b40}
 .wt-app .wt-go.locked{box-shadow:inset 0 1px 0 #fff,0 3px 8px #23578f22}
 
-/* màn thắng: nhân vật cầm cúp (san/wt-thang-<nhân vật>.png, vẽ bằng Gemini), không khung tròn, đè lên thẻ tỉ số như mẫu */
-.wt-hero.cup{--c:min(330px,calc(84*var(--vw,1vw)),calc(40*var(--vh,1vh)));margin:calc(var(--c)*-.1) 0 calc(var(--c)*-.2);z-index:1}
+/* màn thắng: nhân vật cầm cúp (san/wt-thang-<nhân vật>.webp, vẽ bằng Gemini), không khung tròn, đè lên thẻ tỉ số như mẫu; chừa đủ phía trên để dải Chiến thắng không che cúp giơ cao (Lan) hay ngón tay (Hưng) */
+.wt-hero.cup{--c:min(330px,calc(84*var(--vw,1vw)),calc(37.5*var(--vh,1vh)));margin:calc(var(--c)*.02) 0 calc(var(--c)*-.22);z-index:1}
+@media (orientation:portrait) and (max-height:620px){.wt-hero.cup{--c:calc(28*var(--vh,1vh))}} /* máy thấp: nhỏ bớt cho nút Tiếp tục còn trong màn */
 .wt-hero.cup::before{inset:4%}
 .wt-hero.cup img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;border:0;border-radius:0;box-shadow:none;filter:drop-shadow(0 6px 10px #7a4a0033)}
 .wt-res{z-index:2}
@@ -381,7 +382,7 @@ body:has(#tourPreview){margin:0;background:#bfe3f6}
  .wt-finish.lost .wt-hero{--c:min(calc(28*var(--vw,1vw)),calc(56*var(--vh,1vh)),240px)}
  .wt-res{grid-area:ts;padding:8px 10px;gap:4px 8px;border-radius:14px}.wt-line{padding-top:5px}.wt-gain{padding:2px 10px}
  .wt-badge{bottom:12%;font-size:11px}
- .wt-nut{grid-area:nut;flex-direction:row;max-width:none}.wt-nut>button{flex:1 1 0;min-width:0;white-space:normal;line-height:1.15}
+ .wt-nut{grid-area:nut;flex-direction:row;max-width:none}.wt-app .wt-nut>button{flex:1 1 0;width:auto;min-width:0;white-space:normal;line-height:1.15}
 }
 
 /* 4 · máy tính, máy tính bảng ngang: đầu trang tràn ngang có viền vàng trang trí, nội dung lấp vừa một màn */

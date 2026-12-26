@@ -187,3 +187,9 @@ test('AN-28 giải Paris vào từ trước đã chốt Camille: vẫn gặp Cam
   const run = r => ({ id: 'x', eventId: 'paris-invitational', char: 'moon', mate: 'su', seed: 77, round: 0, res: [], pend: null, n: 0, t: 1, an: { ma: 'camille', r } });
   for (const [r, ch] of [[1, 'camille'], [2, 'camille-ck']]) { const S = kho(goc({ run: { 'paris-invitational': run(r) } })), br = cau(S, () => .999), ds = giai(br, 'paris-invitational', 3); assert.deepEqual([ds[r].opp.an, ds[r].opp.ch, ds[r].opp.nha], ['camille', ch, true]); assert.equal(S.doc().an.cho.luiza, 1); }
 });
+
+test('ảnh cầm cúp World Tour: đủ mọi người, đúng tên tệp màn thắng xin', async () => {
+  const { existsSync, readFileSync } = await import('node:fs'); const { CH, AN, nha } = await import('../site/nhan-vat.mjs'); const goc = new URL('../site/', import.meta.url);
+  assert.match(readFileSync(new URL('world-tour-ui.mjs', goc), 'utf8'), /k==='mrpick'\?'\.png':'\.webp'/);
+  for (const k of [...Object.keys(CH), ...Object.keys(AN || {})]) assert.ok(existsSync(new URL(`${nha(k)}san/wt-thang-${k}.${k === 'mrpick' ? 'png' : 'webp'}`, goc)), k);
+});

@@ -39,7 +39,7 @@ test('MO-2 bốn người có đủ đồ như Camille: tranh mặc từng món,
     for (const m of Object.keys(deo.moon).filter(m => !m.startsWith('xoa-'))) assert.ok(deo[k][m]?.length, k + ' ' + m); for (const m of Object.values(deo[k]).flat()) assert.ok(m.every(Number.isInteger));
     for (const [f, n] of Object.entries(bang)) assert.ok(doc(f + '.mjs').match(new RegExp(`\\b${k}: ?[\\[{]`, 'g'))?.length >= n, f + ' ' + k);
     assert.ok(GD[k]?.than.length === 5 && GD[k].mat.length === 3); assert.match(doc('shop/try-on.mjs'), new RegExp(k + ': -\\d')); assert.match(css, new RegExp(`data-k="${k}"\\] \\{--tam:[^}]*--de:`)); assert.ok(cssB.includes(`[data-char=${k}]{--tint`));
-    assert.match(html.slice(html.indexOf('const HZ8=')).slice(0, 1500), new RegExp(k + ':\\{w:')); assert.match(html.slice(html.indexOf('const lcTips={')).slice(0, 2500), new RegExp(`\\n ${k}:\\['`)); assert.ok(doc('world-tour-ui.mjs').includes(`'${k}'`));
+    assert.match(html.slice(html.indexOf('const HZ8=')).slice(0, 1500), new RegExp(k + ':\\{w:')); assert.match(html.slice(html.indexOf('const lcTips={')).slice(0, 2500), new RegExp(`\\n ${k}:\\['`)); assert.match(doc('world-tour-ui.mjs'), /k==='mrpick'\?'\.png':'\.webp'/);
   }
   assert.ok(nhanVatNu.has('serene') && nhanVatNu.has('luiza') && !nhanVatNu.has('ren') && !nhanVatNu.has('marcus'));
 });

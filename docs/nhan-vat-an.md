@@ -21,6 +21,18 @@ Từ 26/12/2026 **Camille thay Mr.Pick trong danh sách chọn**, Mr.Pick thành
 - **Đấu mạng:** mã `mrpick` vẫn hợp lệ. Máy chủ đánh đôi (`packages/server/src/doubles-room.ts`) đã nhận mã `camille`. Chưa có máy chủ trận nào đang chạy và Online còn khóa (`docs/qa/dot-12-online.md`), nên không phải triển khai lại gì; lúc mở Online thì lấy mã từ main.
 - **Đồ 3D trong trận của Camille:** nơ trên cổ là món Mũ (`noCo` trong `mu-3d.mjs`), kính `kinh-camille.glb`, mặt nạ vải `vai3d.py`; nơ và gấu váy trên ảnh da được dọn vệt lem bằng `sua_no.py`.
 
+## Dáng Camille (26/12/2026)
+
+Trung duyệt từng bước qua ảnh: tranh sảnh C2, dáng chân 2, người 3D cân đối và đầy đặn thêm một chút.
+
+- **Sảnh:** tranh mới, một tay chống hông, hai chân bắt chéo, vẫn chiếc đầm cũ. Nguồn: `mau/nhan-vat-an/tranh/camille.webp`.
+- **Dáng chân lúc đứng chờ trong trận:** bảng `KIEU` trong `dang-nguoi.mjs`. Hai chân khép, gối phải khép vào, nhón gót phải, hông trái nhô nhẹ. Thân, tay, vợt giữ như mọi người. Chỉ có tác dụng lúc đứng chờ, không đổi điểm chạm bóng.
+- **Người 3D:** `mau/nhan-vat-an/can_doi.py` chỉnh cả người một lượt theo số đo của tranh sảnh và làm mịn lưới (thân 6.791 thành 13.066 tam giác). Không đổi xương, khớp. Mỗi tệp chỉ chạy **một lần**, dấu `asset.extras.canDoi`; muốn đổi tỉ lệ thì lấy `site/camille.glb` trước PR này, chạy lần lượt `sua_lung.py`, `can_doi.py`, `sua_lot.py`, `vai3d.py`.
+- **Đừng thu nhỏ khớp ngón tay:** thử rồi, hai trong ba trận mẫu ra kết quả khác vì điểm cầm vợt đổi. Chỉ thon lưới.
+- **Vệt trắng trên lưng váy** có hai nguyên nhân: nét sáng vẽ sót trên ảnh da (`sua_lung.py`), và màu nền lem vào đường ghép khi nhân vật nhỏ trên sân (`LOD_DA`, `motBac` trong `index.html`).
+- **Còn giữ dáng cũ:** `an/camille-ck.glb` (đầm mận chín, chỉ gặp ở giải Paris vào từ trước 26/12/2026).
+- **Dải váy lót ở đầu đùi:** `sua_lot.py` tô liền trên ảnh da, `vai3d.py` đưa vào mặt nạ vải, nên nhấc đùi cao thì lớp lót cùng màu bộ đang mặc. Đổi ảnh da hay lưới thì chạy lại hai tệp này theo thứ tự đó.
+
 ## Hình mặc đồ của Camille
 
 - Tranh gốc 1530 × 2720, tranh trong game cao 1800 (chín người kia 1200) nên nét hơn khi phóng to.
@@ -28,8 +40,9 @@ Từ 26/12/2026 **Camille thay Mr.Pick trong danh sách chọn**, Mr.Pick thành
 - **Ô Mũ là chiếc nơ trên cổ**, như Hân là nơ tóc: món mũ đổi màu dải nơ, đường viền và hình trên hai đuôi nơ.
 - Bốn bộ có họa tiết nằm đúng chỗ nơ rủ (Nhà vô địch, Tám Miền, Bình Minh Hồ Tây, Cá Đuối) in lật ngang cho thấy trọn họa tiết.
 - **Ảnh thắng World Tour:** tựa tay lên cúp, lạnh lùng, không giơ cúp (`site/san/wt-thang-camille.webp`).
+- **Ảnh cầm cúp của tám người cũ** (vẽ lại 26/12/2026, mỗi người một dáng, không cầm vợt): `python3 mau/nhan-vat-an/thang.py <mã>`; ảnh Su và Lynh sửa tay bằng `sua_cup.py`. Vợt chỉ để lại khi có tay cầm thật. Ảnh giơ tay cao thì xem dải Chiến thắng có che không.
 - Dựng lại, theo thứ tự: `python3 mau/nhan-vat-an/tranh.py camille`, rồi `python3 scripts/tu-do/dung-bo-do.py camille`, `dung-mu.py camille`, `dung-do-deo.py camille`, và `python3 mau/nhan-vat-an/thang.py`.
-- Hình ô của Bộ Basic: `python3 mau/nhan-vat-an/bo_basic.py`; Nơ Basic: `scripts/tu-do/dung-mu-basic.mjs`.
+- Hình ô của Bộ Basic: `python3 mau/nhan-vat-an/bo_basic.py`, viết cho tranh cũ (trước PR dáng mới). Hình ô hiện có vẫn đúng chiếc đầm nên giữ nguyên, đừng chạy lại với tranh mới; Nơ Basic: `scripts/tu-do/dung-mu-basic.mjs`.
 
 ## Luật gặp
 
@@ -119,14 +132,24 @@ Nằm sẵn ở `TRAIT_MO` trong `nhan-vat.mjs`, chỉ có hiệu lực khi mở
 | Chiêu | Khi nào tung | Kết quả |
 |---|---|---|
 | **Orchid Drop** (Serene) | Vô lê gần lưới | Bóng rơi êm trong bếp, nảy ngắn, kéo đối thủ lên |
-| **Second Wind** (Ren) | Cú sắp chạm lưới | Bóng được nâng qua lưới, rơi sâu trong sân. Vạch đầy thì giữ tới lúc cần |
+| **Second Wind** (Ren) | Cú sắp chạm mép lưới (hụt không quá 35 cm) | Bóng được nâng qua lưới, rơi sâu trong sân. Cú quá thấp vẫn hỏng. Vạch đầy thì giữ tới lúc cần |
 | **Titan Slam** (Marcus) | Cú giao hoặc Smash | Bóng đi nhanh, nảy vọt cao |
 | **Samba Counter** (Luiza) | Đỡ Drive, Smash, Speed Up rồi trả bằng Drive, Smash | Cú trả nhanh hơn, vào phía sân trống |
 
 - Mã: hằng số `CHM` và móc `'hit'` ngay dưới Ribbon Spin trong `index.html`, chung hàm `doiCu`; hình bay ở `chieu-fx.mjs`; tiếng ở `am-thanh.mjs`. `hitBall`, `ai.ts`, `AIMISS`, `tourDiff` không đổi.
 - Kiểm thử: `src/chieu-bon-nguoi.test.mjs`.
 
-<!-- SO-DO -->
+**Đo cân bằng** (26/12/2026): mức Khó, luật Nhanh, mỗi người gặp đủ chín người, đổi vị trí hai chiều, cùng vợt và lối chơi. 50% là ngang sức.
+
+| | Ăn điểm, đấu đơn | Thắng trận | Ăn điểm, đấu đôi | Thắng trận | Tung chiêu mỗi trận đơn |
+|---|---|---|---|---|---|
+| Serene | 52,0% ± 3,7 | 20/36 | 54,1% ± 5,5 | 10/18 | 11,9 |
+| Ren | 51,4% ± 4,1 | 19/36 | 54,8% ± 5,6 | 10/18 | 1,6 |
+| Marcus | 50,5% ± 3,2 | 27/54 | 53,3% ± 5,2 | 10/18 | 6,1 |
+| Luiza | 51,9% ± 3,4 | 27/48 | 47,8% ± 5,6 | 8/18 | 6,3 |
+
+- Mọi số đều nằm trong sai số quanh 50%. Đấu đôi mới đo ít trận, nên đo thêm nếu thấy lệch lúc chơi thật.
+- Second Wind là chiêu nhạy nhất. Tắt chiêu thì Ren ăn 46% điểm; cứu mọi cú chạm lưới thì 62%, làm bóng nâng qua yếu đi vẫn 55 đến 59%. Chỉ cứu cú hụt tới 35 cm (`CHM.wind.mep`) thì 51%. Muốn chỉnh Ren thì chỉnh số này trước.
 
 ## Mở một nhân vật
 
